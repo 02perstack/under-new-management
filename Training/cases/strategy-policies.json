@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "note": "Two authored strategies per campaign origin (PX-094), compared by strategy_policy_tests.gd under identical conditions (same origin, difficulty, seed-free deterministic play). An investigation is required for exactly the cells where one plan wins every measure.",
+ "policies": [
+  {
+   "id": "sensible",
+   "describes": "Stage-price line: builds the standard machine for each stage at its stage price, keeps maintenance up and buys to a 16-unit stock target."
+  },
+  {
+   "id": "median",
+   "describes": "Catalogue line: builds the median catalogue machine for each stage at its catalogue price, with the same maintenance and purchasing rules."
+  }
+ ],
+ "investigations": {
+  "0/0": {
+   "dominant": "sensible",
+   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model, so the catalogue line starts with less cash, never recovers it and keeps about two points fewer of the promises it takes on.",
+   "verdict": "Real but narrow: it holds only at difficulty 0 of origin 0, service is within two points, and the catalogue line wins service in origin 1 and origin 2 where it fixes a constraint the stage line leaves open.",
+   "action": "No balance change in build 17C. Candidate acceptance records it; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
+  },
+  "0/2": {
+   "dominant": "sensible",
+   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model, so the catalogue line starts with less cash, never recovers it and keeps about the same share of the promises it takes on.",
+   "verdict": "Real but narrow: it holds only at difficulty 2 of origin 0, service is within two points, and the catalogue line wins service in origin 1 and origin 2 where it fixes a constraint the stage line leaves open.",
+   "action": "No balance change in build 17C. Candidate acceptance records it; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
+  }
+ }
+}

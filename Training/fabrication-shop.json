@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "name": "Fabrication Shop",
+  "cash": 7200,
+  "wip_cap": 5,
+  "stock": [
+    32,
+    0,
+    0
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ],
+    "tile_cm": 150
+  },
+  "shipping": {
+    "staging_slots": 3,
+    "carrier_slots": 2,
+    "first_pickup": 55,
+    "pickup_interval": 35,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 30,
+        "max_cm": 90,
+        "minutes": 5
+      },
+      {
+        "format": "Crate",
+        "max_kg": 320,
+        "max_cm": 240,
+        "minutes": 14
+      }
+    ]
+  },
+  "stations": [
+    {
+      "kind": 0,
+      "x": 2,
+      "y": 3,
+      "name": "Panel cutter"
+    },
+    {
+      "kind": 1,
+      "x": 5,
+      "y": 3,
+      "name": "Assembly bench"
+    },
+    {
+      "kind": 2,
+      "x": 8,
+      "y": 3,
+      "name": "Test desk"
+    }
+  ],
+  "orders": [
+    {
+      "units": 2,
+      "operation_minutes": [
+        6,
+        4
+      ],
+      "name": "Mounting brackets",
+      "route": [
+        0,
+        2
+      ],
+      "workpiece": {
+        "cm": 42,
+        "kg": 12
+      },
+      "due": 95,
+      "material": 0,
+      "price": 900,
+      "package": {
+        "slots": 1,
+        "format": "Carton",
+        "kg": 14,
+        "cm": 48
+      }
+    },
+    {
+      "units": 3,
+      "operation_minutes": [
+        12,
+        8,
+        5
+      ],
+      "name": "Guard panel",
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "workpiece": {
+        "cm": 80,
+        "kg": 22
+      },
+      "due": 130,
+      "material": 0,
+      "price": 1200,
+      "package": {
+        "slots": 1,
+        "format": "Carton",
+        "kg": 25,
+        "cm": 88
+      }
+    },
+    {
+      "units": 6,
+      "operation_minutes": [
+        14,
+        21,
+        7,
+        9
+      ],
+      "name": "Pump frame",
+      "route": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "workpiece": {
+        "cm": 190,
+        "kg": 160
+      },
+      "due": 210,
+      "material": 0,
+      "price": 2400,
+      "package": {
+        "slots": 2,
+        "format": "Crate",
+        "kg": 180,
+        "cm": 200
+      }
+    }
+  ],
+  "input_sources": {
+    "site": "assumption",
+    "stations": "assumption",
+    "orders": "assumption"
+  }
+}

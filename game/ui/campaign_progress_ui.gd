@@ -1,0 +1,173 @@
+extends RefCounted
+
+const Model=preload("res://game/sim/simulation.gd")
+const L=preload("res://game/ui/localization.gd")
+const FUNDING_COST=preload("res://game/sim/simulation.gd").EXPANSION_COST
+const FUNDING_TRUST=2
+
+static func available(model) -> bool:
+	return model.s.has("business") and not model.s.has("workplace") and not model.s.business.get("sandbox",false)
+
+static func milestone(model) -> String:
+	if not available(model): return ""
+	var business: Dictionary=model.s.business
+	if business.get("chapters",{}).get("finished",false): return L.t("District contract fulfilled")
+	var record: Dictionary=business.get("expansion_record",{})
+	if record.get("accepted_shift",-1)==business.shift-1 and business.shift>1:
+		return L.f("%s commissioned · Read the new order",L.t(Model.SECTORS[business.sector]))
+	if business.project>0:
+		var sector: String=L.t(Model.SECTORS[business.sector+1])
+		var blocker: String=model.commissioning_blocker()
+		if business.project==1 and not blocker.is_empty(): return L.f("%s expansion · Check readiness",sector)
+		return L.f("%s expansion · %d %s to go",[sector,business.project,L.t("qualifying shift" if business.project==1 else "qualifying shifts")])
+	if business.sector==Model.SECTORS.size()-1:
+		return L.t("District contract fulfilled" if model.business_goal_met() else "Industrial sector · Review the chapter promise")
+	return L.f("Plan the %s expansion",L.t(Model.SECTORS[business.sector+1]))
+
+static func show_board(game) -> void:
+	var model=game.model
+	if not available(model): return
+	game.clear_report_links()
+	game.session_panels.set_report_style("CAMPAIGN PROGRESS")
+	var business: Dictionary=model.s.business
+	var brief: Dictionary=Model.Chapters.brief(model)
+	var lines: Array[String]=[milestone(model),"%s · Shift %d · Customer trust %d/6" % [Model.SECTORS[business.sector],business.shift,business.trust]]
+	if not brief.is_empty():
+		lines.append(brief.commitment)
+		game.report_navigation_link("Review chapter order",func(): show_board(game),func(): game.inspect_order(brief.primary_id))
+	var record: Dictionary=business.get("expansion_record",{})
+	var just_commissioned: bool=record.get("accepted_shift",-1)==business.shift-1 and business.shift>1
+	if business.project>0:
+		var checks: Array[Dictionary]=model.commissioning_readiness()
+		var ready: int=checks.filter(func(check): return check.ready).size()
+		if not checks.is_empty():
+			var readiness: Array[String]=["Commissioning readiness · %d/%d checks ready" % [ready,checks.size()]]
+			for check in checks:
+				readiness.append(("Ready · " if check.ready else "Open · ")+check.evidence)
+			lines.append("\n".join(readiness))
+			var first_open: int=checks.find_custom(func(check): return not check.ready)
+			if first_open==0:
+				game.session_panels.pin_report_action(navigation_button(game,"Check materials and purchasing",game.open_inventory))
+			elif first_open>0 and first_open%2==0:
+				game.session_panels.pin_report_action(navigation_button(game,"Review crew qualifications",game.open_people))
+			elif first_open>0:
+				game.session_panels.pin_report_action(navigation_button(game,"Review machines",game.show_machine_overview))
+		var qualifier: String="A qualifying shift keeps the chapter promise and meets its delivery target." if not brief.is_empty() else "A qualifying shift meets its on-time delivery target."
+		lines.append(qualifier+" The last qualifying shift also needs the commissioning checks.")
+	elif just_commissioned and not brief.is_empty():
+		game.session_panels.pin_report_action(navigation_button(game,"Read the new chapter order",func(): game.inspect_order(brief.primary_id)))
+	elif business.sector<Model.SECTORS.size()-1:
+		var target: String=Model.SECTORS[business.sector+1]
+		lines.append("Open %s after funding, two qualifying shifts and commissioning." % target)
+		lines.append("Funding requires $%d and customer trust %d/6. Cash available $%d." % [FUNDING_COST,FUNDING_TRUST,int(model.s.cash)])
+		if business.trust>=FUNDING_TRUST and model.s.cash>=FUNDING_COST:
+			game.session_panels.pin_report_action(game.report_link("Fund %s expansion · $%d…" % [target,FUNDING_COST],func(): confirm_funding(game,target)))
+		else:
+			var missing: Array[String]=[]
+			if business.trust<FUNDING_TRUST: missing.append("Earn %d more trust by completing qualifying shifts" % (FUNDING_TRUST-business.trust))
+			if model.s.cash<FUNDING_COST: missing.append("Raise $%d more cash" % ceili(FUNDING_COST-model.s.cash))
+			lines.append("Next step · "+". ".join(missing)+".")
+	var finale: String=Model.Chapters.finale_summary(model)
+	if not finale.is_empty(): lines.append(finale)
+	lines.append_array(chapter_lines(game))
+	var customer_history: String=model.customer_delivery_summary()
+	if not customer_history.is_empty():
+		lines.append("Repeat customer promises\n"+customer_history)
+		game.report_navigation_link("Review available customer bids",func(): show_board(game),game.open_customer_bids)
+	var review: String=model.expansion_review_summary()
+	if not review.is_empty() and business.project==0: lines.append(review)
+	game.report_text.text="\n\n".join(lines)
+	game.open_detail_report()
+
+## Build 16B (PX-052..PX-055): the chapter's responsibility and its evidence, the campaign map's milestones
+## (kept in the save), replay of completed chapters with earned results kept, the finale conditions shaped by
+## earlier choices, and what has become available and why. campaign_progress_ui.gd:chapter_lines
+static func chapter_lines(game) -> Array[String]:
+	var model=game.model
+	var lines: Array[String]=[]
+	if not Model.Chapters.enabled(model): return lines
+	var brief: Dictionary=Model.Chapters.brief(model)
+	var duty: Dictionary=Model.Chapters.responsibility(model)
+	lines.append(L.f("CHAPTER RESPONSIBILITY · %s%s",[L.dynamic(str(brief.get("responsibility",""))),(" · "+L.t("replay")) if brief.get("replay",false) else ""])+"
+"+
+		(L.t("Exercised: ") if duty.met else L.t("Not yet: "))+L.dynamic(str(duty.evidence)))
+	var milestones: Array=Model.Chapters.map_milestones(model)
+	var map: Array[String]=[L.t("CAMPAIGN MAP · milestones")]
+	for line in milestones: map.append("· "+L.dynamic(line))
+	if milestones.is_empty(): map.append(L.t("No chapter completed yet."))
+	lines.append("
+".join(map))
+	var queued: String=str(model.s.business.chapters.get("replay_next",""))
+	for kind in Model.Chapters.replayable(model):
+		var title: String=Model.Chapters.chapter(model.s.business,kind)[0]
+		if kind==queued:
+			lines.append(L.f("%s opens for replay next shift. Earned results are kept.",L.t(title)))
+			continue
+		var chosen: String=kind
+		game.report_link(L.f("Replay %s next shift",L.t(title)),func():
+			game.set_status(L.dynamic(Model.Chapters.request_replay(model,chosen)))
+			show_board(game))
+	var finale: Array[String]=[L.t("FINALE CONDITIONS · shaped by earlier choices")]
+	for row in Model.Chapters.finale_conditions(model): finale.append(L.f("· %s: %s",[L.t(row.choice),L.dynamic(row.effect)]))
+	lines.append("
+".join(finale))
+	var unlocks: Array[String]=[L.t("AVAILABLE CAPABILITIES")]
+	for row in Model.Chapters.unlocks(model):
+		unlocks.append(L.f("· %s · %s · %s",[L.dynamic(row.label),L.t("available") if row.available else L.t("not yet needed"),L.dynamic(row.why)]))
+	lines.append("
+".join(unlocks))
+	return lines
+
+static func navigation_button(game, caption: String, target: Callable) -> Button:
+	return game.report_link(caption,func():
+		game.inspector_history.push(game,func(): show_board(game),game.session_panels.primary_action)
+		target.call()
+	)
+
+static func confirm_funding(game,target: String) -> void:
+	var fund=func():
+		game.business_action("fund_expansion")
+		show_board(game)
+	var details="Commit $%d now. Cash after funding: $%d. The new sector opens once the shift and commissioning requirements are met." % [FUNDING_COST,int(game.model.s.cash)-FUNDING_COST]
+	confirm(game,"Fund "+target,"Fund expansion",details,fund)
+
+static func upgrade_equipment(game, index: int) -> void:
+	var model=game.model
+	if index<0 or index>=model.s.stations.size() or model.shift_ended(): return
+	var station: Dictionary=model.s.stations[index]
+	var level: int=model.station_level(station)
+	if level>=3 or not model.station_available(station): return
+	game.running=false
+	var future: Dictionary=station.duplicate()
+	future.equipment_level=level+1
+	var example={"id":0,"stage":station.kind,"spec":0}
+	var current_time: int=model.station_processing_time(station,example)
+	var future_time: int=model.station_processing_time(future,example)
+	var details="Representative cycle: %dm to %dm. Actual cycle time depends on the batch. The machine is offline until commissioning ends." % [current_time,future_time]
+	confirm(game,model.equipment_upgrade_quote(index),"Begin upgrade",details,func():
+		if game.model!=model: return
+		game.set_status(model.upgrade_equipment(index))
+		game.refresh()
+	)
+
+static func confirm(game, title: String, confirm_text: String, message: String, apply: Callable) -> void:
+	var dialog=ConfirmationDialog.new()
+	dialog.title=title
+	dialog.ok_button_text=confirm_text
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var details=Label.new()
+	details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	details.text=message
+	body.add_child(details)
+	game.session_panels.format_work_dialog(dialog,body,details)
+	var opener: Control=game.get_viewport().gui_get_focus_owner()
+	var close=func(): game.close_work_dialog(dialog,opener)
+	dialog.canceled.connect(close)
+	dialog.close_requested.connect(close)
+	dialog.confirmed.connect(func():
+		close.call()
+		apply.call()
+	)
+	game.add_child(dialog)
+	dialog.popup_centered()

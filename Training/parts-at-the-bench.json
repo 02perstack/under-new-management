@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Parts at the Bench",
+  "cash": 6900,
+  "wip_cap": 4,
+  "stock": [12, 6, 4],
+  "site": {"width": 12, "height": 10, "receiving": [0, 5], "dispatch": [10, 5]},
+  "shipping": {
+    "staging_slots": 4,
+    "carrier_slots": 3,
+    "first_pickup": 55,
+    "pickup_interval": 35,
+    "cancelled_pickups": [90],
+    "stations": [
+      {"format": "Carton", "max_kg": 30, "max_cm": 100, "minutes": 4},
+      {"format": "Crate", "max_kg": 200, "max_cm": 250, "minutes": 9}
+    ]
+  },
+  "safety_incidents": [
+    {"station": 0, "minute": 22, "hazard": "Spill", "control_minutes": 5, "zone": [[3, 5], [4, 5]]}
+  ],
+  "stations": [
+    {"kind": 0, "x": 2, "y": 3, "name": "Small cutter", "max_workpiece": {"kg": 18, "cm": 75}, "process_minutes": 7},
+    {"kind": 0, "x": 4, "y": 2, "name": "Long-bed cutter", "max_workpiece": {"kg": 200, "cm": 230}, "process_minutes": 12},
+    {"kind": 1, "x": 6, "y": 4, "name": "Assembly bench", "max_workpiece": {"kg": 200, "cm": 230}},
+    {"kind": 2, "x": 8, "y": 3, "name": "Inspection and test", "max_workpiece": {"kg": 200, "cm": 230}}
+  ],
+  "orders": [
+    {
+      "name": "Drive cabinet",
+      "material": 2,
+      "units": 2,
+      "price": 2850,
+      "due": 170,
+      "route": [1, 2],
+      "package": {"format": "Crate", "kg": 115, "cm": 183, "slots": 2},
+      "workpiece": {"kg": 95, "cm": 156},
+      "components": [
+        {"name": "Long enclosure", "material": 0, "units": 4, "route": [0, 2], "workpiece": {"kg": 62, "cm": 150}},
+        {"name": "Control harness", "material": 1, "units": 2, "route": [1, 2], "workpiece": {"kg": 8, "cm": 45}}
+      ]
+    },
+    {"name": "Guard plates", "material": 0, "units": 3, "price": 1030, "due": 95, "route": [0, 2], "workpiece": {"kg": 12, "cm": 50}, "package": {"format": "Carton", "kg": 15, "cm": 62, "slots": 1}}
+  ]
+}

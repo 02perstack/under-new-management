@@ -1,0 +1,79 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.shell.open_new_game()
+	game.shell.open_campaign()
+	assert(game.shell.screen=="campaign")
+	var menu: VBoxContainer=game.shell.menu_box
+	var buttons: HBoxContainer=menu.get_child(1)
+	buttons.get_child(3).pressed.emit()
+	assert(menu.get_node("Brief").text.contains("minute 190"))
+	assert(not menu.get_node("Difficulty").visible)
+	assert(menu.get_node("District").selected_site==3)
+	menu.get_node("Launch").pressed.emit()
+	assert(game.model.s.workplace.name=="The Rush Order")
+	assert(game.ghost.s==game.model.s)
+	var progress_path: String=game.shell.CAMPAIGN_PROGRESS_PATH
+	var existed=FileAccess.file_exists(progress_path)
+	var original=FileAccess.get_file_as_bytes(progress_path) if existed else PackedByteArray()
+	game.shell.campaign_progress.clear()
+	game.shell.record_rush_result(false,false)
+	var incomplete: String=game.shell.rush_progress_text()
+	game.shell.record_rush_result(true,false)
+	var completed: String=game.shell.rush_progress_text()
+	game.shell.record_rush_result(true,true)
+	game.shell.record_rush_result(true,false)
+	var reloaded=ConfigFile.new()
+	var result=reloaded.load(progress_path)
+	if existed:
+		var restore=FileAccess.open(progress_path,FileAccess.WRITE)
+		restore.store_buffer(original)
+		restore.close()
+	else:
+		DirAccess.remove_absolute(progress_path)
+	assert(incomplete.begins_with("Main goal:"))
+	assert(completed.begins_with("Completed"))
+	assert(result==OK and reloaded.get_value("rush_order","mastery",false),"Best mastery survives replay and reload.")
+	assert(game.shell.session_open and not game.shell.is_open())
+	game.shell.open_title()
+	game.shell.open_new_game()
+	game.shell.open_campaign()
+	assert(game.shell.campaign_selection==3)
+	assert(menu.get_node("Brief").text.contains("Mastered"))
+	game.shell.close_menu()
+	assert(game.shell.screen=="new")
+	game.shell.open_campaign()
+	menu.get_child(1).get_child(2).pressed.emit()
+	assert(menu.get_node("Difficulty").visible)
+	menu.get_node("Launch").pressed.emit()
+	assert(game.model.s.business.origin==2)
+	assert(game.shell.session_open and not game.shell.is_open())
+	var business: Dictionary=game.model.s.business
+	assert(business.has("chapters"))
+	business.erase("chapters") # Exercise the legacy contract ending as well.
+	business.sector=2
+	game.model.s.minute=game.model.shift_start()+game.Model.SHIFT_LENGTH
+	for index in game.model.delivery_target():
+		var job: Dictionary=game.model.s.jobs[index]
+		job.status="Delivered"
+		job.finished=job.due
+	game.model.s.completed=game.model.delivery_target()
+	game.ghost=game.model.copy_model()
+	game.show_report()
+	assert(game.report_text.text.contains("DISTRICT CONTRACT FULFILLED"))
+	assert(game.report_text.text.contains("Industrial equipment"))
+	assert(game.report_links.get_child(1).text=="Continue to next shift")
+
+	print("PASS: district selection, Rush Order briefing and launch, Back, and campaign origin launch.")
+	quit()
+
+
+
+
+

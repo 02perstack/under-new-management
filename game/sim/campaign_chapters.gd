@@ -1,0 +1,359 @@
+extends RefCounted
+const CapitalPlan=preload("res://game/sim/capital_plan.gd")
+
+const SECTORS=["fabrication","electrical","industrial"]
+const FINALE="finale"
+const MASTERY_RULES=["cash_reserve","first_pass","cash_collection"]
+const CASH_RESERVES=[6500,8500,10500]
+const STAGES=[
+	[
+		["The first production cell","Commission the empty workshop and keep the first enclosure promise.","Foundry enclosure","Repeat enclosure","Put the three processes within a short walk. Decide whether a second machine earns back the cash it ties up."],
+		["A second workstream","Introduce electrical work while the original business keeps moving.","Switchboard starter kit","Spare control panel","Buy enough electrical kits to keep Assembly moving, while leaving cash for wages and service."],
+		["From cell to line","Keep a larger industrial job moving through the cell you built.","Industrial drive frame","Frame service kit","Decide whether to buy a machine, improve the handoff, or protect cash by changing how much work you release."],
+	],
+	[
+		["Protect the working line","Keep the familiar line delivering while you improve its handoffs.","Regular enclosure contract","Repeat enclosure","Compare the current route with a shorter handoff. Check which existing work the move would interrupt."],
+		["One shop, two workloads","Make room for electrical orders alongside the existing queue.","Control cabinet","Replacement control kit","Inspect the mixed queue. Choose whether to release a smaller batch of work or create more Assembly capacity."],
+		["Capacity under promise","Deliver industrial equipment without losing the secondary commitment.","Conveyor drive unit","Conveyor service kit","Protect the secondary batch's fit and delivery while the main industrial order competes for the same people."],
+	],
+	[
+		["Recover the order book","Protect a firm promise while inherited work and bills are already in motion.","Priority enclosure","Service replacement","Check what is already in progress and when each customer pays. Decide which promise brings in cash soon enough."],
+		["Rebuild customer confidence","Prove the recovered shop can deliver electrical work consistently.","Recovery control panel","Backup control kit","Choose when to commit to kits and whether a faster supplier gives you time to ship and collect this shift."],
+		["The recovered shop","Use your retained team and equipment to meet an industrial commitment.","Industrial rebuild kit","Rebuild service pack","Compare the cash tied up in expansion with the value of finishing and collecting from your existing customers."],
+	],
+]
+## Build 15A (ACC-227, PX-052): each chapter hands the player a new management responsibility.
+const RESPONSIBILITIES={
+	"fabrication":["plan","Plan capacity: compare two investments and commit one as a commissioning project."],
+	"electrical":["delegate","Delegate routine responses: set a delegation limit and hold a daily meeting that hands work to owners."],
+	"industrial":["monitor","Monitor the floor: review the daily actions you assigned and close the ones whose condition has cleared."],
+	"finale":["approve","Approve the recovery: decide the GM exceptions the daily meeting raises during the Assembly outage."],
+}
+const MAX_MILESTONES=64
+const MAX_MILESTONE_NAMES=64
+const MAX_NAME_LENGTH=80
+const FINAL_STAGE=[
+	"District recovery contract",
+	"The district needs a replacement drive while Assembly is disrupted. Keep the emergency promise and protect your regular customers.",
+	"Emergency district drive",
+	"District spare drive",
+	"Review Assembly coverage before running. Decide whether to hold upstream release, route work through another bench, or wait for recovery.",
+]
+
+static func start(model, first_order: int) -> void:
+	model.s.business.chapters={"version":1,"current":{},"best":{},"finale_ready":false,"finished":false}
+	open_shift(model,first_order)
+
+static func enabled(model) -> bool:
+	var business: Dictionary=model.s.get("business",{})
+	return business.has("chapters") and not business.get("sandbox",false) and not model.s.has("workplace")
+
+static func open_shift(model, first_order: int) -> void:
+	if not enabled(model): return
+	var business: Dictionary=model.s.business
+	var progress: Dictionary=business.chapters
+	var start_minute: int=model.shift_start()
+	for machine in model.s.stations:
+		if machine.has("outages"):
+			machine.outages=machine.outages.filter(func(interval): return interval[1]>start_minute)
+	var kind: String=SECTORS[business.sector]
+	if progress.finale_ready and not progress.finished: kind=FINALE
+	var replay: bool=false
+	if progress.get("replay_next","") in progress.best and progress.get("replay_next","") in SECTORS:
+		kind=progress.replay_next
+		replay=true
+	progress.erase("replay_next")
+	var current={"kind":kind,"shift":business.shift,"first_order":first_order,"outage_minutes":0,
+		"mastery_rule":MASTERY_RULES[business.origin]}
+	if replay: current.replay=true
+	progress.current=current
+	var definition=chapter(business,kind)
+	var primary: Dictionary=model.s.jobs[first_order]
+	var mastery: Dictionary=model.s.jobs[first_order+1]
+	primary.name=definition[2]
+	primary.due=model.shift_start()+(190 if kind==FINALE else 150+business.sector*15)
+	mastery.name=definition[3]
+	mastery.due=model.shift_start()+(205 if kind==FINALE else 180+business.sector*10)
+	if kind==FINALE:
+		apply_finale_disruption(model,current)
+	model.trace_order(primary,"Chapter commitment: %s." % definition[0])
+	model.trace_order(mastery,"Optional mastery commitment: %s." % definition[0])
+
+static func apply_finale_disruption(model, current: Dictionary) -> void:
+	var assembly=-1
+	for index in model.s.stations.size():
+		var machine: Dictionary=model.s.stations[index]
+		if machine.kind!=1 or machine.get("broken",false): continue
+		if assembly<0 or machine.worked>model.s.stations[assembly].worked:
+			assembly=index
+	if assembly<0: return
+	var best: Dictionary=model.s.business.chapters.best
+	var qualified: bool=best.get("electrical",0)==2
+	var duration: int=30 if qualified else 40
+	var station: Dictionary=model.s.stations[assembly]
+	var windows: Array=station.get("outages",[])
+	var start_at: int=model.shift_start()+25
+	windows.append([start_at,start_at+duration])
+	windows.sort_custom(func(a,b): return a[0]<b[0])
+	station.outages=windows
+	current.outage_minutes=duration
+	model.log_event("District recovery: %s scheduled offline for %dm at minute %d. %s" % [
+		model.station_name(station),duration,start_at,"Earlier electrical mastery reduced downtime." if qualified else "Prepare alternate Assembly coverage."])
+
+static func chapter(business: Dictionary, kind: String) -> Array:
+	return FINAL_STAGE if kind==FINALE else STAGES[business.origin][SECTORS.find(kind)]
+
+static func brief(model) -> Dictionary:
+	if not enabled(model): return {}
+	var business: Dictionary=model.s.business
+	var current: Dictionary=business.chapters.current
+	var definition=chapter(business,current.kind)
+	var primary: Dictionary=model.s.jobs[current.first_order]
+	var mastery: Dictionary=model.s.jobs[current.first_order+1]
+	var briefing: String=definition[1]+" "+definition[4]
+	if current.kind==FINALE and current.outage_minutes>0:
+		briefing+=" Assembly outage: shift minute 25 for %dm." % current.outage_minutes
+		if current.outage_minutes==30: briefing+=" Earlier electrical mastery shortened recovery."
+	if current.kind==FINALE:
+		for condition in finale_conditions(model).slice(1): briefing+=" "+condition.effect
+	var condition=mastery_condition(model,mastery)
+	var mastery_goal="Also deliver %s by shift minute %d." % [mastery.name,mastery.due-model.shift_start()]
+	if not condition.goal.is_empty(): mastery_goal+=" "+condition.goal
+	return {
+		"id":current.kind,"title":definition[0],"description":briefing,
+		"primary_id":primary.id,"mastery_id":mastery.id,
+		"commitment":"Deliver %s by shift minute %d, with %d orders on time." % [
+			primary.name,primary.due-model.shift_start(),model.delivery_target()],
+		"mastery":mastery_goal,
+		"best":business.chapters.best.get(current.kind,0),
+		"responsibility":RESPONSIBILITIES[current.kind][1],"replay":current.get("replay",false),
+	}
+
+static func result(model) -> Dictionary:
+	if not enabled(model): return {}
+	var current: Dictionary=model.s.business.chapters.current
+	var primary: Dictionary=model.s.jobs[current.first_order]
+	var secondary: Dictionary=model.s.jobs[current.first_order+1]
+	var fulfilled: bool=on_time(primary) and model.on_time()>=model.delivery_target() and model.s.cash>=model.s.business.get("bridge_due",0)
+	var condition=mastery_condition(model,secondary)
+	var mastered: bool=fulfilled and on_time(secondary) and condition.met
+	var duty: Dictionary=responsibility(model)
+	return {
+		"responsibility":duty.verb,"responsibility_met":duty.met,"responsibility_evidence":duty.evidence,
+		"id":current.kind,"complete":fulfilled,"mastered":mastered,"primary_id":primary.id,
+		"mastery_id":secondary.id,"primary_on_time":on_time(primary),"mastery_on_time":on_time(secondary),
+		"mastery_evidence":condition.evidence,
+		"recorded":model.s.business.chapters.best.get(current.kind,0),
+	}
+
+static func mastery_condition(model, secondary: Dictionary) -> Dictionary:
+	var business: Dictionary=model.s.business
+	match business.chapters.current.get("mastery_rule",""):
+		"cash_reserve":
+			var target: int=CASH_RESERVES[business.sector]
+			return {
+				"goal":"Close with at least $%d cash." % target,
+				"met":model.s.cash>=target,
+				"evidence":"Closing cash $%d · reserve target $%d." % [model.s.cash,target],
+			}
+		"first_pass":
+			var reworked: bool=secondary.get("reworked",false)
+			return {
+				"goal":"Keep that batch clear of fit rework.",
+				"met":not reworked,
+				"evidence":"%s %s." % [secondary.name,"required fit rework" if reworked else "has no fit rework recorded"],
+			}
+		"cash_collection":
+			var bridge: int=business.get("bridge_due",0)
+			var collected: bool=secondary.has("paid_at")
+			return {
+				"goal":"Collect its invoice before close and finish with no bridge balance.",
+				"met":collected and bridge==0,
+				"evidence":"%s invoice %s · bridge balance $%d." % [
+					secondary.name,"collected" if collected else "uncollected",bridge],
+			}
+	return {"goal":"","met":true,"evidence":""}
+
+static func on_time(job: Dictionary) -> bool:
+	return job.status=="Delivered" and job.finished>=0 and job.finished<=job.due
+
+static func record_close(model) -> void:
+	if not enabled(model) or not model.shift_ended(): return
+	var outcome=result(model)
+	if not outcome.complete: return
+	var progress: Dictionary=model.s.business.chapters
+	progress.best[outcome.id]=maxi(progress.best.get(outcome.id,0),2 if outcome.mastered else 1)
+	record_milestone(model,outcome)
+	match outcome.id:
+		"industrial": progress.finale_ready=true
+		FINALE:
+			progress.finished=true
+			if not progress.has("finale_record"):
+				var order: Dictionary=model.s.jobs[outcome.primary_id]
+				progress.finale_record={"shift":model.s.business.shift,"delivered_at":order.finished,
+					"due":order.due,"on_time":model.on_time(),"cash":int(model.s.cash),"mastered":outcome.mastered,
+					"conditions":finale_conditions(model).map(func(condition): return condition.effect)}
+
+static func finale_summary(model) -> String:
+	if not enabled(model): return ""
+	var progress: Dictionary=model.s.business.chapters
+	if not progress.finished: return ""
+	var record: Dictionary=progress.get("finale_record",{})
+	if record.is_empty(): return "District contract fulfilled. Continue running the business."
+	var summary: String="District contract %s on shift %d. Emergency drive delivered at minute %d, due at %d. Closed with %d on-time deliveries and $%d cash. The shop remains open." % [
+		"mastered" if record.mastered else "fulfilled",record.shift,record.delivered_at,record.due,record.on_time,record.cash]
+	for line in record.get("conditions",[]): summary+=" "+str(line)
+	return summary
+
+static func goal_met(model) -> bool:
+	return enabled(model) and model.shift_ended() and model.s.business.chapters.current.kind==FINALE and result(model).complete
+
+static func valid_state(state: Dictionary) -> bool:
+	var business=state.get("business",{})
+	if not business is Dictionary: return false
+	if not business.has("chapters"): return true
+	if state.has("workplace") or business.get("sandbox",false): return false
+	if not integer(business.get("origin"),0,STAGES.size()-1): return false
+	var progress=business.chapters
+	if not progress is Dictionary or progress.get("version")!=1 or not progress.get("best") is Dictionary: return false
+	if not progress.get("finale_ready") is bool or not progress.get("finished") is bool: return false
+	if progress.has("finale_record"):
+		var record=progress.finale_record
+		if not progress.finished or not record is Dictionary or not record.get("mastered") is bool: return false
+		if not integer(record.get("shift"),1,int(business.shift)) or not integer(record.get("due"),0,int(state.minute)): return false
+		if not integer(record.get("delivered_at"),0,int(record.due)) or not integer(record.get("on_time"),1,2147483647): return false
+		if not integer(record.get("cash"),0,2147483647): return false
+	var current=progress.get("current")
+	if not current is Dictionary or current.get("shift")!=business.shift: return false
+	if not integer(business.get("sector"),0,SECTORS.size()-1): return false
+	var sector: int=int(business.sector)
+	if current.has("replay"):
+		if current.get("replay")!=true or current.get("kind") not in SECTORS or not progress.best.has(current.kind): return false
+	elif current.get("kind") not in [SECTORS[sector],FINALE]: return false
+	if progress.has("replay_next") and (progress.replay_next not in SECTORS or not progress.best.has(progress.replay_next)): return false
+	if progress.has("milestones") and not valid_milestones(progress.milestones,int(business.shift)): return false
+	if not integer(current.get("first_order"),0,state.jobs.size()-2): return false
+	if current.has("mastery_rule") and current.mastery_rule!=MASTERY_RULES[int(business.origin)]: return false
+	if current.kind==FINALE:
+		if sector!=2 or not progress.finale_ready or current.get("outage_minutes") not in [0,30,40]: return false
+	elif current.get("outage_minutes")!=0: return false
+	for kind in progress.best:
+		if (kind not in SECTORS and kind!=FINALE) or not integer(progress.best[kind],1,2): return false
+	return progress.finale_ready==progress.best.has("industrial") and progress.finished==progress.best.has(FINALE) \
+		and (not progress.finished or progress.finale_ready)
+
+static func integer(value, low: int, high: int) -> bool:
+	return (value is int or value is float) and value>=low and value<=high and value==floor(value)
+
+# ---------------------------------------------------------------- build 15A (ACC-227)
+
+## PX-052: the responsibility this chapter adds and the evidence that the player exercised it.
+static func responsibility(model) -> Dictionary:
+	var business: Dictionary=model.s.business
+	var current: Dictionary=business.chapters.current
+	var entry: Array=RESPONSIBILITIES[current.kind]
+	var actions: Array=business.get("daily_actions",[]).filter(func(action): return int(action.shift)==int(business.shift))
+	var met: bool=false
+	var evidence: String=""
+	match entry[0]:
+		"plan":
+			var projects: Array=model.s.get("capital",{}).get("projects",[])
+			met=not projects.is_empty()
+			evidence="%s planned: %s (%s)." % [projects.back().id,projects.back().capability,projects.back().option] if met else "No investment committed as a commissioning project."
+		"delegate":
+			var delegated: Array=actions.filter(func(action): return action.delegated)
+			met=business.has("delegation_limit") and not delegated.is_empty()
+			evidence="%d action(s) delegated within a $%d limit." % [delegated.size(),int(business.get("delegation_limit",0))] if met else "No routine response delegated within a set limit."
+		"monitor":
+			var reviewed: Array=business.get("daily_actions",[]).filter(func(action): return action.state!="open")
+			met=not reviewed.is_empty()
+			evidence="%d daily action(s) reviewed against the floor." % reviewed.size() if met else "No daily action reviewed."
+		"approve":
+			var decided: Array=actions.filter(func(action): return action.requires_gm)
+			met=not decided.is_empty()
+			evidence="%d GM decision(s) recorded this shift." % decided.size() if met else "No GM decision recorded this shift."
+	return {"verb":entry[0],"text":entry[1],"met":met,"evidence":evidence}
+
+## PX-053: completed chapters are kept as milestones with the crew and customers of that shift.
+static func record_milestone(model, outcome: Dictionary) -> void:
+	var business: Dictionary=model.s.business
+	var progress: Dictionary=business.chapters
+	var milestones: Array=progress.get("milestones",[])
+	if milestones.any(func(entry): return int(entry.shift)==int(business.shift)): return
+	var customers: Array=[]
+	for job in model.s.jobs:
+		if job.has("customer") and job.status=="Delivered" and int(job.finished)>model.shift_start() and str(job.customer) not in customers: customers.append(str(job.customer))
+	milestones.append({"kind":outcome.id,"shift":int(business.shift),"mastered":bool(outcome.mastered),"replay":progress.current.get("replay",false),
+		"crew":model.s.workers.filter(func(worker): return not worker.has("departed")).map(func(worker): return str(worker.name)),
+		"customers":customers,"on_time":model.on_time(),"cash":int(model.s.cash),"responsibility":str(outcome.get("responsibility",""))})
+	if milestones.size()>MAX_MILESTONES: milestones=milestones.slice(milestones.size()-MAX_MILESTONES)
+	progress.milestones=milestones
+
+static func map_milestones(model) -> Array:
+	if not enabled(model): return []
+	var lines: Array=[]
+	for entry in model.s.business.chapters.get("milestones",[]):
+		lines.append("Shift %d · %s %s%s · %d on time · $%d · crew %s%s" % [int(entry.shift),chapter(model.s.business,entry.kind)[0],
+			"mastered" if entry.mastered else "complete"," (replay)" if entry.replay else "",int(entry.on_time),int(entry.cash),", ".join(entry.crew),
+			(" · customers "+", ".join(entry.customers)) if not entry.customers.is_empty() else ""])
+	return lines
+
+## Completed chapters open for replay next shift; earned progress (best results, finale) is kept.
+static func replayable(model) -> Array:
+	if not enabled(model): return []
+	return SECTORS.filter(func(kind): return model.s.business.chapters.best.has(kind))
+
+static func request_replay(model, kind: String) -> String:
+	if kind not in replayable(model): return "Complete a chapter before replaying it."
+	model.s.business.chapters.replay_next=kind
+	return "%s opens for replay next shift. Earned results are kept." % chapter(model.s.business,kind)[0]
+
+static func valid_milestones(milestones, shift: int) -> bool:
+	if not milestones is Array or milestones.size()>MAX_MILESTONES: return false
+	for entry in milestones:
+		if not entry is Dictionary or (entry.get("kind") not in SECTORS and entry.get("kind")!=FINALE) or not integer(entry.get("shift"),1,shift): return false
+		if not entry.get("mastered") is bool or not entry.get("replay") is bool or not entry.get("crew") is Array or not entry.get("customers") is Array: return false
+		if not integer(entry.get("on_time"),0,2147483647) or not (entry.get("cash") is int or entry.get("cash") is float): return false
+		if not valid_names(entry.crew) or not valid_names(entry.customers): return false
+	return true
+
+## Build 16A (ACC-259): crew and customer entries are names; map_milestones joins them as text, so a crafted
+## save with a number, null, nested list or blank entry is rejected instead of breaking the map.
+static func valid_names(names: Array) -> bool:
+	if names.size()>MAX_MILESTONE_NAMES: return false
+	for name in names:
+		if not name is String or name.strip_edges().is_empty() or name.length()>MAX_NAME_LENGTH: return false
+	return true
+
+## PX-054: earlier quality (mastery), staffing, project and customer choices shape the finale
+## briefing and are kept in its record. The first row repeats the existing outage condition.
+static func finale_conditions(model) -> Array:
+	var business: Dictionary=model.s.business
+	var rows: Array=[]
+	var mastered: bool=business.chapters.best.get("electrical",0)==2
+	rows.append({"choice":"quality","effect":"Earlier electrical mastery shortens the outage to 30m." if mastered else "Without electrical mastery the outage runs 40m."})
+	var cover: Array=model.s.workers.filter(func(worker): return not worker.has("departed") and 1 in worker.skills)
+	rows.append({"choice":"staffing","effect":"%d people are qualified to cover Assembly." % cover.size() if cover.size()>=2 else "Only %d person is qualified for Assembly: route work or wait." % cover.size()})
+	var assembly: int=model.s.stations.filter(func(station): return int(station.kind)==1).size()
+	var proven: Array=model.s.get("capital",{}).get("projects",[]).filter(func(project): return project.state in ["proven","reviewed"])
+	if not proven.is_empty(): rows.append({"choice":"project","effect":"%s is proven in operation; %d Assembly machine(s) share the work." % [proven.back().id,assembly]})
+	else: rows.append({"choice":"project","effect":"No commissioned capacity project; %d Assembly machine(s)." % assembly})
+	var late: int=0
+	for record in business.get("customer_delivery",{}).values(): late+=int(record.delivered)-int(record.on_time)
+	rows.append({"choice":"customer","effect":"Customers recall %d late booked deliveries." % late if late>0 else "Booked customers have no late deliveries on record."})
+	return rows
+
+## PX-055: capabilities that become useful when a visible constraint appears, with the reason.
+static func unlocks(model) -> Array:
+	var rows: Array=[]
+	var reworked: Array=model.s.jobs.filter(func(job): return job.get("reworked",false))
+	rows.append({"id":"fixture","label":"Assembly fixture","available":not reworked.is_empty(),"constraint":"fit rework",
+		"why":"%d order(s) needed fit rework." % reworked.size() if not reworked.is_empty() else "No fit rework yet."})
+	var limit: Dictionary=CapitalPlan.constraint(model)
+	var busy: bool=float(limit.get("per_machine",0.0))>float(model.SHIFT_LENGTH)
+	rows.append({"id":"second_machine","label":"Second %s machine" % limit.get("stage",""),"available":busy,"constraint":"capacity",
+		"why":"%s carries %dm of committed work on %d machine(s), more than a shift." % [limit.get("stage",""),int(limit.get("committed",0)),int(limit.get("machines",0))] if busy else "No stage carries more than a shift of work."})
+	var starved: Array=model.s.jobs.filter(func(job): return job.status=="Waiting" and model.s.has("supply") and not model.material_shortage(job).is_empty())
+	rows.append({"id":"purchasing_authority","label":"Purchasing authority","available":not starved.is_empty(),"constraint":"material",
+		"why":"Order %02d waits for material." % (int(starved[0].id)+1) if not starved.is_empty() else "No order waits for material."})
+	return rows

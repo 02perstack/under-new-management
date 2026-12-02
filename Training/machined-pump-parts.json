@@ -1,0 +1,158 @@
+{
+ "version": 1,
+ "name": "Machined Pump Parts",
+ "cash": 7500,
+ "wip_cap": 4,
+ "stock": [
+  16,
+  0,
+  24
+ ],
+ "site": {
+  "width": 14,
+  "height": 10,
+  "receiving": [
+   0,
+   5
+  ],
+  "dispatch": [
+   13,
+   5
+  ],
+  "tile_cm": 200
+ },
+ "stations": [
+  {
+   "kind": 0,
+   "x": 2,
+   "y": 3,
+   "name": "Cold saw",
+   "process_minutes": 6
+  },
+  {
+   "kind": 4,
+   "x": 5,
+   "y": 3,
+   "name": "Vertical CNC mill",
+   "footprint": [
+    2,
+    1
+   ],
+   "process_minutes": 16
+  },
+  {
+   "kind": 1,
+   "x": 9,
+   "y": 3,
+   "name": "Torque-tool station"
+  },
+  {
+   "kind": 2,
+   "x": 11,
+   "y": 6,
+   "name": "Gauge bench"
+  }
+ ],
+ "workers": [
+  {
+   "name": "Gus",
+   "x": 1,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Hana",
+   "x": 2,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "Ivo",
+   "x": 3,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    2,
+    0
+   ]
+  },
+  {
+   "name": "Jun",
+   "x": 4,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    0,
+    1,
+    2
+   ]
+  }
+ ],
+ "orders": [
+  {
+   "name": "Impeller hub",
+   "material": 2,
+   "units": 2,
+   "route": [
+    0,
+    4,
+    1,
+    2
+   ],
+   "due": 125,
+   "price": 1500
+  },
+  {
+   "name": "Pump shaft",
+   "material": 2,
+   "units": 2,
+   "route": [
+    0,
+    4,
+    1,
+    2
+   ],
+   "due": 160,
+   "price": 1500
+  },
+  {
+   "name": "Bearing housing",
+   "material": 2,
+   "units": 2,
+   "route": [
+    0,
+    4,
+    1,
+    2
+   ],
+   "due": 192,
+   "price": 1500
+  },
+  {
+   "name": "Coupling flange",
+   "material": 2,
+   "units": 2,
+   "route": [
+    0,
+    4,
+    1,
+    2
+   ],
+   "due": 215,
+   "price": 1500
+  }
+ ],
+ "input_sources": {
+  "stations": "assumption",
+  "orders": "assumption",
+  "workers": "assumption"
+ }
+}

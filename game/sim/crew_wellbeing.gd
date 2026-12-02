@@ -1,0 +1,502 @@
+extends RefCounted
+const Vehicles=preload("res://game/sim/vehicles.gd")
+const RoomAbilities=preload("res://game/sim/room_abilities.gd")
+const CrewLife=preload("res://game/sim/crew_life.gd")
+const People=preload("res://game/sim/people.gd")
+## Living crew model: fatigue, ambitions, morale, working rapport, notice and retention.
+## Requirements: HC-04, PX-048, PX-049, MF-037 (fatigue/retention), with customer memory for PX-058.
+## All values are integers so saves, Ghost copies and replays stay deterministic.
+
+const FATIGUE_MAX=1000          # tenths of a percent
+const FATIGUE_WORK=3            # per minute carrying or processing
+const FATIGUE_TRAINING=1
+const FATIGUE_IDLE_RECOVERY=2
+const FATIGUE_BREAK_RECOVERY=15
+const FATIGUE_OFF_SHIFT_RECOVERY=10
+const OVERNIGHT_RECOVERY=450
+const TIRED=600
+const EXHAUSTED=800
+const MORALE_START=65
+const NOTICE_MORALE=[20,30,35]        # by difficulty: Supported, Standard, Hard
+const UNSUPPORTED_PENALTY=[2,3,4]     # morale per shift an ambition goes unsupported
+const SELF_BREAK=12
+const NOTICE_SHIFTS=2
+const RECOVERY_BREAK=20
+const RAPPORT_MAX=10
+const RAPPORT_FAMILIAR=4
+const AMBITIONS={
+	"Mara":"mentor","Avery":"mentor",
+	"Jules":"process:1","Dani":"process:2",
+	"Sam":"broaden","Ren":"priorities",
+	"Kit":"steady","Noor":"broaden","Tomas":"process:1","Lena":"mentor"
+}
+
+static func enabled(model) -> bool:
+	return model.s.has("business") and not model.s.has("workplace")
+
+static func ensure(model) -> void:
+	if not enabled(model): return
+	for worker in model.s.workers:
+		if not worker.has("wellbeing"):
+			worker.wellbeing=default_record(worker.name)
+	if not model.s.has("crew_rapport"): model.s.crew_rapport={}
+
+static func default_record(name: String) -> Dictionary:
+	return {"fatigue":0,"morale":MORALE_START,"ambition":AMBITIONS.get(name,"steady"),"served":false,"unserved_shifts":0}
+
+static func departed(worker: Dictionary) -> bool:
+	return worker.has("departed")
+
+static func active_count(workers: Array) -> int:
+	return workers.filter(func(worker): return not departed(worker)).size()
+
+static func ambition_text(model, ambition: String) -> String:
+	if ambition=="mentor": return "wants to mentor a colleague"
+	if ambition=="broaden": return "wants to learn another process"
+	if ambition=="priorities": return "wants a clear crew plan or lead role"
+	if ambition.begins_with("process:"):
+		var kind: int=int(ambition.split(":")[1])
+		if kind>=0 and kind<model.TYPES.size(): return "wants more %s work" % model.TYPES[kind]
+	return "is content with steady work"
+
+static func fatigue_label(fatigue: int) -> String:
+	if fatigue>=EXHAUSTED: return "Exhausted"
+	if fatigue>=TIRED: return "Tired"
+	if fatigue>=300: return "Working steadily"
+	return "Fresh"
+
+static func fatigue_penalty_percent(fatigue: int) -> int:
+	if fatigue>=EXHAUSTED: return 30
+	if fatigue>=TIRED: return 15
+	return 0
+
+const VEHICLE_DUTY="Vehicle duty"   # vehicles.gd DUTY
+const FATIGUE_POWERED_DRIVING=1      # seated or stand-on powered units
+
+## Driving is work: walking a manual pallet jack or hand cart tires like carrying; riding a powered
+## unit tires like training. Before build 8 a driver counted as idle and recovered while driving.
+static func driving_fatigue(model, index: int) -> int:
+	for unit in model.s.get("fleet",{}).get("units",[]):
+		if int(unit.get("operator",-1))==index:
+			var entry: Dictionary=Vehicles.row(str(unit.type))
+			return FATIGUE_POWERED_DRIVING if Vehicles.powered(entry) else FATIGUE_WORK
+	return FATIGUE_WORK
+
+## Called once per simulated minute before workers act.
+static func advance(model) -> void:
+	if not enabled(model): return
+	ensure(model)
+	var s: Dictionary=model.s
+	for index in s.workers.size():
+		var worker: Dictionary=s.workers[index]
+		if departed(worker): continue
+		var state: Dictionary=worker.wellbeing
+		var delta: int=0
+		if worker.get("break_until",0)>s.minute or model.calendar_break_active(worker):
+			delta=-RoomAbilities.break_recovery(model,worker,FATIGUE_BREAK_RECOVERY)
+		elif not model.within_worker_calendar(worker):
+			delta=-FATIGUE_OFF_SHIFT_RECOVERY
+		elif worker.job>=0 and worker.task in ["To pickup","Carrying","Processing","Resuming"]:
+			delta=FATIGUE_WORK
+		elif worker.task==VEHICLE_DUTY:
+			delta=driving_fatigue(model,index)
+		elif worker.training>0:
+			delta=FATIGUE_TRAINING
+		else:
+			delta=-FATIGUE_IDLE_RECOVERY
+		var before: int=state.fatigue
+		state.fatigue=clampi(before+delta,0,FATIGUE_MAX)
+		if state.fatigue>=EXHAUSTED and worker.job<0 and worker.training==0 and worker.task=="Available" \
+				and worker.get("break_until",0)<=s.minute and model.within_worker_calendar(worker) and not model.shift_ended():
+			worker.break_until=s.minute+SELF_BREAK
+			model.log_event("%s took a %dm recovery break after a long stretch of work." % [worker.name,SELF_BREAK])
+		if before<TIRED and state.fatigue>=TIRED:
+			model.log_event("%s is tired. New batches will take 15%% longer until they rest." % worker.name)
+		elif before<EXHAUSTED and state.fatigue>=EXHAUSTED:
+			model.log_event("%s is exhausted. New batches will take 30%% longer." % worker.name)
+		var ambition: String=state.ambition
+		if ambition=="mentor" and worker.task=="Mentoring": state.served=true
+		elif ambition=="broaden" and worker.task=="Training": state.served=true
+		elif ambition.begins_with("process:") and worker.task=="Processing" and worker.station>=0 \
+				and int(s.stations[worker.station].kind)==int(ambition.split(":")[1]): state.served=true
+		if state.has("leaving") and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
+			depart(model,index)
+
+## Extra processing minutes caused by fatigue, minus a familiar-handover saving. Traced on the order.
+static func processing_adjustment(model, index: int, job: Dictionary) -> int:
+	if not enabled(model): return 0
+	ensure(model)
+	var worker: Dictionary=model.s.workers[index]
+	var minutes: int=0
+	var base: int=int(worker.remaining)
+	var penalty: int=fatigue_penalty_percent(int(worker.wellbeing.fatigue))
+	if penalty>0:
+		var added: int=maxi(1,ceili(base*penalty/100.0))
+		minutes+=added
+		model.trace_order(job,"%s is %s (fatigue %d%%): +%dm processing." % [worker.name,fatigue_label(worker.wellbeing.fatigue).to_lower(),worker.wellbeing.fatigue/10,added])
+	var previous: int=int(job.get("last_operator",-1))
+	if previous>=0 and previous!=index and previous<model.s.workers.size() and rapport(model,previous,index)>=RAPPORT_FAMILIAR and base>1:
+		minutes-=1
+		model.trace_order(job,"Familiar handover from %s (rapport %d): -1m processing." % [model.s.workers[previous].name,rapport(model,previous,index)])
+	return minutes
+
+static func pair_key(a: int, b: int) -> String:
+	return "%d:%d" % [mini(a,b),maxi(a,b)]
+
+static func rapport(model, a: int, b: int) -> int:
+	return int(model.s.get("crew_rapport",{}).get(pair_key(a,b),0))
+
+## Called when a worker completes an operation. Consecutive operators build working rapport.
+static func record_operation(model, index: int, job: Dictionary) -> void:
+	if not enabled(model): return
+	ensure(model)
+	var previous: int=int(job.get("last_operator",-1))
+	if previous>=0 and previous!=index and previous<model.s.workers.size():
+		var key: String=pair_key(previous,index)
+		var value: int=mini(RAPPORT_MAX,int(model.s.crew_rapport.get(key,0))+1)
+		model.s.crew_rapport[key]=value
+		if value==RAPPORT_FAMILIAR:
+			model.log_event("%s and %s now hand work over smoothly." % [model.s.workers[previous].name,model.s.workers[index].name])
+	job.last_operator=index
+
+static func ambition_served_at_close(model, index: int) -> bool:
+	var worker: Dictionary=model.s.workers[index]
+	var state: Dictionary=worker.wellbeing
+	if state.served: return true
+	match state.ambition:
+		"steady": return true
+		"priorities":
+			return model.s.get("crew_plan",model.empty_crew_plan()).any(func(value): return int(value)>=0) or int(model.s.business.get("lead",-1))==index
+		"broaden", "mentor":
+			var goals: Array=worker.get("development_goals",[])
+			return not goals.is_empty() and int(goals.back().get("reviewed_at",-1))>=model.shift_start()
+	return false
+
+static func strongest_rapport(model, index: int) -> int:
+	var best: int=0
+	for other in model.s.workers.size():
+		if other!=index: best=maxi(best,rapport(model,index,other))
+	return best
+
+## Shift close review: morale changes, notices, kept/broken retention commitments.
+static func close_shift(model) -> void:
+	if not enabled(model): return
+	ensure(model)
+	var s: Dictionary=model.s
+	var shift: int=int(s.business.get("shift",1))
+	var difficulty: int=clampi(int(s.business.get("difficulty",1)),0,2)
+	for index in s.workers.size():
+		var worker: Dictionary=s.workers[index]
+		if departed(worker): continue
+		var state: Dictionary=worker.wellbeing
+		var reasons: Array[String]=[]
+		var change: int=0
+		var served: bool=ambition_served_at_close(model,index)
+		if state.ambition!="steady":
+			if served:
+				change+=6
+				state.unserved_shifts=0
+				reasons.append("ambition supported")
+			else:
+				state.unserved_shifts=int(state.unserved_shifts)+1
+				change-=UNSUPPORTED_PENALTY[difficulty]+(1 if int(state.unserved_shifts)>=4 else 0)
+				reasons.append("%s, not supported" % ambition_text(model,state.ambition))
+		if state.fatigue>=700:
+			change-=6
+			reasons.append("finished exhausted")
+		elif state.fatigue>=500:
+			change-=2
+			reasons.append("long shift")
+		else:
+			change+=1
+		change+=CrewLife.close_shift(model,index,reasons)
+		change+=close_requests(model,worker,reasons)
+		if strongest_rapport(model,index)>=RAPPORT_FAMILIAR:
+			change+=2
+			reasons.append("works well with the team")
+		state.morale=clampi(int(state.morale)+change,0,100)
+		state.last_review={"shift":shift,"change":change,"reasons":reasons}
+		state.served=false
+		if state.has("notice"):
+			var notice: Dictionary=state.notice
+			if notice.has("commitment") and int(notice.committed_shift)==shift:
+				var kept: bool=served if notice.commitment=="ambition" else state.fatigue<500
+				notice.commitment_kept=kept
+				if kept:
+					state.morale=clampi(state.morale+8,0,100)
+					state.erase("notice")
+					model.log_event("%s withdrew their notice. The commitment was kept." % worker.name)
+				else:
+					state.morale=clampi(state.morale-10,0,100)
+					model.log_event("%s: the retention commitment was not kept. They will leave at shift %d." % [worker.name,notice.leave_shift])
+		elif state.morale<=NOTICE_MORALE[difficulty]:
+			var cause: String=reasons[0] if not reasons.is_empty() else "low morale"
+			for reason in reasons:
+				if reason!="ambition supported" and reason!="works well with the team":
+					cause=reason
+					break
+			state.notice={"given_shift":shift,"leave_shift":shift+NOTICE_SHIFTS,"cause":cause}
+			model.log_event("%s handed in notice (%s). Talk to them before shift %d." % [worker.name,cause,shift+NOTICE_SHIFTS])
+
+## New shift: overnight recovery and departures that are now due.
+static func open_shift(model) -> void:
+	RoomAbilities.open_shift(model)
+	if not enabled(model): return
+	ensure(model)
+	var shift: int=int(model.s.business.get("shift",1))
+	for index in model.s.workers.size():
+		var worker: Dictionary=model.s.workers[index]
+		if departed(worker): continue
+		var state: Dictionary=worker.wellbeing
+		state.fatigue=maxi(0,int(state.fatigue)-OVERNIGHT_RECOVERY)
+		if state.has("notice") and shift>=int(state.notice.leave_shift):
+			state.leaving=true
+			if worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
+				depart(model,index)
+			else:
+				model.log_event("%s will leave after finishing their current assignment." % worker.name)
+	People.open_shift_overtime(model)
+	raise_requests(model)
+
+static func depart(model, index: int) -> void:
+	var s: Dictionary=model.s
+	var worker: Dictionary=s.workers[index]
+	worker.wellbeing.erase("leaving")
+	worker.departed={"minute":s.minute,"shift":int(s.business.get("shift",1)),"cause":str(worker.wellbeing.get("notice",{}).get("cause","left the company"))}
+	worker.task="Left the company"
+	worker.path=[]
+	if int(s.business.get("lead",-1))==index: s.business.lead=-1
+	if int(s.business.get("purchasing_backup",-1))==index: s.business.purchasing_backup=-1
+	if s.has("crew_plan"):
+		for kind in s.crew_plan.size():
+			if int(s.crew_plan[kind])==index: s.crew_plan[kind]=-1
+	model.log_event("%s has left the company (%s). Their assignments are released." % [worker.name,worker.departed.cause])
+
+## Owner conversation with a worker under notice. commitment: "rest" or "ambition".
+static func retention_talk(model, index: int, commitment: String) -> String:
+	if not enabled(model) or index<0 or index>=model.s.workers.size(): return "Choose a worker."
+	ensure(model)
+	if model.shift_ended(): return "Hold the conversation during an open shift."
+	var worker: Dictionary=model.s.workers[index]
+	var state: Dictionary=worker.wellbeing
+	if departed(worker) or not state.has("notice"): return "%s has not handed in notice." % worker.name
+	var notice: Dictionary=state.notice
+	if notice.has("commitment"): return "You already agreed a commitment with %s." % worker.name
+	if commitment not in ["rest","ambition"]: return "Choose a commitment."
+	var shift: int=int(model.s.business.get("shift",1))
+	notice.commitment=commitment
+	notice.committed_shift=shift
+	state.morale=clampi(int(state.morale)+10,0,100)
+	var message: String
+	if commitment=="rest":
+		if worker.job<0 and worker.training==0 and model.within_worker_calendar(worker):
+			worker.break_until=model.s.minute+RECOVERY_BREAK
+		message="Agreed a lighter load with %s: finish this shift below 50%% fatigue to keep them." % worker.name
+	else:
+		message="Committed to %s's ambition (%s) before this shift closes." % [worker.name,ambition_text(model,state.ambition)]
+	model.log_event(message)
+	return message
+
+static func summary(model, worker: Dictionary) -> String:
+	if not enabled(model) or not worker.has("wellbeing"): return ""
+	if departed(worker): return "Left at shift %d · %s" % [worker.departed.shift,worker.departed.cause]
+	var state: Dictionary=worker.wellbeing
+	var lines: Array[String]=["Fatigue %d%% · %s%s" % [state.fatigue/10,fatigue_label(state.fatigue),
+		" · batches +%d%%" % fatigue_penalty_percent(state.fatigue) if fatigue_penalty_percent(state.fatigue)>0 else ""],
+		"Morale %d/100 · %s" % [state.morale,ambition_text(model,state.ambition)]]
+	if state.has("last_review"):
+		var review: Dictionary=state.last_review
+		lines.append("Last shift review %+d: %s" % [review.change,", ".join(review.reasons) if not review.reasons.is_empty() else "no change drivers"])
+	var partners: Array[String]=[]
+	var index: int=model.s.workers.find(worker)
+	for other in model.s.workers.size():
+		if other!=index and rapport(model,index,other)>0:
+			partners.append("%s %d" % [model.s.workers[other].name,rapport(model,index,other)])
+	if not partners.is_empty(): lines.append("Working rapport: "+", ".join(partners))
+	var open_request: Dictionary=state.get("request",{})
+	if not open_request.is_empty() and int(open_request.shift)==int(model.s.business.get("shift",1)):
+		lines.append("Request: %dm–%dm away for %s · %s" % [int(open_request.start),int(open_request.end),open_request.text,open_request.status])
+	if state.has("notice"):
+		var notice: Dictionary=state.notice
+		lines.append("NOTICE · leaves at shift %d · %s%s" % [notice.leave_shift,notice.cause,
+			" · commitment: "+("lighter load" if notice.commitment=="rest" else "support ambition") if notice.has("commitment") else ""])
+	return "\n".join(lines)
+
+static func badge(model, worker: Dictionary) -> String:
+	if not enabled(model) or not worker.has("wellbeing"): return ""
+	if departed(worker): return " · Left"
+	var parts: Array[String]=[]
+	var fatigue: int=worker.wellbeing.fatigue
+	if fatigue>=TIRED: parts.append("%s %d%%" % [fatigue_label(fatigue),fatigue/10])
+	if worker.wellbeing.has("notice"): parts.append("Notice")
+	return "" if parts.is_empty() else " · "+" · ".join(parts)
+
+## Floor-walk observations linked to current operating choices (PX-049).
+static func observations(model) -> Array[String]:
+	var notes: Array[String]=[]
+	if not enabled(model): return notes
+	ensure(model)
+	for worker in model.s.workers:
+		if departed(worker): continue
+		var state: Dictionary=worker.wellbeing
+		var request: Dictionary=state.get("request",{})
+		if not request.is_empty() and request.status=="pending":
+			notes.append("%s: could I have %dm–%dm away for %s?" % [worker.name,int(request.start),int(request.end),request.text])
+		if state.has("notice"):
+			notes.append("%s: I've handed in my notice — %s. Can we talk before shift %d?" % [worker.name,state.notice.cause,state.notice.leave_shift])
+		elif state.fatigue>=TIRED:
+			notes.append("%s: I've been on my feet all shift (fatigue %d%%). My batches are running %d%% slower — a break would help." % [worker.name,state.fatigue/10,fatigue_penalty_percent(state.fatigue)])
+		elif state.morale<50 and state.ambition!="steady" and not state.served:
+			notes.append("%s: I %s, and nothing has moved on that yet this shift (morale %d/100)." % [worker.name,ambition_text(model,state.ambition).replace("wants","want"),state.morale])
+	return notes
+
+const PROCESS_COUNT=8   # must equal simulation.gd TYPES.size(); asserted by crew_wellbeing_tests.gd
+const MAX_COUNTER=1000000
+
+static func valid_ambition(value) -> bool:
+	if not value is String: return false
+	if value in ["mentor","broaden","priorities","steady"]: return true
+	if not value.begins_with("process:"): return false
+	var kind: String=value.trim_prefix("process:")
+	return kind.is_valid_int() and int(kind)>=0 and int(kind)<PROCESS_COUNT
+
+static func valid_customer_delivery(state: Dictionary) -> bool:
+	if not state.has("business"): return true
+	var records=state.business.get("customer_delivery",{})
+	if not records is Dictionary: return false
+	for customer in records:
+		var record=records[customer]
+		if not customer is String or customer.is_empty() or customer.length()>80 or not record is Dictionary: return false
+		if not integer(record.get("delivered"),0,MAX_COUNTER) or not integer(record.get("on_time"),0,int(record.get("delivered",0))): return false
+		if not integer(record.get("revised",0),0,MAX_COUNTER): return false
+		for field in record:
+			if field not in ["delivered","on_time","revised"]: return false
+	return true
+
+static func valid(state: Dictionary) -> bool:
+	var count: int=state.workers.size()
+	if not valid_customer_delivery(state): return false
+	for worker in state.workers:
+		if worker.has("wellbeing"):
+			var record=worker.wellbeing
+			if not record is Dictionary: return false
+			if not integer(record.get("fatigue"),0,FATIGUE_MAX) or not integer(record.get("morale"),0,100): return false
+			if not valid_ambition(record.get("ambition")) or not record.get("served") is bool or not integer(record.get("unserved_shifts",0),0,1000000): return false
+			if record.has("leaving") and not record.leaving is bool: return false
+			if record.has("last_review"):
+				var review=record.last_review
+				if not review is Dictionary or not integer(review.get("shift"),1,MAX_COUNTER) or not integer(review.get("change"),-100,100) or not review.get("reasons") is Array: return false
+				for reason in review.reasons:
+					if not reason is String: return false
+			if record.has("request"):
+				var request=record.request
+				if request is Dictionary and request.has("answered_at") and not integer(request.answered_at,0,int(state.minute)): return false
+				if not request is Dictionary or not request.get("text") is String or request.get("status") not in ["pending","approved","declined","ignored"]: return false
+				if not integer(request.get("shift"),1,1000000) or not integer(request.get("start"),0,2147483647) or not integer(request.get("end"),int(request.get("start",0))+1,2147483647): return false
+			if record.has("notice"):
+				var notice=record.notice
+				if not notice is Dictionary or not integer(notice.get("given_shift"),1,1000000) or not integer(notice.get("leave_shift"),1,1000000) or not notice.get("cause") is String: return false
+				if notice.has("commitment") and (notice.commitment not in ["rest","ambition"] or not integer(notice.get("committed_shift"),1,1000000)): return false
+		if worker.has("personal_leave"):
+			var leave=worker.personal_leave
+			if not leave is Array: return false
+			for interval in leave:
+				if not interval is Array or interval.size()!=2 or not integer(interval[0],0,2147483647) or not integer(interval[1],int(interval[0])+1,2147483647): return false
+		if worker.has("departed"):
+			var gone=worker.departed
+			if not gone is Dictionary or not integer(gone.get("minute"),0,int(state.minute)) or not integer(gone.get("shift"),1,MAX_COUNTER) or not gone.get("cause") is String: return false
+			if int(worker.get("job",-1))>=0: return false
+	var rapport_records=state.get("crew_rapport",{})
+	if not rapport_records is Dictionary: return false
+	for key in rapport_records:
+		if not key is String: return false
+		var pair: PackedStringArray=key.split(":")
+		if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int(): return false
+		if int(pair[0])<0 or int(pair[0])>=int(pair[1]) or int(pair[1])>=count: return false
+		if not integer(rapport_records[key],0,RAPPORT_MAX): return false
+	for job in state.jobs:
+		if job.has("last_operator") and not integer(job.last_operator,0,count-1): return false
+	return true
+
+static func integer(value, low: int, high: int) -> bool:
+	return (value is int or (value is float and value==floor(value))) and value>=low and value<=high
+
+const PRICE_FLOOR_PERCENT=-15
+## Customer memory (PX-058): kept, renegotiated and missed promises change later quotes.
+static func customer_standing(model, customer: String) -> Dictionary:
+	var record: Dictionary=model.s.get("business",{}).get("customer_delivery",{}).get(customer,{})
+	var delivered: int=int(record.get("delivered",0))
+	var on_time: int=int(record.get("on_time",0))
+	var late: int=delivered-on_time
+	var revised: int=int(record.get("revised",0))
+	var price_percent: int=0
+	var due_change: int=0
+	var label: String="New customer"
+	if delivered>0 or revised>0:
+		# Renegotiation costs 2% per revision (at most two); the combined cut never exceeds 15%.
+		price_percent=maxi(PRICE_FLOOR_PERCENT,mini(2,on_time)*2-mini(3,late)*5-mini(2,revised)*2)
+		due_change=-10*mini(2,late)
+		if late>=2 and late>on_time: label="At risk · will only book relaxed terms"
+		elif late>0: label="Wary after %d late deliver%s" % [late,"y" if late==1 else "ies"]
+		elif on_time>=2: label="Preferred supplier"
+		else: label="Building trust"
+	return {"delivered":delivered,"on_time":on_time,"late":late,"revised":revised,
+		"price_percent":price_percent,"due_change":due_change,"label":label,"relaxed_only":late>=2 and late>on_time}
+
+## Personal requests and life events (HC-04): a named worker asks for time away; the owner's answer
+## changes coverage, wages and morale, and the reaction is reviewed at shift close.
+const LIFE_EVENTS=[
+	{"worker":"Jules","shift":2,"text":"my daughter's school play","minutes":40,"when":"end"},
+	{"worker":"Mara","shift":3,"text":"a medical appointment","minutes":45,"when":"start"},
+	{"worker":"Sam","shift":4,"text":"collecting keys for a new flat","minutes":30,"when":"end"},
+	{"worker":"Ren","shift":5,"text":"my father's hospital discharge","minutes":50,"when":"start"}
+]
+const REQUEST_APPROVED_MORALE=6
+const REQUEST_DECLINED_MORALE=-6
+const REQUEST_IGNORED_MORALE=-3
+
+static func raise_requests(model) -> void:
+	var s: Dictionary=model.s
+	var shift: int=int(s.business.get("shift",1))
+	for event in LIFE_EVENTS:
+		if int(event.shift)!=shift: continue
+		for worker in s.workers:
+			if worker.name!=event.worker or departed(worker): continue
+			var start: int=model.shift_start() if event.when=="start" else model.shift_limit()-int(event.minutes)
+			worker.wellbeing.request={"shift":shift,"text":event.text,"start":start,"end":start+int(event.minutes),"status":"pending"}
+			model.log_event("%s asked for %dm away %s for %s." % [worker.name,int(event.minutes),"at the start of the shift" if event.when=="start" else "before close",event.text])
+
+static func respond_request(model, index: int, approve: bool) -> String:
+	if not enabled(model) or index<0 or index>=model.s.workers.size(): return "Choose a worker."
+	ensure(model)
+	var worker: Dictionary=model.s.workers[index]
+	var request: Dictionary=worker.wellbeing.get("request",{})
+	if request.is_empty() or request.status!="pending": return "%s has no open request." % worker.name
+	if model.shift_ended(): return "Answer the request during an open shift."
+	if approve and int(request.end)<=model.s.minute: return "That time has already passed."
+	request.status="approved" if approve else "declined"
+	request.answered_at=model.s.minute
+	var change: int=REQUEST_APPROVED_MORALE if approve else REQUEST_DECLINED_MORALE
+	worker.wellbeing.morale=clampi(int(worker.wellbeing.morale)+change,0,100)
+	if approve:
+		var leave: Array=worker.get_or_add("personal_leave",[])
+		leave.append([maxi(int(request.start),model.s.minute),int(request.end)])
+	var message: String="Approved %s's unpaid time away (%dm–%dm). Plan cover for the gap." % [worker.name,int(request.start),int(request.end)] if approve \
+		else "Declined %s's request. They will stay for the full shift." % worker.name
+	model.log_event(message)
+	return message
+
+static func close_requests(model, worker: Dictionary, reasons: Array[String]) -> int:
+	var request: Dictionary=worker.wellbeing.get("request",{})
+	if request.is_empty() or int(request.shift)!=int(model.s.business.get("shift",1)): return 0
+	match request.status:
+		"approved":
+			reasons.append("time off for %s was approved" % request.text)
+			return 2
+		"declined":
+			reasons.append("time off for %s was declined" % request.text)
+			return -2
+		_:
+			request.status="ignored"
+			reasons.append("request about %s went unanswered" % request.text)
+			return REQUEST_IGNORED_MORALE

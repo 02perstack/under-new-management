@@ -1,0 +1,720 @@
+extends RefCounted
+
+## Floor drawing pipeline: the isometric floor, machines, crew markers, routes, queue badges,
+## overlays and the placement preview, drawn on main's canvas from main._draw().
+## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
+
+const Model = preload("res://game/sim/simulation.gd")
+const UiTheme = preload("res://game/ui/ui_theme.gd")
+const WallView = preload("res://game/ui/wall_view.gd")
+const SitePlacement = preload("res://game/sim/site_placement.gd")
+const FloorArt = preload("res://game/render/floor_art.gd")
+const FLOOR_INK = Color("e6eee9")
+const FLOOR_GOLD = Color("f7c979")
+const FLOOR_TEAL = Color("69d4bd")
+const COLORS = [Color("e6ae66"),Color("71cbb8"),Color("86abe1"),Color("e8c35a"),Color("6f9fd8"),Color("d9785a"),Color("7fbf86"),Color("8fd6cc")]
+const SECONDS_PER_TICK = 0.3
+const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
+const CrewLook = preload("res://game/render/crew_look.gd")
+const MachineArt = preload("res://game/render/machine_art.gd")
+const MotionArt = preload("res://game/render/motion_art.gd")
+const SectorArt = preload("res://game/render/sector_art.gd")
+const Practice = preload("res://game/sim/supervised_practice.gd")
+const L = preload("res://game/ui/localization.gd")
+const DockTruckArt=preload("res://game/render/dock_truck_art.gd")
+const VehicleArt=preload("res://game/render/vehicle_art.gd")
+const PlannerZones=preload("res://game/sim/planner_zones.gd")
+## Crew floor markers (ACC-020). Every marker that applies is stacked above the worker, NOTICE nearest
+## the head so it is never hidden by another state. Each line has a word and a distinct shape, the
+## 30–59% fatigue band included, and the text grows with the large-floor-text setting. The same lines
+## are given to the crew avatars as their accessible names (floor_hud.gd).
+const MARKER_SHAPES={"NOTICE":"square","STEADY":"circle","TIRED":"triangle","EXHAUSTED":"diamond"}
+const MARKER_OUTLINE=Color("342f29")
+const LABEL_INK=Color("263438")
+const WARNING_RED=Color("fa8d78")
+const NOTICE_RED=Color("c9503c")
+const PROGRESS_TRACK=Color("18272e")
+const SCREEN_DARK=Color("17313b")
+
+var main
+## Sweep (HC-32, AUD-12): wall segments depend only on the site outline, rooms and the two openings,
+## yet merging them cost about 10 ms a frame on the mature workshop. They are rebuilt only when that
+## signature changes. floor_painter.gd:wall_segments
+var wall_cache_key: int=0
+var wall_cache: Array=[]
+
+
+func _init(host) -> void:
+	main=host
+
+
+func wall_segments() -> Array:
+	var site: Dictionary=main.model.s.get("site",{})
+	var key: int=hash([main.model.site_width(),main.model.site_height(),site.get("mask",[]),site.get("rooms",[]),
+		main.model.receiving_cell(),main.model.dispatch_cell()])
+	if key!=wall_cache_key or wall_cache.is_empty():
+		wall_cache=main.wall_view.segments(main.model)
+		wall_cache_key=key
+	return wall_cache
+
+
+func floor_text_extra() -> int:
+	return 4 if main.shell!=null and bool(main.shell.settings.get_value("accessibility","floor_text",false)) else 0
+
+
+## Station name captions on the floor: zoom-scaled, plus the Larger floor text setting.
+func station_name_font_size() -> int:
+	return maxi(9,int(11*main.zoom))+floor_text_extra()
+
+
+func crew_marker_font_size() -> int:
+	return maxi(9,mini(14,int(11*main.zoom)))+floor_text_extra()
+
+
+func crew_status_marker(w: Dictionary) -> String:
+	if main.model.worker_incident_active(w): return "AWAY"
+	if main.model.window_active(w.get("personal_leave",[])): return "TIME OFF"
+	if not main.model.roster_window_active(w): return "OFF SHIFT"
+	if main.model.calendar_break_active(w): return "BREAK"
+	if w.task=="Dock duty": return "DOCK"
+	if w.task=="Inbound dock duty": return "UNLOAD"
+	if w.task=="Equipment duty": return "EQUIPMENT"
+	if w.has("aisle_wait_tile"): return "AISLE WAIT"
+	if w.training>0: return "MENTOR" if w.task=="Mentoring" else "TRAINING"
+	if w.get("break_until",0)>main.model.s.minute: return "BREAK"
+	if Practice.ready(w): return "SIGN-OFF"
+	return ""
+
+
+## Marker lines for one worker, nearest the head first: [{id, text, shape}].
+func crew_markers(w: Dictionary) -> Array[Dictionary]:
+	var lines: Array[Dictionary]=[]
+	if w.has("departed"): return lines
+	var wellbeing: Dictionary=w.get("wellbeing",{})
+	if wellbeing.has("notice"): lines.append({"id":"NOTICE","text":L.t("NOTICE"),"shape":"square"})
+	var status: String=crew_status_marker(w)
+	if not status.is_empty(): lines.append({"id":status,"text":L.t(status),"shape":"ring"})
+	var fatigue: int=int(wellbeing.get("fatigue",0))
+	if fatigue>=300:
+		var band: String="EXHAUSTED" if fatigue>=Wellbeing.EXHAUSTED else ("TIRED" if fatigue>=Wellbeing.TIRED else "STEADY")
+		lines.append({"id":band,"text":"%s %d%%" % [L.t(band),fatigue/10],"shape":MARKER_SHAPES[band]})
+	return lines
+
+
+func crew_marker_text(w: Dictionary) -> String:
+	return ", ".join(crew_markers(w).map(func(marker): return marker.text))
+
+
+func draw_marker_shape(centre: Vector2, radius: float, shape: String, colour: Color) -> void:
+	match shape:
+		"square":
+			main.draw_rect(Rect2(centre-Vector2.ONE*radius,Vector2.ONE*radius*2),colour)
+			main.draw_rect(Rect2(centre-Vector2.ONE*radius,Vector2.ONE*radius*2),MARKER_OUTLINE,false,1.0)
+		"triangle":
+			var points=PackedVector2Array([centre+Vector2(0,-radius*1.1),centre+Vector2(radius*1.1,radius*0.9),centre+Vector2(-radius*1.1,radius*0.9)])
+			main.draw_colored_polygon(points,colour)
+			points.append(points[0])
+			main.draw_polyline(points,MARKER_OUTLINE,1.0,true)
+		"diamond":
+			var points=PackedVector2Array([centre+Vector2(0,-radius*1.2),centre+Vector2(radius*1.2,0),centre+Vector2(0,radius*1.2),centre+Vector2(-radius*1.2,0)])
+			main.draw_colored_polygon(points,colour)
+			points.append(points[0])
+			main.draw_polyline(points,MARKER_OUTLINE,1.0,true)
+		"circle":
+			main.draw_circle(centre,radius,colour)
+			main.draw_arc(centre,radius,0,TAU,14,MARKER_OUTLINE,1.0,true)
+		_:
+			main.draw_arc(centre,radius,0,TAU,14,MARKER_OUTLINE,1.5,true)
+
+
+func draw_crew_markers(font: Font, p: Vector2, index: int) -> void:
+	var w: Dictionary=main.model.s.workers[index]
+	var lines: Array[Dictionary]=crew_markers(w)
+	var size: int=crew_marker_font_size()
+	var colours: Dictionary={"NOTICE":NOTICE_RED,"STEADY":Color("7f9a6b"),"TIRED":Color("d99a2b"),"EXHAUSTED":NOTICE_RED}
+	var origin: Vector2=p+Vector2(-21,-51)*main.zoom
+	var step: float=size+5.0
+	var drawn: Array=[]
+	for row in lines.size():
+		var marker: Dictionary=lines[row]
+		var baseline: Vector2=origin-Vector2(0,step*row)
+		var width: float=font.get_string_size(marker.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+		var plate=Rect2(baseline+Vector2(-3,-size-1),Vector2(width+size+8,size+5))
+		main.draw_rect(plate,Color(1,0.98,0.94,0.82))
+		draw_marker_shape(baseline+Vector2(size*0.4,-size*0.35),size*0.32,marker.shape,colours.get(marker.id,Color("d8d2c4")))
+		main.draw_string(font,baseline+Vector2(size*0.9,0),marker.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,MARKER_OUTLINE)
+		drawn.append({"id":marker.id,"text":marker.text,"rect":plate})
+	main.crew_marker_cache[index]={"size":size,"lines":drawn}
+	var fatigue: int=int(w.get("wellbeing",{}).get("fatigue",0))
+	if fatigue>=300:
+		var bar=Rect2(p+Vector2(-14,22)*main.zoom,Vector2(28,3)*main.zoom+Vector2(0,floor_text_extra()*0.5))
+		main.draw_rect(bar,PROGRESS_TRACK)
+		main.draw_rect(Rect2(bar.position,Vector2(bar.size.x*fatigue/Wellbeing.FATIGUE_MAX,bar.size.y)),colours["EXHAUSTED" if fatigue>=Wellbeing.EXHAUSTED else ("TIRED" if fatigue>=Wellbeing.TIRED else "STEADY")])
+		for threshold in [300,Wellbeing.TIRED,Wellbeing.EXHAUSTED]:
+			var x: float=bar.position.x+bar.size.x*threshold/Wellbeing.FATIGUE_MAX
+			main.draw_line(Vector2(x,bar.position.y-1),Vector2(x,bar.end.y+1),UiTheme.CREAM,1.0)
+
+
+func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT, canvas: CanvasItem=null) -> void:
+	if canvas==null: canvas=main
+	var pts=PackedVector2Array([p+Vector2(0,-15.5)*main.zoom,p+Vector2(31,0)*main.zoom,p+Vector2(0,15.5)*main.zoom,p+Vector2(-31,0)*main.zoom])
+	canvas.draw_colored_polygon(pts,color)
+	if outline.a>0:
+		pts.append(pts[0])
+		canvas.draw_polyline(pts,outline,1.0,true)
+
+
+func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void:
+	var sx=25*main.zoom*scale_value
+	var sy=12.5*main.zoom*scale_value
+	var h=height*main.zoom
+	var top=PackedVector2Array([p+Vector2(0,-sy-h),p+Vector2(sx,-h),p+Vector2(0,sy-h),p+Vector2(-sx,-h)])
+	main.draw_colored_polygon(PackedVector2Array([p+Vector2(-sx,-h),p+Vector2(0,sy-h),p+Vector2(0,sy),p+Vector2(-sx,0)]),color.darkened(0.35))
+	main.draw_colored_polygon(PackedVector2Array([p+Vector2(sx,-h),p+Vector2(0,sy-h),p+Vector2(0,sy),p+Vector2(sx,0)]),color.darkened(0.18))
+	main.draw_colored_polygon(top,color)
+
+
+## The still part of the floor, drawn on the backdrop layer (floor_backdrop.gd) behind everything below.
+func draw_backdrop(canvas: CanvasItem) -> void:
+	canvas.draw_rect(Rect2(Vector2.ZERO,main.size),UiTheme.GROUND)
+	main.wall_view.set_site(main.model.site_width(),main.model.site_height())
+	main.floor_geometry.prepare(main.model.site_width(),main.model.site_height(),main.model.s.get("site",{}).get("mask",[]),main.wall_view.turn,int(main.model.s.get("factory_finish",0)))
+	canvas.draw_set_transform(main.origin+main.pan,0.0,Vector2.ONE*main.zoom)
+	canvas.draw_mesh(main.floor_geometry.mesh,null)
+	canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
+	canvas.draw_set_transform(Vector2.ZERO)
+	FloorArt.draw_floors(canvas,main.model,main.zoom)
+	SectorArt.draw_dressing(canvas,main.model,main.zoom)
+	var exclusion=Color("8d463e")
+	for tile in Model.SafetyIncidents.restricted_tiles(main.model.s):
+		var point=main.floor_camera.iso(Vector2(tile))
+		diamond(point,Color(exclusion,0.37),exclusion,canvas)
+		for slope in [-1,1]:
+			var arm=Vector2(10,5*slope)*main.zoom
+			canvas.draw_line(point-arm,point+arm,exclusion,2.0,true)
+	var walls: Array=wall_segments()
+	var wall_focus=main.floor_camera.wall_focus_cell()
+	main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus,main.font)
+	for structure in main.model.s.get("site",{}).get("structure",[]):
+		var point: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(structure.tile)))
+		match structure.kind:
+			"wall":
+				var rise: float=0.0 if main.wall_view.mode==WallView.DOWN else (WallView.STUB_HEIGHT if main.wall_view.mode==WallView.CUTAWAY else 23.0)
+				canvas.draw_line(point+Vector2(-23,11)*main.zoom,point+Vector2(23,-11)*main.zoom,Color("527571"),maxf(2,9*main.zoom),true)
+				if rise>0: canvas.draw_line(point+Vector2(-23,11-rise)*main.zoom,point+Vector2(23,-11-rise)*main.zoom,Color("fff4e2"),maxf(2,4*main.zoom),true)
+			"column":
+				canvas.draw_circle(point,8*main.zoom,Color("314748"))
+				canvas.draw_line(point,point-Vector2(0,23)*main.zoom,Color("b0a893"),maxf(2,8*main.zoom),true)
+			"door":
+				diamond(point,Color("75866b"),FLOOR_GOLD,canvas)
+				canvas.draw_string(main.font,point+Vector2(-16,4)*main.zoom,"DOOR",HORIZONTAL_ALIGNMENT_LEFT,-1,10+floor_text_extra(),UiTheme.TANGERINE_DARK)
+	for y in range(main.model.site_height()):
+		if not main.model.floor_has(Vector2i(0,y)): continue
+		var p=main.floor_camera.iso(Vector2(-0.6,y))
+		canvas.draw_line(p+Vector2(-9,0),p+Vector2(0,5),FLOOR_GOLD.darkened(0.3),3,true)
+
+
+## Everything draw_backdrop() shows. Room walls follow the selected worker; the rest follows the camera and layout.
+func backdrop_key() -> int:
+	var site: Dictionary=main.model.s.get("site",{})
+	return hash([main.size,main.origin,main.pan,main.zoom,main.wall_view.turn,main.wall_view.mode,main.floor_camera.wall_focus_cell(),
+		main.build_mode,main.strong_grid,floor_text_extra(),main.model.site_width(),main.model.site_height(),site,main.model.s.get("factory_finish",0),
+		SectorArt.sector_of(main.model),Model.SafetyIncidents.restricted_tiles(main.model.s),main.font,TranslationServer.get_locale()])
+
+## While the shift is paused nothing on the floor animates, so the floor is redrawn only when this changes.
+## Changes made through the interface also ask for a redraw directly; this catches the rest.
+func paused_key() -> int:
+	var tool=main.placement_tool
+	return hash([backdrop_key(),main.model.s,main.ghost.s if main.ghost!=null else null,main.hover,main.selected_station,main.selected_worker,
+		main.tracked_order,main.build_kind,main.moving,main.floor_view,main.keyboard_floor,main.placement_rotation,main.placement_error,
+		main.placement_preview,main.placement_findings,main.pending_paste,main.owner_pos,main.walking,main.reduced_motion,main.active_drawer,
+		tool.selecting_region if "selecting_region" in tool else null,main.running])
+
+func _draw() -> void:
+	var walls: Array=wall_segments()
+	var wall_focus=main.floor_camera.wall_focus_cell()
+	draw_receiving_and_docks()
+	draw_links_and_batches()
+	draw_floor_objects()
+	draw_overlays(walls,wall_focus)
+
+## Receiving, the dock and inbound truck, dispatch and the outbound truck, fixtures and the fleet.
+func draw_receiving_and_docks() -> void:
+	var receiving=main.floor_camera.iso(Vector2(main.model.receiving_cell()))
+	diamond(receiving,Color("737853"),FLOOR_GOLD)
+	draw_workshop_sprite(main.workshop_art.pallet,receiving,122.0)
+	main.draw_string(main.font,receiving+Vector2(-60,35),"RECEIVING",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),UiTheme.TANGERINE_DARK)
+	var dock: Dictionary=main.model.s.get("supply",{}).get("receiving",{}).get("dock",{})
+	if not dock.is_empty():
+		draw_workshop_sprite(main.workshop_art.crate,receiving+Vector2(18,-5)*main.zoom,42.0)
+		main.draw_string(main.font,receiving+Vector2(-44,-25)*main.zoom,"CHECK IN" if Model.Receiving.ready(dock,main.model.s.minute) else "UNLOADING",
+			HORIZONTAL_ALIGNMENT_LEFT,-1,12,UiTheme.TANGERINE_DARK)
+	var inbound_truck: Dictionary=main.model.s.get("supply",{}).get("receiving",{}).get("yard_truck",{})
+	if not inbound_truck.is_empty():
+		var label: String="INBOUND · "+str(inbound_truck.phase).to_upper()
+		DockTruckArt.draw_at(main,main.floor_camera.iso(Vector2(main.model.cell_vec(inbound_truck.cell))),main.zoom,main.font,
+			{"label":label,"loads":0,"inbound":true})
+	if main.model.s.get("site",{}).has("dispatch"):
+		var dispatch=main.floor_camera.iso(Vector2(main.model.dispatch_cell()))
+		diamond(dispatch,Color("78958d"),Color("32594f"))
+		main.draw_string(main.font,dispatch+Vector2(-31,31),"DISPATCH",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),LABEL_INK)
+		var shipping_config: Dictionary=main.model.s.get("shipping",{})
+		var truck_art=DockTruckArt
+		var truck_minute: float=float(main.model.s.minute)
+		if main.running and not main.reduced_motion: truck_minute+=clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0)
+		var truck_pose: Dictionary=truck_art.outbound_pose(shipping_config,main.model.s.jobs,truck_minute)
+		if not truck_pose.is_empty():
+			var truck_cell=Vector2(main.model.cell_vec(truck_pose.cell)) if truck_pose.has("cell") else Vector2(main.model.dispatch_cell())+Vector2(truck_pose.offset,0)
+			truck_art.draw_at(main,main.floor_camera.iso(truck_cell),main.zoom,main.font,truck_pose)
+	FloorArt.draw_fixtures(main,main.model,main.zoom)
+	VehicleArt.draw_fleet(main,main.model,main.zoom,main.font)
+
+## Belts and transfers, Ghost stations, batches waiting on the floor, carts, zones and routes.
+func draw_links_and_batches() -> void:
+	var links: Array=main.model.s.get("links",[])
+	for index in links.size():
+		var link: Dictionary=links[index]
+		var start=main.floor_camera.iso(Vector2(main.model.cell_vec(link.from)))
+		var end=main.floor_camera.iso(Vector2(main.model.cell_vec(link.to)))
+		var stripe=Color("ffd08b") if main.model.link_outage_active(link) or main.model.link_diagnostic(index).begins_with("Inactive") else Color("b4e0d2")
+		var route: Array=link.get("route",[])
+		if route.is_empty():
+			main.draw_dashed_line(start,end,stripe,2*main.zoom,7*main.zoom)
+		else:
+			for tile_index in range(1,route.size()):
+				var a=main.floor_camera.iso(Vector2(main.model.cell_vec(route[tile_index-1])))
+				var b=main.floor_camera.iso(Vector2(main.model.cell_vec(route[tile_index])))
+				main.draw_line(a,b,Color("303a3a"),12*main.zoom,true)
+				main.draw_line(a,b,stripe,7*main.zoom,true)
+				main.draw_dashed_line(a,b,Color("455456"),3*main.zoom,4*main.zoom)
+			for job in main.model.s.jobs:
+				if job.status!="Automated transfer" or job.transfer_link!=index: continue
+				var progress=clampf(1.0-float(job.transfer_remaining)/float(link.minutes),0,1)*(route.size()-1)
+				var segment=mini(int(progress),route.size()-2)
+				var a=main.floor_camera.iso(Vector2(main.model.cell_vec(route[segment])))
+				var b=main.floor_camera.iso(Vector2(main.model.cell_vec(route[segment+1])))
+				draw_workshop_sprite(main.workshop_art.crate,a.lerp(b,progress-segment),38.0)
+		main.draw_circle(end,3*main.zoom,stripe)
+	if main.keyboard_floor:
+		diamond(main.floor_camera.iso(Vector2(main.hover)),Color(1,1,1,0.16),Color.WHITE)
+	if main.ghost!=null:
+		for st in main.ghost.s.stations:
+			diamond(main.floor_camera.iso(Vector2(st.cell[0],st.cell[1])),Color(0.4,0.85,0.8,0.04),Color(0.4,0.85,0.8,0.55))
+	for j in main.model.s.jobs:
+		if j.status in ["Waiting","Blocked output","Ready to dispatch"] or (j.status=="Assigned" and main.model.s.workers.any(func(worker): return worker.job==j.id and worker.task=="To pickup")):
+			var p=main.floor_camera.iso(Vector2(j.cell[0],j.cell[1]))+Vector2((j.id%3-1)*8,-j.id%2*5)
+			if j.has("outbound_cart_progress") and not j.get("outbound_cart_empty",false):
+				draw_outbound_cart(p)
+				p.y-=5*main.zoom
+			draw_workshop_sprite(main.workshop_art.crate,p,54.0)
+		elif internal_dispatch(j):
+			var p=dispatch_batch_position(j)
+			main.draw_circle(p+Vector2(0,3)*main.zoom,9*main.zoom,Color(0.12,0.16,0.15,0.35))
+			draw_workshop_sprite(main.workshop_art.crate,p,47.0)
+	var shipping: Dictionary=main.model.s.get("shipping",{})
+	if shipping.has("cart_cell") and not main.model.s.jobs.any(func(job): return job.has("outbound_cart_progress") and not job.get("outbound_cart_empty",false)):
+		draw_outbound_cart(main.floor_camera.iso(Vector2(main.model.cell_vec(shipping.cart_cell))))
+	var fleet: Array=shipping.get("fleet_positions",[])
+	for index in fleet.size():
+		if not main.model.s.jobs.any(func(job): return job.get("outbound_unit",-1)==index and not job.get("outbound_cart_empty",false)):
+			draw_outbound_cart(main.floor_camera.iso(Vector2(main.model.cell_vec(fleet[index].cart_cell)))+Vector2(index*4,0)*main.zoom)
+	if main.floor_view==1 or main.floor_view==4:
+		var zones: Dictionary=PlannerZones.tiles(main.model.s.get("site",{}))
+		var zone_tints={"storage":Color(0.92,0.62,0.24,0.25),"handoff":Color(0.22,0.75,0.62,0.28),"aisle":Color(0.40,0.66,0.91,0.25)}
+		for tile in zones:
+			var tint: Color=zone_tints[zones[tile]]
+			diamond(main.floor_camera.iso(Vector2(tile)),tint,Color(tint,0.65))
+	if main.floor_view==1: draw_worker_routes()
+
+## Machines and crew, back to front.
+func draw_floor_objects() -> void:
+	var objects: Array=[]
+	for i in main.model.s.stations.size():
+		var st=main.model.s.stations[i]
+		var span: Vector2=Vector2(main.model.footprint_size(st)-Vector2i.ONE)
+		objects.append({"depth":main.wall_view.depth(Vector2(st.cell[0],st.cell[1])+span*0.5),"type":"station","index":i})
+	for i in main.model.s.workers.size():
+		var w=main.model.s.workers[i]
+		if w.has("departed"): continue
+		objects.append({"depth":main.wall_view.depth(Vector2(w.cell[0],w.cell[1]))+0.2,"type":"worker","index":i})
+	objects.sort_custom(func(a,b):return a.depth<b.depth)
+	for obj in objects:
+		if obj.type=="station":
+			var st=main.model.s.stations[obj.index]
+			var p=main.floor_camera.iso(Vector2(st.cell[0],st.cell[1]))
+			var c=COLORS[st.kind]
+			diamond(p+Vector2(5,4)*main.zoom,Color(0.18,0.14,0.1,0.24))
+			for tile in main.model.station_cells(st):
+				diamond(main.floor_camera.iso(Vector2(tile)),Color("466151") if obj.index==main.selected_station else Color("96998d"),FLOOR_GOLD if obj.index==main.selected_station else Color("797f74"))
+			diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
+			if not draw_catalogue_machine(st): draw_machine(p,st.kind,c,main.model.station_level(st))
+			var activity: String=main.model.station_activity(obj.index)
+			draw_station_status(p+Vector2(20,-21)*main.zoom,activity,machine_state(obj.index))
+			var level: int=main.model.station_level(st)
+			for tier in range(1,level):
+				main.draw_rect(Rect2(p+Vector2(-20+tier*7,-24)*main.zoom,Vector2(5,4)*main.zoom),FLOOR_GOLD)
+			if main.zoom>=1.0 or obj.index==main.selected_station:
+				draw_station_name(p,st,level)
+			if st.busy>=0:
+				var w=main.model.s.workers[st.busy]
+				var total: int=w.get("processing_total",main.model.processing_time(main.model.s.jobs[w.job]))
+				var amount=clampf(1.0-float(w.remaining)/total,0.0,1.0) if w.task=="Processing" else 0.05
+				main.draw_rect(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46,4)*main.zoom),PROGRESS_TRACK)
+				main.draw_rect(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46*amount,4)*main.zoom),c)
+				MotionArt.draw(main,p,main.zoom,st.kind,activity,amount,float(Time.get_ticks_msec())/1000.0,main.running and not main.reduced_motion,Time.get_ticks_msec()/120)
+			if st.get("service_left",0)>0 or st.get("fixture_ready",0)>main.model.s.minute:
+				draw_station_maintenance(p,st)
+		else:
+			var w=main.model.s.workers[obj.index]
+			var p=main.floor_camera.worker_screen_position(w)
+			main.draw_circle(p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
+			var taking_steps: bool=main.running and not main.reduced_motion and not w.path.is_empty() and not w.has("aisle_wait_tile") and main.model.within_worker_calendar(w)
+			var step: int=floori(Time.get_ticks_msec()/190.0)+obj.index if taking_steps else 0
+			CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
+				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion))
+			for skill in w.skills.size():
+				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
+			main.draw_string(main.font,p+Vector2(-14,19)*main.zoom,w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,int(11*main.zoom)+floor_text_extra(),LABEL_INK)
+			draw_crew_markers(main.font,p,obj.index)
+
+## The owner, overhead walls, daylight, selection, tracked order, badges, overlays and placement preview.
+func draw_overlays(walls: Array, wall_focus) -> void:
+	var op=main.floor_camera.iso(main.owner_pos)
+	main.draw_circle(op,8*main.zoom,Color("17272d"))
+	if main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
+	main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,"YOU",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
+	FloorArt.draw_overhead(main,main.model,main.zoom)
+	main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus,main.font)
+	draw_daylight()
+	draw_selected_worker()
+	draw_tracked_order(main.font)
+	draw_queue_badges()
+	draw_floor_view()
+	if main.model.floor_has(main.hover) and (main.moving or main.build_kind>=0):
+		var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
+		var service=main.hover+Model.SERVICE_DIRECTIONS[main.placement_rotation]
+		var p=main.floor_camera.iso(Vector2(main.hover))
+		var access=main.floor_camera.iso(Vector2(service))
+		diamond(p,Color(color,0.25),color)
+		diamond(access,Color(color,0.12),color)
+		main.draw_line(p,access,color,2,true)
+		main.draw_string(main.font,access+Vector2(-21,4),"Access",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
+		draw_placement_findings()
+	draw_site_preview()
+
+
+## Sweep (HC-19, HF-18): the one shared clock shown on the floor. Evening and night shifts dim the
+## floor under a cool wash (dusk 18:00–20:00, night 20:00–06:00, dawn 06:00–07:00); markers, callouts
+## and labels drawn after it stay at full contrast. floor_painter.gd:daylight
+func daylight() -> Dictionary:
+	var clock: Dictionary=main.model.calendar_snapshot()
+	var hour: float=float(clock.hour)+float(clock.minute)/60.0
+	if hour>=20.0 or hour<6.0: return {"phase":"night","alpha":0.26}
+	if hour>=18.0: return {"phase":"dusk","alpha":0.26*(hour-18.0)/2.0}
+	if hour<7.0: return {"phase":"dawn","alpha":0.26*(7.0-hour)}
+	return {"phase":"day","alpha":0.0}
+
+
+func draw_daylight() -> void:
+	var light: Dictionary=daylight()
+	if float(light.alpha)<=0.0: return
+	main.draw_rect(Rect2(Vector2.ZERO,main.size),Color(0.06,0.10,0.24,float(light.alpha)))
+
+
+func draw_outbound_cart(point: Vector2) -> void:
+	main.draw_line(point+Vector2(-18,5)*main.zoom,point+Vector2(16,5)*main.zoom,Color("607a7b"),maxf(2,5*main.zoom),true)
+	for offset in [-10,10]: main.draw_circle(point+Vector2(offset,9)*main.zoom,3*main.zoom,Color("172b2e"))
+	main.draw_line(point+Vector2(15,4)*main.zoom,point+Vector2(21,-11)*main.zoom,FLOOR_GOLD,maxf(1,2*main.zoom),true)
+
+
+func draw_tracked_order(font: Font) -> void:
+	if main.tracked_order<0 or main.tracked_order>=main.model.s.jobs.size(): return
+	var job: Dictionary=main.model.s.jobs[main.tracked_order]
+	if job.status in ["Backlog","Scheduled","Delivered"] or (job.status=="In transit" and not internal_dispatch(job)): return
+	var point=main.floor_camera.iso(Vector2(main.model.cell_vec(job.cell)))
+	if internal_dispatch(job):
+		point=dispatch_batch_position(job)
+	elif job.status=="Automated transfer":
+		var link: Dictionary=main.model.s.links[job.transfer_link]
+		var route: Array=link.get("route",[link.from,link.to])
+		if route.size()>=2:
+			var progress=clampf(1.0-float(job.transfer_remaining)/float(link.minutes),0,1)*(route.size()-1)
+			var segment=mini(int(progress),route.size()-2)
+			var start=main.floor_camera.iso(Vector2(main.model.cell_vec(route[segment])))
+			var finish=main.floor_camera.iso(Vector2(main.model.cell_vec(route[segment+1])))
+			point=start.lerp(finish,progress-segment)
+	else:
+		for worker in main.model.s.workers:
+			if worker.job==main.tracked_order and worker.task!="To pickup":
+				point=main.floor_camera.worker_screen_position(worker)
+				break
+	var tag="#%02d" % (main.tracked_order+1)
+	var offset=Vector2(0,-40)*main.zoom
+	var anchor=point+offset
+	main.draw_line(point,anchor,FLOOR_GOLD,1.5*main.zoom,true)
+	main.draw_rect(Rect2(anchor+Vector2(-18,-12)*main.zoom,Vector2(36,20)*main.zoom),Color("242922"))
+	main.draw_string(font,anchor+Vector2(-13,3)*main.zoom,tag,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(10,int(12*main.zoom))+floor_text_extra(),FLOOR_GOLD)
+
+
+func internal_dispatch(job: Dictionary) -> bool:
+	return job.status=="In transit" and job.has("dispatch_route") and main.model.s.minute<job.delivery_due-Model.TRANSIT_TIME
+
+
+func dispatch_batch_position(job: Dictionary) -> Vector2:
+	var route: Array=job.dispatch_route
+	var step: int=clampi(main.model.s.minute-int(job.dispatched_at),0,route.size()-2)
+	var start=main.floor_camera.iso(Vector2(main.model.cell_vec(route[step])))
+	if main.reduced_motion or not main.running or main.speed>4: return start
+	var finish=main.floor_camera.iso(Vector2(main.model.cell_vec(route[step+1])))
+	return start.lerp(finish,clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0))
+
+
+## Real-scale catalogue machine sprite on the station footprint (rotation and camera turn aware).
+func draw_catalogue_machine(st: Dictionary) -> bool:
+	var size: Vector2i=main.model.footprint_size(st)
+	var a: Vector2=Vector2(st.cell[0],st.cell[1])-Vector2(0.5,0.5)
+	var corners: Array=[main.floor_camera.iso(a),main.floor_camera.iso(a+Vector2(size.x,0)),main.floor_camera.iso(a+Vector2(size)),main.floor_camera.iso(a+Vector2(0,size.y))]
+	var view_size: Vector2i=Vector2i(size.y,size.x) if main.wall_view.turn%2==1 else size
+	return MachineArt.draw(main,st,corners,view_size,main.zoom)
+
+
+func draw_workshop_sprite(texture: Texture2D, p: Vector2, size: float) -> void:
+	if texture!=null:
+		main.draw_texture_rect(texture,Rect2(p-Vector2(0.5,0.672)*size*main.zoom,Vector2.ONE*size*main.zoom),false)
+
+
+func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
+	var title: String=main.model.station_name(station).to_upper()
+	var font_size: int=station_name_font_size()
+	var label_width: float=clampf(main.font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x,60*main.zoom,118*main.zoom)
+	var label_start=point+Vector2(-label_width/2.0,-60*main.zoom)
+	main.draw_string(main.font,label_start,title,HORIZONTAL_ALIGNMENT_LEFT,label_width,font_size,LABEL_INK)
+	var badge_at=label_start+Vector2(label_width+4*main.zoom,-9*main.zoom)
+	main.draw_rect(Rect2(badge_at,Vector2(29,12)*main.zoom),Color("354b44"))
+	main.draw_string(main.font,badge_at+Vector2(3,9)*main.zoom,"MK %d" % level,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(8,int(8*main.zoom))+floor_text_extra(),Color("f3e2b0"))
+
+
+func draw_machine(p: Vector2, kind: int, color: Color, level: int) -> void:
+	var texture: Texture2D=main.workshop_art.station_texture(kind,level)
+	if texture!=null:
+		draw_workshop_sprite(texture,p,122.0)
+		return
+	match kind:
+		0:
+			block(p,25,color.darkened(0.25))
+			block(p-Vector2(0,23)*main.zoom,17,color,0.62)
+			main.draw_line(p+Vector2(-12,-31)*main.zoom,p+Vector2(11,-43)*main.zoom,FLOOR_INK,2.0,true)
+		1:
+			block(p,17,color.darkened(0.25))
+			block(p-Vector2(0,16)*main.zoom,5,color,1.0)
+			block(p+Vector2(-8,-26)*main.zoom,17,color.darkened(0.1),0.31)
+			main.draw_line(p+Vector2(-7,-42)*main.zoom,p+Vector2(8,-34)*main.zoom,FLOOR_INK,3.0,true)
+		2:
+			block(p,21,color.darkened(0.25))
+			block(p-Vector2(0,19)*main.zoom,23,color,0.58)
+			main.draw_rect(Rect2(p+Vector2(-7,-35)*main.zoom,Vector2(15,8)*main.zoom),SCREEN_DARK)
+			main.draw_line(p+Vector2(-4,-31)*main.zoom,p+Vector2(4,-31)*main.zoom,FLOOR_INK,1.0)
+		_:
+			block(p,23,color.darkened(0.3))
+			block(p-Vector2(0,21)*main.zoom,17,color,0.7)
+			main.draw_rect(Rect2(p+Vector2(4,-30)*main.zoom,Vector2(8,10)*main.zoom),SCREEN_DARK)
+			main.draw_circle(p+Vector2(-6,-44)*main.zoom,2.6*main.zoom,Color("4cb050"))
+
+
+func draw_station_maintenance(point: Vector2, station: Dictionary) -> void:
+	var commissioning: bool=station.get("fixture_ready",0)>main.model.s.minute
+	var anchor=point+Vector2(-16,-12)*main.zoom
+	var width: float=32*main.zoom
+	var stripe=Color("ddad57") if commissioning else Color("b66d41")
+	main.draw_rect(Rect2(anchor,Vector2(width,7*main.zoom)),Color("30332b"))
+	var offset=0.0
+	if main.running and not main.reduced_motion: offset=fmod(float(Time.get_ticks_msec())*0.007,4.0)
+	for index in range(6):
+		var x=anchor.x+(2+index*4+offset)*main.zoom
+		main.draw_line(Vector2(x,anchor.y+6*main.zoom),Vector2(x+3*main.zoom,anchor.y+main.zoom),stripe,1.5*main.zoom,true)
+
+
+## Sweep (PX-027): the five machine states a player reads on the floor. Failed and serviced machines
+## used to share the "Offline" cross; each state now has its own glyph and colour.
+## floor_painter.gd:machine_state
+const MACHINE_STATES={"working":"Working","starved":"Starved","blocked":"Blocked","failed":"Failed","serviced":"Being serviced"}
+
+func machine_state(index: int) -> String:
+	var station: Dictionary=main.model.s.stations[index]
+	if station.get("broken",false): return "failed"
+	if station.get("service_left",0)>0 or station.get("fixture_ready",0)>main.model.s.minute or station.get("control_until",0)>main.model.s.minute 		or station.get("holds",{}).has("maintenance"): return "serviced"
+	var activity: String=main.model.station_activity(index)
+	if activity=="Working" or activity=="Reserved": return "working"
+	if activity in ["Blocked output","Interrupted","Offline"]: return "blocked"
+	return "starved"
+
+
+func draw_station_status(point: Vector2, activity: String, state: String="") -> void:
+	var radius: float=5.0*main.zoom
+	main.draw_circle(point,radius+2.0*main.zoom,LABEL_INK)
+	var diagonal=Vector2.ONE*radius*0.65
+	if state=="failed":
+		main.draw_circle(point,radius+0.6*main.zoom,NOTICE_RED)
+		main.draw_line(point-diagonal,point+diagonal,FLOOR_INK,1.9*main.zoom,true)
+		main.draw_line(point+Vector2(-diagonal.x,diagonal.y),point+Vector2(diagonal.x,-diagonal.y),FLOOR_INK,1.9*main.zoom,true)
+		return
+	if state=="serviced":
+		main.draw_circle(point,radius+0.6*main.zoom,Color("2f7f73"))
+		main.draw_line(point+Vector2(-diagonal.x,diagonal.y),point+diagonal*0.3,FLOOR_INK,2.0*main.zoom,true)
+		main.draw_arc(point+diagonal*0.45,radius*0.42,0.0,TAU*0.75,10,FLOOR_INK,1.5*main.zoom,true)
+		return
+	match activity:
+		"Working": main.draw_rect(Rect2(point-diagonal,diagonal*2.0),FLOOR_INK)
+		"Reserved":
+			var top=point+Vector2.UP*radius
+			main.draw_polyline(PackedVector2Array([top,point+Vector2.RIGHT*radius,point+Vector2.DOWN*radius,point+Vector2.LEFT*radius,top]),FLOOR_INK,1.4*main.zoom,true)
+		"Interrupted":
+			for side in [-1,1]:
+				var center=point+Vector2(side*radius*0.4,0)
+				main.draw_line(center+Vector2.UP*radius*0.65,center+Vector2.DOWN*radius*0.65,FLOOR_GOLD,1.7*main.zoom,true)
+		"Blocked output":
+			main.draw_line(point-Vector2(radius,0),point+Vector2(radius,0),FLOOR_GOLD,2*main.zoom,true)
+		"Offline":
+			main.draw_line(point-diagonal,point+diagonal,FLOOR_GOLD,1.7*main.zoom,true)
+			main.draw_line(point+Vector2(-diagonal.x,diagonal.y),point+Vector2(diagonal.x,-diagonal.y),FLOOR_GOLD,1.7*main.zoom,true)
+		_: main.draw_arc(point,radius*0.62,0.0,TAU,16,FLOOR_INK,1.4*main.zoom,true)
+
+
+func draw_selected_worker() -> void:
+	var focus=main.floor_camera.wall_focus_cell()
+	if focus==null: return
+	var point: Vector2=main.floor_camera.worker_screen_position(main.model.s.workers[main.selected_worker])
+	main.draw_arc(point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.INK,4.0,true)
+	main.draw_arc(point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.TANGERINE,2.0,true)
+
+
+## Ghost footprint, access tile and sprite for the site tool; outline for the selected placed item.
+func draw_site_preview() -> void:
+	if main.selected_item>=0 and not main.placement_tool.site_tool_active():
+		var index: int=SitePlacement.find(main.model.s,main.selected_item)
+		if index>=0:
+			for cell in SitePlacement.item_cells(main.model.s.site_items[index]): diamond(main.floor_camera.iso(Vector2(cell)),Color(FLOOR_GOLD,0.12),FLOOR_GOLD)
+	if not main.placement_tool.site_tool_active() or not Rect2i(0,0,main.model.site_width(),main.model.site_height()).has_point(main.hover): return
+	var id: String=main.placement_tool.site_tool_id()
+	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
+	var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
+	for cell in SitePlacement.cells_of(main.hover,dims): diamond(main.floor_camera.iso(Vector2(cell)),Color(color,0.22),color)
+	if SitePlacement.layer(id)=="object":
+		var access: Vector2i=SitePlacement.access_tile(main.hover,dims,main.placement_rotation)
+		diamond(main.floor_camera.iso(Vector2(access)),Color(color,0.1),color)
+		main.draw_string(main.font,main.floor_camera.iso(Vector2(access))+Vector2(-21,4),"Access",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
+	var ghost_tint: Color=Color(1,1,1,0.55)
+	if id=="h07": FloorArt.draw_runway(main,main.hover,dims,main.zoom,ghost_tint)
+	elif SitePlacement.layer(id) in ["object","floor"]: FloorArt.draw_placed(main,{"id":id,"cell":main.hover,"size":dims,"rotation":main.placement_rotation},main.zoom,ghost_tint)
+
+
+func draw_floor_view() -> void:
+	match main.floor_view:
+		2:
+			for index in main.model.s.stations.size():
+				var station: Dictionary=main.model.s.stations[index]
+				var capacity: int=station.get("output_buffer",0)
+				var output: String="%d/%d out" % [main.model.station_output_count(index),capacity] if capacity>0 else "Free output"
+				var point=main.floor_camera.iso(Vector2(main.model.service_cell(index)))+Vector2(10,12)
+				floor_tag(point,main.model.station_activity(index)+" · "+output)
+		3:
+			var marked: Dictionary={}
+			for job in main.model.s.jobs:
+				if job.status not in ["Waiting","Assigned","Blocked output","Ready to dispatch","Automated transfer"]: continue
+				var held: bool=not main.model.held_material_lots(job).is_empty()
+				if not held and not job.get("reworked",false): continue
+				var cell: Vector2i=main.model.cell_vec(job.cell)
+				if marked.has(cell) and (marked[cell] or not held): continue
+				marked[cell]=held
+			for cell in marked:
+				floor_tag(main.floor_camera.iso(Vector2(cell))+Vector2(-32,-30),"HOLD" if marked[cell] else "REWORK")
+		4:
+			draw_warehouse_overlay()
+			var site: Dictionary=main.model.s.get("site",{})
+			var aisles=Model.Zones.direction_map(site)
+			for tile in aisles:
+				var point=main.floor_camera.iso(Vector2(tile))
+				var direction=(main.floor_camera.iso(Vector2(Vector2i(tile)+Vector2i(aisles[tile])))-point).normalized()
+				var tip=point+direction*11*main.zoom
+				main.draw_line(point-direction*11*main.zoom,tip,FLOOR_INK,2.0,true)
+				main.draw_polyline(PackedVector2Array([tip-direction.rotated(0.55)*7*main.zoom,tip,tip-direction.rotated(-0.55)*7*main.zoom]),FLOOR_INK,2.0,true)
+			var links: Array=main.model.s.get("links",[])
+			for index in links.size():
+				var state: String=main.model.link_diagnostic(index).split(":")[0]
+				floor_tag(main.floor_camera.iso(Vector2(main.model.cell_vec(links[index].to)))+Vector2(10,-28),state)
+			for job in main.model.s.jobs:
+				if internal_dispatch(job): floor_tag(dispatch_batch_position(job)+Vector2(10,-30),"DISPATCH %02d" % (job.id+1))
+
+
+func draw_warehouse_overlay() -> void:
+	var warehouse: Dictionary=main.model.s.get("supply",{}).get("warehouse",{})
+	if warehouse.is_empty(): return
+	for index in range(-1,warehouse.locations.size()):
+		var point=main.floor_camera.iso(Vector2(main.model.warehouse_location_cell(index)))
+		var stored: int=main.model.warehouse_load(index)
+		var capacity: int=main.model.warehouse_capacity(index)
+		if index>=0:
+			diamond(point,Color(0.21,0.64,0.64,0.42),FLOOR_TEAL)
+			if stored>0: draw_workshop_sprite(main.workshop_art.crate,point+Vector2(-10,-2)*main.zoom,48.0)
+		floor_tag(point+Vector2(8,5)*main.zoom,"%s · %d/%d" % [main.model.warehouse_location_name(index),stored,capacity])
+	var move: Dictionary=warehouse.move
+	if not move.is_empty():
+		var start=main.floor_camera.iso(Vector2(main.model.warehouse_location_cell(move.from)))
+		var finish=main.floor_camera.iso(Vector2(main.model.warehouse_location_cell(move.to)))
+		main.draw_dashed_line(start,finish,FLOOR_GOLD,2,6)
+		floor_tag(start.lerp(finish,0.5),"MOVE %02d · %dm" % [move.lot+1,maxi(0,move.ready_at-main.model.s.minute)])
+
+
+func floor_tag(point: Vector2, caption: String) -> void:
+	var width: float=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+12.0
+	main.draw_rect(Rect2(point,Vector2(width,21)),Color("1b3338"))
+	main.draw_string(main.font,point+Vector2(6,15),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,13+floor_text_extra(),FLOOR_GOLD)
+
+
+func draw_worker_routes() -> void:
+	for index in main.model.s.workers.size():
+		var worker: Dictionary=main.model.s.workers[index]
+		if worker.path.is_empty(): continue
+		var point=main.floor_camera.iso(Vector2(main.model.cell_vec(worker.cell)))
+		var color: Color=COLORS[index%COLORS.size()]
+		for tile in worker.path:
+			var next=main.floor_camera.iso(Vector2(main.model.cell_vec(tile)))
+			if worker.task=="To pickup":
+				main.draw_dashed_line(point,next,color,2.0,5.0)
+			else:
+				main.draw_line(point,next,color,2.0,true)
+			point=next
+		main.draw_circle(point,4.0,color)
+
+
+func draw_queue_badges() -> void:
+	main.queue_badges.clear()
+	var counts: Array=[]
+	counts.resize(Model.TYPES.size()); counts.fill(0)
+	for job in main.model.s.jobs:
+		if job.status=="Waiting" and job.stage<counts.size(): counts[job.stage]+=1
+	for index in main.model.s.stations.size():
+		var kind: int=main.model.s.stations[index].kind
+		if counts[kind]==0 or main.queue_badges.has(kind): continue
+		var point=main.floor_camera.iso(Vector2(main.model.service_cell(index)))+Vector2(-36,22)
+		var badge=Rect2(point,Vector2(84,23))
+		main.queue_badges[kind]=badge
+		main.draw_rect(badge,Color("17272e"))
+		main.draw_rect(badge,FLOOR_GOLD,false,1.0)
+		main.draw_string(main.font,point+Vector2(8,16),"%d waiting" % counts[kind],HORIZONTAL_ALIGNMENT_LEFT,-1,13+floor_text_extra(),FLOOR_GOLD)
+
+
+## HF-24: placement overlays from main.placement_findings: blocked body tiles, the work position,
+## the service side kept clear (or the ring that is not), and the install route the machine travels.
+const FINDING_COLOURS={"body":WARNING_RED,"envelope":FLOOR_GOLD,"service":Color("86abe1"),"install":FLOOR_TEAL}
+
+func draw_placement_findings() -> void:
+	for finding in main.placement_findings:
+		if not FINDING_COLOURS.has(finding.check): continue
+		var colour: Color=FINDING_COLOURS[finding.check] if finding.ok else WARNING_RED
+		if finding.check=="body" and finding.ok: continue
+		for cell in finding.cells:
+			var point: Vector2=main.floor_camera.iso(Vector2(cell))
+			if finding.check=="install": main.draw_circle(point,maxf(2.0,3.0*main.zoom),Color(colour,0.8))
+			else: diamond(point,Color(colour,0.14),colour)

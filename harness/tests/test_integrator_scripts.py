@@ -1,0 +1,184 @@
+import contextlib
+import io
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from harness import integrate, release
+
+
+def sh(repo, *args):
+    r = subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t'] + list(args), cwd=repo, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout
+
+
+def put(repo, name, value):
+    p = Path(repo) / name
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(value if isinstance(value, str) else json.dumps(value, indent=2) + '\n', encoding='utf-8', newline='')
+
+
+def load(repo, name):
+    return json.loads((Path(repo) / name).read_text(encoding='utf-8'))
+
+
+class IntegrateTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        sh(self.repo, 'init', '-b', 'main')
+        put(self.repo, 'harness/config.json', {'timeout': 10, 'godot_suites': ['a.gd', 'm.gd'], 'completion': {'a.gd': 1, 'm.gd': 1}})
+        put(self.repo, 'harness/requirements.json', [{'id': 'R1', 'status': 'open', 'tests': ['a.gd']}])
+        put(self.repo, 'project.godot', 'config/version="build10-dev"\n')
+        put(self.repo, 'src.txt', 'base\n')
+        sh(self.repo, 'add', '-A'); sh(self.repo, 'commit', '-m', 'base')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def branch(self, name, fn):
+        sh(self.repo, 'checkout', '-b', name, 'main')
+        fn()
+        sh(self.repo, 'add', '-A'); sh(self.repo, 'commit', '-m', name)
+        sh(self.repo, 'checkout', 'main')
+
+    def add_suite(self, suite, req):
+        def f():
+            c = load(self.repo, 'harness/config.json')
+            c['godot_suites'].append(suite); c['completion'][suite] = 1
+            put(self.repo, 'harness/config.json', c)
+            r = load(self.repo, 'harness/requirements.json'); r.append({'id': req, 'status': 'open', 'tests': [suite]})
+            put(self.repo, 'harness/requirements.json', r)
+        return f
+
+    def run_integrate(self, branches, **kw):
+        return integrate.integrate(self.repo, branches, trace=False, log=lambda *_: None, **kw)
+
+    def test_two_branch_json_conflicts_union_and_sort(self):
+        self.branch('x', self.add_suite('b.gd', 'R2'))
+        self.branch('y', self.add_suite('0.gd', 'R3'))
+        self.run_integrate(['x', 'y'], build=12)
+        c = load(self.repo, 'harness/config.json')
+        self.assertEqual(c['godot_suites'], ['0.gd', 'a.gd', 'b.gd', 'm.gd'])
+        self.assertEqual(list(c['completion']), ['0.gd', 'a.gd', 'b.gd', 'm.gd'])
+        self.assertEqual([r['id'] for r in load(self.repo, 'harness/requirements.json')], ['R1', 'R2', 'R3'])
+        self.assertIn('build12-dev', (self.repo / 'project.godot').read_text())
+        self.assertEqual(sh(self.repo, 'status', '--porcelain').strip(), '')
+
+    def test_non_json_conflict_aborts_clean(self):
+        self.branch('x', lambda: put(self.repo, 'src.txt', 'x\n'))
+        self.branch('y', lambda: put(self.repo, 'src.txt', 'y\n'))
+        self.run_integrate(['x'])
+        head = sh(self.repo, 'rev-parse', 'HEAD')
+        with self.assertRaises(integrate.Conflict):
+            self.run_integrate(['y'])
+        self.assertEqual(sh(self.repo, 'status', '--porcelain').strip(), '')
+        self.assertEqual(sh(self.repo, 'rev-parse', 'HEAD'), head)
+
+    def test_two_sided_value_conflict_aborts(self):
+        def edit(v):
+            def f():
+                r = load(self.repo, 'harness/requirements.json'); r[0]['status'] = v
+                put(self.repo, 'harness/requirements.json', r)
+            return f
+        self.branch('x', edit('implemented'))
+        self.branch('y', edit('blocked'))
+        self.run_integrate(['x'])
+        with self.assertRaises(integrate.Conflict):
+            self.run_integrate(['y'])
+        self.assertEqual(sh(self.repo, 'status', '--porcelain').strip(), '')
+        self.assertEqual(load(self.repo, 'harness/requirements.json')[0]['status'], 'implemented')
+
+    def test_one_sided_value_change_wins(self):
+        def edit():
+            r = load(self.repo, 'harness/requirements.json'); r[0]['status'] = 'implemented'
+            put(self.repo, 'harness/requirements.json', r)
+        self.branch('x', edit)
+        self.branch('y', self.add_suite('b.gd', 'R2'))
+        self.run_integrate(['x', 'y'])
+        r = load(self.repo, 'harness/requirements.json')
+        self.assertEqual([(i['id'], i['status']) for i in r], [('R1', 'implemented'), ('R2', 'open')])
+
+    def test_merge3_lists_and_dry_run(self):
+        self.assertEqual(integrate.merge3(['a'], ['a', 'b'], ['a', 'c']), ['a', 'b', 'c'])
+        with self.assertRaises(integrate.Conflict): integrate.merge3(1, 2, 3)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out): self.assertEqual(integrate.main(['x', 'y', '--build', '12', '--dry-run']), 0)
+        self.assertIn('--no-ff', out.getvalue()); self.assertIn('python -m harness trace', out.getvalue())
+
+
+class ReleaseTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        self.plan = release.Plan(12, 'candidate-build12', root=self.base / 'work' / 'repo', outputs=self.base / 'outputs',
+                                 verify_run=self.base / 'run1', godot='godot')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_dry_run_lists_exact_commands(self):
+        steps = '\n'.join(self.plan.dry_run())
+        self.assertIn('godot --headless --path', steps)
+        self.assertIn('--export-release Windows Desktop', steps)
+        self.assertIn('--export-release Web', steps)
+        self.assertIn('WorkInMotion.exe', steps); self.assertIn('index.html', steps)
+        self.assertIn('git archive --format=zip', steps); self.assertIn('candidate-build12', steps)
+        self.assertIn('harness.artifacts', steps); self.assertIn('--build-source-sha256', steps)
+        self.assertIn('Work-in-Motion-Evidence-Build12-Candidate.zip', steps)
+        self.assertIn('Build12-Candidate-SHA256SUMS.txt', steps)
+        self.assertIn('TEMP=', steps); self.assertIn('export12', steps)
+
+    def test_web_check_and_zip_use_the_exported_folder(self):
+        # Regression (build 12, first real release): the artifact check and Web zip pointed at work/web,
+        # but the Web preset exports into work/web/work-in-motion, so harness.artifacts failed a valid export.
+        web_export = [rel for preset, rel in release.PRESETS if preset == 'Web'][0]
+        exported_dir = str((self.plan.work / web_export).parent)
+        cmd = self.plan.artifact_cmd('d')
+        self.assertEqual(cmd[cmd.index('--web') + 1], exported_dir)
+        steps = '\n'.join(self.plan.dry_run())
+        self.assertIn(f'zip {exported_dir} -> ', steps)
+
+    def test_cli_dry_run_and_refuse_overwrite(self):
+        args = ['--build', '12', '--tag', 't', '--verify-run', str(self.base / 'r'), '--root', str(self.base / 'work' / 'repo'),
+                '--outputs', str(self.base / 'outputs'), '--dry-run']
+        with contextlib.redirect_stdout(io.StringIO()) as out: self.assertEqual(release.main(args), 0)
+        self.assertIn('1.', out.getvalue())
+        (self.base / 'outputs').mkdir()
+        (self.base / 'outputs' / 'Work-in-Motion-Source-Build12-Candidate.zip').write_bytes(b'x')
+        with contextlib.redirect_stdout(io.StringIO()) as out: self.assertEqual(release.main(args), 1)
+        self.assertIn('Refusing to overwrite', out.getvalue())
+        with self.assertRaises(FileExistsError): release.refuse_overwrite(self.plan)
+        self.assertEqual((self.base / 'outputs' / 'Work-in-Motion-Source-Build12-Candidate.zip').read_bytes(), b'x')
+
+    def test_zip_never_overwrites_and_checksums_self_verify(self):
+        d = self.base / 'src'; (d / 'sub').mkdir(parents=True)
+        (d / 'sub' / 'f.txt').write_text('hi')
+        z = self.base / 'outputs' / 'a.zip'
+        release.zip_tree([d], z, flat=True)
+        with self.assertRaises(FileExistsError): release.zip_tree([d], z)
+        sums = self.base / 'outputs' / 'S.txt'
+        self.assertEqual(release.write_checksums([z], sums), 1)
+        with self.assertRaises(FileExistsError): release.write_checksums([z], sums)
+        self.assertEqual(release.verify_checksums(sums), 1)
+        z.write_bytes(z.read_bytes() + b'0')
+        with self.assertRaises(ValueError): release.verify_checksums(sums)
+
+    def test_missing_templates_fail_clearly(self):
+        p = release.Plan(12, 't', root=self.base / 'work' / 'repo', outputs=self.base / 'outputs', verify_run=self.base / 'r',
+                         templates=self.base / 'nope')
+        with self.assertRaisesRegex(FileNotFoundError, 'Export templates not found'): release.execute(p)
+
+
+ROADMAP = {'builds': [{'build': 12, 'sessions': [
+    {'key': '12A', 'title': 'Core', 'model': 'strong', 'size': 'L', 'lane': 'SIM', 'closes': ['HF-01'],
+     'requirements': [{'id': 'HF-02'}], 'files': ['simulation.gd'], 'acceptance_tests': ['Route works (HF-01)']},
+    {'key': '12B', 'title': 'UI', 'model': 'Sonnet', 'size': 'M', 'closes': ['PX-001'], 'files': ['NEW x_tests.gd'],
+     'acceptance_tests': []}]}]}
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "name": "Belt or walking aisle?",
+  "cash": 9500,
+  "wip_cap": 8,
+  "stock": [
+    22,
+    0,
+    0
+  ],
+  "stations": [
+    {
+      "kind": 0,
+      "x": 2,
+      "y": 2
+    },
+    {
+      "kind": 1,
+      "x": 8,
+      "y": 2
+    },
+    {
+      "kind": 2,
+      "x": 8,
+      "y": 7
+    }
+  ],
+  "orders": [
+    {
+      "name": "Frame one",
+      "material": 0,
+      "units": 2,
+      "due": 95,
+      "price": 940
+    },
+    {
+      "name": "Frame two",
+      "material": 0,
+      "units": 2,
+      "due": 110,
+      "price": 940
+    },
+    {
+      "name": "Frame three",
+      "material": 0,
+      "units": 2,
+      "due": 125,
+      "price": 940
+    },
+    {
+      "name": "Frame four",
+      "material": 0,
+      "units": 2,
+      "due": 145,
+      "price": 940
+    },
+    {
+      "name": "Frame five",
+      "material": 0,
+      "units": 2,
+      "due": 165,
+      "price": 940
+    },
+    {
+      "name": "Frame six",
+      "material": 0,
+      "units": 2,
+      "due": 180,
+      "price": 940
+    },
+    {
+      "name": "Frame seven",
+      "material": 0,
+      "units": 2,
+      "due": 200,
+      "price": 940
+    },
+    {
+      "name": "Frame eight",
+      "material": 0,
+      "units": 2,
+      "due": 215,
+      "price": 940
+    }
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ]
+  },
+  "links": [
+    {
+      "from": [
+        2,
+        3
+      ],
+      "to": [
+        8,
+        3
+      ],
+      "route": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "minutes": 3,
+      "capacity": 2,
+      "buffer": 1
+    }
+  ]
+}

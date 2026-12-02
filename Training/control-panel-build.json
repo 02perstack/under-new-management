@@ -1,0 +1,172 @@
+{
+ "version": 1,
+ "name": "Control Panel Build",
+ "cash": 5000,
+ "wip_cap": 4,
+ "stock": [
+  16,
+  30,
+  0
+ ],
+ "site": {
+  "width": 14,
+  "height": 10,
+  "receiving": [
+   0,
+   5
+  ],
+  "dispatch": [
+   13,
+   5
+  ],
+  "tile_cm": 200
+ },
+ "stations": [
+  {
+   "kind": 0,
+   "x": 2,
+   "y": 3,
+   "name": "Panel saw",
+   "process_minutes": 6
+  },
+  {
+   "kind": 1,
+   "x": 5,
+   "y": 3,
+   "name": "Assembly bench"
+  },
+  {
+   "kind": 7,
+   "x": 8,
+   "y": 3,
+   "name": "Harness board",
+   "footprint": [
+    2,
+    1
+   ],
+   "process_minutes": 20
+  },
+  {
+   "kind": 2,
+   "x": 11,
+   "y": 6,
+   "name": "Electrical test station",
+   "process_minutes": 8
+  }
+ ],
+ "workers": [
+  {
+   "name": "Kai",
+   "x": 1,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Lin",
+   "x": 2,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "Mo",
+   "x": 3,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    2,
+    0
+   ]
+  },
+  {
+   "name": "Nia",
+   "x": 4,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    0,
+    1,
+    2
+   ]
+  }
+ ],
+ "orders": [
+  {
+   "name": "Pump controller",
+   "material": 1,
+   "units": 2,
+   "route": [
+    0,
+    1,
+    7,
+    2
+   ],
+   "due": 115,
+   "price": 1450
+  },
+  {
+   "name": "Lighting panel",
+   "material": 1,
+   "units": 2,
+   "route": [
+    0,
+    1,
+    7,
+    2
+   ],
+   "due": 142,
+   "price": 1450
+  },
+  {
+   "name": "Motor starter",
+   "material": 1,
+   "units": 2,
+   "route": [
+    0,
+    1,
+    7,
+    2
+   ],
+   "due": 170,
+   "price": 1450
+  },
+  {
+   "name": "Heater controller",
+   "material": 1,
+   "units": 2,
+   "route": [
+    0,
+    1,
+    7,
+    2
+   ],
+   "due": 198,
+   "price": 1450
+  },
+  {
+   "name": "Conveyor panel",
+   "material": 1,
+   "units": 2,
+   "route": [
+    0,
+    1,
+    7,
+    2
+   ],
+   "due": 220,
+   "price": 1450
+  }
+ ],
+ "input_sources": {
+  "stations": "assumption",
+  "orders": "assumption",
+  "workers": "assumption"
+ }
+}

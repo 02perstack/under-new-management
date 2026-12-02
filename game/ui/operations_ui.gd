@@ -1,0 +1,126 @@
+extends RefCounted
+
+static func cash_report(game) -> void:
+	var outlook: Dictionary=game.model.cash_outlook()
+	if outlook.is_empty():
+		game.set_status("Cash outlook is available in business and workplace shifts with a finance ledger.")
+		return
+	game.clear_report_links()
+	game.session_panels.set_report_style("CASH OUTLOOK")
+	var lines: Array[String]=[
+		"Cash now %s   ·   Estimated close %s" % [money(outlook.opening),money(outlook.close)],
+		"Lowest estimated balance %s at minute %d%s" % [money(outlook.low),outlook.low_minute," · Cash gap" if outlook.low<0 else ""],
+		"Through minute %d\nInvoices due +%s · Remaining payroll −%s ($%.2f/minute)" % [outlook.end,money(outlook.collections),money(outlook.payroll),outlook.wage_per_minute]
+	]
+	if outlook.bridge_due>0:
+		var bridge: String="Bridge balance %s" % money(outlook.bridge_due)
+		if not game.model.s.has("workplace"):
+			bridge+="\nEstimated repayment %s when advancing · Cash afterward %s" % [money(outlook.bridge_payment),money(outlook.after_bridge)]
+		lines.append(bridge)
+	if outlook.after_shift>0: lines.append("Invoices due after this shift: %s" % money(outlook.after_shift))
+	lines.append("Assumes the current crew and payment on booked due dates. Excludes purchases, servicing and future orders.")
+	if not outlook.events.is_empty():
+		var due_lines: Array[String]=["Invoice due dates"]
+		for event in outlook.events:
+			due_lines.append("Minute %d · +%s%s" % [event.minute,money(event.amount)," · Next shift or later" if event.minute>outlook.end else ""])
+		lines.append("\n".join(due_lines))
+	else: lines.append("No unpaid invoices in the current ledger.")
+	game.report_text.text="\n\n".join(lines)
+	game.open_detail_report()
+
+static func maintenance_report(game, index: int) -> void:
+	var model=game.model
+	if index<0 or index>=model.s.stations.size() or not model.s.has("supply"): return
+	var station: Dictionary=model.s.stations[index]
+	var planned: int=station.get("planned_service",-1)
+	game.clear_report_links()
+	game.session_panels.set_report_style("MAINTENANCE BOARD")
+	var lines: Array[String]=[model.station_name(station)]
+	var work_left: int=station.get("service_left",0)
+	var broken: bool=station.get("broken",false)
+	if work_left>0:
+		lines.append("%s in progress · %dm remaining" % ["Repair" if broken else "Maintenance",work_left])
+	elif broken:
+		lines.append("Repair required · %d spare parts on hand" % model.s.supply.get("spares",0))
+	else:
+		lines.append("Wear %dm · Cycle slows from %dm of use" % [station.get("wear",0),model.SERVICE_INTERVAL])
+	if planned>=0:
+		var plan_label: String="Planned start at minute %d" % planned
+		if planned<=model.s.minute: plan_label+=" · Waiting to start"
+		lines.append(plan_label)
+	var last_start: int=model.service_deadline()
+	var timing: String="It waits for a safe opening." if model.s.get("business",{}).get("sandbox",false) else "It waits for a safe opening before the shift ends."
+	lines.append("Preventive service costs %s and takes %dm. %s" % [money(model.SERVICE_COST),model.SERVICE_TIME,timing])
+	if model.shift_ended():
+		lines.append("This shift has ended. Service can be scheduled in an open shift.")
+	else:
+		if work_left==0 and not broken and model.s.minute<last_start:
+			var plan=game.report_link("Change planned start…" if planned>=0 else "Schedule preventive service…",func():
+				schedule_dialog(game,index,last_start)
+			)
+			game.session_panels.pin_report_action(plan)
+		elif work_left==0 and not broken:
+			lines.append("No time remains to schedule a complete service this shift.")
+		if planned>=0:
+			game.report_link("Cancel planned service",func():
+				game.set_status(model.cancel_station_service(index))
+				maintenance_report(game,index)
+			)
+		if work_left==0:
+			var has_spare: bool=model.s.supply.get("spares",0)>0
+			if broken and not has_spare:
+				game.report_navigation_link("Order a spare part",func(): maintenance_report(game,index),game.open_inventory)
+			elif broken or (model.station_available(station) and model.s.cash>=model.SERVICE_COST):
+				game.report_link("Start repair · 1 spare part" if broken else "Service now · %s" % money(model.SERVICE_COST),func():
+					game.set_status(model.service_station(index))
+					maintenance_report(game,index)
+				)
+			elif model.s.cash<model.SERVICE_COST:
+				lines.append("Immediate service needs %s in available cash." % money(model.SERVICE_COST))
+			else: lines.append("Immediate service is available when the machine is idle and clear.")
+	game.report_text.text="\n\n".join(lines)
+	game.open_detail_report()
+
+static func schedule_dialog(game,index: int,last_start: int) -> void:
+	var model=game.model
+	var station: Dictionary=model.s.stations[index]
+	var planned: int=station.get("planned_service",-1)
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Plan preventive service"
+	dialog.ok_button_text="Save service plan"
+	dialog.dialog_hide_on_ok=false
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var minute=SpinBox.new()
+	minute.min_value=model.s.minute+1
+	minute.max_value=last_start
+	minute.value=clampi(planned,model.s.minute+1,last_start) if planned>=0 else mini(model.s.minute+10,last_start)
+	game.add_dialog_quantity(body,"Start minute",minute)
+	var feedback=Label.new()
+	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	feedback.text="Choose minute %d–%d. Service costs %s when it starts." % [model.s.minute+1,last_start,money(model.SERVICE_COST)]
+	body.add_child(feedback)
+	game.session_panels.format_work_dialog(dialog,body,feedback)
+	var opener: Control=game.get_viewport().gui_get_focus_owner()
+	var close=func(): game.close_work_dialog(dialog,opener)
+	dialog.canceled.connect(close)
+	dialog.close_requested.connect(close)
+	dialog.confirmed.connect(func():
+		if game.model!=model or index>=model.s.stations.size():
+			close.call()
+			return
+		var requested: int=int(minute.value)
+		var result: String=model.schedule_station_service(index,requested)
+		if model.s.stations[index].get("planned_service",-1)!=requested:
+			feedback.text=result
+			return
+		close.call()
+		game.set_status(result)
+		maintenance_report(game,index)
+	)
+	game.add_child(dialog)
+	dialog.popup_centered()
+	minute.get_line_edit().grab_focus()
+
+static func money(amount: float) -> String:
+	return "%s$%d" % ["−" if amount<0 else "",absi(roundi(amount))]

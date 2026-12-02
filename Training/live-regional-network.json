@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "name": "Regional Network",
+  "cash": 6200,
+  "wip_cap": 4,
+  "stock": [
+    8,
+    0,
+    0
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ],
+    "tile_cm": 150
+  },
+  "input_sources": {
+    "site": "assumption",
+    "stock": "assumption",
+    "stations": "assumption",
+    "orders": "assumption"
+  },
+  "receiving": {
+    "dock_capacity": 12,
+    "unload_minutes": 6,
+    "shipments": []
+  },
+  "shipping": {
+    "staging_slots": 3,
+    "carrier_slots": 2,
+    "first_pickup": 60,
+    "pickup_interval": 35,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 35,
+        "max_cm": 110,
+        "minutes": 5
+      }
+    ]
+  },
+  "stations": [
+    {
+      "kind": 0,
+      "x": 2,
+      "y": 3,
+      "name": "Panel preparation"
+    },
+    {
+      "kind": 1,
+      "x": 5,
+      "y": 3,
+      "name": "South District assembly"
+    },
+    {
+      "kind": 2,
+      "x": 8,
+      "y": 3,
+      "name": "Release test"
+    }
+  ],
+  "orders": [
+    {
+      "name": "Emergency service kits",
+      "material": 1,
+      "units": 4,
+      "due": 110,
+      "price": 2200,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        9,
+        5
+      ],
+      "package": {
+        "format": "Carton",
+        "kg": 12,
+        "cm": 65,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Regional replenishment",
+      "material": 1,
+      "units": 4,
+      "due": 122,
+      "price": 1450,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        10,
+        5
+      ],
+      "package": {
+        "format": "Carton",
+        "kg": 17,
+        "cm": 74,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Local guards",
+      "material": 0,
+      "units": 4,
+      "due": 135,
+      "price": 990,
+      "route": [
+        0,
+        2
+      ],
+      "operation_minutes": [
+        9,
+        4
+      ],
+      "package": {
+        "format": "Carton",
+        "kg": 12,
+        "cm": 68,
+        "slots": 1
+      }
+    }
+  ],
+  "regional_network": {
+    "opening_stock": 10,
+    "name": "North District Depot",
+    "lead": 16,
+    "price": 50,
+    "local_demand": 4,
+    "kind": 1,
+    "local_due": 28
+  }
+}

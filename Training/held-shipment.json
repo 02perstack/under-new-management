@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "The held shipment",
+  "cash": 7600,
+  "wip_cap": 3,
+  "stock": [
+    10,
+    0,
+    0
+  ],
+  "stock_inspection": {
+    "material": 0,
+    "seed": 0,
+    "tolerance_um": 18
+  },
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ]
+  },
+  "workers": [
+    {
+      "name": "Mara",
+      "skills": [
+        0
+      ],
+      "x": 1,
+      "y": 5,
+      "hourly_wage": 30
+    },
+    {
+      "name": "Jules",
+      "skills": [
+        0,
+        1
+      ],
+      "x": 2,
+      "y": 6,
+      "hourly_wage": 30
+    },
+    {
+      "name": "Ren",
+      "skills": [
+        1,
+        2
+      ],
+      "x": 6,
+      "y": 4,
+      "hourly_wage": 30
+    },
+    {
+      "name": "Sam",
+      "skills": [
+        2
+      ],
+      "x": 8,
+      "y": 6,
+      "hourly_wage": 30
+    }
+  ],
+  "stations": [
+    {
+      "name": "Cutting bench",
+      "kind": 0,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "name": "Assembly bench",
+      "kind": 1,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "name": "Inspection desk",
+      "kind": 2,
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "orders": [
+    {
+      "name": "Guard frames",
+      "material": 0,
+      "units": 3,
+      "due": 100,
+      "price": 990
+    },
+    {
+      "name": "Mounting plates",
+      "material": 0,
+      "units": 3,
+      "due": 145,
+      "price": 890
+    },
+    {
+      "name": "Replacement enclosure",
+      "material": 0,
+      "units": 2,
+      "due": 180,
+      "price": 960
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+  "schema": 1,
+  "requirement": "ACC-077",
+  "proposal": "Owner scope decision for the generic 30-category design-checklist sub-items in harness/review-targets.json, whose acceptance allows \"version-specific proof or approved exclusion\". None of them is in the original HC/HF/PX/MF/AUD requirements. Excluded: multiplayer and networking (all its category and sub-item targets); cloud saving, database persistence and online persistence; procedural generation of maps, buildings, characters, missions, random events and economies (the seeded challenge stays); AI rival companies; player XP; a separate research or technology tree; voice acting; spatial audio, for v1; live operations. Deferred to v2: player profiles. Kept, small, in v1: customer demand reacts to reputation and the on-time record; adaptive music follows floor pressure; \"Skill trees\" maps to crew qualifications and development goals; \"Research and development\" maps to Mk 2/Mk 3 upgrades and catalogue tiers.",
+  "note": "Selectors match review-targets.json fields exactly; omitted fields match any value. Excluded targets show as Excluded in acceptance and are never counted as Verified. Deferred targets stay Open in v1 with a note. Kept targets stay in scope; their proof mapping does not verify them: only reviewed evidence does.",
+  "decisions": [
+    {
+      "id": "SD-2026-11-19-01",
+      "kind": "exclude",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "Multiplayer and networking: all its category and sub-item targets.",
+      "reason": "Single-player factory management and training game; no network play is planned.",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category",
+          "scope": "25 Multiplayer and networking"
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "25 Multiplayer and networking"
+        }
+      ]
+    },
+    {
+      "id": "SD-2026-11-19-02",
+      "kind": "exclude",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "Cloud saving, database persistence and online persistence.",
+      "reason": "Saves are local files with portable export; no account or server storage.",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "26 Save systems and persistence",
+          "variant": "Cloud saving"
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "26 Save systems and persistence",
+          "variant": "Database persistence"
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "25 Multiplayer and networking",
+          "variant": "Online persistence"
+        }
+      ]
+    },
+    {
+      "id": "SD-2026-11-19-03",
+      "kind": "exclude",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "Procedural generation of maps, buildings, characters, missions, random events and economies. The seeded challenge stays.",
+      "reason": "Authored scenarios and campaign chapters are the training content; the seeded challenge keeps its own targets (seed-based generation, generated scenarios, generation constraints, validation, content variety).",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "24 Procedural generation",
+          "variant": "Procedural maps"
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "24 Procedural generation",
+          "variant": "Procedural buildings"
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "24 Procedural generation",
+          "variant": "Procedural characters"
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "24 Procedural generation",
+          "variant": "Procedural missions"
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "24 Procedural generation",
+          "variant": "Random events"
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "24 Procedural generation",
+          "variant": "Procedural economies"
+        }
+      ]
+    },
+    {
+      "id": "SD-2026-11-19-04",
+      "kind": "exclude",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "AI rival companies.",
+      "reason": "The player runs one business; customers, not competitors, set demand.",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "07 Artificial intelligence design",
+          "variant": "Competitor AI"
+        }
+      ]
+    },
+    {
+      "id": "SD-2026-11-19-05",
+      "kind": "exclude",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "Player XP.",
+      "reason": "Progress is the business, the crew and the campaign chapters, not a player level.",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "05 Progression design",
+          "variant": "Experience systems"
+        }
+      ]
+    },
+    {
+      "id": "SD-2026-11-19-06",
+      "kind": "exclude",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "A separate research or technology tree.",
+      "reason": "Equipment progress is Mk upgrades and catalogue tiers (kept below as Research and development).",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "05 Progression design",
+          "variant": "Technology trees"
+        }
+      ]
+    },
+    {
+      "id": "SD-2026-11-19-07",
+      "kind": "exclude",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "Voice acting.",
+      "reason": "Text-led training game; no recorded dialogue.",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "19 Audio and sound design",
+          "variant": "Voice acting"
+        }
+      ]
+    },
+    {
+      "id": "SD-2026-11-19-08",
+      "kind": "exclude",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "Spatial audio, for v1.",
+      "reason": "Workshop audio is stereo in v1.",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "19 Audio and sound design",
+          "variant": "Spatial audio"
+        }
+      ]
+    },
+    {
+      "id": "SD-2026-11-19-09",
+      "kind": "exclude",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "Live operations.",
+      "reason": "Offline product; no live service.",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "30 Business, publishing and lifecycle",
+          "variant": "Live operations"
+        }
+      ]
+    },
+    {
+      "id": "SD-2026-11-19-10",
+      "kind": "defer",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "Player profiles.",
+      "reason": "Deferred to v2 with multi-user play; v1 keeps save slots.",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "26 Save systems and persistence",
+          "variant": "Player profiles"
+        }
+      ],
+      "deferred_to": "v2"
+    },
+    {
+      "id": "SD-2026-11-19-11",
+      "kind": "keep",
+      "owner": "Project owner",
+      "date": "2026-11-19",
+      "quote": "agree",
+      "decision": "Kept, small, in v1.",
+      "reason": "Small mappings onto systems the game already has; each selector names its proof.",
+      "selectors": [
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "06 Game economy design",
+          "variant": "Supply and demand",
+          "proof": "Customer demand follows customer trust and the last shift's on-time record: a strong standing brings a ninth order and 4% better prices, a weak one six orders and 4% lower bid prices (simulation.gd demand_level, ACC-075).",
+          "tests": [
+            "core_build10_tests.gd",
+            "economy_balance_tests.gd"
+          ]
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "05 Progression design",
+          "variant": "Reputation systems",
+          "proof": "Customer trust and per-customer delivery records drive order volume, order and bid prices (ACC-075).",
+          "tests": [
+            "core_build10_tests.gd"
+          ]
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "19 Audio and sound design",
+          "variant": "Adaptive music",
+          "proof": "Music follows floor pressure; implemented and proved by the build 10 polish session (workshop_audio.gd)."
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "05 Progression design",
+          "variant": "Skill trees",
+          "proof": "Crew qualifications unlock in workplace-stage order through training and supervised practice; a development goal is only available for a held qualification and progresses with recorded operations (ACC-078).",
+          "tests": [
+            "scope_proof_tests.gd"
+          ]
+        },
+        {
+          "release": "v1",
+          "scope_type": "category sub-item",
+          "scope": "05 Progression design",
+          "variant": "Research and development",
+          "proof": "Mk 2 and Mk 3 equipment upgrades (rising cost, commissioning time, 15% faster per level, capped at Mk 3, carried in invested value) and catalogue price tiers per stage (ACC-078).",
+          "tests": [
+            "scope_proof_tests.gd"
+          ]
+        }
+      ]
+    }
+  ],
+  "original_requirement_decisions": [
+    {
+      "date": "2026-11-30",
+      "owner": "Project owner",
+      "quote": "yes",
+      "decision": "Retain in v1, including full MF-034; implementation is not acceptance proof.",
+      "ids": [
+        "MF-029",
+        "MF-039",
+        "MF-041",
+        "MF-034",
+        "PX-030",
+        "HC-38"
+      ]
+    }
+  ]
+}

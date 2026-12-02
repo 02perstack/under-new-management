@@ -1,0 +1,82 @@
+name: Work in Motion Web
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  TEMPLATE_VERSION: 4.7.2.stable
+  GODOT_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+  TEMPLATE_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+
+jobs:
+  verification:
+    uses: ./.github/workflows/harness.yml
+  export:
+    needs: verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enforce product release acceptance
+        run: python3 -m harness release-check
+      - name: Install matching Godot and Web release template
+        shell: bash
+        run: |
+          set -euo pipefail
+          engine_asset="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          template_asset="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          release="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
+          mkdir -p "$RUNNER_TEMP/wim-godot"
+          cd "$RUNNER_TEMP/wim-godot"
+          curl --fail --silent --show-error --location --retry 3 --output "$engine_asset" "$release/$engine_asset"
+          curl --fail --silent --show-error --location --retry 3 --output "$template_asset" "$release/$template_asset"
+          printf '%s  %s\n%s  %s\n' "$GODOT_SHA256" "$engine_asset" "$TEMPLATE_SHA256" "$template_asset" | sha256sum -c -
+          unzip -q "$engine_asset"
+          install -m 755 "Godot_v${GODOT_VERSION}_linux.x86_64" godot
+          template_dir="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/$TEMPLATE_VERSION"
+          mkdir -p "$template_dir"
+          unzip -p "$template_asset" templates/web_nothreads_release.zip > "$template_dir/web_nothreads_release.zip"
+          test -s "$template_dir/web_nothreads_release.zip"
+          echo "$RUNNER_TEMP/wim-godot" >> "$GITHUB_PATH"
+      - name: Build browser edition
+        shell: bash
+        run: |
+          set -euo pipefail
+          export_dir="$RUNNER_TEMP/wim-site"
+          mkdir -p "$export_dir"
+          godot --headless --path . --export-release Web "$export_dir/index.html"
+          for asset in index.html index.js index.pck index.wasm; do
+            test -s "$export_dir/$asset"
+          done
+          touch "$export_dir/.nojekyll"
+      - name: Upload website
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/wim-site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4

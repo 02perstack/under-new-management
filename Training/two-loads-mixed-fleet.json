@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "name": "Two Loads, One Dock - Mixed Fleet",
+  "cash": 7200,
+  "wip_cap": 5,
+  "run_minutes": 240,
+  "stock": [
+    4,
+    0,
+    0
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ],
+    "tile_cm": 150
+  },
+  "receiving": {
+    "dock_capacity": 12,
+    "unload_minutes": 6,
+    "shipments": [
+      {
+        "kind": 1,
+        "expected_units": 8,
+        "units": 5,
+        "arrival": 8,
+        "supplier": "Harbour Controls",
+        "requires_inspection": true
+      },
+      {
+        "kind": 0,
+        "units": 8,
+        "arrival": 10,
+        "supplier": "West Yard Metals"
+      }
+    ],
+    "dock_skill": 0
+  },
+  "warehouse": {
+    "intake_capacity": 10,
+    "transfer_minutes": 3,
+    "locations": [
+      {
+        "name": "Sheet rack",
+        "cell": [
+          2,
+          6
+        ],
+        "capacity": 14
+      },
+      {
+        "name": "Components rack",
+        "cell": [
+          4,
+          5
+        ],
+        "capacity": 10
+      }
+    ],
+    "opening_locations": [
+      0,
+      -1,
+      -1
+    ]
+  },
+  "shipping": {
+    "staging_slots": 3,
+    "carrier_slots": 2,
+    "carrier": {
+      "payload_kg": 220,
+      "deck_length_cm": 240,
+      "door_width_cm": 110,
+      "door_height_cm": 130,
+      "dock_window": 20,
+      "load_minutes_per_slot": 3,
+      "lift_capacity_kg": 200,
+      "heavy_load_kg": 150,
+      "heavy_setup_minutes": 4,
+      "dock_skill": 2
+    },
+    "first_pickup": 55,
+    "pickup_interval": 35,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 30,
+        "max_cm": 90,
+        "minutes": 5
+      },
+      {
+        "format": "Crate",
+        "max_kg": 320,
+        "max_cm": 240,
+        "minutes": 14
+      }
+    ],
+    "yard_gate": [
+      11,
+      9
+    ],
+    "outbound_fleet": [
+      {
+        "capacity_kg": 60,
+        "track_deadhead": true,
+        "width_cm": 70,
+        "minutes_per_tile": 2,
+        "kind": "Hand cart"
+      },
+      {
+        "capacity_kg": 300,
+        "width_cm": 110,
+        "minutes_per_tile": 1,
+        "track_deadhead": true,
+        "kind": "Forklift",
+        "turn_clearance_cm": 145,
+        "check_corners": true
+      }
+    ]
+  },
+  "safety_incidents": [
+    {
+      "station": 1,
+      "minute": 38,
+      "hazard": "Near miss",
+      "control_minutes": 8
+    }
+  ],
+  "stations": [
+    {
+      "kind": 0,
+      "x": 2,
+      "y": 3,
+      "name": "Panel cutter"
+    },
+    {
+      "kind": 1,
+      "x": 5,
+      "y": 3,
+      "name": "Assembly bench"
+    },
+    {
+      "kind": 2,
+      "x": 8,
+      "y": 3,
+      "name": "Test desk"
+    }
+  ],
+  "orders": [
+    {
+      "name": "Control harnesses",
+      "material": 1,
+      "units": 4,
+      "due": 115,
+      "price": 1700,
+      "route": [
+        1,
+        2
+      ],
+      "package": {
+        "format": "Carton",
+        "kg": 9,
+        "cm": 40,
+        "width_cm": 30,
+        "height_cm": 30,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Guard brackets",
+      "material": 0,
+      "units": 4,
+      "due": 105,
+      "price": 1160,
+      "package": {
+        "format": "Carton",
+        "kg": 20,
+        "cm": 65,
+        "width_cm": 48,
+        "height_cm": 36,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Pump frame",
+      "material": 0,
+      "units": 6,
+      "due": 195,
+      "price": 2400,
+      "route": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "package": {
+        "format": "Crate",
+        "kg": 180,
+        "cm": 200,
+        "width_cm": 96,
+        "height_cm": 108,
+        "slots": 2
+      }
+    }
+  ]
+}

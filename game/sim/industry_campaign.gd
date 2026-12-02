@@ -1,0 +1,88 @@
+extends RefCounted
+
+const Receipt=preload("res://game/sim/receiving.gd")
+const STAGES=[
+	{"file":"packaging-changeover","name":"Market Quay · Food Packaging","on_time":2,"commitment":"Protect at least two customer promises through a scheduled line clearance."},
+	{"file":"plastics-tooling","name":"Industrial Row · Plastics Moulding","on_time":3,"commitment":"Deliver every customer order on time by managing press tooling and fit."},
+	{"file":"assurance-release","name":"Aviation Park · High-Assurance Assembly","on_time":2,"commitment":"Deliver both customer orders on time and collect payment after independent test."}
+]
+
+static func start(game) -> void:
+	open_stage(game,0,8500,[])
+
+static func open_stage(game, index: int, cash: int, history: Array) -> bool:
+	var stage: Dictionary=STAGES[index]
+	var source=JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % stage.file))
+	if not source is Dictionary:
+		game.set_status("The district scenario could not be opened.")
+		return false
+	source.cash=cash
+	var error: String=game.start_workplace_case(JSON.stringify(source))
+	if not error.is_empty():
+		game.set_status(error)
+		return false
+	game.model.s.industry_circuit={"stage":index,"history":history.duplicate(true),"opening_cash":cash}
+	game.ghost=game.model.copy_model()
+	game.opening_shift=game.model.s.duplicate(true)
+	game.save_game(3)
+	game.set_status("%s. %s" % [stage.name,stage.commitment])
+	game.refresh()
+	return true
+
+static func eligibility(model) -> Dictionary:
+	var context: Dictionary=model.s.get("industry_circuit",{})
+	if context.is_empty(): return {}
+	var stage: Dictionary=STAGES[int(context.stage)]
+	var orders: Array=model.s.jobs.filter(func(job): return not job.has("component_for"))
+	var paid: int=orders.filter(func(job): return job.get("paid_at",-1)>=0).size()
+	var closing_cash: int=floori(model.s.cash)
+	return {"orders":orders.size(),"paid":paid,"cash":closing_cash,
+		"passed":model.shift_ended() and model.on_time()>=stage.on_time and paid==orders.size() and closing_cash>=0 and closing_cash<=1000000}
+
+static func advance(game) -> void:
+	if not game.session_ended(): return
+	var model=game.model
+	var context: Dictionary=model.s.get("industry_circuit",{})
+	var result: Dictionary=eligibility(model)
+	if result.is_empty() or not result.passed or int(context.stage)>=STAGES.size()-1: return
+	var cash: int=result.cash
+	var history: Array=context.history.duplicate(true)
+	history.append({"stage":int(context.stage),"cash":cash,"on_time":model.on_time(),"paid":result.paid})
+	open_stage(game,int(context.stage)+1,cash,history)
+
+static func append_report(game,lines: Array[String]) -> void:
+	var model=game.model
+	var context: Dictionary=model.s.get("industry_circuit",{})
+	if context.is_empty(): return
+	var index: int=int(context.stage)
+	var stage: Dictionary=STAGES[index]
+	var result: Dictionary=eligibility(model)
+	lines.insert(1,"Industry Circuit %d/%d · %s\n%s" % [index+1,STAGES.size(),stage.name,stage.commitment])
+	for record in context.history:
+		lines.append("%s: %d on time, %d paid, $%d carried forward." % [STAGES[int(record.stage)].name,record.on_time,record.paid,record.cash])
+	if not game.session_ended(): return
+	if result.passed:
+		if index==STAGES.size()-1:
+			lines.insert(2,"Industry Circuit complete. %d paid orders in this district and $%d closing cash." % [result.paid,result.cash])
+		else:
+			lines.insert(2,"District complete. Carry $%d into the next shop." % result.cash)
+			game.session_panels.pin_report_action(game.report_link("Continue to "+STAGES[index+1].name,func(): advance(game)))
+	else:
+		lines.insert(2,"District commitment missed: %d/%d on-time target and %d/%d payments received. Replay the district to try another plan." % [model.on_time(),stage.on_time,result.paid,result.orders])
+
+static func valid(state: Dictionary) -> bool:
+	if not state.has("industry_circuit"): return true
+	var context=state.industry_circuit
+	if not context is Dictionary or not Receipt.whole(context.get("stage"),0,STAGES.size()-1) or not Receipt.whole(context.get("opening_cash"),0,1000000):
+		return false
+	if not context.get("history") is Array or context.history.size()!=context.stage: return false
+	var workplace=state.get("workplace")
+	if not workplace is Dictionary or not workplace.get("name") is String or not state.get("finance") is Dictionary: return false
+	if workplace.name!=str(STAGES[int(context.stage)].name).get_slice(" · ",1): return false
+	for index in context.history.size():
+		var record=context.history[index]
+		if not record is Dictionary or record.get("stage")!=index or not Receipt.whole(record.get("cash"),0,1000000):
+			return false
+		if not Receipt.whole(record.get("on_time"),STAGES[index].on_time,3) or not Receipt.whole(record.get("paid"),3,3): return false
+	var expected: int=8500 if context.history.is_empty() else int(context.history.back().cash)
+	return context.opening_cash==expected and state.finance.get("opening_cash")==expected

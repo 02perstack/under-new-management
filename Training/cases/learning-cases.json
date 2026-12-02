@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "note": "Authored learning cases that run on existing scenarios and metrics (PX-072, PX-074 to PX-079). case_pairs_tests.gd executes every case below and checks the stated expectations against measured runs.",
+  "prediction": {
+    "case": "first-shift-away.json",
+    "record_before": "Record an expectation before buying, delegating or coaching; it is locked once the first intervention is made.",
+    "prompt": "Explain the difference between what you expected and what the shift measured. Which event or assumption accounts for it?"
+  },
+  "setup_reduction": {
+    "scenario": "fit-check.json",
+    "question": "Do smaller lots pay off before the setup itself improves?",
+    "lot_sizes": [
+      {
+        "label": "Original lots",
+        "split": 1
+      },
+      {
+        "label": "Half lots",
+        "split": 2
+      }
+    ],
+    "improvements": [
+      {
+        "label": "No improvement",
+        "fixture": false
+      },
+      {
+        "label": "Fit fixture on Assembly",
+        "fixture": true
+      }
+    ],
+    "measures": [
+      "average queue",
+      "on time",
+      "closing cash",
+      "rework minutes (lost productive time)"
+    ]
+  },
+  "rework_repeat": {
+    "scenario": "fit-check.json",
+    "story": "Rework rescues the first precision order, but the same unverified complex setup fails the next one.",
+    "recurring_cause": "Unverified complex setup",
+    "promise_overrides": {
+      "Precision enclosure": 185,
+      "Precision housing": 200
+    },
+    "promise_note": "Precision enclosure is promised for minute 185, so its rework still meets the promise; Precision housing (promised for 200) repeats the same failure and misses its date.",
+    "preventive_response": "Fit fixture on Assembly, run under the same orders, workers and policy."
+  },
+  "corrective_action": {
+    "rule": "A lot's corrective action cannot be reviewed in the shift it was opened; an ineffective review leaves it open and a later effective review closes it.",
+    "owner_follow_up": "Accountable owner, follow-up measure and reopening now exist in lot_corrective_action.gd. Their human effectiveness and end-to-end acceptance remain separate checks."
+  },
+  "design_verification": {
+    "scenario": "belt-clearance.json",
+    "option": 0,
+    "design": "Move Inspection beside the belt end.",
+    "requirements": [
+      {
+        "name": "Every order delivered",
+        "metric": "delivered",
+        "at_least": 8
+      },
+      {
+        "name": "At least seven promises met",
+        "metric": "on_time",
+        "at_least": 7
+      },
+      {
+        "name": "Cash never below $5,000",
+        "metric": "min_cash",
+        "at_least": 5000
+      }
+    ],
+    "method": "Check the new design against the declared requirements; no cause-finding is needed."
+  },
+  "diagnosis": {
+    "scenario": "wrong-bottleneck.json",
+    "method": "Use observed waiting jobs by stage to test the cause, then change the stage the evidence names.",
+    "expected_stage": 1,
+    "stage_names": [
+      "Cutting",
+      "Assembly",
+      "Inspection"
+    ]
+  },
+  "incentive_backfire": {
+    "scenario": "wrong-bottleneck.json",
+    "local_metric": "Orders released to the floor",
+    "rewarded_setting": {
+      "label": "Raise the WIP limit to 8 to release more orders",
+      "cap": 8
+    },
+    "balanced_setting": {
+      "label": "Hold the WIP limit at 4 and add Assembly and Inspection capacity",
+      "cap": 4
+    },
+    "causal_chain": [
+      "The released-orders bonus rewards opening every order as soon as a WIP slot frees.",
+      "Cutting is not the constraint, so released orders queue in front of Assembly.",
+      "The longer queue and higher work in process delay each order.",
+      "Promises are met less often, so service falls although the rewarded count is highest."
+    ]
+  },
+  "roles": {
+    "operations": {
+      "evidence": [
+        "on_time",
+        "average_wip"
+      ],
+      "question": "Which stage queued, and did the plan move the constraint?",
+      "rubric": [
+        "Names the constraint from the queue evidence",
+        "Links the change to on-time delivery",
+        "States the capacity or WIP trade-off",
+        "Sets a measurable follow-up"
+      ]
+    },
+    "quality": {
+      "evidence": [
+        "first_passes",
+        "rework_minutes"
+      ],
+      "question": "What failed first time, and does the cause recur?",
+      "rubric": [
+        "Separates first-pass failures from rework",
+        "Names the recurring cause",
+        "Tests a preventive change",
+        "Defines how the fix will be checked later"
+      ]
+    },
+    "logistics": {
+      "evidence": [
+        "delivered",
+        "late_orders"
+      ],
+      "question": "Which orders left late and what held them?",
+      "rubric": [
+        "Traces a late order to its wait",
+        "Distinguishes inbound from outbound delay",
+        "Weighs speed against handling cost",
+        "Sets a dock or dispatch check"
+      ]
+    },
+    "people": {
+      "evidence": [
+        "trained_stages",
+        "workers"
+      ],
+      "question": "Who can cover which stage when someone is absent?",
+      "rubric": [
+        "Identifies a single-skill dependency",
+        "Links cover to a promise",
+        "Weighs training time against risk",
+        "Plans a cover review"
+      ]
+    },
+    "finance": {
+      "evidence": [
+        "closing_cash",
+        "lowest_cash"
+      ],
+      "question": "When did cash leave and arrive, and was the plan financeable?",
+      "rubric": [
+        "Reads the lowest cash point",
+        "Separates price from cash timing",
+        "Weighs premium spend against promises",
+        "Sets a cash floor to watch"
+      ]
+    },
+    "reconcile": "In one debrief each role states its evidence, its decision and the cost it accepted, then the group agrees which trade-off to repeat and which to test next shift."
+  },
+  "review_notes": {
+    "managers": {
+      "operations": "Gameplay: the WIP limit and stage capacity are the levers. Learning: queue evidence beats station utilisation. UI: waiting-by-stage should stay one click from the order list.",
+      "quality": "Gameplay: fixture and coaching change first-pass yield. Learning: repeat causes outlive rework. UI: show the recurring cause beside the rework count.",
+      "logistics": "Gameplay: supplier terms trade cost for lead time. Learning: late kits differ from late dispatch. UI: keep inbound and outbound waits separate.",
+      "people": "Gameplay: cross-training and coaching take a worker off the floor. Learning: cover is a promise, not a headcount. UI: show who holds each stage skill.",
+      "finance": "Gameplay: express terms lower the cash floor. Learning: shipped is not paid. UI: show lowest cash next to closing cash."
+    },
+    "workers": {
+      "single-skill": "Fast at one stage; an absence stops the line. Review: train before the outage, not during it.",
+      "cross-trained": "Covers a gap at a training cost. Review: confirm cover on the stage the outage hits.",
+      "coach": "Improves setup standards for 18 minutes of lost work. Review: compare against a fixture."
+    },
+    "catalogue_choices": "Included: supplier terms, WIP limit, fixtures, coaching, cross-training, added capacity, corrective-action owner and follow-up. Deferred: acceptance evidence and wider multi-tier supply behavior."
+  },
+  "tempting_upgrade": {
+    "scenario": "wrong-bottleneck.json",
+    "story": "Cutting is the busiest-looking station and the loudest ask, so a better saw is the tempting buy. The constraint is Assembly, so the same money spent on Cutting speeds output the line cannot use.",
+    "tempting_option": {
+      "label": "Upgrade Cutting",
+      "station_stage": 0,
+      "why_tempting": "Highest utilisation, most visible queue of raw stock, and the first station a visitor sees."
+    },
+    "system_option": {
+      "label": "Add Assembly and Inspection",
+      "cost": 3600,
+      "why_better": "Relieves constrained downstream capacity, at a larger disclosed investment than either $500 upgrade."
+    },
+    "measures": [
+      "Cutting process minutes for the same opening order",
+      "on time",
+      "delivered",
+      "average queue",
+      "average work in process",
+      "closing cash",
+      "lowest cash",
+      "investment"
+    ],
+    "expectation": "Measured at 240 minutes under one shared policy: no upgrade 4 delivered/1 on time; Cutting upgrade 5/2 with processing 8m to 7m; Assembly upgrade 5/1; added Assembly and Inspection 8/8. The two upgrades cost $500 each; added capacity costs $3,600. The prior claim that Assembly upgrade must beat Cutting is not supported by this geometry. Re-run the comparison on the final source; these are simulated outcomes, not learner evidence.",
+    "debrief": "Which measure improved locally and which improved for the customer? Where did the upgrade money go, and what would you have to see to change your mind?",
+    "entry": "Open The wrong bottleneck in Workshop, then Review > Compare equipment upgrades. Trials use copies of the saved opening; export the measured comparison without changing the current factory. Use Ghost to test your own layout changes against the opening."
+  },
+  "transfer": {
+    "scenario": "short-delivery.json",
+    "independent_of": "wrong-bottleneck.json",
+    "brief": "A different shop, different wording, no hints. Apply the diagnosis method from the earlier case without being told which stage to look at.",
+    "steps": [
+      "Write what you expect to be late and why before running.",
+      "Run to the first missed promise and list the jobs waiting by stage or by receipt.",
+      "Name the limiting resource from the evidence, then change only that.",
+      "Say what the earlier case taught you that you reused, and what did not carry over."
+    ],
+    "rubric": [
+      "Names the limiting resource from observed waiting",
+      "Changes only that resource",
+      "Compares result with the prediction",
+      "States the transferable rule and its limit"
+    ],
+    "scoring": "Facilitator scores each rubric line 0-2. A learner who reaches the right resource without the earlier case's vocabulary scores full marks on line 1. BUILT IN SWEEP (not proven): no automated check scores a learner's transfer."
+  },
+  "training_options": {
+    "question": "Before you commit a worker to learn a stage, compare the three ways to get cover.",
+    "options": [
+      {
+        "label": "Paid training",
+        "cost": "$300 and 30 minutes off the floor",
+        "benefit": "A recognised qualification for that stage, usable from the next assignment",
+        "risk": "The worker is absent now, when the constraint may need them"
+      },
+      {
+        "label": "Supervised practice",
+        "cost": "No fee; the supervisor's attention and a sign-off window",
+        "benefit": "Qualification is earned on the job and signed off",
+        "risk": "A missed sign-off window delays cover; the learner works slower meanwhile"
+      },
+      {
+        "label": "Defer",
+        "cost": "Nothing now",
+        "benefit": "Keeps the worker productive today",
+        "risk": "An absence later stops the stage with no cover"
+      }
+    ],
+    "note": "The crew panel now offers Compare training options, with paid training, supervised practice and deferral trials and explicit fees, time away and qualification status. Native-language and learner validation remain open."
+  }
+}

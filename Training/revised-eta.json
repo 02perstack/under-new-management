@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "name": "The revised ETA",
+  "cash": 4400,
+  "wip_cap": 3,
+  "stock": [10, 0, 0],
+  "site": {"width": 12, "height": 10, "receiving": [0, 5], "dispatch": [10, 5]},
+  "process_minutes": [8, 15, 7],
+  "input_sources": {"process_minutes": "assumption", "stock": "assumption", "orders": "assumption", "timeline": "assumption"},
+  "workers": [
+    {"name": "Mara", "skills": [0], "x": 1, "y": 5, "hourly_wage": 30},
+    {"name": "Jules", "skills": [0, 1], "x": 2, "y": 6, "hourly_wage": 30},
+    {"name": "Ren", "skills": [1, 2], "x": 6, "y": 4, "hourly_wage": 36},
+    {"name": "Sam", "skills": [2], "x": 8, "y": 6, "hourly_wage": 30}
+  ],
+  "stations": [
+    {"name": "Cutting bench", "kind": 0, "x": 2, "y": 3},
+    {"name": "Assembly bench", "kind": 1, "x": 5, "y": 3},
+    {"name": "Inspection desk", "kind": 2, "x": 8, "y": 3}
+  ],
+  "orders": [
+    {"name": "Panel guards", "material": 0, "units": 3, "due": 78, "price": 850},
+    {"name": "Control harnesses", "material": 1, "units": 4, "due": 113, "price": 1460},
+    {"name": "Mounting plates", "material": 0, "units": 3, "due": 165, "price": 820}
+  ],
+  "timeline": [
+    {"kind": "supply_delay", "minute": 18, "material": 1, "delay_minutes": 36},
+    {"kind": "rush_order", "minute": 32, "order": {"name": "Priority replacement", "material": 1, "units": 4, "due": 133, "price": 1590}}
+  ]
+}

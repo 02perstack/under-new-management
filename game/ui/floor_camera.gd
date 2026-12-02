@@ -1,0 +1,456 @@
+extends RefCounted
+
+## Camera, view settings and floor input: iso projection, zoom/rotate/pan, wall modes, overlays,
+## the keyboard/controller floor cursor and mouse/key input handlers forwarded from main.
+## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
+
+const WallView = preload("res://game/ui/wall_view.gd")
+const SitePlacement = preload("res://game/sim/site_placement.gd")
+const SECONDS_PER_TICK = 0.3
+const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics"]
+const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy"]
+const DEFAULT_ZOOM = 1.25
+const VIEW_SETTINGS_PATH="user://view_settings.cfg"
+const L = preload("res://game/ui/localization.gd")
+const GamepadInput=preload("res://game/ui/gamepad_input.gd")
+const ZOOM_ANCHOR=Vector2(720,470)
+
+var main
+## PX-035: the tile last picked and which of its stacked objects is active (cycled by clicking again or C).
+var pick_cell: Vector2i=Vector2i(-1,-1)
+var pick_index: int=0
+## HF-23 drag: the machine pressed in Build mode and the tile the press started on.
+var drag_station: int=-1
+var drag_origin: Vector2i=Vector2i(-1,-1)
+var dragging: bool=false
+
+
+func _init(host) -> void:
+	main=host
+
+
+func centre_floor(cell: Vector2i, target: Vector2=Vector2(720,490)) -> void:
+	main.pan+=target-iso(Vector2(cell))
+	main.queue_redraw()
+
+
+func iso(cell: Vector2) -> Vector2:
+	if main.wall_view.turn!=0: cell=main.wall_view.to_view(cell)
+	return main.origin+main.pan+Vector2((cell.x-cell.y)*31,(cell.x+cell.y)*15.5)*main.zoom
+
+
+func toggle_motion() -> void:
+	main.reduced_motion=not main.reduced_motion
+	save_view_settings()
+
+
+func toggle_grid_contrast() -> void:
+	main.strong_grid=not main.strong_grid
+	save_view_settings()
+
+
+func update_view_labels() -> void:
+	main.game_menu.get_popup().set_item_text(5,"Motion: reduced" if main.reduced_motion else "Motion: smooth")
+	main.game_menu.get_popup().set_item_text(6,"Grid contrast: high" if main.strong_grid else "Grid contrast: normal")
+	main.queue_redraw()
+
+
+func save_view_settings() -> void:
+	update_view_labels()
+	var settings=ConfigFile.new()
+	settings.set_value("view","reduced_motion",main.reduced_motion)
+	settings.set_value("view","strong_grid",main.strong_grid)
+	if settings.save(VIEW_SETTINGS_PATH)!=OK:
+		main.set_status("View preference changed for this session. Could not save it.")
+
+
+func worker_screen_position(worker: Dictionary) -> Vector2:
+	var target=Vector2(main.model.cell_vec(worker.cell))
+	if main.reduced_motion or not main.running or main.speed>4: return iso(target)
+	var previous=Vector2(main.model.cell_vec(worker.get("previous",worker.cell)))
+	return iso(previous.lerp(target,clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0)))
+
+
+func from_screen(point: Vector2) -> Vector2i:
+	var p=(point-main.origin-main.pan)/main.zoom
+	if main.wall_view.turn!=0:
+		var cell: Vector2=main.wall_view.from_view(Vector2((p.x/31+p.y/15.5)/2,(p.y/15.5-p.x/31)/2))
+		return Vector2i(round(cell.x),round(cell.y))
+	return Vector2i(round((p.x/31+p.y/15.5)/2),round((p.y/15.5-p.x/31)/2))
+
+
+func _gui_input(event) -> void:
+	if event is InputEventMouseMotion and not main.keyboard_floor:
+		var tile=from_screen(event.position)
+		if drag_station>=0 and not dragging and tile!=drag_origin and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
+			start_drag()
+		if tile!=main.hover:
+			main.hover=tile
+			main.placement_tool.update_placement()
+	if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		finish_drag(from_screen(event.position))
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index==MOUSE_BUTTON_WHEEL_UP: zoom_camera(0.1,event.position)
+		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: zoom_camera(-0.1,event.position)
+		elif event.button_index==MOUSE_BUTTON_LEFT:
+			if main.keyboard_floor: set_keyboard_floor(false)
+			if not main.moving and main.build_kind<0 and not main.walking and not main.placement_tool.selecting_region and main.pending_paste.is_empty():
+				for kind in main.queue_badges:
+					if main.queue_badges[kind].has_point(event.position):
+						main.inspector_history.clear()
+						main.inspector_history.push(main)
+						main.hud_panels.inspect_queue(kind)
+						return
+			var pressed_cell: Vector2i=from_screen(event.position)
+			activate_floor_tile(pressed_cell)
+			drag_station=main.selected_station if main.build_mode and not main.moving and main.build_kind<0 and not main.placement_tool.site_tool_active() and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and main.selected_station>=0 and pressed_cell in main.model.station_cells(main.model.s.stations[main.selected_station]) else -1
+			drag_origin=pressed_cell
+
+
+## HF-23: pressing a machine in Build mode and dragging picks it up (the relocation preview follows
+## the pointer); releasing on another tile commits the move with the usual rules and $100 cost.
+func start_drag() -> void:
+	main.selected_station=drag_station
+	main.placement_tool.begin_move()
+	dragging=main.moving
+
+
+func finish_drag(cell: Vector2i) -> void:
+	var was_dragging: bool=dragging
+	dragging=false
+	drag_station=-1
+	if not was_dragging: return
+	if cell==drag_origin or not main.model.floor_has(cell):
+		main.placement_tool.cancel_tool()
+		main.set_status(L.t("Move cancelled. The machine stays where it was."))
+		main.refresh()
+		return
+	activate_floor_tile(cell)
+
+
+## PX-035: objects stacked on a tile that a click would choose between (site items only in Build).
+func stacked_objects(cell: Vector2i) -> Array:
+	var objects: Array=SitePlacement.objects_at(main.model,cell)
+	if not main.build_mode: objects=objects.filter(func(entry): return entry.kind!="item")
+	return objects
+
+
+## Selects the next object on a tile with several (the first on a new tile). Returns false when the tile
+## holds at most one object, so the ordinary selection applies.
+func pick_next(cell: Vector2i) -> bool:
+	var objects: Array=stacked_objects(cell)
+	if objects.size()<2:
+		pick_cell=cell
+		pick_index=0
+		return false
+	pick_index=(pick_index+1)%objects.size() if cell==pick_cell else 0
+	pick_cell=cell
+	var chosen: Dictionary=objects[pick_index]
+	main.selected_station=-1
+	main.selected_item=-1
+	match chosen.kind:
+		"station":
+			main.selected_station=int(chosen.index)
+			main.set_floor_drawer("machine",false)
+			main.refresh()
+		"worker": main.select_worker(int(chosen.index))
+		"item": main.placement_tool.select_site_item(int(chosen.index))
+	main.set_status(L.f("%d of %d here: %s. Click again or press C for the next.",[pick_index+1,objects.size(),chosen.label]))
+	main.queue_redraw()
+	return true
+
+
+## The active object of a stacked tile: {"kind","index","label"} or {}.
+func picked_object() -> Dictionary:
+	var objects: Array=stacked_objects(pick_cell)
+	return objects[pick_index] if pick_index<objects.size() else {}
+
+
+func activate_floor_tile(cell: Vector2i) -> void:
+	if not main.model.floor_has(cell): return
+	if main.placement_tool.selecting_region:
+		main.placement_tool.select_region_corner(cell)
+		return
+	if not main.pending_paste.is_empty():
+		main.placement_tool.paste_at(cell)
+		return
+	if main.placement_tool.site_tool_active():
+		main.placement_tool.place_site_item(cell)
+		return
+	if main.build_kind>=0 or main.moving:
+		var site_error: String=SitePlacement.machine_blocker(main.model,cell,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1)
+		if not site_error.is_empty():
+			main.set_status(site_error)
+			return
+		var template_price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
+		var message: String=main.model.place(main.build_kind if main.build_kind>=0 else main.model.s.stations[main.selected_station].kind,cell,main.selected_station if main.moving else -1,main.placement_rotation,false,Vector2i.ONE if main.moving else main.build_footprint,template_price)
+		if message.begins_with("Layout updated"):
+			if not main.moving and not main.pending_template.is_empty(): main.placement_tool.apply_catalogue_template(main.pending_template)
+			main.workshop_audio.play_cue("placement")
+			main.placement_tool.cancel_tool()
+			if main.keyboard_floor: message+=" Enter inspects the placed machine. Tab returns to tools."
+		main.set_status(message)
+		main.refresh()
+	elif main.walking:
+		for index in main.model.s.workers.size():
+			if main.model.cell_vec(main.model.s.workers[index].cell)==cell and not main.model.s.workers[index].has("departed"):
+				main.hud_panels.talk_to_worker(index)
+				return
+		if not main.model.blocked(cell): main.owner_path=main.model.path_between(Vector2i(main.owner_pos),cell)
+	else:
+		if main.floor_view==4:
+			var warehouse: Dictionary=main.model.s.get("supply",{}).get("warehouse",{})
+			for index in warehouse.get("locations",[]).size():
+				if cell==main.model.cell_vec(warehouse.locations[index].cell):
+					main.report_dialogs.show_warehouse(index)
+					return
+		if pick_next(cell): return
+		main.selected_station=-1
+		for i in main.model.s.stations.size():
+			if cell in main.model.station_cells(main.model.s.stations[i]): main.selected_station=i
+		if main.selected_station<0:
+			for index in main.model.s.workers.size():
+				if main.model.cell_vec(main.model.s.workers[index].cell)==cell and not main.model.s.workers[index].has("departed"):
+					main.select_worker(index)
+					return
+		if main.selected_station<0 and not main.build_mode and not main.inventory_surface.zone_at(cell).is_empty():
+			main.inventory_surface.open_zone(main.inventory_surface.zone_at(cell))
+			return
+		main.selected_item=SitePlacement.item_at(main.model.s,cell) if main.build_mode and main.selected_station<0 else -1
+		if main.selected_item>=0:
+			main.placement_tool.select_site_item(main.selected_item)
+			return
+		if main.selected_station>=0:
+			if main.keyboard_floor:
+				set_keyboard_floor(false,false)
+				main.hud_panels.focus_station(main.selected_station)
+			else: main.set_floor_drawer("machine",false)
+		main.refresh()
+
+
+func _input(event) -> void:
+	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y]:
+		var axis_key:=Vector2i(event.device,event.axis)
+		var previous: int=main.stick_directions.get(axis_key,0)
+		var direction: int=GamepadInput.stick_direction(event.axis_value,previous)
+		if direction==0: main.stick_directions.erase(axis_key)
+		else: main.stick_directions[axis_key]=direction
+		if direction!=0 and direction!=previous:
+			var buttons: Array=[JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT] if event.axis==JOY_AXIS_LEFT_X else [JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN]
+			var simulated=InputEventJoypadButton.new()
+			simulated.button_index=buttons[int(direction>0)]
+			simulated.pressed=true
+			main.get_viewport().push_input.call_deferred(simulated)
+		main.get_viewport().set_input_as_handled()
+		return
+	if event is InputEventJoypadButton:
+		if event.button_index==JOY_BUTTON_X and not main.shell.is_open():
+			main.get_viewport().set_input_as_handled()
+			if event.pressed: main.toggle_run()
+			return
+		var gamepad=GamepadInput
+		var keyboard_event: InputEventKey=gamepad.to_key(event,main.shell.floor_shortcut())
+		if keyboard_event!=null:
+			main.get_viewport().set_input_as_handled()
+			main.get_viewport().push_input.call_deferred(keyboard_event)
+		return
+	if event is InputEventKey and event.pressed and not event.echo and main.shell.screen==main.shell.LANDING and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_ESCAPE]:
+		main.shell.open_title()
+		main.get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not main.shell.is_open():
+		var has_overlay: bool=[main.report_panel,main.people_panel,main.inventory_panel,main.business_panel,main.help_panel,main.product_panel,main.experiment_panel,main.save_panel,main.build_catalogue,main.blueprint_panel].any(func(panel): return panel.visible)
+		if has_overlay: return
+		if main.shell.event_key(event)==main.shell.floor_shortcut() and not event.echo:
+			set_keyboard_floor(not main.keyboard_floor)
+			main.get_viewport().set_input_as_handled()
+		elif main.keyboard_floor and handle_floor_cursor(event): main.get_viewport().set_input_as_handled()
+
+
+func set_keyboard_floor(enabled: bool, restore_focus: bool=true) -> void:
+	main.keyboard_floor=enabled
+	if enabled:
+		var focused=main.get_viewport().gui_get_focus_owner()
+		main.floor_return_focus=weakref(focused if focused!=null else (main.hud.rail_button("Cursor") if main.hud!=null else main.floor_cursor_button))
+		if focused!=null: focused.release_focus()
+		if not main.model.floor_has(main.hover): main.hover=main.model.receiving_cell()
+		keep_floor_cursor_in_view()
+		if main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or main.placement_tool.selecting_region or not main.pending_paste.is_empty(): main.placement_tool.update_placement()
+		else: main.set_status("Floor cursor: arrows move, Enter inspects, Tab returns to controls.")
+	else:
+		if restore_focus:
+			var target=main.floor_return_focus.get_ref() if main.floor_return_focus!=null else null
+			if not main.inspector_history.focusable(target): target=main.floor_cursor_button if main.floor_cursor_button.is_visible_in_tree() or main.hud==null else main.hud.rail_button("Cursor")
+			target.grab_focus()
+		main.floor_return_focus=null
+	main.queue_redraw()
+
+
+func handle_floor_cursor(event: InputEventKey) -> bool:
+	var directions={KEY_LEFT:Vector2i.LEFT,KEY_RIGHT:Vector2i.RIGHT,KEY_UP:Vector2i.UP,KEY_DOWN:Vector2i.DOWN}
+	if event.keycode in directions:
+		var next: Vector2i=main.hover+main.wall_view.cell_direction(directions[event.keycode])
+		if Rect2i(0,0,main.model.site_width(),main.model.site_height()).has_point(next):
+			main.hover=next
+			keep_floor_cursor_in_view()
+			main.placement_tool.update_placement()
+			main.queue_redraw()
+		return true
+	if event.echo: return false
+	match event.keycode:
+		KEY_ENTER,KEY_KP_ENTER:
+			if main.model.floor_has(main.hover): activate_floor_tile(main.hover)
+			else: main.set_status("This tile is outside the factory floor.")
+		KEY_TAB:
+			set_keyboard_floor(false)
+			main.set_status("Floor cursor closed. Tab moves through controls.")
+		KEY_ESCAPE:
+			main.placement_tool.cancel_tool()
+			set_keyboard_floor(false)
+			main.set_status("Floor cursor closed. Tab moves through controls.")
+		_:
+			return false
+	return true
+
+
+func keep_floor_cursor_in_view() -> void:
+	var point: Vector2=iso(Vector2(main.hover))
+	var right: float=1080.0 if main.active_drawer=="machine" else 1300.0
+	var left: float=320.0 if main.active_drawer=="orders" else 140.0
+	main.pan+=Vector2(clampf(point.x,left,right),clampf(point.y,290.0,718.0))-point
+
+
+func _unhandled_key_input(event) -> void:
+	if not event.pressed or event.echo: return
+	if main.blueprint_panel.visible: return
+	if main.shell.is_open():
+		if event.keycode==KEY_ESCAPE: main.shell.close_menu()
+		return
+	var pressed: int=main.shell.event_key(event)
+	if event.ctrl_pressed and pressed in [KEY_C,KEY_V]:
+		if pressed==KEY_C: main.placement_tool.copy_selected()
+		else: main.placement_tool.begin_paste(main.clipboard)
+		main.queue_redraw()
+		return
+	var key: int=pressed
+	for action in main.shell.SHORTCUTS:
+		if action!="floor" and key==main.shell.shortcut(action):
+			key=main.shell.SHORTCUTS[action]
+			break
+	if key==pressed and key in main.shell.SHORTCUTS.values():
+		if not main.shell.SHORTCUTS.keys().any(func(action): return action!="floor" and main.shell.shortcut(action)==key): return
+	match key:
+		KEY_V: toggle_routes()
+		KEY_C:
+			if main.model.floor_has(pick_cell): pick_next(pick_cell)
+		KEY_R:
+			if not main.pending_paste.is_empty():
+				main.placement_tool.rotate_paste()
+				return
+			main.placement_rotation=(main.placement_rotation+1)%4
+			main.placement_tool.update_placement()
+		KEY_Z:
+			if event.ctrl_pressed:
+				main.set_status(SitePlacement.redo(main.model) if event.shift_pressed else SitePlacement.undo(main.model))
+				main.selected_station=-1
+				main.placement_tool.cancel_tool()
+				main.refresh()
+		KEY_Y:
+			if event.ctrl_pressed:
+				main.set_status(SitePlacement.redo(main.model))
+				main.selected_station=-1
+				main.placement_tool.cancel_tool()
+				main.refresh()
+		KEY_SPACE: main.toggle_run()
+		KEY_ESCAPE:
+			if main.inspector_history.back(main): return
+			if main.build_catalogue.visible:
+				main.build_catalogue.close()
+				return
+			var had_overlay: bool=main.save_panel.visible or main.help_panel.visible or main.report_panel.visible or main.business_panel.visible or main.inventory_panel.visible or main.experiment_panel.visible or main.people_panel.visible or main.product_panel.visible or not main.active_drawer.is_empty() or main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty() or main.placement_tool.selecting_region
+			for overlay in [main.save_panel,main.help_panel,main.report_panel,main.business_panel,main.inventory_panel,main.experiment_panel,main.people_panel,main.product_panel]: overlay.hide()
+			main.placement_tool.cancel_tool()
+			main.set_floor_drawer("",false)
+			if not had_overlay: main.shell.open_pause()
+		KEY_F: main.toggle_walk()
+		KEY_BRACKETLEFT: main.placement_tool.resize_site_tool(Vector2i(0,-1) if event.shift_pressed else Vector2i(-1,0))
+		KEY_BRACKETRIGHT: main.placement_tool.resize_site_tool(Vector2i(0,1) if event.shift_pressed else Vector2i(1,0))
+		KEY_DELETE:
+			if main.selected_item>=0 and main.build_mode: main.placement_tool.dismantle_selected()
+		KEY_M:
+			if main.selected_item>=0 and main.build_mode: main.placement_tool.begin_site_move()
+		KEY_LEFT: main.pan.x+=30
+		KEY_RIGHT: main.pan.x-=30
+		KEY_UP: main.pan.y+=20
+		KEY_DOWN: main.pan.y-=20
+		KEY_HOME: main.pan=Vector2.ZERO; main.zoom=DEFAULT_ZOOM
+		KEY_W: cycle_walls()
+		KEY_Q: rotate_camera(-1)
+		KEY_E: rotate_camera(1)
+	main.queue_redraw()
+
+
+func toggle_routes() -> void:
+	set_floor_view(0 if main.floor_view==1 else 1)
+
+
+func set_floor_view(index: int) -> void:
+	main.floor_view=clampi(index,0,FLOOR_VIEWS.size()-1)
+	main.overlay_picker.select(main.floor_view)
+	main.overlay_legend.text=L.t(FLOOR_LEGENDS[main.floor_view])
+	if main.hud!=null: main.hud.sync()
+	main.queue_redraw()
+
+
+func wall_focus_cell():
+	if main.selected_worker<0 or main.selected_worker>=main.model.s.workers.size() or main.model.s.workers[main.selected_worker].has("departed"): return null
+	return Vector2(main.model.cell_vec(main.model.s.workers[main.selected_worker].cell))
+
+
+func set_wall_mode(mode: int) -> void:
+	main.wall_view.set_mode(mode)
+	main.set_status(L.t(WallView.MODE_HELP[main.wall_view.mode]))
+	if main.hud!=null: main.hud.sync()
+	main.queue_redraw()
+
+
+func cycle_walls() -> void:
+	set_wall_mode((main.wall_view.mode+1)%WallView.MODE_NAMES.size())
+
+
+## Turns the camera a quarter turn around the site centre, keeping the centre where it was on screen.
+func rotate_camera(step: int) -> void:
+	main.wall_view.set_site(main.model.site_width(),main.model.site_height())
+	var centre=Vector2(main.model.site_width()-1,main.model.site_height()-1)*0.5
+	var before: Vector2=iso(centre)
+	main.wall_view.rotate_view(step)
+	main.pan+=before-iso(centre)
+	main.set_status(L.f("Camera view %d of 4. Cutaway follows whichever walls face you.",main.wall_view.turn+1))
+	if main.hud!=null: main.hud.sync()
+	main.queue_redraw()
+
+
+func zoom_camera(amount: float, anchor: Vector2=ZOOM_ANCHOR) -> void:
+	var cell: Vector2=Vector2(from_screen(anchor))
+	main.zoom=clampf(main.zoom+amount,0.7,1.5)
+	main.pan+=anchor-iso(cell)
+	main.queue_redraw()
+
+
+func fit_site_camera() -> void:
+	if not main.model.s.has("site"):
+		main.zoom=DEFAULT_ZOOM
+		main.pan=Vector2.ZERO
+		main.owner_pos=Vector2(4,7)
+		main.owner_path=[]
+		return
+	var width: float=main.model.site_width()
+	var height: float=main.model.site_height()
+	main.zoom=minf(DEFAULT_ZOOM,minf(1170.0/((width+height)*31.0),520.0/((width+height)*15.5)))
+	main.pan=Vector2(720,490)-main.origin-Vector2((width-height)*15.5,(width+height-2.0)*7.75)*main.zoom
+	if main.wall_view.turn!=0:
+		main.wall_view.set_site(main.model.site_width(),main.model.site_height())
+		main.pan+=Vector2(720,490)-iso(Vector2(width-1,height-1)*0.5)
+	main.owner_pos=Vector2(main.model.receiving_cell())
+	main.owner_path=[]

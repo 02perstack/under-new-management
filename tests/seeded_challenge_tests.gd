@@ -1,0 +1,66 @@
+extends SceneTree
+const Challenge=preload("res://game/sim/seeded_challenge.gd")
+const Model=preload("res://game/sim/simulation.gd")
+const Save=preload("res://game/sim/save_validation.gd")
+const Variants=preload("res://game/sim/ghost_variants.gd")
+
+func _initialize() -> void:
+	var path=Challenge.STORE
+	var existed=FileAccess.file_exists(path)
+	var prior=FileAccess.get_file_as_string(path) if existed else ""
+	if existed: DirAccess.remove_absolute(path)
+	for seed_value in [-1,2147483647,1.5,"12",null]:
+		assert(Challenge.generate(seed_value).has("error"))
+	assert(Challenge.generate(42)==Challenge.generate(42))
+	assert(Challenge.generate(42)!=Challenge.generate(43))
+	assert(not Challenge.generate(0).has("error") and not Challenge.generate(Challenge.MAX_SEED).has("error"))
+	for seed_value in 32: assert(Challenge.start(seed_value).has("model"))
+	var challenge=Challenge.start(42)
+	assert(challenge.has("model"),str(challenge))
+	var model=challenge.model
+	assert(Challenge.record(model).has("error"))
+	for minute in 25: model.tick()
+	var restored=Model.new()
+	restored.s=Variants.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	assert(Save.check_state(restored.s) and restored.validate_state())
+	assert(restored.s.workplace.seeded_challenge==model.s.workplace.seeded_challenge)
+	while not model.shift_ended():
+		model.tick()
+		restored.tick()
+	assert(Variants.normalize(model.s.duplicate(true))==Variants.normalize(restored.s.duplicate(true)))
+	var result=Challenge.record(restored)
+	assert(result.has("result"),str(result))
+	assert(result.result.completed==restored.s.completed and result.result.on_time==restored.on_time())
+	assert(Challenge.rankings(42).size()==1 and Challenge.rankings(43).is_empty())
+	assert(Challenge.record(restored).has("result") and Challenge.rankings(42).size()==1,"Identical outcomes de-duplicate")
+	var other=Challenge.start(43).model
+	while not other.shift_ended(): other.tick()
+	assert(Challenge.record(other).has("result"))
+	assert(Challenge.rankings(43).size()==1 and Challenge.rankings(42).size()==1)
+	var changed=restored.copy_model()
+	changed.s.workplace.seeded_challenge.rules="other"
+	assert(Challenge.record(changed).has("error"))
+	changed=restored.copy_model()
+	changed.s.jobs[0].price+=100
+	assert(Challenge.record(changed).has("error"))
+	var a={"on_time":3,"completed":3,"late":0,"cash":1,"travel":10,"id":"a"}
+	var b={"on_time":2,"completed":3,"late":1,"cash":99999,"travel":1,"id":"b"}
+	assert(Challenge.better(a,b) and not Challenge.better(b,a),"Promise performance precedes cash")
+	assert(not Challenge.persist({},"user://missing-seed-ranking-directory/records.json").is_empty())
+	assert(not Challenge.persist({},"user://../escaped-ranking.json").is_empty())
+	assert(FileAccess.file_exists(path+".previous"),"Atomic replacement preserves prior primary")
+	var primary=FileAccess.get_file_as_string(path)
+	DirAccess.remove_absolute(path)
+	assert(not Challenge.load_store().is_empty(),"Interrupted replacement can read preserved previous state")
+	var primary_file=FileAccess.open(path,FileAccess.WRITE)
+	primary_file.store_string(primary)
+	primary_file.close()
+	print("Seed 42 outcome: ",JSON.stringify(result.result))
+	if existed:
+		var file=FileAccess.open(path,FileAccess.WRITE)
+		file.store_string(prior)
+		file.close()
+	else: DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path+".previous")
+	print("PASS: seeded generation reproducible and bounded, seed/rules identity survives save/reload, completed-model scores and local rankings de-duplicate and separate seeds; altered contracts rejected.")
+	quit()

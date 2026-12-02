@@ -1,0 +1,255 @@
+extends RefCounted
+## Capital allocation, competing investments and commissioning projects (build 15A).
+## ACC-222 (PX-056, MF-038), ACC-223 (PX-060), ACC-226 (HF-28). Model only; 16B surfaces it.
+##
+## options() lists the responses to the current constraint stage: repair (planned service),
+## replacement, a second machine, a lease and a second shift. Each says whether it is operating
+## expense or capital spending, the cash it needs now and per shift and when those costs hit, the
+## capacity it adds, its resilience (machines able to do the work, failure risk), its commissioning
+## (downtime, steps) and the promise it protects. compare() puts two options side by side under a
+## budget, including the shift at which the cheaper-now option becomes the dearer one.
+##
+## A commissioning project (state.capital.projects) is a capability project: an owner,
+## dependencies, planned downtime, acceptance criteria and readiness checks; launching it needs every
+## check ready; the live tick proves it in operation once the stage's machines have run the trial
+## minutes; review() after a later shift compares the stage's worked minutes and on-time deliveries
+## with the baseline taken when it was planned.
+
+const Quote=preload("res://game/sim/quote_model.gd")
+const KEY="capital"
+const KINDS=["repair","replace","buy","lease","second_shift"]
+const LEASE_PERCENT=12
+const SHIFT_PREMIUM_PERCENT=125
+const INSTALL_MINUTES=20
+const TRIAL_MINUTES=30
+const HORIZON=4
+const STATES=["planned","proving","proven","reviewed"]
+
+static func whole(value, low: int, high: int) -> bool:
+	return (value is int or (value is float and is_finite(value) and value==floorf(value))) and value>=low and value<=high
+
+## The stage with the most committed work for its machines (ties: earliest stage).
+static func constraint(model) -> Dictionary:
+	var workload: Dictionary=Quote.committed_load(model)
+	var best: Dictionary={}
+	for kind in model.workplace_stages():
+		var machines: int=model.s.stations.filter(func(station): return int(station.kind)==int(kind)).size()
+		var minutes: int=int(workload.get(kind,0))
+		var per_machine: float=float(minutes)/maxf(1.0,float(machines))
+		if best.is_empty() or per_machine>float(best.per_machine):
+			best={"kind":int(kind),"stage":model.TYPES[kind],"machines":machines,"committed":minutes,"per_machine":per_machine}
+	return best
+
+static func protected_promise(model, kind: int) -> String:
+	var chosen: Dictionary={}
+	for job in model.s.jobs:
+		if job.status in Quote.DONE or kind not in model.remaining_operations(job): continue
+		if chosen.is_empty() or int(job.due)<int(chosen.due): chosen=job
+	if chosen.is_empty(): return "%s capacity for future orders" % model.TYPES[kind]
+	return "Order %02d %s due at minute %d" % [int(chosen.id)+1,chosen.name,int(chosen.due)]
+
+static func options(model, kind: int=-1) -> Array:
+	var limit: Dictionary=constraint(model)
+	if kind<0: kind=int(limit.get("kind",0))
+	var machines: Array=model.s.stations.filter(func(station): return int(station.kind)==kind)
+	var worst: Dictionary={}
+	for station in machines:
+		if worst.is_empty() or int(station.get("wear",0))>int(worst.get("wear",0)): worst=station
+	var price: int=model.PRICES[kind]
+	var carry: int=roundi(price*model.CARRY_PERCENT/100.0)
+	var wear: int=int(worst.get("wear",0))
+	var risk: String="broken" if worst.get("broken",false) else ("high" if wear>=model.SERVICE_INTERVAL else "normal")
+	var promise: String=protected_promise(model,kind)
+	var stage: String=model.TYPES[kind]
+	var crew: Array=Quote.crew(model).filter(func(worker): return kind in worker.skills).map(func(worker): return str(worker.name))
+	var count: int=machines.size()
+	var rows: Array=[]
+	var repair_cost: int=model.SPARE_COST+model.SERVICE_COST if worst.get("broken",false) else model.SERVICE_COST
+	rows.append({"id":"repair","label":"Service or repair the %s" % stage,"spend":"operating","cash_now":repair_cost,"per_shift":0,
+		"capacity_minutes":0,"machines_after":count,"failure_risk":"normal",
+		"downtime":model.REPAIR_TIME if worst.get("broken",false) else model.SERVICE_TIME,
+		"hits":[{"when":"when the work starts","amount":repair_cost,"type":"operating expense"}]})
+	var credit: int=int(model.station_invested(worst)*0.4) if not worst.is_empty() and not worst.get("broken",false) else 0
+	rows.append({"id":"replace","label":"Replace the most worn %s" % stage,"spend":"capital","cash_now":price-credit,"per_shift":carry-roundi(model.station_invested(worst)*model.CARRY_PERCENT/100.0) if not worst.is_empty() else carry,
+		"capacity_minutes":0,"machines_after":maxi(1,count),"failure_risk":"normal","downtime":INSTALL_MINUTES,
+		"hits":[{"when":"on purchase","amount":price,"type":"capital spending"},{"when":"on dismantling the old machine","amount":-credit,"type":"resale credit"}]})
+	rows.append({"id":"buy","label":"Buy a second %s" % stage if count==1 else "Buy another %s" % stage,"spend":"capital","cash_now":price,"per_shift":carry,
+		"capacity_minutes":model.SHIFT_LENGTH,"machines_after":count+1,"failure_risk":risk if count>0 else "normal","downtime":0,
+		"hits":[{"when":"on purchase","amount":price,"type":"capital spending"},{"when":"every minute after, as carrying","amount":carry,"type":"operating expense per shift"}]})
+	var lease: int=roundi(price*LEASE_PERCENT/100.0)
+	rows.append({"id":"lease","label":"Lease a %s" % stage,"spend":"operating","cash_now":lease,"per_shift":lease,
+		"capacity_minutes":model.SHIFT_LENGTH,"machines_after":count+1,"failure_risk":risk if count>0 else "normal","downtime":0,
+		"hits":[{"when":"at the start of every shift","amount":lease,"type":"operating expense"}]})
+	var shift_cost: int=roundi(model.wage_per_minute()*model.SHIFT_LENGTH*SHIFT_PREMIUM_PERCENT/100.0)
+	rows.append({"id":"second_shift","label":"Run a second shift","spend":"operating","cash_now":0,"per_shift":shift_cost,
+		"capacity_minutes":model.SHIFT_LENGTH*maxi(1,count),"machines_after":count,"failure_risk":risk,"downtime":0,
+		"hits":[{"when":"as wages through the extra shift","amount":shift_cost,"type":"operating expense"}]})
+	for row in rows:
+		row.kind=kind
+		row.stage=stage
+		row.protects=promise
+		row.resilience="%d machine%s able to do %s; failure risk %s" % [row.machines_after,"" if row.machines_after==1 else "s",stage,row.failure_risk]
+		var steps: Array=[]
+		if row.id in ["replace","buy","lease"]: steps=["Place the machine on a reachable tile","Qualified operator for %s (%d now)" % [stage,crew.size()],"Trial %d minutes of production" % TRIAL_MINUTES]
+		elif row.id=="repair": steps=["Plan the window when %s is idle" % stage]
+		else: steps=["Qualified %s crew for the second shift (%d now)" % [stage,crew.size()]]
+		row.commissioning={"downtime":row.downtime,"steps":steps}
+		row.cash_over_horizon=int(row.cash_now)+int(row.per_shift)*(HORIZON-1 if row.id in ["lease"] else HORIZON)
+	return rows
+
+static func option(rows: Array, id: String) -> Dictionary:
+	for row in rows:
+		if row.id==id: return row
+	return {}
+
+## Two options under one budget: both must be affordable now to be a real choice.
+static func compare(model, first: String, second: String, budget: int) -> Dictionary:
+	var rows: Array=options(model)
+	var a: Dictionary=option(rows,first)
+	var b: Dictionary=option(rows,second)
+	if a.is_empty() or b.is_empty(): return {"error":"Choose two of %s." % ", ".join(KINDS)}
+	var crossover: int=-1
+	for shift in range(1,25):
+		var cost_a: int=int(a.cash_now)+int(a.per_shift)*(shift-1 if a.id=="lease" else shift)
+		var cost_b: int=int(b.cash_now)+int(b.per_shift)*(shift-1 if b.id=="lease" else shift)
+		if (int(a.cash_now)<int(b.cash_now))!=(cost_a<cost_b) and crossover<0: crossover=shift
+	var lines: Array=[]
+	for row in [a,b]:
+		lines.append("%s: %s $%d now, $%d per shift; +%d %s minutes per shift; %s; commissioning %dm downtime; protects %s." % [
+			row.label,row.spend,int(row.cash_now),int(row.per_shift),int(row.capacity_minutes),row.stage,row.resilience,int(row.downtime),row.protects])
+	if crossover>0: lines.append("The option cheaper now becomes the dearer one from shift %d." % crossover)
+	return {"budget":budget,"options":[a,b],"viable":[int(a.cash_now)<=budget,int(b.cash_now)<=budget],"crossover_shift":crossover,"lines":lines}
+
+## HF-28: whether a rush order, an equipment upgrade or an extra shift improves service,
+## contribution or cash, and over which period.
+static func decision_effects(model, bid_index: int=0) -> Array:
+	var effects: Array=[]
+	var estimate: Dictionary=Quote.preview(model,bid_index)
+	if not estimate.has("error"):
+		effects.append({"decision":"rush order","service":"%s; %d other order(s) delayed, %d lose on-time delivery" % ["on time" if estimate.on_time else "late",estimate.delayed.size(),estimate.newly_late],
+			"contribution":int(estimate.margin),"cash":-int(estimate.cash.spend_before_receipt),
+			"period":"next shift: spend before the receipt at minute %d" % int(estimate.cash.receipt_at) if int(estimate.cash.receipt_at)>=0 else "next shift: no projected receipt"})
+	var limit: Dictionary=constraint(model)
+	var kind: int=int(limit.get("kind",0))
+	var machines: Array=model.s.stations.filter(func(station): return int(station.kind)==kind)
+	# Average contribution and constraint minutes of the open orders that still need the stage.
+	var contribution: int=0
+	var minutes: int=0
+	var counted: int=0
+	for job in model.s.jobs:
+		if job.status in Quote.DONE: continue
+		for row in Quote.operation_minutes(model,job):
+			if int(row.kind)!=kind: continue
+			contribution+=int(job.price)-Quote.bill_cost(model,job)
+			minutes+=int(row.minutes)
+			counted+=1
+	var average: int=contribution/maxi(1,counted)
+	var standard: float=float(minutes)/maxi(1,counted) if counted>0 else float(model.DURATIONS[kind])
+	if not machines.is_empty():
+		var cost: int=model.equipment_upgrade_cost(machines[0])
+		var gained: float=model.SHIFT_LENGTH*machines.size()*0.15/maxf(1.0,standard)
+		var per_shift: int=roundi(gained*average)
+		effects.append({"decision":"upgrade equipment","service":"%s runs 15%% faster: about %.1f more batches a shift" % [limit.stage,gained],
+			"contribution":per_shift,"cash":-cost,"period":"pays back in %s" % (("%d shift(s)" % ceili(float(cost)/per_shift)) if per_shift>0 else "no shift at current demand")})
+	var shift: Dictionary=option(options(model,kind),"second_shift")
+	var batches: int=mini(floori(float(shift.capacity_minutes)/maxf(1.0,standard)),counted)
+	effects.append({"decision":"add a shift","service":"+%d %s minutes clear up to %d open order(s)" % [int(shift.capacity_minutes),limit.get("stage",""),batches],
+		"contribution":batches*average-int(shift.per_shift),"cash":-int(shift.per_shift),"period":"every shift it runs: wages paid that shift, receipts after delivery and terms"})
+	return effects
+
+# ---------------------------------------------------------------- commissioning project (PX-060)
+
+static func empty() -> Dictionary:
+	return {"projects":[],"next":1}
+
+static func stage_worked(model, kind: int) -> int:
+	var total: int=0
+	for station in model.s.stations:
+		if int(station.kind)==kind: total+=int(station.worked)
+	return total
+
+static func find(model, id: String) -> Dictionary:
+	for project in model.s.get(KEY,{}).get("projects",[]):
+		if project.id==id: return project
+	return {}
+
+static func plan_project(model, option_id: String, owner: String) -> Dictionary:
+	var rows: Array=options(model)
+	var chosen: Dictionary=option(rows,option_id)
+	if chosen.is_empty() or option_id not in ["replace","buy","lease"]: return {"error":"A commissioning project installs equipment: replace, buy or lease."}
+	if not Quote.crew(model).any(func(worker): return str(worker.name)==owner): return {"error":"%s is not on the crew." % owner}
+	if not model.s.has(KEY): model.s[KEY]=empty()
+	var capital: Dictionary=model.s[KEY]
+	var kind: int=int(chosen.kind)
+	var count: int=model.s.stations.filter(func(station): return int(station.kind)==kind).size()
+	var project: Dictionary={"id":"CP-%03d" % int(capital.next),"option":option_id,"kind":kind,"capability":"%s capacity" % chosen.stage,"owner":owner,
+		"cash_needed":int(chosen.cash_now),"downtime":int(chosen.downtime),"machines_needed":count+(1 if option_id!="replace" else 0),
+		"acceptance":{"trial_minutes":TRIAL_MINUTES,"machines":count+(1 if option_id!="replace" else 0)},
+		"state":"planned","planned_at":int(model.s.minute),"planned_shift":int(model.s.get("business",{}).get("shift",1)),
+		"baseline":{"worked":stage_worked(model,kind),"minute":int(model.s.minute),"on_time":model.on_time()}}
+	capital.next=int(capital.next)+1
+	capital.projects.append(project)
+	return project
+
+static func readiness(model, project: Dictionary) -> Array:
+	var kind: int=int(project.kind)
+	var working: int=model.s.stations.filter(func(station): return int(station.kind)==kind and not station.get("broken",false)).size()
+	var qualified: Array=Quote.crew(model).filter(func(worker): return kind in worker.skills)
+	return [
+		{"check":"owner","ready":Quote.crew(model).any(func(worker): return str(worker.name)==project.owner),"evidence":"Owner: %s" % project.owner},
+		{"check":"funds","ready":project.state!="planned" or float(model.s.cash)>=float(project.cash_needed),"evidence":"Cash $%d of $%d needed" % [int(model.s.cash),int(project.cash_needed)]},
+		{"check":"equipment","ready":working>=int(project.machines_needed),"evidence":"%s machines working: %d of %d" % [model.TYPES[kind],working,int(project.machines_needed)]},
+		{"check":"operator","ready":not qualified.is_empty(),"evidence":"%s operators qualified: %d" % [model.TYPES[kind],qualified.size()]},
+		{"check":"downtime","ready":int(project.downtime)<=maxi(0,model.shift_limit()-int(model.s.minute)),"evidence":"Downtime %dm fits the %dm left in the shift" % [int(project.downtime),maxi(0,model.shift_limit()-int(model.s.minute))]},
+	]
+
+static func launch(model, id: String) -> String:
+	var project: Dictionary=find(model,id)
+	if project.is_empty() or project.state!="planned": return "Plan the project before launching it."
+	for check in readiness(model,project):
+		if not check.ready: return "%s is not ready: %s." % [project.id,check.evidence]
+	project.state="proving"
+	project.launched_at=int(model.s.minute)
+	project.launch_worked=stage_worked(model,int(project.kind))
+	return "%s launched: %s proves itself after %d minutes of production." % [project.id,project.capability,TRIAL_MINUTES]
+
+## Live tick (simulation.gd): a launched project is proven once the stage has run its trial minutes
+## with the accepted number of machines.
+static func advance(model) -> void:
+	for project in model.s.get(KEY,{}).get("projects",[]):
+		if project.state!="proving": continue
+		var kind: int=int(project.kind)
+		var working: int=model.s.stations.filter(func(station): return int(station.kind)==kind and not station.get("broken",false)).size()
+		if stage_worked(model,kind)-int(project.launch_worked)>=int(project.acceptance.trial_minutes) and working>=int(project.acceptance.machines):
+			project.state="proven"
+			project.proven_at=int(model.s.minute)
+			project.proven_shift=int(model.s.get("business",{}).get("shift",1))
+			model.log_event("%s proven in operation: %s ran %d trial minutes." % [project.id,project.capability,int(project.acceptance.trial_minutes)])
+
+## After a later shift: worked minutes per elapsed minute on the stage before and after launch.
+static func review(model, id: String) -> Dictionary:
+	var project: Dictionary=find(model,id)
+	if project.is_empty() or project.state not in ["proven","reviewed"]: return {"error":"Prove the capability in operation before reviewing it."}
+	if int(model.s.get("business",{}).get("shift",1))<=int(project.proven_shift) and project.state=="proven": return {"error":"Review the benefit after a later shift."}
+	var kind: int=int(project.kind)
+	var before_minutes: int=maxi(1,int(project.launched_at)-int(project.baseline.minute))
+	var before: float=float(int(project.launch_worked)-int(project.baseline.worked))/before_minutes
+	var after: float=float(stage_worked(model,kind)-int(project.launch_worked))/maxi(1,int(model.s.minute)-int(project.launched_at))
+	project.state="reviewed"
+	project.review={"before":snappedf(before,0.01),"after":snappedf(after,0.01),"shift":int(model.s.get("business",{}).get("shift",1))}
+	return {"id":project.id,"capability":project.capability,"before":before,"after":after,"benefit":after-before,
+		"text":"%s: %s worked %.2f minutes per minute before launch and %.2f after." % [project.id,model.TYPES[kind],before,after]}
+
+static func valid_state(state) -> bool:
+	if not state is Dictionary or not state.has(KEY): return true
+	var capital=state[KEY]
+	if not capital is Dictionary or not capital.get("projects") is Array or not whole(capital.get("next"),1,100000): return false
+	var ids: Array=[]
+	for project in capital.projects:
+		if not project is Dictionary or not project.get("id") is String or project.id in ids or project.get("state") not in STATES: return false
+		ids.append(project.id)
+		if project.get("option") not in ["replace","buy","lease"] or not whole(project.get("kind"),0,64) or not project.get("owner") is String: return false
+		if not project.get("acceptance") is Dictionary or not whole(project.acceptance.get("trial_minutes"),1,100000) or not project.get("baseline") is Dictionary: return false
+		if project.state!="planned" and (not whole(project.get("launched_at"),0,2147483647) or not whole(project.get("launch_worked"),0,2147483647)): return false
+		if project.state in ["proven","reviewed"] and not whole(project.get("proven_at"),int(project.launched_at),2147483647): return false
+	return true

@@ -1,0 +1,387 @@
+extends RefCounted
+
+## Workshop library and casual mode: workplace cases, seeded challenges, casual factories, their
+## goals and orders, and the site setup / workplace import entry points.
+## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
+
+const Model = preload("res://game/sim/simulation.gd")
+const Exchange = preload("res://game/ui/document_exchange.gd")
+const L = preload("res://game/ui/localization.gd")
+const ContentPack=preload("res://game/sim/content_pack.gd")
+const ScenarioIo=preload("res://game/sim/scenario_io.gd")
+const ScreenArt=preload("res://game/render/screen_art.gd")
+const SiteEditor=preload("res://game/planner/site_editor.gd")
+
+var main
+
+
+func _init(host) -> void:
+	main=host
+
+
+func open_workshop_library():
+	main.running=false
+	main.business_panel.hide()
+	main.refresh()
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Workshop scenario library"
+	dialog.ok_button_text="Start selected case"
+	dialog.dialog_hide_on_ok=false
+	main.add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var picker=OptionButton.new()
+	var cases=[
+		["Your First Shift Away","first-shift-away","Plan coverage and delegate purchasing. Compare delivery and cash through a kit shortage, a fit risk, and an Assembly outage."],
+		["Belt or walking aisle?","belt-clearance","Test a belt against a manual route. Check the output buffer and the detour around the belt."],
+		["The late kit","late-kit","Test whether buying ahead protects delivery when supply is delayed."],
+		["The held shipment","held-shipment","A material lot has a simulated dimensional check. Contain suspect stock and remake affected work before dispatch."],
+		["The short delivery","short-delivery","Two loads need one dock. Check in a short shipment, hold uninspected stock and decide which order to protect."],
+		["Two Loads, One Dock","two-loads-one-dock","Put inspected stock away, route batches through production, manage a safety hold and meet carrier cutoffs."],
+		["Two Loads, One Dock — Timed Loading","two-loads-timed-loading","Plan loading time and dock equipment around carrier departure. Compare staging and missed cutoffs."],
+		["Two Loads, One Dock - Split Shipment","two-loads-split-shipment","Follow packages from one order through separate pickups, then trace delivery and payment."],
+		["Two Loads, One Dock - Cart Transfer","two-loads-cart-transfer","Follow a shared cart as it moves outbound loads into staging."],
+		["Two Loads, One Dock - Staffed Loading","two-loads-staffed-loading","Protect production and carrier cutoffs while a qualified worker walks to the dock and loads freight."],
+		["Two Loads, One Dock - Staffed Receiving","two-loads-staffed-receiving","Follow an inbound crew assignment, stock checks and outbound delivery."],
+		["Two Loads, One Dock - Yard Approach","two-loads-yard-approach","Follow the carrier from the yard gate to the dock and protect the collection cutoff."],
+		["Two Loads, One Dock - Routed Receiving","two-loads-routed-receiving","Follow inbound vehicles from the yard gate to staffed unloading and check-in."],
+		["Two Loads, One Dock - Forklift Transfer","two-loads-forklift-transfer","Follow forklift clearance and freight custody from packing to the dock."],
+		["Two Loads, One Dock - Mixed Fleet","two-loads-mixed-fleet","Follow independent handling units as they collect and move different outbound loads."],
+		["Two Loads, One Dock - Staffed Fleet","two-loads-staffed-fleet","Balance qualified equipment operators against production and dock work."],
+		["Fabrication Shop","fabrication-shop","Run brackets, panels and a pump frame through shared machines. Compare a short route with a return to Cutting."],
+		["Revisioned Parts","revisioned-parts","Release a revision-B order against approved stock and trace the parts issued."],
+		["Electrical Assembly Plant","electrical-reference","Receive and inspect drive kits, join harnesses and housings, and collect payment after test and dispatch."],
+		["Heavy Equipment Works","heavy-equipment-reference","Match steel assemblies to the long-bed saw and verify carrier fit before collecting payment."],
+		["Night Shift Fabrication","night-shift-fabrication","Keep an active cut moving at shift change, then follow orders and payroll across midnight and the weekend."],
+		["Food Packaging","packaging-changeover","Sequence batches around a scheduled line-clearance window and protect carrier cutoffs."],
+		["Plastics Moulding","plastics-tooling","Allocate shared tooling and match moulded parts to the right press."],
+		["High-Assurance Assembly","assurance-release","Join traced components and cover a scheduled test-operator absence."],
+		["Regional Supply Relay","regional-supply-relay","Balance a limited inter-site transfer against local purchasing to protect two customer commitments."],
+		["Regional Network","live-regional-network","Reserve depot stock for a live transfer and see which customer promise gets priority."],
+		["Parts at the Bench","parts-at-the-bench","Route components to machines that fit the workpiece, then bring the parts together at the Assembly bench."],
+		["The revised ETA","revised-eta","Choose a kit supplier before a scheduled delay and protect a new customer promise. Compare delivery and cash in Ghost."],
+		["The Rush Order","rush-order","A premium order needs missing kits. Plan qualified coverage through an Assembly outage and an Inspection absence, then compare commitments in Ghost."],
+		["The wrong bottleneck","wrong-bottleneck","Find the resource limiting output before paying for more capacity."],
+		["The fit check","fit-check","Compare containment, coaching, and a fixture against delivery pressure."],
+		["The cash commitment","cash-commitment","Test how purchasing decisions affect cash before customers pay."]
+	]
+	var installed: Array=ContentPack.scenarios()
+	for entry in installed:
+		cases.append([entry.name,"","Imported data-only case from "+entry.pack_id,JSON.stringify(entry.scenario)])
+	for entry in cases: picker.add_item(entry[0])
+	body.add_child(picker)
+	var briefing=Label.new()
+	briefing.custom_minimum_size=Vector2(510,65)
+	briefing.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(briefing)
+	var describe=func(index: int):
+		briefing.text=cases[index][2]+"\nStarting replaces the current unsaved shift."
+	picker.item_selected.connect(describe)
+	describe.call(0)
+	var import_pack=Button.new()
+	import_pack.text="Import scenario pack…"
+	import_pack.pressed.connect(func():
+		Exchange.open_json(dialog,2097152,func(result: Dictionary):
+			if result.has("error"):
+				briefing.text=result.error
+				return
+			var parsed: Dictionary=ContentPack.parse(result.get("text",""))
+			if parsed.has("error"):
+				briefing.text=parsed.error
+				return
+			var confirm=ConfirmationDialog.new()
+			confirm.title="Install data-only scenario pack"
+			confirm.dialog_text="Install %s (%d scenarios)? An existing pack with the same ID will be replaced. The active shift is retained." % [parsed.pack.name,parsed.pack.scenarios.size()]
+			dialog.add_child(confirm)
+			confirm.confirmed.connect(func():
+				var saved: Dictionary=ContentPack.install(result.text)
+				if saved.has("error"):
+					briefing.text=saved.error
+					confirm.queue_free()
+				else:
+					dialog.queue_free()
+					open_workshop_library())
+			confirm.canceled.connect(confirm.queue_free)
+			confirm.close_requested.connect(confirm.queue_free)
+			confirm.popup_centered(Vector2i(500,170))))
+	body.add_child(import_pack)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.confirmed.connect(func():
+		var path="res://Training/%s.json" % cases[picker.selected][1]
+		var source: String=cases[picker.selected][3] if cases[picker.selected].size()>3 else FileAccess.get_file_as_string(path)
+		var error=main.start_workplace_case(source)
+		if error.is_empty(): dialog.queue_free()
+		else: briefing.text=error
+	)
+	dialog.popup_centered()
+
+
+func casual_source(challenge: String) -> Dictionary:
+	var file: String="packaging-changeover" if challenge=="Packaging Changeover" else "fabrication-shop"
+	return JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % file))
+
+
+func casual_contract_minutes(offer: Dictionary) -> int:
+	return (36 if offer.operation_minutes.size()==2 else 65) if main.model.s.workplace.name.ends_with("/ Express Orders") else 100
+
+
+func casual_goal(challenge: String) -> String:
+	match challenge:
+		"Lean Start": return "Start with $1,400. Deliver three orders and reach $2,000 cash."
+		"Express Orders": return "Deliver three orders on time under shorter promises."
+		"Packaging Changeover": return "Deliver all three products on time through a scheduled line outage."
+		_: return "Deliver three orders and commission a Mk 2 machine."
+
+
+func casual_goal_met(challenge: String) -> bool:
+	if main.model.s.completed<3: return false
+	match challenge:
+		"Lean Start": return main.model.s.cash>=2000
+		"Express Orders": return main.model.on_time()>=3
+		"Packaging Changeover":
+			var products: Dictionary={}
+			for job in main.model.s.jobs:
+				if job.finished>=0 and job.finished<=job.due: products[job.name]=true
+			return products.size()>=3
+		_: return main.model.s.stations.any(func(station): return main.model.station_level(station)>=2 and station.get("fixture_ready",0)<=main.model.s.minute)
+
+
+func advance_casual_maintenance() -> void:
+	for index in main.model.s.stations.size():
+		var station: Dictionary=main.model.s.stations[index]
+		if not station.get("broken",false) or station.get("service_left",0)>0: continue
+		if main.model.s.supply.get("spares",0)>0:
+			main.set_status(main.model.service_station(index))
+		elif main.model.s.supply.get("spare_due",0)==0 and main.model.s.cash>=Model.SPARE_COST:
+			main.set_status(main.model.buy_spare())
+
+
+func open_casual_orders() -> void:
+	main.running=false
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Casual Factory"
+	dialog.ok_button_text="Accept order"
+	main.add_child(dialog)
+	var window_size: Vector2i=main.get_window().size
+	var scale_factor:=minf(window_size.x/1440.0,window_size.y/900.0)
+	var compact: bool=scale_factor<0.72
+	var target_height:=maxi(44,ceili(44.0/maxf(scale_factor,0.1)))
+	if compact:
+		dialog.theme=Theme.new()
+		dialog.theme.default_font_size=maxi(16,ceili(13.0/maxf(scale_factor,0.1)))
+	var body=VBoxContainer.new()
+	body.name="CasualOrderBody"
+	if compact:
+		var scroller=ScrollContainer.new()
+		scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+		scroller.follow_focus=true
+		scroller.custom_minimum_size=Vector2(1240,maxi(260,690-target_height))
+		body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		scroller.add_child(body)
+		dialog.add_child(scroller)
+	else: dialog.add_child(body)
+	var balance=Label.new()
+	balance.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	body.add_child(balance)
+	var name: String=main.model.s.workplace.name
+	var challenge: String="First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / ")
+	var offers: Array=casual_source(challenge).orders
+	var picker=OptionButton.new()
+	picker.custom_minimum_size=Vector2(290,target_height)
+	for index in offers.size():
+		picker.add_item(offers[index].name)
+	picker.set_item_disabled(2,main.model.s.completed==0)
+	body.add_child(picker)
+	var details=Label.new()
+	details.custom_minimum_size=Vector2(290,160 if compact else 92)
+	details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(details)
+	@warning_ignore("incompatible_ternary")
+	var upgrade_row: Container=HBoxContainer.new() if compact and scale_factor>=0.30 else VBoxContainer.new()
+	body.add_child(upgrade_row)
+	var upgrade_target=OptionButton.new()
+	upgrade_target.custom_minimum_size.y=target_height
+	for station in main.model.s.stations:
+		upgrade_target.add_item(main.model.station_name(station))
+	upgrade_row.add_child(upgrade_target)
+	var upgrade=Button.new()
+	upgrade.custom_minimum_size.y=target_height
+	upgrade_row.add_child(upgrade)
+	var feedback=Label.new()
+	feedback.custom_minimum_size=Vector2(290,34)
+	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var outcome_row=VBoxContainer.new()
+	body.add_child(outcome_row)
+	feedback.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	outcome_row.add_child(feedback)
+	var replay=Button.new()
+	replay.text="Replay challenge"
+	replay.custom_minimum_size.y=target_height
+	replay.hide()
+	outcome_row.add_child(replay)
+	replay.pressed.connect(func():
+		dialog.hide()
+		dialog.queue_free()
+		main.start_casual_factory.call_deferred(challenge)
+	)
+	var update=func():
+		var complete: bool=casual_goal_met(challenge)
+		balance.text=L.f("Cash %s · Delivered %d",[L.money(int(main.model.s.cash)),main.model.s.completed])
+		if complete: balance.text+=" · Goal met"
+		var offer: Dictionary=offers[picker.selected]
+		var minutes: int=offer.operation_minutes.reduce(func(total, time): return total+int(time),0)
+		details.text=L.f("%s contract · promise in %dm\n%d min processing · %d stock units",[L.money(int(offer.price)),casual_contract_minutes(offer),minutes,offer.units])
+		if main.model.s.completed==0: details.text+="\nFirst delivery unlocks %s." % offers[2].name
+		else:
+			var latest: Dictionary=main.model.s.jobs.back()
+			if latest.finished>=0:
+				details.text+="\nLast delivery: %s." % ("on time" if latest.finished<=latest.due else "late")
+		var stock_needed: bool=main.model.s.supply.stock[offer.material]<offer.units
+		var incoming: bool=main.model.s.supply.incoming.any(func(delivery): return delivery.kind==offer.material)
+		var restock_cost: int=main.model.material_quote(offer.material,0)
+		if stock_needed:
+			details.text+=L.t("\nStock already on order.") if incoming else L.f("\nRestock on acceptance: %s.",L.money(int(restock_cost)))
+		dialog.get_ok_button().disabled=stock_needed and not incoming and main.model.s.cash<restock_cost
+		var station_index: int=upgrade_target.selected
+		var station: Dictionary=main.model.s.stations[station_index]
+		upgrade.text=main.model.equipment_upgrade_quote(station_index)
+		upgrade.disabled=main.model.station_level(station)>=3
+		upgrade.tooltip_text="Processing is 15%% faster per tier. %s pauses during commissioning." % main.model.station_name(station)
+		replay.visible=complete
+		if complete: main.shell.record_casual_result(challenge,main.model.s.minute)
+	picker.item_selected.connect(func(_index): update.call())
+	upgrade_target.item_selected.connect(func(_index): update.call())
+	upgrade.pressed.connect(func():
+		feedback.text=main.model.upgrade_equipment(upgrade_target.selected)
+		update.call()
+		main.save_game(3)
+		main.refresh()
+	)
+	dialog.get_cancel_button().text="Back to floor"
+	main.refresh()
+	update.call()
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.confirmed.connect(func():
+		if picker.is_item_disabled(picker.selected) or dialog.get_ok_button().disabled: return
+		var offer: Dictionary=offers[picker.selected].duplicate(true)
+		offer.erase("package")
+		offer.due=main.model.s.minute+casual_contract_minutes(offer)
+		var error: String=ScenarioIo.add_order(main.model,offer,0,-1,offer.due)
+		if error.is_empty():
+			if main.model.s.supply.stock[offer.material]<offer.units and not main.model.s.supply.incoming.any(func(delivery): return delivery.kind==offer.material):
+				main.model.buy_material(offer.material)
+			main.tracked_order=main.model.s.jobs.size()-1
+			main.save_game(3)
+			main.refresh()
+			main.toggle_run()
+		else: main.set_status(error)
+		dialog.queue_free()
+	)
+	dialog.add_theme_constant_override("buttons_min_height",target_height)
+	dialog.popup_centered(Vector2i(1300,710) if compact else Vector2i(350,340))
+
+
+func open_site_setup() -> void:
+	open_workplace_import(true)
+
+
+func open_workplace_import(site_setup: bool=false) -> void:
+	var return_to_title: bool=site_setup and main.shell.is_open() and not main.shell.session_open
+	var scenario_io=ScenarioIo
+	main.running=false
+	main.business_panel.hide()
+	main.refresh()
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Sandbox site setup" if site_setup else "Import workplace scenario"
+	dialog.ok_button_text="Start scenario"
+	dialog.dialog_hide_on_ok=false
+	main.add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var scroller=ScrollContainer.new()
+	scroller.name="ScenarioSetupScroll"
+	scroller.follow_focus=true
+	scroller.custom_minimum_size=Vector2(1030,605 if site_setup else 430)
+	scroller.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	body.add_child(scroller)
+	var content=VBoxContainer.new()
+	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroller.add_child(content)
+	if site_setup: ScreenArt.attach(content,"sandbox")
+	var explanation=Label.new()
+	explanation.text="Set up the factory below. Starting replaces the unsaved shift." if site_setup else "Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
+	content.add_child(explanation)
+	var input=TextEdit.new()
+	input.name="ScenarioJSON"
+	input.text=scenario_io.template()
+	var editor: Control
+	if site_setup:
+		var draft: Dictionary=JSON.parse_string(input.text)
+		draft.name="Custom workshop"
+		draft.site={"width":12,"height":10,"receiving":[0,5],"dispatch":[11,8],"mask":["............","............","............","............","............","............","............","............","............","............"]}
+		input.text=JSON.stringify(draft,"\t")
+		editor=SiteEditor.new()
+		content.add_child(editor)
+		editor.setup(input)
+		var raw=CheckButton.new()
+		raw.text="Edit scenario JSON"
+		raw.toggled.connect(func(show: bool):
+			input.visible=show
+			if show: scroller.ensure_control_visible.call_deferred(input)
+		)
+		content.add_child(raw)
+		input.hide()
+	input.custom_minimum_size=Vector2(660,230 if site_setup else 350)
+	content.add_child(input)
+	var error=Label.new()
+	error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	main.session_panels.format_work_dialog(dialog,body,error)
+	if site_setup:
+		for control in editor.get_children():
+			if control is HBoxContainer:
+				for item in control.get_children(): item.add_theme_font_size_override("font_size",mini(22,dialog.theme.default_font_size))
+	body.add_child(error)
+	var files=HBoxContainer.new()
+	body.add_child(files)
+	var browse=Button.new()
+	browse.text="Open scenario JSON…"
+	browse.pressed.connect(func(): Exchange.open_json(dialog,scenario_io.MAX_TEXT,func(result: Dictionary):
+		if result.has("error"):
+			error.text=result.error
+			return
+		input.text=result.text
+		if is_instance_valid(editor): editor.draw_grid()
+		error.text=""
+	))
+	files.add_child(browse)
+	var save=Button.new()
+	save.text="Save scenario JSON…"
+	save.pressed.connect(func():
+		var parsed: Dictionary=scenario_io.parse(input.text)
+		if parsed.has("error"):
+			error.text=parsed.error
+			return
+		Exchange.save_json(dialog,"workplace-scenario.json",input.text,func(result: Dictionary):
+			error.text=result.get("error","Scenario saved.")
+		)
+	)
+	files.add_child(save)
+	files.add_theme_constant_override("separation",12)
+	var opener=main.get_viewport().gui_get_focus_owner()
+	var close=func():
+		main.report_dialogs.close_work_dialog(dialog,null if return_to_title else opener)
+		if return_to_title: main.shell.open_title()
+	dialog.canceled.connect(close)
+	dialog.close_requested.connect(close)
+	dialog.confirmed.connect(func():
+		var message=main.start_workplace_case(input.text)
+		if not message.is_empty():
+			error.text=message
+			return
+		dialog.hide()
+		dialog.queue_free()
+	)
+	dialog.popup_centered()

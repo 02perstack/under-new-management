@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "The Rush Order",
+  "cash": 5900,
+  "wip_cap": 5,
+  "stock": [12, 0, 0],
+  "site": {"width": 12, "height": 10, "receiving": [0, 5], "dispatch": [9, 5]},
+  "input_sources": {"stock": "assumption", "stations": "assumption", "orders": "assumption", "workers": "assumption"},
+  "workers": [
+    {"name": "Mara", "skills": [0], "x": 1, "y": 5, "hourly_wage": 30},
+    {"name": "Jules", "skills": [0], "x": 3, "y": 5, "hourly_wage": 30},
+    {"name": "Ren", "skills": [1, 2], "x": 6, "y": 4, "hourly_wage": 36},
+    {"name": "Sam", "skills": [2], "x": 7, "y": 7, "hourly_wage": 30, "incident_absences": [[65, 90]]}
+  ],
+  "stations": [
+    {"name": "Primary cutter", "kind": 0, "x": 2, "y": 2},
+    {"name": "Second cutter", "kind": 0, "x": 3, "y": 3},
+    {"name": "Assembly bench", "kind": 1, "x": 6, "y": 2, "outages": [[48, 64]]},
+    {"name": "Inspection desk", "kind": 2, "x": 7, "y": 4}
+  ],
+  "orders": [
+    {"name": "Rush control module", "material": 1, "units": 3, "due": 190, "price": 1980, "setup": 1},
+    {"name": "Field enclosure", "material": 0, "units": 2, "due": 90, "price": 920},
+    {"name": "Mounting bracket", "material": 0, "units": 2, "due": 127, "price": 820},
+    {"name": "Precision housing", "material": 0, "units": 2, "due": 138, "price": 1160, "setup": 1},
+    {"name": "Guard batch", "material": 0, "units": 2, "due": 217, "price": 900},
+    {"name": "Control module follow-on", "material": 1, "units": 2, "due": 214, "price": 1160}
+  ]
+}
+
+
+
+

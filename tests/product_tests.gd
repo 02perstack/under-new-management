@@ -1,0 +1,58 @@
+extends SceneTree
+
+const Model=preload("res://game/sim/simulation.gd")
+var failures: int=0
+
+func check(condition: bool, message: String) -> void:
+	if condition: return
+	failures+=1
+	printerr("FAIL: "+message)
+
+func _initialize():
+	var game=Model.new()
+	game.start_business(1)
+	var original: Dictionary=game.s.jobs[0].duplicate(true)
+	check(game.set_product_plan(2,1).contains("incompatible"),"Controls cannot be applied to a metal product")
+	check(game.set_product_plan(3,4).contains("1–3"),"Quantity is bounded")
+	check(game.set_product_plan(3,2).contains("revision 2"),"Valid changes create a new revision")
+	check(game.s.jobs[0]==original,"Committed orders keep their original design")
+	while not game.shift_ended(): game.tick()
+	game.next_business_shift()
+	var order: Dictionary=game.s.jobs[8]
+	check(order.route==[1,2] and order.stage==1,"Pre-cut hardware skips Cutting")
+	check(order.bom==[4,0,2] and order.product.revision==2,"Mixed bill scales with quantity and records revision")
+	check(not game.material_ready(order),"Missing one input blocks the entire lot")
+	game.buy_material(0)
+	game.buy_material(2)
+	for i in range(Model.SUPPLY_LEAD-1): game.tick()
+	check(order.started<0,"Order waits until delivery")
+	game.tick()
+	check(order.started==game.s.minute and game.s.supply.used[2]>=2,"Both materials issued together")
+	while not game.shift_ended(): game.tick()
+	check(game.validate_state(),"Configured production reconciles inventory and finance")
+	check(order.trace.any(func(line): return line.contains("began Assembly")) and not order.trace.any(func(line): return line.contains("began Cutting")),"Actual order follows the selected alternate route")
+	var industrial=Model.new()
+	industrial.start_business(1)
+	industrial.s.business.sector=2
+	industrial.configure_contract(0)
+	var frame: Dictionary=industrial.s.jobs[0]
+	check(frame.route==[0,1,0,2],"Industrial equipment requires post-assembly machining")
+	industrial.advance_operation(frame)
+	industrial.advance_operation(frame)
+	check(frame.stage==0 and frame.route_index==2,"Repeated Cutting has a distinct route cursor")
+	industrial.advance_operation(frame)
+	industrial.start_rework(frame)
+	check(frame.stage==1 and frame.route_index==1,"Rework returns to the Assembly operation")
+	industrial.set_product_plan(4,1)
+	industrial.configure_contract(0)
+	check(frame.route==[0,1,0,1,1,2] and frame.bom==[1,1,2],"Twin subassemblies add separate material and process requirements.")
+	for step in range(5): industrial.advance_operation(frame)
+	check(frame.trace.any(func(line): return line.contains("Frame subassembly completed")),"Frame completion is recorded.")
+	check(frame.trace.any(func(line): return line.contains("Controls subassembly completed")),"Controls completion is recorded.")
+	check(frame.trace.any(func(line): return line.contains("joined for final inspection")),"Joining precedes inspection.")
+	industrial.start_rework(frame)
+	check(frame.route_index==4,"Rework of a joined batch returns to the joining operation.")
+	print("Product configuration: %d failures." % failures)
+	if failures==0: print("PASS: product configuration — invalid controls and quantities rejected, valid changes create revisions while committed orders keep their design, routes skip or repeat operations correctly, mixed bills scale and block on any missing input, configured production reconciles inventory and finance, subassemblies and rework return to the right operation.")
+	quit(1 if failures else 0)
+

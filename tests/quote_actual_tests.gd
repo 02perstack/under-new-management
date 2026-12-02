@@ -1,0 +1,317 @@
+extends SceneTree
+## Build 15A model acceptance (headless): ACC-220 bid preview and quote versus actual, ACC-221 cash
+## forecast, ACC-222 competing investments, ACC-223 commissioning project, ACC-224 integrated plan,
+## ACC-225 daily management meeting, ACC-226 order economics, decision effects and balanced review.
+
+const Model=preload("res://game/sim/simulation.gd")
+const Quote=preload("res://game/sim/quote_model.gd")
+const Capital=preload("res://game/sim/capital_plan.gd")
+const Daily=preload("res://game/sim/daily_management.gd")
+const CashOutlook=preload("res://game/sim/cash_outlook.gd")
+const Save=preload("res://game/sim/save_validation.gd")
+const L=preload("res://game/ui/localization.gd")
+
+var failures: Array[String]=[]
+var checks: int=0
+
+func check(condition: bool, message: String) -> void:
+	checks+=1
+	if not condition:
+		failures.append(message)
+		printerr("CHECK FAILED: "+message)
+
+func _initialize() -> void:
+	bid_preview_and_actual()
+	cash_forecast()
+	investments()
+	commissioning()
+	integrated_plan()
+	daily_meeting()
+	economics_and_review()
+	spanish()
+	print("Quote and actual: %d checks, %d failures." % [checks,failures.size()])
+	if failures.is_empty(): print("PASS: bid preview, quote versus actual, cash forecast, competing investments, commissioning projects, integrated plan, daily management, order economics and balanced review.")
+	quit(1 if not failures.is_empty() else 0)
+
+## The commercial_tests.gd feasible fixture: enough material, a high WIP cap and one-minute machines.
+func prepared():
+	var model=Model.new()
+	model.start_business(1)
+	model.s.cap=24
+	model.s.supply.stock[0]=80
+	model.s.supply.received[0]=80
+	for station in model.s.stations: station.process_minutes=1
+	return model
+
+func saved_ok(model) -> bool:
+	return model.validate_state() and Save.check_state(Save.normalize(JSON.parse_string(JSON.stringify(model.s))))
+
+# ---------------------------------------------------------------- ACC-220 (PX-057, AUD-09)
+
+## quote_actual_tests.gd:bid_preview_and_actual
+func bid_preview_and_actual() -> void:
+	var model=prepared()
+	var before: Dictionary=model.s.duplicate(true)
+	var estimate: Dictionary=Quote.preview(model,0)
+	check(not estimate.has("error"),"the preview runs: "+str(estimate.get("error","")))
+	if estimate.has("error"): return
+	check(model.s==before,"the preview leaves the business unchanged")
+	check(estimate.stages.size()==3 and estimate.labour.minutes==estimate.stages.reduce(func(sum,line): return sum+int(line.minutes),0),"labour is the sum of the operation minutes")
+	check(estimate.labour.setup_minutes==3*Model.CHANGEOVER_TIME and estimate.labour.cost==roundi((estimate.labour.minutes+estimate.labour.setup_minutes)*estimate.labour.wage_per_minute),"setups and labour cost at the crew rate")
+	for line in estimate.stages:
+		check(line.with_bid==line.committed+line.minutes+Model.CHANGEOVER_TIME and line.capacity==Model.SHIFT_LENGTH*model.s.stations.filter(func(st): return st.kind==line.kind).size(),"%s machine load: committed, with the bid and capacity" % line.stage)
+		check(line.qualified.size()==model.s.workers.filter(func(w): return line.kind in w.skills).size(),"%s qualified people" % line.stage)
+	check(estimate.materials.size()==1 and estimate.materials[0].material=="Sheet stock" and estimate.materials[0].units==2 and estimate.material_cost==2*Model.MATERIAL_PRICES[0],"materials: two units of sheet stock")
+	check(estimate.materials[0].short==0 and estimate.purchase==0,"stock covers the bid without a purchase")
+	check(estimate.delivery>=0 and estimate.delivery_range==[estimate.delivery,estimate.delivery],"projected delivery with no uncertainty spread")
+	check(estimate.cash.receipt_at==estimate.delivery+estimate.term and estimate.cash.spend_before_receipt==estimate.purchase+estimate.labour.cost,"cash: spend before the receipt and the receipt minute")
+	check(estimate.margin==estimate.price-estimate.material_cost-estimate.labour.cost,"margin")
+	var worn=model.copy_model()
+	worn.s.stations[0].wear=Model.SERVICE_INTERVAL
+	worn.s.supply.stock[0]=0
+	worn.s.supply.received[0]=0
+	var risky: Dictionary=Quote.preview(worn,0)
+	check(not risky.has("error") and risky.risks.any(func(line): return line.contains("due service")),"a worn machine is an uncertainty: "+str(risky.get("risks",[])))
+	check(not risky.has("error") and (risky.delivery<0 or risky.delivery_range[1]==risky.delivery_range[0]+Model.REPAIR_TIME),"a worn machine widens the delivery range by a repair")
+	check(not risky.has("error") and risky.materials[0].short==2 and risky.purchase==model.material_quote(0,0),"no stock: one lot to buy at the standard quote")
+	check(Quote.book(model,0).begins_with("Customer commitment"),"booking with the estimate")
+	check(model.s.business.booked_bid.quote.price==estimate.price and model.s.business.booked_bid.quote.delivery==estimate.delivery,"the estimate is kept with the booked bid")
+	check(saved_ok(model),"a booked quote saves")
+	while not model.shift_ended(): model.tick()
+	model.next_business_shift()
+	var job: Dictionary=model.s.jobs.back()
+	check(job.has("quote") and job.quote.released_at==model.shift_start() and job.labour_minutes==0,"the released order carries the estimate")
+	var counted: int=0
+	while not model.shift_ended() and not job.has("paid_at"):
+		for worker in model.s.workers:
+			if worker.job==job.id and worker.task=="Processing": counted+=1
+		model.tick()
+	check(job.status=="Delivered" and job.has("paid_at"),"the quoted order is delivered and paid: "+job.status)
+	check(job.labour_minutes==counted and counted>0,"the live tick counts the labour actually spent (%d of %d)" % [job.labour_minutes,counted])
+	var actual: Dictionary=Quote.reconcile(model,job)
+	check(not actual.has("error") and actual.rows.size()==6,"quote versus actual has six rows")
+	if actual.has("error"): return
+	for row in actual.rows:
+		check(row.estimate+row.variance==row.actual,"%s: estimate + variance = actual" % row.name)
+		check(row.variance==0 or row.explanation!="As quoted.","%s variance is explained: %s" % [row.name,row.explanation])
+	check(actual.reconciles,"the margin variance is the price change less the labour and material changes")
+	check(actual.receipt_at==job.paid_at-job.quote.released_at,"the actual receipt minute")
+	check(saved_ok(model),"a delivered quoted order saves")
+	var damaged: Dictionary=model.s.duplicate(true)
+	damaged.jobs.back().labour_minutes=-1
+	check(not Save.check_state(damaged),"negative labour minutes are rejected")
+	damaged=model.s.duplicate(true)
+	damaged.jobs.back().quote.erase("margin")
+	check(not Save.check_state(damaged),"an incomplete estimate is rejected")
+
+# ---------------------------------------------------------------- ACC-221 (PX-059)
+
+## quote_actual_tests.gd:cash_forecast
+func cash_forecast() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.toggle_release_pause()
+	model.tick()
+	var first: Dictionary=model.s.jobs[0]
+	first.payment_term=150
+	model.deliver_order(first)
+	var station: Dictionary=model.s.stations[0]
+	check(model.schedule_station_service(0,model.s.minute+5).contains("planned"),"a planned service")
+	model.s.cash=260.0
+	var forecast: Dictionary=CashOutlook.forecast(model)
+	check(forecast.earned==first.price and forecast.invoices.size()==1 and not forecast.invoices[0].paid,"earned revenue counts the invoice raised on delivery")
+	check(forecast.received==0 and forecast.scheduled_receipts.size()==1 and forecast.scheduled_receipts[0].minute==first.payment_due,"receipts are separate: none yet, one scheduled")
+	var kinds: Array=forecast.payments.map(func(row): return row.kind)
+	check("payroll" in kinds and "carrying" in kinds and "service" in kinds,"upcoming payments: payroll, carrying and the planned service")
+	var shortage: Dictionary=forecast.shortage
+	check(not shortage.is_empty(),"a shortage is forecast")
+	if shortage.is_empty(): return
+	var replay=model.copy_model()
+	while replay.s.cash>=0.0 and not replay.shift_ended(): replay.tick()
+	check(replay.s.minute==shortage.minute,"the shortage date matches the simulation (%d vs %d)" % [shortage.minute,replay.s.minute])
+	# By minute ~50 the $120 service outweighs about $100 of payroll: the largest outflow leads the cause.
+	check(shortage.cause.begins_with("planned service of $%d" % Model.SERVICE_COST) and shortage.cause.contains("receipt ($%d) arrives at minute %d" % [first.price,first.payment_due]),"the cause names the outflow and the late receipt: "+shortage.cause)
+	var actions: Array=shortage.actions.map(func(row): return row.kind)
+	check("bridge" in actions and "defer_service" in actions and "terms" in actions,"actions: bridge, defer the service, payment terms: "+str(actions))
+	check(shortage.actions.any(func(row): return row.kind=="defer_service" and row.text.contains(model.station_name(station))),"the service action names the machine")
+	check(shortage.actions.any(func(row): return row.kind=="bridge" and row.covers),"the bridge covers the shortfall")
+	model.s.business.bridge_used=true
+	check(not CashOutlook.forecast(model).shortage.actions.any(func(row): return row.kind=="bridge"),"a used bridge is no longer offered")
+	model.s.cash=20000.0
+	check(CashOutlook.forecast(model).shortage.is_empty(),"no shortage with enough cash")
+
+# ---------------------------------------------------------------- ACC-222 (PX-056, MF-038)
+
+## quote_actual_tests.gd:investments
+func investments() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	var rows: Array=Capital.options(model)
+	check(rows.map(func(row): return row.id)==Capital.KINDS,"repair, replace, buy, lease and second shift are compared")
+	var kind: int=rows[0].kind
+	var buy: Dictionary=Capital.option(rows,"buy")
+	var lease: Dictionary=Capital.option(rows,"lease")
+	check(buy.spend=="capital" and buy.cash_now==Model.PRICES[kind] and buy.capacity_minutes==Model.SHIFT_LENGTH and buy.machines_after==2,"buying is capital spending that adds a shift of capacity and a second machine")
+	check(lease.spend=="operating" and lease.cash_now==lease.per_shift and lease.capacity_minutes==Model.SHIFT_LENGTH,"leasing is an operating expense each shift")
+	check(Capital.option(rows,"second_shift").cash_now==0 and Capital.option(rows,"second_shift").per_shift>0 and Capital.option(rows,"second_shift").machines_after==1,"a second shift costs wages each shift without adding machines")
+	check(Capital.option(rows,"repair").spend=="operating" and Capital.option(rows,"replace").spend=="capital","repair is operating expense, replacement is capital")
+	for row in rows:
+		check(row.protects.begins_with("Order") and not row.resilience.is_empty() and row.commissioning.has("downtime") and not row.hits.is_empty(),"%s names its protected promise, resilience, commissioning and cost timing" % row.id)
+	var compared: Dictionary=Capital.compare(model,"buy","lease",4000)
+	check(compared.viable==[true,true],"both are viable under a $4,000 budget")
+	var expected: int=-1
+	for shift in range(1,25):
+		if (buy.cash_now<lease.cash_now)!=(buy.cash_now+buy.per_shift*shift<lease.cash_now+lease.per_shift*(shift-1)) and expected<0: expected=shift
+	check(compared.crossover_shift==expected and expected>1,"the lease is cheaper now and dearer from shift %d" % expected)
+	check(compared.lines.size()==3 and compared.lines[0].contains("capital") and compared.lines[1].contains("operating"),"the comparison explains both options and the crossover")
+	check(Capital.compare(model,"buy","lease",buy.cash_now-1).viable==[false,true],"a smaller budget rules out the purchase")
+
+# ---------------------------------------------------------------- ACC-223 (PX-060)
+
+## quote_actual_tests.gd:commissioning
+func commissioning() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	var kind: int=Capital.constraint(model).kind
+	var owner: String=model.s.workers.filter(func(w): return kind in w.skills)[0].name
+	check(Capital.plan_project(model,"repair",owner).has("error"),"a repair is not a commissioning project")
+	var project: Dictionary=Capital.plan_project(model,"buy",owner)
+	check(project.get("state","")=="planned" and project.owner==owner and project.acceptance.trial_minutes==Capital.TRIAL_MINUTES,"a planned capability project with an owner and acceptance criteria")
+	var ready: Array=Capital.readiness(model,project)
+	check(ready.map(func(row): return row.check)==["owner","funds","equipment","operator","downtime"],"readiness: owner, funds, equipment, operator and downtime")
+	check(not ready[2].ready and Capital.launch(model,project.id).contains("machines working"),"launch waits for the new machine")
+	var placed: bool=false
+	for y in range(model.site_height()):
+		for x in range(model.site_width()):
+			if placed: break
+			var count: int=model.s.stations.size()
+			model.place(kind,Vector2i(x,y))
+			placed=model.s.stations.size()>count
+	check(placed,"a second machine is placed")
+	check(Capital.readiness(model,project).all(func(row): return row.ready),"every readiness check is met")
+	check(Capital.launch(model,project.id).contains("launched") and project.state=="proving","the project launches and starts proving")
+	while project.state=="proving" and not model.shift_ended(): model.tick()
+	check(project.state=="proven" and project.proven_at>=project.launched_at,"the capability is proven in operation")
+	check(Capital.review(model,project.id).has("error"),"the benefit is reviewed after a later shift")
+	check(saved_ok(model),"a proven project saves")
+	while not model.shift_ended(): model.tick()
+	if model.s.cash<0: model.request_bridge_funding()
+	model.next_business_shift()
+	for minute in 60: model.tick()
+	var review: Dictionary=Capital.review(model,project.id)
+	check(not review.has("error") and project.state=="reviewed" and review.after>0.0 and review.text.contains("after"),"the post-launch review compares worked minutes: "+str(review))
+	check(saved_ok(model),"a reviewed project saves")
+	var damaged: Dictionary=model.s.duplicate(true)
+	damaged.capital.projects[0].state="finished"
+	check(not Save.check_state(damaged),"an unknown project state is rejected")
+
+# ---------------------------------------------------------------- ACC-224 (MF-030)
+
+## quote_actual_tests.gd:integrated_plan
+func integrated_plan() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	for job in model.s.jobs: job.due=model.s.minute+40+int(job.id)*12
+	model.s.workers[3].personal_leave=[[0,Model.SHIFT_LENGTH]]
+	var plan: Dictionary=Daily.plan(model)
+	var dues: Array=plan.demand.map(func(row): return row.due)
+	var sorted: Array=dues.duplicate()
+	sorted.sort()
+	check(dues==sorted and plan.demand.size()==8,"demand and promises are planned in due order")
+	check(plan.capacity.size()==3 and plan.capacity.all(func(row): return row.has("qualified") and row.has("absent")),"capacity and staffing per stage")
+	check(plan.capacity.any(func(row): return model.s.workers[3].name in row.absent),"an absence is visible in staffing")
+	check(not plan.at_risk.is_empty() and plan.at_risk.late,"an order misses its promise")
+	check(plan.options.map(func(row): return row.kind)==["overtime","outsource","move_shift","renegotiate"],"overtime, outsourcing, moving work and renegotiation are compared")
+	for option in plan.options:
+		check(option.cost>=0 and option.coverage is Array and option.target_on_time is bool and option.made_late is Array and option.helped is Array,"%s shows cost, coverage and consequences" % option.kind)
+	var outsource: Dictionary=plan.options[1]
+	check(outsource.cost==roundi(plan.at_risk.price*Daily.OUTSOURCE_PERCENT/100.0) and outsource.coverage==["subcontractor"],"outsourcing cost and coverage")
+	check(plan.options[3].cost==roundi(plan.at_risk.price*Daily.RENEGOTIATE_PERCENT/100.0) and plan.options[3].new_due==plan.at_risk.finish,"renegotiation cost and new date")
+	var move: Dictionary=plan.options[2]
+	check(move.note.begins_with("Move order") and (move.made_late.size()<=1),"moving another order names it")
+	check(plan.options[0].coverage==Daily.present(model,plan.at_risk.stages[0]).present,"overtime coverage is the qualified people present")
+
+# ---------------------------------------------------------------- ACC-225 (MF-031)
+
+## quote_actual_tests.gd:daily_meeting
+func daily_meeting() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.stations[0].wear=Model.SERVICE_INTERVAL
+	model.s.stations[1].broken=true
+	model.s.quality_hold=true
+	check(Daily.set_limit(model,200).contains("$200"),"a delegation limit")
+	var meeting: Dictionary=Daily.meeting(model)
+	var by_kind: Dictionary={}
+	for item in meeting.items: by_kind[item.kind]=item
+	check(by_kind.has("service_due") and by_kind.service_due.delegated and by_kind.service_due.owner!="GM","routine service inside the limit is delegated to %s" % by_kind.get("service_due",{}).get("owner",""))
+	check(by_kind.has("breakdown") and by_kind.breakdown.requires_gm and by_kind.breakdown.cost==Model.SPARE_COST,"a repair above the limit is the GM's decision")
+	check(by_kind.has("quality_hold") and by_kind.quality_hold.requires_gm,"a quality hold is never delegated")
+	check(meeting.gm_decisions.size()+meeting.delegated.size()==meeting.items.size() and meeting.gm_decisions.size()<meeting.items.size(),"the GM sees only the decisions that need intervention")
+	check(meeting.items.all(func(item): return not item.owner.is_empty() and item.due>=0 and not item.action.is_empty() and item.ref.contains(":")),"each exception has an owner, a due minute, an action and a job or floor reference")
+	Daily.hold_meeting(model)
+	check(model.s.business.daily_actions.size()==meeting.items.size(),"the actions are recorded")
+	check(saved_ok(model),"recorded actions save")
+	model.s.stations[1].broken=false
+	model.s.quality_hold=false
+	var review: Array=Daily.review_actions(model)
+	var states: Dictionary={}
+	for row in review: states[row.action]=row
+	check(review.any(func(row): return row.state=="closed" and row.trace==model.station_name(model.s.stations[1])),"the repaired machine's action closes and traces to the station")
+	check(review.any(func(row): return row.state=="open" and row.trace==model.station_name(model.s.stations[0])),"the unserviced machine stays open")
+	model.s.minute=Model.SHIFT_LENGTH
+	model.next_business_shift()
+	review=Daily.review_actions(model)
+	check(review.any(func(row): return row.state=="carried"),"an open action is carried into the next shift's review")
+	check(saved_ok(model),"reviewed actions save")
+	var damaged: Dictionary=model.s.duplicate(true)
+	damaged.business.daily_actions[0].kind="gossip"
+	check(not Save.check_state(damaged),"an unknown exception kind is rejected")
+
+# ---------------------------------------------------------------- ACC-226 (MF-032, HF-28, MF-033)
+
+## quote_actual_tests.gd:economics_and_review
+func economics_and_review() -> void:
+	var model=prepared()
+	var northline: Dictionary=Quote.economics(Quote.preview(model,0))
+	var cedar: Dictionary=Quote.economics(Quote.preview(model,1))
+	check(not northline.has("error") and not cedar.has("error"),"both bids have economics")
+	if northline.has("error") or cedar.has("error"): return
+	check(cedar.margin>northline.margin and cedar.cash_back_at>northline.cash_back_at,"the better margin is paid later")
+	var lines: Array=Quote.compare_orders(northline,cedar)
+	check(lines[0].begins_with("Cedar Works earns the larger margin") and lines[1].begins_with("Northline Service returns cash sooner"),"margin and cash timing are explained: "+str(lines))
+	check(lines[2].contains("per") and lines[2].contains("minute"),"contribution per constraint minute")
+	var effects: Array=Capital.decision_effects(model)
+	check(effects.map(func(row): return row.decision)==["rush order","upgrade equipment","add a shift"],"rush order, upgrade and extra shift are explained")
+	for row in effects:
+		check(not row.service.is_empty() and row.has("contribution") and row.has("cash") and not row.period.is_empty(),"%s: service, contribution, cash and period" % row.decision)
+	var steady=Model.new()
+	steady.start_business(1)
+	var flooded=steady.copy_model()
+	flooded.s.cap=12
+	for minute in 90:
+		steady.tick()
+		flooded.tick()
+	var before: Dictionary=Daily.scorecard(steady)
+	var after: Dictionary=Daily.scorecard(flooded)
+	for key in ["safety","quality","delivery","cost","people","utilisation","wip","queue_minutes","losses"]:
+		check(before.has(key),"the balanced review has %s" % key)
+	check(before.quality.has("first_pass_yield") and before.delivery.has("schedule_attainment") and before.delivery.has("throughput"),"first-pass yield, schedule attainment and throughput")
+	check(after.wip>before.wip,"releasing more work raises WIP (%d vs %d)" % [after.wip,before.wip])
+	var warnings: Array=Daily.compare(before,after)
+	check(after.utilisation<=before.utilisation or warnings.any(func(line): return line.contains("work in progress grew")),"higher utilisation with more WIP is flagged: "+str(warnings))
+	var synthetic: Array=Daily.compare({"utilisation":0.5,"wip":3,"queue_minutes":10,"delivery":{"missed":0}},{"utilisation":0.7,"wip":6,"queue_minutes":30,"delivery":{"missed":2}})
+	check(synthetic.size()==3 and synthetic[1].contains("missed promises grew from 0 to 2"),"utilisation gains that miss promises or grow queues are flagged")
+
+func spanish() -> void:
+	L.install()
+	L.select_locale("es")
+	var samples: Dictionary={
+		"Routine responses up to $200 are delegated.":"Las respuestas rutinarias de hasta 200 $ se delegan.",
+		"Cash is negative. Agree a recovery plan before advancing.":"La caja está en negativo. Acuerda un plan de recuperación antes de avanzar.",
+		"CP-001 launched: Cutting capacity proves itself after 30 minutes of production.":"CP-001 en marcha: capacidad de Cutting se demuestra tras 30 minutos de producción.",
+		"Complete a chapter before replaying it.":"Completa un capítulo antes de repetirlo.",
+	}
+	for english in samples:
+		check(L.dynamic(english)==samples[english],"Spanish: %s -> %s" % [english,L.dynamic(english)])
+	L.select_locale("en")

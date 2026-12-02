@@ -1,0 +1,2021 @@
+extends Control
+const Model = preload("res://game/sim/simulation.gd")
+const ProductUI = preload("res://game/ui/product_ui.gd")
+const LayoutTools = preload("res://game/planner/layout_tools.gd")
+const Exchange = preload("res://game/ui/document_exchange.gd")
+const FloorGeometry = preload("res://game/render/floor_geometry.gd")
+const UiTheme = preload("res://game/ui/ui_theme.gd")
+const WallView = preload("res://game/ui/wall_view.gd")
+const FloorHud = preload("res://game/ui/floor_hud.gd")
+const BuildCatalogue = preload("res://game/ui/build_catalogue_ui.gd")
+const INK = UiTheme.INK
+const MUTED = UiTheme.MUTED
+const GOLD = UiTheme.TANGERINE_DARK
+const TEAL = UiTheme.TEAL_DARK
+const FLOOR_INK = Color("e6eee9")
+const FLOOR_MUTED = Color("95aaa7")
+const FLOOR_GOLD = Color("f7c979")
+const FLOOR_TEAL = Color("69d4bd")
+const COLORS = [Color("e6ae66"),Color("71cbb8"),Color("86abe1"),Color("e8c35a"),Color("6f9fd8"),Color("d9785a"),Color("7fbf86"),Color("8fd6cc")]
+var model = Model.new()
+var ghost = null
+var running = false
+var speed = 1
+var accumulator = 0.0
+var advance_until: int=-1
+var stick_directions: Dictionary={}
+const SECONDS_PER_TICK = 0.3
+const MAX_TICKS_PER_FRAME = 8
+var selected_station = -1
+var selected_worker: int=-1
+var wall_view=WallView.new()
+var hud
+var build_catalogue
+var build_footprint: Vector2i=Vector2i.ONE
+var pending_template: Array=[]
+## Build 9 site placement tool: the catalogue id being placed, its area size (rooms, crane bays, markings),
+## the selected placed item's uid and the uid being moved (-1 when none).
+var site_build_id: String=""
+var site_size: Vector2i=Vector2i.ONE
+var selected_item: int=-1
+var site_moving: int=-1
+var top_panel: Panel
+var status_panel: Panel
+var release_rule_button: Button
+var clearance_button: Button
+var priorities_button: Button
+var tracked_order: int=-1
+var build_kind = -1
+var moving = false
+const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics"]
+const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy"]
+var floor_view: int=0
+var overlay_picker: OptionButton
+var overlay_legend: Label
+var floor_geometry=FloorGeometry.new()
+var workshop_guide=WorkshopGuide.new()
+var session_panels
+var inspector_history=InspectorHistory.new()
+var queue_badges: Dictionary={}
+var keyboard_floor: bool=false
+var floor_return_focus: WeakRef
+var floor_cursor_button: Button
+var hover = Vector2i(-1,-1)
+var placement_rotation: int=0
+var placement_error: String=""
+## Build 12 planner: the live placement preview (site_placement.gd machine_preview), its overlay
+## findings, a blueprint waiting to be pasted (copy, starter cells) and the copy clipboard.
+var placement_preview: Dictionary={}
+var placement_findings: Array=[]
+var pending_paste: Dictionary={}
+var clipboard: Dictionary={}
+var origin = Vector2(735,315)
+var orders_drawer: Array[Node]=[]
+var upgrade_button: Button
+var station_drawer: Array[Node]=[]
+var orders_toggle: Button
+var station_toggle: Button
+var handover_button: Button
+var crew_toggle: Button
+var active_drawer: String=""
+const DEFAULT_ZOOM = 1.25
+var zoom = DEFAULT_ZOOM
+var reduced_motion: bool=false
+var strong_grid: bool=false
+const VIEW_SETTINGS_PATH="user://view_settings.cfg"
+var pan = Vector2.ZERO
+var floor_backdrop
+## A paused floor is redrawn when what it shows changes, and at least this often as a backstop.
+const PAUSED_REDRAW_MS=250
+var paused_floor_key: int=0
+var paused_floor_drawn_ms: int=0
+var font = ThemeDB.fallback_font
+var ui: Control
+var controls: Array = []
+var status: Label
+var order_box: VBoxContainer
+var order_scroll: ScrollContainer
+var product_panel: PanelContainer
+var order_filter: LineEdit
+var station_queue_button: Button
+var station_order_button: Button
+var station_safety_button: Button
+var station_service_button: Button
+var cash_outlook_button: Button
+var campaign_progress_button: Button
+var finance_desk_button: Button
+var station_relocate_button: Button
+var station_dismantle_button: Button
+var station_buffer_button: Button
+var report_back: Button
+const People = preload("res://game/sim/people.gd")
+const Practice = preload("res://game/sim/supervised_practice.gd")
+const L = preload("res://game/ui/localization.gd")
+const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
+const Investigation = preload("res://game/ui/investigation.gd")
+const WorkshopGuide=preload("res://game/ui/workshop_guide.gd")
+const InspectorHistory=preload("res://game/ui/inspector_history.gd")
+const WorkshopArt=preload("res://game/render/workshop_art.gd")
+const Shell=preload("res://game/ui/shell.gd")
+const FloorPainter=preload("res://game/render/floor_painter.gd")
+const FloorCamera=preload("res://game/ui/floor_camera.gd")
+const PlacementTool=preload("res://game/ui/placement_tool.gd")
+const ReportDialogs=preload("res://game/ui/report_dialogs.gd")
+const ExperimentUi=preload("res://game/ui/experiment_ui.gd")
+const HudPanels=preload("res://game/ui/hud_panels.gd")
+const CasualMode=preload("res://game/ui/casual_mode.gd")
+const ProductionSurface=preload("res://game/ui/production_surface.gd")
+const FloorCallouts=preload("res://game/ui/floor_callouts.gd")
+const InventorySurface=preload("res://game/ui/inventory_surface.gd")
+const FreightSurface=preload("res://game/ui/freight_surface.gd")
+const GhostEvidenceUi=preload("res://game/ui/ghost_evidence_ui.gd")
+const FinanceSurface=preload("res://game/ui/finance_surface.gd")
+const DialogFit=preload("res://game/ui/dialog_fit.gd")
+const FloorBackdrop=preload("res://game/render/floor_backdrop.gd")
+const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
+const SessionPanels=preload("res://game/ui/session_panels.gd")
+const FieldGuide=preload("res://game/ui/field_guide.gd")
+const ItemInventory=preload("res://game/sim/item_inventory.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
+const ScenarioIo=preload("res://game/sim/scenario_io.gd")
+const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
+const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
+const PANEL_DARK=Color("142b32")
+var alerts_button: Button
+var station_investigate_button: Button
+var people_panel: PanelContainer
+var people_text: Label
+var people_roster: OptionButton
+var practice_button: Button
+var metrics: Label
+var floor_tools: MenuButton
+var floor_brand: Label
+var floor_caption: Label
+var optional_toolbar: Array[Button]=[]
+var compare: Label
+var inspector: Label
+var event_label: Label
+var play_button: Button
+var cap_button: Button
+var policy_button: Button
+var timer = 0.0
+var owner_pos = Vector2(4,7)
+var walking = false
+var owner_path: Array = []
+var owner_timer = 0.0
+var help_panel: PanelContainer
+var report_panel: PanelContainer
+var experiment_panel: PanelContainer
+var experiment_name: LineEdit
+var experiment_hypothesis: LineEdit
+var experiment_minutes: SpinBox
+var experiment_limits: Dictionary={}
+var experiment_followup: LineEdit
+var experiment_result: Dictionary={}
+var experiment_plan
+var experiment_baseline
+var experiment_running: bool=false
+var report_text: Label
+var report_links: VBoxContainer
+var report_replay: Button
+var opening_shift: Dictionary={}
+var report_scroll: ScrollContainer
+var mission: Label
+var rush_promise_button: Button
+var build_tools: Array[Button]=[]
+var build_hint: Label
+var build_mode: bool=false
+var mode_button: Button
+var game_menu: MenuButton
+var speed_picker: OptionButton
+var business_panel: PanelContainer
+var business_scroll: ScrollContainer
+var business_text: Label
+var next_difficulty: int=1
+var difficulty_button: Button
+## Buttons whose text carries locale money or a changing value: [button, Callable returning the text, optional tooltip Callable].
+var money_labels: Array=[]
+var inventory_panel: PanelContainer
+var inventory_text: Label
+var receiving_button: Button
+var warehouse_button: Button
+var shipping_button: Button
+var safety_button: Button
+var warehouse_inventory_button: Button
+var warehouse_report_open: bool=false
+var supplier_picker: OptionButton
+var material_buttons: Array[Button]=[]
+var blueprint_panel: PopupPanel
+const SAVE_PATH = "user://first_shift.json"
+const BACKUP_PATH = "user://first_shift.backup.json"
+const PENDING_PATH = "user://first_shift.pending.json"
+const AUTOSAVE_INTERVAL = 60
+var save_panel: PanelContainer
+var save_selector: OptionButton
+var save_name: LineEdit
+var save_action: Button
+var saving_slot: bool
+
+var workshop_art=WorkshopArt.new()
+var workshop_audio=WorkshopAudioCue.new()
+## Equipment, vehicle and site cues (equipment_audio.gd), fed from tick diffs in _process; silent when headless.
+var equipment_audio=EquipmentAudioCue.new()
+var shell=Shell.new()
+
+## Build 12 split: cohesive areas live in helper modules that hold this node as `main`.
+var floor_painter=FloorPainter.new(self)
+var floor_camera=FloorCamera.new(self)
+var placement_tool=PlacementTool.new(self)
+var report_dialogs=ReportDialogs.new(self)
+var experiment_ui=ExperimentUi.new(self)
+var hud_panels=HudPanels.new(self)
+var casual_mode=CasualMode.new(self)
+## Build 13B: production definition surface, status vocabulary and floor callouts.
+var production_surface=ProductionSurface.new(self)
+var floor_callouts=FloorCallouts.new(self)
+## Build 14B: inventory ledger, dock, scheduling rules, constraint and timed flow in the game.
+var inventory_surface=InventorySurface.new(self)
+var freight_surface=FreightSurface.new(self)
+var ghost_evidence=GhostEvidenceUi.new(self)
+var finance_surface=FinanceSurface.new(self)
+## Build 17B: the PEOPLE DESK module loads on first use (it is not needed until the desk is opened).
+var people_surface:
+	get:
+		if people_desk==null: people_desk=load("res://game/ui/people_surface.gd").new(self)
+		return people_desk
+var people_desk=null
+## Sweep screens: the SAFETY AND QUALITY DESK (build 17A models) loads on first use too.
+var operations_desk:
+	get:
+		if operations_desk_module==null: operations_desk_module=load("res://game/ui/operations_desk.gd").new(self)
+		return operations_desk_module
+var operations_desk_module=null
+## Build 16B: what each later Game menu entry opens, shown as its tooltip (English source text).
+const GAME_MENU_TIPS={8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
+	10:"Release, dispatch and assignment rules with the capacity plan.",11:"The constraint stage and timed flow through the floor.",
+	12:"Pack loads, book carriers and follow orders out of the gate to payment.",13:"Ghost run inputs, calibration and the evidence behind each result.",
+	14:"Quotes and bids, cash forecast, capital plan, daily management and the balanced review.",
+	15:"Delegation, site cases, roster board, floor walks, crew advice, handling and the overnight handover.",
+	16:"Safety reports and stop-work, hazards and egress, traffic, quality gates, maintenance work orders and continuity."}
+var production_button: Button
+
+func _ready() -> void:
+	theme=UiTheme.build()
+	DialogFit.watch(get_tree())
+	add_child(workshop_art)
+	add_child(workshop_audio)
+	equipment_audio.silent=DisplayServer.get_name()=="headless"
+	add_child(equipment_audio)
+	floor_backdrop=FloorBackdrop.new(self)
+	add_child(floor_backdrop)
+	move_child(floor_backdrop,0)
+	make_ui()
+	product_panel=ProductUI.new()
+	ui.add_child(product_panel)
+	product_panel.setup(self)
+	optional_toolbar.append(button_at("Products",Rect2(828,32,108,42),product_panel.open))
+	blueprint_panel=LayoutTools.new(self)
+	add_child(blueprint_panel)
+	build_tools.append(button_at("Blueprints",Rect2(924,774,192,38),blueprint_panel.open_blueprints))
+	placement_tool.set_build_mode(false)
+	var shift_plan=ShiftPlanUi.new()
+	add_child(shift_plan)
+	shift_plan.setup(self)
+	optional_toolbar.append(button_at("Shift plan",Rect2(706,32,112,42),shift_plan.open_plan))
+	floor_tools=MenuButton.new()
+	floor_tools.text="Manage"
+	floor_tools.position=Vector2(720,22)
+	floor_tools.size=Vector2(220,60)
+	floor_tools.focus_mode=Control.FOCUS_ALL
+	floor_tools.add_theme_font_size_override("font_size",26)
+	ui.add_child(floor_tools)
+	var tools=floor_tools.get_popup()
+	tools.add_theme_font_size_override("font_size",24)
+	for index in optional_toolbar.size(): tools.add_item(optional_toolbar[index].text,index)
+	tools.id_pressed.connect(func(index: int): optional_toolbar[index].pressed.emit())
+	build_catalogue=BuildCatalogue.new()
+	ui.add_child(build_catalogue)
+	build_catalogue.setup(self)
+	hud=FloorHud.new()
+	hud.setup(self)
+	get_window().size_changed.connect(layout_floor_toolbar)
+	layout_floor_toolbar()
+	refresh()
+	add_child(shell)
+	shell.setup(self)
+	session_panels=SessionPanels.install(self)
+	ui.add_child(workshop_guide)
+	workshop_guide.setup(self)
+	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
+		shell.open_landing()
+	set_status("Welcome to First Shift. Press Run to observe, or fork a baseline before changing the layout.")
+	if "--qa" in OS.get_cmdline_user_args():
+		for i in range(60): model.tick()
+		refresh()
+		queue_redraw()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("res://preview.png")
+		get_tree().quit()
+	if "--smoke-session" in OS.get_cmdline_user_args():
+		call_deferred("smoke_packaged_session")
+
+func smoke_packaged_session() -> void:
+	var mode: String="resume" if "--smoke-resume" in OS.get_cmdline_user_args() else "create"
+	if mode=="resume":
+		var previous=model
+		shell.open_title()
+		shell.open_saved(2)
+		var resumed: bool=model!=previous and model.s.minute==20 and ghost!=null and ghost.s.minute==20 and not shell.is_open()
+		print("Packaged restart and resume: ", "PASS" if resumed else "FAIL")
+		get_tree().quit(0 if resumed else 1)
+		return
+	var error=start_workplace_case(FileAccess.get_file_as_string("res://Training/first-shift-away.json"))
+	if not error.is_empty():
+		push_error(error)
+		get_tree().quit(1)
+		return
+	for minute in range(20):
+		model.tick()
+		ghost.tick()
+	save_game(2,"Packaged smoke session")
+	if "--smoke-recovery" in OS.get_cmdline_user_args():
+		save_game(2,"Backup recovery check")
+		var damaged=FileAccess.open(slot_paths(2)[0],FileAccess.WRITE)
+		if damaged==null:
+			get_tree().quit(1)
+			return
+		damaged.store_string("{")
+		damaged.close()
+	var saved: bool=read_slot(2).get("current",{}).get("minute",-1)==20
+	print("Packaged play and save: ", "PASS" if saved else "FAIL")
+	get_tree().quit(0 if saved else 1)
+
+func box_style(color: Color, border: Color = Color("2a4145")) -> StyleBoxFlat:
+	var style: StyleBoxFlat=UiTheme.surface(color,border)
+	if color.a<=0.01: return style
+	style.content_margin_left=12
+	style.content_margin_right=12
+	style.content_margin_top=8
+	style.content_margin_bottom=8
+	return style
+
+func panel(rect: Rect2) -> Panel:
+	var p = Panel.new()
+	p.position=rect.position
+	p.size=rect.size
+	p.add_theme_stylebox_override("panel",box_style(Color("12252b")))
+	ui.add_child(p)
+	return p
+
+func label_at(text: String, pos: Vector2, dimensions: Vector2, font_size: int = 16, color: Color = INK, parent: Node = null) -> Label:
+	var l=Label.new()
+	l.text=text
+	l.position=pos
+	l.size=dimensions
+	l.add_theme_font_size_override("font_size",font_size)
+	l.add_theme_color_override("font_color",color)
+	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	(parent if parent!=null else ui).add_child(l)
+	return l
+
+func apply_floor_text(extra: int) -> void:
+	for control in ui.get_children():
+		if control is Button and controls.has(control):
+			control.add_theme_font_size_override("font_size",14+extra)
+		elif control is Label:
+			if not control.has_meta("original_font"):
+				control.set_meta("original_font",control.get_theme_font_size("font_size"))
+			control.add_theme_font_size_override("font_size",int(control.get_meta("original_font"))+extra)
+			control.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+
+	if session_panels!=null: session_panels.layout_all()
+	if floor_tools!=null: layout_floor_toolbar()
+
+## What each caption-only toolbar button does, shown as its tooltip (ACC-081). English source text.
+const TOOL_HELP={
+	"Products":"Open product recipes, routings and which orders use them.",
+	"Shift plan":"Plan the shift: priorities, staffing and what to watch.",
+	"Business":"Contracts, trust, purchasing and the campaign for this site.",
+	"Review":"Read the shift report: on-time orders, cash and what to learn.",
+	"Fork baseline":"Copy the factory as a Ghost baseline, change your plan, then compare the same shift.",
+	"Shift priorities":"List overdue orders, shortages and queues in the order to fix them.",
+	"Clearance":"Show the clear space around each machine on the floor.",
+	"Release rule":"Choose how many orders are released to the floor and in what order.",
+	"Warehouse":"Stock locations, capacity and lot moves",
+	"Blueprints":"Save, load and share floor layouts as blueprints.",
+	"Orders":"Open the order book and search or filter customer orders.",
+	"Machines":"Open the machine overview: status, queues and breakdowns.",
+	"Crew":"Open the crew panel: who is working, tired or needs attention.",
+	"Shipping":"See packing queues, staging space and the next carrier pickup.",
+	"Safety":"Review work stoppages and record verification.",
+	"Receiving":"Check incoming loads, counts and inspection holds.",
+	"Investigate stoppage…":"Explain why this machine stopped: the cause, its evidence and what to do next.",
+	"Inspect work queue":"List the batches waiting at this machine and why each one is waiting.",
+	"Inspect current batch":"Open the batch this machine is working on: its order, due time and progress.",
+	"Review safety stop":"Read this machine's safety stop and record verification before it restarts.",
+	"Assign qualified cover":"Send a qualified crew member to take over this machine's interrupted work.",
+	"Maintenance…":"Service and repair this machine or schedule a preventive service.",
+	"Upgrade equipment":"Raise this machine one Mk level: faster work for the quoted price, then a commissioning period.",
+	"Output buffer and tools":"Set how many finished batches this machine may hold and which tool pool it shares.",
+	"Relocate machine  ·  $100":"Pick this machine up and place it elsewhere for $100; the preview shows whether the new spot fits.",
+	"Dismantle machine":"Remove this machine and refund part of its price; queued work must move first.",
+	"Walk the floor  [F]":"Walk the owner around the floor to see the crew and machines up close (F).",
+	"Production routing…":"Item revisions, routes, which machines can run each operation and why, batch plans and order timelines."
+}
+
+## Tooltip for a toolbar or drawer button; a "(F)"-style default key names the key the player chose.
+func tool_tip(source: String) -> String:
+	var text: String=L.t(TOOL_HELP.get(source,source))
+	return hud.shown_keys(text) if hud!=null else text
+
+func button_at(text: String, rect: Rect2, action: Callable, accent: bool = false) -> Button:
+	var b=Button.new()
+	b.text=text
+	b.focus_mode=Control.FOCUS_ALL
+	b.position=rect.position
+	b.size=rect.size
+	b.add_theme_font_size_override("font_size",14)
+	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.tooltip_text=tool_tip(text)
+	b.set_meta("source_text",text)
+	if accent: b.theme_type_variation="AccentButton"
+	b.pressed.connect(func(): workshop_audio.play_cue("ui"))
+	b.pressed.connect(action)
+	ui.add_child(b)
+	controls.append(b)
+	return b
+
+func layout_floor_toolbar() -> void:
+	var pixels=get_window().size
+	var compact: bool=pixels.x<1000 or pixels.y<625
+	for control in optional_toolbar: control.visible=not compact
+	floor_tools.visible=compact
+	floor_brand.visible=not compact
+	floor_caption.visible=not compact
+	var text_extra: int=2*int(shell.settings.get_value("accessibility","floor_text",false))
+	metrics.add_theme_font_size_override("font_size",(28 if compact else 20)+text_extra)
+	status.add_theme_font_size_override("font_size",(20 if compact else 13)+text_extra)
+	overlay_picker.add_theme_font_size_override("font_size",(20 if compact else 14)+text_extra)
+	overlay_legend.add_theme_font_size_override("font_size",(17 if compact else 13)+text_extra)
+	for toggle in [orders_toggle,station_toggle,receiving_button,warehouse_button,shipping_button,safety_button]:
+		toggle.add_theme_font_size_override("font_size",(18 if compact else 14)+text_extra)
+	var cursor_key: String=OS.get_keycode_string(shell.floor_shortcut())
+	floor_cursor_button.text="Floor cursor [%s]" % cursor_key
+	floor_cursor_button.add_theme_font_size_override("font_size",(23 if compact else 14)+text_extra)
+	if build_mode and build_kind<0 and pending_paste.is_empty() and not placement_tool.selecting_region: build_hint.text=placement_tool.choose_machine_hint()
+	for index in build_tools.size():
+		var tool: Button=build_tools[index]
+		tool.add_theme_font_size_override("font_size",(21 if compact else 14)+text_extra)
+		tool.position=Vector2(274+index*228,774) if compact else Vector2(320+index*200,774)
+		tool.size=Vector2(216,50) if compact else Vector2(192,38)
+	build_hint.add_theme_font_size_override("font_size",(22 if compact else 14)+text_extra)
+	inspector.add_theme_font_size_override("font_size",(20 if compact else 16)+text_extra)
+	for control in station_drawer:
+		if control is Button: control.add_theme_font_size_override("font_size",(18 if compact else 14)+text_extra)
+	var first_row=[mode_button,play_button,speed_picker,crew_toggle,game_menu]
+	var starts=[250,368,512,600,1307]
+	var widths=[108,134,78,96,95]
+	for index in first_row.size():
+		var control: Control=first_row[index]
+		if compact:
+			control.position=Vector2(35+index*224,22) if index<3 else Vector2(947+(index-3)*218,22)
+			control.size=Vector2(210,60)
+		else:
+			control.position=Vector2(starts[index],32)
+			control.size=Vector2(widths[index],42)
+		control.add_theme_font_size_override("font_size",(26 if compact else 14)+text_extra)
+	if hud!=null: hud.layout(compact,text_extra)
+
+func make_ui() -> void:
+	ui=Control.new()
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	add_child(ui)
+	make_floor_controls()
+	make_toolbar()
+	make_drawers()
+	make_floor_labels()
+	make_report_panel()
+	experiment_ui.make_experiment_panel()
+	make_save_panel()
+	make_business_panel()
+	make_inventory_panel()
+
+## Overlay picker and the floor tool buttons above the floor.
+func make_floor_controls() -> void:
+	overlay_picker=OptionButton.new()
+	overlay_picker.position=Vector2(966,240)
+	overlay_picker.size=Vector2(150,34)
+	overlay_picker.tooltip_text="Factory overlay. Press the route shortcut to toggle Flow."
+	overlay_picker.focus_mode=Control.FOCUS_ALL
+	for caption in FLOOR_VIEWS: overlay_picker.add_item(caption)
+	overlay_picker.item_selected.connect(floor_camera.set_floor_view)
+	ui.add_child(overlay_picker)
+	overlay_legend=label_at("",Vector2(784,280),Vector2(340,36),13,MUTED)
+	overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	priorities_button=button_at("Shift priorities",Rect2(810,240,144,32),hud_panels.open_shift_priorities)
+	clearance_button=button_at("Clearance",Rect2(688,240,110,32),hud_panels.show_clearance)
+	release_rule_button=button_at("Release rule",Rect2(560,240,116,32),hud_panels.open_release_rule)
+	floor_cursor_button=button_at("Floor cursor",Rect2(325,240,218,32),func(): floor_camera.set_keyboard_floor(not keyboard_floor))
+	floor_cursor_button.tooltip_text="Use the arrow keys to move around the factory and Enter to inspect or place a machine."
+
+## Top bar, game menu, saved view options and the report buttons.
+func make_toolbar() -> void:
+	top_panel=panel(Rect2(18,16,1404,76))
+	floor_brand=label_at("WORK IN MOTION",Vector2(36,32),Vector2(204,42),19)
+	floor_brand.autowrap_mode=TextServer.AUTOWRAP_OFF
+	floor_brand.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	mode_button=button_at("Enter Build",Rect2(250,32,108,42),func(): placement_tool.set_build_mode(not build_mode))
+	play_button=button_at("Run  [Space]",Rect2(368,32,134,42),toggle_run,true)
+	speed_picker=OptionButton.new()
+	speed_picker.position=Vector2(512,32)
+	speed_picker.size=Vector2(78,42)
+	for rate in [1,4,12,60]: speed_picker.add_item("%d×" % rate,rate)
+	speed_picker.item_selected.connect(func(index): set_speed(speed_picker.get_item_id(index)))
+	ui.add_child(speed_picker)
+	crew_toggle=button_at("Crew",Rect2(600,32,96,42),func():
+		if people_panel.visible: people_panel.hide()
+		else:
+			inspector_history.clear()
+			set_floor_drawer("")
+			hud_panels.open_people(hud_panels.first_crew_issue())
+	)
+	optional_toolbar.append(button_at("Business",Rect2(946,32,108,42),hud_panels.open_business))
+	optional_toolbar.append(button_at("Review",Rect2(1064,32,103,42),report_dialogs.show_report))
+	optional_toolbar.append(button_at("Fork baseline",Rect2(1177,32,120,42),fork_baseline))
+	game_menu=MenuButton.new()
+	game_menu.text="Menu"
+	game_menu.focus_mode=Control.FOCUS_ALL
+	game_menu.position=Vector2(1307,32)
+	game_menu.size=Vector2(95,42)
+	ui.add_child(game_menu)
+	var menu=game_menu.get_popup()
+	for label in ["Save","Load","Restart","Field guide","Friday Rush","Motion","Grid contrast"]:
+		menu.add_item(label)
+	menu.add_item("Advance to next scheduled order",7)
+	for entry in [["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]: menu.add_item(entry[0],entry[1])
+	menu.id_pressed.connect(handle_game_menu)
+	var view_settings=ConfigFile.new()
+	if view_settings.load(VIEW_SETTINGS_PATH)==OK:
+		reduced_motion=view_settings.get_value("view","reduced_motion",false)==true
+		strong_grid=view_settings.get_value("view","strong_grid",false)==true
+	floor_camera.update_view_labels()
+	orders_toggle=button_at("Orders",Rect2(18,108,125,32),func(): open_floor_drawer("orders"))
+	station_toggle=button_at("Machines",Rect2(1297,108,125,32),hud_panels.open_machine_overview)
+	receiving_button=button_at("Receiving",Rect2(152,108,142,32),func(): open_floor_report(report_dialogs.show_receiving))
+	receiving_button.tooltip_text="Check incoming loads, counts and inspection holds."
+	warehouse_button=button_at("Warehouse",Rect2(1142,108,145,32),func(): open_floor_report(report_dialogs.show_warehouse))
+	shipping_button=button_at("Shipping",Rect2(18,146,125,32),func():
+		if model.s.get("shipping",{}).is_empty() and freight_surface.has_desk(): freight_surface.open_desk()
+		else: open_floor_report(report_dialogs.show_shipping))
+	shipping_button.tooltip_text="See packing queues, staging space and the next carrier pickup."
+	safety_button=button_at("Safety",Rect2(1297,146,125,32),func(): open_floor_report(report_dialogs.show_safety_incidents))
+	safety_button.tooltip_text="Review work stoppages and record verification."
+
+## Order book and machine inspector drawers, hidden until opened.
+func make_drawers() -> void:
+	var drawer_start=ui.get_child_count()
+	panel(Rect2(18,148,274,626))
+	label_at("THE ORDER BOOK",Vector2(34,154),Vector2(240,26),17)
+	order_box=VBoxContainer.new()
+	order_scroll=ScrollContainer.new()
+	order_filter=LineEdit.new()
+	order_filter.position=Vector2(32,181)
+	order_filter.size=Vector2(246,30)
+	order_filter.placeholder_text="Search orders"
+	order_filter.text_changed.connect(func(_query): refresh_orders())
+	ui.add_child(order_filter)
+	order_scroll.position=Vector2(32,219)
+	order_scroll.size=Vector2(246,468)
+	order_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	ui.add_child(order_scroll)
+	order_box.add_theme_constant_override("separation",10)
+	order_scroll.add_child(order_box)
+	label_at("RELEASE & DISPATCH",Vector2(34,693),Vector2(240,24),12,MUTED)
+	cap_button=button_at("WIP limit: 4",Rect2(32,724,116,34),func(): model.s.cap=2 if model.s.cap==8 else model.s.cap+2; refresh())
+	policy_button=button_at("Due date",Rect2(156,724,120,34),func(): model.s.policy="High value" if model.s.policy=="Due date" else "Due date"; refresh())
+	orders_drawer=ui.get_children().slice(drawer_start)
+	drawer_start=ui.get_child_count()
+	var machine_drawer=panel(Rect2(1138,148,284,566))
+	machine_drawer.add_theme_stylebox_override("panel",box_style(Color("282d28"),Color("867253")))
+	label_at("MACHINE INSPECTOR",Vector2(1154,161),Vector2(250,27),16,GOLD)
+	inspector=label_at("Select a machine on the floor.",Vector2(1154,197),Vector2(250,82),16)
+	station_investigate_button=button_at("Investigate stoppage…",Rect2(1154,283,250,34),report_dialogs.investigate_selected_station)
+	station_queue_button=button_at("Inspect work queue",Rect2(1154,321,250,34),hud_panels.open_selected_queue)
+	station_order_button=button_at("Inspect current batch",Rect2(1154,361,250,34),hud_panels.open_selected_batch)
+	station_safety_button=button_at("Review safety stop",Rect2(1154,401,250,34),hud_panels.open_selected_safety)
+	handover_button=button_at("Assign qualified cover",Rect2(1154,401,250,34),func():
+		set_status(model.handover_incident(selected_station))
+		refresh()
+	)
+	station_service_button=button_at("Maintenance…",Rect2(1154,441,250,34),hud_panels.open_station_maintenance)
+	upgrade_button=button_at("Upgrade equipment",Rect2(1154,481,250,34),func(): CampaignProgressUI.upgrade_equipment(self,selected_station))
+	station_buffer_button=button_at("Output buffer and tools",Rect2(1154,521,250,34),hud_panels.open_station_buffer)
+	station_relocate_button=button_at("Relocate machine  ·  $100",Rect2(1154,561,250,34),placement_tool.begin_move)
+	station_dismantle_button=button_at("Dismantle machine",Rect2(1154,601,250,34),placement_tool.dismantle_selected)
+	production_button=button_at("Production routing…",Rect2(1154,641,250,30),func(): production_surface.open(selected_station))
+	button_at("Walk the floor  [F]",Rect2(1154,677,250,27),toggle_walk)
+	station_drawer=ui.get_children().slice(drawer_start)
+	for node in orders_drawer+station_drawer: node.hide()
+
+## Floor captions, build tools and the status line.
+func make_floor_labels() -> void:
+	metrics=label_at("",Vector2(320,110),Vector2(790,48),20)
+	compare=label_at("GHOST MODE   /   Fork a baseline, change your plan, compare the same shift.",Vector2(320,166),Vector2(790,64),14,TEAL)
+	floor_caption=label_at("PRODUCTION FLOOR 01",Vector2(320,216),Vector2(230,22),12,MUTED)
+	mission=label_at("",Vector2(320,704),Vector2(790,50),14,MUTED)
+	rush_promise_button=button_at("Inspect rush order",Rect2(927,708,176,32),report_dialogs.open_pinned_promise)
+	alerts_button=button_at("Alerts",Rect2(927,668,176,32),report_dialogs.open_alert_board)
+	for kind in Model.TYPES.size():
+		var label_for=func(): return "%s %s" % [L.t(Model.TYPES[kind]),L.money(Model.PRICES[kind])]
+		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func(): placement_tool.begin_build(kind))
+		var tip_for=func(): return L.f("Place a %s machine. Choose a floor tile next.",L.t(Model.TYPES[kind]))
+		build_button.tooltip_text=tip_for.call()
+		money_labels.append([build_button,label_for,tip_for])
+		build_tools.append(build_button)
+	build_hint=label_at("",Vector2(320,734),Vector2(800,38),14,INK)
+	event_label=label_at("",Vector2(32,788),Vector2(270,70),12,MUTED)
+	status_panel=panel(Rect2(18,858,1404,32))
+	status=label_at("",Vector2(32,862),Vector2(1372,25),13,GOLD)
+
+## Field guide and the report panel with its export and experiment actions.
+func make_report_panel() -> void:
+	help_panel=PanelContainer.new()
+	help_panel.position=Vector2(360,210)
+	help_panel.size=Vector2(700,500)
+	help_panel.add_theme_stylebox_override("panel",box_style(PANEL_DARK,TEAL))
+	ui.add_child(help_panel)
+	help_panel.add_child(FieldGuide.build())
+	help_panel.visible=false
+	report_panel=PanelContainer.new()
+	report_panel.position=Vector2(345,170)
+	report_panel.custom_minimum_size=Vector2(610,250)
+	report_panel.add_theme_stylebox_override("panel",box_style(PANEL_DARK,TEAL))
+	ui.add_child(report_panel)
+	var content=VBoxContainer.new()
+	report_panel.add_child(content)
+	report_scroll=ScrollContainer.new()
+	report_scroll.custom_minimum_size=Vector2(750,395)
+	report_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(report_scroll)
+	report_text=Label.new()
+	report_text.add_theme_font_size_override("font_size",18)
+	report_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	report_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var report_body=VBoxContainer.new()
+	report_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	report_scroll.add_child(report_body)
+	report_body.add_child(report_text)
+	report_links=VBoxContainer.new()
+	report_body.add_child(report_links)
+	report_panel.visibility_changed.connect(func():
+		if report_panel.visible: report_scroll.set_deferred("scroll_vertical",0)
+	)
+	report_replay=Button.new()
+	report_replay.text=L.t("Replay this shift")
+	report_replay.theme_type_variation="AccentButton"
+	report_replay.pressed.connect(restart)
+	content.add_child(report_replay)
+	report_replay.hide()
+	var export_button=Button.new()
+	export_button.text=L.t("Export comparison JSON")
+	export_button.focus_mode=Control.FOCUS_ALL
+	export_button.pressed.connect(experiment_ui.export_comparison)
+	content.add_child(export_button)
+	var html_button=Button.new()
+	html_button.text="Export readable comparison"
+	html_button.pressed.connect(experiment_ui.export_readable_comparison)
+	content.add_child(html_button)
+	if OS.has_feature("web"):
+		var csv_button=Button.new()
+		csv_button.text="Download comparison CSV"
+		csv_button.pressed.connect(experiment_ui.export_web_csv)
+		content.add_child(csv_button)
+	var archive_button=Button.new()
+	archive_button.text="Download latest archived experiment" if OS.has_feature("web") else "Open experiment library"
+	archive_button.pressed.connect(experiment_ui.open_experiment_archive)
+	content.add_child(archive_button)
+	var decision_button=Button.new()
+	decision_button.text="Record experiment decision"
+	decision_button.pressed.connect(experiment_ui.record_experiment_decision)
+	content.add_child(decision_button)
+	var trials_button=Button.new()
+	trials_button.text="Run Ghost experiment"
+	trials_button.pressed.connect(experiment_ui.open_experiment)
+	content.add_child(trials_button)
+	report_back=Button.new()
+	report_back.text="Back to floor"
+	report_back.focus_mode=Control.FOCUS_ALL
+	report_back.pressed.connect(func():
+		if not inspector_history.back(self): report_panel.hide()
+	)
+	content.add_child(report_back)
+	report_panel.hide()
+
+## Business panel: purchasing, finance and the campaign actions.
+func make_business_panel() -> void:
+	business_panel=PanelContainer.new()
+	business_panel.position=Vector2(350,245)
+	business_panel.custom_minimum_size=Vector2(740,360)
+	business_panel.add_theme_stylebox_override("panel",box_style(PANEL_DARK,TEAL))
+	ui.add_child(business_panel)
+	business_scroll=ScrollContainer.new()
+	business_scroll.custom_minimum_size=Vector2(720,490)
+	business_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	business_panel.add_child(business_scroll)
+	var business_content=VBoxContainer.new()
+	business_content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	business_scroll.add_child(business_content)
+	business_text=Label.new()
+	business_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	business_text.add_theme_font_size_override("font_size",16)
+	var inventory_button=Button.new()
+	inventory_button.name="MaterialsAndPurchasing"
+	inventory_button.text=L.t("Materials and purchasing")
+	inventory_button.focus_mode=Control.FOCUS_ALL
+	inventory_button.pressed.connect(hud_panels.open_inventory)
+	business_content.add_child(inventory_button)
+	cash_outlook_button=Button.new()
+	cash_outlook_button.text="Cash outlook"
+	cash_outlook_button.tooltip_text="See booked invoice payments, remaining payroll, and the estimated cash low point."
+	cash_outlook_button.pressed.connect(hud_panels.open_cash_outlook)
+	business_content.add_child(cash_outlook_button)
+	finance_desk_button=Button.new()
+	finance_desk_button.name="FinanceDesk"
+	finance_desk_button.text="Finance desk"
+	finance_desk_button.focus_mode=Control.FOCUS_ALL
+	finance_desk_button.tooltip_text="Quotes and bids, cash forecast, capital plan, daily management and the balanced review."
+	finance_desk_button.pressed.connect(func():
+		business_panel.hide()
+		finance_surface.open_desk())
+	business_content.add_child(finance_desk_button)
+	campaign_progress_button=Button.new()
+	campaign_progress_button.pressed.connect(hud_panels.open_campaign_progress)
+	business_content.add_child(campaign_progress_button)
+	business_content.add_child(business_text)
+	difficulty_button=Button.new()
+	difficulty_button.text=difficulty_label()
+	difficulty_button.pressed.connect(func():
+		next_difficulty=(next_difficulty+1)%Model.DIFFICULTIES.size()
+		difficulty_button.text=difficulty_label()
+	)
+	business_content.add_child(difficulty_button)
+	for entry in [
+		["Open empty site",func(): confirm_session_change("Leave this session and open a new one?",func(): launch_business(0))],
+		["Take over functioning shop",func(): confirm_session_change("Leave this session and open a new one?",func(): launch_business(1))],
+		["Take on turnaround",func(): confirm_session_change("Leave this session and open a new one?",func(): launch_business(2))],
+		["Open practice sandbox",func(): confirm_session_change("Leave this session and open a new one?",func(): launch_business(1,true))],
+		["Choose repeat or custom work for next shift",hud_panels.choose_contract],
+		["Negotiate payment terms for next shift",func(): business_action("rotate_customer_terms")],
+		["Review customer bids for next shift",hud_panels.open_customer_bids],
+		["Extend booked bid by 15m · 8% discount",func(): business_action("revise_booked_bid")],
+		["Rotate dispatch lead",hud_panels.choose_lead],
+		["Set purchasing backup",hud_panels.choose_purchasing_backup],
+		["Toggle lead authority over quality holds",func(): business_action("toggle_lead_authority")],
+		["Change lead purchasing limit",func(): business_action("change_purchase_limit")],
+		["Coach the Assembly setup · 18m",func(): business_action("coach_setup")],
+		["Plan quick-change tooling for selected machine…",experiment_ui.open_tooling_project],
+		["Fit fixture on selected Assembly · %s",func(): set_status(model.install_fixture(selected_station)); refresh(),func(): return L.f("Fit fixture on selected Assembly · %s",L.money(Model.FIXTURE_COST))],
+		["Qualified lead: stop or release selected machine",hud_panels.toggle_selected_stop_work],
+		["Toggle Assembly quality hold",func(): business_action("toggle_quality_hold")],
+		["Review and clear quality hold",func(): business_action("review_quality_hold")],
+		["Pause / resume work release",func(): business_action("toggle_release_pause")],
+		["Request emergency bridge funding",func(): business_action("request_bridge_funding")],
+		["Advance to next shift",func(): business_action("next_business_shift")],
+		["Workplace scenario import",casual_mode.open_workplace_import],
+		["Workshop scenario library",casual_mode.open_workshop_library],
+		["Back to floor",func(): business_panel.hide()]
+	]:
+		var action=Button.new()
+		action.focus_mode=Control.FOCUS_ALL
+		action.text=entry[2].call() if entry.size()>2 else entry[0]
+		if entry.size()>2: money_labels.append([action,entry[2]])
+		action.pressed.connect(entry[1])
+		business_content.add_child(action)
+	business_panel.hide()
+
+## Materials and purchasing panel.
+func make_inventory_panel() -> void:
+	inventory_panel=PanelContainer.new()
+	inventory_panel.position=Vector2(445,300)
+	inventory_panel.custom_minimum_size=Vector2(550,240)
+	inventory_panel.add_theme_stylebox_override("panel",box_style(PANEL_DARK,TEAL))
+	ui.add_child(inventory_panel)
+	var inventory_content=VBoxContainer.new()
+	inventory_panel.add_child(inventory_content)
+	inventory_text=Label.new()
+	inventory_text.add_theme_font_size_override("font_size",17)
+	inventory_content.add_child(inventory_text)
+	supplier_picker=OptionButton.new()
+	for supplier in Model.SUPPLIERS:
+		supplier_picker.add_item(supplier_label(supplier))
+	supplier_picker.item_selected.connect(func(_index): hud_panels.refresh_inventory())
+	inventory_content.add_child(supplier_picker)
+	for kind in Model.MATERIALS.size():
+		var purchase=Button.new()
+		purchase.focus_mode=Control.FOCUS_ALL
+		purchase.text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(Model.SUPPLY_LOT*Model.MATERIAL_PRICES[kind])])
+		purchase.pressed.connect(func(): set_status(model.buy_material(kind,supplier_picker.selected)); hud_panels.refresh_inventory())
+		inventory_content.add_child(purchase)
+		material_buttons.append(purchase)
+	var lots=Button.new()
+	lots.text="Review material lots"
+	lots.pressed.connect(report_dialogs.show_material_lots)
+	inventory_content.add_child(lots)
+	warehouse_inventory_button=Button.new()
+	warehouse_inventory_button.text="Warehouse and stock moves"
+	warehouse_inventory_button.pressed.connect(func(): report_dialogs.show_warehouse(-1,hud_panels.open_inventory))
+	inventory_content.add_child(warehouse_inventory_button)
+	ItemInventoryUI.add_controls(self,inventory_content)
+	var spare=Button.new()
+	spare.name="SparePartButton"
+	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))
+	spare.text=spare_label.call()
+	money_labels.append([spare,spare_label])
+	spare.pressed.connect(func(): set_status(model.buy_spare()); hud_panels.refresh_inventory())
+	inventory_content.add_child(spare)
+	var back=Button.new()
+	back.name="InventoryBack"
+	back.text="Back to business"
+	back.focus_mode=Control.FOCUS_ALL
+	back.pressed.connect(func():
+		if not inspector_history.back(self):
+			inventory_panel.hide()
+			hud_panels.open_business()
+	)
+	inventory_content.add_child(back)
+	inventory_panel.hide()
+
+func supplier_label(supplier: Dictionary) -> String:
+	return L.f("%s supplier · %dm delivery",[L.t(str(supplier.name)),int(supplier.lead)])
+
+func difficulty_label() -> String:
+	return L.f("New campaign difficulty: %s",L.t(Model.DIFFICULTIES[next_difficulty]))
+
+func open_people(index: int=-1) -> void: hud_panels.open_people(index)
+
+func refresh_people() -> void: hud_panels.refresh_people()
+
+func talk_to_worker(index: int) -> void: hud_panels.talk_to_worker(index)
+
+## Crew floor markers (ACC-020). Every marker that applies is stacked above the worker, NOTICE nearest
+## the head so it is never hidden by another state. Each line has a word and a distinct shape, the
+## 30–59% fatigue band included, and the text grows with the large-floor-text setting. The same lines
+## are given to the crew avatars as their accessible names (floor_hud.gd).
+const MARKER_SHAPES={"NOTICE":"square","STEADY":"circle","TIRED":"triangle","EXHAUSTED":"diamond"}
+var crew_marker_cache: Dictionary={}
+
+func floor_text_extra() -> int: return floor_painter.floor_text_extra()
+
+## Station name captions on the floor: zoom-scaled, plus the Larger floor text setting.
+func station_name_font_size() -> int: return floor_painter.station_name_font_size()
+
+func crew_marker_font_size() -> int: return floor_painter.crew_marker_font_size()
+
+## Marker lines for one worker, nearest the head first: [{id, text, shape}].
+func crew_markers(w: Dictionary) -> Array[Dictionary]: return floor_painter.crew_markers(w)
+
+func crew_marker_text(w: Dictionary) -> String: return floor_painter.crew_marker_text(w)
+
+func open_crew_development(index: int, review: bool) -> void: hud_panels.open_crew_development(index,review)
+
+func open_inventory() -> void: hud_panels.open_inventory()
+
+func open_business() -> void: hud_panels.open_business()
+
+func launch_business(origin_cell: int, sandbox: bool=false) -> void:
+	reset_shift(false)
+	model.start_business(origin_cell,1 if sandbox else next_difficulty,not sandbox)
+	if sandbox: model.s.business.sandbox=true
+	ghost=model.copy_model()
+	opening_shift=model.s.duplicate(true)
+	business_panel.hide()
+	set_status("Business opened. Use Business for contracts, coaching, delegation and expansion.")
+	refresh()
+
+func open_customer_bids() -> void: hud_panels.open_customer_bids()
+
+func toggle_selected_stop_work() -> void: hud_panels.toggle_selected_stop_work()
+
+func business_action(method: String) -> void:
+	if not model.s.has("business"): return
+	var previous_shift: int=model.s.business.shift
+	var previous_sector: int=model.s.business.sector
+	set_status(model.call(method))
+	if model.s.business.shift!=previous_shift:
+		ghost=model.copy_model()
+		opening_shift=model.s.duplicate(true)
+		selected_station=-1
+		set_floor_drawer("",false)
+		placement_tool.cancel_tool()
+		business_panel.hide()
+		save_game(3)
+		if model.s.business.sector>previous_sector:
+			workshop_audio.play_cue("commission")
+			set_status("%s commissioned. The new chapter order is ready to review." % Model.SECTORS[model.s.business.sector])
+			CampaignProgressUI.show_board(self)
+	refresh()
+
+## set_status that also returns the text, for tools that report what they did.
+func set_status_text(text: String) -> String:
+	set_status(text)
+	return text
+
+func set_status(message: String) -> void:
+	status.text=message
+
+func open_floor_drawer(drawer: String) -> void:
+	if keyboard_floor: floor_camera.set_keyboard_floor(false,false)
+	inspector_history.clear()
+	report_panel.hide()
+	set_floor_drawer(drawer)
+
+func open_floor_report(show_entry: Callable) -> void:
+	if keyboard_floor: floor_camera.set_keyboard_floor(false,false)
+	inspector_history.clear()
+	show_entry.call()
+
+func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
+	active_drawer="" if toggle and active_drawer==drawer else drawer
+	for node in orders_drawer: node.visible=active_drawer=="orders"
+	for node in station_drawer: node.visible=active_drawer=="machine"
+	if not active_drawer.is_empty(): people_panel.hide()
+	if active_drawer=="orders": refresh_orders()
+	hud_panels.refresh_station_details()
+	queue_redraw()
+
+func refresh() -> void:
+	game_menu.get_popup().set_item_disabled(7,running or next_scheduled_order()<0)
+	cash_outlook_button.visible=model.s.has("finance")
+	finance_desk_button.visible=finance_surface.available()
+	campaign_progress_button.visible=CampaignProgressUI.available(model)
+	if campaign_progress_button.visible:
+		campaign_progress_button.text=CampaignProgressUI.milestone(model)
+		campaign_progress_button.tooltip_text=L.t("Campaign progress and commissioning requirements.")
+	var order_alerts: int=model.s.jobs.filter(func(job): return not hud_panels.order_issue(job).is_empty()).size()
+	var machine_alerts: int=0
+	for index in model.s.stations.size(): machine_alerts+=int(not hud_panels.machine_issue(index).is_empty())
+	var crew_alert: int=model.s.workers.filter(func(worker): return model.worker_incident_active(worker)).size()
+	var receiving: Dictionary=model.s.get("supply",{}).get("receiving",{})
+	receiving_button.visible=not receiving.is_empty() and not build_mode
+	var dock: Dictionary=receiving.get("dock",{})
+	receiving_button.text=L.t("Receiving")+("  !" if Model.Receiving.ready(dock,model.s.minute) else "")
+	report_dialogs.refresh_warehouse_button()
+	var shipping: Dictionary=model.s.get("shipping",{})
+	shipping_button.visible=not shipping.is_empty() and not build_mode and active_drawer!="orders"
+	if shipping_button.visible:
+		var blocked_shipments: int=model.s.jobs.filter(func(job): return hud_panels.shipping_needs_attention(job)).size()
+		update_attention(shipping_button,"Shipping",blocked_shipments,"Batches are held, waiting for staging space, or past due.","Packing, staging, and carrier pickups.")
+	safety_button.visible=model.s.has("safety_incidents") and not build_mode and active_drawer!="machine"
+	if safety_button.visible:
+		var active: int=model.s.safety_incidents.filter(func(incident): return incident.minute<=model.s.minute and not incident.has("controlled_at")).size()
+		update_attention(safety_button,"Safety",active,"Open work stoppages require review.","Safety incidents and verification records.")
+	update_attention(orders_toggle,"Orders",order_alerts,"Orders needing attention appear first.","Search and inspect active orders.")
+	update_attention(station_toggle,"Machines",machine_alerts,"Machines needing attention appear first.","Inspect machines and their queues.")
+	update_attention(crew_toggle,"Crew",crew_alert,"Crew assignments have been interrupted.","Crew, skills, and floor observations.")
+	if people_panel==null: hud_panels.make_people_panel()
+	hud_panels.refresh_people()
+	play_button.text=("%s  [%s]" % [L.t("Pause" if running else "Run"),L.t(OS.get_keycode_string(shell.shortcut("run")))])
+	if model.s.get("casual_factory",false):
+		if model.open_orders()==0: play_button.text=L.t("Choose order")
+		elif running: play_button.text=L.t("Pause")
+		else: play_button.text=L.t("Resume")
+	if model.s.get("casual_factory",false) and model.open_orders()==0: play_button.tooltip_text=L.t("Pick an order to work on, then start the shift clock.")
+	elif running: play_button.tooltip_text=L.t("Pause the shift clock so you can plan while no time passes.")
+	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")
+	cap_button.text=L.f("WIP limit: %d",model.s.cap)
+	cap_button.tooltip_text=L.t("Most batches released to the floor at once. Click to step the limit up.")
+	policy_button.text=L.t(model.s.policy)
+	policy_button.tooltip_text=L.t("Dispatch priority. Click to switch between earliest due date and highest value first.")
+	var clock: Dictionary=model.calendar_snapshot()
+	var completion_label: String=L.t("delivered") if model.s.has("finance") else L.t("shipped")
+	metrics.text=L.f("%s %02d:%02d    |    %s cash    |    %d %s   ·   %d open",[L.weekday_short(str(clock.weekday)),clock.hour,clock.minute,L.money(int(model.s.cash)),model.s.completed,completion_label,model.open_orders()])
+	if ghost!=null:
+		compare.text=L.f("GHOST / SAME %dm     Shipped %d vs %d    •    Late %d vs %d\nYour change vs baseline     Travel %d vs %d tiles    •    Cash difference %s",[model.s.minute,model.s.completed,ghost.s.completed,model.s.late,ghost.s.late,model.s.travel,ghost.s.travel,L.signed_money(int(model.s.cash-ghost.s.cash))])
+	else: compare.text=L.t("GHOST MODE   /   Fork a baseline, change your plan, compare the same shift.")
+	if model.s.get("casual_factory",false) and ghost==null:
+		compare.text=L.f("Casual Factory · Shift %d · %d total shipped",[model.s.business.shift,model.s.completed])
+	var tile_cm: int=model.s.get("site",{}).get("tile_cm",0)
+	if tile_cm>0:
+		var width_m: float=model.site_width()*tile_cm/100.0
+		var height_m: float=model.site_height()*tile_cm/100.0
+		compare.text+=L.f("\nFloor %.1f × %.1f m (%.1f × %.1f ft) · %.1f m walked",[width_m,height_m,width_m/0.3048,height_m/0.3048,model.s.travel*tile_cm/100.0])
+	if model.s.has("business"):
+		var b: Dictionary=model.s.business
+		game_menu.get_popup().set_item_text(4,"Friday Rush")
+		mission.text=L.f("%s   •   Shift %d   •   Close at 220m\nDeliver at least %d orders on time to earn customer trust.",[L.t(Model.SECTORS[b.sector]),b.shift,model.delivery_target()])
+		var chapter=Model.Chapters.brief(model)
+		if not chapter.is_empty():
+			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,L.t(chapter.commitment)])
+		if b.get("sandbox",false):
+			mission.text=L.f("Practice sandbox   •   Shift %d\nThe shift closes when all orders are delivered.",b.shift)
+		business_text.text="%s  /  SHIFT %d\nTrust %d/6   •   Next contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s" % [Model.SECTORS[b.sector],b.shift,b.trust,b.contract,"Owner" if b.lead<0 else model.s.workers[b.lead].name,"%d qualifying shifts left" % b.project if b.project>0 else "No active project", "Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned."]
+		if not chapter.is_empty():
+			business_text.text+="\n\n%s\n%s\n%s\nOptional mastery · %s\n" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery]
+		business_text.text+="\n"+model.quality_status()
+		var expansion_review: String=model.expansion_review_summary()
+		if not expansion_review.is_empty(): business_text.text+="\n"+expansion_review
+		if b.has("difficulty") and not b.get("sandbox",false) and not model.s.has("workplace"):
+			business_text.text+=L.f("\n%s difficulty · %s bridge balance",[L.t(Model.DIFFICULTIES[b.difficulty]),L.money(int(b.get("bridge_due",0)))])
+		if b.project>0:
+			var readiness: String=model.commissioning_summary()
+			if not readiness.is_empty(): business_text.text+="\nCommissioning readiness\n"+readiness
+		var terms: String=model.customer_terms_label()
+		if not terms.is_empty(): business_text.text+="\nNext payment terms: "+terms
+		if b.lead>=0:
+			business_text.text+="\nLead authority: "+("Quality holds after two fit failures" if b.get("lead_authority",false) else "Owner controls quality holds")
+			business_text.text+=L.f("\nLead purchasing: %s spent of %s this shift",[L.money(int(b.get("lead_spend",0))),L.money(int(b.get("purchase_limit",0)))])
+			var backup: int=b.get("purchasing_backup",-1)
+			business_text.text+=" · Backup: "+(model.s.workers[backup].name if backup>=0 else "None")
+		if b.has("lead_decision"): business_text.text+="\n"+b.lead_decision
+	elif model.s.get("friday",false):
+		game_menu.get_popup().set_item_text(4,"First Shift")
+		mission.text=L.f("FRIDAY RUSH   •   Close at %dm   •   Rush due at %dm\nTargets: rush on time, %d on-time shipments, %s closing cash.",[Model.RUSH_CLOSE,Model.RUSH_DUE,Model.FRIDAY_ON_TIME_TARGET,L.money(int(Model.FRIDAY_CASH_TARGET))])
+	else:
+		game_menu.get_popup().set_item_text(4,"Friday Rush")
+		mission.text=L.t("Receive > Cut > Assemble > Inspect > Ship")
+	if model.s.has("workplace"):
+		var customer_orders: int=model.s.jobs.filter(func(job): return not job.has("component_for")).size()
+		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[model.s.workplace.name,model.s.business.shift,customer_orders])
+	var rush_case: bool=report_dialogs.is_rush_workshop()
+	var promise: int=Investigation.pinned_promise(self)
+	rush_promise_button.visible=promise>=0 and not build_mode
+	if promise>=0:
+		rush_promise_button.text=Investigation.promise_label(self,promise)
+		UiTheme.set_accessible(rush_promise_button,rush_promise_button.text,L.t("Open the pinned customer order."))
+	var open_alerts: int=Investigation.alerts(self).size()
+	alerts_button.visible=not build_mode
+	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.","No stoppages or risks right now.")
+	if rush_case:
+		var commitment: Dictionary=model.s.jobs[0]
+		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,L.t(str(commitment.status)),L.dynamic(model.reason(commitment))])
+	if not model.s.has("business"):
+		business_text.text="OPEN A BUSINESS\nChoose an empty site, functioning shop, or inherited turnaround.\nOpening a business replaces the current unsaved shift."
+	if active_drawer=="orders": refresh_orders()
+	hud_panels.refresh_station_details()
+	event_label.text=L.dynamic("\n".join(model.s.events.slice(0,3)))
+	if hud!=null: hud.sync()
+	queue_redraw()
+
+func refresh_orders() -> void:
+	var query=order_filter.text.strip_edges().to_lower()
+	var orders: Array=model.s.jobs.filter(func(job):
+		if job.finished>=0 and job.finished<=model.shift_start(): return false
+		return query.is_empty() or ("%02d %s %s %s" % [job.id+1,job.name,job.status,hud_panels.order_issue(job)]).to_lower().contains(query)
+	)
+	orders.sort_custom(func(a,b):
+		var a_flag: bool=not hud_panels.order_issue(a).is_empty()
+		var b_flag: bool=not hud_panels.order_issue(b).is_empty()
+		return a_flag if a_flag!=b_flag else a.id<b.id
+	)
+	while order_box.get_child_count()<orders.size():
+		var b=Button.new()
+		b.focus_mode=Control.FOCUS_ALL
+		b.custom_minimum_size=Vector2(228,53)
+		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size",13)
+		b.add_theme_stylebox_override("normal",box_style(Color("1a3036")))
+		b.add_theme_stylebox_override("focus",box_style(Color.TRANSPARENT,GOLD))
+		b.pressed.connect(func():
+			inspector_history.clear()
+			inspector_history.push(self,Callable(),b)
+			report_dialogs.inspect_order(b.get_meta("order"))
+		)
+		order_box.add_child(b)
+	for i in order_box.get_child_count():
+		var b=order_box.get_child(i)
+		b.visible=i<orders.size()
+		if not b.visible: continue
+		var j: Dictionary=orders[i]
+		b.set_meta("order",j.id)
+		var due_in_shift: int=j.due-model.shift_start()
+		var due_label: String="overdue from prior shift" if due_in_shift<0 else "due %dm" % due_in_shift
+		var issue: String=hud_panels.order_issue(j)
+		b.text="%02d  %s\n%s · %s" % [j.id+1,j.name,j.status if issue.is_empty() else "! "+issue,due_label]
+		b.add_theme_color_override("font_color",TEAL if j.status=="Delivered" else (GOLD if not issue.is_empty() else INK))
+		b.tooltip_text=model.reason(j)
+
+func update_attention(button: Button, title: String, count: int, reason: String, help: String) -> void:
+	button.text=L.t(title)
+	button.tooltip_text=L.t(reason if count>0 else help)
+	if "accessibility_name" in button: button.set("accessibility_name",L.f("%s, %d need attention",[L.t(title),count]) if count>0 else L.t(title))
+	for state in ["font_color","font_hover_color","font_focus_color"]:
+		button.add_theme_color_override(state,GOLD if count>0 else INK)
+	hud_panels.set_alert_badge(button,count)
+
+## Attention badge (ACC-032): a separate "!N" chip inside the right edge of a toolbar button. The
+## button's content margin reserves the badge's width, so an ellipsised title can never run under it,
+## and the alert is a glyph, a count and an outlined shape, not colour alone.
+const ATTENTION_STYLES=["normal","hover","pressed","hover_pressed","disabled","focus"]
+const BADGE_INSET=5.0
+
+func alert_badge(button: Button) -> Label: return hud_panels.alert_badge(button)
+
+func place_alert_badges() -> void: hud_panels.place_alert_badges()
+
+## Static toolbar and report buttons made by button_at() keep their English source in metadata and
+## show it through localization.gd (ACC-030); the floor HUD calls this on every sync.
+func localise_toolbar() -> void:
+	if build_mode and build_kind<0 and not moving and not placement_tool.site_tool_active() and pending_paste.is_empty() and not placement_tool.selecting_region: build_hint.text=placement_tool.choose_machine_hint()
+	for entry in money_labels:
+		entry[0].text=entry[1].call()
+		if entry.size()>2: entry[0].tooltip_text=entry[2].call()
+	if difficulty_button!=null: difficulty_button.text=difficulty_label()
+	if supplier_picker!=null:
+		for index in mini(supplier_picker.item_count,Model.SUPPLIERS.size()): supplier_picker.set_item_text(index,supplier_label(Model.SUPPLIERS[index]))
+	for button in optional_toolbar+[priorities_button,clearance_button,release_rule_button]:
+		if button.has_meta("source_text"):
+			button.text=L.t(button.get_meta("source_text"))
+			button.tooltip_text=tool_tip(button.get_meta("source_text"))
+	# Machine drawer buttons keep their dynamic captions; their tooltips follow locale and remapped keys.
+	for node in station_drawer:
+		if node is Button and node.has_meta("source_text") and node not in [upgrade_button,station_service_button,production_button]:
+			node.tooltip_text=tool_tip(node.get_meta("source_text"))
+	game_menu.text=L.t("Menu")
+	game_menu.tooltip_text=L.t("Save, load, restart, field guide and view options")
+	# Build 16B: the later Game menu entries carry localised captions and tooltips.
+	var menu: PopupMenu=game_menu.get_popup()
+	for id in GAME_MENU_TIPS:
+		var index: int=menu.get_item_index(id)
+		if index<0: continue
+		if not menu.has_meta("source_%d" % id): menu.set_meta("source_%d" % id,menu.get_item_text(index))
+		menu.set_item_text(index,L.t(menu.get_meta("source_%d" % id)))
+		menu.set_item_tooltip(index,L.t(GAME_MENU_TIPS[id]))
+	finance_desk_button.text=L.t("Finance desk")
+	finance_desk_button.tooltip_text=L.t(GAME_MENU_TIPS[14])
+	var tools: PopupMenu=floor_tools.get_popup()
+	for index in mini(tools.item_count,optional_toolbar.size()): tools.set_item_text(index,optional_toolbar[index].text)
+	receiving_button.tooltip_text=L.t("Check incoming loads, counts and inspection holds.")
+	overlay_legend.text=L.t(FLOOR_LEGENDS[floor_view])
+
+func order_issue(job: Dictionary) -> String: return hud_panels.order_issue(job)
+
+func machine_issue(index: int) -> String: return hud_panels.machine_issue(index)
+
+func show_machine_overview() -> void: hud_panels.show_machine_overview()
+
+func focus_station(index: int) -> void: hud_panels.focus_station(index)
+
+func centre_floor(cell: Vector2i, target: Vector2=Vector2(720,490)) -> void: floor_camera.centre_floor(cell,target)
+
+func refresh_station_details() -> void: hud_panels.refresh_station_details()
+
+func open_shift_priorities() -> void: hud_panels.open_shift_priorities()
+
+func shift_priorities() -> Array[Dictionary]: return hud_panels.shift_priorities()
+
+func clear_report_links() -> void: report_dialogs.clear_report_links()
+
+func report_link(label: String, action: Callable) -> Button: return report_dialogs.report_link(label,action)
+
+func report_navigation_link(label: String, reopen: Callable, action: Callable) -> void: report_dialogs.report_navigation_link(label,reopen,action)
+
+## Investigation path (ACC-120 to ACC-124). The alert board lists every stoppage and risk; each row
+## opens the shared inspector card, so a warning reaches its cause, affected work and a response in
+## two selections. Cards render into the report panel, so Back restores context through inspector_history.
+func open_alert_board() -> void: report_dialogs.open_alert_board()
+
+func investigate(entity: String, index: int) -> void: report_dialogs.investigate(entity,index)
+
+func back_caption() -> String: return report_dialogs.back_caption()
+
+func open_detail_report() -> void: report_dialogs.open_detail_report()
+
+func inspect_order(id: int, queue_kind: int=-1): return report_dialogs.inspect_order(id,queue_kind)
+
+func confirm_customer_return(id: int, queue_kind: int): return report_dialogs.confirm_customer_return(id,queue_kind)
+
+func confirm_batch_remake(id: int, queue_kind: int) -> void: report_dialogs.confirm_batch_remake(id,queue_kind)
+
+func show_receiving() -> void: report_dialogs.show_receiving()
+
+func show_shipping(order: int=-1) -> void: report_dialogs.show_shipping(order)
+
+func confirm_extra_collection(order: int, quote: Dictionary) -> void: report_dialogs.confirm_extra_collection(order,quote)
+
+func show_safety_incidents(station_filter: int=-1) -> void: report_dialogs.show_safety_incidents(station_filter)
+
+func close_work_dialog(dialog: ConfirmationDialog, opener: Control) -> void: report_dialogs.close_work_dialog(dialog,opener)
+
+func add_dialog_quantity(body: VBoxContainer, item_name: String, field: SpinBox) -> void: report_dialogs.add_dialog_quantity(body,item_name,field)
+
+func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action: Callable=Callable()): return report_dialogs.inspect_material_lot(id,order_id,queue_kind,return_action)
+
+func set_build_mode(enabled: bool) -> void: placement_tool.set_build_mode(enabled)
+
+func handle_game_menu(id: int) -> void:
+	match id:
+		0: open_save_panel(true)
+		1: open_save_panel(false)
+		2: confirm_restart()
+		3: toggle_field_guide()
+		4: switch_scenario()
+		5: floor_camera.toggle_motion()
+		6: floor_camera.toggle_grid_contrast()
+		7: advance_to_scheduled_order()
+		8: inventory_surface.open_ledger()
+		9: inventory_surface.open_dock()
+		10: inventory_surface.open_rules()
+		11: inventory_surface.open_flow()
+		12: freight_surface.open_desk()
+		13: ghost_evidence.open_evidence()
+		14: finance_surface.open_desk()
+		15: people_surface.open_desk()
+		16: operations_desk.open_desk()
+
+func next_scheduled_order() -> int:
+	if model.open_orders()>model.s.jobs.filter(func(job): return job.status=="Scheduled").size(): return -1
+	for event in model.s.get("timeline",[]):
+		if event.kind=="rush_order" and event.minute>model.s.minute: return event.minute
+	return -1
+
+func advance_to_scheduled_order() -> void:
+	var target:=next_scheduled_order()
+	if running or target<0: return
+	toggle_run()
+	if running: advance_until=target
+
+func toggle_run() -> void:
+	advance_until=-1
+	if not running and model.s.get("casual_factory",false) and model.open_orders()==0 and not session_ended():
+		casual_mode.open_casual_orders()
+		return
+	if build_mode: placement_tool.set_build_mode(false)
+	product_panel.hide()
+	experiment_panel.hide()
+	inventory_panel.hide()
+	if session_ended():
+		report_dialogs.show_report()
+		return
+	running=not running
+	if not running and model.s.get("casual_factory",false): save_game(3)
+	if running and warehouse_report_open:
+		report_panel.hide()
+		warehouse_report_open=false
+	if running: placement_tool.cancel_tool()
+	refresh()
+
+func set_speed(value: int) -> void:
+	speed=value
+	set_status("Simulation speed: %d×. One tick represents one manufacturing minute." % speed)
+
+func fork_baseline() -> void:
+	experiment_result={}
+	ghost=model.copy_model()
+	set_status("Baseline captured at %dm. Change your factory; the baseline keeps its original layout and policy." % model.s.minute)
+	refresh()
+
+func begin_build(kind: int) -> void: placement_tool.begin_build(kind)
+
+func dismantle_selected() -> void: placement_tool.dismantle_selected()
+
+func begin_move() -> void: placement_tool.begin_move()
+
+func cancel_tool() -> void: placement_tool.cancel_tool()
+
+func update_placement() -> void: placement_tool.update_placement()
+
+func toggle_walk() -> void:
+	walking=not walking
+	placement_tool.cancel_tool()
+	set_status("Walk mode: click a reachable floor tile. The owner is an observer in this prototype." if walking else "Management mode: select a station or inspect an order.")
+
+func switch_scenario() -> void:
+	var friday: bool=not model.s.get("friday",false)
+	if model.s.minute==0 and ghost==null and not model.s.has("business") and model.layout_history.is_empty():
+		reset_shift(friday)
+		return
+	var dialog=ConfirmationDialog.new()
+	dialog.dialog_text="Switch scenario and replace the current unsaved shift?"
+	add_child(dialog)
+	dialog.confirmed.connect(func(): reset_shift(friday); dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+## True when leaving this session now would lose something the player did.
+func has_unsaved_progress() -> bool:
+	if not opening_shift.is_empty(): return model.s!=opening_shift
+	return model.s.minute>0 or not model.layout_history.is_empty()
+
+func confirm_session_change(question: String, action: Callable) -> void:
+	if has_unsaved_progress(): shell.confirm_discard(L.t(question),action)
+	else: action.call()
+
+## A finished shift has its report and autosave, so only an unfinished shift asks first.
+func confirm_restart() -> void:
+	if session_ended(): restart()
+	else: confirm_session_change("Restart from the beginning of this shift?",restart)
+
+func restart() -> void:
+	if model.s.has("business"):
+		if opening_shift.is_empty():
+			set_status("This save has no shift opening snapshot. Load an earlier save or start a new session.")
+			return
+		var snapshot=opening_shift.duplicate(true)
+		reset_shift(false)
+		model.s=snapshot
+		opening_shift=snapshot.duplicate(true)
+		ghost=null if model.s.get("casual_factory",false) else model.copy_model()
+		floor_camera.fit_site_camera()
+		set_status("Shift restarted from its opening state.")
+		refresh()
+	else:
+		reset_shift(model.s.get("friday",false))
+
+func reset_shift(friday: bool) -> void:
+	advance_until=-1
+	tracked_order=-1
+	opening_shift={}
+	set_floor_drawer("",false)
+	placement_tool.set_build_mode(false)
+	product_panel.hide()
+	people_panel.hide()
+	experiment_panel.hide()
+	experiment_result={}
+	model=Model.new()
+	ghost=null
+	running=false
+	accumulator=0
+	selected_station=-1
+	owner_pos=Vector2(4,7)
+	owner_path=[]
+	placement_tool.cancel_tool()
+	report_panel.hide()
+	business_panel.hide()
+	inventory_panel.hide()
+	if friday:
+		model.start_friday()
+		ghost=model.copy_model()
+		set_status("Friday Rush is paused at minute 24. Baseline captured. Expect the rush order at minute 42.")
+	else:
+		set_status("Fresh shift. Eight orders, four workers, three shared processes.")
+	refresh()
+
+func is_rush_workshop() -> bool: return report_dialogs.is_rush_workshop()
+
+func rush_result(order: Dictionary) -> String: return report_dialogs.rush_result(order)
+
+func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> void: report_dialogs.append_campaign_cash_recovery(lines,recovery)
+
+func show_report() -> void: report_dialogs.show_report()
+
+func toggle_field_guide() -> void:
+	if help_panel.visible:
+		help_panel.hide()
+		return
+	running=false
+	report_panel.hide()
+	inventory_panel.hide()
+	business_panel.hide()
+	experiment_panel.hide()
+	help_panel.show()
+	help_panel.get_child(0).get_node("GlossarySearch").grab_focus.call_deferred()
+	refresh()
+
+func open_trial_setups(write: bool) -> void: experiment_ui.open_trial_setups(write)
+
+func open_experiment() -> void: experiment_ui.open_experiment()
+
+func run_tooling_trial(index: int) -> void: experiment_ui.run_tooling_trial(index)
+
+func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={}, finished: Callable=Callable()): return await experiment_ui.run_experiment(source_plan,source_baseline,replay,finished)
+
+func make_save_panel() -> void:
+	save_panel=PanelContainer.new()
+	save_panel.position=Vector2(460,305)
+	save_panel.custom_minimum_size=Vector2(520,195)
+	save_panel.add_theme_stylebox_override("panel",box_style(PANEL_DARK,TEAL))
+	ui.add_child(save_panel)
+	var content=VBoxContainer.new()
+	save_panel.add_child(content)
+	save_selector=OptionButton.new()
+	save_selector.item_selected.connect(func(_index): update_save_name())
+	content.add_child(save_selector)
+	save_name=LineEdit.new()
+	save_name.placeholder_text="Optional save name"
+	save_name.max_length=48
+	content.add_child(save_name)
+	save_action=Button.new()
+	save_action.pressed.connect(confirm_save_action)
+	content.add_child(save_action)
+	var portable=VBoxContainer.new()
+	content.add_child(portable)
+	for label in ["Export portable save…","Import portable save…"]:
+		var button=Button.new()
+		button.text=label
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		button.pressed.connect(export_portable_save if label.begins_with("Export") else import_portable_save)
+		portable.add_child(button)
+	var close=Button.new()
+	close.text="Back to floor"
+	close.pressed.connect(func(): save_panel.hide())
+	content.add_child(close)
+	save_panel.hide()
+
+func open_save_panel(for_save: bool) -> void:
+	running=false
+	saving_slot=for_save
+	save_selector.clear()
+	for slot in range(3 if for_save else 4):
+		var data=read_slot(slot)
+		var label=slot_label(slot,data.get("name",""))
+		label+=" · Empty" if data.is_empty() else " · %dm" % int(data.current.minute)
+		save_selector.add_item(label)
+	save_selector.select(0)
+	update_save_name()
+	save_panel.show()
+	refresh()
+	# Build 16B (PX-081): keyboard focus moves into the save panel so Tab and Enter reach its controls.
+	save_selector.grab_focus.call_deferred()
+
+func slot_label(slot: int, item_name: String) -> String:
+	if slot==3: return "Autosave"
+	return "Slot %d" % (slot+1) if item_name.is_empty() else "Slot %d · %s" % [slot+1,item_name]
+
+func update_save_name() -> void:
+	var data=read_slot(save_selector.selected)
+	save_name.text=data.get("name","")
+	save_name.visible=saving_slot
+	save_action.text=("Save selected slot" if data.is_empty() else "Replace selected save") if saving_slot else "Load selected slot"
+
+func confirm_save_action() -> void:
+	var slot=save_selector.selected
+	var existing=read_slot(slot)
+	if not existing.is_empty():
+		var item_name=save_name.text.strip_edges()
+		var write=saving_slot
+		var dialog=ConfirmationDialog.new()
+		dialog.dialog_text="Replace the selected save?" if write else "Load this save and replace the current unsaved shift?"
+		add_child(dialog)
+		dialog.confirmed.connect(func():
+			if write: save_game(slot,item_name)
+			else: load_game(slot)
+			save_panel.hide()
+			dialog.queue_free()
+		)
+		dialog.canceled.connect(dialog.queue_free)
+		dialog.close_requested.connect(dialog.queue_free)
+		dialog.popup_centered()
+		return
+	if saving_slot: save_game(slot,save_name.text.strip_edges())
+	else: load_game(slot)
+	save_panel.hide()
+
+func slot_paths(slot: int) -> Array[String]:
+	if "--smoke-session" in OS.get_cmdline_user_args():
+		return ["user://smoke.json","user://smoke.backup.json","user://smoke.pending.json"]
+	if slot==0: return [SAVE_PATH,BACKUP_PATH,PENDING_PATH]
+	var stem="user://autosave" if slot==3 else "user://save_%d" % (slot+1)
+	return [stem+".json",stem+".backup.json",stem+".pending.json"]
+
+func save_game(slot: int=0, item_name: String="") -> void:
+	var paths=slot_paths(slot)
+	var f=FileAccess.open(paths[2],FileAccess.WRITE)
+	if f==null:
+		set_status("Save failed: could not open local save file.")
+		return
+	f.store_string(JSON.stringify({"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"name":item_name,"current":model.s,"ghost":ghost.s if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}))
+	f.flush()
+	var write_error=f.get_error()
+	f.close()
+	if write_error!=OK:
+		set_status("Save failed while writing. Previous save retained.")
+		return
+	if read_candidate(paths[2]).is_empty():
+		set_status("Save failed validation. Previous save retained.")
+		return
+	if not read_candidate(paths[0]).is_empty():
+		var backup_error=DirAccess.copy_absolute(ProjectSettings.globalize_path(paths[0]),ProjectSettings.globalize_path(paths[1]))
+		if backup_error!=OK:
+			set_status("Could not back up the previous save. Previous save retained.")
+			return
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(paths[2]),ProjectSettings.globalize_path(paths[0]))!=OK:
+		set_status("Could not replace the save. Previous save retained.")
+		return
+	if slot!=3: set_status("Saved both timelines to "+slot_label(slot,item_name)+".")
+
+func read_slot(slot: int) -> Dictionary:
+	var paths=slot_paths(slot)
+	for index in range(2):
+		var data=read_candidate(paths[index])
+		if data.is_empty(): continue
+		data.recovered=index==1
+		data.modified=FileAccess.get_modified_time(paths[index])
+		return data
+	return {}
+
+func read_candidate(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path): return {}
+	return parse_save_text(FileAccess.get_file_as_string(path))
+
+func parse_save_text(text: String) -> Dictionary:
+	if text.to_utf8_buffer().size()>4194304: return {}
+	var parser=JSON.new()
+	if parser.parse(text)!=OK: return {}
+	var data=parser.data
+	if not data is Dictionary or data.get("version")!=1: return {}
+	if not data.get("name","") is String: return {}
+	data=SaveValidation.normalize(data)
+	Model.migrate_state(data.get("current"))
+	Model.migrate_state(data.get("ghost"))
+	Model.migrate_state(data.get("opening_shift"))
+	if not valid_save_shape(data.get("current")): return {}
+	if data.get("ghost")!=null and not valid_save_shape(data.ghost): return {}
+	var candidate=Model.new()
+	candidate.s=data.current
+	if not candidate.validate_state(): return {}
+	if data.get("ghost")!=null:
+		var baseline=Model.new()
+		baseline.s=data.ghost
+		if not baseline.validate_state() or baseline.s.minute!=candidate.s.minute or baseline.shift_start()!=candidate.shift_start(): return {}
+		for field in ["business","workplace","friday"]:
+			if baseline.s.has(field)!=candidate.s.has(field): return {}
+	if not data.get("tracked_order",-1) is int: data.erase("tracked_order")
+	if data.has("guide_progress"):
+		var progress=data.guide_progress
+		if not progress is Dictionary or (not progress.is_empty() and (not progress.get("step") is int or not progress.get("edit_minute") is int or progress.edit_minute>data.current.minute)):
+			data.erase("guide_progress")
+	if not restore_opening_is_valid(data.get("opening_shift")):
+		data.erase("opening_shift")
+	return data
+
+func portable_save_text() -> String:
+	return JSON.stringify({"version":1,"build":ProjectSettings.get_setting("application/config/version"),
+		"name":save_name.text.strip_edges(),"current":model.s,"ghost":ghost.s if ghost!=null else null,
+		"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()})
+
+func export_portable_save() -> void:
+	var text=portable_save_text()
+	if parse_save_text(text).is_empty():
+		set_status("This shift cannot be exported because its saved state did not validate.")
+		return
+	Exchange.save_json(self,"work-in-motion-save.json",text,func(result: Dictionary):
+		set_status(result.get("error","Portable save exported. Keep a copy outside browser storage.")))
+
+func import_portable_save() -> void:
+	running=false
+	Exchange.open_json(self,4194304,func(result: Dictionary):
+		if result.has("error"):
+			set_status(result.error)
+			return
+		var data=parse_save_text(result.get("text",""))
+		if data.is_empty():
+			set_status("Portable save is incompatible or invalid. Current shift retained.")
+			return
+		var dialog=ConfirmationDialog.new()
+		dialog.title="Import portable save"
+		dialog.dialog_text="Open %s at minute %d? This replaces the unsaved shift. Existing save slots stay available." % [data.get("name","Unnamed shift"),data.current.minute]
+		dialog.ok_button_text="Open imported shift"
+		add_child(dialog)
+		dialog.confirmed.connect(func():
+			restore_save_data(data)
+			save_panel.hide()
+			dialog.queue_free())
+		dialog.canceled.connect(dialog.queue_free)
+		dialog.close_requested.connect(dialog.queue_free)
+		dialog.popup_centered(Vector2i(500,180)))
+
+func restore_opening_is_valid(value) -> bool:
+	Model.migrate_state(value)
+	if not valid_save_shape(value): return false
+	var candidate=Model.new()
+	candidate.s=value
+	return candidate.validate_state()
+
+func valid_save_shape(state) -> bool:
+	return SaveValidation.check_state(state)
+
+func load_game(slot: int=0) -> void:
+	advance_until=-1
+	product_panel.hide()
+	var data=read_slot(slot)
+	if data.is_empty():
+		set_status("No readable save in this slot. Current shift retained.")
+		return
+	restore_save_data(data)
+
+func restore_save_data(data: Dictionary) -> void:
+	advance_until=-1
+	product_panel.hide()
+	model=Model.new()
+	model.s=data.current
+	tracked_order=int(data.get("tracked_order",-1))
+	if tracked_order<0 or tracked_order>=model.s.jobs.size(): tracked_order=-1
+	ghost=null
+	if data.get("ghost")!=null:
+		ghost=Model.new()
+		ghost.s=data.ghost
+	opening_shift=data.get("opening_shift",{}).duplicate(true)
+	floor_camera.fit_site_camera()
+	experiment_panel.hide()
+	experiment_result={}
+	report_panel.hide()
+	business_panel.hide()
+	inventory_panel.hide()
+	running=false
+	selected_station=-1
+	accumulator=0
+	placement_tool.cancel_tool()
+	set_status("Recovered the previous save from backup. Paused for review." if data.get("recovered",false) else "Shift and baseline restored. Paused for review.")
+	shell.restore_guide(data.get("guide_progress",{}))
+	refresh()
+
+## Floor readings behind the adaptive music (ACC-089): overdue orders, the unfinished rush order, outages,
+## quality holds, and how many orders wait or are open.
+func floor_pressure() -> Dictionary:
+	var overdue: int=0
+	var waiting: int=0
+	for job in model.s.jobs:
+		if job.has("component_for") or job.status=="Delivered": continue
+		if job.due<model.s.minute: overdue+=1
+		if job.status=="Waiting": waiting+=1
+	var rush: bool=model.s.get("friday",false) and model.s.jobs.size()>Model.RUSH_ORDER and model.s.jobs[Model.RUSH_ORDER].finished<0
+	return {"overdue":overdue,"rush":rush,"waiting":waiting,"open":model.open_orders(),
+		"hold":bool(model.s.get("quality_hold",false)),"outage":model.s.stations.any(func(station): return model.station_outage_active(station))}
+
+func _process(delta) -> void:
+	workshop_audio.set_active(running)
+	var music_base="shift"
+	if shell.is_open(): music_base="menu"
+	elif session_ended(): music_base="results"
+	workshop_audio.set_music_context(workshop_audio.choose_context(music_base,floor_pressure() if music_base=="shift" and running else {},delta))
+	if running:
+		var deliveries_before: int=model.s.completed
+		var alerts_before: Dictionary=alert_snapshot()
+		var sound_before: Dictionary=equipment_snapshot()
+		accumulator+=MAX_TICKS_PER_FRAME*SECONDS_PER_TICK if advance_until>=0 else delta*speed
+		var ticks=0
+		while accumulator>=SECONDS_PER_TICK and ticks<MAX_TICKS_PER_FRAME:
+			ticks+=1
+			accumulator-=SECONDS_PER_TICK
+			model.tick()
+			if ghost!=null: ghost.tick()
+			inventory_surface.after_tick()
+			var adoption: Dictionary=model.s.get("plan_adoption",{})
+			if not adoption.is_empty() and model.s.minute==adoption.review_at:
+				adoption.observed_on_time=model.on_time()
+				adoption.observed_cash=int(model.s.cash)
+				model.log_event("Adopted plan reached its scheduled review. Open Review to compare with the trial.")
+				save_game(3)
+			if model.s.get("casual_factory",false): casual_mode.advance_casual_maintenance()
+			var workshop_checkpoint: bool=workshop_guide.after_tick()
+			if (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0: save_game(3)
+			if advance_until>=0 and model.s.minute>=advance_until:
+				advance_until=-1
+				accumulator=0.0
+				running=false
+				set_status("Scheduled order received. Review the new commitment.")
+				save_game(3)
+				refresh()
+				break
+			if session_ended():
+				running=false
+				set_status("Shift complete. Close the report and press Restart to try another plan.")
+				if report_dialogs.is_rush_workshop():
+					var rush: Dictionary=model.s.jobs[0]
+					var guard: Dictionary=model.s.jobs[4]
+					var on_time: bool=rush.finished>=0 and rush.finished<=rush.due
+					shell.record_rush_result(on_time,on_time and guard.finished>=0 and guard.finished<=guard.due)
+				elif model.s.has("business") and not model.s.has("workplace") and not model.s.business.get("sandbox",false):
+					Model.Chapters.record_close(model)
+					shell.record_campaign_shift(model)
+				save_game(3)
+				report_dialogs.show_report()
+				break
+			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
+				save_game(3)
+				casual_mode.open_casual_orders()
+				break
+			if workshop_checkpoint:
+				workshop_audio.play_cue("complete")
+				break
+		if ticks>0 and running: refresh()
+		voice_alerts(alerts_before)
+		if ticks>0: sound_equipment(sound_before)
+	if running and not shell.is_open():
+		var reading: Dictionary=soundscape_reading()
+		workshop_audio.set_soundscape(reading.zoom,reading.machines,reading.vehicles,reading.location)
+	if not owner_path.is_empty():
+		owner_timer+=delta
+		if owner_timer>=0.12:
+			owner_timer=0
+			var next=model.cell_vec(owner_path.front())
+			if not model.walking_step_allowed(Vector2i(owner_pos),next) or model.blocked(next):
+				owner_path=model.path_between(Vector2i(owner_pos),model.cell_vec(owner_path.back()))
+				if owner_path.is_empty(): return
+			var c=owner_path.pop_front()
+			owner_pos=Vector2(c[0],c[1])
+	floor_backdrop.sync()
+	var key: int=floor_painter.paused_key() if not running else 0
+	if running or key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS:
+		paused_floor_key=key
+		paused_floor_drawn_ms=Time.get_ticks_msec()
+		queue_redraw()
+
+## Alert feed (PX-087): the floor counts behind the captioned event cues, read before a batch of ticks.
+func alert_snapshot() -> Dictionary:
+	var worked: int=0
+	var faults: int=0
+	for machine in model.s.stations:
+		worked+=int(machine.get("worked",0))
+		faults+=int(machine.get("broken",false))
+	return {"minute":int(model.s.minute),"worked":worked,"faults":faults,"training":int(model.s.training),
+		"completed":int(model.s.completed),"late":int(model.s.late)}
+
+## Plays the cue for each event since `before`: a new fault, a commissioned fixture, finished training and a
+## delivery that shipped late or on time (plus the ambient machine cycle at 1×). Each captioned cue reaches the
+## HUD caption through workshop_audio.gd:cue_caption at the same moment. Returns the cues asked for.
+## main.gd:voice_alerts
+func voice_alerts(before: Dictionary) -> Array[String]:
+	var now: Dictionary=alert_snapshot()
+	var asked: Array[String]=[]
+	if now.faults>int(before.faults): asked.append("fault")
+	if model.s.stations.any(func(station):
+		var is_ready: int=int(station.get("fixture_ready",0))
+		return is_ready>int(before.minute) and is_ready<=model.s.minute
+	): asked.append("commission")
+	if now.training>int(before.training): asked.append("training")
+	if now.completed>int(before.completed): asked.append("late" if now.late>int(before.late) else "delivery")
+	if now.worked>int(before.worked) and speed==1: asked.append("cycle")
+	for cue in asked: workshop_audio.play_cue(cue)
+	return asked
+
+## Soundscape feed (PX-088): camera zoom, the floor cell at the centre of the view, and the working machines
+## and moving vehicles or walking crew whose tiles are inside the camera's view. Panning away from the line
+## or zooming out changes what the machine and movement layers carry. main.gd:soundscape_reading
+func soundscape_reading() -> Dictionary:
+	var view: Rect2=Rect2(Vector2.ZERO,size).grow(48.0*zoom)
+	var in_view=func(cell) -> bool: return view.has_point(iso(Vector2(model.cell_vec(cell))))
+	var machines: int=0
+	for index in model.s.stations.size():
+		if model.station_activity(index)=="Working" and in_view.call(model.s.stations[index].cell): machines+=1
+	var is_moving: int=0
+	for unit in model.s.get("fleet",{}).get("units",[]):
+		if (int(unit.get("move",-1))>=0 or unit.has("duty")) and in_view.call(unit.cell): is_moving+=1
+	for worker in model.s.workers:
+		if worker.get("previous",worker.cell)!=worker.cell and in_view.call(worker.cell): is_moving+=1
+	return {"zoom":zoom,"location":from_screen(size*0.5),"machines":machines,"vehicles":is_moving}
+
+## Equipment sound feed: the per-station worked counts, moving fleet units, truck phases and packed
+## deliveries before a batch of ticks, so sound_equipment() can voice what changed.
+func equipment_snapshot() -> Dictionary:
+	var fleet: Dictionary=model.s.get("fleet",{})
+	return {"worked":model.s.stations.map(func(station): return int(station.get("worked",0))),
+		"moving":fleet.get("units",[]).map(func(unit): return int(unit.get("move",-1))>=0 or unit.has("duty")),
+		"trucks":fleet.get("trucks",[]).map(func(truck): return str(truck.get("phase",""))),
+		"completed":int(model.s.completed)}
+
+## The player's Effects (SFX) setting: master mute or an Effects level of zero silences equipment cues.
+func equipment_sound_enabled() -> bool:
+	if shell==null or shell.settings==null: return true
+	if bool(shell.settings.get_value("audio","muted",false)): return false
+	return int(shell.settings.get_value("audio","effects",WorkshopAudioCue.CHANNELS["Effects"]))>0
+
+const WorkshopAudioCue=preload("res://game/audio/workshop_audio.gd")
+const VEHICLE_SOUND_EVENTS={"forklift_drive":"forklift","pallet_jack":"cart","crane_hum":"crane"}
+const TRUCK_SOUND_EVENTS={"Yard":"truck_arrive","At door":"dock_door","Departed":"air_brake"}
+
+## Voices station cycles, fleet units starting a move, truck phase changes and packed deliveries since
+## `before` through equipment_audio (its cooldowns and voice limits decide what is heard). Returns the
+## cues that played.
+func sound_equipment(before: Dictionary) -> Array[String]:
+	var played: Array[String]=[]
+	equipment_audio.enabled=equipment_sound_enabled()
+	var worked: Array=before.get("worked",[])
+	for index in mini(worked.size(),model.s.stations.size()):
+		var station: Dictionary=model.s.stations[index]
+		if int(station.get("worked",0))>int(worked[index]) and equipment_audio.on_station_cycle(station):
+			played.append(EquipmentAudioCue.cue_for_station(station))
+	var fleet: Dictionary=model.s.get("fleet",{})
+	var is_moving: Array=before.get("moving",[])
+	var units: Array=fleet.get("units",[])
+	for index in mini(is_moving.size(),units.size()):
+		var unit: Dictionary=units[index]
+		if is_moving[index] or not (int(unit.get("move",-1))>=0 or unit.has("duty")): continue
+		var event: String=VEHICLE_SOUND_EVENTS.get(EquipmentAudioCue.cue_for_catalogue_id(str(unit.get("type",""))),"")
+		if not event.is_empty() and equipment_audio.on_vehicle(event): played.append(EquipmentAudioCue.cue_for_vehicle(event))
+	var trucks: Array=fleet.get("trucks",[])
+	var phases: Array=before.get("trucks",[])
+	for index in mini(phases.size(),trucks.size()):
+		var phase: String=str(trucks[index].get("phase",""))
+		if phase!=phases[index] and TRUCK_SOUND_EVENTS.has(phase) and equipment_audio.on_site(TRUCK_SOUND_EVENTS[phase]):
+			played.append(EquipmentAudioCue.cue_for_site(TRUCK_SOUND_EVENTS[phase]))
+	if int(model.s.completed)>int(before.get("completed",0)) and equipment_audio.on_site("pack"): played.append("tape")
+	return played
+
+const EquipmentAudioCue=preload("res://game/audio/equipment_audio.gd")
+
+func session_ended() -> bool:
+	return model.shift_ended() and (model.s.get("business",{}).get("sandbox",false) or ghost==null or ghost.shift_ended())
+
+func iso(cell: Vector2) -> Vector2: return floor_camera.iso(cell)
+
+func toggle_motion() -> void: floor_camera.toggle_motion()
+
+func toggle_grid_contrast() -> void: floor_camera.toggle_grid_contrast()
+
+func from_screen(point: Vector2) -> Vector2i: return floor_camera.from_screen(point)
+
+func _gui_input(event): return floor_camera._gui_input(event)
+
+func activate_floor_tile(cell: Vector2i) -> void: floor_camera.activate_floor_tile(cell)
+
+func _input(event): return floor_camera._input(event)
+
+func set_keyboard_floor(enabled: bool, restore_focus: bool=true) -> void: floor_camera.set_keyboard_floor(enabled,restore_focus)
+
+func _unhandled_key_input(event): return floor_camera._unhandled_key_input(event)
+
+func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT) -> void: floor_painter.diamond(p,color,outline)
+
+func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void: floor_painter.block(p,height,color,scale_value)
+
+func _draw() -> void:
+	floor_painter._draw()
+	inventory_surface.draw_floor()
+	placement_tool.draw_blueprint_overlay()
+	floor_callouts.update.call_deferred()
+
+func toggle_routes() -> void: floor_camera.toggle_routes()
+
+func set_floor_view(index: int) -> void: floor_camera.set_floor_view(index)
+
+func wall_focus_cell(): return floor_camera.wall_focus_cell()
+
+func set_wall_mode(mode: int) -> void: floor_camera.set_wall_mode(mode)
+
+func cycle_walls() -> void: floor_camera.cycle_walls()
+
+## Turns the camera a quarter turn around the site centre, keeping the centre where it was on screen.
+func rotate_camera(step: int) -> void: floor_camera.rotate_camera(step)
+
+const ZOOM_ANCHOR=Vector2(720,470)
+
+func zoom_camera(amount: float, anchor: Vector2=ZOOM_ANCHOR) -> void: floor_camera.zoom_camera(amount,anchor)
+
+func layout_history_step(forward: bool) -> void: placement_tool.layout_history_step(forward)
+
+## Jumps from a results-timeline row to its order, resource and floor location (PX-063): tracks the order,
+## selects the station or worker and centres the camera on the row's cell. main.gd:jump_to_event
+func jump_to_event(row: Dictionary) -> Dictionary:
+	if int(row.get("order",-1))>=0: tracked_order=int(row.order)
+	if int(row.get("station",-1))>=0: selected_station=int(row.station)
+	if int(row.get("worker",-1))>=0: selected_worker=int(row.worker)
+	var cell: Array=row.get("cell",[])
+	if cell.size()==2: floor_camera.centre_floor(Vector2i(int(cell[0]),int(cell[1])),size*0.5)
+	refresh()
+	return {"order":tracked_order,"station":selected_station,"worker":selected_worker,"centre":from_screen(size*0.5)}
+
+func select_worker(index: int) -> void:
+	selected_worker=index if index>=0 and index<model.s.workers.size() else -1
+	if selected_worker>=0:
+		if active_drawer!="": set_floor_drawer("",false)
+		var worker: Dictionary=model.s.workers[selected_worker]
+		set_status(L.f("%s selected. Walls between you and them drop automatically.",worker.name))
+	refresh()
+	queue_redraw()
+
+func open_build_catalogue(start_tab: String="") -> void: placement_tool.open_build_catalogue(start_tab)
+
+## Starts floor placement for a catalogue template row from planner_equipment_templates.all_process().
+func begin_catalogue_build(spec: Array) -> void: placement_tool.begin_catalogue_build(spec)
+
+## Starts floor placement for a non-machine catalogue item (storage, handling, packing, room or site item).
+func begin_site_build(id: String) -> void: placement_tool.begin_site_build(id)
+
+func begin_site_move() -> void: placement_tool.begin_site_move()
+
+func open_station_buffer() -> void: hud_panels.open_station_buffer()
+
+func inspect_queue(kind: int) -> void: hud_panels.inspect_queue(kind)
+
+func open_workshop_library(): return casual_mode.open_workshop_library()
+
+func start_workplace_case(source: String) -> String:
+	var result: Dictionary=ScenarioIo.parse(source)
+	if result.has("error"): return result.error
+	reset_shift(false)
+	model=result.model
+	workshop_guide.activate_case(source)
+	ghost=model.copy_model()
+	opening_shift=model.s.duplicate(true)
+	floor_camera.fit_site_camera()
+	set_status("Workplace scenario loaded: "+model.s.workplace.name)
+	if shell.is_open(): shell.enter_session()
+	refresh()
+	return ""
+
+func casual_source(challenge: String) -> Dictionary: return casual_mode.casual_source(challenge)
+
+func start_seeded_challenge(challenge_seed: int) -> void:
+	var result: Dictionary=SeededChallenge.start(challenge_seed)
+	if result.has("error"):
+		shell.message.text=result.error
+		return
+	var error: String=start_workplace_case(JSON.stringify(result.scenario))
+	if not error.is_empty():
+		shell.message.text=error
+		return
+	model=result.model
+	ghost=model.copy_model()
+	opening_shift=model.s.duplicate(true)
+	refresh()
+
+func start_casual_factory(challenge: String="First Workshop") -> void:
+	var source: Dictionary=casual_mode.casual_source(challenge)
+	source.name="Casual Factory" if challenge=="First Workshop" else "Casual Factory / "+challenge
+	if challenge=="Lean Start":
+		source.cash=1400
+		source.stock=[2,0,0]
+	source.erase("shipping")
+	for order in source.orders: order.erase("package")
+	var error=start_workplace_case(JSON.stringify(source))
+	if not error.is_empty():
+		shell.message.text=error
+		return
+	model.s.casual_factory=true
+	model.s.jobs.clear()
+	ghost=null
+	opening_shift=model.s.duplicate(true)
+	save_game(3)
+	refresh()
+	casual_mode.open_casual_orders()
+
+func casual_contract_minutes(offer: Dictionary) -> int: return casual_mode.casual_contract_minutes(offer)
+
+func casual_goal(challenge: String) -> String: return casual_mode.casual_goal(challenge)
+
+func casual_goal_met(challenge: String) -> bool: return casual_mode.casual_goal_met(challenge)
+
+func advance_casual_maintenance() -> void: casual_mode.advance_casual_maintenance()
+
+func open_casual_orders() -> void: casual_mode.open_casual_orders()
+
+func fit_site_camera() -> void: floor_camera.fit_site_camera()
+
+func open_site_setup() -> void: casual_mode.open_site_setup()
+
+func open_workplace_import(site_setup: bool=false) -> void: casual_mode.open_workplace_import(site_setup)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

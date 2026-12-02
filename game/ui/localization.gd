@@ -1,0 +1,192 @@
+extends RefCounted
+## Localisation pilot: Spanish with English fallback. English source text is the message key, so
+## anything without a Spanish entry shows in English. Catalogue rows are keyed by catalogue id at
+## display time (ACC-022); simulation-composed messages are translated by Es.PATTERNS.
+
+const Es=preload("res://game/ui/localization_es.gd")
+const PILOT={
+	"Continue":"Continuar","New game":"Nueva partida","Load game":"Cargar partida",
+	"Settings":"Ajustes","Credits":"Créditos","Quit":"Salir","Back":"Volver",
+	"Casual Factory":"Fábrica casual","Workshop":"Taller","Sandbox":"Modo libre",
+	"Display and accessibility":"Pantalla y accesibilidad","Audio":"Audio",
+	"Controls and shortcuts":"Controles y atajos",
+	"Resume":"Reanudar","Save game":"Guardar partida","Main menu":"Menú principal",
+	"Start":"Comenzar","Back to floor":"Volver a la fábrica",
+	"Export portable save…":"Exportar partida portátil…","Import portable save…":"Importar partida portátil…"
+}
+const TABLES=[PILOT,Es.UI,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION]
+
+static var installed: Translation
+static var compiled: Array=[]
+
+static func install() -> void:
+	if installed!=null: TranslationServer.remove_translation(installed)
+	var translation=Translation.new()
+	translation.locale="es"
+	for table in TABLES:
+		for key in table: translation.add_message(key,table[key])
+	TranslationServer.add_translation(translation)
+	installed=translation
+
+static func select_locale(locale: String) -> bool:
+	if locale not in ["en","es"]: return false
+	TranslationServer.set_locale(locale)
+	return true
+
+static func spanish() -> bool:
+	return TranslationServer.get_locale().begins_with("es")
+
+## Translates an English source string; English (the key itself) when no translation exists.
+static func t(english: String) -> String:
+	if english.is_empty(): return english
+	return String(TranslationServer.translate(english))
+
+## Translates a format template, then fills it. Spanish templates keep the placeholder order.
+static func f(template: String, values) -> String:
+	return t(template) % values
+
+## Whole number with the locale's digit grouping (ACC-031). English: comma groups of three
+## (12,000). Spanish follows CLDR "es": a full stop groups thousands, but only from five digits
+## (minimum grouping digits 2), so 9000 and 12.000. A minus sign leads in both.
+static func number(value: int) -> String:
+	var digits: String=str(absi(value))
+	var separator: String="," if not spanish() else "."
+	if not spanish() or digits.length()>4:
+		var grouped: String=""
+		while digits.length()>3:
+			grouped=separator+digits.right(3)+grouped
+			digits=digits.left(digits.length()-3)
+		digits+=grouped
+	return ("-" if value<0 else "")+digits
+
+## Catalogue quantity for display (ACC-086): a whole value never shows ".0" ("8", not "8.0"); a fraction keeps
+## its digits with the locale's decimal sign ("1.5" / "1,5"). Strings pass through unchanged.
+static func num(value) -> String:
+	if value is int: return number(value)
+	if value is float:
+		if is_finite(value) and value==floorf(value) and absf(value)<1.0e15: return number(int(value))
+		var text: String=str(snappedf(value,0.001))
+		return text.replace(".",",") if spanish() else text
+	return str(value)
+
+## Dollar amount for display (ACC-031). English keeps the existing "$12,000" form. Spanish puts the
+## symbol after the amount with a non-breaking space, as Spanish style guides and CLDR "es" do for
+## every currency: "12.000 $", "-1500 $". Saves and simulation text keep plain numbers.
+static func money(value: int) -> String:
+	if spanish(): return number(value)+" $"
+	return "$"+number(value)
+
+## Signed difference (ACC-062): "+$1,200" / "-$300" in English, "+1200 $" / "-300 $" in Spanish.
+static func signed_money(value: int) -> String:
+	return ("-" if value<0 else "+")+money(absi(value))
+
+## Amount with cents (ACC-062): "$12.50" / "$1,234.05" in English, "12,50 $" / "12.345,05 $" in Spanish.
+static func money_cents(value: float) -> String:
+	var cents: int=roundi(absf(value)*100.0)
+	var whole: String=number(cents/100)
+	var text: String=whole+("," if spanish() else ".")+"%02d" % (cents%100)
+	return ("-" if value<0 else "")+(text+"\u00a0$" if spanish() else "$"+text)
+
+## Spanish text exists for this key in the shipped tables (used by coverage tests).
+static func has_spanish(key: String) -> bool:
+	for table in TABLES:
+		if table.has(key) and not str(table[key]).is_empty(): return true
+	return false
+
+## Catalogue text keyed by id: catalogue.<id>.<field>. Falls back to the catalogue's English.
+static func catalogue(key: String, english: String) -> String:
+	var full: String="catalogue."+key
+	var out: String=String(TranslationServer.translate(full))
+	return english if out==full else out
+
+static func machine_name(machine: Dictionary) -> String:
+	return catalogue("%s.name" % str(machine.get("id","")),str(machine.get("name","")))
+
+static func machine_capability(machine: Dictionary) -> String:
+	return catalogue("%s.capability" % str(machine.get("id","")),str(machine.get("capability","")))
+
+static func row_text(row: Dictionary, field: String) -> String:
+	return catalogue("%s.%s" % [str(row.get("id","")),field],str(row.get(field,"")))
+
+static func stage_name(index: int, stage: Dictionary) -> String:
+	return catalogue("stage.%d.name" % index,str(stage.get("name","")))
+
+static func stage_long(index: int, stage: Dictionary) -> String:
+	return catalogue("stage.%d.long" % index,str(stage.get("long",stage.get("name",""))))
+
+static func department_name(department: Dictionary) -> String:
+	return catalogue("department.%s.name" % str(department.get("id","")),str(department.get("name","")))
+
+## A room or site name typed into a scenario: translated when it matches a catalogue row name.
+static func site_name(english: String, catalogue_data: Dictionary) -> String:
+	if not spanish(): return english
+	for section in ["rooms","storage","handling","packing","site"]:
+		for row in catalogue_data.get(section,[]):
+			if str(row.get("name",""))==english: return row_text(row,"name")
+	return english
+
+## Translates simulation-composed English text line by line (crew events, customer memory).
+static func dynamic(text: String) -> String:
+	if text.is_empty() or not spanish(): return text
+	var lines: PackedStringArray=text.split("\n")
+	for index in lines.size(): lines[index]=line(lines[index])
+	return "\n".join(lines)
+
+
+const SHORT_DAYS_ES={"Monday":"Lun","Tuesday":"Mar","Wednesday":"Mié","Thursday":"Jue","Friday":"Vie","Saturday":"Sáb","Sunday":"Dom"}
+
+## Weekday name from the simulation calendar (English source), full or three-letter (ACC-080).
+static func weekday(name: String) -> String:
+	return t(name)
+
+static func weekday_short(name: String) -> String:
+	if spanish() and SHORT_DAYS_ES.has(name): return SHORT_DAYS_ES[name]
+	return name.left(3)
+
+## Weekday and day of the shift calendar: "Monday, day 3" / "lunes, día 3" (Spanish weekdays are lower case).
+static func date_label(snapshot: Dictionary) -> String:
+	var name: String=weekday(str(snapshot.get("weekday","")))
+	return f("%s, day %d",[name.to_lower() if spanish() else name,int(snapshot.get("day",1))])
+
+## Clock time: 24-hour in both languages.
+static func clock_time(hour: int, minute: int) -> String:
+	return "%02d:%02d" % [hour,minute]
+
+## Parts of a simulation message that no Spanish entry or pattern covers (coverage tests).
+static func untranslated_parts(text: String) -> Array[String]:
+	var misses: Array[String]=[]
+	for part in text.split("\n"): line(part,0,misses)
+	return misses
+
+## One line of simulation text. With `misses`, looks only at the Spanish tables (any locale) and
+## records each fragment that has no entry or pattern.
+static func line(text: String, depth: int=0, misses=null) -> String:
+	if text.is_empty() or depth>6: return text
+	var exact: String=spanish_entry(text) if misses!=null else t(text)
+	if not exact.is_empty() and exact!=text: return exact
+	if compiled.is_empty():
+		for pattern in Es.PATTERNS: compiled.append([RegEx.create_from_string(pattern[0]),pattern[1]])
+	for pattern in compiled:
+		var found: RegExMatch=pattern[0].search(text)
+		if found==null: continue
+		var out: String=pattern[1]
+		for group in range(found.get_group_count(),0,-1):
+			var value: String=found.get_string(group)
+			if out.contains("{l%d}" % group):
+				var items: PackedStringArray=value.split(", ")
+				for item in items.size(): items[item]=line(items[item],depth+1,misses)
+				out=out.replace("{l%d}" % group,", ".join(items))
+			if out.contains("{t%d}" % group): out=out.replace("{t%d}" % group,line(value,depth+1,misses))
+			out=out.replace("{%d}" % group,value)
+		return out
+	if text.contains(" · "):
+		var parts: PackedStringArray=text.split(" · ")
+		for part in parts.size(): parts[part]=line(parts[part],depth+1,misses) if not parts[part].is_empty() else ""
+		return " · ".join(parts)
+	if misses!=null: misses.append(text)
+	return text
+
+static func spanish_entry(text: String) -> String:
+	for table in TABLES:
+		if table.has(text): return str(table[text])
+	return ""

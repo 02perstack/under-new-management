@@ -1,0 +1,135 @@
+extends SceneTree
+
+const Scenario=preload("res://game/sim/scenario_io.gd")
+const Checks=preload("res://game/sim/scenario_preflight.gd")
+const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
+const Receiving=preload("res://game/planner/scenario_receiving_editor.gd")
+const Safety=preload("res://game/planner/scenario_safety_editor.gd")
+
+var setup: ConfirmationDialog
+var source: TextEdit
+var opener: Button
+var editor: VBoxContainer
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	if not await verify():
+		quit(1)
+		return
+	print("PASS: Sandbox preflight flags parser, access, machine, logistics and crew/safety findings and focuses the matching tile or editor.")
+	quit()
+
+func verify() -> bool:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.open_site_setup()
+	await process_frame
+	setup=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	opener=setup.find_child("OpenPreflight",true,false)
+	editor=opener.get_parent().get_parent()
+	source=editor.source
+	var draft: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json"))
+	draft.orders[0].workpiece={"kg":70,"cm":120}
+	draft.stations[1].max_workpiece={"kg":30,"cm":100}
+	draft.workers=[{"name":"Mara","skills":[0,2],"x":1,"y":8,"hourly_wage":30}]
+	var starting=JSON.stringify(draft)
+	source.text=starting
+	editor.draw_grid()
+	assert(Scenario.parse(starting).has("model"))
+	var dialog=open_dialog()
+	await process_frame
+	if DisplayServer.get_name()!="headless":
+		assert(dialog.size.x<root.get_visible_rect().size.x and dialog.size.y<root.get_visible_rect().size.y,str(dialog.size))
+		assert(dialog.get_ok_button().is_visible_in_tree() and dialog.action.is_visible_in_tree())
+	assert(dialog.get_viewport().gui_get_focus_owner()==dialog.list)
+	assert(dialog.summary.text.begins_with("0 validation blockers"))
+	assert(dialog.findings.any(func(finding): return finding.text.contains("No worker is qualified for Assembly.")))
+	var category=category_index(dialog,"Machines")
+	dialog.category.select(category)
+	dialog.category.item_selected.emit(category)
+	assert(dialog.list.item_count==1)
+	assert(dialog.list.get_item_metadata(0).index==1 and dialog.detail.text.contains("70 kg"))
+	dialog.action.pressed.emit()
+	await process_frame
+	assert(editor.preflight_tile==Vector2i(5,4) and is_instance_valid(editor.preflight_target))
+	assert(editor.preflight_target.has_theme_stylebox_override("normal"))
+	var machine: ConfirmationDialog=editor.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Machine editor")[0]
+	assert(machine.find_child("EquipmentPicker",true,false).selected==1)
+	assert(source.text==starting)
+	machine.canceled.emit()
+	await process_frame
+
+	dialog=open_dialog()
+	select_text(dialog,"units short")
+	dialog.action.pressed.emit()
+	await process_frame
+	assert(editor.preflight_tile==Vector2i(0,5))
+	var dock: Receiving=editor.get_children().filter(func(node): return node is Receiving)[0]
+	dock.canceled.emit()
+	await process_frame
+	dialog=open_dialog()
+	select_text(dialog,"Near miss")
+	dialog.action.pressed.emit()
+	await process_frame
+	assert(editor.preflight_tile==Vector2i(5,4))
+	var safety: Safety=editor.get_children().filter(func(node): return node is Safety)[0]
+	safety.canceled.emit()
+	await process_frame
+
+	var invalid=draft.duplicate(true)
+	invalid.links=[{"from":[2,4],"to":[5,5],"minutes":4,"capacity":1}]
+	source.text=JSON.stringify(invalid)
+	editor.draw_grid()
+	dialog=open_dialog()
+	select_text(dialog,"Handoff 1")
+	var issue=dialog.list.get_item_metadata(dialog.list.get_selected_items()[0])
+	assert(issue.blocking and issue.tile==Vector2i(5,5) and issue.index==0)
+	dialog.action.pressed.emit()
+	await process_frame
+	assert(editor.preflight_tile==Vector2i(5,5))
+	var belts: ConfirmationDialog=editor.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Belts and handoffs")[0]
+	assert(belts.find_child("EquipmentPicker",true,false).selected==0)
+	belts.canceled.emit()
+	await process_frame
+
+	invalid=draft.duplicate(true)
+	invalid.site.mask=[]
+	for row in 10: invalid.site.mask.append("............")
+	invalid.site.mask[4]=".....#......"
+	source.text=JSON.stringify(invalid)
+	dialog=open_dialog()
+	select_text(dialog,"Assembly bench service tile")
+	issue=dialog.list.get_item_metadata(dialog.list.get_selected_items()[0])
+	assert(issue.blocking and issue.tile==Vector2i(5,4))
+	dialog.get_ok_button().pressed.emit()
+	await process_frame
+	assert(setup.gui_get_focus_owner()==opener)
+
+	source.text="{"
+	dialog=open_dialog()
+	assert(dialog.list.item_count==1 and dialog.detail.text.contains("Invalid JSON"))
+	dialog.action.pressed.emit()
+	await process_frame
+	assert(setup.gui_get_focus_owner()==source and source.text=="{")
+	return true
+
+func category_index(dialog: Preflight, group: String) -> int:
+	for index in dialog.category.item_count:
+		if dialog.category.get_item_metadata(index)==group: return index
+	assert(false,"Missing category "+group)
+	return -1
+
+func select_text(dialog: Preflight, expected: String) -> void:
+	for index in dialog.list.item_count:
+		if dialog.list.get_item_metadata(index).text.contains(expected):
+			dialog.list.select(index)
+			dialog.list.item_selected.emit(index)
+			return
+	assert(false,"Missing finding "+expected+" · "+str(dialog.findings))
+
+func open_dialog() -> Preflight:
+	opener.pressed.emit()
+	return editor.get_children().filter(func(node): return node is Preflight and not node.is_queued_for_deletion())[0]

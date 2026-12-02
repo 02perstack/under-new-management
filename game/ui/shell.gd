@@ -1,0 +1,1061 @@
+extends Control
+const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const L=preload("res://game/ui/localization.gd")
+## Settings note on what the Spanish translation covers (ACC-030); kept in step with ACC-022/030.
+const LOCALE_NOTE="Spanish covers menus, settings, the floor toolbar and HUD, crew screens, the build catalogue, wall view and portable saves. Reports, order lists and other older panels still show English."
+const CampaignMapArt=preload("res://game/render/campaign_map_art.gd")
+const Nodes=preload("res://game/ui/nodes.gd")
+const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
+const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
+const ScreenArt=preload("res://game/render/screen_art.gd")
+const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
+const CASUAL_PROGRESS_PATH="user://casual_progress.cfg"
+
+const SETTINGS_PATH = "user://shell_settings.cfg"
+const FRAME_CAPS = [0, 30, 60, 120]
+const WINDOW_SIZES = [Vector2i(960,600),Vector2i(1280,800),Vector2i(1440,900),Vector2i(1920,1200)]
+const MENU_TEXT_SIZES = [16, 20, 24]
+## Remappable floor keys, stored as physical key codes (ACC-084). "floor" keeps its own F6/F8 setting.
+const SHORTCUTS={"run":KEY_SPACE,"routes":KEY_V,"rotate":KEY_R,"walk":KEY_F,"centre":KEY_HOME,"floor":KEY_F6,
+	"walls":KEY_W,"camera_left":KEY_Q,"camera_right":KEY_E,"move":KEY_M,"dismantle":KEY_DELETE,"narrow":KEY_BRACKETLEFT,"widen":KEY_BRACKETRIGHT}
+## English captions on the Controls page.
+const SHORTCUT_LABELS={"run":"Run","routes":"Routes","rotate":"Rotate","walk":"Walk","centre":"Centre","floor":"Floor",
+	"walls":"Cycle walls","camera_left":"Camera left","camera_right":"Camera right","move":"Move site item","dismantle":"Dismantle site item",
+	"narrow":"Narrow site tool","widen":"Widen site tool"}
+const TITLE = "title"
+const PAUSE = "pause"
+const LANDING = "landing"
+const MENU_ACCENTS={
+	"Continue":"87c6ae","New game":"f0bb7e","Load game":"9fbddd",
+	"Settings":"a9c4ce","Credits":"c7b49b","Quit":"ce9c96"
+}
+class MenuIcon extends Control:
+	var label: String
+	var ink: Color
+
+	func _draw() -> void:
+		draw_set_transform(size*0.5,0,Vector2.ONE)
+		match label:
+			"Continue":
+				draw_colored_polygon(PackedVector2Array([Vector2(-4,-5),Vector2(5,0),Vector2(-4,5)]),ink)
+			"New game":
+				draw_line(Vector2(-5,0),Vector2(5,0),ink,1.6,true)
+				draw_line(Vector2(0,-5),Vector2(0,5),ink,1.6,true)
+			"Load game":
+				draw_rect(Rect2(-6,-3,12,8),ink,false,1.4)
+				draw_line(Vector2(0,-7),Vector2(0,1),ink,1.5,true)
+				draw_polyline(PackedVector2Array([Vector2(-3,-2),Vector2(0,1),Vector2(3,-2)]),ink,1.4,true)
+			"Settings":
+				for row in [-4,0,4]:
+					draw_line(Vector2(-6,row),Vector2(6,row),ink,1,true)
+					draw_circle(Vector2(row/2.0,row),1.7,ink)
+			"Credits":
+				draw_arc(Vector2.ZERO,6,0,TAU,20,ink,1.4,true)
+				draw_line(Vector2(0,0),Vector2(0,3),ink,1.5,true)
+				draw_circle(Vector2(0,-3),0.9,ink)
+			"Quit":
+				draw_rect(Rect2(-6,-5,7,10),ink,false,1.3)
+				draw_polyline(PackedVector2Array([Vector2(-2,0),Vector2(6,0),Vector2(3,-3)]),ink,1.4,true)
+				draw_line(Vector2(6,0),Vector2(3,3),ink,1.4,true)
+const DESIGN_SIZE=Vector2(1440,900)
+const MENU_MARGIN=16.0
+const PANEL_EDGE=Color("527970")
+var game
+var screen: String=""
+var return_screen: String=""
+var page_focus: Dictionary={}
+var page_scroll: Dictionary={}
+var live_focus: WeakRef
+var page_revision: int=0
+var campaign_selection: int=0
+var campaign_progress=ConfigFile.new()
+var session_open: bool=false
+var menu_box: VBoxContainer
+var menu_scroll: ScrollContainer
+var heading: Label
+var message: Label
+var background: ColorRect
+var menu_art: TextureRect
+var menu_logo: TextureRect
+var landing_button: Button
+var landing: CenterContainer
+var landing_logo: TextureRect
+var page_center: CenterContainer
+var shell_panel: PanelContainer
+var settings: ConfigFile=ConfigFile.new()
+var guide_card: PanelContainer
+var guide_text: Label
+var guide_replay: Button
+var guide_prediction: Button
+var guide_baseline: Button
+var guided_model
+var guide_step: int=-1
+var guide_edit_minute: int=-1
+
+func setup(host) -> void:
+	L.install()
+	game=host
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter=Control.MOUSE_FILTER_STOP
+	background=ColorRect.new()
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+	menu_art=TextureRect.new()
+	menu_art.texture=load("res://Art/Menu/workshop.webp")
+	menu_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	menu_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	menu_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu_art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	add_child(menu_art)
+	move_child(menu_art,0)
+	page_center=CenterContainer.new()
+	page_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(page_center)
+	shell_panel=PanelContainer.new()
+	shell_panel.add_theme_stylebox_override("panel",game.box_style(Color("162c31"),PANEL_EDGE))
+	page_center.add_child(shell_panel)
+	var margin=MarginContainer.new()
+	for side in ["left","top","right","bottom"]:
+		margin.add_theme_constant_override("margin_"+side,20)
+	shell_panel.add_child(margin)
+	var body=VBoxContainer.new()
+	body.add_theme_constant_override("separation",10)
+	margin.add_child(body)
+	menu_logo=make_logo(Vector2(315,110))
+	body.add_child(menu_logo)
+	heading=Label.new()
+	heading.add_theme_font_size_override("font_size",29)
+	heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(heading)
+	menu_scroll=ScrollContainer.new()
+	menu_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	menu_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
+	menu_scroll.follow_focus=true
+	body.add_child(menu_scroll)
+	menu_box=VBoxContainer.new()
+	menu_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	menu_box.add_theme_constant_override("separation",7)
+	menu_scroll.add_child(menu_box)
+	message=Label.new()
+	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	message.add_theme_color_override("font_color",UiTheme.TANGERINE_DARK)
+	heading.add_theme_font_override("font",UiTheme.heading_font())
+	body.add_child(message)
+	make_landing()
+	settings.load(SETTINGS_PATH)
+	campaign_progress.load(CAMPAIGN_PROGRESS_PATH)
+	make_guide_card()
+	apply_settings()
+	resized.connect(update_menu_layout)
+	get_window().size_changed.connect(update_menu_layout)
+	apply_window_size()
+	hide()
+
+func make_logo(minimum: Vector2) -> TextureRect:
+	var logo=TextureRect.new()
+	logo.texture=load("res://Art/Menu/work-in-motion.png")
+	logo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size=minimum
+	logo.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return logo
+
+func make_landing() -> void:
+	landing=CenterContainer.new()
+	landing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(landing)
+	var body=VBoxContainer.new()
+	body.alignment=BoxContainer.ALIGNMENT_CENTER
+	body.add_theme_constant_override("separation",20)
+	landing.add_child(body)
+	landing_logo=make_logo(Vector2(580,250))
+	body.add_child(landing_logo)
+	landing_button=Button.new()
+	landing_button.text="Enter workshop"
+	landing_button.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+	landing_button.custom_minimum_size=Vector2(210,50)
+	landing_button.pressed.connect(open_title)
+	style_title_button(landing_button,"New game")
+	landing_button.alignment=HORIZONTAL_ALIGNMENT_CENTER
+	body.add_child(landing_button)
+	landing.hide()
+
+func open_landing() -> void:
+	session_open=false
+	show_page(LANDING,"Work in Motion")
+	landing_button.grab_focus.call_deferred()
+
+func is_open() -> bool:
+	return visible
+
+func open_title() -> void:
+	stop_guide()
+	session_open=false
+	show_page(TITLE,"WORK IN MOTION",str(ProjectSettings.get_setting("application/config/version")))
+	var slot=latest_slot()
+	if slot>=0:
+		var data: Dictionary=game.read_slot(slot)
+		title_action("Continue",func(): open_saved(slot),false,save_description(data))
+	else:
+		title_action("Continue",func(): open_saved(slot),true)
+	title_action("New game",open_new_game)
+	title_action("Casual Factory",open_casual_start)
+	title_action("Industry Circuit",func(): IndustryCampaign.start(game))
+	title_action("Load game",open_load)
+	title_action("Settings",open_settings)
+	title_action("Credits",open_credits)
+	if not OS.has_feature("web"): title_action("Quit",func(): get_tree().quit())
+
+func open_casual_start() -> void:
+	show_page("casual_start","Casual Factory")
+	var progress=ConfigFile.new()
+	progress.load(CASUAL_PROGRESS_PATH)
+	for challenge in ["First Workshop","Lean Start","Express Orders","Packaging Changeover"]:
+		var goal: String=game.casual_goal(challenge)
+		var best: int=casual_best_minutes(progress,challenge)
+		if best>0: goal+="\nBest finish: %dm." % best
+		add_mode(challenge,goal,func(): game.start_casual_factory(challenge))
+	add_mode("Seeded fabrication challenge","Replay a numbered factory case and compare local results for that seed.",open_seeded_challenge)
+	add_action("Back",open_title)
+
+func open_seeded_challenge() -> void:
+	show_page("seeded_challenge","Seeded fabrication challenge","Same seed and rules create the same opening. Rankings are local to this device.")
+	var seed_input=SpinBox.new()
+	seed_input.min_value=0
+	seed_input.max_value=2147483646
+	seed_input.step=1
+	seed_input.value=1
+	menu_box.add_child(seed_input)
+	add_action("Start this seed",func(): game.start_seeded_challenge(int(seed_input.value)))
+	var scores=Label.new()
+	scores.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(scores)
+	var show_scores=func():
+		var rows: Array=SeededChallenge.rankings(int(seed_input.value))
+		var lines: Array[String]=["Local results · seed %d" % int(seed_input.value)]
+		for row in rows:
+			lines.append("%d on time · %d delivered · $%d cash · %d tiles walked" % [row.on_time,row.completed,row.cash,row.travel])
+		if rows.is_empty(): lines.append("No completed results for this seed.")
+		scores.text="\n".join(lines)
+	seed_input.value_changed.connect(func(_value): show_scores.call())
+	show_scores.call()
+	add_action("Back",open_casual_start)
+
+func casual_best_minutes(progress: ConfigFile, challenge: String) -> int:
+	var best: int=progress.get_value("best_minutes",challenge,0)
+	if challenge=="First Workshop":
+		var legacy: int=progress.get_value("best_minutes","Casual Factory",0)
+		if legacy>0 and (best==0 or legacy<best): return legacy
+	return best
+
+func record_casual_result(challenge: String, minutes: int) -> void:
+	var progress=ConfigFile.new()
+	progress.load(CASUAL_PROGRESS_PATH)
+	var best: int=casual_best_minutes(progress,challenge)
+	var recorded: int=minutes if best==0 else mini(best,minutes)
+	if not progress.has_section_key("best_minutes",challenge) or recorded!=progress.get_value("best_minutes",challenge):
+		progress.set_value("best_minutes",challenge,recorded)
+		progress.save(CASUAL_PROGRESS_PATH)
+
+func title_action(label: String, action: Callable, disabled: bool=false, details: String="") -> void:
+	var button=add_action(label,action,disabled)
+	style_title_button(button,label)
+	if not details.is_empty():
+		var note=Label.new()
+		note.text=details
+		note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		note.add_theme_color_override("font_color",UiTheme.MUTED if screen!=TITLE else UiTheme.SAND)
+		menu_box.add_child(note)
+
+func style_title_button(button: Button, label: String) -> void:
+	var accent=Color(MENU_ACCENTS.get(label,"f0bb7e")).darkened(0.25)
+	button.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	if label in MENU_ACCENTS and button.text==label:
+		var symbol=MenuIcon.new()
+		symbol.label=label
+		symbol.ink=UiTheme.MUTED if button.disabled else UiTheme.INK
+		symbol.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		symbol.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+		symbol.offset_left=-39
+		symbol.offset_right=-11
+		symbol.offset_top=-13
+		symbol.offset_bottom=13
+		button.add_child(symbol)
+	for state in ["normal","hover","pressed","disabled","focus"]:
+		var style: StyleBoxFlat
+		if state=="focus": style=UiTheme.focus_style(14)
+		else:
+			var fill: Color=UiTheme.CREAM
+			if state=="hover": fill=UiTheme.PEACH
+			if state=="pressed": fill=UiTheme.PEACH.darkened(0.06)
+			if state=="disabled": fill=UiTheme.SAND
+			style=UiTheme.button_style(fill,state,14)
+			style.border_width_left=10
+			style.border_color=accent if state!="disabled" else UiTheme.MUTED
+			style.content_margin_left=20
+			style.content_margin_right=48 if button.text==label else 17
+		button.add_theme_stylebox_override(state,style)
+
+func open_pause() -> void:
+	if not is_open():
+		var focus=get_viewport().gui_get_focus_owner()
+		live_focus=weakref(focus) if focus!=null else null
+	session_open=true
+	show_page(PAUSE,"Shift paused")
+	add_action("Resume",close_menu)
+	add_action("Save game",func():
+		close_menu()
+		game.open_save_panel(true)
+		game.save_selector.grab_focus.call_deferred()
+	)
+	add_action("Load game",open_load)
+	add_action("Settings",open_settings)
+	add_action("Restart shift",func():
+		confirm_discard("Restart from the beginning of this shift?",func(): close_menu(); game.restart())
+	)
+	add_action("Return to main menu",func(): confirm_discard("Return to the main menu?",open_title))
+	add_action("Quit",func(): confirm_discard("Quit Work in Motion?",func(): get_tree().quit()))
+
+func close_menu() -> void:
+	match screen:
+		LANDING: open_title()
+		"campaign": open_new_game()
+		"new","credits","casual_start": open_title()
+		"controls","display","audio": open_settings()
+		"settings","load": open_previous()
+		PAUSE:
+			hide()
+			screen=""
+			var focus=live_focus.get_ref() if live_focus!=null else null
+			if not can_focus(focus): focus=game.play_button
+			restore_focus.call_deferred(weakref(focus))
+		_: pass
+
+func can_focus(control) -> bool:
+	return is_instance_valid(control) and control is Control and control.is_visible_in_tree() \
+		and control.focus_mode!=Control.FOCUS_NONE and not (control is BaseButton and control.disabled)
+
+func restore_focus(ref: WeakRef) -> void:
+	var control=ref.get_ref()
+	if can_focus(control): control.grab_focus()
+
+func remember_page() -> void:
+	if screen.is_empty() or not visible: return
+	var focused=get_viewport().gui_get_focus_owner()
+	if focused!=null and menu_box.is_ancestor_of(focused):
+		var path: Array[int]=[]
+		var node: Node=focused
+		while node!=menu_box:
+			path.push_front(node.get_index())
+			node=node.get_parent()
+		page_focus[screen]=path
+		page_scroll[screen]=menu_scroll.scroll_vertical
+
+func page_controls(parent: Node, controls: Array[Control]) -> void:
+	for node in parent.get_children():
+		if can_focus(node): controls.append(node)
+		page_controls(node,controls)
+
+func finish_page(revision: int) -> void:
+	if revision!=page_revision or not visible: return
+	update_menu_layout()
+	var controls=update_tab_order()
+	menu_scroll.scroll_vertical=int(page_scroll.get(screen,0))
+	var selected: Node=menu_box
+	for index in page_focus.get(screen,[]):
+		if index>=selected.get_child_count():
+			selected=menu_box
+			break
+		selected=selected.get_child(index)
+	if can_focus(selected):
+		selected.grab_focus()
+	elif not controls.is_empty():
+		controls[0].grab_focus()
+
+func update_tab_order() -> Array[Control]:
+	var controls: Array[Control]=[]
+	page_controls(menu_box,controls)
+	for i in controls.size():
+		controls[i].focus_next=controls[i].get_path_to(controls[(i+1)%controls.size()])
+		controls[i].focus_previous=controls[i].get_path_to(controls[posmod(i-1,controls.size())])
+	return controls
+
+func update_menu_layout() -> void:
+	if shell_panel==null: return
+	var logical_size=size
+	var pixels=Vector2(get_window().size)
+	if logical_size.x<=0 or logical_size.y<=0: return
+	var scale_factor=minf(pixels.x/DESIGN_SIZE.x,pixels.y/DESIGN_SIZE.y)
+	# Keep menu text readable when the main game canvas is scaled down.
+	var text_scale=clampf(1.0/maxf(scale_factor,0.01),1.0,2.0)
+	if DisplayServer.get_name()=="headless":
+		text_scale=clampf(900.0/logical_size.y,1.0,2.0)
+	var font_size=roundi(menu_text_size()*text_scale)
+	theme.default_font_size=font_size
+	heading.add_theme_font_size_override("font_size",font_size+roundi(13*text_scale))
+	var target_width=(570.0 if screen=="campaign" else 480.0)*text_scale
+	var target_height=(560.0 if screen=="campaign" else 420.0)*text_scale
+	var available_width=maxf(0,logical_size.x-2*MENU_MARGIN-64)
+	var available_height=maxf(0,logical_size.y-2*MENU_MARGIN-112.0*text_scale)
+	page_center.offset_left=0
+	page_center.offset_right=0
+	if screen==TITLE:
+		page_center.offset_right=-maxf(0.0,logical_size.x*0.56)
+		target_width=maxf(140,minf(425.0*sqrt(text_scale),logical_size.x*0.43-52))
+		available_height=maxf(90,logical_size.y-250)
+		menu_logo.custom_minimum_size.y=minf(128,logical_size.y*0.16)
+		target_height=(font_size+24)*6+60
+	landing_logo.custom_minimum_size=Vector2(minf(580,logical_size.x*0.76),minf(250,logical_size.y*0.42))
+	menu_scroll.custom_minimum_size=Vector2(minf(target_width,available_width),minf(target_height,available_height))
+	var map=menu_box.get_node_or_null("District")
+	if map!=null:
+		var map_height=minf(210.0,menu_scroll.custom_minimum_size.y*0.35)
+		map.custom_minimum_size=Vector2(0.0,minf(map_height,menu_scroll.custom_minimum_size.x*210.0/570.0))
+	for child in menu_box.get_children():
+		if child is Button and child.has_meta("mode_card"):
+			child.custom_minimum_size.y=font_size*2+18
+		elif child is Button and screen==TITLE: child.custom_minimum_size.y=font_size+24
+
+func show_page(id: String, title: String, note: String="") -> void:
+	remember_page()
+	game.running=false
+	game.refresh()
+	screen=id
+	background.color=Color(UiTheme.INK,0.62 if session_open else 0.78)
+	menu_art.visible=not session_open and id!=LANDING
+	if id==TITLE: background.color=Color(UiTheme.INK,0.12)
+	if id==LANDING: background.color=UiTheme.INK
+	landing.visible=id==LANDING
+	page_center.visible=id!=LANDING
+	menu_logo.visible=id==TITLE
+	heading.visible=id!=TITLE
+	heading.text=title
+	var paper=id in ["new","campaign","load"]
+	var settings_page=id in ["settings","controls","display","audio"]
+	var surface: Color=UiTheme.CARD if paper else (UiTheme.TEAL_TINT if settings_page else UiTheme.CREAM)
+	var edge: Color=UiTheme.INK
+	var page_style: StyleBoxFlat=UiTheme.panel_style(surface,20)
+	if id==TITLE:
+		# The ivory wordmark needs a dark card; buttons keep their cream faces.
+		page_style=UiTheme.panel_style(Color(UiTheme.INK,0.92),20,UiTheme.TANGERINE)
+	page_style.content_margin_left=12
+	page_style.content_margin_right=12
+	page_style.content_margin_top=8
+	page_style.content_margin_bottom=8
+	shell_panel.add_theme_stylebox_override("panel",page_style)
+	heading.add_theme_color_override("font_color",UiTheme.INK)
+	message.add_theme_color_override("font_color",UiTheme.BUTTER if id==TITLE else UiTheme.TANGERINE_DARK)
+	style_menu_buttons(surface,edge)
+	message.text=note
+	Nodes.clear_children(menu_box)
+	if id==TITLE: ScreenArt.attach(menu_box,id)
+	show()
+	update_menu_layout()
+	page_revision+=1
+	finish_page.call_deferred(page_revision)
+
+func style_menu_buttons(_surface: Color, _edge: Color) -> void:
+	for type in ["Button","OptionButton"]:
+		theme.set_stylebox("normal",type,UiTheme.button_style(UiTheme.CREAM))
+		theme.set_stylebox("hover",type,UiTheme.button_style(UiTheme.PEACH,"hover"))
+		theme.set_stylebox("pressed",type,UiTheme.button_style(UiTheme.PEACH.darkened(0.06),"pressed"))
+		theme.set_stylebox("disabled",type,UiTheme.button_style(UiTheme.SAND,"disabled"))
+		theme.set_stylebox("focus",type,UiTheme.focus_style())
+
+func add_action(label: String, action: Callable, disabled: bool=false) -> Button:
+	var button=Button.new()
+	button.text=label
+	button.custom_minimum_size.y=theme.default_font_size+20
+	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	button.disabled=disabled
+	button.pressed.connect(action)
+	menu_box.add_child(button)
+	var current_focus=get_viewport().gui_get_focus_owner()
+	if not disabled and (current_focus==null or not menu_box.is_ancestor_of(current_focus)):
+		button.grab_focus()
+	return button
+
+func open_new_game() -> void:
+	show_page("new","Choose a mode","Learn the floor, grow a business, or run a workshop.")
+	add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
+	add_mode("Campaign","Grow a business across shifts.",open_campaign)
+	add_mode("Sandbox practice","Experiment in a working shop.",func(): launch(1,true))
+	add_mode("Design a site","Set the floor shape, machines and routes.",game.open_site_setup)
+	add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
+	add_action("Back",open_title)
+
+func add_mode(title: String, description: String, action: Callable) -> void:
+	var card=add_action(L.t(title)+"\n"+L.t(description),action)
+	card.set_meta("mode_card",true)
+	card.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	card.custom_minimum_size.y=theme.default_font_size*2+18
+
+## First Shift promises, set between the untouched floor and a shorter Assembly handoff, so the lesson shows:
+## doing nothing keeps two promises and the taught move keeps all eight.
+const GUIDE_DUES=[75,105,130,155,185,215,240,270]
+
+func start_guide() -> void:
+	enter_session()
+	game.reset_shift(false)
+	for index in mini(GUIDE_DUES.size(),game.model.s.jobs.size()): game.model.s.jobs[index].due=GUIDE_DUES[index]
+	game.workshop_guide.activate_first_shift()
+	guided_model=game.model
+	guide_edit_minute=-1
+	guide_step=0
+	update_guide()
+
+func make_guide_card() -> void:
+	guide_card=PanelContainer.new()
+	guide_card.position=Vector2(18,150)
+	guide_card.custom_minimum_size.x=275
+	guide_card.add_theme_stylebox_override("panel",game.box_style(Color("182e31"),PANEL_EDGE))
+	game.ui.add_child(guide_card)
+	var content=VBoxContainer.new()
+	guide_card.add_child(content)
+	guide_text=Label.new()
+	guide_text.custom_minimum_size.x=240
+	guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(guide_text)
+	guide_baseline=Button.new()
+	guide_baseline.text="Fork baseline"
+	guide_baseline.theme_type_variation="AccentButton"
+	guide_baseline.pressed.connect(func(): game.fork_baseline())
+	content.add_child(guide_baseline)
+	guide_prediction=Button.new()
+	guide_prediction.text="Record a prediction"
+	guide_prediction.pressed.connect(func(): game.workshop_guide.open_first_shift_prediction())
+	content.add_child(guide_prediction)
+	guide_replay=Button.new()
+	guide_replay.text="Try another layout"
+	guide_replay.pressed.connect(func(): confirm_discard("Try another layout from First Shift?",start_guide))
+	content.add_child(guide_replay)
+	var dismiss=Button.new()
+	dismiss.text="Close tutorial"
+	dismiss.pressed.connect(stop_guide)
+	content.add_child(dismiss)
+	guide_card.hide()
+
+func guide_snapshot() -> Dictionary:
+	if guide_step<0 or guided_model!=game.model: return {}
+	return {"step":guide_step,"edit_minute":guide_edit_minute}
+
+func restore_guide(snapshot: Dictionary) -> void:
+	stop_guide()
+	if snapshot.is_empty() or game.model.s.get("workshop_guide",{}).get("kind","")!="first_shift": return
+	guided_model=game.model
+	guide_step=clampi(int(snapshot.get("step",0)),0,5)
+	guide_edit_minute=int(snapshot.get("edit_minute",-1))
+	update_guide()
+
+func stop_guide() -> void:
+	guide_step=-1
+	guide_edit_minute=-1
+	guided_model=null
+	if guide_card!=null: guide_card.hide()
+
+func _process(_delta: float) -> void:
+	if guide_step<0: return
+	if guided_model!=game.model:
+		stop_guide()
+		return
+	if guide_step==0 and game.selected_station>=0: guide_step=1
+	if guide_step==1 and game.ghost!=null: guide_step=2
+	if guide_step>=2 and guide_step<5:
+		if game.ghost==null:
+			guide_step=1
+			guide_edit_minute=-1
+		else:
+			var edit_minute=committed_guide_edit_minute()
+			if edit_minute<0:
+				guide_step=2
+				guide_edit_minute=-1
+			else:
+				guide_edit_minute=edit_minute
+				guide_step=4 if guide_comparison_ready() else 3
+	update_guide()
+
+func guide_comparison_ready() -> bool:
+	return game.model.s.minute>guide_edit_minute and game.model.s.minute==game.ghost.s.minute \
+		and game.model.s.jobs[0].stage>=2 and game.ghost.s.jobs[0].stage>=2
+
+func station_layout(stations: Array) -> Array:
+	var placements: Array=[]
+	for station in stations:
+		placements.append([station.kind,station.cell,station.get("rotation",0),station.get("footprint",[1,1])])
+	return placements
+
+func committed_guide_edit_minute() -> int:
+	var history: Array=game.model.layout_history
+	if history.is_empty():
+		if guide_edit_minute>=0 and game.ghost!=null and station_layout(game.model.s.stations)!=station_layout(game.ghost.s.stations):
+			return guide_edit_minute
+		return -1
+	var edit: Dictionary=history.back()
+	var current_layout=station_layout(game.model.s.stations)
+	if station_layout(edit.after)!=current_layout or station_layout(edit.before)==current_layout:
+		return -1
+	if current_layout==station_layout(game.ghost.s.stations):
+		return -1
+	return int(edit.minute)
+
+func record_ghost_review() -> void:
+	if guide_step!=4 or guided_model!=game.model or game.ghost==null:
+		return
+	if not guide_comparison_ready() or committed_guide_edit_minute()<0:
+		return
+	guide_step=5
+	update_guide()
+
+func update_guide() -> void:
+	var instructions=[
+		"1 / 5   Select a machine\nClick a machine on the floor and read its inspector.",
+		"2 / 5   Keep a baseline\nSelect Fork baseline below so you can compare your change. It is also in the Manage menu.",
+		"3 / 5   Change the floor\nSelect Relocate in the machine inspector, then choose a clear tile. Try moving Assembly closer to Cutting.",
+		"4 / 5   Run both plans\nSelect Run and watch the first enclosure move from Cutting through Assembly.",
+		"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Review for the full comparison." % [game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0],
+		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes."
+	]
+	if guide_text.text!=instructions[guide_step]: guide_text.text=instructions[guide_step]
+	guide_baseline.visible=guide_step==1
+	guide_prediction.visible=guide_step==2
+	guide_replay.visible=guide_step==5
+	guide_card.visible=not visible and game.active_drawer!="orders" and not game.report_panel.visible
+
+func open_campaign() -> void:
+	show_page("campaign","Manufacturing district")
+	var choices=[
+		["Empty site","Plan the first production cell and protect your starting cash."],
+		["Functioning shop","Improve a working line while keeping orders moving."],
+		["Turnaround","Recover work already underway with a tighter cash position."],
+		["The Rush Order","Ren needs kits and Inspection cover for the control module due at minute 190. Can you also ship the guard batch?"]
+	]
+	var map=CampaignMapArt.new()
+	map.name="District"
+	for choice in choices: map.site_names.append(choice[0])
+	map.site_selected.connect(select_campaign_site)
+	menu_box.add_child(map)
+	var picker=HBoxContainer.new()
+	picker.name="Sites"
+	menu_box.add_child(picker)
+	var group=ButtonGroup.new()
+	for index in choices.size():
+		var site=Button.new()
+		site.text="%d. %s" % [index+1,choices[index][0]]
+		site.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		site.toggle_mode=true
+		site.button_group=group
+		site.focus_mode=Control.FOCUS_NONE
+		site.button_pressed=index==campaign_selection
+		site.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		picker.add_child(site)
+		site.pressed.connect(func(): select_campaign_site(index))
+	var title=Label.new()
+	title.name="BriefHeading"
+	title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_color_override("font_color",UiTheme.TANGERINE_DARK)
+	title.add_theme_font_override("font",UiTheme.heading_font())
+	menu_box.add_child(title)
+	var brief=Label.new()
+	brief.name="Brief"
+	brief.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(brief)
+	var difficulty=OptionButton.new()
+	difficulty.name="Difficulty"
+	for difficulty_name in ["Supported","Standard","Hard"]: difficulty.add_item("Difficulty · "+difficulty_name)
+	difficulty.select(game.next_difficulty)
+	difficulty.item_selected.connect(func(index): game.next_difficulty=index)
+	menu_box.add_child(difficulty)
+	var start=add_action("Start campaign",launch_campaign_selection)
+	start.name="Launch"
+	start.theme_type_variation="AccentButton"
+	add_action("Back",open_new_game)
+	ScreenArt.attach(menu_box,"campaign")
+	menu_box.set_meta("campaign_choices",choices)
+	select_campaign_site(campaign_selection)
+
+func select_campaign_site(index: int) -> void:
+	campaign_selection=index
+	menu_box.get_node("District").selected_site=index
+	for site_index in menu_box.get_node("Sites").get_child_count():
+		menu_box.get_node("Sites").get_child(site_index).set_pressed_no_signal(site_index==index)
+	var choices: Array=menu_box.get_meta("campaign_choices")
+	menu_box.get_node("BriefHeading").text=choices[index][0]
+	menu_box.get_node("Brief").text=choices[index][1]
+	if index==3:
+		menu_box.get_node("Brief").text+="\n"+rush_progress_text()
+	else:
+		menu_box.get_node("Brief").text+="\n"+campaign_origin_progress(index)
+	menu_box.get_node("Difficulty").visible=index<3
+	menu_box.get_node("Launch").text="Start "+choices[index][0]+(" campaign" if index<3 else "")
+	message.text=""
+	update_tab_order()
+
+func campaign_origin_progress(origin: int) -> String:
+	var key="origin_%d" % origin
+	if campaign_progress.get_value(key,"completed",false)==true:
+		return "District contract mastered." if campaign_progress.get_value(key,"mastery_finale",0)==2 else "District contract fulfilled."
+	var sector: int=int(campaign_progress.get_value(key,"sector",-1))
+	if sector<0 or sector>=game.Model.SECTORS.size(): return "No completed shifts yet."
+	return "Best sector reached: "+game.Model.SECTORS[sector]+"."
+
+func record_campaign_shift(model) -> void:
+	var key="origin_%d" % model.s.business.origin
+	var previous: int=int(campaign_progress.get_value(key,"sector",-1))
+	var reached: int=model.s.business.sector
+	var was_complete: bool=campaign_progress.get_value(key,"completed",false)==true
+	var completed: bool=was_complete or model.business_goal_met()
+	var changed=reached>previous or completed!=was_complete
+	for chapter in model.s.business.get("chapters",{}).get("best",{}):
+		var milestone="mastery_"+chapter
+		var level: int=model.s.business.chapters.best[chapter]
+		if level>int(campaign_progress.get_value(key,milestone,0)):
+			campaign_progress.set_value(key,milestone,level)
+			changed=true
+	if not changed: return
+	campaign_progress.set_value(key,"sector",maxi(previous,reached))
+	campaign_progress.set_value(key,"completed",completed)
+	if campaign_progress.save(CAMPAIGN_PROGRESS_PATH)!=OK:
+		game.set_status("Campaign record is available for this session. Could not save it.")
+
+func rush_progress_text() -> String:
+	if campaign_progress.get_value("rush_order","mastery",false)==true:
+		return "Mastered · Rush order and guard batch both on time."
+	if campaign_progress.get_value("rush_order","on_time",false)==true:
+		return "Completed · Mastery: ship the rush order and guard batch on time."
+	return "Main goal: ship the rush order on time. Mastery: also ship the guard batch on time."
+
+func record_rush_result(on_time: bool, mastery: bool) -> void:
+	if not on_time: return
+	if campaign_progress.get_value("rush_order","on_time",false)==true and (not mastery or campaign_progress.get_value("rush_order","mastery",false)==true):
+		return
+	campaign_progress.set_value("rush_order","on_time",true)
+	if mastery: campaign_progress.set_value("rush_order","mastery",true)
+	if campaign_progress.save(CAMPAIGN_PROGRESS_PATH)!=OK:
+		game.set_status("Rush Order progress is available for this session. Could not save it.")
+
+func launch_campaign_selection() -> void:
+	if campaign_selection<3:
+		launch(campaign_selection,false)
+		return
+	var scenario=FileAccess.get_file_as_string("res://Training/rush-order.json")
+	var error: String=game.start_workplace_case(scenario)
+	if not error.is_empty(): message.text=error
+
+func launch(origin: int, sandbox: bool) -> void:
+	enter_session()
+	game.launch_business(origin,sandbox)
+
+func enter_session() -> void:
+	session_open=true
+	hide()
+	screen=""
+
+func save_description(data: Dictionary) -> String:
+	var state: Dictionary=data.get("current",{})
+	var workplace: Dictionary=state.get("workplace",{})
+	var business: Dictionary=state.get("business",{})
+	var mode="First Shift"
+	if not workplace.is_empty(): mode=workplace.get("name","Workshop")
+	elif not business.is_empty(): mode="Sandbox" if business.get("sandbox",false) else "Campaign"
+	elif state.get("friday",false): mode="Friday Rush"
+	var detail="%s · Shift %d · Minute %d" % [mode,business.get("shift",1),state.get("minute",0)-business.get("shift_start",0)]
+	var item_name: String=data.get("name","")
+	if not item_name.is_empty(): detail=item_name+" · "+detail
+	if data.has("saved_at"): detail+="\n"+str(data.saved_at).replace("T"," ")
+	if data.get("recovered",false): detail+=" · Backup"
+	return detail
+
+func open_load() -> void:
+	return_screen=PAUSE if session_open else TITLE
+	show_page("load","Load a saved shift")
+	for slot in range(4):
+		var data: Dictionary=game.read_slot(slot)
+		var label: String=game.slot_label(slot,data.get("name",""))
+		if not data.is_empty():
+			var state: Dictionary=data.current
+			var mode="Workshop" if state.has("workplace") else ("Campaign" if state.has("business") else ("Friday Rush" if state.get("friday",false) else "First Shift"))
+			label+="  ·  %s  ·  Shift %d  ·  %dm" % [mode,state.get("business",{}).get("shift",1),state.minute]
+			if data.has("saved_at"): label+="\n"+str(data.saved_at).replace("T"," ")+"  ·  "+str(data.get("build",""))
+			if data.get("recovered",false): label+="  ·  Backup"
+		else:
+			label+="  ·  Empty"
+		add_action(label,func():
+			if session_open: confirm_discard("Load this saved shift?",func(): open_saved(slot))
+			else: open_saved(slot)
+		,data.is_empty())
+	add_action("Back",open_previous)
+
+func open_saved(slot: int) -> void:
+	var previous=game.model
+	game.load_game(slot)
+	if game.model==previous:
+		message.text="This save could not be loaded. The previous session was kept."
+		return
+	enter_session()
+
+func latest_slot() -> int:
+	var latest=-1
+	var modified: int=-1
+	for slot in range(4):
+		var data: Dictionary=game.read_slot(slot)
+		if data.is_empty(): continue
+		var stamp: int=data.modified
+		if stamp>modified:
+			latest=slot
+			modified=stamp
+	return latest
+
+func open_previous() -> void:
+	if return_screen==PAUSE: open_pause()
+	else: open_title()
+
+func confirm_discard(title: String, action: Callable) -> void:
+	var focus=get_viewport().gui_get_focus_owner()
+	var focus_ref=weakref(focus) if focus!=null else null
+	var dialog=ConfirmationDialog.new()
+	dialog.title=title
+	dialog.dialog_text="Progress since the last save may be lost."
+	dialog.confirmed.connect(action)
+	dialog.confirmed.connect(dialog.queue_free)
+	var cancel=func():
+		dialog.queue_free()
+		if focus_ref!=null: restore_focus.call_deferred(focus_ref)
+	dialog.canceled.connect(cancel)
+	dialog.close_requested.connect(cancel)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(460,120))
+
+func open_settings() -> void:
+	return_screen=PAUSE if session_open else TITLE
+	show_page("settings","Settings","Changes are saved on this computer.")
+	add_mode("Display and accessibility","Window mode, text size, grid contrast and motion.",open_display_settings)
+	add_mode("Audio","Music, workshop sounds and alerts.",open_audio_settings)
+	add_mode("Controls and shortcuts","Change the keys used on the floor.",open_controls)
+	add_action(L.f("Language: %s","Español" if TranslationServer.get_locale().begins_with("es") else "English"),func():
+		settings.set_value("accessibility","locale","en" if TranslationServer.get_locale().begins_with("es") else "es")
+		store_settings()
+		open_settings())
+	var locale_note=Label.new()
+	locale_note.name="LocaleNote"
+	locale_note.text=L.t(LOCALE_NOTE)
+	locale_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(locale_note)
+	add_action("Back",open_previous)
+
+func open_display_settings() -> void:
+	show_page("display","Display and accessibility")
+	add_settings_section("Window and performance")
+	add_action(L.f("Display: %s",L.t("Fullscreen" if settings.get_value("display","fullscreen",false) else "Windowed")),func():
+		change_setting("display","fullscreen",not settings.get_value("display","fullscreen",false))
+	)
+	if not OS.has_feature("web"):
+		var preferred: int=window_size_index()
+		var dimensions: Vector2i=WINDOW_SIZES[preferred]
+		var resize=func():
+			settings.set_value("display","window_size",(preferred+1)%WINDOW_SIZES.size())
+			apply_window_size()
+			save_settings()
+			open_display_settings()
+		add_action(L.f("Window size: %d × %d",[dimensions.x,dimensions.y]),resize,settings.get_value("display","fullscreen",false))
+	var cap: int=settings.get_value("display","cap",60)
+	add_action(L.f("Frame limit: %s",L.t("Unlimited") if cap==0 else str(cap)),func():
+		change_setting("display","cap",FRAME_CAPS[(FRAME_CAPS.find(cap)+1)%FRAME_CAPS.size()])
+	)
+	add_action(L.f("VSync: %s",L.t("On" if settings.get_value("display","vsync",true) else "Off")),func():
+		change_setting("display","vsync",not settings.get_value("display","vsync",true))
+	)
+	if session_open:
+		var finish: int=int(game.model.s.get("factory_finish",0))
+		add_action(L.f("Factory finish: %s",L.t(["Warm workshop","Cool workshop","Stone workshop"][finish])),func():
+			game.model.s.factory_finish=(finish+1)%3
+			game.queue_redraw()
+			open_display_settings())
+	add_settings_section("Readability and motion")
+	add_action(L.f("Motion: %s",L.t("Reduced" if game.reduced_motion else "Smooth")),func(): game.toggle_motion(); open_display_settings())
+	add_action(L.f("Grid contrast: %s",L.t("High" if game.strong_grid else "Normal")),func(): game.toggle_grid_contrast(); open_display_settings())
+	var text_size=menu_text_size()
+	var index=MENU_TEXT_SIZES.find(text_size)
+	add_action(L.f("Menu text: %s",L.t(["Standard","Large","Extra large"][index])),func():
+		change_setting("accessibility","menu_text_size",MENU_TEXT_SIZES[(index+1)%MENU_TEXT_SIZES.size()])
+	)
+	add_action(L.f("Floor text: %s",L.t("Larger" if settings.get_value("accessibility","floor_text",false) else "Standard")),func():
+		change_setting("accessibility","floor_text",not settings.get_value("accessibility","floor_text",false))
+	)
+	add_action("Restore display defaults",func():
+		settings.erase_section("display")
+		settings.set_value("display","window_size",2)
+		store_settings()
+		apply_window_size()
+		open_display_settings()
+	)
+	add_action("Back",open_settings)
+
+func add_settings_section(title: String) -> void:
+	var label=Label.new()
+	label.text=L.t(title)
+	label.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+	label.add_theme_font_override("font",UiTheme.heading_font())
+	menu_box.add_child(label)
+
+func open_audio_settings() -> void:
+	show_page("audio","Audio")
+	add_action("Master sound: "+("Muted" if settings.get_value("audio","muted",false) else "On"),func():
+		change_setting("audio","muted",not settings.get_value("audio","muted",false))
+	)
+	add_audio_level("Master","volume",100)
+	for channel in WorkshopAudio.CHANNELS:
+		add_audio_level(channel,channel.to_lower(),WorkshopAudio.CHANNELS[channel])
+	add_action("Back",open_settings)
+
+func add_audio_level(label: String, key: String, default_value: int) -> void:
+	var volume=HSlider.new()
+	volume.min_value=0
+	volume.max_value=100
+	volume.step=5
+	volume.value=settings.get_value("audio",key,default_value)
+	var volume_label=Label.new()
+	volume_label.text="%s volume: %d%%" % [label,volume.value]
+	volume.focus_mode=Control.FOCUS_ALL
+	volume.tooltip_text=label+" volume"
+	menu_box.add_child(volume_label)
+	menu_box.add_child(volume)
+	volume.value_changed.connect(func(value: float):
+		volume_label.text="%s volume: %d%%" % [label,value]
+		settings.set_value("audio",key,value)
+		apply_audio_settings()
+		save_settings()
+	)
+
+func change_setting(section: String,key: String,value) -> void:
+	settings.set_value(section,key,value)
+	store_settings()
+	if section=="display" and key=="fullscreen" and value==false: apply_window_size()
+	if section=="audio": open_audio_settings()
+	else: open_display_settings()
+
+func store_settings() -> void:
+	apply_settings()
+	save_settings()
+
+func save_settings() -> void:
+	if settings.save(SETTINGS_PATH)!=OK: message.text="Could not save settings. Changes apply for this session."
+
+func apply_settings() -> void:
+	var locale: String=str(settings.get_value("accessibility","locale","en"))
+	if not L.select_locale(locale): TranslationServer.set_locale("en")
+	if DisplayServer.get_name()!="headless":
+		var mode=DisplayServer.WINDOW_MODE_FULLSCREEN if settings.get_value("display","fullscreen",false) else DisplayServer.WINDOW_MODE_WINDOWED
+		var vsync=DisplayServer.VSYNC_ENABLED if settings.get_value("display","vsync",true) else DisplayServer.VSYNC_DISABLED
+		if DisplayServer.window_get_mode()!=mode: DisplayServer.window_set_mode(mode)
+		if DisplayServer.window_get_vsync_mode()!=vsync: DisplayServer.window_set_vsync_mode(vsync)
+	Engine.max_fps=int(settings.get_value("display","cap",60))
+	apply_audio_settings()
+	var box_size=menu_text_size()
+	if theme==null: theme=UiTheme.build()
+	theme.default_font_size=box_size
+	var guide_theme=UiTheme.build(box_size)
+	guide_theme.default_font_size=box_size
+	guide_card.theme=guide_theme
+	update_menu_layout()
+	game.apply_floor_text(2 if settings.get_value("accessibility","floor_text",false) else 0)
+
+func window_size_index() -> int:
+	var preferred=settings.get_value("display","window_size",2)
+	if preferred is int and preferred>=0 and preferred<WINDOW_SIZES.size(): return preferred
+	return 2
+
+func apply_window_size() -> void:
+	if OS.has_feature("web") or DisplayServer.get_name()=="headless" or not settings.has_section_key("display","window_size"):
+		return
+	if get_window().mode!=Window.MODE_WINDOWED: return
+	var window=get_window()
+	var available: Rect2i=DisplayServer.screen_get_usable_rect(window.current_screen)
+	var desired: Vector2i=WINDOW_SIZES[window_size_index()]
+	var limit=available.size-Vector2i(48,80)
+	var scale_factor: float=minf(1.0,minf(float(limit.x)/desired.x,float(limit.y)/desired.y))
+	if scale_factor<=0.0: return
+	window.size=Vector2i(Vector2(desired)*scale_factor)
+	window.position=available.position+(available.size-window.size)/2
+
+func apply_audio_settings() -> void:
+	set_audio_level(0,"volume",100,bool(settings.get_value("audio","muted",false)))
+	for channel in WorkshopAudio.CHANNELS:
+		set_audio_level(WorkshopAudio.ensure_bus(channel),channel.to_lower(),WorkshopAudio.CHANNELS[channel])
+
+func set_audio_level(bus: int, key: String, default_value: int, muted: bool=false) -> void:
+	var level=clampf(float(settings.get_value("audio",key,default_value))/100.0,0.0,1.0)
+	AudioServer.set_bus_mute(bus,muted or level==0.0)
+	AudioServer.set_bus_volume_db(bus,linear_to_db(maxf(0.0001,level)))
+
+func open_controls() -> void:
+	show_page("controls","Controls","Tab moves between controls. Arrow keys move the floor cursor or pan the camera. Escape closes the current view.")
+	var gamepad_help=Label.new()
+	gamepad_help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	gamepad_help.text="Controller: D-pad moves, A selects, B goes back, X runs or pauses, Y opens the floor cursor. Shoulders cycle controls. Start opens Pause."
+	menu_box.add_child(gamepad_help)
+	var keys=[KEY_SPACE,KEY_HOME,KEY_F6,KEY_F8,KEY_V,KEY_R,KEY_F,KEY_B,KEY_G,KEY_H,KEY_J,KEY_K,KEY_L,KEY_W,KEY_Q,KEY_E,KEY_M,KEY_DELETE,KEY_BRACKETLEFT,KEY_BRACKETRIGHT,KEY_N,KEY_T,KEY_X]
+	for action in SHORTCUTS:
+		var row=HBoxContainer.new()
+		var label=Label.new()
+		label.text=L.t(SHORTCUT_LABELS.get(action,action.capitalize()))
+		label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var picker=OptionButton.new()
+		for key in keys:
+			picker.add_item(OS.get_keycode_string(key),key)
+			if key==shortcut(action): picker.select(picker.item_count-1)
+		row.add_child(picker)
+		menu_box.add_child(row)
+		picker.item_selected.connect(func(index: int):
+			var key=picker.get_item_id(index)
+			for other in SHORTCUTS:
+				if other!=action and shortcut(other)==key:
+					picker.select(picker.get_item_index(shortcut(action)))
+					message.text="That key is assigned to "+other+"."
+					return
+			settings.set_value("controls",action,key)
+			save_settings()
+			game.refresh()
+		)
+	add_action("Reset shortcuts",func():
+		if settings.has_section("controls"): settings.erase_section("controls")
+		if settings.has_section_key("accessibility","floor_shortcut"): settings.erase_section_key("accessibility","floor_shortcut")
+		save_settings()
+		open_controls()
+	)
+	add_action("Back",open_settings)
+
+func shortcut(action: String) -> int:
+	var fallback: int=SHORTCUTS[action]
+	if action=="floor" and settings.get_value("accessibility","floor_shortcut",KEY_F6)==KEY_F8: fallback=KEY_F8
+	return int(settings.get_value("controls",action,fallback))
+
+## The key an input event stands for: its physical position, or the keycode when only that is set.
+static func event_key(event: InputEventKey) -> int:
+	return int(event.physical_keycode) if event.physical_keycode!=KEY_NONE else int(event.keycode)
+
+func floor_shortcut() -> int:
+	return shortcut("floor")
+
+func menu_text_size() -> int:
+	var box_size: int=int(settings.get_value("accessibility","menu_text_size",MENU_TEXT_SIZES[0]))
+	return box_size if box_size in MENU_TEXT_SIZES else MENU_TEXT_SIZES[0]
+
+func open_credits() -> void:
+	show_page("credits","Credits","Work in Motion\nBuilt with Godot Engine. See the accompanying licence and third-party notices.")
+	add_action("Back",open_title)
+
+
+
+
+
+
+
+
+
+
+
+
+
+

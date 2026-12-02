@@ -1,0 +1,38 @@
+# v1 release checklist
+
+A box is ticked only when execution evidence exists. Nothing is ticked yet. A source run does not authorise a release; the owner decides publishing.
+
+## 1. Source gates (integrator)
+- [ ] `python -m harness trace` clean
+- [ ] One full `python -m harness verify` on the integrated sweep branch; every failed log read
+- [ ] Baseline status recorded; sweep items stay `open` until verified
+- [ ] Requirement ledger reconciled with `harness/scope-reconciliation.json`
+
+## 2. Artifacts
+- [ ] One versioned Windows candidate with matching Web and source packages
+- [ ] Packages hold the launch guide, workshop materials, support guide, known limitations, third-party notices and Godot licence files
+- [ ] Source digest and commands recorded in the ledger
+- [ ] No saves, credentials, personal factory data or provider billing in any package
+
+## 3. Human checks (not yet done by a person)
+- [ ] Exact Windows ZIP on a clean system with real controls (PX-096)
+- [ ] Web export parity (PX-097)
+- [ ] Maximum-site FPS and responsiveness (PX-099)
+- [ ] Fresh player's first 90 seconds, timed (PX-002); player explains a Ghost comparison (PX-006)
+- [ ] Owner visual review of art, motion and equipment tiers
+- [ ] Screen reader, native Spanish review, touch, physical controller
+- [ ] Visible window sizes 640×360 and 800×600
+
+## 4. Owner decisions
+- [ ] Utility-loss scope (MF-027)
+- [ ] Empty-workshop catalogue benefit (strategy finding)
+- [ ] AUD-05 cancel behaviour
+- [ ] Accept the open-requirement list as v1 scope or defer to v2
+- [ ] Confirm the exclusions of 2026-11-19 are unchanged
+- [ ] Publishing approval
+
+## 5. Documents
+- [ ] RELEASE_NOTES_BUILDS10-17.md and KNOWN_LIMITATIONS.md read by the owner
+- [ ] THIRD_PARTY_NOTICES.md covers every shipped font, art and audio source
+- [ ] LAUNCH_GUIDE.md and SUPPORT_GUIDE.md match the shipped version label
+- [ ] V2 not started until v1 is verified and frozen

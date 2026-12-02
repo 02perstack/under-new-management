@@ -1,0 +1,272 @@
+extends SceneTree
+## Regressions for the eight faults in the 1 December 2026 interface review (commit 01287ea).
+## Each check drives the real screen: menus, dialogs, panels and captions at 1440 x 900.
+
+const Investigation=preload("res://game/ui/investigation.gd")
+const ScenarioRosterEditor=preload("res://game/planner/scenario_roster_editor.gd")
+const StatusVocabulary=preload("res://game/ui/status_vocabulary.gd")
+const Experiment=preload("res://game/sim/experiment.gd")
+const SCREEN=Rect2(0,0,1440,900)
+
+var failures: Array[String]=[]
+var checks: int=0
+
+func _initialize() -> void: call_deferred("run")
+
+func check(condition: bool, message: String) -> void:
+	checks+=1
+	if not condition:
+		failures.append(message)
+		printerr("CHECK FAILED: "+message)
+
+func settle(frames: int=4) -> void:
+	for frame in frames: await process_frame
+
+func run() -> void:
+	root.size=Vector2i(1440,900)
+	root.gui_embed_subwindows=true
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.shell.enter_session()
+	await session_loss(game)
+	await dialogs(game)
+	await tutorial(game)
+	await plan(game)
+	await status(game)
+	await captions(game)
+	await crew(game)
+	await ghost(game)
+	if failures.is_empty():
+		print("PASS: interface fault regressions, %d checks." % checks)
+		quit(0)
+	else:
+		print("FAIL: %d of %d interface fault checks failed." % [failures.size(),checks])
+		quit(1)
+
+func button(parent: Node, text: String) -> Button:
+	for node in parent.find_children("*","Button",true,false):
+		if node.text==text: return node
+	return null
+
+func question(game) -> ConfirmationDialog:
+	for node in game.shell.get_children():
+		if node is ConfirmationDialog and not node.is_queued_for_deletion(): return node
+	return null
+
+func session_loss(game) -> void:
+	for label in ["Open empty site","Take over functioning shop","Take on turnaround","Open practice sandbox"]:
+		game.launch_business(1)
+		for minute in 30: game.model.tick()
+		var before: Dictionary=game.model.s.duplicate(true)
+		button(game.business_panel,label).pressed.emit()
+		await settle()
+		check(game.model.s==before,"%s keeps the session until confirmed" % label)
+		var dialog=question(game)
+		check(dialog!=null and dialog.visible,"%s asks first" % label)
+		if dialog==null: continue
+		dialog.canceled.emit()
+		await settle()
+		check(game.model.s==before and question(game)==null,"%s can be cancelled" % label)
+	button(game.business_panel,"Open empty site").pressed.emit()
+	await settle()
+	question(game).confirmed.emit()
+	await settle()
+	check(game.model.s.business.origin==0 and game.model.s.minute==0,"confirming opens the new site")
+	game.launch_business(1)
+	for minute in 30: game.model.tick()
+	game.handle_game_menu(2)
+	await settle()
+	check(game.model.s.minute==30 and question(game)!=null,"Menu > Restart asks first")
+	question(game).confirmed.emit()
+	await settle()
+	check(game.model.s.minute==0,"confirming restarts the shift")
+	game.handle_game_menu(2)
+	await settle()
+	check(question(game)==null,"nothing is asked when there is nothing to lose")
+
+func fits(dialog: AcceptDialog, label: String) -> void:
+	var ok: Rect2=Rect2(Vector2(dialog.position)+dialog.get_ok_button().global_position,dialog.get_ok_button().size)
+	check(SCREEN.encloses(ok),"%s: the main button is on screen: %s" % [label,ok])
+	check(SCREEN.encloses(Rect2(Vector2(dialog.position),Vector2(dialog.size))),"%s stays on screen" % label)
+
+func shown_dialog(title: String) -> AcceptDialog:
+	for node in root.find_children("*","AcceptDialog",true,false):
+		if node.visible and node.title==title: return node
+	return null
+
+func dialogs(game) -> void:
+	game.launch_business(1)
+	ScenarioRosterEditor.open_live(game,game.crew_toggle,0)
+	await settle()
+	var roster=shown_dialog("Weekly roster")
+	check(roster!=null,"the roster opens")
+	fits(roster,"Weekly roster")
+	roster.canceled.emit()
+	await settle()
+	game.open_site_setup()
+	await settle()
+	for pair in [["Belts & handoffs","Belts and handoffs"],["Check clearance","Walkway clearance"],["Machines","Machine editor"],["Weekly roster","Weekly roster"]]:
+		var opener: Button=null
+		for node in root.find_children("*","Button",true,false):
+			if node.text==pair[0] and node.is_visible_in_tree() and node.get_window().title=="Sandbox site setup": opener=node
+		check(opener!=null,"the designer offers "+pair[0])
+		if opener==null: continue
+		opener.pressed.emit()
+		await settle(6)
+		var dialog=shown_dialog(pair[1])
+		check(dialog!=null,pair[1]+" opens")
+		if dialog==null: continue
+		fits(dialog,pair[1])
+		dialog.hide()
+		dialog.queue_free()
+		await settle()
+	var setup=shown_dialog("Sandbox site setup")
+	if setup!=null:
+		setup.hide()
+		setup.queue_free()
+	await settle()
+
+func finish(model) -> int:
+	while not model.shift_ended(): model.tick()
+	return model.on_time()
+
+func tutorial(game) -> void:
+	game.shell.start_guide()
+	await settle()
+	check(finish(game.model.copy_model())==2,"an untouched First Shift keeps two promises")
+	for cell in [Vector2i(4,3),Vector2i(4,2),Vector2i(5,4),Vector2i(6,2),Vector2i(3,3)]:
+		var plan_entry=game.model.copy_model()
+		check(plan_entry.place(1,cell,1).begins_with("Layout updated"),"Assembly can move to %s" % cell)
+		check(finish(plan_entry)==8,"moving Assembly closer to Cutting at %s keeps all eight" % cell)
+	game.selected_station=1
+	await settle()
+	check(game.shell.guide_step==1 and game.shell.guide_baseline.is_visible_in_tree(),"step 2 offers Fork baseline on the card")
+	game.shell.guide_baseline.pressed.emit()
+	await settle()
+	check(game.ghost!=null and game.shell.guide_step==2 and not game.shell.guide_baseline.visible,"the card's button takes the baseline")
+	game.shell.stop_guide()
+
+func plan(game) -> void:
+	game.launch_business(1)
+	var rows: Array[String]=game.inventory_surface.likely_lines()
+	var actual=game.model.copy_model()
+	finish(actual)
+	for job in actual.s.jobs:
+		var line: String=rows.filter(func(text): return text.begins_with("  Job %d:" % (int(job.id)+1)))[0]
+		if job.finished<0: check(line.contains("not delivered"),"an unfinished order is forecast as unfinished: "+line)
+		elif job.finished>job.due: check(line.contains("minute %d, %d min late" % [job.finished,job.finished-job.due]),"a late order is forecast late: "+line)
+		else: check(line.contains("minute %d, on time" % job.finished),"an on-time order is forecast on time: "+line)
+	var before: Dictionary=game.model.s.duplicate(true)
+	game.inventory_surface.open_rules()
+	await settle()
+	check(game.report_text.text.contains("Earliest possible times.") and game.report_text.text.contains("LIKELY RESULT"),"the page labels the ideal plan and the likely result")
+	check(not game.report_text.text.contains("finishes at minute 28 on time"),"the ideal plan no longer promises on-time delivery")
+	check(game.model.s==before,"forecasting changes nothing")
+	game.report_panel.hide()
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/rush-order.json"))
+	check(game.inventory_surface.likely_lines()[1].contains("Not shown in scenarios"),"a scenario's scheduled events stay hidden")
+
+func status(game) -> void:
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/rush-order.json"))
+	await settle()
+	check(Investigation.risk(game.model,game.model.s.jobs[0])=="Waiting for materials","a rush order with no kits is not On track")
+	check(game.rush_promise_button.text.contains("Waiting for materials"),"the pinned promise says so: "+game.rush_promise_button.text)
+	check(not StatusVocabulary.motion_rows(game.model)[0].text.contains("On track"),"the machine board agrees")
+
+func captions(game) -> void:
+	var hud=game.hud
+	for mode in ["report","business","build","drawer"]:
+		game.launch_business(1)
+		await settle()
+		match mode:
+			"report": game.show_report()
+			"business": game.open_business()
+			"build": game.set_build_mode(true)
+			"drawer":
+				game.selected_station=0
+				game.set_floor_drawer("machine",false)
+		game.refresh()
+		await settle(6)
+		hud.sync_caption(Time.get_ticks_msec()+600000)
+		OS.delay_msec(200)
+		for cue in ["late","delivery","ui"]: game.workshop_audio.play_cue(cue)
+		await settle(3)
+		var blocked: Array=hud.caption_obstacles()
+		check(hud.visible_captions().size()==3,"%s: all three captions show" % mode)
+		for row in hud.visible_captions():
+			check(SCREEN.encloses(row.rect),"%s: the %s caption is on screen: %s" % [mode,row.cue,row.rect])
+			check(not blocked.any(func(rect): return rect.intersects(row.rect)),"%s: the %s caption covers no open control: %s" % [mode,row.cue,row.rect])
+		game.report_panel.hide()
+		game.business_panel.hide()
+		game.set_build_mode(false)
+		game.set_floor_drawer("",false)
+	hud.sync_caption(Time.get_ticks_msec()+600000)
+
+func crew(game) -> void:
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/mature-workshop.json"))
+	game.refresh()
+	await settle(6)
+	var hud=game.hud
+	var bar: Rect2=hud.crew_box.get_global_rect()
+	check(not bar.intersects(hud.minimap.get_global_rect()) and SCREEN.encloses(bar),"the crew bar stays clear of the mini-map and on screen: %s" % bar)
+	var shown: Array=hud.avatars.filter(func(avatar): return avatar.visible)
+	check(shown.size()==50 and hud.crew_next.visible,"fifty portraits with scroll arrows")
+	var reached: Dictionary={}
+	for step in 20:
+		for avatar in shown:
+			if hud.crew_scroll.get_global_rect().grow(1).encloses(avatar.get_global_rect()): reached[avatar]=true
+		hud.crew_next.pressed.emit()
+		await settle(2)
+	check(reached.size()==50,"every portrait can be brought into view with the arrow: %d of 50" % reached.size())
+	check(hud.crew_next.disabled,"the arrow stops at the last portrait")
+	hud.crew_back.pressed.emit()
+	await settle(2)
+	check(not hud.crew_next.disabled,"the bar scrolls back")
+	var last=shown.back()
+	last.grab_focus()
+	await settle(3)
+	check(hud.crew_scroll.get_global_rect().grow(2).encloses(last.get_global_rect()),"keyboard focus brings a portrait into view")
+
+func ghost(game) -> void:
+	game.open_experiment()
+	await settle(4)
+	if game.experiment_panel.visible:
+		check(SCREEN.encloses(game.experiment_panel.get_global_rect()),"the Ghost experiment panel fits: %s" % game.experiment_panel.get_global_rect())
+	else: check(false,"the Ghost experiment opens")
+	game.experiment_panel.hide()
+	game.fork_baseline()
+	var page=game.ghost_evidence
+	var live: Dictionary=game.model.s.duplicate(true)
+	page.vary("rush_orders")
+	var waited: int=0
+	while shown_dialog("Running sensitivity tests")==null and game.experiment_running and waited<600:
+		await process_frame
+		waited+=1
+	var dialog=shown_dialog("Running sensitivity tests")
+	check(dialog!=null and dialog.dialog_text.contains("test 1 of 4"),"a long study shows its progress")
+	if dialog!=null: dialog.canceled.emit()
+	await settle(4)
+	check(not game.experiment_running and page.sweep.cancelled and shown_dialog("Running sensitivity tests")==null,"the study can be cancelled")
+	check(game.model.s==live,"a cancelled study leaves the live plan unchanged")
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/rush-order.json"))
+	game.fork_baseline()
+	page.vary("rush_orders")
+	while game.experiment_running: await process_frame
+	var direct: Dictionary=Experiment.threshold_sweep(game.model,game.ghost,"rush_orders",page.SWEEP_VALUES.rush_orders,page.horizon())
+	check(page.sweep.trials==direct.trials and page.sweep.reversals==direct.reversals,"running in steps gives the same result as running at once")
+	# Slow machine: every study runs in steps. One study ending and the next starting in the same frame must
+	# never leave two progress dialogs holding the screen.
+	page.study_quiet_ms=0
+	page.study_slice_usec=0
+	page.check_survival_in_steps()
+	while game.experiment_running: await process_frame
+	var open: Array=root.find_children("*","AcceptDialog",true,false).filter(func(node): return node.visible and node.title=="Running sensitivity tests")
+	check(open.is_empty(),"a finished study leaves no progress dialog on screen")
+	page.vary("supplier_delay")
+	await process_frame
+	open=root.find_children("*","AcceptDialog",true,false).filter(func(node): return node.visible and node.title=="Running sensitivity tests")
+	check(open.size()==1,"the next study shows exactly one progress dialog: %d" % open.size())
+	while game.experiment_running: await process_frame
+	page.study_quiet_ms=400
+	page.study_slice_usec=12000

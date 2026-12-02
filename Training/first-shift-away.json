@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Your First Shift Away",
+  "guided_case": "first_shift_away",
+  "cash": 6600,
+  "wip_cap": 5,
+  "stock": [16, 0, 0],
+  "site": {"width": 12, "height": 10, "receiving": [0, 5], "dispatch": [10, 7]},
+  "stations": [
+    {"name": "Cutting cell", "kind": 0, "x": 2, "y": 2},
+    {"name": "Assembly bench", "kind": 1, "x": 5, "y": 3, "outages": [[72, 92]]},
+    {"name": "Inspection desk", "kind": 2, "x": 7, "y": 5}
+  ],
+  "orders": [
+    {"name": "Service retrofit", "material": 1, "units": 3, "due": 106, "price": 1620, "setup": 2},
+    {"name": "Field enclosure", "material": 0, "units": 2, "due": 96, "price": 880, "setup": 2},
+    {"name": "Mounting bracket", "material": 0, "units": 2, "due": 138, "price": 780},
+    {"name": "Precision housing", "material": 0, "units": 3, "due": 165, "price": 1320, "setup": 2},
+    {"name": "Control module", "material": 1, "units": 3, "due": 195, "price": 1440},
+    {"name": "Guard batch", "material": 0, "units": 2, "due": 216, "price": 800}
+  ]
+}

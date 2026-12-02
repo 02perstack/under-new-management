@@ -1,0 +1,367 @@
+extends RefCounted
+
+## Build and placement mode: machine build/move/dismantle, the catalogue and site placement tools,
+## blueprint templates and layout history steps.
+## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
+
+const SitePlacement = preload("res://game/sim/site_placement.gd")
+const L = preload("res://game/ui/localization.gd")
+
+var main
+var selecting_region: bool=false
+var region_start: Vector2i=Vector2i(-1,-1)
+var paste_source: Dictionary={}
+var paste_turns: int=0
+
+
+func _init(host) -> void:
+	main=host
+
+
+func choose_machine_hint() -> String:
+	return L.f("Choose a machine. Press %s for keyboard placement.",OS.get_keycode_string(main.shell.floor_shortcut()))
+
+
+func set_build_mode(enabled: bool) -> void:
+	if main.keyboard_floor: main.floor_camera.set_keyboard_floor(false)
+	main.build_mode=enabled
+	cancel_tool()
+	if enabled:
+		main.running=false
+		main.walking=false
+	main.mode_button.text=L.t("Live floor" if enabled else "Build")
+	main.mode_button.tooltip_text=L.t("Return to the live factory floor" if enabled else "Open the Build controls")
+	main.build_hint.visible=enabled
+	main.build_hint.text=choose_machine_hint()
+	main.mission.visible=not enabled
+	for tool in main.build_tools: tool.visible=enabled
+	if not enabled and main.build_catalogue!=null: main.build_catalogue.hide()
+	main.refresh()
+
+
+func begin_build(kind: int) -> void:
+	main.running=false
+	main.walking=false
+	main.build_kind=kind
+	main.moving=false
+	main.placement_rotation=0
+	update_placement()
+	main.refresh()
+
+
+func dismantle_selected() -> void:
+	main.running=false
+	cancel_tool()
+	if main.selected_item>=0 and main.selected_station<0:
+		var item_result: String=SitePlacement.dismantle(main.model,main.selected_item)
+		if SitePlacement.succeeded(main.model): main.selected_item=-1
+		main.set_status(item_result)
+		main.refresh()
+		return
+	var result: String=main.model.dismantle_station(main.selected_station)
+	if result.begins_with("Dismantled"): main.selected_station=-1
+	main.set_status(result)
+	main.refresh()
+
+
+func begin_move() -> void:
+	if main.selected_station<0:
+		main.set_status("Select a station on the factory floor first.")
+		return
+	main.running=false
+	main.walking=false
+	main.build_kind=-1
+	main.moving=true
+	main.placement_rotation=main.model.s.stations[main.selected_station].get("rotation",0)
+	update_placement()
+	main.refresh()
+
+
+func cancel_tool() -> void:
+	selecting_region=false
+	region_start=Vector2i(-1,-1)
+	paste_source={}
+	paste_turns=0
+	main.build_kind=-1
+	main.moving=false
+	main.build_footprint=Vector2i.ONE
+	main.pending_template=[]
+	main.site_build_id=""
+	main.site_moving=-1
+	main.pending_paste={}
+	main.placement_preview={}
+	main.placement_findings=[]
+	if main.build_mode: main.build_hint.text=choose_machine_hint()
+	main.queue_redraw()
+
+
+func update_placement() -> void:
+	if selecting_region:
+		update_region_hint()
+		main.queue_redraw()
+		return
+	if not main.pending_paste.is_empty():
+		update_paste_preview()
+		return
+	if site_tool_active():
+		update_site_placement()
+		return
+	if not main.moving and main.build_kind<0: return
+	var kind: int=main.model.s.stations[main.selected_station].kind if main.moving else main.build_kind
+	main.placement_error=main.model.place(kind,main.hover,main.selected_station if main.moving else -1,main.placement_rotation,true,Vector2i.ONE if main.moving else main.build_footprint)
+	if main.placement_error.is_empty(): main.placement_error=SitePlacement.machine_blocker(main.model,main.hover,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1)
+	main.placement_preview={}
+	main.placement_findings=[]
+	if main.model.floor_has(main.hover):
+		var price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
+		main.placement_preview=SitePlacement.machine_preview(main.model,kind,main.hover,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1,price)
+		main.placement_findings=SitePlacement.overlay_findings(main.model,main.placement_preview)
+	var rotate_key: String=OS.get_keycode_string(main.shell.shortcut("rotate"))
+	var select_hint: String=L.t("Enter places") if main.keyboard_floor else L.f("Click to place or press %s for floor cursor",OS.get_keycode_string(main.shell.floor_shortcut()))
+	var message: String=L.f("%s · %s rotates · Ctrl+Z undoes",[select_hint,rotate_key]) if main.placement_error.is_empty() else L.f("%s  [%s rotates]",[L.dynamic(main.placement_error),rotate_key])
+	if not main.placement_preview.is_empty(): message+="  ·  "+SitePlacement.preview_text(main.placement_preview)
+	if main.build_mode: main.build_hint.text=message
+	main.set_status(message)
+	main.queue_redraw()
+
+
+func layout_history_step(forward: bool) -> void:
+	main.set_status(SitePlacement.redo(main.model) if forward else SitePlacement.undo(main.model))
+	main.selected_station=-1
+	cancel_tool()
+	main.refresh()
+
+
+func open_build_catalogue(start_tab: String="") -> void:
+	if main.keyboard_floor: main.floor_camera.set_keyboard_floor(false,false)
+	if not main.build_mode: set_build_mode(true)
+	main.build_catalogue.open(start_tab)
+
+
+## Starts floor placement for a catalogue template row from planner_equipment_templates.all_process().
+func begin_catalogue_build(spec: Array) -> void:
+	if not main.build_mode: set_build_mode(true)
+	begin_build(int(spec[1]))
+	main.build_footprint=Vector2i(clampi(int(spec[2]),1,6),clampi(int(spec[3]),1,6))
+	main.pending_template=spec.duplicate()
+	update_placement()
+	main.build_hint.text=L.f("Placing %s (%d × %d tiles). Click a tile or press %s for the floor cursor; R rotates.",[spec[0],main.build_footprint.x,main.build_footprint.y,OS.get_keycode_string(main.shell.floor_shortcut())])
+	main.set_status(main.build_hint.text)
+
+
+func site_tool_active() -> bool:
+	return not main.site_build_id.is_empty() or main.site_moving>=0
+
+
+func site_tool_id() -> String:
+	if main.site_moving>=0:
+		var index: int=SitePlacement.find(main.model.s,main.site_moving)
+		return str(main.model.s.site_items[index].id) if index>=0 else ""
+	return main.site_build_id
+
+
+## Starts floor placement for a non-machine catalogue item (storage, handling, packing, room or site item).
+func begin_site_build(id: String) -> void:
+	if not main.build_mode: set_build_mode(true)
+	cancel_tool()
+	main.running=false
+	main.walking=false
+	main.site_build_id=id
+	main.site_size=SitePlacement.default_size(id)
+	main.placement_rotation=0
+	main.selected_item=-1
+	main.selected_station=-1
+	update_placement()
+	var dims: Vector2i=SitePlacement.footprint(id,0,main.site_size)
+	main.build_hint.text=L.f(SitePlacement.TEXT.placing,[L.row_text(SitePlacement.row(id),"name"),dims.x,dims.y,
+		L.money(SitePlacement.price(id,dims)),OS.get_keycode_string(main.shell.floor_shortcut())])
+	main.set_status(main.build_hint.text)
+
+
+func update_site_placement() -> void:
+	var id: String=site_tool_id()
+	if id.is_empty():
+		cancel_tool()
+		return
+	main.placement_error=SitePlacement.check(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving)
+	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
+	var cost: int=SitePlacement.MOVE_COST if main.site_moving>=0 else SitePlacement.price(id,dims)
+	if main.placement_error.is_empty() and main.model.s.cash<cost: main.placement_error=L.t("Insufficient cash for this change.")
+	var name: String="%s · %s" % [L.row_text(SitePlacement.row(id),"name"),L.money(cost)]
+	var message: String=L.f(SitePlacement.TEXT.ready,name) if main.placement_error.is_empty() else L.f(SitePlacement.TEXT.blocked,L.t(main.placement_error))
+	if main.build_mode: main.build_hint.text=message
+	main.set_status(message)
+	main.queue_redraw()
+
+
+func place_site_item(cell: Vector2i) -> void:
+	var message: String
+	if main.site_moving>=0: message=SitePlacement.move(main.model,main.site_moving,cell,main.placement_rotation)
+	else: message=SitePlacement.place(main.model,main.site_build_id,cell,main.placement_rotation,main.site_size)
+	if SitePlacement.succeeded(main.model):
+		main.workshop_audio.play_cue("placement")
+		cancel_tool()
+	main.set_status(message)
+	main.refresh()
+
+
+func resize_site_tool(step: Vector2i) -> void:
+	if main.site_build_id.is_empty() or not SitePlacement.resizable(main.site_build_id): return
+	main.site_size=Vector2i(clampi(main.site_size.x+step.x,1,SitePlacement.MAX_AREA),clampi(main.site_size.y+step.y,1,SitePlacement.MAX_AREA))
+	update_placement()
+
+
+func select_site_item(uid: int) -> void:
+	var index: int=SitePlacement.find(main.model.s,uid)
+	if index<0: return
+	var item: Dictionary=main.model.s.site_items[index]
+	main.selected_item=uid
+	main.set_status(L.f(SitePlacement.TEXT.selected,[SitePlacement.shown_label(item),
+		L.money(SitePlacement.refund(item)),L.money(SitePlacement.MOVE_COST)]))
+	main.refresh()
+	main.queue_redraw()
+
+
+func begin_site_move() -> void:
+	var index: int=SitePlacement.find(main.model.s,main.selected_item)
+	if index<0: return
+	var item: Dictionary=main.model.s.site_items[index]
+	var uid: int=main.selected_item
+	cancel_tool()
+	main.site_moving=uid
+	main.site_size=Vector2i(int(item.size[0]),int(item.size[1]))
+	main.placement_rotation=int(item.rotation)
+	update_placement()
+	main.set_status(L.f(SitePlacement.TEXT.moving,SitePlacement.shown_label(item)))
+
+
+func apply_catalogue_template(spec: Array) -> void:
+	var station: Dictionary=main.model.s.stations.back()
+	station.merge({"name":str(spec[0]),"process_minutes":int(spec[4]),"max_workpiece":{"kg":int(spec[5]),"cm":int(spec[6])},
+		"output_buffer":clampi(int(spec[7]),0,8)},true)
+	if not main.model.layout_history.is_empty() and main.model.layout_history.back().removed<0:
+		main.model.layout_history.back().after=main.model.s.stations.duplicate(true)
+
+
+# ---------------------------------------------------------------- Build 12 copy, paste and starter cells (HF-23, PX-032)
+
+const LayoutTools=preload("res://game/planner/layout_tools.gd")
+
+## Ctrl+C: the selected machine becomes a one-machine partial blueprint on the clipboard.
+func copy_selected() -> String:
+	if main.selected_station<0: return main.set_status_text(L.t("Select a machine to copy."))
+	main.clipboard=LayoutTools.copy_station(main.model,main.selected_station)
+	return main.set_status_text(L.f("Copied %s. Ctrl+V pastes it at a floor tile.",main.clipboard.name))
+
+## Ctrl+V or a starter cell: the next floor click (or Enter) places this blueprint with its corner there.
+func begin_paste(blueprint: Dictionary) -> String:
+	if blueprint.is_empty() or not LayoutTools.valid_blueprint(blueprint): return main.set_status_text(L.t("Copy a machine or choose a starter cell first."))
+	cancel_tool()
+	main.running=false
+	if not main.build_mode: set_build_mode(true)
+	main.walking=false
+	paste_source=blueprint.duplicate(true)
+	main.pending_paste=blueprint.duplicate(true)
+	update_paste_preview()
+	return main.status.text
+
+func paste_at(cell: Vector2i) -> String:
+	var blueprint: Dictionary=main.pending_paste
+	var error: String=LayoutTools.paste_at(main.model,blueprint,cell)
+	if not error.is_empty(): return main.set_status_text(L.dynamic(error))
+	cancel_tool()
+	main.workshop_audio.play_cue("placement")
+	main.refresh()
+	return main.set_status_text(L.f("Placed %s. Ctrl+Z undoes the whole paste.",blueprint.name))
+
+func begin_starter(id: String) -> String:
+	return begin_paste(LayoutTools.starter_cell(id))
+
+
+## Two floor corners select a reusable partial layout; selecting never edits simulation state.
+func begin_region_capture() -> void:
+	if not main.build_mode: set_build_mode(true)
+	cancel_tool()
+	main.running=false
+	main.walking=false
+	selecting_region=true
+	update_region_hint()
+	main.queue_redraw()
+
+func region_area() -> Rect2i:
+	if region_start.x<0: return Rect2i(main.hover,Vector2i.ONE)
+	var low=Vector2i(mini(region_start.x,main.hover.x),mini(region_start.y,main.hover.y))
+	return Rect2i(low,Vector2i(absi(main.hover.x-region_start.x)+1,absi(main.hover.y-region_start.y)+1))
+
+func update_region_hint() -> void:
+	var text=L.t("Select the first corner. Click a tile or use the floor cursor and Enter; Escape cancels.")
+	if region_start.x>=0:
+		var area=region_area()
+		text=L.f("Rectangle %d × %d tiles. Select the opposite corner; Escape cancels.",[area.size.x,area.size.y])
+	main.build_hint.text=text
+	main.set_status(text)
+
+func select_region_corner(cell: Vector2i) -> void:
+	main.hover=cell
+	if region_start.x<0:
+		region_start=cell
+		update_region_hint()
+		main.queue_redraw()
+		return
+	var area=region_area()
+	cancel_tool()
+	if main.keyboard_floor: main.floor_camera.set_keyboard_floor(false,false)
+	main.blueprint_panel.receive_region(area)
+
+func rotate_paste() -> void:
+	if int(paste_source.get("version",1))!=2: return
+	var next_turns=(paste_turns+1)%4
+	var rotated=LayoutTools.Partial.rotate(paste_source,next_turns)
+	if rotated.is_empty():
+		main.set_status(L.t("This rotation would put a linked service point outside the selection. Select a larger rectangle."))
+		return
+	paste_turns=next_turns
+	main.pending_paste=rotated
+	update_paste_preview()
+
+func update_paste_preview() -> void:
+	var blueprint: Dictionary=main.pending_paste
+	if blueprint.is_empty(): return
+	var staged=main.model.copy_model()
+	main.placement_error=LayoutTools.paste_at(staged,blueprint,main.hover)
+	main.placement_preview={"cost":LayoutTools.paste_cost(main.model,blueprint),"machines":blueprint.stations.size(),"links":blueprint.get("links",[]).size(),"zones":blueprint.get("zones",[]).size()}
+	var detail=L.f("%d machines · %d links · %d zones · %s",[main.placement_preview.machines,main.placement_preview.links,main.placement_preview.zones,L.money(main.placement_preview.cost)])
+	var hint=L.f("Placing %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,detail])
+	if int(blueprint.get("version",1))!=2: hint=L.f("Placing %s for %s. Click a floor tile for its corner; Escape cancels.",[blueprint.name,L.money(main.placement_preview.cost)])
+	if not main.placement_error.is_empty(): hint+="  "+L.dynamic(main.placement_error)
+	main.build_hint.text=hint
+	main.set_status(hint)
+	main.queue_redraw()
+
+func draw_area(area: Rect2i, color: Color) -> void:
+	var corner=Vector2(area.position)-Vector2(0.5,0.5)
+	var points=PackedVector2Array([main.iso(corner),main.iso(corner+Vector2(area.size.x,0)),main.iso(corner+Vector2(area.size)),main.iso(corner+Vector2(0,area.size.y)),main.iso(corner)])
+	main.draw_polyline(points,color,2.0,true)
+
+func draw_blueprint_overlay() -> void:
+	if selecting_region and main.model.floor_has(main.hover):
+		draw_area(region_area(),Color("f7c979"))
+		return
+	if main.pending_paste.is_empty(): return
+	var blueprint: Dictionary=main.pending_paste
+	var color=Color("69d4bd") if main.placement_error.is_empty() else Color("f28b82")
+	if blueprint.has("size"): draw_area(Rect2i(main.hover,Vector2i(int(blueprint.size[0]),int(blueprint.size[1]))),color)
+	for station in blueprint.stations:
+		var positioned=station.duplicate(true)
+		positioned.cell=[main.hover.x+int(station.cell[0]),main.hover.y+int(station.cell[1])]
+		for cell in main.model.station_cells(positioned): main.diamond(main.iso(Vector2(cell)),Color(color,0.28),color)
+	for link in blueprint.get("links",[]):
+		var points=PackedVector2Array()
+		for cell in link.get("route",[link.from,link.to]): points.append(main.iso(Vector2(main.hover)+Vector2(float(cell[0]),float(cell[1]))))
+		if points.size()>1: main.draw_polyline(points,color,3.0,true)
+
+	for kind in blueprint.get("zones",{}):
+		for tile in blueprint.zones[kind]:
+			var cell=main.hover+Vector2i(int(tile[0]),int(tile[1]))
+			draw_area(Rect2i(cell,Vector2i.ONE),color)

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "Night Shift Fabrication",
+  "cash": 25000,
+  "wip_cap": 3,
+  "run_minutes": 7500,
+  "stock": [6, 0, 0],
+  "receiving": {"dock_capacity": 8, "unload_minutes": 5, "shipments": [
+    {"kind": 0, "units": 2, "expected_units": 3, "arrival": 7202, "supplier": "Harbour Metals"}
+  ]},
+  "site": {"width": 12, "height": 10, "tile_cm": 150, "receiving": [0, 5], "dispatch": [10, 5]},
+  "input_sources": {"workers": "assumption", "orders": "assumption", "site": "assumption"},
+  "workers": [
+    {"name": "Mara", "skills": [0], "x": 1, "y": 5, "hourly_wage": 36, "weekly_availability": [[480, 492]]},
+    {"name": "Jules", "skills": [0], "x": 2, "y": 6, "hourly_wage": 36, "weekly_availability": [[500, 700]]},
+    {"name": "Ren", "skills": [1, 2], "x": 8, "y": 6, "hourly_wage": 42, "weekly_availability": [[1430, 1530]], "weekly_breaks": [[1441, 1450]]},
+    {"name": "Sam", "skills": [0, 2], "x": 5, "y": 6, "hourly_wage": 36, "weekly_availability": [[7680, 7770]]}
+  ],
+  "stations": [
+    {"name": "Frame cutter", "kind": 0, "x": 2, "y": 3},
+    {"name": "Welding bench", "kind": 1, "x": 5, "y": 3},
+    {"name": "Final inspection", "kind": 2, "x": 8, "y": 3}
+  ],
+  "orders": [
+    {"name": "Pump frame", "material": 0, "units": 6, "due": 1060, "price": 2400,
+     "route": [0, 1, 2], "operation_minutes": [38, 17, 10], "workpiece": {"kg": 160, "cm": 190}}
+  ],
+  "timeline": [
+    {"kind": "rush_order", "minute": 7205,
+     "order": {"name": "Weekend brackets", "material": 0, "units": 2, "due": 7330, "price": 900,
+       "route": [0, 2], "operation_minutes": [7, 5], "workpiece": {"kg": 12, "cm": 42}}}
+  ]
+}

@@ -1,0 +1,344 @@
+extends RefCounted
+const PlannerZones=preload("res://game/sim/planner_zones.gd")
+const Vehicles=preload("res://game/sim/vehicles.gd")
+
+## Traffic is observed on a clone using the site's configured aisle entry limit.
+static func analyze(model, minutes: int) -> Dictionary:
+	var sample=model.copy_model()
+	var result={
+		"minutes":0,"unladen_steps":0,"material_steps":0,"tiles":{},
+		"shared_tiles":0,"overlap_tiles":0,"crossings":0,"mixed_crossings":0,"peak":0,
+		"belt_batch_minutes":0,"terminal_worker_minutes":0,"terminal_overlap_tiles":0,"blocked_aisle_tiles":0,
+		"station_block_minutes":0,"belt_buffer_minutes":0,"delivered":0,"on_time":0,
+		"aisle_capacity":sample.s.get("site",{}).get("aisle_capacity",0),"aisle_wait_minutes":0,
+	}
+	var initial_completed: int=sample.s.completed
+	var initial_on_time: int=sample.on_time()
+	var layout=belt_tiles(sample)
+	var zones=PlannerZones.tiles(sample.s.get("site",{}))
+	for cell in layout:
+		if layout[cell]=="interior" and zones.get(cell)=="aisle":
+			result.blocked_aisle_tiles+=1
+			tile_counts(result.tiles,cell).aisle_blocked=true
+	var transfers=physical_transfers(sample)
+	while result.minutes<minutes and not sample.shift_ended():
+		var previous: Array[Vector2i]=[]
+		var carrying: Array[bool]=[]
+		for worker in sample.s.workers:
+			previous.append(sample.cell_vec(worker.cell))
+			carrying.append(worker.task=="Carrying")
+		sample.tick()
+		result.minutes+=1
+		var occupants: Dictionary={}
+		var walked: Dictionary={}
+		for index in previous.size():
+			var worker: Dictionary=sample.s.workers[index]
+			if sample.worker_incident_active(worker): continue
+			var cell: Vector2i=sample.cell_vec(worker.cell)
+			occupants[cell]=int(occupants.get(cell,0))+1
+			var counts=tile_counts(result.tiles,cell)
+			if worker.has("aisle_wait_tile"):
+				var target: Vector2i=sample.cell_vec(worker.aisle_wait_tile)
+				tile_counts(result.tiles,target).aisle_wait_minutes+=1
+				result.aisle_wait_minutes+=1
+			counts.peak=maxi(counts.peak,occupants[cell])
+			result.peak=maxi(result.peak,counts.peak)
+			if cell==previous[index]: continue
+			measure_crossing(walked,previous[index],cell,carrying[index],result)
+			if carrying[index]:
+				counts.material+=1
+				result.material_steps+=1
+			else:
+				counts.unladen+=1
+				result.unladen_steps+=1
+		for cell in occupants:
+			if occupants[cell]>1: result.tiles[cell].overlap+=1
+		for index in sample.s.stations.size():
+			if sample.s.stations[index].has("blocked_job"):
+				var point: Vector2i=sample.service_cell(index)
+				tile_counts(result.tiles,point).station_block_minutes+=1
+				result.station_block_minutes+=1
+		var active=physical_transfers(sample)
+		measure_belts(sample,transfers,active,occupants,result)
+		transfers=active
+	for counts in result.tiles.values():
+		if counts.unladen>0 and counts.material>0: result.shared_tiles+=1
+		if counts.overlap>0: result.overlap_tiles+=1
+		if counts.terminal_worker_minutes>0: result.terminal_overlap_tiles+=1
+	result.delivered=sample.s.completed-initial_completed
+	result.on_time=sample.on_time()-initial_on_time
+	return result
+
+static func measure_crossing(walked: Dictionary, from: Vector2i, to: Vector2i, carrying: bool, result: Dictionary) -> void:
+	var lane=1 if carrying else 0
+	var opposite=Vector4i(to.x,to.y,from.x,from.y)
+	var reverse: Array=walked.get(opposite,[0,0])
+	var crossings: int=reverse[0]+reverse[1]
+	if crossings>0:
+		var mixed: int=reverse[1-lane]
+		for point in [from,to]:
+			var counts=tile_counts(result.tiles,point)
+			counts.crossings+=crossings
+			counts.mixed_crossings+=mixed
+		result.crossings+=crossings
+		result.mixed_crossings+=mixed
+	var edge=Vector4i(from.x,from.y,to.x,to.y)
+	if not walked.has(edge): walked[edge]=[0,0]
+	walked[edge][lane]+=1
+
+static func belt_tiles(model) -> Dictionary:
+	var tiles: Dictionary={}
+	for link in model.s.get("links",[]):
+		var route: Array=link.get("route",[])
+		for index in route.size():
+			var cell: Vector2i=model.cell_vec(route[index])
+			tiles[cell]="terminal" if index==0 or index==route.size()-1 else "interior"
+	return tiles
+
+static func physical_transfers(model) -> Dictionary:
+	var transfers: Dictionary={}
+	var links: Array=model.s.get("links",[])
+	if links.is_empty(): return transfers
+	for job in model.s.jobs:
+		if job.status!="Automated transfer": continue
+		var link: Dictionary=links[job.transfer_link]
+		if link.get("route",[]).is_empty(): continue
+		transfers[job.id]={"link":link,"remaining":job.transfer_remaining}
+	return transfers
+
+static func measure_belts(model, previous: Dictionary, active: Dictionary, occupants: Dictionary, result: Dictionary) -> void:
+	var terminals: Dictionary={}
+	for id in active:
+		var transfer: Dictionary=active[id]
+		var route: Array=transfer.link.route
+		var progress=clampf(1.0-float(transfer.remaining)/float(transfer.link.minutes),0,1)
+		var index=roundi(progress*(route.size()-1))
+		var cell: Vector2i=model.cell_vec(route[index])
+		tile_counts(result.tiles,cell).belt_batch_minutes+=1
+		result.belt_batch_minutes+=1
+		if transfer.remaining<=0 and not model.link_outage_active(transfer.link) and model.belt_buffer_full(transfer.link):
+			tile_counts(result.tiles,cell).belt_buffer_minutes+=1
+			result.belt_buffer_minutes+=1
+		if index==0 or index==route.size()-1: terminals[cell]=true
+	for id in previous:
+		if id not in active:
+			var destination: Vector2i=model.cell_vec(previous[id].link.to)
+			terminals[destination]=true
+	for cell in terminals:
+		var people: int=occupants.get(cell,0)
+		if people==0: continue
+		tile_counts(result.tiles,cell).terminal_worker_minutes+=people
+		result.terminal_worker_minutes+=people
+
+static func tile_counts(tiles: Dictionary, cell: Vector2i) -> Dictionary:
+	if not tiles.has(cell):
+		tiles[cell]={
+			"unladen":0,"material":0,"peak":0,"overlap":0,"crossings":0,"mixed_crossings":0,
+			"belt_batch_minutes":0,"terminal_worker_minutes":0,"aisle_blocked":false,
+			"station_block_minutes":0,"belt_buffer_minutes":0,"aisle_wait_minutes":0,
+		}
+	return tiles[cell]
+
+static func hotspots(study: Dictionary) -> Array[Vector2i]:
+	var points: Array[Vector2i]=[]
+	for cell in study.tiles:
+		var counts: Dictionary=study.tiles[cell]
+		if counts.aisle_blocked or counts.overlap>0 or counts.crossings>0 or counts.terminal_worker_minutes>0 \
+			or counts.station_block_minutes>0 or counts.belt_buffer_minutes>0 or counts.aisle_wait_minutes>0:
+			points.append(cell)
+	points.sort_custom(func(a,b):
+		var ac: Dictionary=study.tiles[a]
+		var bc: Dictionary=study.tiles[b]
+		var a_delay: int=ac.station_block_minutes+ac.belt_buffer_minutes+ac.aisle_wait_minutes
+		var b_delay: int=bc.station_block_minutes+bc.belt_buffer_minutes+bc.aisle_wait_minutes
+		if a_delay!=b_delay: return a_delay>b_delay
+		if ac.aisle_blocked!=bc.aisle_blocked: return ac.aisle_blocked
+		if ac.terminal_worker_minutes!=bc.terminal_worker_minutes: return ac.terminal_worker_minutes>bc.terminal_worker_minutes
+		if ac.crossings!=bc.crossings: return ac.crossings>bc.crossings
+		if ac.overlap!=bc.overlap: return ac.overlap>bc.overlap
+		return a.y<b.y if a.y!=b.y else a.x<b.x
+	)
+	return points
+
+
+# ---------------------------------------------------------------- Build 12 logistics diagnosis (12B)
+
+const HANDOFF_DONE="Automated handoff completed"
+
+static func trace_minute(line: String) -> int:
+	return int(line.get_slice("m",0))
+
+## PX-037: one belt or automated link watched for `minutes` on a clone: queue (batches waiting at its
+## start while it is full), throughput (handoffs completed), peak in transit, contention (minutes a
+## finished batch could not leave because the destination buffer was full, and people standing on its
+## end tiles) and the orders it moved. `recorded_handoffs` recounts completions from the orders' own
+## trace events so the diagnosis can be checked against what the simulation recorded.
+static func link_diagnosis(model, link_index: int, minutes: int) -> Dictionary:
+	var sample=model.copy_model()
+	var links: Array=sample.s.get("links",[])
+	var result: Dictionary={"link":link_index,"minutes":0,"queue_minutes":0,"peak_queue":0,"throughput":0,"peak_in_transit":0,
+		"blocked_minutes":0,"terminal_people_minutes":0,"orders":[],"recorded_handoffs":0,"from":[],"to":[]}
+	if link_index<0 or link_index>=links.size(): return result
+	var link: Dictionary=links[link_index]
+	result.from=link.from.duplicate()
+	result.to=link.to.duplicate()
+	var start_minute: int=int(sample.s.minute)
+	var ends: Array=[sample.cell_vec(link.route.front()),sample.cell_vec(link.route.back())] if not link.get("route",[]).is_empty() else [sample.cell_vec(link.from),sample.cell_vec(link.to)]
+	var moved: Dictionary={}
+	while result.minutes<minutes and not sample.shift_ended():
+		var on_link: Dictionary={}
+		for job in sample.s.jobs:
+			if job.status=="Automated transfer" and int(job.transfer_link)==link_index: on_link[int(job.id)]=true
+		sample.tick()
+		result.minutes+=1
+		var in_transit: int=0
+		var queue: int=0
+		for job in sample.s.jobs:
+			if job.status=="Automated transfer" and int(job.transfer_link)==link_index:
+				in_transit+=1
+				moved[int(job.id)]=true
+				if int(job.transfer_remaining)<=0 and sample.belt_buffer_full(link): result.blocked_minutes+=1
+			elif job.status=="Waiting" and job.cell==link.from: queue+=1
+			if on_link.has(int(job.id)) and not (job.status=="Automated transfer" and int(job.get("transfer_link",-1))==link_index):
+				result.throughput+=1
+		result.peak_in_transit=maxi(result.peak_in_transit,in_transit)
+		result.queue_minutes+=queue
+		result.peak_queue=maxi(result.peak_queue,queue)
+		for worker in sample.s.workers:
+			if sample.cell_vec(worker.cell) in ends: result.terminal_people_minutes+=1
+	for job in sample.s.jobs:
+		if not moved.has(int(job.id)): continue
+		result.orders.append(int(job.id))
+		for line in job.get("trace",[]):
+			if str(line).contains(HANDOFF_DONE) and trace_minute(str(line))>start_minute: result.recorded_handoffs+=1
+	return result
+
+
+## PX-037: an aisle or crossing tile group from analyze(): people steps through it (throughput),
+## minutes people waited to enter (queue), crossings and mixed crossings (contention) and the peak.
+static func aisle_diagnosis(study: Dictionary, cells: Array) -> Dictionary:
+	var result: Dictionary={"cells":cells,"throughput":0,"queue_minutes":0,"crossings":0,"mixed_crossings":0,"peak":0,"material_steps":0}
+	for cell in cells:
+		if not study.tiles.has(cell): continue
+		var counts: Dictionary=study.tiles[cell]
+		result.throughput+=int(counts.unladen)+int(counts.material)
+		result.material_steps+=int(counts.material)
+		result.queue_minutes+=int(counts.aisle_wait_minutes)
+		result.crossings+=int(counts.crossings)
+		result.mixed_crossings+=int(counts.mixed_crossings)
+		result.peak=maxi(result.peak,int(counts.peak))
+	return result
+
+
+## PX-038 / AUD-06: two layouts run against the same orders for `minutes`. Waiting splits into aisle
+## entry, station output and belt buffer minutes; `crossings` lists the tiles whose waiting or crossing
+## counts differ between the layouts, worst first, so the result names the crossings that matter.
+static func compare_layouts(first, second, minutes: int) -> Dictionary:
+	var orders=func(model): return model.s.jobs.map(func(job): return [int(job.id),int(job.get("due",0)),int(job.get("units",1))])
+	var a: Dictionary=analyze(first,minutes)
+	var b: Dictionary=analyze(second,minutes)
+	var summary=func(study: Dictionary) -> Dictionary:
+		return {"aisle_wait_minutes":study.aisle_wait_minutes,"station_block_minutes":study.station_block_minutes,
+			"belt_buffer_minutes":study.belt_buffer_minutes,"waiting":study.aisle_wait_minutes+study.station_block_minutes+study.belt_buffer_minutes,
+			"crossings":study.crossings,"mixed_crossings":study.mixed_crossings,"delivered":study.delivered,"on_time":study.on_time,
+			"labour_steps":study.unladen_steps+study.material_steps,"transfer_minutes":study.belt_batch_minutes}
+	var changed: Array=[]
+	var cells: Dictionary={}
+	for cell in a.tiles: cells[cell]=true
+	for cell in b.tiles: cells[cell]=true
+	for cell in cells:
+		var ac: Dictionary=a.tiles.get(cell,tile_counts({},cell))
+		var bc: Dictionary=b.tiles.get(cell,tile_counts({},cell))
+		var delta: int=absi(int(ac.aisle_wait_minutes)-int(bc.aisle_wait_minutes))+absi(int(ac.crossings)-int(bc.crossings))
+		if delta>0: changed.append({"cell":cell,"delta":delta,"first":{"aisle_wait_minutes":ac.aisle_wait_minutes,"crossings":ac.crossings},"second":{"aisle_wait_minutes":bc.aisle_wait_minutes,"crossings":bc.crossings}})
+	changed.sort_custom(func(x,y): return x.delta>y.delta if x.delta!=y.delta else (x.cell.y<y.cell.y if x.cell.y!=y.cell.y else x.cell.x<y.cell.x))
+	return {"same_orders":orders.call(first)==orders.call(second),"minutes":mini(a.minutes,b.minutes),
+		"first":summary.call(a),"second":summary.call(b),"crossings":changed}
+
+
+# ---------------------------------------------------------------- Build 17A traffic exposure (MF-023)
+
+## ACC-270 (MF-023): people and powered vehicles watched together on a clone, before anything has
+## happened on the real floor. A pedestrian within one tile of a powered unit (other than its own
+## driver) is one exposure minute; a parked unit with nobody on it is not counted. A tile both crossed
+## is a crossing. Warnings name the congested
+## crossings, worst first, and say when a machine blocks the sight line (a blind crossing).
+static func vehicle_exposure(model, minutes: int) -> Dictionary:
+	var sample=model.copy_model()
+	var result: Dictionary={"minutes":0,"pedestrian_steps":0,"vehicle_steps":0,"exposure_minutes":0,"tiles":{},
+		"delivered":0,"on_time":0,"pallets_handled":0,"completed":0}
+	var initial_completed: int=int(sample.s.completed)
+	var initial_on_time: int=sample.on_time()
+	var handled=func(state) -> int:
+		var total: int=0
+		for truck in state.get("fleet",{}).get("trucks",[]): total+=int(truck.handled)
+		return total
+	var initial_handled: int=handled.call(sample.s)
+	var units: Array=sample.s.get("fleet",{}).get("units",[])
+	var powered: Array=units.map(func(unit): return Vehicles.powered(Vehicles.row(unit.type)))
+	while result.minutes<minutes and not sample.shift_ended():
+		var people: Array=sample.s.workers.map(func(worker): return sample.cell_vec(worker.cell))
+		var fleet_cells: Array=units.map(func(unit): return sample.cell_vec(unit.cell))
+		sample.tick()
+		result.minutes+=1
+		var vehicles: Array[Vector2i]=[]
+		for index in units.size():
+			if not powered[index]: continue
+			var cell: Vector2i=sample.cell_vec(units[index].cell)
+			if cell==fleet_cells[index] and int(units[index].get("operator",-1))<0: continue   # parked and unattended
+			vehicles.append(cell)
+			if cell!=fleet_cells[index]:
+				result.vehicle_steps+=1
+				exposure_counts(result.tiles,cell).vehicle+=1
+		var drivers: Dictionary={}
+		for unit in units: drivers[int(unit.get("operator",-1))]=true
+		for index in sample.s.workers.size():
+			var worker: Dictionary=sample.s.workers[index]
+			if drivers.has(index) or worker.task==Vehicles.DUTY or sample.worker_incident_active(worker): continue
+			var cell: Vector2i=sample.cell_vec(worker.cell)
+			if cell!=people[index]:
+				result.pedestrian_steps+=1
+				exposure_counts(result.tiles,cell).pedestrian+=1
+			for vehicle in vehicles:
+				if absi(vehicle.x-cell.x)<=1 and absi(vehicle.y-cell.y)<=1:
+					result.exposure_minutes+=1
+					exposure_counts(result.tiles,cell).near+=1
+					break
+	result.completed=int(sample.s.completed)-initial_completed
+	result.delivered=result.completed
+	result.on_time=sample.on_time()-initial_on_time
+	result.pallets_handled=handled.call(sample.s)-initial_handled
+	result.crossing_tiles=result.tiles.keys().filter(func(cell): return result.tiles[cell].pedestrian>0 and result.tiles[cell].vehicle>0).size()
+	return result
+
+static func exposure_counts(tiles: Dictionary, cell: Vector2i) -> Dictionary:
+	if not tiles.has(cell): tiles[cell]={"pedestrian":0,"vehicle":0,"near":0}
+	return tiles[cell]
+
+## Named warnings for tiles both people and powered vehicles cross, worst first.
+static func crossing_warnings(model, study: Dictionary) -> Array:
+	var marked: Array=model.s.get("fleet",{}).get("crossings",[])
+	var rows: Array=[]
+	for cell in study.tiles:
+		var counts: Dictionary=study.tiles[cell]
+		if counts.pedestrian<=0 or counts.vehicle<=0: continue
+		var blind: bool=false
+		for step in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			if model.floor_has(cell+step) and model.blocked(cell+step): blind=true
+		var text: String="Congested crossing at column %d, row %d: %d pedestrian and %d vehicle passes, %d close approaches." % [cell.x+1,cell.y+1,counts.pedestrian,counts.vehicle,counts.near]
+		if blind: text+=" Blind crossing: a machine blocks the sight line."
+		if [cell.x,cell.y] in marked: text+=" Marked crossing."
+		rows.append({"cell":cell,"score":mini(counts.pedestrian,counts.vehicle)+counts.near,"blind":blind,"text":text})
+	rows.sort_custom(func(a,b): return a.score>b.score if a.score!=b.score else (a.cell.y<b.cell.y if a.cell.y!=b.cell.y else a.cell.x<b.cell.x))
+	return rows
+
+## Two layouts or traffic plans against the same orders: exposure, travel and service side by side.
+static func compare_vehicle_exposure(first, second, minutes: int) -> Dictionary:
+	var orders=func(model): return model.s.jobs.map(func(job): return [int(job.id),int(job.get("due",0)),int(job.get("units",1))])
+	var summary=func(study: Dictionary) -> Dictionary:
+		return {"exposure_minutes":study.exposure_minutes,"crossing_tiles":study.crossing_tiles,"pedestrian_steps":study.pedestrian_steps,
+			"vehicle_steps":study.vehicle_steps,"travel":study.pedestrian_steps+study.vehicle_steps,"completed":study.completed,
+			"on_time":study.on_time,"pallets_handled":study.pallets_handled}
+	var a: Dictionary=vehicle_exposure(first,minutes)
+	var b: Dictionary=vehicle_exposure(second,minutes)
+	return {"same_orders":orders.call(first)==orders.call(second),"minutes":mini(a.minutes,b.minutes),"first":summary.call(a),"second":summary.call(b)}

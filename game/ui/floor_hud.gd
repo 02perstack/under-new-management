@@ -1,0 +1,1101 @@
+extends Node
+## Floor HUD in the approved Workplace layout: top bar (brand, time and shift, cash, on-time, run and
+## speed, main tools), a second row of floor reports, overlay chips, a left floor-tool rail, wall and
+## camera controls, a compact crew avatar bar with department rings and status markers, a selected
+## worker inspector and a mini-map. Existing main.gd controls are re-homed here, never removed.
+
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
+const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const L=preload("res://game/ui/localization.gd")
+const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
+## and a kind word carry the meaning, so it never depends on colour; urgent cues hold longest.
+const CAPTION_MARKS={"urgent":["(!!)","URGENT"],"warning":["(!)","WARNING"],"success":["(+)","DONE"],"info":["(i)","NOTE"],"interface":["(>)","INTERFACE"]}
+const CAPTION_SECONDS={"urgent":4.0,"warning":3.5,"success":2.5,"info":2.5,"interface":1.2}
+const CAPTION_FILL={"urgent":UiTheme.WARN_TINT,"warning":UiTheme.BUTTER_TINT,"success":UiTheme.LEAF_TINT,"info":UiTheme.TEAL_TINT,"interface":UiTheme.CREAM}
+## Build 16B (PX-087): simultaneous captions stack, one row per cue (a repeat restarts its row), the most urgent
+## nearest the status line. CAPTION_SLOTS covers every captioned cue in workshop_audio.gd, so each caption shows
+## at the moment its cue plays; should more kinds ever be added, a routine caption beyond the slots waits
+## (never dropped) and then holds for its full time, while urgent and warning captions still show at once.
+const CAPTION_RANK={"urgent":0,"warning":1,"success":2,"info":3,"interface":4}
+const CAPTION_SLOTS=8
+const CAPTION_GAP=6.0
+const CREW_RIGHT=1206.0
+const MANAGE_HELP="Shift plan, products, fork a Ghost baseline and other tools."
+## Camera buttons: node name and accessible name (ACC-030 routes the names through L).
+const CAMERA=[["RotateLeft","Rotate camera left (Q)"],["RotateRight","Rotate camera right (E)"],["ZoomOut","Zoom out"],["ZoomIn","Zoom in"]]
+const WORKER_ACTIONS=["Talk","Crew file","Close"]
+const SKIN=["f2c9a0","c8a07e","f0d2b4","c99273","a9785a"]
+const RAIL=[
+	["Select","Inspect machines, orders and people (Escape clears tools)"],
+	["Build","Open the build catalogue"],
+	["Walls","Cycle walls Up, Cutaway and Down (W)"],
+	["Routes","Toggle the Flow overlay with crew routes (V)"],
+	["Zones","Show storage, hand-off and aisle zones (Logistics overlay)"],
+	["Undo","Undo the last layout change (Ctrl+Z)"],
+	["Redo","Redo the layout change (Ctrl+Y)"],
+	["Walk","Walk the floor as the owner (F)"],
+	["Cursor","Keyboard floor cursor: arrows move, Enter inspects"]
+]
+
+class Avatar extends Button:
+	var initial: String=""
+	var ring: Color=Color.WHITE
+	var skin: Color=Color("f0d2b4")
+	var state: String="working"
+	var chosen: bool=false
+
+	func _draw() -> void:
+		var centre: Vector2=size*0.5
+		var radius: float=minf(size.x,size.y)*0.5-4
+		if chosen: draw_circle(centre,radius+4,UiTheme.TANGERINE)
+		draw_circle(centre,radius,skin)
+		draw_arc(centre,radius-1.5,0,TAU,32,ring,4.0,true)
+		draw_arc(centre,radius+0.5,0,TAU,32,UiTheme.INK,1.5,true)
+		var font: Font=UiTheme.heading_font()
+		var font_size: int=int(radius*0.95)
+		var text_size: Vector2=font.get_string_size(initial,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size)
+		draw_string(font,centre+Vector2(-text_size.x*0.5,font_size*0.36),initial,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,UiTheme.INK)
+		UiTheme.draw_state(self,centre+Vector2(radius*0.72,radius*0.72),maxf(5.0,radius*0.3),state)
+
+class MiniMap extends Button:
+	var hud
+	## The floor tiles sit on their own layer, redrawn only when the site, view or size changes; stations, crew
+	## and the view box are drawn above them on every update, in the same order as before.
+	var tiles: Control
+	var marks: Control
+	var tiles_key: int=0
+
+	func layer(drawing: Callable) -> Control:
+		var item=Control.new()
+		item.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		item.focus_mode=Control.FOCUS_NONE
+		item.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		item.draw.connect(func(): drawing.call(item))
+		add_child(item,false,Node.INTERNAL_MODE_BACK)
+		return item
+
+	## Called on every HUD update instead of redrawing the whole map.
+	func refresh() -> void:
+		if hud==null: return
+		if tiles==null:
+			tiles=layer(draw_tiles)
+			marks=layer(draw_marks)
+		var game=hud.host
+		# The floor sets these when it draws, which can come after this update; set them now so a new site is
+		# measured with its own size.
+		game.wall_view.set_site(game.model.site_width(),game.model.site_height())
+		var key: int=hash([size,game.wall_view.view_size(),game.wall_view.turn,game.model.site_width(),game.model.site_height(),game.model.s.get("site",{}).get("mask",[])])
+		if key!=tiles_key:
+			tiles_key=key
+			tiles.queue_redraw()
+		marks.queue_redraw()
+
+	func frame() -> Array:
+		var view: Vector2i=hud.host.wall_view.view_size()
+		var inner=Rect2(Vector2(8,8),size-Vector2(16,16))
+		var scale_factor: float=minf(inner.size.x/float(view.x+view.y),inner.size.y/(float(view.x+view.y)*0.5))
+		var offset: Vector2=inner.position+Vector2(view.y*scale_factor+(inner.size.x-(view.x+view.y)*scale_factor)*0.5,(inner.size.y-(view.x+view.y)*scale_factor*0.5)*0.5)
+		return [scale_factor,offset]
+
+	func draw_tiles(canvas: Control) -> void:
+		var game=hud.host
+		var placed: Array=frame()
+		var scale_factor: float=placed[0]
+		var offset: Vector2=placed[1]
+		for y in game.model.site_height():
+			for x in game.model.site_width():
+				if not game.model.floor_has(Vector2i(x,y)): continue
+				var p=point(Vector2(x,y),scale_factor,offset)
+				canvas.draw_colored_polygon(PackedVector2Array([p+Vector2(0,-0.25)*scale_factor,p+Vector2(0.5,0)*scale_factor,p+Vector2(0,0.25)*scale_factor,p+Vector2(-0.5,0)*scale_factor]),UiTheme.CARD.darkened(0.04*float((x+y)%2)))
+
+	func draw_marks(canvas: Control) -> void:
+		var game=hud.host
+		var placed: Array=frame()
+		var scale_factor: float=placed[0]
+		var offset: Vector2=placed[1]
+		for station in game.model.s.stations:
+			var p=point(Vector2(station.cell[0],station.cell[1]),scale_factor,offset)
+			var colour: Color=Color(str(Catalogue.stage(int(station.kind)).get("colour","#e8743b")))
+			canvas.draw_rect(Rect2(p-Vector2(3,3),Vector2(6,6)),colour)
+			canvas.draw_rect(Rect2(p-Vector2(3,3),Vector2(6,6)),UiTheme.INK,false,1.0)
+		for index in game.model.s.workers.size():
+			var worker: Dictionary=game.model.s.workers[index]
+			if worker.has("departed"): continue
+			var p=point(Vector2(game.model.cell_vec(worker.cell)),scale_factor,offset)
+			canvas.draw_circle(p,2.5 if index!=game.selected_worker else 4.0,UiTheme.TEAL_DARK if index!=game.selected_worker else UiTheme.TANGERINE)
+		var centre_cell: Vector2=Vector2(game.from_screen(Vector2(720,470)))
+		var c=point(centre_cell,scale_factor,offset)
+		canvas.draw_rect(Rect2(c-Vector2(14,9),Vector2(28,18)),UiTheme.INK,false,2.0)
+
+	func point(cell: Vector2, scale_factor: float, offset: Vector2) -> Vector2:
+		var view: Vector2=hud.host.wall_view.to_view(cell)
+		return offset+Vector2(view.x-view.y,(view.x+view.y)*0.5)*scale_factor
+
+	func cell_at(local: Vector2) -> Vector2i:
+		var game=hud.host
+		var view: Vector2i=game.wall_view.view_size()
+		var inner=Rect2(Vector2(8,8),size-Vector2(16,16))
+		var scale_factor: float=minf(inner.size.x/float(view.x+view.y),inner.size.y/(float(view.x+view.y)*0.5))
+		var offset: Vector2=inner.position+Vector2(view.y*scale_factor+(inner.size.x-(view.x+view.y)*scale_factor)*0.5,(inner.size.y-(view.x+view.y)*scale_factor*0.5)*0.5)
+		var p: Vector2=(local-offset)/scale_factor
+		var turned=Vector2((p.x+2.0*p.y)*0.5,(2.0*p.y-p.x)*0.5)
+		var cell: Vector2=game.wall_view.from_view(turned)
+		return Vector2i(roundi(cell.x),roundi(cell.y))
+
+	func _gui_input(event) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+			var cell: Vector2i=cell_at(event.position)
+			hud.host.centre_floor(cell,Vector2(720,470))
+			accept_event()
+
+var host
+var root: Control
+var brand_chip: PanelContainer
+var clock_caption: Label
+var clock_value: Label
+var cash_value: Label
+var ontime_caption: Label
+var ontime_value: Label
+var chips: Array[PanelContainer]=[]
+var top_backdrop: Panel
+var rail: Array[Button]=[]
+var overlay_box: PanelContainer
+var overlay_chips: Array[Button]=[]
+var walls_box: PanelContainer
+var walls_caption: Label
+var wall_buttons: Array[Button]=[]
+var camera_box: PanelContainer
+var camera_buttons: Array[Button]=[]
+var crew_box: PanelContainer
+var crew_row: HBoxContainer
+var crew_scroll: ScrollContainer
+var crew_back: Button
+var crew_next: Button
+var avatars: Array[Avatar]=[]
+var worker_card: PanelContainer
+var worker_name: Label
+var worker_role: Label
+var worker_energy: Label
+var worker_energy_bar: ProgressBar
+var worker_mood: Label
+var worker_mood_bar: ProgressBar
+var worker_now: Label
+var worker_notice: Label
+var worker_notice_box: PanelContainer
+var worker_buttons: Array[Button]=[]
+var minimap: MiniMap
+var status_box: Panel
+var notices_box: Panel
+var catalogue_button: Button
+var caption_box: Control  ## AlertCaption: the stack of caption rows
+var caption_label: Label  ## the newest caption's text
+var caption_rows: Array=[]  ## {"cue","kind","ms","until","shown","panel","label"}; shown=-1 while waiting
+var arrange_pending: bool=false
+var caption_slot: Dictionary={"anchor":Vector2.ZERO,"width":680.0,"strip":Rect2(912,160,218,44)}
+var caption_area: Rect2=Rect2(740,600,680,14)  ## left, bottom edge, width and font size of the stack
+var caption_cue: String=""
+var caption_kind: String=""
+var caption_until_ms: int=0
+var captions_shown: Array=[]  ## {"cue","text","kind","ms","until"}: what the HUD showed and when
+var compact: bool=false
+var text_extra: int=0
+var focus_signature: String=""
+
+
+func setup(game) -> void:
+	host=game
+	name="FloorHud"
+	root=game.ui
+	game.add_child(self)
+	brand_chip=make_chip("ChipPanel")
+	host.floor_brand.reparent(brand_chip)
+	host.floor_brand.text="Work in Motion"
+	host.floor_brand.add_theme_font_override("font",UiTheme.heading_font())
+	host.floor_brand.add_theme_color_override("font_color",UiTheme.TANGERINE_DARK)
+	var clock=make_value_chip("ChipPanel")
+	clock_caption=clock[0]; clock_value=clock[1]
+	var cash=make_value_chip("CashChipPanel")
+	cash[0].text="CASH"
+	cash[0].add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+	cash_value=cash[1]
+	var ontime=make_value_chip("ChipPanel")
+	ontime_caption=ontime[0]; ontime_value=ontime[1]
+	host.play_button.theme_type_variation="AccentButton"
+	host.floor_tools.text=L.t("Manage")
+	host.floor_tools.tooltip_text=L.t(MANAGE_HELP)
+	host.overlay_picker.hide()
+	host.metrics.hide()
+	host.floor_caption.hide()
+	for control in [host.top_panel,host.status_panel]: control.hide()
+	build_overlay_chips()
+	build_walls()
+	build_camera()
+	build_crew_bar()
+	build_map_and_status()
+
+## Overlay chips that switch the floor view.
+func build_overlay_chips() -> void:
+	overlay_box=PanelContainer.new()
+	overlay_box.name="MapOverlays"
+	overlay_box.theme_type_variation="ChipPanel"
+	root.add_child(overlay_box)
+	var overlay_row=HBoxContainer.new()
+	overlay_row.add_theme_constant_override("separation",4)
+	overlay_box.add_child(overlay_row)
+	for index in host.FLOOR_VIEWS.size():
+		var chip=Button.new()
+		chip.text=host.FLOOR_VIEWS[index]
+		chip.focus_mode=Control.FOCUS_ALL
+		chip.toggle_mode=true
+		chip.pressed.connect(func(): host.set_floor_view(index))
+		overlay_row.add_child(chip)
+		overlay_chips.append(chip)
+	for entry in RAIL:
+		var button=Button.new()
+		button.name="Rail"+entry[0]
+		button.set_meta("tool",entry[0])
+		button.theme_type_variation="RailButton"
+		button.focus_mode=Control.FOCUS_ALL
+		# Icon above the label; the RailButton face reserves the top margin for it.
+		var glyph=TextureRect.new()
+		glyph.texture=rail_icon(entry[0])
+		glyph.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		glyph.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		glyph.offset_left=-11
+		glyph.offset_right=11
+		glyph.offset_top=6
+		glyph.offset_bottom=28
+		button.add_child(glyph)
+		button.pressed.connect(rail_pressed.bind(entry[0]))
+		root.add_child(button)
+		rail.append(button)
+
+## Wall mode buttons.
+func build_walls() -> void:
+	walls_box=PanelContainer.new()
+	walls_box.name="WallDisplay"
+	walls_box.theme_type_variation="ChipPanel"
+	root.add_child(walls_box)
+	var walls_stack=VBoxContainer.new()
+	walls_stack.add_theme_constant_override("separation",2)
+	walls_box.add_child(walls_stack)
+	walls_caption=Label.new()
+	walls_caption.theme_type_variation="CaptionLabel"
+	walls_stack.add_child(walls_caption)
+	var wall_row=HBoxContainer.new()
+	wall_row.add_theme_constant_override("separation",4)
+	walls_stack.add_child(wall_row)
+	var group=ButtonGroup.new()
+	for index in host.wall_view.MODE_NAMES.size():
+		var choice=Button.new()
+		choice.name="Walls"+host.wall_view.MODE_NAMES[index]
+		choice.text=host.wall_view.MODE_NAMES[index]
+		choice.toggle_mode=true
+		choice.button_group=group
+		choice.focus_mode=Control.FOCUS_ALL
+		choice.pressed.connect(func(): host.set_wall_mode(index))
+		wall_row.add_child(choice)
+		wall_buttons.append(choice)
+
+## Camera rotate and zoom buttons.
+func build_camera() -> void:
+	camera_box=PanelContainer.new()
+	camera_box.name="Camera"
+	camera_box.theme_type_variation="ChipPanel"
+	root.add_child(camera_box)
+	var camera_row=HBoxContainer.new()
+	camera_row.add_theme_constant_override("separation",4)
+	camera_box.add_child(camera_row)
+	var camera_actions: Array[Callable]=[func(): host.rotate_camera(-1),func(): host.rotate_camera(1),func(): host.zoom_camera(-0.1),func(): host.zoom_camera(0.1)]
+	for index in CAMERA.size():
+		var button=Button.new()
+		button.name=CAMERA[index][0]
+		if index<2:
+			button.icon=rail_icon(CAMERA[index][0])
+			button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		else: button.text="-" if index==2 else "+"
+		button.theme_type_variation="ChipButton"
+		button.focus_mode=Control.FOCUS_ALL
+		button.pressed.connect(camera_actions[index])
+		camera_row.add_child(button)
+		camera_buttons.append(button)
+
+## Scrolling crew portrait bar and the selected-worker card.
+func build_crew_bar() -> void:
+	crew_box=PanelContainer.new()
+	crew_box.name="CrewOnShift"
+	crew_box.theme_type_variation="ChipPanel"
+	root.add_child(crew_box)
+	var crew_strip=HBoxContainer.new()
+	crew_box.add_child(crew_strip)
+	crew_back=crew_arrow("‹","Show earlier crew",-1)
+	crew_strip.add_child(crew_back)
+	crew_scroll=ScrollContainer.new()
+	crew_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	crew_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	crew_scroll.follow_focus=true
+	crew_strip.add_child(crew_scroll)
+	crew_row=HBoxContainer.new()
+	crew_row.add_theme_constant_override("separation",6)
+	crew_scroll.add_child(crew_row)
+	crew_next=crew_arrow("›","Show more crew",1)
+	crew_strip.add_child(crew_next)
+	make_worker_card()
+
+## Mini-map, status line, notices and captions, then the HUD order beneath overlays.
+func build_map_and_status() -> void:
+	minimap=MiniMap.new()
+	minimap.name="MiniMap"
+	minimap.hud=self
+	minimap.focus_mode=Control.FOCUS_NONE
+	minimap.theme_type_variation="CardButton"
+	root.add_child(minimap)
+	status_box=Panel.new()
+	status_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	status_box.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.CREAM,12,UiTheme.INK,2,0))
+	root.add_child(status_box)
+	root.move_child(status_box,0)
+	notices_box=Panel.new()
+	notices_box.name="Notices"
+	notices_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	notices_box.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.INK,14,UiTheme.TEAL,0,3))
+	root.add_child(notices_box)
+	root.move_child(notices_box,0)
+	caption_box=Control.new()
+	caption_box.name="AlertCaption"
+	caption_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	caption_box.visible=false
+	root.add_child(caption_box)
+	host.workshop_audio.cue_caption.connect(show_caption)
+	for label in [host.mission,host.event_label]: label.add_theme_color_override("font_color",UiTheme.CREAM)
+	host.status.add_theme_color_override("font_color",UiTheme.INK)
+	catalogue_button=host.button_at(L.t("Catalogue…"),Rect2(0,0,10,10),func(): host.open_build_catalogue())
+	catalogue_button.theme_type_variation="AccentButton"
+	host.build_tools.append(catalogue_button)
+	for node in host.orders_drawer: node.position+=Vector2(78,-20)
+	for node in host.station_drawer: node.position.y-=20
+	# Keep the HUD beneath the report, business, guide and save overlays.
+	var anchor: int=host.help_panel.get_index()
+	for node in chips+[overlay_box]+rail+[walls_box,camera_box,crew_box,worker_card,minimap,catalogue_button]:
+		root.move_child(node,anchor)
+		anchor+=1
+	sync()
+
+
+func make_chip(variation: String) -> PanelContainer:
+	var chip=PanelContainer.new()
+	chip.theme_type_variation=variation
+	chip.mouse_filter=Control.MOUSE_FILTER_PASS
+	root.add_child(chip)
+	chips.append(chip)
+	return chip
+
+
+func make_value_chip(variation: String) -> Array:
+	var chip=make_chip(variation)
+	var stack=VBoxContainer.new()
+	stack.add_theme_constant_override("separation",-6)
+	chip.add_child(stack)
+	var caption=Label.new()
+	caption.theme_type_variation="CaptionLabel"
+	stack.add_child(caption)
+	var value=Label.new()
+	value.add_theme_font_override("font",UiTheme.heading_font())
+	stack.add_child(value)
+	return [caption,value]
+
+
+func make_worker_card() -> void:
+	worker_card=PanelContainer.new()
+	worker_card.name="SelectedWorker"
+	root.add_child(worker_card)
+	var stack=VBoxContainer.new()
+	stack.add_theme_constant_override("separation",7)
+	worker_card.add_child(stack)
+	worker_name=Label.new()
+	worker_name.theme_type_variation="HeadingLabel"
+	stack.add_child(worker_name)
+	worker_role=Label.new()
+	worker_role.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	worker_role.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+	stack.add_child(worker_role)
+	worker_energy=Label.new()
+	stack.add_child(worker_energy)
+	worker_energy_bar=ProgressBar.new()
+	worker_energy_bar.show_percentage=false
+	worker_energy_bar.custom_minimum_size.y=12
+	stack.add_child(worker_energy_bar)
+	worker_mood=Label.new()
+	stack.add_child(worker_mood)
+	worker_mood_bar=ProgressBar.new()
+	worker_mood_bar.show_percentage=false
+	worker_mood_bar.custom_minimum_size.y=12
+	stack.add_child(worker_mood_bar)
+	var now_box=PanelContainer.new()
+	now_box.theme_type_variation="NoteTint"
+	stack.add_child(now_box)
+	worker_now=Label.new()
+	worker_now.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	now_box.add_child(worker_now)
+	worker_notice_box=PanelContainer.new()
+	worker_notice_box.theme_type_variation="WarnTint"
+	stack.add_child(worker_notice_box)
+	worker_notice=Label.new()
+	worker_notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	worker_notice.add_theme_color_override("font_color",UiTheme.WARN_INK)
+	worker_notice_box.add_child(worker_notice)
+	var actions=HBoxContainer.new()
+	actions.add_theme_constant_override("separation",6)
+	stack.add_child(actions)
+	var worker_actions: Array[Callable]=[func(): host.talk_to_worker(host.selected_worker),func(): host.open_people(host.selected_worker),func(): host.select_worker(-1)]
+	for index in WORKER_ACTIONS.size():
+		var button=Button.new()
+		button.name="Worker"+WORKER_ACTIONS[index].replace(" ","")
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		if index==0: button.theme_type_variation="AccentButton"
+		button.pressed.connect(worker_actions[index])
+		actions.add_child(button)
+		worker_buttons.append(button)
+	worker_card.hide()
+
+
+static func rail_icon(caption: String) -> ImageTexture:
+	var image=Image.create(22,22,false,Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
+	var ink=UiTheme.INK
+	var plot=func(points: Array):
+		for index in range(points.size()-1):
+			var a: Vector2=points[index]
+			var b: Vector2=points[index+1]
+			var steps: int=maxi(1,int(a.distance_to(b)*2))
+			for step in steps+1:
+				var p: Vector2=a.lerp(b,float(step)/steps)
+				for dx in [-1,0,1]:
+					for dy in [-1,0,1]:
+						var x: int=clampi(int(round(p.x))+dx,0,21)
+						var y: int=clampi(int(round(p.y))+dy,0,21)
+						if absi(dx)+absi(dy)<=1: image.set_pixel(x,y,ink)
+	match caption:
+		"Select": plot.call([Vector2(5,3),Vector2(17,11),Vector2(11,12),Vector2(8,18),Vector2(5,3)])
+		"Build": plot.call([Vector2(4,18),Vector2(12,10)]); plot.call([Vector2(10,4),Vector2(18,12),Vector2(15,15),Vector2(7,7),Vector2(10,4)])
+		"Walls": plot.call([Vector2(3,6),Vector2(19,6),Vector2(19,16),Vector2(3,16),Vector2(3,6)]); plot.call([Vector2(3,11),Vector2(19,11)]); plot.call([Vector2(9,6),Vector2(9,11)]); plot.call([Vector2(14,11),Vector2(14,16)])
+		"Routes": plot.call([Vector2(3,17),Vector2(8,15),Vector2(10,7),Vector2(14,5),Vector2(17,12),Vector2(19,17)]); plot.call([Vector2(16,15),Vector2(19,17),Vector2(20,13)])
+		"Zones": plot.call([Vector2(4,4),Vector2(18,4),Vector2(18,18),Vector2(4,18),Vector2(4,4)]); plot.call([Vector2(4,11),Vector2(18,11)])
+		"Undo": plot.call([Vector2(8,6),Vector2(4,10),Vector2(8,14)]); plot.call([Vector2(4,10),Vector2(14,10),Vector2(17,13),Vector2(14,17),Vector2(10,17)])
+		"Redo": plot.call([Vector2(14,6),Vector2(18,10),Vector2(14,14)]); plot.call([Vector2(18,10),Vector2(8,10),Vector2(5,13),Vector2(8,17),Vector2(12,17)])
+		"RotateLeft": plot.call([Vector2(16,6),Vector2(11,4),Vector2(6,7),Vector2(4,12),Vector2(7,17),Vector2(12,19),Vector2(17,16)]); plot.call([Vector2(16,2),Vector2(16,6),Vector2(12,7)])
+		"RotateRight": plot.call([Vector2(6,6),Vector2(11,4),Vector2(16,7),Vector2(18,12),Vector2(15,17),Vector2(10,19),Vector2(5,16)]); plot.call([Vector2(6,2),Vector2(6,6),Vector2(10,7)])
+		"Walk": plot.call([Vector2(11,3),Vector2(12,5)]); plot.call([Vector2(11,7),Vector2(10,12),Vector2(6,18)]); plot.call([Vector2(10,12),Vector2(14,18)]); plot.call([Vector2(7,10),Vector2(11,8),Vector2(15,11)])
+		_: plot.call([Vector2(11,2),Vector2(20,11),Vector2(11,20),Vector2(2,11),Vector2(11,2)]); plot.call([Vector2(11,8),Vector2(11,14)]); plot.call([Vector2(8,11),Vector2(14,11)])
+	return ImageTexture.create_from_image(image)
+
+
+## Rail tools are identified by their English tool id, never by the (translated) caption.
+func rail_button(tool: String) -> Button:
+	for button in rail:
+		if button.get_meta("tool","")==tool: return button
+	return null
+
+
+func rail_pressed(caption: String) -> void:
+	match caption:
+		"Select":
+			host.cancel_tool()
+			if host.walking: host.toggle_walk()
+			if host.build_mode: host.set_build_mode(false)
+			host.set_status(L.t("Select: click a machine, order marker or person on the floor."))
+		"Build": host.open_build_catalogue()
+		"Walls": host.cycle_walls()
+		"Routes": host.toggle_routes()
+		"Zones": host.set_floor_view(0 if host.floor_view==4 else 4)
+		"Undo": host.layout_history_step(false)
+		"Redo": host.layout_history_step(true)
+		"Walk": host.toggle_walk()
+		"Cursor": host.set_keyboard_floor(not host.keyboard_floor)
+	sync()
+
+
+## Positions every HUD element for the 1440 × 900 design canvas. Compact windows (under 1000 × 625
+## pixels) get larger type and targets because the canvas is scaled down.
+func layout(is_compact: bool, extra: int) -> void:
+	compact=is_compact
+	text_extra=extra
+	var body: int=(20 if compact else 14)+extra
+	var caption: int=(16 if compact else 11)+extra
+	var value: int=(24 if compact else 18)+extra
+	var row_height: float=60.0 if compact else 50.0
+	var top: float=14.0
+	brand_chip.visible=not compact
+	host.floor_brand.add_theme_font_size_override("font_size",value+2)
+	for label in [clock_caption,ontime_caption,cash_value.get_parent().get_child(0)]: label.add_theme_font_size_override("font_size",caption)
+	for label in [clock_value,cash_value,ontime_value]: label.add_theme_font_size_override("font_size",value)
+	var x: float=20.0
+	if not compact:
+		place(brand_chip,Rect2(x,top,160,row_height)); x+=168
+	var chip_widths: Array=[130.0,150.0,120.0] if compact else [104.0,116.0,116.0]
+	for index in range(1,chips.size()):
+		var width: float=chip_widths[index-1]
+		place(chips[index],Rect2(x,top,width,row_height))
+		x+=width+8
+	place(host.play_button,Rect2(x,top,(140 if compact else 126),row_height),body); x+=(146 if compact else 132)
+	place(host.speed_picker,Rect2(x,top,(96 if compact else 70),row_height),body)
+	var nav: Array=[host.mode_button,host.crew_toggle,host.orders_toggle]
+	if not compact: nav.append_array([host.optional_toolbar[0],host.optional_toolbar[1]])
+	nav.append_array([host.floor_tools,host.game_menu])
+	var widths: Dictionary={host.mode_button:100,host.crew_toggle:76,host.orders_toggle:88,host.optional_toolbar[0]:92,host.optional_toolbar[1]:82,host.floor_tools:92,host.game_menu:74}
+	var right: float=1420.0
+	for index in range(nav.size()-1,-1,-1):
+		var control: Control=nav[index]
+		var width: float=float(widths.get(control,96))*(1.45 if compact else 1.0)
+		right-=width
+		place(control,Rect2(right,top,width,row_height),body+(4 if compact else 0))
+		right-=6
+	for index in host.optional_toolbar.size():
+		host.optional_toolbar[index].visible=not compact and index<2
+	host.floor_tools.visible=true
+	host.floor_caption.visible=false
+	host.floor_cursor_button.visible=false
+	host.floor_tools.flat=false
+	host.game_menu.flat=false
+	host.mode_button.text=L.t("Live floor" if host.build_mode else "Build")
+	# Second row: floor reports either side of the Ghost comparison.
+	var second: float=top+row_height+12
+	var tall: float=52.0 if compact else 44.0
+	x=100.0
+	for control in [host.station_toggle,host.release_rule_button,host.clearance_button,host.priorities_button]:
+		var width: float=float({host.station_toggle:104,host.release_rule_button:110,host.clearance_button:98,host.priorities_button:128}[control])*(1.35 if compact else 1.0)
+		place(control,Rect2(x,second,width,tall),body-(1 if not compact else 0))
+		x+=width+6
+	right=1420.0
+	for control in [host.safety_button,host.shipping_button,host.warehouse_button,host.receiving_button]:
+		var width: float=float({host.safety_button:84,host.shipping_button:98,host.warehouse_button:108,host.receiving_button:104}[control])*(1.35 if compact else 1.0)
+		right-=width
+		place(control,Rect2(right,second,width,tall),body-(1 if not compact else 0))
+		right-=6
+	var overlay_top: float=second+tall+8
+	if compact:
+		place(host.compare,Rect2(110,overlay_top+tall+42,1000,56),body-4)
+	else:
+		place(host.compare,Rect2(x+8,second-2,right-x-16,tall+4),12+extra)
+	host.compare.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+	host.compare.add_theme_font_override("font",UiTheme.strong_font())
+	for chip in overlay_chips:
+		chip.add_theme_font_size_override("font_size",body-1)
+		chip.custom_minimum_size=Vector2(UiTheme.TARGET,UiTheme.TARGET)
+	overlay_box.reset_size()
+	var overlay_size: Vector2=overlay_box.get_combined_minimum_size()
+	overlay_box.position=Vector2(720-overlay_size.x*0.5,overlay_top)
+	place(host.overlay_legend,Rect2(720-360,overlay_top+overlay_size.y+4,720,24),caption+1)
+	host.overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
+	# Left floor-tool rail.
+	var rail_top: float=overlay_top
+	var rail_size: Vector2=Vector2(76,72) if compact else Vector2(60,58)
+	for index in rail.size():
+		var button: Button=rail[index]
+		place(button,Rect2(20,rail_top+index*(rail_size.y+6),rail_size.x,rail_size.y),(18 if compact else 11)+extra)
+		button.add_theme_constant_override("h_separation",0)
+		button.add_theme_font_override("font",UiTheme.strong_font())
+	# Bottom: walls and camera, crew bar, mini-map, status line.
+	var bottom: float=886.0
+	walls_caption.add_theme_font_size_override("font_size",caption)
+	for button in wall_buttons+camera_buttons:
+		button.add_theme_font_size_override("font_size",body-1 if button in wall_buttons else body+4)
+		button.custom_minimum_size=Vector2(UiTheme.TARGET if button in camera_buttons else 60,UiTheme.TARGET)
+	walls_box.reset_size()
+	walls_box.position=Vector2(100,bottom-walls_box.get_combined_minimum_size().y)
+	camera_box.reset_size()
+	camera_box.position=Vector2(walls_box.position.x+walls_box.get_combined_minimum_size().x+10,bottom-camera_box.get_combined_minimum_size().y)
+	var crew_left: float=camera_box.position.x+camera_box.get_combined_minimum_size().x+12
+	crew_box.position=Vector2(crew_left,bottom-(66 if compact else 58))
+	layout_crew()
+	var map_size: Vector2=Vector2(200,136)
+	place(minimap,Rect2(Vector2(1420,bottom)-map_size,map_size))
+	var status_top: float=minf(walls_box.position.y,crew_box.position.y)-(46 if compact else 40)
+	place(status_box,Rect2(100,status_top,1100,(38 if compact else 32)))
+	place(host.status,Rect2(112,status_top+4,1076,(30 if compact else 24)),(18 if compact else 13)+extra)
+	host.status.autowrap_mode=TextServer.AUTOWRAP_OFF
+	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Notices (mission, recent events), rush shortcut and build tools above the status line.
+	var notice_height: float=128.0 if compact else 112.0
+	var notice_width: float=440.0 if compact else 360.0
+	place(notices_box,Rect2(100,status_top-notice_height-10,notice_width,notice_height))
+	place(host.mission,Rect2(114,status_top-notice_height,notice_width-28,(56 if compact else 46)),body-1)
+	place(host.event_label,Rect2(114,status_top-notice_height+(58 if compact else 48),notice_width-28,(56 if compact else 50)),body-3)
+	place(host.rush_promise_button,Rect2(110+notice_width,status_top-54,(330 if compact else 260),UiTheme.TARGET),body-1)
+	# Alerts (ACC-120): the stoppage list sits above the pinned promise, both beside the notices.
+	place(host.alerts_button,Rect2(110+notice_width,status_top-62-UiTheme.TARGET,(330 if compact else 260),UiTheme.TARGET),body-1)
+	# Captions (PX-087) stack upward from the status line to the right edge, clear of the mini-map, and wrap.
+	var caption_left: float=110+notice_width+(340 if compact else 270)
+	caption_area=Rect2(caption_left,minf(status_top-10,bottom-map_size.y-8),1420-caption_left,body)
+	arrange_captions()
+	var tool_size: Vector2=Vector2(220,54) if compact else Vector2(196,UiTheme.TARGET)
+	var per_row: int=5
+	var tools_top: float=status_top-10-2*(tool_size.y+8)
+	for index in host.build_tools.size():
+		var tool: Button=host.build_tools[index]
+		var row: int=index/per_row
+		var column: int=index%per_row
+		place(tool,Rect2(100+column*(tool_size.x+8),tools_top+row*(tool_size.y+8),tool_size.x,tool_size.y),body)
+	place(host.build_hint,Rect2(100,tools_top-34,1000,30),body)
+	# Inspector column and drawers sit under the overlay row.
+	place(worker_card,Rect2(1138,overlay_top,284,0))
+	worker_card.custom_minimum_size.x=(360 if compact else 284)
+	if compact: worker_card.position.x=1420-360
+	for label in [worker_role,worker_energy,worker_mood,worker_now,worker_notice]: label.add_theme_font_size_override("font_size",body-1)
+	worker_name.add_theme_font_size_override("font_size",value+3)
+	for button in worker_buttons: button.add_theme_font_size_override("font_size",body)
+	if host.shell!=null and host.shell.guide_card!=null: host.shell.guide_card.position=Vector2(100,overlay_top)
+	sync()
+	host.place_alert_badges()
+
+
+func place(control: Control, rect: Rect2, font_size: int=-1) -> void:
+	control.position=rect.position
+	control.size=rect.size
+	if font_size>0: control.add_theme_font_size_override("font_size",font_size)
+
+
+func layout_crew() -> void:
+	var diameter: float=54.0 if compact else 46.0
+	for avatar in avatars: avatar.custom_minimum_size=Vector2(diameter,diameter)
+	# A larger crew scrolls: the portraits stay left of the mini-map, with arrows, wheel and keyboard focus.
+	var shown: int=avatars.filter(func(avatar): return avatar.visible).size()
+	var wanted: float=shown*diameter+maxf(0.0,shown-1.0)*6.0
+	var limit: float=CREW_RIGHT-crew_box.position.x-28.0
+	var overflow: bool=wanted>limit
+	crew_back.visible=overflow
+	crew_next.visible=overflow
+	crew_scroll.custom_minimum_size=Vector2(maxf(diameter,minf(wanted,limit-112.0 if overflow else limit)),diameter)
+	crew_box.reset_size()
+	if overflow:
+		var bar: HScrollBar=crew_scroll.get_h_scroll_bar()
+		crew_back.disabled=crew_scroll.scroll_horizontal<=0
+		crew_next.disabled=crew_scroll.scroll_horizontal>=int(wanted-crew_scroll.custom_minimum_size.x) and bar!=null
+
+
+func crew_arrow(text: String, help: String, direction: int) -> Button:
+	var button=Button.new()
+	button.text=text
+	button.theme_type_variation="ChipButton"
+	button.custom_minimum_size=Vector2(UiTheme.TARGET,UiTheme.TARGET)
+	button.focus_mode=Control.FOCUS_NONE
+	UiTheme.set_accessible(button,L.t(help))
+	button.pressed.connect(func():
+		crew_scroll.scroll_horizontal+=int(direction*crew_scroll.size.x*0.8)
+		layout_crew())
+	button.hide()
+	return button
+
+
+func worker_department(worker: Dictionary) -> Dictionary:
+	var department_id: String=str(worker.get("department",""))
+	if department_id.is_empty():
+		var skills: Array=worker.get("skills",[])
+		var stage: int=int(skills[0]) if not skills.is_empty() else 1
+		department_id=str(Catalogue.stage(stage).get("department","office"))
+	for department in Catalogue.data().get("departments",[]):
+		if department.id==department_id: return department
+	return {"id":department_id,"name":department_id.capitalize(),"colour":"#7e8f55"}
+
+
+func worker_state(worker: Dictionary) -> String:
+	var model=host.model
+	if model.worker_incident_active(worker): return "stopped"
+	if model.window_active(worker.get("personal_leave",[])) or not model.roster_window_active(worker) or model.calendar_break_active(worker) or worker.get("break_until",0)>model.s.minute:
+		return "off"
+	var wellbeing: Dictionary=worker.get("wellbeing",{})
+	if wellbeing.has("notice") or int(wellbeing.get("fatigue",0))>=Wellbeing.TIRED or worker.has("aisle_wait_tile"): return "attention"
+	return "working"
+
+
+func worker_activity(worker: Dictionary) -> String:
+	var task: String=str(worker.get("task","Idle"))
+	if worker.get("job",-1)>=0 and worker.job<host.model.s.jobs.size():
+		return "%s · order %02d %s" % [task,worker.job+1,host.model.s.jobs[worker.job].name]
+	return task
+
+
+func sync_crew() -> void:
+	var workers: Array=host.model.s.workers
+	var active: Array=[]
+	for index in workers.size():
+		if not workers[index].has("departed"): active.append(index)
+	while avatars.size()<active.size():
+		var avatar=Avatar.new()
+		avatar.focus_mode=Control.FOCUS_ALL
+		avatar.flat=true
+		avatar.pressed.connect(func(): host.select_worker(avatar.get_meta("worker",-1)))
+		crew_row.add_child(avatar)
+		avatars.append(avatar)
+	for slot in avatars.size():
+		var avatar: Avatar=avatars[slot]
+		avatar.visible=slot<active.size()
+		if not avatar.visible: continue
+		var index: int=active[slot]
+		var worker: Dictionary=workers[index]
+		var department: Dictionary=worker_department(worker)
+		avatar.set_meta("worker",index)
+		avatar.initial=str(worker.name).left(1).to_upper()
+		avatar.ring=Color(str(department.colour))
+		avatar.skin=Color(SKIN[index%SKIN.size()])
+		avatar.state=worker_state(worker)
+		avatar.chosen=index==host.selected_worker
+		## Screen-reader equivalent of the floor markers (ACC-020): every marker line is in the name.
+		var markers: String=host.crew_marker_text(worker) if host.has_method("crew_marker_text") else ""
+		var spoken: String=L.f("%s, %s, %s",[worker.name,L.department_name(department),L.t(UiTheme.STATES[avatar.state].word).to_lower()])
+		if not markers.is_empty(): spoken+=", "+markers
+		avatar.set_meta("markers",markers)
+		UiTheme.set_accessible(avatar,spoken,L.dynamic(worker_activity(worker))+"\n"+(L.f("Floor markers: %s",markers) if not markers.is_empty() else L.t("No floor markers")))
+		var look: int=hash([avatar.initial,avatar.ring,avatar.skin,avatar.state,avatar.chosen])
+		if look!=int(avatar.get_meta("look",0)):
+			avatar.set_meta("look",look)
+			avatar.queue_redraw()
+	layout_crew()
+
+
+func sync_worker_card() -> void:
+	var index: int=host.selected_worker
+	var workers: Array=host.model.s.workers
+	var show_card: bool=index>=0 and index<workers.size() and not workers[index].has("departed") and host.active_drawer.is_empty() and not host.build_mode
+	worker_card.visible=show_card
+	if not show_card: return
+	var worker: Dictionary=workers[index]
+	var department: Dictionary=worker_department(worker)
+	var wellbeing: Dictionary=worker.get("wellbeing",{})
+	var fatigue: int=int(wellbeing.get("fatigue",0))
+	var energy: int=100-roundi(100.0*fatigue/Wellbeing.FATIGUE_MAX)
+	var state: String=worker_state(worker)
+	worker_name.text=str(worker.name)
+	var skills: Array=[]
+	for skill in worker.get("skills",[]): skills.append(L.t(Catalogue.STAGE_NAMES[clampi(int(skill),0,Catalogue.STAGE_NAMES.size()-1)]))
+	worker_role.text="%s · %s" % [L.department_name(department),", ".join(skills) if not skills.is_empty() else L.t("No qualifications yet")]
+	worker_energy.text=L.f("Energy %d%% · %s",[energy,L.t(Wellbeing.fatigue_label(fatigue))])
+	worker_energy_bar.value=energy
+	var morale: int=int(wellbeing.get("morale",Wellbeing.MORALE_START))
+	worker_mood.text=L.f("Mood %d / 100",morale)
+	worker_mood_bar.value=morale
+	worker_now.text=L.f("Now: %s\nState: %s",[L.dynamic(worker_activity(worker)),L.t(UiTheme.STATES[state].word)])
+	worker_notice_box.visible=wellbeing.has("notice") or state=="stopped"
+	worker_notice.text=L.t("Notice given · talk to them before they leave." if wellbeing.has("notice") else "Stopped · an incident has interrupted their work.")
+
+
+## Tooltips name the default key in parentheses; show the key the player has actually chosen (ACC-084).
+const KEY_HINTS={"(W)":"walls","(Q)":"camera_left","(E)":"camera_right","(V)":"routes","(F)":"walk"}
+
+func shown_keys(text: String) -> String:
+	for hint in KEY_HINTS:
+		if text.contains(hint): text=text.replace(hint,"(%s)" % OS.get_keycode_string(host.shell.shortcut(KEY_HINTS[hint])))
+	return text
+
+func sync() -> void:
+	if host==null or host.model==null: return
+	var clock: Dictionary=host.model.calendar_snapshot()
+	var shift: int=int(host.model.s.get("business",{}).get("shift",1))
+	clock_caption.text=L.f("SHIFT %d",shift) if compact else L.f("%s · SHIFT %d",[L.weekday_short(str(clock.weekday)).to_upper(),shift])
+	clock_value.text=L.clock_time(int(clock.hour),int(clock.minute))
+	# Sweep (HC-19): evening and night shifts say so beside the clock.
+	var light: String=str(host.floor_painter.daylight().phase) if host.get("floor_painter")!=null else "day"
+	if light!="day" and not compact: clock_caption.text+=" · "+L.t({"night":"NIGHT","dusk":"EVENING","dawn":"DAWN"}[light])
+	clock_value.get_parent().get_parent().tooltip_text=L.f("%s · %s",[L.date_label(clock),L.t("Shift clock")])
+	cash_value.text=L.money(int(host.model.s.cash))
+	ontime_caption.text=L.t("ON TIME") if compact else L.f("ON TIME · %d OPEN",host.model.open_orders())
+	ontime_value.text="%d / %d" % [host.model.on_time(),host.model.s.completed]
+	ontime_value.get_parent().get_parent().tooltip_text=L.f("%d of %d delivered orders on time · %d open · %s cash",[host.model.on_time(),host.model.s.completed,host.model.open_orders(),L.money(int(host.model.s.cash))])
+	localise()
+	for index in overlay_chips.size():
+		var on: bool=index==host.floor_view
+		overlay_chips[index].theme_type_variation="ChipButtonOn" if on else "ChipButton"
+		overlay_chips[index].text=("• " if on else "")+L.t(host.FLOOR_VIEWS[index])
+		overlay_chips[index].set_pressed_no_signal(on)
+	for index in wall_buttons.size():
+		var on: bool=index==host.wall_view.mode
+		wall_buttons[index].theme_type_variation="ChipButtonAccent" if on else "ChipButton"
+		wall_buttons[index].text=("• " if on else "")+L.t(host.wall_view.MODE_NAMES[index])
+		UiTheme.set_accessible(wall_buttons[index],L.f("Walls %s",L.t(host.wall_view.MODE_NAMES[index].to_lower()))+(" · "+L.t("selected") if on else ""),L.t(host.wall_view.MODE_HELP[index]))
+		wall_buttons[index].set_pressed_no_signal(on)
+	var rail_on: Dictionary={"Select":host.build_kind<0 and not host.moving and not host.walking and not host.keyboard_floor,"Build":host.build_mode,
+		"Routes":host.floor_view==1,"Zones":host.floor_view==4,"Walk":host.walking,"Cursor":host.keyboard_floor}
+	for button in rail:
+		button.theme_type_variation="RailButtonOn" if rail_on.get(button.get_meta("tool"),false) else "RailButton"
+	var drawer_open: bool=host.active_drawer=="orders"
+	notices_box.visible=not host.build_mode and not drawer_open
+	host.event_label.visible=notices_box.visible
+	host.mission.visible=notices_box.visible
+	catalogue_button.visible=host.build_mode
+	sync_crew()
+	sync_worker_card()
+	minimap.refresh()
+	update_focus_chain()
+
+
+## Player-facing HUD text through localization.gd (ACC-030). Runs on every sync, so switching the
+## language in Settings updates the HUD without rebuilding it. English ids stay in metadata.
+## workshop_audio.gd:cue_caption → a HUD caption row, shown at the same moment the cue plays (muted, headless
+## or web-locked play included) for CAPTION_SECONDS of its kind. Cues raised together each get their own row;
+## a repeat of a showing cue restarts that row's time. floor_hud.gd:show_caption
+func show_caption(cue: String, _text: String, kind: String) -> void:
+	var now: int=Time.get_ticks_msec()
+	var heard: Array=host.workshop_audio.cue_log
+	if not heard.is_empty() and heard.back().cue==cue: now=int(heard.back().ms)
+	var row: Dictionary={}
+	for existing in caption_rows:
+		if existing.cue==cue: row=existing
+	if row.is_empty():
+		row={"cue":cue,"kind":kind,"panel":Panel.new(),"label":Label.new(),"shown":-1,"until":-1}
+		row.panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		row.panel.add_theme_stylebox_override("panel",UiTheme.panel_style(CAPTION_FILL.get(kind,UiTheme.CREAM),12,UiTheme.INK,3 if kind=="urgent" else 2,0))
+		row.label.name="AlertCaptionText"
+		row.label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		row.label.add_theme_color_override("font_color",UiTheme.INK)
+		row.label.add_theme_font_override("font",UiTheme.strong_font())
+		row.label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		row.label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		row.label.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
+		row.panel.add_child(row.label)
+		caption_box.add_child(row.panel)
+		row.label.size=Vector2(caption_area.size.x-28.0,0)
+		caption_rows.append(row)
+	row.ms=now
+	row.label.text=caption_text(cue,kind)
+	caption_cue=cue
+	caption_kind=kind
+	caption_label=row.label
+	row.shown=now if row_fits(row) else -1
+	row.until=now+hold_ms(kind) if int(row.shown)>=0 else -1
+	caption_until_ms=int(row.until)
+	arrange_captions()
+	if int(row.shown)>=0: log_shown(row,now)
+
+## What the HUD showed and when: the cue's own minute ("ms") and the moment its row appeared ("shown").
+func log_shown(row: Dictionary, at: int) -> void:
+	var entry: Dictionary={}
+	for field in ["cue","kind","ms","until"]: entry[field]=row[field]
+	entry.text=row.label.text
+	entry.shown=at
+	captions_shown.append(entry)
+	if captions_shown.size()>WorkshopAudio.CAPTION_LOG_MAX: captions_shown.pop_front()
+
+static func hold_ms(kind: String) -> int:
+	return int(float(CAPTION_SECONDS.get(kind,2.5))*1000.0)
+
+## A new row shows at once while a slot is free, or when it outranks a showing row (that row then waits and
+## later gets its full time).
+func row_fits(row: Dictionary) -> bool:
+	var showing: Array=caption_rows.filter(func(other): return other!=row and int(other.shown)>=0)
+	if showing.size()<CAPTION_SLOTS: return true
+	showing.sort_custom(caption_before)
+	var last: Dictionary=showing.back()
+	if int(CAPTION_RANK.get(row.kind,4))>=int(CAPTION_RANK.get(last.kind,4)): return false
+	last.shown=-1
+	last.until=-1
+	return true
+
+static func caption_before(a: Dictionary, b: Dictionary) -> bool:
+	var rank_a: int=int(CAPTION_RANK.get(a.kind,4))
+	var rank_b: int=int(CAPTION_RANK.get(b.kind,4))
+	return rank_a<rank_b if rank_a!=rank_b else int(a.ms)>int(b.ms)
+
+## The showing rows from the bottom up by urgency (then newest); each row is as tall as its wrapped text, so a
+## full caption is never trimmed. floor_hud.gd:arrange_captions
+func arrange_captions() -> void:
+	if caption_box==null: return
+	var showing: Array=caption_rows.filter(func(row): return int(row.shown)>=0)
+	showing.sort_custom(caption_before)
+	var font_size: int=int(caption_area.size.y)
+	caption_slot=free_caption_slot(showing)
+	var top: float=0.0
+	for row in caption_rows: row.panel.visible=int(row.shown)>=0
+	for row in showing:
+		var strip: bool=row.kind=="interface"
+		var width: float=caption_slot.strip.size.x if strip else caption_slot.width
+		var inner: float=width-28.0
+		row.label.add_theme_font_size_override("font_size",font_size)
+		var text_height: float=caption_text_height(row.label.text,inner,font_size)
+		var height: float=maxf(float(UiTheme.TARGET),ceilf(text_height)+24.0)
+		if not strip: top-=height
+		row.panel.position=caption_slot.strip.position-caption_slot.anchor if strip else Vector2(0,top)
+		row.panel.size=Vector2(width,height)
+		row.label.position=Vector2(14,(height-ceilf(text_height)-4.0)*0.5)
+		# Width first: an autowrapped label measures its minimum height at its current width.
+		row.label.size=Vector2(inner,row.label.size.y)
+		row.label.size=Vector2(inner,ceilf(text_height)+4.0)
+		UiTheme.set_accessible(row.panel,row.label.text)
+		if not strip: top-=CAPTION_GAP
+	caption_box.position=caption_slot.anchor
+	caption_box.size=Vector2(caption_slot.width,0)
+	if not showing.is_empty() and not arrange_pending:
+		# A label re-measures its wrapped height after a width change; settle the heights once more next frame.
+		arrange_pending=true
+		call_deferred("settle_caption_labels")
+	caption_box.visible=not showing.is_empty()
+	if not showing.is_empty(): UiTheme.set_accessible(caption_box," / ".join(showing.map(func(row): return row.label.text)))
+
+static func caption_text_height(text: String, width: float, font_size: int) -> float:
+	return UiTheme.strong_font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,width,font_size,-1,
+		TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE).y
+
+## Open panels, drawers, cards and build tools: the controls a caption must not cover.
+func caption_obstacles() -> Array[Rect2]:
+	var rects: Array[Rect2]=[]
+	var nodes: Array=[host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.experiment_panel,host.product_panel,
+		host.help_panel,host.save_panel,worker_card,host.orders_drawer[0],host.station_drawer[0]]
+	if host.build_mode: nodes.append_array(host.build_tools+[catalogue_button])
+	if host.shell!=null and host.shell.guide_card!=null: nodes.append(host.shell.guide_card)
+	for node in nodes:
+		if is_instance_valid(node) and node.is_visible_in_tree(): rects.append(node.get_global_rect())
+	return rects
+
+## Where captions go now: the usual stack above the status line, or the first place that covers no open control.
+## A routine interface caption has its own strip beside the overlay chips.
+func free_caption_slot(showing: Array) -> Dictionary:
+	var blocked: Array[Rect2]=caption_obstacles()
+	var left: float=caption_area.position.x
+	var bottom: float=caption_area.position.y
+	var font_size: int=int(caption_area.size.y)
+	var tools_bottom: float=minf(bottom,host.build_hint.position.y-6.0)
+	var choices: Array=[[left,bottom,caption_area.size.x],[left,bottom,1130.0-left],[1134.0,bottom,286.0],[left,tools_bottom,caption_area.size.x],
+		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,notices_box.position.y-8.0,212.0]]
+	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]
+	for choice in choices:
+		var tall: float=0.0
+		for row in showing:
+			if row.kind!="interface": tall+=maxf(float(UiTheme.TARGET),ceilf(caption_text_height(row.label.text,choice[2]-28.0,font_size))+24.0)+CAPTION_GAP
+		var area: Rect2=Rect2(choice[0],choice[1]-tall,choice[2],tall)
+		if not blocked.any(func(rect): return rect.intersects(area)):
+			chosen=choice
+			break
+	var chip_list: Rect2=overlay_box.get_global_rect()
+	var strips: Array=[Rect2(chip_list.end.x+10.0,chip_list.position.y,maxf(190.0,1128.0-chip_list.end.x-10.0),UiTheme.TARGET),
+		Rect2(1134,chip_list.position.y,286,UiTheme.TARGET),Rect2(100,chip_list.position.y,212,UiTheme.TARGET)]
+	var strip: Rect2=strips[0]
+	for candidate in strips:
+		if not blocked.any(func(rect): return rect.intersects(candidate)):
+			strip=candidate
+			break
+	return {"anchor":Vector2(chosen[0],chosen[1]),"width":float(chosen[2]),"strip":strip}
+
+func settle_caption_labels() -> void:
+	arrange_pending=false
+	for row in caption_rows:
+		if is_instance_valid(row.label) and int(row.shown)>=0: row.label.size=Vector2(row.label.size.x,row.panel.size.y-(row.label.position.y*2.0))
+
+## Hides each caption once its time is up and lets a waiting caption take a free slot for its full time.
+## floor_hud.gd:sync_caption
+func sync_caption(now_ms: int) -> void:
+	if caption_box==null or caption_rows.is_empty(): return
+	var changed: bool=false
+	for row in caption_rows.duplicate():
+		if int(row.shown)>=0 and now_ms>=int(row.until):
+			caption_rows.erase(row)
+			row.panel.queue_free()
+			changed=true
+	var waiting: Array=caption_rows.filter(func(row): return int(row.shown)<0)
+	waiting.sort_custom(caption_before)
+	for row in waiting:
+		if caption_rows.filter(func(other): return int(other.shown)>=0).size()>=CAPTION_SLOTS: break
+		row.shown=now_ms
+		row.until=now_ms+hold_ms(row.kind)
+		log_shown(row,now_ms)
+		changed=true
+	if changed or caption_rows.any(func(row): return int(row.shown)>=0) and free_caption_slot(caption_rows.filter(func(row): return int(row.shown)>=0))!=caption_slot: arrange_captions()
+
+## Mark, kind word and the cue's caption in the current language, e.g. "(!!) URGENT · Fault: a machine has stopped."
+static func caption_text(cue: String, kind: String) -> String:
+	var mark: Array=CAPTION_MARKS.get(kind,["(i)","NOTE"])
+	return "%s %s · %s" % [mark[0],L.t(mark[1]),WorkshopAudio.caption(cue)]
+
+## The caption rows on screen, top to bottom, as {"cue","kind","text","rect","label"}.
+func visible_captions() -> Array:
+	var rows: Array=caption_rows.filter(func(row): return int(row.shown)>=0)
+	rows.sort_custom(func(a, b): return a.panel.position.y<b.panel.position.y)
+	return rows.map(func(row): return {"cue":row.cue,"kind":row.kind,"text":row.label.text,"rect":row.panel.get_global_rect(),"label":row.label})
+
+func _process(_delta: float) -> void:
+	sync_caption(Time.get_ticks_msec())
+
+func localise() -> void:
+	cash_value.get_parent().get_child(0).text=L.t("CASH")
+	for row in caption_rows: row.label.text=caption_text(row.cue,row.kind)
+	arrange_captions()
+	# Build 16B (PX-086): the walls caption names the remapped key, like the tooltips.
+	walls_caption.text=L.t("WALLS · W").trim_suffix("W")+OS.get_keycode_string(host.shell.shortcut("walls"))
+	host.floor_tools.text=L.t("Manage")
+	host.floor_tools.tooltip_text=L.t(MANAGE_HELP)
+	host.mode_button.text=L.t("Live floor" if host.build_mode else "Build")
+	host.mode_button.tooltip_text=L.t("Return to the live factory floor" if host.build_mode else "Open the Build controls")
+	catalogue_button.text=L.t("Catalogue…")
+	catalogue_button.tooltip_text=L.t("Open the full Build catalogue: machines, storage, rooms and site items with prices and sizes.")
+	for button in rail:
+		var tool: String=button.get_meta("tool")
+		button.text=L.t(tool)
+		for entry in RAIL:
+			if entry[0]==tool: UiTheme.set_accessible(button,L.t(tool),shown_keys(L.t(entry[1])))
+	for index in overlay_chips.size():
+		UiTheme.set_accessible(overlay_chips[index],L.f("%s overlay",L.t(host.FLOOR_VIEWS[index])),L.t(host.FLOOR_LEGENDS[index]))
+	for index in camera_buttons.size():
+		UiTheme.set_accessible(camera_buttons[index],shown_keys(L.t(CAMERA[index][1])))
+	UiTheme.set_accessible(crew_back,L.t("Show earlier crew"))
+	UiTheme.set_accessible(crew_next,L.t("Show more crew"))
+	for index in worker_buttons.size():
+		worker_buttons[index].text=L.t(WORKER_ACTIONS[index])
+	UiTheme.set_accessible(minimap,L.t("Mini-map"),L.t("Click to centre the camera there."))
+	host.localise_toolbar()
+
+
+## Explicit Tab / shoulder-button order across the floor: top bar, reports, tool rail, overlays,
+## open drawer, inspector, build tools, walls, camera and crew. Anything else focusable follows.
+func update_focus_chain() -> void:
+	var ordered: Array[Control]=[]
+	var known: Array=[host.play_button,host.speed_picker]
+	known.append_array([host.mode_button,host.crew_toggle,host.orders_toggle])
+	known.append_array(host.optional_toolbar)
+	known.append_array([host.floor_tools,host.game_menu,host.station_toggle,host.release_rule_button,host.clearance_button,host.priorities_button,
+		host.receiving_button,host.warehouse_button,host.shipping_button,host.safety_button])
+	known.append_array(rail)
+	known.append_array(overlay_chips)
+	known.append_array(host.orders_drawer)
+	known.append_array(collect(host.order_box))
+	known.append_array(host.station_drawer)
+	known.append_array(worker_buttons)
+	known.append_array([host.alerts_button,host.rush_promise_button])
+	known.append_array(host.build_tools)
+	known.append_array(wall_buttons)
+	known.append_array(camera_buttons)
+	known.append_array(avatars)
+	for control in known:
+		if control is Control and focusable(control) and not ordered.has(control): ordered.append(control)
+	var extras: Array[Control]=[]
+	collect_into(root,extras,ordered)
+	ordered.append_array(extras)
+	var signature: String=""
+	for control in ordered: signature+=str(control.get_instance_id())+","
+	if signature==focus_signature: return
+	focus_signature=signature
+	for index in ordered.size():
+		var control: Control=ordered[index]
+		control.focus_next=control.get_path_to(ordered[(index+1)%ordered.size()])
+		control.focus_previous=control.get_path_to(ordered[posmod(index-1,ordered.size())])
+
+
+func collect(parent: Node) -> Array:
+	var found: Array=[]
+	if parent==null: return found
+	for child in parent.get_children():
+		if child is Control: found.append(child)
+	return found
+
+
+func collect_into(parent: Node, found: Array[Control], skip: Array[Control]) -> void:
+	for child in parent.get_children():
+		if not child is Control: continue
+		if child is PanelContainer and host.session_panels!=null and child in host.session_panels.panels(): continue
+		if child==host.build_catalogue or child==host.help_panel or child==host.product_panel or child==host.experiment_panel or child==host.save_panel: continue
+		if focusable(child) and not skip.has(child): found.append(child)
+		collect_into(child,found,skip)
+
+
+static func focusable(control: Control) -> bool:
+	return is_instance_valid(control) and control.is_visible_in_tree() and control.focus_mode==Control.FOCUS_ALL and not (control is BaseButton and control.disabled)

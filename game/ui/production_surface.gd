@@ -1,0 +1,806 @@
+extends RefCounted
+## Build 13B: the production definition (item_master.gd, route_model.gd, build 12A) in the game.
+## Reads state.production_definition (authored by a scenario's "production" block) against the live
+## floor: an authored machine whose name matches a placed machine takes that machine's live
+## availability, and placed machines without a record appear as derived capability records.
+##
+## Player surface (PRODUCTION ROUTING clipboard and the machine inspector):
+##   HF-01 MF-009  item revisions side by side, the default for future orders, released orders that
+##                 keep their frozen revision; release and change-default actions.
+##   HF-02 MF-010  each route lists only its own operations; checks name their rework operation and a
+##                 failed check reopens it.
+##   HF-03 MF-012  why each machine can or cannot run the next operation; an approved alternate with
+##                 its changed time, cost and ETA (also while the preferred machine is in maintenance).
+##   HF-04         the time profile (machine, group or route default) and source the scheduler used.
+##   HF-05 MF-013  batch plans per machine: release order, grouped by family, due dates protected and
+##                 a split long batch, with machine, labour and elapsed minutes apart; outside work
+##                 send/return status and lead time.
+##   HF-06         reserved-task timeline per work order: waiting for material, operator, machine,
+##                 fixture or a full downstream buffer versus working, stepped one entry at a time.
+##   HF-07         packed size against a carton, a long skid and a van's interior and doorway.
+##   MF-011 PX-066 staged component quantities and the merge-blocked reason naming the missing
+##                 component and its next operation.
+
+const Model=preload("res://game/sim/simulation.gd")
+const Routes=preload("res://game/sim/route_model.gd")
+const Items=preload("res://game/sim/item_master.gd")
+const L=preload("res://game/ui/localization.gd")
+const KEY="production_definition"
+## Reference containers and a delivery van for HF-07 packed-load checks.
+const CONTAINERS=[{"name":"Carton","inner_cm":[50,40,30]},{"name":"Long skid","inner_cm":[350,70,50]}]
+const VAN={"name":"Delivery van","interior_cm":[180,200,400],"door_cm":[120,150]}
+const PLANS=["Release order","Group by family","Protect due dates","Split longest batch"]
+const DEFAULT_LEAD=120
+const Dialogs=preload("res://game/ui/dialog_fit.gd")
+
+var main
+## Waits seen when a reservation was refused, per work order id: {minute, op, kind, reason}.
+var waits: Dictionary={}
+## Timeline step shown per work order id.
+var steps: Dictionary={}
+## Batch plan chosen per machine id (also written to an authored machine record as batch_plan).
+var plan_choice: Dictionary={}
+
+func _init(host) -> void:
+	main=host
+
+func definition() -> Dictionary:
+	var found=main.model.s.get(KEY,{})
+	return found if found is Dictionary else {}
+
+func has_definition() -> bool:
+	return not definition().is_empty()
+
+func minute() -> int:
+	return int(main.model.s.minute)
+
+# ---------------------------------------------------------------- machines against the live floor
+
+func station_capability(kind: int) -> String:
+	return Model.TYPES[kind].to_lower()
+
+func station_for(record: Dictionary) -> int:
+	for index in main.model.s.stations.size():
+		if main.model.station_name(main.model.s.stations[index])==str(record.get("name","")): return index
+	return -1
+
+## Live reason a placed machine cannot take work now, in lower case, or "".
+func live_unavailable(index: int) -> String:
+	var station: Dictionary=main.model.s.stations[index]
+	if not main.model.active_safety_hold(station).is_empty(): return "safety stop"
+	if int(station.get("service_left",0))>0: return "maintenance" if not station.get("broken",false) else "repair"
+	if station.get("broken",false): return "repair needed"
+	if station.get("stop_work",false): return "stopped by lead"
+	if main.model.station_outage_active(station): return "planned outage"
+	if int(station.get("trial_outage_until",0))>minute(): return "trial outage"
+	if int(station.get("fixture_ready",0))>minute(): return "commissioning"
+	return ""
+
+func overlay(record: Dictionary, index: int) -> Dictionary:
+	var machine_entry: Dictionary=record.duplicate(true)
+	machine_entry.station=index
+	if index<0: return machine_entry
+	var reason: String=live_unavailable(index)
+	if not reason.is_empty():
+		machine_entry.available=false
+		machine_entry.unavailable_reason=reason
+	machine_entry.busy=int(main.model.s.stations[index].busy)>=0 or active_tasks().any(func(task_entry): return task_entry.machine==machine_entry.id)
+	return machine_entry
+
+## A placed machine with no authored record: its stage capability and its workpiece limits.
+func derived_machine(index: int) -> Dictionary:
+	var station: Dictionary=main.model.s.stations[index]
+	var limit: Dictionary=station.get("max_workpiece",{"kg":Items.MAX_KG,"cm":Items.MAX_CM})
+	var cm: int=clampi(int(limit.cm),1,Items.MAX_CM)
+	return {"id":"station-%d" % (index+1),"name":main.model.station_name(station),"capabilities":[station_capability(int(station.kind))],
+		"envelope_cm":[cm,cm,cm],"max_kg":clampi(int(limit.kg),1,Items.MAX_KG),"tolerance_class":3,"available":true,"hourly_cost":0,"derived":true}
+
+## Authored machines with live availability, then placed machines that have no record.
+## production_surface.gd:machines
+func machines() -> Array:
+	var found: Array=[]
+	var linked: Dictionary={}
+	for record in definition().get("machines",[]):
+		var index: int=station_for(record)
+		if index>=0: linked[index]=true
+		found.append(overlay(record,index))
+	for index in main.model.s.stations.size():
+		if not linked.has(index): found.append(overlay(derived_machine(index),index))
+	return found
+
+func machine(id: String) -> Dictionary:
+	for record in machines():
+		if record.id==id: return record
+	return {}
+
+func station_machine(index: int) -> Dictionary:
+	for record in machines():
+		if int(record.get("station",-1))==index: return record
+	return {}
+
+## Qualification ids of everyone on the roster: their stage skills plus authored qualifications.
+func operators() -> Array:
+	var found: Array=[]
+	for worker in main.model.s.workers:
+		if worker.has("departed"): continue
+		found.append(qualifications(worker))
+	return found
+
+func qualifications(worker: Dictionary) -> Array:
+	var found: Array=[]
+	for skill in worker.get("skills",[]):
+		if int(skill)<Model.TYPES.size(): found.append(station_capability(int(skill)))
+	for extra in worker.get("qualifications",[]): found.append(str(extra))
+	return found
+
+# ---------------------------------------------------------------- items, revisions and routes
+
+func item_name(id: String) -> String:
+	return str(Items.find(definition().get("items",[]),id).get("name",id))
+
+func dims(value: Array) -> String:
+	return "×".join(value.map(func(v): return str(int(v))))
+
+func bill_text(record: Dictionary) -> String:
+	if record.get("bom",[]).is_empty(): return L.t("no bill of materials")
+	return ", ".join(record.bom.map(func(line): return L.f("%s ×%d at %s",[item_name(line.item),int(line.qty),str(line.get("issue_op","start"))])))
+
+## Operations in route order with parallel predecessors, checks and rework, optional work,
+## outside processing and merges. A route lists only the operations its part needs (HF-02).
+## production_surface.gd:route_text
+func route_text(route: Dictionary) -> String:
+	if route.get("ops",[]).is_empty(): return L.t("No internal operations")
+	var index: Dictionary=Routes.op_index(route)
+	var parts: Array=[]
+	for id in Routes.order(route):
+		var op: Dictionary=index[id]
+		var notes: Array=[]
+		if op.get("predecessors",[]).size()>1: notes.append(L.f("after %s"," + ".join(op.predecessors.map(func(p): return index[p].name))))
+		if op.get("check",false): notes.append(L.f("check; failure returns to %s",index[op.get("rework_to",id)].name))
+		if op.get("optional",false): notes.append(L.t("optional"))
+		if int(op.get("repeat",1))>1: notes.append(L.f("%d passes",int(op.repeat)))
+		if op.has("outside"): notes.append(L.f("outside at %s, %dm lead",[op.outside.supplier,int(op.outside.lead_minutes)]))
+		if not op.get("consumes",[]).is_empty(): notes.append(L.f("merges %s",", ".join(op.consumes.map(func(c): return "%s ×%d" % [item_name(c.item),int(c.qty)]))))
+		parts.append(op.name+(" (%s)" % "; ".join(notes) if not notes.is_empty() else ""))
+	return " → ".join(parts)
+
+func cycle_of(route: Dictionary, op_id: String) -> int:
+	var op: Dictionary=Routes.op_index(route).get(op_id,{})
+	return int(op.get("time",{}).get("cycle",-1))
+
+## What a newer revision changes against the one before it: bill quantities and cycle times (HF-01).
+## production_surface.gd:revision_difference
+func revision_difference(item: Dictionary, newer: Dictionary, older: Dictionary) -> String:
+	var changes: Array=[]
+	var before: Dictionary={}
+	for line in older.get("bom",[]): before[line.item]=int(line.qty)
+	for line in newer.get("bom",[]):
+		if int(before.get(line.item,0))!=int(line.qty): changes.append(L.f("%s ×%d (was ×%d)",[item_name(line.item),int(line.qty),int(before.get(line.item,0))]))
+		before.erase(line.item)
+	for removed in before: changes.append(L.f("%s removed",item_name(removed)))
+	var new_route: Dictionary=Routes.find_route(definition(),str(newer.get("route","")))
+	var old_route: Dictionary=Routes.find_route(definition(),str(older.get("route","")))
+	for op in new_route.get("ops",[]):
+		var was: int=cycle_of(old_route,op.id)
+		var now: int=int(op.get("time",{}).get("cycle",-1))
+		if was<0 and not old_route.is_empty(): changes.append(L.f("adds %s",op.name))
+		elif was!=now and now>=0: changes.append(L.f("%s cycle %dm (was %dm)",[op.name,now,was]))
+	if changes.is_empty(): return ""
+	return L.f("Rev %d vs rev %d: %s",[int(newer.revision),int(older.revision),"; ".join(changes)])
+
+## HF-07: the part against a carton and a long skid, and the packed load against a van's interior and doorway.
+## production_surface.gd:packing_text
+func packing_text(record: Dictionary) -> String:
+	var parts: Array=[]
+	for container in CONTAINERS:
+		parts.append(L.f("%s %s cm: %s",[L.t(container.name),dims(container.inner_cm),L.t("fits") if Items.fits(record.dims_cm,container.inner_cm) else L.t("does not fit")]))
+	var outer: Array=record.dims_cm
+	if record.has("packaging"):
+		outer=record.packaging.outer_cm
+		parts.append(L.f("Packed in %s %s cm · tare %d kg · gross %d kg",[record.packaging.container,dims(outer),int(record.packaging.tare_kg),int(record.packaging.gross_kg)]))
+	var inside: bool=Items.fits(outer,VAN.interior_cm)
+	var door: bool=Items.passes_opening(outer,VAN.door_cm)
+	var van: String=L.t("fits inside and through the doorway") if inside and door else (L.f("fits inside but not through the %s cm doorway",dims(VAN.door_cm)) if inside else L.t("does not fit inside"))
+	parts.append(L.f("%s: %s",[L.t(VAN.name),van]))
+	return " · ".join(parts)
+
+## production_surface.gd:item_lines
+func item_lines(item: Dictionary) -> Array[String]:
+	var lines: Array[String]=[]
+	var kind: String=str(item.kind)
+	if kind!="manufactured":
+		lines.append(L.f("%s · %s · received, no internal operations",[item.name,L.t(kind)]))
+		return lines
+	lines.append(L.f("%s · default for future orders: rev %d",[item.name,int(item.default_revision)]))
+	var previous: Dictionary={}
+	for record in item.revisions:
+		var route: Dictionary=Routes.find_route(definition(),str(record.route))
+		var marker: String=L.t(" (default)") if int(record.revision)==int(item.default_revision) else ""
+		lines.append(L.f("  Rev %d%s · %s · %d%% yield · %s cm, %d kg",[int(record.revision),marker,bill_text(record),int(record.yield_percent),dims(record.dims_cm),int(record.mass_kg)]))
+		lines.append(L.f("    Route %s: %s",[str(record.route),route_text(route)]))
+		if not previous.is_empty():
+			var change: String=revision_difference(item,record,previous)
+			if not change.is_empty(): lines.append("    "+change)
+		lines.append("    "+packing_text(record))
+		previous=record
+	return lines
+
+# ---------------------------------------------------------------- work orders and capability
+
+func orders() -> Array:
+	return definition().get("work_orders",[])
+
+func order_route(order: Dictionary) -> Dictionary:
+	return order.definition.route
+
+func completed_ops(order: Dictionary) -> Array:
+	return order.done.keys().filter(func(key): return int(order.done[key])>0)
+
+func geometry(order: Dictionary) -> Dictionary:
+	return Items.geometry_after(order.definition.item,completed_ops(order))
+
+func op_record(order: Dictionary, op_id: String) -> Dictionary:
+	return Routes.op_index(order_route(order)).get(op_id,{})
+
+## Routes.eligible over the live machines and roster for an operation of a work order.
+## production_surface.gd:choice
+func choice(order: Dictionary, op_id: String) -> Dictionary:
+	var op: Dictionary=op_record(order,op_id)
+	if op.has("outside"): return {"machine":"","outside":true,"options":[],"rejected":{}}
+	return Routes.eligible(machines(),op,geometry(order),int(order.quantity),operators())
+
+## Preferred machine's minutes and cost if it could run the operation (for the changed-cost line).
+func preferred_baseline(order: Dictionary, op: Dictionary) -> Dictionary:
+	if not op.has("machine"): return {}
+	var record: Dictionary=machine(op.machine)
+	if record.is_empty(): return {}
+	var timing: Dictionary=Routes.occupancy(op,record,int(order.quantity))
+	if timing.has("error"): return {}
+	return {"minutes":int(timing.machine_minutes),"cost":roundi(timing.machine_minutes*float(record.get("hourly_cost",0))/60.0)}
+
+## One line for the scheduled machine: who runs it, why an alternate, the time profile used (HF-04),
+## machine/labour/elapsed minutes, cost and ETA, and every rejected machine with its reason (HF-03, MF-012).
+## production_surface.gd:choice_lines
+func choice_lines(order: Dictionary, op_id: String) -> Array[String]:
+	var lines: Array[String]=[]
+	var op: Dictionary=op_record(order,op_id)
+	if op.has("outside"):
+		lines.append(L.f("  %s · outside process at %s · %dm lead",[op.name,op.outside.supplier,int(op.outside.lead_minutes)]))
+		return lines
+	var picked: Dictionary=choice(order,op_id)
+	if picked.machine.is_empty():
+		lines.append(L.f("  %s · no machine can run it now",op.name))
+	else:
+		var record: Dictionary=machine(picked.machine)
+		var timing: Dictionary=Routes.occupancy(op,record,int(order.quantity),"",queue_minutes(picked.machine))
+		var cost: int=int(picked.options[0].cost)
+		var head: String=L.f("  %s → %s",[op.name,record.name])
+		if picked.alternate: head+=" · "+L.t("approved alternate")
+		lines.append(head)
+		lines.append(L.f("    Time profile used: %s (%s) · machine %dm · labour %dm · elapsed %dm · %s · ETA %dm",
+			[L.t(str(timing.profile)),L.t(str(timing.source)),int(timing.machine_minutes),int(timing.labour_minutes),int(timing.elapsed_minutes),L.money(cost),minute()+int(timing.elapsed_minutes)]))
+		var baseline: Dictionary=preferred_baseline(order,op)
+		if picked.alternate and not baseline.is_empty():
+			lines.append(L.f("    Change against %s: %+dm · %s",[machine(op.machine).name,int(timing.machine_minutes)-int(baseline.minutes),L.signed_money(cost-int(baseline.cost))]))
+	for id in picked.rejected:
+		var who: String=machine(id).get("name",id)
+		lines.append(L.f("    %s cannot run it: %s",[who,L.dynamic(str(picked.rejected[id]))]))
+	return lines
+
+## Minutes of queued work already reserved on a machine (its elapsed-time queue).
+func queue_minutes(machine_id: String) -> int:
+	var total: int=0
+	for task_entry in active_tasks():
+		if task_entry.machine!=machine_id or task_entry.status=="running": continue
+		var order: Dictionary=orders()[int(task_entry.work_order)] if int(task_entry.work_order)>=0 else {}
+		if order.is_empty(): continue
+		var timing: Dictionary=Routes.occupancy(op_record(order,task_entry.op),machine(machine_id),int(order.quantity))
+		if not timing.has("error"): total+=int(timing.machine_minutes)
+	return total
+
+## Merge readiness (MF-011, PX-066): staged against needed, or the shortage naming the component and
+## its next operation.
+## production_surface.gd:merge_text
+func merge_text(order: Dictionary, op_id: String) -> String:
+	var op: Dictionary=op_record(order,op_id)
+	if op.get("consumes",[]).is_empty(): return ""
+	var short: Array=Routes.shortages(definition(),op,int(order.quantity))
+	if short.is_empty():
+		return L.f("Merge ready: %s",", ".join(op.consumes.map(func(c): return L.f("%s %d staged",[item_name(c.item),int(definition().staging.get(c.item,0))]))))
+	return L.f("Merge blocked · waiting for components: %s",["; ".join(short.map(func(s): return shortage_text(s)))])
+
+func shortage_text(short: Dictionary) -> String:
+	var text: String=L.f("%s %d of %d staged",[item_name(short.item),int(short.staged),int(short.needed)])
+	if not str(short.next_op).is_empty(): text+=L.f(", next %s",short.next_op)
+	return text
+
+## production_surface.gd:order_lines
+func order_lines(order: Dictionary) -> Array[String]:
+	var lines: Array[String]=[]
+	var item: Dictionary=Items.find(definition().items,order.item)
+	var default_rev: int=int(item.get("default_revision",order.revision))
+	var frozen: String=L.f("approved rev %d",int(order.revision))
+	if default_rev!=int(order.revision): frozen+=L.f("; future orders use rev %d",default_rev)
+	var status: String=L.t("complete") if order.status=="complete" else L.t("released")
+	lines.append(L.f("WO %d · %s · %d pcs · %s · %s",[int(order.id)+1,item_name(order.item),int(order.quantity),frozen,status]))
+	if order.status=="complete":
+		lines.append(L.f("  %d good staged",int(order.get("good",0))))
+		return lines
+	var done: Array=completed_ops(order)
+	if not done.is_empty(): lines.append(L.f("  Done: %s",", ".join(done.map(func(id): return op_record(order,id).name))))
+	for op_id in Routes.ready_ops(order_route(order),order.done):
+		var merge: String=merge_text(order,op_id)
+		if not merge.is_empty(): lines.append("  "+merge)
+		lines.append_array(choice_lines(order,op_id))
+	return lines
+
+# ---------------------------------------------------------------- machine inspector (HF-03)
+
+## Every operation the machine could be asked for: released orders' ready operations that name it,
+## list it as an alternate or need one of its capabilities, each with "can run" or the first reason.
+## production_surface.gd:station_rows
+func station_rows(index: int) -> Array[Dictionary]:
+	var rows: Array[Dictionary]=[]
+	var record: Dictionary=station_machine(index)
+	if record.is_empty(): return rows
+	for order in orders():
+		if order.status!="released": continue
+		for op_id in Routes.ready_ops(order_route(order),order.done):
+			var op: Dictionary=op_record(order,op_id)
+			if op.has("outside"): continue
+			var named: bool=str(op.get("machine",""))==record.id or record.id in op.get("alternates",[])
+			if not named and op.capability not in record.capabilities: continue
+			var issue: String=Routes.fit_issue(record,op,geometry(order),int(order.quantity),operators())
+			var row: Dictionary={"order":int(order.id),"op":op_id,"issue":issue}
+			if issue.is_empty():
+				var timing: Dictionary=Routes.occupancy(op,record,int(order.quantity))
+				if timing.has("error"): row.issue=timing.error
+				else: row.timing=timing
+			row.text=L.f("WO %d %s · %s",[int(order.id)+1,op.name,L.f("can run · %s profile (%s) · %dm",[L.t(str(row.timing.profile)),L.t(str(row.timing.source)),int(row.timing.machine_minutes)]) if row.has("timing") else L.f("cannot run: %s",L.dynamic(row.issue))])
+			rows.append(row)
+	return rows
+
+## Short inspector lines for the selected machine.
+## production_surface.gd:inspector_lines
+func inspector_lines(index: int) -> Array[String]:
+	var lines: Array[String]=[]
+	if not has_definition(): return lines
+	var record: Dictionary=station_machine(index)
+	if record.is_empty(): return lines
+	var rows: Array[Dictionary]=station_rows(index)
+	var able: int=rows.filter(func(row): return row.issue.is_empty()).size()
+	lines.append(L.f("Routing · %d can run · %d cannot",[able,rows.size()-able]))
+	for row in rows.slice(0,2): lines.append(row.text)
+	return lines
+
+# ---------------------------------------------------------------- batch plans (HF-05, MF-013)
+
+func plan_batches(machine_id: String) -> Array:
+	var record: Dictionary=machine(machine_id)
+	var batches: Array=[]
+	if record.is_empty(): return batches
+	for order in orders():
+		if order.status!="released": continue
+		for op_id in Routes.ready_ops(order_route(order),order.done):
+			var op: Dictionary=op_record(order,op_id)
+			if op.has("outside") or op.capability not in record.capabilities: continue
+			if not Routes.fit_issue(record,op,geometry(order),int(order.quantity),operators()).is_empty(): continue
+			batches.append({"name":L.f("WO %d %s",[int(order.id)+1,op.name]),"op":op,"quantity":int(order.quantity),"due":int(order.get("due",minute()+DEFAULT_LEAD)),"order":int(order.id)})
+	return batches
+
+## The same queued batches sequenced four ways on one machine. Each plan reports per-batch finish,
+## lateness and machine/labour/elapsed minutes, plus the machine's setup and occupied totals.
+## production_surface.gd:batch_plans
+func batch_plans(machine_id: String) -> Array[Dictionary]:
+	var record: Dictionary=machine(machine_id)
+	var base: Array=plan_batches(machine_id)
+	var plans: Array[Dictionary]=[]
+	if base.size()<2: return plans
+	for name in PLANS:
+		var batches: Array=base.duplicate()
+		match name:
+			"Group by family":
+				var families: Array=[]
+				for batch in base:
+					if str(batch.op.get("family","")) not in families: families.append(str(batch.op.get("family","")))
+				batches.sort_custom(func(a,b): return families.find(str(a.op.get("family","")))<families.find(str(b.op.get("family",""))) if a.op.get("family","")!=b.op.get("family","") else a.order<b.order)
+			"Protect due dates":
+				batches.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.order<b.order)
+			"Split longest batch":
+				var longest: int=0
+				for index in base.size():
+					if int(base[index].quantity)>int(base[longest].quantity): longest=index
+				var big: Dictionary=base[longest]
+				if int(big.quantity)<2: continue
+				var first: Dictionary=big.duplicate()
+				var second: Dictionary=big.duplicate()
+				first.quantity=int(big.quantity)/2
+				second.quantity=int(big.quantity)-int(first.quantity)
+				first.name=L.f("%s (first half)",big.name)
+				second.name=L.f("%s (second half)",big.name)
+				var rest: Array=base.filter(func(batch): return batch!=big)
+				rest.sort_custom(func(a,b): return a.due<b.due)
+				batches=[first]+rest+[second]
+		var result: Dictionary=Routes.sequence(record,batches,minute())
+		if result.has("error"): continue
+		var rows: Array=[]
+		var family: String=""
+		var start: int=minute()
+		for index in batches.size():
+			var batch: Dictionary=batches[index]
+			var timing: Dictionary=Routes.occupancy(batch.op,record,int(batch.quantity),family,start-minute())
+			family=str(batch.op.get("family",""))
+			start=int(result.rows[index].finish)
+			rows.append({"name":batch.name,"finish":int(result.rows[index].finish),"late":result.rows[index].late,"due":int(batch.due),
+				"machine":int(timing.machine_minutes),"labour":int(timing.labour_minutes),"elapsed":int(timing.elapsed_minutes),"setup":int(timing.setup_minutes),"profile":str(timing.profile)})
+		plans.append({"name":name,"rows":rows,"setup":int(result.setup_minutes),"occupied":int(result.occupied_minutes),"late":rows.filter(func(row): return row.late).size()})
+	return plans
+
+func plan_lines(machine_id: String, plan: Dictionary) -> Array[String]:
+	var lines: Array[String]=[]
+	var chosen: bool=plan_choice.get(machine_id,"")==plan.name
+	lines.append(L.f("%s%s · %d late · setup %dm · machine occupied %dm",[L.t(plan.name),L.t(" (chosen)") if chosen else "",int(plan.late),int(plan.setup),int(plan.occupied)]))
+	for row in plan.rows:
+		lines.append(L.f("  %s · finishes %dm (due %dm%s) · machine %dm · labour %dm · elapsed %dm · %s",
+			[row.name,int(row.finish),int(row.due),L.t(", late") if row.late else "",int(row.machine),int(row.labour),int(row.elapsed),L.t(row.profile)]))
+	return lines
+
+## production_surface.gd:choose_plan
+func choose_plan(machine_id: String, plan: String) -> String:
+	if plan not in PLANS: return L.t("Unknown batch plan.")
+	plan_choice[machine_id]=plan
+	for record in definition().get("machines",[]):
+		if record.id==machine_id: record.batch_plan=plan
+	return L.f("%s will run batches by: %s.",[machine(machine_id).get("name",machine_id),L.t(plan)])
+
+# ---------------------------------------------------------------- tasks and the order timeline (HF-06)
+
+func active_tasks() -> Array:
+	return definition().get("tasks",[]).filter(func(task_entry): return task_entry.status!="finished")
+
+func destination_for(machine_id: String) -> String:
+	return "%s out" % machine_id
+
+## Live resource pool for Routes.reserve_task: people from the roster, machines from the floor,
+## staged material, fixtures held by active tasks and each machine's output space.
+## production_surface.gd:resource_pool
+func resource_pool() -> Dictionary:
+	var held: Array=active_tasks()
+	var people: Array=[]
+	for worker in main.model.s.workers:
+		if worker.has("departed"): continue
+		people.append({"id":str(worker.name),"qualifications":qualifications(worker),"busy":int(worker.get("job",-1))>=0 or held.any(func(task_entry): return task_entry.person==str(worker.name))})
+	var fixtures: Dictionary={}
+	var destinations: Dictionary={}
+	var pool_machines: Array=machines()
+	for record in pool_machines:
+		for fixture in record.get("fixtures",[]): fixtures[fixture]=int(fixtures.get(fixture,0))+1
+		var capacity: int=2
+		var used: int=0
+		var index: int=int(record.get("station",-1))
+		if index>=0:
+			var station: Dictionary=main.model.s.stations[index]
+			if int(station.get("output_buffer",0))>0: capacity=int(station.output_buffer)
+			if station.has("blocked_job"): used+=1
+		used+=held.filter(func(task_entry): return task_entry.destination==destination_for(record.id)).size()
+		destinations[destination_for(record.id)]={"capacity":capacity,"used":used}
+	for task_entry in held:
+		if not str(task_entry.fixture).is_empty(): fixtures[task_entry.fixture]=int(fixtures.get(task_entry.fixture,0))-1
+	return {"people":people,"machines":pool_machines,"materials":definition().get("staging",{}).duplicate(),"fixtures":fixtures,"destinations":destinations}
+
+## Material issued at an operation: the bill lines whose issuing operation is this one. Staged
+## subassemblies the operation merges are drawn by Routes.complete_operation, not here.
+func op_materials(order: Dictionary, op_id: String) -> Dictionary:
+	var needed: Dictionary={}
+	var merged: Array=op_record(order,op_id).get("consumes",[]).map(func(c): return c.item)
+	for line in order.definition.item.get("bom",[]):
+		if line.item in merged: continue
+		if str(line.get("issue_op",""))==op_id: needed[line.item]=int(needed.get(line.item,0))+int(line.qty)*int(order.quantity)
+	return needed
+
+func record_wait(order: Dictionary, op_id: String, kind: String, reason: String) -> void:
+	if not waits.has(int(order.id)): waits[int(order.id)]=[]
+	var event_log: Array=waits[int(order.id)]
+	if not event_log.is_empty() and event_log.back().op==op_id and event_log.back().kind==kind and event_log.back().reason==reason: return
+	event_log.append({"minute":minute(),"op":op_id,"kind":kind,"reason":reason})
+
+## Reserves everything a ready operation needs, or records and returns the specific wait.
+## production_surface.gd:reserve
+func reserve(order_id: int, op_id: String) -> Dictionary:
+	if order_id<0 or order_id>=orders().size(): return {"error":L.t("Unknown work order.")}
+	var order: Dictionary=orders()[order_id]
+	if order.status!="released" or op_id not in Routes.ready_ops(order_route(order),order.done): return {"error":L.f("%s is not ready on work order %d.",[op_id,order_id+1])}
+	if active_tasks().any(func(task_entry): return int(task_entry.work_order)==order_id and task_entry.op==op_id): return {"error":L.t("This operation already has a task.")}
+	var op: Dictionary=op_record(order,op_id)
+	var short: Array=Routes.shortages(definition(),op,int(order.quantity))
+	if not short.is_empty():
+		var text: String=L.f("Waiting for components: %s.","; ".join(short.map(func(s): return shortage_text(s))))
+		record_wait(order,op_id,"components",text)
+		return {"wait":"components","reason":text}
+	var request: Dictionary={"work_order":order_id,"op":op_id,"materials":op_materials(order,op_id),"qualification":str(op.get("qualification","")),
+		"fixture":str(op.get("fixture","")),"source":"store"}
+	var pool: Dictionary=resource_pool()
+	if op.has("outside"):
+		request.machine="outside"
+		request.outside={"lead_minutes":int(op.outside.lead_minutes)}
+		pool.machines.append({"id":"outside","name":str(op.outside.supplier)})
+		pool.destinations[destination_for("outside")]={"capacity":Routes.MAX_TASKS,"used":0}
+	else:
+		var picked: Dictionary=choice(order,op_id)
+		if picked.machine.is_empty():
+			var text: String=L.dynamic(str(picked.get("reason",L.t("No machine can run it."))))
+			record_wait(order,op_id,"machine",text)
+			return {"wait":"machine","reason":text}
+		request.machine=picked.machine
+	request.destination=destination_for(request.machine)
+	var result: Dictionary=Routes.reserve_task(definition(),pool,request)
+	if result.has("wait"):
+		record_wait(order,op_id,result.wait,L.dynamic(result.reason))
+		return {"wait":result.wait,"reason":L.dynamic(result.reason)}
+	for item in request.materials: definition().staging[item]=int(definition().staging.get(item,0))-int(request.materials[item])
+	result.task.reserved_at=minute()
+	return result
+
+func task(id: int) -> Dictionary:
+	var tasks: Array=definition().get("tasks",[])
+	return tasks[id] if id>=0 and id<tasks.size() else {}
+
+## Starts, pauses, resumes, finishes or sends/receives outside work for a task. Finishing completes
+## the operation on its work order; a failed check reopens its rework operations instead.
+## production_surface.gd:act
+func act(task_id: int, action: String, detail: String="") -> String:
+	var record: Dictionary=task(task_id)
+	if record.is_empty(): return L.t("Unknown task.")
+	var order: Dictionary=orders()[int(record.work_order)]
+	var issue: String=""
+	match action:
+		"start": issue=Routes.start_task(record,minute())
+		"pause": issue=Routes.pause_task(record,minute(),detail)
+		"resume": issue=Routes.resume_task(record,minute())
+		"send": issue=Routes.send_outside(record,minute())
+		"receive":
+			issue=Routes.receive_outside(record,minute())
+			if issue.is_empty(): issue=finish(record,order,true)
+		"finish","pass","fail":
+			if record.has("outside") and record.outside.status!="returned": return L.t("Outside work must return first.")
+			issue=finish(record,order,action!="fail")
+		_: issue=L.t("Unknown task action.")
+	return L.dynamic(issue)
+
+func finish(record: Dictionary, order: Dictionary, passed: bool) -> String:
+	var op: Dictionary=op_record(order,record.op)
+	var good: int=Items.expected_good(order.definition.item,int(order.quantity)) if passed else 0
+	if record.status=="running" or record.status=="paused":
+		if record.status=="paused": Routes.resume_task(record,minute())
+		var pool: Dictionary=resource_pool()
+		var issue: String=Routes.finish_task(pool,record,minute(),good,int(order.quantity)-good)
+		if not issue.is_empty(): return issue
+	elif not record.has("outside") or record.outside.status!="returned": return L.t("Start the task first.")
+	else:
+		record.status="finished"
+		record.actual_finish=minute()
+		record.good=good
+		if int(record.actual_start)<0: record.actual_start=minute()
+	if op.get("check",false) and not passed:
+		var reopened: Array=Routes.record_check(order_route(order),order.done,record.op,false)
+		record.reopened=reopened
+		return ""
+	return Routes.complete_operation(definition(),order,record.op)
+
+func task_state(record: Dictionary) -> String:
+	match str(record.status):
+		"reserved": return L.f("reserved at %dm · waiting to start, resources held",int(record.get("reserved_at",record.actual_start)))
+		"running": return L.f("working since %dm",int(record.actual_start))
+		"paused": return L.f("paused at %dm: %s",[int(record.pauses.back().from),record.pauses.back().reason])
+		_: return L.f("finished at %dm · %d good, %d scrap",[int(record.actual_finish),int(record.good),int(record.scrap)])
+
+## Ordered timeline of one work order: receiving (material issued from store), production (each
+## task, reservation and wait) and dispatch (staged good quantity). Kinds name the wait or "working".
+## production_surface.gd:timeline
+func timeline(order_id: int) -> Array[Dictionary]:
+	var entries: Array[Dictionary]=[]
+	if order_id<0 or order_id>=orders().size(): return entries
+	var order: Dictionary=orders()[order_id]
+	entries.append({"minute":-1,"phase":"Release","kind":"released","text":L.f("Released for %s rev %d · %d pcs",[item_name(order.item),int(order.revision),int(order.quantity)])})
+	for wait in waits.get(order_id,[]):
+		var phase: String="Receiving" if wait.kind=="material" else ("Dispatch" if wait.kind=="downstream" else "Production")
+		entries.append({"minute":int(wait.minute),"phase":phase,"kind":wait.kind,"text":L.f("Waiting (%s) at %s: %s",[L.t(wait_word(wait.kind)),op_record(order,wait.op).get("name",wait.op),wait.reason])})
+	for record in definition().get("tasks",[]):
+		if int(record.work_order)!=order_id: continue
+		var op_name: String=op_record(order,record.op).get("name",record.op)
+		var at: int=int(record.get("reserved_at",max(0,int(record.actual_start))))
+		if not record.materials.is_empty():
+			entries.append({"minute":at,"phase":"Receiving","kind":"issued","text":L.f("%s issued from %s for %s",[", ".join(record.materials.keys().map(func(id): return "%s ×%d" % [item_name(id),int(record.materials[id])])),L.t("store"),op_name])})
+		var kind: String="working" if record.status=="running" else ("paused" if record.status=="paused" else ("waiting to start" if record.status=="reserved" else "finished"))
+		var where: String=str(op_record(order,record.op).get("outside",{}).get("supplier","")) if record.machine=="outside" else str(machine(record.machine).get("name",record.machine))
+		var who: String=L.f("%s on %s with %s",[op_name,where,record.person])
+		var text: String=L.f("%s · %s",[who,task_state(record)])
+		if record.has("outside"): text+=" · "+outside_text(record)
+		if record.has("reopened"): text+=" · "+L.f("check failed; reopened %s",", ".join(record.reopened.map(func(id): return op_record(order,id).get("name",id))))
+		entries.append({"minute":at,"phase":"Production","kind":kind,"text":text})
+	if order.status=="complete":
+		entries.append({"minute":minute(),"phase":"Dispatch","kind":"staged","text":L.f("%d good staged as %s for the next operation or dispatch",[int(order.get("good",0)),item_name(order.item)])})
+	var stable: Array=entries.duplicate()
+	entries.sort_custom(func(a,b): return a.minute<b.minute if a.minute!=b.minute else stable.find(a)<stable.find(b))
+	return entries
+
+func wait_word(kind: String) -> String:
+	match kind:
+		"material": return "material"
+		"operator": return "qualified operator"
+		"machine": return "machine"
+		"fixture": return "fixture"
+		"downstream": return "downstream buffer full"
+		"components": return "components"
+	return kind
+
+func outside_text(record: Dictionary) -> String:
+	var outside: Dictionary=record.outside
+	match str(outside.status):
+		"not sent": return L.f("outside work not sent · %dm lead",int(outside.lead_minutes))
+		"sent": return L.f("sent outside · due back at %dm",int(outside.return_due))
+	return L.t("returned from outside processing")
+
+# ---------------------------------------------------------------- revisions and release (HF-01, MF-009)
+
+## production_surface.gd:set_default
+func set_default(item_id: String, revision: int) -> String:
+	var item: Dictionary=Items.find(definition().get("items",[]),item_id)
+	if item.is_empty(): return L.t("Unknown item.")
+	var issue: String=Items.set_default_revision(item,revision)
+	if not issue.is_empty(): return L.dynamic(issue)
+	return L.f("%s: future work orders use rev %d. Released orders keep their approved revision.",[item.name,revision])
+
+## production_surface.gd:release
+func release(item_id: String, quantity: int, due: int=-1) -> Dictionary:
+	var order: Dictionary=Routes.release_work_order(definition(),item_id,quantity)
+	if order.has("error"): return {"error":L.dynamic(order.error)}
+	order.due=due if due>=0 else minute()+DEFAULT_LEAD
+	return order
+
+# ---------------------------------------------------------------- clipboard pages
+
+func open(focus_station: int=-1) -> void:
+	main.report_dialogs.clear_report_links()
+	show_page(focus_station)
+	main.report_dialogs.open_detail_report()
+
+## The PRODUCTION ROUTING clipboard: the selected machine first, then items and revisions, machines,
+## work orders, staging and outside work, with release, default, reservation and batch-plan actions.
+## production_surface.gd:show_page
+func show_page(focus_station: int=-1) -> void:
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("PRODUCTION ROUTING")
+	var lines: Array[String]=[]
+	if not has_definition():
+		main.report_text.text=L.t("This site has no production definition. Load a workplace scenario with a production block to plan item revisions, routes and machine capabilities.")
+		return
+	var reopen=func(): show_page(focus_station)
+	if focus_station>=0 and focus_station<main.model.s.stations.size():
+		var record: Dictionary=station_machine(focus_station)
+		lines.append(L.f("MACHINE · %s",record.name))
+		lines.append("  "+L.f("Capabilities %s · envelope %s cm · %d kg · %s",[", ".join(record.capabilities),dims(record.envelope_cm),int(record.max_kg),L.t("available") if record.get("available",true) else L.f("unavailable (%s)",L.t(str(record.get("unavailable_reason","offline"))))]))
+		for row in station_rows(focus_station): lines.append("  "+row.text)
+		if batch_plans(record.id).size()>0:
+			var id: String=record.id
+			main.report_dialogs.report_navigation_link(L.f("Compare batch plans on %s",record.name),reopen,func(): show_plans(id,focus_station))
+		lines.append("")
+	lines.append(L.t("ITEMS AND REVISIONS"))
+	for item in definition().items:
+		lines.append_array(item_lines(item))
+		if item.kind=="manufactured":
+			var id: String=item.id
+			for record in item.revisions:
+				var number: int=int(record.revision)
+				if number!=int(item.default_revision):
+					main.report_dialogs.report_link(L.f("Make %s rev %d the default for future orders",[item.name,number]),func(): main.set_status(set_default(id,number)); show_page(focus_station))
+			main.report_dialogs.report_link(L.f("Release a work order for %s (rev %d)",[item.name,int(item.default_revision)]),func(): open_release(id,focus_station))
+	lines.append("")
+	lines.append(L.t("MACHINES"))
+	for record in machines():
+		var state: String=L.t("available") if record.get("available",true) else L.f("unavailable (%s)",L.t(str(record.get("unavailable_reason","offline"))))
+		lines.append(L.f("  %s · %s · %s cm · %d kg · %s/h · %s",[record.name,", ".join(record.capabilities),dims(record.envelope_cm),int(record.max_kg),L.money(int(record.get("hourly_cost",0))),state]))
+	lines.append("")
+	lines.append(L.t("WORK ORDERS"))
+	if orders().is_empty(): lines.append("  "+L.t("No work orders released yet."))
+	for order in orders():
+		lines.append_array(order_lines(order))
+		var order_id: int=int(order.id)
+		main.report_dialogs.report_navigation_link(L.f("Timeline for WO %d",order_id+1),reopen,func(): show_timeline(order_id,focus_station))
+	lines.append("")
+	var staged: Dictionary=definition().get("staging",{})
+	lines.append(L.f("STAGING · %s",", ".join(staged.keys().map(func(id): return "%s %d" % [item_name(id),int(staged[id])])) if not staged.is_empty() else L.t("nothing staged")))
+	main.report_text.text="\n".join(lines)
+
+func open_release(item_id: String, focus_station: int) -> void:
+	var dialog=ConfirmationDialog.new()
+	dialog.title=L.t("Release work order")
+	dialog.ok_button_text=L.t("Release")
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var quantity=SpinBox.new()
+	quantity.min_value=1
+	quantity.max_value=10000
+	quantity.value=2
+	quantity.prefix=L.t("Pieces")
+	body.add_child(quantity)
+	var due=SpinBox.new()
+	due.min_value=0
+	due.max_value=100000
+	due.value=minute()+DEFAULT_LEAD
+	due.prefix=L.t("Due at minute")
+	body.add_child(due)
+	dialog.confirmed.connect(func():
+		var order: Dictionary=release(item_id,int(quantity.value),int(due.value))
+		main.set_status(order.error if order.has("error") else L.f("Released WO %d for %s rev %d.",[int(order.id)+1,item_name(item_id),int(order.revision)]))
+		dialog.queue_free()
+		show_page(focus_station)
+	)
+	Dialogs.present(main,dialog,Vector2i(360,140))
+
+## One work order's timeline, stepped an entry at a time, with reservation and task actions.
+## production_surface.gd:show_timeline
+func show_timeline(order_id: int, focus_station: int=-1) -> void:
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("ORDER TIMELINE")
+	var order: Dictionary=orders()[order_id]
+	var entries: Array[Dictionary]=timeline(order_id)
+	var step: int=clampi(int(steps.get(order_id,entries.size()-1)),0,entries.size()-1)
+	steps[order_id]=step
+	var lines: Array[String]=order_lines(order)
+	lines.append("")
+	var current: Dictionary=entries[step]
+	lines.append(L.f("Step %d of %d · %s · %s",[step+1,entries.size(),L.t(current.phase),L.t(current.kind)]))
+	lines.append("  "+current.text)
+	lines.append("")
+	for index in entries.size():
+		var entry: Dictionary=entries[index]
+		lines.append(L.f("%s %s · %s · %s",["»" if index==step else " ",("%dm" % entry.minute) if entry.minute>=0 else "—",L.t(entry.phase),entry.text]))
+	main.report_text.text="\n".join(lines)
+	var previous: Button=main.report_dialogs.report_link(L.t("Previous step"),func(): steps[order_id]=maxi(0,step-1); show_timeline(order_id,focus_station))
+	previous.disabled=step==0
+	var following: Button=main.report_dialogs.report_link(L.t("Next step"),func(): steps[order_id]=mini(entries.size()-1,step+1); show_timeline(order_id,focus_station))
+	following.disabled=step>=entries.size()-1
+	if order.status=="released":
+		for op_id in Routes.ready_ops(order_route(order),order.done):
+			var id: String=op_id
+			if active_tasks().any(func(task_entry): return int(task_entry.work_order)==order_id and task_entry.op==id): continue
+			main.report_dialogs.report_link(L.f("Reserve %s",op_record(order,id).name),func():
+				var result: Dictionary=reserve(order_id,id)
+				main.set_status(result.get("reason",result.get("error",L.f("Reserved %s.",op_record(order,id).name))))
+				steps.erase(order_id)
+				show_timeline(order_id,focus_station)
+			)
+	for record in definition().get("tasks",[]):
+		if int(record.work_order)!=order_id or record.status=="finished": continue
+		var task_id: int=int(record.id)
+		var name: String=op_record(order,record.op).get("name",record.op)
+		var actions: Array=[]
+		match str(record.status):
+			"reserved": actions=[["send","Send %s outside"]] if record.has("outside") else [["start","Start %s"]]
+			"running": actions=[["pause","Pause %s"]]+([["pass","Record %s passed"],["fail","Record %s failed"]] if op_record(order,record.op).get("check",false) else [["finish","Finish %s"]])
+			"paused": actions=[["resume","Resume %s"]]
+		if record.has("outside") and record.outside.status=="sent": actions=[["receive","Receive %s from outside"]]
+		for action in actions:
+			var verb: String=action[0]
+			main.report_dialogs.report_link(L.f(action[1],name),func():
+				var issue: String=act(task_id,verb,L.t("Paused by the owner"))
+				main.set_status(issue if not issue.is_empty() else L.f("%s updated.",name))
+				steps.erase(order_id)
+				show_timeline(order_id,focus_station)
+			)
+	main.report_dialogs.report_link(L.t("Back to production routing"),func(): show_page(focus_station))
+
+## Batch plans for one machine with a choose action each (HF-05, MF-013).
+## production_surface.gd:show_plans
+func show_plans(machine_id: String, focus_station: int=-1) -> void:
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("BATCH PLANS")
+	var lines: Array[String]=[L.f("%s · queued batches compared",machine(machine_id).get("name",machine_id)),""]
+	for plan in batch_plans(machine_id):
+		lines.append_array(plan_lines(machine_id,plan))
+		lines.append("")
+		var name: String=plan.name
+		main.report_dialogs.report_link(L.f("Use plan: %s",L.t(name)),func(): main.set_status(choose_plan(machine_id,name)); show_plans(machine_id,focus_station))
+	main.report_text.text="\n".join(lines)
+	main.report_dialogs.report_link(L.t("Back to production routing"),func(): show_page(focus_station))

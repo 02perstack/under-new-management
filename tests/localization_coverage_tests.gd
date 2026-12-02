@@ -1,0 +1,566 @@
+extends SceneTree
+## ACC-022: localisation coverage. Fails when a player-facing catalogue string (80 machines, storage,
+## handling, packing, rooms, site items, stages, departments, field names and code values) has no
+## Spanish key; when catalogue UI, wall or crew-UI source text bypasses localization.gd or lacks
+## Spanish; when the Spanish catalogue screen still shows an English source string; or when crew
+## events and customer memory produced by the real simulation have untranslated parts.
+## English stays the fallback for anything without a key.
+
+const Model=preload("res://game/sim/simulation.gd")
+const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
+const BuildCatalogue=preload("res://game/ui/build_catalogue_ui.gd")
+const WallView=preload("res://game/ui/wall_view.gd")
+const L=preload("res://game/ui/localization.gd")
+
+## Catalogue fields: shown text keyed by id, code values shown through a keyed word, or not shown.
+const SHOWN_TEXT=["name","long","capability","note","format"]
+const CODE_VALUES={"kind":"kind","ability":"ability","direction":"direction"}
+const NOT_SHOWN=["id","colour","role","department","dress"]
+const SECTIONS=["machines","storage","handling","packing","rooms","site"]
+## main.gd was split in build 12; its moved functions (and their literals) live in the module files.
+const SOURCES=["game/ui/build_catalogue_ui.gd","game/ui/casual_mode.gd","game/ui/experiment_ui.gd","game/ui/floor_camera.gd","game/ui/floor_hud.gd","game/render/floor_painter.gd","game/ui/hud_panels.gd","game/main.gd","game/ui/placement_tool.gd","game/ui/report_dialogs.gd","game/ui/shell.gd","game/sim/site_placement.gd","game/ui/wall_view.gd"]
+
+var failures: Array[String]=[]
+var counts: Dictionary={}
+
+
+func _initialize() -> void:
+	call_deferred("run")
+
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
+		printerr("CHECK FAILED: "+message)
+
+
+func settle(frames: int=3) -> void:
+	for frame in frames: await process_frame
+
+
+func run() -> void:
+	L.install()
+	catalogue_keys()
+	source_routing()
+	wall_and_fallback()
+	crew_and_customer_text()
+	await spanish_screen()
+	reviewed_strings()
+	await live_ui_walk()
+	await panel_walk()
+	L.select_locale("en")
+	if failures.is_empty():
+		print("PASS: Spanish keys for %d catalogue strings (80 machines, storage, handling, packing, rooms, site, stages, departments, fields and codes), %d routed UI literals in the catalogue, wall and crew UI, %d crew-event and customer-memory messages from the simulation, a Spanish catalogue screen with no English source text left, and English fallback; a live walk compared %d visible HUD, crew card, Development goal dialog and menu texts, tooltips and accessible names in English and Spanish with none left in English outside the allowlist." % [counts.get("catalogue",0),counts.get("literals",0),counts.get("crew",0),counts.get("walked",0)])
+		quit(0)
+	else:
+		print("FAIL: %d localisation coverage checks failed." % failures.size())
+		quit(1)
+
+
+func key_for(section: String, row: Dictionary, index: int, field: String) -> String:
+	if section=="stages": return "catalogue.stage.%d.%s" % [index,field]
+	if section=="departments": return "catalogue.department.%s.%s" % [row.id,field]
+	return "catalogue.%s.%s" % [row.id,field]
+
+
+func catalogue_keys() -> void:
+	var data: Dictionary=Catalogue.data()
+	check(data.get("machines",[]).size()==80,"catalogue has its 80 machines")
+	var total: int=0
+	for section in SECTIONS+["stages","departments"]:
+		var rows: Array=data.get(section,[])
+		check(not rows.is_empty(),"catalogue section %s is present" % section)
+		for index in rows.size():
+			var row: Dictionary=rows[index]
+			for field in row:
+				var value=row[field]
+				if field in NOT_SHOWN: continue
+				if section=="departments" and field!="name": continue
+				if field in SHOWN_TEXT:
+					var key: String=key_for(section,row,index,field)
+					check(L.has_spanish(key),"missing Spanish key %s (%s)" % [key,str(value)])
+					total+=1
+				elif CODE_VALUES.has(field):
+					var key: String="catalogue.%s.%s" % [CODE_VALUES[field],str(value)]
+					check(L.has_spanish(key),"missing Spanish key %s" % key)
+					total+=1
+				elif value is String:
+					check(false,"unclassified catalogue text field %s.%s = %s: key it in localization_es.gd and this test" % [section,field,value])
+				if section in ["storage","handling","packing","rooms","site"] and not field in ["id","name","note"]:
+					check(L.has_spanish("catalogue.field."+field),"missing Spanish name for detail field %s" % field)
+	counts.catalogue=total
+	for key in L.Es.CATALOGUE:
+		check(not str(L.Es.CATALOGUE[key]).strip_edges().is_empty(),"empty Spanish text for %s" % key)
+
+
+## Literal strings handed to the localiser must have Spanish; catalogue UI may not assign raw text.
+func source_routing() -> void:
+	var literal=RegEx.create_from_string("(?:L\\.(?:t|f)|fixed\\([^,]+,|caption\\([^,]+,|chip\\([^,]+,)\\(?\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var raw=RegEx.create_from_string("\\.(?:text|placeholder_text|tooltip_text)\\s*\\+?=\\s*\"[^\"]*[A-Za-z]{2}")
+	var total: int=0
+	for path in SOURCES:
+		var source: String=FileAccess.get_file_as_string("res://"+path)
+		check(not source.is_empty(),"read %s" % path)
+		for found in literal.search_all(source):
+			var text: String=found.get_string(1).replace("\\n","\n").replace("\\\"","\"")
+			check(L.has_spanish(text),"%s: no Spanish for \"%s\"" % [path,text])
+			total+=1
+		if path=="game/ui/build_catalogue_ui.gd":
+			for found in raw.search_all(source):
+				check(false,"build_catalogue_ui.gd assigns raw text: %s" % found.get_string())
+	for text in BuildCatalogue.UI_STRINGS+BuildCatalogue.FILTERS+BuildCatalogue.SITE_TABS.map(func(tab): return tab[1]):
+		check(L.has_spanish(text),"catalogue UI string without Spanish: %s" % text)
+		total+=1
+	for marker in ["NOTICE","AWAY","TIME OFF","OFF SHIFT","BREAK","DOCK","UNLOAD","EQUIPMENT","AISLE WAIT","MENTOR","TRAINING","SIGN-OFF","STEADY","TIRED","EXHAUSTED"]:
+		check(L.has_spanish(marker),"floor marker without Spanish: %s" % marker)
+		total+=1
+	counts.literals=total
+
+
+func wall_and_fallback() -> void:
+	for index in WallView.MODE_NAMES.size():
+		check(L.has_spanish(WallView.MODE_NAMES[index]) and L.has_spanish(WallView.MODE_NAMES[index].to_lower()) and L.has_spanish(WallView.MODE_HELP[index]),"wall mode %s is translated" % WallView.MODE_NAMES[index])
+	L.select_locale("en")
+	check(WallView.sign_caption("QC lab")=="QC LAB","English room sign")
+	check(L.t("Cutaway")=="Cutaway" and L.dynamic("Sam is tired. New batches will take 15% longer until they rest.")=="Sam is tired. New batches will take 15% longer until they rest.","English locale shows English")
+	L.select_locale("es")
+	check(WallView.sign_caption("QC lab")=="LABORATORIO DE CALIDAD","Spanish room sign: "+WallView.sign_caption("QC lab"))
+	check(WallView.sign_caption("Owner's shed")=="OWNER'S SHED","a custom room name falls back to itself")
+	check(L.t("Cutaway")=="Corte","Spanish wall mode")
+	check(L.t("No such source string")=="No such source string","untranslated text falls back to English")
+	check(L.catalogue("m99.name","Future machine")=="Future machine","an unknown catalogue id falls back to its English name")
+	L.select_locale("en")
+
+
+func business() -> Model:
+	var model=Model.new()
+	model.start_business(1)
+	return model
+
+
+func worker_index(model, name: String) -> int:
+	for index in model.s.workers.size():
+		if model.s.workers[index].name==name: return index
+	return -1
+
+
+func gather(model, into: Dictionary) -> void:
+	for event in model.s.events: into[str(event)]=true
+	for job in model.s.jobs:
+		for line in job.get("trace",[]):
+			if str(line).contains("fatigue") or str(line).contains("Familiar handover"): into[str(line)]=true
+
+
+func tick(model, minutes: int, into: Dictionary) -> void:
+	for minute in minutes:
+		if model.shift_ended(): break
+		model.tick()
+		gather(model,into)
+
+
+func crew_and_customer_text() -> void:
+	var found: Dictionary={}
+	# Fatigue events, self breaks and traced penalties.
+	var tired=business()
+	tired.tick()
+	for worker in tired.s.workers: worker.wellbeing.fatigue=598
+	tick(tired,20,found)
+	for worker in tired.s.workers: worker.wellbeing.fatigue=820
+	tick(tired,150,found)
+	for worker in tired.s.workers: found[Wellbeing.summary(tired,worker)]=true
+	for note in Wellbeing.observations(tired): found[note]=true
+	for worker in tired.s.workers: found[Wellbeing.badge(tired,worker).trim_prefix(" · ")]=true
+	# Rapport becoming familiar, and familiar handovers.
+	var rapport=business()
+	Wellbeing.ensure(rapport)
+	for a in rapport.s.workers.size():
+		for b in range(a+1,rapport.s.workers.size()): rapport.s.crew_rapport[Wellbeing.pair_key(a,b)]=Wellbeing.RAPPORT_FAMILIAR-1
+	tick(rapport,200,found)
+	# Notice, commitment, broken commitment and departure.
+	var model=business()
+	var sam: int=worker_index(model,"Sam")
+	model.tick()
+	var record: Dictionary=model.s.workers[sam].wellbeing
+	record.morale=32
+	model.s.business.lead=sam
+	tick(model,1000,found)
+	model.next_business_shift()
+	gather(model,found)
+	for worker in model.s.workers: found[Wellbeing.summary(model,worker)]=true
+	for note in Wellbeing.observations(model): found[note]=true
+	found[Wellbeing.badge(model,model.s.workers[sam]).trim_prefix(" · ")]=true
+	found[Wellbeing.retention_talk(model,sam,"ambition")]=true
+	found[Wellbeing.retention_talk(model,sam,"rest")]=true
+	found[Wellbeing.retention_talk(model,-1,"rest")]=true
+	found[Wellbeing.retention_talk(model,worker_index(model,"Mara"),"rest")]=true
+	tick(model,1000,found)
+	model.next_business_shift()
+	tick(model,60,found)
+	found[Wellbeing.summary(model,model.s.workers[sam])]=true
+	# A kept commitment withdraws the notice.
+	var kept=business()
+	var ren: int=worker_index(kept,"Ren")
+	kept.tick()
+	kept.s.workers[ren].wellbeing.morale=20
+	tick(kept,1000,found)
+	kept.next_business_shift()
+	gather(kept,found)
+	found[Wellbeing.retention_talk(kept,ren,"rest")]=true
+	tick(kept,1000,found)
+	kept.next_business_shift()
+	gather(kept,found)
+	# Life events: requests raised, answered and reviewed at close.
+	var life=business()
+	life.tick()
+	life.s.business.shift=2
+	Wellbeing.raise_requests(life)
+	gather(life,found)
+	for note in Wellbeing.observations(life): found[note]=true
+	var jules: int=worker_index(life,"Jules")
+	found[Wellbeing.summary(life,life.s.workers[jules])]=true
+	found[Wellbeing.respond_request(life,jules,true)]=true
+	found[Wellbeing.respond_request(life,jules,true)]=true
+	for event in Wellbeing.LIFE_EVENTS:
+		var index: int=worker_index(life,event.worker)
+		if index<0 or index==jules: continue
+		life.s.business.shift=int(event.shift)
+		Wellbeing.raise_requests(life)
+		found[Wellbeing.respond_request(life,index,false)]=true
+	gather(life,found)
+	life.s.business.shift=2
+	Wellbeing.close_shift(life)
+	for worker in life.s.workers: found[Wellbeing.summary(life,worker)]=true
+	# Customer memory on quotes and in the shift report.
+	var customers=business()
+	found[customers.customer_relationship_line("Northline Service")]=true
+	for record_case in [{"on_time":0,"delivered":1},{"on_time":2,"delivered":4},{"on_time":0,"delivered":2},{"on_time":2,"delivered":2},{"on_time":1,"delivered":1,"revised":1}]:
+		customers.s.business.customer_delivery={"Northline Service":record_case}
+		for line in customers.bid_summary(0).split("\n"):
+			if line.begins_with("Relationship") or line.begins_with("This customer"): found[line]=true
+		found[customers.bid_summary(0,true).split("\n")[1]]=true
+		for line in customers.customer_delivery_summary().split("\n"): found[line]=true
+	var messages: Array=found.keys().filter(func(text): return not str(text).strip_edges().is_empty())
+	var expected: Array=["is tired.","is exhausted.","recovery break","(fatigue","Familiar handover","hand work over smoothly","handed in notice",
+		"Committed to","You already agreed","has not handed in notice","Choose a worker.","retention commitment was not kept","has left the company",
+		"withdrew their notice","Agreed a lighter load","asked for","Approved","has no open request","Declined","Relationship: new customer",
+		"Wary after 1 late delivery","Wary after 2 late deliveries","At risk","Preferred supplier","renegotiated","This customer will only",
+		"on time","Fatigue ","Morale ","NOTICE · leaves at shift","Left at shift","Last shift review","I've handed in my notice",
+		"could I have","Request: ","on my feet"]
+	for fragment in expected:
+		check(messages.any(func(text): return str(text).contains(fragment)),"the crew fixture produced a message containing \"%s\"" % fragment)
+	var crew_words=RegEx.create_from_string("fatigue|Fatigue|Morale|notice|NOTICE|tired|exhausted|break|rapport|handover|hand work|commitment|ambition|left the company|leave|asked for|time away|request|Request|Relationship|customer|\\d+/\\d+ on time|on time, |Approved|Declined|worker|Wary|Preferred|At risk|Building trust|Tired|Exhausted|Left")
+	L.select_locale("es")
+	var total: int=0
+	for text in messages:
+		if crew_words.search(text)==null: continue
+		total+=1
+		var misses: Array[String]=L.untranslated_parts(text)
+		var names: Array=Model.new().s.workers.map(func(worker): return worker.name)+["Northline Service","Cedar Works","Avery","Dani","Kit","Noor","Tomas","Lena"]
+		misses=misses.filter(func(part): return not part in names and not part.strip_edges().is_empty() and RegEx.create_from_string("[A-Za-z]").search(part)!=null)
+		check(misses.is_empty(),"untranslated crew/customer text %s in: %s" % [str(misses),text])
+		check(L.dynamic(text)!=text,"Spanish differs from English for: %s" % text)
+	counts.crew=total
+	L.select_locale("en")
+
+
+func spanish_screen() -> void:
+	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.restart()
+	L.select_locale("es")
+	await settle()
+	var english: Dictionary={}
+	var data: Dictionary=Catalogue.data()
+	for section in SECTIONS:
+		for row in data.get(section,[]):
+			for field in SHOWN_TEXT:
+				if row.has(field) and L.catalogue("%s.%s" % [row.id,field],str(row[field]))!=str(row[field]): english[str(row[field])]=true
+	for index in data.stages.size():
+		english[str(data.stages[index].long)]=true
+	for text in BuildCatalogue.UI_STRINGS:
+		if not text.contains("%") and L.t(text)!=text: english[text]=true
+	game.open_build_catalogue("stage:0")
+	await settle(4)
+	var screen=game.build_catalogue
+	for tab in screen.tab_buttons.keys():
+		screen.select_tab(tab)
+		for index in screen.cards.size():
+			screen.selected=index
+			screen.show_detail()
+			for control in visible_text(screen):
+				for part in control.text.split(" · "):
+					var clean: String=part.strip_edges().trim_prefix(BuildCatalogue.SELECTED_MARK.strip_edges()).strip_edges()
+					check(not english.has(clean),"English \"%s\" shown on the Spanish catalogue (%s, %s)" % [clean,tab,control.name])
+				if "accessibility_name" in control and control.get("accessibility_name") is String:
+					var spoken: String=control.get("accessibility_name")
+					check(not english.has(spoken),"English accessible name \"%s\" (%s)" % [spoken,tab])
+	screen.close()
+	game.set_build_mode(false)
+	game.hud.sync()
+	for button in game.hud.wall_buttons:
+		check(button.text.trim_prefix("• ") in ["Arriba","Corte","Abajo"],"Spanish wall button: "+button.text)
+	L.select_locale("en")
+	game.hud.sync()
+	check(game.hud.wall_buttons.any(func(button): return button.text.ends_with("Cutaway")),"English wall buttons return")
+	game.queue_free()
+	await settle()
+
+
+func visible_text(node: Node) -> Array:
+	var found: Array=[]
+	for child in node.get_children():
+		if child is Control and child.is_visible_in_tree():
+			if (child is Label or child is Button) and not child.text.strip_edges().is_empty(): found.append(child)
+			found.append_array(visible_text(child))
+	return found
+
+
+## ACC-030: strings the build 8 review found bypassing localisation. Each must have Spanish.
+const REVIEWED=["Live floor","Talk","Crew file","Close","Mini-map","Click to centre the camera there.","No qualifications yet","Changing for shift",
+	"Development goal","Development follow-up","Set goal","Record follow-up","Complete %d %s operations","Set a development goal",
+	"Rotate camera left (Q)","Rotate camera right (E)","Zoom out","Zoom in","Manage","Shift plan, products, fork a Ghost baseline and other tools.",
+	"Return to the live factory floor","Open the Build controls","Catalogue…","%s overlay","CASH","ON TIME","SHIFT %d"]
+
+## Allowlist for the live walk. Every entry is a name or a word that is spelled the same in Spanish;
+## nothing else may stay English on a walked screen.
+##  - BRAND: the product name is not translated.
+##  - SAME_IN_SPANISH: Spanish words identical to their English source ("Cursor", "Normal", "Audio").
+## Worker names, product and customer names come from the live model and are removed before checking;
+## single capital letters and Ctrl+letter are keyboard keys; digits, times, money and symbols are numbers.
+const BRAND=["Work in Motion","WORK IN MOTION"]
+const SAME_IN_SPANISH=["Cursor","Normal","Audio"]
+
+
+func reviewed_strings() -> void:
+	for text in REVIEWED:
+		check(L.has_spanish(text),"reviewed string without Spanish: %s" % text)
+	for text in L.Es.HUD:
+		check(not str(L.Es.HUD[text]).strip_edges().is_empty(),"empty Spanish HUD text for %s" % text)
+
+
+## What the player sees: Labels and Buttons draw atr(text) and tooltips are auto-translated the same way.
+func shown(control: Control, text: String) -> String:
+	return control.atr(text) if not text.is_empty() else text
+
+
+## Visible texts under `node`, keyed by child-index path, so a rebuilt screen keys the same way.
+func collect(node: Node, skip: Array, into: Dictionary, path: String="") -> void:
+	for index in node.get_child_count():
+		var child: Node=node.get_child(index)
+		if not child is Control or not child.is_visible_in_tree() or child in skip: continue
+		var key: String="%s/%d" % [path,index]
+		if (child is Label or child is Button) and not child.text.strip_edges().is_empty():
+			into[key+":text"]={"control":child,"text":shown(child,child.text)}
+		if not child.tooltip_text.strip_edges().is_empty():
+			into[key+":tooltip"]={"control":child,"text":shown(child,child.tooltip_text)}
+		if "accessibility_name" in child and str(child.get("accessibility_name")).strip_edges()!="":
+			into[key+":spoken"]={"control":child,"text":str(child.get("accessibility_name"))}
+		collect(child,skip,into,key)
+
+
+func names_in(game) -> Array:
+	var names: Array=BRAND.duplicate()
+	for worker in game.model.s.workers: names.append(str(worker.name))
+	for job in game.model.s.jobs:
+		names.append(str(job.get("name","")))
+		names.append(str(job.get("customer","")))
+	names=names.filter(func(name): return not name.is_empty())
+	names.sort_custom(func(a,b): return a.length()>b.length())
+	return names
+
+
+## A piece of shown text still carries English words once names, keys and numbers are removed.
+func still_english(part: String, names: Array) -> bool:
+	var rest: String=part.strip_edges().trim_prefix("•").strip_edges()
+	if rest in SAME_IN_SPANISH: return false
+	for name in names: rest=rest.replace(name,"")
+	rest=RegEx.create_from_string("\\b(?:Ctrl\\+)?[A-Z]\\b").sub(rest,"",true)
+	return RegEx.create_from_string("[A-Za-z]{2,}").search(rest)!=null
+
+
+## Compares the same controls in English and Spanish part by part; an unchanged part with words is a
+## string that bypassed localization.gd (or has no Spanish entry).
+func compare_walk(english: Dictionary, spanish: Dictionary, names: Array, label: String) -> void:
+	check(not spanish.is_empty(),"the %s walk found visible text" % label)
+	for key in spanish:
+		if not english.has(key):
+			check(false,"%s: %s appears only in Spanish (%s)" % [label,key,spanish[key].text])
+			continue
+		counts.walked=counts.get("walked",0)+1
+		var before: String=english[key].text
+		var after: String=spanish[key].text
+		var english_parts: PackedStringArray=before.replace("\n"," · ").split(" · ")
+		var spanish_parts: PackedStringArray=after.replace("\n"," · ").split(" · ")
+		if english_parts.size()!=spanish_parts.size():
+			english_parts=PackedStringArray([before])
+			spanish_parts=PackedStringArray([after])
+		for index in spanish_parts.size():
+			if spanish_parts[index]==english_parts[index] and still_english(spanish_parts[index],names):
+				check(false,"%s: English \"%s\" left in Spanish %s on %s (%s)" % [label,spanish_parts[index],key.get_slice(":",1),spanish[key].control.name,after.replace("\n"," | ")])
+
+
+## ACC-080: build mode (hints before and while placing) and the report, business, materials, crew and
+## experiment panels, walked in both languages with the same no-English-left rule. Skipped, each for a
+## reason outside this text: the business and materials status labels and the report body are composed
+## from simulation text (contract, quality and order lines), and the crew observations likewise.
+func panel_walk() -> void:
+	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.launch_business(1)
+	await settle()
+	var names: Array=names_in(game)
+	# Build mode: the choose-a-machine hint, then a placement hint with and without a blocker.
+	game.set_build_mode(true)
+	await settle()
+	var hints: Array=[]
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		game.set_build_mode(true)
+		var texts: Dictionary={"choose":{"control":game.build_hint,"text":game.build_hint.text}}
+		game.build_kind=0
+		game.hover=Vector2i(3,3)
+		game.update_placement()
+		texts["placing"]={"control":game.build_hint,"text":game.build_hint.text}
+		game.hover=Vector2i(-5,-5)
+		game.update_placement()
+		texts["blocked"]={"control":game.build_hint,"text":game.build_hint.text}
+		game.keyboard_floor=true
+		game.hover=Vector2i(3,3)
+		game.update_placement()
+		texts["keyboard"]={"control":game.build_hint,"text":game.build_hint.text}
+		game.keyboard_floor=false
+		game.cancel_tool()
+		hints.append(texts)
+	check(hints[1].choose.text.begins_with("Elige una máquina"),"Spanish build hint: "+hints[1].choose.text)
+	check(hints[1].placing.text!=hints[0].placing.text and hints[1].keyboard.text.begins_with("Intro coloca"),"Spanish placement hints: %s | %s" % [hints[1].placing.text,hints[1].keyboard.text])
+	compare_walk(hints[0],hints[1],names,"build hints")
+	var build_tools: Array=[]
+	for locale in ["en","es"]:
+		build_tools.append(await snapshot(game,locale,game.ui,[game.status,game.mission,game.event_label,game.hud.worker_card]))
+	compare_walk(build_tools[0],build_tools[1],names,"build mode HUD")
+	game.set_build_mode(false)
+	var legacy: Array=[game.status,game.mission,game.event_label,game.business_text,game.inventory_text]
+	for entry in [["report","show_report",game.report_panel],["business","open_business",game.business_panel],["materials","open_inventory",game.inventory_panel],
+			["crew","open_people",game.people_panel],["experiment","open_experiment",game.experiment_panel]]:
+		var shown_rows: Array=[]
+		for locale in ["en","es"]:
+			L.select_locale(locale)
+			game.call(entry[1])
+			await settle()
+			check(entry[2].is_visible_in_tree(),"the %s panel opens" % entry[0])
+			var skip: Array=legacy+[game.report_text,game.people_text]+game.report_links.get_children()
+			var into: Dictionary={}
+			collect(entry[2],skip,into)
+			shown_rows.append(into)
+		compare_walk(shown_rows[0],shown_rows[1],names,"%s panel" % entry[0])
+		entry[2].hide()
+	L.select_locale("es")
+	game.open_people()
+	await settle()
+	check(game.people_text.text.contains("/ hora con la plantilla actual") and RegEx.create_from_string("\\$\\s*\\d").search(game.people_text.text)==null,"crew panel header in Spanish money: "+game.people_text.text.split("
+")[0])
+	game.people_panel.hide()
+	L.select_locale("en")
+	game.queue_free()
+	await settle()
+
+
+func snapshot(game, locale: String, node: Node, skip: Array) -> Dictionary:
+	L.select_locale(locale)
+	game.refresh()
+	await settle(2)
+	var into: Dictionary={}
+	collect(node,skip,into)
+	return into
+
+
+## Walks the live floor HUD with a selected worker at two window sizes, the Development goal dialog,
+## the crew roster and the title, new game, settings, display and pause menus in both languages.
+func live_ui_walk() -> void:
+	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.launch_business(1)
+	await settle()
+	var names: Array=names_in(game)
+	# ACC-062 routes the metrics and Ghost comparison lines through L.f templates with locale money, so
+	# they are walked. Still skipped, each for a reason outside main.gd text:
+	#  - status: a one-shot message set by the action that caused it (here select_worker); refresh()
+	#    does not recompose it, so after a locale switch it keeps the language it was written in.
+	#  - mission: the business mission template is Spanish, but it embeds the campaign chapter title and
+	#    commitment from campaign_chapters.gd, which has no Spanish yet.
+	#  - event_label: simulation.gd log events composed in English ("Installed %s ($%d)." and others),
+	#    with no L.dynamic patterns yet.
+	var legacy: Array=[game.status,game.mission,game.event_label]
+	for window in [Vector2i(1440,900),Vector2i(800,600)]:
+		root.size=window
+		game.layout_floor_toolbar()
+		game.select_worker(0)
+		game.model.s.jobs[0].due=-1
+		var english: Dictionary=await snapshot(game,"en",game.ui,legacy)
+		var spanish: Dictionary=await snapshot(game,"es",game.ui,legacy)
+		check(game.hud.worker_card.is_visible_in_tree() and game.hud.rail_button("Cursor").is_visible_in_tree(),"the walk covers the worker card and rail at %s" % window)
+		compare_walk(english,spanish,names,"floor HUD %d × %d" % [window.x,window.y])
+	root.size=Vector2i(1440,900)
+	game.layout_floor_toolbar()
+	# Development goal dialog.
+	var dialogs: Array=[]
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		game.open_crew_development(0,false)
+		await settle()
+		var dialog: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.visible).back()
+		var texts: Dictionary={"title":{"control":dialog,"text":dialog.title},"ok":{"control":dialog,"text":dialog.get_ok_button().text},"cancel":{"control":dialog,"text":dialog.get_cancel_button().text}}
+		collect(dialog,[],texts)
+		dialogs.append(texts)
+		dialog.canceled.emit()
+		await settle()
+	check(dialogs[1].title.text==L.Es.HUD["Development goal"],"Spanish Development goal title: %s" % dialogs[1].title.text)
+	compare_walk(dialogs[0],dialogs[1],names,"Development goal dialog")
+	# Crew roster: changing for shift and the fatigue badge.
+	var worker: Dictionary=game.model.s.workers[1]
+	worker.shift_change_until=game.model.s.minute+5
+	Wellbeing.ensure(game.model)
+	game.model.s.workers[2].wellbeing.fatigue=650
+	L.select_locale("es")
+	game.open_people(1)
+	await settle()
+	for row in game.people_roster.item_count:
+		var text: String=game.people_roster.get_item_text(row)
+		for english_word in ["Changing for shift","m left","Tired","Available"]:
+			check(not text.contains(english_word),"Spanish roster row %d still shows \"%s\": %s" % [row,english_word,text])
+	check(game.people_roster.get_item_text(1).contains("Cambiándose para el turno · quedan 5 min"),"roster shows the shift change in Spanish: "+game.people_roster.get_item_text(1))
+	check(game.people_roster.get_item_text(2).contains("Cansancio 65 %"),"roster shows the fatigue badge in Spanish: "+game.people_roster.get_item_text(2))
+	game.people_panel.hide()
+	# Menus.
+	var shell=game.shell
+	for screen in ["title","new","settings","display","pause"]:
+		var pages: Array=[]
+		for locale in ["en","es"]:
+			shell.settings.set_value("accessibility","locale",locale)
+			L.select_locale(locale)
+			match screen:
+				"title": shell.open_title()
+				"new": shell.open_new_game()
+				"settings": shell.open_settings()
+				"display": shell.open_display_settings()
+				"pause": shell.open_pause()
+			await settle()
+			var texts: Dictionary={"heading":{"control":shell.heading,"text":shown(shell.heading,shell.heading.text)}} if shell.heading.visible else {}
+			collect(shell.menu_box,shell.menu_box.get_children().filter(func(node): return screen=="title" and node is Label),texts)
+			pages.append(texts)
+		compare_walk(pages[0],pages[1],names,"%s menu" % screen)
+		if screen=="settings":
+			var note: Label=shell.menu_box.get_node("LocaleNote")
+			check(not note.text.contains("pilot") and note.text.contains("planta"),"settings note describes the current Spanish coverage: "+note.text)
+	shell.settings.set_value("accessibility","locale","en")
+	shell.close_menu()
+	L.select_locale("en")
+	game.queue_free()
+	await settle()

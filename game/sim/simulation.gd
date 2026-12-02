@@ -1,0 +1,3371 @@
+extends RefCounted
+const LotCorrectiveAction=preload("res://game/sim/lot_corrective_action.gd")
+const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
+const CrewLife=preload("res://game/sim/crew_life.gd")
+const UtilityNetwork=preload("res://game/sim/utility_network.gd")
+const Practice=preload("res://game/sim/supervised_practice.gd")
+const Chapters=preload("res://game/sim/campaign_chapters.gd")
+const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
+const ScenarioTimeline=preload("res://game/sim/scenario_timeline.gd")
+const Zones=preload("res://game/sim/planner_zones.gd")
+const Receiving=preload("res://game/sim/receiving.gd")
+const Warehouse=preload("res://game/sim/warehouse.gd")
+const Shipping=preload("res://game/sim/shipping.gd")
+const SafetyIncidents=preload("res://game/sim/safety_incidents.gd")
+const Parts=preload("res://game/sim/production_parts.gd")
+const RouteModel=preload("res://game/sim/route_model.gd")
+const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
+const Scheduling=preload("res://game/sim/scheduling.gd")
+const Packaging=preload("res://game/sim/packaging.gd")
+const LoadPlan=preload("res://game/sim/load_plan.gd")
+const ShiftEvents=preload("res://game/sim/shift_events.gd")
+const CashOutlook=preload("res://game/sim/cash_outlook.gd")
+const QuoteModel=preload("res://game/sim/quote_model.gd")
+const CapitalPlan=preload("res://game/sim/capital_plan.gd")
+const DailyManagement=preload("res://game/sim/daily_management.gd")
+const Crew=preload("res://game/sim/people.gd")
+const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const Vehicles=preload("res://game/sim/vehicles.gd")
+const Rooms=preload("res://game/sim/room_abilities.gd")
+const CrewLook=preload("res://game/sim/crew_profile.gd")
+## Build 16A: delegated roles and scripted site cases, equipment profiles and retained condition.
+const Delegation=preload("res://game/sim/delegation.gd")
+const Equipment=preload("res://game/sim/equipment_profiles.gd")
+# Build 17A: hazards and obstructions, quality gates, maintenance work orders and continuity.
+const Hazards=preload("res://game/sim/hazards.gd")
+const QualityGates=preload("res://game/sim/quality_gates.gd")
+const Maintenance=preload("res://game/sim/maintenance.gd")
+## All state is JSON-safe. One tick = one simulated minute; no rendering dependencies.
+const W = 12
+const H = 10
+const MIN_SITE_SIZE = 4
+const MAX_SITE_SIZE = 24
+const TYPES = ["Cutting", "Assembly", "Inspection", "Forming", "Machining", "Welding", "Finishing", "Electrical"]
+## Stages 0-2 keep their original meaning so older saves and scenarios stay valid.
+const CORE_STAGES = 3
+const DONE_STAGE = 8
+const STAGE_FORMAT = 2
+## Save format 3: eight stages (stage_count), per-machine station.cost and crew wellbeing records.
+const SAVE_FORMAT = 3
+const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
+const DURATIONS = [8, 14, 6, 10, 16, 18, 20, 15]
+const PRICES = [1800, 2400, 1200, 2600, 3200, 2800, 3000, 2200]
+var s: Dictionary
+const LAYOUT_HISTORY_LIMIT = 32
+var layout_history: Array[Dictionary]=[]
+var layout_redo: Array[Dictionary]=[]
+const SERVICE_DIRECTIONS = [Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP,Vector2i.RIGHT]
+const RUSH_ARRIVAL = 42
+const RUSH_CLOSE = 200
+const RUSH_DUE = 160
+const FRIDAY_ON_TIME_TARGET = 3
+const FRIDAY_CASH_TARGET = 11900
+const SECTORS = ["Metal fabrication", "Electrical assembly", "Industrial equipment"]
+const RUSH_ORDER = 7
+const SHIFT_LENGTH = 220
+const MINUTES_PER_DAY = 1440
+const MINUTES_PER_WEEK = 7*MINUTES_PER_DAY
+const OPENING_CLOCK_MINUTE = 8*60
+const WEEKDAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
+const MATERIALS = ["Sheet stock","Electrical kits","Mechanical kits"]
+const MATERIAL_PRICES = [80,105,130]
+const SUPPLY_LEAD = 28
+const SUPPLIERS = [
+	{"name":"Standard","lead":SUPPLY_LEAD,"percent":100},
+	{"name":"Express","lead":12,"percent":125},
+	{"name":"Economy","lead":48,"percent":90}
+]
+const SUPPLY_LOT = 8
+const LEAD_PURCHASE_LIMITS = [0, 800, 1600, 3200]
+const SERVICE_INTERVAL = 100
+const SERVICE_TIME = 16
+const SERVICE_COST = 120
+const FAILURE_WEAR = 165
+const REPAIR_TIME = 26
+const SPARE_COST = 220
+const FIXTURE_COST = 450
+const FIXTURE_INSTALL_TIME = 12
+const QUALITY_REVIEW_TIME = 12
+const DISPATCH_INTERVAL = 5
+const TRANSIT_TIME = 8
+const PAYMENT_TERM = 25
+const CUSTOMER_TERMS = [
+	{"label":"Standard · 25m at list price","minutes":PAYMENT_TERM,"percent":100},
+	{"label":"Early payment · 10m with 6% discount","minutes":10,"percent":94},
+	{"label":"Extended terms · 45m with 8% premium","minutes":45,"percent":108}
+]
+const BID_CUSTOMERS = [
+	{"name":"Northline Service","due":120,"price":1550,"term":10},
+	{"name":"Cedar Works","due":185,"price":1750,"term":45}
+]
+const Catalog=preload("res://game/sim/product_catalog.gd")
+const ItemInventory=preload("res://game/sim/item_inventory.gd")
+const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
+const ImprovementProject=preload("res://game/sim/improvement_project.gd")
+const RecallDrill=preload("res://game/sim/recall_drill.gd")
+const ResourceTradeoff=preload("res://game/sim/resource_tradeoff.gd")
+const AreaRules=preload("res://game/sim/area_rules.gd")
+const DayNight=preload("res://game/sim/day_night.gd")
+const ChangeControl=preload("res://game/sim/change_control.gd")
+const DevelopmentChoice=preload("res://game/sim/development_choice.gd")
+const PlanAdoption=preload("res://game/sim/plan_adoption.gd")
+const RegionalNetwork=preload("res://game/sim/regional_network.gd")
+const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
+const CHANGEOVER_TIME=3
+
+func _init() -> void:
+	s = {"minute":0,"cash":12000.0,"earned":0.0,"travel":0,"completed":0,"late":0,"released":0,"cap":4,"policy":"Due date","stations":[],"workers":[],"jobs":[],"events":["First shift: four people, eight orders. Try shortening the hand-offs."],"training":0,"stage_count":TYPES.size(),"save_format":SAVE_FORMAT}
+	for row in [[0,2,2],[1,8,2],[2,8,7]]:
+		s.stations.append({"kind":row[0],"cell":[row[1],row[2]],"busy":-1,"worked":0})
+	var names = ["Mara","Jules","Ren","Sam"]
+	var skills = [[0],[0,1],[1,2],[2]]
+	var notes = ["Craft specialist · wants to mentor","Adaptable maker · interested in assembly","Team lead · values clear priorities","Quality specialist · wants broader skills"]
+	for i in range(4):
+		s.workers.append({"name":names[i],"skills":skills[i],"cell":[1+i,8],"previous":[1+i,8],"path":[],"job":-1,"station":-1,"task":"Available","remaining":0,"training":0,"train_kind":-1,"worked":0,"note":notes[i]})
+	CrewLook.ensure(self)
+	for i in range(8):
+		s.jobs.append(new_order(i,i))
+
+func new_order(id: int, slot: int) -> Dictionary:
+	var entry=receiving_cell()
+	return {"id":id,"name":["Field enclosure","Workshop module","Sensor housing"][slot%3],"stage":0,"status":"Backlog","cell":[entry.x,entry.y],"due":65+slot*22,"price":740+slot%3*150,"material":160+slot%3*40,"started":-1,"finished":-1,"wait":0}
+
+func start_friday() -> void:
+	s.friday=true
+	s.rework=0
+	s.interventions=0
+	for job in s.jobs:
+		job.due+=40
+	s.jobs[RUSH_ORDER].merge({"name":"Rush enclosure","status":"Scheduled","due":RUSH_DUE,"price":1600},true)
+	for i in range(24):
+		tick()
+	log_event("Friday Rush: regular orders already on the floor.")
+
+func on_time() -> int:
+	return s.completed-s.late
+
+const DIFFICULTIES = ["Supported","Standard","Hard"]
+const DELIVERY_TARGETS = [3,4,5]
+## Economy (build 8, ACC-016). Machines cost $150-$23,750 in the build catalogue, so opening cash is
+## derived from the catalogue's median machine for each core stage (Cutting $2,900, Assembly $2,400,
+## Inspection $3,900 = $9,200) plus one shift of materials, wages and machine carrying cost.
+## Empty site buys that line; a functioning shop owns its line and keeps one upgrade and a shift of
+## running costs; a turnaround starts tight. Difficulty adds or removes a cushion.
+const START_CASH = [12000,9000,7000]
+const DIFFICULTY_CASH = [2000,0,-1000]
+const SANDBOX_CASH = 40000
+## Owning a machine commits cash every shift: 3% of its purchase price (lease, power and depreciation),
+## accrued in whole dollars minute by minute over the 220-minute shift, like wages (ledger: carrying). A $23,750 boring mill costs $713 a shift; a $1,800 stage
+## station costs $54.
+const CARRY_PERCENT = 3
+## The one-time bridge covers replacing the dearest median core machine ($3,900) plus a shift of wages
+## for a full crew; repayment leaves a reserve that covers one shift of materials, wages and carrying.
+const BRIDGE_AMOUNT = 5000
+const BRIDGE_RESERVE = 2500
+const EXPANSION_COST = 4500
+## Roles for imported rosters (ACC-019). Support roles keep their skills for cover but are not given
+## production batches automatically; logistics staff drive the fleet, others are planning headcount.
+const WORKER_ROLES = ["fabrication","assembly","quality","logistics","maintenance","office"]
+const SUPPORT_ROLES = ["logistics","maintenance","office"]
+const MAX_CRANE_ZONES = 8
+
+static func format_money(amount: int) -> String:
+	var digits: String=str(absi(amount))
+	var grouped: String=""
+	while digits.length()>3:
+		grouped=","+digits.right(3)+grouped
+		digits=digits.left(digits.length()-3)
+	return ("-" if amount<0 else "")+digits+grouped
+
+## Grouped dollar text for simulation-composed events and traces (ACC-139): "$1,250", "-$300".
+## L.dynamic turns it into the locale form ("1250 $", "12.000 $") through Es.PATTERNS.
+static func dollars(amount: int) -> String:
+	return ("-" if amount<0 else "")+"$"+format_money(absi(amount))
+
+func start_business(origin: int, difficulty: int=1, chapters_enabled: bool=false) -> void:
+	difficulty=clampi(difficulty,0,DIFFICULTIES.size()-1)
+	s.business={"origin":origin,"shift":1,"sector":0,"trust":0,"lead":-1,"coach_until":0,"defects":0,"project":0,"contract":"Repeat","active_contract":"Repeat","history":[]}
+	s.business.product_plan={"sector":0,"module":0,"quantity":1,"revision":1}
+	s.business.check_commissioning=true
+	s.business.difficulty=difficulty
+	s.cash=START_CASH[origin]+DIFFICULTY_CASH[difficulty]
+	s.finance={"opening_cash":s.cash,"receivables":0,"collected":0,"expenses":0,"recovery_funding":0,"next_dispatch":0}
+	begin_shift_finances()
+	s.supply={"stock":[16,0,0],"received":[16,0,0],"used":[0,0,0],"incoming":[],"spend":0}
+	configure_contract(0)
+	if chapters_enabled: Chapters.start(self,0)
+	if origin==0: s.stations.clear()
+	if origin==2:
+		s.cap=6
+		for i in range(24): tick()
+	log_event("Business opened in %s." % SECTORS[0])
+
+## Customer demand follows reputation (ACC-075): customer trust and the last shift's on-time record.
+## A strong standing (trust 4+, a full on-time book and nothing carried over) brings a ninth order,
+## due at shift close, and 4% better prices on the shift's orders and bids; a weak one (the last shift
+## missed the delivery target) brings only six orders and 4% lower bid prices. Fewer orders also let a
+## late business clear its carryover: before build 10 eight orders a shift against a line that makes
+## about eight kept a missed shift's backlog, and every later delivery late, for the rest of the run. Demand is decided before the new orders are opened.
+const DEMAND_LEVELS={"strong":{"orders":9,"order_percent":4,"bid_percent":4},
+	"steady":{"orders":8,"order_percent":0,"bid_percent":0},
+	"weak":{"orders":6,"order_percent":0,"bid_percent":-4}}
+
+func demand_level() -> String:
+	if not s.has("business") or s.has("workplace"): return "steady"
+	var business: Dictionary=s.business
+	var history: Array=business.get("history",[])
+	if history.is_empty(): return "steady"
+	var last: int=int(history[0].get("on_time",0))
+	var trust: int=int(business.get("trust",0))
+	if trust>=4 and last>=8 and open_orders()==0: return "strong"
+	if last<delivery_target(): return "weak"
+	return "steady"
+
+func configure_contract(first: int, count: int=8) -> void:
+	var business: Dictionary=s.business
+	business.active_contract=business.contract
+	var order_percent: int=int(DEMAND_LEVELS[str(business.get("demand_level","steady"))].order_percent)
+	for slot in range(count):
+		var job: Dictionary=s.jobs[first+slot]
+		var part: int=(slot+business.shift-1)%3
+		job.sector=business.sector
+		job.units=2+int(part==2 and business.contract=="Custom")
+		job.name=Catalog.NAMES[business.sector][part]
+		job.spec=part if business.contract=="Custom" else 0
+		job.price=roundi((820+business.sector*180+job.spec*130)*(100+order_percent)/100.0)
+		job.material=160+business.sector*45+job.spec*35
+		job.due=shift_start()+86+slot*20+business.sector*8 if slot<8 else shift_start()+SHIFT_LENGTH
+		if business.has("product_plan"): configure_product(job)
+		if s.has("finance"):
+			var terms: Dictionary=CUSTOMER_TERMS[business.get("customer_terms",0)]
+			job.payment_term=terms.minutes
+			job.price=roundi(float(job.price*terms.percent)/100.0)
+
+func customer_terms_label() -> String:
+	if not s.has("finance") or s.has("workplace"): return ""
+	return CUSTOMER_TERMS[s.business.get("customer_terms",0)].label
+
+func rotate_customer_terms() -> String:
+	if customer_terms_label().is_empty(): return "Payment terms can be negotiated in a campaign business."
+	s.business.customer_terms=(int(s.business.get("customer_terms",0))+1)%CUSTOMER_TERMS.size()
+	return "Next shift's new orders: "+customer_terms_label()+". Existing terms stay in effect."
+
+func campaign_bids_available() -> bool:
+	return s.has("finance") and not s.has("workplace") and not s.business.get("sandbox",false)
+
+func quoted_bid(index: int, relaxed: bool) -> Dictionary:
+	var offer: Dictionary=BID_CUSTOMERS[index]
+	offer=offer.duplicate()
+	var standing: Dictionary=Wellbeing.customer_standing(self,offer.name)
+	var demand_percent: int=int(DEMAND_LEVELS[str(s.get("business",{}).get("demand_level","steady"))].bid_percent)
+	if demand_percent!=0: offer.price=roundi(offer.price*(100+demand_percent)/100.0)
+	if standing.price_percent!=0 or standing.due_change!=0:
+		offer.price=roundi(offer.price*(100+standing.price_percent)/100.0)
+		offer.due=maxi(30,int(offer.due)+standing.due_change)
+	if relaxed:
+		offer.due+=25
+		offer.price=roundi(offer.price*0.95)
+	# ACC-138: the build-9 floor caps the whole quoted cut, not only the relationship part. Weak
+	# demand (-4%), the standing cut (down to -15%) and relaxed terms (-5%) stacked to 22.5% before.
+	# A customer at the floor books only relaxed terms, so relaxed is not a free choice there and must
+	# not stack past the floor. A post-booking renegotiation (revise_booked_bid) stays a separate deal.
+	offer.price=maxi(int(offer.price),roundi(int(BID_CUSTOMERS[index].price)*(100+Wellbeing.PRICE_FLOOR_PERCENT)/100.0))
+	return offer
+
+func bid_summary(index: int, relaxed: bool=false) -> String:
+	var offer: Dictionary=quoted_bid(index,relaxed)
+	var heading="%s · %s · due %dm into next shift · paid %dm after delivery" % [offer.name,dollars(offer.price),offer.due,offer.term]
+	heading+="\n"+customer_relationship_line(offer.name)
+	if Wellbeing.customer_standing(self,offer.name).relaxed_only and not relaxed:
+		return heading+"\nThis customer will only book relaxed terms after repeated late deliveries."
+	var estimate=bid_projection(index,relaxed)
+	if estimate.has("error"): return heading+"\n"+estimate.error
+	var delivery: int=estimate.delivery
+	var result="No delivery projected by shift close." if delivery<0 else "Projected delivery %dm into next shift (%s)." % [
+		delivery,"on time" if estimate.on_time else "late"]
+	var impact="No other delivery delayed in the projected shift."
+	if not estimate.delayed.is_empty():
+		var labels: Array[String]=[]
+		for id in estimate.delayed.slice(0,4): labels.append("#%02d" % (id+1))
+		impact="%d other order(s) delayed · %d lose on-time delivery (%s%s)." % [
+			estimate.delayed.size(),estimate.newly_late,", ".join(labels),", …" if estimate.delayed.size()>4 else ""]
+	if not estimate.reason_at_due.is_empty(): result+=" At due time: "+estimate.reason_at_due
+	return "\n".join([heading,result,impact,"Projection includes regular orders and carryover. Assumes current policies and scheduled events."])
+
+func bid_projection(index: int, relaxed: bool=false) -> Dictionary:
+	if not campaign_bids_available() or index<0 or index>=BID_CUSTOMERS.size():
+		return {"error":"Capacity projection is available for campaign bids."}
+	if s.business.has("booked_bid"):
+		return {"error":"A bid is already booked for next shift."}
+	var baseline=copy_model()
+	while not baseline.shift_ended(): baseline.tick()
+	var with_bid=baseline.copy_model()
+	with_bid.s.business.booked_bid=quoted_bid(index,relaxed)
+	baseline.next_business_shift()
+	with_bid.next_business_shift()
+	if baseline.shift_ended() or with_bid.shift_ended():
+		return {"error":"Cannot project next shift. The current plan does not clear the campaign cash gate."}
+	var job: Dictionary=with_bid.s.jobs.back()
+	var reason_at_due=""
+	while not with_bid.shift_ended():
+		baseline.tick()
+		with_bid.tick()
+		if with_bid.s.minute==job.due and job.status!="Delivered":
+			reason_at_due=with_bid.reason(job)
+	var delayed: Array[int]=[]
+	var newly_late=0
+	for original in baseline.s.jobs:
+		if original.finished<with_bid.shift_start(): continue
+		var candidate: Dictionary=with_bid.s.jobs[original.id]
+		if candidate.finished>=0 and candidate.finished<=original.finished: continue
+		delayed.append(original.id)
+		if original.finished<=original.due and (candidate.finished<0 or candidate.finished>candidate.due):
+			newly_late+=1
+	return {"delivery":job.finished-with_bid.shift_start() if job.finished>=0 else -1,
+		"on_time":job.finished>=0 and job.finished<=job.due,"delayed":delayed,
+		"newly_late":newly_late,"reason_at_due":reason_at_due}
+
+func book_bid(index: int, relaxed: bool=false) -> String:
+	if not campaign_bids_available() or index<0 or index>=BID_CUSTOMERS.size(): return "Choose a valid campaign bid."
+	if s.business.has("booked_bid"): return "One bid is already booked for next shift."
+	if Wellbeing.customer_standing(self,BID_CUSTOMERS[index].name).relaxed_only and not relaxed:
+		return "%s will only book relaxed terms after repeated late deliveries." % BID_CUSTOMERS[index].name
+	s.business.booked_bid=quoted_bid(index,relaxed)
+	log_event("Booked "+str(s.business.booked_bid.name)+" for next shift.")
+	return "Customer commitment booked for next shift."
+
+func revise_booked_bid() -> String:
+	if not campaign_bids_available() or not s.business.has("booked_bid"): return "Book a customer bid first."
+	var offer: Dictionary=s.business.booked_bid
+	if offer.get("revised",false): return "The customer has already accepted one change."
+	offer.revised=true
+	offer.due+=15
+	offer.price=roundi(offer.price*0.92)
+	log_event(str(offer.name)+" accepted a 15m extension for an 8% discount.")
+	return "Commitment revised: 15m later for an 8% discount."
+
+func customer_relationship_line(customer: String) -> String:
+	var standing: Dictionary=Wellbeing.customer_standing(self,customer)
+	if standing.delivered==0 and standing.revised==0: return "Relationship: new customer · list terms."
+	var effects: Array[String]=[]
+	if standing.price_percent!=0: effects.append("price %+d%%" % standing.price_percent)
+	if standing.due_change!=0: effects.append("due %dm earlier" % -standing.due_change)
+	return "Relationship: %s · %d on time, %d late, %d renegotiated → %s." % [standing.label,standing.on_time,standing.late,standing.revised,
+		", ".join(effects) if not effects.is_empty() else "list terms"]
+
+func customer_delivery_summary() -> String:
+	var records: Dictionary=s.get("business",{}).get("customer_delivery",{})
+	var lines: Array[String]=[]
+	for offer in BID_CUSTOMERS:
+		if not records.has(offer.name): continue
+		var record: Dictionary=records[offer.name]
+		lines.append("%s: %d/%d on time" % [offer.name,record.on_time,record.delivered])
+	return "\n".join(lines)
+
+func release_booked_bid() -> void:
+	if not s.business.has("booked_bid"): return
+	var offer: Dictionary=s.business.booked_bid
+	var sector: int=s.business.sector
+	var job=new_order(s.jobs.size(),0)
+	job.merge({"name":str(offer.name)+" service batch","customer":offer.name,"sector":sector,"units":2,
+		"due":shift_start()+int(offer.due),"price":offer.price,"payment_term":offer.term},true)
+	if offer.get("revised",false): job.renegotiated=true
+	QuoteModel.on_release(self,offer,job)
+	s.jobs.append(job)
+	s.business.erase("booked_bid")
+	log_event("Released the "+str(offer.name)+" commitment to the order book.")
+
+func set_product_plan(module: int, quantity: int) -> String:
+	if not s.has("business") or s.has("workplace"): return "Open a campaign business to configure products."
+	var sector: int=s.business.sector
+	if not Catalog.compatible(sector,module): return "This module is incompatible with the current sector."
+	if quantity<1 or quantity>3: return "Choose 1–3 units per order."
+	var previous: Dictionary=s.business.get("product_plan",{})
+	var revision: int=previous.get("revision",0)
+	if previous.get("module",-1)==module and previous.get("quantity",0)==quantity and previous.get("sector",-1)==sector:
+		return "This product plan is already selected."
+	s.business.product_plan={"sector":sector,"module":module,"quantity":quantity,"revision":revision+1}
+	var message: String="%s revision %d saved for the next shift." % [Catalog.MODULES[module].name,revision+1]
+	var missing: Array[String]=product_plan_blockers()
+	if not missing.is_empty(): message+=" Before it runs: "+" ".join(missing)
+	return message
+
+## What the saved product plan still needs: a working machine and a qualified person for each added stage.
+func product_plan_blockers() -> Array[String]:
+	var missing: Array[String]=[]
+	var plan: Dictionary=s.get("business",{}).get("product_plan",{})
+	if not plan.has("module"): return missing
+	for kind in Catalog.added_stages(int(plan.module)):
+		if not s.stations.any(func(station): return int(station.kind)==kind and not station.get("broken",false)):
+			missing.append("Install a %s station." % TYPES[kind])
+		if not s.workers.any(func(worker): return kind in worker.skills and not worker.has("departed")):
+			missing.append("Qualify someone for %s." % TYPES[kind])
+	return missing
+
+func configure_product(job: Dictionary) -> void:
+	var plan: Dictionary=s.business.product_plan
+	var use_plan: bool=plan.sector==job.sector
+	var module: int=plan.module if use_plan else 0
+	var quantity: int=plan.quantity if use_plan else 1
+	job.product={"catalog_version":Catalog.VERSION,"module":module,"quantity":quantity,"revision":plan.revision}
+	job.bom=Catalog.bill(job.sector,module,quantity,job.units)
+	job.route=Catalog.route_for(job.sector,module)
+	job.route_index=0
+	job.stage=job.route[0]
+	if module>0:
+		job.name+=" · "+Catalog.MODULES[module].name
+		job.price+=Catalog.MODULES[module].premium
+	job.price*=quantity
+	if quantity>1: job.name+=" ×%d" % quantity
+
+func advance_operation(job: Dictionary) -> void:
+	var module: int=job.get("product",{}).get("module",0)
+	var components: Array=Catalog.MODULES[module].get("components",[]) if module>=0 and module<Catalog.MODULES.size() else []
+	var step: int=job.get("route_index",0)
+	if not components.is_empty() and step in [1,3]:
+		trace_order(job,"%s subassembly completed." % components[step/2])
+	elif not components.is_empty() and step==4:
+		trace_order(job,"Frame and controls joined for final inspection.")
+	if not job.has("route"):
+		job.stage=job.stage+1 if job.stage<CORE_STAGES-1 else DONE_STAGE
+		return
+	job.route_index+=1
+	job.stage=job.route[job.route_index] if job.route_index<job.route.size() else TYPES.size()
+
+func start_rework(job: Dictionary) -> void:
+	job.stage=1
+	if job.has("route"):
+		job.route_index=job.route.rfind(1)
+
+func order_bill(job: Dictionary) -> Array:
+	if job.has("bom"): return job.bom
+	var units=[0,0,0]
+	units[material_kind(job)]=job.get("units",2)
+	return units
+
+func held_material_lots(job: Dictionary) -> Array[int]:
+	var result: Array[int]=[]
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	for allocation in job.get("material_lots",[]):
+		var held_id: int=held_lot_ancestor(lots[allocation.id])
+		if held_id>=0 and held_id not in result: result.append(held_id)
+	if job.status not in ["Backlog","Scheduled"]:
+		for child in job.get("components",[]):
+			for lot_id in held_material_lots(s.jobs[child]):
+				if lot_id not in result: result.append(lot_id)
+	return result
+
+func remake_held_batch(id: int) -> String:
+	if id<0 or id>=s.jobs.size(): return "Select a recorded order."
+	var job: Dictionary=s.jobs[id]
+	if not job.get("partial_departures",[]).is_empty(): return "Some packages have already left. Resolve the shipped units before remaking the batch."
+	if job.status not in ["Waiting","Ready to dispatch","Blocked output","Component ready"] or held_material_lots(job).is_empty():
+		return "Remake requires a held batch at a production stopping point."
+	if job.has("components"): return "This assembly includes issued components. Keep it on hold until its linked lots are reviewed."
+	var scrapped: Array=job.get("discarded_batches",[])
+	if job.has("outbound_cart_progress"): Shipping.release_load_operator(self,job)
+	scrapped.append({"minute":s.minute,"allocations":job.material_lots})
+	job.discarded_batches=scrapped
+	for station in s.stations:
+		if station.get("blocked_job",-1)==id: station.erase("blocked_job")
+	for key in ["material_lots","warehouse_pickups","warehouse_next","packing_ready_at","packed_at","carrier_loading","outbound_cart_progress","outbound_cart_empty","outbound_unit","output_slot","automated_this_step","inspected_at","setup_checked","worn_tooling","reworked","fit_failure_cause"]:
+		job.erase(key)
+	var entry=receiving_cell()
+	job.cell=[entry.x,entry.y]
+	job.status="Backlog"
+	job.started=-1
+	if job.has("route"): job.route_index=0
+	job.stage=job.route[0] if job.has("route") else 0
+	trace_order(job,"Held batch scrapped. Replacement requires a fresh material issue; customer due time unchanged.")
+	log_event("Order %02d needs a replacement batch." % (id+1))
+	return "Held batch scrapped. Its replacement will use available material."
+
+func set_material_lot_hold(id: int, held: bool) -> String:
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return "Select a recorded lot."
+	if lots[id].get("held",false)==held: return "Lot status is unchanged."
+	if not held and lots[id].get("simulated_sample_failed",false):
+		return "A simulated check found an out-of-tolerance unit. Scrap unissued stock and remake affected batches."
+	var review: Dictionary=lots[id].get("sample_review",{})
+	if not held and lots[id].get("inspection_required",false) and review.is_empty():
+		return "Record an incoming inspection before releasing this lot."
+	if not held and not review.is_empty() and review.failures>0:
+		return "The recorded sample failed. Keep this lot on hold until a follow-up sample passes."
+	lots[id].held=held
+	var change="placed on hold" if held else "released by the owner"
+	for order in orders_for_material_lot(id):
+		trace_order(s.jobs[order],"Material lot %d %s." % [id+1,change])
+	log_event("Material lot %d %s." % [id+1,change])
+	return "Lot %d %s. %d linked orders." % [id+1,change,orders_for_material_lot(id).size()]
+
+func record_lot_sample(id: int, checked: int, failures: int, evidence: String) -> String:
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return "Select a recorded lot."
+	var lot: Dictionary=lots[id]
+	if not lot.get("held",false): return "Place the lot on hold before recording a sample."
+	if checked<1 or checked>lot.received-lot.get("scrapped",0) or failures<0 or failures>checked:
+		return "Enter a valid sample size and failure count."
+	evidence=evidence.strip_edges()
+	if evidence.is_empty() or evidence.length()>160: return "Record what was checked in 1–160 characters."
+	var previous: Dictionary=lot.get("sample_review",{})
+	var follow_up: bool=not previous.is_empty() and previous.failures>0
+	lot.sample_review={"checked":checked,"failures":failures,"evidence":evidence,"minute":s.minute}
+	var detail="Lot %d %s: %d of %d failed. %s" % [
+		id+1,"follow-up" if follow_up else "sample",failures,checked,evidence]
+	log_event(detail)
+	for order in orders_for_material_lot(id):
+		trace_order(s.jobs[order],detail)
+	return detail
+
+func supports_lot_follow_up() -> bool:
+	return s.has("business") and not s.has("workplace") and not s.business.get("sandbox",false)
+
+func record_lot_corrective_action(id: int, note: String, review: bool=false, effective: bool=false) -> String:
+	if not supports_lot_follow_up(): return "Cross-shift corrective actions are available in Campaign."
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return "Select a recorded lot."
+	var lot: Dictionary=lots[id]
+	var error=LotCorrectiveAction.review(lot,note,effective,s.minute) if review else 		LotCorrectiveAction.start(lot,note,s.minute,maxi(s.minute+1,shift_start()+SHIFT_LENGTH))
+	if not error.is_empty(): return error
+	var result="Corrective action opened for lot %d." % (id+1)
+	if review: result="Lot %d corrective action %s." % [id+1,"verified" if effective else "needs further work"]
+	log_event(result)
+	for order in orders_for_material_lot(id): trace_order(s.jobs[order],result)
+	return result
+
+## PX-011 (sweep): the commitment an authored scenario designated, while that order is open; -1 otherwise.
+func authored_commitment() -> int:
+	var record=s.get("workplace",{}).get("commitment",{})
+	if not record is Dictionary or not record.has("job"): return -1
+	var id: int=int(record.job)
+	if id<0 or id>=s.jobs.size() or s.jobs[id].status in ["Delivered","Consumed"]: return -1
+	return id
+
+func authored_commitment_reason() -> String:
+	return str(s.get("workplace",{}).get("commitment",{}).get("reason",""))
+
+## PX-076 (sweep): owner and follow-up measure, reopening on later evidence.
+func assign_lot_corrective_action(id: int, owner: String, measure: String) -> String:
+	if not supports_lot_follow_up(): return "Cross-shift corrective actions are available in Campaign."
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return "Select a recorded lot."
+	var error=LotCorrectiveAction.assign(lots[id],owner,measure)
+	if not error.is_empty(): return error
+	var result="Lot %d corrective action owned by %s; follow-up: %s." % [id+1,owner.strip_edges(),measure.strip_edges()]
+	log_event(result)
+	for order in orders_for_material_lot(id): trace_order(s.jobs[order],result)
+	return result
+
+func reopen_lot_corrective_action(id: int, evidence: String) -> String:
+	if not supports_lot_follow_up(): return "Cross-shift corrective actions are available in Campaign."
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return "Select a recorded lot."
+	var error=LotCorrectiveAction.reopen(lots[id],evidence,s.minute,maxi(s.minute+1,shift_start()+SHIFT_LENGTH))
+	if not error.is_empty(): return error
+	var result="Lot %d corrective action reopened: %s." % [id+1,evidence.strip_edges()]
+	log_event(result)
+	for order in orders_for_material_lot(id): trace_order(s.jobs[order],result)
+	return result
+
+func lot_corrective_action_summary(id: int) -> Dictionary:
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return {"state":"none"}
+	return LotCorrectiveAction.summary(lots[id])
+
+func simulate_lot_sample(id: int, checked: int) -> String:
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return "Select a recorded lot."
+	var lot: Dictionary=lots[id]
+	if not lot.has("inspection_seed"): return "No simulated measurements are defined for this lot."
+	if not lot.get("held",false) or checked<1 or checked>lot.remaining:
+		return "Hold the lot and choose a sample no larger than the unissued stock."
+	var offset: int=lot.get("sample_cursor",0)
+	if offset+checked>lot.remaining: return "All available units have been sampled."
+	var failures=0
+	for unit in range(offset,offset+checked):
+		var reading: int=posmod(lot.inspection_seed*31+unit*37,101)-50
+		if absi(reading)>lot.inspection_tolerance: failures+=1
+	var detail=record_lot_sample(id,checked,failures,"Simulated dimensional check. Tolerance ±%d µm." % lot.inspection_tolerance)
+	lot.sample_cursor=offset+checked
+	if failures>0: lot.simulated_sample_failed=true
+	return detail
+
+func valid_lot_sample(review, received: int) -> bool:
+	if not review is Dictionary: return false
+	if review.is_empty(): return true
+	var checked=review.get("checked")
+	var failures=review.get("failures")
+	var minute=review.get("minute")
+	var evidence=review.get("evidence")
+	return checked is int and checked>=1 and checked<=received and failures is int and failures>=0 and failures<=checked \
+		and minute is int and minute>=0 and minute<=s.minute and evidence is String and not evidence.strip_edges().is_empty() and evidence.length()<=160
+
+func scrap_held_stock(id: int) -> String:
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return "Select a recorded lot."
+	var lot: Dictionary=lots[id]
+	if not lot.get("held",false) or lot.remaining<=0: return "Only remaining stock on hold can be scrapped."
+	if s.supply.get("warehouse",{}).get("move",{}).get("lot",-1)==id: return "Wait for the warehouse transfer to finish before scrapping."
+	var units: int=lot.remaining
+	if not UtilityNetwork.add_waste(self,units): return "Waste staging is full. Dispose of waste before scrapping more."
+	lot.scrapped=int(lot.get("scrapped",0))+units
+	lot.remaining=0
+	s.supply.stock[lot.kind]-=units
+	var message="Scrapped %d unissued units from lot %d. Standard material value: %s." % [units,id+1,dollars(units*MATERIAL_PRICES[lot.kind])]
+	log_event(message)
+	return message
+
+func supplier_return_quote(id: int) -> int:
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return -1
+	var lot: Dictionary=lots[id]
+	if not lot.get("held",false) or not lot.has("return_credit") or lot.remaining<=0: return -1
+	return prorated_supplier_credit(lot,lot.remaining)
+
+func prorated_supplier_credit(lot: Dictionary, units: int) -> int:
+	return int(float(lot.return_credit)*units/int(lot.get("return_basis_units",lot.received)))
+
+func return_held_stock(id: int) -> String:
+	if shift_ended(): return "Start an open shift to return material."
+	var credit: int=supplier_return_quote(id)
+	if credit<0: return "Choose held, unissued stock with supplier return terms."
+	if s.supply.get("warehouse",{}).get("move",{}).get("lot",-1)==id:
+		return "Wait for the warehouse transfer to finish before returning stock."
+	var lot: Dictionary=s.supply.lots[id]
+	var units: int=lot.remaining
+	lot.returned=units
+	lot.returned_at=s.minute
+	lot.credited=credit
+	lot.remaining=0
+	s.supply.stock[lot.kind]-=units
+	spend(-credit)
+	var result="Returned %d units from lot %d to %s. Supplier credit: %s." % [units,id+1,lot.supplier,dollars(credit)]
+	log_event(result)
+	for order in orders_for_material_lot(id): trace_order(s.jobs[order],result)
+	return result
+
+func material_shortage(job: Dictionary) -> String:
+	var item_inventory=ItemInventory
+	if item_inventory.enabled(s,job): return item_inventory.quote(s,job).get("short","")
+	var bill=order_bill(job)
+	for kind in bill.size():
+		if bill[kind]>0 and usable_stock(kind)<bill[kind]: return MATERIALS[kind]
+	return ""
+
+func usable_stock(kind: int) -> int:
+	var available: int=s.supply.stock[kind]
+	for lot in s.supply.get("lots",[]):
+		if lot.kind==kind and not lot_can_issue(lot): available-=lot.remaining
+	return available
+
+func lot_can_issue(lot: Dictionary) -> bool:
+	if held_lot_ancestor(lot)>=0: return false
+	var warehouse: Dictionary=s.supply.get("warehouse",{})
+	return warehouse.is_empty() or (lot.location>=0 and warehouse.move.get("lot",-1)!=lot.id)
+
+func held_lot_ancestor(lot: Dictionary) -> int:
+	while not lot.get("held",false):
+		if not lot.has("split_from"): return -1
+		lot=s.supply.lots[lot.split_from]
+	return lot.id
+
+func warehouse_location_cell(location: int) -> Vector2i:
+	return receiving_cell() if location<0 else cell_vec(s.supply.warehouse.locations[location].cell)
+
+func warehouse_location_name(location: int) -> String:
+	return "Receiving" if location<0 else s.supply.warehouse.locations[location].name
+
+func warehouse_capacity(location: int) -> int:
+	var warehouse: Dictionary=s.supply.warehouse
+	return warehouse.intake_capacity if location<0 else warehouse.locations[location].capacity
+
+func warehouse_load(location: int) -> int:
+	var units: int=0
+	for lot in s.supply.lots:
+		if lot.location==location: units+=lot.remaining
+	if location>=0:
+		for job in s.jobs:
+			units+=Warehouse.reserved_at(job,location)
+	return units
+
+func warehouse_free_space(location: int) -> int:
+	var transfer: Dictionary=s.supply.warehouse.move
+	var reserved: int=transfer.units if transfer.get("to",-2)==location else 0
+	return warehouse_capacity(location)-warehouse_load(location)-reserved
+
+func move_stock_lot(id: int, destination: int, units: int=-1) -> String:
+	var warehouse: Dictionary=s.get("supply",{}).get("warehouse",{})
+	if warehouse.is_empty(): return "This site has no warehouse."
+	if shift_ended(): return "Start a new shift before moving stock."
+	if not warehouse.move.is_empty(): return "Wait for the current stock transfer to finish."
+	if id<0 or id>=s.supply.lots.size() or destination<-1 or destination>=warehouse.locations.size():
+		return "Choose a valid lot and destination."
+	var lot: Dictionary=s.supply.lots[id]
+	if lot.remaining<=0 or lot.location==destination: return "Choose a different location for stock with units remaining."
+	if units==-1: units=lot.remaining
+	if units<1 or units>lot.remaining: return "Choose a quantity between 1 and %d units." % lot.remaining
+	if units<lot.remaining and held_lot_ancestor(lot)>=0:
+		return "Move the whole held lot, or resolve its hold before splitting it."
+	if warehouse_free_space(destination)<units:
+		return "%s does not have room for %d units." % [warehouse_location_name(destination),units]
+	var path: Array=operational_path(warehouse_location_cell(lot.location),warehouse_location_cell(destination))
+	if path.is_empty(): return "There is no path to that stock location."
+	var ready: int=s.minute+warehouse.transfer_minutes+path.size()
+	warehouse.move={"lot":id,"from":lot.location,"to":destination,"ready_at":ready,"units":units}
+	var result="Moving lot %d to %s · ready at minute %d." % [id+1,warehouse_location_name(destination),ready]
+	if units<lot.remaining:
+		result="Moving lot %d · %d units to %s · ready at minute %d." % [id+1,units,warehouse_location_name(destination),ready]
+	log_event(result)
+	return result
+
+func advance_stock_transfer() -> void:
+	var warehouse: Dictionary=s.supply.get("warehouse",{})
+	var transfer: Dictionary=warehouse.get("move",{})
+	if transfer.is_empty(): return
+	var source: Dictionary=s.supply.lots[transfer.lot]
+	if transfer.units<source.remaining and held_lot_ancestor(source)>=0:
+		warehouse.move={}
+		log_event("Partial move of lot %d cancelled after a quality hold." % (source.id+1))
+		return
+	var restrictions=SafetyIncidents.restricted_tiles(s)
+	if not restrictions.is_empty() and operational_path(warehouse_location_cell(transfer.from),warehouse_location_cell(transfer.to)).is_empty():
+		transfer.ready_at+=1
+		return
+	if transfer.ready_at>s.minute: return
+	if transfer.units==source.remaining:
+		source.location=transfer.to
+		log_event("Lot %d put away in %s." % [source.id+1,warehouse_location_name(transfer.to)])
+	else:
+		var portion: Dictionary={"id":s.supply.lots.size(),"kind":source.kind,"received":transfer.units,
+			"remaining":transfer.units,"supplier":source.supplier,"minute":source.minute,"location":transfer.to,
+			"split_from":source.id,"split_at":s.minute}
+		if source.has("return_credit"):
+			portion.return_credit=source.return_credit
+			portion.return_basis_units=source.get("return_basis_units",source.received)
+		source.remaining-=transfer.units
+		source.split_out=int(source.get("split_out",0))+transfer.units
+		s.supply.lots.append(portion)
+		log_event("Split lot %d: %d units put away as lot %d in %s." % [
+			source.id+1,transfer.units,portion.id+1,warehouse_location_name(transfer.to)])
+	warehouse.move={}
+
+func shift_start() -> int:
+	return s.business.get("shift_start",0) if s.has("business") else 0
+
+func shift_limit() -> int:
+	return shift_start()+int(s.get("workplace",{}).get("run_minutes",SHIFT_LENGTH))
+
+func calendar_snapshot() -> Dictionary:
+	var clock: int=s.minute+OPENING_CLOCK_MINUTE
+	var day: int=floori(float(clock)/MINUTES_PER_DAY)
+	var time: int=clock%MINUTES_PER_DAY
+	return {"day":day+1,"weekday":WEEKDAYS[day%7],"weekend":day%7>=5,
+		"hour":floori(float(time)/60),"minute":time%60}
+
+func open_orders() -> int:
+	var count: int=0
+	for job in s.jobs:
+		if not job.has("component_for") and job.status!="Delivered": count+=1
+	return count
+
+func begin_shift_finances() -> void:
+	if not s.has("finance"): return
+	s.finance.shift={"cash_open":s.cash,"collected_open":s.finance.collected,"spent_open":s.finance.expenses,"funding_open":s.finance.get("recovery_funding",0),"labor":0.0,"upkeep":0.0,"materials_delivered":0}
+
+func shift_finances() -> Dictionary:
+	if not s.has("finance") or not s.finance.has("shift"): return {}
+	var ledger: Dictionary=s.finance.shift
+	return {"invoiced":s.earned,"materials":ledger.materials_delivered,"labor":ledger.labor,"upkeep":ledger.upkeep,
+		"carrying":ledger.get("carrying",0),"site_items":ledger.get("site_items",0),
+		"operating_result":s.earned-ledger.materials_delivered-ledger.labor-ledger.upkeep-ledger.get("carrying",0),
+		"collections":s.finance.collected-ledger.collected_open,"spending":s.finance.expenses-ledger.spent_open,
+		"funding":s.finance.get("recovery_funding",0)-ledger.get("funding_open",0),
+		"cash_change":s.cash-ledger.cash_open}
+
+func cash_outlook() -> Dictionary:
+	return CashOutlook.project(self)
+
+func wage_per_minute(at_minute: int=-1) -> float:
+	var default_wage: float=0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5
+	var wages: float=0.0
+	for worker in s.workers:
+		if worker.has("departed") or window_active(worker.get("personal_leave",[]),at_minute): continue
+		if (not worker.has("weekly_availability") or roster_window_active(worker,at_minute)) and not unpaid_calendar_break_active(worker,at_minute):
+			wages+=float(worker.get("wage",default_wage))
+	return wages
+
+func finance_summary() -> String:
+	if not s.has("finance"): return ""
+	var finished_goods: int=0
+	var in_transit: int=0
+	for job in s.jobs:
+		if job.status=="Ready to dispatch": finished_goods+=1
+		elif job.status=="In transit": in_transit+=1
+	var returned: int=s.jobs.filter(func(job): return job.get("returned_at",-1)>=shift_start()).size()
+	var summary="%d ready to dispatch · %d in transit · $%d receivable" % [finished_goods,in_transit,s.finance.receivables]
+	if returned>0: summary+=" · %d customer returns this shift" % returned
+	var ledger=shift_finances()
+	if ledger.is_empty(): return summary+"\n$%d invoiced this shift · $%d collected to date" % [s.earned,s.finance.collected]
+	return summary+"\nShift: $%d invoiced · $%d materials · $%d wages · $%d upkeep\nEstimated operating result $%+d · Cash movement $%+d\nCash: $%d collected · $%d net spending · $%+d funding" % [
+		ledger.invoiced,ledger.materials,ledger.labor,ledger.upkeep,ledger.operating_result,ledger.cash_change,ledger.collections,ledger.spending,ledger.funding]
+
+func spend(amount: float, category: String="") -> void:
+	s.cash-=amount
+	if s.has("finance"): s.finance.expenses+=amount
+	if s.has("finance") and s.finance.has("shift") and category in ["labor","upkeep","carrying","site_items"]:
+		s.finance.shift[category]=s.finance.shift.get(category,0)+amount
+
+func deliver_order(job: Dictionary) -> void:
+	job.status="Delivered"
+	job.finished=s.minute
+	s.completed+=1
+	s.earned+=job.price
+	var late: bool=s.minute>job.due
+	if job.has("customer") and s.has("business"):
+		var records: Dictionary=s.business.get("customer_delivery",{})
+		var record: Dictionary=records.get(job.customer,{"on_time":0,"delivered":0})
+		record.delivered+=1
+		if not late: record.on_time+=1
+		if job.get("renegotiated",false): record.revised=int(record.get("revised",0))+1
+		records[job.customer]=record
+		s.business.customer_delivery=records
+	if late: s.late+=1
+	if s.has("finance"):
+		if s.finance.has("shift"):
+			var bill: Array=order_bill(job)
+			for kind in bill.size():
+				s.finance.shift.materials_delivered+=bill[kind]*MATERIAL_PRICES[kind]
+			for id in job.get("components",[]):
+				var component_bill: Array=order_bill(s.jobs[id])
+				for kind in component_bill.size():
+					s.finance.shift.materials_delivered+=component_bill[kind]*MATERIAL_PRICES[kind]
+		job.payment_due=s.minute+int(job.get("payment_term",PAYMENT_TERM))
+		s.finance.receivables+=job.price
+		trace_order(job,"Delivered %s. Invoiced %s, payable at %dm." % ["late" if late else "on time",dollars(job.price),job.payment_due])
+		log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
+	else:
+		s.cash+=job.price
+		trace_order(job,"Shipped %s." % ("late" if late else "on time"))
+		log_event("Order %02d shipped%s." % [job.id+1," late" if late else " on time"])
+
+func accept_customer_return(id: int) -> String:
+	if not s.has("finance") or id<0 or id>=s.jobs.size(): return "Select a delivered order with an invoice."
+	var job: Dictionary=s.jobs[id]
+	if job.status!="Delivered" or not job.has("payment_due") or job.has("returned_at"):
+		return "A return requires a delivered order with an invoice and can be accepted once."
+	job.returned_at=s.minute
+	if job.has("paid_at"):
+		spend(job.price)
+		trace_order(job,"Customer return accepted. Refunded %s. Returned goods are written off." % dollars(job.price))
+	else:
+		s.finance.receivables-=job.price
+		trace_order(job,"Customer return accepted. Cancelled %s receivable. Returned goods are written off." % dollars(job.price))
+	log_event("Return accepted for order %02d." % (id+1))
+	return "Return accepted. The delivery record and material trace are retained."
+
+func advance_logistics() -> void:
+	var next_job: Dictionary={}
+	for job in s.jobs:
+		if job.status=="In transit" and job.delivery_due<=s.minute:
+			deliver_order(job)
+		elif job.status=="Ready to dispatch" and held_material_lots(job).is_empty() and (next_job.is_empty() or job.due<next_job.due):
+			next_job=job
+		if job.status=="Delivered" and job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at") and job.payment_due<=s.minute:
+			job.paid_at=s.minute
+			s.finance.receivables-=job.price
+			s.finance.collected+=job.price
+			s.cash+=job.price
+			trace_order(job,"Customer paid %s." % dollars(job.price))
+	if s.has("shipping"):
+		Shipping.advance(self)
+	elif not next_job.is_empty() and s.finance.next_dispatch<=s.minute and not Maintenance.dispatch_blocked(self):
+		var transfer: int=dispatch_order(next_job)
+		if transfer>=0: s.finance.next_dispatch=s.minute+transfer+DISPATCH_INTERVAL
+
+func dispatch_order(job: Dictionary) -> int:
+	var route: Array=[]
+	if s.get("site",{}).has("dispatch"):
+		route=path_between(cell_vec(job.cell),dispatch_cell())
+		if route.is_empty() and cell_vec(job.cell)!=dispatch_cell(): return -1
+	job.erase("output_slot")
+	job.status="In transit"
+	job.dispatched_at=s.minute
+	var transfer: int=0
+	if s.get("site",{}).has("dispatch"):
+		transfer=route.size()
+		if transfer>0: job.dispatch_route=[job.cell.duplicate()]+route
+		trace_order(job,"Internal dispatch transfer requires %dm." % transfer)
+	job.delivery_due=s.minute+transfer+TRANSIT_TIME
+	trace_order(job,"Dispatched. Delivery scheduled at %dm." % job.delivery_due)
+	return transfer
+
+func trace_order(job: Dictionary, detail: String) -> void:
+	if not job.has("trace"): job.trace=[]
+	job.trace.append("%dm   %s" % [s.minute,detail])
+	ShiftEvents.append(s,detail,int(job.id))
+
+func material_kind(job: Dictionary) -> int:
+	return job.get("sector",0)
+
+func material_quote(kind: int, supplier: int) -> int:
+	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*SUPPLIERS[supplier].percent/100)
+
+func buy_material(kind: int, supplier: int=0) -> String:
+	if not s.has("supply") or kind<0 or kind>=MATERIALS.size() or supplier<0 or supplier>=SUPPLIERS.size():
+		return "Choose a valid material and supplier."
+	var terms: Dictionary=SUPPLIERS[supplier]
+	var cost: int=material_quote(kind,supplier)
+	if s.cash<cost: return "Insufficient cash for this delivery."
+	spend(cost)
+	s.supply.spend+=cost
+	# MF-034 (sweep): log the purchase for observed supplier performance; a configured profile may
+	# make it late or short in a reproducible way.
+	s.supply.incoming.append(SupplierPerformance.place(self,{"kind":kind,"units":SUPPLY_LOT,"arrival":s.minute+terms.lead,"supplier":terms.name,"cost":cost,
+		"return_credit":cost},terms.lead))
+	s.supply.incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
+	var message="%s: %d %s for %s. Arrival in %dm." % [terms.name,SUPPLY_LOT,MATERIALS[kind],dollars(cost),terms.lead]
+	log_event(message)
+	return message
+
+func receive_material() -> void:
+	var incoming: Array=s.supply.incoming
+	if s.supply.has("receiving"):
+		var receiving: Dictionary=s.supply.receiving
+		if receiving.dock.is_empty() and Receiving.approach_ready(self,receiving,incoming) and not incoming.is_empty() and incoming[0].arrival<=s.minute:
+			var delivery: Dictionary=incoming.pop_front()
+			SupplierPerformance.record(self,delivery,s.minute,0,0,0)
+			if receiving.has("dock_skill"):
+				delivery.unload_left=receiving.unload_minutes
+				delivery.unloaded_at=-1
+			else: delivery.unloaded_at=s.minute+receiving.unload_minutes
+			receiving.dock=delivery
+			var detail: String="Waiting for qualified unload crew." if receiving.has("dock_skill") else "Unload ready at %dm." % delivery.unloaded_at
+			log_event("%s docked with %d %s. %s" % [delivery.supplier,delivery.units,MATERIALS[delivery.kind],detail])
+		if receiving.has("dock_skill") and not receiving.dock.is_empty(): Receiving.advance_unload(self,receiving)
+		return
+	while not incoming.is_empty() and incoming[0].arrival<=s.minute:
+		var delivery: Dictionary=incoming.pop_front()
+		SupplierPerformance.record(self,delivery,s.minute,int(delivery.units),0,0)
+		receive_stock(delivery,delivery.units,false)
+		log_event("%d %s received." % [delivery.units,MATERIALS[delivery.kind]])
+
+func receive_stock(delivery: Dictionary, units: int, held: bool) -> int:
+	if units==0: return -1
+	ensure_material_lots()
+	append_material_lot(delivery.kind,units,str(delivery.get("supplier","Unrecorded supplier")),s.minute)
+	var lot: Dictionary=s.supply.lots[-1]
+	var return_credit: int=delivery.get("return_credit",0)
+	if return_credit>0:
+		lot.return_credit=int(float(return_credit)*units/delivery.units)
+	if s.supply.has("warehouse"): lot.location=-1
+	if held:
+		lot.held=true
+		if delivery.get("requires_inspection",false): lot.inspection_required=true
+	s.supply.stock[delivery.kind]+=units
+	s.supply.received[delivery.kind]+=units
+	return lot.id
+
+func check_in_delivery(held: int, rejected: int) -> String:
+	var receiving: Dictionary=s.get("supply",{}).get("receiving",{})
+	var delivery: Dictionary=receiving.get("dock",{})
+	if not Receiving.ready(delivery,s.minute): return "Wait for the load to finish unloading."
+	if held<0 or rejected<0 or held+rejected>delivery.units: return "Held and rejected quantities must fit the unloaded quantity."
+	var available: int=delivery.units-held-rejected
+	if available>0 and delivery.get("requires_inspection",false): return "Hold or reject all units on a load that requires incoming inspection."
+	SupplierPerformance.record(self,delivery,s.minute,available,held,rejected)
+	if delivery.has("sku"):
+		var sku_result: String=ItemInventory.check_in(self,delivery,held,rejected)
+		if receiving.dock.is_empty(): Receiving.begin_yard_departure(receiving)
+		return sku_result
+	if s.supply.has("warehouse") and available+held>warehouse_free_space(-1):
+		return "Receiving staging is full. Move a lot to a rack before checking in this load."
+	var receipt: Dictionary=delivery.duplicate()
+	receipt.checked_at=s.minute
+	receipt.rejected=rejected
+	receipt.available_lot=receive_stock(delivery,available,false)
+	receipt.held_lot=receive_stock(delivery,held,true)
+	receiving.receipts.append(receipt)
+	receiving.dock={}
+	Receiving.begin_yard_departure(receiving)
+	var result="Checked in %d of %d expected %s: %d %s, %d held, %d rejected." % [
+		delivery.units,delivery.get("expected_units",delivery.units),MATERIALS[delivery.kind],available,
+		"awaiting putaway" if s.supply.has("warehouse") else "available",held,rejected]
+	log_event(result)
+	if available<int(delivery.get("expected_units",delivery.units)):
+		var impact: Dictionary=receipt_schedule_impact(int(delivery.kind))
+		receipt.schedule_impact=impact.affected.map(func(row): return int(row.job))
+		for row in impact.affected:
+			trace_order(s.jobs[int(row.job)],row.text)
+		if not impact.affected.is_empty():
+			var detail="Receipt shortfall moves %d order(s): %s" % [impact.affected.size(),impact.affected[0].text]
+			log_event(detail)
+	return result
+
+## HF-09 (sweep): the downstream schedule effect of usable stock for one material. Walks open,
+## not-yet-released (Backlog or Scheduled) orders in due order, consumes usable stock, and for each order that is no longer
+## covered names the next incoming delivery that could cover it (or none) and whether its due time
+## is now at risk. Read-only: check_in_delivery records the affected order ids on the receipt and
+## traces each order.
+func receipt_schedule_impact(kind: int) -> Dictionary:
+	var remaining: int=usable_stock(kind) if s.has("supply") else 0
+	var arrivals: Array=s.get("supply",{}).get("incoming",[]).filter(func(d): return int(d.kind)==kind)
+	var arrival_index: int=0
+	var pipeline: int=0
+	var affected: Array=[]
+	var open: Array=s.jobs.filter(func(job): return job.status in ["Backlog","Scheduled"])
+	open.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
+	for job in open:
+		var bill: Array=order_bill(job)
+		if kind>=bill.size() or bill[kind]<=0: continue
+		var need: int=bill[kind]
+		if remaining>=need:
+			remaining-=need
+			continue
+		var covered_at: int=-1
+		while remaining+pipeline<need and arrival_index<arrivals.size():
+			pipeline+=int(arrivals[arrival_index].units)
+			covered_at=int(arrivals[arrival_index].arrival)
+			arrival_index+=1
+		if remaining+pipeline>=need:
+			if covered_at<0 and arrival_index>0: covered_at=int(arrivals[arrival_index-1].arrival)
+			var take: int=need-remaining
+			remaining=0
+			pipeline-=take
+		else: covered_at=-1
+		var at_risk: bool=covered_at<0 or covered_at>=int(job.due)
+		var text: String
+		if covered_at<0: text="#%02d %s has no %s until a new order is placed; due %dm at risk." % [int(job.id)+1,job.get("name","order"),MATERIALS[kind],int(job.due)]
+		else: text="#%02d %s waits for %s arriving at %dm%s." % [int(job.id)+1,job.get("name","order"),MATERIALS[kind],covered_at,"; due %dm at risk" % int(job.due) if at_risk else ""]
+		affected.append({"job":int(job.id),"due":int(job.due),"earliest_start":covered_at,"at_risk":at_risk,"text":text})
+	return {"material":MATERIALS[kind],"usable":usable_stock(kind) if s.has("supply") else 0,"affected":affected}
+
+func change_purchase_limit() -> String:
+	if not s.has("business") or not s.has("supply"): return "Purchasing requires a business with inventory."
+	if s.business.lead<0: return "Appoint a dispatch lead first."
+	var current: int=s.business.get("purchase_limit",0)
+	s.business.purchase_limit=LEAD_PURCHASE_LIMITS[(LEAD_PURCHASE_LIMITS.find(current)+1)%LEAD_PURCHASE_LIMITS.size()]
+	return "Lead purchasing limit: %s per shift." % dollars(s.business.purchase_limit)
+
+func lead_replenish() -> void:
+	var business: Dictionary=s.business
+	var limit: int=business.get("purchase_limit",0)
+	if limit==0 or business.lead<0 or release_paused(): return
+	var delegate: int=business.lead
+	if not delegation_available(s.workers[delegate]): delegate=business.get("purchasing_backup",-1)
+	if delegate<0 or not delegation_available(s.workers[delegate]): return
+	var lead: Dictionary=s.workers[delegate]
+	var remaining: int=limit-int(business.get("lead_spend",0))
+	var available: Array=s.supply.stock.duplicate()
+	for kind in available.size(): available[kind]=usable_stock(kind)
+	if s.supply.has("warehouse"):
+		for lot in s.supply.lots:
+			if held_lot_ancestor(lot)<0 and not lot_can_issue(lot): available[lot.kind]+=lot.remaining
+	for delivery in s.supply.incoming:
+		if not delivery.get("requires_inspection",false): available[delivery.kind]+=delivery.units
+	var dock: Dictionary=s.supply.get("receiving",{}).get("dock",{})
+	if not dock.is_empty() and not dock.get("requires_inspection",false):
+		available[dock.kind]+=dock.units
+	for job in s.jobs:
+		if job.status!="Backlog": continue
+		var bill: Array=order_bill(job)
+		for kind in bill.size():
+			if bill[kind]<=0: continue
+			var cost: int=material_quote(kind,0)
+			if available[kind]<bill[kind] and cost<=remaining and cost<=s.cash:
+				var rooms=PlannerRooms
+				if lead.job>=0 and rooms.has_office(s): return
+				if not rooms.advance_office(self,lead): return
+				buy_material(kind)
+				business.lead_spend=int(business.get("lead_spend",0))+cost
+				business.lead_decision="%s ordered %s for %s to cover booked work." % [lead.name,MATERIALS[kind],dollars(cost)]
+				if delegate!=business.lead:
+					business.lead_decision+=" Purchasing backup for %s." % s.workers[business.lead].name
+				log_event(business.lead_decision)
+				return
+			available[kind]-=bill[kind]
+
+func delegation_available(worker: Dictionary) -> bool:
+	return worker.task not in ["Dock duty","Inbound dock duty","Equipment duty"] and worker.training==0 and worker.get("break_until",0)<=s.minute and worker.get("trial_absence_until",0)<=s.minute and within_worker_calendar(worker)
+
+func set_purchasing_backup(index: int) -> String:
+	var business: Dictionary=s.get("business",{})
+	if business.is_empty() or business.lead<0: return "Appoint a dispatch lead first."
+	if index<-1 or index>=s.workers.size() or index==business.lead:
+		return "Choose a different person as purchasing backup."
+	business.purchasing_backup=index
+	var result="Purchasing backup: "+(s.workers[index].name if index>=0 else "None")+"."
+	log_event(result)
+	return result
+
+func material_ready(job: Dictionary) -> bool:
+	if not s.has("supply"): return s.cash>=job.material
+	return material_shortage(job).is_empty()
+
+func issue_material(job: Dictionary) -> void:
+	var item_inventory=ItemInventory
+	if item_inventory.enabled(s,job):
+		item_inventory.issue(self,job)
+		return
+	if not s.has("supply"):
+		spend(job.material)
+		return
+	ensure_material_lots()
+	var bill=order_bill(job)
+	for kind in bill.size():
+		var units: int=bill[kind]
+		if units==0: continue
+		allocate_material_lots(job,kind,units)
+		s.supply.stock[kind]-=units
+		s.supply.used[kind]+=units
+		trace_order(job,"%d %s issued from inventory." % [units,MATERIALS[kind]])
+	if s.supply.has("warehouse") and not job.get("material_lots",[]).is_empty():
+		var pickups: Array=[]
+		for allocation in job.material_lots:
+			if allocation.source_location not in pickups: pickups.append(allocation.source_location)
+		job.warehouse_pickups=pickups
+		job.warehouse_next=0
+		job.cell=s.supply.warehouse.locations[pickups[0]].cell.duplicate()
+		trace_order(job,"Stock reserved for pickup from %s." % ", ".join(pickups.map(warehouse_location_name)))
+
+func ensure_material_lots() -> void:
+	if s.supply.has("lots"): return
+	s.supply.lots=[]
+	for kind in MATERIALS.size():
+		var units: int=s.supply.stock[kind]
+		if units>0:
+			append_material_lot(kind,units,"Opening inventory (origin unrecorded)",s.minute)
+
+func append_material_lot(kind: int, units: int, supplier: String, minute: int) -> void:
+	s.supply.lots.append({"id":s.supply.lots.size(),"kind":kind,"received":units,"remaining":units,"supplier":supplier,"minute":minute})
+
+func allocate_material_lots(job: Dictionary, kind: int, units: int) -> void:
+	var allocations: Array=job.get("material_lots",[])
+	var outstanding=units
+	for lot in s.supply.lots:
+		if lot.kind!=kind or lot.remaining<=0 or not lot_can_issue(lot): continue
+		var taken: int=mini(outstanding,lot.remaining)
+		lot.remaining-=taken
+		var allocation={"id":lot.id,"units":taken}
+		if s.supply.has("warehouse"): allocation.source_location=lot.location
+		allocations.append(allocation)
+		outstanding-=taken
+		if outstanding==0: break
+	job.material_lots=allocations
+
+func material_trace_summary(job: Dictionary) -> String:
+	var allocations: Array=job.get("material_lots",[])
+	var lines: Array[String]=["Material lots (issue order)"]
+	if allocations.is_empty(): lines.append("No current material issue recorded.")
+	for allocation in allocations:
+		var lot: Dictionary=s.supply.lots[allocation.id]
+		lines.append("Lot %d · %d %s · %s · recorded at %dm" % [lot.id+1,allocation.units,MATERIALS[lot.kind],lot.supplier,lot.minute])
+		if lot.has("split_from"): lines[-1]+=" · split from lot %d" % [lot.split_from+1]
+		if allocation.has("source_location"): lines[-1]+=" · "+warehouse_location_name(allocation.source_location)
+		if held_lot_ancestor(lot)>=0: lines[-1]+=" · ON HOLD"
+	for batch in job.get("discarded_batches",[]):
+		var references: Array= batch.allocations.map(func(allocation): return "lot %d × %d" % [allocation.id+1,allocation.units])
+		lines.append("Scrapped at %dm · %s" % [batch.minute,", ".join(references)])
+	for id in job.get("components",[]):
+		var component: Dictionary=s.jobs[id]
+		lines.append("Component %02d · %s · %s" % [id+1,component.name,component.status])
+	return "\n".join(lines)
+
+func orders_for_material_lot(lot_id: int) -> Array[int]:
+	var matches: Array[int]=[]
+	for job in s.jobs:
+		var allocations: Array=job.get("material_lots",[]).duplicate()
+		for batch in job.get("discarded_batches",[]): allocations.append_array(batch.allocations)
+		if not allocations.any(func(allocation): return lot_descends_from(allocation.id,lot_id)): continue
+		if job.id not in matches: matches.append(job.id)
+		if job.has("component_for"):
+			var parent: int=job.component_for
+			if parent not in matches and job.status=="Consumed": matches.append(parent)
+	return matches
+
+func lot_descends_from(lot_id: int, ancestor: int) -> bool:
+	while lot_id>=ancestor and lot_id>=0:
+		if lot_id==ancestor: return true
+		lot_id=s.supply.lots[lot_id].get("split_from",-1)
+	return false
+
+func account_material_allocations(job: Dictionary, allocations, lots: Array, assigned: Array) -> bool:
+	if not allocations is Array: return false
+	var by_material=[0,0,0]
+	for allocation in allocations:
+		if not allocation is Dictionary or not allocation.get("id") is int or allocation.id<0 or allocation.id>=lots.size(): return false
+		if not allocation.get("units") is int or allocation.units<=0: return false
+		if s.supply.has("warehouse") and not Receiving.whole(allocation.get("source_location"),0,s.supply.warehouse.locations.size()-1): return false
+		assigned[allocation.id]+=allocation.units
+		by_material[lots[allocation.id].kind]+=allocation.units
+	return allocations.is_empty() or by_material==order_bill(job)
+
+func valid_material_lots() -> bool:
+	var lots=s.supply.get("lots",[])
+	if not lots is Array: return false
+	var balances: Array=[0,0,0]
+	var discarded: Array=[0,0,0]
+	var assigned: Array=[]
+	var split_totals: Array=[]
+	split_totals.resize(lots.size())
+	split_totals.fill(0)
+	for index in lots.size():
+		var lot=lots[index]
+		if not lot is Dictionary or lot.get("id")!=index or not lot.get("held",false) is bool: return false
+		if not lot.get("kind") is int or lot.kind<0 or lot.kind>=MATERIALS.size(): return false
+		if not lot.get("received") is int or not lot.get("remaining") is int or lot.received<=0 or lot.remaining<0 or lot.remaining>lot.received: return false
+		if not lot.get("supplier") is String or not lot.get("minute") is int or lot.minute<0 or lot.minute>s.minute: return false
+		var scrap=lot.get("scrapped",0)
+		if not scrap is int or scrap<0 or scrap>lot.received-lot.remaining: return false
+		var returned=lot.get("returned",0)
+		if not Receiving.whole(returned,0,lot.received-lot.remaining-int(scrap)): return false
+		var split_out=lot.get("split_out",0)
+		if not Receiving.whole(split_out,0,lot.received-lot.remaining-int(scrap)-int(returned)): return false
+		if not Receiving.whole(lot.get("return_credit",0),0,1000000): return false
+		if lot.has("split_from"):
+			if not s.supply.has("warehouse") or not Receiving.whole(lot.split_from,0,index-1): return false
+			var parent: Dictionary=lots[lot.split_from]
+			if parent.kind!=lot.kind or parent.supplier!=lot.supplier or parent.minute!=lot.minute: return false
+			if not Receiving.whole(lot.get("split_at"),parent.get("split_at",parent.minute),s.minute): return false
+			if lot.get("return_credit")!=parent.get("return_credit"): return false
+			if parent.has("return_credit") and lot.get("return_basis_units")!=parent.get("return_basis_units",parent.received): return false
+			split_totals[lot.split_from]+=lot.received
+		elif lot.has("split_at") or lot.has("return_basis_units"): return false
+		if lot.has("return_basis_units") and not lot.has("return_credit"): return false
+		if returned>0:
+			if lot.remaining>0 or not lot.has("return_credit") or not Receiving.whole(lot.get("returned_at"),lot.minute,s.minute): return false
+			if lot.get("credited",-1)!=prorated_supplier_credit(lot,returned): return false
+		elif lot.has("returned_at") or lot.has("credited"): return false
+		if not valid_lot_sample(lot.get("sample_review",{}),lot.received): return false
+		if not lot.get("inspection_required",false) is bool: return false
+		if lot.get("inspection_required",false) and not lot.get("held",false):
+			var review: Dictionary=lot.get("sample_review",{})
+			if review.is_empty() or review.failures>0: return false
+		if lot.has("corrective_action") and not LotCorrectiveAction.valid(lot.corrective_action,s.minute): return false
+		if lot.has("inspection_seed"):
+			var name_seed_value=lot.inspection_seed
+			var tolerance=lot.get("inspection_tolerance")
+			var cursor=lot.get("sample_cursor",0)
+			if not name_seed_value is int or name_seed_value<0 or name_seed_value>10000 or not tolerance is int or tolerance<1 or tolerance>50: return false
+			if not cursor is int or cursor<0 or cursor>lot.received: return false
+			if not lot.get("simulated_sample_failed",false) is bool: return false
+			if lot.get("simulated_sample_failed",false) and (not lot.get("held",false) or cursor<1): return false
+		discarded[lot.kind]+=scrap+returned
+		balances[lot.kind]+=lot.remaining
+		assigned.append(0)
+	if s.supply.has("lots") and balances!=s.supply.stock: return false
+	for job in s.jobs:
+		if not account_material_allocations(job,job.get("material_lots",[]),lots,assigned): return false
+		var discarded_batches=job.get("discarded_batches",[])
+		if not discarded_batches is Array: return false
+		for batch in discarded_batches:
+			if not batch is Dictionary or not batch.get("minute") is int or batch.minute<0 or batch.minute>s.minute: return false
+			var allocations=batch.get("allocations")
+			if not allocations is Array or allocations.is_empty() or not account_material_allocations(job,allocations,lots,assigned): return false
+	for index in lots.size():
+		if split_totals[index]!=lots[index].get("split_out",0): return false
+		if assigned[index]!=lots[index].received-lots[index].remaining-lots[index].get("scrapped",0)-lots[index].get("returned",0)-split_totals[index]: return false
+	for kind in MATERIALS.size():
+		if s.supply.stock[kind]+s.supply.used[kind]+discarded[kind]!=s.supply.received[kind]: return false
+	return true
+
+func delivery_target() -> int:
+	return DELIVERY_TARGETS[s.business.get("difficulty",1)]
+
+func request_bridge_funding() -> String:
+	if not s.has("finance") or not s.has("business") or s.has("workplace") or not s.business.has("difficulty"):
+		return "Bridge funding is available in new campaigns."
+	var business: Dictionary=s.business
+	if business.get("sandbox",false) or business.difficulty==2: return "Bridge funding is unavailable in this mode."
+	if business.get("bridge_used",false): return "The one-time bridge has already been used."
+	if s.cash>=BRIDGE_RESERVE: return "Bridge funding requires cash below %s." % dollars(BRIDGE_RESERVE)
+	business.bridge_used=true
+	business.bridge_due=BRIDGE_AMOUNT
+	s.cash+=BRIDGE_AMOUNT
+	s.finance.recovery_funding+=BRIDGE_AMOUNT
+	log_event("Received %s emergency funding. Surplus cash repays it at shift close." % dollars(BRIDGE_AMOUNT))
+	return "Received %s. Repayment uses cash above %s when you advance shifts." % [dollars(BRIDGE_AMOUNT),dollars(BRIDGE_RESERVE)]
+
+func campaign_cash_blocker() -> String:
+	var business: Dictionary=s.get("business",{})
+	if s.cash>=0 or s.has("workplace") or not business.has("difficulty") or business.get("sandbox",false): return ""
+	if business.difficulty<2 and not business.get("bridge_used",false): return "bridge"
+	# HC-06 (ACC-227): Supported and Standard stay recoverable after the bridge; only Hard closes.
+	if business.difficulty<2: return "recovery"
+	return "closed"
+
+## HC-06: the recovery modes for a negative balance. Recoverable by default; closure only in Hard.
+func solvency() -> Dictionary:
+	var business: Dictionary=s.get("business",{})
+	var blocker: String=campaign_cash_blocker()
+	var options: Array=[]
+	match blocker:
+		"bridge": options=["Request the one-time %s bridge." % dollars(BRIDGE_AMOUNT)]
+		"recovery": options=["Agree a recovery plan: the lender covers the deficit plus a %s reserve, repaid from surplus cash; customer trust drops by 1." % dollars(BRIDGE_RESERVE)]
+		"closed": options=["The business closes. Restore a save or replay the shift."]
+	return {"mode":"closure" if int(business.get("difficulty",1))==2 else "recoverable","blocker":blocker,"options":options,
+		"recovery_plans":int(business.get("recovery_plans",0))}
+
+func agree_recovery_plan() -> String:
+	if not s.has("finance") or not s.has("business") or s.has("workplace") or not s.business.has("difficulty") or s.business.get("sandbox",false):
+		return "Recovery plans are available in campaigns."
+	if int(s.business.difficulty)==2: return "Hard play can close the business. Restore a save or replay the shift."
+	if s.cash>=0: return "A recovery plan covers a negative cash balance."
+	if not s.business.get("bridge_used",false): return "Request the one-time bridge first."
+	var funding: int=ceili(-float(s.cash))+BRIDGE_RESERVE
+	s.cash+=funding
+	s.finance.recovery_funding+=funding
+	s.business.bridge_due=float(s.business.get("bridge_due",0))+funding
+	s.business.recovery_plans=int(s.business.get("recovery_plans",0))+1
+	s.business.trust=maxi(0,int(s.business.trust)-1)
+	log_event("Recovery plan agreed: %s covers the deficit and a reserve. Surplus cash repays it at shift close." % dollars(funding))
+	return "Recovery plan agreed: %s received; customer trust %d/6." % [dollars(funding),int(s.business.trust)]
+
+## What the business has put into a machine: its purchase price plus every Mk upgrade paid for it
+## (ACC-073). Carrying cost and the 40% dismantle credit both use it.
+static func station_invested(station: Dictionary) -> int:
+	return int(station.get("cost",PRICES[int(station.kind)]))+int(station.get("upgrade_spend",0))
+
+## Per-shift carrying cost of every owned machine (campaign and sandbox businesses only).
+func machine_carrying_cost() -> int:
+	if not s.has("business") or s.has("workplace"): return 0
+	var total: int=0
+	for station in s.stations:
+		total+=int(round(float(station_invested(station))*CARRY_PERCENT/100.0))
+	return total
+
+## Per-shift carrying cost of placed site items (racks, rooms, docks, vehicles…): the same 3% of the
+## price paid as a machine, in the same businesses (ACC-073).
+func site_item_carrying_cost() -> int:
+	if not s.has("business") or s.has("workplace"): return 0
+	var total: int=0
+	for item in s.get("site_items",[]):
+		total+=int(round(float(item.get("cost",0))*CARRY_PERCENT/100.0))
+	return total
+
+## Everything that accrues carrying cost each shift: machines and placed site items.
+func carrying_cost() -> int:
+	return machine_carrying_cost()+site_item_carrying_cost()
+
+## Carrying cost accrues in whole dollars minute by minute while a business shift runs, like wages:
+## the charge for shift minute m is floor(total*(m+1)/220)-floor(total*m/220), so a full shift costs
+## exactly carrying_cost().
+func carrying_charge(at_minute: int) -> int:
+	var total: int=carrying_cost()
+	if total<=0: return 0
+	var offset: int=posmod(at_minute-shift_start(),SHIFT_LENGTH)
+	return floori(float(total)*(offset+1)/SHIFT_LENGTH)-floori(float(total)*offset/SHIFT_LENGTH)
+
+## Starts a sandbox business: no chapters, no targets, generous cash for trying catalogue machines.
+func start_sandbox(origin: int) -> void:
+	start_business(origin,1,false)
+	s.business.sandbox=true
+	s.cash=SANDBOX_CASH
+	s.finance.opening_cash=s.cash
+	begin_shift_finances()
+
+func next_business_shift() -> String:
+	if s.has("workplace"): return "Workplace scenarios cover one shift. Import the scenario again to try another plan."
+	if not shift_ended(): return "Finish the current shift first."
+	var business: Dictionary=s.business
+	var cash: float=s.cash
+	if cash<0:
+		match campaign_cash_blocker():
+			"bridge": return "Cash is negative. Request emergency bridge funding before advancing."
+			"recovery": return "Cash is negative. Agree a recovery plan before advancing."
+			"closed": return "The business is insolvent. Restore a save or start a new business."
+		if business.origin==2: return "The turnaround is insolvent. Start a new business to try again."
+		cash=4000
+	Chapters.record_close(self)
+	var fulfilled: bool=Chapters.result(self).complete if Chapters.enabled(self) else on_time()>=delivery_target()
+	var repayment: float=minf(float(business.get("bridge_due",0)),maxf(0.0,cash-BRIDGE_RESERVE))
+	if repayment>0:
+		business.bridge_due-=repayment
+		cash-=repayment
+		log_event("Repaid %s of emergency funding." % dollars(int(repayment)))
+	var history: Array=business.get("history",[])
+	history.push_front({"shift":business.shift,"sector":business.sector,"on_time":on_time(),"shipped":s.completed,"cash":s.cash,"defects":business.defects})
+	if history.size()>5: history.resize(5)
+	business.history=history
+	if business.has("expansion_record") and business.expansion_record.get("accepted_shift",0)>0 and not business.expansion_record.has("review_shift"):
+		var record: Dictionary=business.expansion_record
+		if business.shift>record.accepted_shift:
+			record.review_shift=business.shift
+			record.review_on_time=on_time()
+			record.review_cash=int(s.cash)
+			log_event("Expansion benefits reviewed: %d on time, %s closing cash." % [record.review_on_time,dollars(record.review_cash)])
+	business.trust=clampi(business.trust+(1 if fulfilled else -1),0,6)
+	if fulfilled and business.project>1:
+		business.project-=1
+	elif fulfilled and business.project==1:
+		var readiness=commissioning_readiness()
+		var blocker=first_commissioning_blocker(readiness)
+		if blocker.is_empty(): business.project=0
+		else: log_event("Expansion awaiting commissioning: "+blocker)
+		if business.project==0:
+			business.sector+=1
+			if business.has("expansion_record"):
+				business.expansion_record.accepted_shift=business.shift
+				business.expansion_record.accepted_checks=readiness.map(func(check): return check.evidence)
+			log_event("Commissioned %s." % SECTORS[business.sector])
+			if business.has("product_plan"):
+				var plan: Dictionary=business.product_plan
+				business.product_plan={"sector":business.sector,"module":0,"quantity":1,"revision":int(plan.revision)+1}
+	Wellbeing.close_shift(self)
+	business.shift+=1
+	business.shift_start=s.minute
+	Wellbeing.open_shift(self)
+	business.defects=0
+	business.lead_spend=0
+	s.erase("quality")
+	s.cash=cash
+	if s.has("finance") and cash!=history[0].cash:
+		s.finance.recovery_funding=cash-history[0].cash+s.finance.get("recovery_funding",0)
+	s.completed_before_shift=int(s.get("completed_before_shift",0))+s.completed
+	for key in ["completed","late","earned","travel","released","training"]:
+		s[key]=0
+	begin_shift_finances()
+	business.demand_level=demand_level()
+	var orders: int=int(DEMAND_LEVELS[business.demand_level].orders)
+	if business.demand_level!="steady":
+		log_event("Customer demand %s: %d orders this shift%s." % [business.demand_level,orders," at 4% better prices" if business.demand_level=="strong" else " after late deliveries"])
+	var first: int=s.jobs.size()
+	for slot in range(orders):
+		s.jobs.append(new_order(first+slot,slot))
+	configure_contract(first,orders)
+	Chapters.open_shift(self,first)
+	release_booked_bid()
+	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
+	return "New shift started. Open orders, worker assignments and training carry over."
+
+func business_goal_met() -> bool:
+	if Chapters.enabled(self): return Chapters.goal_met(self)
+	return s.has("business") and not s.business.get("sandbox",false) and s.business.sector==SECTORS.size()-1 and shift_ended() and on_time()>=delivery_target() and s.cash>=s.business.get("bridge_due",0)
+
+func commissioning_blocker() -> String:
+	return first_commissioning_blocker(commissioning_readiness())
+
+func first_commissioning_blocker(checks: Array[Dictionary]) -> String:
+	for check in checks:
+		if not check.ready: return check.blocker
+	return ""
+
+func commissioning_summary() -> String:
+	var lines: Array[String]=[]
+	for check in commissioning_readiness():
+		lines.append(("Ready · " if check.ready else "Open · ")+check.evidence)
+	return "\n".join(lines)
+
+func commissioning_readiness() -> Array[Dictionary]:
+	var checks: Array[Dictionary]=[]
+	if not s.business.get("check_commissioning",false) or not s.has("supply"): return checks
+	var next_sector: int=s.business.sector+1
+	if next_sector>=MATERIALS.size(): return checks
+	var usable: int=usable_stock(next_sector)
+	checks.append({"ready":usable>=SUPPLY_LOT,"evidence":"%s available: %d of %d required" % [MATERIALS[next_sector],usable,SUPPLY_LOT],
+		"blocker":"Receive %d usable %s." % [SUPPLY_LOT,MATERIALS[next_sector]]})
+	for kind in workplace_stages():
+		var machines: Array=s.stations.filter(func(st):
+			return st.kind==kind and not st.get("broken",false) and not station_outage_active(st) \
+				and st.get("service_left",0)==0 and st.get("fixture_ready",0)<=s.minute)
+		var crew: Array=s.workers.filter(func(worker): return kind in worker.skills)
+		checks.append({"ready":not machines.is_empty(),"evidence":"%s equipment: %d ready" % [TYPES[kind],machines.size()],
+			"blocker":"Provide a working %s station out of maintenance, commissioning and stop-work." % TYPES[kind]})
+		checks.append({"ready":not crew.is_empty(),"evidence":"%s crew: %d qualified" % [TYPES[kind],crew.size()],
+			"blocker":"Qualify someone for %s." % TYPES[kind]})
+	return checks
+
+func fund_expansion() -> String:
+	var business: Dictionary=s.business
+	if business.get("sandbox",false): return "Sandbox has no expansion targets."
+	if business.sector==SECTORS.size()-1: return "All sectors are open."
+	if business.project>0: return "Expansion is already underway."
+	if business.trust<2 or s.cash<EXPANSION_COST: return "Expansion needs trust 2/6 and %s." % dollars(EXPANSION_COST)
+	spend(EXPANSION_COST)
+	business.project=2
+	business.expansion_record={"cost":EXPANSION_COST,"funded_shift":business.shift,"target_sector":business.sector+1,
+		"baseline_on_time":on_time(),"baseline_cash":int(s.cash)+EXPANSION_COST,"accepted_shift":0}
+	return "Expansion funded. Complete two qualifying shifts and meet commissioning requirements."
+
+func expansion_review_summary() -> String:
+	var record: Dictionary=s.get("business",{}).get("expansion_record",{})
+	if record.is_empty(): return ""
+	var summary="%s expansion · $%d funded on shift %d" % [SECTORS[record.target_sector],record.cost,record.funded_shift]
+	if record.accepted_shift==0: return summary+" · Awaiting commissioning"
+	var accepted: Array=record.get("accepted_checks",[])
+	if not accepted.is_empty(): summary+="\nAcceptance on shift %d\n%s" % [record.accepted_shift,"\n".join(accepted)]
+	if not record.has("review_shift"): return summary+"\nBenefits review due after the next shift."
+	return summary+"\nBenefits review, shift %d: %d on time and $%d closing cash. At funding: %d on time and $%d cash." % [
+		record.review_shift,record.review_on_time,record.review_cash,record.baseline_on_time,record.baseline_cash]
+
+func coach_setup() -> String:
+	if shift_ended(): return "Coaching is available during a shift."
+	for worker in s.workers:
+		if worker.job==-1 and worker.training==0 and worker.get("break_until",0)<=s.minute and 1 in worker.skills:
+			worker.task="Coaching"
+			worker.training=18
+			worker.train_kind=-1
+			s.business.coach_until=s.minute+18
+			return "%s is coaching for 18m. The new setup standard takes effect after coaching." % worker.name
+	return "Coaching needs an available Assembly worker."
+
+func install_fixture(index: int) -> String:
+	if not s.has("business") or shift_ended(): return "Fixtures are installed during business shifts."
+	if index<0 or index>=s.stations.size(): return "Select an Assembly station."
+	var station: Dictionary=s.stations[index]
+	if station.kind!=1: return "Select an Assembly station."
+	if station.get("fixture",false): return "This station already has a fit fixture."
+	if not station_available(station): return "Wait for Assembly to become idle."
+	if s.cash<FIXTURE_COST: return "Insufficient cash for the fit fixture."
+	spend(FIXTURE_COST)
+	station.fixture=true
+	station.fixture_ready=s.minute+FIXTURE_INSTALL_TIME
+	log_event("Fit fixture installation started at Assembly.")
+	return "Assembly is offline for 12m. Its fixture will prevent complex setup errors."
+
+func station_level(station: Dictionary) -> int:
+	return int(station.get("equipment_level",1))
+
+func equipment_upgrade_quote(index: int) -> String:
+	if index<0 or index>=s.stations.size(): return "Select a machine."
+	var level=station_level(s.stations[index])
+	if level>=3: return "Equipment fully upgraded"
+	return "Upgrade to Mk %d · $%d · %dm" % [level+1,equipment_upgrade_cost(s.stations[index]),10+5*level]
+
+## Mk upgrades cost $500 per current level on a machine bought at its stage price (the pre-catalogue
+## rule, unchanged for plain, scenario and migrated stations). A catalogue machine pays the same share
+## of its own purchase price, rounded to $50 and never below $50: before build 9 a flat $500 was 2% of
+## a $23,750 boring mill but more than three times a $150 bench.
+func equipment_upgrade_cost(station: Dictionary) -> int:
+	var level: int=station_level(station)
+	var reference_entry: int=PRICES[int(station.kind)]
+	var price: int=int(station.get("cost",reference_entry))
+	return maxi(50,roundi(500.0*level*price/reference_entry/50.0)*50)
+
+func upgrade_equipment(index: int) -> String:
+	if index<0 or index>=s.stations.size() or shift_ended(): return "Select a machine during an open shift."
+	var station: Dictionary=s.stations[index]
+	var level=station_level(station)
+	if level>=3: return "Equipment fully upgraded."
+	if not station_available(station): return "Wait until the machine is idle and available."
+	var cost: int=equipment_upgrade_cost(station)
+	if s.cash<cost: return "Insufficient cash for this upgrade."
+	spend(cost)
+	station.upgrade_spend=int(station.get("upgrade_spend",0))+cost
+	station.equipment_level=level+1
+	station.fixture_ready=s.minute+10+5*level
+	var message="%s Mk %d commissioning until minute %d. Processing will be faster once it opens." % [station_name(station),level+1,station.fixture_ready]
+	log_event(message)
+	return message
+
+func station_processing_time(station: Dictionary, job: Dictionary) -> int:
+	var base: int=station.get("process_minutes",processing_time(job))
+	var operation: int=job.get("route_index",-1)
+	if job.has("operation_minutes") and operation>=0 and operation<job.operation_minutes.size():
+		base=job.operation_minutes[operation]
+	return maxi(1,ceili(base*(1.0-0.15*(station_level(station)-1))))+int(station.get("control_minutes",0))
+
+func quality_metrics() -> Dictionary:
+	return s.get("quality",{"first_checks":0,"first_passes":0,"rework_minutes":0})
+
+func record_inspection(job: Dictionary, failed: bool) -> void:
+	if job.get("reworked",false): return
+	if not s.has("quality"): s.quality=quality_metrics()
+	s.quality.first_checks+=1
+	if not failed: s.quality.first_passes+=1
+
+func fit_failure(job: Dictionary) -> bool:
+	return not fit_failure_cause(job).is_empty()
+
+func fit_failure_cause(job: Dictionary) -> String:
+	if job.get("reworked",false): return ""
+	if job.get("worn_tooling",false): return "Worn Assembly tooling"
+	if s.get("friday",false) and job.id in [0,2] and not job.get("setup_checked",false): return "Unverified setup"
+	if s.has("business") and job.get("spec",0)==2 and not job.get("setup_checked",false): return "Unverified complex setup"
+	return ""
+
+func release_paused() -> bool:
+	return s.get("release_paused",false) or s.get("quality_hold",false) or (s.has(Maintenance.CONTINUITY) and Maintenance.release_blocked(self))
+
+func quality_status() -> String:
+	var hold="Assembly open"
+	if s.get("quality_hold",false): hold="Assembly held"
+	var remaining: int=maxi(0,int(s.get("quality_review_due",0))-int(s.minute))
+	if remaining>0: hold+=" · review ends in %dm" % remaining
+	elif s.get("quality_standard",false): hold+=" · revised standard active"
+	return "%s\nOrder release: %s" % [hold,"Paused" if release_paused() else "Open"]
+
+func toggle_release_pause() -> String:
+	s.release_paused=not s.get("release_paused",false)
+	var message: String="Manual release pause enabled." if s.release_paused else "Manual release pause lifted."
+	if s.get("quality_hold",false): message+=" Quality containment still blocks release."
+	log_event(message)
+	return message
+
+func toggle_quality_hold() -> String:
+	if shift_ended(): return "Start an active shift before changing the quality hold."
+	if s.get("quality_review_due",0)>s.minute: return "Finish the quality review before lifting the hold."
+	s.quality_hold=not s.get("quality_hold",false)
+	var message: String="Assembly hold started. Existing assignments finish; new release and Assembly dispatch pause." if s.quality_hold else "Assembly hold lifted."
+	log_event(message)
+	return message
+
+func toggle_lead_authority() -> String:
+	if not s.has("business") or s.business.lead<0: return "Appoint a dispatch lead first."
+	s.business.lead_authority=not s.business.get("lead_authority",false)
+	return "Lead may hold Assembly after two fit failures in a shift." if s.business.lead_authority else "Assembly holds require the owner."
+
+func escalate_fit_failures() -> void:
+	var business: Dictionary=s.business
+	if not business.get("lead_authority",false) or business.lead<0 or business.defects!=2: return
+	var lead: Dictionary=s.workers[business.lead]
+	if s.get("quality_hold",false): return
+	s.quality_hold=true
+	business.lead_decision="%s held Assembly after two fit failures at minute %d. Review the setup before restarting." % [lead.name,s.minute]
+	log_event(business.lead_decision)
+
+func review_quality_hold() -> String:
+	if shift_ended() or not s.get("quality_hold",false): return "Start an Assembly hold during an active shift first."
+	if s.get("quality_standard",false): return "The revised setup standard is already active."
+	if s.get("quality_review_due",0)>s.minute: return "A quality review is already underway."
+	for station in s.stations:
+		if station.kind==1 and station.busy>=0: return "Let reserved Assembly work finish before reviewing the setup."
+	s.quality_review_due=s.minute+QUALITY_REVIEW_TIME
+	log_event("Assembly setup review started. Keep containment active for 12m.")
+	return "Review started. Advance time for 12m, then lift the hold to use the revised setup."
+
+func service_station(index: int) -> String:
+	if not s.has("supply"): return "Maintenance is available in new business campaigns."
+	if shift_ended(): return "Start the next shift before servicing equipment."
+	if index<0 or index>=s.stations.size(): return "Select a station first."
+	var station: Dictionary=s.stations[index]
+	if s.has(Maintenance.KEY):
+		if station.get("broken",false) or station.get("holds",{}).has("maintenance"): return "A maintenance work order already covers this machine."
+		return Maintenance.plan(self,index,int(s.minute))
+	if station.get("broken",false):
+		if station.get("service_left",0)>0: return "Repair is already underway."
+		if s.supply.get("spares",0)<=0: return "Order a spare part from Materials and purchasing."
+		s.supply.spares-=1
+		station.erase("planned_service")
+		if s.has("finance") and s.finance.has("shift"): s.finance.shift.upkeep+=SPARE_COST
+		station.service_left=Rooms.repair_minutes(self,REPAIR_TIME,TYPES[station.kind])
+		log_event("%s repair started." % TYPES[station.kind])
+		return "Repair started. The machine will return in %dm." % station.service_left
+	if not station_available(station): return "Wait until the station is idle."
+	if s.cash<SERVICE_COST: return "Insufficient cash for maintenance."
+	return start_preventive_service(station)
+
+func start_preventive_service(station: Dictionary) -> String:
+	station.erase("planned_service")
+	spend(SERVICE_COST,"upkeep")
+	station.service_left=SERVICE_TIME
+	var message="%s is offline for %dm for maintenance." % [station_name(station),SERVICE_TIME]
+	log_event(message)
+	return message
+
+func service_deadline() -> int:
+	return (s.minute+SHIFT_LENGTH if s.get("business",{}).get("sandbox",false) else shift_limit())-SERVICE_TIME
+
+func schedule_station_service(index: int, minute: int) -> String:
+	if not s.has("supply") or shift_ended(): return "Schedule service during an open shift with maintenance enabled."
+	if index<0 or index>=s.stations.size(): return "Select a station first."
+	var station: Dictionary=s.stations[index]
+	if station.get("broken",false): return "Repair the station before scheduling preventive service."
+	if minute<=s.minute or minute>service_deadline():
+		return "Choose a start minute between %d and %d." % [s.minute+1,service_deadline()]
+	if station.get("service_left",0)>0: return "Wait for the current service to finish."
+	if station.get("planned_service",-1)==minute: return "Service is already scheduled for minute %d." % minute
+	station.planned_service=minute
+	var message="%s preventive service planned from minute %d · %s when it starts." % [station_name(station),minute,dollars(SERVICE_COST)]
+	log_event(message)
+	return message
+
+func cancel_station_service(index: int) -> String:
+	if index<0 or index>=s.stations.size(): return "Select a station first."
+	var station: Dictionary=s.stations[index]
+	if not station.erase("planned_service"): return "This station has no pending service."
+	var message="%s preventive service cancelled." % station_name(station)
+	log_event(message)
+	return message
+
+func advance_station_service(station: Dictionary) -> void:
+	if station.get("service_left",0)>0:
+		station.service_left-=1
+		if station.service_left==0:
+			station.wear=0
+			station.broken=false
+	if not station.has("planned_service") or station.planned_service>s.minute: return
+	if s.minute>service_deadline() or station.get("broken",false):
+		station.erase("planned_service")
+		log_event("%s preventive service missed. Review the station before scheduling again." % station_name(station))
+	elif station_available(station) and s.cash>=SERVICE_COST:
+		start_preventive_service(station)
+
+func station_available(station: Dictionary) -> bool:
+	if station_outage_active(station): return false
+	if station.get("trial_outage_until",0)>s.minute: return false
+	return not station.get("broken",false) and station.busy<0 and not station.has("blocked_job") and station.get("service_left",0)==0 and station.get("fixture_ready",0)<=s.minute and station.get("control_until",0)<=s.minute
+
+func station_outage_active(station: Dictionary) -> bool:
+	return station.has("holds") or station.get("stop_work",false) or link_outage_active(station) or not active_safety_hold(station).is_empty()
+
+func active_safety_hold(station: Dictionary) -> Dictionary:
+	if not s.has("safety_incidents"): return {}
+	var index: int=s.stations.find(station)
+	for incident in s.safety_incidents:
+		if incident.minute>s.minute: break
+		if incident.station==index and not incident.has("controlled_at"): return incident
+	return {}
+
+func close_safety_incident(index: int, evidence: String) -> String:
+	var incidents: Array=s.get("safety_incidents",[])
+	if index<0 or index>=incidents.size() or shift_ended(): return "Select an active incident in an open shift."
+	var incident: Dictionary=incidents[index]
+	if incident.has("controlled_at") or incident.minute>s.minute: return "This incident is not active."
+	if s.minute<incident.minute+incident.control_minutes:
+		return "Controls are being checked. Earliest sign-off is minute %d." % (incident.minute+incident.control_minutes)
+	evidence=evidence.strip_edges()
+	if evidence.is_empty() or evidence.length()>160: return "Record what was checked in 1–160 characters."
+	var station: Dictionary=s.stations[incident.station]
+	for worker_index in s.workers.size():
+		var worker: Dictionary=s.workers[worker_index]
+		if not available_for_assignment(worker,station.kind) and worker_index!=station.busy: continue
+		if station.kind not in worker.skills or not within_worker_calendar(worker) or worker.training>0: continue
+		incident.controlled_at=s.minute
+		incident.reviewer=worker_index
+		incident.evidence=evidence
+		if incident.has("zone"): replan_travel()
+		var result="%s verified controls at %s. %s" % [worker.name,station_name(station),evidence]
+		log_event(result)
+		if station.busy>=0: trace_order(s.jobs[s.workers[station.busy].job],result)
+		return result
+	return "A qualified worker must be available to verify the controls."
+
+func set_station_stop_work(index: int, held: bool) -> String:
+	if index<0 or index>=s.stations.size() or shift_ended(): return "Select a machine during an open shift."
+	var business: Dictionary=s.get("business",{})
+	var lead: int=business.get("lead",-1)
+	var station: Dictionary=s.stations[index]
+	if lead<0 or not business.get("lead_authority",false): return "Appoint a lead and delegate quality authority in Business."
+	var worker: Dictionary=s.workers[lead]
+	if station.kind not in worker.skills or worker_incident_active(worker) or worker.training>0:
+		return "An available lead qualified for this process must review the station."
+	if station.get("stop_work",false)==held: return "Station hold is unchanged."
+	station.stop_work=held
+	var text="%s %s %s." % [worker.name,"stopped work at" if held else "cleared stop-work at",station_name(station)]
+	if station.busy>=0:
+		trace_order(s.jobs[s.workers[station.busy].job],text)
+	log_event(text)
+	return text
+
+func link_outage_active(link: Dictionary) -> bool:
+	return window_active(link.get("outages",[]))
+
+func has_service_endpoint(destination: Vector2i, kind: int=-1) -> bool:
+	for index in s.stations.size():
+		if (kind<0 or s.stations[index].kind==kind) and service_cell(index)==destination:
+			return true
+	return false
+
+func belt_error(link: Dictionary) -> String:
+	var route: Array=link.get("route",[])
+	if route.is_empty(): return ""
+	if route.size()<3 or route[0]!=link.from or route[-1]!=link.to:
+		return "A belt needs an intermediate tile and must start and end at its handoff endpoints."
+	var visited: Dictionary={}
+	for index in route.size():
+		var tile=cell_vec(route[index])
+		if visited.has(tile) or not floor_has(tile):
+			return "Belt tiles must be unique and on the factory floor."
+		visited[tile]=true
+		if index==0: continue
+		var offset=tile-cell_vec(route[index-1])
+		if absi(offset.x)+absi(offset.y)!=1: return "Belt tiles must be edge-adjacent."
+		if index<route.size()-1:
+			if tile==receiving_cell() or tile==dispatch_cell() or has_service_endpoint(tile):
+				return "Belt interiors must leave receiving, dispatch and machine service points clear."
+			for station in s.stations:
+				if tile in station_cells(station): return "A belt crosses a machine footprint."
+			for other in s.get("links",[]):
+				if is_same(link,other): continue
+				if route[index] in other.get("route",[]) or route[index]==other.from or route[index]==other.to:
+					return "Belt interiors cannot overlap other handoffs."
+	return ""
+
+func belt_occupancy() -> Dictionary:
+	var occupied: Dictionary={}
+	for link in s.get("links",[]):
+		var route: Array=link.get("route",[])
+		for index in range(1,route.size()-1):
+			occupied[cell_vec(route[index])]=true
+	return occupied
+
+func clearance_summary() -> String:
+	var narrow: Array[String]=[]
+	var entry=receiving_cell()
+	for index in s.stations.size():
+		var service=service_cell(index)
+		var exits: int=0
+		for direction in SERVICE_DIRECTIONS:
+			if not blocked(service+direction) and walking_step_allowed(service,service+direction): exits+=1
+		if exits<2:
+			narrow.append("%s (%d,%d)" % [station_name(s.stations[index]),service.x,service.y])
+	var longest: int=0
+	for index in s.stations.size():
+		longest=maxi(longest,path_between(entry,service_cell(index)).size())
+	var access="none" if narrow.is_empty() else ", ".join(narrow)
+	return "Belt footprint: %d tiles. Longest receiving-to-machine walk: %d tiles. Service points with fewer than two open neighbours: %s. Grid estimates use tile units." % [belt_occupancy().size(),longest,access]
+
+func link_diagnostic(index: int) -> String:
+	var link: Dictionary=s.links[index]
+	if not has_service_endpoint(cell_vec(link.to)):
+		return "Inactive: move a machine service point to the destination. New batches use manual handling."
+	if link_outage_active(link):
+		return "Outage: transfers are paused and new batches use manual handling."
+	var occupied: int=0
+	for job in s.jobs:
+		if job.status=="Automated transfer" and job.transfer_link==index: occupied+=1
+	if belt_buffer_full(link): return "Output buffer full: completed transfers wait on the belt."
+	if occupied>=link.capacity: return "At capacity: new batches use manual handling."
+	return "%d/%d batches in transit · %dm per transfer" % [occupied,link.capacity,link.minutes]
+
+func station_output_count(index: int) -> int:
+	var slot=service_cell(index)
+	var count=0
+	for job in s.jobs:
+		if job.has("output_slot") and cell_vec(job.output_slot)==slot: count+=1
+	return count
+
+func station_has_queued_repeat(index: int) -> bool:
+	var slot=service_cell(index)
+	var kind: int=s.stations[index].kind
+	for job in s.jobs:
+		if job.status=="Waiting" and job.stage==kind and job.has("output_slot") and cell_vec(job.output_slot)==slot:
+			return true
+	return false
+
+func station_buffer_summary(index: int) -> String:
+	if index<0 or index>=s.stations.size(): return "Select a machine."
+	var station: Dictionary=s.stations[index]
+	var capacity: int=station.get("output_buffer",0)
+	if capacity==0: return "Output buffer: unlimited"
+	var suffix=" · batch held on machine" if station.has("blocked_job") else ""
+	return "Output buffer: %d/%d batches%s" % [station_output_count(index),capacity,suffix]
+
+func set_station_output_buffer(index: int, capacity: int) -> String:
+	if index<0 or index>=s.stations.size(): return "Select a machine."
+	if shift_ended(): return "Open a shift to change buffer capacity."
+	if capacity<0 or capacity>8: return "Choose 0 for unlimited output or 1–8 batches."
+	if capacity>0:
+		for other in s.stations.size():
+			if other!=index and service_cell(other)==service_cell(index):
+				return "Give this station a dedicated service tile before enabling a finite buffer."
+	if capacity>0 and station_output_count(index)>capacity: return "Clear the queued batches before reducing capacity."
+	s.stations[index].output_buffer=capacity
+	return station_buffer_summary(index)
+
+func finish_station_batch(index: int, job: Dictionary, operator_name: String="") -> void:
+	var station: Dictionary=s.stations[index]
+	if s.has("supply") and station.get("wear",0)>=FAILURE_WEAR:
+		station.broken=true
+		log_event("%s failed after completing its batch. Repair requires a spare." % TYPES[station.kind],
+			{"order":int(job.id),"resource":station_name(station),"cell":station.cell.duplicate()})
+	advance_operation(job)
+	job.erase("automated_this_step")
+	job.status="Waiting"
+	var cause: String=fit_failure_cause(job) if job.stage==DONE_STAGE else ""
+	var failed: bool=not cause.is_empty()
+	if job.stage==DONE_STAGE: record_inspection(job,failed)
+	if failed:
+		start_rework(job)
+		job.reworked=true
+		if s.has("business"):
+			s.business.defects+=1
+			escalate_fit_failures()
+		else: s.rework+=1
+		job.fit_failure_cause=cause
+		trace_order(job,"Fit check failed. Evidence: %s. Sent back to Assembly." % cause)
+		log_event("%s: %s needs fit rework. Check the custom setup." % [operator_name if not operator_name.is_empty() else station_name(station),job.name])
+	if job.stage==DONE_STAGE:
+		if job.has("component_for"):
+			job.status="Component ready"
+			trace_order(job,"Component inspected and staged for assembly.")
+		elif s.has("finance") or not held_material_lots(job).is_empty():
+			job.status="Ready to dispatch"
+			job.inspected_at=s.minute
+			trace_order(job,"Passed inspection. Awaiting dispatch.")
+		else:
+			deliver_order(job)
+	if station.get("output_buffer",0)>0 and job.status in ["Waiting","Ready to dispatch"]:
+		job.output_slot=job.cell.duplicate()
+	if s.has(QualityGates.KEY) and job.status=="Waiting": QualityGates.on_arrival(self,job)
+
+func unload_blocked_batches() -> void:
+	for index in s.stations.size():
+		var station: Dictionary=s.stations[index]
+		if not station.has("blocked_job") or station_outage_active(station): continue
+		var capacity: int=station.get("output_buffer",0)
+		if capacity>0 and station_output_count(index)>=capacity: continue
+		var job: Dictionary=s.jobs[station.blocked_job]
+		station.erase("blocked_job")
+		trace_order(job,"Space opened in the station output buffer.")
+		finish_station_batch(index,job)
+
+func shared_tool_available(station: Dictionary) -> bool:
+	var tool: int=station.get("tool_pool",0)
+	if tool==0: return true
+	for other in s.stations:
+		if other.get("tool_pool",0)==tool and other.busy>=0: return false
+	return true
+
+func set_station_tool_pool(index: int, tool: int) -> String:
+	if index<0 or index>=s.stations.size(): return "Select a machine."
+	if tool<0 or tool>8: return "Choose tool pool 0–8."
+	var station: Dictionary=s.stations[index]
+	if station.busy>=0 or station.has("blocked_job"): return "Wait until the machine is clear."
+	if tool==0: station.erase("tool_pool")
+	else: station.tool_pool=tool
+	var label="dedicated tools" if tool==0 else "shared tool %d" % tool
+	log_event("%s now uses %s." % [station_name(station),label])
+	return "%s now uses %s." % [station_name(station),label]
+
+func station_activity(index: int) -> String:
+	var station: Dictionary=s.stations[index]
+	if station.has("blocked_job"): return "Blocked output"
+	if station.busy>=0:
+		var worker: Dictionary=s.workers[station.busy]
+		if station_outage_active(station) or not within_worker_calendar(worker): return "Interrupted"
+		return "Working" if worker.task=="Processing" else "Reserved"
+	if not station_available(station): return "Offline"
+	return "Available" if shared_tool_available(station) else "Waiting for shared tool"
+
+func window_active(windows: Array, at_minute: int=-1) -> bool:
+	var minute: int=s.minute if at_minute<0 else at_minute
+	for interval in windows:
+		if minute>=interval[0] and minute<interval[1]: return true
+	return false
+
+func belt_buffer_full(link: Dictionary) -> bool:
+	if not link.has("route"): return false
+	var queued: int=0
+	for job in s.jobs:
+		if job.status=="Waiting" and job.cell==link.to:
+			queued+=1
+	return queued>=int(link.get("buffer",1))
+
+func advance_automated_transfers() -> void:
+	var links: Array=s.get("links",[])
+	if links.is_empty(): return
+	var in_use: Dictionary={}
+	for job in s.jobs:
+		if job.status!="Automated transfer": continue
+		var index: int=job.transfer_link
+		var link: Dictionary=links[index]
+		if not link_outage_active(link) and job.transfer_remaining>0: job.transfer_remaining-=1
+		if job.transfer_remaining<=0 and not link_outage_active(link) and not belt_buffer_full(link):
+			job.cell=link.to.duplicate()
+			job.status="Waiting"
+			job.erase("transfer_link")
+			job.erase("transfer_remaining")
+			if has_service_endpoint(cell_vec(link.to),job.stage):
+				trace_order(job,"Automated handoff completed.")
+			else:
+				trace_order(job,"Automated handoff completed. Destination changed; manual pickup required.")
+		else:
+			in_use[index]=int(in_use.get(index,0))+1
+	for job in s.jobs:
+		if job.status!="Waiting" or job.has("warehouse_pickups") or job.has("gate_due") or job.get("automated_this_step",false) or not held_material_lots(job).is_empty(): continue
+		if job.stage==1 and s.get("quality_hold",false): continue
+		for index in links.size():
+			var link: Dictionary=links[index]
+			if link.from!=job.cell or link_outage_active(link) or int(in_use.get(index,0))>=link.capacity: continue
+			if not has_service_endpoint(cell_vec(link.to),job.stage): continue
+			job.erase("output_slot")
+			job.status="Automated transfer"
+			job.transfer_link=index
+			job.transfer_remaining=link.minutes
+			job.automated_this_step=true
+			in_use[index]=int(in_use.get(index,0))+1
+			trace_order(job,"Automated handoff started (%dm)." % link.minutes)
+			break
+
+func station_name(station: Dictionary) -> String:
+	return station.get("name",TYPES[station.kind])
+
+func buy_spare() -> String:
+	if not s.has("supply"): return "Spare parts are available in business campaigns."
+	if s.supply.get("spare_due",0)>0: return "A spare part is already on order."
+	if s.cash<SPARE_COST: return "Insufficient cash for a spare part."
+	spend(SPARE_COST)
+	s.supply.spare_due=s.minute+SUPPLY_LEAD
+	log_event("Ordered a spare part.")
+	return "Spare part ordered. Arrival in %dm." % SUPPLY_LEAD
+
+func shift_ended() -> bool:
+	if s.get("casual_factory",false): return false
+	if s.has("business") and s.business.get("sandbox",false): return open_orders()==0
+	if s.has("business"): return s.minute>=shift_limit()
+	return s.minute>=RUSH_CLOSE if s.get("friday",false) else s.completed==s.jobs.size()
+
+func rush_met() -> bool:
+	var rush=s.jobs[RUSH_ORDER]
+	return rush.finished>=0 and rush.finished<=rush.due
+
+func empty_crew_plan() -> Array:
+	var plan: Array=[]
+	plan.resize(TYPES.size()); plan.fill(-1)
+	return plan
+
+## Stages this workplace actually uses: the three core stages plus any stage with a machine, a routed
+## order, or a step in the campaign's saved product plan (so commissioning checks it before orders exist).
+func workplace_stages() -> Array:
+	var used: Dictionary={0:true,1:true,2:true}
+	for station in s.stations: used[int(station.kind)]=true
+	for job in s.jobs:
+		for step in job.get("route",[]): used[int(step)]=true
+	var plan: Dictionary=s.get("business",{}).get("product_plan",{})
+	if not s.has("workplace") and plan.has("module"):
+		for step in Catalog.added_stages(int(plan.module)): used[int(step)]=true
+	var stages: Array=used.keys(); stages.sort()
+	return stages
+
+## Roles and overhead-crane layout data carried by imported workshops.
+static func valid_workshop_layout(state: Dictionary) -> bool:
+	for worker in state.get("workers",[]):
+		if worker is Dictionary and worker.has("role") and (not worker.role is String or worker.role not in WORKER_ROLES): return false
+	var workplace=state.get("workplace",{})
+	if not workplace is Dictionary or not workplace.has("overhead_cranes"): return true
+	var cranes=workplace.overhead_cranes
+	if not cranes is Array or cranes.is_empty() or cranes.size()>MAX_CRANE_ZONES: return false
+	var site: Dictionary=state.get("site",{}) if state.get("site") is Dictionary else {}
+	var width: int=int(site.get("width",W))
+	var height: int=int(site.get("height",H))
+	for crane in cranes:
+		if not crane is Dictionary or not crane.get("name") is String or crane.name.is_empty() or crane.name.length()>60: return false
+		var bounds=crane.get("bounds")
+		if not bounds is Array or bounds.size()!=4: return false
+		for value in bounds:
+			if not (value is int or value is float) or value!=floor(value): return false
+		if bounds[0]<0 or bounds[1]<0 or bounds[2]<1 or bounds[3]<1 or bounds[0]+bounds[2]>width or bounds[1]+bounds[3]>height: return false
+		var kg=crane.get("capacity_kg"); var hook=crane.get("hook_cm")
+		if not (kg is int or kg is float) or kg<100 or kg>100000 or not (hook is int or hook is float) or hook<200 or hook>2000: return false
+	return true
+
+## Longest machine cycle a save may carry: the workplace catalogue's own bound for machine minutes.
+const MAX_PROCESS_MINUTES=240
+static var _catalogue_stage_by_name: Dictionary={}
+
+## Build 8 writes name and process_minutes on catalogue machines; scenarios and blueprints write them
+## too. station_processing_time reads process_minutes into a typed int, so a tampered value must be
+## rejected here, not at runtime. A name is free text (1-60 characters, as scenario files allow), but
+## a catalogue machine's name may only appear on that machine's own stage.
+## The workplace stage of a catalogue machine name, or -1 for a free-text (scenario) name.
+static func catalogue_stage_for_name(label: String) -> int:
+	if _catalogue_stage_by_name.is_empty():
+		for machine in WorkplaceCatalogue.machines(): _catalogue_stage_by_name[str(machine.name)]=int(machine.stage)
+	return int(_catalogue_stage_by_name.get(label,-1))
+
+static func valid_station_record(station) -> bool:
+	if not station is Dictionary: return false
+	# Type-check kind first: a crafted null, array or dictionary kind must be rejected, not raise a script error.
+	var kind=station.get("kind")
+	if not (kind is int or (kind is float and is_finite(kind) and kind==floor(kind))): return false
+	if station.has("process_minutes"):
+		var minutes=station.process_minutes
+		if not (minutes is int or (minutes is float and is_finite(minutes) and minutes==floor(minutes))): return false
+		if minutes<1 or minutes>MAX_PROCESS_MINUTES: return false
+	if station.has("name"):
+		var label=station.name
+		if not label is String or label.strip_edges().is_empty() or label.length()>60: return false
+		var stage: int=catalogue_stage_for_name(label)
+		if stage>=0 and stage!=int(kind): return false
+	return true
+
+## Upgrades a saved state to SAVE_FORMAT in place. Idempotent; returns the state.
+## Format 1 (baseline era): three stages, finished orders at stage 3, no station cost, no wellbeing.
+## Format 2: eight stages with stage_count. Format 3: explicit station.cost and campaign wellbeing records.
+## A state from a newer format is left untouched so validation rejects it.
+static func migrate_state(state):
+	if not state is Dictionary: return state
+	var format=state.get("save_format",0)
+	if not (format is int or format is float) or int(format)>SAVE_FORMAT: return state
+	if not state.has("stage_count"):
+		for job in state.get("jobs",[]):
+			if job is Dictionary and int(job.get("stage",-1))==CORE_STAGES: job.stage=DONE_STAGE
+		var plan=state.get("crew_plan")
+		if plan is Array and plan.size()==CORE_STAGES:
+			for k in range(CORE_STAGES,TYPES.size()): plan.append(-1)
+		state.stage_count=TYPES.size()
+	if int(format)<3:
+		for station in state.get("stations",[]):
+			if station is Dictionary and not station.has("cost") and (station.get("kind") is int or station.get("kind") is float) and int(station.kind)>=0 and int(station.kind)<TYPES.size():
+				station.cost=PRICES[int(station.kind)]
+		if state.has("business") and not state.has("workplace"):
+			for worker in state.get("workers",[]):
+				if worker is Dictionary and not worker.has("wellbeing") and worker.get("name") is String:
+					worker.wellbeing=Wellbeing.default_record(worker.name)
+			if not state.has("crew_rapport"): state.crew_rapport={}
+	RouteModel.migrate(state)
+	InventoryPolicy.migrate(state)
+	Scheduling.migrate(state)
+	Packaging.migrate(state)
+	LoadPlan.migrate(state)
+	state.save_format=SAVE_FORMAT
+	return state
+
+func copy_model():
+	var other = get_script().new()
+	other.s = s.duplicate(true)
+	return other
+
+func log_event(message: String, context: Dictionary={}) -> void:
+	s.events.push_front("%03dm  %s" % [s.minute,message])
+	if s.events.size()>8: s.events.resize(8)
+	ShiftEvents.append(s,message,int(context.get("order",-1)))
+	if context.has("resource") and context.has("cell"):
+		s.event_history.back().resource=str(context.resource)
+		s.event_history.back().cell=context.cell.duplicate()
+
+func within_worker_calendar(worker: Dictionary, at_minute: int=-1) -> bool:
+	return not worker.has("departed") and not window_active(worker.get("personal_leave",[]),at_minute) and not window_active(worker.get("incident_absences",[]),at_minute) and roster_window_active(worker,at_minute) \
+		and not calendar_break_active(worker,at_minute) and not Rooms.changing(worker,s.minute if at_minute<0 else at_minute)
+
+func calendar_break_active(worker: Dictionary, at_minute: int=-1) -> bool:
+	var minute: int=s.minute if at_minute<0 else at_minute
+	return window_active(worker.get("weekly_breaks",[]),(minute+OPENING_CLOCK_MINUTE)%MINUTES_PER_WEEK) or unpaid_calendar_break_active(worker,at_minute)
+
+func unpaid_calendar_break_active(worker: Dictionary, at_minute: int=-1) -> bool:
+	var minute: int=s.minute if at_minute<0 else at_minute
+	return window_active(worker.get("weekly_unpaid_breaks",[]),(minute+OPENING_CLOCK_MINUTE)%MINUTES_PER_WEEK)
+
+func calendar_break_type(worker: Dictionary, at_minute: int=-1) -> String:
+	if unpaid_calendar_break_active(worker,at_minute): return "unpaid"
+	return "paid" if calendar_break_active(worker,at_minute) else ""
+
+static func valid_roster_breaks(worker: Dictionary) -> bool:
+	var work=worker.get("weekly_availability",[])
+	var paid=worker.get("weekly_breaks",[])
+	var unpaid=worker.get("weekly_unpaid_breaks",[])
+	if not weekly_breaks_fit(paid,work) or not weekly_breaks_fit(unpaid,work): return false
+	for paid_break in paid:
+		for unpaid_break in unpaid:
+			if paid_break[0]<unpaid_break[1] and unpaid_break[0]<paid_break[1]: return false
+	return true
+
+static func weekly_breaks_fit(breaks, windows) -> bool:
+	if not valid_weekly_availability(breaks) or not valid_weekly_availability(windows): return false
+	for rest in breaks:
+		if not windows.any(func(shift): return shift[0]<=rest[0] and shift[1]>=rest[1]): return false
+	return true
+
+func apply_weekly_roster(edits: Array) -> String:
+	if edits.size()!=s.workers.size(): return "The crew changed. Reopen the roster."
+	for index in edits.size():
+		var entry=edits[index]
+		if not entry is Dictionary or entry.get("name")!=s.workers[index].name:
+			return "The crew changed. Reopen the roster."
+		if not valid_weekly_availability(entry.get("weekly_availability",[])):
+			return "Work hours must be ordered, with no overlapping windows."
+		if not valid_roster_breaks(entry):
+			return "Each break must fit inside a roster window. Paid and unpaid breaks cannot overlap."
+	var changed: bool=false
+	for index in edits.size():
+		var entry: Dictionary=edits[index]
+		var worker: Dictionary=s.workers[index]
+		var was_rostered: bool=roster_window_active(worker)
+		for field in ["weekly_availability","weekly_breaks","weekly_unpaid_breaks"]:
+			if entry.has(field):
+				if worker.get(field)!=entry[field]:
+					worker[field]=entry[field].map(func(interval): return [int(interval[0]),int(interval[1])])
+					changed=true
+			elif worker.erase(field): changed=true
+		if was_rostered!=roster_window_active(worker):
+			var message: String="%s clocked %s after a roster change." % [worker.name,"in" if roster_window_active(worker) else "out"]
+			log_event(message)
+			if worker.job>=0: trace_order(s.jobs[worker.job],message)
+	if changed: log_event("Owner updated the weekly crew roster.")
+	return ""
+
+func roster_window_active(worker: Dictionary, at_minute: int=-1) -> bool:
+	var minute: int=s.minute if at_minute<0 else at_minute
+	if worker.has("availability") and not window_active(worker.availability,minute): return false
+	return not worker.has("weekly_availability") or window_active(worker.weekly_availability,(minute+OPENING_CLOCK_MINUTE)%MINUTES_PER_WEEK)
+
+static func valid_weekly_availability(windows) -> bool:
+	if not windows is Array or windows.size()>16: return false
+	var previous_end: int=0
+	for interval in windows:
+		if not interval is Array or interval.size()!=2 or not Receiving.whole(interval[0],previous_end,MINUTES_PER_WEEK-1) \
+			or not Receiving.whole(interval[1],int(interval[0])+1,MINUTES_PER_WEEK): return false
+		previous_end=int(interval[1])
+	return true
+
+func log_roster_break(worker: Dictionary, action: String, payment: String) -> void:
+	var message: String="%s %s a scheduled %s break." % [worker.name,action,payment]
+	log_event(message)
+	if worker.job>=0: trace_order(s.jobs[worker.job],message)
+
+func worker_incident_active(worker: Dictionary) -> bool:
+	return window_active(worker.get("incident_absences",[]))
+
+func available_for_assignment(worker: Dictionary, kind: int) -> bool:
+	return worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
+		and worker.get("trial_absence_until",0)<=s.minute and kind in worker.skills and within_worker_calendar(worker)
+
+func handover_incident(station_index: int) -> String:
+	if shift_ended(): return "Start the next shift before handing work over."
+	if station_index<0 or station_index>=s.stations.size(): return "Select the interrupted machine first."
+	var station: Dictionary=s.stations[station_index]
+	if station.busy<0: return "This machine has no interrupted assignment."
+	var original: Dictionary=s.workers[station.busy]
+	if within_worker_calendar(original): return "This assignment is not paused by staff availability."
+	if station_outage_active(station): return "Wait until the machine outage ends before restarting work."
+	var job: Dictionary=s.jobs[original.job]
+	var resume: bool=original.task in ["Processing","Resuming"]
+	var pickup: Vector2i=cell_vec(job.cell if original.task!="Carrying" else original.cell)
+	var destination: Vector2i=service_cell(station_index)
+	var handoff: Vector2i=destination if resume else pickup
+	var replacement: int=-1
+	var route: Array=[]
+	var rooms=PlannerRooms
+	var room_tiles: Dictionary=rooms.parse(s.get("site",{})).get("tiles",{})
+	for index in s.workers.size():
+		var worker: Dictionary=s.workers[index]
+		if not available_for_assignment(worker,station.kind): continue
+		if not rooms.access_issue(self,room_tiles,station_index,index,true).is_empty(): continue
+		var start: Vector2i=cell_vec(worker.cell)
+		var candidate: Array=operational_path(start,handoff)
+		if candidate.is_empty() and start!=handoff: continue
+		if replacement<0 or candidate.size()<route.size():
+			replacement=index
+			route=candidate
+	if replacement<0: return "No available qualified backup can reach this work."
+	var backup: Dictionary=s.workers[replacement]
+	backup.job=job.id
+	backup.station=station_index
+	backup.task="Resuming" if resume else "To pickup"
+	backup.path=route
+	backup.remaining=original.remaining if resume else 0
+	backup.processing_total=original.get("processing_total",original.remaining) if resume else 0
+	if original.task=="Carrying": job.cell=[pickup.x,pickup.y]
+	original.job=-1
+	original.station=-1
+	original.task="Available"
+	original.path=[]
+	original.remaining=0
+	station.busy=replacement
+	var message: String="Owner assigned %s to cover %s on order %02d." % [backup.name,original.name,job.id+1]
+	trace_order(job,message)
+	log_event(message)
+	return message
+
+func preferred_worker(kind: int) -> int:
+	var preferences: Array=s.get("crew_plan",empty_crew_plan())
+	var index: int=preferences[kind]
+	if index<0 or index>=s.workers.size() or kind not in s.workers[index].skills: return -1
+	return index
+
+func set_crew_plan(preferences: Array) -> String:
+	if shift_ended(): return "Open the next shift before changing the crew plan."
+	if preferences.is_empty() or preferences.size()>TYPES.size(): return "Choose one preference per process."
+	preferences=preferences.duplicate()
+	while preferences.size()<TYPES.size(): preferences.append(-1)
+	for kind in TYPES.size():
+		var index=preferences[kind]
+		if not index is int or index<-1 or index>=s.workers.size(): return "Choose a valid worker."
+		if index>=0 and kind not in s.workers[index].skills:
+			return "%s is not qualified for %s." % [s.workers[index].name,TYPES[kind]]
+	if preferences==s.get("crew_plan",empty_crew_plan()): return "The crew plan is already in effect."
+	s.crew_plan=preferences.duplicate()
+	log_event("Crew plan changed. Active assignments continue.")
+	return "Crew plan saved for upcoming assignments."
+
+func toggle_constraint_release() -> String:
+	var enabled: bool=s.get("release_rule","Standard")!="Constraint"
+	s.release_rule="Constraint" if enabled else "Standard"
+	var summary=constraint_release_summary()
+	log_event(summary)
+	return summary
+
+func constraint_release_summary() -> String:
+	if s.get("release_rule","Standard")!="Constraint":
+		return "Standard release · uses the site WIP limit."
+	var plan=constraint_release_plan()
+	if plan.is_empty(): return "Constraint release · no remaining production load."
+	return "Constraint release · %s · %d/%d batches committed to this process." % [
+		TYPES[plan.kind],plan.active,plan.limit]
+
+func remaining_operations(job: Dictionary) -> Array:
+	if job.has("route"): return job.route.slice(int(job.route_index))
+	return range(int(job.stage),CORE_STAGES) if int(job.stage)<CORE_STAGES else []
+
+func constraint_release_plan() -> Dictionary:
+	var workload=[]
+	workload.resize(TYPES.size()); workload.fill(0)
+	var active=workload.duplicate()
+	for job in s.jobs:
+		if job.status not in ["Backlog","Waiting","Assigned","Automated transfer","Blocked output"]: continue
+		var committed: Array=[]
+		for kind in remaining_operations(job):
+			workload[kind]+=1
+			if job.status!="Backlog" and kind not in committed:
+				committed.append(kind)
+				active[kind]+=1
+	var best={}
+	var pressure: float=-1.0
+	for kind in TYPES.size():
+		if workload[kind]==0: continue
+		var machines: int=0
+		var cycle_total: int=0
+		for station in s.stations:
+			if station.kind!=kind or station_outage_active(station) or station.get("broken",false) or station.get("service_left",0)>0 or station.get("fixture_ready",0)>s.minute: continue
+			machines+=1
+			cycle_total+=int(station.get("process_minutes",DURATIONS[kind]))
+		var crew: int=0
+		for worker in s.workers:
+			if kind in worker.skills and worker.training==0 and not worker_incident_active(worker):
+				crew+=1
+		var capacity=mini(machines,crew)
+		var cycle: float=float(cycle_total)/machines if machines>0 else DURATIONS[kind]
+		var score: float=INF if capacity==0 else workload[kind]*cycle/capacity
+		if score<=pressure: continue
+		pressure=score
+		best={"kind":kind,"limit":capacity+1,"active":active[kind]}
+	return best
+
+func active_count() -> int:
+	var count = 0
+	for j in s.jobs:
+		if j.status in ["Waiting","Assigned","Automated transfer","Blocked output"]: count+=1
+	return count
+
+func cell_vec(cell) -> Vector2i:
+	return Vector2i(int(cell[0]),int(cell[1]))
+
+func site_width() -> int:
+	return s.get("site",{}).get("width",W)
+
+func site_height() -> int:
+	return s.get("site",{}).get("height",H)
+
+func receiving_cell() -> Vector2i:
+	return cell_vec(s.get("site",{}).get("receiving",[0,5]))
+
+func dispatch_cell() -> Vector2i:
+	return cell_vec(s.get("site",{}).get("dispatch",s.get("site",{}).get("receiving",[0,5])))
+
+func floor_has(cell: Vector2i) -> bool:
+	if cell.x<0 or cell.y<0 or cell.x>=site_width() or cell.y>=site_height(): return false
+	var mask: Array=s.get("site",{}).get("mask",[])
+	return mask.is_empty() or mask[cell.y][cell.x]=="."
+
+func footprint_size(station: Dictionary) -> Vector2i:
+	var size=cell_vec(station.get("footprint",[1,1]))
+	return Vector2i(size.y,size.x) if int(station.get("rotation",0))%2==1 else size
+
+func station_cells(station: Dictionary) -> Array[Vector2i]:
+	var anchor=cell_vec(station.cell)
+	var size=footprint_size(station)
+	var cells: Array[Vector2i]=[]
+	for y in size.y:
+		for x in size.x:
+			cells.append(anchor+Vector2i(x,y))
+	return cells
+
+func blocked(cell: Vector2i, ignored: int = -1) -> bool:
+	if not floor_has(cell) or belt_occupancy().has(cell): return true
+	for i in s.stations.size():
+		if i!=ignored:
+			var station: Dictionary=s.stations[i]
+			if Rect2i(cell_vec(station.cell),footprint_size(station)).has_point(cell): return true
+	return false
+
+var room_edges_hash: int=-1
+var room_edge_cache: Dictionary={}
+
+func room_edges() -> Dictionary:
+	var site: Dictionary=s.get("site",{})
+	if site.get("rooms",[]).is_empty(): return {}
+	var fingerprint=hash([site.rooms,site_width(),site_height()])
+	if fingerprint!=room_edges_hash:
+		room_edges_hash=fingerprint
+		room_edge_cache=PlannerRooms.room_boundaries(self)
+	return room_edge_cache
+
+func walking_step_allowed(from: Vector2i, to: Vector2i) -> bool:
+	return room_edges().get(from+to,true) and Zones.allows_step(Zones.direction_map(s.get("site",{})),from,to)
+
+func path_between(start: Vector2i, target: Vector2i, closed: Vector2i=Vector2i(-1,-1), restrictions: Dictionary={}) -> Array:
+	if start==target or not floor_has(start) or not floor_has(target): return []
+	return route_in(path_context(closed,restrictions),start,target)
+
+## Everything a walking route depends on, built once: tiles that block walking, the site shape, one-way
+## aisles and room walls. Restricted tiles block every step but the start, which a search never re-enters.
+func path_context(closed: Vector2i=Vector2i(-1,-1), restrictions: Dictionary={}) -> Dictionary:
+	var occupied: Dictionary=belt_occupancy()
+	if floor_has(closed): occupied[closed]=true
+	for station in s.stations:
+		for tile in station_cells(station): occupied[tile]=true
+	var blocked_tiles: Dictionary=occupied.duplicate()
+	for tile in restrictions: blocked_tiles[tile]=true
+	return {"occupied":occupied,"blocked":blocked_tiles,"restrictions":restrictions,"width":site_width(),"height":site_height(),
+		"mask":s.get("site",{}).get("mask",[]),"directions":Zones.direction_map(s.get("site",{})),"boundaries":room_edges(),"searches":{}}
+
+## The route path_between() finds, using `context` from path_context(). With `context.searches` the search
+## from each start runs once to the whole floor and every target reads its route from it. A breadth-first
+## search reaches each tile from the same neighbour whether it stops early or not, so the route is identical.
+func route_in(context: Dictionary, start: Vector2i, target: Vector2i, keep: bool=true) -> Array:
+	if start==target or not floor_has(start) or not floor_has(target): return []
+	if context.occupied.has(start) or context.occupied.has(target) or context.restrictions.has(target): return []
+	var previous: Dictionary
+	if context.searches.has(start):
+		previous=context.searches[start]
+	elif keep and not context.get("single",true):
+		previous=search_from(context,start,Vector2i(-1,-1))
+		context.searches[start]=previous
+	else:
+		previous=search_from(context,start,target)
+	if not previous.has(target): return []
+	var route: Array = []
+	var cursor: Vector2i = target
+	while cursor!=start:
+		route.push_front([cursor.x,cursor.y])
+		cursor=previous[cursor]
+	return route
+
+## Breadth-first search from `start`; stops once `target` is reached (no target: searches the whole floor).
+func search_from(context: Dictionary, start: Vector2i, target: Vector2i) -> Dictionary:
+	var width: int=context.width
+	var height: int=context.height
+	var mask: Array=context.mask
+	var directions: Dictionary=context.directions
+	var boundaries: Dictionary=context.boundaries
+	var blocked_tiles: Dictionary=context.blocked
+	var queue: Array[Vector2i] = [start]
+	var previous = {start:start}
+	var index = 0
+	while index<queue.size():
+		var here = queue[index]
+		index+=1
+		for d in STEPS:
+			var next: Vector2i = here+d
+			if next.x<0 or next.y<0 or next.x>=width or next.y>=height or previous.has(next) or blocked_tiles.has(next): continue
+			if not mask.is_empty() and mask[next.y][next.x]!=".": continue
+			if not boundaries.is_empty() and not boundaries.get(here+next,true): continue
+			if not directions.is_empty() and not Zones.allows_step(directions,here,next): continue
+			previous[next]=here
+			if next==target: return previous
+			queue.append(next)
+	return previous
+
+const STEPS=[Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
+
+func operational_path(start: Vector2i, target: Vector2i) -> Array:
+	return path_between(start,target,Vector2i(-1,-1),SafetyIncidents.restricted_tiles(s))
+
+func service_cell(index: int) -> Vector2i:
+	var station: Dictionary=s.stations[index]
+	var size=footprint_size(station)
+	var offset: Vector2i=SERVICE_DIRECTIONS[station.get("rotation",0)]
+	if offset==Vector2i.DOWN: offset.y=size.y
+	if offset==Vector2i.RIGHT: offset.x=size.x
+	return cell_vec(station.cell)+offset
+
+func valid_layout() -> bool:
+	var entry=receiving_cell()
+	if blocked(entry): return false
+	var occupied: Dictionary=belt_occupancy()
+	for station in s.stations:
+		for cell in station_cells(station):
+			if not floor_has(cell) or cell==entry or cell==dispatch_cell() or occupied.has(cell): return false
+			occupied[cell]=true
+	var targets: Array[Vector2i]=[]
+	for incident in s.get("safety_incidents",[]):
+		for tile in incident.get("zone",[]):
+			if blocked(cell_vec(tile)): return false
+	var directional: bool=not Zones.direction_map(s.get("site",{})).is_empty()
+	if s.get("site",{}).has("dispatch"): targets.append(dispatch_cell())
+	for link in s.get("links",[]):
+		if not belt_error(link).is_empty(): return false
+		targets.append(cell_vec(link.from))
+		targets.append(cell_vec(link.to))
+	for i in s.stations.size():
+		targets.append(service_cell(i))
+		if s.stations[i].get("output_buffer",0)>0:
+			for other in s.stations.size():
+				if other!=i and service_cell(other)==service_cell(i): return false
+	for worker in s.workers:
+		targets.append(cell_vec(worker.cell))
+	for job in s.jobs:
+		if job.status in ["Waiting","Assigned","Ready to dispatch","Automated transfer","Blocked output","Component ready"]: targets.append(cell_vec(job.cell))
+	for target in targets:
+		if blocked(target) or (target!=entry and path_between(entry,target).is_empty()): return false
+		if directional and target!=entry and path_between(target,entry).is_empty(): return false
+	return warehouse_layout_valid()
+
+func warehouse_layout_valid() -> bool:
+	var warehouse: Dictionary=s.get("supply",{}).get("warehouse",{})
+	var entry=receiving_cell()
+	for rack in warehouse.get("locations",[]):
+		var cell=cell_vec(rack.cell)
+		if cell==entry or cell==dispatch_cell() or blocked(cell) or has_service_endpoint(cell): return false
+		if path_between(entry,cell).is_empty() or path_between(cell,entry).is_empty(): return false
+	return true
+
+func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, preview: bool = false, dimensions: Vector2i=Vector2i.ONE, price: int = -1) -> String:
+	if shift_ended(): return "Restart the shift to change the layout."
+	if dimensions.x<1 or dimensions.y<1 or dimensions.x>6 or dimensions.y>6: return "Choose a machine footprint from 1 to 6 tiles per side."
+	var candidate={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dimensions.x,dimensions.y]}
+	if move_index>=0: candidate.footprint=s.stations[move_index].get("footprint",[1,1])
+	var footprint=station_cells(candidate)
+	for tile in footprint:
+		if blocked(tile,move_index) or tile==receiving_cell() or tile==dispatch_cell(): return "Choose free floor tiles away from receiving and dispatch."
+	for w in s.workers:
+		if footprint.has(cell_vec(w.cell)): return "A person is occupying that tile."
+	for j in s.jobs:
+		if j.status in ["Waiting","Assigned","Ready to dispatch"] and footprint.has(cell_vec(j.cell)): return "Work in progress occupies that tile."
+	if move_index>=0 and (not station_available(s.stations[move_index]) or station_output_count(move_index)>0): return "Wait until this station is idle before relocating it."
+	var cost = 100 if move_index>=0 else (price if price>=0 else PRICES[kind])
+	if s.cash<cost: return "Insufficient cash for this change."
+	var before = s.stations.duplicate(true)
+	if move_index>=0: s.stations[move_index].merge({"cell":[cell.x,cell.y],"rotation":rotation},true)
+	else:
+		var placed: Dictionary=candidate.merged({"kind":kind,"busy":-1,"worked":0})
+		if price>=0: placed.cost=price
+		s.stations.append(placed)
+	if not valid_layout():
+		s.stations=before
+		return "Keep service tiles, workers and batches connected to receiving."
+	if preview:
+		s.stations=before
+		return ""
+	record_layout(before,cost)
+	replan_travel()
+	spend(cost)
+	if s.get("friday",false): s.interventions+=cost
+	log_event("Relocated station (%s)." % dollars(100) if move_index>=0 else "Installed %s (%s)." % [TYPES[kind],dollars(cost)])
+	return "Layout updated. Compare travel and delivery against your baseline."
+
+## Places a workplace-catalogue machine: charges its game price and applies its processing time,
+## workpiece limits and output buffer, exactly as the build catalogue does.
+func place_catalogue_machine(machine: Dictionary, cell: Vector2i, rotation: int=0) -> String:
+	if not machine.has("stage") or not machine.has("footprint"): return "Choose a catalogue machine."
+	var footprint=Vector2i(int(machine.footprint[0]),int(machine.footprint[1]))
+	var message: String=place(int(machine.stage),cell,-1,rotation,false,footprint,WorkplaceCatalogue.game_price(machine))
+	if not message.begins_with("Layout updated"): return message
+	var station: Dictionary=s.stations.back()
+	station.merge({"name":str(machine.name),"process_minutes":int(machine.minutes),"max_workpiece":{"kg":int(machine.max_kg),"cm":int(machine.max_cm)},
+		"output_buffer":clampi(int(machine.output_buffer),0,8)},true)
+	if not layout_history.is_empty() and layout_history.back().removed<0:
+		layout_history.back().after=s.stations.duplicate(true)
+	return message
+
+func dismantle_station(index: int) -> String:
+	if shift_ended(): return "Start a new shift to change the layout."
+	if index<0 or index>=s.stations.size(): return "Select a station first."
+	var station: Dictionary=s.stations[index]
+	if not s.get("safety_incidents",[]).is_empty(): return "This exercise uses fixed machine IDs for incident records. Relocate machines instead."
+	if station.has("planned_service"): return "Cancel pending maintenance before dismantling this station."
+	if station.busy>=0 or station.has("blocked_job") or station_output_count(index)>0 or station.get("service_left",0)>0 or station.get("fixture_ready",0)>s.minute:
+		return "Wait for the station's current work to finish."
+	var credit: int=0 if station.get("broken",false) else int(station_invested(station)*0.4)
+	var before: Array=s.stations.duplicate(true)
+	s.stations.remove_at(index)
+	for worker in s.workers:
+		if worker.station>index: worker.station-=1
+	record_layout(before,-credit,index)
+	spend(-credit)
+	if s.get("friday",false): s.interventions-=credit
+	replan_travel()
+	var message="Dismantled %s. Resale credit: %s." % [TYPES[station.kind],dollars(credit)]
+	log_event(message)
+	return message
+
+func record_layout(before: Array, cost: float, removed: int=-1) -> void:
+	if not layout_history.is_empty() and (layout_history.back().minute!=s.minute or layout_history.back().after!=before):
+		layout_history.clear()
+	layout_redo.clear()
+	layout_history.append({"minute":s.minute,"before":before,"after":s.stations.duplicate(true),"cost":cost,"removed":removed})
+	if layout_history.size()>LAYOUT_HISTORY_LIMIT: layout_history.pop_front()
+
+## Blueprint history includes link and zone topology; unrelated edits invalidate undo.
+func layout_context() -> Dictionary:
+	var result: Dictionary={}
+	for key in ["site","links"]:
+		if s.has(key): result[key]=s[key].duplicate(true)
+	return result
+
+func restore_layout_context(context: Dictionary) -> void:
+	for key in ["site","links"]:
+		if context.has(key): s[key]=context[key].duplicate(true)
+		else: s.erase(key)
+
+func undo_layout() -> String:
+	if layout_history.is_empty(): return "There is no layout edit to undo."
+	var edit: Dictionary=layout_history.back()
+	if s.minute!=edit.minute or s.stations!=edit.after or (edit.has("context_after") and layout_context()!=edit.context_after):
+		return "Undo requires an unchanged floor and no elapsed time."
+	if edit.cost<0 and s.cash < -edit.cost: return "Insufficient cash to reverse the resale credit."
+	var error=apply_layout_history(edit,false)
+	if not error.is_empty(): return error
+	layout_history.pop_back()
+	layout_redo.append(edit)
+	log_event("Undid layout change.")
+	return "Layout change undone."
+
+func redo_layout() -> String:
+	if layout_redo.is_empty(): return "There is no layout edit to redo."
+	var edit: Dictionary=layout_redo.back()
+	if s.minute!=edit.minute or s.stations!=edit.before or (edit.has("context_before") and layout_context()!=edit.context_before):
+		return "Redo requires an unchanged floor and no elapsed time."
+	if edit.cost>0 and s.cash<edit.cost: return "Insufficient cash to redo this layout change."
+	var error=apply_layout_history(edit,true)
+	if not error.is_empty(): return error
+	layout_redo.pop_back()
+	layout_history.append(edit)
+	log_event("Redid layout change.")
+	return "Layout change redone."
+
+func apply_layout_history(edit: Dictionary, forward: bool) -> String:
+	var previous: Array=s.stations
+	var previous_context=layout_context()
+	if edit.has("context_before"): restore_layout_context(edit.context_after if forward else edit.context_before)
+	s.stations=(edit.after if forward else edit.before).duplicate(true)
+	if not valid_layout():
+		s.stations=previous
+		restore_layout_context(previous_context)
+		return "The edit would block a worker, batch, or station access."
+	if edit.removed>=0:
+		for worker in s.workers:
+			if forward and worker.station>edit.removed: worker.station-=1
+			elif not forward and worker.station>=edit.removed: worker.station+=1
+	var cost: float=edit.cost if forward else -edit.cost
+	spend(cost)
+	if s.get("friday",false): s.interventions+=cost
+	replan_travel()
+	return ""
+
+func replan_travel() -> void:
+	# Recalculate outstanding travel after any layout change, preserving pickup phase.
+	for w in s.workers:
+		if w.task in ["To pickup","Carrying","Resuming"]:
+			var target = cell_vec(s.jobs[w.job].cell) if w.task=="To pickup" else service_cell(w.station)
+			w.path=operational_path(cell_vec(w.cell),target)
+
+func train(index: int) -> String:
+	if shift_ended(): return "Restart the shift to start training."
+	var w = s.workers[index]
+	if w.has("departed"): return "%s has left the company." % w.name
+	if Practice.ready(w): return "Sign off supervised practice before starting a course."
+	if w.job!=-1 or w.task in ["Dock duty","Inbound dock duty","Equipment duty"] or w.training>0 or w.get("break_until",0)>s.minute: return "Training requires an available worker."
+	var open: Array=workplace_stages().filter(func(kind): return kind not in w.skills)
+	if open.is_empty(): return "Already qualified for every process in this workplace."
+	if s.cash<300: return "Training requires $300."
+	w.train_kind=open[0]
+	w.training=30
+	w.task="Training"
+	spend(300)
+	if s.get("friday",false): s.interventions+=300
+	log_event("%s begins 30-minute %s training." % [w.name,TYPES[w.train_kind]])
+	Rooms.note_training(self,w,30)
+	return "Training started. This person is unavailable for 30 simulated minutes."
+
+## HF-30, MF-042 (sweep): improvement projects with baseline, owner, approvals, trial, adoption and review.
+func propose_improvement(spec: Dictionary) -> Dictionary:
+	return ImprovementProject.propose(self,spec)
+
+func approve_improvement(id: int, by: String) -> String:
+	return ImprovementProject.approve(self,id,by)
+
+func start_improvement_trial(id: int) -> String:
+	return ImprovementProject.start_trial(self,id)
+
+func adopt_improvement(id: int) -> String:
+	return ImprovementProject.adopt(self,id)
+
+func abandon_improvement(id: int, why: String) -> String:
+	return ImprovementProject.abandon(self,id,why)
+
+func review_improvement(id: int) -> Dictionary:
+	return ImprovementProject.review(self,id)
+
+## MF-029 (sweep): utility networks linked to the layout, network outages and waste staging.
+func utility_outage(network: int, start: int, minutes: int, response: String="shift_work") -> String:
+	return UtilityNetwork.outage(self,network,start,minutes,response)
+
+func utility_affected(network: int) -> Array:
+	return UtilityNetwork.affected(self,network)
+
+func dispose_waste(safe: bool=true) -> String:
+	return UtilityNetwork.dispose(self,safe)
+
+## MF-039 (sweep): scoped recall drill on a material lot.
+func start_recall_drill(lot_id: int, owner: String, why: String) -> Dictionary:
+	return RecallDrill.start(self,lot_id,owner,why)
+
+func recall_shipped_decision(id: int, job: int, action: String) -> String:
+	return RecallDrill.decide_shipped(self,id,job,action)
+
+func close_recall_drill(id: int, disposition: String, note: String) -> Dictionary:
+	return RecallDrill.close(self,id,disposition,note)
+
+## MF-041 (sweep): waste, energy, water, time and cost of one route against another.
+func compare_route_resources(first_id: String, second_id: String, good: int, material_cost: float=0.0) -> Dictionary:
+	var definition: Dictionary=s.get(RouteModel.KEY,{})
+	var first: Dictionary=RouteModel.find_route(definition,first_id)
+	var second: Dictionary=RouteModel.find_route(definition,second_id)
+	if first.is_empty() or second.is_empty(): return {"error":"Choose two defined routes."}
+	return ResourceTradeoff.compare(first,second,good,material_cost)
+
+## HF-22 (sweep): area purpose, permitted stock, people and equipment, hierarchy and occupancy.
+func area_check(cell: Vector2i, stock: String="", role: String="", equipment: String="") -> String:
+	return AreaRules.check(self,cell,stock,role,equipment)
+
+func area_location(cell: Vector2i) -> Dictionary:
+	return AreaRules.location(self,cell)
+
+func area_occupancy(cell: Vector2i) -> Dictionary:
+	return AreaRules.occupancy(self,cell)
+
+## HC-04 (sweep): preferences, workplace trust and closest colleague; effects are opt-in.
+func enable_crew_life(on: bool=true) -> String:
+	return CrewLife.enable(self,on)
+
+func crew_life_summary(index: int) -> String:
+	return CrewLife.summary(self,index) if index>=0 and index<s.workers.size() else ""
+
+## HF-18, HC-19 (sweep): day/night phase and attendance on the shared clock.
+func day_night(at_minute: int=-1) -> Dictionary:
+	return DayNight.phase(self,at_minute)
+
+func attendance_now(at_minute: int=-1) -> Dictionary:
+	return DayNight.attendance(self,at_minute)
+
+## MF-034 (sweep): observed supplier performance and a two-supplier comparison under one demand.
+func supplier_performance() -> Dictionary:
+	return SupplierPerformance.observed(self)
+
+func compare_suppliers(first: String, second: String, demand_per_shift: int) -> Dictionary:
+	return SupplierPerformance.compare(self,first,second,demand_per_shift)
+
+## MF-035 (sweep): engineering change and machine investment through readiness gates.
+func open_change_request(spec: Dictionary) -> Dictionary:
+	return ChangeControl.request(self,spec)
+
+func approve_change(id: String, role: String, by: String) -> String:
+	return ChangeControl.approve(self,id,role,by)
+
+func change_first_article(id: String, passed: bool, note: String) -> String:
+	return ChangeControl.first_article(self,id,passed,note)
+
+func complete_change_transition(id: String) -> String:
+	return ChangeControl.complete_transition(self,id)
+
+func change_gates(id: String) -> Array:
+	var record: Dictionary=ChangeControl.find(self,id)
+	return [] if record.is_empty() else ChangeControl.gates(self,record)
+
+func release_change(id: String) -> String:
+	return ChangeControl.release(self,id)
+
+func review_change(id: String) -> Dictionary:
+	return ChangeControl.review(self,id)
+
+## HF-11 (sweep): where each load sits on a carrier, axle loads and a requires-review state.
+func outbound_load_preview(carrier_id: String, load_ids: Array) -> Dictionary:
+	return LoadPlan.preview_for(s.get(LoadPlan.KEY,{}),s.get("packaging",{}),carrier_id,load_ids)
+
+## PX-045 (sweep): pre-choice comparison of paid course, supervised practice and deferral.
+func compare_development(index: int) -> Dictionary:
+	return DevelopmentChoice.compare(self,index)
+
+## PX-069 (sweep): cost and downtime of adopting a Ghost plan whose opening state is given.
+func plan_adoption_disclosure(plan_state: Dictionary) -> Dictionary:
+	return PlanAdoption.disclose(s,plan_state)
+
+func mentor_worker(index: int) -> String:
+	return Practice.start(self,index)
+
+func sign_off_worker(learner: int, reviewer: int) -> String:
+	return Practice.sign_off(self,learner,reviewer)
+
+func aisle_entry_delays() -> Dictionary:
+	var limits: Dictionary=Zones.entry_limits(s.get("site",{}))
+	if limits.is_empty(): return {}
+	var queues: Dictionary={}
+	for index in s.workers.size():
+		var worker: Dictionary=s.workers[index]
+		if worker.job<0 or worker.path.is_empty() or worker.task not in ["To pickup","Carrying","Resuming"]: continue
+		if not within_worker_calendar(worker) or station_outage_active(s.stations[worker.station]): continue
+		var target=cell_vec(worker.path.front())
+		if not limits.has(target): continue
+		var waiting: int=s.minute
+		if worker.has("aisle_wait_tile") and cell_vec(worker.aisle_wait_tile)==target:
+			waiting=int(worker.get("aisle_queue_since",s.minute-1))
+		if not queues.has(target): queues[target]=[]
+		queues[target].append({"index":index,"since":waiting})
+	var delays: Dictionary={}
+	for target in queues:
+		var queue: Array=queues[target]
+		if queue.size()<=limits[target]: continue
+		queue.sort_custom(func(a,b): return a.since<b.since if a.since!=b.since else a.index<b.index)
+		for request in queue.slice(limits[target]): delays[request.index]=request.since
+	return delays
+
+func tick() -> void:
+	if s.has("business") and not s.business.get("sandbox",false) and shift_ended(): return
+	if s.get("friday",false) and shift_ended(): return
+	s.minute+=1
+	advance_inventory_ledger()
+	if s.has("regional_network"): RegionalNetwork.advance(self)
+	if s.has("item_store_cell"): ItemInventory.advance(self)
+	if s.get("casual_factory",false) and s.minute>=shift_start()+SHIFT_LENGTH:
+		Wellbeing.close_shift(self)
+		s.business.shift+=1
+		s.business.shift_start=s.minute
+		Wellbeing.open_shift(self)
+		begin_shift_finances()
+		log_event("Shift %d started. Orders and crew assignments carried over." % s.business.shift)
+	ScenarioTimeline.advance(self)
+	Delegation.advance(self)
+	if s.has(SafetyIncidents.REPORTS): SafetyIncidents.advance_reports(self)
+	if s.has(Maintenance.CONTINUITY): Maintenance.advance_continuity(self)
+	advance_incidents()
+	advance_supply_and_costs()
+	var floor_rules: Dictionary=advance_crew()
+	release_work()
+	assign_work(floor_rules.restrictions,floor_rules.room_tiles)
+	advance_site_systems()
+
+## Safety incidents that start this minute, and a revised setup standard becoming ready.
+func advance_incidents() -> void:
+	var restricted_now=false
+	for incident in s.get("safety_incidents",[]):
+		if incident.minute!=s.minute: continue
+		var station: Dictionary=s.stations[incident.station]
+		var event="%s reported at %s. Work stopped pending verification." % [incident.hazard,station_name(station)]+Rooms.incident_recovery(self,incident)
+		log_event(event)
+		if station.busy>=0: trace_order(s.jobs[s.workers[station.busy].job],event)
+		if incident.has("zone"): restricted_now=true
+	if restricted_now: replan_travel()
+	if s.get("quality_review_due",0)==s.minute:
+		s.quality_standard=true
+		log_event("Revised Assembly setup standard is ready. Lift the hold when ready.")
+
+## Deliveries, spare parts, servicing, wages and carrying costs, logistics and vehicles.
+func advance_supply_and_costs() -> void:
+	if s.has("supply"):
+		advance_stock_transfer()
+		receive_material()
+		if s.has("business") and s.business.get("purchase_limit",0)>0:
+			lead_replenish()
+		if s.supply.get("spare_due",0)==s.minute:
+			s.supply.spare_due=0
+			s.supply.spares=s.supply.get("spares",0)+1
+			log_event("Spare part received.")
+		for station in s.stations: advance_station_service(station)
+	if s.has(Maintenance.KEY): Maintenance.advance(self)
+	spend(wage_per_minute(s.minute-1),"labor")
+	var carrying: int=carrying_charge(s.minute-1)
+	if carrying>0: spend(carrying,"carrying")
+	Wellbeing.advance(self)
+	if s.has("finance"): advance_logistics()
+	else:
+		for job in s.jobs:
+			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty():
+				job.erase("output_slot")
+				deliver_order(job)
+	unload_blocked_batches()
+	Vehicles.advance(self)
+	if s.get("friday",false) and s.minute==RUSH_ARRIVAL:
+		s.jobs[RUSH_ORDER].status="Backlog"
+		log_event("Rush order accepted. Due at %dm." % RUSH_DUE)
+	Practice.advance(self)
+
+## Every worker this minute: rosters, breaks, walking, carrying and processing. Returns the restricted tiles and room map the assignment step reuses.
+func advance_crew() -> Dictionary:
+	var aisle_delays=aisle_entry_delays()
+	var restrictions=SafetyIncidents.restricted_tiles(s)
+	var room_tiles: Dictionary=PlannerRooms.parse(s.get("site",{})).get("tiles",{})
+	for index in s.workers.size():
+		var w: Dictionary=s.workers[index]
+		w.previous=w.cell.duplicate()
+		w.erase("aisle_wait_tile")
+		w.erase("aisle_queue_since")
+		if w.has("weekly_availability"):
+			var on_shift: bool=roster_window_active(w)
+			if on_shift!=roster_window_active(w,s.minute-1):
+				var attendance: String="%s clocked %s." % [w.name,"in" if on_shift else "out"]
+				log_event(attendance)
+				if w.job>=0: trace_order(s.jobs[w.job],attendance)
+			if on_shift or roster_window_active(w,s.minute-1):
+				var previous_break:=calendar_break_type(w,s.minute-1)
+				var current_break:=calendar_break_type(w)
+				if previous_break!=current_break:
+					if not previous_break.is_empty(): log_roster_break(w,"finished",previous_break)
+					if not current_break.is_empty(): log_roster_break(w,"began",current_break)
+		for interval in w.get("incident_absences",[]):
+			if interval[0]==s.minute or interval[1]==s.minute:
+				var message: String="%s is unavailable after a scripted incident." % w.name if interval[0]==s.minute else "%s has returned after a scripted incident." % w.name
+				log_event(message)
+				if w.job>=0: trace_order(s.jobs[w.job],message)
+		if not room_tiles.is_empty() and PlannerRooms.advance_break(self,w,room_tiles): continue
+		if not within_worker_calendar(w): continue
+		if w.task=="To purchasing office":
+			if not w.path.is_empty():
+				var next=cell_vec(w.path.front())
+				if not blocked(next) and not restrictions.has(next) and walking_step_allowed(cell_vec(w.cell),next):
+					w.cell=w.path.pop_front()
+					s.travel+=1
+				else: w.path=[]
+			if w.path.is_empty(): w.task="Available"
+			continue
+		if Practice.is_active(w): continue
+		if w.training>0:
+			if w.has("mentoring_partner") and not within_worker_calendar(s.workers[w.mentoring_partner]): continue
+			w.training-=Rooms.training_step(self,w.training) if w.train_kind>=0 else 1
+			if w.training==0:
+				w.erase("mentoring_partner")
+				if w.train_kind<0:
+					w.task="Available"
+					log_event("%s completed the mentoring assignment." % w.name if w.train_kind==-2 else "%s: the revised assembly setup is ready." % w.name)
+					continue
+				w.skills.append(w.train_kind)
+				w.task="Available"
+				s.training+=1
+				log_event("%s qualified for %s." % [w.name,TYPES[w.train_kind]])
+			continue
+		if w.job<0: continue
+		if station_outage_active(s.stations[w.station]): continue
+		var job = s.jobs[w.job]
+		if w.task=="To pickup" and job.has("warehouse_pickups") and not held_material_lots(job).is_empty():
+			job.wait+=1
+			continue
+		if w.task in ["To pickup","Carrying","Resuming"]:
+			var destination=cell_vec(job.cell) if w.task=="To pickup" else service_cell(w.station)
+			if not w.path.is_empty() and not s.get("site",{}).get("rooms",[]).is_empty():
+				var next=cell_vec(w.path.front())
+				if blocked(next) or restrictions.has(next) or not walking_step_allowed(cell_vec(w.cell),next):
+					w.path=[]
+			if w.path.is_empty() and cell_vec(w.cell)!=destination:
+				w.path=operational_path(cell_vec(w.cell),destination)
+			if not w.path.is_empty():
+				if aisle_delays.has(index):
+					w.aisle_wait=int(w.get("aisle_wait",0))+1
+					w.aisle_wait_tile=w.path.front().duplicate()
+					w.aisle_queue_since=aisle_delays[index]
+					job.wait+=1
+					continue
+				w.cell=w.path.pop_front()
+				s.travel+=1
+			else:
+				var target=cell_vec(job.cell) if w.task=="To pickup" else service_cell(w.station)
+				if cell_vec(w.cell)!=target or restrictions.has(target):
+					job.wait+=1
+					continue
+				if w.task=="Resuming":
+					w.task="Processing"
+					trace_order(job,"%s resumed %s with %dm of processing remaining." % [w.name,TYPES[job.stage],w.remaining])
+				elif w.task=="To pickup":
+					if job.has("warehouse_pickups") and collect_warehouse_stock(job,w): continue
+					w.task="Carrying"
+					job.erase("output_slot")
+					trace_order(job,"%s picked up the batch." % w.name)
+					w.path=operational_path(cell_vec(w.cell),service_cell(w.station))
+				else:
+					w.task="Processing"
+					w.remaining=station_processing_time(s.stations[w.station],job)
+					if w.has("life"): CrewLife.note_station(w,w.station)
+					apply_changeover(w,job)
+					if s.has("supply") and s.stations[w.station].get("wear",0)>=SERVICE_INTERVAL:
+						w.remaining+=8
+						trace_order(job,"Worn equipment added 8m to processing.")
+					w.remaining=maxi(1,w.remaining+Wellbeing.processing_adjustment(self,index,job))
+					w.processing_total=w.remaining
+					job.cell=w.cell.duplicate()
+					trace_order(job,"%s began %s." % [w.name,TYPES[job.stage]])
+					if job.stage==1 and (s.has("business") or s.get("friday",false)):
+						var station: Dictionary=s.stations[w.station]
+						var coach_due: int=s.get("business",{}).get("coach_until",0)
+						var coached: bool=coach_due>0 and s.minute>=coach_due
+						job.setup_checked=coached or station.get("fixture",false) or s.get("quality_standard",false)
+						job.worn_tooling=job.get("spec",0)==2 and station.get("wear",0)>=SERVICE_INTERVAL
+						if job.worn_tooling:
+							trace_order(job,"Assembly tooling was above its service threshold at setup.")
+						if job.get("spec",0)==2:
+							trace_order(job,"Complex setup verified." if job.setup_checked else "Complex setup ran without verification.")
+		elif w.task=="Processing":
+			w.remaining-=1
+			if job.has("quote"): job.labour_minutes=int(job.get("labour_minutes",0))+1
+			if job.get("reworked",false):
+				if not s.has("quality"): s.quality=quality_metrics()
+				s.quality.rework_minutes+=1
+			w.worked+=1
+			s.stations[w.station].worked+=1
+			if s.has("supply"):
+				var station: Dictionary=s.stations[w.station]
+				station.wear=station.get("wear",0)+1
+			if w.remaining<=0:
+				var finished_station: Dictionary=s.stations[w.station]
+				if w.has("development_goals"): Crew.record_development_operation(self,w,job,finished_station.kind)
+				Wellbeing.record_operation(self,index,job)
+				finished_station.busy=-1
+				var capacity: int=finished_station.get("output_buffer",0)
+				if capacity>0 and station_output_count(w.station)>=capacity:
+					finished_station.blocked_job=job.id
+					job.status="Blocked output"
+					trace_order(job,"Station output buffer is full. The completed batch remains on the machine.")
+				else:
+					finish_station_batch(w.station,job,w.name)
+				w.job=-1
+				w.station=-1
+				w.task="Available"
+	return {"restrictions":restrictions,"room_tiles":room_tiles}
+
+## Releases backlog onto the floor within the work-in-progress limit and release rule.
+func release_work() -> void:
+	var release_queue: Array = s.jobs
+	if s.get("friday",false):
+		release_queue=s.jobs.duplicate()
+		release_queue.sort_custom(func(a,b): return a.due<b.due)
+		if s.jobs[RUSH_ORDER].status=="Backlog":
+			release_queue.erase(s.jobs[RUSH_ORDER])
+			release_queue.push_front(s.jobs[RUSH_ORDER])
+	var available_slots: int=0 if release_paused() else maxi(0,s.cap-active_count())
+	var constraint=constraint_release_plan() if available_slots>0 and s.get("release_rule","Standard")=="Constraint" else {}
+	for job in release_queue:
+		if job.status=="Backlog" and available_slots>0 and material_ready(job) and Parts.ready(self,job):
+			var feeds_constraint: bool=not constraint.is_empty() and constraint.kind in remaining_operations(job)
+			if feeds_constraint and constraint.active>=constraint.limit: continue
+			if feeds_constraint: constraint.active+=1
+			job.status="Waiting"
+			job.started=s.minute
+			trace_order(job,"Released to production.")
+			issue_material(job)
+			Parts.consume(self,job)
+			s.released+=1
+			available_slots-=1
+		if job.status in ["Waiting","Blocked output"]: job.wait+=1
+	advance_automated_transfers()
+
+## Assigns waiting batches to available qualified workers and free machines, shortest walk first.
+func assign_work(restrictions: Dictionary, room_tiles: Dictionary) -> void:
+	var candidates: Array = s.jobs.filter(func(j): return j.status=="Waiting" and not j.has("gate_due") and held_material_lots(j).is_empty())
+	if s.policy=="High value": candidates.sort_custom(func(a,b): return a.price>b.price if a.price!=b.price else a.id<b.id)
+	else: candidates.sort_custom(func(a,b): return a.due<b.due)
+	var roster=range(s.workers.size())
+	if s.has("business") and s.business.lead>=0:
+		var lead: int=s.business.lead
+		roster.erase(lead)
+		roster.push_back(lead)
+	var process_rosters: Array=[]
+	for kind in TYPES.size():
+		var preferred: int=preferred_worker(kind)
+		var process_roster=roster.duplicate()
+		if preferred>=0:
+			process_roster.erase(preferred)
+			process_roster.push_front(preferred)
+		process_rosters.append(process_roster)
+	# Assignment changes no walking obstacle, so one route context serves every candidate this minute.
+	var routes: Dictionary=path_context(Vector2i(-1,-1),restrictions)
+	routes.single=false
+	for job in candidates:
+		if job.stage==1 and s.get("quality_hold",false): continue
+		if restrictions.has(cell_vec(job.cell)): continue
+		# Machines that could take this batch whoever carries it; nothing changes them until it is assigned.
+		var open_stations: Array[int]=[]
+		for si in s.stations.size():
+			var st = s.stations[si]
+			if st.kind!=job.stage or not Parts.compatible(st,job) or not station_available(st) or not shared_tool_available(st): continue
+			var capacity: int=st.get("output_buffer",0)
+			if capacity>0 and job.get("output_slot",[])!=[service_cell(si).x,service_cell(si).y]:
+				if station_output_count(si)>=capacity and station_has_queued_repeat(si): continue
+			if restrictions.has(service_cell(si)): continue
+			open_stations.append(si)
+		if open_stations.is_empty(): continue
+		for wi in process_rosters[job.stage]:
+			var w = s.workers[wi]
+			if not available_for_assignment(w,job.stage): continue
+			var chosen = -1
+			var best = 100000
+			var pickup = cell_vec(job.cell)
+			var first = route_in(routes,cell_vec(w.cell),pickup,false)
+			if first.is_empty() and cell_vec(w.cell)!=pickup: continue
+			for si in open_stations:
+				if not PlannerRooms.access_issue(self,room_tiles,si,wi).is_empty(): continue
+				var second = route_in(routes,pickup,service_cell(si))
+				if second.is_empty() and pickup!=service_cell(si): continue
+				var distance = first.size()+second.size()
+				if distance<best:
+					chosen=si
+					best=distance
+			if chosen<0: continue
+			w.job=job.id
+			w.station=chosen
+			w.task="To pickup"
+			w.path=first
+			s.stations[chosen].busy=wi
+			job.status="Assigned"
+			var planned_worker: int=preferred_worker(job.stage)
+			var crew_detail: String=""
+			if planned_worker==wi:
+				crew_detail=" First choice in the crew plan."
+			elif planned_worker>=0:
+				crew_detail=" Covering for %s." % s.workers[planned_worker].name
+			trace_order(job,"%s reserved %s for this batch.%s" % [w.name,TYPES[job.stage],crew_detail])
+			break
+
+
+## Hazards, capital projects, equipment and flow measurements.
+func advance_site_systems() -> void:
+	if s.has(Hazards.KEY): Hazards.advance(self)
+	if s.has(CapitalPlan.KEY): CapitalPlan.advance(self)
+	if s.has(Equipment.KEY): Equipment.advance(self)
+	FlowMetrics.observe(self)
+
+## Build 15A (ACC-228): inventory ledger arrivals, expiry and queued moves are model state and
+## advance in the model tick, so headless runs, Ghost replays and the live game move the same
+## ledger. inventory_surface.gd:after_tick only samples for display.
+func advance_inventory_ledger() -> void:
+	if s.get(InventoryPolicy.KEY) is Dictionary: InventoryPolicy.advance(s[InventoryPolicy.KEY],int(s.minute))
+
+func collect_warehouse_stock(job: Dictionary, worker: Dictionary) -> bool:
+	var index: int=job.warehouse_next
+	var location: int=job.warehouse_pickups[index]
+	trace_order(job,"%s picked reserved stock at %s." % [worker.name,warehouse_location_name(location)])
+	if index+1==job.warehouse_pickups.size():
+		job.erase("warehouse_pickups")
+		job.erase("warehouse_next")
+		return false
+	job.warehouse_next=index+1
+	var next_cell=warehouse_location_cell(job.warehouse_pickups[index+1])
+	job.cell=[next_cell.x,next_cell.y]
+	worker.path=operational_path(cell_vec(worker.cell),next_cell)
+	return true
+
+func processing_time(job: Dictionary) -> int:
+	var imported_rates: Array=s.get("workplace",{}).get("process_minutes",[])
+	if not imported_rates.is_empty() and job.stage<imported_rates.size(): return imported_rates[job.stage]+int(job.get("spec",0))*2
+	var sector: int=job.get("sector",s.business.sector if s.has("business") else 0)
+	var specialist_time: int=[[0,0,0],[0,0,3],[3,2,0]][sector][job.stage] if job.stage<CORE_STAGES else 0
+	var quantity: int=job.get("product",{}).get("quantity",1)
+	return DURATIONS[job.stage]+(job.id%3)*2+int(job.get("spec",0))*2+specialist_time+(quantity-1)*3
+
+func improve_changeover(index: int) -> String:
+	if shift_ended() or index<0 or index>=s.stations.size(): return "Select a machine during an open shift."
+	var station: Dictionary=s.stations[index]
+	if station.kind==2: return "This inspection desk does not use product changeovers."
+	if station.get("quick_setup",false): return "Quick-change tooling is already installed."
+	if not station.has("setup"): return "Observe this machine processing a campaign product first."
+	if not station_available(station): return "Wait until the machine is available."
+	if s.cash<360: return "Quick-change tooling costs $360."
+	spend(360)
+	var observation: Dictionary=station.get("changeover_observation",{})
+	station.quick_setup_review={"adopted":s.minute,"baseline_count":observation.get("count",0),
+		"baseline_minutes":observation.get("minutes",0),"review_from":shift_start()+SHIFT_LENGTH,
+		"follow_count":0,"follow_minutes":0}
+	station.quick_setup=true
+	station.fixture_ready=s.minute+12
+	log_event("Quick-change tooling commissioned at %s until minute %d." % [station_name(station),station.fixture_ready])
+	return "Quick-change tooling: $360 spent, 12m offline. Later product changes take half the setup time."
+
+func quick_setup_summary(station: Dictionary) -> String:
+	var review: Dictionary=station.get("quick_setup_review",{})
+	if review.is_empty(): return ""
+	var prior="No measured baseline" if review.baseline_count==0 else "%.1fm average before (%d changes)" % [
+		float(review.baseline_minutes)/review.baseline_count,review.baseline_count]
+	var follow="Awaiting a changeover next shift or later" if review.follow_count==0 else "%.1fm average after (%d changes)" % [
+		float(review.follow_minutes)/review.follow_count,review.follow_count]
+	return "%s · %s" % [prior,follow]
+
+func apply_changeover(worker: Dictionary, job: Dictionary) -> void:
+	if not job.has("product") or job.stage==2: return
+	var station: Dictionary=s.stations[worker.station]
+	var product: Dictionary=job.product
+	var setup="%d/%d/%d" % [job.sector,product.module,job.get("spec",0)]
+	if station.has("setup") and station.setup!=setup:
+		var delay: int=Rooms.setup_minutes(self,job,ceili(CHANGEOVER_TIME/2.0) if station.get("quick_setup",false) else CHANGEOVER_TIME)
+		worker.remaining+=delay
+		if not station.get("quick_setup",false):
+			var observation: Dictionary=station.get("changeover_observation",{"count":0,"minutes":0})
+			observation.count+=1
+			observation.minutes+=delay
+			station.changeover_observation=observation
+		elif station.has("quick_setup_review"):
+			var review: Dictionary=station.quick_setup_review
+			if s.minute>=review.review_from:
+				review.follow_count+=1
+				review.follow_minutes+=delay
+				if review.follow_count==1: log_event("First follow-up changeover recorded at %s." % station_name(station))
+		trace_order(job,"Station changed setup (+%dm)." % delay)
+	station.setup=setup
+
+func reason(job: Dictionary) -> String:
+	if job.status=="Consumed": return "Joined into "+str(s.jobs[job.component_for].name)+"."
+	if job.status=="Component ready":
+		if not held_material_lots(job).is_empty(): return "Component on material hold. Review its lots before assembly."
+		return "Inspected and staged for "+str(s.jobs[job.component_for].name)+"."
+	if (job.status in ["Waiting","Ready to dispatch"] or job.has("warehouse_pickups")) and not held_material_lots(job).is_empty():
+		return "Material lot on hold. Release it after review to resume this batch."
+	if job.status=="Blocked output": return "Processing complete. Waiting for space in the station output buffer."
+	if job.status=="Automated transfer":
+		var link: Dictionary=s.links[job.transfer_link]
+		if job.transfer_remaining==0 and belt_buffer_full(link): return "Waiting for space in the belt output buffer."
+		return "Automated handoff paused by outage." if link_outage_active(link) else "Automated handoff: %dm remaining." % job.transfer_remaining
+	if job.status=="Scheduled": return "The customer places this order at minute %d." % job.get("scenario_arrival",42)
+	if job.status=="Ready to dispatch":
+		if s.has("shipping"): return Shipping.order_status(self,job)
+		return "Passed inspection. Waiting for dispatch capacity."
+	if job.status=="In transit": return "Dispatched. Expected delivery at %dm." % job.delivery_due
+	if job.status=="Delivered":
+		var delivery="Delivered at %dm · due %dm" % [job.finished,job.due]
+		if job.has("returned_at"): return delivery+" · returned at %dm" % job.returned_at
+		if job.has("paid_at"): return delivery+" · paid at %dm" % job.paid_at
+		if job.has("payment_due"): return delivery+" · invoice due at %dm" % job.payment_due
+		return delivery
+	if job.status=="Backlog":
+		if release_paused(): return "New order release is paused."
+		var shortage: String=material_shortage(job) if s.has("supply") else ""
+		if not shortage.is_empty():
+			if s.get("supply",{}).has("warehouse"):
+				var kind: int=MATERIALS.find(shortage)
+				for lot in s.supply.lots:
+					if lot.kind==kind and lot.remaining>0 and held_lot_ancestor(lot)<0 and not lot_can_issue(lot):
+						return "Waiting for %s to be put away before picking." % MATERIALS[lot.kind]
+			return "Waiting for %s." % shortage
+		if not s.has("supply") and not material_ready(job): return "Waiting for material funding."
+		if not Parts.ready(self,job):
+			var pending: Array=[]
+			for id in job.components:
+				var child: Dictionary=s.jobs[id]
+				if child.status!="Component ready" or not held_material_lots(child).is_empty():
+					pending.append(child.name)
+			return "Waiting for components: "+", ".join(pending)+"."
+		if active_count()>=s.cap: return "Waiting for a free WIP slot."
+		if s.get("release_rule","Standard")=="Constraint":
+			var plan=constraint_release_plan()
+			if not plan.is_empty() and plan.kind in remaining_operations(job) and plan.active>=plan.limit:
+				return "Waiting for space in the %s release buffer." % TYPES[plan.kind]
+		return "Ready for release on the next tick."
+	if job.status=="Assigned":
+		for worker in s.workers:
+			if worker.job==job.id and worker.has("aisle_wait_tile"):
+				return "%s is waiting for space to enter a marked aisle." % worker.name
+		for w in s.workers:
+			if w.job==job.id:
+				if worker_incident_active(w): return "%s is temporarily unavailable after a scripted incident." % w.name
+				if not within_worker_calendar(w):
+					var cause: String="on a scheduled %s break" % calendar_break_type(w) if calendar_break_active(w) else "off shift"
+					return "%s is %s. Assign qualified cover to resume this work." % [w.name,cause]
+				var safety_hold=active_safety_hold(s.stations[w.station])
+				if not safety_hold.is_empty(): return "%s stopped: %s. Review the incident before resuming." % [station_name(s.stations[w.station]),safety_hold.hazard]
+				if station_outage_active(s.stations[w.station]): return "%s is offline for a scripted outage." % station_name(s.stations[w.station])
+				return "%s · %s · %s" % [w.name,w.task,TYPES[job.stage]]
+	if job.stage==1 and s.get("quality_hold",false): return "Assembly is held for quality containment."
+	if job.has("workpiece") and not s.stations.any(func(station): return station.kind==job.stage and Parts.compatible(station,job)):
+		return "No %s machine can take a %d kg, %d cm workpiece." % [TYPES[job.stage],job.workpiece.kg,job.workpiece.cm]
+	if s.has("safety_incidents"):
+		var stages: Array=s.stations.filter(func(station): return station.kind==job.stage)
+		if not stages.is_empty() and stages.all(func(station): return not active_safety_hold(station).is_empty()):
+			return "All %s stations have an active safety hold. Review the incident to resume work." % TYPES[job.stage]
+	for st in s.stations:
+		if st.kind==job.stage and station_available(st) and not shared_tool_available(st):
+			if not s.stations.any(func(machine): return machine.kind==job.stage and station_available(machine) and shared_tool_available(machine)):
+				return "Waiting for shared tool %d." % st.tool_pool
+	var free_station = false
+	for st in s.stations:
+		if st.kind==job.stage and station_available(st) and shared_tool_available(st): free_station=true
+	return "Waiting for a qualified, available person." if free_station else "Waiting for %s capacity (reserved or processing)." % TYPES[job.stage]
+
+func validate_state() -> bool:
+	if PlannerTerrain.parse(s.get("site",{})).has("error"): return false
+	if not ItemInventory.valid(s): return false
+	if not RegionalNetwork.valid(s): return false
+	var horizon=s.get("workplace",{}).get("run_minutes",SHIFT_LENGTH)
+	if not Receiving.whole(horizon,SHIFT_LENGTH,MINUTES_PER_WEEK): return false
+	if not Practice.valid(s,TYPES.size()): return false
+	if not FlowMetrics.valid_observation(s,shift_start()): return false
+	if not Warehouse.valid_state(s,MAX_SITE_SIZE,SHIFT_LENGTH): return false
+	if not Shipping.valid_state(s,SHIFT_LENGTH): return false
+	if not SafetyIncidents.valid_state(s,SHIFT_LENGTH,MAX_SITE_SIZE): return false
+	if not Parts.valid_state(s): return false
+	if not RouteModel.valid_state(s): return false
+	if not InventoryPolicy.valid_state(s): return false
+	if not Scheduling.valid_state(s): return false
+	if not Packaging.valid_state(s): return false
+	if not LoadPlan.valid_state(s): return false
+	if not CapitalPlan.valid_state(s): return false
+	if not DailyManagement.valid_actions(s): return false
+	if not Delegation.valid_state(s) or not Equipment.valid_state(s) or not Crew.valid_walks(s): return false
+	if not SafetyIncidents.valid_reports(s,MAX_SITE_SIZE) or not Hazards.valid_state(s) or not QualityGates.valid_state(s) or not Maintenance.valid_state(s): return false
+	if not s.workers.all(func(worker): return Crew.valid_labour(worker,s)): return false
+	if not s.jobs.all(func(job): return QuoteModel.valid_job(job)): return false
+	if not ShiftEvents.valid_state(s): return false
+	if not valid_layout(): return false
+	if s.has("supply"):
+		for i in MATERIALS.size():
+			if s.supply.stock[i]<0: return false
+		if not valid_material_lots(): return false
+		if not Receiving.valid_state(s.supply,MATERIALS.size(),s.minute,SUPPLY_LOT,SHIFT_LENGTH,s.workers): return false
+	var delivered = 0
+	var receivables=0
+	var collected=0
+	var occupied_jobs = {}
+	for w in s.workers:
+		if blocked(cell_vec(w.cell)): return false
+		if w.job>=0:
+			if occupied_jobs.has(w.job): return false
+			occupied_jobs[w.job]=true
+			if s.stations[w.station].busy!=s.workers.find(w): return false
+	var blocked_jobs: Dictionary={}
+	for station in s.stations:
+		if not valid_station_record(station): return false
+		if not station.has("blocked_job"): continue
+		var id: int=station.blocked_job
+		if id<0 or id>=s.jobs.size() or blocked_jobs.has(id) or station.busy>=0: return false
+		if s.jobs[id].status!="Blocked output" or s.jobs[id].stage!=station.kind or s.jobs[id].has("output_slot"): return false
+		blocked_jobs[id]=true
+	for j in s.jobs:
+		if j.status=="Blocked output" and not blocked_jobs.has(j.id): return false
+		if j.status=="Delivered": delivered+=1
+		if j.has("payment_due"):
+			if j.has("paid_at"): collected+=j.price
+			elif not j.has("returned_at"): receivables+=j.price
+	if s.has("finance"):
+		if s.finance.receivables!=receivables or s.finance.collected!=collected: return false
+		if not is_equal_approx(float(s.cash),float(s.finance.opening_cash+s.finance.get("recovery_funding",0)+s.finance.collected-s.finance.expenses)): return false
+	return delivered==int(s.completed)+int(s.get("completed_before_shift",0))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

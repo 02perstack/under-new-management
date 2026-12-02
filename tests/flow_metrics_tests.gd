@@ -1,0 +1,79 @@
+extends SceneTree
+
+const Flow=preload("res://game/sim/flow_metrics.gd")
+const Model=preload("res://game/sim/simulation.gd")
+
+func _initialize() -> void:
+	timed_open_wip()
+	var model=Model.new()
+	model.start_business(1)
+	model.s.business.shift_start=220
+	model.s.minute=220
+	var unopened=Flow.capture(model)
+	assert(unopened.elapsed==0 and unopened.deliveries_per_hour==null and unopened.average_wip==null)
+	assert(Flow.valid_observation(model.s,220),"Older saves can omit observation history.")
+	var orders: Array=model.s.jobs
+	orders[0].merge({"status":"Delivered","started":210,"finished":220,"wait":6},true)
+	orders[1].merge({"status":"Waiting","started":216,"wait":8},true)
+	orders[2].merge({"status":"Blocked output","started":221,"wait":1},true)
+	orders[3].merge({"status":"Assigned","started":221},true)
+	orders[4].merge({"status":"In transit","started":202},true)
+	model.s.minute=221
+	Flow.observe(model)
+	Flow.observe(model)
+	orders[1].merge({"status":"Delivered","finished":222},true)
+	orders[2].merge({"status":"Delivered","finished":222},true)
+	model.s.minute=222
+	Flow.observe(model)
+	var report=Flow.capture(model)
+	assert(report.sample_count==2 and report.sample_from==221 and report.sample_to==222)
+	assert(is_equal_approx(report.average_wip,2.0) and is_equal_approx(report.average_queue,0.5))
+	assert(is_equal_approx(report.average_blocked,0.5) and report.current.in_transit==1)
+	assert(report.deliveries==2 and report.released_before_shift==1 and report.released_this_shift==1)
+	assert(is_equal_approx(report.deliveries_per_hour,60.0) and is_equal_approx(report.release_to_delivery_mean,3.5))
+	assert(is_equal_approx(report.queue_wait_mean,4.5))
+	assert(Flow.describe(model).contains("across all shifts") and Flow.describe(model).contains("2 of 2 minutes"))
+	assert(Flow.valid_observation(model.s,220))
+
+	var ghost=model.copy_model()
+	ghost.s.minute=223
+	Flow.observe(ghost)
+	assert(Flow.capture(ghost).sample_count==3 and Flow.capture(model).sample_count==2)
+	ghost.s.flow_observation.blocked_total=99
+	assert(not Flow.valid_observation(ghost.s,220))
+
+	model.s.business.shift_start=222
+	assert(Flow.capture(model).sample_count==0 and Flow.capture(model).deliveries==0)
+	assert(Flow.valid_observation(model.s,222))
+	model.s.minute=225
+	Flow.observe(model)
+	assert(Flow.capture(model).sample_count==1 and Flow.capture(model).elapsed==3)
+	assert(Flow.describe(model).contains("Sampled 1 of 3 minutes"))
+	assert(Flow.valid_observation(model.s,222))
+	print("PASS: shift-window flow counts, carry-in deliveries, sample coverage, reset and Ghost isolation.")
+	quit()
+
+## ACC-169 PX-067 (build 13A, model only): processing, queue, handling and other time reconcile at the
+## horizon for finished and open batches; open batches are counted and identified.
+func timed_open_wip() -> void:
+	var batches: Array=[
+		{"id":"B1","started":0,"finished":50,"intervals":[{"kind":"queue","from":0,"to":10},{"kind":"handling","from":10,"to":15},{"kind":"processing","from":15,"to":45}]},
+		{"id":"B2","started":20,"finished":-1,"intervals":[{"kind":"queue","from":20,"to":40},{"kind":"processing","from":40,"to":-1}]},
+		{"id":"B3","started":30,"finished":90,"intervals":[{"kind":"handling","from":30,"to":34},{"kind":"queue","from":34,"to":-1}]},
+		{"id":"Later","started":70,"finished":-1,"intervals":[]},
+	]
+	var flow: Dictionary=Flow.timed_flow(batches,60)
+	assert(flow.open_count==2 and flow.open_ids==["B2","B3"] and flow.finished_count==1,"open batches are counted and identified: "+str(flow))
+	var rows: Dictionary={}
+	for row in flow.batches: rows[row.id]=row
+	assert(rows.B1=={"id":"B1","open":false,"elapsed":50,"processing":30,"queue":10,"handling":5,"other":5},str(rows.B1))
+	assert(rows.B2.elapsed==40 and rows.B2.queue==20 and rows.B2.processing==20 and rows.B2.other==0,"an open interval is clipped at the horizon: "+str(rows.B2))
+	assert(rows.B3.open and rows.B3.elapsed==30 and rows.B3.handling==4 and rows.B3.queue==26,"work finishing after the horizon is still open: "+str(rows.B3))
+	assert(not rows.has("Later") and flow.reconciled and flow.totals.elapsed==120 and flow.totals.processing+flow.totals.queue+flow.totals.handling+flow.totals.other==120)
+	assert(flow.text=="Flow at minute 60: 2 open and 1 finished batches; processing 50, queue 56, handling 9, other 5 of 120 min.",flow.text)
+	var later: Dictionary=Flow.timed_flow(batches,100)
+	assert(later.open_ids==["B2","Later"] and later.finished_count==2 and later.reconciled)
+	assert(Flow.timed_flow([{"id":"X","started":0,"finished":10,"intervals":[{"kind":"queue","from":0,"to":10},{"kind":"processing","from":0,"to":10}]}],20).has("error"),"overlapping time is rejected, not double counted")
+	var tasks: Array=[{"id":0,"actual_start":10,"actual_finish":-1,"pauses":[{"from":20,"to":25,"reason":"Die change"},{"from":30,"to":-1,"reason":"No operator"}]}]
+	var from_tasks: Dictionary=Flow.timed_flow(Flow.batches_from_tasks(tasks),40)
+	assert(from_tasks.open_ids==["task 1"] and from_tasks.batches[0].processing==15 and from_tasks.batches[0].queue==15 and from_tasks.reconciled,"route-model tasks feed the measure: "+str(from_tasks.batches))

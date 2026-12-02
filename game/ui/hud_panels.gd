@@ -1,0 +1,873 @@
+extends RefCounted
+
+## HUD side panels: people and practice, crew development, inventory, business, cash and campaign
+## progress, customer bids, alert badges, machine overview, station details, priorities and the
+## station buffer / release rule / clearance / queue drawers.
+## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
+
+const Model = preload("res://game/sim/simulation.gd")
+const UiTheme = preload("res://game/ui/ui_theme.gd")
+const TEAL = UiTheme.TEAL_DARK
+const People = preload("res://game/sim/people.gd")
+const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
+const CrewLook = preload("res://game/render/crew_look.gd")
+const Practice = preload("res://game/sim/supervised_practice.gd")
+const L = preload("res://game/ui/localization.gd")
+const Status = preload("res://game/ui/status_vocabulary.gd")
+const OperationsUI = preload("res://game/ui/operations_ui.gd")
+const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
+## Attention badge (ACC-032): a separate "!N" chip inside the right edge of a toolbar button. The
+## button's content margin reserves the badge's width, so an ellipsised title can never run under it,
+## and the alert is a glyph, a count and an outlined shape, not colour alone.
+const ATTENTION_STYLES=["normal","hover","pressed","hover_pressed","disabled","focus"]
+const BADGE_INSET=5.0
+const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const ScenarioRosterEditor=preload("res://game/planner/scenario_roster_editor.gd")
+const ItemInventory=preload("res://game/sim/item_inventory.gd")
+const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
+
+var main
+
+
+func _init(host) -> void:
+	main=host
+
+
+func make_people_panel() -> void:
+	main.people_panel=PanelContainer.new()
+	main.people_panel.position=Vector2(390,250)
+	main.people_panel.custom_minimum_size=Vector2(650,285)
+	main.people_panel.add_theme_stylebox_override("panel",main.box_style(Color("142b32"),TEAL))
+	main.ui.add_child(main.people_panel)
+	var content=VBoxContainer.new()
+	main.people_panel.add_child(content)
+	main.people_text=Label.new()
+	main.people_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(main.people_text)
+	main.people_roster=OptionButton.new()
+	main.people_roster.item_selected.connect(func(index: int): update_practice_action(index))
+	content.add_child(main.people_roster)
+	main.practice_button=Button.new()
+	main.practice_button.pressed.connect(func(): manage_practice(main.people_roster.selected))
+	content.add_child(main.practice_button)
+	var cross_train=Button.new()
+	cross_train.name="CrossTrain"
+	var cross_label=func(): return L.f("Cross-train  ·  %s / 30m",L.money(300))
+	cross_train.text=cross_label.call()
+	main.money_labels.append([cross_train,cross_label])
+	cross_train.pressed.connect(func(): main.set_status(main.model.train(main.people_roster.selected)); main.refresh())
+	content.add_child(cross_train)
+	var compare_training=Button.new()
+	compare_training.name="CompareTraining"
+	compare_training.text=L.t("Compare training options")
+	compare_training.tooltip_text=L.t("Paid training, supervised practice or deferring, each run on a copy of this shift.")
+	compare_training.pressed.connect(func(): open_training_comparison(main.people_roster.selected))
+	content.add_child(compare_training)
+	var conversation=Button.new()
+	conversation.name="CrewObservations"
+	conversation.text="Ask about work on the floor"
+	conversation.pressed.connect(func(): talk_to_worker(main.people_roster.selected))
+	content.add_child(conversation)
+	var weekly_roster=Button.new()
+	weekly_roster.name="LiveWeeklyRoster"
+	weekly_roster.text="Weekly roster"
+	weekly_roster.pressed.connect(func(): ScenarioRosterEditor.open_live(main,weekly_roster,main.people_roster.selected))
+	content.add_child(weekly_roster)
+	var break_button=Button.new()
+	break_button.text="Schedule paid break · 12m"
+	break_button.pressed.connect(func(): main.set_status(People.start_break(main.model,main.people_roster.selected)); main.refresh())
+	content.add_child(break_button)
+	var hire_button=Button.new()
+	var hire_label=func(): return L.f("Recruit next candidate · %s + %s/hr",[L.money(People.HIRE_COST),L.money(36)])
+	hire_button.text=hire_label.call()
+	main.money_labels.append([hire_button,hire_label])
+	hire_button.pressed.connect(func(): main.set_status(People.hire(main.model)); main.refresh())
+	content.add_child(hire_button)
+	var desk=Button.new()
+	desk.name="PeopleDesk"
+	desk.text="People desk"
+	desk.focus_mode=Control.FOCUS_ALL
+	desk.tooltip_text="Delegation, site cases, roster board, floor walks, crew advice, handling and the overnight handover."
+	desk.pressed.connect(func(): main.people_surface.open_desk())
+	content.add_child(desk)
+	var close=Button.new()
+	close.name="CrewBack"
+	close.text="Back to floor"
+	close.pressed.connect(func():
+		if not main.inspector_history.back(main): main.people_panel.hide()
+	)
+	content.add_child(close)
+	main.people_panel.hide()
+
+
+func open_people(index: int=-1) -> void:
+	main.localise_toolbar()
+	main.running=false
+	main.help_panel.hide()
+	main.report_panel.hide()
+	main.business_panel.hide()
+	main.inventory_panel.hide()
+	main.experiment_panel.hide()
+	main.people_panel.show()
+	main.refresh()
+	if index>=0 and index<main.people_roster.item_count:
+		main.people_roster.select(index)
+		update_practice_action(index)
+	var back: Button=main.people_panel.find_child("CrewBack",true,false)
+	back.text=main.report_dialogs.back_caption()
+	var desk: Button=main.people_panel.find_child("PeopleDesk",true,false)
+	desk.text=L.t("People desk")
+	desk.tooltip_text=L.t(main.GAME_MENU_TIPS[15])
+
+
+func reopen_people_observations(index: int) -> Control:
+	open_people(index)
+	return main.people_panel.find_child("CrewObservations",true,false)
+
+
+func refresh_people() -> void:
+	if not main.people_panel.visible: return
+	var previous: int=main.people_roster.selected
+	main.people_roster.clear()
+	for worker in main.model.s.workers:
+		main.people_roster.add_item(L.dynamic("%s · %s · %s · %s%s" % [worker.name,CrewLook.department_name(worker),People.status(main.model,worker)," / ".join(worker.skills.map(func(k): return Model.TYPES[int(k)])),Wellbeing.badge(main.model,worker)]))
+	main.people_roster.select(clampi(previous,0,main.model.s.workers.size()-1))
+	var has_weekly_roster: bool=main.model.s.workers.any(func(worker): return worker.has("weekly_availability"))
+	var payroll_basis: String=L.t("rostered hours, excluding unpaid breaks") if has_weekly_roster else L.t("all time is paid")
+	main.people_text.text=L.f("%s / hour at current staffing · %s\n\n",[L.money(int(People.hourly_wages(main.model))),payroll_basis])+L.dynamic("\n\n".join(People.observations(main.model)))
+	update_practice_action(main.people_roster.selected)
+
+
+func update_practice_action(index: int) -> void:
+	if index<0 or index>=main.model.s.workers.size(): return
+	var worker: Dictionary=main.model.s.workers[index]
+	main.practice_button.text=L.t("Sign off supervised practice…" if Practice.ready(worker) else "Start supervised practice")
+	if Practice.is_active(worker): main.practice_button.text=Practice.summary(main.model,index)
+	var available: bool=Practice.available(main.model,worker)
+	if Practice.ready(worker) and not available:
+		main.practice_button.text=L.t("Sign-off pending · learner unavailable")
+	main.practice_button.disabled=main.model.shift_ended() or Practice.is_active(worker) or not available or main.model.workplace_stages().all(func(kind): return kind in worker.skills)
+	var cross_train: Button=main.people_panel.find_child("CrossTrain",true,false)
+	cross_train.disabled=main.model.shift_ended() or Practice.ready(worker) or not available or main.model.workplace_stages().all(func(kind): return kind in worker.skills)
+	if main.people_panel.visible and main.session_panels!=null: main.session_panels.focus_panel(main.people_panel,false)
+
+
+## Sweep (PX-045): before choosing, the three ways to close a skill gap side by side. Each branch runs on
+## a copy of the live shift for TRAINING_COMPARE_MINUTES: the cost, the minutes the learner (and a
+## mentor) are away from production, deliveries and on-time orders, and whether the skill is gained.
+## hud_panels.gd:training_comparison
+const TRAINING_COMPARE_MINUTES=60
+
+func training_comparison(index: int) -> Array:
+	var rows: Array=[]
+	if index<0 or index>=main.model.s.workers.size(): return rows
+	for option in ["train","practice","defer"]:
+		var sample=main.model.copy_model()
+		var cash: float=float(sample.s.cash)
+		var completed: int=int(sample.s.completed)
+		var on_time: int=sample.on_time()
+		var skills: int=sample.s.workers[index].skills.size()
+		var message: String=""
+		match option:
+			"train": message=sample.train(index)
+			"practice": message=sample.mentor_worker(index)
+			"defer": message="No training this shift."
+		var training_cost: int=int(cash-float(sample.s.cash))
+		var away: int=0
+		var mentor_away: int=0
+		for minute in TRAINING_COMPARE_MINUTES:
+			if sample.shift_ended(): break
+			var learner: Dictionary=sample.s.workers[index]
+			if learner.task in ["Training"]: away+=1
+			for worker in sample.s.workers:
+				if worker.task=="Mentoring": mentor_away+=1
+			sample.tick()
+		rows.append({"option":option,"message":message,"cost":training_cost,"cash_change":int(float(sample.s.cash)-cash),"away":away,"mentor_away":mentor_away,
+			"completed":int(sample.s.completed)-completed,"on_time":sample.on_time()-on_time,
+			"gained":sample.s.workers[index].skills.size()>skills,"ready":Practice.ready(sample.s.workers[index])})
+	return rows
+
+func open_training_comparison(index: int) -> void:
+	if index<0 or index>=main.model.s.workers.size(): return
+	var worker: Dictionary=main.model.s.workers[index]
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("TRAINING OPTIONS")
+	var names: Dictionary={"train":L.f("Paid training (%s, 30m)",L.money(300)),"practice":L.t("Supervised practice with a mentor"),"defer":L.t("Defer to a later shift")}
+	var lines: Array=[L.f("TRAINING OPTIONS · %s · the next %dm on a copy of this shift",[worker.name,TRAINING_COMPARE_MINUTES])]
+	var forecast: Dictionary=main.model.compare_development(index)
+	lines.append(L.t("Planning estimates (qualification requires any stated sign-off):"))
+	for line in load("res://game/sim/development_choice.gd").lines(forecast): lines.append(L.dynamic(line))
+	for row in training_comparison(index):
+		lines.append("")
+		lines.append(names[row.option])
+		lines.append("  "+L.dynamic(row.message))
+		lines.append("  "+L.f("Net cash change over trial: %s",L.signed_money(int(row.cash_change))))
+		var outcome: String=L.t("skill gained") if row.gained else (L.t("ready for sign-off") if row.ready else L.t("no new skill yet"))
+		lines.append("  "+L.f("Cost %s · learner away %dm · mentor away %dm · %d delivered · %d on time · %s",[L.signed_money(-int(row.cost)),int(row.away),int(row.mentor_away),int(row.completed),int(row.on_time),outcome]))
+	main.report_dialogs.report_link(L.t("Back to crew"),func():
+		main.report_panel.hide()
+		open_people(index))
+	main.report_text.text="\n".join(lines)
+	main.report_dialogs.open_detail_report()
+
+func manage_practice(index: int) -> void:
+	if index<0 or index>=main.model.s.workers.size(): return
+	if not Practice.ready(main.model.s.workers[index]):
+		main.set_status(main.model.mentor_worker(index))
+		main.refresh()
+		return
+	var candidates: Array[int]=Practice.eligible_signers(main.model,index)
+	if candidates.is_empty():
+		main.set_status("Wait until a qualified reviewer is available.")
+		return
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Sign off supervised practice"
+	dialog.ok_button_text="Sign off"
+	var opener=main.get_viewport().gui_get_focus_owner()
+	var close=func():
+		dialog.hide()
+		dialog.queue_free()
+		if is_instance_valid(opener) and opener.is_visible_in_tree(): opener.call_deferred("grab_focus")
+	var picker=OptionButton.new()
+	for reviewer in candidates: picker.add_item(main.model.s.workers[reviewer].name,reviewer)
+	dialog.add_child(picker)
+	var dialog_theme=Theme.new()
+	dialog_theme.default_font_size=main.people_roster.get_theme_font_size("font_size")
+	dialog.theme=dialog_theme
+	picker.get_popup().theme=dialog_theme
+	dialog.confirmed.connect(func():
+		main.set_status(main.model.sign_off_worker(index,picker.get_selected_id()))
+		close.call()
+		main.refresh()
+	)
+	dialog.canceled.connect(close)
+	dialog.close_requested.connect(close)
+	main.add_child(dialog)
+	dialog.popup_centered(Vector2i(400,130))
+
+
+func talk_to_worker(index: int) -> void:
+	if index<0 or index>=main.model.s.workers.size(): return
+	if main.people_panel.visible: main.inspector_history.push(main,func(): return reopen_people_observations(index))
+	main.running=false
+	main.people_panel.hide()
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("CREW CLIPBOARD")
+	var worker: Dictionary=main.model.s.workers[index]
+	var evidence: Array=People.evidence_orders(main.model,worker)
+	main.report_text.text="%s · %s\n\n%s\n\n%s" % [worker.name,People.status(main.model,worker),worker.note,
+		"Open an affected order to review the evidence." if not evidence.is_empty() else "No open shortages, queues or rework to flag in my area."]
+	var from_worker=func(): talk_to_worker(index)
+	main.report_text.text+="\n\n"+People.development_summary(main.model,worker)+"\n\n"+CrewLook.summary(worker)
+	var wellbeing: String=Wellbeing.summary(main.model,worker)
+	if not wellbeing.is_empty(): main.report_text.text+="\n\n"+L.dynamic(wellbeing)
+	var notice: Dictionary=worker.get("wellbeing",{}).get("notice",{})
+	var request: Dictionary=worker.get("wellbeing",{}).get("request",{})
+	if not request.is_empty() and request.status=="pending" and not main.model.shift_ended():
+		main.report_dialogs.report_link(L.f("Approve time away (%dm–%dm, unpaid)",[int(request.start),int(request.end)]),func(): answer_request(index,true))
+		main.report_dialogs.report_link(L.t("Decline the request"),func(): answer_request(index,false))
+	if not notice.is_empty() and not notice.has("commitment") and not main.model.shift_ended():
+		main.report_dialogs.report_link(L.t("Agree a lighter load (rest now, finish below 50% fatigue)"),func(): retention_commitment(index,"rest"))
+		main.report_dialogs.report_link(L.t("Commit to their ambition this shift"),func(): retention_commitment(index,"ambition"))
+	var goals: Array=worker.get("development_goals",[])
+	var active: Dictionary=goals.back() if not goals.is_empty() else {}
+	if active.is_empty() or active.has("reviewed_at"):
+		if not main.model.shift_ended():
+			main.report_dialogs.report_link(L.t("Set a development goal"),func(): open_crew_development(index,false))
+	elif active.evidence.size()==People.DEVELOPMENT_TARGET:
+		main.report_dialogs.report_link(L.t("Record development follow-up"),func(): open_crew_development(index,true))
+	if not active.is_empty():
+		for record in active.evidence:
+			var order_id: int=record.order
+			main.report_dialogs.report_navigation_link("Evidence · Order %02d · %dm" % [order_id+1,record.minute],from_worker,func(): main.report_dialogs.inspect_order(order_id))
+	if not main.model.within_worker_calendar(worker) and worker.station>=0:
+		var station: int=worker.station
+		main.report_dialogs.report_navigation_link("Inspect interrupted assignment",from_worker,func(): focus_station(station))
+	for job in evidence:
+		var order: int=job.id
+		main.report_dialogs.report_navigation_link("#%02d %s · %s" % [order+1,job.name,"Rework" if job.get("reworked",false) else job.status],from_worker,func(): main.report_dialogs.inspect_order(order))
+	main.session_panels.open_report()
+	main.refresh()
+
+
+func answer_request(index: int, approve: bool) -> void:
+	var message: String=Wellbeing.respond_request(main.model,index,approve)
+	talk_to_worker(index)
+	main.report_text.text=L.dynamic(message)+"\n\n"+main.report_text.text
+
+
+func retention_commitment(index: int, commitment: String) -> void:
+	var message: String=Wellbeing.retention_talk(main.model,index,commitment)
+	talk_to_worker(index)
+	main.report_text.text=L.dynamic(message)+"\n\n"+main.report_text.text
+
+
+func open_crew_development(index: int, review: bool) -> void:
+	var dialog=ConfirmationDialog.new()
+	dialog.title=L.t("Development follow-up" if review else "Development goal")
+	dialog.ok_button_text=L.t("Record follow-up" if review else "Set goal")
+	dialog.cancel_button_text=L.t("Cancel")
+	dialog.dialog_hide_on_ok=false
+	main.add_child(dialog)
+	var opener=main.get_viewport().gui_get_focus_owner()
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var choice=OptionButton.new()
+	var note=LineEdit.new()
+	var hint=Label.new()
+	hint.custom_minimum_size.x=340
+	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if review:
+		note.max_length=160
+		note.placeholder_text=L.t("What should we practise or improve next?")
+		note.accessibility_name=L.t("Development follow-up note")
+	else:
+		for kind in main.model.s.workers[index].skills:
+			choice.add_item(L.f("Complete %d %s operations",[People.DEVELOPMENT_TARGET,L.t(Model.TYPES[kind])]),kind)
+	body.add_child(note)
+	body.add_child(choice)
+	note.visible=review
+	choice.visible=not review
+	body.add_child(hint)
+	var close=func():
+		dialog.hide()
+		dialog.queue_free()
+	var cancel=func():
+		close.call()
+		if is_instance_valid(opener) and opener.is_visible_in_tree():
+			opener.call_deferred("grab_focus")
+	dialog.canceled.connect(cancel)
+	dialog.close_requested.connect(cancel)
+	var current_model=main.model
+	dialog.confirmed.connect(func():
+		if current_model!=main.model:
+			cancel.call()
+			return
+		var worker: Dictionary=main.model.s.workers[index]
+		var previous_count: int=worker.get("development_goals",[]).size()
+		var message: String=People.review_development_goal(main.model,index,note.text) if review else People.start_development_goal(main.model,index,choice.get_selected_id())
+		var goals: Array=worker.get("development_goals",[])
+		var saved: bool=(not goals.is_empty() and goals.back().has("reviewed_at")) if review else goals.size()>previous_count
+		if not saved:
+			hint.text=L.dynamic(message)
+			return
+		close.call()
+		talk_to_worker(index)
+		main.set_status(L.dynamic(message))
+	)
+	dialog.popup_centered(Vector2i(375,140))
+	if review: note.grab_focus()
+	else: choice.grab_focus()
+
+
+func open_inventory() -> void:
+	main.localise_toolbar()
+	if not main.model.s.has("supply"):
+		main.set_status("Purchasing is available in new business campaigns.")
+		return
+	main.running=false
+	main.business_panel.hide()
+	main.report_panel.hide()
+	refresh_inventory()
+	var back: Button=main.inventory_panel.find_child("InventoryBack",true,false)
+	back.text=main.report_dialogs.back_caption() if main.inspector_history.has_entries(main) else "Back to business"
+	main.inventory_panel.show()
+
+
+func refresh_inventory() -> void:
+	var supply: Dictionary=main.model.s.supply
+	ItemInventoryUI.refresh_controls(main,main.warehouse_inventory_button.get_parent())
+	main.warehouse_inventory_button.visible=supply.has("warehouse")
+	var lines: Array[String]=[L.t("MATERIALS AND PURCHASING")]
+	for kind in Model.MATERIALS.size():
+		var orders: Array=supply.incoming.filter(func(delivery): return delivery.kind==kind)
+		var inbound: int=0
+		for delivery in orders: inbound+=delivery.units
+		var eta: String="" if orders.is_empty() else L.f(" · %s in %dm",[L.t(str(orders[0].get("supplier","Standard"))),orders[0].arrival-main.model.s.minute])
+		if supply.has("receiving") and not orders.is_empty() and orders[0].arrival<=main.model.s.minute: eta=L.t(" · waiting for dock")
+		var usable: int=main.model.usable_stock(kind)
+		var unavailable: String=""
+		if usable<supply.stock[kind]:
+			unavailable=L.f(" · %d not issuable",supply.stock[kind]-usable) if supply.has("warehouse") else L.f(" · %d held",supply.stock[kind]-usable)
+		lines.append(L.f("%s   %d available%s   •   %d incoming%s",[L.t(Model.MATERIALS[kind]),usable,unavailable,inbound,eta]))
+		main.material_buttons[kind].text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(int(main.model.material_quote(kind,main.supplier_picker.selected)))])
+	lines.append(L.f("%s spent on purchase orders",L.money(int(supply.spend))))
+	var spare_eta: int=maxi(0,supply.get("spare_due",0)-main.model.s.minute)
+	lines.append(L.f("Spare parts: %d on hand%s",[supply.get("spares",0),L.f(" · arriving in %dm",spare_eta) if spare_eta>0 else ""]))
+	var spare_button: Button=main.warehouse_inventory_button.get_parent().get_node_or_null("SparePartButton")
+	if spare_button!=null: spare_button.text=L.f("Order spare part · %s",L.money(Model.SPARE_COST))
+	main.inventory_text.text="\n".join(lines)
+
+
+func open_business() -> void:
+	main.localise_toolbar()
+	main.product_panel.hide()
+	main.running=false
+	main.report_panel.hide()
+	main.help_panel.hide()
+	main.business_panel.show()
+	main.refresh()
+
+
+func open_cash_outlook() -> void:
+	if not main.model.s.has("finance"): return
+	var back_to_business=func():
+		open_business()
+		return main.cash_outlook_button
+	main.inspector_history.push(main,back_to_business,main.cash_outlook_button)
+	OperationsUI.cash_report(main)
+
+
+func open_campaign_progress() -> void:
+	if not CampaignProgressUI.available(main.model): return
+	var back_to_business=func():
+		open_business()
+		return main.campaign_progress_button
+	main.inspector_history.push(main,back_to_business,main.campaign_progress_button)
+	CampaignProgressUI.show_board(main)
+
+
+func open_customer_bids() -> void:
+	if not main.model.campaign_bids_available():
+		main.set_status("Customer bids are available in campaign businesses.")
+		return
+	if main.model.s.business.has("booked_bid"):
+		main.set_status(str(main.model.s.business.booked_bid.name)+" is already booked for next shift.")
+		return
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Customer bids"
+	dialog.ok_button_text="Book commitment"
+	main.add_child(dialog)
+	var content=VBoxContainer.new()
+	dialog.add_child(content)
+	var picker=OptionButton.new()
+	for offer in Model.BID_CUSTOMERS: picker.add_item(offer.name)
+	content.add_child(picker)
+	var flexible=CheckButton.new()
+	flexible.text="Quote 25m more lead time for a 5% discount"
+	content.add_child(flexible)
+	var details=Label.new()
+	details.custom_minimum_size=Vector2(565,90)
+	details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(details)
+	var update=func(index: int):
+		details.text=L.dynamic(main.model.bid_summary(index,flexible.button_pressed))
+	picker.item_selected.connect(update)
+	flexible.toggled.connect(func(_enabled): update.call(picker.selected))
+	update.call(0)
+	dialog.confirmed.connect(func(): main.set_status(main.model.book_bid(picker.selected,flexible.button_pressed)); dialog.queue_free(); main.refresh())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+
+func choose_contract() -> void:
+	if not main.model.s.has("business"): return
+	var b: Dictionary=main.model.s.business
+	b.contract="Custom" if b.contract=="Repeat" else "Repeat"
+	main.refresh()
+
+
+func choose_lead() -> void:
+	if not main.model.s.has("business"): return
+	var b: Dictionary=main.model.s.business
+	b.lead=(b.lead+2)%(main.model.s.workers.size()+1)-1
+	if b.get("purchasing_backup",-1)==b.lead: b.erase("purchasing_backup")
+	main.refresh()
+
+
+func choose_purchasing_backup() -> void:
+	if not main.model.s.has("business") or main.model.s.business.lead<0:
+		main.set_status("Appoint a dispatch lead first.")
+		return
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Purchasing backup"
+	dialog.ok_button_text="Assign backup"
+	var picker=OptionButton.new()
+	picker.add_item("None",0)
+	for index in main.model.s.workers.size():
+		if index==main.model.s.business.lead or main.model.s.workers[index].has("departed"): continue
+		picker.add_item(main.model.s.workers[index].name,index+1)
+	var selected: int=picker.get_item_index(main.model.s.business.get("purchasing_backup",-1)+1)
+	picker.select(maxi(0,selected))
+	dialog.add_child(picker)
+	dialog.confirmed.connect(func():
+		main.set_status(main.model.set_purchasing_backup(picker.get_selected_id()-1))
+		main.refresh()
+		dialog.queue_free()
+	)
+	Dialogs.present(main,dialog,Vector2i(420,110))
+
+
+func toggle_selected_stop_work() -> void:
+	if main.selected_station<0 or main.selected_station>=main.model.s.stations.size():
+		main.set_status("Select a machine on the floor first.")
+		return
+	var held: bool=main.model.s.stations[main.selected_station].get("stop_work",false)
+	main.set_status(main.model.set_station_stop_work(main.selected_station,not held))
+	main.refresh()
+
+
+func alert_badge(button: Button) -> Label:
+	return button.get_node_or_null("AlertBadge")
+
+
+func set_alert_badge(button: Button, count: int) -> void:
+	var badge: Label=alert_badge(button)
+	if badge==null:
+		badge=Label.new()
+		badge.name="AlertBadge"
+		badge.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		badge.auto_translate_mode=Node.AUTO_TRANSLATE_MODE_DISABLED
+		badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		badge.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		var style=StyleBoxFlat.new()
+		style.bg_color=UiTheme.TANGERINE
+		style.border_color=UiTheme.INK
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(9)
+		style.content_margin_left=6
+		style.content_margin_right=6
+		style.content_margin_top=0
+		style.content_margin_bottom=0
+		badge.add_theme_stylebox_override("normal",style)
+		badge.add_theme_color_override("font_color",UiTheme.INK)
+		badge.add_theme_font_override("font",UiTheme.strong_font())
+		button.add_child(badge)
+		button.resized.connect(place_alert_badge.bind(button))
+	badge.text="!%d" % count
+	badge.visible=count>0
+	place_alert_badge(button)
+
+
+func place_alert_badge(button: Button) -> void:
+	var badge: Label=alert_badge(button)
+	if badge==null: return
+	for state in ATTENTION_STYLES: button.remove_theme_stylebox_override(state)
+	if not badge.visible: return
+	badge.add_theme_font_size_override("font_size",maxi(10,button.get_theme_font_size("font_size")-2))
+	badge.reset_size()
+	var needed: Vector2=badge.get_combined_minimum_size()
+	badge.size=needed
+	badge.position=Vector2(button.size.x-needed.x-BADGE_INSET,(button.size.y-needed.y)*0.5)
+	for state in ATTENTION_STYLES:
+		var face: StyleBox=button.get_theme_stylebox(state)
+		if face==null: continue
+		var reserved: StyleBox=face.duplicate()
+		reserved.content_margin_right=maxf(face.get_margin(SIDE_RIGHT),needed.x+BADGE_INSET*2)
+		button.add_theme_stylebox_override(state,reserved)
+
+
+func place_alert_badges() -> void:
+	for button in [main.orders_toggle,main.station_toggle,main.crew_toggle,main.shipping_button,main.safety_button]:
+		if button!=null: place_alert_badge(button)
+
+
+func first_crew_issue() -> int:
+	for index in main.model.s.workers.size():
+		if main.model.worker_incident_active(main.model.s.workers[index]): return index
+	return -1
+
+
+func order_issue(job: Dictionary) -> String:
+	if job.status in ["Delivered","Scheduled","Component ready","Consumed"]: return ""
+	if job.due<main.model.s.minute: return "Overdue"
+	if job.get("reworked",false): return "Rework"
+	if job.status=="Blocked output": return "Output blocked"
+	if not main.model.held_material_lots(job).is_empty(): return "Material held"
+	if job.status=="Backlog" and not main.model.material_ready(job): return "Materials"
+	return ""
+
+
+func machine_issue(index: int) -> String:
+	var station: Dictionary=main.model.s.stations[index]
+	if not main.model.active_safety_hold(station).is_empty(): return "Safety stop"
+	if station.get("broken",false) and station.get("service_left",0)==0: return "Repair needed"
+	if station.has("blocked_job"): return "Output blocked"
+	if station.get("stop_work",false): return "Stopped by lead"
+	if main.model.station_activity(index)=="Interrupted": return "Assignment interrupted"
+	if main.model.station_outage_active(station): return "Offline"
+	return ""
+
+
+func shipping_needs_attention(job: Dictionary) -> bool:
+	if job.status not in ["Ready to dispatch","In transit"]: return false
+	if job.due<main.model.s.minute: return true
+	if job.status=="In transit": return false
+	if not main.model.held_material_lots(job).is_empty(): return true
+	var ready: int=job.get("packing_ready_at",-1)
+	return ready>=0 and ready<=main.model.s.minute and Model.Shipping.staging_used(main.model)+job.package.slots>main.model.s.shipping.staging_slots
+
+
+func open_machine_overview() -> void:
+	if main.active_drawer=="machine" and not main.report_panel.visible:
+		main.open_floor_drawer("machine")
+		return
+	main.open_floor_report(show_machine_overview)
+
+
+func show_machine_overview() -> void:
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("MACHINE BOARD")
+	var machines: Array=range(main.model.s.stations.size())
+	machines.sort_custom(func(a,b):
+		var a_issue: bool=not machine_issue(a).is_empty()
+		var b_issue: bool=not machine_issue(b).is_empty()
+		return a_issue if a_issue!=b_issue else a<b
+	)
+	main.report_text.text="Select a machine to see its current work and available actions." if not machines.is_empty() else "No machines installed. Enter Build to place one."
+	for index in machines:
+		var issue: String=machine_issue(index)
+		var title: String=main.model.station_name(main.model.s.stations[index])
+		# PX-084: glyph, word and severity per row, so the board reads without colour.
+		main.report_dialogs.report_navigation_link(Status.machine_line(title,main.model.station_activity(index),issue,index==main.selected_station),show_machine_overview,func(): focus_station(index))
+	# PX-085: a motion-free list of every batch with its position, work state and urgency.
+	var rows: Array[Dictionary]=Status.motion_rows(main.model)
+	if not rows.is_empty():
+		main.report_text.text+="\n\n"+L.t("BATCHES · position, work state and urgency")+"\n"+"\n".join(rows.map(func(row): return row.text))
+	main.report_dialogs.open_detail_report()
+
+
+func focus_station(index: int) -> void:
+	if index<0 or index>=main.model.s.stations.size(): return
+	main.selected_station=index
+	main.floor_camera.centre_floor(main.model.cell_vec(main.model.s.stations[index].cell),Vector2(680,465))
+	main.report_panel.hide()
+	main.set_floor_drawer("machine",false)
+	main.refresh()
+	var actions=[main.station_safety_button,main.handover_button,main.station_service_button,main.station_order_button,main.station_queue_button]
+	for action in actions:
+		if main.inspector_history.focusable(action):
+			action.grab_focus.call_deferred()
+			break
+	if main.inspector_history.has_entries(main): main.set_status("Escape returns to the previous view.")
+
+
+func selected_batch() -> int:
+	if main.selected_station<0 or main.selected_station>=main.model.s.stations.size(): return -1
+	var station: Dictionary=main.model.s.stations[main.selected_station]
+	if station.has("blocked_job"): return station.blocked_job
+	return main.model.s.workers[station.busy].job if station.busy>=0 else -1
+
+
+func open_selected_queue() -> void:
+	if main.selected_station<0 or main.selected_station>=main.model.s.stations.size(): return
+	main.inspector_history.push(main,Callable(),main.station_queue_button)
+	inspect_queue(main.model.s.stations[main.selected_station].kind)
+
+
+func open_selected_batch() -> void:
+	var id=selected_batch()
+	if id<0: return
+	main.inspector_history.push(main,Callable(),main.station_order_button)
+	main.report_dialogs.inspect_order(id)
+
+
+func open_selected_safety() -> void:
+	if main.selected_station<0 or main.selected_station>=main.model.s.stations.size(): return
+	main.inspector_history.push(main,Callable(),main.station_safety_button)
+	main.report_dialogs.show_safety_incidents(main.selected_station)
+
+
+func open_station_maintenance() -> void:
+	if main.selected_station<0 or main.selected_station>=main.model.s.stations.size() or not main.model.s.has("supply"): return
+	main.inspector_history.push(main,Callable(),main.station_service_button)
+	OperationsUI.maintenance_report(main,main.selected_station)
+
+
+func refresh_station_details() -> void:
+	var has_station: bool=main.selected_station>=0 and main.selected_station<main.model.s.stations.size()
+	var in_drawer: bool=main.active_drawer=="machine"
+	for action in [main.station_queue_button,main.station_service_button,main.station_buffer_button,main.station_relocate_button,main.station_dismantle_button]:
+		action.disabled=not has_station
+	main.station_order_button.disabled=selected_batch()<0
+	main.station_investigate_button.disabled=not has_station
+	main.station_investigate_button.text=L.t("Investigate stoppage…") if has_station and not machine_issue(main.selected_station).is_empty() else L.t("Investigate machine…")
+	main.upgrade_button.disabled=true
+	main.station_safety_button.visible=false
+	main.handover_button.visible=false
+	if has_station:
+		var st=main.model.s.stations[main.selected_station]
+		var issue: String=machine_issue(main.selected_station)
+		var activity: String=main.model.station_activity(main.selected_station)
+		var safety_hold: Dictionary=main.model.active_safety_hold(st)
+		if st.has("max_workpiece"): main.inspector.tooltip_text="Workpiece limit · %d kg · %d cm" % [st.max_workpiece.kg,st.max_workpiece.cm]
+		else: main.inspector.tooltip_text=""
+		main.station_safety_button.visible=in_drawer and not safety_hold.is_empty()
+		main.handover_button.visible=in_drawer and safety_hold.is_empty() and st.busy>=0 and not main.model.within_worker_calendar(main.model.s.workers[st.busy])
+		main.station_service_button.disabled=not main.model.s.has("supply")
+		var service_start: int=st.get("planned_service",-1)
+		main.station_service_button.text="Maintenance · %dm" % service_start if service_start>=0 else "Maintenance…"
+		main.station_service_button.tooltip_text="Service and repair this machine or schedule a preventive service."
+		if service_start>=0 and service_start<=main.model.s.minute: main.station_service_button.text="Maintenance · waiting"
+		main.upgrade_button.text=main.model.equipment_upgrade_quote(main.selected_station)
+		var commissioning_left: int=st.get("fixture_ready",0)-main.model.s.minute
+		main.upgrade_button.disabled=main.model.shift_ended() or main.model.station_level(st)>=3 or not main.model.station_available(st) or main.model.s.cash<main.model.equipment_upgrade_cost(st)
+		main.upgrade_button.tooltip_text=L.f("%s %s",[main.tool_tip("Upgrade equipment"),L.t(main.upgrade_button.text)])
+		if not main.model.shift_ended() and main.model.station_level(st)<3 and main.model.s.cash<main.model.equipment_upgrade_cost(st):
+			main.upgrade_button.tooltip_text+=". More cash is needed before upgrading."
+		if commissioning_left>0: main.upgrade_button.text="Commissioning · %dm" % commissioning_left
+		var waiting: int=main.model.s.jobs.filter(func(job): return job.status=="Waiting" and job.stage==st.kind).size()
+		main.station_queue_button.text="Work queue · %d waiting" % waiting
+		var state_word: String=Status.state_text(issue if Status.STATES.has(issue) else activity)
+		if not issue.is_empty(): state_word+=" · "+Status.severity_text(Status.severity_for(issue))
+		main.inspector.text=L.f("%s\n%s · %d processing minutes",[main.model.station_name(st),state_word,st.worked])
+		# Sweep (PX-027): the floor glyph's own state word.
+		main.inspector.text+=" · "+L.f("Floor state: %s",L.t(main.floor_painter.MACHINE_STATES[main.floor_painter.machine_state(main.selected_station)]))
+		if not safety_hold.is_empty(): main.inspector.text+="\n"+safety_hold.hazard
+		if main.model.s.has("supply"):
+			if st.get("service_left",0)>0:
+				main.inspector.text+="\n%s · %dm left" % ["Repair" if st.get("broken",false) else "Maintenance",st.service_left]
+			elif st.get("broken",false):
+				main.inspector.text+="\nRequires a spare part"
+			else:
+				main.inspector.text+="\nWear %dm · slows at %dm" % [st.get("wear",0),Model.SERVICE_INTERVAL]
+		# Build 14B (PX-064): the measured cause, and whether this machine is the constraint.
+		var cause: Array[String]=main.inventory_surface.inspector_lines(main.selected_station)
+		if not cause.is_empty():
+			main.inspector.text+="\n"+cause[0]
+			main.inspector.tooltip_text=(main.inspector.tooltip_text+"\n" if not main.inspector.tooltip_text.is_empty() else "")+"\n".join(cause.slice(1))
+	else: main.inspector.text="Select a machine on the floor.\nIts front tile is the service point."
+	refresh_production_button(has_station)
+
+
+## Build 13B: the drawer's Production routing button carries the selected machine's routing summary
+## (HF-03) and lists each operation it can or cannot run in its tooltip.
+## hud_panels.gd:refresh_production_button
+func refresh_production_button(has_station: bool) -> void:
+	if main.production_button==null: return
+	var lines: Array[String]=main.production_surface.inspector_lines(main.selected_station) if has_station else ([] as Array[String])
+	main.production_button.text=lines[0]+"…" if not lines.is_empty() else L.t("Production routing…")
+	main.production_button.tooltip_text="\n".join(lines.slice(1)) if lines.size()>1 else main.tool_tip("Production routing…")
+
+
+func open_shift_priorities() -> void:
+	main.running=false
+	main.report_panel.hide()
+	main.help_panel.hide()
+	main.business_panel.hide()
+	main.inventory_panel.hide()
+	main.people_panel.hide()
+	main.experiment_panel.hide()
+	main.product_panel.hide()
+	var dialog=AcceptDialog.new()
+	dialog.title="Shift priorities"
+	main.add_child(dialog)
+	var content=VBoxContainer.new()
+	dialog.add_child(content)
+	var summary=Label.new()
+	summary.text="%d on time   ·   %d late   ·   %d open\nSelect an order to see the cause and its production history." % [main.model.on_time(),main.model.s.late,main.model.open_orders()]
+	content.add_child(summary)
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(680,340)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+	var rows=VBoxContainer.new()
+	rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	for item in shift_priorities():
+		var row=Button.new()
+		row.text="%s   #%02d %s" % [item.flag,item.id+1,item.name]
+		row.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		row.tooltip_text=item.reason
+		var id: int=item.id
+		row.pressed.connect(func():
+			main.inspector_history.push(main,open_shift_priorities)
+			dialog.queue_free()
+			main.report_dialogs.inspect_order(id)
+		)
+		rows.add_child(row)
+	if rows.get_child_count()==0:
+		var empty=Label.new()
+		empty.text="No overdue orders, shortages, queues, or rework to review."
+		rows.add_child(empty)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+	main.refresh()
+
+
+func shift_priorities() -> Array[Dictionary]:
+	var items: Array[Dictionary]=[]
+	for job in main.model.s.jobs:
+		var flag: String=order_issue(job)
+		if flag.is_empty() and job.status=="Waiting": flag="Queued"
+		if not flag.is_empty():
+			items.append({"id":job.id,"name":job.name,"due":job.due,"flag":flag,"reason":main.model.reason(job)})
+	items.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
+	return items
+
+
+func open_station_buffer() -> void:
+	if main.selected_station<0 or main.selected_station>=main.model.s.stations.size():
+		main.set_status("Select a machine first.")
+		return
+	main.running=false
+	var index=main.selected_station
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Station output and shared tooling"
+	dialog.ok_button_text="Apply"
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var info=Label.new()
+	info.text=main.model.station_buffer_summary(index)+"\n0 keeps unrestricted output. A full buffer stops the machine."
+	body.add_child(info)
+	var capacity=SpinBox.new()
+	capacity.max_value=8
+	capacity.value=main.model.s.stations[index].get("output_buffer",0)
+	body.add_child(capacity)
+	var tool=SpinBox.new()
+	tool.prefix="Tool pool: "
+	tool.max_value=8
+	tool.value=main.model.s.stations[index].get("tool_pool",0)
+	tool.tooltip_text="Machines with the same nonzero pool share one tool. Zero uses dedicated tooling."
+	body.add_child(tool)
+	dialog.confirmed.connect(func():
+		var buffer_message: String=main.model.set_station_output_buffer(index,int(capacity.value))
+		var tool_message: String=main.model.set_station_tool_pool(index,int(tool.value))
+		main.set_status(buffer_message+" · "+tool_message)
+		main.refresh()
+		dialog.queue_free()
+	)
+	Dialogs.present(main,dialog,Vector2i(480,160))
+
+
+func open_release_rule() -> void:
+	main.running=false
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Release to production"
+	dialog.dialog_text=main.model.constraint_release_summary()
+	dialog.ok_button_text="Switch release rule"
+	dialog.confirmed.connect(func():
+		main.set_status(main.model.toggle_constraint_release())
+		main.refresh()
+		dialog.queue_free()
+	)
+	Dialogs.present(main,dialog,Vector2i(470,160))
+
+
+func show_clearance() -> void:
+	main.report_dialogs.clear_report_links()
+	main.running=false
+	main.report_text.text="Factory clearance\n\n"+main.model.clearance_summary()
+	for index in main.model.s.get("links",[]).size():
+		var link: Dictionary=main.model.s.links[index]
+		main.report_text.text+="\n\n%s → %s\n%s" % [str(link.from),str(link.to),main.model.link_diagnostic(index)]
+	main.report_scroll.scroll_vertical=0
+	main.report_panel.show()
+	main.refresh()
+
+
+func inspect_queue(kind: int) -> void:
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("WORK QUEUE")
+	main.report_text.text="%s queue" % Model.TYPES[kind]
+	for job in main.model.s.jobs:
+		if job.status=="Waiting" and job.stage==kind:
+			var id: int=job.id
+			main.report_dialogs.report_navigation_link("#%02d %s · %dm waiting" % [id+1,job.name,job.wait],func(): inspect_queue(kind),func(): main.report_dialogs.inspect_order(id,kind))
+			main.report_links.get_child(-1).tooltip_text=main.model.reason(job)
+	if main.report_links.get_child_count()==0: main.report_text.text+="\nNo orders waiting."
+	main.report_dialogs.open_detail_report()

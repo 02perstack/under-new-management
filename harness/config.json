@@ -1,0 +1,750 @@
+{
+  "schema": 1,
+  "godot_version": "4.7.2",
+  "timeout_seconds": 120,
+  "jobs": null,
+  "serial_suites": {
+    "performance_tests.gd": "Measures wall-clock tick, draw, save and load budgets; run without competing game suites to avoid benchmark contamination.",
+    "campaign_end_to_end_tests.gd": "Build 19 parallel runs repeatedly exceeded the 120-second campaign limit; isolate the complete campaign matrix while preserving its workload and timeout."
+  },
+  "suite_timeouts": {
+    "controller_tests.gd": 30,
+    "economy_balance_tests.gd": 300,
+    "proof_crowded_build_tests.gd": 240,
+    "proof_save_tests.gd": 240
+  },
+  "godot_suites": [
+    "aisle_rule_ui_tests.gd",
+    "art_vocabulary_tests.gd",
+    "audio_event_tests.gd",
+    "bid_money_tests.gd",
+    "business_calendar_ui_tests.gd",
+    "calendar_acceptance_tests.gd",
+    "calendar_integration_tests.gd",
+    "calendar_tests.gd",
+    "callout_text_tests.gd",
+    "campaign_cash_ui_tests.gd",
+    "campaign_chapters_tests.gd",
+    "campaign_end_to_end_tests.gd",
+    "campaign_map_tests.gd",
+    "campaign_tests.gd",
+    "caption_soundscape_tests.gd",
+    "case_pairs_tests.gd",
+    "casual_progress_tests.gd",
+    "catalogue_access_tests.gd",
+    "catalogue_money_tests.gd",
+    "commercial_tests.gd",
+    "configured_experiment_tests.gd",
+    "constraint_release_tests.gd",
+    "content_pack_tests.gd",
+    "controller_tests.gd",
+    "core_build10_tests.gd",
+    "crew_access_tests.gd",
+    "crew_development_tests.gd",
+    "crew_wellbeing_tests.gd",
+    "delegation_tests.gd",
+    "demand_tests.gd",
+    "dispatch_route_tests.gd",
+    "dock_truck_art_tests.gd",
+    "document_exchange_tests.gd",
+    "economy_balance_tests.gd",
+    "equipment_audio_tests.gd",
+    "equipment_dispatch_tests.gd",
+    "experiment_evidence_tests.gd",
+    "extension_ui_tests.gd",
+    "fabrication_tests.gd",
+    "finance_surface_tests.gd",
+    "finance_tests.gd",
+    "floor_art_tests.gd",
+    "floor_sprite_tests.gd",
+    "flow_metrics_tests.gd",
+    "freight_acceptance_tests.gd",
+    "freight_surface_tests.gd",
+    "ghost_comparison_ui_tests.gd",
+    "ghost_evidence_tests.gd",
+    "ghost_variants_tests.gd",
+    "guided_shift_tests.gd",
+    "handling_tests.gd",
+    "hud_review_tests.gd",
+    "industry_campaign_tests.gd",
+    "industry_tests.gd",
+    "inspector_history_tests.gd",
+    "inventory_screen_tests.gd",
+    "inventory_surface_tests.gd",
+    "investigation_path_tests.gd",
+    "item_inventory_tests.gd",
+    "keyboard_journey_tests.gd",
+    "layout_tests.gd",
+    "leadership_cases_tests.gd",
+    "ledger_replay_tests.gd",
+    "localization_coverage_tests.gd",
+    "localization_money_tests.gd",
+    "localization_tests.gd",
+    "logic_regression_tests.gd",
+    "maintenance_tests.gd",
+    "material_lot_tests.gd",
+    "measured_planner_tests.gd",
+    "measured_terrain_tests.gd",
+    "new_stage_content_tests.gd",
+    "operations_effects_tests.gd",
+    "owner_observation_tests.gd",
+    "packaging_tests.gd",
+    "partial_blueprint_tests.gd",
+    "partial_blueprint_ui_tests.gd",
+    "people_surface_tests.gd",
+    "people_tests.gd",
+    "performance_tests.gd",
+    "physical_belt_tests.gd",
+    "physical_freight_tests.gd",
+    "planner_catalogue_tests.gd",
+    "planner_preview_tests.gd",
+    "planner_terrain_ui_tests.gd",
+    "polish_ui_tests.gd",
+    "portable_save_tests.gd",
+    "product_tests.gd",
+    "production_parts_tests.gd",
+    "production_surface_tests.gd",
+    "proof_art_capture_tests.gd",
+    "proof_campaign_tests.gd",
+    "proof_crowded_build_tests.gd",
+    "proof_ghost_tests.gd",
+    "proof_logistics_tests.gd",
+    "proof_people_tests.gd",
+    "proof_planner_tests.gd",
+    "proof_save_tests.gd",
+    "quality_gates_tests.gd",
+    "quality_tests.gd",
+    "quote_actual_tests.gd",
+    "receiving_tests.gd",
+    "reference_catalogue_tests.gd",
+    "reference_factory_tests.gd",
+    "regional_network_tests.gd",
+    "regional_relay_tests.gd",
+    "returns_tests.gd",
+    "revised_eta_tests.gd",
+    "room_abilities_tests.gd",
+    "route_model_tests.gd",
+    "rush_assessment_tests.gd",
+    "save_format_tests.gd",
+    "save_integrity_tests.gd",
+    "save_recovery_tests.gd",
+    "scenario_basics_editor_tests.gd",
+    "scenario_layout_tests.gd",
+    "scenario_parts_editor_tests.gd",
+    "scenario_preflight_tests.gd",
+    "scenario_receiving_editor_tests.gd",
+    "scenario_roster_editor_tests.gd",
+    "scenario_tests.gd",
+    "scenario_timeline_tests.gd",
+    "scheduling_tests.gd",
+    "scope_proof_tests.gd",
+    "seeded_challenge_tests.gd",
+    "session_panels_tests.gd",
+    "shared_tool_tests.gd",
+    "shell_navigation_tests.gd",
+    "shift_plan_tests.gd",
+    "site_editor_tests.gd",
+    "site_operations_editor_tests.gd",
+    "site_placement_tests.gd",
+    "speed_tests.gd",
+    "station_buffer_tests.gd",
+    "strategy_policy_tests.gd",
+    "supervised_practice_tests.gd",
+    "training_tests.gd",
+    "ui_restyle_tests.gd",
+    "ui_tests.gd",
+    "ux_faults_tests.gd",
+    "vehicles_tests.gd",
+    "warehouse_tests.gd",
+    "workplace_catalogue_tests.gd",
+    "workshop_guide_tests.gd",
+    "workshop_template_tests.gd",
+    "yard_contention_tests.gd"
+  ],
+  "completion": {
+    "aisle_rule_ui_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "art_vocabulary_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "audio_event_tests.gd": {
+      "pattern": "PASS: audio events",
+      "count": 1
+    },
+    "bid_money_tests.gd": {
+      "pattern": "PASS: bid floor caps",
+      "count": 1
+    },
+    "business_calendar_ui_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "calendar_acceptance_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 2
+    },
+    "calendar_integration_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "calendar_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "callout_text_tests.gd": {
+      "pattern": "PASS: callout text",
+      "count": 1
+    },
+    "campaign_cash_ui_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "campaign_chapters_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "campaign_end_to_end_tests.gd": {
+      "pattern": "finale saved, restored, reported and continued",
+      "count": 9
+    },
+    "campaign_map_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "campaign_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "caption_soundscape_tests.gd": {
+      "pattern": "PASS: caption and soundscape \\d+ checks: ACC-238 .*ACC-239 ",
+      "count": 1
+    },
+    "case_pairs_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "casual_progress_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "catalogue_access_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "catalogue_money_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "commercial_tests.gd": {
+      "pattern": "Commercial terms: 0 failures\\.",
+      "count": 1
+    },
+    "configured_experiment_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "constraint_release_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "content_pack_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "controller_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "core_build10_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "crew_access_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "crew_development_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "crew_wellbeing_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "delegation_tests.gd": {
+      "pattern": "PASS: delegation \\d+ checks: ACC-250 .*ACC-251 ",
+      "count": 1
+    },
+    "demand_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "dispatch_route_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "dock_truck_art_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "document_exchange_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "economy_balance_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "equipment_audio_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "equipment_dispatch_tests.gd": {
+      "pattern": "PASS:\\ equipment\\ bindings,\\ dispatch\\ downtime,\\ actual\\ movement,\\ persisted\\ operating\\ costs\\ and\\ UI\\ controls\\.",
+      "count": 1
+    },
+    "experiment_evidence_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "extension_ui_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "fabrication_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "finance_surface_tests.gd": {
+      "pattern": "PASS: finance surface \\d+ checks: ACC-261 .*ACC-262 .*ACC-263 .*ACC-264 .*ACC-265 .*ACC-266 .*ACC-267 ",
+      "count": 1
+    },
+    "finance_tests.gd": {
+      "pattern": "Finance and fulfilment: 0 failures\\.",
+      "count": 1
+    },
+    "floor_art_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "floor_sprite_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "flow_metrics_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "freight_acceptance_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "freight_surface_tests.gd": {
+      "pattern": "PASS: freight surface \\d+ checks: ACC-230 .*ACC-231 .*ACC-232 .*ACC-233 ",
+      "count": 1
+    },
+    "ghost_comparison_ui_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "ghost_evidence_tests.gd": {
+      "pattern": "PASS: ghost evidence \\d+ checks: ACC-237 .*ACC-234 .*ACC-235 .*ACC-236 ",
+      "count": 1
+    },
+    "ghost_variants_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "guided_shift_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "handling_tests.gd": {
+      "pattern": "PASS: handling \\d+ checks: ACC-256 .*ACC-257 .*ACC-258 ",
+      "count": 1
+    },
+    "hud_review_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "industry_campaign_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "industry_tests.gd": {
+      "pattern": "(?:packaging-changeover|plastics-tooling|assurance-release):",
+      "count": 3
+    },
+    "inspector_history_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "inventory_screen_tests.gd": {
+      "pattern": "PASS: inventory screens",
+      "count": 1
+    },
+    "inventory_surface_tests.gd": {
+      "pattern": "PASS: inventory surface",
+      "count": 1
+    },
+    "investigation_path_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "item_inventory_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "keyboard_journey_tests.gd": {
+      "pattern": "PASS: keyboard journey \\d+ checks: ACC-268 .*ACC-269 ",
+      "count": 1
+    },
+    "layout_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "leadership_cases_tests.gd": {
+      "pattern": "PASS: leadership cases \\d+ checks: ACC-290 ",
+      "count": 1
+    },
+    "ledger_replay_tests.gd": {
+      "pattern": "Ledger replay and migrations: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "localization_coverage_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "localization_money_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "localization_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "logic_regression_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "maintenance_tests.gd": {
+      "pattern": "PASS: maintenance \\d+ checks: ACC-277 .*ACC-278 ",
+      "count": 1
+    },
+    "material_lot_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "measured_planner_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "measured_terrain_tests.gd": {
+      "pattern": "PASS:\\ measured\\ terrain\\ persists,\\ validates\\ and\\ constrains\\ live\\ vehicle\\ routes\\.",
+      "count": 1
+    },
+    "new_stage_content_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "operations_effects_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "owner_observation_tests.gd": {
+      "pattern": "PASS:\\ owner\\ observation\\ journey",
+      "count": 1
+    },
+    "packaging_tests.gd": {
+      "pattern": "PASS: packaging profiles, packing stations, label holds, staging, consolidation and vehicle fit\\.",
+      "count": 1
+    },
+    "partial_blueprint_tests.gd": {
+      "pattern": "PASS:\\ partial\\ blueprints\\ preserve\\ rotated\\ topology,\\ costs,\\ persistence\\ and\\ atomic\\ undo\\.",
+      "count": 1
+    },
+    "partial_blueprint_ui_tests.gd": {
+      "pattern": "PASS:\\ partial\\ blueprint\\ UI\\ selects,",
+      "count": 1
+    },
+    "people_surface_tests.gd": {
+      "pattern": "PASS: people surface \\d+ checks: ACC-280 .*ACC-281 .*ACC-282 .*ACC-284 .*ACC-285 .*ACC-283 .*ACC-287 .*ACC-286 .*ACC-289 ",
+      "count": 1
+    },
+    "people_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "performance_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "physical_belt_tests.gd": {
+      "pattern": "Physical belts: 0 failures\\.",
+      "count": 1
+    },
+    "physical_freight_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "planner_catalogue_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "planner_preview_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "planner_terrain_ui_tests.gd": {
+      "pattern": "PASS:\\ terrain\\ UI\\ authors,\\ rejects,\\ edits,\\ saves\\ and\\ reopens",
+      "count": 1
+    },
+    "polish_ui_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "portable_save_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "product_tests.gd": {
+      "pattern": "Product configuration: 0 failures\\.",
+      "count": 1
+    },
+    "production_parts_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "production_surface_tests.gd": {
+      "pattern": "PASS: production surface",
+      "count": 1
+    },
+    "proof_art_capture_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "proof_campaign_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "proof_crowded_build_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "proof_ghost_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "proof_logistics_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "proof_people_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "proof_planner_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "proof_save_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "quality_gates_tests.gd": {
+      "pattern": "PASS: quality gates \\d+ checks: ACC-275 .*ACC-276 ",
+      "count": 1
+    },
+    "quality_tests.gd": {
+      "pattern": "Quality containment: 0 failures\\.",
+      "count": 1
+    },
+    "quote_actual_tests.gd": {
+      "pattern": "Quote and actual: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "receiving_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "reference_catalogue_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "reference_factory_tests.gd": {
+      "pattern": "cash collected",
+      "count": 4
+    },
+    "regional_network_tests.gd": {
+      "pattern": "Regional network:.*0 failures\\.",
+      "count": 1
+    },
+    "regional_relay_tests.gd": {
+      "pattern": "Regional Supply Relay, wait_for_shortfall=",
+      "count": 2
+    },
+    "returns_tests.gd": {
+      "pattern": "PASS: missed carrier slot options, separate fulfilment events, proof of delivery, OTIF, payments and returns\\.",
+      "count": 1
+    },
+    "revised_eta_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "room_abilities_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "route_model_tests.gd": {
+      "pattern": "PASS: item revisions, routes, capabilities",
+      "count": 1
+    },
+    "rush_assessment_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "save_format_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "save_integrity_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "save_recovery_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "scenario_basics_editor_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "scenario_layout_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "scenario_parts_editor_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "scenario_preflight_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "scenario_receiving_editor_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "scenario_roster_editor_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "scenario_tests.gd": {
+      "pattern": "Workplace scenarios: 0 failures\\.",
+      "count": 1
+    },
+    "scenario_timeline_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "scheduling_tests.gd": {
+      "pattern": "PASS: release, dispatch and assignment rules",
+      "count": 1
+    },
+    "scope_proof_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "seeded_challenge_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "session_panels_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "shared_tool_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "shell_navigation_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "shift_plan_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "site_editor_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "site_operations_editor_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "site_placement_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "speed_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "station_buffer_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "strategy_policy_tests.gd": {
+      "pattern": "PASS: strategy policies \\d+ checks: ACC-291 ",
+      "count": 1
+    },
+    "supervised_practice_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "training_tests.gd": {
+      "pattern": "complete; \\d+ on time",
+      "count": 7
+    },
+    "ui_restyle_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "ui_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "ux_faults_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "vehicles_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "warehouse_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "workplace_catalogue_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "workshop_guide_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "workshop_template_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "yard_contention_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    }
+  }
+}

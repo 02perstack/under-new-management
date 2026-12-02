@@ -1,0 +1,232 @@
+extends RefCounted
+## Building and room walls for the isometric floor, with three display modes and a camera that turns
+## in 90° steps. Up: every wall stands. Cutaway (default): walls whose outside faces the camera drop
+## to knee-high stubs with a visible top edge; back walls keep windows and signage. Down: every wall
+## becomes a floor outline. In Up and Cutaway, full walls between the camera and the selected person
+## drop automatically. All geometry is in cell space; view space is cell space turned by `turn`.
+
+const UP=0
+const CUTAWAY=1
+const DOWN=2
+const L=preload("res://game/ui/localization.gd")
+const MODE_NAMES=["Up","Cutaway","Down"]
+const MODE_HELP=[
+	"Walls up: every wall stands at full height with doors, windows and signage.",
+	"Cutaway: walls facing you drop to knee height so rooms stay readable. Back walls stay up.",
+	"Walls down: every wall becomes a floor outline for planning and measuring."
+]
+const FULL_HEIGHT=47.0
+const STUB_HEIGHT=11.0
+## Depth (view x+y) within which a wall in front of a person hides them.
+const OCCLUDE_DEPTH=4.5
+
+const WALL_FACE=Color("e2b98a")
+const WALL_SIDE=Color("cf9f6c")
+const ROOM_FACE=Color("f1dcbc")
+const ROOM_SIDE=Color("dfc297")
+const CAP=Color("fff4e2")
+const INK=UiTheme.INK
+const GLASS=Color("9fcfd0")
+const SIGN=UiTheme.CREAM
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
+const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
+
+var mode: int=CUTAWAY
+var turn: int=0
+var width: int=1
+var height: int=1
+
+
+func set_site(columns: int, rows: int) -> void:
+	width=maxi(1,columns)
+	height=maxi(1,rows)
+
+
+func cycle() -> int:
+	mode=(mode+1)%MODE_NAMES.size()
+	return mode
+
+
+func set_mode(value: int) -> void:
+	mode=clampi(value,0,MODE_NAMES.size()-1)
+
+
+
+## Turns the camera by `step` quarter turns (positive is clockwise on screen).
+func rotate_view(step: int) -> int:
+	turn=posmod(turn+step,4)
+	return turn
+
+
+func view_size() -> Vector2i:
+	return Vector2i(width,height) if turn%2==0 else Vector2i(height,width)
+
+
+func to_view(cell: Vector2) -> Vector2:
+	match turn:
+		1: return Vector2(height-1-cell.y,cell.x)
+		2: return Vector2(width-1-cell.x,height-1-cell.y)
+		3: return Vector2(cell.y,width-1-cell.x)
+	return cell
+
+
+func from_view(point: Vector2) -> Vector2:
+	match turn:
+		1: return Vector2(point.y,height-1-point.x)
+		2: return Vector2(width-1-point.x,height-1-point.y)
+		3: return Vector2(width-1-point.y,point.x)
+	return point
+
+
+func turn_vector(direction: Vector2) -> Vector2:
+	match turn:
+		1: return Vector2(-direction.y,direction.x)
+		2: return -direction
+		3: return Vector2(direction.y,-direction.x)
+	return direction
+
+
+## Converts a direction on screen (view space) back to cell space, e.g. for arrow keys.
+func cell_direction(view_direction: Vector2i) -> Vector2i:
+	var cell=Vector2(view_direction)
+	match turn:
+		1: cell=Vector2(view_direction.y,-view_direction.x)
+		2: cell=-Vector2(view_direction)
+		3: cell=Vector2(-view_direction.y,view_direction.x)
+	return Vector2i(roundi(cell.x),roundi(cell.y))
+
+
+func depth(cell: Vector2) -> float:
+	var view=to_view(cell)
+	return view.x+view.y
+
+
+## A wall faces the camera when its outside (normal) points toward the viewer, i.e. +x or +y in view.
+func faces_camera(segment: Dictionary) -> bool:
+	var normal=turn_vector(segment.normal)
+	return normal.x>0.5 or normal.y>0.5
+
+
+## True when the full-height wall would hide a person standing on `cell`.
+func occludes(segment: Dictionary, cell: Vector2) -> bool:
+	var a=to_view(segment.a)
+	var b=to_view(segment.b)
+	var target=to_view(cell)
+	if is_equal_approx(a.y,b.y):
+		var x=target.x-target.y+a.y
+		if x<minf(a.x,b.x)-0.7 or x>maxf(a.x,b.x)+0.7: return false
+		var ahead=2.0*(a.y-target.y)
+		return ahead>0.0 and ahead<=OCCLUDE_DEPTH
+	var y=target.y-target.x+a.x
+	if y<minf(a.y,b.y)-0.7 or y>maxf(a.y,b.y)+0.7: return false
+	var depth_ahead=2.0*(a.x-target.x)
+	return depth_ahead>0.0 and depth_ahead<=OCCLUDE_DEPTH
+
+
+func wall_height(segment: Dictionary, focus=null) -> float:
+	if mode==DOWN: return 0.0
+	if mode==CUTAWAY and faces_camera(segment): return STUB_HEIGHT
+	if focus is Vector2 and occludes(segment,focus): return STUB_HEIGHT
+	return FULL_HEIGHT
+
+
+## Building perimeter and room walls as merged, axis-aligned segments with outward normals.
+func segments(model) -> Array:
+	set_site(model.site_width(),model.site_height())
+	var openings: Dictionary={model.receiving_cell():true,model.dispatch_cell():true}
+	var building: Array=[]
+	for y in height:
+		for x in width:
+			var cell=Vector2i(x,y)
+			if not model.floor_has(cell) or openings.has(cell): continue
+			for direction in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
+				if not model.floor_has(cell+direction): building.append([cell,direction])
+	var result: Array=merge(building,"building","")
+	for room in model.s.get("site",{}).get("rooms",[]):
+		var edges: Array=[]
+		for edge in PlannerRooms.room_edges(model,room):
+			if not edge[2] and model.floor_has(edge[0]) and model.floor_has(edge[0]+edge[1]):
+				edges.append([edge[0],edge[1]])
+		result.append_array(merge(edges,"room",str(room.get("name",""))))
+	return result
+
+
+static func merge(edges: Array, kind: String, label: String) -> Array:
+	var lines: Dictionary={}
+	for edge in edges:
+		var cell: Vector2i=edge[0]
+		var direction: Vector2i=edge[1]
+		var horizontal: bool=direction.y!=0
+		var key=[direction,cell.y if horizontal else cell.x]
+		if not lines.has(key): lines[key]=[]
+		lines[key].append(cell.x if horizontal else cell.y)
+	var result: Array=[]
+	for key in lines:
+		var direction: Vector2i=key[0]
+		var horizontal: bool=direction.y!=0
+		var steps: Array=lines[key]
+		steps.sort()
+		var start: int=steps[0]
+		for index in range(1,steps.size()+1):
+			if index<steps.size() and steps[index]==steps[index-1]+1: continue
+			var finish: int=steps[index-1]
+			var offset=Vector2(direction)*0.5
+			var a: Vector2
+			var b: Vector2
+			if horizontal:
+				a=Vector2(start-0.5,key[1])+offset
+				b=Vector2(finish+0.5,key[1])+offset
+			else:
+				a=Vector2(key[1],start-0.5)+offset
+				b=Vector2(key[1],finish+0.5)+offset
+			result.append({"a":a,"b":b,"normal":Vector2(direction),"kind":kind,"name":label})
+			if index<steps.size(): start=steps[index]
+	return result
+
+
+## Draws back walls (`front`=false) before floor objects, or near walls (`front`=true) after them.
+func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: bool, focus=null, font: Font=null) -> void:
+	var ordered: Array=walls.filter(func(segment): return faces_camera(segment)==front)
+	ordered.sort_custom(func(first,second): return depth((first.a+first.b)*0.5)<depth((second.a+second.b)*0.5))
+	for segment in ordered:
+		var start: Vector2=iso.call(segment.a)
+		var finish: Vector2=iso.call(segment.b)
+		var lift: float=wall_height(segment,focus)
+		if lift<=0.0:
+			canvas.draw_line(start,finish,INK,maxf(2.0,4.0*zoom),true)
+			canvas.draw_line(start,finish,CAP,maxf(1.0,1.6*zoom),true)
+			continue
+		var up=Vector2(0,-lift)*zoom
+		var turned=turn_vector(segment.normal)
+		var room: bool=segment.kind=="room"
+		var face: Color=(ROOM_FACE if room else WALL_FACE) if absf(turned.y)>0.5 else (ROOM_SIDE if room else WALL_SIDE)
+		canvas.draw_colored_polygon(PackedVector2Array([start,finish,finish+up,start+up]),face)
+		var length: float=segment.a.distance_to(segment.b)
+		if lift>=FULL_HEIGHT and not room:
+			for index in range(1,roundi(length)):
+				var point=start.lerp(finish,float(index)/length)
+				canvas.draw_line(point,point+up,face.darkened(0.12),1.0)
+		if lift>=FULL_HEIGHT and not front and length>=3.0:
+			var pane_start=start.lerp(finish,0.25)+up*0.35
+			var pane_end=start.lerp(finish,0.46)+up*0.35
+			canvas.draw_colored_polygon(PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42]),GLASS)
+			canvas.draw_polyline(PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42,pane_start]),INK,maxf(1.0,1.5*zoom),true)
+		if lift>=FULL_HEIGHT and not front and room and font!=null and not str(segment.name).is_empty() and length>=2.0:
+			var centre=start.lerp(finish,0.5)+up*0.55
+			var caption: String=sign_caption(str(segment.name))
+			var size: int=maxi(9,int(10*zoom))
+			var span: float=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+10
+			var plate=Rect2(centre-Vector2(span*0.5,size*0.8),Vector2(span,size*1.6))
+			canvas.draw_rect(plate,SIGN)
+			canvas.draw_rect(plate,INK,false,1.5)
+			canvas.draw_string(font,Vector2(plate.position.x+5,centre.y+size*0.35),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,INK)
+		canvas.draw_polyline(PackedVector2Array([start,start+up,finish+up,finish]),INK,maxf(1.0,1.6*zoom),true)
+		canvas.draw_line(start+up,finish+up,INK,maxf(3.0,6.0*zoom),true)
+		canvas.draw_line(start+up,finish+up,CAP,maxf(1.5,3.2*zoom),true)
+		canvas.draw_line(start,finish,INK,maxf(1.5,2.5*zoom),true)
+
+
+## Room signage text: catalogue room names are shown in the player's language (ACC-022).
+static func sign_caption(room_name: String) -> String:
+	return L.site_name(room_name,WorkplaceCatalogue.data()).to_upper()

@@ -1,0 +1,428 @@
+extends PanelContainer
+
+const GuideState=preload("res://game/sim/workshop_guide_state.gd")
+const L=preload("res://game/ui/localization.gd")
+const CASE_PATH="res://Training/first-shift-away.json"
+const TRANSFER_PATH="res://Training/revised-eta.json"
+const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const DocumentExchange=preload("res://game/ui/document_exchange.gd")
+const WorkshopUpgradeTrial=preload("res://game/sim/workshop_upgrade_trial.gd")
+
+var game
+var heading: Label
+var instruction: Label
+var note_button: Button
+var evidence_button: Button
+var suppressed_model
+var note_key: String=""
+
+## Build 17C (PX-050): the leadership debrief. For each route, what the leader did, the measured
+## result, and the documented benefit, cost and risk. 17B surfaces it in the shift debrief.
+static func leadership_debrief_lines(entry: Dictionary, results: Array) -> Array[String]:
+	var lines: Array[String]=["%s · %s" % [entry.get("title",""),entry.get("question","")]]
+	for route in entry.get("routes",[]):
+		var measured: Dictionary={}
+		for result in results:
+			if result.get("id","")==route.id: measured=result
+		var numbers: String="not run"
+		if not measured.is_empty():
+			numbers="%d of %d on time · $%d closing cash · $%d lowest cash" % [measured.on_time,measured.orders,measured.end_cash,measured.min_cash]
+		lines.append("%s · %s · %s" % [route.label,route.leader_action,numbers])
+		lines.append("Benefit · %s" % route.benefit)
+		lines.append("Cost · %s" % route.cost)
+		lines.append("Risk · %s" % route.risk)
+	return lines
+
+func setup(host) -> void:
+	game=host
+	position=Vector2(18,148)
+	custom_minimum_size.x=274
+	add_theme_stylebox_override("panel",game.box_style(Color("182e31"),Color("527970")))
+	var body=VBoxContainer.new()
+	body.custom_minimum_size.x=250
+	add_child(body)
+	heading=Label.new()
+	heading.add_theme_font_size_override("font_size",16)
+	body.add_child(heading)
+	instruction=Label.new()
+	instruction.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(instruction)
+	note_button=Button.new()
+	note_button.pressed.connect(func(): open_note(note_key))
+	body.add_child(note_button)
+	evidence_button=Button.new()
+	evidence_button.pressed.connect(open_evidence)
+	body.add_child(evidence_button)
+	var dismiss=Button.new()
+	dismiss.text="Close workshop guidance"
+	dismiss.pressed.connect(func(): suppressed_model=game.model; hide())
+	body.add_child(dismiss)
+	hide()
+
+func activate_case(source: String) -> void:
+	var authored=JSON.parse_string(source)
+	if game.is_rush_workshop():
+		activate_rush()
+	elif authored is Dictionary and authored.get("guided_case")==GuideState.FIRST_SHIFT_AWAY:
+		GuideState.activate_first_shift_away(game.model.s,game.Model.SHIFT_LENGTH)
+
+func activate_rush() -> void:
+	if not game.model.s.has("workshop_guide"):
+		game.model.s.workshop_guide={"kind":GuideState.RUSH,"notes":{}}
+
+func activate_first_shift() -> void:
+	game.model.s.workshop_guide={"kind":GuideState.FIRST_SHIFT,"notes":{}}
+	game.opening_shift=game.model.s.duplicate(true)
+
+func open_first_shift_prediction() -> void:
+	if not game.model.s.has("workshop_guide"): activate_first_shift()
+	open_note("prediction")
+
+func guide() -> Dictionary:
+	return game.model.s.get("workshop_guide",{})
+
+func has_debrief() -> bool:
+	var kind: String=guide().get("kind","")
+	if kind==GuideState.FIRST_SHIFT_AWAY: return game.model.shift_ended()
+	return kind==GuideState.FIRST_SHIFT and game.shell.guide_step>=4
+
+func after_tick() -> bool:
+	var exercise=guide()
+	if exercise.get("kind")!=GuideState.FIRST_SHIFT_AWAY or suppressed_model==game.model: return false
+	var minute: int=game.model.s.minute
+	if minute not in exercise.outage: return false
+	game.running=false
+	game.set_status("Assembly is offline. Inspect a commitment before deciding how to respond." if minute==exercise.outage[0] else
+		"Assembly is back. Check what changed and record how you will recover.")
+	game.refresh()
+	return true
+
+func _process(_delta: float) -> void:
+	var exercise=guide()
+	visible=exercise.get("kind")==GuideState.FIRST_SHIFT_AWAY and suppressed_model!=game.model and not game.shell.is_open() and game.active_drawer!="orders" \
+		and not game.report_panel.visible and not game.model.shift_ended()
+	if not visible: return
+	var minute: int=game.model.s.minute
+	var first: Dictionary=game.model.s.jobs[exercise.orders[0]]
+	if prediction_available() and not exercise.notes.has("prediction"):
+		show_prompt("Your First Shift Away","No electrical kits are available. %s is due at minute %d. Predict the effect of buying now or giving a lead purchasing authority." % [first.name,first.due],"prediction")
+	elif minute<exercise.outage[0]:
+		show_prompt("Set the shift plan","Choose coverage and purchasing authority in Business, or buy the kits yourself in Inventory. Record your choice before the disruption.", "decision")
+	elif minute<exercise.outage[1]:
+		show_prompt("Assembly outage","Assembly is offline until minute %d. Inspect the order and decide whether to protect a promise, coach the setup, or wait for recovery." % exercise.outage[1],"recovery")
+	else:
+		show_prompt("Recover the promises","Assembly is back. Inspect the evidence and record your response. At shift close compare on-time delivery, cash and rework with Ghost.","recovery")
+
+func show_prompt(title: String, text: String, key: String) -> void:
+	if heading.text!=title: heading.text=title
+	if instruction.text!=text: instruction.text=text
+	note_key=key
+	var action="Edit" if guide().notes.has(key) else "Record"
+	note_button.text="%s %s" % [action,key]
+	evidence_button.text="Inspect kit order"
+	note_button.tooltip_text="Pause to record your "+key+"."
+
+func open_evidence() -> void:
+	var exercise=guide()
+	if not exercise.is_empty(): game.inspect_order(exercise.orders[0])
+
+func prediction_available() -> bool:
+	var exercise=guide()
+	if exercise.is_empty() or exercise.get("prediction_locked",false): return false
+	var untouched: bool=GuideState.prediction_matches_opening(game.model.s,game.opening_shift) \
+		and game.model.layout_history.is_empty() and game.model.layout_redo.is_empty()
+	return untouched
+
+func open_note(key: String) -> void:
+	var exercise=guide()
+	if exercise.is_empty() or key not in GuideState.NOTES: return
+	if key=="prediction" and not prediction_available():
+		game.set_status(L.t("Predictions are locked after the first operating change or elapsed minute. Record your explanation in the debrief."))
+		return
+	game.running=false
+	game.refresh()
+	var model=game.model
+	var dialog=ConfirmationDialog.new()
+	dialog.title=key.capitalize()
+	dialog.ok_button_text="Save note"
+	dialog.dialog_hide_on_ok=false
+	game.add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var prompt=Label.new()
+	prompt.custom_minimum_size.x=490
+	prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	prompt.text={
+		"prediction":"What do you expect your plan to change about one delivery promise or closing cash?",
+		"decision":"Which person or supplier did you choose, and which commitment are you protecting?",
+		"recovery":"What changed during the outage, and what will you do to recover?",
+		"debrief":"Which event explains a difference with Ghost? What would you test on the next shift?"
+	}[key]
+	if exercise.kind==GuideState.FIRST_SHIFT and key=="prediction":
+		prompt.text="Which route should become shorter after you move the machine? What change in travel or deliveries would you expect?"
+	elif exercise.kind in [GuideState.RUSH,GuideState.TRANSFER]:
+		prompt.text={
+			"prediction":"Before running the shift, what do you expect to happen to a customer promise?",
+			"decision":"What did you change, and what trade-off did you accept?",
+			"recovery":"What new evidence changed your plan?",
+			"debrief":"Which observed order outcome supports your decision? What will you check on the next shift?"
+		}[key]
+	elif exercise.kind==GuideState.FIRST_SHIFT and key=="debrief":
+		prompt.text="Compare travel and deliveries with Ghost. What matched your prediction, and which layout would you test next?"
+	body.add_child(prompt)
+	var note=LineEdit.new()
+	note.max_length=GuideState.NOTE_LIMIT
+	note.text=exercise.notes.get(key,"")
+	note.placeholder_text="Record one or two observations"
+	body.add_child(note)
+	var feedback=Label.new()
+	body.add_child(feedback)
+	dialog.confirmed.connect(func():
+		if model!=game.model:
+			dialog.queue_free()
+			return
+		if key=="prediction" and not prediction_available():
+			feedback.text=L.t("The shift changed while this note was open. The prediction is locked.")
+			return
+		var answer=note.text.strip_edges()
+		if answer.is_empty():
+			feedback.text="Enter a note before saving."
+			return
+		exercise.notes[key]=answer
+		game.save_game(3)
+		dialog.queue_free()
+		game.set_status("%s recorded for this workshop." % key.capitalize())
+		if key=="debrief" or exercise.kind in [GuideState.RUSH,GuideState.TRANSFER]: game.show_report()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+	note.grab_focus()
+
+func append_debrief(lines: Array[String]) -> void:
+	if game.model.s.get("workplace",{}).get("name","")=="The wrong bottleneck":
+		game.report_link("Compare equipment upgrades",open_upgrade_comparison)
+	var exercise=guide()
+	if exercise.get("kind")==GuideState.FIRST_SHIFT:
+		append_first_shift_debrief(lines,exercise)
+		return
+	if exercise.get("kind")==GuideState.RUSH:
+		append_rush_review(lines,exercise)
+		return
+	if exercise.get("kind")==GuideState.TRANSFER:
+		if not game.model.shift_ended(): return
+		var original: int=exercise.prior_rubric.reduce(func(total,score): return total+int(score),0)
+		lines.append("Transfer assessment · %s score %d/8." % [exercise.get("original_case","Your First Shift Away"),original])
+		if exercise.has("rubric"):
+			var transfer: int=exercise.rubric.reduce(func(total,score): return total+int(score),0)
+			lines.append("The revised ETA transfer score %d/8. Compare the evidence and trade-offs across the two cases." % transfer)
+			game.report_link("Export transfer assessment",export_transfer_assessment)
+		if exercise.has("rush_evidence"):
+			game.report_link("Record transfer rationale",func(): open_note("decision"))
+			game.report_link("Record transfer follow-up",func(): open_note("debrief"))
+		game.report_link("Score the transfer exercise",open_rubric)
+		return
+	if exercise.is_empty() or not game.model.shift_ended(): return
+	var model=game.model
+	var baseline=game.ghost
+	var summary: Array[String]=[
+		"YOUR FIRST SHIFT AWAY",
+		"Plan · %d on time · %s closing cash · %d sent to rework" % [model.on_time(),L.money(model.s.cash),model.s.business.defects]
+	]
+	if baseline!=null and baseline.s.minute==model.s.minute:
+		summary.append("Ghost · %d on time · %s closing cash · %d sent to rework" % [
+			baseline.on_time(),L.money(baseline.s.cash),baseline.s.business.defects])
+		summary.append("What did purchasing authority change, and what did the outage still delay?")
+	else:
+		summary.append("An aligned Ghost is needed for a paired debrief.")
+	summary.append("Lead purchasing: $%d of $%d delegated." % [model.s.business.get("lead_spend",0),model.s.business.get("purchase_limit",0)])
+	var on_time_target: int=0
+	for order_id in exercise.orders:
+		var order: Dictionary=model.s.jobs[order_id]
+		if order.finished>=0 and order.finished<=order.due: on_time_target+=1
+	summary.append("Customer promises met: %d/%d. Review outcomes and cash before scoring the decision." % [on_time_target,exercise.orders.size()])
+	summary.append("Facilitator rubric: score prediction, evidence, trade-off and follow-up from 0 to 2 each. Score The revised ETA separately to check transfer.")
+	if exercise.has("rubric"):
+		var scores: Array=exercise.rubric
+		summary.append("Recorded rubric: prediction %d, evidence %d, trade-off %d, follow-up %d. Total %d/8." % [scores[0],scores[1],scores[2],scores[3],scores[0]+scores[1]+scores[2]+scores[3]])
+	for order_id in exercise.orders:
+		var order: Dictionary=model.s.jobs[order_id]
+		summary.append("%s · %s" % [order.name,model.reason(order)])
+	summary.append(GuideState.prediction_review(exercise.notes,"%d on time · %s closing cash" % [model.on_time(),L.money(model.s.cash)],
+		GuideState.load_learning().get("prediction",{}).get("prompt","Explain the difference between your prediction and the result.")))
+	for key in GuideState.NOTES:
+		if key!="prediction" and exercise.notes.has(key): summary.append("%s · %s" % [key.capitalize(),exercise.notes[key]])
+	lines.push_front("\n".join(summary))
+	for order_id in exercise.orders:
+		game.report_link("Review "+model.s.jobs[order_id].name,func(): game.inspect_order(order_id))
+	game.report_link("Record debrief",func(): open_note("debrief"))
+	game.report_link("Score the exercise",open_rubric)
+	if not game.opening_shift.is_empty():
+		game.report_link("Replay from shift opening",func(): confirm_launch("Replay the same starting conditions?",game.restart))
+	if FileAccess.file_exists(TRANSFER_PATH):
+		game.report_link("Transfer exercise · The revised ETA",func(): confirm_launch("Start The revised ETA?",start_transfer))
+
+func append_rush_review(lines: Array[String], exercise: Dictionary) -> void:
+	for key in GuideState.NOTES:
+		if exercise.notes.has(key): lines.append("%s: %s" % [key.capitalize(),exercise.notes[key]])
+	if prediction_available(): game.report_link("Record prediction",func(): open_note("prediction"))
+	game.report_link("Record decision rationale",func(): open_note("decision"))
+	if not game.session_ended(): return
+	game.report_link("Record outcome and follow-up",func(): open_note("debrief"))
+	game.report_link("Score the rush exercise",open_rubric)
+	if not exercise.has("rubric"): return
+	var scores: Array=exercise.rubric
+	lines.append("Rush rubric: prediction %d, evidence %d, trade-off %d, follow-up %d." % scores)
+	game.report_link("Export rush assessment",func(): save_assessment("work-in-motion-rush-assessment.json",rush_assessment()))
+	game.report_link("Transfer exercise - The revised ETA",func(): confirm_launch("Start The revised ETA?",start_transfer))
+
+func rush_assessment() -> Dictionary:
+	var state: Dictionary=game.model.s
+	var reference: Dictionary={}
+	if game.ghost!=null and game.ghost.s.minute==state.minute:
+		reference={
+			"policy":game.ghost.s.policy,"on_time":game.ghost.on_time(),"closing_cash":game.ghost.s.cash,
+			"orders":[order_result(game.ghost.s.jobs[0]),order_result(game.ghost.s.jobs[4])]
+		}
+	return {
+		"format_version":1,"case":state.workplace.name,"policy":state.policy,
+		"purchasing_spend":state.supply.spend,"minute":state.minute,
+		"orders":[order_result(state.jobs[0]),order_result(state.jobs[4])],
+		"on_time":game.model.on_time(),"closing_cash":state.cash,
+		"assumptions":state.workplace.get("input_sources",{}),"ghost":reference,
+		"plan_adoption":state.get("plan_adoption",{}).duplicate(true),
+		"notes":guide().notes.duplicate(true),"rubric":guide().rubric.duplicate(),
+		"criteria":["prediction","evidence","trade_off","follow_up"]
+	}
+
+func order_result(order: Dictionary) -> Dictionary:
+	return {"name":order.name,"due":order.due,"finished":order.finished,"result":game.rush_result(order)}
+
+func save_assessment(filename: String, record: Dictionary) -> void:
+	DocumentExchange.save_json(game,filename,JSON.stringify(record,"\t"),
+		func(outcome: Dictionary): game.set_status(outcome.get("error","Assessment exported.")))
+
+func export_transfer_assessment() -> void:
+	var exercise:=guide()
+	if exercise.get("kind")!=GuideState.TRANSFER or not exercise.has("rubric"): return
+	var record={"format_version":1,"original_case":exercise.get("original_case","Your First Shift Away"),"transfer_case":game.model.s.workplace.name,
+		"criteria":["prediction","evidence","trade_off","follow_up"],"original_scores":exercise.prior_rubric,
+		"transfer_scores":exercise.rubric,"simulated_minute":game.model.s.minute,
+		"on_time":game.model.on_time(),"closing_cash":game.model.s.cash}
+	if exercise.has("rush_evidence"):
+		record.original_evidence=exercise.rush_evidence
+		record.transfer_notes=exercise.notes.duplicate(true)
+		record.transfer_orders=game.model.s.jobs.map(order_result)
+		record.transfer_assumptions=game.model.s.workplace.get("input_sources",{})
+	save_assessment("work-in-motion-transfer-assessment.json",record)
+
+func open_rubric() -> void:
+	var model=game.model
+	var exercise:=guide()
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Score the exercise"
+	dialog.ok_button_text="Record score"
+	var fields=GridContainer.new()
+	fields.columns=2
+	dialog.add_child(fields)
+	var inputs: Array[SpinBox]=[]
+	var recorded: Array=exercise.get("rubric",[0,0,0,0])
+	for criterion in ["Prediction","Evidence","Trade-off","Follow-up"]:
+		var label=Label.new()
+		label.text=criterion
+		fields.add_child(label)
+		var input=SpinBox.new()
+		input.max_value=2
+		input.value=recorded[inputs.size()]
+		input.get_line_edit().accessibility_name=criterion
+		fields.add_child(input)
+		inputs.append(input)
+	dialog.confirmed.connect(func():
+		if game.model==model:
+			exercise.rubric=inputs.map(func(input): return int(input.value))
+			game.save_game(3)
+			game.show_report()
+		dialog.queue_free()
+	)
+	Dialogs.present(game,dialog)
+
+func append_first_shift_debrief(lines: Array[String], exercise: Dictionary) -> void:
+	if game.shell.guide_step<4 or game.ghost==null or game.model.s.minute!=game.ghost.s.minute: return
+	var observation="Layout result · %d tiles walked versus %d in Ghost." % [game.model.s.travel,game.ghost.s.travel]
+	if exercise.notes.has("prediction"): observation+="\nPrediction · "+exercise.notes.prediction
+	if exercise.notes.has("debrief"): observation+="\nDebrief · "+exercise.notes.debrief
+	lines.push_front(observation)
+	game.report_link("Record layout debrief",func(): open_note("debrief"))
+	game.report_link("Try another layout",func(): confirm_launch("Restart Guided First Shift?",game.shell.start_guide))
+
+func confirm_launch(title: String, action: Callable) -> void:
+	var dialog=ConfirmationDialog.new()
+	dialog.title=title
+	dialog.dialog_text="This replaces the current shift. Save the result first if you want to keep it."
+	game.add_child(dialog)
+	dialog.confirmed.connect(func():
+		dialog.queue_free()
+		action.call()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+func start_transfer() -> void:
+	var prior: Array=guide().get("rubric",[]).duplicate()
+	var rush: Dictionary=rush_assessment() if guide().get("kind")==GuideState.RUSH else {}
+	var error: String=game.start_workplace_case(FileAccess.get_file_as_string(TRANSFER_PATH))
+	if not error.is_empty(): game.set_status(error)
+	elif not prior.is_empty():
+		game.model.s.workshop_guide={"kind":GuideState.TRANSFER,"notes":{},"prior_rubric":prior}
+		if not rush.is_empty():
+			game.model.s.workshop_guide.original_case=rush.case
+			game.model.s.workshop_guide.rush_evidence=rush
+		game.opening_shift=game.model.s.duplicate(true)
+		game.save_game(3)
+
+## A bounded, same-opening trial. It never adopts a plan or changes the player's factory.
+func open_upgrade_comparison() -> void:
+	game.running=false
+	var result: Dictionary=WorkshopUpgradeTrial.compare(game.opening_shift)
+	if result.has("error"):
+		game.set_status(result.error)
+		return
+	var dialog=AcceptDialog.new()
+	dialog.title="Compare equipment upgrades"
+	dialog.min_size=Vector2i(520,340)
+	var scroll=ScrollContainer.new()
+	scroll.name="Comparison"
+	scroll.custom_minimum_size=Vector2(490,300)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	dialog.add_child(scroll)
+	var body=VBoxContainer.new()
+	body.name="Body"
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+	var text=Label.new()
+	text.name="Results"
+	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x=450
+	var lines: Array[String]=[L.f("Same saved opening, same policy, %dm. These simulated alternatives do not change your factory.",[result.minutes])]
+	lines.append(L.t("Standard purchasing; train missing stage cover; attend to material movement; only the stated equipment change."))
+	for row in result.rows:
+		var title: String=["No upgrade","Upgrade Cutting","Upgrade Assembly","Add Assembly and Inspection"][int(row.stage)+1]
+		lines.append(L.f("%s · cost %s · %d delivered · %d on time · cash %s · lowest cash %s",[L.t(title),L.money(row.cost),row.delivered,row.on_time,L.money(row.closing_cash),L.money(row.lowest_cash)]))
+		lines.append(L.f("Average queue %.2f · average work in process %.2f · %d orders past Cutting · Cutting process %dm",[row.average_queue,row.average_wip,row.cutting_finished,row.cutting_minutes]))
+	lines.append(L.t("Which measure improved locally and which improved for the customer? Compare the costs before choosing an upgrade."))
+	text.text="\n\n".join(lines)
+	body.add_child(text)
+	var export_button=Button.new()
+	export_button.text="Export upgrade comparison"
+	export_button.pressed.connect(func():
+		dialog.hide()
+		save_assessment("work-in-motion-upgrade-comparison.json",result)
+		dialog.queue_free()
+	)
+	body.add_child(export_button)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	game.add_child(dialog)
+	dialog.popup_centered(Vector2i(520,360))
+	export_button.grab_focus()

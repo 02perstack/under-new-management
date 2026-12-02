@@ -1,0 +1,11 @@
+# Work in Motion playtest feedback
+
+Record the build version, operating system and browser if applicable, screen resolution, window size, display scale, input method, and whether this is your first session.
+
+1. From launch, start Guided First Shift. Where did you first hesitate? What did you expect to happen?
+2. Identify a delay, change one thing, and use Ghost to explain the result. What evidence was missing or hard to find?
+3. Save, close the game, and use Continue. Did you return to the expected shift and state?
+4. Try one campaign or workshop decision. What made it interesting? Did you start another run? If so, what did you change?
+5. Report visual, control or readability issues. Include the screen, action, expected result, and actual result.
+
+For crashes, missing work or blocked progress, note the steps to reproduce and whether retrying changes the result. Use fictional workplace examples or approved test data.

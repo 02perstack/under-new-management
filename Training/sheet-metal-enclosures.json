@@ -1,0 +1,188 @@
+{
+ "version": 1,
+ "name": "Sheet-Metal Enclosures",
+ "cash": 8000,
+ "wip_cap": 4,
+ "stock": [
+  40,
+  0,
+  0
+ ],
+ "site": {
+  "width": 14,
+  "height": 10,
+  "receiving": [
+   0,
+   5
+  ],
+  "dispatch": [
+   13,
+   5
+  ],
+  "tile_cm": 200
+ },
+ "stations": [
+  {
+   "kind": 0,
+   "x": 2,
+   "y": 3,
+   "name": "Fibre laser cutter",
+   "process_minutes": 6
+  },
+  {
+   "kind": 3,
+   "x": 4,
+   "y": 3,
+   "name": "Press brake",
+   "footprint": [
+    2,
+    1
+   ],
+   "process_minutes": 10
+  },
+  {
+   "kind": 5,
+   "x": 7,
+   "y": 3,
+   "name": "MIG weld booth",
+   "footprint": [
+    2,
+    2
+   ],
+   "process_minutes": 18
+  },
+  {
+   "kind": 6,
+   "x": 10,
+   "y": 2,
+   "name": "Powder-coat booth",
+   "process_minutes": 18
+  },
+  {
+   "kind": 1,
+   "x": 7,
+   "y": 6,
+   "name": "Assembly bench"
+  },
+  {
+   "kind": 2,
+   "x": 10,
+   "y": 6,
+   "name": "Final audit table"
+  }
+ ],
+ "workers": [
+  {
+   "name": "Ava",
+   "x": 1,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    0,
+    3
+   ]
+  },
+  {
+   "name": "Bilal",
+   "x": 2,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    3,
+    5
+   ]
+  },
+  {
+   "name": "Chen",
+   "x": 3,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    5,
+    0
+   ]
+  },
+  {
+   "name": "Dara",
+   "x": 4,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "name": "Eli",
+   "x": 5,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    5,
+    3
+   ]
+  },
+  {
+   "name": "Fen",
+   "x": 6,
+   "y": 8,
+   "hourly_wage": 30,
+   "skills": [
+    1,
+    2
+   ]
+  }
+ ],
+ "orders": [
+  {
+   "name": "Control enclosure",
+   "material": 0,
+   "units": 2,
+   "route": [
+    0,
+    3,
+    5,
+    6,
+    2
+   ],
+   "due": 130,
+   "price": 1400
+  },
+  {
+   "name": "Meter cabinet",
+   "material": 0,
+   "units": 2,
+   "route": [
+    0,
+    3,
+    5,
+    6,
+    2
+   ],
+   "due": 178,
+   "price": 1400
+  },
+  {
+   "name": "Junction box",
+   "material": 0,
+   "units": 2,
+   "route": [
+    0,
+    3,
+    5,
+    6,
+    2
+   ],
+   "due": 220,
+   "price": 1400
+  }
+ ],
+ "input_sources": {
+  "stations": "assumption",
+  "orders": "assumption",
+  "workers": "assumption"
+ }
+}

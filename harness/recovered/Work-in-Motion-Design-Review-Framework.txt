@@ -1,0 +1,396 @@
+Complete game design category framework
+1. Game concept and creative direction
+- Core game idea and vision
+- Genre and subgenres
+- Target audience
+- Player fantasy
+- Unique selling proposition
+- Design pillars
+- Game identity
+- Theme and setting
+- Creative constraints
+- Competitive differentiation
+- Player experience goals
+- Game Design Document (GDD)
+2. Core gameplay design
+- Core gameplay loop
+- Secondary gameplay loops
+- Moment-to-moment interactions
+- Primary player objectives
+- Secondary objectives
+- Player actions
+- Game mechanics
+- Rules and constraints
+- Rewards and consequences
+- Success and failure conditions
+- Short-, medium-, and long-term goals
+- Replayability
+3. Game systems design
+- Resource management
+- System dependencies
+- System interactions
+- System balance
+- Emergent gameplay
+- Rule engines
+- State machines
+- Simulation tick systems
+- Cause-and-effect relationships
+- Feedback loops
+- System complexity
+- Deterministic versus stochastic systems
+4. Simulation and realism
+- Physical simulations
+- Economic simulations
+- Business simulations
+- Population simulations
+- Environmental simulations
+- Logistics simulations
+- Time simulation
+- Probability models
+- Mathematical models
+- Real-world data integration
+- Realism versus playability
+- Simulation fidelity
+5. Progression design
+- Player levels
+- Experience systems
+- Skill trees
+- Technology trees
+- Research and development
+- Unlockable systems
+- Career progression
+- Company progression
+- Reputation systems
+- Achievement systems
+- Milestones
+- Prestige and new-game-plus systems
+6. Game economy design
+- Currency systems
+- Income and expenditure
+- Pricing
+- Supply and demand
+- Inflation
+- Market competition
+- Trading
+- Scarcity
+- Resource production
+- Financial risk
+- Investment and borrowing
+- Economic balancing
+- Exploit prevention
+7. Artificial intelligence design
+- NPC behaviour
+- Worker AI
+- Competitor AI
+- Decision-making models
+- Utility AI
+- Behaviour trees
+- Goal-oriented action planning
+- Learning systems
+- Adaptive difficulty
+- AI personalities
+- Multi-agent simulations
+- AI pathfinding
+- Procedural AI
+- Generative AI integration
+8. Character and NPC design
+- Character creation
+- Character attributes
+- Skills and competencies
+- Personality traits
+- Motivations
+- Relationships
+- Morale and satisfaction
+- Fatigue and wellbeing
+- Behaviour patterns
+- Character progression
+- Character animations
+- Dialogue and interaction
+9. World and environment design
+- World structure
+- Geography
+- Maps
+- Terrain
+- Buildings
+- Weather
+- Seasons
+- Day/night cycles
+- Environmental storytelling
+- World persistence
+- Interactive environments
+- World simulation
+10. Level and scenario design
+- Levels
+- Missions
+- Scenarios
+- Objectives
+- Challenges
+- Puzzles
+- Tutorials
+- Sandbox environments
+- Scenario progression
+- Dynamic events
+- Level balancing
+- Scenario generation
+11. Narrative and storytelling
+- World lore
+- Narrative structure
+- Character arcs
+- Dialogue
+- Branching stories
+- Player decisions
+- Dynamic storytelling
+- Event-driven narratives
+- Environmental storytelling
+- Endings
+- Narrative consequences
+12. Player psychology and motivation
+- Intrinsic motivation
+- Extrinsic motivation
+- Mastery
+- Autonomy
+- Competence
+- Curiosity
+- Discovery
+- Challenge
+- Flow states
+- Risk and reward
+- Emotional engagement
+- Cognitive load
+- Player retention
+13. Difficulty and balancing
+- Difficulty curves
+- Learning curves
+- Economic balancing
+- AI difficulty
+- Difficulty settings
+- Dynamic difficulty
+- Risk balancing
+- Resource balancing
+- Progression pacing
+- Failure recovery
+- Exploit detection
+- Fairness
+14. User experience (UX)
+- Player journeys
+- Interaction design
+- Usability
+- Information architecture
+- Navigation systems
+- Onboarding
+- Tutorials
+- Feedback systems
+- Accessibility
+- Cognitive load
+- User testing
+- Error prevention
+15. User interface (UI)
+- Main menus
+- HUD
+- Dashboards
+- Inventory screens
+- Management panels
+- Maps
+- Notifications
+- Tooltips
+- Charts and graphs
+- Data tables
+- Modal windows
+- Visual hierarchy
+- Responsive interfaces
+16. Visual art direction
+- Art style
+- Visual identity
+- Colour palettes
+- Lighting
+- Composition
+- Concept art
+- Mood boards
+- Environmental aesthetics
+- Character aesthetics
+- Visual consistency
+- Art production standards
+17. 2D and 3D asset design
+- 2D sprites
+- 3D modelling
+- Textures
+- Materials
+- Shaders
+- Rigging
+- Animation
+- Environmental assets
+- Props
+- Vehicles and machinery
+- Visual effects
+- Asset optimisation
+- Level of detail (LOD)
+18. Animation and visual feedback
+- Character animation
+- Machinery animation
+- Physics-based animation
+- Procedural animation
+- UI animation
+- Camera movement
+- Transitions
+- Visual feedback
+- Particle effects
+- Cinematics
+- Motion capture
+19. Audio and sound design
+- Music
+- Ambient sound
+- Environmental audio
+- Machinery sounds
+- Character audio
+- Voice acting
+- UI sounds
+- Adaptive music
+- Spatial audio
+- Audio mixing
+- Audio accessibility
+20. Camera and control design
+- Camera perspective
+- Camera movement
+- Zoom
+- Camera collision
+- Mouse controls
+- Keyboard controls
+- Controller support
+- Touch controls
+- Input remapping
+- Interaction precision
+- Input latency
+- Control accessibility
+21. Physics and mathematics
+- Collision systems
+- Gravity
+- Forces and movement
+- Vehicle dynamics
+- Fluid simulation
+- Rigid-body simulation
+- Kinematics
+- Probability
+- Statistics
+- Optimisation algorithms
+- Numerical methods
+- Mathematical balancing
+22. Game engine and technical architecture
+- Engine selection
+- Programming languages
+- Code architecture
+- Entity-component systems
+- Data models
+- Database architecture
+- Save/load systems
+- State management
+- Event systems
+- Modularity
+- Plugins
+- API integrations
+- Technical debt management
+23. Performance and optimisation
+- CPU utilisation
+- GPU utilisation
+- Memory management
+- Rendering performance
+- Simulation performance
+- Asset loading
+- Multithreading
+- Background processing
+- Frame rate
+- Simulation scalability
+- Profiling
+- Performance budgets
+24. Procedural generation
+- Procedural maps
+- Procedural buildings
+- Procedural characters
+- Procedural missions
+- Random events
+- Generated scenarios
+- Procedural economies
+- Seed-based generation
+- Content variety
+- Generation constraints
+- Validation of generated content
+25. Multiplayer and networking
+- Multiplayer architecture
+- Client-server systems
+- Synchronisation
+- Cooperative gameplay
+- Competitive gameplay
+- Matchmaking
+- Server authority
+- Latency management
+- Anti-cheat
+- Online persistence
+- Cross-platform play
+26. Save systems and persistence
+- Manual saves
+- Autosaves
+- Checkpoints
+- Save-state architecture
+- Database persistence
+- Version migration
+- Corruption recovery
+- Cloud saving
+- Save validation
+- Deterministic replay
+- Player profiles
+27. Testing and quality assurance
+- Unit testing
+- Integration testing
+- Gameplay testing
+- Balance testing
+- Performance testing
+- Compatibility testing
+- Automated testing
+- Regression testing
+- Playtesting
+- User acceptance testing
+- Bug tracking
+- Release validation
+28. Accessibility and localisation
+- Colour-blind accessibility
+- Text scaling
+- Subtitles
+- Input accessibility
+- Difficulty accessibility
+- Screen-reader support
+- Language translation
+- Cultural localisation
+- Regional formatting
+- Accessible tutorials
+29. Production and project management
+- Development lifecycle
+- Scope definition
+- Requirements management
+- Milestones
+- Roadmaps
+- Backlog management
+- Agile development
+- Resource allocation
+- Cost estimation
+- Risk management
+- Version control
+- Documentation
+- Build pipelines
+- Release management
+30. Business, publishing and lifecycle
+- Market research
+- Competitor analysis
+- Pricing strategy
+- Monetisation
+- Distribution platforms
+- Publishing
+- Marketing
+- Community management
+- Player analytics
+- Retention analysis
+- Content updates
+- DLC and expansions
+- Modding support
+- Intellectual property
+- Legal compliance
+- Live operations
+- End-of-life planning

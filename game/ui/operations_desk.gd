@@ -1,0 +1,492 @@
+extends "res://game/ui/desk_page.gd"
+## Sweep screens: build 17A's safety, quality, maintenance and continuity models in the game, on the
+## SAFETY AND QUALITY DESK clipboard (Game menu id 16, the Safety button's report and the machine
+## drawer). Every page is report text plus focusable link buttons, so it works by mouse and keyboard.
+## Pages are built once per click; nothing here runs per frame.
+##
+##   MF-026 MF-028  REPORTS: raise a concern or near miss at the selected machine with or without
+##                  stop-work; follow escalation; assign an investigation owner and evidence check, record
+##                  the corrective action and evidence, authorise restart, verify on the next shift.
+##   MF-024 MF-025  HAZARDS AND EGRESS: hazard areas at a machine, design or workflow controls with cost,
+##                  a same-orders comparison of each control, named preflight warnings, floor items that
+##                  stop a machine until moved, and a marked emergency route.
+##   MF-023         TRAFFIC: a pedestrian/vehicle exposure study of the next hour with named crossings.
+##   MF-015 HF-27   QUALITY GATES: gauges and calibration, orders sampled at a gate, pass or fail with
+##                  evidence, the nonconformance with its genealogy, containment, dispositions, correction,
+##                  prevention verified on a later shift and the effect on customer promises.
+##   MF-016         MAINTENANCE: work orders, planned service, restart checks and restart, the policy and
+##                  a planned-against-breakdown comparison on the same orders.
+##   MF-040         CONTINUITY: schedule a systems, utilities, transport or supplier disruption with a
+##                  response, compare the three responses, and record recovery with the integrity check.
+
+const Safety=preload("res://game/sim/safety_incidents.gd")
+const Hazards=preload("res://game/sim/hazards.gd")
+const Traffic=preload("res://game/sim/planner_traffic.gd")
+const QualityGates=preload("res://game/sim/quality_gates.gd")
+const Maintenance=preload("res://game/sim/maintenance.gd")
+
+const COMPARE_MINUTES=60
+const NOTES={
+	"concern":"Seen on the floor during the shift.",
+	"check":"Guard and access confirmed clear before restart.",
+	"action":"Area cleared, guard refitted and the crew briefed.",
+	"evidence":"Checked at the machine: the hazard is no longer present.",
+	"held":"Checked on the next shift: the correction held.",
+	"failed":"Checked on the next shift: the hazard came back.",
+	"pass":"Measured within tolerance at the gate.",
+	"fail":"Measured outside tolerance at the gate.",
+	"rework":"Reworked to drawing after the failed test.",
+	"scrap":"Scrapped: cannot be brought back to drawing.",
+	"use_as_is":"Accepted as is by concession with the customer.",
+	"correct":"Fixture reset and first-off checked.",
+	"prevent":"Fixture check added to the setup sheet.",
+}
+const RESPONSE_NAMES={"manual_fallback":"Manual fallback","shift_work":"Shift the work","controlled_shutdown":"Controlled shutdown"}
+const DISRUPTION_NAMES={"systems":"Systems outage","utilities":"Utilities loss","transport":"Transport disruption","supplier":"Key supplier loss"}
+
+var hazard_kind: int=0
+var report_kind: int=0
+var report_hazard: int=0
+var report_stop: bool=true
+var area_kind: int=0
+var disruption: int=0
+var response: int=0
+var last_result: Array=[]      ## comparison lines shown once on the page that ran them
+
+func s() -> Dictionary:
+	return main.model.s
+
+## A comparison run on this page is shown once, below the page.
+func finish(lines: Array) -> void:
+	if not last_result.is_empty():
+		lines.append("")
+		lines.append_array(last_result)
+		last_result=[]
+	super(lines)
+
+func back_links() -> void:
+	if page!="desk": link(L.t("Safety and quality desk"),open_desk)
+	link(L.t("Back to the floor"),func(): main.report_panel.hide())
+
+func station_name(index: int) -> String:
+	return L.dynamic(model().station_name(s().stations[index])) if index>=0 and index<s().stations.size() else L.t("no machine")
+
+## The selected machine, else the first one.
+func machine() -> int:
+	if main.selected_station>=0 and main.selected_station<s().stations.size(): return main.selected_station
+	return 0 if not s().stations.is_empty() else -1
+
+## First person at work who passes `test` (selected worker first).
+func person(test: Callable) -> int:
+	var order: Array=[]
+	if main.selected_worker>=0 and main.selected_worker<s().workers.size(): order.append(main.selected_worker)
+	for index in s().workers.size():
+		if index not in order: order.append(index)
+	for index in order:
+		if s().workers[index].has("departed"): continue
+		if Safety.present(model(),index) and test.call(index): return index
+	return -1
+
+func anyone(_index: int) -> bool: return true
+
+func note(key: String) -> String:
+	return NOTES[key]
+
+func stopped_machines() -> Array:
+	var found: Array=[]
+	for index in s().stations.size():
+		if s().stations[index].has("holds"): found.append(index)
+	return found
+
+func hold_text(index: int) -> String:
+	var parts: Array=[]
+	for key in s().stations[index].holds:
+		parts.append({"report":L.t("safety report"),"obstruction":L.t("blocked access"),"maintenance":L.t("work order"),"utility":L.t("utility loss")}.get(key,key))
+	return L.f("%s · stopped by %s",[station_name(index),", ".join(parts)])
+
+# ---------------------------------------------------------------- desk index
+
+func summary() -> Dictionary:
+	var reports: Array=Safety.reports(s())
+	var gates: Dictionary=s().get(QualityGates.KEY,{})
+	var orders: Array=s().get(Maintenance.KEY,{}).get("orders",[])
+	return {"open_reports":reports.filter(func(record): return not record.has("verified")).size(),
+		"stops":stopped_machines().size(),
+		"areas":s().get(Hazards.KEY,{}).get("areas",[]).size(),
+		"warnings":Hazards.preflight(model()).size(),
+		"ncrs":gates.get("ncrs",[]).filter(func(ncr): return not ncr.get("verification",{}).get("held",false)).size(),
+		"out_of_calibration":gates.get("gauges",[]).filter(func(entry): return not QualityGates.in_calibration(model(),entry)).size(),
+		"sampled":s().jobs.filter(func(job): return job.has("gate_due")).size(),
+		"work_orders":orders.filter(func(order): return order.state!="closed").size(),
+		"disruptions":s().get(Maintenance.CONTINUITY,{}).get("events",[]).filter(func(event): return event.state in ["scheduled","active","ended"]).size()}
+
+## SAFETY AND QUALITY DESK. operations_desk.gd:open_desk
+func open_desk() -> void:
+	begin("SAFETY AND QUALITY DESK","desk")
+	var count: Dictionary=summary()
+	var lines: Array=[L.f("SAFETY AND QUALITY DESK · minute %d",int(s().minute))]
+	lines.append(L.f("%d open safety report(s) · %d machine(s) stopped · %d hazard area(s) · %d preflight warning(s)",[count.open_reports,count.stops,count.areas,count.warnings]))
+	lines.append(L.f("%d order(s) waiting at a gate · %d open nonconformance(s) · %d gauge(s) out of calibration",[count.sampled,count.ncrs,count.out_of_calibration]))
+	lines.append(L.f("%d open work order(s) · %d disruption(s) to follow",[count.work_orders,count.disruptions]))
+	var stops: Array=stopped_machines()
+	if not stops.is_empty():
+		lines.append("")
+		lines.append(L.t("STOPPED NOW"))
+		for index in stops: lines.append("  "+hold_text(index))
+	link(L.t("Safety reports"),show_reports)
+	link(L.t("Hazards and egress"),show_hazards)
+	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
+	link(L.t("Quality gates"),show_quality)
+	link(L.t("Maintenance work orders"),show_maintenance)
+	link(L.t("Business continuity"),show_continuity)
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- reports (MF-026, MF-028)
+
+func show_reports() -> void:
+	begin("SAFETY REPORTS","reports")
+	var lines: Array=[L.t("SAFETY REPORTS · worker concerns, near misses and stop-work")]
+	lines.append(L.t("Any worker may stop work at one machine. A report nobody owns climbs from the floor lead to the general manager to the owner every 10 minutes."))
+	var at: int=machine()
+	var reporter: int=person(anyone)
+	var hazard: String=Safety.REPORT_HAZARDS[report_hazard%Safety.REPORT_HAZARDS.size()]
+	var kind: String=Safety.REPORT_KINDS[report_kind%Safety.REPORT_KINDS.size()]
+	lines.append("")
+	lines.append(L.f("New report: %s · %s · at %s · by %s · %s",[L.t(hazard),L.t("near miss" if kind=="near_miss" else "concern"),station_name(at),worker_name(reporter),
+		L.t("stop work at this machine") if report_stop else L.t("work continues")]))
+	link(L.f("Hazard: %s",L.t(hazard)),func():
+		report_hazard=(report_hazard+1)%Safety.REPORT_HAZARDS.size()
+		show_reports())
+	link(L.t("Concern or near miss"),func():
+		report_kind=(report_kind+1)%Safety.REPORT_KINDS.size()
+		show_reports())
+	link(L.t("Stop work: on") if report_stop else L.t("Stop work: off"),func():
+		report_stop=not report_stop
+		show_reports())
+	if at>=0 and reporter>=0:
+		link(L.f("Raise report at %s",station_name(at)),func(): act(Safety.report(model(),reporter,at,hazard,note("concern"),kind,report_stop),show_reports))
+	var reports: Array=Safety.reports(s())
+	lines.append("")
+	if reports.is_empty(): lines.append(L.t("No reports yet."))
+	for line in Safety.report_lines(model()): lines.append("  "+L.dynamic(line))
+	for record in reports:
+		if record.has("verified"): continue
+		var id: int=int(record.id)
+		lines.append("")
+		lines.append(L.f("Report %d · %s",[id,L.dynamic(Safety.report_status(record))]))
+		for step in record.escalations: lines.append("  "+L.f("Escalated at %dm to %s",[int(step.minute),L.dynamic(str(step.to))]))
+		if record.has("investigation"): lines.append("  "+L.f("Owner %s · check: %s",[worker_name(int(record.investigation.owner)),L.dynamic(record.investigation.check)]))
+		if record.has("action"): lines.append("  "+L.f("Action: %s",L.dynamic(record.action.text)))
+		if record.has("evidence"): lines.append("  "+L.f("Evidence: %s",L.dynamic(record.evidence.text)))
+		var missing: Array=Safety.restart_blockers(record)
+		if not record.has("restart") and not missing.is_empty(): lines.append("  "+L.f("Before restart it needs %s.",", ".join(missing.map(func(item): return L.t(item)))))
+		for failure in record.history: lines.append("  "+L.f("Earlier correction failed at %dm: %s",[int(failure.failed.minute),L.dynamic(failure.failed.note)]))
+		report_links(record)
+	back_links()
+	finish(lines)
+
+func report_links(record: Dictionary) -> void:
+	var id: int=int(record.id)
+	if record.has("restart"):
+		var verifier: int=person(anyone)
+		link(L.f("Report %d: verify the correction held",id),func(): act(Safety.verify_report(model(),id,verifier,true,note("held")),show_reports))
+		link(L.f("Report %d: the correction did not hold",id),func(): act(Safety.verify_report(model(),id,verifier,false,note("failed")),show_reports))
+		return
+	if not record.has("investigation"):
+		var owner: int=person(func(index): return Safety.has_authority(model(),index))
+		if owner<0: owner=person(anyone)
+		link(L.f("Report %d: investigate (owner %s)",[id,worker_name(owner)]),func(): act(Safety.investigate(model(),id,owner,note("check")),show_reports))
+	elif not record.has("action"):
+		link(L.f("Report %d: record corrective action",id),func(): act(Safety.correct(model(),id,note("action")),show_reports))
+	elif not record.has("evidence"):
+		var owner: int=int(record.investigation.owner)
+		link(L.f("Report %d: %s records the evidence",[id,worker_name(owner)]),func(): act(Safety.record_evidence(model(),id,owner,note("evidence")),show_reports))
+	var boss: int=person(func(index): return Safety.has_authority(model(),index))
+	link(L.f("Report %d: authorise restart (%s)",[id,worker_name(boss)]),func(): act(Safety.authorise_restart(model(),id,boss),show_reports))
+
+# ---------------------------------------------------------------- hazards and egress (MF-024, MF-025)
+
+func show_hazards() -> void:
+	begin("HAZARDS AND EGRESS","hazards")
+	var lines: Array=[L.t("HAZARDS AND EGRESS · work-area hazards, controls, access and the emergency route")]
+	lines.append(L.t(Hazards.DISCLAIMER))
+	var kinds: Array=Hazards.KINDS.keys()
+	var kind: String=kinds[area_kind%kinds.size()]
+	var at: int=machine()
+	lines.append("")
+	lines.append(L.f("New hazard area: %s at %s",[L.t(Hazards.KINDS[kind].title),station_name(at)]))
+	link(L.f("Hazard: %s",L.t(Hazards.KINDS[kind].title)),func():
+		area_kind=(area_kind+1)%kinds.size()
+		show_hazards())
+	if at>=0: link(L.f("Record %s at %s",[L.t(Hazards.KINDS[kind].title),station_name(at)]),func(): act(Hazards.add_area(model(),at,kind,4),show_hazards))
+	var areas: Array=s().get(Hazards.KEY,{}).get("areas",[])
+	lines.append("")
+	lines.append(L.t("HAZARD AREAS"))
+	if areas.is_empty(): lines.append("  "+L.t("No hazard areas recorded."))
+	for line in Hazards.exposure_lines(model()): lines.append("  "+L.dynamic(line))
+	for area in areas:
+		var id: int=int(area.id)
+		var options: Dictionary=Hazards.KINDS[area.kind].controls
+		for control in options:
+			if control in area.controls: continue
+			var spec: Dictionary=options[control]
+			var detail: String=L.f("%s control · %s · cuts exposure %d%%",[L.t(spec.type),L.money(int(spec.cost)),int(spec.reduction)])
+			if int(spec.install)>0: detail+=" · "+L.f("%dm install stop",int(spec.install))
+			if int(spec.minutes)>0: detail+=" · "+L.f("+%dm per operation",int(spec.minutes))
+			lines.append("  "+L.f("Option at %s: %s (%s)",[station_name(int(area.station)),L.t(spec.title),detail]))
+			link(L.f("Apply %s",L.t(spec.title)),func(): act(Hazards.apply_control(model(),id,control),show_hazards))
+			link(L.f("Compare %s over %dm",[L.t(spec.title),COMPARE_MINUTES]),func():
+				last_result=control_comparison(id,control)
+				show_hazards())
+	var book: Dictionary=s().get(Hazards.KEY,{})
+	lines.append("")
+	lines.append(L.t("PREFLIGHT · access, egress, housekeeping and load stability"))
+	var warnings: Array=Hazards.preflight(model())
+	if warnings.is_empty(): lines.append("  "+L.t("No warnings."))
+	for warning in warnings: lines.append("  "+("STOP · " if warning.stop else "")+L.dynamic(warning.text))
+	lines.append(L.f("Emergency route: %d marked tile(s)",book.get("egress",[]).size()))
+	link(L.t("Mark the emergency route along the receiving row"),func(): act(Hazards.mark_egress(model(),egress_row()),show_hazards))
+	var free: Array=free_tile()
+	if at>=0:
+		var service: Vector2i=model().service_cell(at)
+		link(L.f("Leave a pallet at the service side of %s",station_name(at)),func(): act(Hazards.place(model(),L.t("Pallet of blanks"),"pallet",[service.x,service.y],150),show_hazards))
+	for item in book.get("obstructions",[]):
+		var item_id: int=int(item.id)
+		lines.append("  "+L.f("Floor item %s · %s · %s · %d cm",[L.dynamic(item.name),L.t(item.kind),L.dynamic(Hazards.at(Vector2i(int(item.cell[0]),int(item.cell[1])))),int(item.height_cm)]))
+		if not free.is_empty(): link(L.f("Move %s to a clear tile",L.dynamic(item.name)),func(): act(Hazards.relocate(model(),item_id,free),show_hazards))
+	back_links()
+	finish(lines)
+
+func control_comparison(id: int, control: String) -> Array:
+	var result: Dictionary=Hazards.compare_control(model(),id,control,COMPARE_MINUTES)
+	if result.has("error"): return [L.dynamic(result.error)]
+	return [L.f("COMPARISON · %s · same orders over %dm",[L.t(result.control),COMPARE_MINUTES]),
+		"  "+L.f("Without: exposure %.1f · %d delivered · %d worked minutes · cash %s",[result.without.exposure,result.without.completed,result.without.worked_minutes,L.signed_money(int(result.without.cash))]),
+		"  "+L.f("With: exposure %.1f · %d delivered · %d worked minutes · cash %s",[result["with"].exposure,result["with"].completed,result["with"].worked_minutes,L.signed_money(int(result["with"].cash))]),
+		"  "+L.f("Exposure change %d%%",int(result.exposure_change_percent)),"  "+L.t(result.note)]
+
+## Open floor tiles along the receiving row (stops at the first blocked tile).
+func egress_row() -> Array:
+	var start: Vector2i=model().receiving_cell()
+	var tiles: Array=[]
+	for x in range(start.x,model().site_width()):
+		var cell: Vector2i=Vector2i(x,start.y)
+		if not model().floor_has(cell): break
+		if model().blocked(cell) and cell!=start: break
+		tiles.append([cell.x,cell.y])
+	return tiles
+
+## An open tile outside every machine envelope, the emergency route and the aisles.
+func free_tile() -> Array:
+	var avoid: Dictionary={}
+	for index in s().stations.size():
+		for cell in Hazards.envelope(model(),index): avoid[cell]=true
+	for tile in s().get(Hazards.KEY,{}).get("egress",[]): avoid[Vector2i(int(tile[0]),int(tile[1]))]=true
+	var zones: Dictionary=Hazards.Zones.tiles(s().get("site",{}))
+	for tile in zones: avoid[tile]=true
+	for item in s().get(Hazards.KEY,{}).get("obstructions",[]): avoid[Vector2i(int(item.cell[0]),int(item.cell[1]))]=true
+	for y in range(model().site_height()-1,-1,-1):
+		for x in range(model().site_width()-1,-1,-1):
+			var cell: Vector2i=Vector2i(x,y)
+			if model().floor_has(cell) and not model().blocked(cell) and not avoid.has(cell): return [x,y]
+	return []
+
+# ---------------------------------------------------------------- traffic (MF-023)
+
+func show_traffic() -> void:
+	begin("TRAFFIC STUDY","traffic")
+	var lines: Array=[L.t("TRAFFIC STUDY · people and powered vehicles on the same floor")]
+	lines.append(L.t("The study runs a copy of this shift forward; the real floor is not changed."))
+	link(L.f("Run the study for the next %dm",COMPARE_MINUTES),func():
+		last_result=traffic_lines()
+		show_traffic())
+	back_links()
+	finish(lines)
+
+func traffic_lines() -> Array:
+	var study: Dictionary=Traffic.vehicle_exposure(model(),COMPARE_MINUTES)
+	var rows: Array=[L.f("%dm studied · %d pedestrian steps · %d vehicle steps · %d exposure minute(s) · %d crossing tile(s)",[int(study.minutes),int(study.pedestrian_steps),int(study.vehicle_steps),int(study.exposure_minutes),int(study.get("crossing_tiles",0))])]
+	rows.append(L.f("%d delivered · %d on time · %d pallet(s) handled",[int(study.delivered),int(study.on_time),int(study.pallets_handled)]))
+	var warnings: Array=Traffic.crossing_warnings(model(),study)
+	if warnings.is_empty(): rows.append("  "+L.t("No congested crossings: people and powered vehicles did not share a tile."))
+	for warning in warnings.slice(0,6): rows.append("  "+L.dynamic(warning.text))
+	return rows
+
+# ---------------------------------------------------------------- quality gates (MF-015, HF-27)
+
+func show_quality() -> void:
+	begin("QUALITY GATES","quality")
+	var lines: Array=[L.t("QUALITY GATES · sampling, calibration, nonconformance and prevention")]
+	var book: Dictionary=s().get(QualityGates.KEY,{})
+	if book.is_empty():
+		lines.append(L.t("No inspection gates are set up on this floor."))
+		link(L.t("Set up an inspection gate (every 3rd order, caliper set)"),func():
+			var error: String=QualityGates.configure(model(),{"gauges":[{"name":"Caliper set","interval":240,"calibrated_at":int(s().minute)}],
+				"gates":[{"id":"G1","name":"Inspection gate","stage":2,"every":3,"gauge":"Caliper set"}]})
+			act(error if not error.is_empty() else "Inspection gate set up: every 3rd order is tested before Inspection.",show_quality))
+		back_links()
+		finish(lines)
+		return
+	var tester: int=person(func(index): return QualityGates.can_test(model(),index))
+	var lead: int=person(func(index): return QualityGates.has_authority(model(),index))
+	var gm: int=person(func(index): return QualityGates.has_authority(model(),index,true))
+	lines.append("")
+	lines.append(L.t("GATES"))
+	for entry in book.gates: lines.append("  "+L.f("%s · before %s · every %d order(s) · gauge %s",[L.dynamic(entry.name),L.t(model().TYPES[int(entry.stage)]),int(entry.every),L.dynamic(entry.gauge)]))
+	lines.append(L.t("GAUGES"))
+	for line in QualityGates.calibration_lines(model()): lines.append("  "+L.dynamic(line))
+	for entry in book.gauges:
+		var gauge_name: String=entry.name
+		if tester>=0: link(L.f("Calibrate %s (%s, %s)",[L.dynamic(gauge_name),worker_name(tester),L.money(QualityGates.CALIBRATION_COST)]),func(): act(QualityGates.calibrate(model(),gauge_name,tester),show_quality))
+	lines.append("")
+	lines.append(L.f("WAITING FOR A TEST · tester %s",worker_name(tester)))
+	var waiting: Array=s().jobs.filter(func(job): return job.has("gate_due"))
+	if waiting.is_empty(): lines.append("  "+L.t("No order is waiting at a gate."))
+	for job in waiting:
+		var order: int=int(job.id)
+		lines.append("  "+L.f("Order %02d %s · at %s",[order+1,L.dynamic(job.name),L.dynamic(QualityGates.gate(model(),job.gate_due).get("name",""))]))
+		if job.has("ncr"): continue
+		link(L.f("Order %02d: record a pass",order+1),func(): act(QualityGates.record_test(model(),order,tester,true,note("pass")),show_quality))
+		link(L.f("Order %02d: record a failure",order+1),func(): act(QualityGates.record_test(model(),order,tester,false,note("fail")),show_quality))
+	lines.append("")
+	lines.append(L.t("NONCONFORMANCE"))
+	if book.ncrs.is_empty(): lines.append("  "+L.t("No nonconformance recorded."))
+	for ncr in book.ncrs: ncr_lines(ncr,lines,lead,gm)
+	back_links()
+	finish(lines)
+
+func ncr_lines(ncr: Dictionary, lines: Array, lead: int, gm: int) -> void:
+	var id: int=int(ncr.id)
+	lines.append("  "+L.f("NCR %d · order %02d · opened %dm · lots %s · %d linked order(s) · %d unissued unit(s)",[id,int(ncr.order)+1,int(ncr.opened),
+		", ".join(ncr.lots.map(func(lot): return str(int(lot)+1))),ncr.orders.size(),int(ncr.stock_units)]))
+	for row in QualityGates.promise_effect(model(),id): lines.append("    "+L.dynamic(row.text))
+	if ncr.has("containment"):
+		lines.append("    "+(L.t("Contained: the failed order only") if ncr.containment.scope=="order" else L.f("Contained: %d lot(s) held",ncr.containment.get("held",[]).size()))+
+			(" · "+L.f("released %d lot(s)",ncr.released.lots.size()) if ncr.has("released") else ""))
+	for entry in ncr.dispositions: lines.append("    "+L.f("Order %02d · %s · cost %s · %dm capacity",[int(entry.order)+1,L.t(str(entry.kind).replace("_"," ")),L.money(int(entry.cost)),int(entry.capacity_minutes)]))
+	if ncr.has("correction"): lines.append("    "+L.f("Correction: %s",L.dynamic(ncr.correction.text)))
+	if ncr.has("prevention"): lines.append("    "+L.f("Prevention: %s · verify from %dm",[L.dynamic(ncr.prevention.text),int(ncr.prevention.review_from)]))
+	if ncr.has("verification"): lines.append("    "+L.f("Verification: %d test(s) since the change, %d failed · %s",[int(ncr.verification.tests),int(ncr.verification.failures),L.t("held") if ncr.verification.held else L.t("did not hold")]))
+	if not ncr.has("containment"):
+		link(L.f("NCR %d: contain the failed order only",id),func(): act(QualityGates.contain(model(),id,"order",lead),show_quality))
+		link(L.f("NCR %d: hold the linked lots",id),func(): act(QualityGates.contain(model(),id,"lots",lead),show_quality))
+		return
+	for order in ncr.orders:
+		if ncr.dispositions.any(func(entry): return int(entry.order)==int(order)): continue
+		for kind in QualityGates.DISPOSITIONS:
+			var by: int=gm if kind=="use_as_is" else lead
+			link(L.f("NCR %d · order %02d: %s",[id,int(order)+1,L.t(kind.replace("_"," "))]),func(): act(QualityGates.dispose(model(),id,int(order),kind,by,note(kind)),show_quality))
+	if not ncr.has("correction"):
+		link(L.f("NCR %d: record the correction",id),func(): act(QualityGates.correct(model(),id,note("correct")),show_quality))
+	elif not ncr.has("prevention"):
+		link(L.f("NCR %d: record prevention",id),func(): act(QualityGates.prevent(model(),id,note("prevent")),show_quality))
+	if ncr.has("correction") and not ncr.has("released") and not ncr.containment.get("held",[]).is_empty():
+		link(L.f("NCR %d: release the held lots",id),func(): act(QualityGates.release_lots(model(),id,lead),show_quality))
+	if ncr.has("prevention") and not ncr.get("verification",{}).get("held",false):
+		link(L.f("NCR %d: verify prevention",id),func(): act(QualityGates.verify_prevention(model(),id,lead),show_quality))
+
+# ---------------------------------------------------------------- maintenance (MF-016)
+
+func show_maintenance() -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var lines: Array=[L.t("MAINTENANCE WORK ORDERS · technicians, spares, restart checks")]
+	var book: Dictionary=s().get(Maintenance.KEY,{})
+	if book.is_empty():
+		lines.append(L.t("Work orders are not in use on this floor; machines are serviced from the machine drawer."))
+		link(L.t("Use work orders (breakdown policy, two restart checks)"),func():
+			var error: String=Maintenance.configure(model(),{})
+			act(error if not error.is_empty() else "Maintenance work orders in use.",show_maintenance))
+		back_links()
+		finish(lines)
+		return
+	var technicians: int=s().workers.filter(func(worker): return worker.get("role","")=="maintenance" and not worker.has("departed")).size()
+	lines.append(L.f("Policy %s · planned service at %d wear minutes · %d technician(s) · %d spare(s) · %s spent",[L.t(book.policy),int(book.threshold),technicians,
+		int(s().get("supply",{}).get("spares",0)),L.money(int(book.spent))]))
+	lines.append(L.f("Restart checks: %s",", ".join(book.checks.map(func(item): return L.dynamic(item)))))
+	if technicians==0: lines.append(L.t("Nobody has the maintenance role, so work orders wait for a technician."))
+	var other: String="planned" if book.policy=="breakdown" else "breakdown"
+	link(L.f("Switch to the %s policy",L.t(other)),func():
+		book.policy=other
+		act(L.f("Maintenance policy: %s.",L.t(other)),show_maintenance))
+	link(L.f("Compare planned and breakdown over %dm",COMPARE_MINUTES),func():
+		last_result=policy_comparison()
+		show_maintenance())
+	var at: int=machine()
+	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
+	lines.append("")
+	if book.orders.is_empty(): lines.append(L.t("No work orders yet."))
+	for line in Maintenance.order_lines(model()): lines.append("  "+L.dynamic(line))
+	for order in book.orders:
+		if order.state!="restart": continue
+		var id: int=int(order.id)
+		var station: int=int(order.station)
+		var by: int=person(func(index): return Maintenance.qualified(model(),index,station))
+		for check in book.checks:
+			if order.checks.has(check): continue
+			link(L.f("WO %d: confirm %s (%s)",[id,L.dynamic(check),worker_name(by)]),func(): act(Maintenance.record_check(model(),id,check,by),show_maintenance))
+		link(L.f("WO %d: restart %s (%s)",[id,station_name(station),worker_name(by)]),func(): act(Maintenance.restart(model(),id,by),show_maintenance))
+	back_links()
+	finish(lines)
+
+func policy_comparison() -> Array:
+	var result: Dictionary=Maintenance.compare_policies(model(),COMPARE_MINUTES)
+	var rows: Array=[L.f("COMPARISON · same orders over %dm",COMPARE_MINUTES)]
+	for policy in Maintenance.POLICIES:
+		var row: Dictionary=result[policy]
+		rows.append("  "+L.f("%s: %dm down · %d breakdown(s) · %d planned · %d delivered · %d on time · maintenance %s · cash %s",[L.t(policy),int(row.downtime),int(row.breakdowns),
+			int(row.planned),int(row.completed),int(row.on_time),L.money(int(row.maintenance_cost)),L.signed_money(int(row.cash))]))
+	return rows
+
+# ---------------------------------------------------------------- continuity (MF-040)
+
+func show_continuity() -> void:
+	begin("BUSINESS CONTINUITY","continuity")
+	var lines: Array=[L.t("BUSINESS CONTINUITY · systems, utilities, transport and supplier disruption")]
+	var kind: String=Maintenance.DISRUPTIONS[disruption%Maintenance.DISRUPTIONS.size()]
+	var answer: String=Maintenance.RESPONSES[response%Maintenance.RESPONSES.size()]
+	var plan: Dictionary=disruption_plan(kind)
+	lines.append(L.f("Next drill: %s from minute %d for %dm · response %s",[L.t(DISRUPTION_NAMES[kind]),int(s().minute),30,L.t(RESPONSE_NAMES[answer])]))
+	link(L.f("Disruption: %s",L.t(DISRUPTION_NAMES[kind])),func():
+		disruption=(disruption+1)%Maintenance.DISRUPTIONS.size()
+		show_continuity())
+	link(L.f("Response: %s",L.t(RESPONSE_NAMES[answer])),func():
+		response=(response+1)%Maintenance.RESPONSES.size()
+		show_continuity())
+	link(L.t("Schedule it now"),func(): act(Maintenance.disrupt(model(),kind,int(s().minute),30,answer,plan.stations,plan.supplier),show_continuity))
+	link(L.f("Compare the three responses over %dm",COMPARE_MINUTES),func():
+		last_result=response_comparison(kind,plan)
+		show_continuity())
+	var events: Array=s().get(Maintenance.CONTINUITY,{}).get("events",[])
+	lines.append("")
+	if events.is_empty(): lines.append(L.t("No disruptions recorded."))
+	var boss: int=person(func(index): return Safety.has_authority(model(),index))
+	for event in events:
+		var line: String=L.f("Disruption %d · %s · %dm–%dm · %s · %s · cost %s",[int(event.id),L.t(DISRUPTION_NAMES.get(event.kind,event.kind)),int(event.start),int(event.end),
+			L.t(RESPONSE_NAMES.get(event.response,event.response)),L.t(event.state),L.money(int(event.cost))])
+		if event.has("recovered"):
+			line+=" · "+L.f("quantities %s · authorisations %s · commitments %s",[L.t("intact" if event.recovered.quantities else "CHANGED"),
+				L.t("intact" if event.recovered.authorisations else "CHANGED"),L.t("intact" if event.recovered.commitments else "CHANGED")])
+		lines.append("  "+line)
+		if event.state=="ended":
+			var id: int=int(event.id)
+			link(L.f("Disruption %d: record recovery (%s)",[id,worker_name(boss)]),func(): act(Maintenance.recover(model(),id,boss),show_continuity))
+	back_links()
+	finish(lines)
+
+func disruption_plan(kind: String) -> Dictionary:
+	var stations: Array=[]
+	if kind=="utilities" and machine()>=0: stations=[machine()]
+	var supplier: String=str(model().SUPPLIERS[0].name) if kind=="supplier" else ""
+	return {"stations":stations,"supplier":supplier}
+
+func response_comparison(kind: String, plan: Dictionary) -> Array:
+	var result: Dictionary=Maintenance.compare_responses(model(),kind,int(s().minute),30,COMPARE_MINUTES,plan.stations,plan.supplier)
+	if result.has("error"): return [L.dynamic(result.error)]
+	var rows: Array=[L.f("COMPARISON · %s · same orders over %dm",[L.t(DISRUPTION_NAMES[kind]),COMPARE_MINUTES])]
+	for answer in Maintenance.RESPONSES:
+		var row: Dictionary=result[answer]
+		var intact: bool=row.integrity.get("quantities",true) and row.integrity.get("authorisations",true) and row.integrity.get("commitments",true)
+		rows.append("  "+L.f("%s: %d released · %d delivered · %d on time · response cost %s · cash %s · records %s",[L.t(RESPONSE_NAMES[answer]),int(row.released),int(row.completed),
+			int(row.on_time),L.money(int(row.cost)),L.signed_money(int(row.cash)),L.t("intact" if intact else "CHANGED")]))
+	return rows

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "note": "Two credible responses per core case under one shared scenario (PX-071). Each option lists only player actions; case_pairs_tests.gd runs both under the authored policy of economy_balance.gd.",
+  "cases": {
+    "rush-order.json": {
+      "start": "Five promised orders, one 3-unit control-module rush due at 190, Assembly offline 48-64, Sam absent 65-90, $5,900 cash.",
+      "options": [
+        {"label": "Express kits, cross-train Jules, second Assembly", "supplier": 1, "train_gaps": false, "advantage": "Rush order lands inside its promise.", "cost": "Express kit premium and a second bench.", "risk": "Cash is tighter if another disturbance lands.",
+         "opening": [["train Jules for Assembly", "train", [1], "Training started"], ["second Assembly", "place", [1, [5, 4]], "Layout updated"]]},
+        {"label": "Standard kits, cross-train Jules, second Assembly", "supplier": 0, "train_gaps": false, "advantage": "Lower purchase cost and a higher cash floor.", "cost": "A second bench.", "risk": "Slower kits expose the rush promise.",
+         "opening": [["train Jules for Assembly", "train", [1], "Training started"], ["second Assembly", "place", [1, [5, 4]], "Layout updated"]]}
+      ]
+    },
+    "belt-clearance.json": {
+      "start": "Eight frame orders, Inspection far from the belt end, $9,500 cash, WIP cap 8.",
+      "options": [
+        {"label": "Move Inspection beside the belt", "advantage": "Queue clears with no new spend.", "cost": "A short relayout.", "risk": "Walking aisle is shortened.",
+         "opening": [["move Inspection beside the belt", "place", [2, [8, 4], 2], "Layout updated"]]},
+        {"label": "Leave the layout and add a second Inspection", "advantage": "Keeps the aisle.", "cost": "A second desk.", "risk": "Extra capacity may not remove the walking delay.",
+         "opening": [["second Inspection", "place", [2, [9, 3]], "Layout updated"]]}
+      ]
+    },
+    "late-kit.json": {
+      "start": "Electrical kits are short for three orders, $6,200 cash, stock [8,2,0], WIP cap 6.",
+      "options": [
+        {"label": "Order electrical kits at once (standard terms)", "supplier": 0, "advantage": "Lowest purchase cost.", "cost": "Cash committed early.", "risk": "Standard lead time can leave early orders waiting."},
+        {"label": "Order kits express", "supplier": 1, "advantage": "Kits arrive sooner.", "cost": "Express premium.", "risk": "Lower cash buffer if demand moves."}
+      ]
+    },
+    "wrong-bottleneck.json": {
+      "start": "Eight frame orders, two cutters feed one Assembly and one Inspection, $9,500 cash.",
+      "options": [
+        {"label": "Add Assembly and Inspection capacity", "advantage": "Relieves the real constraint.", "cost": "Two machines.", "risk": "Overspend if the constraint moves.",
+         "opening": [["second Assembly", "place", [1, [5, 3]], "Layout updated"], ["second Inspection", "place", [2, [6, 4]], "Layout updated"]]},
+        {"label": "Add both one row below the first pair", "advantage": "Keeps the new bench and desk close to each other.", "cost": "Two machines and a longer walk from the cutters.", "risk": "Crowding and extra handling between the new pair.",
+         "opening": [["second Assembly", "place", [1, [5, 4]], "Layout updated"], ["second Inspection", "place", [2, [6, 5]], "Layout updated"]]}
+      ]
+    },
+    "fit-check.json": {
+      "start": "Three precision orders with complex setup, $5,300 cash, WIP cap 5.",
+      "options": [
+        {"label": "Fit fixture on Assembly", "advantage": "Stops complex-setup rework at the source.", "cost": "Fixture price and 12 minutes offline.", "risk": "Capacity lost while it installs.",
+         "opening": [["fit fixture on Assembly", "install_fixture", [1], "Assembly is offline"]]},
+        {"label": "Coach the setup standard", "advantage": "No offline time for the bench.", "cost": "A worker's time while coaching.", "risk": "Depends on the standard being followed.",
+         "opening": [["coach the setup standard", "coach_setup", [], "is coaching for 18m"]]}
+      ]
+    },
+    "cash-commitment.json": {
+      "start": "Five orders, one $3,700 contract needing six kits, $2,800 cash.",
+      "options": [
+        {"label": "Standard purchasing terms", "supplier": 0, "advantage": "Cash preserved.", "cost": "Slower kits.", "risk": "Large contract may slip."},
+        {"label": "Express purchasing terms", "supplier": 1, "advantage": "Faster kits for the contract.", "cost": "Higher cash outlay.", "risk": "Cash floor is lower before receipts."}
+      ]
+    },
+    "first-shift-away.json": {
+      "start": "Owner away; Assembly outage 72-92, six orders, $6,600 cash.",
+      "options": [
+        {"label": "Express kits, second Assembly and setup coaching", "supplier": 1, "advantage": "Cover for the outage.", "cost": "Bench, premium and coach time.", "risk": "Spend before the outage is proven.",
+         "opening": [["second Assembly", "place", [1, [5, 5]], "Layout updated"], ["coach the setup standard", "coach_setup", [], "is coaching for 18m"]]},
+        {"label": "Standard kits, second Assembly and setup coaching", "supplier": 0, "advantage": "Lower purchase cost and a higher cash floor.", "cost": "Bench and coach time.", "risk": "Slower kits leave more orders late.",
+         "opening": [["second Assembly", "place", [1, [5, 5]], "Layout updated"], ["coach the setup standard", "coach_setup", [], "is coaching for 18m"]]}
+      ]
+    }
+  }
+}

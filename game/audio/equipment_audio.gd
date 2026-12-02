@@ -1,0 +1,146 @@
+extends Node
+## Plain (non-positional) equipment, vehicle and site sound cues for the floor.
+## Maps a station kind / catalogue id / vehicle state / site event to a cue, caps simultaneous voices,
+## applies per-cue cooldowns and routes every play to the Effects bus (the project's SFX bus).
+## Integrator hooks: on_station_cycle(station), on_vehicle(event), on_site(event).
+
+const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+const BUS="Effects"
+const DIR="res://Audio/SFX/"
+const MAX_VOICES=6
+const MAX_PER_CUE=2
+const GAIN_DB=-4.0
+
+## Stage index (workplace catalogue stages 0-7) to cue.
+const STAGE_CUES=["saw","bench","inspect","press","drill","weld","grinder","hum"]
+## Cooldown in ms per cue, so a crowded floor never turns to noise.
+const COOLDOWN_MS={
+	"saw":1800,"press":1500,"weld":2200,"grinder":2200,"drill":2000,"bench":1700,"inspect":1400,"hum":3000,
+	"forklift_drive":2500,"forklift_reverse":1700,"pallet_jack":2200,"truck_arrive":4000,"air_brake":3000,
+	"dock_door":3500,"crane_hum":3000,"crane_clank":1500,"rack_clunk":900,"tape":1500}
+const VEHICLE_EVENTS={
+	"drive":"forklift_drive","forklift":"forklift_drive","reverse":"forklift_reverse","back":"forklift_reverse",
+	"pallet_jack":"pallet_jack","cart":"pallet_jack","jack":"pallet_jack","crane":"crane_hum","crane_travel":"crane_hum",
+	"hook":"crane_clank","hook_clank":"crane_clank","lift":"crane_clank"}
+const SITE_EVENTS={
+	"truck_arrive":"truck_arrive","truck":"truck_arrive","air_brake":"air_brake","brake":"air_brake",
+	"dock_door":"dock_door","door":"dock_door","put_away":"rack_clunk","rack":"rack_clunk","tape":"tape","pack":"tape"}
+## Catalogue handling ids by kind, storage and packing groups.
+const KIND_CUES={"cart":"pallet_jack","vehicle":"forklift_drive","crane":"crane_hum","rack":"rack_clunk"}
+const PACKING_CUES={"p00":"tape","p01":"tape","p02":"tape","p03":"tape","p04":"tape","p06":"truck_arrive","p07":"truck_arrive"}
+const HAND_CART="h00"
+
+var streams: Dictionary={}
+var last_ms: Dictionary={}
+var voices: Array=[]  ## {"cue","end"} in ms, whether or not a player was audible
+var players: Array=[]
+var enabled: bool=true
+var silent: bool=false  ## tests: build and route players without starting playback
+var clock_ms: int=-1  ## tests may set this; -1 uses the real clock
+var played: Dictionary={}
+
+
+static func all_cues() -> Array:
+	return COOLDOWN_MS.keys()
+
+
+static func stream_path(cue: String) -> String:
+	return DIR+cue+".wav"
+
+
+static func cue_for_stage(stage: int) -> String:
+	return STAGE_CUES[stage] if stage>=0 and stage<STAGE_CUES.size() else ""
+
+
+static func cue_for_station(station: Dictionary) -> String:
+	if station.has("kind"): return cue_for_stage(int(station.kind))
+	if station.has("stage"): return cue_for_stage(int(station.stage))
+	return cue_for_catalogue_id(str(station.get("type",station.get("machine",""))))
+
+
+## Catalogue ids: machines (m..) use their stage; handling by kind; storage racks; packing by id.
+static func cue_for_catalogue_id(id: String) -> String:
+	var Catalogue=load("res://game/sim/workplace_catalogue.gd")
+	var data: Dictionary=Catalogue.data()
+	for machine in data.get("machines",[]):
+		if machine.get("id")==id: return cue_for_stage(int(machine.stage))
+	if id==HAND_CART: return ""
+	for group in ["handling","storage"]:
+		for entry in data.get(group,[]):
+			if entry.get("id")==id: return KIND_CUES.get(entry.get("kind",""),"")
+	return PACKING_CUES.get(id,"")
+
+
+static func cue_for_vehicle(event) -> String:
+	return VEHICLE_EVENTS.get(_event_name(event),"")
+
+
+static func cue_for_site(event) -> String:
+	return SITE_EVENTS.get(_event_name(event),"")
+
+
+static func _event_name(event) -> String:
+	if event is Dictionary:
+		for key in ["event","state","kind","type"]:
+			if event.has(key): return str(event[key])
+		return ""
+	return str(event)
+
+
+func stream_for(cue: String) -> AudioStream:
+	if not streams.has(cue):
+		streams[cue]=load(stream_path(cue)) if ResourceLoader.exists(stream_path(cue)) else null
+	return streams[cue]
+
+
+func now() -> int:
+	return clock_ms if clock_ms>=0 else Time.get_ticks_msec()
+
+
+func on_station_cycle(station: Dictionary) -> bool:
+	return play(cue_for_station(station))
+
+
+func on_vehicle(event) -> bool:
+	return play(cue_for_vehicle(event))
+
+
+func on_site(event) -> bool:
+	return play(cue_for_site(event))
+
+
+## Plays a cue unless disabled, unknown, cooling down or over the voice limits. Returns whether it played.
+func play(cue: String) -> bool:
+	if not enabled or not COOLDOWN_MS.has(cue): return false
+	var t: int=now()
+	if t-int(last_ms.get(cue,-1000000))<int(COOLDOWN_MS[cue]): return false
+	voices=voices.filter(func(v): return int(v.end)>t)
+	if voices.size()>=MAX_VOICES: return false
+	if voices.filter(func(v): return v.cue==cue).size()>=MAX_PER_CUE: return false
+	var stream=stream_for(cue)
+	if stream==null: return false
+	last_ms[cue]=t
+	voices.append({"cue":cue,"end":t+int(stream.get_length()*1000.0)})
+	played[cue]=int(played.get(cue,0))+1
+	if is_inside_tree(): _start_player(stream)
+	return true
+
+
+func _start_player(stream: AudioStream) -> void:
+	var player: AudioStreamPlayer=null
+	for candidate in players:
+		if not candidate.playing:
+			player=candidate
+			break
+	if player==null:
+		if players.size()>=MAX_VOICES: return
+		WorkshopAudio.ensure_bus(BUS)
+		player=AudioStreamPlayer.new()
+		player.bus=BUS
+		player.volume_db=GAIN_DB
+		add_child(player)
+		players.append(player)
+	WorkshopAudio.ensure_bus(BUS)
+	player.bus=BUS
+	player.stream=stream
+	if not silent: player.play()

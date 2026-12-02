@@ -1,0 +1,89 @@
+extends PanelContainer
+
+const Catalog=preload("res://game/sim/product_catalog.gd")
+var game
+var module_picker: OptionButton
+var quantity_picker: SpinBox
+var detail: Label
+
+func setup(owner_game) -> void:
+	game=owner_game
+	position=Vector2(411,298)
+	custom_minimum_size=Vector2(615,230)
+	add_theme_stylebox_override("panel",game.box_style(Color("142b32"),Color("68c8bb")))
+	var body=VBoxContainer.new()
+	add_child(body)
+	detail=Label.new()
+	detail.add_theme_font_size_override("font_size",17)
+	body.add_child(detail)
+	module_picker=OptionButton.new()
+	body.add_child(module_picker)
+	module_picker.item_selected.connect(func(_index): refresh_preview())
+	quantity_picker=SpinBox.new()
+	quantity_picker.min_value=1
+	quantity_picker.max_value=3
+	quantity_picker.suffix="units per order"
+	quantity_picker.allow_greater=false
+	quantity_picker.allow_lesser=false
+	quantity_picker.value_changed.connect(func(_value): refresh_preview())
+	body.add_child(quantity_picker)
+	var save=Button.new()
+	save.text="Save configuration for next shift"
+	save.pressed.connect(save_plan)
+	body.add_child(save)
+	var close=Button.new()
+	close.text="Back to floor"
+	close.pressed.connect(hide)
+	body.add_child(close)
+	hide()
+
+func open() -> void:
+	var model=game.model
+	if not model.s.has("business") or model.s.has("workplace"):
+		game.set_status("Start a campaign business to configure products.")
+		return
+	var sector: int=model.s.business.sector
+	var plan: Dictionary=model.s.business.get("product_plan",{})
+	game.running=false
+	game.cancel_tool()
+	game.help_panel.hide()
+	game.report_panel.hide()
+	game.business_panel.hide()
+	game.inventory_panel.hide()
+	game.experiment_panel.hide()
+	module_picker.clear()
+	for module in Catalog.MODULES.size():
+		if Catalog.compatible(sector,module):
+			module_picker.add_item(Catalog.MODULES[module].name,module)
+	var index: int=module_picker.get_item_index(plan.get("module",0)) if plan.get("sector",-1)==sector else 0
+	module_picker.select(maxi(0,index))
+	quantity_picker.value=plan.get("quantity",1) if plan.get("sector",-1)==sector else 1
+	refresh_preview()
+	game.refresh()
+	show()
+
+func refresh_preview() -> void:
+	if module_picker.selected<0: return
+	var model=game.model
+	var sector: int=model.s.business.sector
+	var module: int=module_picker.get_selected_id()
+	var quantity: int=int(quantity_picker.value)
+	var bill: Array=Catalog.bill(sector,module,quantity,2)
+	var material_names: Array[String]=[]
+	for kind in bill.size():
+		if bill[kind]>0:
+			material_names.append("%d %s" % [bill[kind],model.MATERIALS[kind]])
+	var operations: Array[String]=[]
+	for kind in Catalog.route_for(sector,module):
+		operations.append(model.TYPES[kind])
+	var material_note: String="Complex custom orders use an extra base material per unit." if model.s.business.contract=="Custom" else "Repeat orders share one setup until the design changes."
+	detail.text="%s product configuration\n%s\nBill per order: %s\n%s" % [
+		model.SECTORS[sector]," → ".join(operations)," + ".join(material_names),material_note]
+	if Catalog.MODULES[module].has("components"):
+		detail.text+="\nBuild the frame and controls separately, then join them before inspection."
+
+func save_plan() -> void:
+	game.set_status(game.model.set_product_plan(module_picker.get_selected_id(),int(quantity_picker.value)))
+	hide()
+	game.refresh()
+

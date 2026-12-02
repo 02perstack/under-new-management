@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "name": "Heavy Equipment Works",
+  "cash": 12500,
+  "wip_cap": 6,
+  "site": {
+    "width": 14,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      12,
+      5
+    ],
+    "tile_cm": 150
+  },
+  "input_sources": {
+    "site": "assumption",
+    "stations": "assumption",
+    "workers": "assumption",
+    "orders": "assumption",
+    "stock": "assumption"
+  },
+  "receiving": {
+    "dock_capacity": 24,
+    "unload_minutes": 5,
+    "shipments": [
+      {
+        "kind": 0,
+        "units": 13,
+        "arrival": 8,
+        "supplier": "Consolidated Steel",
+        "requires_inspection": false
+      }
+    ]
+  },
+  "shipping": {
+    "staging_slots": 4,
+    "carrier_slots": 3,
+    "first_pickup": 45,
+    "pickup_interval": 27,
+    "carrier": {
+      "payload_kg": 500,
+      "deck_length_cm": 340,
+      "door_width_cm": 160,
+      "door_height_cm": 170,
+      "load_minutes_per_slot": 2,
+      "dock_window": 6
+    },
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 45,
+        "max_cm": 112,
+        "minutes": 5
+      },
+      {
+        "format": "Crate",
+        "max_kg": 370,
+        "max_cm": 300,
+        "minutes": 9
+      }
+    ]
+  },
+  "warehouse": {
+    "intake_capacity": 28,
+    "transfer_minutes": 3,
+    "locations": [
+      {
+        "name": "Stock rack",
+        "cell": [
+          2,
+          6
+        ],
+        "capacity": 50
+      }
+    ],
+    "opening_locations": [
+      0,
+      0,
+      0
+    ]
+  },
+  "workers": [
+    {
+      "name": "Ada",
+      "skills": [
+        0
+      ],
+      "x": 2,
+      "y": 5,
+      "hourly_wage": 32
+    },
+    {
+      "name": "Fin",
+      "skills": [
+        0,
+        1
+      ],
+      "x": 4,
+      "y": 5,
+      "hourly_wage": 37
+    },
+    {
+      "name": "Rene",
+      "skills": [
+        1,
+        2
+      ],
+      "x": 7,
+      "y": 5,
+      "hourly_wage": 41
+    },
+    {
+      "name": "Cam",
+      "skills": [
+        2
+      ],
+      "x": 9,
+      "y": 5,
+      "hourly_wage": 35
+    }
+  ],
+  "stock": [
+    4,
+    0,
+    8
+  ],
+  "stations": [
+    {
+      "name": "Light profile saw",
+      "kind": 0,
+      "x": 3,
+      "y": 2,
+      "max_workpiece": {
+        "kg": 45,
+        "cm": 90
+      }
+    },
+    {
+      "name": "Long-bed saw",
+      "kind": 0,
+      "x": 4,
+      "y": 3,
+      "max_workpiece": {
+        "kg": 300,
+        "cm": 230
+      }
+    },
+    {
+      "name": "Skid assembly bay",
+      "kind": 1,
+      "x": 7,
+      "y": 2,
+      "max_workpiece": {
+        "kg": 300,
+        "cm": 230
+      }
+    },
+    {
+      "name": "Final inspection bay",
+      "kind": 2,
+      "x": 10,
+      "y": 2,
+      "max_workpiece": {
+        "kg": 300,
+        "cm": 230
+      }
+    },
+    {
+      "name": "Component bench",
+      "kind": 1,
+      "x": 8,
+      "y": 4,
+      "max_workpiece": {
+        "kg": 95,
+        "cm": 100
+      }
+    }
+  ],
+  "orders": [
+    {
+      "name": "Compressor skid",
+      "material": 2,
+      "units": 3,
+      "price": 6100,
+      "due": 181,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        14,
+        9
+      ],
+      "workpiece": {
+        "kg": 242,
+        "cm": 185
+      },
+      "package": {
+        "format": "Crate",
+        "kg": 271,
+        "cm": 211,
+        "width_cm": 123,
+        "height_cm": 142,
+        "slots": 2
+      },
+      "components": [
+        {
+          "name": "Welded skid frame",
+          "material": 0,
+          "units": 6,
+          "price": 0,
+          "due": 166,
+          "route": [
+            0,
+            1,
+            2
+          ],
+          "operation_minutes": [
+            13,
+            10,
+            5
+          ],
+          "workpiece": {
+            "kg": 180,
+            "cm": 180
+          }
+        },
+        {
+          "name": "Pump module",
+          "material": 2,
+          "units": 3,
+          "price": 0,
+          "due": 166,
+          "route": [
+            1,
+            2
+          ],
+          "operation_minutes": [
+            8,
+            5
+          ],
+          "workpiece": {
+            "kg": 67,
+            "cm": 77
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pump guard kit",
+      "material": 0,
+      "units": 3,
+      "price": 1490,
+      "due": 116,
+      "route": [
+        0,
+        2
+      ],
+      "operation_minutes": [
+        7,
+        5
+      ],
+      "workpiece": {
+        "kg": 19,
+        "cm": 65
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 22,
+        "cm": 73,
+        "width_cm": 37,
+        "height_cm": 40,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Mounting rail batch",
+      "material": 0,
+      "units": 3,
+      "price": 2240,
+      "due": 169,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        10,
+        7,
+        6
+      ],
+      "workpiece": {
+        "kg": 71,
+        "cm": 120
+      },
+      "package": {
+        "format": "Crate",
+        "kg": 87,
+        "cm": 144,
+        "width_cm": 56,
+        "height_cm": 51,
+        "slots": 1
+      }
+    }
+  ]
+}

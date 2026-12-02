@@ -1,0 +1,204 @@
+extends RefCounted
+
+const Zones=preload("res://game/sim/planner_zones.gd")
+const RoomAbilities=preload("res://game/sim/room_abilities.gd")
+
+const DOOR_DIRECTIONS={"west":Vector2i.LEFT,"east":Vector2i.RIGHT,"north":Vector2i.UP,"south":Vector2i.DOWN}
+
+static func valid_doors(room: Dictionary, site: Dictionary) -> bool:
+	var doors=room.get("doors",[])
+	if not doors is Array or doors.size()>64: return false
+	var b: Array=room.bounds
+	var rect=Rect2i(int(b[0]),int(b[1]),int(b[2]),int(b[3]))
+	var extent=Rect2i(0,0,int(site.width),int(site.height))
+	for door in doors:
+		if not door is Array or door.size()!=3 or not Zones.coordinate(door[0],site.width) or not Zones.coordinate(door[1],site.height) or not door[2] is String or not DOOR_DIRECTIONS.has(door[2]): return false
+		var cell=Vector2i(int(door[0]),int(door[1]))
+		var outside: Vector2i=cell+DOOR_DIRECTIONS[door[2]]
+		if not rect.has_point(cell) or rect.has_point(outside) or not extent.has_point(outside): return false
+	return true
+
+static func parse(site: Dictionary) -> Dictionary:
+	var records=site.get("rooms",[])
+	var room_tiles: Dictionary={}
+	if not records is Array or records.size()>16: return {"error":"Author at most 16 work rooms."}
+	if records.is_empty(): return {"tiles":room_tiles}
+	var names: Dictionary={}
+	var occupied: Dictionary={}
+	var mask: Array=site.get("mask",[])
+	for room in records:
+		if not room is Dictionary or not room.get("name") is String or room.name.strip_edges().is_empty() or room.name.length()>40 or "\n" in room.name or "\r" in room.name:
+			return {"error":"Enter a work room name of 1–40 characters."}
+		if names.has(room.name.to_lower()): return {"error":"Give each work room a unique name."}
+		names[room.name.to_lower()]=true
+		if not Zones.coordinate(room.get("capacity"),17) or room.capacity==0:
+			return {"error":"A work room needs a concurrent crew capacity of 1–16."}
+		if not room.get("access") is String or room.access not in ["qualified","lead"]:
+			return {"error":"A work room needs qualified crew or lead-only access."}
+		if room.get("purpose","work") not in ["work","break","office"]:
+			return {"error":"Choose work, break room or office use."}
+		if room.get("purpose","work")=="break" and room.access!="qualified":
+			return {"error":"Break rooms must be open to any crew member."}
+		if not RoomAbilities.kind_error(room).is_empty(): return {"error":RoomAbilities.kind_error(room)}
+		var bounds=room.get("bounds")
+		if not bounds is Array or bounds.size()!=4 or not Zones.coordinate(bounds[0],site.width) or not Zones.coordinate(bounds[1],site.height):
+			return {"error":"Enter a work room origin and size in tiles."}
+		if not Zones.coordinate(bounds[2],site.width-bounds[0]+1) or bounds[2]==0 or not Zones.coordinate(bounds[3],site.height-bounds[1]+1) or bounds[3]==0:
+			return {"error":"The work room must fit within the site."}
+		if not valid_doors(room,site): return {"error":"Room doors must open across the room perimeter onto the site."}
+		var floor_count=0
+		for y in range(int(bounds[1]),int(bounds[1]+bounds[3])):
+			for x in range(int(bounds[0]),int(bounds[0]+bounds[2])):
+				var cell=Vector2i(x,y)
+				if occupied.has(cell): return {"error":"Work rooms may not overlap."}
+				occupied[cell]=true
+				if mask.is_empty() or (y<mask.size() and mask[y] is String and x<mask[y].length() and mask[y][x]=="."):
+					room_tiles[cell]=room
+					floor_count+=1
+		if floor_count==0: return {"error":"Each work room needs at least one floor tile."}
+	return {"tiles":room_tiles}
+
+static func access_issue(model, tiles: Dictionary, station: int, worker: int, transferring: bool=false) -> String:
+	if tiles.is_empty(): return ""
+	var room: Dictionary=tiles.get(model.service_cell(station),{})
+	if room.is_empty(): return ""
+	if room.get("purpose","work")!="work": return "%s is reserved for %s tasks." % [room.name,room.purpose]
+	if room.access=="lead" and model.s.get("business",{}).get("lead",-1)!=worker:
+		return "%s requires the designated lead." % room.name
+	if transferring: return ""
+	var active=0
+	for index in model.s.stations.size():
+		if model.s.stations[index].busy>=0 and tiles.get(model.service_cell(index),{})==room: active+=1
+	if active>=room.capacity: return "%s has reached its work capacity." % room.name
+	return ""
+
+static func advance_break(model, worker: Dictionary, tiles: Dictionary) -> bool:
+	var heading=worker.task in ["To break room","Break room"]
+	var available: bool=model.roster_window_active(worker) and not model.worker_incident_active(worker)
+	var on_break: bool=model.calendar_break_active(worker) or worker.get("break_until",0)>model.s.minute
+	if not available or not on_break:
+		if heading:
+			worker.task="Available"
+			worker.path=[]
+		return false
+	if worker.job>=0 or worker.training>0 or worker.task in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office"]: return false
+	if worker.task=="Break room": return true
+	if worker.task=="To break room" and not worker.path.is_empty():
+		var next: Vector2i=model.cell_vec(worker.path.front())
+		if not model.walking_step_allowed(model.cell_vec(worker.cell),next) or model.blocked(next) or model.SafetyIncidents.restricted_tiles(model.s).has(next):
+			worker.task="Available"
+			worker.path=[]
+			return true
+		worker.cell=worker.path.pop_front()
+		model.s.travel+=1
+		if worker.path.is_empty():
+			worker.task="Break room"
+			model.log_event("%s reached the break room." % worker.name)
+			RoomAbilities.break_arrival(model,worker)
+		return true
+	var start: Vector2i=model.cell_vec(worker.cell)
+	var shortest: Array=[]
+	var at_room=false
+	for location in tiles:
+		var room: Dictionary=tiles[location]
+		if room.get("purpose","work")!="break" or model.blocked(location): continue
+		var count=0
+		var occupied=false
+		for peer in model.s.workers:
+			if peer.task not in ["To break room","Break room"]: continue
+			var cell: Vector2i=model.cell_vec(peer.path.back() if not peer.path.is_empty() else peer.cell)
+			if tiles.get(cell,{})==room: count+=1
+			if cell==location: occupied=true
+		if occupied or count>=room.capacity: continue
+		if start==location:
+			at_room=true
+			break
+		var path: Array=model.operational_path(start,location)
+		if not path.is_empty() and (shortest.is_empty() or path.size()<shortest.size()): shortest=path
+	if at_room:
+		worker.task="Break room"
+		RoomAbilities.break_arrival(model,worker)
+	elif not shortest.is_empty():
+		worker.task="To break room"
+		worker.path=shortest
+	return at_room or not shortest.is_empty()
+
+static func advance_office(model, worker: Dictionary) -> bool:
+	if not has_office(model.s): return true
+	var tiles: Dictionary=parse(model.s.get("site",{})).get("tiles",{})
+	var lead: int=model.s.get("business",{}).get("lead",-1)
+	var is_lead: bool=lead>=0 and lead<model.s.workers.size() and worker==model.s.workers[lead]
+	var offices: Array=tiles.keys().filter(func(tile):
+		return tiles[tile].get("purpose")=="office" and (tiles[tile].access=="qualified" or is_lead)
+	)
+	var start: Vector2i=model.cell_vec(worker.cell)
+	if start in offices and not model.blocked(start) and not model.SafetyIncidents.restricted_tiles(model.s).has(start):
+		worker.task="Available"
+		worker.path=[]
+		return true
+	var shortest: Array=[]
+	for office in offices:
+		if model.blocked(office): continue
+		var path: Array=model.operational_path(start,office)
+		if not path.is_empty() and (shortest.is_empty() or path.size()<shortest.size()): shortest=path
+	if shortest.is_empty(): return false
+	worker.task="To purchasing office"
+	worker.path=shortest
+	return false
+
+static func has_office(state: Dictionary) -> bool:
+	for room in state.get("site",{}).get("rooms",[]):
+		if room.get("purpose")=="office": return true
+	return false
+
+static func room_boundaries(model) -> Dictionary:
+	var boundaries: Dictionary={}
+	for room in model.s.get("site",{}).get("rooms",[]):
+		for edge in room_edges(model,room):
+			var key: Vector2i=edge[0]*2+edge[1]
+			# A shared boundary opens only when both rooms have an opening.
+			boundaries[key]=bool(boundaries.get(key,true)) and edge[2]
+	return boundaries
+
+static func room_edges(model, room: Dictionary) -> Array:
+	var bounds=room.get("bounds",[]) if room is Dictionary else []
+	if not bounds is Array or bounds.size()!=4: return []
+	var left: int=int(bounds[0]); var top: int=int(bounds[1])
+	var columns: int=int(bounds[2]); var rows: int=int(bounds[3])
+	if columns<1 or rows<1: return []
+	var door: Vector2i=Vector2i(left+columns/2,top+rows-1) if columns>=2 or rows<2 else Vector2i(left+columns-1,top+rows/2)
+	var door_side: Vector2i=Vector2i.DOWN if columns>=2 or rows<2 else Vector2i.RIGHT
+	var edges: Array=[]
+	var best=-1
+	var closest=2147483647
+	for y in range(top,top+rows):
+		for x in range(left,left+columns):
+			var cell=Vector2i(x,y)
+			for direction in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
+				var outside: Vector2i=cell+direction
+				var inside_room: bool=outside.x>=left and outside.x<left+columns and outside.y>=top and outside.y<top+rows
+				if inside_room or outside.x<0 or outside.y<0 or outside.x>=model.site_width() or outside.y>=model.site_height(): continue
+				edges.append([cell,direction,false])
+				var distance: int=cell.distance_squared_to(door)*4+(0 if direction==door_side else 1)
+				if distance>=closest: continue
+				var shared=false
+				for other in model.s.site.rooms:
+					if other==room: continue
+					var b=other.get("bounds",[]) if other is Dictionary else []
+					if not b is Array or b.size()!=4: continue
+					if Rect2i(int(b[0]),int(b[1]),int(b[2]),int(b[3])).has_point(outside):
+						shared=true
+						break
+				if not shared:
+					closest=distance
+					best=edges.size()-1
+	if room.get("doors",[]).is_empty():
+		if best>=0: edges[best][2]=true
+	else:
+		var openings: Dictionary={}
+		for door_record in room.doors:
+			var cell=Vector2i(int(door_record[0]),int(door_record[1]))
+			var side: Vector2i=DOOR_DIRECTIONS[door_record[2]]
+			openings[cell*2+side]=true
+		for edge in edges: edge[2]=openings.has(edge[0]*2+edge[1])
+	return edges

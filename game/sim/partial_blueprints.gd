@@ -1,0 +1,192 @@
+extends RefCounted
+
+## HF-23: portable, inert design data, never live jobs, employees or incident records.
+const Model=preload("res://game/sim/simulation.gd")
+const Zones=preload("res://game/sim/planner_zones.gd")
+const Scenario=preload("res://game/sim/scenario_io.gd")
+const COPY_KEYS=["footprint","name","process_minutes","max_workpiece","output_buffer","cost"]
+
+static func point(value, size: Vector2i) -> bool:
+	return value is Array and value.size()==2 and integer(value[0],0,size.x-1) and integer(value[1],0,size.y-1)
+
+static func integer(value, low: int, high: int) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and value==floor(value) and value>=low and value<=high
+
+static func vec(value: Array) -> Vector2i:
+	return Vector2i(int(value[0]),int(value[1]))
+
+static func pair(value: Vector2i) -> Array:
+	return [value.x,value.y]
+
+static func dimensions(station: Dictionary) -> Vector2i:
+	var size=vec(station.get("footprint",[1,1]))
+	return Vector2i(size.y,size.x) if int(station.rotation)%2 else size
+
+static func service(station: Dictionary) -> Vector2i:
+	var size=dimensions(station)
+	var offset: Vector2i=Model.SERVICE_DIRECTIONS[int(station.rotation)]
+	if offset==Vector2i.DOWN: offset.y=size.y
+	if offset==Vector2i.RIGHT: offset.x=size.x
+	return vec(station.cell)+offset
+
+static func capture(model, name: String, area: Rect2i) -> Dictionary:
+	if area.size.x<1 or area.size.y<1 or area.position.x<0 or area.position.y<0 or area.end.x>model.site_width() or area.end.y>model.site_height(): return {}
+	var result={"version":2,"partial":true,"name":name.strip_edges(),"size":pair(area.size),"stations":[],"links":[],"zones":{},"aisle_rules":[]}
+	var endpoints: Dictionary={}
+	for station in model.s.stations:
+		var bounds=Rect2i(model.cell_vec(station.cell),model.footprint_size(station))
+		if not area.encloses(bounds): continue
+		var design={"kind":int(station.kind),"cell":pair(bounds.position-area.position),"rotation":int(station.get("rotation",0))}
+		for key in COPY_KEYS:
+			if station.has(key): design[key]=station[key].duplicate(true) if station[key] is Array or station[key] is Dictionary else station[key]
+		endpoints[service(design)+area.position]=result.stations.size()
+		result.stations.append(design)
+	for link in model.s.get("links",[]):
+		if not endpoints.has(vec(link.from)) or not endpoints.has(vec(link.to)): continue
+		var inside=area.has_point(vec(link.from)) and area.has_point(vec(link.to))
+		for tile in link.get("route",[]):
+			if not area.has_point(vec(tile)): inside=false
+		if not inside: continue
+		var design={"from":pair(vec(link.from)-area.position),"to":pair(vec(link.to)-area.position),"minutes":int(link.minutes),"capacity":int(link.capacity),"source":endpoints[vec(link.from)],"target":endpoints[vec(link.to)]}
+		if link.has("route"):
+			design.route=[]
+			for tile in link.route: design.route.append(pair(vec(tile)-area.position))
+			design.buffer=int(link.get("buffer",1))
+		result.links.append(design)
+	for kind in model.s.get("site",{}).get("zones",{}):
+		var tiles: Array=[]
+		for tile in model.s.site.zones[kind]:
+			if area.has_point(vec(tile)): tiles.append(pair(vec(tile)-area.position))
+		if not tiles.is_empty(): result.zones[kind]=tiles
+	for rule in model.s.get("site",{}).get("aisle_rules",[]):
+		if area.has_point(vec(rule.tile)):
+			var design: Dictionary=rule.duplicate(true)
+			design.tile=pair(vec(rule.tile)-area.position)
+			result.aisle_rules.append(design)
+	return result if validate(result) else {}
+
+static func validate(value) -> bool:
+	if not value is Dictionary or value.get("version")!=2 or value.get("partial")!=true: return false
+	if not value.get("name") is String or value.name.strip_edges().is_empty() or value.name.length()>48: return false
+	if not point(value.get("size"),Vector2i.ONE*(Model.MAX_SITE_SIZE+1)): return false
+	var size=vec(value.size)
+	if size.x<1 or size.y<1: return false
+	var stations=value.get("stations")
+	if not stations is Array or stations.size()>size.x*size.y: return false
+	var occupied: Dictionary={}
+	for station in stations:
+		if not station is Dictionary or not point(station.get("cell"),size) or not integer(station.get("kind"),0,Model.TYPES.size()-1) or not integer(station.get("rotation"),0,3): return false
+		if not Model.valid_station_record(station): return false
+		if station.has("footprint") and (not point(station.footprint,Vector2i(7,7)) or station.footprint[0]<1 or station.footprint[1]<1): return false
+		if station.has("cost") and not integer(station.cost,1,1000000): return false
+		if station.has("output_buffer") and not integer(station.output_buffer,0,8): return false
+		if station.has("max_workpiece"):
+			var workpiece=station.max_workpiece
+			if not workpiece is Dictionary or not integer(workpiece.get("kg"),1,10000) or not integer(workpiece.get("cm"),1,2000): return false
+		var bounds=Rect2i(vec(station.cell),dimensions(station))
+		if not Rect2i(Vector2i.ZERO,size).encloses(bounds): return false
+		for y in range(bounds.position.y,bounds.end.y):
+			for x in range(bounds.position.x,bounds.end.x):
+				var tile=Vector2i(x,y)
+				if occupied.has(tile): return false
+				occupied[tile]=true
+	var zones=value.get("zones")
+	var rules=value.get("aisle_rules")
+	if not zones is Dictionary or not rules is Array: return false
+	if Zones.parse({"width":size.x,"height":size.y,"zones":zones,"aisle_rules":rules}).has("error"): return false
+	if stations.is_empty() and zones.is_empty(): return false
+	var links=value.get("links")
+	if not links is Array or links.size()>32: return false
+	var seen: Dictionary={}
+	for link in links:
+		if not link is Dictionary or not integer(link.get("source"),0,stations.size()-1) or not integer(link.get("target"),0,stations.size()-1): return false
+		if not point(link.get("from"),size) or not point(link.get("to"),size) or link.from==link.to: return false
+		if vec(link.from)!=service(stations[int(link.source)]) or vec(link.to)!=service(stations[int(link.target)]): return false
+		if not integer(link.get("minutes"),1,220) or not integer(link.get("capacity"),1,8): return false
+		var key=str(link.from)+":"+str(link.to)
+		if seen.has(key): return false
+		seen[key]=true
+		if link.has("route"):
+			if not link.route is Array or link.route.size()<3 or link.route.size()>size.x*size.y or not integer(link.get("buffer",1),1,8): return false
+			for tile in link.route:
+				if not point(tile,size): return false
+	return true
+
+static func rotated_point(tile: Vector2i, size: Vector2i) -> Vector2i:
+	return Vector2i(size.y-1-tile.y,tile.x)
+
+static func rotate(blueprint: Dictionary, quarter_turns: int=1) -> Dictionary:
+	if not validate(blueprint): return {}
+	var result: Dictionary=blueprint.duplicate(true)
+	for turn in posmod(quarter_turns,4):
+		var size=vec(result.size)
+		for station in result.stations:
+			var extent=dimensions(station)
+			station.cell=pair(rotated_point(vec(station.cell)+Vector2i(0,extent.y-1),size))
+			station.rotation=(int(station.rotation)+1)%4
+		for kind in result.zones:
+			result.zones[kind]=result.zones[kind].map(func(tile): return pair(rotated_point(vec(tile),size)))
+		for rule in result.aisle_rules:
+			rule.tile=pair(rotated_point(vec(rule.tile),size))
+			if rule.direction!="both": rule.direction={"north":"east","east":"south","south":"west","west":"north"}[rule.direction]
+		for link in result.links:
+			link.from=pair(service(result.stations[int(link.source)]))
+			link.to=pair(service(result.stations[int(link.target)]))
+			if link.has("route"):
+				link.route=link.route.map(func(tile): return pair(rotated_point(vec(tile),size)))
+				# Non-square service corners can move relative to their rotated footprint.
+				# The placement validator rejects an incompatible physical route atomically.
+				link.route[0]=link.from.duplicate()
+				link.route[-1]=link.to.duplicate()
+		result.size=[size.y,size.x]
+	return result if validate(result) else {}
+
+static func cost(model, blueprint: Dictionary) -> int:
+	if not validate(blueprint): return 0
+	var total=0
+	for station in blueprint.stations: total+=int(station.get("cost",model.PRICES[int(station.kind)]))
+	return total
+
+static func paste(model, blueprint: Dictionary, anchor: Vector2i) -> String:
+	if not validate(blueprint): return "Blueprint is missing or invalid."
+	if model.shift_ended(): return "Restart the shift to change the layout."
+	var area=Rect2i(anchor,vec(blueprint.size))
+	if not Rect2i(Vector2i.ZERO,Vector2i(model.site_width(),model.site_height())).encloses(area): return "Blueprint selection extends outside the floor."
+	var staged=model.copy_model()
+	var before_stations: Array=model.s.stations.duplicate(true)
+	var before_context=model.layout_context()
+	var before_cash: float=model.s.cash
+	for station in blueprint.stations:
+		var message: String=staged.place(int(station.kind),anchor+vec(station.cell),-1,int(station.rotation),false,vec(station.get("footprint",[1,1])),int(station.get("cost",-1)))
+		if not message.begins_with("Layout updated"): return "Blueprint could not be placed: "+message
+		for key in COPY_KEYS:
+			if station.has(key): staged.s.stations.back()[key]=station[key].duplicate(true) if station[key] is Array or station[key] is Dictionary else station[key]
+	if not blueprint.zones.is_empty():
+		if not staged.s.has("site"): staged.s.site={"width":staged.site_width(),"height":staged.site_height(),"receiving":pair(staged.receiving_cell())}
+		var assigned=Zones.tiles(staged.s.site)
+		for kind in blueprint.zones:
+			for tile in blueprint.zones[kind]:
+				var destination=anchor+vec(tile)
+				if not staged.floor_has(destination) or assigned.has(destination): return "Blueprint zones need unmarked floor tiles."
+				Zones.set_tile(staged.s.site,destination,kind)
+		for rule in blueprint.aisle_rules: Zones.set_rule(staged.s.site,anchor+vec(rule.tile),rule.direction,int(rule.width))
+	var links: Array=staged.s.get("links",[]).duplicate(true)
+	for link in blueprint.links:
+		var design: Dictionary=link.duplicate(true)
+		design.from=pair(anchor+vec(link.from))
+		design.to=pair(anchor+vec(link.to))
+		if design.has("route"): design.route=design.route.map(func(tile): return pair(anchor+vec(tile)))
+		design.erase("source")
+		design.erase("target")
+		links.append(design)
+	if not blueprint.links.is_empty():
+		var error: String=Scenario.apply_links(staged,links)
+		if not error.is_empty(): return "Blueprint could not be placed: "+error
+	if not staged.valid_layout() or not staged.validate_state(): return "Blueprint would block access or create an invalid factory."
+	model.s=staged.s
+	model.record_layout(before_stations,before_cash-model.s.cash)
+	model.layout_history.back().context_before=before_context
+	model.layout_history.back().context_after=model.layout_context()
+	model.replan_travel()
+	model.log_event("Placed %s (%d machines)." % [blueprint.name,blueprint.stations.size()])
+	return ""

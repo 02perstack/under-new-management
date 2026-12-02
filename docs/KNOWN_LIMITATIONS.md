@@ -1,0 +1,55 @@
+# Known limitations (candidate-build17 and sweep)
+
+## Not verified (no evidence exists yet)
+- **Screen reader:** accessible names and keyboard access were added, but no screen-reader run has been done.
+- **Spanish quality:** no native-speaker review. Many strings are still English (see below).
+- **Real devices and touch:** Web was only seen in the built-in browser with mouse input, not on phones, tablets or touch screens. Physical controller use is unverified (injected input only).
+- **Performance with about 50 workers on Web** has not been measured. No minimum hardware is established.
+- No human playtests. Balance is checked by scripted runs only. Owner visual sign-off is pending.
+- Only Windows 11 on the developer's machine has been exercised.
+- This is not a release: the v1 release procedure and most v1 requirements are still open.
+
+## Open findings from build 9 (queued for build 10)
+1. Two crafted saves can raise a script error instead of being rejected. A wrong-stage catalogue name gets an unrelated error message.
+2. The floor Upgrade button and tooltip compare cash with a flat price, not the real upgrade cost.
+3. Upgrade spend is outside carrying cost and refunds. Placed site items have no carrying cost and are missing from the cash outlook.
+4. The "lavish" policy fails Functioning shop Hard with $51,350 in hand, unexplained.
+5. Localisation gaps: 345 interface strings set directly in code have no Spanish entry (measured 2 December 2026), most of them in the site designer and scenario editors under `game/planner`.
+6. Some floor text ignores large text. Wheel zoom doesn't hold the anchor tile. Some tooltips repeat their caption. Site keys M, Delete, `[` and `]` can't be remapped. The preflight dialog text is small at 800×600.
+7. Capacity shows as "8.0 slots". Catalogue cards use icons, not the real sprites.
+8. The review diff folder is incomplete (reviewers used git directly).
+
+Also: no audio for new equipment; the overhead crane is art and catalogue only.
+
+## Owner-approved exclusions (decision 2026-11-19)
+- **Out of scope:** multiplayer/networking; cloud, database or online persistence; procedural generation (the seeded challenge stays); AI rivals; player XP; a separate research tree; voice acting; spatial audio for v1; live ops.
+- **Deferred to v2:** player profiles.
+- **Kept, small:** reputation-driven demand, adaptive music, a skill tree mapped to crew qualifications, research mapped to Mk upgrades and catalogue tiers.
+
+## Status after build 17 and the sweep
+This section is the current position. Sections above date from build 9 and are kept for history.
+
+### Unproven (built in the sweep, not verified)
+Everything built in the final sweep is **built but not proven**: it has not passed `python -m harness verify` and has no recorded evidence. This lane added the tempting-upgrade case, transfer exercise and cover-option comparison (`Training/cases/learning-cases.json`; no suite measures them), a Field guide page and these documents. Other lanes' sweep work (model, screens) is unproven until the integrator's single verify run. A passing source run does not authorise a release.
+
+### Not yet done by a person (human checks)
+- Fresh player's first 90 seconds, timed (PX-002); a player explaining a Ghost comparison (PX-006).
+- Owner visual review of art, motion, equipment tiers, crew legibility and sector silhouettes (HC-25, HC-26, HC-29, PX-021 to PX-027).
+- Screen reader, native Spanish review, real devices and touch, physical controller, minimum hardware, 50-worker Web performance.
+- Exact Windows ZIP on a clean system through real controls (PX-096); frozen Web export parity (PX-097); maximum-site FPS (PX-099).
+- Visible (not emulated) supported window sizes; crowded Build controls (PX-095).
+- Confirm utility-loss scope for scripted events with the owner (MF-027).
+
+### Known gaps in the game
+- No physical owner avatar walking the floor (HC-03); no life events or preferences beyond ambition (HC-04).
+- No day/night view or multi-day overnight run (HC-19, HF-18); office and packing duties not proven in one run (HC-20).
+- Handling and truck/crane checks are not wired to live floor equipment (HC-16).
+- Owner is not a field on lot corrective actions (PX-076); authored scenarios cannot designate their own pinned promise (PX-011).
+- Four machine states, not five (PX-027); some same-stage machines share a sprite (PX-023).
+- Adopting a Ghost trial does not state cost or downtime (PX-069); no unit-string parser such as `10 ft 6 in` (HF-19); ramps, yard areas and sub-layout blueprints are incomplete (HF-20, PX-033).
+- Catalogue machines may give no measurable benefit at an empty-workshop start under the stage-price plan (owner decision pending; see `Training/Leadership-Cases.md`).
+- Cancelling setup from the New game page returns to that page, not the title (AUD-05).
+- Defects outside their owners' files are listed in `handover-b15c.md` (focus ring off-screen on report open, floor-text size mismatch, English job names in Spanish pages).
+
+### Excluded (owner decision 2026-11-19)
+Out of scope: multiplayer and networking; cloud, database or online persistence; procedural generation (the seeded challenge stays); AI rivals; player XP; a separate research tree; voice acting; spatial audio for v1; live ops. Deferred to v2: player profiles. Kept, small: reputation-driven demand, adaptive music, a skill tree mapped to crew qualifications, research mapped to Mk upgrades and catalogue tiers.

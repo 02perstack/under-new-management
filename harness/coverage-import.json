@@ -1,0 +1,21 @@
+{
+  "imported_rows": 1365,
+  "counts": {
+    "v1": {
+      "Open": 1117,
+      "Observed": 107,
+      "Blocked": 1
+    },
+    "v2": {
+      "Open": 77,
+      "Observed": 2,
+      "Retest required": 1
+    },
+    "v3": {
+      "Open": 60
+    }
+  },
+  "original_ids": 230,
+  "verified_by_this_harness": 0,
+  "meaning": "Historical observations are not current-candidate acceptance. Known denominator omissions remain open."
+}

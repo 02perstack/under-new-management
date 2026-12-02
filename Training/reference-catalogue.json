@@ -1,0 +1,1084 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "F-01",
+      "name": "Sheet blank",
+      "material": 0,
+      "kg": 12,
+      "cm": 90
+    },
+    {
+      "id": "F-02",
+      "name": "Angle stock",
+      "material": 0,
+      "kg": 9,
+      "cm": 85
+    },
+    {
+      "id": "F-03",
+      "name": "Channel stock",
+      "material": 0,
+      "kg": 11,
+      "cm": 95
+    },
+    {
+      "id": "F-04",
+      "name": "Steel plate",
+      "material": 0,
+      "kg": 22,
+      "cm": 105
+    },
+    {
+      "id": "F-05",
+      "name": "Round bar",
+      "material": 0,
+      "kg": 8,
+      "cm": 76
+    },
+    {
+      "id": "F-06",
+      "name": "Weld tab",
+      "material": 0,
+      "kg": 1,
+      "cm": 12
+    },
+    {
+      "id": "F-07",
+      "name": "Gusset",
+      "material": 0,
+      "kg": 3,
+      "cm": 24
+    },
+    {
+      "id": "F-08",
+      "name": "Hinge leaf",
+      "material": 0,
+      "kg": 2,
+      "cm": 18
+    },
+    {
+      "id": "F-09",
+      "name": "Fastener set",
+      "material": 0,
+      "kg": 1,
+      "cm": 10
+    },
+    {
+      "id": "F-10",
+      "name": "Rivet kit",
+      "material": 0,
+      "kg": 1,
+      "cm": 12
+    },
+    {
+      "id": "F-11",
+      "name": "Mesh panel",
+      "material": 0,
+      "kg": 8,
+      "cm": 92
+    },
+    {
+      "id": "F-12",
+      "name": "Grip plate",
+      "material": 0,
+      "kg": 6,
+      "cm": 45
+    },
+    {
+      "id": "F-13",
+      "name": "Extruded trim",
+      "material": 0,
+      "kg": 2,
+      "cm": 60
+    },
+    {
+      "id": "F-14",
+      "name": "Steel tube",
+      "material": 0,
+      "kg": 15,
+      "cm": 110
+    },
+    {
+      "id": "F-15",
+      "name": "Flange blank",
+      "material": 0,
+      "kg": 4,
+      "cm": 31
+    },
+    {
+      "id": "F-16",
+      "name": "Bracket blank",
+      "material": 0,
+      "kg": 3,
+      "cm": 28
+    },
+    {
+      "id": "F-17",
+      "name": "Corner strap",
+      "material": 0,
+      "kg": 2,
+      "cm": 19
+    },
+    {
+      "id": "F-18",
+      "name": "Edge guard",
+      "material": 0,
+      "kg": 1,
+      "cm": 34
+    },
+    {
+      "id": "F-19",
+      "name": "Slide rail",
+      "material": 0,
+      "kg": 5,
+      "cm": 62
+    },
+    {
+      "id": "F-20",
+      "name": "Top cap",
+      "material": 0,
+      "kg": 2,
+      "cm": 22
+    },
+    {
+      "id": "F-21",
+      "name": "Steel pin",
+      "material": 0,
+      "kg": 1,
+      "cm": 16
+    },
+    {
+      "id": "F-22",
+      "name": "Base strip",
+      "material": 0,
+      "kg": 4,
+      "cm": 45
+    },
+    {
+      "id": "E-01",
+      "name": "Terminal block",
+      "material": 1,
+      "kg": 1,
+      "cm": 15
+    },
+    {
+      "id": "E-02",
+      "name": "Fuse carrier",
+      "material": 1,
+      "kg": 1,
+      "cm": 12
+    },
+    {
+      "id": "E-03",
+      "name": "Relay pack",
+      "material": 1,
+      "kg": 1,
+      "cm": 13
+    },
+    {
+      "id": "E-04",
+      "name": "Wire loom",
+      "material": 1,
+      "kg": 2,
+      "cm": 32
+    },
+    {
+      "id": "E-05",
+      "name": "Shielded cable",
+      "material": 1,
+      "kg": 3,
+      "cm": 55
+    },
+    {
+      "id": "E-06",
+      "name": "Sensor socket",
+      "material": 1,
+      "kg": 1,
+      "cm": 12
+    },
+    {
+      "id": "E-07",
+      "name": "Control harness",
+      "material": 1,
+      "kg": 5,
+      "cm": 55
+    },
+    {
+      "id": "E-08",
+      "name": "Link connector",
+      "material": 1,
+      "kg": 1,
+      "cm": 14
+    },
+    {
+      "id": "E-09",
+      "name": "Cable gland kit",
+      "material": 1,
+      "kg": 1,
+      "cm": 16
+    },
+    {
+      "id": "E-10",
+      "name": "Breaker module",
+      "material": 1,
+      "kg": 2,
+      "cm": 22
+    },
+    {
+      "id": "E-11",
+      "name": "Busbar set",
+      "material": 1,
+      "kg": 2,
+      "cm": 35
+    },
+    {
+      "id": "E-12",
+      "name": "DIN rail",
+      "material": 1,
+      "kg": 2,
+      "cm": 42
+    },
+    {
+      "id": "E-13",
+      "name": "Control board",
+      "material": 1,
+      "kg": 1,
+      "cm": 25
+    },
+    {
+      "id": "E-14",
+      "name": "Indicator bank",
+      "material": 1,
+      "kg": 1,
+      "cm": 19
+    },
+    {
+      "id": "E-15",
+      "name": "Power supply",
+      "material": 1,
+      "kg": 3,
+      "cm": 29
+    },
+    {
+      "id": "E-16",
+      "name": "Motor controller",
+      "material": 1,
+      "kg": 5,
+      "cm": 35
+    },
+    {
+      "id": "E-17",
+      "name": "Enclosure shell",
+      "material": 1,
+      "kg": 9,
+      "cm": 53
+    },
+    {
+      "id": "E-18",
+      "name": "Insulation panel",
+      "material": 1,
+      "kg": 1,
+      "cm": 33
+    },
+    {
+      "id": "E-19",
+      "name": "Strain relief",
+      "material": 1,
+      "kg": 1,
+      "cm": 13
+    },
+    {
+      "id": "E-20",
+      "name": "Bonding strap",
+      "material": 1,
+      "kg": 1,
+      "cm": 22
+    },
+    {
+      "id": "E-21",
+      "name": "Patch lead set",
+      "material": 1,
+      "kg": 1,
+      "cm": 25
+    },
+    {
+      "id": "H-01",
+      "name": "Pump casing",
+      "material": 2,
+      "kg": 26,
+      "cm": 52
+    },
+    {
+      "id": "H-02",
+      "name": "Skid section",
+      "material": 2,
+      "kg": 55,
+      "cm": 114
+    },
+    {
+      "id": "H-03",
+      "name": "Drive block",
+      "material": 2,
+      "kg": 31,
+      "cm": 64
+    },
+    {
+      "id": "H-04",
+      "name": "Shaft blank",
+      "material": 2,
+      "kg": 15,
+      "cm": 59
+    },
+    {
+      "id": "H-05",
+      "name": "Journal bearing",
+      "material": 2,
+      "kg": 6,
+      "cm": 23
+    },
+    {
+      "id": "H-06",
+      "name": "Seal kit",
+      "material": 2,
+      "kg": 1,
+      "cm": 15
+    },
+    {
+      "id": "H-07",
+      "name": "Coupling half",
+      "material": 2,
+      "kg": 12,
+      "cm": 35
+    },
+    {
+      "id": "H-08",
+      "name": "Flange pair",
+      "material": 2,
+      "kg": 18,
+      "cm": 46
+    },
+    {
+      "id": "H-09",
+      "name": "Valve body",
+      "material": 2,
+      "kg": 15,
+      "cm": 35
+    },
+    {
+      "id": "H-10",
+      "name": "Lift eye",
+      "material": 2,
+      "kg": 3,
+      "cm": 18
+    },
+    {
+      "id": "H-11",
+      "name": "Hydraulic manifold",
+      "material": 2,
+      "kg": 22,
+      "cm": 51
+    },
+    {
+      "id": "H-12",
+      "name": "Guide shoe",
+      "material": 2,
+      "kg": 10,
+      "cm": 22
+    },
+    {
+      "id": "H-13",
+      "name": "Bearing housing",
+      "material": 2,
+      "kg": 18,
+      "cm": 42
+    },
+    {
+      "id": "H-14",
+      "name": "Isolation foot",
+      "material": 2,
+      "kg": 6,
+      "cm": 30
+    },
+    {
+      "id": "H-15",
+      "name": "Tension arm",
+      "material": 2,
+      "kg": 17,
+      "cm": 50
+    },
+    {
+      "id": "H-16",
+      "name": "Bracket plate",
+      "material": 2,
+      "kg": 15,
+      "cm": 60
+    },
+    {
+      "id": "H-17",
+      "name": "Guard frame",
+      "material": 2,
+      "kg": 21,
+      "cm": 78
+    },
+    {
+      "id": "H-18",
+      "name": "Spacer ring",
+      "material": 2,
+      "kg": 5,
+      "cm": 22
+    },
+    {
+      "id": "H-19",
+      "name": "Filter body",
+      "material": 2,
+      "kg": 9,
+      "cm": 34
+    },
+    {
+      "id": "H-20",
+      "name": "Foot rail",
+      "material": 2,
+      "kg": 14,
+      "cm": 80
+    },
+    {
+      "id": "H-21",
+      "name": "Mounting clamp",
+      "material": 2,
+      "kg": 7,
+      "cm": 28
+    }
+  ],
+  "recipes": [
+    {
+      "id": "FR-01",
+      "sector": "Fabrication",
+      "name": "Mounting bracket",
+      "material": 0,
+      "units": 3,
+      "price": 745,
+      "route": [
+        0,
+        2
+      ],
+      "operation_minutes": [
+        6,
+        4
+      ],
+      "workpiece": {
+        "kg": 3,
+        "cm": 34
+      },
+      "components": [
+        "F-16",
+        "F-09"
+      ]
+    },
+    {
+      "id": "FR-02",
+      "sector": "Fabrication",
+      "name": "Guard panel",
+      "material": 0,
+      "units": 4,
+      "price": 840,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        11,
+        9,
+        5
+      ],
+      "workpiece": {
+        "kg": 20,
+        "cm": 90
+      },
+      "components": [
+        "F-11",
+        "F-18",
+        "F-09"
+      ]
+    },
+    {
+      "id": "FR-03",
+      "sector": "Fabrication",
+      "name": "Machine enclosure",
+      "material": 0,
+      "units": 2,
+      "price": 935,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        14,
+        16,
+        7
+      ],
+      "workpiece": {
+        "kg": 31,
+        "cm": 115
+      },
+      "components": [
+        "F-01",
+        "F-08",
+        "F-17"
+      ]
+    },
+    {
+      "id": "FR-04",
+      "sector": "Fabrication",
+      "name": "Reinforced angle",
+      "material": 0,
+      "units": 3,
+      "price": 1030,
+      "route": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "operation_minutes": [
+        8,
+        9,
+        5,
+        4
+      ],
+      "workpiece": {
+        "kg": 13,
+        "cm": 92
+      },
+      "components": [
+        "F-02",
+        "F-07"
+      ]
+    },
+    {
+      "id": "FR-05",
+      "sector": "Fabrication",
+      "name": "Welded frame",
+      "material": 0,
+      "units": 4,
+      "price": 1125,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        13,
+        14,
+        8
+      ],
+      "workpiece": {
+        "kg": 36,
+        "cm": 138
+      },
+      "components": [
+        "F-14",
+        "F-06",
+        "F-22"
+      ]
+    },
+    {
+      "id": "FR-06",
+      "sector": "Fabrication",
+      "name": "Access hatch",
+      "material": 0,
+      "units": 2,
+      "price": 1220,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        9,
+        12,
+        6
+      ],
+      "workpiece": {
+        "kg": 18,
+        "cm": 82
+      },
+      "components": [
+        "F-01",
+        "F-08",
+        "F-10"
+      ]
+    },
+    {
+      "id": "FR-07",
+      "sector": "Fabrication",
+      "name": "Rivet rail kit",
+      "material": 0,
+      "units": 3,
+      "price": 1315,
+      "route": [
+        0,
+        2
+      ],
+      "operation_minutes": [
+        7,
+        3
+      ],
+      "workpiece": {
+        "kg": 8,
+        "cm": 69
+      },
+      "components": [
+        "F-19",
+        "F-10"
+      ]
+    },
+    {
+      "id": "FR-08",
+      "sector": "Fabrication",
+      "name": "Base plate",
+      "material": 0,
+      "units": 4,
+      "price": 1410,
+      "route": [
+        0,
+        2
+      ],
+      "operation_minutes": [
+        14,
+        6
+      ],
+      "workpiece": {
+        "kg": 26,
+        "cm": 118
+      },
+      "components": [
+        "F-04",
+        "F-22"
+      ]
+    },
+    {
+      "id": "ER-01",
+      "sector": "Electrical",
+      "name": "Drive cabinet",
+      "material": 1,
+      "units": 3,
+      "price": 1285,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        11,
+        18,
+        9
+      ],
+      "workpiece": {
+        "kg": 38,
+        "cm": 90
+      },
+      "components": [
+        "E-17",
+        "E-07",
+        "E-13"
+      ]
+    },
+    {
+      "id": "ER-02",
+      "sector": "Electrical",
+      "name": "Sensor harness",
+      "material": 1,
+      "units": 4,
+      "price": 1380,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        12,
+        6
+      ],
+      "workpiece": {
+        "kg": 8,
+        "cm": 52
+      },
+      "components": [
+        "E-05",
+        "E-06",
+        "E-08"
+      ]
+    },
+    {
+      "id": "ER-03",
+      "sector": "Electrical",
+      "name": "Terminal module",
+      "material": 1,
+      "units": 2,
+      "price": 1475,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        11,
+        6
+      ],
+      "workpiece": {
+        "kg": 7,
+        "cm": 38
+      },
+      "components": [
+        "E-01",
+        "E-12",
+        "E-08"
+      ]
+    },
+    {
+      "id": "ER-04",
+      "sector": "Electrical",
+      "name": "Motor starter",
+      "material": 1,
+      "units": 3,
+      "price": 1570,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        14,
+        8
+      ],
+      "workpiece": {
+        "kg": 16,
+        "cm": 62
+      },
+      "components": [
+        "E-16",
+        "E-10",
+        "E-09"
+      ]
+    },
+    {
+      "id": "ER-05",
+      "sector": "Electrical",
+      "name": "Power distribution panel",
+      "material": 1,
+      "units": 4,
+      "price": 1665,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        9,
+        17,
+        10
+      ],
+      "workpiece": {
+        "kg": 24,
+        "cm": 73
+      },
+      "components": [
+        "E-11",
+        "E-13",
+        "E-18"
+      ]
+    },
+    {
+      "id": "ER-06",
+      "sector": "Electrical",
+      "name": "Alarm indicator bank",
+      "material": 1,
+      "units": 2,
+      "price": 1760,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        10,
+        5
+      ],
+      "workpiece": {
+        "kg": 8,
+        "cm": 42
+      },
+      "components": [
+        "E-14",
+        "E-04",
+        "E-02"
+      ]
+    },
+    {
+      "id": "ER-07",
+      "sector": "Electrical",
+      "name": "Service cable kit",
+      "material": 1,
+      "units": 3,
+      "price": 1855,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        8,
+        5
+      ],
+      "workpiece": {
+        "kg": 9,
+        "cm": 58
+      },
+      "components": [
+        "E-05",
+        "E-21",
+        "E-19"
+      ]
+    },
+    {
+      "id": "ER-08",
+      "sector": "Electrical",
+      "name": "Control interface",
+      "material": 1,
+      "units": 4,
+      "price": 1950,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        13,
+        9
+      ],
+      "workpiece": {
+        "kg": 14,
+        "cm": 51
+      },
+      "components": [
+        "E-13",
+        "E-14",
+        "E-15"
+      ]
+    },
+    {
+      "id": "HR-01",
+      "sector": "Heavy equipment",
+      "name": "Pump skid",
+      "material": 2,
+      "units": 3,
+      "price": 1825,
+      "route": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "operation_minutes": [
+        17,
+        22,
+        9,
+        12
+      ],
+      "workpiece": {
+        "kg": 142,
+        "cm": 160
+      },
+      "components": [
+        "H-01",
+        "H-02",
+        "H-10"
+      ]
+    },
+    {
+      "id": "HR-02",
+      "sector": "Heavy equipment",
+      "name": "Drive mount",
+      "material": 2,
+      "units": 4,
+      "price": 1920,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        14,
+        17,
+        9
+      ],
+      "workpiece": {
+        "kg": 63,
+        "cm": 95
+      },
+      "components": [
+        "H-03",
+        "H-16",
+        "H-14"
+      ]
+    },
+    {
+      "id": "HR-03",
+      "sector": "Heavy equipment",
+      "name": "Bearing assembly",
+      "material": 2,
+      "units": 2,
+      "price": 2015,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        14,
+        8
+      ],
+      "workpiece": {
+        "kg": 41,
+        "cm": 60
+      },
+      "components": [
+        "H-04",
+        "H-05",
+        "H-13"
+      ]
+    },
+    {
+      "id": "HR-04",
+      "sector": "Heavy equipment",
+      "name": "Valve station",
+      "material": 2,
+      "units": 3,
+      "price": 2110,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        12,
+        17,
+        10
+      ],
+      "workpiece": {
+        "kg": 67,
+        "cm": 80
+      },
+      "components": [
+        "H-09",
+        "H-06",
+        "H-08"
+      ]
+    },
+    {
+      "id": "HR-05",
+      "sector": "Heavy equipment",
+      "name": "Hydraulic manifold skid",
+      "material": 2,
+      "units": 4,
+      "price": 2205,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        18,
+        21,
+        12
+      ],
+      "workpiece": {
+        "kg": 131,
+        "cm": 141
+      },
+      "components": [
+        "H-11",
+        "H-02",
+        "H-20"
+      ]
+    },
+    {
+      "id": "HR-06",
+      "sector": "Heavy equipment",
+      "name": "Protective guard frame",
+      "material": 2,
+      "units": 2,
+      "price": 2300,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        12,
+        15,
+        7
+      ],
+      "workpiece": {
+        "kg": 48,
+        "cm": 111
+      },
+      "components": [
+        "H-17",
+        "H-10"
+      ]
+    },
+    {
+      "id": "HR-07",
+      "sector": "Heavy equipment",
+      "name": "Isolation pedestal",
+      "material": 2,
+      "units": 3,
+      "price": 2395,
+      "route": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "operation_minutes": [
+        16,
+        17,
+        7,
+        10
+      ],
+      "workpiece": {
+        "kg": 104,
+        "cm": 113
+      },
+      "components": [
+        "H-14",
+        "H-16",
+        "H-20"
+      ]
+    },
+    {
+      "id": "HR-08",
+      "sector": "Heavy equipment",
+      "name": "Clamping guide",
+      "material": 2,
+      "units": 4,
+      "price": 2490,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        10,
+        12,
+        7
+      ],
+      "workpiece": {
+        "kg": 35,
+        "cm": 72
+      },
+      "components": [
+        "H-21",
+        "H-12",
+        "H-18"
+      ]
+    }
+  ]
+}

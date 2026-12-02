@@ -1,0 +1,33 @@
+[
+  {
+    "id": "GAME-ROUTE",
+    "status": "open",
+    "reason": "Dispatch fix implemented with blocked/restored-route and serialized transit regression. Source verification is required for this revision.",
+    "source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
+  },
+  {
+    "id": "GAME-ACCEPTANCE",
+    "status": "open",
+    "reason": "Derived inventory has 1435 targets; 70 omitted freight-variant perspectives added. Most specific player and category acceptance remains open."
+  },
+  {
+    "id": "ARTIFACTS",
+    "status": "open",
+    "reason": "Windows/Web exports exist; artifact helper verifies parity, extraction and headless startup. Full player-journey acceptance remains open."
+  },
+  {
+    "id": "PLATFORMS",
+    "status": "open",
+    "reason": "Exact Web, keyboard journeys, real devices, audio and performance gates retain separate evidence requirements."
+  },
+  {
+    "id": "V2",
+    "status": "blocked",
+    "reason": "Requires frozen verified v1."
+  },
+  {
+    "id": "V3",
+    "status": "blocked",
+    "reason": "Requires frozen verified v2."
+  }
+]

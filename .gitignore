@@ -1,0 +1,31 @@
+# Godot-generated state and machine-specific credentials
+/.godot/
+/.import/
+/export_credentials.cfg
+/.env
+/.env.*
+
+# Local project and release output
+/build/
+/dist/
+/work/
+/outputs/
+/user-data/
+/saves/
+/preview.png
+/preview.png.import
+*.log
+*.tmp
+
+# Local editor metadata
+/.vscode/
+/.idea/
+.DS_Store
+Thumbs.db
+
+# Harness local state and isolated save profiles (evidence is explicitly packaged)
+/harness/runtime/
+/harness/state/
+/harness/evidence/
+__pycache__/
+*.pyc

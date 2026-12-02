@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "name": "Electrical Assembly Plant",
+  "cash": 12500,
+  "wip_cap": 6,
+  "site": {
+    "width": 14,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      12,
+      5
+    ],
+    "tile_cm": 150
+  },
+  "input_sources": {
+    "site": "assumption",
+    "stations": "assumption",
+    "workers": "assumption",
+    "orders": "assumption",
+    "stock": "assumption"
+  },
+  "receiving": {
+    "dock_capacity": 24,
+    "unload_minutes": 5,
+    "shipments": [
+      {
+        "kind": 1,
+        "units": 12,
+        "arrival": 9,
+        "supplier": "East Point Controls",
+        "requires_inspection": true
+      }
+    ]
+  },
+  "shipping": {
+    "staging_slots": 4,
+    "carrier_slots": 3,
+    "first_pickup": 45,
+    "pickup_interval": 27,
+    "carrier": {
+      "payload_kg": 500,
+      "deck_length_cm": 340,
+      "door_width_cm": 160,
+      "door_height_cm": 170,
+      "load_minutes_per_slot": 2,
+      "dock_window": 6
+    },
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 45,
+        "max_cm": 112,
+        "minutes": 5
+      },
+      {
+        "format": "Crate",
+        "max_kg": 370,
+        "max_cm": 300,
+        "minutes": 9
+      }
+    ]
+  },
+  "warehouse": {
+    "intake_capacity": 28,
+    "transfer_minutes": 3,
+    "locations": [
+      {
+        "name": "Stock rack",
+        "cell": [
+          2,
+          6
+        ],
+        "capacity": 50
+      }
+    ],
+    "opening_locations": [
+      0,
+      0,
+      0
+    ]
+  },
+  "workers": [
+    {
+      "name": "Ada",
+      "skills": [
+        0
+      ],
+      "x": 2,
+      "y": 5,
+      "hourly_wage": 32
+    },
+    {
+      "name": "Fin",
+      "skills": [
+        0,
+        1
+      ],
+      "x": 4,
+      "y": 5,
+      "hourly_wage": 37
+    },
+    {
+      "name": "Rene",
+      "skills": [
+        1,
+        2
+      ],
+      "x": 7,
+      "y": 5,
+      "hourly_wage": 41
+    },
+    {
+      "name": "Cam",
+      "skills": [
+        2
+      ],
+      "x": 9,
+      "y": 5,
+      "hourly_wage": 35
+    }
+  ],
+  "stock": [
+    9,
+    0,
+    5
+  ],
+  "stations": [
+    {
+      "name": "Enclosure preparation",
+      "kind": 0,
+      "x": 3,
+      "y": 2,
+      "max_workpiece": {
+        "kg": 300,
+        "cm": 230
+      }
+    },
+    {
+      "name": "Harness assembly",
+      "kind": 1,
+      "x": 6,
+      "y": 2,
+      "max_workpiece": {
+        "kg": 300,
+        "cm": 230
+      }
+    },
+    {
+      "name": "Functional test",
+      "kind": 2,
+      "x": 9,
+      "y": 2,
+      "max_workpiece": {
+        "kg": 300,
+        "cm": 230
+      }
+    },
+    {
+      "name": "Auxiliary assembly",
+      "kind": 1,
+      "x": 7,
+      "y": 4,
+      "max_workpiece": {
+        "kg": 300,
+        "cm": 230
+      }
+    }
+  ],
+  "orders": [
+    {
+      "name": "Control cabinet",
+      "material": 2,
+      "units": 2,
+      "price": 3600,
+      "due": 160,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        13,
+        8
+      ],
+      "workpiece": {
+        "kg": 54,
+        "cm": 91
+      },
+      "package": {
+        "format": "Crate",
+        "kg": 63,
+        "cm": 108,
+        "width_cm": 59,
+        "height_cm": 81,
+        "slots": 2
+      },
+      "components": [
+        {
+          "name": "Cabinet shell",
+          "material": 0,
+          "units": 3,
+          "price": 0,
+          "due": 155,
+          "route": [
+            0,
+            2
+          ],
+          "operation_minutes": [
+            8,
+            4
+          ],
+          "workpiece": {
+            "kg": 26,
+            "cm": 88
+          }
+        },
+        {
+          "name": "Drive harness",
+          "material": 1,
+          "units": 4,
+          "price": 0,
+          "due": 155,
+          "route": [
+            1,
+            2
+          ],
+          "operation_minutes": [
+            8,
+            5
+          ],
+          "workpiece": {
+            "kg": 9,
+            "cm": 39
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service harnesses",
+      "material": 1,
+      "units": 3,
+      "price": 1800,
+      "due": 130,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        8,
+        5
+      ],
+      "workpiece": {
+        "kg": 12,
+        "cm": 65
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 15,
+        "cm": 72,
+        "width_cm": 31,
+        "height_cm": 28,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Test lead kit",
+      "material": 1,
+      "units": 2,
+      "price": 1040,
+      "due": 165,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        6,
+        4
+      ],
+      "workpiece": {
+        "kg": 8,
+        "cm": 40
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 10,
+        "cm": 48,
+        "width_cm": 30,
+        "height_cm": 27,
+        "slots": 1
+      }
+    }
+  ]
+}

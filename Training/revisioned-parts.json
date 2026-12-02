@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "name": "Revisioned Parts",
+  "cash": 6500,
+  "wip_cap": 4,
+  "stock": [
+    10,
+    0,
+    0
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ]
+  },
+  "stations": [
+    {
+      "name": "Sheet preparation",
+      "kind": 0,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "name": "Revision B assembly",
+      "kind": 1,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "name": "Functional test",
+      "kind": 2,
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "item_inventory": {
+    "DRIVE@1": {
+      "stock": 12,
+      "price": 35,
+      "lots": true
+    },
+    "DRIVE@2": {
+      "stock": 2,
+      "price": 52,
+      "inspect": true,
+      "lots": true
+    },
+    "DRIVE-ALT@2": {
+      "stock": 1,
+      "price": 66,
+      "lots": true
+    },
+    "HARNESS@1": {
+      "stock": 4,
+      "price": 21,
+      "lots": true
+    }
+  },
+  "orders": [
+    {
+      "name": "Drive module revision B",
+      "material": 1,
+      "units": 4,
+      "price": 1750,
+      "due": 130,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        12,
+        7
+      ],
+      "recipe_snapshot": {
+        "id": "DRIVE-MODULE",
+        "revision": 2,
+        "items": [
+          "DRIVE",
+          "HARNESS"
+        ],
+        "bom": [
+          {
+            "approved": [
+              "DRIVE@2",
+              "DRIVE-ALT@2"
+            ],
+            "units": 4
+          },
+          {
+            "approved": [
+              "HARNESS@1"
+            ],
+            "units": 4
+          }
+        ]
+      },
+      "package": {
+        "height_cm": 50,
+        "format": "Crate",
+        "cm": 80,
+        "kg": 45,
+        "width_cm": 55,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Sheet guards",
+      "material": 0,
+      "units": 2,
+      "price": 860,
+      "due": 100,
+      "route": [
+        0,
+        2
+      ],
+      "package": {
+        "height_cm": 35,
+        "format": "Carton",
+        "cm": 60,
+        "kg": 18,
+        "width_cm": 40,
+        "slots": 1
+      }
+    }
+  ],
+  "item_store_cell": [
+    3,
+    5
+  ],
+  "receiving": {
+    "shipments": [],
+    "unload_minutes": 4,
+    "dock_capacity": 12,
+    "dock_skill": 2
+  },
+  "shipping": {
+    "staging_slots": 3,
+    "carrier_slots": 2,
+    "carrier": {
+      "payload_kg": 220,
+      "deck_length_cm": 240,
+      "door_width_cm": 110,
+      "door_height_cm": 130,
+      "dock_window": 20,
+      "load_minutes_per_slot": 3,
+      "lift_capacity_kg": 200,
+      "heavy_load_kg": 150,
+      "heavy_setup_minutes": 4,
+      "dock_skill": 2
+    },
+    "first_pickup": 55,
+    "pickup_interval": 35,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 30,
+        "max_cm": 90,
+        "minutes": 5
+      },
+      {
+        "format": "Crate",
+        "max_kg": 320,
+        "max_cm": 240,
+        "minutes": 14
+      }
+    ],
+    "outbound_cart": {
+      "capacity_kg": 200,
+      "width_cm": 100,
+      "minutes_per_tile": 1,
+      "track_deadhead": true
+    }
+  }
+}

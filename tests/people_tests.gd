@@ -1,0 +1,147 @@
+extends SceneTree
+
+const Model=preload("res://game/sim/simulation.gd")
+const People=preload("res://game/sim/people.gd")
+const Save=preload("res://game/sim/save_validation.gd")
+const Vehicles=preload("res://game/sim/vehicles.gd")
+
+func _initialize() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	var ghost=model.copy_model()
+	var cash: float=model.s.cash
+	assert(People.hire(model).contains("Avery"))
+	assert(model.s.workers.size()==5 and ghost.s.workers.size()==4)
+	assert(model.s.cash==cash-People.HIRE_COST and People.hourly_wages(model)==156.0)
+	assert(People.start_break(model,0).contains("paid break"))
+	# Build 8 (ACC-016): owned machines also accrue a whole-dollar carrying cost each minute.
+	var carried: int=0
+	for minute in range(People.BREAK_TIME-1):
+		carried+=model.carrying_charge(model.s.minute)
+		model.tick()
+		assert(model.s.workers[0].job<0)
+	assert(People.status(model,model.s.workers[0]).contains("Break"))
+	carried+=model.carrying_charge(model.s.minute)
+	model.tick()
+	assert(not People.status(model,model.s.workers[0]).contains("Break"))
+	assert(carried>0)
+	assert(is_equal_approx(model.s.cash,cash-People.HIRE_COST-People.BREAK_TIME*2.6-carried))
+	assert(model.validate_state())
+	assert(People.hire(model).contains("Dani"))
+	assert(People.hire(model).contains("already joined"))
+	assert(not People.observations(model).is_empty())
+	var delegation=Model.new()
+	delegation.start_business(1)
+	delegation.s.business.lead=0
+	delegation.s.workers[0].incident_absences=[[0,10]]
+	delegation.s.business.purchase_limit=800
+	delegation.s.supply.stock=[0,0,0]
+	delegation.s.supply.received=[0,0,0]
+	assert(delegation.set_purchasing_backup(1).contains("Jules"))
+	delegation.tick()
+	assert(delegation.s.business.lead_spend==640)
+	assert(delegation.s.business.lead_decision.contains("Jules") and delegation.s.business.lead_decision.contains("backup for Mara"))
+	assert(delegation.validate_state())
+	delegation.s.workers[0].incident_absences=[[8,12]]
+	delegation.s.workers[1].incident_absences=[[9,13]]
+	assert(People.qualified_coverage(delegation,0).gap==9)
+	assert(People.qualified_coverage(delegation,2).gap==-1)
+	next_shift_coverage_gaps()
+	labour_plan_across_roles()
+	print("People build 16A: %d checks, %d failures." % [checks,failures.size()])
+	if failures.is_empty():
+		print("PASS: staffing costs, paid breaks, dispatch exclusion, Ghost isolation, recruitment cap and worker observations; ACC-252 next-shift coverage gaps and ACC-253 labour plans (%d checks)." % checks)
+	quit(0 if failures.is_empty() else 1)
+
+var failures: Array[String]=[]
+var checks: int=0
+
+func check(condition: bool, message: String) -> void:
+	checks+=1
+	if not condition:
+		failures.append(message)
+		printerr("CHECK FAILED: "+message)
+
+func valid(model) -> bool:
+	return model.validate_state() and Save.check_state(Save.normalize(JSON.parse_string(JSON.stringify(model.s))))
+
+## PX-042: planned absences, training and reserved work show the time of each next-shift coverage
+## gap and the eligible replacements.
+func next_shift_coverage_gaps() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	check(People.next_shift_window(model)==[220,440],"the next shift runs 220m-440m")
+	check(People.next_shift_coverage(model).is_empty(),"a full crew has no gaps")
+	model.s.workers[1].incident_absences=[[250,270]]
+	model.s.workers[0].personal_leave=[[255,265]]
+	check(People.reserve_work(model,2,240,280,"dock cover").contains("reserved"),"Ren is reserved for dock cover")
+	check(People.reserve_work(model,2,10,5,"x").begins_with("Reserve"),"a reservation needs a window")
+	check(model.mentor_worker(0).contains("Assembly practice"),"Mara starts Assembly practice")
+	check(People.absence_reason(model,model.s.workers[0],model.s.minute+5)=="training","training is a cause now")
+	var gaps: Array=People.next_shift_coverage(model)
+	var cutting: Array=gaps.filter(func(gap): return gap.kind==0)
+	var assembly: Array=gaps.filter(func(gap): return gap.kind==1)
+	check(cutting.size()==1 and cutting[0].start==255 and cutting[0].end==265,"Cutting is uncovered 255m-265m: "+str(cutting))
+	check(cutting.size()==1 and cutting[0].eligible.is_empty() and "Mara: approved time off" in cutting[0].causes and "Jules: planned absence" in cutting[0].causes,"both Cutting people are away: no eligible replacement")
+	check(assembly.size()==1 and assembly[0].start==250 and assembly[0].end==270,"Assembly is uncovered 250m-270m: "+str(assembly))
+	var names: Array=assembly[0].eligible.map(func(entry): return "%s:%s" % [entry.name,entry.action]) if assembly.size()==1 else []
+	check("Ren:release dock cover" in names and "Mara:sign off Assembly first" in names,"Ren's reserved work and Mara's practice are eligible replacements: "+str(names))
+	check(gaps.filter(func(gap): return gap.kind==2).is_empty(),"Inspection stays covered")
+	var lines: Array=People.coverage_lines(model)
+	check(lines.any(func(line): return line.begins_with("Assembly uncovered 250m") and line.contains("Ren (release dock cover)")),"coverage lines name the time and replacement: "+str(lines))
+	check(valid(model),"reserved work is valid in a save")
+	var bad: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+	bad.workers[2].reserved_work[0].end=100
+	check(not Save.check_state(Save.normalize(bad)),"a reservation ending before it starts is rejected")
+
+## MF-037: a surge plan across roles within qualified coverage and hours, with onboarding,
+## restricted duties and the next-shift consequences of repeated overtime and a training gap.
+func labour_plan_across_roles() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	Vehicles.grant_licence(model,1,"forklift")
+	model.s.workers[3].role="maintenance"
+	model.s.business.lead=2
+	check(People.approve_overtime(model,0,30).contains("30m overtime"),"Mara worked overtime this shift")
+	check(People.approve_overtime(model,0,People.OVERTIME_LIMIT).begins_with("Overtime is limited"),"overtime is capped per shift")
+	var demand: Dictionary={"operators":500,"handlers":150,"quality":200,"maintenance":60,"supervisors":100}
+	var plan: Dictionary=People.labour_plan(model,demand)
+	var rows: Dictionary={}
+	for row in plan.rows: rows[row.role]=row
+	check(plan.within_coverage and rows.size()==5,"the surge plan fits qualified coverage: "+str(plan.rows))
+	check(rows.handlers.qualified==["Jules"] and rows.maintenance.qualified==["Sam"] and rows.supervisors.qualified==["Ren"],"each role draws only on qualified people")
+	check(rows.operators.regular==290 and rows.operators.overtime==210 and plan.overtime=={0:120,1:90},"operators need 210m of overtime from Mara and Jules: "+str(plan.overtime))
+	var text: String=" ".join(plan.consequences)
+	check(text.contains("Mara: overtime for 2 shifts running") and not text.contains("Jules: overtime"),"repeated overtime is flagged for Mara only: "+text)
+	check(text.contains("Training gap: Jules covers handlers alone"),"the single-cover training gap is flagged")
+	var surge: Dictionary=People.labour_plan(model,{"operators":1100})
+	check(not surge.within_coverage and surge.rows[0].gap>0 and People.apply_labour_plan(model,surge).begins_with("The plan leaves"),"a plan beyond hours and overtime is refused")
+	var restricted=model.copy_model()
+	check(People.set_restricted(restricted,2,["supervisors"],1,"back strain").contains("restricted duties"),"Ren is on restricted duties")
+	var limited: Dictionary=People.labour_plan(restricted,{"supervisors":100})
+	check(not limited.within_coverage and limited.rows[0].qualified.is_empty(),"a restricted supervisor leaves supervision uncovered")
+	check(People.apply_labour_plan(model,plan).contains("applied"),"the plan is applied")
+	check(People.overtime_minutes(model.s.workers[0],2)==120 and People.overtime_minutes(model.s.workers[1],2)==90,"overtime is booked for the next shift")
+	check(People.hire(model).contains("Avery"),"Avery joins")
+	var onboarding: Dictionary=People.labour_plan(model,{"operators":100,"handlers":10})
+	check(" ".join(onboarding.consequences).contains("Avery is onboarding") and not People.covers(model,4,"handlers"),"onboarding counts half and keeps Avery off handling")
+	check(People.approve_overtime(model,4,30).contains("onboarding"),"new starters do not work overtime")
+	check(valid(model),"labour records are valid in a save")
+	for crafted in [["overtime_log",[{"shift":0,"minutes":30}]],["restricted_duties",{"roles":["pilots"],"until_shift":1,"reason":"x"}],["onboarding",{"until_shift":"soon"}]]:
+		var bad: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+		bad.workers[0][crafted[0]]=crafted[1]
+		check(not Save.check_state(Save.normalize(bad)),"a crafted %s is rejected" % crafted[0])
+	# The next shift sees the consequence: two shifts of overtime start shift 3 tired.
+	var control=model.copy_model()
+	control.s.workers[0].overtime_log=[]
+	for copy in [model,control]:
+		copy.s.minute=copy.shift_limit()
+		copy.next_business_shift()
+		copy.s.minute=copy.shift_limit()
+		copy.next_business_shift()
+	var tired: Dictionary=model.s.workers[0].wellbeing
+	var rested: Dictionary=control.s.workers[0].wellbeing
+	check(int(tired.fatigue)-int(rested.fatigue)==People.OVERTIME_FATIGUE and int(rested.morale)-int(tired.morale)==People.OVERTIME_MORALE,"shift 3 opens with Mara tired after two shifts of overtime: %s / %s" % [tired,rested])
+	check(model.s.events.any(func(event): return str(event).contains("Mara starts shift 3 tired after 2 shifts of overtime")),"the consequence is in the shift log")

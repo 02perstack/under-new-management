@@ -1,0 +1,2357 @@
+{
+ "version": 1,
+ "tile_m": 2.0,
+ "stages": [
+  {
+   "id": 0,
+   "name": "Cutting",
+   "long": "Cutting & stock prep",
+   "role": "cut",
+   "department": "fabrication",
+   "minutes": 8,
+   "station_cost": 1800,
+   "colour": "#E07A2E"
+  },
+  {
+   "id": 1,
+   "name": "Assembly",
+   "long": "Mechanical assembly",
+   "role": "assembly",
+   "department": "assembly",
+   "minutes": 14,
+   "station_cost": 2400,
+   "colour": "#23877D"
+  },
+  {
+   "id": 2,
+   "name": "Inspection",
+   "long": "Inspection & test",
+   "role": "inspection",
+   "department": "quality",
+   "minutes": 6,
+   "station_cost": 1200,
+   "colour": "#6A4FB0"
+  },
+  {
+   "id": 3,
+   "name": "Forming",
+   "long": "Forming",
+   "role": "process",
+   "department": "fabrication",
+   "minutes": 10,
+   "station_cost": 2600,
+   "colour": "#E8B923"
+  },
+  {
+   "id": 4,
+   "name": "Machining",
+   "long": "Machining",
+   "role": "process",
+   "department": "fabrication",
+   "minutes": 16,
+   "station_cost": 3200,
+   "colour": "#3F6FA8"
+  },
+  {
+   "id": 5,
+   "name": "Welding",
+   "long": "Joining & welding",
+   "role": "process",
+   "department": "fabrication",
+   "minutes": 18,
+   "station_cost": 2800,
+   "colour": "#C9562B"
+  },
+  {
+   "id": 6,
+   "name": "Finishing",
+   "long": "Surface & finishing",
+   "role": "process",
+   "department": "fabrication",
+   "minutes": 20,
+   "station_cost": 3000,
+   "colour": "#4C9A5A"
+  },
+  {
+   "id": 7,
+   "name": "Electrical",
+   "long": "Electrical assembly",
+   "role": "assembly",
+   "department": "assembly",
+   "minutes": 15,
+   "station_cost": 2200,
+   "colour": "#73C3B8"
+  }
+ ],
+ "machines": [
+  {
+   "id": "m00",
+   "name": "Horizontal band saw",
+   "stage": 0,
+   "size_m": [
+    3.2,
+    1.1,
+    1.6
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 9,
+   "max_kg": 250,
+   "max_cm": 600,
+   "output_buffer": 1,
+   "power_kw": 3,
+   "cost": 4200,
+   "skill": 0,
+   "capability": "Bar, tube and beams cut to length; slow, handles long stock"
+  },
+  {
+   "id": "m01",
+   "name": "Cold saw",
+   "stage": 0,
+   "size_m": [
+    2.0,
+    1.0,
+    1.7
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 6,
+   "max_kg": 60,
+   "max_cm": 300,
+   "output_buffer": 1,
+   "power_kw": 2,
+   "cost": 6800,
+   "skill": 0,
+   "capability": "Fast square cuts on tube and small profiles"
+  },
+  {
+   "id": "m02",
+   "name": "Panel saw",
+   "stage": 0,
+   "size_m": [
+    5.5,
+    3.0,
+    1.2
+   ],
+   "footprint": [
+    3,
+    2
+   ],
+   "minutes": 8,
+   "max_kg": 80,
+   "max_cm": 320,
+   "output_buffer": 1,
+   "power_kw": 5,
+   "cost": 5600,
+   "skill": 0,
+   "capability": "Boards and panels on a sliding table"
+  },
+  {
+   "id": "m03",
+   "name": "Bench shear",
+   "stage": 0,
+   "size_m": [
+    1.0,
+    0.8,
+    1.1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 8,
+   "max_kg": 35,
+   "max_cm": 75,
+   "output_buffer": 1,
+   "power_kw": 0,
+   "cost": 900,
+   "skill": 0,
+   "capability": "Hand-fed straight cuts on thin sheet"
+  },
+  {
+   "id": "m04",
+   "name": "Hydraulic guillotine",
+   "stage": 0,
+   "size_m": [
+    3.6,
+    2.2,
+    1.8
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 7,
+   "max_kg": 120,
+   "max_cm": 300,
+   "output_buffer": 2,
+   "power_kw": 11,
+   "cost": 11500,
+   "skill": 0,
+   "capability": "Full sheets to 6 mm with a back gauge"
+  },
+  {
+   "id": "m05",
+   "name": "Fibre laser cutter",
+   "stage": 0,
+   "size_m": [
+    9.5,
+    3.4,
+    2.2
+   ],
+   "footprint": [
+    5,
+    2
+   ],
+   "minutes": 6,
+   "max_kg": 200,
+   "max_cm": 300,
+   "output_buffer": 2,
+   "power_kw": 30,
+   "cost": 18500,
+   "skill": 0,
+   "capability": "Nests and cuts complex sheet parts"
+  },
+  {
+   "id": "m06",
+   "name": "Plasma table",
+   "stage": 0,
+   "size_m": [
+    7.0,
+    3.5,
+    1.8
+   ],
+   "footprint": [
+    4,
+    2
+   ],
+   "minutes": 9,
+   "max_kg": 450,
+   "max_cm": 420,
+   "output_buffer": 2,
+   "power_kw": 45,
+   "cost": 9800,
+   "skill": 0,
+   "capability": "Thick plate; rougher edge needs deburring"
+  },
+  {
+   "id": "m07",
+   "name": "Waterjet cutter",
+   "stage": 0,
+   "size_m": [
+    5.0,
+    3.5,
+    2.4
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "minutes": 14,
+   "max_kg": 300,
+   "max_cm": 300,
+   "output_buffer": 1,
+   "power_kw": 37,
+   "cost": 21000,
+   "skill": 0,
+   "capability": "Cold-cuts any material including composites"
+  },
+  {
+   "id": "m08",
+   "name": "CNC router",
+   "stage": 0,
+   "size_m": [
+    4.2,
+    2.6,
+    2.0
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 80,
+   "max_cm": 250,
+   "output_buffer": 2,
+   "power_kw": 9,
+   "cost": 12400,
+   "skill": 0,
+   "capability": "Profiles boards, plastics and soft metal"
+  },
+  {
+   "id": "m09",
+   "name": "Tube laser",
+   "stage": 0,
+   "size_m": [
+    11.0,
+    2.8,
+    2.0
+   ],
+   "footprint": [
+    6,
+    1
+   ],
+   "minutes": 7,
+   "max_kg": 180,
+   "max_cm": 650,
+   "output_buffer": 2,
+   "power_kw": 25,
+   "cost": 26000,
+   "skill": 0,
+   "capability": "Holes and copes in tube and profiles in one pass"
+  },
+  {
+   "id": "m10",
+   "name": "Press brake",
+   "stage": 3,
+   "size_m": [
+    4.6,
+    2.2,
+    3.1
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 300,
+   "max_cm": 400,
+   "output_buffer": 2,
+   "power_kw": 22,
+   "cost": 16000,
+   "skill": 3,
+   "capability": "Bends sheet with punch and die tooling"
+  },
+  {
+   "id": "m11",
+   "name": "Folding machine",
+   "stage": 3,
+   "size_m": [
+    4.0,
+    2.0,
+    2.0
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 9,
+   "max_kg": 150,
+   "max_cm": 400,
+   "output_buffer": 2,
+   "power_kw": 15,
+   "cost": 14000,
+   "skill": 3,
+   "capability": "Long shallow folds on panels"
+  },
+  {
+   "id": "m12",
+   "name": "Turret punch press",
+   "stage": 3,
+   "size_m": [
+    5.0,
+    4.0,
+    2.3
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "minutes": 8,
+   "max_kg": 200,
+   "max_cm": 300,
+   "output_buffer": 2,
+   "power_kw": 30,
+   "cost": 24000,
+   "skill": 3,
+   "capability": "Holes, louvres and forms in sheet"
+  },
+  {
+   "id": "m13",
+   "name": "Punch press",
+   "stage": 3,
+   "size_m": [
+    1.8,
+    1.6,
+    2.6
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 5,
+   "max_kg": 40,
+   "max_cm": 100,
+   "output_buffer": 2,
+   "power_kw": 11,
+   "cost": 7000,
+   "skill": 3,
+   "capability": "Single-hit blanks and notches"
+  },
+  {
+   "id": "m14",
+   "name": "Stamping press",
+   "stage": 3,
+   "size_m": [
+    3.0,
+    2.4,
+    4.0
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 3,
+   "max_kg": 60,
+   "max_cm": 120,
+   "output_buffer": 3,
+   "power_kw": 37,
+   "cost": 30000,
+   "skill": 3,
+   "capability": "High-volume formed parts with dies"
+  },
+  {
+   "id": "m15",
+   "name": "Roll former",
+   "stage": 3,
+   "size_m": [
+    8.0,
+    1.2,
+    1.5
+   ],
+   "footprint": [
+    4,
+    1
+   ],
+   "minutes": 6,
+   "max_kg": 120,
+   "max_cm": 800,
+   "output_buffer": 2,
+   "power_kw": 15,
+   "cost": 22000,
+   "skill": 3,
+   "capability": "Continuous profiles from coil"
+  },
+  {
+   "id": "m16",
+   "name": "Tube bender",
+   "stage": 3,
+   "size_m": [
+    3.5,
+    1.2,
+    1.5
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 8,
+   "max_kg": 40,
+   "max_cm": 400,
+   "output_buffer": 1,
+   "power_kw": 7,
+   "cost": 9500,
+   "skill": 3,
+   "capability": "Bends tube on a die"
+  },
+  {
+   "id": "m17",
+   "name": "Section bender",
+   "stage": 3,
+   "size_m": [
+    2.0,
+    1.6,
+    1.6
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 12,
+   "max_kg": 250,
+   "max_cm": 600,
+   "output_buffer": 1,
+   "power_kw": 7,
+   "cost": 12500,
+   "skill": 3,
+   "capability": "Curves beams, channel and angle"
+  },
+  {
+   "id": "m18",
+   "name": "Hydraulic press",
+   "stage": 3,
+   "size_m": [
+    2.0,
+    1.4,
+    2.8
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 500,
+   "max_cm": 200,
+   "output_buffer": 1,
+   "power_kw": 11,
+   "cost": 8800,
+   "skill": 3,
+   "capability": "Pressing, straightening and assembly fits"
+  },
+  {
+   "id": "m19",
+   "name": "Swaging machine",
+   "stage": 3,
+   "size_m": [
+    1.6,
+    0.9,
+    1.4
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 6,
+   "max_kg": 20,
+   "max_cm": 200,
+   "output_buffer": 1,
+   "power_kw": 4,
+   "cost": 6200,
+   "skill": 3,
+   "capability": "Reduces and shapes tube ends"
+  },
+  {
+   "id": "m20",
+   "name": "Vertical CNC mill",
+   "stage": 4,
+   "size_m": [
+    3.2,
+    2.4,
+    2.8
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 16,
+   "max_kg": 400,
+   "max_cm": 100,
+   "output_buffer": 2,
+   "power_kw": 20,
+   "cost": 19500,
+   "skill": 4,
+   "capability": "Pockets, faces and holes in prismatic parts"
+  },
+  {
+   "id": "m21",
+   "name": "Horizontal machining centre",
+   "stage": 4,
+   "size_m": [
+    5.0,
+    3.5,
+    3.0
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "minutes": 14,
+   "max_kg": 800,
+   "max_cm": 120,
+   "output_buffer": 2,
+   "power_kw": 35,
+   "cost": 52000,
+   "skill": 4,
+   "capability": "Multi-side parts on a pallet changer"
+  },
+  {
+   "id": "m22",
+   "name": "5-axis machining centre",
+   "stage": 4,
+   "size_m": [
+    4.0,
+    3.2,
+    3.0
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "minutes": 22,
+   "max_kg": 300,
+   "max_cm": 90,
+   "output_buffer": 1,
+   "power_kw": 30,
+   "cost": 68000,
+   "skill": 4,
+   "capability": "Complex shapes in one setup"
+  },
+  {
+   "id": "m23",
+   "name": "CNC lathe",
+   "stage": 4,
+   "size_m": [
+    3.8,
+    1.9,
+    2.1
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 12,
+   "max_kg": 200,
+   "max_cm": 120,
+   "output_buffer": 2,
+   "power_kw": 18,
+   "cost": 21000,
+   "skill": 4,
+   "capability": "Shafts, bushes and turned parts"
+  },
+  {
+   "id": "m24",
+   "name": "Manual lathe",
+   "stage": 4,
+   "size_m": [
+    2.6,
+    0.9,
+    1.4
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 24,
+   "max_kg": 150,
+   "max_cm": 150,
+   "output_buffer": 1,
+   "power_kw": 5,
+   "cost": 6500,
+   "skill": 4,
+   "capability": "One-offs and repairs"
+  },
+  {
+   "id": "m25",
+   "name": "Radial drill",
+   "stage": 4,
+   "size_m": [
+    2.4,
+    1.2,
+    2.6
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 600,
+   "max_cm": 200,
+   "output_buffer": 1,
+   "power_kw": 4,
+   "cost": 7800,
+   "skill": 4,
+   "capability": "Holes in large parts"
+  },
+  {
+   "id": "m26",
+   "name": "Drill and tap station",
+   "stage": 4,
+   "size_m": [
+    1.0,
+    0.8,
+    1.8
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 5,
+   "max_kg": 40,
+   "max_cm": 80,
+   "output_buffer": 1,
+   "power_kw": 2,
+   "cost": 2400,
+   "skill": 4,
+   "capability": "Quick holes and threads"
+  },
+  {
+   "id": "m27",
+   "name": "Surface grinder",
+   "stage": 4,
+   "size_m": [
+    2.4,
+    1.8,
+    2.0
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 18,
+   "max_kg": 120,
+   "max_cm": 80,
+   "output_buffer": 1,
+   "power_kw": 6,
+   "cost": 15500,
+   "skill": 4,
+   "capability": "Flat precision finish"
+  },
+  {
+   "id": "m28",
+   "name": "Wire EDM",
+   "stage": 4,
+   "size_m": [
+    2.6,
+    2.4,
+    2.2
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 40,
+   "max_kg": 300,
+   "max_cm": 60,
+   "output_buffer": 1,
+   "power_kw": 10,
+   "cost": 46000,
+   "skill": 4,
+   "capability": "Fine profiles in hardened metal"
+  },
+  {
+   "id": "m29",
+   "name": "Boring mill",
+   "stage": 4,
+   "size_m": [
+    6.0,
+    4.0,
+    3.5
+   ],
+   "footprint": [
+    3,
+    2
+   ],
+   "minutes": 30,
+   "max_kg": 5000,
+   "max_cm": 250,
+   "output_buffer": 1,
+   "power_kw": 40,
+   "cost": 95000,
+   "skill": 4,
+   "capability": "Large bores in heavy parts"
+  },
+  {
+   "id": "m30",
+   "name": "MIG weld booth",
+   "stage": 5,
+   "size_m": [
+    4.0,
+    3.4,
+    2.1
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "minutes": 18,
+   "max_kg": 300,
+   "max_cm": 250,
+   "output_buffer": 1,
+   "power_kw": 15,
+   "cost": 6800,
+   "skill": 5,
+   "capability": "General steel welding with curtains and fume arm"
+  },
+  {
+   "id": "m31",
+   "name": "TIG weld booth",
+   "stage": 5,
+   "size_m": [
+    4.0,
+    3.4,
+    2.1
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "minutes": 26,
+   "max_kg": 150,
+   "max_cm": 200,
+   "output_buffer": 1,
+   "power_kw": 10,
+   "cost": 7600,
+   "skill": 5,
+   "capability": "Thin and stainless; slow, high quality"
+  },
+  {
+   "id": "m32",
+   "name": "Robot weld cell",
+   "stage": 5,
+   "size_m": [
+    5.0,
+    4.4,
+    2.0
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "minutes": 8,
+   "max_kg": 250,
+   "max_cm": 180,
+   "output_buffer": 2,
+   "power_kw": 25,
+   "cost": 64000,
+   "skill": 5,
+   "capability": "Repeat welds on a positioner; guarded"
+  },
+  {
+   "id": "m33",
+   "name": "Spot welder",
+   "stage": 5,
+   "size_m": [
+    1.6,
+    0.9,
+    1.8
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 4,
+   "max_kg": 30,
+   "max_cm": 100,
+   "output_buffer": 2,
+   "power_kw": 60,
+   "cost": 9000,
+   "skill": 5,
+   "capability": "Sheet lap joints"
+  },
+  {
+   "id": "m34",
+   "name": "Seam welder",
+   "stage": 5,
+   "size_m": [
+    2.2,
+    1.2,
+    1.9
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 6,
+   "max_kg": 40,
+   "max_cm": 200,
+   "output_buffer": 2,
+   "power_kw": 80,
+   "cost": 22000,
+   "skill": 5,
+   "capability": "Continuous sheet seams"
+  },
+  {
+   "id": "m35",
+   "name": "Stud welder",
+   "stage": 5,
+   "size_m": [
+    1.2,
+    0.8,
+    1.5
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 3,
+   "max_kg": 30,
+   "max_cm": 150,
+   "output_buffer": 2,
+   "power_kw": 10,
+   "cost": 4800,
+   "skill": 5,
+   "capability": "Fixes studs to panels"
+  },
+  {
+   "id": "m36",
+   "name": "Laser welder",
+   "stage": 5,
+   "size_m": [
+    3.0,
+    2.5,
+    2.2
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 7,
+   "max_kg": 80,
+   "max_cm": 150,
+   "output_buffer": 1,
+   "power_kw": 12,
+   "cost": 48000,
+   "skill": 5,
+   "capability": "Precise low-distortion welds"
+  },
+  {
+   "id": "m37",
+   "name": "Brazing station",
+   "stage": 5,
+   "size_m": [
+    1.6,
+    1.0,
+    1.8
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 14,
+   "max_kg": 20,
+   "max_cm": 80,
+   "output_buffer": 1,
+   "power_kw": 6,
+   "cost": 3800,
+   "skill": 5,
+   "capability": "Copper and mixed-metal joints"
+  },
+  {
+   "id": "m38",
+   "name": "Riveting station",
+   "stage": 5,
+   "size_m": [
+    1.4,
+    1.0,
+    1.8
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 5,
+   "max_kg": 40,
+   "max_cm": 150,
+   "output_buffer": 2,
+   "power_kw": 2,
+   "cost": 3200,
+   "skill": 5,
+   "capability": "Cold mechanical joints"
+  },
+  {
+   "id": "m39",
+   "name": "Adhesive bonding bench",
+   "stage": 5,
+   "size_m": [
+    2.0,
+    1.0,
+    1.6
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 30,
+   "max_cm": 150,
+   "output_buffer": 2,
+   "power_kw": 1,
+   "cost": 2600,
+   "skill": 5,
+   "capability": "Glued joints with cure time"
+  },
+  {
+   "id": "m40",
+   "name": "Deburr station",
+   "stage": 6,
+   "size_m": [
+    1.6,
+    1.0,
+    1.9
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 6,
+   "max_kg": 40,
+   "max_cm": 150,
+   "output_buffer": 2,
+   "power_kw": 4,
+   "cost": 4200,
+   "skill": 6,
+   "capability": "Removes sharp edges and burrs"
+  },
+  {
+   "id": "m41",
+   "name": "Vibratory finisher",
+   "stage": 6,
+   "size_m": [
+    1.8,
+    1.6,
+    1.4
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 30,
+   "max_kg": 60,
+   "max_cm": 40,
+   "output_buffer": 3,
+   "power_kw": 5,
+   "cost": 12500,
+   "skill": 6,
+   "capability": "Batch deburrs small parts"
+  },
+  {
+   "id": "m42",
+   "name": "Parts washer",
+   "stage": 6,
+   "size_m": [
+    1.6,
+    1.2,
+    1.6
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 12,
+   "max_kg": 80,
+   "max_cm": 120,
+   "output_buffer": 2,
+   "power_kw": 8,
+   "cost": 7200,
+   "skill": 6,
+   "capability": "Cleans parts before coating"
+  },
+  {
+   "id": "m43",
+   "name": "Shot-blast cabinet",
+   "stage": 6,
+   "size_m": [
+    2.0,
+    1.6,
+    2.4
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 15,
+   "max_kg": 120,
+   "max_cm": 150,
+   "output_buffer": 1,
+   "power_kw": 11,
+   "cost": 16000,
+   "skill": 6,
+   "capability": "Strips and roughens surfaces"
+  },
+  {
+   "id": "m44",
+   "name": "Masking bench",
+   "stage": 6,
+   "size_m": [
+    2.0,
+    1.0,
+    1.6
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 40,
+   "max_cm": 200,
+   "output_buffer": 2,
+   "power_kw": 1,
+   "cost": 1800,
+   "skill": 6,
+   "capability": "Protects areas before coating"
+  },
+  {
+   "id": "m45",
+   "name": "Powder-coat booth",
+   "stage": 6,
+   "size_m": [
+    6.0,
+    4.0,
+    3.4
+   ],
+   "footprint": [
+    3,
+    2
+   ],
+   "minutes": 18,
+   "max_kg": 250,
+   "max_cm": 300,
+   "output_buffer": 2,
+   "power_kw": 15,
+   "cost": 38000,
+   "skill": 6,
+   "capability": "Sprays powder coat with recovery"
+  },
+  {
+   "id": "m46",
+   "name": "Cure oven",
+   "stage": 6,
+   "size_m": [
+    6.0,
+    3.0,
+    3.1
+   ],
+   "footprint": [
+    3,
+    2
+   ],
+   "minutes": 35,
+   "max_kg": 800,
+   "max_cm": 300,
+   "output_buffer": 4,
+   "power_kw": 60,
+   "cost": 42000,
+   "skill": 6,
+   "capability": "Bakes coatings; batch wait"
+  },
+  {
+   "id": "m47",
+   "name": "Wet-paint booth",
+   "stage": 6,
+   "size_m": [
+    6.0,
+    4.0,
+    3.4
+   ],
+   "footprint": [
+    3,
+    2
+   ],
+   "minutes": 22,
+   "max_kg": 250,
+   "max_cm": 300,
+   "output_buffer": 2,
+   "power_kw": 15,
+   "cost": 34000,
+   "skill": 6,
+   "capability": "Liquid paint with drying time"
+  },
+  {
+   "id": "m48",
+   "name": "Polishing station",
+   "stage": 6,
+   "size_m": [
+    1.6,
+    1.0,
+    1.8
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 14,
+   "max_kg": 40,
+   "max_cm": 100,
+   "output_buffer": 1,
+   "power_kw": 4,
+   "cost": 3600,
+   "skill": 6,
+   "capability": "Cosmetic finish"
+  },
+  {
+   "id": "m49",
+   "name": "Drying rack",
+   "stage": 6,
+   "size_m": [
+    2.4,
+    1.2,
+    2.0
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 40,
+   "max_kg": 200,
+   "max_cm": 200,
+   "output_buffer": 6,
+   "power_kw": 0,
+   "cost": 900,
+   "skill": 6,
+   "capability": "Holds parts while they cure"
+  },
+  {
+   "id": "m50",
+   "name": "Assembly bench",
+   "stage": 1,
+   "size_m": [
+    2.0,
+    0.9,
+    2.0
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 14,
+   "max_kg": 60,
+   "max_cm": 150,
+   "output_buffer": 2,
+   "power_kw": 0,
+   "cost": 1600,
+   "skill": 1,
+   "capability": "General hand assembly with pegboard tools"
+  },
+  {
+   "id": "m51",
+   "name": "Kitting station",
+   "stage": 1,
+   "size_m": [
+    2.4,
+    1.2,
+    2.0
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 8,
+   "max_kg": 40,
+   "max_cm": 120,
+   "output_buffer": 3,
+   "power_kw": 0,
+   "cost": 2200,
+   "skill": 1,
+   "capability": "Prepares part kits for the line"
+  },
+  {
+   "id": "m52",
+   "name": "Torque-tool station",
+   "stage": 1,
+   "size_m": [
+    2.0,
+    1.0,
+    2.2
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 80,
+   "max_cm": 150,
+   "output_buffer": 2,
+   "power_kw": 1,
+   "cost": 5400,
+   "skill": 1,
+   "capability": "Controlled fastening with recorded torque"
+  },
+  {
+   "id": "m53",
+   "name": "Press-fit station",
+   "stage": 1,
+   "size_m": [
+    1.6,
+    1.0,
+    2.2
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 6,
+   "max_kg": 60,
+   "max_cm": 100,
+   "output_buffer": 2,
+   "power_kw": 4,
+   "cost": 8200,
+   "skill": 1,
+   "capability": "Bearings and pins pressed to force"
+  },
+  {
+   "id": "m54",
+   "name": "Bearing heater",
+   "stage": 1,
+   "size_m": [
+    0.8,
+    0.6,
+    0.9
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 8,
+   "max_kg": 40,
+   "max_cm": 50,
+   "output_buffer": 1,
+   "power_kw": 4,
+   "cost": 2600,
+   "skill": 1,
+   "capability": "Expands bearings to fit"
+  },
+  {
+   "id": "m55",
+   "name": "Lift-assist station",
+   "stage": 1,
+   "size_m": [
+    2.4,
+    2.0,
+    3.2
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 16,
+   "max_kg": 500,
+   "max_cm": 200,
+   "output_buffer": 1,
+   "power_kw": 2,
+   "cost": 9600,
+   "skill": 1,
+   "capability": "Heavy parts on a jib hoist"
+  },
+  {
+   "id": "m56",
+   "name": "Gearbox assembly cell",
+   "stage": 1,
+   "size_m": [
+    4.0,
+    3.0,
+    2.2
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "minutes": 20,
+   "max_kg": 150,
+   "max_cm": 120,
+   "output_buffer": 2,
+   "power_kw": 3,
+   "cost": 18500,
+   "skill": 1,
+   "capability": "Multi-step subassembly cell"
+  },
+  {
+   "id": "m57",
+   "name": "Paced assembly line",
+   "stage": 1,
+   "size_m": [
+    10.0,
+    1.6,
+    1.8
+   ],
+   "footprint": [
+    5,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 120,
+   "max_cm": 150,
+   "output_buffer": 4,
+   "power_kw": 6,
+   "cost": 45000,
+   "skill": 1,
+   "capability": "Conveyor with paced stations"
+  },
+  {
+   "id": "m58",
+   "name": "Fastening robot",
+   "stage": 1,
+   "size_m": [
+    2.4,
+    2.0,
+    2.2
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 4,
+   "max_kg": 30,
+   "max_cm": 80,
+   "output_buffer": 2,
+   "power_kw": 4,
+   "cost": 36000,
+   "skill": 1,
+   "capability": "Automated screw driving"
+  },
+  {
+   "id": "m59",
+   "name": "Final assembly bay",
+   "stage": 1,
+   "size_m": [
+    4.5,
+    3.5,
+    3.6
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "minutes": 30,
+   "max_kg": 2000,
+   "max_cm": 400,
+   "output_buffer": 1,
+   "power_kw": 3,
+   "cost": 14000,
+   "skill": 1,
+   "capability": "Large products built on the floor"
+  },
+  {
+   "id": "m60",
+   "name": "Wire cut, strip and crimp",
+   "stage": 7,
+   "size_m": [
+    1.8,
+    0.9,
+    1.5
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 5,
+   "max_kg": 10,
+   "max_cm": 500,
+   "output_buffer": 3,
+   "power_kw": 2,
+   "cost": 14000,
+   "skill": 7,
+   "capability": "Prepares wires to length"
+  },
+  {
+   "id": "m61",
+   "name": "Harness board",
+   "stage": 7,
+   "size_m": [
+    3.0,
+    0.6,
+    1.8
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 20,
+   "max_kg": 15,
+   "max_cm": 300,
+   "output_buffer": 2,
+   "power_kw": 0,
+   "cost": 1800,
+   "skill": 7,
+   "capability": "Lays out cable looms"
+  },
+  {
+   "id": "m62",
+   "name": "ESD bench",
+   "stage": 7,
+   "size_m": [
+    1.8,
+    0.8,
+    1.3
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 12,
+   "max_kg": 10,
+   "max_cm": 80,
+   "output_buffer": 2,
+   "power_kw": 1,
+   "cost": 2400,
+   "skill": 7,
+   "capability": "Static-safe electronics assembly"
+  },
+  {
+   "id": "m63",
+   "name": "Soldering station",
+   "stage": 7,
+   "size_m": [
+    1.4,
+    0.8,
+    1.3
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 5,
+   "max_cm": 40,
+   "output_buffer": 2,
+   "power_kw": 1,
+   "cost": 1600,
+   "skill": 7,
+   "capability": "Hand soldering"
+  },
+  {
+   "id": "m64",
+   "name": "Connector insertion fixture",
+   "stage": 7,
+   "size_m": [
+    1.2,
+    0.8,
+    1.3
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 6,
+   "max_kg": 5,
+   "max_cm": 60,
+   "output_buffer": 2,
+   "power_kw": 1,
+   "cost": 3200,
+   "skill": 7,
+   "capability": "Pins into connector housings"
+  },
+  {
+   "id": "m65",
+   "name": "Cable labeller",
+   "stage": 7,
+   "size_m": [
+    1.0,
+    0.6,
+    1.2
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 3,
+   "max_kg": 5,
+   "max_cm": 300,
+   "output_buffer": 3,
+   "power_kw": 1,
+   "cost": 2800,
+   "skill": 7,
+   "capability": "Prints wire markers"
+  },
+  {
+   "id": "m66",
+   "name": "Panel wiring bay",
+   "stage": 7,
+   "size_m": [
+    3.0,
+    2.0,
+    2.4
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 40,
+   "max_kg": 300,
+   "max_cm": 240,
+   "output_buffer": 1,
+   "power_kw": 1,
+   "cost": 4800,
+   "skill": 7,
+   "capability": "Wires control cabinets"
+  },
+  {
+   "id": "m67",
+   "name": "Pick-and-place machine",
+   "stage": 7,
+   "size_m": [
+    2.2,
+    1.6,
+    1.5
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 4,
+   "max_kg": 5,
+   "max_cm": 50,
+   "output_buffer": 3,
+   "power_kw": 3,
+   "cost": 58000,
+   "skill": 7,
+   "capability": "Places surface-mount parts on boards"
+  },
+  {
+   "id": "m68",
+   "name": "Reflow oven",
+   "stage": 7,
+   "size_m": [
+    4.0,
+    1.4,
+    1.4
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 8,
+   "max_kg": 5,
+   "max_cm": 50,
+   "output_buffer": 3,
+   "power_kw": 25,
+   "cost": 32000,
+   "skill": 7,
+   "capability": "Solders boards in batches"
+  },
+  {
+   "id": "m69",
+   "name": "Potting station",
+   "stage": 7,
+   "size_m": [
+    1.6,
+    1.0,
+    1.8
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 25,
+   "max_kg": 10,
+   "max_cm": 60,
+   "output_buffer": 4,
+   "power_kw": 2,
+   "cost": 7400,
+   "skill": 7,
+   "capability": "Seals electronics; cure time"
+  },
+  {
+   "id": "m70",
+   "name": "Gauge bench",
+   "stage": 2,
+   "size_m": [
+    1.6,
+    0.8,
+    1.6
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 5,
+   "max_kg": 30,
+   "max_cm": 100,
+   "output_buffer": 2,
+   "power_kw": 0,
+   "cost": 1400,
+   "skill": 2,
+   "capability": "Quick go/no-go checks"
+  },
+  {
+   "id": "m71",
+   "name": "Coordinate measuring machine",
+   "stage": 2,
+   "size_m": [
+    2.6,
+    1.6,
+    2.3
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 12,
+   "max_kg": 500,
+   "max_cm": 120,
+   "output_buffer": 1,
+   "power_kw": 2,
+   "cost": 42000,
+   "skill": 2,
+   "capability": "Precise 3D measurement"
+  },
+  {
+   "id": "m72",
+   "name": "Vision inspection station",
+   "stage": 2,
+   "size_m": [
+    1.4,
+    1.0,
+    2.0
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 2,
+   "max_kg": 10,
+   "max_cm": 60,
+   "output_buffer": 3,
+   "power_kw": 1,
+   "cost": 26000,
+   "skill": 2,
+   "capability": "Camera checks at line speed"
+  },
+  {
+   "id": "m73",
+   "name": "Surface roughness tester",
+   "stage": 2,
+   "size_m": [
+    1.0,
+    0.8,
+    1.4
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 6,
+   "max_kg": 20,
+   "max_cm": 60,
+   "output_buffer": 2,
+   "power_kw": 0,
+   "cost": 4800,
+   "skill": 2,
+   "capability": "Measures finish quality"
+  },
+  {
+   "id": "m74",
+   "name": "Hardness tester",
+   "stage": 2,
+   "size_m": [
+    0.8,
+    0.6,
+    1.5
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 6,
+   "max_kg": 40,
+   "max_cm": 60,
+   "output_buffer": 2,
+   "power_kw": 1,
+   "cost": 6200,
+   "skill": 2,
+   "capability": "Checks material hardness"
+  },
+  {
+   "id": "m75",
+   "name": "Leak test rig",
+   "stage": 2,
+   "size_m": [
+    1.8,
+    1.2,
+    1.8
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 10,
+   "max_kg": 80,
+   "max_cm": 120,
+   "output_buffer": 2,
+   "power_kw": 4,
+   "cost": 15500,
+   "skill": 2,
+   "capability": "Pressure-holds sealed parts"
+  },
+  {
+   "id": "m76",
+   "name": "Pressure test bay",
+   "stage": 2,
+   "size_m": [
+    3.0,
+    2.5,
+    2.2
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 20,
+   "max_kg": 800,
+   "max_cm": 200,
+   "output_buffer": 1,
+   "power_kw": 6,
+   "cost": 22000,
+   "skill": 2,
+   "capability": "High-pressure safety test behind a barrier"
+  },
+  {
+   "id": "m77",
+   "name": "Electrical test station",
+   "stage": 2,
+   "size_m": [
+    1.6,
+    0.9,
+    1.6
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 8,
+   "max_kg": 30,
+   "max_cm": 100,
+   "output_buffer": 2,
+   "power_kw": 2,
+   "cost": 9800,
+   "skill": 2,
+   "capability": "Continuity and function tests"
+  },
+  {
+   "id": "m78",
+   "name": "Run-in test stand",
+   "stage": 2,
+   "size_m": [
+    4.0,
+    2.5,
+    1.2
+   ],
+   "footprint": [
+    2,
+    1
+   ],
+   "minutes": 30,
+   "max_kg": 1500,
+   "max_cm": 250,
+   "output_buffer": 1,
+   "power_kw": 30,
+   "cost": 28000,
+   "skill": 2,
+   "capability": "Runs machines before shipping"
+  },
+  {
+   "id": "m79",
+   "name": "Final audit table",
+   "stage": 2,
+   "size_m": [
+    2.0,
+    1.2,
+    1.0
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "minutes": 8,
+   "max_kg": 200,
+   "max_cm": 200,
+   "output_buffer": 2,
+   "power_kw": 0,
+   "cost": 1200,
+   "skill": 2,
+   "capability": "Release sign-off before packing"
+  }
+ ],
+ "storage": [
+  {
+   "id": "s00",
+   "name": "Selective pallet rack",
+   "kind": "rack",
+   "capacity": 8,
+   "size_m": [
+    2.7,
+    1.1,
+    6.0
+   ],
+   "note": "Any pallet, forklift access"
+  },
+  {
+   "id": "s01",
+   "name": "Drive-in rack",
+   "kind": "rack",
+   "capacity": 24,
+   "size_m": [
+    6.0,
+    2.8,
+    6.0
+   ],
+   "note": "Dense same-item storage, last in first out"
+  },
+  {
+   "id": "s02",
+   "name": "Cantilever rack",
+   "kind": "rack",
+   "capacity": 12,
+   "size_m": [
+    5.0,
+    1.3,
+    3.0
+   ],
+   "note": "Bar, tube and long stock"
+  },
+  {
+   "id": "s03",
+   "name": "Sheet rack",
+   "kind": "rack",
+   "capacity": 20,
+   "size_m": [
+    3.2,
+    1.6,
+    2.0
+   ],
+   "note": "Flat sheet, side loaded"
+  },
+  {
+   "id": "s04",
+   "name": "Bin shelving",
+   "kind": "rack",
+   "capacity": 12,
+   "size_m": [
+    1.0,
+    0.5,
+    2.0
+   ],
+   "note": "Small parts picked by hand"
+  },
+  {
+   "id": "s05",
+   "name": "Carton flow rack",
+   "kind": "rack",
+   "capacity": 20,
+   "size_m": [
+    2.4,
+    1.2,
+    2.0
+   ],
+   "note": "First-in first-out picking"
+  },
+  {
+   "id": "s06",
+   "name": "Mezzanine shelving",
+   "kind": "rack",
+   "capacity": 40,
+   "size_m": [
+    6.0,
+    4.0,
+    5.0
+   ],
+   "note": "Uses height; stair access only"
+  },
+  {
+   "id": "s07",
+   "name": "Floor stack lane",
+   "kind": "rack",
+   "capacity": 10,
+   "size_m": [
+    6.0,
+    1.2,
+    0.0
+   ],
+   "note": "Cheap; blocks access to lower pallets"
+  },
+  {
+   "id": "s08",
+   "name": "Tool cabinet",
+   "kind": "rack",
+   "capacity": 6,
+   "size_m": [
+    1.2,
+    0.6,
+    1.3
+   ],
+   "note": "Controlled tooling"
+  },
+  {
+   "id": "s09",
+   "name": "Quarantine cage",
+   "kind": "rack",
+   "capacity": 8,
+   "size_m": [
+    3.0,
+    2.0,
+    2.2
+   ],
+   "note": "Held stock behind a lock"
+  },
+  {
+   "id": "s10",
+   "name": "Hazmat cabinet",
+   "kind": "rack",
+   "capacity": 4,
+   "size_m": [
+    1.2,
+    0.6,
+    1.8
+   ],
+   "note": "Paints and chemicals"
+  },
+  {
+   "id": "s11",
+   "name": "Finished-goods bay",
+   "kind": "rack",
+   "capacity": 12,
+   "size_m": [
+    4.0,
+    3.0,
+    0.0
+   ],
+   "note": "Staged for dispatch"
+  }
+ ],
+ "handling": [
+  {
+   "id": "h00",
+   "name": "Hand cart",
+   "kind": "cart",
+   "capacity_kg": 150,
+   "width_cm": 60,
+   "minutes_per_tile": 2,
+   "licence": false
+  },
+  {
+   "id": "h01",
+   "name": "Pallet jack",
+   "kind": "cart",
+   "capacity_kg": 2000,
+   "width_cm": 80,
+   "minutes_per_tile": 3,
+   "licence": false
+  },
+  {
+   "id": "h02",
+   "name": "Electric pallet truck",
+   "kind": "cart",
+   "capacity_kg": 1800,
+   "width_cm": 80,
+   "minutes_per_tile": 1,
+   "licence": true
+  },
+  {
+   "id": "h03",
+   "name": "Counterbalance forklift",
+   "kind": "vehicle",
+   "capacity_kg": 2500,
+   "width_cm": 115,
+   "minutes_per_tile": 1,
+   "lift_m": 4.5,
+   "licence": true
+  },
+  {
+   "id": "h04",
+   "name": "Reach truck",
+   "kind": "vehicle",
+   "capacity_kg": 1600,
+   "width_cm": 120,
+   "minutes_per_tile": 1,
+   "lift_m": 9.0,
+   "licence": true
+  },
+  {
+   "id": "h05",
+   "name": "Order picker",
+   "kind": "vehicle",
+   "capacity_kg": 1000,
+   "width_cm": 100,
+   "minutes_per_tile": 1,
+   "lift_m": 6.0,
+   "licence": true
+  },
+  {
+   "id": "h06",
+   "name": "Tugger train",
+   "kind": "vehicle",
+   "capacity_kg": 3000,
+   "width_cm": 100,
+   "minutes_per_tile": 1,
+   "lift_m": 0.0,
+   "licence": true
+  },
+  {
+   "id": "h07",
+   "name": "Overhead crane",
+   "kind": "crane",
+   "capacity_kg": 5000,
+   "span_m": 18,
+   "lift_m": 7.0,
+   "licence": true
+  },
+  {
+   "id": "h08",
+   "name": "Jib crane",
+   "kind": "crane",
+   "capacity_kg": 500,
+   "span_m": 4,
+   "lift_m": 3.5,
+   "licence": false
+  },
+  {
+   "id": "h09",
+   "name": "Roller conveyor",
+   "kind": "conveyor",
+   "capacity_kg": 50,
+   "minutes_per_tile": 1,
+   "licence": false
+  }
+ ],
+ "packing": [
+  {
+   "id": "p00",
+   "name": "Packing bench",
+   "format": "Carton",
+   "max_kg": 35,
+   "max_cm": 95,
+   "minutes": 6
+  },
+  {
+   "id": "p01",
+   "name": "Crating station",
+   "format": "Crate",
+   "max_kg": 1750,
+   "max_cm": 360,
+   "minutes": 22
+  },
+  {
+   "id": "p02",
+   "name": "Pallet wrapper",
+   "format": "Pallet",
+   "max_kg": 1250,
+   "max_cm": 240,
+   "minutes": 4
+  },
+  {
+   "id": "p03",
+   "name": "Weigh and label station",
+   "format": "Any",
+   "max_kg": 1500,
+   "max_cm": 240,
+   "minutes": 2
+  },
+  {
+   "id": "p04",
+   "name": "Strapping station",
+   "format": "Pallet",
+   "max_kg": 1500,
+   "max_cm": 240,
+   "minutes": 3
+  },
+  {
+   "id": "p05",
+   "name": "Outbound staging lane",
+   "format": "Any",
+   "max_kg": 2000,
+   "max_cm": 400,
+   "minutes": 0
+  },
+  {
+   "id": "p06",
+   "name": "Box truck",
+   "format": "Any",
+   "max_kg": 3500,
+   "max_cm": 600,
+   "minutes": 0
+  },
+  {
+   "id": "p07",
+   "name": "Articulated trailer",
+   "format": "Any",
+   "max_kg": 24000,
+   "max_cm": 1360,
+   "minutes": 0
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r00",
+   "name": "Break room",
+   "ability": "fatigue_recovery",
+   "multiplier": 3.0,
+   "note": "Fatigue recovers 3x faster on breaks taken here"
+  },
+  {
+   "id": "r01",
+   "name": "Locker room",
+   "ability": "shift_change",
+   "multiplier": 0.5,
+   "note": "Halves shift-change and PPE time"
+  },
+  {
+   "id": "r02",
+   "name": "Time clock entrance",
+   "ability": "attendance",
+   "multiplier": 1.0,
+   "note": "Records attendance; late arrivals are visible"
+  },
+  {
+   "id": "r03",
+   "name": "First-aid room",
+   "ability": "incident_recovery",
+   "multiplier": 0.5,
+   "note": "Halves incident recovery time with a first-aider on shift"
+  },
+  {
+   "id": "r04",
+   "name": "Planning office",
+   "ability": "lead_planning",
+   "multiplier": 1.0,
+   "note": "Leads can plan and release work from here"
+  },
+  {
+   "id": "r05",
+   "name": "Manager office",
+   "ability": "reviews",
+   "multiplier": 1.0,
+   "note": "Reviews, hiring and retention talks"
+  },
+  {
+   "id": "r06",
+   "name": "Training room",
+   "ability": "training_speed",
+   "multiplier": 1.5,
+   "note": "Cross-training runs 50% faster"
+  },
+  {
+   "id": "r07",
+   "name": "Briefing point",
+   "ability": "handover",
+   "multiplier": 1.0,
+   "note": "Shift handover and priorities"
+  },
+  {
+   "id": "r08",
+   "name": "QC lab",
+   "ability": "measurement",
+   "multiplier": 1.0,
+   "note": "Precise measurement and release"
+  },
+  {
+   "id": "r09",
+   "name": "Rework area",
+   "ability": "rework",
+   "multiplier": 1.0,
+   "note": "Repairs failed parts off the line"
+  },
+  {
+   "id": "r10",
+   "name": "Maintenance bay",
+   "ability": "repair_speed",
+   "multiplier": 2.0,
+   "note": "Repairs twice as fast"
+  },
+  {
+   "id": "r11",
+   "name": "Tool crib",
+   "ability": "setup_time",
+   "multiplier": 0.8,
+   "note": "Cuts setup time by 20%"
+  },
+  {
+   "id": "r12",
+   "name": "Receiving check area",
+   "ability": "receipt_inspection",
+   "multiplier": 1.0,
+   "note": "Counts and inspects deliveries"
+  },
+  {
+   "id": "r13",
+   "name": "Kitting area",
+   "ability": "kitting",
+   "multiplier": 1.0,
+   "note": "Pre-builds kits for the line"
+  },
+  {
+   "id": "r14",
+   "name": "Scrap and waste area",
+   "ability": "waste_cost",
+   "multiplier": 0.8,
+   "note": "Segregates waste; lowers disposal cost"
+  },
+  {
+   "id": "r15",
+   "name": "Cleanroom / ESD zone",
+   "ability": "esd_protection",
+   "multiplier": 1.0,
+   "note": "Electronics work without damage"
+  }
+ ],
+ "site": [
+  {
+   "id": "y00",
+   "name": "Inbound dock door",
+   "kind": "dock",
+   "direction": "in"
+  },
+  {
+   "id": "y01",
+   "name": "Outbound dock door",
+   "kind": "dock",
+   "direction": "out"
+  },
+  {
+   "id": "y02",
+   "name": "Shared dock door",
+   "kind": "dock",
+   "direction": "both"
+  },
+  {
+   "id": "y03",
+   "name": "Dock leveller",
+   "kind": "dock_equipment"
+  },
+  {
+   "id": "y04",
+   "name": "Truck waiting lane",
+   "kind": "yard"
+  },
+  {
+   "id": "y05",
+   "name": "Gatehouse",
+   "kind": "yard"
+  },
+  {
+   "id": "y06",
+   "name": "Walls, doors and windows",
+   "kind": "building"
+  },
+  {
+   "id": "y07",
+   "name": "Pedestrian walkway",
+   "kind": "route"
+  },
+  {
+   "id": "y08",
+   "name": "Vehicle lane and crossing",
+   "kind": "route"
+  }
+ ],
+ "departments": [
+  {
+   "id": "fabrication",
+   "name": "Fabrication",
+   "colour": "#C9562B",
+   "dress": "Orange work shirt; welders add helmet and leather apron"
+  },
+  {
+   "id": "assembly",
+   "name": "Assembly",
+   "colour": "#23877D",
+   "dress": "Teal polo; ESD staff wear a smock and wrist strap"
+  },
+  {
+   "id": "quality",
+   "name": "Quality",
+   "colour": "#F3F4F1",
+   "dress": "White lab coat with purple collar"
+  },
+  {
+   "id": "logistics",
+   "name": "Logistics",
+   "colour": "#D6E83A",
+   "dress": "Hi-vis vest; drivers carry a licence badge"
+  },
+  {
+   "id": "maintenance",
+   "name": "Maintenance",
+   "colour": "#2C4770",
+   "dress": "Navy overalls with tool belt"
+  },
+  {
+   "id": "office",
+   "name": "Office and leads",
+   "colour": "#7E8F55",
+   "dress": "Olive shirt with lanyard"
+  }
+ ]
+}

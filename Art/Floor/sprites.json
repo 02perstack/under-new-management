@@ -1,0 +1,2203 @@
+{
+ "hd_scale": 2.0,
+ "height_px_per_m": 37.2,
+ "px_per_m": 31.0,
+ "rooms": {
+  "r00": {
+   "finish": "floor_vinyl_warm",
+   "kits": [
+    "r00_a",
+    "r00_b"
+   ]
+  },
+  "r01": {
+   "finish": "floor_tile_blue",
+   "kits": [
+    "r01_a",
+    "r01_b"
+   ]
+  },
+  "r02": {
+   "finish": "floor_entrance_mat",
+   "kits": [
+    "r02_a",
+    "r02_b"
+   ]
+  },
+  "r03": {
+   "finish": "floor_clinic",
+   "kits": [
+    "r03_a",
+    "r03_b"
+   ]
+  },
+  "r04": {
+   "finish": "floor_carpet_grey",
+   "kits": [
+    "r04_a",
+    "r04_b"
+   ]
+  },
+  "r05": {
+   "finish": "floor_carpet_blue",
+   "kits": [
+    "r05_a",
+    "r05_b"
+   ]
+  },
+  "r06": {
+   "finish": "floor_carpet_teal",
+   "kits": [
+    "r06_a",
+    "r06_b"
+   ]
+  },
+  "r07": {
+   "finish": "floor_epoxy_marked",
+   "kits": [
+    "r07_a",
+    "r07_b"
+   ]
+  },
+  "r08": {
+   "finish": "floor_lab_white",
+   "kits": [
+    "r08_a",
+    "r08_b"
+   ]
+  },
+  "r09": {
+   "finish": "floor_epoxy_red_edge",
+   "kits": [
+    "r09_a",
+    "r09_b"
+   ]
+  },
+  "r10": {
+   "finish": "floor_epoxy_grey",
+   "kits": [
+    "r10_a",
+    "r10_b"
+   ]
+  },
+  "r11": {
+   "finish": "floor_epoxy_grey",
+   "kits": [
+    "r11_a",
+    "r11_b"
+   ]
+  },
+  "r12": {
+   "finish": "floor_epoxy_hatched",
+   "kits": [
+    "r12_a",
+    "r12_b"
+   ]
+  },
+  "r13": {
+   "finish": "floor_epoxy_green",
+   "kits": [
+    "r13_a",
+    "r13_b"
+   ]
+  },
+  "r14": {
+   "finish": "floor_concrete_bund",
+   "kits": [
+    "r14_a",
+    "r14_b"
+   ]
+  },
+  "r15": {
+   "finish": "floor_esd_speckle",
+   "kits": [
+    "r15_a",
+    "r15_b"
+   ]
+  }
+ },
+ "scale": 0.5,
+ "sprites": {
+  "crew_seat_away": {
+   "ax": 30,
+   "ay": 90,
+   "h": 100,
+   "kind": "crew",
+   "w": 60
+  },
+  "crew_seat_toward": {
+   "ax": 30,
+   "ay": 90,
+   "h": 100,
+   "kind": "crew",
+   "w": 60
+  },
+  "crew_stand_away": {
+   "ax": 30,
+   "ay": 90,
+   "h": 100,
+   "kind": "crew",
+   "w": 60
+  },
+  "crew_stand_toward": {
+   "ax": 30,
+   "ay": 90,
+   "h": 100,
+   "kind": "crew",
+   "w": 60
+  },
+  "crew_walk_away": {
+   "ax": 30,
+   "ay": 90,
+   "h": 100,
+   "kind": "crew",
+   "w": 60
+  },
+  "crew_walk_toward": {
+   "ax": 30,
+   "ay": 90,
+   "h": 100,
+   "kind": "crew",
+   "w": 60
+  },
+  "floor_carpet_blue": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Carpet blue floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_carpet_grey": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Carpet grey floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_carpet_teal": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Carpet teal floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_clinic": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Clinic floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_concrete_bund": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Concrete bund floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_entrance_mat": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Entrance mat floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_epoxy_green": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Epoxy green floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_epoxy_grey": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Epoxy grey floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_epoxy_hatched": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Epoxy hatched floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_epoxy_marked": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Epoxy marked floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_epoxy_red_edge": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Epoxy red edge floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_esd_speckle": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Esd speckle floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_lab_white": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Lab white floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_tile_blue": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Tile blue floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "floor_vinyl_warm": {
+   "ax": 64.0,
+   "ay": 2.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 66,
+   "kind": "tile",
+   "name": "Vinyl warm floor",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 128
+  },
+  "h00_away_empty": {
+   "ax": 40.1,
+   "ay": 46.0,
+   "h": 69,
+   "kind": "vehicle",
+   "vehicle": "h00",
+   "w": 80
+  },
+  "h00_away_loaded": {
+   "ax": 40.1,
+   "ay": 46.0,
+   "h": 69,
+   "kind": "vehicle",
+   "vehicle": "h00",
+   "w": 80
+  },
+  "h00_toward_empty": {
+   "ax": 40.1,
+   "ay": 58.4,
+   "h": 81,
+   "kind": "vehicle",
+   "vehicle": "h00",
+   "w": 80
+  },
+  "h00_toward_loaded": {
+   "ax": 40.1,
+   "ay": 58.4,
+   "h": 81,
+   "kind": "vehicle",
+   "vehicle": "h00",
+   "w": 80
+  },
+  "h01_away_empty": {
+   "ax": 54.7,
+   "ay": 40.4,
+   "h": 72,
+   "kind": "vehicle",
+   "vehicle": "h01",
+   "w": 111
+  },
+  "h01_away_loaded": {
+   "ax": 54.7,
+   "ay": 66.4,
+   "h": 97,
+   "kind": "vehicle",
+   "vehicle": "h01",
+   "w": 111
+  },
+  "h01_toward_empty": {
+   "ax": 56.2,
+   "ay": 64.4,
+   "h": 95,
+   "kind": "vehicle",
+   "vehicle": "h01",
+   "w": 111
+  },
+  "h01_toward_loaded": {
+   "ax": 56.2,
+   "ay": 64.4,
+   "h": 95,
+   "kind": "vehicle",
+   "vehicle": "h01",
+   "w": 111
+  },
+  "h02_away_empty": {
+   "ax": 63.2,
+   "ay": 47.2,
+   "h": 80,
+   "kind": "vehicle",
+   "vehicle": "h02",
+   "w": 124
+  },
+  "h02_away_loaded": {
+   "ax": 63.2,
+   "ay": 76.4,
+   "h": 109,
+   "kind": "vehicle",
+   "vehicle": "h02",
+   "w": 124
+  },
+  "h02_toward_empty": {
+   "ax": 60.1,
+   "ay": 70.4,
+   "h": 105,
+   "kind": "vehicle",
+   "vehicle": "h02",
+   "w": 124
+  },
+  "h02_toward_loaded": {
+   "ax": 60.1,
+   "ay": 70.4,
+   "h": 105,
+   "kind": "vehicle",
+   "vehicle": "h02",
+   "w": 124
+  },
+  "h03_away_body": {
+   "ax": 108.3,
+   "ay": 105.6,
+   "h": 153,
+   "kind": "vehicle",
+   "vehicle": "h03",
+   "w": 198
+  },
+  "h03_away_carriage_empty": {
+   "ax": 67.5,
+   "ay": 85.9,
+   "h": 92,
+   "kind": "carriage",
+   "vehicle": "h03",
+   "w": 74
+  },
+  "h03_away_carriage_loaded": {
+   "ax": 74.0,
+   "ay": 85.9,
+   "h": 92,
+   "kind": "carriage",
+   "vehicle": "h03",
+   "w": 81
+  },
+  "h03_toward_body": {
+   "ax": 89.7,
+   "ay": 117.4,
+   "h": 175,
+   "kind": "vehicle",
+   "vehicle": "h03",
+   "w": 198
+  },
+  "h03_toward_carriage_empty": {
+   "ax": 6.8,
+   "ay": 72.6,
+   "h": 106,
+   "kind": "carriage",
+   "vehicle": "h03",
+   "w": 74
+  },
+  "h03_toward_carriage_loaded": {
+   "ax": 6.8,
+   "ay": 72.6,
+   "h": 107,
+   "kind": "carriage",
+   "vehicle": "h03",
+   "w": 81
+  },
+  "h04_away_body": {
+   "ax": 68.8,
+   "ay": 112.0,
+   "h": 155,
+   "kind": "vehicle",
+   "vehicle": "h04",
+   "w": 148
+  },
+  "h04_away_carriage_empty": {
+   "ax": 61.3,
+   "ay": 86.4,
+   "h": 92,
+   "kind": "carriage",
+   "vehicle": "h04",
+   "w": 74
+  },
+  "h04_away_carriage_loaded": {
+   "ax": 67.8,
+   "ay": 86.4,
+   "h": 92,
+   "kind": "carriage",
+   "vehicle": "h04",
+   "w": 81
+  },
+  "h04_toward_body": {
+   "ax": 79.6,
+   "ay": 121.7,
+   "h": 159,
+   "kind": "vehicle",
+   "vehicle": "h04",
+   "w": 148
+  },
+  "h04_toward_carriage_empty": {
+   "ax": 13.0,
+   "ay": 79.7,
+   "h": 110,
+   "kind": "carriage",
+   "vehicle": "h04",
+   "w": 74
+  },
+  "h04_toward_carriage_loaded": {
+   "ax": 13.0,
+   "ay": 79.7,
+   "h": 111,
+   "kind": "carriage",
+   "vehicle": "h04",
+   "w": 81
+  },
+  "h05_away_body": {
+   "ax": 57.9,
+   "ay": 138.8,
+   "h": 181,
+   "kind": "vehicle",
+   "vehicle": "h05",
+   "w": 136
+  },
+  "h05_away_carriage_empty": {
+   "ax": 61.0,
+   "ay": 84.0,
+   "h": 98,
+   "kind": "carriage",
+   "vehicle": "h05",
+   "w": 93
+  },
+  "h05_away_carriage_loaded": {
+   "ax": 67.8,
+   "ay": 84.0,
+   "h": 98,
+   "kind": "carriage",
+   "vehicle": "h05",
+   "w": 99
+  },
+  "h05_toward_body": {
+   "ax": 78.1,
+   "ay": 152.0,
+   "h": 184,
+   "kind": "vehicle",
+   "vehicle": "h05",
+   "w": 136
+  },
+  "h05_toward_carriage_empty": {
+   "ax": 31.6,
+   "ay": 84.8,
+   "h": 114,
+   "kind": "carriage",
+   "vehicle": "h05",
+   "w": 93
+  },
+  "h05_toward_carriage_loaded": {
+   "ax": 31.6,
+   "ay": 84.8,
+   "h": 115,
+   "kind": "carriage",
+   "vehicle": "h05",
+   "w": 100
+  },
+  "h06_away_empty": {
+   "ax": 170.3,
+   "ay": 103.8,
+   "h": 189,
+   "kind": "vehicle",
+   "vehicle": "h06",
+   "w": 334
+  },
+  "h06_away_loaded": {
+   "ax": 170.3,
+   "ay": 103.8,
+   "h": 189,
+   "kind": "vehicle",
+   "vehicle": "h06",
+   "w": 334
+  },
+  "h06_toward_empty": {
+   "ax": 164.1,
+   "ay": 101.4,
+   "h": 190,
+   "kind": "vehicle",
+   "vehicle": "h06",
+   "w": 334
+  },
+  "h06_toward_loaded": {
+   "ax": 164.1,
+   "ay": 101.4,
+   "h": 190,
+   "kind": "vehicle",
+   "vehicle": "h06",
+   "w": 334
+  },
+  "h07": {
+   "ax": 572.1,
+   "ay": 284.4,
+   "footprint": [
+    6,
+    9
+   ],
+   "h": 755,
+   "kind": "static",
+   "name": "Overhead crane",
+   "section": "handling",
+   "size_m": [
+    12.0,
+    18.0,
+    8.2
+   ],
+   "w": 950
+  },
+  "h08": {
+   "ax": 68.0,
+   "ay": 131.7,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 231,
+   "kind": "static",
+   "name": "Jib crane",
+   "section": "handling",
+   "size_m": [
+    4.0,
+    1.2,
+    3.9
+   ],
+   "w": 198
+  },
+  "h09": {
+   "ax": 68.0,
+   "ay": 28.7,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 97,
+   "kind": "static",
+   "name": "Roller conveyor",
+   "section": "handling",
+   "size_m": [
+    2.0,
+    0.7,
+    1.0
+   ],
+   "w": 136
+  },
+  "p00": {
+   "ax": 68.0,
+   "ay": 68.9,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 137,
+   "kind": "static",
+   "name": "Packing bench",
+   "section": "packing",
+   "size_m": [
+    2.0,
+    0.9,
+    1.8
+   ],
+   "w": 136
+  },
+  "p01": {
+   "ax": 130.0,
+   "ay": 24.3,
+   "footprint": [
+    2,
+    2
+   ],
+   "h": 154,
+   "kind": "static",
+   "name": "Crating station",
+   "section": "packing",
+   "size_m": [
+    4.0,
+    3.0,
+    1.4
+   ],
+   "w": 260
+  },
+  "p02": {
+   "ax": 130.0,
+   "ay": 15.9,
+   "footprint": [
+    2,
+    2
+   ],
+   "h": 146,
+   "kind": "static",
+   "name": "Pallet wrapper",
+   "section": "packing",
+   "size_m": [
+    2.4,
+    2.2,
+    2.6
+   ],
+   "w": 260
+  },
+  "p03": {
+   "ax": 68.0,
+   "ay": 32.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 100,
+   "kind": "static",
+   "name": "Weigh and label station",
+   "section": "packing",
+   "size_m": [
+    1.6,
+    1.4,
+    1.3
+   ],
+   "w": 136
+  },
+  "p04": {
+   "ax": 68.0,
+   "ay": 51.4,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 150,
+   "kind": "static",
+   "name": "Strapping station",
+   "section": "packing",
+   "size_m": [
+    2.5,
+    1.8,
+    2.2
+   ],
+   "w": 198
+  },
+  "p05": {
+   "ax": 68.0,
+   "ay": 39.0,
+   "footprint": [
+    3,
+    1
+   ],
+   "h": 169,
+   "kind": "static",
+   "name": "Outbound staging lane",
+   "section": "packing",
+   "size_m": [
+    6.0,
+    1.2,
+    2.0
+   ],
+   "w": 260
+  },
+  "p06_away_empty": {
+   "ax": 229.2,
+   "ay": 203.2,
+   "h": 321,
+   "kind": "vehicle",
+   "vehicle": "p06",
+   "w": 458
+  },
+  "p06_away_loaded": {
+   "ax": 229.2,
+   "ay": 203.2,
+   "h": 321,
+   "kind": "vehicle",
+   "vehicle": "p06",
+   "w": 458
+  },
+  "p06_toward_empty": {
+   "ax": 229.2,
+   "ay": 212.6,
+   "h": 330,
+   "kind": "vehicle",
+   "vehicle": "p06",
+   "w": 458
+  },
+  "p06_toward_loaded": {
+   "ax": 229.2,
+   "ay": 212.6,
+   "h": 330,
+   "kind": "vehicle",
+   "vehicle": "p06",
+   "w": 458
+  },
+  "p07_away_empty": {
+   "ax": 471.0,
+   "ay": 306.2,
+   "h": 545,
+   "kind": "vehicle",
+   "vehicle": "p07",
+   "w": 942
+  },
+  "p07_away_loaded": {
+   "ax": 471.0,
+   "ay": 306.2,
+   "h": 545,
+   "kind": "vehicle",
+   "vehicle": "p07",
+   "w": 942
+  },
+  "p07_toward_empty": {
+   "ax": 471.0,
+   "ay": 313.2,
+   "h": 552,
+   "kind": "vehicle",
+   "vehicle": "p07",
+   "w": 942
+  },
+  "p07_toward_loaded": {
+   "ax": 471.0,
+   "ay": 313.2,
+   "h": 552,
+   "kind": "vehicle",
+   "vehicle": "p07",
+   "w": 942
+  },
+  "r00_a": {
+   "ax": 64.0,
+   "ay": 23.5,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 88,
+   "kind": "tile",
+   "name": "Break room",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r00_b": {
+   "ax": 64.0,
+   "ay": 45.7,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 110,
+   "kind": "tile",
+   "name": "Break room",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r01_a": {
+   "ax": 64.0,
+   "ay": 69.3,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 133,
+   "kind": "tile",
+   "name": "Locker room",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r01_b": {
+   "ax": 64.0,
+   "ay": 62.1,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 126,
+   "kind": "tile",
+   "name": "Locker room",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r02_a": {
+   "ax": 64.0,
+   "ay": 69.6,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 134,
+   "kind": "tile",
+   "name": "Time clock entrance",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r02_b": {
+   "ax": 64.0,
+   "ay": 23.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 87,
+   "kind": "tile",
+   "name": "Time clock entrance",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r03_a": {
+   "ax": 64.0,
+   "ay": 36.7,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 101,
+   "kind": "tile",
+   "name": "First-aid room",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r03_b": {
+   "ax": 64.0,
+   "ay": 69.6,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 134,
+   "kind": "tile",
+   "name": "First-aid room",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r04_a": {
+   "ax": 64.0,
+   "ay": 33.3,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 97,
+   "kind": "tile",
+   "name": "Planning office",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r04_b": {
+   "ax": 64.0,
+   "ay": 61.6,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 126,
+   "kind": "tile",
+   "name": "Planning office",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r05_a": {
+   "ax": 64.0,
+   "ay": 33.3,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 97,
+   "kind": "tile",
+   "name": "Manager office",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r05_b": {
+   "ax": 64.0,
+   "ay": 69.6,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 134,
+   "kind": "tile",
+   "name": "Manager office",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r06_a": {
+   "ax": 64.0,
+   "ay": 29.1,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 93,
+   "kind": "tile",
+   "name": "Training room",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r06_b": {
+   "ax": 64.0,
+   "ay": 63.7,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 128,
+   "kind": "tile",
+   "name": "Training room",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r07_a": {
+   "ax": 64.0,
+   "ay": 74.7,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 139,
+   "kind": "tile",
+   "name": "Briefing point",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r07_b": {
+   "ax": 64.0,
+   "ay": 13.2,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 77,
+   "kind": "tile",
+   "name": "Briefing point",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r08_a": {
+   "ax": 64.0,
+   "ay": 41.6,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 106,
+   "kind": "tile",
+   "name": "QC lab",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r08_b": {
+   "ax": 64.0,
+   "ay": 40.3,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 104,
+   "kind": "tile",
+   "name": "QC lab",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r09_a": {
+   "ax": 64.0,
+   "ay": 68.9,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 133,
+   "kind": "tile",
+   "name": "Rework area",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r09_b": {
+   "ax": 64.0,
+   "ay": 56.9,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 121,
+   "kind": "tile",
+   "name": "Rework area",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r10_a": {
+   "ax": 64.0,
+   "ay": 71.8,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 136,
+   "kind": "tile",
+   "name": "Maintenance bay",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r10_b": {
+   "ax": 64.0,
+   "ay": 41.3,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 105,
+   "kind": "tile",
+   "name": "Maintenance bay",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r11_a": {
+   "ax": 64.0,
+   "ay": 72.5,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 137,
+   "kind": "tile",
+   "name": "Tool crib",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r11_b": {
+   "ax": 64.0,
+   "ay": 73.8,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 138,
+   "kind": "tile",
+   "name": "Tool crib",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r12_a": {
+   "ax": 64.0,
+   "ay": 40.3,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 104,
+   "kind": "tile",
+   "name": "Receiving check area",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r12_b": {
+   "ax": 64.0,
+   "ay": 25.7,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 90,
+   "kind": "tile",
+   "name": "Receiving check area",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r13_a": {
+   "ax": 64.0,
+   "ay": 54.2,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 118,
+   "kind": "tile",
+   "name": "Kitting area",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r13_b": {
+   "ax": 64.0,
+   "ay": 66.2,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 130,
+   "kind": "tile",
+   "name": "Kitting area",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r14_a": {
+   "ax": 64.0,
+   "ay": 29.7,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 94,
+   "kind": "tile",
+   "name": "Scrap and waste area",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r14_b": {
+   "ax": 64.0,
+   "ay": 44.5,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 108,
+   "kind": "tile",
+   "name": "Scrap and waste area",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r15_a": {
+   "ax": 64.0,
+   "ay": 60.4,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 124,
+   "kind": "tile",
+   "name": "Cleanroom / ESD zone",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "r15_b": {
+   "ax": 64.0,
+   "ay": 64.3,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 128,
+   "kind": "tile",
+   "name": "Cleanroom / ESD zone",
+   "section": "rooms",
+   "size_m": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "w": 128
+  },
+  "s00": {
+   "ax": 68.0,
+   "ay": 212.2,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 311,
+   "kind": "static",
+   "name": "Selective pallet rack",
+   "section": "storage",
+   "size_m": [
+    2.7,
+    1.1,
+    6.0
+   ],
+   "w": 198
+  },
+  "s01": {
+   "ax": 130.0,
+   "ay": 219.9,
+   "footprint": [
+    3,
+    2
+   ],
+   "h": 381,
+   "kind": "static",
+   "name": "Drive-in rack",
+   "section": "storage",
+   "size_m": [
+    6.0,
+    2.8,
+    6.0
+   ],
+   "w": 322
+  },
+  "s02": {
+   "ax": 68.0,
+   "ay": 106.1,
+   "footprint": [
+    3,
+    1
+   ],
+   "h": 236,
+   "kind": "static",
+   "name": "Cantilever rack",
+   "section": "storage",
+   "size_m": [
+    5.0,
+    1.3,
+    3.0
+   ],
+   "w": 260
+  },
+  "s03": {
+   "ax": 68.0,
+   "ay": 74.1,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 173,
+   "kind": "static",
+   "name": "Sheet rack",
+   "section": "storage",
+   "size_m": [
+    3.2,
+    1.6,
+    2.0
+   ],
+   "w": 198
+  },
+  "s04": {
+   "ax": 68.0,
+   "ay": 65.9,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 134,
+   "kind": "static",
+   "name": "Bin shelving",
+   "section": "storage",
+   "size_m": [
+    1.0,
+    0.5,
+    2.0
+   ],
+   "w": 136
+  },
+  "s05": {
+   "ax": 68.0,
+   "ay": 61.8,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 161,
+   "kind": "static",
+   "name": "Carton flow rack",
+   "section": "storage",
+   "size_m": [
+    2.4,
+    1.2,
+    2.0
+   ],
+   "w": 198
+  },
+  "s06": {
+   "ax": 130.0,
+   "ay": 159.6,
+   "footprint": [
+    3,
+    2
+   ],
+   "h": 321,
+   "kind": "static",
+   "name": "Mezzanine shelving",
+   "section": "storage",
+   "size_m": [
+    6.0,
+    4.0,
+    5.0
+   ],
+   "w": 322
+  },
+  "s07": {
+   "ax": 68.0,
+   "ay": 72.1,
+   "footprint": [
+    3,
+    1
+   ],
+   "h": 202,
+   "kind": "static",
+   "name": "Floor stack lane",
+   "section": "storage",
+   "size_m": [
+    6.0,
+    1.2,
+    1.2
+   ],
+   "w": 260
+  },
+  "s08": {
+   "ax": 68.0,
+   "ay": 36.9,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 105,
+   "kind": "static",
+   "name": "Tool cabinet",
+   "section": "storage",
+   "size_m": [
+    1.2,
+    0.6,
+    1.3
+   ],
+   "w": 136
+  },
+  "s09": {
+   "ax": 68.0,
+   "ay": 80.1,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 179,
+   "kind": "static",
+   "name": "Quarantine cage",
+   "section": "storage",
+   "size_m": [
+    3.0,
+    2.0,
+    2.2
+   ],
+   "w": 198
+  },
+  "s10": {
+   "ax": 68.0,
+   "ay": 55.9,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 124,
+   "kind": "static",
+   "name": "Hazmat cabinet",
+   "section": "storage",
+   "size_m": [
+    1.2,
+    0.6,
+    1.8
+   ],
+   "w": 136
+  },
+  "s11": {
+   "ax": 130.0,
+   "ay": 31.2,
+   "footprint": [
+    2,
+    2
+   ],
+   "h": 161,
+   "kind": "static",
+   "name": "Finished-goods bay",
+   "section": "storage",
+   "size_m": [
+    4.0,
+    3.0,
+    1.2
+   ],
+   "w": 260
+  },
+  "stack1": {
+   "ax": 64.0,
+   "ay": 35.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 99,
+   "kind": "tile",
+   "name": "Pallet stack (1)",
+   "section": "storage",
+   "size_m": [
+    2.0,
+    2.0,
+    2.3
+   ],
+   "w": 128
+  },
+  "stack2": {
+   "ax": 64.0,
+   "ay": 68.9,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 133,
+   "kind": "tile",
+   "name": "Pallet stack (2)",
+   "section": "storage",
+   "size_m": [
+    2.0,
+    2.0,
+    2.3
+   ],
+   "w": 128
+  },
+  "stack3": {
+   "ax": 64.0,
+   "ay": 68.9,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 133,
+   "kind": "tile",
+   "name": "Pallet stack (3)",
+   "section": "storage",
+   "size_m": [
+    2.0,
+    2.0,
+    2.3
+   ],
+   "w": 128
+  },
+  "stack4": {
+   "ax": 64.0,
+   "ay": 68.9,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 133,
+   "kind": "tile",
+   "name": "Pallet stack (4)",
+   "section": "storage",
+   "size_m": [
+    2.0,
+    2.0,
+    2.3
+   ],
+   "w": 128
+  },
+  "y00": {
+   "ax": 120.7,
+   "ay": 222.1,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 285,
+   "kind": "dock",
+   "name": "Inbound dock door",
+   "section": "site",
+   "size_m": [
+    4.0,
+    2.0,
+    4.6
+   ],
+   "view": "inside",
+   "w": 217
+  },
+  "y00_outside": {
+   "ax": 213.7,
+   "ay": 217.4,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 327,
+   "kind": "dock",
+   "name": "Inbound dock door",
+   "section": "site",
+   "size_m": [
+    4.0,
+    2.0,
+    4.6
+   ],
+   "view": "outside",
+   "w": 300
+  },
+  "y01": {
+   "ax": 120.7,
+   "ay": 222.1,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 285,
+   "kind": "dock",
+   "name": "Outbound dock door",
+   "section": "site",
+   "size_m": [
+    4.0,
+    2.0,
+    4.6
+   ],
+   "view": "inside",
+   "w": 217
+  },
+  "y01_outside": {
+   "ax": 213.7,
+   "ay": 217.4,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 327,
+   "kind": "dock",
+   "name": "Outbound dock door",
+   "section": "site",
+   "size_m": [
+    4.0,
+    2.0,
+    4.6
+   ],
+   "view": "outside",
+   "w": 300
+  },
+  "y02": {
+   "ax": 120.7,
+   "ay": 222.1,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 285,
+   "kind": "dock",
+   "name": "Shared dock door",
+   "section": "site",
+   "size_m": [
+    4.0,
+    2.0,
+    4.6
+   ],
+   "view": "inside",
+   "w": 217
+  },
+  "y02_outside": {
+   "ax": 213.7,
+   "ay": 217.4,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 327,
+   "kind": "dock",
+   "name": "Shared dock door",
+   "section": "site",
+   "size_m": [
+    4.0,
+    2.0,
+    4.6
+   ],
+   "view": "outside",
+   "w": 300
+  },
+  "y03": {
+   "ax": 130.0,
+   "ay": 15.0,
+   "footprint": [
+    2,
+    2
+   ],
+   "h": 145,
+   "kind": "static",
+   "name": "Dock leveller",
+   "section": "site",
+   "size_m": [
+    3.0,
+    2.5,
+    1.5
+   ],
+   "w": 260
+  },
+  "y04": {
+   "ax": 130.0,
+   "ay": 6.0,
+   "footprint": [
+    9,
+    2
+   ],
+   "h": 353,
+   "kind": "static",
+   "name": "Truck waiting lane",
+   "section": "site",
+   "size_m": [
+    18.0,
+    4.0,
+    2.5
+   ],
+   "w": 694
+  },
+  "y05": {
+   "ax": 130.0,
+   "ay": 100.4,
+   "footprint": [
+    2,
+    2
+   ],
+   "h": 230,
+   "kind": "static",
+   "name": "Gatehouse",
+   "section": "site",
+   "size_m": [
+    3.0,
+    2.5,
+    2.9
+   ],
+   "w": 260
+  },
+  "y06": {
+   "ax": 68.0,
+   "ay": 113.3,
+   "footprint": [
+    2,
+    1
+   ],
+   "h": 212,
+   "kind": "static",
+   "name": "Walls, doors and windows",
+   "section": "site",
+   "size_m": [
+    4.0,
+    0.25,
+    3.25
+   ],
+   "w": 198
+  },
+  "y07": {
+   "ax": 68.0,
+   "ay": 6.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 74,
+   "kind": "static",
+   "name": "Pedestrian walkway",
+   "section": "site",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 136
+  },
+  "y08": {
+   "ax": 68.0,
+   "ay": 6.0,
+   "footprint": [
+    1,
+    1
+   ],
+   "h": 74,
+   "kind": "static",
+   "name": "Vehicle lane and crossing",
+   "section": "site",
+   "size_m": [
+    2.0,
+    2.0,
+    0.0
+   ],
+   "w": 136
+  }
+ },
+ "vehicles": {
+  "h00": {
+   "footprint": [
+    1,
+    1
+   ],
+   "lift": false,
+   "name": "Hand cart",
+   "operator": {
+    "away": [
+     28.7,
+     14.3
+    ],
+    "pose": "walk",
+    "toward": [
+     -28.7,
+     -14.3
+    ]
+   },
+   "size_m": [
+    1.15,
+    0.62,
+    1.1
+   ]
+  },
+  "h01": {
+   "footprint": [
+    2,
+    1
+   ],
+   "lift": false,
+   "name": "Pallet jack",
+   "operator": {
+    "away": [
+     35.0,
+     17.4
+    ],
+    "pose": "walk",
+    "toward": [
+     -34.7,
+     -17.5
+    ]
+   },
+   "size_m": [
+    2.05,
+    0.95,
+    1.2
+   ]
+  },
+  "h02": {
+   "footprint": [
+    2,
+    1
+   ],
+   "lift": false,
+   "name": "Electric pallet truck",
+   "operator": {
+    "away": [
+     37.4,
+     18.5
+    ],
+    "pose": "walk",
+    "toward": [
+     -37.0,
+     -18.7
+    ]
+   },
+   "size_m": [
+    2.3,
+    0.95,
+    1.25
+   ]
+  },
+  "h03": {
+   "footprint": [
+    2,
+    1
+   ],
+   "lift": true,
+   "name": "Counterbalance forklift",
+   "operator": {
+    "away": [
+     22.5,
+     -8.4
+    ],
+    "pose": "seat",
+    "toward": [
+     -24.0,
+     -31.7
+    ]
+   },
+   "size_m": [
+    3.4,
+    1.15,
+    2.3
+   ]
+  },
+  "h04": {
+   "footprint": [
+    2,
+    1
+   ],
+   "lift": true,
+   "name": "Reach truck",
+   "operator": {
+    "away": [
+     28.7,
+     8.8
+    ],
+    "pose": "stand",
+    "toward": [
+     -28.7,
+     -19.9
+    ]
+   },
+   "size_m": [
+    2.95,
+    1.2,
+    2.7
+   ]
+  },
+  "h05": {
+   "footprint": [
+    2,
+    1
+   ],
+   "lift": true,
+   "name": "Order picker",
+   "size_m": [
+    3.05,
+    1.0,
+    3.6
+   ]
+  },
+  "h06": {
+   "footprint": [
+    3,
+    1
+   ],
+   "lift": false,
+   "name": "Tugger train",
+   "operator": {
+    "away": [
+     -54.3,
+     -43.9
+    ],
+    "pose": "seat",
+    "toward": [
+     54.3,
+     10.4
+    ]
+   },
+   "size_m": [
+    5.8,
+    1.0,
+    1.4
+   ]
+  },
+  "p06": {
+   "footprint": [
+    4,
+    2
+   ],
+   "lift": false,
+   "name": "Box truck",
+   "size_m": [
+    7.5,
+    2.45,
+    3.5
+   ]
+  },
+  "p07": {
+   "footprint": [
+    9,
+    2
+   ],
+   "lift": false,
+   "name": "Articulated trailer",
+   "size_m": [
+    17.6,
+    2.55,
+    4.0
+   ]
+  }
+ }
+}

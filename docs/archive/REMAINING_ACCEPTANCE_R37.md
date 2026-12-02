@@ -1,0 +1,17 @@
+# Work in Motion r37 acceptance and remaining scope
+
+Use the [integrated backlog](../IMPLEMENTATION_BACKLOG.md) for implementation ownership and the [release rehearsal](../../Training/Release-rehearsal.md) for independent verification. This record tracks progress against the complete brief. A preview build can pass its package checks while design items and human evidence remain open.
+
+| Package | Working in r37 | Still open |
+|---|---|---|
+| Receiving and inventory | Timed receipts, inspection holds, lot genealogy, named racks, finite capacity, reserved multi-rack picking. | Part and revision catalogue across purchasing and inventory, approved substitutes, expiry, split moves and supplier returns, cycle counts, staffed dock appointments. |
+| Live and Review | Contextual machine, crew, order, shipping and safety navigation, anchored headings, event links and report actions. | Verify independent discovery and speed. Complete the shared inspector and comparison of alternative customer commitments throughout Campaign and Sandbox. |
+| Build and Sandbox | Site and warehouse controls, machine limits, shipping and package configuration, cancelled pickup and safety zone authoring. | Fully visual component and revision authoring, shared cell/route editing with atomic undo and validation, complete selectable preflight across every geometry and workflow. |
+| Production and shipping | Optional workpiece constraints, independent component jobs, staging and consumption, packing and fixed carrier disruptions. | General operation and component routing across sectors, revisioned BOMs, alternate routing, tolerances and fixtures, packaging consumables, shipping partials, returns logistics and carrier alternatives. |
+| People and safety | Qualified handover and mentoring, purchasing backup with a shared limit, scheduled work holds and physical restricted tiles. | Coverage forecast and sign-off scheduling, wider authority and audit, fatigue, multi-resource maintenance, vehicle routes and exposure, cross-shift corrective verification. |
+| Campaign and GM | Three origins, authored chapters, bids, payment and investment readiness. | Deeper persistent staffing and customer relationships, detailed capacity and cash forecasting, project dependencies, scenario-driven continuity and resource trade-offs. |
+| Ghost and workshops | Reproducible paired trials, linked events and tested preference changes, workshop cases and facilitator guide. | Three or more named plans compared together, interactive adoption and follow-up, completed exercise coverage and independent transfer evidence. |
+| Art, accessibility and sound | Original title art, readable main actions, contextual panels, scalable text and keyboard navigation on tested routes. | Further sector and crew art, distinguish machine tiers and carry states, complete keyboard-only journey, readable compact dialog text and audible platform checks. |
+| Candidate acceptance | Local suites and packaged Windows and Chrome checks. | Separate clean Windows run, maximum-site play/edit responsiveness, broader browser parity, independent players and facilitator, workplace calibration and publishing access. |
+
+For independent playtesting, attach participant notes, actual play and replay decisions, the build checksum and the observer's interventions. For factory use, record observed operating inputs, fit against held-out shifts and site-specific safety review.

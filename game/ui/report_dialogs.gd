@@ -1,0 +1,1058 @@
+extends RefCounted
+
+## Reports and dialogs: the report panel and its links, alert board and investigations, order,
+## lot, warehouse, receiving, shipping and safety dialogs, shift and campaign result reports.
+## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
+
+const Model = preload("res://game/sim/simulation.gd")
+const L = preload("res://game/ui/localization.gd")
+const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
+const GhostPromiseReview = preload("res://game/ui/ghost_promise_review.gd")
+const Investigation = preload("res://game/ui/investigation.gd")
+const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const Nodes=preload("res://game/ui/nodes.gd")
+const ItemInventory=preload("res://game/sim/item_inventory.gd")
+const RegionalNetwork=preload("res://game/sim/regional_network.gd")
+const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
+const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
+const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
+const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
+
+var main
+
+
+func _init(host) -> void:
+	main=host
+
+
+func clear_report_links() -> void:
+	if main.session_panels!=null: main.session_panels.set_report_style("WORK CLIPBOARD")
+	main.report_back.text=back_caption()
+	main.warehouse_report_open=false
+	main.report_replay.hide()
+	Nodes.clear_children(main.report_links)
+
+
+func report_link(label: String, action: Callable) -> Button:
+	var link=Button.new()
+	link.text=label
+	link.pressed.connect(action)
+	main.report_links.add_child(link)
+	return link
+
+
+func report_navigation_link(label: String, reopen: Callable, action: Callable) -> void:
+	var link=Button.new()
+	link.text=label
+	link.pressed.connect(func():
+		main.inspector_history.push(main,reopen,link)
+		action.call()
+	)
+	main.report_links.add_child(link)
+
+
+## Investigation path (ACC-120 to ACC-124). The alert board lists every stoppage and risk; each row
+## opens the shared inspector card, so a warning reaches its cause, affected work and a response in
+## two selections. Cards render into the report panel, so Back restores context through inspector_history.
+func open_alert_board() -> void:
+	if not main.report_panel.visible: main.inspector_history.clear()
+	if not main.inspector_history.has_entries(main): main.inspector_history.push(main,Callable(),main.alerts_button)
+	show_alert_board()
+
+
+func show_alert_board() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("ALERT BOARD")
+	var found: Array[Dictionary]=Investigation.alerts(main)
+	main.report_text.text=L.t("Select an alert to see its cause, affected work and response.") if not found.is_empty() else L.t("No stoppages or risks right now.")
+	for alert in found:
+		var entity: String=alert.entity
+		var index: int=alert.index
+		report_navigation_link(Investigation.alert_label(alert),show_alert_board,func(): investigate(entity,index))
+	open_detail_report()
+
+
+func investigate_selected_station() -> void:
+	if main.selected_station<0 or main.selected_station>=main.model.s.stations.size(): return
+	main.inspector_history.push(main,Callable(),main.station_investigate_button)
+	investigate("machine",main.selected_station)
+
+
+func open_pinned_promise() -> void:
+	var promise: int=Investigation.pinned_promise(main)
+	if promise<0: return
+	if is_rush_workshop():
+		inspect_order(promise)
+		return
+	main.inspector_history.clear()
+	main.inspector_history.push(main,Callable(),main.rush_promise_button)
+	investigate(Investigation.entity_for_job(main.model.s.jobs[promise]),promise)
+
+
+func investigate(entity: String, index: int) -> void:
+	if entity=="queue":
+		main.hud_panels.inspect_queue(index)
+		return
+	if entity=="traveler":
+		inspect_order(index)
+		return
+	var limit: int=main.model.s.stations.size() if entity=="machine" else (main.model.s.workers.size() if entity=="person" else main.model.s.jobs.size())
+	if index<0 or index>=limit: return
+	var card: Dictionary=Investigation.card(main,entity,index)
+	clear_report_links()
+	main.session_panels.set_report_style("INVESTIGATION")
+	if entity=="machine": main.selected_station=index
+	main.report_text.text=Investigation.card_text(card)
+	var reopen=func(): investigate(entity,index)
+	for response in card.responses:
+		if response.navigate: report_navigation_link(response.label,reopen,response.action)
+		else: report_link(response.label,response.action)
+	for item in card.related:
+		var target_entity: String=item.entity
+		var target: int=item.index
+		report_navigation_link(item.label,reopen,func(): investigate(target_entity,target))
+	var centre: Vector2i=card.centre
+	report_navigation_link(L.t("Centre camera"),reopen,func():
+		main.floor_camera.centre_floor(centre)
+		main.report_panel.hide()
+		main.set_status(L.t("Escape returns to the investigation."))
+		main.queue_redraw()
+	)
+	open_detail_report()
+
+
+func back_caption() -> String:
+	return "Back to previous view" if main.inspector_history.has_entries(main) else "Back to floor"
+
+
+func open_detail_report() -> void:
+	if main.keyboard_floor: main.floor_camera.set_keyboard_floor(false,false)
+	main.running=false
+	for panel in [main.help_panel,main.business_panel,main.inventory_panel,main.experiment_panel,main.people_panel,main.product_panel]: panel.hide()
+	main.session_panels.open_report()
+	main.refresh()
+
+
+func inspect_order(id: int, queue_kind: int=-1):
+	if id<0 or id>=main.model.s.jobs.size(): return
+	clear_report_links()
+	var job: Dictionary=main.model.s.jobs[id]
+	main.session_panels.set_report_style("COMPONENT TRAVELER" if job.has("component_for") else "ORDER TRAVELER")
+	main.running=false
+	main.business_panel.hide()
+	main.help_panel.hide()
+	var history: Array=job.get("trace",[])
+	var heading: String="COMPONENT" if job.has("component_for") else "ORDER"
+	main.report_text.text="%s %02d  /  %s\n\n%s\n%d minutes waiting before assignment\n\n%s" % [heading,id+1,job.name,main.model.reason(job),job.wait,L.dynamic("\n".join(history.slice(-9))) if not history.is_empty() else "No production events recorded yet."]
+	if job.has("workpiece"): main.report_text.text+="\nWorkpiece · %d kg · %d cm" % [job.workpiece.kg,job.workpiece.cm]
+	var trace: String=main.model.material_trace_summary(job)
+	if job.has("recipe_snapshot"):
+		var recipe: Dictionary=job.recipe_snapshot
+		main.report_text.text+="\nRecipe %s · Revision %d\nReference components: %s" % [recipe.id,recipe.revision,", ".join(recipe.items)]
+	if not trace.is_empty(): main.report_text.text+="\n\n"+trace
+	var from_order=func(): inspect_order(id,queue_kind)
+	if queue_kind>=0:
+		report_link("Back to %s queue" % Model.TYPES[queue_kind],func():
+			if not main.inspector_history.back(main): main.hud_panels.inspect_queue(queue_kind)
+		)
+	if job.status=="Backlog" and main.model.s.has("supply") and not main.model.material_ready(job):
+		if main.model.s.supply.has("receiving"): report_navigation_link("Check receiving dock",from_order,show_receiving)
+		if main.model.s.supply.has("warehouse"):
+			report_navigation_link("Check warehouse and putaway",from_order,show_warehouse)
+		report_navigation_link("Open materials and purchasing",from_order,main.hud_panels.open_inventory)
+	if main.model.s.has("shipping") and job.status in ["Ready to dispatch","In transit"]:
+		report_navigation_link("Inspect packing and shipping",from_order,func(): show_shipping(id))
+	if job.has("component_for"):
+		var parent_id: int=job.component_for
+		report_navigation_link("Inspect customer order %02d" % (parent_id+1),from_order,func(): inspect_order(parent_id))
+	for child in job.get("components",[]):
+		var component_id: int=child
+		var component: Dictionary=main.model.s.jobs[component_id]
+		report_navigation_link("%s · %s" % [component.name,component.status],from_order,func(): inspect_order(component_id))
+	var shown_lots: Array[int]=[]
+	for allocation in job.get("material_lots",[]):
+		var lot_id: int=allocation.id
+		if lot_id in shown_lots: continue
+		shown_lots.append(lot_id)
+		report_navigation_link("Review lot %d" % (lot_id+1),from_order,func(): inspect_material_lot(lot_id,id,queue_kind))
+	if main.model.s.has("finance") and job.status=="Delivered" and job.has("payment_due") and not job.has("returned_at"):
+		report_link("Accept customer return…",func(): confirm_customer_return(id,queue_kind))
+	if job.status in ["Waiting","Ready to dispatch","Blocked output","Component ready"] and not main.model.held_material_lots(job).is_empty():
+		report_link("Scrap batch and remake…",func(): confirm_batch_remake(id,queue_kind))
+	if (is_rush_workshop() and main.session_ended() or main.workshop_guide.has_debrief()) and queue_kind<0: report_link("Back to shift results",show_report)
+	if job.status=="Waiting" and main.model.s.get("safety_incidents",[]).any(func(incident):
+		return incident.minute<=main.model.s.minute and not incident.has("controlled_at") and main.model.s.stations[incident.station].kind==job.stage
+	):
+		report_navigation_link("Review safety stops for this process",from_order,show_safety_incidents)
+	if job.status=="Blocked output":
+		for index in main.model.s.stations.size():
+			if main.model.s.stations[index].get("blocked_job",-1)==id:
+				report_navigation_link("Inspect blocked machine",from_order,func(): main.hud_panels.focus_station(index))
+				break
+	for index in main.model.s.workers.size():
+		var worker: Dictionary=main.model.s.workers[index]
+		if worker.job!=id: continue
+		if worker.station>=0:
+			var station: int=worker.station
+			report_navigation_link("Inspect assigned machine",from_order,func(): main.hud_panels.focus_station(station))
+			if not main.model.active_safety_hold(main.model.s.stations[station]).is_empty():
+				report_navigation_link("Review safety stop at assigned machine",from_order,func(): show_safety_incidents(station))
+		report_navigation_link("Talk to "+str(worker.name),from_order,func(): main.hud_panels.talk_to_worker(index))
+		break
+	report_link("Stop following batch" if main.tracked_order==id else "Follow this batch",func():
+		main.tracked_order=-1 if main.tracked_order==id else id
+		main.report_panel.hide()
+		main.set_status("Following order %02d. Open the order again to stop." % (id+1) if main.tracked_order>=0 else "Batch follow cleared.")
+		main.queue_redraw()
+	)
+	report_navigation_link("Centre camera on batch",from_order,func():
+		var point: Vector2i=main.model.cell_vec(job.cell)
+		for worker in main.model.s.workers:
+			if worker.job==id and worker.task=="Carrying":
+				point=main.model.cell_vec(worker.cell)
+				break
+		main.floor_camera.centre_floor(point)
+		main.report_panel.hide()
+		main.queue_redraw()
+	)
+	report_navigation_link(L.t("Investigate cause and response"),from_order,func(): investigate(Investigation.entity_for_job(job),id))
+	open_detail_report()
+
+
+func confirm_customer_return(id: int, queue_kind: int):
+	var job: Dictionary=main.model.s.jobs[id]
+	var dialog=ConfirmationDialog.new()
+	dialog.title=L.t("Accept customer return")
+	dialog.dialog_text=L.f("Refund the customer %s. The batch is written off and its material trace is retained." if job.has("paid_at") else "Cancel the unpaid invoice for %s. The batch is written off and its material trace is retained.",L.money(int(job.price)))
+	dialog.ok_button_text=L.t("Accept return")
+	dialog.confirmed.connect(func():
+		main.set_status(main.model.accept_customer_return(id))
+		inspect_order(id,queue_kind)
+		dialog.queue_free()
+	)
+	Dialogs.present(main,dialog,Vector2i(520,145))
+
+
+func confirm_batch_remake(id: int, queue_kind: int) -> void:
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Scrap this batch?"
+	dialog.dialog_text="The original issue stays in the lot history. The replacement needs a fresh material issue and keeps the same due time."
+	dialog.ok_button_text="Scrap and remake"
+	dialog.confirmed.connect(func():
+		main.set_status(main.model.remake_held_batch(id))
+		inspect_order(id,queue_kind)
+		dialog.queue_free()
+	)
+	Dialogs.present(main,dialog,Vector2i(530,150))
+
+
+func show_material_lots() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("STOCK TERMINAL")
+	main.inventory_panel.hide()
+	main.report_text.text="Material lots\nSelect stock or a lot already issued to orders."
+	var lots: Array=main.model.s.get("supply",{}).get("lots",[])
+	if lots.is_empty(): main.report_text.text+="\nNo receipts or material issues have been recorded yet."
+	for lot in lots:
+		var id: int=lot.id
+		report_link("Lot %d · %s · %s" % [id+1,Model.MATERIALS[lot.kind],"On hold" if lot.get("held",false) else "Available"],func(): inspect_material_lot(id,-1,-1))
+	if main.model.s.supply.has("warehouse"): report_link("Warehouse and stock moves",func(): show_warehouse(-1,show_material_lots))
+	report_link("Back to inventory",func():
+		main.hud_panels.open_inventory()
+	)
+	main.report_panel.show()
+
+
+func refresh_warehouse_button() -> void:
+	var supply: Dictionary=main.model.s.get("supply",{})
+	var warehouse: Dictionary=supply.get("warehouse",{})
+	main.warehouse_button.visible=not warehouse.is_empty() and not main.build_mode
+	if warehouse.is_empty(): return
+	var intake: int=main.model.warehouse_load(-1)
+	var move: Dictionary=warehouse.move
+	var waiting: bool=supply.get("lots",[]).any(func(lot):
+		return lot.get("location",-1)==-1 and lot.remaining>0 and not lot.get("held",false)
+	)
+	var blocked: bool=intake>=main.model.warehouse_capacity(-1)
+	main.warehouse_button.text=L.t("Warehouse")+("  !" if move.is_empty() and (waiting or blocked) else "")
+	if not move.is_empty():
+		main.warehouse_button.tooltip_text=L.f("Stock transfer completes at minute %d.",move.ready_at)
+	elif waiting:
+		main.warehouse_button.tooltip_text=L.t("Cleared stock awaits putaway before it can be issued.")
+	elif blocked:
+		main.warehouse_button.tooltip_text=L.t("Receiving is full. Free intake space for the next shipment.")
+	else:
+		main.warehouse_button.tooltip_text=L.t("Stock locations, capacity and lot moves")
+
+
+func show_warehouse(location: int=-1, back: Callable=Callable()) -> void:
+	var supply: Dictionary=main.model.s.get("supply",{})
+	var warehouse: Dictionary=supply.get("warehouse",{})
+	if warehouse.is_empty(): return
+	if location<-1 or location>=warehouse.locations.size(): location=-1
+	main.running=false
+	for panel in [main.inventory_panel,main.business_panel,main.help_panel,main.people_panel,main.experiment_panel,main.product_panel]: panel.hide()
+	clear_report_links()
+	main.session_panels.set_report_style("STOCK TERMINAL")
+	main.warehouse_report_open=true
+	var lines: Array[String]=["WAREHOUSE · "+main.model.warehouse_location_name(location)]
+	var move: Dictionary=warehouse.move
+	if not move.is_empty():
+		lines.append("Moving lot %d · %d units · %s → %s · completes at minute %d. Run the shift to finish the move." % [
+			move.lot+1,move.units,main.model.warehouse_location_name(move.from),main.model.warehouse_location_name(move.to),move.ready_at])
+	for index in range(-1,warehouse.locations.size()):
+		var name: String=main.model.warehouse_location_name(index)
+		var stored: int=main.model.warehouse_load(index)
+		var capacity: int=main.model.warehouse_capacity(index)
+		var reserved: int=capacity-stored-main.model.warehouse_free_space(index)
+		lines.append("%s%s · %d/%d units%s" % [name," (viewing)" if location==index else "",stored,capacity,
+			" · %d incoming units reserved" % reserved if reserved>0 else ""])
+		if location!=index:
+			report_link("View "+name,func(): show_warehouse(index,back))
+	var stock: Array=supply.get("lots",[]).filter(func(lot):
+		return lot.get("location",-1)==location and lot.remaining>0
+	)
+	lines.append("No unissued lots at this location." if stock.is_empty() else "Unissued lots at "+main.model.warehouse_location_name(location))
+	for lot in stock:
+		var state="Moving" if move.get("lot",-1)==lot.id else (
+			"On hold" if main.model.held_lot_ancestor(lot)>=0 else ("Awaiting putaway" if location==-1 else "Available"))
+		var caption="Lot %d · %d %s · %s" % [lot.id+1,lot.remaining,Model.MATERIALS[lot.kind],state]
+		lines.append(caption)
+		var id: int=lot.id
+		report_link("Review "+caption,func(): inspect_material_lot(id,-1,-1,func(): show_warehouse(location,back)))
+		if move.is_empty() and not main.model.shift_ended():
+			report_link("Move lot %d…" % (id+1),func(): open_warehouse_move(id,location,back))
+	if back.is_valid(): report_link("Back to previous view",back)
+	elif supply.has("receiving"): report_link("Check receiving dock",show_receiving)
+	report_link("Materials and purchasing",main.hud_panels.open_inventory)
+	if main.inventory_surface.has_ledger(): report_link(L.t("Inventory ledger"),main.inventory_surface.show_ledger)
+	main.report_text.text="\n\n".join(lines)
+	main.report_panel.show()
+	main.report_scroll.scroll_vertical=0
+	main.refresh()
+
+
+func open_warehouse_move(id: int, location: int, back: Callable) -> void:
+	var supply: Dictionary=main.model.s.get("supply",{})
+	var warehouse: Dictionary=supply.get("warehouse",{})
+	var lots: Array=supply.get("lots",[])
+	if warehouse.is_empty() or id<0 or id>=lots.size(): return
+	var lot: Dictionary=lots[id]
+	var source: int=lot.get("location",-1)
+	var current_model=main.model
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Move lot %d" % (id+1)
+	dialog.ok_button_text="Start move"
+	dialog.dialog_hide_on_ok=false
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var summary=Label.new()
+	summary.text="%d unissued units · %s\n%dm handling plus walking" % [
+		lot.remaining,main.model.warehouse_location_name(source),warehouse.transfer_minutes]
+	body.add_child(summary)
+	var picker=OptionButton.new()
+	for destination in range(-1,warehouse.locations.size()):
+		if destination==source: continue
+		var free: int=main.model.warehouse_free_space(destination)
+		picker.add_item("%s · %d units free" % [main.model.warehouse_location_name(destination),free])
+		picker.set_item_metadata(picker.item_count-1,destination)
+	body.add_child(picker)
+	var quantity=SpinBox.new()
+	quantity.min_value=1
+	quantity.max_value=lot.remaining
+	quantity.value=lot.remaining
+	quantity.editable=main.model.held_lot_ancestor(lot)<0
+	add_dialog_quantity(body,"Units to move",quantity)
+	var feedback=Label.new()
+	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	feedback.text="A partial move creates a linked lot at the destination." if quantity.editable else "Held stock must move as one lot."
+	body.add_child(feedback)
+	main.session_panels.format_work_dialog(dialog,body,feedback)
+	dialog.confirmed.connect(func():
+		if current_model!=main.model or picker.selected<0: return
+		var destination: int=picker.get_selected_metadata()
+		var message: String=main.model.move_stock_lot(id,destination,int(quantity.value))
+		if not message.begins_with("Moving lot "):
+			feedback.text=message
+			return
+		dialog.hide()
+		dialog.queue_free()
+		main.set_status(message)
+		show_warehouse(location,back)
+	)
+	var opener=main.get_viewport().gui_get_focus_owner()
+	var cancel=func():
+		dialog.hide()
+		dialog.queue_free()
+		if is_instance_valid(opener): opener.grab_focus.call_deferred()
+	dialog.canceled.connect(cancel)
+	dialog.close_requested.connect(cancel)
+	main.add_child(dialog)
+	dialog.popup_centered()
+
+
+func show_receiving() -> void:
+	var supply: Dictionary=main.model.s.get("supply",{})
+	if not supply.has("receiving"): return
+	main.running=false
+	main.business_panel.hide()
+	main.inventory_panel.hide()
+	clear_report_links()
+	main.session_panels.set_report_style("DOCK TERMINAL")
+	var receiving: Dictionary=supply.receiving
+	var delivery: Dictionary=receiving.dock
+	var lines: Array[String]=["RECEIVING DOCK · One load · %d units capacity" % receiving.capacity]
+	if delivery.is_empty():
+		lines.append("Dock available.")
+	else:
+		lines.append("%s · %d of %d expected %s" % [delivery.supplier,delivery.units,delivery.get("expected_units",delivery.units),delivery.get("sku",Model.MATERIALS[delivery.kind])])
+		if delivery.get("unload_left",0)>0:
+			var handler: String=main.model.s.workers[receiving.handler].name if receiving.has("handler") else "Waiting for qualified crew"
+			lines.append("%s · %dm unloading remaining" % [handler,delivery.unload_left])
+		else: lines.append("Unloading · ready at minute %d" % delivery.unloaded_at if delivery.unloaded_at>main.model.s.minute else "Unloaded · check quantities and condition.")
+		if delivery.get("requires_inspection",false): lines.append("Incoming inspection required before material can be issued.")
+		if Model.Receiving.ready(delivery,main.model.s.minute):
+			main.session_panels.pin_report_action(report_link("Check in unloaded shipment…",open_receipt_check))
+	if delivery.has("sku"): lines.append("Parts order %d / %s" % [delivery.sku_order,delivery.sku])
+	if not supply.incoming.is_empty():
+		var next: Dictionary=supply.incoming[0]
+		var waiting: Array=supply.incoming.filter(func(shipment): return shipment.arrival<=main.model.s.minute)
+		lines.append("%d waiting outside · %d still expected\nNext for dock: %s %s" % [
+			waiting.size(),supply.incoming.size()-waiting.size(),next.supplier,
+			"has arrived" if next.arrival<=main.model.s.minute else "due at minute %d" % next.arrival])
+	for receipt in receiving.receipts.slice(maxi(0,receiving.receipts.size()-5)):
+		lines.append("%dm · %s · received %d of %d expected · %d rejected\n%d min waiting for dock · %d min awaiting check-in" % [
+			receipt.checked_at,receipt.supplier,receipt.units,receipt.get("expected_units",receipt.units),receipt.rejected,
+			receipt.unloaded_at-receiving.unload_minutes-receipt.arrival,receipt.checked_at-receipt.unloaded_at])
+		if receipt.has("sku"):
+			lines.append("Parts order %d / %s" % [receipt.sku_order,receipt.sku])
+			report_link("Review "+receipt.sku+" stock lots",func(): ItemInventoryUI.open_lot_controls(main,receipt.sku))
+			continue
+		for id in [receipt.available_lot,receipt.held_lot]:
+			if id<0: continue
+			var lot: Dictionary=supply.lots[id]
+			report_navigation_link("Lot %d · %s · %s" % [id+1,Model.MATERIALS[lot.kind],"On hold" if lot.get("held",false) else "Released"],
+				show_receiving,func(): inspect_material_lot(id,-1,-1,show_receiving))
+	if supply.has("warehouse"):
+		lines.append("Intake space: %d of %d units in use. Put cleared lots away at a rack before production can issue them." % [
+			main.model.warehouse_load(-1),main.model.warehouse_capacity(-1)])
+		report_link("Put away stock in warehouse",func(): show_warehouse(-1,show_receiving))
+	report_link("Materials and purchasing",main.hud_panels.open_inventory)
+	if main.inventory_surface.has_ledger(): report_link(L.t("Dock appointments"),main.inventory_surface.show_dock)
+	RegionalNetworkUI.add_controls(main,lines)
+	main.report_text.text="\n\n".join(lines)
+	main.report_panel.show()
+	main.report_scroll.scroll_vertical=0
+	main.refresh()
+
+
+func show_shipping(order: int=-1) -> void:
+	var config: Dictionary=main.model.s.get("shipping",{})
+	if config.is_empty(): return
+	main.running=false
+	main.set_floor_drawer("",false)
+	clear_report_links()
+	main.session_panels.set_report_style("SHIPPING TERMINAL")
+	var next_minute: int=Model.Shipping.next_pickup(config,main.model.s.minute+1)
+	var lines: Array[String]=["Staging %d/%d slots · next carrier minute %d · %d slots" % [
+			Model.Shipping.staging_used(main.model),config.staging_slots,
+			next_minute,Model.Shipping.pickup_slots(config,next_minute)]]
+	lines.append("Inspect > pack > stage > load > deliver")
+	var fleet: Array=config.get("outbound_fleet",[])
+	for index in fleet.size():
+		var unit: Dictionary=fleet[index]
+		var assigned: int=main.model.s.jobs.find_custom(func(job): return job.get("outbound_unit",-1)==index)
+		var cell: Array=config.fleet_positions[index].cart_cell
+		var activity: String="Available" if assigned<0 else "Assigned to "+str(main.model.s.jobs[assigned].name)
+		var operator_index: int=config.fleet_positions[index].get("operator",-1)
+		if operator_index>=0: activity+=" | Operator "+str(main.model.s.workers[operator_index].name)
+		lines.append("%s %d | %d kg capacity | tile %d, %d | %s" % [unit.kind,index+1,unit.capacity_kg,cell[0],cell[1],activity])
+	if config.has("carrier"):
+		var vehicle: Dictionary=config.carrier
+		lines.append("Vehicle payload %d kg · deck %d cm · door %d × %d cm" % [
+			vehicle.payload_kg,vehicle.deck_length_cm,vehicle.door_width_cm,vehicle.door_height_cm])
+	var extra: Dictionary=config.get("extra_pickup",{})
+	if not extra.is_empty():
+		lines.append(L.f("Extra collection booked at minute %d · %d slots · %s paid" if extra.minute>main.model.s.minute else "Extra collection departed at minute %d · %d slots · %s paid",[extra.minute,extra.slots,L.money(int(extra.cost))]))
+	var quote: Dictionary=Model.Shipping.extra_pickup_quote(main.model)
+	if not quote.is_empty():
+		report_link(L.f("Book extra collection · %s…",L.money(int(quote.cost))),func(): confirm_extra_collection(order,quote))
+	for station in config.stations:
+		lines.append("%s · up to %d kg and %d cm · %dm packing" % [station.format,station.max_kg,station.max_cm,station.minutes])
+	var outbound: Array=main.model.s.jobs.filter(func(job):
+		return job.status in ["Ready to dispatch","In transit"] or (job.status=="Delivered" and job.finished>=main.model.shift_start())
+	)
+	outbound.sort_custom(func(a,b):
+		if (a.id==order)!=(b.id==order): return a.id==order
+		var a_risk: bool=main.hud_panels.shipping_needs_attention(a)
+		var b_risk: bool=main.hud_panels.shipping_needs_attention(b)
+		if a_risk!=b_risk: return a_risk
+		if (a.status=="Delivered")!=(b.status=="Delivered"): return a.status!="Delivered"
+		return a.due<b.due if a.due!=b.due else a.id<b.id
+	)
+	for job in outbound:
+		var id: int=job.id
+		var prefix: String="! " if main.hud_panels.shipping_needs_attention(job) else ""
+		lines.append("%s#%02d %s · Due at minute %d\n%s" % [prefix,id+1,job.name,job.due,main.model.reason(job)])
+		report_navigation_link("%s#%02d %s · %s" % [prefix,id+1,job.name,job.status],func(): show_shipping(order),func(): inspect_order(id))
+	if outbound.is_empty(): lines.append("No batches in outbound flow this shift.")
+	report_navigation_link("Locate outbound staging",func(): show_shipping(order),func():
+		main.report_panel.hide()
+		main.floor_camera.centre_floor(main.model.dispatch_cell())
+		main.set_status("Outbound staging. Escape returns to Shipping.")
+	)
+	if main.freight_surface.has_desk(): report_link(L.t("Outbound desk: loads, carriers, deliveries and returns"),main.freight_surface.show_desk)
+	main.report_text.text="\n\n".join(lines)
+	open_detail_report()
+
+
+func confirm_extra_collection(order: int, quote: Dictionary) -> void:
+	var dialog=ConfirmationDialog.new()
+	dialog.title=L.t("Book extra collection")
+	dialog.ok_button_text=L.t("Book collection")
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var details=Label.new()
+	details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	details.text=L.f("Pay %s for %d carrier slots at minute %d. Loads still need to be packed and staged before pickup.",[L.money(int(quote.cost)),quote.slots,quote.minute])
+	body.add_child(details)
+	main.session_panels.format_work_dialog(dialog,body,details)
+	var opener=main.get_viewport().gui_get_focus_owner()
+	var close=func(): close_work_dialog(dialog,opener)
+	dialog.canceled.connect(close)
+	dialog.close_requested.connect(close)
+	dialog.confirmed.connect(func():
+		dialog.hide()
+		dialog.queue_free()
+		main.set_status(Model.Shipping.book_extra_pickup(main.model))
+		show_shipping(order)
+	)
+	main.add_child(dialog)
+	dialog.popup_centered()
+
+
+func show_safety_incidents(station_filter: int=-1) -> void:
+	if not main.model.s.has("safety_incidents"): return
+	main.running=false
+	main.set_floor_drawer("",false)
+	clear_report_links()
+	main.session_panels.set_report_style("SAFETY CLIPBOARD")
+	var lines: Array[String]=["Stop work > review the cause > verify controls > resume"]
+	var visible_incidents: Array[int]=[]
+	for index in main.model.s.safety_incidents.size():
+		var incident: Dictionary=main.model.s.safety_incidents[index]
+		if incident.minute>main.model.s.minute: break
+		if station_filter<0 or incident.station==station_filter: visible_incidents.append(index)
+	visible_incidents.sort_custom(func(a,b):
+		var a_open: bool=not main.model.s.safety_incidents[a].has("controlled_at")
+		var b_open: bool=not main.model.s.safety_incidents[b].has("controlled_at")
+		return a_open if a_open!=b_open else a>b
+	)
+	var from_safety=func(): show_safety_incidents(station_filter)
+	for index in visible_incidents:
+		var incident: Dictionary=main.model.s.safety_incidents[index]
+		var station: int=incident.station
+		var machine: String=main.model.station_name(main.model.s.stations[station])
+		lines.append("Minute %d · %s at %s" % [incident.minute,incident.hazard,machine])
+		if incident.has("controlled_at"):
+			lines.append("Verified by %s at minute %d · %s" % [
+				main.model.s.workers[incident.reviewer].name,incident.controlled_at,incident.evidence])
+		else:
+			var ready: int=incident.minute+incident.control_minutes
+			lines.append("Work stopped · earliest verification at minute %d" % ready)
+			if not incident.get("zone",[]).is_empty(): lines.append("%d floor tiles temporarily closed." % incident.zone.size())
+			if main.model.s.minute>=ready and not main.session_ended():
+				report_link("Record verified controls at "+machine+"…",func(): open_safety_review(index,station_filter))
+		report_navigation_link("Locate "+machine,from_safety,func(): main.hud_panels.focus_station(station))
+	if visible_incidents.is_empty(): lines.append("No incidents reported in this view.")
+	if station_filter>=0: report_navigation_link("Review all safety incidents",from_safety,show_safety_incidents)
+	report_link(L.t("Safety and quality desk"),func(): main.operations_desk.open_desk())
+	main.report_text.text="\n\n".join(lines)
+	open_detail_report()
+
+
+func open_safety_review(index: int, station_filter: int=-1) -> void:
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Verify controls"
+	dialog.ok_button_text="Record verification"
+	dialog.dialog_hide_on_ok=false
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var evidence=LineEdit.new()
+	evidence.max_length=160
+	evidence.placeholder_text="Record the control checked in this exercise"
+	body.add_child(evidence)
+	var feedback=Label.new()
+	feedback.text="A qualified worker must verify before work can restart."
+	body.add_child(feedback)
+	dialog.confirmed.connect(func():
+		var result: String=main.model.close_safety_incident(index,evidence.text)
+		if not main.model.s.safety_incidents[index].has("controlled_at"):
+			feedback.text=result
+			return
+		dialog.queue_free()
+		main.set_status(result)
+		show_safety_incidents(station_filter)
+	)
+	Dialogs.present(main,dialog,Vector2i(550,125))
+	evidence.grab_focus()
+
+
+func open_receipt_check() -> void:
+	var delivery: Dictionary=main.model.s.supply.receiving.dock
+	if not Model.Receiving.ready(delivery,main.model.s.minute): return
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Check in shipment"
+	dialog.ok_button_text="Record receipt"
+	dialog.dialog_hide_on_ok=false
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var held=SpinBox.new()
+	held.max_value=delivery.units
+	held.value=delivery.units if delivery.get("requires_inspection",false) else 0
+	add_dialog_quantity(body,"Hold for inspection",held)
+	var rejected=SpinBox.new()
+	rejected.max_value=delivery.units
+	add_dialog_quantity(body,"Reject",rejected)
+	var feedback=Label.new()
+	feedback.text="Units left after hold and rejection go to available stock."
+	if delivery.has("sku"): feedback.text="Accepted "+delivery.sku+" units wait for putaway in receiving."
+	if delivery.get("requires_inspection",false):
+		feedback.text="Hold or reject every unit. This load requires inspection."
+	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(feedback)
+	main.session_panels.format_work_dialog(dialog,body,feedback)
+	dialog.confirmed.connect(func():
+		var result: String=main.model.check_in_delivery(int(held.value),int(rejected.value))
+		if not result.begins_with("Checked in"):
+			feedback.text=result
+			return
+		dialog.queue_free()
+		main.set_status(result)
+		show_receiving()
+	)
+	popup_work_dialog(dialog)
+	held.get_line_edit().grab_focus()
+
+
+## Shows a work dialog that, when cancelled or closed, returns focus to whatever had it before.
+func popup_work_dialog(dialog: ConfirmationDialog) -> void:
+	var opener=main.get_viewport().gui_get_focus_owner()
+	var close=func(): close_work_dialog(dialog,opener)
+	dialog.canceled.connect(close)
+	dialog.close_requested.connect(close)
+	main.add_child(dialog)
+	dialog.popup_centered()
+
+func close_work_dialog(dialog: ConfirmationDialog, opener: Control) -> void:
+	dialog.hide()
+	dialog.queue_free()
+	if main.inspector_history.focusable(opener): opener.grab_focus.call_deferred()
+
+
+func add_dialog_quantity(body: VBoxContainer, name: String, field: SpinBox) -> void:
+	var row=HBoxContainer.new()
+	body.add_child(row)
+	var caption=Label.new()
+	caption.text=name
+	caption.custom_minimum_size.x=360
+	row.add_child(caption)
+	field.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	field.get_line_edit().tooltip_text=name
+	row.add_child(field)
+
+
+func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action: Callable=Callable()):
+	clear_report_links()
+	main.session_panels.set_report_style("LOT INSPECTION")
+	var lot: Dictionary=main.model.s.supply.lots[id]
+	var held: bool=lot.get("held",false)
+	var parent_hold: int=main.model.held_lot_ancestor(lot) if not held else -1
+	var review: Dictionary=lot.get("sample_review",{})
+	var inspection_pending: bool=held and lot.get("inspection_required",false) and review.is_empty()
+	main.report_text.text="LOT %d · %s\n%s · %d of %d units in stock\n%s\n\nA hold prevents new issues, new assignments and dispatch. Work already underway can reach its next stopping point. Shipments already in transit continue." % [
+		id+1,Model.MATERIALS[lot.kind],lot.supplier,lot.remaining,lot.received,
+		"Incoming inspection required" if inspection_pending else ("On hold" if held or parent_hold>=0 else "Available")]
+	if main.model.s.supply.has("warehouse") and lot.remaining>0:
+		main.report_text.text+="\nCurrent storage: "+main.model.warehouse_location_name(lot.get("location",-1))
+	if lot.has("split_from"):
+		var parent: int=lot.split_from
+		main.report_text.text+="\nSplit from lot %d at minute %d." % [parent+1,lot.split_at]
+		report_navigation_link("Review source lot %d" % (parent+1),
+			func(): inspect_material_lot(id,order_id,queue_kind,return_action),
+			func(): inspect_material_lot(parent,-1,-1))
+	if lot.get("split_out",0)>0:
+		main.report_text.text+="\n%d units moved into linked lots." % lot.split_out
+		for child in main.model.s.supply.lots:
+			if child.get("split_from",-1)!=id: continue
+			var child_id: int=child.id
+			report_navigation_link("Review split lot %d" % (child_id+1),
+				func(): inspect_material_lot(id,order_id,queue_kind,return_action),
+				func(): inspect_material_lot(child_id,-1,-1))
+	if parent_hold>=0:
+		main.report_text.text+="\nHeld by source lot %d. Review that lot before release." % (parent_hold+1)
+	elif not inspection_pending:
+		report_link("Release reviewed lot" if held else "Hold this lot",func():
+			main.set_status(main.model.set_material_lot_hold(id,not held))
+			main.refresh()
+			inspect_material_lot(id,order_id,queue_kind,return_action)
+		)
+	if not review.is_empty():
+		main.report_text.text+="\n\nRecorded sample at minute %d: %d of %d failed.\n%s" % [review.minute,review.failures,review.checked,review.evidence]
+	if held and lot.received>lot.get("scrapped",0):
+		var sample=report_link("Record sample result…",func(): open_lot_sample(id,order_id,queue_kind,return_action))
+		if inspection_pending: main.session_panels.pin_report_action(sample)
+	var corrective: Dictionary=lot.get("corrective_action",{})
+	if not corrective.is_empty():
+		main.report_text.text+="\n\nCorrective action: "+corrective.action
+		if corrective.reviews.is_empty():
+			main.report_text.text+="\nReview opens at minute %d." % corrective.review_from
+		for check in corrective.reviews:
+			main.report_text.text+="\n%dm · %s · %s" % [check.minute,"Verified" if check.effective else "Needs further work",check.evidence]
+		if main.model.s.minute>=corrective.review_from and (corrective.reviews.is_empty() or not corrective.reviews[-1].effective):
+			report_link("Review corrective action…",func(): open_corrective_action(id,order_id,queue_kind,true))
+	elif main.model.supports_lot_follow_up() and (lot.get("simulated_sample_failed",false) or review.get("failures",0)>0):
+		report_link("Record corrective action…",func(): open_corrective_action(id,order_id,queue_kind,false))
+	var scrapped: int=lot.get("scrapped",0)
+	if scrapped>0:
+		main.report_text.text+=L.f("\n\nScrapped stock: %d units · %s standard material value.",[scrapped,L.money(int(scrapped*Model.MATERIAL_PRICES[lot.kind]))])
+	if lot.get("returned",0)>0:
+		main.report_text.text+=L.f("\n\nSupplier return: %d units at minute %d · %s credited.",[lot.returned,lot.returned_at,L.money(int(lot.credited))])
+	var return_credit: int=main.model.supplier_return_quote(id)
+	if return_credit>=0 and not main.model.shift_ended():
+		report_link(L.f("Return stock to supplier · %s credit…",L.money(return_credit)),func():
+			var dialog=ConfirmationDialog.new()
+			dialog.title=L.t("Return held stock")
+			dialog.dialog_text=L.f("Return %d unissued units to %s for a %s credit?\nIssued material remains on hold.",[lot.remaining,L.t(str(lot.supplier)),L.money(return_credit)])
+			dialog.ok_button_text=L.t("Return stock")
+			var opener=main.get_viewport().gui_get_focus_owner()
+			var close=func(): close_work_dialog(dialog,opener)
+			dialog.confirmed.connect(func():
+				var result: String=main.model.return_held_stock(id)
+				close.call()
+				main.set_status(result)
+				inspect_material_lot(id,order_id,queue_kind,return_action)
+			)
+			dialog.canceled.connect(close)
+			dialog.close_requested.connect(close)
+			main.add_child(dialog)
+			dialog.popup_centered()
+		)
+	if held and lot.has("inspection_seed") and lot.remaining>lot.get("sample_cursor",0):
+		report_link("Sample next unit (simulated)",func():
+			main.set_status(main.model.simulate_lot_sample(id,1))
+			inspect_material_lot(id,order_id,queue_kind,return_action)
+		)
+	if held and lot.remaining>0:
+		report_link("Scrap remaining stock…",func():
+			var dialog=ConfirmationDialog.new()
+			dialog.title="Scrap quarantined stock"
+			dialog.dialog_text="Discard %d unissued units? Issued batches stay on hold." % lot.remaining
+			dialog.ok_button_text="Scrap stock"
+			dialog.confirmed.connect(func():
+				main.set_status(main.model.scrap_held_stock(id))
+				main.refresh()
+				inspect_material_lot(id,order_id,queue_kind,return_action)
+				dialog.queue_free()
+			)
+			Dialogs.present(main,dialog)
+		)
+	if main.inspector_history.has_entries(main):
+		report_link("Back to previous view",func(): main.inspector_history.back(main))
+	elif return_action.is_valid(): report_link("Back to previous view",return_action)
+	elif order_id<0: report_link("Back to material lots",show_material_lots)
+	else: report_link("Back to order %02d" % (order_id+1),func(): inspect_order(order_id,queue_kind))
+	for affected in main.model.orders_for_material_lot(id):
+		if affected==order_id: continue
+		report_navigation_link("Order %02d · %s" % [affected+1,main.model.s.jobs[affected].name],func(): inspect_material_lot(id,order_id,queue_kind,return_action),func(): inspect_order(affected))
+
+
+func open_corrective_action(id: int, order_id: int, queue_kind: int, review: bool) -> void:
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Review corrective action" if review else "Record corrective action"
+	dialog.dialog_hide_on_ok=false
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var note=LineEdit.new()
+	note.max_length=160
+	note.placeholder_text="What did you verify?" if review else "What will you change before the next shift?"
+	body.add_child(note)
+	var effective=CheckBox.new()
+	effective.text="Evidence shows the change is holding"
+	effective.visible=review
+	body.add_child(effective)
+	var feedback=Label.new()
+	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	feedback.custom_minimum_size=Vector2(450,40)
+	body.add_child(feedback)
+	dialog.confirmed.connect(func():
+		var message: String=main.model.record_lot_corrective_action(id,note.text,review,effective.button_pressed)
+		if not (message.begins_with("Corrective action opened") or message.begins_with("Lot ")):
+			feedback.text=message
+			return
+		main.set_status(message)
+		inspect_material_lot(id,order_id,queue_kind)
+		dialog.queue_free()
+	)
+	Dialogs.present(main,dialog,Vector2i(530,170))
+
+
+func open_lot_sample(id: int, order_id: int, queue_kind: int, return_action: Callable=Callable()) -> void:
+	var lot: Dictionary=main.model.s.supply.lots[id]
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Record lot sample"
+	dialog.ok_button_text="Record result"
+	dialog.dialog_hide_on_ok=false
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var checked=SpinBox.new()
+	checked.min_value=1
+	checked.max_value=lot.received-lot.get("scrapped",0)
+	checked.value=1
+	add_dialog_quantity(body,"Units checked",checked)
+	var failures=SpinBox.new()
+	failures.max_value=1
+	checked.value_changed.connect(func(value: float): failures.max_value=value)
+	add_dialog_quantity(body,"Units failed",failures)
+	var evidence=LineEdit.new()
+	evidence.max_length=160
+	evidence.placeholder_text="What was checked?"
+	body.add_child(evidence)
+	var feedback=Label.new()
+	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	feedback.text="Enter observations from the exercise. A failed sample keeps the lot on hold."
+	body.add_child(feedback)
+	main.session_panels.format_work_dialog(dialog,body,feedback)
+	dialog.confirmed.connect(func():
+		var message: String=main.model.record_lot_sample(id,int(checked.value),int(failures.value),evidence.text)
+		if not message.begins_with("Lot "):
+			feedback.text=message
+			return
+		main.set_status(message)
+		inspect_material_lot(id,order_id,queue_kind,return_action)
+		dialog.queue_free()
+	)
+	popup_work_dialog(dialog)
+	checked.get_line_edit().grab_focus()
+
+
+func is_rush_workshop() -> bool:
+	return main.model.s.get("workplace",{}).get("name","")=="The Rush Order" and main.model.s.jobs.size()>4
+
+
+func rush_result(order: Dictionary) -> String:
+	if order.finished<0: return "open at close"
+	return "minute %d (%s)" % [order.finished,"on time" if order.finished<=order.due else "late"]
+
+
+func append_rush_debrief(lines: Array[String]) -> void:
+	var rush: Dictionary=main.model.s.jobs[0]
+	var guard: Dictionary=main.model.s.jobs[4]
+	var on_time: bool=rush.finished>=0 and rush.finished<=rush.due
+	var mastery: bool=on_time and guard.finished>=0 and guard.finished<=guard.due
+	var summary="THE RUSH ORDER · %s\nControl module: %s\nGuard batch: %s" % [
+		"Both promises kept" if mastery else ("Rush promise kept" if on_time else "Rush promise missed"),
+		rush_result(rush),rush_result(guard)]
+	if main.ghost!=null and main.ghost.s.jobs.size()>4:
+		summary+=L.f("\nGhost: rush %s · guard %s · cash difference %s",[
+			rush_result(main.ghost.s.jobs[0]),rush_result(main.ghost.s.jobs[4]),L.signed_money(int(main.model.s.cash-main.ghost.s.cash))])
+	lines.push_front(summary)
+	if not main.opening_shift.is_empty():
+		main.report_replay.show()
+		report_link("Replay with Sam away 10m longer",replay_rush_with_absence)
+	report_link("Review rush order history",func(): inspect_order(0))
+	main.workshop_guide.activate_rush()
+
+
+func replay_rush_with_absence() -> void:
+	var source=JSON.parse_string(FileAccess.get_file_as_string("res://Training/rush-order.json"))
+	source.workers[3].incident_absences[0][1]+=10
+	var error=main.start_workplace_case(JSON.stringify(source))
+	if error.is_empty(): main.set_status("Replay: Sam returns at minute 100. Both plans use this absence.")
+	else: main.set_status(error)
+
+
+func append_campaign_results(lines: Array[String]) -> void:
+	var business: Dictionary=main.model.s.business
+	var complete: bool=main.model.business_goal_met()
+	var chapter: String=Model.SECTORS[business.sector]
+	lines.push_front("%s · Shift %d\nCustomer promise: %d/%d on-time deliveries" % [
+		chapter,business.shift,main.model.on_time(),main.model.delivery_target()])
+	var brief=Model.Chapters.brief(main.model)
+	if not brief.is_empty():
+		var result=Model.Chapters.result(main.model)
+		lines.append("%s · %s\n%s\nOptional: %s" % [
+			brief.title,"Mastered" if result.mastered else ("Complete" if result.complete else "Commitment missed"),
+			brief.commitment,brief.mastery])
+		if not result.mastery_evidence.is_empty(): lines.append(result.mastery_evidence)
+		report_link("Review chapter order",func(): inspect_order(brief.primary_id))
+	var recovery: String=main.model.campaign_cash_blocker()
+	if not recovery.is_empty():
+		append_campaign_cash_recovery(lines,recovery)
+		return
+	if complete:
+		lines.push_front("DISTRICT CONTRACT FULFILLED\nYour crew delivered the industrial equipment commitment. The factory can continue taking orders.")
+		var history: Array=business.get("history",[])
+		for prior in history:
+			lines.append(L.f("Shift %d · %s · %d on time · %s closing cash",[
+				prior.shift,L.t(Model.SECTORS[prior.sector]),prior.on_time,L.money(int(prior.cash))]))
+		report_link("Return to title",main.shell.open_title)
+	elif business.project>0:
+		var blocker: String=main.model.commissioning_blocker()
+		lines.append("Expansion · %d qualifying shifts left. %s" % [
+			business.project,"Commissioning checks ready." if blocker.is_empty() else blocker])
+	elif business.sector<Model.SECTORS.size()-1:
+		lines.append("Next sector: "+Model.SECTORS[business.sector+1]+". Fund expansion from Business when trust and cash allow.")
+	report_link("Continue to next shift",func():
+		main.report_panel.hide()
+		main.business_action("next_business_shift")
+		if main.model.shift_ended(): main.report_panel.show()
+	)
+	report_navigation_link("Review campaign progress",show_report,func(): CampaignProgressUI.show_board(main))
+
+
+func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> void:
+	lines.push_front(L.f("CASH SHORTFALL / %s below zero",L.money_cents(absf(main.model.s.cash))))
+	if recovery=="bridge":
+		lines.insert(1,L.f("Request the one-time %s bridge. Surplus cash repays it on later shift advances.",L.money(Model.BRIDGE_AMOUNT)))
+		main.session_panels.pin_report_action(report_link("Request emergency bridge",func():
+			main.business_action("request_bridge_funding")
+			main.save_game(3)
+			show_report()
+		))
+	elif recovery=="recovery":
+		# HC-06 (Build 16B): Supported and Standard stay recoverable after the bridge; the plan is offered here.
+		lines.insert(1,L.t("The one-time bridge is used. Agree a recovery plan to cover the deficit, or replay or load an earlier save."))
+		for option in main.model.solvency().options: lines.insert(2,L.dynamic(option))
+		var plan_link: Button=report_link(L.t("Agree a recovery plan"),func():
+			main.business_action("agree_recovery_plan")
+			main.save_game(3)
+			show_report()
+		)
+		plan_link.tooltip_text=L.t("The lender covers the deficit plus a reserve, repaid from surplus cash at shift close. Customer trust drops by 1.")
+		main.session_panels.pin_report_action(plan_link)
+	else:
+		lines.insert(1,"The campaign cannot advance with negative cash. Choose a recovery action below.")
+	if not main.opening_shift.is_empty():
+		report_link("Replay from shift opening",func(): main.workshop_guide.confirm_launch("Replay the same starting conditions?",main.restart))
+	report_link("Load an earlier save",func(): main.open_save_panel(false))
+	report_link("Return to title",main.shell.open_title)
+
+
+func show_report() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("SHIFT REPORT")
+	main.session_panels.set_report_totals(main.model.on_time(),main.model.s.late,main.model.open_orders())
+	main.product_panel.hide()
+	main.experiment_panel.hide()
+	main.running=false
+	main.help_panel.hide()
+	main.business_panel.hide()
+	main.inventory_panel.hide()
+	var friday: bool=main.model.s.get("friday",false)
+	var title=Model.SECTORS[main.model.s.business.sector] if main.model.s.has("business") else ("FRIDAY RUSH" if friday else "FIRST SHIFT")
+	if main.model.s.has("workplace"): title=main.model.s.workplace.name
+	var outcome="Progress"
+	if main.model.shift_ended():
+		var met: bool=friday and main.model.rush_met() and main.model.on_time()>=Model.FRIDAY_ON_TIME_TARGET and main.model.s.cash>=Model.FRIDAY_CASH_TARGET
+		outcome=("Targets met" if met else "Targets missed") if friday else "Shift complete"
+		if main.model.business_goal_met(): outcome="Campaign goal reached"
+	var lines: Array[String]=[
+		"%s  /  %s  /  %dm" % [title,outcome,main.model.s.minute],
+		L.f("%s cash   •   %d tiles walked",[L.money(int(main.model.s.cash)),main.model.s.travel]),
+		L.f("%s · %s",[L.date_label(main.model.calendar_snapshot()),L.clock_time(int(main.model.calendar_snapshot().hour),int(main.model.calendar_snapshot().minute))])
+	]
+	if main.model.s.get("workplace",{}).has("seeded_challenge") and main.model.shift_ended():
+		var result: Dictionary=SeededChallenge.record(main.model)
+		lines.append(result.get("error","Seed %d result recorded in local rankings." % main.model.s.workplace.seeded_challenge.seed))
+	if main.model.s.has("shipping"):
+		lines.append("Outbound staging: %d of %d slots" % [Model.Shipping.staging_used(main.model),main.model.s.shipping.staging_slots])
+		report_navigation_link("Inspect packing and shipping",show_report,show_shipping)
+	if main.model.s.has("safety_incidents"): report_navigation_link("Review safety incidents",show_report,show_safety_incidents)
+	var chapter=Model.Chapters.brief(main.model)
+	if not chapter.is_empty() and not main.model.shift_ended():
+		lines.append("%s\n%s\n%s\nOptional mastery · %s" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery])
+	lines.append(Model.FlowMetrics.describe(main.model))
+	var adoption: Dictionary=main.model.s.get("plan_adoption",{})
+	if not adoption.is_empty():
+		lines.append("Adopted plan %s at minute %d · review at minute %d" % [adoption.name,adoption.minute,adoption.review_at])
+		if adoption.has("observed_on_time"):
+			lines.append(L.f("Follow-up: %d on time and %s cash. Trial forecast: %d on time and %s cash.",[
+				adoption.observed_on_time,L.money(int(adoption.observed_cash)),adoption.expected_on_time,L.money(int(adoption.expected_cash))]))
+	if friday:
+		var rush=main.model.s.jobs[Model.RUSH_ORDER]
+		var result: String="Open" if rush.finished<0 else "%dm (%s)" % [rush.finished,"on time" if main.model.rush_met() else "late"]
+		lines.append(L.f("Rush: %s   •   %d sent to rework   •   %s spent on changes",[result,main.model.s.rework,L.money(int(main.model.s.interventions))]))
+	for station in main.model.s.stations:
+		var improvement: String=main.model.quick_setup_summary(station)
+		if not improvement.is_empty(): lines.append(main.model.station_name(station)+" tooling review\n"+improvement)
+	if main.model.s.has("business"):
+		lines.append("%d batches sent to rework.%s" % [main.model.s.business.defects," Open Business to advance." if not main.model.s.has("workplace") else ""])
+	if main.model.has_method("finance_summary"):
+		var finance: String=main.model.call("finance_summary")
+		if not finance.is_empty(): lines.append(finance)
+	var customer_results: String=main.model.customer_delivery_summary()
+	if not customer_results.is_empty(): lines.append(L.t("Customer delivery history")+"\n"+L.dynamic(customer_results))
+	var quality: Dictionary=main.model.quality_metrics()
+	if quality.first_checks>0:
+		lines.append("First-pass quality: %d/%d   •   Rework processing: %dm" % [quality.first_passes,quality.first_checks,quality.rework_minutes])
+	if main.model.s.has("business"):
+		if main.model.s.has("supply"):
+			lines.append(L.f("Stock: %s   •   %s total purchasing",[" / ".join(main.model.s.supply.stock.map(func(units): return str(units))),L.money(int(main.model.s.supply.spend))]))
+			if main.model.s.supply.has("receiving"):
+				var receiving: Dictionary=main.model.s.supply.receiving
+				var queued: Array=main.model.s.supply.incoming.filter(func(delivery): return delivery.arrival<=main.model.s.minute)
+				lines.append("Receiving · %d checked in · %d at dock · %d waiting outside" % [
+					receiving.receipts.size(),int(not receiving.dock.is_empty()),queued.size()])
+				report_link("Inspect receiving activity",show_receiving)
+		var history: Array=main.model.s.business.get("history",[])
+		if not history.is_empty():
+			var last: Dictionary=history[0]
+			lines.append(L.f("Previous shift: %d on time, %d shipped, %s cash.",[last.on_time,last.shipped,L.money(int(last.cash))]))
+	if main.ghost!=null:
+		var baseline_quality: Dictionary=main.ghost.quality_metrics()
+		if baseline_quality.first_checks>0:
+			lines.append("Ghost quality: %d/%d first pass   •   %dm rework" % [baseline_quality.first_passes,baseline_quality.first_checks,baseline_quality.rework_minutes])
+		lines.append(L.f("Against Ghost at %dm: %+d on time, %+d tiles, %s cash",[main.model.s.minute,main.model.on_time()-main.ghost.on_time(),main.model.s.travel-main.ghost.s.travel,L.signed_money(int(main.model.s.cash-main.ghost.s.cash))]))
+		if main.model.s.has("business"):
+			lines.append("Rework: %d batches vs %d" % [main.model.s.business.defects,main.ghost.s.business.defects])
+		if friday:
+			lines.append(L.f("Rush on time: %s vs %s   •   Changes: %s vs %s",[L.t("yes") if main.model.rush_met() else L.t("no"),L.t("yes") if main.ghost.rush_met() else L.t("no"),L.money(int(main.model.s.interventions)),L.money(int(main.ghost.s.interventions))]))
+	if is_rush_workshop() and main.session_ended(): append_rush_debrief(lines)
+	elif main.session_ended() and main.model.s.has("business") and not main.model.s.has("workplace") and not main.model.s.business.get("sandbox",false):
+		append_campaign_results(lines)
+	elif main.session_ended() and main.model.s.has("workplace") and not main.opening_shift.is_empty():
+		main.report_replay.show()
+	main.shell.record_ghost_review()
+	main.workshop_guide.append_debrief(lines)
+	IndustryCampaign.append_report(main,lines)
+	if main.session_ended():
+		var changes: Array[Dictionary]=GhostPromiseReview.changed_promises(main.model,main.ghost)
+		if not changes.is_empty():
+			var count: int=changes.size()
+			var first: Dictionary=changes[0]
+			lines.insert(1,"%d delivery %s compared with Ghost. Start with %s." % [count,"promise changed" if count==1 else "promises changed",first.name])
+			report_navigation_link("Compare changed delivery promises (%d)" % count,show_report,func(): GhostPromiseReview.show_review(main))
+	if not main.model.s.get("event_history",[]).is_empty(): report_navigation_link("Open shift event log",show_report,show_shift_event_log)
+	main.report_text.text="\n\n".join(lines)
+	main.refresh()
+	main.session_panels.open_report()
+
+
+func show_shift_event_log() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("SHIFT EVENT LOG")
+	var entries: Array=main.model.s.get("event_history",[]).slice(-45)
+	entries.reverse()
+	var lines: Array[String]=["Latest recorded activity"]
+	var order_links: Array[int]=[]
+	for entry in entries:
+		var id: int=entry.get("order",-1)
+		var order_label: String=" · #%02d" % (id+1) if id>=0 else ""
+		lines.append("Minute %d%s · %s" % [entry.minute,order_label,entry.text])
+		if id<0 or id>=main.model.s.jobs.size() or id in order_links: continue
+		order_links.append(id)
+		report_navigation_link("#%02d %s" % [id+1,main.model.s.jobs[id].name],show_shift_event_log,func(): inspect_order(id))
+	main.report_text.text="\n".join(lines)
+	open_detail_report()

@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "note": "Leadership cases (PX-050). One scenario, one authored policy and three leadership routes: coach, delegate or intervene directly. leadership_cases_tests.gd runs each route under identical conditions and checks every stated benefit and cost against the measured result.",
+ "cases": {
+  "rush-order.json": {
+   "title": "Sam is away and Assembly is down",
+   "start": "Six promised orders, a 3-unit control-module rush due at 190, Assembly offline 48-64, Sam absent 65-90, $5,900 cash. Ren is the only Assembly worker.",
+   "question": "You cannot be at every bench. Do you invest in your people, hand the decision to a lead, or step in yourself?",
+   "routes": [
+    {
+     "id": "coach",
+     "label": "Coach: cross-train Jules for Assembly now",
+     "leader_action": "Spend the first 30 minutes of Jules's shift on training instead of cutting.",
+     "actions": [{"do": "train", "worker": 1}],
+     "supplier": 0,
+     "benefit": "A second Assembly operator covers Ren's bench and Sam's absence, so more promises land on time.",
+     "cost": "Jules is off the floor for 30 minutes and cash dips while training is paid for.",
+     "risk": "The cover arrives only after training; a disruption inside the first half hour is not covered.",
+     "debrief": "Coaching spent crew time now to buy cover later. Ask whether the cover would still be worth it if the disruption came earlier than the training."
+    },
+    {
+     "id": "delegate",
+     "label": "Delegate: dock lead buys kits within a $600 limit",
+     "leader_action": "Appoint Mara as dock lead with Jules as backup and a $600 per-shift purchasing limit, then stay out of purchasing.",
+     "actions": [{"do": "appoint", "role": "dock", "holder": 0, "backup": 1, "limit": 600}],
+     "delegate_purchasing": true,
+     "supplier": 0,
+     "benefit": "Your attention stays free, every purchase is audited and spending stays inside the limit, so cash is protected.",
+     "cost": "Kits the limit refuses are not bought, so the work that needed them is late or not delivered.",
+     "risk": "A limit set too tight starves the rush order; one set too loose is the same as no delegation.",
+     "debrief": "Delegation traded service for cash control. Ask whether the limit matched the orders on the book."
+    },
+    {
+     "id": "intervene",
+     "label": "Intervene: order express kits yourself",
+     "leader_action": "Decide every purchase personally and pay the express premium to shorten kit lead time.",
+     "actions": [],
+     "supplier": 1,
+     "benefit": "The rush order finishes earlier than when purchasing is left to a limited lead.",
+     "cost": "The express premium comes out of cash on every kit, and all purchasing decisions wait on you.",
+     "risk": "Faster kits do not fix the Assembly shortage; the bench, not the supplier, is the constraint.",
+     "debrief": "Stepping in bought speed at a price and did not move the real constraint. Ask what you could not do while you were buying."
+    }
+   ]
+  }
+ }
+}

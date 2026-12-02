@@ -1,0 +1,41 @@
+extends RefCounted
+## Shared page plumbing for the management desks (finance, people, safety and quality): each desk page
+## clears the report links, styles the panel, lists its lines, offers links and returns to its desk.
+
+const L=preload("res://game/ui/localization.gd")
+
+var main
+var page: String="desk"
+
+func _init(host) -> void:
+	main=host
+
+func model():
+	return main.model
+
+func link(label: String, action: Callable) -> Button:
+	var button: Button=main.report_dialogs.report_link(label,action)
+	button.focus_mode=Control.FOCUS_ALL
+	return button
+
+func act(message: String, reopen: Callable) -> void:
+	main.set_status(L.dynamic(message))
+	main.refresh()
+	reopen.call()
+
+func begin(title: String, name: String) -> void:
+	page=name
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style(title)
+
+## Shows `lines` and puts keyboard focus on the first link.
+func finish(lines: Array) -> void:
+	main.report_text.text="\n".join(lines)
+	main.report_dialogs.open_detail_report()
+	var links: Array=main.report_links.get_children().filter(func(node): return node is Button and node.visible)
+	if not links.is_empty():
+		var first: Button=links[0]
+		(func(): if is_instance_valid(first) and first.is_inside_tree() and first.is_visible_in_tree(): first.grab_focus()).call_deferred()
+
+func worker_name(index: int) -> String:
+	return str(model().s.workers[index].name) if index>=0 and index<model().s.workers.size() else L.t("nobody")

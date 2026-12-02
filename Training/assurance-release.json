@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "name": "High-Assurance Assembly",
+  "cash": 8500,
+  "wip_cap": 5,
+  "stock": [
+    18,
+    12,
+    8
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ],
+    "tile_cm": 150
+  },
+  "stations": [
+    {
+      "name": "Chassis preparation",
+      "kind": 0,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "name": "Controlled assembly",
+      "kind": 1,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "name": "Independent test bench",
+      "kind": 2,
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "orders": [
+    {
+      "name": "Telemetry assembly",
+      "material": 2,
+      "operation_minutes": [
+        18,
+        10
+      ],
+      "route": [
+        1,
+        2
+      ],
+      "due": 185,
+      "price": 3600,
+      "units": 2,
+      "workpiece": {
+        "kg": 12,
+        "cm": 62
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 14,
+        "cm": 67,
+        "slots": 1
+      },
+      "components": [
+        {
+          "name": "Chassis batch",
+          "material": 0,
+          "operation_minutes": [
+            10,
+            5
+          ],
+          "route": [
+            0,
+            2
+          ],
+          "due": 160,
+          "price": 1450,
+          "units": 2,
+          "workpiece": {
+            "kg": 12,
+            "cm": 62
+          }
+        },
+        {
+          "name": "Harness batch",
+          "material": 1,
+          "operation_minutes": [
+            8,
+            5
+          ],
+          "route": [
+            1,
+            2
+          ],
+          "due": 160,
+          "price": 1450,
+          "units": 2,
+          "workpiece": {
+            "kg": 12,
+            "cm": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service harnesses",
+      "material": 1,
+      "operation_minutes": [
+        9,
+        7
+      ],
+      "route": [
+        1,
+        2
+      ],
+      "due": 125,
+      "price": 1450,
+      "units": 2,
+      "workpiece": {
+        "kg": 12,
+        "cm": 62
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 14,
+        "cm": 67,
+        "slots": 1
+      }
+    }
+  ],
+  "workers": [
+    {
+      "name": "Ari",
+      "skills": [
+        0
+      ],
+      "x": 1,
+      "y": 6,
+      "hourly_wage": 32
+    },
+    {
+      "name": "Lee",
+      "skills": [
+        0,
+        1
+      ],
+      "x": 3,
+      "y": 6,
+      "hourly_wage": 32
+    },
+    {
+      "name": "Jay",
+      "skills": [
+        1,
+        2
+      ],
+      "x": 6,
+      "y": 6,
+      "hourly_wage": 32
+    },
+    {
+      "name": "Nico",
+      "skills": [
+        2
+      ],
+      "x": 8,
+      "y": 6,
+      "hourly_wage": 32,
+      "incident_absences": [
+        [
+          34,
+          85
+        ]
+      ]
+    }
+  ],
+  "input_sources": {
+    "site": "assumption",
+    "stations": "assumption",
+    "orders": "assumption",
+    "workers": "assumption"
+  },
+  "shipping": {
+    "staging_slots": 3,
+    "carrier_slots": 2,
+    "first_pickup": 60,
+    "pickup_interval": 35,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 45,
+        "max_cm": 130,
+        "minutes": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,1706 @@
+extends VBoxContainer
+
+const Scenario=preload("res://game/sim/scenario_io.gd")
+const Zones=preload("res://game/sim/planner_zones.gd")
+const Structure=preload("res://game/sim/planner_structure.gd")
+const Terrain=preload("res://game/sim/planner_terrain.gd")
+const VehicleRoute=preload("res://game/sim/planner_vehicle_route.gd")
+const AreaTemplates=preload("res://game/sim/planner_area_templates.gd")
+const Rooms=preload("res://game/sim/planner_rooms.gd")
+const EquipmentTemplates=preload("res://game/sim/planner_equipment_templates.gd")
+const Traffic=preload("res://game/sim/planner_traffic.gd")
+const SupplyDemand=preload("res://game/planner/scenario_timeline_editor.gd")
+const Warehouse=preload("res://game/planner/warehouse_editor.gd")
+const ShippingEditor=preload("res://game/planner/scenario_shipping_editor.gd")
+const SafetyEditor=preload("res://game/planner/scenario_safety_editor.gd")
+const PartsEditor=preload("res://game/planner/scenario_parts_editor.gd")
+const ReceivingEditor=preload("res://game/planner/scenario_receiving_editor.gd")
+const LayoutFiles=preload("res://game/planner/scenario_planner.gd")
+const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
+const Basics=preload("res://game/planner/scenario_basics_editor.gd")
+const Nodes=preload("res://game/ui/nodes.gd")
+const Localization=preload("res://game/ui/localization.gd")
+const PlannerTerrainEditor=preload("res://game/planner/planner_terrain_editor.gd")
+const ScenarioRosterEditor=preload("res://game/planner/scenario_roster_editor.gd")
+const AISLE_DIRECTIONS=["both","east","west","south","north"]
+const AISLE_SYMBOLS={"both":"A","east":"E","west":"W","south":"S","north":"N"}
+const CM_PER_FOOT=30.48
+const EVENT_TARGETS=[
+	["stations","outages","Machine outage"],
+	["links","outages","Handoff outage"],
+	["workers","incident_absences","Staff absence"]
+]
+
+## Edits the same document the existing scenario importer validates.
+var source: TextEdit
+var grid: GridContainer
+var brush: OptionButton
+var width_input: SpinBox
+var tile_size_input: SpinBox
+var tile_units: OptionButton
+var imperial_tiles: bool=false
+var measure_start=Vector2i(-1,-1)
+var dimension_summary: Label
+var undo_button: Button
+var redo_button: Button
+var undo_drafts: Array[Dictionary]=[]
+var redo_drafts: Array[Dictionary]=[]
+var height_input: SpinBox
+var aisle_limit: SpinBox
+var feedback: Label
+var grid_scroll: ScrollContainer
+var underlay: Texture2D
+var underlay_span=Vector2(12,10)
+var underlay_offset=Vector2.ZERO
+var preflight_tile=Vector2i(-1,-1)
+var preflight_target: Button
+var traffic_reference: Dictionary={}
+
+func setup(input: TextEdit) -> void:
+	source=input
+	var controls=HBoxContainer.new()
+	add_child(controls)
+	width_input=dimension(controls,"Width",12)
+	height_input=dimension(controls,"Height",10)
+	brush=OptionButton.new()
+	for label in ["Toggle floor","Set receiving","Set dispatch"]: brush.add_item(label)
+	for kind in Zones.KINDS: brush.add_item("Paint "+Zones.LABELS[kind].to_lower())
+	brush.add_item("Erase zone")
+	for kind in Structure.LABELS:
+		brush.add_item("Place "+Structure.LABELS[kind].to_lower())
+		brush.set_item_metadata(brush.item_count-1,kind)
+	brush.add_item("Measure between tiles")
+	brush.item_selected.connect(func(_index): measure_start=Vector2i(-1,-1))
+	controls.add_child(brush)
+	var apply: Button=tool_button(controls,"ApplySiteSize","Apply size")
+	apply.pressed.connect(resize_site)
+	build_tool_rows(controls)
+	build_plan_grid()
+
+## A labelled tool button added to `parent`; `key` names the node for tests and keyboard navigation.
+func tool_button(parent: Control, key: String, caption: String) -> Button:
+	var button=Button.new()
+	if not key.is_empty(): button.name=key
+	button.text=caption
+	parent.add_child(button)
+	return button
+
+## Layout and scenario tool buttons, and the aisle rule limit.
+func build_tool_rows(controls: HBoxContainer) -> void:
+	var layout_tools=HFlowContainer.new()
+	add_child(layout_tools)
+	tile_size_input=dimension(layout_tools,"Tile size",4)
+	tile_size_input.min_value=0
+	tile_units=OptionButton.new()
+	tile_units.name="TileUnits"
+	tile_units.accessibility_name="Tile size units"
+	tile_units.add_item("cm")
+	tile_units.add_item("ft")
+	tile_units.item_selected.connect(change_tile_units)
+	layout_tools.add_child(tile_units)
+	show_tile_scale(0)
+	undo_button=Button.new()
+	undo_button.text="Undo edit"
+	undo_button.pressed.connect(func(): restore_draft(undo_drafts,redo_drafts,false))
+	layout_tools.add_child(undo_button)
+	redo_button=Button.new()
+	redo_button.text="Redo edit"
+	redo_button.pressed.connect(func(): restore_draft(redo_drafts,undo_drafts,true))
+	layout_tools.add_child(redo_button)
+	source.text_changed.connect(update_draft_history)
+	update_draft_history()
+	for kind in ["stations","links"]:
+		var edit=Button.new()
+		edit.text="Machines" if kind=="stations" else "Belts & handoffs"
+		edit.pressed.connect(func(): open_equipment_editor(kind))
+		layout_tools.add_child(edit)
+	var warehouse: Button=tool_button(layout_tools,"WarehouseSetup","Warehouse")
+	warehouse.pressed.connect(func():
+		var draft=read_draft()
+		if not draft.is_empty(): Warehouse.open(self,draft,warehouse)
+	)
+	var layouts: Button=tool_button(layout_tools,"LayoutFiles","Layout files")
+	layouts.pressed.connect(func(): LayoutFiles.open(self,layouts))
+	var terrain: Button=tool_button(layout_tools,"TerrainSetup",Localization.t("Yards and ramps"))
+	terrain.pressed.connect(func(): PlannerTerrainEditor.open(self,terrain))
+	var events=Button.new()
+	events.text="Event timeline"
+	events.pressed.connect(open_event_editor)
+	var tools=HFlowContainer.new()
+	add_child(tools)
+	var basics: Button=tool_button(tools,"ScenarioBasics","Basics")
+	basics.pressed.connect(func(): Basics.open(self,basics))
+	var roster: Button=tool_button(tools,"ScenarioRoster","Weekly roster")
+	roster.pressed.connect(func(): ScenarioRosterEditor.open(self,roster))
+	var preflight: Button=tool_button(tools,"OpenPreflight","Preflight")
+	preflight.pressed.connect(func(): Preflight.open(self,preflight))
+	tools.add_child(events)
+	var orders: Button=tool_button(tools,"OpeningOrdersSetup","Orders")
+	orders.pressed.connect(func():
+		var draft=read_draft()
+		if not draft.is_empty(): PartsEditor.open(self,draft,orders)
+	)
+	var supply_demand: Button=tool_button(tools,"","Supply & demand")
+	supply_demand.pressed.connect(func():
+		var draft=read_draft()
+		if not draft.is_empty(): SupplyDemand.open(self,draft,supply_demand)
+	)
+	var receiving: Button=tool_button(tools,"ReceivingSetup","Receiving")
+	receiving.pressed.connect(func():
+		var draft=read_draft()
+		if not draft.is_empty(): ReceivingEditor.open(self,draft,receiving)
+	)
+	var shipping: Button=tool_button(tools,"ShippingSetup","Shipping")
+	shipping.pressed.connect(func():
+		var draft=read_draft()
+		if not draft.is_empty(): ShippingEditor.open(self,draft,shipping)
+	)
+	var safety: Button=tool_button(tools,"SafetySetup","Safety incidents")
+	safety.pressed.connect(func():
+		var draft=read_draft()
+		if not draft.is_empty(): SafetyEditor.open(self,draft,safety)
+	)
+	var clearance: Button=tool_button(layout_tools,"","Check clearance")
+	clearance.pressed.connect(check_clearance)
+	var equipment_route: Button=tool_button(layout_tools,"","Check handling route")
+	equipment_route.pressed.connect(check_handling_route)
+	var floor_reference: Button=tool_button(layout_tools,"","Plan underlay")
+	floor_reference.pressed.connect(open_underlay_settings)
+	var area_templates: Button=tool_button(layout_tools,"AreaTemplates","Area templates")
+	area_templates.pressed.connect(open_area_templates)
+	var rooms: Button=tool_button(layout_tools,"WorkRooms","Work rooms")
+	rooms.pressed.connect(open_work_rooms)
+	var equipment_templates: Button=tool_button(layout_tools,"EquipmentTemplates","Equipment templates")
+	equipment_templates.pressed.connect(open_equipment_templates)
+	var traffic: Button=tool_button(layout_tools,"","Study traffic")
+	traffic.pressed.connect(open_traffic_study)
+	var aisle_rules: Button=tool_button(layout_tools,"","Aisle rules")
+	aisle_rules.pressed.connect(func(): open_aisle_rules(aisle_rules))
+	aisle_limit=SpinBox.new()
+	aisle_limit.max_value=8
+	aisle_limit.custom_minimum_size.x=62
+	aisle_limit.get_line_edit().accessibility_name="Entries per lane"
+	aisle_limit.tooltip_text="Entries per lane in one simulated minute. Set tile width in Aisle rules. Zero is unlimited."
+	aisle_limit.value_changed.connect(set_aisle_capacity)
+	var aisle_label=Label.new()
+	aisle_label.text="Entries/lane"
+	aisle_label.tooltip_text=aisle_limit.tooltip_text
+	controls.add_child(aisle_label)
+	controls.add_child(aisle_limit)
+
+## Legend, feedback and the plan grid.
+func build_plan_grid() -> void:
+	var legend=Label.new()
+	legend.text="S storage · H handoff · A aisle"
+	add_child(legend)
+	feedback=Label.new()
+	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	add_child(feedback)
+	dimension_summary=Label.new()
+	add_child(dimension_summary)
+	grid_scroll=ScrollContainer.new()
+	grid_scroll.custom_minimum_size=Vector2(660,175)
+	grid_scroll.follow_focus=true
+	add_child(grid_scroll)
+	grid=GridContainer.new()
+	grid.draw.connect(draw_underlay)
+	grid_scroll.add_child(grid)
+	draw_grid()
+
+func open_underlay_settings() -> void:
+	var dialog=AcceptDialog.new()
+	dialog.title="Plan underlay"
+	add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var hint=Label.new()
+	hint.text="Reference image stays in this editor session. Enter the image span and offset in tiles."
+	hint.custom_minimum_size.x=380
+	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(hint)
+	var fields=GridContainer.new()
+	fields.columns=4
+	body.add_child(fields)
+	var inputs: Dictionary={}
+	add_number(fields,inputs,"span_x","Span across",int(underlay_span.x),1,48)
+	add_number(fields,inputs,"span_y","Span deep",int(underlay_span.y),1,48)
+	add_number(fields,inputs,"offset_x","Offset across",int(underlay_offset.x),-24,24)
+	add_number(fields,inputs,"offset_y","Offset deep",int(underlay_offset.y),-24,24)
+	for field in inputs.values():
+		field.value_changed.connect(func(_value):
+			underlay_span=Vector2(inputs.span_x.value,inputs.span_y.value)
+			underlay_offset=Vector2(inputs.offset_x.value,inputs.offset_y.value)
+			grid.queue_redraw()
+		)
+	var pick=Button.new()
+	pick.text="Load PNG or JPEG"
+	pick.disabled=OS.has_feature("web")
+	if pick.disabled: hint.text+=" Local image selection is available in the desktop build."
+	body.add_child(pick)
+	var picker=FileDialog.new()
+	picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
+	picker.access=FileDialog.ACCESS_FILESYSTEM
+	picker.filters=PackedStringArray(["*.png,*.jpg,*.jpeg ; Plan images"])
+	dialog.add_child(picker)
+	pick.pressed.connect(func(): picker.popup_centered_ratio(0.65))
+	picker.file_selected.connect(func(path):
+		var error=load_underlay(path)
+		if not error.is_empty(): hint.text=error
+		else: dialog.hide(); dialog.queue_free()
+	)
+	var clear=Button.new()
+	clear.text="Clear underlay"
+	clear.disabled=underlay==null
+	clear.pressed.connect(func():
+		underlay=null
+		draw_grid()
+		dialog.queue_free()
+	)
+	body.add_child(clear)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+## A tool dialog that stays open on OK until its action succeeds; its first child is the content column.
+func tool_dialog(caption: String, ok_text: String) -> ConfirmationDialog:
+	var dialog=ConfirmationDialog.new()
+	dialog.title=caption
+	dialog.ok_button_text=ok_text
+	dialog.dialog_hide_on_ok=false
+	add_child(dialog)
+	dialog.add_child(VBoxContainer.new())
+	return dialog
+
+## Left and top tile inputs, in a four-column grid added to `body`.
+func anchor_fields(body: Control, inputs: Dictionary) -> GridContainer:
+	var fields=GridContainer.new()
+	fields.columns=4
+	body.add_child(fields)
+	add_number(fields,inputs,"anchor_x","Left tile",0,0,23)
+	add_number(fields,inputs,"anchor_y","Top tile",0,0,23)
+	return fields
+
+func open_area_templates() -> void:
+	var dialog: ConfirmationDialog=tool_dialog("Area templates","Place area")
+	var body: VBoxContainer=dialog.get_child(0)
+	var picker=OptionButton.new()
+	body.add_child(picker)
+	for area in AreaTemplates.AREAS:
+		picker.add_item("%s · %d × %d tiles · %s" % [area[0],area[1],area[2],Zones.LABELS[area[3]]])
+	var inputs: Dictionary={}
+	anchor_fields(body,inputs)
+	var rotate=CheckBox.new()
+	rotate.text="Rotate 90°"
+	body.add_child(rotate)
+	var note=Label.new()
+	note.custom_minimum_size.x=450
+	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	note.text="Place a marked storage, handoff or aisle area. Set up racks, appointments and permissions with their separate controls."
+	body.add_child(note)
+	dialog.confirmed.connect(func():
+		var draft=read_draft()
+		if draft.is_empty():
+			note.text=feedback.text
+			return
+		var spot=Vector2i(int(inputs.anchor_x.value),int(inputs.anchor_y.value))
+		var result=AreaTemplates.apply(draft,picker.selected,spot,rotate.button_pressed)
+		if result.has("error"):
+			note.text=result.error
+			return
+		write_draft(result.draft)
+		dialog.queue_free()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+func open_equipment_templates() -> void:
+	var dialog: ConfirmationDialog=tool_dialog("Equipment templates","Apply template")
+	var body: VBoxContainer=dialog.get_child(0)
+	var category=OptionButton.new()
+	category.add_item("Process stations")
+	category.add_item("Handling and support")
+	body.add_child(category)
+	var picker=OptionButton.new()
+	body.add_child(picker)
+	var inputs: Dictionary={}
+	var fields: GridContainer=anchor_fields(body,inputs)
+	var turn=OptionButton.new()
+	for angle in [0,90,180,270]: turn.add_item("%d°" % angle)
+	body.add_child(turn)
+	var note=Label.new()
+	note.custom_minimum_size.x=465
+	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(note)
+	var show_details=func(index: int):
+		var support=category.selected==1
+		var list=EquipmentTemplates.SUPPORT if support else EquipmentTemplates.all_process()
+		var spec: Array=list[index]
+		fields.visible=not support or spec[1]=="rack"
+		turn.visible=not support
+		if not support:
+			note.text="%s · %d × %d tiles · %d min · fits up to %d kg / %d cm · buffer %d." % [
+				Scenario.Model.TYPES[spec[1]],spec[2],spec[3],spec[4],spec[5],spec[6],spec[7]]
+		elif spec[1]=="rack": note.text="Adds a rack with capacity for %d stock units." % spec[2]
+		elif spec[1]=="cart":
+			note.text="Replaces the outbound cart. Capacity %d kg, width %d cm, speed %d min per tile." % [spec[2],spec[3],spec[4]]
+		else:
+			note.text="Sets the %s packing profile to %d kg / %d cm and %d min per batch." % [spec[2],spec[3],spec[4],spec[5]]
+		note.text+=" Example game parameters."
+	var populate=func(index: int):
+		picker.clear()
+		for spec in EquipmentTemplates.SUPPORT if index==1 else EquipmentTemplates.all_process(): picker.add_item(spec[0])
+		show_details.call(0)
+	category.item_selected.connect(populate)
+	picker.item_selected.connect(show_details)
+	populate.call(0)
+	dialog.confirmed.connect(func():
+		var draft=read_draft()
+		if draft.is_empty():
+			note.text=feedback.text
+			return
+		var cell=Vector2i(int(inputs.anchor_x.value),int(inputs.anchor_y.value))
+		var result=EquipmentTemplates.apply(draft,picker.selected,category.selected==1,cell,turn.selected)
+		if result.has("error"):
+			note.text=result.error
+			return
+		write_draft(result.draft)
+		dialog.queue_free()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+func open_work_rooms() -> void:
+	var dialog: ConfirmationDialog=tool_dialog("Work rooms","Save room")
+	var body: VBoxContainer=dialog.get_child(0)
+	var picker=OptionButton.new()
+	body.add_child(picker)
+	var name_input=LineEdit.new()
+	name_input.placeholder_text="Room name"
+	name_input.max_length=40
+	body.add_child(name_input)
+	var fields=GridContainer.new()
+	fields.columns=4
+	body.add_child(fields)
+	var inputs: Dictionary={}
+	add_number(fields,inputs,"room_x","Left tile",0,0,23)
+	add_number(fields,inputs,"room_y","Top tile",0,0,23)
+	add_number(fields,inputs,"room_width","Width",2,1,24)
+	add_number(fields,inputs,"room_height","Depth",2,1,24)
+	add_number(fields,inputs,"room_capacity","Crew capacity",1,1,16)
+	var access=OptionButton.new()
+	access.add_item("Qualified crew")
+	access.add_item("Designated lead only")
+	access.add_item("Break room")
+	access.add_item("Purchasing office")
+	body.add_child(access)
+	var remove=Button.new()
+	remove.text="Remove selected room"
+	body.add_child(remove)
+	var note=Label.new()
+	note.custom_minimum_size.x=460
+	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	note.text="Room rules govern active machine assignments within the marked service tiles."
+	body.add_child(note)
+	var opening=read_draft()
+	if opening.is_empty():
+		dialog.queue_free()
+		return
+	var records: Array=opening.site.get("rooms",[]).duplicate(true)
+	var original=source.text
+	picker.add_item("New room")
+	for room in records: picker.add_item(room.name)
+	remove.disabled=true
+	picker.item_selected.connect(func(index):
+		var room: Dictionary=records[index-1] if index>0 else {}
+		var bounds: Array=room.get("bounds",[0,0,2,2])
+		name_input.text=room.get("name","")
+		inputs.room_x.value=bounds[0]
+		inputs.room_y.value=bounds[1]
+		inputs.room_width.value=bounds[2]
+		inputs.room_height.value=bounds[3]
+		inputs.room_capacity.value=room.get("capacity",1)
+		access.select(["qualified","lead","break","office"].find(room.get("access","qualified") if room.get("purpose","work")=="work" else room.purpose))
+		remove.disabled=index==0
+	)
+	var save_rooms=func(updated: Array):
+		if source.text!=original:
+			note.text="The plan changed. Reopen Work rooms to edit the current plan."
+			return
+		var candidate=opening.duplicate(true)
+		if updated.is_empty(): candidate.site.erase("rooms")
+		else: candidate.site.rooms=updated
+		var result=Scenario.parse(JSON.stringify(candidate))
+		if result.has("error"):
+			note.text=result.error
+			return
+		write_draft(candidate)
+		dialog.queue_free()
+	remove.pressed.connect(func():
+		var updated=records.duplicate()
+		updated.remove_at(picker.selected-1)
+		save_rooms.call(updated)
+	)
+	dialog.confirmed.connect(func():
+		var updated=records.duplicate()
+		var room={"name":name_input.text.strip_edges(),"bounds":[
+			int(inputs.room_x.value),int(inputs.room_y.value),int(inputs.room_width.value),int(inputs.room_height.value)],
+			"capacity":int(inputs.room_capacity.value),"access":"lead" if access.selected==1 else "qualified"}
+		if access.selected==2: room.purpose="break"
+		if access.selected==3: room.purpose="office"
+		if picker.selected==0: updated.append(room)
+		else: updated[picker.selected-1]=room
+		save_rooms.call(updated)
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+func load_underlay(path: String) -> String:
+	var file=FileAccess.open(path,FileAccess.READ)
+	if file==null or file.get_length()>8*1024*1024: return "Choose a local PNG or JPEG under 8 MiB."
+	var bytes=file.get_buffer(file.get_length())
+	var image=Image.new()
+	var extension=path.get_extension().to_lower()
+	var result=ERR_FILE_UNRECOGNIZED
+	if extension=="png": result=image.load_png_from_buffer(bytes)
+	elif extension in ["jpg","jpeg"]: result=image.load_jpg_from_buffer(bytes)
+	if result!=OK or image.is_empty(): return "This image could not be opened. Choose a valid PNG or JPEG."
+	if image.get_width()>4096 or image.get_height()>4096: return "Choose an image no larger than 4096 × 4096."
+	underlay=ImageTexture.create_from_image(image)
+	draw_grid()
+	return ""
+
+func draw_underlay() -> void:
+	if underlay==null or grid.get_child_count()==0: return
+	var tile: Button=grid.get_child(0)
+	var pitch=tile.size+Vector2(grid.get_theme_constant("h_separation"),grid.get_theme_constant("v_separation"))
+	var rect=Rect2(underlay_offset*pitch,underlay_span*pitch)
+	grid.draw_texture_rect(underlay,rect,false,Color(1,1,1,0.72))
+
+func preflight_action_label(issue: Dictionary) -> String:
+	match issue.action:
+		"stations": return "Review machine"
+		"links": return "Review belt or handoff"
+		"orders": return "Open Orders"
+		"warehouse": return "Open Warehouse"
+		"receiving": return "Open Receiving"
+		"shipping": return "Open Shipping"
+		"safety": return "Open Safety incidents"
+		"floor": return "Review floor"
+	return "Review scenario text"
+
+func review_preflight_issue(issue: Dictionary) -> void:
+	feedback.text=""
+	highlight_preflight_tile(issue.tile)
+	if issue.action in ["stations","links"]:
+		open_equipment_editor(issue.action,issue.index)
+	else:
+		var button_name: String={"orders":"OpeningOrdersSetup","warehouse":"WarehouseSetup","receiving":"ReceivingSetup",
+			"shipping":"ShippingSetup","safety":"SafetySetup"}.get(issue.action,"")
+		if not button_name.is_empty():
+			var button: Button=find_child(button_name,true,false)
+			button.pressed.emit()
+		elif not is_instance_valid(preflight_target):
+			source.grab_focus()
+	var existing=feedback.text
+	feedback.text=issue.text if existing.is_empty() else existing
+
+func highlight_preflight_tile(cell: Vector2i) -> void:
+	if is_instance_valid(preflight_target): preflight_target.remove_theme_stylebox_override("normal")
+	preflight_target=null
+	preflight_tile=cell
+	if cell.x<0 or cell.y<0 or cell.x>=grid.columns: return
+	var index: int=cell.y*grid.columns+cell.x
+	if index>=grid.get_child_count(): return
+	var tile: Button=grid.get_child(index)
+	var outline=StyleBoxFlat.new()
+	outline.bg_color=Color("243e40")
+	outline.border_color=Color("f4bb61")
+	outline.set_border_width_all(2)
+	outline.set_corner_radius_all(3)
+	tile.add_theme_stylebox_override("normal",outline)
+	preflight_target=tile
+	grid_scroll.ensure_control_visible.call_deferred(tile)
+	tile.grab_focus()
+
+func set_aisle_capacity(value: float) -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	if not draft.get("site") is Dictionary: return
+	if value==0: draft.site.erase("aisle_capacity")
+	else: draft.site.aisle_capacity=int(value)
+	write_draft(draft)
+
+func open_aisle_rules(opener: Control=null) -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var site: Dictionary=draft.site
+	var parsed=Zones.parse(site)
+	if parsed.has("error"):
+		feedback.text=parsed.error
+		return
+	var aisles: Array=parsed.zones.get("aisle",[])
+	if aisles.is_empty():
+		feedback.text="Choose Paint aisle and mark floor tiles before setting their rules."
+		return
+	if parsed.aisle_rules.is_empty(): site.erase("aisle_rules")
+	else: site.aisle_rules=parsed.aisle_rules
+	var dialog: ConfirmationDialog=tool_dialog("Aisle direction and width","Apply rules")
+	var body: VBoxContainer=dialog.get_child(0)
+	var hint=Label.new()
+	hint.custom_minimum_size.x=520
+	hint.size.x=520
+	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	hint.text="Set the direction for entering and leaving each marked tile. Use Paint mode to apply the same direction and lane count to several tiles."
+	body.add_child(hint)
+	var controls=HBoxContainer.new()
+	body.add_child(controls)
+	var direction=OptionButton.new()
+	direction.name="Direction"
+	for label in ["Both ways","East →","West ←","South ↓","North ↑"]: direction.add_item(label)
+	controls.add_child(direction)
+	var lanes=SpinBox.new()
+	lanes.name="Lanes"
+	lanes.prefix="Lanes "
+	lanes.custom_minimum_size.x=90
+	lanes.min_value=1
+	lanes.max_value=6
+	controls.add_child(lanes)
+	var paint=CheckButton.new()
+	paint.name="Paint"
+	paint.text="Paint mode"
+	controls.add_child(paint)
+	var reset=Button.new()
+	reset.name="Reset"
+	reset.text="Reset selected"
+	controls.add_child(reset)
+	var summary=Label.new()
+	summary.name="Summary"
+	body.add_child(summary)
+	var rules: Dictionary={}
+	for rule in parsed.aisle_rules:
+		rules[Vector2i(int(rule.tile[0]),int(rule.tile[1]))]=rule
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(520,230)
+	body.add_child(scroll)
+	var tiles=GridContainer.new()
+	tiles.name="AisleTiles"
+	tiles.columns=int(site.width)
+	scroll.add_child(tiles)
+	var error=Label.new()
+	error.name="Error"
+	error.size.x=520
+	error.custom_minimum_size.x=520
+	error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(error)
+	var state={"tile":Vector2i(int(aisles[0][0]),int(aisles[0][1]))}
+	var points: Dictionary={}
+	var capacity=site.get("aisle_capacity",0)
+	var rate: int=int(capacity) if capacity is float or capacity is int else 0
+	var show_tile=func(cell: Vector2i):
+		var button: Button=points[cell]
+		var rule=rules.get(cell,{"direction":"both","width":1})
+		button.set_pressed_no_signal(cell==state.tile)
+		button.text=AISLE_SYMBOLS[rule.direction]+str(rule.width)
+		button.tooltip_text="Tile (%d, %d) · %s · %d lane(s)" % [cell.x,cell.y,rule.direction,rule.width]
+	var show_selection=func():
+		var cell: Vector2i=state.tile
+		var rule=rules.get(cell,{"direction":"both","width":1})
+		if not paint.button_pressed:
+			direction.select(AISLE_DIRECTIONS.find(rule.direction))
+			lanes.set_value_no_signal(rule.width)
+		var limit: String="Unlimited entries" if rate==0 else "%d entries/min" % (rate*rule.width)
+		summary.text="Tile (%d, %d) · %s · %d %s · %s" % [
+			cell.x,cell.y,"Both ways" if rule.direction=="both" else rule.direction.capitalize(),rule.width,"lane" if rule.width==1 else "lanes",limit]
+		show_tile.call(cell)
+	var save_selection=func():
+		var cell: Vector2i=state.tile
+		Zones.set_rule(site,cell,AISLE_DIRECTIONS[direction.selected],int(lanes.value))
+		rules[cell]=Zones.rule_at(site,cell)
+		error.text=""
+		show_selection.call()
+	var marked=Zones.tiles({"zones":parsed.zones})
+	for y in int(site.height):
+		for x in int(site.width):
+			var cell=Vector2i(x,y)
+			var tile=Button.new()
+			tile.custom_minimum_size=Vector2(27,22)
+			tile.text="·" if x<str(site.mask[y]).length() and site.mask[y][x]=="." else "×"
+			tile.disabled=marked.get(cell)!="aisle"
+			tile.toggle_mode=not tile.disabled
+			if not tile.disabled:
+				points[cell]=tile
+				show_tile.call(cell)
+				tile.pressed.connect(func():
+					var previous: Vector2i=state.tile
+					state.tile=cell
+					show_tile.call(previous)
+					if paint.button_pressed: save_selection.call()
+					else: show_selection.call()
+				)
+			tiles.add_child(tile)
+	direction.item_selected.connect(func(_index):
+		if not paint.button_pressed: save_selection.call()
+	)
+	lanes.value_changed.connect(func(_value):
+		if not paint.button_pressed: save_selection.call()
+	)
+	paint.toggled.connect(func(_enabled): show_selection.call())
+	reset.pressed.connect(func():
+		Zones.set_rule(site,state.tile,"both",1)
+		rules.erase(state.tile)
+		error.text=""
+		show_selection.call()
+	)
+	var close=func():
+		dialog.hide()
+		dialog.queue_free()
+		if is_instance_valid(opener): opener.call_deferred("grab_focus")
+	dialog.confirmed.connect(func():
+		var result=Scenario.parse(JSON.stringify(draft))
+		if result.has("error"):
+			error.text=result.error
+			if result.error.contains("connected") or result.error.contains("unreachable"):
+				error.text+=" Reset a one-way tile or leave a return route."
+			return
+		write_draft(draft)
+		close.call()
+	)
+	dialog.canceled.connect(close)
+	dialog.close_requested.connect(close)
+	show_selection.call()
+	dialog.popup_centered(Vector2i(620,405))
+	var selected: Button=points[state.tile]
+	selected.grab_focus()
+	scroll.ensure_control_visible.call_deferred(selected)
+
+## Re-reads the site's zone rules after an edit; false after showing why they do not parse.
+func refresh_zones(site: Dictionary) -> bool:
+	var zone_result=Zones.parse(site)
+	if zone_result.has("error"):
+		feedback.text=zone_result.error
+		return false
+	if not zone_result.zones.is_empty(): site.zones=zone_result.zones
+	else: site.erase("zones")
+	return true
+
+func open_traffic_study() -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var result=Scenario.parse(JSON.stringify(draft))
+	if result.has("error"):
+		feedback.text=result.error
+		return
+	var model=result.model
+	var dialog=AcceptDialog.new()
+	dialog.title="Factory traffic study"
+	dialog.ok_button_text="Close"
+	dialog.size=Vector2i(660,670)
+	add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var options=HBoxContainer.new()
+	body.add_child(options)
+	var duration=Label.new()
+	duration.text="Study duration (min)"
+	options.add_child(duration)
+	var horizon=SpinBox.new()
+	horizon.custom_minimum_size.x=84
+	horizon.min_value=1
+	horizon.max_value=Scenario.Model.SHIFT_LENGTH
+	horizon.value=120
+	options.add_child(horizon)
+	var measure=Button.new()
+	measure.text="Run study"
+	options.add_child(measure)
+	var layer=OptionButton.new()
+	layer.add_item("Combined map")
+	layer.add_item("Walking routes")
+	layer.add_item("Belts and aisles")
+	layer.add_item("Hotspots")
+	options.add_child(layer)
+	var summary=Label.new()
+	summary.custom_minimum_size.x=550
+	summary.size.x=550
+	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(summary)
+	var legend=Label.new()
+	legend.custom_minimum_size.x=550
+	legend.size.x=550
+	legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	legend.text="P unladen · M loaded · X shared walking · ! overlap or opposing moves\nB belt · E terminal · C shared terminal · # belt on marked aisle · Q output wait · W aisle wait"
+	body.add_child(legend)
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(540,240)
+	body.add_child(scroll)
+	var tiles=GridContainer.new()
+	tiles.columns=model.site_width()
+	scroll.add_child(tiles)
+	var detail=Label.new()
+	detail.custom_minimum_size.x=550
+	detail.size.x=550
+	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(detail)
+	var review=HBoxContainer.new()
+	body.add_child(review)
+	var hotspot=OptionButton.new()
+	hotspot.custom_minimum_size.x=230
+	review.add_child(hotspot)
+	var keep=Button.new()
+	keep.text="Keep layout as reference"
+	review.add_child(keep)
+	var clear_reference=Button.new()
+	clear_reference.text="Clear reference"
+	review.add_child(clear_reference)
+	var comparison=Label.new()
+	comparison.custom_minimum_size.x=550
+	comparison.size.x=550
+	comparison.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(comparison)
+	var painted=Zones.tiles(model.s.site)
+	var belts=Traffic.belt_tiles(model)
+	var analysis: Dictionary={}
+	var buttons: Dictionary={}
+	for y in model.site_height():
+		for x in model.site_width():
+			var cell=Vector2i(x,y)
+			var tile=Button.new()
+			tile.custom_minimum_size=Vector2(22,22)
+			tile.pressed.connect(func(): detail.text=traffic_tile_detail(cell,analysis,painted))
+			tiles.add_child(tile)
+			buttons[cell]=tile
+	var repaint=func():
+		for cell in buttons:
+			var button: Button=buttons[cell]
+			button.text=traffic_symbol(cell,analysis,painted,belts,model,layer.selected)
+			button.tooltip_text=traffic_tile_detail(cell,analysis,painted)
+	hotspot.item_selected.connect(func(index: int):
+		if index==0: return
+		var cell: Vector2i=hotspot.get_item_metadata(index)
+		var tile: Button=buttons[cell]
+		detail.text=traffic_tile_detail(cell,analysis,painted)
+		tile.grab_focus()
+		scroll.ensure_control_visible(tile)
+	)
+	var run=func():
+		analysis.clear()
+		analysis.merge(Traffic.analyze(model,int(horizon.value)))
+		summary.text="%d simulated minutes · %d delivered (%d on time)\n%d unladen / %d loaded steps · %d opposing crossings (%d loaded/unladen)\n%d belt batch-minutes · %d worker-minutes at %d active terminals\n%d station-block minutes · %d belt-buffer wait minutes\nMarked aisle tiles blocked by belts: %d" % [
+			analysis.minutes,analysis.delivered,analysis.on_time,analysis.unladen_steps,analysis.material_steps,analysis.crossings,analysis.mixed_crossings,
+			analysis.belt_batch_minutes,analysis.terminal_worker_minutes,analysis.terminal_overlap_tiles,
+			analysis.station_block_minutes,analysis.belt_buffer_minutes,analysis.blocked_aisle_tiles]
+		detail.text="Shared space indicates potential conflict. Aisle entries per lane/min: %s. Aisle delay: %d worker-minutes." % [
+			str(analysis.aisle_capacity) if analysis.aisle_capacity>0 else "unlimited",analysis.aisle_wait_minutes]
+		hotspot.clear()
+		hotspot.add_item("Jump to hotspot")
+		for cell in Traffic.hotspots(analysis):
+			var counts: Dictionary=analysis.tiles[cell]
+			hotspot.add_item("(%d, %d) %s" % [cell.x,cell.y,traffic_hotspot_label(counts)])
+			hotspot.set_item_metadata(hotspot.item_count-1,cell)
+		hotspot.disabled=hotspot.item_count==1
+		clear_reference.disabled=traffic_reference.is_empty()
+		if traffic_reference.is_empty():
+			comparison.text="Keep a reference, edit the layout and reopen this study in the same site setup."
+		else:
+			var reference=Traffic.analyze(traffic_reference.model,int(horizon.value))
+			comparison.text="Change vs reference · %dm horizon · Delivered %+d (%+d on time)\nWalking steps %+d · Opposing crossings %+d · Blocked aisle tiles %+d\nStation-block %+d · Belt wait %+d · Aisle wait %+d minutes\nWorker-minutes at active terminals %+d" % [
+				int(horizon.value),analysis.delivered-reference.delivered,analysis.on_time-reference.on_time,
+				analysis.unladen_steps+analysis.material_steps-reference.unladen_steps-reference.material_steps,
+				analysis.crossings-reference.crossings,analysis.blocked_aisle_tiles-reference.blocked_aisle_tiles,
+				analysis.station_block_minutes-reference.station_block_minutes,analysis.belt_buffer_minutes-reference.belt_buffer_minutes,
+				analysis.aisle_wait_minutes-reference.aisle_wait_minutes,
+				analysis.terminal_worker_minutes-reference.terminal_worker_minutes]
+			if traffic_reference.conditions!=study_conditions(draft):
+				comparison.text+="\nOther scenario inputs also changed. Compare with care."
+		repaint.call()
+	keep.pressed.connect(func():
+		traffic_reference={"model":model,"conditions":study_conditions(draft)}
+		run.call()
+	)
+	clear_reference.pressed.connect(func():
+		traffic_reference={}
+		run.call()
+	)
+	measure.pressed.connect(run)
+	layer.item_selected.connect(func(_index): repaint.call())
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(660,670))
+	run.call()
+
+func study_conditions(draft: Dictionary) -> Dictionary:
+	var conditions=draft.duplicate(true)
+	for field in ["name","site","links"]:
+		conditions.erase(field)
+	for machine in conditions.get("stations",[]):
+		for field in ["x","y","rotation","footprint","name"]:
+			machine.erase(field)
+	for worker in conditions.get("workers",[]):
+		for field in ["x","y"]:
+			worker.erase(field)
+	return conditions
+
+func traffic_hotspot_label(counts: Dictionary) -> String:
+	if counts.aisle_wait_minutes>0: return "Aisle wait"
+	if counts.station_block_minutes>0 or counts.belt_buffer_minutes>0: return "Output wait"
+	if counts.aisle_blocked: return "Blocked aisle"
+	if counts.terminal_worker_minutes>0: return "Shared belt terminal"
+	if counts.crossings>0: return "Opposing crossing"
+	return "Worker overlap"
+
+func traffic_symbol(cell: Vector2i, study: Dictionary, painted: Dictionary, belts: Dictionary, model, layer: int) -> String:
+	var counts: Dictionary=study.tiles.get(cell,{})
+	if layer==3:
+		if counts.get("aisle_wait_minutes",0)>0: return "W"
+		if counts.get("station_block_minutes",0)>0 or counts.get("belt_buffer_minutes",0)>0: return "Q"
+		if counts.get("aisle_blocked",false): return "#"
+		if counts.get("terminal_worker_minutes",0)>0: return "C"
+		return "!" if counts.get("overlap",0)>0 or counts.get("crossings",0)>0 else "·"
+	if layer!=1:
+		if belts.get(cell)=="interior" and painted.get(cell)=="aisle": return "#"
+		if counts.get("terminal_worker_minutes",0)>0: return "C"
+	if layer!=2:
+		if counts.get("overlap",0)>0 or counts.get("crossings",0)>0: return "!"
+		var loaded: bool=counts.get("material",0)>0
+		var unladen: bool=counts.get("unladen",0)>0
+		if loaded and unladen: return "X"
+		if loaded: return "M"
+		if unladen: return "P"
+	if belts.get(cell)=="terminal": return "E"
+	if belts.get(cell)=="interior": return "B"
+	if model.blocked(cell): return "■"
+	if cell==model.receiving_cell(): return "R"
+	if cell==model.dispatch_cell(): return "D"
+	return Zones.SYMBOLS.get(painted.get(cell,""),"·")
+
+func traffic_tile_detail(cell: Vector2i, study: Dictionary, painted: Dictionary) -> String:
+	var counts: Dictionary=study.tiles.get(cell,{})
+	var zone: String=Zones.LABELS.get(painted.get(cell,""),"Unmarked")
+	return "(%d, %d) · %s · %d loaded / %d unladen steps\nPeak %d people · %d overlap minutes · %d opposing crossings (%d loaded/unladen)\n%d belt batch-minutes · %d worker-minutes at active terminal\n%d station-block · %d belt wait · %d aisle wait minutes" % [
+		cell.x,cell.y,zone,counts.get("material",0),counts.get("unladen",0),counts.get("peak",0),counts.get("overlap",0),counts.get("crossings",0),
+		counts.get("mixed_crossings",0),counts.get("belt_batch_minutes",0),counts.get("terminal_worker_minutes",0),
+		counts.get("station_block_minutes",0),counts.get("belt_buffer_minutes",0),counts.get("aisle_wait_minutes",0)]
+
+func check_clearance() -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var result=Scenario.parse(JSON.stringify(draft))
+	if result.has("error"):
+		feedback.text=result.error
+		return
+	var model=result.model
+	feedback.text=model.clearance_summary()
+	var dialog=AcceptDialog.new()
+	dialog.title="Walkway clearance"
+	dialog.ok_button_text="Close"
+	add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var destination=OptionButton.new()
+	for station in model.s.stations: destination.add_item(model.station_name(station))
+	destination.add_item("Dispatch")
+	body.add_child(destination)
+	var summary=Label.new()
+	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(summary)
+	var scale_factor: int=model.s.site.get("tile_cm",0)
+	var width_input_cm=SpinBox.new()
+	width_input_cm.min_value=0
+	width_input_cm.max_value=1200
+	width_input_cm.suffix="cm"
+	width_input_cm.custom_minimum_size.x=115
+	var width_row=HBoxContainer.new()
+	width_row.visible=scale_factor>0
+	var width_label=Label.new()
+	width_label.text="Required straight clearance (0 to skip)"
+	width_row.add_child(width_label)
+	width_row.add_child(width_input_cm)
+	width_input_cm.get_line_edit().accessibility_name=width_label.text
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(540,240)
+	body.add_child(scroll)
+	var tiles=GridContainer.new()
+	tiles.columns=model.site_width()
+	scroll.add_child(tiles)
+	body.add_child(width_row)
+	var occupied: Dictionary=model.belt_occupancy()
+	var start: Vector2i=model.receiving_cell()
+	var draw_step=func(index: int):
+		var finish: Vector2i=model.service_cell(index) if index<model.s.stations.size() else model.dispatch_cell()
+		var primary: Array=model.path_between(start,finish).map(model.cell_vec)
+		var obstruction=Vector2i(-1,-1)
+		if primary.size()>1: obstruction=primary[(primary.size()-1)>>1]
+		var alternate=clearance_detour(model,start,finish,obstruction) if obstruction.x>=0 else []
+		var detour="No alternate walk with the tested tile closed."
+		if primary.size()==1: detour="The shortest walk has no interior tile to test."
+		if primary.is_empty(): detour="No walking route."
+		if start==finish: detour="Receiving and the selected destination share a tile."
+		elif not alternate.is_empty(): detour="Detour: %d tiles (%+d)." % [alternate.size(),alternate.size()-primary.size()]
+		summary.text="Shortest walk: %d tiles. %s\nR receiving · T target · 1 shortest · 2 detour · + shared · X tested closure · B belt · ■ blocked." % [primary.size(),detour]
+		var tile_cm: int=int(model.s.site.get("tile_cm",0))
+		if tile_cm>0 and (not primary.is_empty() or start==finish):
+			summary.text+="\nShortest walk: "+physical_distance(primary.size(),tile_cm)
+			if not alternate.is_empty(): summary.text+=" · Detour: "+physical_distance(alternate.size(),tile_cm)
+		if scale_factor>0 and width_input_cm.value>0 and not primary.is_empty():
+			var bottleneck=route_cross_section(model,start,primary)
+			var clearance_cm: int=bottleneck.span*scale_factor
+			var spot: Vector2i=bottleneck.tile
+			summary.text+="\nStraight clearance at (%d, %d): %s. %s Turns and swept paths require separate checks." % [
+				spot.x,spot.y,physical_distance(bottleneck.span,scale_factor),
+				"Below requirement." if clearance_cm<width_input_cm.value else "Meets width requirement."
+			]
+		Nodes.clear_children(tiles)
+		for y in model.site_height():
+			for x in model.site_width():
+				var cell=Vector2i(x,y)
+				var tile=Label.new()
+				tile.custom_minimum_size=Vector2(20,18)
+				tile.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+				tile.text=clearance_symbol(model,cell,start,finish,obstruction,primary,alternate,occupied)
+				tiles.add_child(tile)
+	destination.item_selected.connect(draw_step)
+	width_input_cm.value_changed.connect(func(_value): draw_step.call(destination.selected))
+	draw_step.call(0)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+func clearance_detour(model, start: Vector2i, finish: Vector2i, obstruction: Vector2i) -> Array:
+	return model.path_between(start,finish,obstruction).map(model.cell_vec)
+
+func check_handling_route() -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var parsed=Scenario.parse(JSON.stringify(draft))
+	if parsed.has("error"):
+		feedback.text=parsed.error
+		return
+	var model=parsed.model
+	var pitch: int=model.s.site.get("tile_cm",0)
+	if pitch<=0:
+		feedback.text="Set a physical tile size before checking handling clearance."
+		return
+	var dialog=AcceptDialog.new()
+	dialog.title="Handling route"
+	add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var fields=GridContainer.new()
+	fields.columns=4
+	body.add_child(fields)
+	var inputs: Dictionary={}
+	add_number(fields,inputs,"start_x","Start x",model.receiving_cell().x,0,model.site_width()-1)
+	add_number(fields,inputs,"start_y","Start y",model.receiving_cell().y,0,model.site_height()-1)
+	add_number(fields,inputs,"finish_x","Finish x",model.dispatch_cell().x,0,model.site_width()-1)
+	add_number(fields,inputs,"finish_y","Finish y",model.dispatch_cell().y,0,model.site_height()-1)
+	add_number(fields,inputs,"load_width","Loaded width (cm)",80,1,1200)
+	add_number(fields,inputs,"load_length","Loaded length (cm)",140,1,1200)
+	var summary=Label.new()
+	summary.custom_minimum_size.x=400
+	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(summary)
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(400,210)
+	body.add_child(scroll)
+	var grid_preview=GridContainer.new()
+	grid_preview.columns=model.site_width()
+	scroll.add_child(grid_preview)
+	var run=func():
+		var start=Vector2i(int(inputs.start_x.value),int(inputs.start_y.value))
+		var finish=Vector2i(int(inputs.finish_x.value),int(inputs.finish_y.value))
+		var route=VehicleRoute.find_route(model,start,finish,int(inputs.load_width.value),int(inputs.load_length.value))
+		summary.text="No handling route fits. Try an interior start or finish, clear obstructions, or use smaller equipment."
+		if not route.is_empty():
+			summary.text="Route fits this grid check. Travel: "+physical_distance(route.size()-1,pitch)+"."
+		summary.text+="\nThis check uses a centred rectangle and a conservative turn envelope. Steering and load stability are outside this check."
+		Nodes.clear_children(grid_preview)
+		for y in model.site_height():
+			for x in model.site_width():
+				var cell=Vector2i(x,y)
+				var tile=Label.new()
+				tile.custom_minimum_size=Vector2(20,18)
+				tile.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+				tile.text="S" if cell==start else ("F" if cell==finish else ("+" if cell in route else ("×" if model.blocked(cell) else "·")))
+				grid_preview.add_child(tile)
+	var evaluate: Button=tool_button(body,"","Check route")
+	evaluate.pressed.connect(run)
+	run.call()
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+func route_cross_section(model, start: Vector2i, route: Array) -> Dictionary:
+	var previous=start
+	var result={"span":model.site_width()+model.site_height(),"tile":start}
+	for cell in route:
+		var heading: Vector2i=cell-previous
+		if heading==Vector2i.ZERO: continue
+		var cross=Vector2i(-heading.y,heading.x)
+		var span=1
+		for direction in [-cross,cross]:
+			var probe: Vector2i=cell+direction
+			while not model.blocked(probe):
+				span+=1
+				probe+=direction
+		if span<result.span: result={"span":span,"tile":cell}
+		previous=cell
+	return result
+
+func clearance_symbol(model, cell: Vector2i, start: Vector2i, finish: Vector2i, obstruction: Vector2i, primary: Array, alternate: Array, belts: Dictionary) -> String:
+	if cell==start: return "R"
+	if cell==finish: return "T"
+	if cell==obstruction: return "X"
+	if cell in primary and cell in alternate: return "+"
+	if cell in primary: return "1"
+	if cell in alternate: return "2"
+	if belts.has(cell): return "B"
+	return "■" if model.blocked(cell) else "·"
+
+func dimension(parent: Control, label: String, initial: int) -> SpinBox:
+	var caption=Label.new()
+	caption.text=label
+	parent.add_child(caption)
+	var field=SpinBox.new()
+	field.custom_minimum_size.x=62
+	field.get_line_edit().accessibility_name=label+" in tiles"
+	field.min_value=4
+	field.max_value=24
+	field.value=initial
+	parent.add_child(field)
+	return field
+
+func open_event_editor() -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var targets: Array[Dictionary]=[]
+	for definition in EVENT_TARGETS:
+		var records=draft.get(definition[0],[])
+		if not records is Array: continue
+		for record in records:
+			if not record is Dictionary: continue
+			var caption: String=record.get("name","Worker") if definition[0]=="workers" else item_label(definition[0],record)
+			targets.append({"record":record,"key":definition[1],"label":"%s: %s" % [definition[2],caption]})
+	if targets.is_empty():
+		feedback.text="Add a machine, handoff or named worker before scheduling events."
+		return
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Scenario event timeline"
+	dialog.ok_button_text="Apply schedule"
+	add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var hint=Label.new()
+	hint.text="Times are shift minutes. Work can resume at the end minute."
+	body.add_child(hint)
+	var list=ItemList.new()
+	list.custom_minimum_size=Vector2(560,180)
+	body.add_child(list)
+	var fields=GridContainer.new()
+	fields.columns=2
+	body.add_child(fields)
+	var picker=OptionButton.new()
+	for target in targets: picker.add_item(target.label)
+	add_equipment_field(fields,"Affected resource",picker)
+	var numbers: Dictionary={}
+	add_number(fields,numbers,"start","Start minute",30,0,Scenario.Model.SHIFT_LENGTH-1)
+	add_number(fields,numbers,"end","End minute",45,1,Scenario.Model.SHIFT_LENGTH)
+	var actions=HBoxContainer.new()
+	body.add_child(actions)
+	var add=Button.new()
+	add.text="Add event"
+	actions.add_child(add)
+	var remove=Button.new()
+	remove.text="Remove selected event"
+	actions.add_child(remove)
+	var status=Label.new()
+	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	status.custom_minimum_size.x=560
+	body.add_child(status)
+	var refresh=func():
+		list.clear()
+		var schedule: Array[Dictionary]=[]
+		for index in targets.size():
+			var target: Dictionary=targets[index]
+			var parsed=Scenario.parse_windows(target.record.get(target.key,[]),target.label)
+			if parsed.has("error"):
+				status.text=parsed.error
+				continue
+			for window in parsed.windows:
+				schedule.append({"target":index,"start":window[0],"end":window[1]})
+		schedule.sort_custom(func(a,b): return a.start<b.start)
+		for event in schedule:
+			list.add_item("%03d - %03dm   %s" % [event.start,event.end,targets[event.target].label])
+			list.set_item_metadata(list.item_count-1,event)
+		remove.disabled=true
+	list.item_selected.connect(func(_index): remove.disabled=false)
+	add.pressed.connect(func():
+		var target: Dictionary=targets[picker.selected]
+		var old=target.record.get(target.key,[])
+		var parsed=Scenario.parse_windows(old,target.label)
+		if parsed.has("error"):
+			status.text=parsed.error
+			return
+		var windows: Array=parsed.windows
+		windows.append([int(numbers.start.value),int(numbers.end.value)])
+		windows.sort_custom(func(a,b): return a[0]<b[0])
+		parsed=Scenario.parse_windows(windows,target.label)
+		if parsed.has("error"):
+			status.text=parsed.error
+			return
+		target.record[target.key]=parsed.windows
+		status.text=""
+		refresh.call()
+	)
+	remove.pressed.connect(func():
+		var selected=list.get_selected_items()
+		if selected.is_empty(): return
+		var event: Dictionary=list.get_item_metadata(selected[0])
+		var target: Dictionary=targets[event.target]
+		var windows: Array=target.record[target.key]
+		for index in windows.size():
+			if windows[index][0]==event.start and windows[index][1]==event.end:
+				windows.remove_at(index)
+				break
+		status.text=""
+		refresh.call()
+	)
+	dialog.confirmed.connect(func(): write_draft(draft); dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	refresh.call()
+	dialog.popup_centered()
+
+func read_draft(normalize_layout: bool=true) -> Dictionary:
+	var json=JSON.new()
+	if json.parse(source.text)!=OK:
+		feedback.text="Fix the scenario JSON before editing."
+		return {}
+	var draft=json.data
+	if not draft is Dictionary or not draft.get("site") is Dictionary:
+		feedback.text="Restore a valid site object in the scenario text before editing the grid."
+		return {}
+	if not normalize_layout: return draft
+	var site: Dictionary=draft.site
+	if not site.has("mask") and Scenario.bounded(site.get("width"),4,24) and Scenario.bounded(site.get("height"),4,24):
+		site.mask=[]
+		for row in int(site.height): site.mask.append(".".repeat(int(site.width)))
+	if not site.has("dispatch") and site.get("receiving") is Array:
+		site.dispatch=site.receiving.duplicate()
+	if not site.get("mask") is Array or not site.get("receiving") is Array or not site.get("dispatch") is Array:
+		feedback.text="The editor needs a mask and receiving and dispatch coordinates."
+		return {}
+	return draft
+
+func open_equipment_editor(kind: String, preferred: int=-1) -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var items=draft.get(kind,[])
+	if not items is Array or items.any(func(item): return not item is Dictionary):
+		feedback.text="Restore a valid list before editing this section."
+		return
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Machine editor" if kind=="stations" else "Belts and handoffs"
+	dialog.ok_button_text="Apply changes"
+	dialog.dialog_hide_on_ok=false
+	add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var picker=OptionButton.new()
+	picker.name="EquipmentPicker"
+	body.add_child(picker)
+	var fields=GridContainer.new()
+	fields.columns=2
+	body.add_child(fields)
+	var route_preview=VBoxContainer.new()
+	body.add_child(route_preview)
+	var remove=CheckBox.new()
+	remove.text="Remove selected item"
+	body.add_child(remove)
+	for index in items.size():
+		picker.add_item("%d · %s" % [index+1,item_label(kind,items[index])])
+	picker.add_item("Add machine" if kind=="stations" else "Add handoff")
+	var controls: Dictionary={}
+	var change=func(index: int):
+		Nodes.clear_children(fields)
+		controls.clear()
+		remove.disabled=index>=items.size()
+		remove.button_pressed=false
+		fill_equipment_fields(fields,controls,kind,items[index] if index<items.size() else {})
+		Nodes.clear_children(route_preview)
+		if kind=="links":
+			build_route_preview(route_preview,draft,controls)
+	picker.item_selected.connect(change)
+	if preferred>=0 and preferred<items.size(): picker.select(preferred)
+	change.call(picker.selected)
+	var status=Label.new()
+	status.custom_minimum_size.x=360
+	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(status)
+	dialog.confirmed.connect(func():
+		var latest=read_draft()
+		if latest.is_empty(): return
+		var updated=update_equipment(latest,kind,picker.selected,controls,remove.button_pressed)
+		if not updated.is_empty():
+			status.text=updated
+			return
+		write_draft(latest)
+		dialog.queue_free()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+func build_route_preview(parent: VBoxContainer, draft: Dictionary, controls: Dictionary) -> void:
+	var site: Dictionary=draft.site
+	var help=Label.new()
+	help.text="Choose edge-adjacent tiles. Start at pickup and end at a service tile (S). M marks a machine."
+	help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(help)
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(400,160)
+	scroll.follow_focus=true
+	parent.add_child(scroll)
+	var preview=GridContainer.new()
+	preview.columns=clampi(int(site.get("width",1)),1,24)
+	scroll.add_child(preview)
+	var tiles: Dictionary={}
+	var markers: Dictionary={}
+	var result=Scenario.parse(JSON.stringify(draft))
+	if result.has("model"):
+		var model=result.model
+		for index in model.s.stations.size():
+			for tile in model.station_cells(model.s.stations[index]): markers[tile]="M"
+			markers[model.service_cell(index)]="S"
+	for y in mini(site.mask.size(),24):
+		var row: String=str(site.mask[y])
+		for x in mini(row.length(),preview.columns):
+			var at=Vector2i(x,y)
+			var button=Button.new()
+			button.custom_minimum_size=Vector2(27,27)
+			button.disabled=row[x]!="." or markers.get(at)=="M"
+			button.tooltip_text="Tile %d, %d" % [x,y]
+			preview.add_child(button)
+			tiles[at]=button
+			button.pressed.connect(func():
+				var route=read_route(controls.route.text)
+				if route.has("error"):
+					help.text=route.error
+					return
+				var points: Array=route.points
+				if [x,y] in points:
+					help.text="This tile is already on the route. Use Undo tile to remove the last segment."
+					return
+				if not points.is_empty():
+					var last: Array=points[-1]
+					if absi(x-last[0])+absi(y-last[1])!=1:
+						help.text="Choose a tile sharing an edge with the last route tile."
+						return
+				points.append([x,y])
+				set_preview_route(controls,points)
+				help.text="%d route tiles. Apply changes to check floor access and machine clearance." % points.size()
+			)
+	var actions=HBoxContainer.new()
+	parent.add_child(actions)
+	for action in ["Undo tile","Clear route"]:
+		var button=Button.new()
+		button.text=action
+		actions.add_child(button)
+		button.pressed.connect(func():
+			if action=="Clear route":
+				set_preview_route(controls,[])
+				return
+			var route=read_route(controls.route.text)
+			if route.has("error"):
+				help.text=route.error
+				return
+			if not route.points.is_empty():
+				route.points.pop_back()
+				set_preview_route(controls,route.points)
+		)
+	controls.route.text_changed.connect(func(_text): paint_route_tiles(tiles,site,controls.route.text,markers))
+	paint_route_tiles(tiles,site,controls.route.text,markers)
+
+func paint_route_tiles(tiles: Dictionary, site: Dictionary, text: String, markers: Dictionary) -> void:
+	var route=read_route(text)
+	var points: Array=route.get("points",[])
+	var indices: Dictionary={}
+	for index in points.size():
+		indices[Vector2i(points[index][0],points[index][1])]=index+1
+	for at in tiles:
+		var button: Button=tiles[at]
+		var coordinate=[at.x,at.y]
+		button.text=str(indices[at]) if indices.has(at) else markers.get(at,"×" if button.disabled else "·")
+		if not indices.has(at):
+			if coordinate==site.receiving: button.text="R"
+			elif coordinate==site.dispatch: button.text="D"
+		button.tooltip_text="Tile %d, %d%s" % [at.x,at.y," · route step "+str(indices[at]) if indices.has(at) else ""]
+
+func set_preview_route(controls: Dictionary, points: Array) -> void:
+	var entries: Array[String]=[]
+	for tile in points:
+		entries.append("%d,%d" % tile)
+	controls.route.text="; ".join(entries)
+	if not points.is_empty():
+		controls.from_x.value=points[0][0]
+		controls.from_y.value=points[0][1]
+		controls.to_x.value=points[-1][0]
+		controls.to_y.value=points[-1][1]
+	controls.route.text_changed.emit(controls.route.text)
+
+func read_route(text: String) -> Dictionary:
+	var points: Array=[]
+	if text.strip_edges().is_empty(): return {"points":points}
+	for token in text.split(";"):
+		var pair=token.split(",")
+		if pair.size()!=2 or not pair[0].strip_edges().is_valid_int() or not pair[1].strip_edges().is_valid_int():
+			return {"error":"Enter belt tiles as x,y pairs separated by semicolons."}
+		points.append([int(pair[0]),int(pair[1])])
+	return {"points":points}
+
+func item_label(kind: String,item: Dictionary) -> String:
+	if kind=="stations":
+		return "%s (%s, %s)" % [item.get("name","Machine"),item.get("x","?"),item.get("y","?")]
+	return "%s → %s" % [item.get("from",[]),item.get("to",[])]
+
+func fill_equipment_fields(fields: GridContainer, controls: Dictionary, kind: String, item: Dictionary) -> void:
+	if kind=="stations":
+		var name_field=LineEdit.new()
+		name_field.text=str(item.get("name",""))
+		name_field.placeholder_text="Use the default process name"
+		name_field.max_length=60
+		add_equipment_field(fields,"Name",name_field)
+		controls["name"]=name_field
+		var process=OptionButton.new()
+		for label in ["Cutting","Assembly","Inspection"]: process.add_item(label)
+		process.select(clampi(int(item.get("kind",0)),0,2))
+		add_equipment_field(fields,"Process",process)
+		controls["kind"]=process
+		add_number(fields,controls,"x","Anchor X",int(item.get("x",0)),0,23)
+		add_number(fields,controls,"y","Anchor Y",int(item.get("y",0)),0,23)
+		var footprint=point(item,"footprint",[1,1])
+		add_number(fields,controls,"width","Footprint width",int(footprint[0]),1,6)
+		add_number(fields,controls,"height","Footprint height",int(footprint[1]),1,6)
+		var turn=OptionButton.new()
+		for label in ["0° · south","90° · west","180° · north","270° · east"]: turn.add_item(label)
+		turn.select(clampi(int(item.get("rotation",0)),0,3))
+		add_equipment_field(fields,"Service orientation",turn)
+		controls["rotation"]=turn
+		add_number(fields,controls,"process_minutes","Minutes (0 uses default)",int(item.get("process_minutes",0)),0,220)
+		add_number(fields,controls,"output_buffer","Output buffer (0 is unlimited)",int(item.get("output_buffer",0)),0,8)
+		add_number(fields,controls,"tool_pool","Shared tool (0 is dedicated)",int(item.get("tool_pool",0)),0,8)
+		var limit=item.get("max_workpiece",{})
+		if not limit is Dictionary: limit={}
+		add_number(fields,controls,"max_workpiece_kg","Workpiece limit (kg, 0 is unlimited)",int(limit.get("kg",0)),0,10000)
+		add_number(fields,controls,"max_workpiece_cm","Workpiece limit (cm, 0 is unlimited)",int(limit.get("cm",0)),0,2000)
+	else:
+		for key in ["from","to"]:
+			var endpoint=point(item,key,[0,0])
+			add_number(fields,controls,key+"_x",key.capitalize()+" X",int(endpoint[0]),0,23)
+			add_number(fields,controls,key+"_y",key.capitalize()+" Y",int(endpoint[1]),0,23)
+		add_number(fields,controls,"minutes","Transfer minutes",int(item.get("minutes",4)),1,220)
+		add_number(fields,controls,"capacity","Capacity in batches",int(item.get("capacity",1)),1,8)
+		var route=LineEdit.new()
+		route.placeholder_text="Example: 2,3; 3,3; 4,3"
+		var points: Array[String]=[]
+		for tile in item.get("route",[]):
+			if tile is Array and tile.size()==2: points.append("%s,%s" % tile)
+		route.text="; ".join(points)
+		add_equipment_field(fields,"Belt tiles (blank for handoff)",route)
+		controls["route"]=route
+		add_number(fields,controls,"buffer","Belt output buffer (batches)",int(item.get("buffer",1)),1,8)
+
+func point(item: Dictionary,key: String,fallback: Array) -> Array:
+	var value=item.get(key)
+	return value if value is Array and value.size()==2 else fallback
+
+func add_equipment_field(fields: GridContainer, label: String, control: Control) -> void:
+	var caption=Label.new()
+	caption.text=label
+	fields.add_child(caption)
+	control.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	fields.add_child(control)
+
+func add_number(fields: GridContainer,controls: Dictionary,key: String,label: String,value: int,minimum: int,maximum: int) -> void:
+	var number=SpinBox.new()
+	number.name=key
+	number.min_value=minimum
+	number.max_value=maximum
+	number.value=value
+	add_equipment_field(fields,label,number)
+	controls[key]=number
+
+func update_equipment(draft: Dictionary,kind: String,index: int,controls: Dictionary,remove: bool) -> String:
+	var items: Array=draft.get(kind,[])
+	if index<0 or index>items.size(): return "Reopen the editor and select an item."
+	if remove:
+		if kind=="stations" and draft.get("safety_incidents") is Array:
+			var incidents: Array=draft.safety_incidents
+			for incident in incidents:
+				if incident is Dictionary and incident.get("station")==index:
+					return "Reassign or remove this machine's scheduled safety incidents first."
+			for incident in incidents:
+				if incident is Dictionary and Scenario.bounded(incident.get("station"),index+1,items.size()-1):
+					incident.station=int(incident.station)-1
+		items.remove_at(index)
+		return ""
+	if index==items.size() and items.size()>=32: return "The scenario supports up to 32 items in this list."
+	var item: Dictionary=items[index].duplicate(true) if index<items.size() else {}
+	if kind=="stations":
+		item.kind=controls.kind.selected
+		item.x=int(controls.x.value)
+		item.y=int(controls.y.value)
+		item.rotation=controls.rotation.selected
+		item.footprint=[int(controls.width.value),int(controls.height.value)]
+		var item_name: String=controls.name.text.strip_edges()
+		if item_name.is_empty(): item.erase("name")
+		else: item.name=item_name
+		var minutes: int=int(controls.process_minutes.value)
+		if minutes==0: item.erase("process_minutes")
+		else: item.process_minutes=minutes
+		if controls.has("output_buffer"): item.output_buffer=int(controls.output_buffer.value)
+		if controls.has("tool_pool"): item.tool_pool=int(controls.tool_pool.value)
+		if controls.has("max_workpiece_kg") and controls.has("max_workpiece_cm"):
+			var kg: int=int(controls.max_workpiece_kg.value)
+			var cm: int=int(controls.max_workpiece_cm.value)
+			if (kg==0)!=(cm==0): return "Provide both workpiece limits, or set both to zero."
+			if kg==0: item.erase("max_workpiece")
+			else: item.max_workpiece={"kg":kg,"cm":cm}
+	else:
+		item.from=[int(controls.from_x.value),int(controls.from_y.value)]
+		item.to=[int(controls.to_x.value),int(controls.to_y.value)]
+		if item.from==item.to: return "Choose two different endpoints."
+		item.minutes=int(controls.minutes.value)
+		item.capacity=int(controls.capacity.value)
+		if controls.has("route"):
+			item.erase("route")
+			item.erase("buffer")
+			var parsed=read_route(controls.route.text)
+			if parsed.has("error"): return parsed.error
+			if not parsed.points.is_empty():
+				item.route=parsed.points
+				item.buffer=int(controls.buffer.value)
+				var candidate=draft.duplicate(true)
+				var links: Array=candidate.get(kind,[])
+				if index==links.size(): links.append(item)
+				else: links[index]=item
+				candidate[kind]=links
+				var result=Scenario.parse(JSON.stringify(candidate))
+				if result.has("error"): return result.error
+	if index==items.size(): items.append(item)
+	else: items[index]=item
+	draft[kind]=items
+	return ""
+
+func tile_centimetres() -> int:
+	return roundi(tile_size_input.value*CM_PER_FOOT) if imperial_tiles else int(tile_size_input.value)
+
+func change_tile_units(index: int) -> void:
+	var tile_cm:=tile_centimetres()
+	imperial_tiles=index==1
+	show_tile_scale(tile_cm)
+
+func show_tile_scale(tile_cm: int) -> void:
+	tile_size_input.step=0.01 if imperial_tiles else 1.0
+	tile_size_input.max_value=16.41 if imperial_tiles else 500.0
+	tile_size_input.set_value_no_signal(tile_cm/CM_PER_FOOT if imperial_tiles else float(tile_cm))
+	tile_size_input.get_line_edit().accessibility_name="Tile size in feet" if imperial_tiles else "Tile size in centimetres"
+	tile_size_input.tooltip_text=(
+		"Use 0.82-16.41 ft per tile, or zero for an unscaled plan. The saved scale rounds to the nearest centimetre."
+		if imperial_tiles else "Use 25-500 cm per tile, or zero for an unscaled plan."
+	)
+
+func resize_site() -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var site: Dictionary=draft.site
+	if not refresh_zones(site): return
+	var tile_cm:=tile_centimetres()
+	if tile_size_input.value>0 and tile_cm<25:
+		feedback.text="Enter at least 0.82 ft, or zero for an unscaled plan." if imperial_tiles else "Enter at least 25 cm, or zero for an unscaled plan."
+		return
+	if tile_cm==0 and not site.get("terrain",[]).is_empty():
+		feedback.text=Localization.t("Remove yards and ramps before clearing the measured tile size.")
+		return
+	if tile_cm==0: site.erase("tile_cm")
+	else: site.tile_cm=tile_cm
+	site.width=int(width_input.value)
+	site.height=int(height_input.value)
+	var rows: Array[String]=[]
+	for y in site.height:
+		var row: String=str(site.mask[y]) if y<site.mask.size() else ""
+		rows.append(row.left(site.width).rpad(site.width,"."))
+	site.mask=rows
+	Zones.crop(site)
+	Structure.crop(site)
+	Terrain.crop(site)
+	var terrain_result=Terrain.parse(site)
+	if terrain_result.has("error"):
+		feedback.text=Localization.dynamic(terrain_result.error)
+		return
+	write_draft(draft)
+	feedback.text="Check machine and worker coordinates after resizing."
+
+func edit_tile(cell: Vector2i) -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var site: Dictionary=draft.site
+	if brush.selected==brush.item_count-1:
+		measure_tile(site,cell)
+		return
+	if cell.y>=site.mask.size(): return
+	var row: String=str(site.mask[cell.y])
+	if cell.x>=row.length(): return
+	var at=[cell.x,cell.y]
+	var structure=Structure.parse(site)
+	if structure.has("error"):
+		feedback.text=structure.error
+		return
+	var structural_brush=brush.get_item_metadata(brush.selected)
+	if structural_brush is String:
+		var wants_floor: bool=structural_brush=="door"
+		if not wants_floor and (at==site.receiving or at==site.dispatch):
+			feedback.text="Move the entry or exit before blocking this tile."
+			return
+		if not wants_floor: Zones.set_tile(site,cell,"")
+		Structure.set_tile(site,cell,structural_brush)
+		site.mask[cell.y]=row.left(cell.x)+("." if wants_floor else "#")+row.substr(cell.x+1)
+		write_draft(draft)
+		return
+	if not refresh_zones(site): return
+	match brush.selected:
+		0:
+			if at==site.receiving or at==site.dispatch:
+				feedback.text="Move the entry or exit before removing this tile."
+				return
+			Structure.set_tile(site,cell,"")
+			site.mask[cell.y]=row.left(cell.x)+("#" if row[cell.x]=="." else ".")+row.substr(cell.x+1)
+			if row[cell.x]==".": Zones.set_tile(site,cell,"")
+		1:
+			if row[cell.x]!="#" and at!=site.dispatch: site.receiving=at
+		2:
+			if row[cell.x]!="#" and at!=site.receiving: site.dispatch=at
+		_:
+			if row[cell.x]=="#":
+				feedback.text="Choose a floor tile for the zone."
+				return
+			var zone_index=brush.selected-3
+			Zones.set_tile(site,cell,Zones.KINDS[zone_index] if zone_index<Zones.KINDS.size() else "")
+	write_draft(draft)
+
+func write_draft(draft: Dictionary) -> void:
+	var text=JSON.stringify(draft,"\t")
+	if text==source.text: return
+	if not undo_drafts.is_empty() and undo_drafts.back().after!=source.text:
+		undo_drafts.clear()
+	redo_drafts.clear()
+	undo_drafts.append({"before":source.text,"after":text})
+	if undo_drafts.size()>32: undo_drafts.pop_front()
+	show_draft(text)
+
+func restore_draft(history: Array[Dictionary], reverse: Array[Dictionary], redo: bool) -> void:
+	if history.is_empty(): return
+	var edit: Dictionary=history.back()
+	var expected: String=edit.before if redo else edit.after
+	if source.text!=expected:
+		update_draft_history()
+		return
+	reverse.append(history.pop_back())
+	show_draft(edit.after if redo else edit.before)
+
+func update_draft_history() -> void:
+	undo_button.disabled=undo_drafts.is_empty() or undo_drafts.back().after!=source.text
+	redo_button.disabled=redo_drafts.is_empty() or redo_drafts.back().before!=source.text
+
+func show_draft(text: String) -> void:
+	measure_start=Vector2i(-1,-1)
+	source.text=text
+	update_draft_history()
+	feedback.text=""
+	preflight_tile=Vector2i(-1,-1)
+	draw_grid()
+
+func draw_grid() -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var site: Dictionary=draft.site
+	var tile_cm: int=int(site.tile_cm) if Scenario.bounded(site.get("tile_cm"),25,500) else 0
+	var capacity=site.get("aisle_capacity",0)
+	if capacity is int or capacity is float: aisle_limit.set_value_no_signal(capacity)
+	if Scenario.bounded(site.get("width"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):
+		width_input.set_value_no_signal(site.width)
+		show_tile_scale(tile_cm)
+	if Scenario.bounded(site.get("height"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):
+		height_input.set_value_no_signal(site.height)
+	if site.mask.is_empty() or site.mask.size()>24: return
+	var columns: int=str(site.mask[0]).length()
+	if columns<1 or columns>24: return
+	dimension_summary.text="Plan: %d × %d tiles" % [columns,site.mask.size()]
+	if tile_cm>0:
+		dimension_summary.text+=" · Width %s · Depth %s" % [physical_distance(columns,tile_cm),physical_distance(site.mask.size(),tile_cm)]
+	Nodes.clear_children(grid)
+	preflight_target=null
+	grid.columns=columns
+	var zone_result=Zones.parse(site)
+	var marked=Zones.tiles({"zones":zone_result.get("zones",{})})
+	var structure: Dictionary=Structure.parse(site).get("tiles",{})
+	var room_tiles: Dictionary=Rooms.parse(site).get("tiles",{})
+	var aisle_rules: Dictionary={}
+	for rule in zone_result.get("aisle_rules",[]):
+		aisle_rules[Vector2i(int(rule.tile[0]),int(rule.tile[1]))]=rule
+	for y in mini(site.mask.size(),24):
+		var row: String=str(site.mask[y])
+		for x in columns:
+			var at=[x,y]
+			var tile=Button.new()
+			tile.custom_minimum_size=Vector2(22,22)
+			var cell=Vector2i(x,y)
+			var zone: String=marked.get(cell,"")
+			var symbol: String=Zones.SYMBOLS.get(zone,"·")
+			tile.text="R" if at==site.receiving else ("D" if at==site.dispatch else (symbol if x<row.length() and row[x]=="." else "×"))
+			tile.tooltip_text="Tile %d, %d · %s" % [x,y,Zones.LABELS.get(zone,"Unmarked")]
+			if zone=="aisle":
+				var rule=aisle_rules.get(cell,{"direction":"both","width":1})
+				tile.tooltip_text+=" · %s · %d lane(s)" % [rule.direction,rule.width]
+			tile.pressed.connect(func(): edit_tile(cell))
+			if underlay!=null: tile.modulate.a=0.65
+			if structure.has(cell):
+				var kind: String=structure[cell]
+				if at!=site.receiving and at!=site.dispatch: tile.text=Structure.SYMBOLS[kind]
+				tile.tooltip_text+=" · "+Structure.LABELS[kind]
+			if room_tiles.has(cell):
+				var room: Dictionary=room_tiles[cell]
+				tile.tooltip_text+=" · %s · %d crew" % [room.name,room.capacity]
+				if room.access=="lead": tile.tooltip_text+=" · Lead only"
+				tile.add_theme_color_override("font_color",Color("a2e2cb"))
+			grid.add_child(tile)
+	if preflight_tile!=Vector2i(-1,-1): highlight_preflight_tile(preflight_tile)
+	grid.queue_redraw()
+
+func measure_tile(site: Dictionary, cell: Vector2i) -> void:
+	if measure_start.x<0:
+		measure_start=cell
+		feedback.text="Select a second tile to measure from (%d, %d)." % [cell.x,cell.y]
+		return
+	var offset=cell-measure_start
+	var distance=Vector2(offset).length()
+	var tile_cm: int=int(site.tile_cm) if Scenario.bounded(site.get("tile_cm"),25,500) else 0
+	feedback.text="Centre to centre: %.2f tiles (%d across, %d deep)." % [distance,absi(offset.x),absi(offset.y)]
+	if tile_cm>0: feedback.text+=" "+physical_distance(distance,tile_cm)
+	measure_start=Vector2i(-1,-1)
+
+func physical_distance(tiles: float, tile_cm: int) -> String:
+	var metres=tiles*tile_cm/100.0
+	return "%.2f m (%.2f ft)" % [metres,metres/0.3048]
+
+
+
+
+
+
+
+

@@ -1,0 +1,366 @@
+extends RefCounted
+## Build 17A: in-process and final inspection gates (MF-015, HF-27; ACC-275, ACC-276). Model only, in
+## the optional state.quality_gates section; absent means no cost and old saves behave as before.
+##
+## A gate sits in front of a stage. Every `every`-th order to reach that stage is sampled and waits
+## (job.gate_due) until a qualified tester records a result with a gauge in calibration. A failed test
+## opens a nonconformance (NCR) that follows the order's material genealogy to every order and every
+## unissued unit made from the same lots. Containment either keeps only the failed order or holds the
+## linked lots (stock and orders stop together through the existing lot hold). Each affected order gets
+## an authorised disposition (rework, scrap or use as is) that records cost and capacity and keeps the
+## lot allocations. The NCR also records the correction and a prevention step that is verified on a
+## later shift against the tests at that gate since the change.
+
+const Receipt=preload("res://game/sim/receiving.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
+const Delegation=preload("res://game/sim/delegation.gd")
+const KEY="quality_gates"
+const MAX_GATES=6
+const MAX_GAUGES=6
+const MAX_TESTS=200
+const MAX_NCRS=32
+const CALIBRATION_COST=80
+const DISPOSITIONS=["rework","scrap","use_as_is"]
+const SCOPES=["order","lots"]
+const INSPECTION=2
+
+static func whole(value, low: int, high: int) -> bool:
+	return Receipt.whole(value,low,high)
+
+static func configure(model, spec) -> String:
+	if not spec is Dictionary: return "Quality gates need gates and gauges."
+	var gauges=spec.get("gauges",[])
+	var gates=spec.get("gates",[])
+	if not gauges is Array or gauges.is_empty() or gauges.size()>MAX_GAUGES: return "Give 1 to %d gauges." % MAX_GAUGES
+	if not gates is Array or gates.is_empty() or gates.size()>MAX_GATES: return "Give 1 to %d gates." % MAX_GATES
+	var book: Dictionary={"gates":[],"gauges":[],"counts":{},"tests":[],"ncrs":[],"next_test":1,"next_ncr":1}
+	var names: Array=[]
+	for gauge_row in gauges:
+		if not gauge_row is Dictionary or not Safety.note_ok(gauge_row.get("name")) or gauge_row.name.length()>40 or gauge_row.name in names: return "Each gauge needs a distinct name."
+		if not whole(gauge_row.get("interval"),1,100000) or not whole(gauge_row.get("calibrated_at",0),0,int(model.s.minute)): return "Each gauge needs a calibration interval in minutes."
+		names.append(gauge_row.name)
+		book.gauges.append({"name":gauge_row.name.strip_edges(),"interval":int(gauge_row.interval),"calibrated_at":int(gauge_row.get("calibrated_at",0))})
+	var ids: Array=[]
+	for gate_row in gates:
+		if not gate_row is Dictionary or not Safety.note_ok(gate_row.get("id")) or gate_row.id.length()>12 or gate_row.id in ids: return "Each gate needs a short distinct id."
+		if not Safety.note_ok(gate_row.get("name")) or gate_row.name.length()>60: return "Each gate needs a name."
+		if not whole(gate_row.get("stage"),1,model.TYPES.size()-1): return "A gate sits before a stage from 1 to %d." % (model.TYPES.size()-1)
+		if not whole(gate_row.get("every"),1,50) or gate_row.get("gauge") not in names: return "Each gate samples every 1 to 50 orders with a named gauge."
+		ids.append(gate_row.id)
+		book.gates.append({"id":gate_row.id,"name":gate_row.name.strip_edges(),"stage":int(gate_row.stage),"every":int(gate_row.every),"gauge":gate_row.gauge})
+		book.counts[gate_row.id]=0
+	model.s[KEY]=book
+	return ""
+
+static func gate(model, id: String) -> Dictionary:
+	for entry in model.s.get(KEY,{}).get("gates",[]):
+		if entry.id==id: return entry
+	return {}
+
+static func gauge(model, name: String) -> Dictionary:
+	for entry in model.s.get(KEY,{}).get("gauges",[]):
+		if entry.name==name: return entry
+	return {}
+
+static func in_calibration(model, entry: Dictionary) -> bool:
+	return int(model.s.minute)<=int(entry.calibrated_at)+int(entry.interval)
+
+static func calibration_lines(model) -> Array:
+	return model.s.get(KEY,{}).get("gauges",[]).map(func(entry): return "%s · %s · due at %dm" % [entry.name,
+		"in calibration" if in_calibration(model,entry) else "OUT OF CALIBRATION",int(entry.calibrated_at)+int(entry.interval)])
+
+## Hook from finish_station_batch: an order arriving in front of a gated stage may be sampled.
+static func on_arrival(model, job: Dictionary) -> void:
+	if job.status!="Waiting" or job.has("gate_due"): return
+	var book: Dictionary=model.s[KEY]
+	for entry in book.gates:
+		if int(entry.stage)!=int(job.stage): continue
+		var count: int=int(book.counts[entry.id])
+		book.counts[entry.id]=count+1
+		if count%int(entry.every)!=0: continue
+		job.gate_due=entry.id
+		model.trace_order(job,"Sampled at %s. Waits for a test before %s." % [entry.name,model.TYPES[int(entry.stage)]])
+		return
+
+static func can_test(model, worker: int) -> bool:
+	if not Safety.present(model,worker): return false
+	var person: Dictionary=model.s.workers[worker]
+	return person.get("role","")=="quality" or INSPECTION in person.skills
+
+static func has_authority(model, worker: int, concession: bool=false) -> bool:
+	if not Safety.present(model,worker): return false
+	for role in (["gm"] if concession else ["quality","gm"]):
+		var who: Dictionary=Delegation.acting(model,role)
+		if not who.is_empty() and int(who.index)==worker: return true
+	if int(model.s.get("business",{}).get("lead",-1))==worker: return true
+	return not concession and model.s.workers[worker].get("role","")=="quality"
+
+static func calibrate(model, name: String, by: int) -> String:
+	var entry: Dictionary=gauge(model,name)
+	if entry.is_empty(): return "Choose a listed gauge."
+	if not can_test(model,by): return "A present quality or inspection worker calibrates gauges."
+	if float(model.s.cash)<CALIBRATION_COST: return "Calibration needs %s." % model.dollars(CALIBRATION_COST)
+	model.spend(CALIBRATION_COST,"upkeep")
+	entry.calibrated_at=int(model.s.minute)
+	var text: String="%s calibrated by %s. Next due at %dm." % [name,model.s.workers[by].name,int(entry.calibrated_at)+int(entry.interval)]
+	model.log_event(text)
+	return text
+
+## Orders that share any lot (or a lot split from it) with the failed order.
+static func genealogy(model, job: Dictionary) -> Dictionary:
+	var lots: Array=[]
+	for allocation in job.get("material_lots",[]):
+		var lot: Dictionary=model.s.supply.lots[int(allocation.id)]
+		var root: int=int(lot.id)
+		while model.s.supply.lots[root].has("split_from"): root=int(model.s.supply.lots[root].split_from)
+		if root not in lots: lots.append(root)
+	var orders: Array=[int(job.id)]
+	var stock: int=0
+	for lot_id in lots:
+		for order in model.orders_for_material_lot(lot_id):
+			if order not in orders: orders.append(order)
+		for lot in model.s.supply.lots:
+			if model.lot_descends_from(int(lot.id),lot_id): stock+=int(lot.remaining)
+	orders.sort()
+	return {"lots":lots,"orders":orders,"stock_units":stock}
+
+static func record_test(model, order: int, by: int, passed: bool, evidence: String) -> String:
+	if order<0 or order>=model.s.jobs.size() or not model.s.jobs[order].has("gate_due"): return "Choose an order waiting at a gate."
+	var job: Dictionary=model.s.jobs[order]
+	var book: Dictionary=model.s[KEY]
+	if job.has("ncr"): return "This order already has an open nonconformance."
+	var entry: Dictionary=gate(model,job.gate_due)
+	var meter: Dictionary=gauge(model,entry.gauge)
+	if not in_calibration(model,meter): return "%s is out of calibration. Calibrate it before testing; results from it are not valid." % meter.name
+	if not can_test(model,by): return "A present quality or inspection worker records gate tests."
+	if not Safety.note_ok(evidence): return "Record what was measured in 1–160 characters."
+	if book.tests.size()>=MAX_TESTS: book.tests.pop_front()
+	var test: Dictionary={"id":int(book.next_test),"order":order,"gate":entry.id,"gauge":meter.name,"minute":int(model.s.minute),"by":by,"passed":passed,"evidence":evidence.strip_edges()}
+	book.next_test=int(book.next_test)+1
+	book.tests.append(test)
+	var text: String="%s %s at %s with %s: %s" % [model.s.workers[by].name,"passed" if passed else "FAILED",entry.name,meter.name,test.evidence]
+	model.trace_order(job,text)
+	model.log_event("Order %02d %s" % [order+1,text])
+	if passed:
+		job.erase("gate_due")
+		return text
+	if not job.has("material_lots") or job.material_lots.is_empty(): return text+" No material genealogy is recorded; hold the order and investigate."
+	if book.ncrs.size()>=MAX_NCRS: return text+" The nonconformance log is full."
+	var trace: Dictionary=genealogy(model,job)
+	var ncr: Dictionary={"id":int(book.next_ncr),"test":int(test.id),"order":order,"gate":entry.id,"opened":int(model.s.minute),
+		"lots":trace.lots,"orders":trace.orders,"stock_units":trace.stock_units,"dispositions":[]}
+	book.next_ncr=int(book.next_ncr)+1
+	book.ncrs.append(ncr)
+	job.ncr=int(ncr.id)
+	var linked: String="NCR %d: lots %s reach %d orders and %d unissued units." % [ncr.id,", ".join(trace.lots.map(func(lot): return str(int(lot)+1))),trace.orders.size(),trace.stock_units]
+	model.trace_order(job,linked)
+	model.log_event(linked)
+	return text+" "+linked
+
+static func find_ncr(model, id: int) -> Dictionary:
+	for ncr in model.s.get(KEY,{}).get("ncrs",[]):
+		if int(ncr.id)==id: return ncr
+	return {}
+
+## Containment choice: keep only the failed order, or hold the linked lots (stock and orders).
+static func contain(model, id: int, scope: String, by: int) -> String:
+	var ncr: Dictionary=find_ncr(model,id)
+	if ncr.is_empty(): return "Choose a recorded nonconformance."
+	if ncr.has("containment"): return "Containment is already recorded."
+	if scope not in SCOPES: return "Contain the order only or the linked lots."
+	if not has_authority(model,by): return "Containment needs the quality lead, general manager, business lead or a quality worker."
+	var held: Array=[]
+	if scope=="lots":
+		for lot in ncr.lots:
+			if not model.s.supply.lots[int(lot)].get("held",false):
+				model.set_material_lot_hold(int(lot),true)
+				held.append(int(lot))
+	ncr.containment={"scope":scope,"by":by,"minute":int(model.s.minute),"held":held}
+	var text: String="NCR %d contained by %s: %s." % [id,model.s.workers[by].name,
+		"the failed order only" if scope=="order" else "%d lots held across %d orders and %d unissued units" % [ncr.lots.size(),ncr.orders.size(),ncr.stock_units]]
+	model.log_event(text)
+	return text
+
+static func completed_minutes(model, job: Dictionary) -> int:
+	var total: int=0
+	if job.has("route"):
+		for step in range(mini(int(job.get("route_index",0)),job.route.size())): total+=model.DURATIONS[int(job.route[step])]
+	else:
+		for kind in range(mini(int(job.stage),model.TYPES.size())): total+=model.DURATIONS[kind]
+	return total
+
+## An authorised disposition for one affected order. Genealogy is kept on the NCR record.
+static func dispose(model, id: int, order: int, kind: String, by: int, note: String) -> String:
+	var ncr: Dictionary=find_ncr(model,id)
+	if ncr.is_empty() or not ncr.has("containment"): return "Record containment before a disposition."
+	if order not in ncr.orders: return "Choose an order linked to this nonconformance."
+	if ncr.dispositions.any(func(entry): return int(entry.order)==order): return "This order already has a disposition."
+	if kind not in DISPOSITIONS: return "Choose rework, scrap or use as is."
+	if not has_authority(model,by,kind=="use_as_is"): return "Use as is needs the general manager or business lead." if kind=="use_as_is" else "Dispositions need quality authority."
+	if not Safety.note_ok(note): return "Record the reason in 1–160 characters."
+	var job: Dictionary=model.s.jobs[order]
+	var allocations: Array=job.get("material_lots",[]).duplicate(true)
+	var cost: int=0
+	var capacity: int=0
+	match kind:
+		"rework":
+			if job.status not in ["Waiting","Ready to dispatch","Blocked output"] or job.stage<=1 and not job.has("gate_due"): return "Rework an order at a production stopping point."
+			capacity=model.DURATIONS[1]
+			cost=roundi(capacity*model.wage_per_minute())
+			job.erase("gate_due")
+			model.start_rework(job)
+			job.reworked=true
+		"scrap":
+			if ncr.containment.scope!="lots": return "Hold the linked lots before scrapping a batch."
+			capacity=completed_minutes(model,job)
+			for allocation in allocations: cost+=int(allocation.units)*model.MATERIAL_PRICES[int(model.s.supply.lots[int(allocation.id)].kind)]
+			job.erase("gate_due")
+			var result: String=model.remake_held_batch(order)
+			if not result.begins_with("Held batch scrapped"):
+				if int(ncr.order)==order: job.gate_due=ncr.gate
+				return result
+		"use_as_is":
+			job.erase("gate_due")
+	job.erase("ncr")
+	ncr.dispositions.append({"order":order,"kind":kind,"by":by,"minute":int(model.s.minute),"cost":cost,"capacity_minutes":capacity,
+		"note":note.strip_edges(),"allocations":allocations})
+	var text: String="NCR %d: order %02d %s by %s · cost %s · %dm capacity · %s" % [id,order+1,kind.replace("_"," "),model.s.workers[by].name,model.dollars(cost),capacity,note.strip_edges()]
+	model.trace_order(job,text)
+	model.log_event(text)
+	return text
+
+## Lift the lot hold once every linked order has a disposition and the correction is recorded.
+static func release_lots(model, id: int, by: int) -> String:
+	var ncr: Dictionary=find_ncr(model,id)
+	if ncr.is_empty() or not ncr.has("correction"): return "Record the correction before releasing the lots."
+	if not ncr.orders.all(func(order): return ncr.dispositions.any(func(entry): return int(entry.order)==int(order))): return "Every linked order needs a disposition first."
+	if not has_authority(model,by): return "Releasing lots needs quality authority."
+	var released: Array=[]
+	for lot in ncr.containment.get("held",[]):
+		if model.s.supply.lots[int(lot)].get("held",false) and model.set_material_lot_hold(int(lot),false).contains("released"): released.append(int(lot))
+	ncr.released={"by":by,"minute":int(model.s.minute),"lots":released}
+	model.log_event("NCR %d: %d lots released by %s." % [id,released.size(),model.s.workers[by].name])
+	return "Released %d lots." % released.size()
+
+static func correct(model, id: int, text: String) -> String:
+	var ncr: Dictionary=find_ncr(model,id)
+	if ncr.is_empty() or not ncr.has("containment"): return "Record containment before the correction."
+	if ncr.has("correction"): return "The correction is already recorded."
+	if not Safety.note_ok(text): return "Describe the correction in 1–160 characters."
+	ncr.correction={"text":text.strip_edges(),"minute":int(model.s.minute)}
+	model.log_event("NCR %d correction: %s" % [id,ncr.correction.text])
+	return "Correction recorded."
+
+static func prevent(model, id: int, text: String) -> String:
+	var ncr: Dictionary=find_ncr(model,id)
+	if ncr.is_empty() or not ncr.has("correction"): return "Record the correction before prevention."
+	if ncr.has("prevention"): return "Prevention is already recorded."
+	if not Safety.note_ok(text): return "Describe the prevention in 1–160 characters."
+	var next_shift: int=maxi(int(model.s.minute)+1,model.shift_start()+model.SHIFT_LENGTH)
+	ncr.prevention={"text":text.strip_edges(),"minute":int(model.s.minute),"review_from":next_shift}
+	model.log_event("NCR %d prevention: %s. Check from %dm that it holds." % [id,ncr.prevention.text,next_shift])
+	return "Prevention recorded. Verify it from minute %d." % next_shift
+
+## HF-27: on a later shift, the gate's own tests since the change decide whether prevention held.
+static func verify_prevention(model, id: int, by: int) -> String:
+	var ncr: Dictionary=find_ncr(model,id)
+	if ncr.is_empty() or not ncr.has("prevention"): return "Record prevention before verifying it."
+	if ncr.has("verification") and ncr.verification.held: return "Prevention is already verified."
+	if int(model.s.minute)<int(ncr.prevention.review_from): return "Verify on a later shift, from minute %d." % int(ncr.prevention.review_from)
+	if not has_authority(model,by): return "Verification needs quality authority."
+	var since: Array=model.s[KEY].tests.filter(func(test): return test.gate==ncr.gate and int(test.minute)>=int(ncr.prevention.minute) and int(test.id)!=int(ncr.test))
+	if since.is_empty(): return "No tests at this gate since the change. Run more orders through the gate first."
+	var failed: int=since.filter(func(test): return not test.passed).size()
+	ncr.verification={"by":by,"minute":int(model.s.minute),"tests":since.size(),"failures":failed,"held":failed==0}
+	var text: String="NCR %d prevention %s: %d tests at the gate since the change, %d failed." % [id,"held" if failed==0 else "did not hold",since.size(),failed]
+	model.log_event(text)
+	return text
+
+## Effect of a stopped output on promises: each linked order, its due time and whether it is at risk.
+static func promise_effect(model, id: int) -> Array:
+	var ncr: Dictionary=find_ncr(model,id)
+	var rows: Array=[]
+	for order in ncr.get("orders",[]):
+		var job: Dictionary=model.s.jobs[int(order)]
+		var remaining: int=0
+		for kind in range(int(job.stage),mini(model.CORE_STAGES,model.TYPES.size())): remaining+=model.DURATIONS[kind]
+		var stopped: bool=job.has("gate_due") or not model.held_material_lots(job).is_empty()
+		rows.append({"order":int(order),"due":int(job.due),"status":job.status,"stopped":stopped,
+			"late":job.status!="Delivered" and int(model.s.minute)+remaining>int(job.due),
+			"text":"Order %02d · due %dm · %s%s" % [int(order)+1,int(job.due),"STOPPED" if stopped else job.status,
+				" · at risk of missing its promise" if job.status!="Delivered" and int(model.s.minute)+remaining>int(job.due) else ""]})
+	return rows
+
+static func valid_state(state: Dictionary) -> bool:
+	var book=state.get(KEY,null)
+	for job in state.jobs:
+		if job.has("gate_due") and (book==null or not job.gate_due is String or not book.gates.any(func(entry): return entry.id==job.gate_due)): return false
+		if job.has("ncr") and (book==null or not whole(job.ncr,1,100000) or not job.has("gate_due")): return false
+	if book==null: return true
+	if not book is Dictionary or book.size()!=7: return false
+	for key in ["gates","gauges","tests","ncrs"]:
+		if not book.get(key) is Array: return false
+	if not book.get("counts") is Dictionary or not whole(book.get("next_test"),1,1000000) or not whole(book.get("next_ncr"),1,100000): return false
+	if book.gates.is_empty() or book.gates.size()>MAX_GATES or book.gauges.is_empty() or book.gauges.size()>MAX_GAUGES: return false
+	if book.tests.size()>MAX_TESTS or book.ncrs.size()>MAX_NCRS: return false
+	var minute: int=int(state.minute)
+	var workers: int=state.workers.size()
+	var gauges: Array=[]
+	for entry in book.gauges:
+		if not entry is Dictionary or entry.size()!=3 or not Safety.note_ok(entry.get("name")) or entry.name in gauges: return false
+		if not whole(entry.get("interval"),1,100000) or not whole(entry.get("calibrated_at"),0,minute): return false
+		gauges.append(entry.name)
+	var gates: Array=[]
+	for entry in book.gates:
+		if not entry is Dictionary or entry.size()!=5 or not Safety.note_ok(entry.get("id")) or entry.id in gates or not Safety.note_ok(entry.get("name")): return false
+		if not whole(entry.get("stage"),1,7) or not whole(entry.get("every"),1,50) or entry.get("gauge") not in gauges: return false
+		if not whole(book.counts.get(entry.id),0,2147483647): return false
+		gates.append(entry.id)
+	if book.counts.size()!=gates.size(): return false
+	var tests: Dictionary={}
+	for test in book.tests:
+		if not test is Dictionary or test.size()!=8 or not whole(test.get("id"),1,int(book.next_test)-1) or tests.has(test.id): return false
+		if not whole(test.get("order"),0,state.jobs.size()-1) or test.get("gate") not in gates or test.get("gauge") not in gauges: return false
+		if not whole(test.get("minute"),0,minute) or not whole(test.get("by"),0,workers-1) or not test.get("passed") is bool or not Safety.note_ok(test.get("evidence")): return false
+		tests[test.id]=test
+	var ids: Dictionary={}
+	for ncr in book.ncrs:
+		if not ncr is Dictionary or not whole(ncr.get("id"),1,int(book.next_ncr)-1) or ids.has(ncr.id): return false
+		ids[ncr.id]=true
+		if not whole(ncr.get("test"),1,int(book.next_test)-1) or not whole(ncr.get("order"),0,state.jobs.size()-1) or ncr.get("gate") not in gates: return false
+		if not whole(ncr.get("opened"),0,minute) or not whole(ncr.get("stock_units"),0,2147483647): return false
+		var lots=ncr.get("lots")
+		var orders=ncr.get("orders")
+		var lot_count: int=state.get("supply",{}).get("lots",[]).size()
+		if not lots is Array or lots.is_empty() or lots.size()>64 or not lots.all(func(lot): return whole(lot,0,lot_count-1)): return false
+		if not orders is Array or orders.is_empty() or orders.size()>64 or not orders.all(func(order): return whole(order,0,state.jobs.size()-1)) or int(ncr.order) not in orders: return false
+		if ncr.has("containment"):
+			var c=ncr.containment
+			if not c is Dictionary or c.size()!=4 or c.get("scope") not in SCOPES or not whole(c.get("by"),0,workers-1) or not whole(c.get("minute"),int(ncr.opened),minute): return false
+			if not c.get("held") is Array or not c.held.all(func(lot): return lot in lots): return false
+		var dispositions=ncr.get("dispositions")
+		if not dispositions is Array or dispositions.size()>orders.size() or (not dispositions.is_empty() and not ncr.has("containment")): return false
+		var disposed: Array=[]
+		for entry in dispositions:
+			if not entry is Dictionary or entry.size()!=8 or entry.get("kind") not in DISPOSITIONS or not whole(entry.get("order"),0,state.jobs.size()-1): return false
+			if int(entry.order) not in orders or int(entry.order) in disposed or not whole(entry.get("by"),0,workers-1) or not whole(entry.get("minute"),0,minute): return false
+			if not whole(entry.get("cost"),0,10000000) or not whole(entry.get("capacity_minutes"),0,100000) or not Safety.note_ok(entry.get("note")) or not entry.get("allocations") is Array: return false
+			disposed.append(int(entry.order))
+		for pair in [["correction","containment"],["prevention","correction"],["verification","prevention"],["released","correction"]]:
+			if ncr.has(pair[0]) and not ncr.has(pair[1]): return false
+		var size: int=9+int(ncr.has("containment"))+int(ncr.has("correction"))+int(ncr.has("prevention"))+int(ncr.has("verification"))+int(ncr.has("released"))
+		if ncr.size()!=size: return false
+		if ncr.has("correction") and (not ncr.correction is Dictionary or ncr.correction.size()!=2 or not Safety.note_ok(ncr.correction.get("text")) or not whole(ncr.correction.get("minute"),0,minute)): return false
+		if ncr.has("prevention"):
+			var p=ncr.prevention
+			if not p is Dictionary or p.size()!=3 or not Safety.note_ok(p.get("text")) or not whole(p.get("minute"),0,minute) or not whole(p.get("review_from"),int(p.minute)+1,2147483647): return false
+		if ncr.has("verification"):
+			var v=ncr.verification
+			if not v is Dictionary or v.size()!=5 or not whole(v.get("by"),0,workers-1) or not whole(v.get("minute"),int(ncr.prevention.review_from),minute): return false
+			if not whole(v.get("tests"),1,MAX_TESTS) or not whole(v.get("failures"),0,int(v.tests)) or v.get("held")!=(int(v.failures)==0): return false
+		if ncr.has("released"):
+			var r=ncr.released
+			if not r is Dictionary or r.size()!=3 or not whole(r.get("by"),0,workers-1) or not whole(r.get("minute"),0,minute) or not r.get("lots") is Array: return false
+	for job in state.jobs:
+		if job.has("ncr") and not ids.has(job.ncr): return false
+	return true
