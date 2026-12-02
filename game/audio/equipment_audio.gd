@@ -5,6 +5,7 @@ extends Node
 ## Integrator hooks: on_station_cycle(station), on_vehicle(event), on_site(event).
 
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
 const BUS="Effects"
 const DIR="res://Audio/SFX/"
 const MAX_VOICES=6
@@ -60,8 +61,7 @@ static func cue_for_station(station: Dictionary) -> String:
 
 ## Catalogue ids: machines (m..) use their stage; handling by kind; storage racks; packing by id.
 static func cue_for_catalogue_id(id: String) -> String:
-	var Catalogue=load("res://game/sim/workplace_catalogue.gd")
-	var data: Dictionary=Catalogue.data()
+	var data: Dictionary=WorkplaceCatalogue.data()
 	for machine in data.get("machines",[]):
 		if machine.get("id")==id: return cue_for_stage(int(machine.stage))
 	if id==HAND_CART: return ""

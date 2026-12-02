@@ -54,15 +54,6 @@ static func disclose(live: Dictionary, plan: Dictionary) -> Dictionary:
 	return {"cost":cost,"downtime_minutes":station_minutes,"training_minutes":training_minutes,
 		"affected_stations":affected,"changes":changes}
 
-static func confirmation_text(name: String, disclosure: Dictionary) -> String:
-	var lines: PackedStringArray=["Adopt %s?" % name,
-		"Cost: $%d" % int(disclosure.cost),
-		"Machine downtime: %dm across %d station(s)" % [int(disclosure.downtime_minutes),disclosure.affected_stations.size()],
-		"Staff time in training: %dm" % int(disclosure.training_minutes)]
-	for change in disclosure.changes: lines.append("· "+change)
-	lines.append("The trial outcome and baseline are kept for a later review.")
-	return "\n".join(lines)
-
 ## Adoption record to store on the live state (extends the plan_adoption record save_validation
 ## already checks: name, minute, review_at, expected_on_time, expected_cash) with the disclosure.
 static func record(name: String, minute: int, review_after: int, metrics: Dictionary, baseline: Dictionary, disclosure: Dictionary) -> Dictionary:
@@ -70,14 +61,6 @@ static func record(name: String, minute: int, review_after: int, metrics: Dictio
 		"expected_on_time":int(metrics.get("on_time",0)),"expected_cash":int(metrics.get("cash",0)),
 		"baseline_on_time":int(baseline.get("on_time",0)),"baseline_cash":int(baseline.get("cash",0)),
 		"disclosed_cost":int(disclosure.cost),"disclosed_downtime":int(disclosure.downtime_minutes)}
-
-## Later review of an adopted plan against its baseline and expectation.
-static func review(entry: Dictionary, observed_on_time: int, observed_cash: int) -> Dictionary:
-	var held: bool=observed_on_time>=int(entry.get("baseline_on_time",entry.get("expected_on_time",0)))
-	return {"held":held,"on_time_vs_expected":observed_on_time-int(entry.expected_on_time),
-		"cash_vs_expected":observed_cash-int(entry.expected_cash),
-		"on_time_vs_baseline":observed_on_time-int(entry.get("baseline_on_time",observed_on_time)),
-		"cash_vs_baseline":observed_cash-int(entry.get("baseline_cash",observed_cash))}
 
 static func valid_extension(entry: Dictionary) -> bool:
 	for key in ["baseline_on_time","baseline_cash","disclosed_cost","disclosed_downtime"]:

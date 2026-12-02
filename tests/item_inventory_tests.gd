@@ -1,12 +1,9 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Inventory=preload("res://game/sim/item_inventory.gd")
 const Validation=preload("res://game/sim/save_validation.gd")
 const InventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const PATH="res://Training/revisioned-parts.json"
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()

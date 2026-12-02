@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-020: crew floor-marker accessibility and Crew Clipboard keyboard journeys.
 ## Fatigue bands carry a word and a shape as well as colour; markers stack so NOTICE is never hidden;
 ## marker text follows the large-floor-text setting; the crew avatars (a focusable list) give screen
@@ -9,22 +9,8 @@ const Model=preload("res://game/sim/simulation.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const L=preload("res://game/ui/localization.gd")
 
-var failures: Array[String]=[]
-
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, message: String) -> void:
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
-
-
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
-
 
 func key(code: Key, shift: bool=false) -> void:
 	for down in [true,false]:
@@ -36,12 +22,10 @@ func key(code: Key, shift: bool=false) -> void:
 		root.push_input(event)
 		await settle(1)
 
-
 func worker_index(model, name: String) -> int:
 	for index in model.s.workers.size():
 		if model.s.workers[index].name==name: return index
 	return -1
-
 
 func run() -> void:
 	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
@@ -68,16 +52,13 @@ func run() -> void:
 		print("FAIL: %d crew accessibility checks failed." % failures.size())
 		quit(1)
 
-
 func fresh_record(worker: Dictionary) -> void:
 	worker.wellbeing.fatigue=0
 	worker.wellbeing.erase("notice")
 	worker.erase("break_until")
 
-
 func ids(markers: Array) -> Array:
 	return markers.map(func(marker): return marker.id)
-
 
 func marker_checks(game) -> void:
 	var model=game.model
@@ -107,7 +88,6 @@ func marker_checks(game) -> void:
 	check(stacked.size()==3 and stacked[0]=="NOTICE" and stacked[1]=="TIME OFF","NOTICE survives a time-off window: %s" % str(stacked))
 	sam.erase("personal_leave")
 	check(game.crew_marker_text(sam).contains("NOTICE") and game.crew_marker_text(sam).contains("TIRED 70%"),"marker text lists every line: "+game.crew_marker_text(sam))
-
 
 func drawing_checks(game) -> void:
 	var model=game.model
@@ -140,7 +120,6 @@ func drawing_checks(game) -> void:
 	game.shell.settings.set_value("accessibility","floor_text",false)
 	game.apply_floor_text(0)
 	await settle()
-
 
 func screen_reader_checks(game) -> void:
 	var model=game.model
@@ -176,16 +155,13 @@ func screen_reader_checks(game) -> void:
 		check(game.hud.worker_notice_box.visible and not game.hud.worker_notice.text.is_empty(),"the worker card states the notice in words")
 		game.select_worker(-1)
 
-
 func links(game) -> Array:
 	return game.report_links.get_children().filter(func(child): return child is Button and not child.is_queued_for_deletion() and child.is_visible_in_tree())
-
 
 func link(game, prefix: String) -> Button:
 	for child in links(game):
 		if child.text.begins_with(prefix): return child
 	return null
-
 
 ## Presses Tab (or Shift+Tab) until `target` has focus; returns the presses, or -1 if it never did.
 func tab_to(game, target: Control, backwards: bool=false) -> int:
@@ -195,7 +171,6 @@ func tab_to(game, target: Control, backwards: bool=false) -> int:
 		check(focused!=null and game.report_panel.is_ancestor_of(focused),"Tab keeps focus inside the Crew Clipboard")
 		await key(KEY_TAB,backwards)
 	return -1
-
 
 func clipboard_keyboard_checks(game) -> void:
 	var model=game.model

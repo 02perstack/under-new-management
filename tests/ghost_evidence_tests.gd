@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 15B Ghost evidence proofs. The real game (main.tscn) loads an authored workplace case, forks a Ghost
 ## baseline and changes the plan; the GHOST EVIDENCE clipboard (ghost_evidence_ui.gd, game menu) then shows
 ## the evidence behind the comparison.
@@ -23,18 +23,7 @@ const Report=preload("res://game/sim/experiment_report.gd")
 const L=preload("res://game/ui/localization.gd")
 const ShiftEvents=preload("res://game/sim/shift_events.gd")
 
-var failures: Array[String]=[]
 var proved: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, message: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame

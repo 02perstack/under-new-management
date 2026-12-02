@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 17A quality gates (MF-015, HF-27): ACC-275 sampling, calibration, a failed test followed
 ## through material genealogy to stock and orders, containment, authorised dispositions with cost and
 ## capacity; ACC-276 correction, prevention verified on a later shift and the effect on promises.
@@ -7,18 +7,6 @@ const Model=preload("res://game/sim/simulation.gd")
 const Gates=preload("res://game/sim/quality_gates.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
-
-var failures: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func round_trip(model) -> bool:
 	var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))

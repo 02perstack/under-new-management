@@ -1,10 +1,7 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const Compare=preload("res://game/ui/ghost_plan_compare.gd")
 const GhostVariants=preload("res://game/sim/ghost_variants.gd")
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -139,7 +136,4 @@ func export_record(game, label: String, filename: String) -> Dictionary:
 	dialogs[0].file_selected.emit(path)
 	await process_frame
 	return GhostVariants.normalize(JSON.parse_string(FileAccess.get_file_as_string(path)))
-
-
-
 

@@ -247,8 +247,6 @@ static func authored_replay(plan, baseline) -> Array[Dictionary]:
 		rows.append({"minute":int(event.minute),"kind":str(event.kind),"plan":found.call(plan),"ghost":found.call(baseline)})
 	return rows
 
-## Event kinds the results timeline filters by (PX-063).
-const TIMELINE_KINDS=["delivery","outage","handoff","shortage","other"]
 
 static func event_kind(text: String) -> String:
 	var lower: String=text.to_lower()

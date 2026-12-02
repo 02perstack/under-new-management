@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 17A maintenance and continuity: ACC-277 (MF-016) work orders, technician and spare
 ## availability, repair, restart checks and planned service compared with waiting for the breakdown on
 ## the same orders; ACC-278 (MF-040) systems, utilities, transport and supplier disruptions with manual
@@ -10,18 +10,6 @@ const Maintenance=preload("res://game/sim/maintenance.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
-
-var failures: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func round_trip(model) -> bool:
 	var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))

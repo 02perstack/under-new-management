@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-041: logic assertions the build 8 re-review found missing. Exact scenario error text, Mk 2/Mk 3
 ## charge and commissioning (scaled to catalogue prices), departed workers and development goals,
 ## notice thresholds on both sides for every difficulty, customer renegotiation and the -15% floor.
@@ -9,16 +9,6 @@ const Crew=preload("res://game/sim/people.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Save=preload("res://game/sim/save_validation.gd")
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	scenario_station_error_names_the_station_and_kind_range()

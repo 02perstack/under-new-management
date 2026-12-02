@@ -1,9 +1,6 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const Compare=preload("res://game/ui/ghost_plan_compare.gd")
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()

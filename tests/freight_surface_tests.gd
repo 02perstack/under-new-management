@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 15B outbound desk proofs. The real game (main.tscn) loads a workplace scenario whose production,
 ## packaging and outbound blocks author items, packaging profiles, packing stations, supplies, carriers,
 ## customers and orders; the OUTBOUND DESK clipboard (freight_surface.gd, opened from the game menu and the
@@ -25,18 +25,7 @@ const Packaging=preload("res://game/sim/packaging.gd")
 const LoadPlan=preload("res://game/sim/load_plan.gd")
 const L=preload("res://game/ui/localization.gd")
 
-var failures: Array[String]=[]
 var proved: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, message: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame

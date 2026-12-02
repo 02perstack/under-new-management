@@ -15,11 +15,8 @@ const Packaging=preload("res://game/sim/packaging.gd")
 const LoadPlan=preload("res://game/sim/load_plan.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
-const ImprovementProject=preload("res://game/sim/improvement_project.gd")
-const ChangeControl=preload("res://game/sim/change_control.gd")
 const CrewLife=preload("res://game/sim/crew_life.gd")
 const UtilityNetwork=preload("res://game/sim/utility_network.gd")
-const RecallDrill=preload("res://game/sim/recall_drill.gd")
 const DayNight=preload("res://game/sim/day_night.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
@@ -96,11 +93,8 @@ static func check_state(state) -> bool:
 	if not LoadPlan.valid_state(state): return false
 	if not IndustryCampaign.valid(state): return false
 	if not Vehicles.valid_state(state): return false
-	if not ImprovementProject.valid_state(state): return false
-	if not ChangeControl.valid_state(state): return false
 	if not CrewLife.valid(state): return false
 	if not UtilityNetwork.valid_state(state): return false
-	if not RecallDrill.valid_state(state): return false
 	if not Model.valid_workshop_layout(state): return false
 	if not valid_core(state): return false
 	if not valid_links_and_stations(state): return false

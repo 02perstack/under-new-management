@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Material-handling fleet: catalogue units, vehicle rules, licences, lanes and walkways, dock doors and
 ## trucks, receiving/shipping integration, deterministic save/load, Ghost copies and drawing.
 
@@ -8,16 +8,6 @@ const Save=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
 const WallView=preload("res://game/ui/wall_view.gd")
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	catalogue_units()

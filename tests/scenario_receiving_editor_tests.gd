@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const ReceivingEditor=preload("res://game/planner/scenario_receiving_editor.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
@@ -6,9 +6,6 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 var editor: VBoxContainer
 var source: TextEdit
 var opener: Button
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run():
 	if not await verify():

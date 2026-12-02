@@ -1,13 +1,10 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const Model=preload("res://game/sim/simulation.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
 const START=6715 # Friday 23:55; simulation epoch is Monday 08:00.
 const END=6745
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func canonical(state: Dictionary) -> Dictionary:
 	return Variants.normalize(JSON.parse_string(JSON.stringify(state)))

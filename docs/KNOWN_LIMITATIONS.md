@@ -9,7 +9,7 @@
 - Only Windows 11 on the developer's machine has been exercised.
 - This is not a release: the v1 release procedure and most v1 requirements are still open.
 
-## Open findings from build 9 (queued for build 10)
+## Findings from build 9 (history: not re-checked since; the current position is below)
 1. Two crafted saves can raise a script error instead of being rejected. A wrong-stage catalogue name gets an unrelated error message.
 2. The floor Upgrade button and tooltip compare cash with a flat price, not the real upgrade cost.
 3. Upgrade spend is outside carrying cost and refunds. Placed site items have no carrying cost and are missing from the cash outlook.
@@ -29,8 +29,16 @@ Also: no audio for new equipment; the overhead crane is art and catalogue only.
 ## Status after build 17 and the sweep
 This section is the current position. Sections above date from build 9 and are kept for history.
 
-### Unproven (built in the sweep, not verified)
-Everything built in the final sweep is **built but not proven**: it has not passed `python -m harness verify` and has no recorded evidence. This lane added the tempting-upgrade case, transfer exercise and cover-option comparison (`Training/cases/learning-cases.json`; no suite measures them), a Field guide page and these documents. Other lanes' sweep work (model, screens) is unproven until the integrator's single verify run. A passing source run does not authorise a release.
+### Sweep work: verified source, unproven behaviour
+The integrated source passes `python -m harness verify` (all gates, 2 December 2026), so the sweep work loads and breaks no existing suite. Most sweep items still have **no suite of their own**: the tempting-upgrade case, transfer exercise and cover-option comparison (`Training/cases/learning-cases.json`), the Field guide page, and the model and screen items marked "BUILT IN SWEEP (not proven)" in `harness/requirements.json`. A passing source run does not authorise a release.
+
+### Removed in the code review (2 December 2026)
+These sweep modules had no screen, no test and no caller, so they were cut. Their requirements stay open with a note: improvement projects (HF-30, MF-042), engineering change control (MF-035), recall drills (MF-039), area rules (HF-22) and route resource trade-offs (MF-041). Unused helpers were also removed from units, day/night, supplier performance, load plan, plan adoption, vehicles and the reduced-motion vehicle rows (PX-085).
+
+### Half-wired sweep features (decision needed)
+- **Waste staging (MF-029):** a scenario can configure utility networks and waste staging, and scrap fills it, but nothing in the game can dispose of waste. Once it is full, scrapping is refused for the rest of the session. No shipped scenario configures it yet.
+- **Crew life effects (HC-04):** preferences and trust are tracked, but the switch that turns their effects on is never called, so they never apply.
+- **Day and night (HC-19, HF-18):** a scenario's daylight setting is validated and stored, but nothing reads it any more.
 
 ### Not yet done by a person (human checks)
 - Fresh player's first 90 seconds, timed (PX-002); a player explaining a Ghost comparison (PX-006).

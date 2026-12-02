@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Rooms with abilities, departments and crew look: each room effect is traced when the room exists and
 ## absent when it does not; department/appearance records default, validate, save/load and stay isolated
 ## in Ghost copies; the procedural crew figure follows the department dress code.
@@ -21,16 +21,6 @@ const ALL_ROOMS=[
 	{"name":"Aid station","kind":"r03","bounds":[10,3,2,1],"capacity":2,"access":"qualified"},
 	{"name":"Locker room","bounds":[10,4,2,1],"capacity":2,"access":"qualified"}
 ]
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	room_mapping_and_validation()

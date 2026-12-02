@@ -323,10 +323,6 @@ static func route(model, rules: Dictionary, entry: Dictionary, start: Vector2i, 
 			queue.append(next)
 	return []
 
-static func reachable(model, rules: Dictionary, entry: Dictionary, start: Vector2i, goal: Vector2i) -> bool:
-	return start==goal or not route(model,rules,entry,start,goal).is_empty()
-
-
 # --- Dock doors (integration with receiving and shipping) ----------------------------------------
 
 static func door_for(model, direction: String, claimant: String, near: Vector2i) -> int:
@@ -753,37 +749,7 @@ static func valid_trail(trail, created: int, minute: int) -> bool:
 		last=int(entry.minute)
 	return true
 
-## Where a move's load is now, by move id: {"move", "status", "at", "cell", "trail"}.
-static func load_location(model, move_id: int) -> Dictionary:
-	if not model.s.has("fleet"): return {}
-	var fleet: Dictionary=model.s.fleet
-	var move: Dictionary=move_by_id(fleet,move_id)
-	if move.is_empty(): return {}
-	var at: String
-	var cell: Vector2i
-	match move.status:
-		"Carrying":
-			var unit: Dictionary=fleet.units[int(move.unit)]
-			at="on "+str(unit.name)
-			cell=model.cell_vec(unit.cell)
-		"Done":
-			at="at "+endpoint_name(model,move.to)
-			cell=endpoint_cell(model,move.to)
-		_:
-			at="at "+endpoint_name(model,move.from)
-			cell=endpoint_cell(model,move.from)
-	return {"move":move_id,"status":move.status,"at":at,"cell":[cell.x,cell.y],"reserved":move.get("note","")=="reserved","trail":move.get("trail",[]).duplicate(true)}
-
 # --- Queries for UI ------------------------------------------------------------------------------
-
-static func summary(model) -> String:
-	if not model.s.has("fleet"): return ""
-	var fleet: Dictionary=model.s.fleet
-	var queued: int=fleet.moves.filter(func(move): return move.status=="Queued").size()
-	var active: int=fleet.units.filter(func(unit): return int(unit.move)>=0 or unit.has("duty")).size()
-	var at_door: int=fleet.trucks.filter(func(truck): return truck.phase=="At door").size()
-	return "Fleet: %d of %d units working · %d pallet move(s) queued · %d truck(s) at doors." % [active,fleet.units.size(),queued,at_door]
-
 
 # --- Save validation -----------------------------------------------------------------------------
 

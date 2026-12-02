@@ -196,31 +196,6 @@ static func preview(carrier: Dictionary, loads: Array) -> Dictionary:
 	result.unknown=unknown
 	return result
 
-## Preview by carrier id and load ids from the live plan (staged or not yet staged loads).
-static func preview_for(plan: Dictionary, pk: Dictionary, carrier_id: String, load_ids: Array) -> Dictionary:
-	var carrier: Dictionary=find(plan.get("carriers",[]),carrier_id)
-	if carrier.is_empty(): return {"status":"rejected","reason":"Unknown carrier %s." % carrier_id,"placements":[],"unknown":[]}
-	var loads: Array=[]
-	for id in load_ids:
-		var unit_load: Dictionary=Packaging.load_record(pk,str(id))
-		loads.append(unit_load if not unit_load.is_empty() else {"id":str(id)})
-	return preview(carrier,loads)
-
-## Readable lines for the preview, front of the deck first.
-static func preview_lines(result: Dictionary) -> PackedStringArray:
-	var out: PackedStringArray=[]
-	match result.status:
-		"fits": out.append("Fits")
-		"rejected": out.append("Rejected: "+str(result.get("reason","")))
-		_: out.append("Requires review")
-	for row in result.get("placements",[]):
-		var text="%s · positions %d–%d · %d–%d cm · %d kg" % [row.load,row.first_position+1,row.first_position+row.positions,row.from_cm,row.to_cm,row.kg]
-		out.append(text)
-	if result.has("axle_kg"):
-		out.append("Axles · front %d/%d kg · rear %d/%d kg" % [result.axle_kg[0],result.axle_limits_kg[0],result.axle_kg[1],result.axle_limits_kg[1]])
-	for item in result.get("unknown",[]): out.append("Unknown · "+item)
-	return out
-
 # ---- consolidation and carrier slots (MF-019, HF-10, MF-020) ----
 
 static func order_qty_in(loads: Array) -> Dictionary:

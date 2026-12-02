@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 10 equipment audio: every catalogue stage, vehicle and site event maps to an importable SFX
 ## stream; a burst of 200 events respects cooldowns and the voice limit; all voices use the Effects bus;
 ## the SFX folder stays within its size budget.
@@ -7,19 +7,6 @@ const EquipmentAudio=preload("res://game/audio/equipment_audio.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const BUDGET_BYTES=1500000
-
-var failures: Array[String]=[]
-
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
-
 
 func run() -> void:
 	var stream_ok={}
@@ -58,7 +45,6 @@ func run() -> void:
 	if failures.is_empty():
 		print("PASS: equipment audio maps every stage, vehicle and site event to an importable stream, holds cooldowns and the voice limit under 200 events, uses the Effects bus and stays under budget; gameplay ticks voice station cycles, vehicle moves and truck/site events within the limiter, silent headless and muted by the Effects setting.")
 	quit(1 if not failures.is_empty() else 0)
-
 
 func burst() -> void:
 	var audio=EquipmentAudio.new()
@@ -99,13 +85,11 @@ func burst() -> void:
 	check(not audio.play("saw"),"disabled module is silent")
 	audio.free()
 
-
 func size_budget() -> void:
 	var total=0
 	for file in DirAccess.get_files_at("res://Audio/SFX"):
 		if file.ends_with(".wav"): total+=FileAccess.get_file_as_bytes("res://Audio/SFX/"+file).size()
 	check(total>0 and total<BUDGET_BYTES,"SFX folder %d bytes is under %d" % [total,BUDGET_BYTES])
-
 
 func bus_routing() -> void:
 	var audio=EquipmentAudio.new()
@@ -121,7 +105,6 @@ func bus_routing() -> void:
 	root.remove_child(audio)
 	audio.free()
 	for i in 10: await process_frame
-
 
 ## Build 12: main.gd feeds equipment_audio from tick diffs. A mature workshop run voices station cycles,
 ## fleet moves and truck phases; voices never exceed the limiter; headless runs never start playback;

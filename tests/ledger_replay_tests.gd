@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 15A review fixes.
 ## ACC-228: the inventory ledger advances in simulation.gd:tick, so a headless model-only replay,
 ## a copy_model replay (as Ghost and experiment runs use) and the game-driven run (main.gd:_process)
@@ -16,18 +16,6 @@ const LoadPlan=preload("res://game/sim/load_plan.gd")
 const PackagingFixture=preload("res://tests/packaging_tests.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const MINUTES=40
-
-var failures: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, message: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
 
 func scenario() -> String:
 	var data: Dictionary=JSON.parse_string(Scenario.template())

@@ -1,9 +1,6 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const History=preload("res://game/ui/inspector_history.gd")
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()

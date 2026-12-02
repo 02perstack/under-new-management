@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 15C re-review fixes: floor callouts follow the Larger floor text setting.
 ##
 ## ACC-240 PX-028  Larger floor text on at launch: the first callouts are made at the larger size and each
@@ -10,18 +10,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 
-var failures: Array[String]=[]
 var proved: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, message: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame

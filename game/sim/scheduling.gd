@@ -18,7 +18,6 @@ const KEY="scheduling_rules"
 const RELEASE_RULES=["all","wip_cap","material_ready"]
 const DISPATCH_RULES=["fifo","due","shortest"]
 const ASSIGNMENT_RULES=["first_qualified","least_loaded","most_skilled"]
-const RESOURCE_KINDS=["machine","tool","dock","packing"]
 const ON_FLOOR=["queued","running"]
 ## A station busy at least this share of the window is limited by its processing capacity.
 const CAPACITY_SHARE=0.85

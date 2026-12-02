@@ -2,7 +2,6 @@ extends PanelContainer
 
 const GuideState=preload("res://game/sim/workshop_guide_state.gd")
 const L=preload("res://game/ui/localization.gd")
-const CASE_PATH="res://Training/first-shift-away.json"
 const TRANSFER_PATH="res://Training/revised-eta.json"
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")

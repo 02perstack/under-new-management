@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-101: proof for the logistics acceptance texts of AUD-03 (links), PX-036 (belt routing), PX-040 (preflight),
 ## PX-009 (interactive Sandbox round trip), HF-09 (two trucks / short or damaged delivery), HF-11 (truck fit
 ## reasons) and HF-14 (equipment profiles). Test-only: it drives the existing public functions and never edits source.
@@ -10,18 +10,6 @@ const Shipping=preload("res://game/sim/shipping.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Preflight=preload("res://game/sim/scenario_preflight.gd")
-
-var failures: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func linked_draft(buffer: int=1) -> Dictionary:
 	var data: Dictionary=JSON.parse_string(Scenario.template())

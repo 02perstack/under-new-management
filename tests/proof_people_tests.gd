@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 11B proof (ACC-110): people, handover, roster and scripted-incident behaviour that the acceptance
 ## text of PX-041, PX-047, AUD-02, MF-027 and the people half of HF-18 / PX-045 describes. Test-only: it
 ## exercises the shipped models and the real Crew and Shift plan screens and edits no source.
@@ -10,19 +10,6 @@ const Safety=preload("res://game/sim/safety_incidents.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
 const PlanCompare=preload("res://game/ui/ghost_plan_compare.gd")
 
-var failures: Array[String]=[]
-
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
-
-
 func business(rooms: Array=[]) -> Model:
 	var model=Model.new()
 	model.start_business(1)
@@ -31,21 +18,17 @@ func business(rooms: Array=[]) -> Model:
 		model.s.site={"width":Model.W,"height":Model.H,"receiving":[0,5],"rooms":rooms.duplicate(true)}
 	return model
 
-
 func run_until_task(model, worker: int, task: String, limit: int=200) -> bool:
 	for i in limit:
 		if model.s.workers[worker].task==task and model.s.workers[worker].job>=0: return true
 		model.tick()
 	return false
 
-
 func event_texts(model) -> Array:
 	return model.s.event_history.map(func(event): return str(event.text))
 
-
 func has_event(model, text: String) -> bool:
 	return event_texts(model).any(func(line): return line.contains(text))
-
 
 func run() -> void:
 	await roster_board()
@@ -57,7 +40,6 @@ func run() -> void:
 	if failures.is_empty():
 		print("PASS: roster board shows working/available/cover without profiles; handover beats waiting at pickup, processing and shift rollover with stock, work and event trail intact; breaks, office and shift change keep custody; scripted incident replays in Ghost.")
 	quit(1 if not failures.is_empty() else 0)
-
 
 ## PX-041: one Crew screen row per worker (status + qualifications) and one Shift plan screen with named
 ## qualified cover, free workers and available stations for every process. No profile is opened.
@@ -115,7 +97,6 @@ func roster_board() -> void:
 	game.queue_free()
 	await process_frame
 
-
 ## One interruption case: returns what the waiting branch and the handover branch did.
 func interrupt_case(task: String, rollover: bool) -> Dictionary:
 	var model=business()
@@ -145,7 +126,6 @@ func interrupt_case(task: String, rollover: bool) -> Dictionary:
 	var message: String=handed.handover_incident(station)
 	check(message.begins_with("Owner assigned") and message.contains("Jules") and message.contains("Mara"),"handover names backup and original: "+message)
 	return {"waiting":waiting,"handed":handed,"message":message,"before":snapshot}
-
 
 func handover_vs_waiting():
 	for case in [["To pickup",false],["Processing",false],["Processing",true]]:
@@ -197,7 +177,6 @@ func handover_vs_waiting():
 	check(mara.job==0 and mara.station==0 and mara.remaining<=remaining,"waiting keeps the original assignment and progress")
 	check(has_event(model,"Mara has returned after a scripted incident"),"return is logged")
 
-
 ## HF-18 shift change preserves load, workpiece, machine and recovery owner at carry and processing.
 func shift_rollover_custody() -> void:
 	for task in ["Carrying","Processing"]:
@@ -226,7 +205,6 @@ func shift_rollover_custody() -> void:
 		if task=="Carrying":
 			check(model.s.jobs[0].cell==cell,"carried workpiece is returned to where the original left it")
 		check(model.validate_state(),"%s: state valid after takeover" % task)
-
 
 ## HF-18 breaks and office: walk to the break room, rest, return to work; office duty is done in the office.
 func break_room_and_office() -> void:
@@ -282,7 +260,6 @@ func break_room_and_office() -> void:
 	var snapshot: Dictionary=model2.calendar_snapshot()
 	check(snapshot.hour==8 and snapshot.minute==30,"calendar snapshot follows the single model clock (30 ticks after 08:00)")
 
-
 ## PX-045 mechanics only: observed impact of paid training vs supervised practice vs deferral.
 ## Kept as evidence for the follow-up; the pre-choice comparison display is not proven here.
 func training_options_observed() -> void:
@@ -302,7 +279,6 @@ func training_options_observed() -> void:
 	check(0 in trained.s.workers[3].skills,"course qualifies in 30 minutes")
 	check(Practice.ready(practised.s.workers[3]) and not (0 in practised.s.workers[3].skills),"practice ends ready for sign-off, not yet qualified")
 	check(not (0 in deferred.s.workers[3].skills) and deferred.s.cash>=trained.s.cash,"deferral keeps cash and gains no qualification")
-
 
 func scripted_incident_and_ghost() -> void:
 	var model=business()

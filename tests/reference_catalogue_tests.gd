@@ -1,10 +1,7 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 const Catalogue=preload("res://game/sim/reference_catalogue.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var catalogue=Catalogue.load_reference()

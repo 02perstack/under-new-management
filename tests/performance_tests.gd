@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-090..094: headless performance benchmark and regression budgets for the mature 50-worker workshop.
 ## What is measured, honestly labelled:
 ##  - Simulation tick time is real CPU time of Simulation.tick() (the same call main.gd makes), so it is
@@ -21,16 +21,7 @@ const DEFAULT_ZOOM=1.25
 const DRAW_FRAMES=40
 const TICKS_PER_FRAME=8
 
-var failures: Array[String]=[]
 var perf: Dictionary={}
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func stats(samples: Array) -> Dictionary:
 	if samples.is_empty(): return {"n":0,"mean":0.0,"p95":0.0,"max":0.0}

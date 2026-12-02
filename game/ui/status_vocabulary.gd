@@ -10,6 +10,7 @@ extends RefCounted
 
 const L=preload("res://game/ui/localization.gd")
 const Model=preload("res://game/sim/simulation.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
 
 ## category, glyph, shape, word, tone (greyscale luminance 0–1 of the glyph's tint).
 const STATES={
@@ -104,47 +105,9 @@ static func motion_rows(model) -> Array[Dictionary]:
 				_:
 					var cell: Vector2i=model.cell_vec(job.get("cell",[0,0]))
 					position=L.f("Waiting at tile %d,%d",[cell.x,cell.y])
-		var urgency_text: String=urgency(job,int(model.s.minute),load("res://game/ui/investigation.gd").blocked_reason(model,job))
+		var urgency_text: String=urgency(job,int(model.s.minute),Investigation.blocked_reason(model,job))
 		rows.append({"id":int(job.id),"position":position,"state":state_word,"urgency":urgency_text,
 			"text":L.f("#%02d %s · %s · %s · %s",[int(job.id)+1,job.name,position,state_word,urgency_text])})
-	return rows
-
-## PX-085 (sweep): the motion-free equivalent for moving handling units and trucks, kept separate
-## from motion_rows() so batch rows keep their order ids. Each row has a stable position, a work
-## state and an urgency word; "kind" is unit, truck, inbound_yard or outbound_yard.
-static func vehicle_motion_rows(model) -> Array[Dictionary]:
-	var rows: Array[Dictionary]=[]
-	if model.s.has("fleet"):
-		var fleet: Dictionary=model.s.fleet
-		for index in fleet.units.size():
-			var unit: Dictionary=fleet.units[index]
-			var cell: Vector2i=model.cell_vec(unit.cell)
-			var state_word: String=L.t("Parked")
-			var urgency_word: String=L.t("Routine")
-			if int(unit.move)>=0:
-				var move: Dictionary=Model.Vehicles.move_by_id(fleet,int(unit.move))
-				if not move.is_empty():
-					var goal: String=Model.Vehicles.endpoint_name(model,move.from if move.status=="To pickup" else move.to)
-					state_word=L.f("To pick up at %s",goal) if move.status=="To pickup" else L.f("Carrying %d kg to %s",[int(move.kg),goal])
-					if int(move.truck)>=0: urgency_word=L.t("Truck waiting")
-			elif unit.has("duty"): state_word=L.f("On duty at %s",str(fleet.docks[int(unit.duty.door)].name))
-			if unit.get("note","")=="route": urgency_word=L.t("No route")
-			rows.append({"kind":"unit","id":index,"position":L.f("Tile %d,%d",[cell.x,cell.y]),"state":state_word,"urgency":urgency_word,
-				"text":L.f("%s · tile %d,%d · %s · %s",[str(unit.name),cell.x,cell.y,state_word,urgency_word])})
-		for truck in fleet.trucks:
-			if truck.phase=="Departed": continue
-			var where: String=L.t("Scheduled") if truck.phase=="Scheduled" else (L.t("In the yard") if truck.phase=="Yard" else L.f("At %s",str(fleet.docks[int(truck.door)].name)))
-			var state_word: String=L.f("%d of %d pallets handled",[int(truck.handled),int(truck.pallets)])
-			var urgency_word: String=L.f("Arrives at %dm",int(truck.arrival)) if truck.phase=="Scheduled" else (L.t("Waiting for a door") if truck.phase=="Yard" else L.t("Loading"))
-			rows.append({"kind":"truck","id":int(truck.id),"position":where,"state":state_word,"urgency":urgency_word,
-				"text":L.f("%s %s truck · %s · %s · %s",[str(truck.carrier),{"in":L.t("Inbound"),"out":L.t("Outbound")}.get(str(truck.direction),L.t("Two-way")),where,state_word,urgency_word])})
-	for pair in [["inbound_yard",model.s.get("supply",{}).get("receiving",{}).get("yard_truck",{})],["outbound_yard",model.s.get("shipping",{}).get("yard_truck",{})]]:
-		var truck: Dictionary=pair[1]
-		if truck.is_empty() or not truck.has("cell"): continue
-		var cell: Vector2i=model.cell_vec(truck.cell)
-		var phase: String=L.t(str(truck.get("phase","")))
-		rows.append({"kind":pair[0],"id":-1,"position":L.f("Tile %d,%d",[cell.x,cell.y]),"state":phase,"urgency":L.t("Routine"),
-			"text":L.f("%s truck · tile %d,%d · %s",[L.t("Inbound") if pair[0]=="inbound_yard" else L.t("Outbound"),cell.x,cell.y,phase])})
 	return rows
 
 # ---------------------------------------------------------------- floor callouts (PX-028)

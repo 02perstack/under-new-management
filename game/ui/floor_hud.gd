@@ -159,7 +159,6 @@ var cash_value: Label
 var ontime_caption: Label
 var ontime_value: Label
 var chips: Array[PanelContainer]=[]
-var top_backdrop: Panel
 var rail: Array[Button]=[]
 var overlay_box: PanelContainer
 var overlay_chips: Array[Button]=[]

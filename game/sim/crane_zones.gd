@@ -16,7 +16,6 @@ const HEAVY_KG=100
 const JIB_REACH=2
 const JIB_KG=500
 const OVERHEAD_KG=5000
-const OVERHEAD_HOOK_CM=700
 
 
 ## Every crane zone on the site: {name, bounds [x,y,w,h], capacity_kg, licence, kind}.

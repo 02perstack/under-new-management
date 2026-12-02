@@ -1,11 +1,8 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const Model=preload("res://game/sim/simulation.gd")
 const People=preload("res://game/sim/people.gd")
 const Origins=["Empty site","Functioning shop","Turnaround"]
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()

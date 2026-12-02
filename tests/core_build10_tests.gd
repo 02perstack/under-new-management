@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 10 core (ACC-070 … ACC-075). Each section is the regression for one build 9 review defect
 ## or decision item:
 ## ACC-070 crafted station kinds and non-dictionary sites are rejected cleanly by check_state and
@@ -21,16 +21,7 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Balance=preload("res://game/sim/economy_balance.gd")
 
-var failures: Array[String]=[]
 var game
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	game=load("res://main.tscn").instantiate()

@@ -1,9 +1,6 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const Circuit=preload("res://game/sim/industry_campaign.gd")
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()

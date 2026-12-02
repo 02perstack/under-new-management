@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 14B inventory, receiving, scheduling and flow surface proofs. The real game (main.tscn) loads
 ## a workplace scenario whose inventory_ledger and scheduling blocks author items, revisions, packs,
 ## suppliers, zones, purchase lines and opening stock; the INVENTORY LEDGER, DOCK APPOINTMENTS,
@@ -34,19 +34,8 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Ledger=preload("res://game/sim/inventory_policy.gd")
 const L=preload("res://game/ui/localization.gd")
 
-var failures: Array[String]=[]
 var proved: Array[String]=[]
-var checks: int=0
 var messages: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, message: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame

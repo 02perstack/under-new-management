@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 16B finance and campaign surface proofs in the real game (main.tscn), driven by pushed mouse clicks and
 ## pushed key events on the FINANCE DESK, the campaign progress board and the shift report.
 ##
@@ -36,22 +36,11 @@ const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const L=preload("res://game/ui/localization.gd")
 
-var failures: Array[String]=[]
 var proved: Array[String]=[]
-var checks: int=0
 var dynamic: Array[String]=[]  ## English model text shown on the desk, checked for Spanish coverage
 var quoted_order: int=-1
 var fitted: int=0  ## ACC-288 page checks across windows and languages
 const FIT_WINDOWS=[Vector2i(640,360),Vector2i(800,600)]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, message: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame

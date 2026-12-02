@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 15B alert captions and live soundscape in the real game (main.tscn), headless and muted.
 ##
 ## ACC-238 PX-087  with the game muted, pushed floor events (a fault, a late delivery, an on-time delivery,
@@ -22,18 +22,7 @@ const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const FloorHud=preload("res://game/ui/floor_hud.gd")
 const L=preload("res://game/ui/localization.gd")
 
-var failures: Array[String]=[]
 var proved: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, message: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame

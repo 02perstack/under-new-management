@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 11B proof (ACC-113): what can be checked mechanically about distinguishable art. Texture pixels,
 ## figure shapes and state vocabulary are compared without labels. Whether a person can tell them apart
 ## at play zoom stays human evidence; PX-023/024/027 remain open.
@@ -7,16 +7,6 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const CrewLook=preload("res://game/render/crew_look.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	machines()

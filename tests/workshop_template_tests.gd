@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-019: playable template of a mature 50-person workshop.
 ## 30 fabricators and assemblers, 8 logistics, 5 maintenance, 2 quality, 5 office/leads; large storage and
 ## logistics area, pick/pack area, detailed fabrication hall and an overhead-crane zone (layout data only).
@@ -8,16 +8,6 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Balance=preload("res://game/sim/economy_balance.gd")
 const PATH="res://Training/mature-workshop.json"
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	var source: String=FileAccess.get_file_as_string(PATH)

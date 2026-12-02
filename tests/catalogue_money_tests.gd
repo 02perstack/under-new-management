@@ -1,21 +1,8 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 9 integration: the Build catalogue shows budgets, price chips, the detail price and the Place
 ## action in the locale's money format (ACC-031 L.money), in English and in Spanish.
 
 const L=preload("res://game/ui/localization.gd")
-
-var failures: Array[String]=[]
-
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
-
 
 func run() -> void:
 	root.size=Vector2i(1280,800)
@@ -26,13 +13,11 @@ func run() -> void:
 		print("PASS: Build catalogue budget, price chips, detail price and Place action use $12,000 in English and 12.000 $ in Spanish, never a leading $ in Spanish.")
 	quit(1 if not failures.is_empty() else 0)
 
-
 func money_texts(node: Node, out: Array) -> void:
 	if (node is Label or node is Button) and str(node.text).contains("$") and node.is_visible_in_tree():
 		out.append(str(node.text))
 	for child in node.get_children():
 		money_texts(child,out)
-
 
 func catalogue_prices(locale: String) -> void:
 	var game=load("res://main.tscn").instantiate()

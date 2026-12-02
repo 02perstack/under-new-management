@@ -26,6 +26,7 @@ const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const ScenarioRosterEditor=preload("res://game/planner/scenario_roster_editor.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
+const DevelopmentChoice=preload("res://game/sim/development_choice.gd")
 
 var main
 
@@ -197,7 +198,7 @@ func open_training_comparison(index: int) -> void:
 	var lines: Array=[L.f("TRAINING OPTIONS · %s · the next %dm on a copy of this shift",[worker.name,TRAINING_COMPARE_MINUTES])]
 	var forecast: Dictionary=main.model.compare_development(index)
 	lines.append(L.t("Planning estimates (qualification requires any stated sign-off):"))
-	for line in load("res://game/sim/development_choice.gd").lines(forecast): lines.append(L.dynamic(line))
+	for line in DevelopmentChoice.lines(forecast): lines.append(L.dynamic(line))
 	for row in training_comparison(index):
 		lines.append("")
 		lines.append(names[row.option])

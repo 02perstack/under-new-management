@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 13B production surface proofs. The real game (main.tscn) loads a workplace scenario whose
 ## production block authors items, revisions, routes and machine capability records; the PRODUCTION
 ## ROUTING clipboard, the machine drawer and the order timeline then surface route_model.gd results
@@ -30,18 +30,7 @@ const Items=preload("res://game/sim/item_master.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const L=preload("res://game/ui/localization.gd")
 
-var failures: Array[String]=[]
 var proved: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, message: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame

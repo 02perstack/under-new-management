@@ -44,7 +44,6 @@ const TYPES = ["Cutting", "Assembly", "Inspection", "Forming", "Machining", "Wel
 ## Stages 0-2 keep their original meaning so older saves and scenarios stay valid.
 const CORE_STAGES = 3
 const DONE_STAGE = 8
-const STAGE_FORMAT = 2
 ## Save format 3: eight stages (stage_count), per-machine station.cost and crew wellbeing records.
 const SAVE_FORMAT = 3
 const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
@@ -101,12 +100,7 @@ const BID_CUSTOMERS = [
 const Catalog=preload("res://game/sim/product_catalog.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
-const ImprovementProject=preload("res://game/sim/improvement_project.gd")
-const RecallDrill=preload("res://game/sim/recall_drill.gd")
-const ResourceTradeoff=preload("res://game/sim/resource_tradeoff.gd")
-const AreaRules=preload("res://game/sim/area_rules.gd")
 const DayNight=preload("res://game/sim/day_night.gd")
-const ChangeControl=preload("res://game/sim/change_control.gd")
 const DevelopmentChoice=preload("res://game/sim/development_choice.gd")
 const PlanAdoption=preload("res://game/sim/plan_adoption.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
@@ -540,37 +534,6 @@ func authored_commitment() -> int:
 	var id: int=int(record.job)
 	if id<0 or id>=s.jobs.size() or s.jobs[id].status in ["Delivered","Consumed"]: return -1
 	return id
-
-func authored_commitment_reason() -> String:
-	return str(s.get("workplace",{}).get("commitment",{}).get("reason",""))
-
-## PX-076 (sweep): owner and follow-up measure, reopening on later evidence.
-func assign_lot_corrective_action(id: int, owner: String, measure: String) -> String:
-	if not supports_lot_follow_up(): return "Cross-shift corrective actions are available in Campaign."
-	var lots: Array=s.get("supply",{}).get("lots",[])
-	if id<0 or id>=lots.size(): return "Select a recorded lot."
-	var error=LotCorrectiveAction.assign(lots[id],owner,measure)
-	if not error.is_empty(): return error
-	var result="Lot %d corrective action owned by %s; follow-up: %s." % [id+1,owner.strip_edges(),measure.strip_edges()]
-	log_event(result)
-	for order in orders_for_material_lot(id): trace_order(s.jobs[order],result)
-	return result
-
-func reopen_lot_corrective_action(id: int, evidence: String) -> String:
-	if not supports_lot_follow_up(): return "Cross-shift corrective actions are available in Campaign."
-	var lots: Array=s.get("supply",{}).get("lots",[])
-	if id<0 or id>=lots.size(): return "Select a recorded lot."
-	var error=LotCorrectiveAction.reopen(lots[id],evidence,s.minute,maxi(s.minute+1,shift_start()+SHIFT_LENGTH))
-	if not error.is_empty(): return error
-	var result="Lot %d corrective action reopened: %s." % [id+1,evidence.strip_edges()]
-	log_event(result)
-	for order in orders_for_material_lot(id): trace_order(s.jobs[order],result)
-	return result
-
-func lot_corrective_action_summary(id: int) -> Dictionary:
-	var lots: Array=s.get("supply",{}).get("lots",[])
-	if id<0 or id>=lots.size(): return {"state":"none"}
-	return LotCorrectiveAction.summary(lots[id])
 
 func simulate_lot_sample(id: int, checked: int) -> String:
 	var lots: Array=s.get("supply",{}).get("lots",[])
@@ -2668,111 +2631,6 @@ func train(index: int) -> String:
 	log_event("%s begins 30-minute %s training." % [w.name,TYPES[w.train_kind]])
 	Rooms.note_training(self,w,30)
 	return "Training started. This person is unavailable for 30 simulated minutes."
-
-## HF-30, MF-042 (sweep): improvement projects with baseline, owner, approvals, trial, adoption and review.
-func propose_improvement(spec: Dictionary) -> Dictionary:
-	return ImprovementProject.propose(self,spec)
-
-func approve_improvement(id: int, by: String) -> String:
-	return ImprovementProject.approve(self,id,by)
-
-func start_improvement_trial(id: int) -> String:
-	return ImprovementProject.start_trial(self,id)
-
-func adopt_improvement(id: int) -> String:
-	return ImprovementProject.adopt(self,id)
-
-func abandon_improvement(id: int, why: String) -> String:
-	return ImprovementProject.abandon(self,id,why)
-
-func review_improvement(id: int) -> Dictionary:
-	return ImprovementProject.review(self,id)
-
-## MF-029 (sweep): utility networks linked to the layout, network outages and waste staging.
-func utility_outage(network: int, start: int, minutes: int, response: String="shift_work") -> String:
-	return UtilityNetwork.outage(self,network,start,minutes,response)
-
-func utility_affected(network: int) -> Array:
-	return UtilityNetwork.affected(self,network)
-
-func dispose_waste(safe: bool=true) -> String:
-	return UtilityNetwork.dispose(self,safe)
-
-## MF-039 (sweep): scoped recall drill on a material lot.
-func start_recall_drill(lot_id: int, owner: String, why: String) -> Dictionary:
-	return RecallDrill.start(self,lot_id,owner,why)
-
-func recall_shipped_decision(id: int, job: int, action: String) -> String:
-	return RecallDrill.decide_shipped(self,id,job,action)
-
-func close_recall_drill(id: int, disposition: String, note: String) -> Dictionary:
-	return RecallDrill.close(self,id,disposition,note)
-
-## MF-041 (sweep): waste, energy, water, time and cost of one route against another.
-func compare_route_resources(first_id: String, second_id: String, good: int, material_cost: float=0.0) -> Dictionary:
-	var definition: Dictionary=s.get(RouteModel.KEY,{})
-	var first: Dictionary=RouteModel.find_route(definition,first_id)
-	var second: Dictionary=RouteModel.find_route(definition,second_id)
-	if first.is_empty() or second.is_empty(): return {"error":"Choose two defined routes."}
-	return ResourceTradeoff.compare(first,second,good,material_cost)
-
-## HF-22 (sweep): area purpose, permitted stock, people and equipment, hierarchy and occupancy.
-func area_check(cell: Vector2i, stock: String="", role: String="", equipment: String="") -> String:
-	return AreaRules.check(self,cell,stock,role,equipment)
-
-func area_location(cell: Vector2i) -> Dictionary:
-	return AreaRules.location(self,cell)
-
-func area_occupancy(cell: Vector2i) -> Dictionary:
-	return AreaRules.occupancy(self,cell)
-
-## HC-04 (sweep): preferences, workplace trust and closest colleague; effects are opt-in.
-func enable_crew_life(on: bool=true) -> String:
-	return CrewLife.enable(self,on)
-
-func crew_life_summary(index: int) -> String:
-	return CrewLife.summary(self,index) if index>=0 and index<s.workers.size() else ""
-
-## HF-18, HC-19 (sweep): day/night phase and attendance on the shared clock.
-func day_night(at_minute: int=-1) -> Dictionary:
-	return DayNight.phase(self,at_minute)
-
-func attendance_now(at_minute: int=-1) -> Dictionary:
-	return DayNight.attendance(self,at_minute)
-
-## MF-034 (sweep): observed supplier performance and a two-supplier comparison under one demand.
-func supplier_performance() -> Dictionary:
-	return SupplierPerformance.observed(self)
-
-func compare_suppliers(first: String, second: String, demand_per_shift: int) -> Dictionary:
-	return SupplierPerformance.compare(self,first,second,demand_per_shift)
-
-## MF-035 (sweep): engineering change and machine investment through readiness gates.
-func open_change_request(spec: Dictionary) -> Dictionary:
-	return ChangeControl.request(self,spec)
-
-func approve_change(id: String, role: String, by: String) -> String:
-	return ChangeControl.approve(self,id,role,by)
-
-func change_first_article(id: String, passed: bool, note: String) -> String:
-	return ChangeControl.first_article(self,id,passed,note)
-
-func complete_change_transition(id: String) -> String:
-	return ChangeControl.complete_transition(self,id)
-
-func change_gates(id: String) -> Array:
-	var record: Dictionary=ChangeControl.find(self,id)
-	return [] if record.is_empty() else ChangeControl.gates(self,record)
-
-func release_change(id: String) -> String:
-	return ChangeControl.release(self,id)
-
-func review_change(id: String) -> Dictionary:
-	return ChangeControl.review(self,id)
-
-## HF-11 (sweep): where each load sits on a carrier, axle loads and a requires-review state.
-func outbound_load_preview(carrier_id: String, load_ids: Array) -> Dictionary:
-	return LoadPlan.preview_for(s.get(LoadPlan.KEY,{}),s.get("packaging",{}),carrier_id,load_ids)
 
 ## PX-045 (sweep): pre-choice comparison of paid course, supervised practice and deferral.
 func compare_development(index: int) -> Dictionary:

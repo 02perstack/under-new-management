@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-103: proof for the crowded-Build acceptance texts of PX-095 (dense site: select, rotate, route, inspect overlaps and
 ## undo a compound edit at several zoom levels and window sizes), PX-007 (every committed edit reverses in one undo, invalid
 ## previews leave site and cash intact) and PX-033 (atomic blueprint build). It drives the real main.tscn Build input path on
@@ -13,18 +13,7 @@ const PATH="res://Training/mature-workshop.json"
 const ZOOMS=[0.7,1.25,1.5]
 const WINDOWS=[Vector2i(1280,720),Vector2i(1440,900),Vector2i(1920,1080)]
 
-var failures: Array[String]=[]
-var checks: int=0
 var game
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func signature(model) -> String:
 	return JSON.stringify({"stations":model.s.stations,"items":model.s.get("site_items",[]),"cash":float(model.s.cash),"links":model.s.get("links",[]),"minute":model.s.minute},"",true)

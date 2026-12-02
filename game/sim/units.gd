@@ -9,11 +9,7 @@ extends RefCounted
 
 const TENTHS_PER_MM := 10
 const MM_PER := {"mm":1.0,"cm":10.0,"m":1000.0,"in":25.4,"ft":304.8}
-const G_PER := {"g":1.0,"kg":1000.0,"t":1000000.0,"lb":453.59237,"oz":28.349523125}
-const LENGTH_UNITS := ["mm","cm","m","in","ft"]
-const MASS_UNITS := ["kg","lb"]
 const MAX_TENTHS := 10000000000  # 1,000 km
-const MAX_GRAMS := 1000000000000  # 1,000,000 t
 const ALIASES := {
 	"millimetre":"mm","millimetres":"mm","millimeter":"mm","millimeters":"mm",
 	"centimetre":"cm","centimetres":"cm","centimeter":"cm","centimeters":"cm",
@@ -31,14 +27,6 @@ static func parse_length(text: String) -> Dictionary:
 	var tenths: int=int(round(parsed.value*TENTHS_PER_MM))
 	if tenths<0 or tenths>MAX_TENTHS: return {"error":"Enter a length from 0 to 1,000 km."}
 	return {"tenths":tenths,"mm":tenths/float(TENTHS_PER_MM),"units":parsed.units}
-
-## Parse a mass. Returns {"grams":int,"kg":float} or {"error":String}.
-static func parse_mass(text: String) -> Dictionary:
-	var parsed: Dictionary=parse_quantity(text,G_PER)
-	if parsed.has("error"): return parsed
-	var grams: int=int(round(parsed.value))
-	if grams<0 or grams>MAX_GRAMS: return {"error":"Enter a mass from 0 to 1,000,000 t."}
-	return {"grams":grams,"kg":grams/1000.0,"units":parsed.units}
 
 ## Splits text into number/unit pairs and sums them in the base unit of `table`.
 ## Units must appear in descending size when mixed (ft before in, lb before oz) and only once.
@@ -109,81 +97,6 @@ static func number_value(text: String):
 		return float(parts[0])/float(parts[1])
 	if text.count(".")>1 or text=="." or not text.is_valid_float(): return null
 	return float(text)
-
-## Display a stored length in a unit. "mm" shows one decimal with thousands separators:
-## 32004 tenths -> "3,200.4 mm". "ft" shows feet and fractional inches to 1/16.
-static func format_length(tenths: int, unit: String="mm") -> String:
-	var mm: float=tenths/float(TENTHS_PER_MM)
-	match unit:
-		"mm": return "%s mm" % grouped(mm,1)
-		"cm": return "%s cm" % grouped(mm/10.0,2)
-		"m": return "%s m" % grouped(mm/1000.0,3)
-		"in": return "%s in" % grouped(mm/25.4,2)
-		"ft":
-			var sixteenths: int=int(round(mm/25.4*16.0))
-			var feet: int=sixteenths/(12*16)
-			var rest: int=sixteenths%(12*16)
-			var inches: int=rest/16
-			var frac: int=rest%16
-			var text="%d ft %d" % [feet,inches]
-			if frac>0:
-				var d := 16
-				while frac%2==0:
-					frac/=2
-					d/=2
-				text+=" %d/%d" % [frac,d]
-			return text+" in"
-	return "%s mm" % grouped(mm,1)
-
-static func grouped(value: float, decimals: int) -> String:
-	var negative: bool=value<0
-	var text: String=("%."+str(decimals)+"f") % absf(value)
-	var whole_entry: String=text.get_slice(".",0)
-	var out := ""
-	while whole_entry.length()>3:
-		out=","+whole_entry.right(3)+out
-		whole_entry=whole_entry.left(whole_entry.length()-3)
-	out=whole_entry+out
-	if decimals>0: out+="."+text.get_slice(".",1)
-	return ("-" if negative else "")+out
-
-## A dimensioned footprint record: stable origin and elevation (tenths of mm), width and depth,
-## a quarter-turn rotation, a tolerance and a geometry revision. Display unit is metadata only.
-static func footprint(origin: Array, width_tenths: int, depth_tenths: int, rotation: int=0, tolerance_tenths: int=0, elevation_tenths: int=0, display_unit: String="mm") -> Dictionary:
-	return {"origin":[int(origin[0]),int(origin[1])],"elevation":elevation_tenths,"width":width_tenths,"depth":depth_tenths,
-		"rotation":rotation,"tolerance":tolerance_tenths,"revision":1,"display_unit":display_unit}
-
-## Change only the display unit; geometry and revision are untouched.
-static func with_display_unit(record: Dictionary, unit: String) -> Dictionary:
-	if unit not in LENGTH_UNITS: return record
-	var copy: Dictionary=record.duplicate(true)
-	copy.display_unit=unit
-	return copy
-
-## Change geometry: bumps the revision so later references can detect it.
-static func revise(record: Dictionary, changes: Dictionary) -> Dictionary:
-	var copy: Dictionary=record.duplicate(true)
-	for key in changes:
-		if key in ["origin","elevation","width","depth","rotation","tolerance"]: copy[key]=changes[key]
-	copy.revision=int(record.revision)+1
-	return copy
-
-## Rotated extent in tenths of mm: quarter turns swap width and depth.
-static func extent(record: Dictionary) -> Vector2i:
-	return Vector2i(record.depth,record.width) if int(record.rotation)%2==1 else Vector2i(record.width,record.depth)
-
-## Whether a measured size fits the record within its tolerance.
-static func within_tolerance(record: Dictionary, measured_width: int, measured_depth: int) -> bool:
-	var size: Vector2i=extent(record)
-	return absi(size.x-measured_width)<=int(record.tolerance) and absi(size.y-measured_depth)<=int(record.tolerance)
-
-static func valid_footprint(value) -> bool:
-	if not value is Dictionary: return false
-	var origin=value.get("origin")
-	if not origin is Array or origin.size()!=2 or not origin.all(func(v): return whole(v,-MAX_TENTHS,MAX_TENTHS)): return false
-	if not whole(value.get("elevation"),-MAX_TENTHS,MAX_TENTHS) or not whole(value.get("width"),1,MAX_TENTHS) or not whole(value.get("depth"),1,MAX_TENTHS): return false
-	if not whole(value.get("rotation"),0,3) or not whole(value.get("tolerance"),0,MAX_TENTHS) or not whole(value.get("revision"),1,2147483647): return false
-	return value.get("display_unit") in LENGTH_UNITS
 
 static func whole(value, low: int, high: int) -> bool:
 	return (value is int or value is float) and value>=low and value<=high and floor(value)==value

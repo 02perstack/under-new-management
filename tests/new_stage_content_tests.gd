@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-017: content for Forming, Machining, Welding, Finishing and Electrical.
 ## Campaign product modules route orders through each new stage; the saved plan drives
 ## commissioning, training and order flow; Training scenarios need each new stage.
@@ -8,16 +8,6 @@ const Catalog=preload("res://game/sim/product_catalog.gd")
 const Balance=preload("res://game/sim/economy_balance.gd")
 const NEW_STAGES=[3,4,5,6,7]
 const SCENARIOS={"sheet-metal-enclosures":[3,5,6],"machined-pump-parts":[4],"control-panel-build":[7]}
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	every_new_stage_has_content()

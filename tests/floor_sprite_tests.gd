@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Real-scale floor art (build 8): every catalogue storage, handling, packing, site and room item has a
 ## sprite whose footprint matches the catalogue; vehicles show all four headings (two rendered views plus a
 ## mirror) empty and loaded, lifting trucks raise a separate carriage; dock doors pick the inside or outside
@@ -19,9 +19,6 @@ const FIXTURE_IDS=["h07","h08","h09","p00","p01","p02","p03","p04","p05","y03","
 const DOCK_IDS=["y00","y01","y02"]
 const HEADINGS=[Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
 
-var failures: Array[String]=[]
-
-
 class Probe extends Control:
 	## Minimal floor canvas: the game's projection, an optional camera turn and a draw callback.
 	var turn: int=0
@@ -33,15 +30,6 @@ class Probe extends Control:
 		return Vector2(400,200)+Vector2((cell.x-cell.y)*31,(cell.x+cell.y)*15.5)
 	func _draw() -> void:
 		if job.is_valid(): results.append(job.call(self))
-
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	every_item_has_footprint_art()
@@ -56,7 +44,6 @@ func run() -> void:
 		print("PASS: every catalogue storage, handling, packing, site and room item has real-scale art at its catalogue footprint; vehicles and trucks in all four headings, empty and loaded, with lifting carriages; inside and outside dock doors; room finishes and furniture; placed, rotated and mirrored fixtures including the art-only overhead crane; high-detail copies; and a live floor that draws them all.")
 	quit(1 if not failures.is_empty() else 0)
 
-
 ## JSON numbers are floats; compare footprints element by element.
 func same(a: Array, b: Array) -> bool:
 	if a.size()!=b.size(): return false
@@ -64,10 +51,8 @@ func same(a: Array, b: Array) -> bool:
 		if not is_equal_approx(float(a[i]),float(b[i])): return false
 	return true
 
-
 func tiles_for(metres: float) -> int:
 	return maxi(1,ceili(metres/float(Catalogue.data().get("tile_m",2.0))-0.000001))
-
 
 func every_item_has_footprint_art() -> void:
 	var sprites: Dictionary=FloorArt.meta().get("sprites",{})
@@ -90,7 +75,6 @@ func every_item_has_footprint_art() -> void:
 	for n in range(1,5): check(FloorArt.texture("stack%d" % n)!=null,"pallet stack %d loads" % n)
 	check(FloorArt.sprite("h07").name=="Overhead crane" and same(FloorArt.sprite("h07").footprint,[6,9]),"overhead crane: 12 x 18 m bay, 6 x 9 tiles")
 	check(Vehicles.row("h07").is_empty(),"the overhead crane stays art only: it is not a fleet unit")
-
 
 func vehicles_have_every_facing() -> void:
 	var vehicles: Dictionary=FloorArt.meta().get("vehicles",{})
@@ -122,7 +106,6 @@ func vehicles_have_every_facing() -> void:
 	check(VehicleArt.truck_loaded({"direction":"in","handled":0,"pallets":4}) and not VehicleArt.truck_loaded({"direction":"in","handled":4,"pallets":4}),"inbound trailer empties as pallets come off")
 	check(not VehicleArt.truck_loaded({"direction":"out","handled":0,"pallets":2}) and VehicleArt.truck_loaded({"direction":"out","handled":1,"pallets":2}),"outbound trailer fills as pallets go on")
 
-
 func docks_choose_their_view() -> void:
 	var outward: Dictionary={Vector2i(-1,0):[true,true],Vector2i(0,-1):[true,false],Vector2i(1,0):[false,true],Vector2i(0,1):[false,false]}
 	for out in outward:
@@ -131,7 +114,6 @@ func docks_choose_their_view() -> void:
 		check(view.inside==outward[out][0] and view.mirror==outward[out][1],"door facing %s: inside %s, mirror %s" % [str(out),outward[out][0],outward[out][1]])
 		check(view.id==("y00" if view.inside else "y00_outside"),"inbound door sprite %s" % view.id)
 	check(FloorArt.dock_view("out",Vector2(31,-15.5)).id=="y01" and FloorArt.dock_view("both",Vector2(-31,15.5)).id=="y02_outside","outbound and shared doors use their own colours")
-
 
 func rooms_have_finish_and_kits() -> void:
 	var rooms: Dictionary=FloorArt.meta().get("rooms",{})
@@ -150,7 +132,6 @@ func rooms_have_finish_and_kits() -> void:
 	check(kits.size()==4 and kits.has(Vector2i(2,3)) and kits.has(Vector2i(4,5)) and not kits.has(Vector2i(3,3)),"kits on every other tile leave walkways: %s" % str(kits.keys()))
 	check(kits[Vector2i(2,3)]=="r00_a" and kits[Vector2i(4,3)]=="r00_b" and kits[Vector2i(4,5)]=="r00_a","kits alternate")
 	check(not FloorArt.room_kits({"name":"Break room","bounds":[2,3,3,4]},{Vector2i(2,3):true}).has(Vector2i(2,3)),"station tiles stay clear of furniture")
-
 
 func fixtures_place_rotate_and_mirror() -> void:
 	var site: Dictionary={"width":20,"height":20}
@@ -173,7 +154,6 @@ func fixtures_place_rotate_and_mirror() -> void:
 	check(FloorArt.stack_id(0,8)=="" and FloorArt.stack_id(1,8)=="stack1" and FloorArt.stack_id(8,8)=="stack4" and FloorArt.stack_id(12,8)=="stack4","storage locations fill with pallets")
 	check(FloorArt.storage_id("selective pallet rack")=="s00" and FloorArt.storage_id("Bay 3").is_empty(),"locations named after catalogue storage use that art")
 
-
 func high_detail_copies() -> void:
 	for pair in [["res://Art/Floor","s00"],["res://Art/Floor","h03_toward_body"],["res://Art/Machines","m00"]]:
 		var base: Texture2D=SpriteArt.texture(pair[0],pair[1])
@@ -182,7 +162,6 @@ func high_detail_copies() -> void:
 		if base!=null and hd!=null: check(absi(hd.get_width()-2*base.get_width())<=2,"%s high-detail copy has twice the pixels (%d vs %d)" % [pair[1],hd.get_width(),base.get_width()])
 	check(not SpriteArt.wants_hd(null,0.5*1.5),"base sprites at the default window up to 1.5x zoom")
 	check(SpriteArt.wants_hd(null,0.5*1.5*1.6),"high detail once a larger window magnifies the sprites")
-
 
 func probe_draws_every_facing() -> void:
 	var probe:=Probe.new()
@@ -211,7 +190,6 @@ func probe_draws_every_facing() -> void:
 		check(probe.results.size()>=1 and probe.results.all(func(r): return r==true),"camera turn %d: every vehicle heading, fixture and dock view draws" % turn)
 	probe.queue_free()
 	await process_frame
-
 
 func live_floor_draws_everything() -> void:
 	root.size=Vector2i(1440,900)

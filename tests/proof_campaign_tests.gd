@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 11B proof (ACC-111): shell, campaign and Rush Order journeys that PX-001, PX-002, PX-003,
 ## HC-23, HC-27, PX-020, PX-051, AUD-05 and MF-036 describe. Test-only; runs in an isolated profile
 ## and edits no source. It proves the mechanical part of each journey; Web, timing a person and
@@ -10,23 +10,10 @@ const Preflight=preload("res://game/sim/scenario_preflight.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
 const Basics=preload("res://game/planner/scenario_basics_editor.gd")
 
-var failures: Array[String]=[]
 var game
-
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
-
 
 func settle(frames: int=2) -> void:
 	for frame in frames: await process_frame
-
 
 func fresh_game() -> void:
 	if game!=null and is_instance_valid(game):
@@ -37,19 +24,16 @@ func fresh_game() -> void:
 	await settle()
 	game.set_process(false)
 
-
 func menu_button(label: String) -> Button:
 	for child in game.shell.menu_box.get_children():
 		if child is Button and child.text.split("\n")[0]==label: return child
 	return null
-
 
 func labels() -> Array[String]:
 	var found: Array[String]=[]
 	for child in game.shell.menu_box.get_children():
 		if child is Button: found.append(child.text.split("\n")[0])
 	return found
-
 
 func run() -> void:
 	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
@@ -67,7 +51,6 @@ func run() -> void:
 	if failures.is_empty():
 		print("PASS: landing and menus, clear floor with drawer alerts, three distinct starts, Rush journey with one commitment, cancel/return with save intact, restart in every mode, tutorial Ghost gate and three sector cases.")
 	quit(1 if not failures.is_empty() else 0)
-
 
 ## HC-27: original logo on a landing screen before the menu, illustrated background, distinct buttons,
 ## settings grouped by purpose.
@@ -108,7 +91,6 @@ func landing_and_menus() -> void:
 		check(shell.screen=="settings","Back from %s returns to Settings" % group)
 	shell.open_title()
 	await settle()
-
 
 ## PX-003 / HC-23: Live opens with the floor clear and the essentials reachable; alerts name their drawer.
 func floor_opens_clear() -> void:
@@ -172,7 +154,6 @@ func floor_opens_clear() -> void:
 	check(game.machine_issue(0)=="Output blocked","blocked machine is diagnosed by name")
 	game.model.s.stations[0].erase("blocked_job")
 
-
 ## PX-051: each campaign start is a different first decision, visible before time advances.
 func three_starts() -> void:
 	var briefs: Array[Dictionary]=[]
@@ -214,7 +195,6 @@ func three_starts() -> void:
 	check(model2.s.jobs[0].due==model2.s.jobs[1].due-30 and model2.s.cap==6,"Turnaround: recovery priority between two promises with a loaded line")
 	check(model2.has_method("request_bridge_funding") and recovery.has("receivables"),"Turnaround: cash recovery tools exist")
 
-
 func advance(until_end: bool, minutes: int=0) -> void:
 	game.set_speed(60)
 	var target: int=game.model.s.minute+minutes
@@ -224,7 +204,6 @@ func advance(until_end: bool, minutes: int=0) -> void:
 		game._process(game.SECONDS_PER_TICK/60.0)
 		await process_frame
 	game.running=false
-
 
 ## PX-001 / PX-002 mechanics: map -> floor -> results -> replay all refer to the same two promises.
 func rush_journey() -> void:
@@ -277,10 +256,8 @@ func rush_journey() -> void:
 	check(game.model.s.jobs[0].due==190 and game.model.s.jobs[4].due==guard.due and game.model.s.jobs[0].name==rush.name,"replay carries the same two promises")
 	check(Variants.normalize(game.model.s.duplicate(true))==opening,"replay restores the exact opening state")
 
-
 func state_text() -> String:
 	return JSON.stringify(Variants.normalize(game.model.s.duplicate(true)))
-
 
 ## PX-020 and AUD-05 (cancel paths): cancel setup, import and replacement confirmations; the live shift
 ## and its save are untouched and the invoking screen is shown again.
@@ -362,7 +339,6 @@ func cancel_and_return():
 	await settle()
 	check(shell.screen=="title","Back from the mode menu reaches the title")
 
-
 ## AUD-05 restart: Restart works in every offered mode and confirms before discarding.
 func restart_in_every_mode() -> void:
 	var shell=game.shell
@@ -411,7 +387,6 @@ func restart_in_every_mode() -> void:
 			check(JSON.stringify(Variants.normalize(game.model.s.duplicate(true)))==opening_text,"%s: opening state restored exactly" % entry.name)
 		check(game.model.s.completed==0 and model_before!=game.model or game.model.s.completed==0,"%s: shift progress discarded" % entry.name)
 
-
 ## AUD-05 tutorial: the Ghost step needs a real comparison; order and queue reports cannot complete it.
 func tutorial_ghost_step() -> void:
 	var shell=game.shell
@@ -446,7 +421,6 @@ func tutorial_ghost_step() -> void:
 	game.show_report()
 	await settle()
 	check(shell.guide_step==5 and shell.guide_replay.visible,"only the Review comparison completes the tutorial")
-
 
 ## MF-036: fabrication, electrical assembly and heavy equipment run on one parser, model and editor
 ## and flow differently because their parts, processes and loads differ.

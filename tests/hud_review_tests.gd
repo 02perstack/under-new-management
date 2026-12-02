@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 9 HUD review proofs (ACC-031..ACC-034): locale number and money formatting, the Orders
 ## overdue badge at every window size, tooltips on the visible rail and HUD buttons, large-text
 ## settings that really change font sizes, the roster fatigue badge, preflight modal fit without a
@@ -9,24 +9,11 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
 
-var failures: Array[String]=[]
 var proved: Array[String]=[]
 var preflight_effective_font: float=0.0
 
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, message: String) -> void:
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
-
-
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
-
 
 func run() -> void:
 	L.install()
@@ -55,7 +42,6 @@ func run() -> void:
 		print("FAIL: %d HUD review checks failed." % failures.size())
 		quit(1)
 
-
 # --- ACC-031: locale-aware numbers and money ---------------------------------------------------
 
 func number_checks() -> void:
@@ -70,7 +56,6 @@ func number_checks() -> void:
 	L.select_locale("en")
 	proved.append("English $12,000 and Spanish 12.000 $ number and money formats")
 
-
 func cash_chip_checks(game) -> void:
 	game.model.s.cash=12345
 	for locale in ["en","es"]:
@@ -82,7 +67,6 @@ func cash_chip_checks(game) -> void:
 	L.select_locale("en")
 	game.refresh()
 	proved.append("the HUD cash chip follows the locale")
-
 
 # --- ACC-032: the overdue badge on Orders -------------------------------------------------------
 
@@ -109,7 +93,6 @@ func badge_problems(game, button: Button, label: String) -> Array[String]:
 	var spoken: String=str(button.get("accessibility_name")) if "accessibility_name" in button else ""
 	if not spoken.contains(badge.text.substr(1)): problems.append("%s: accessible name \"%s\" omits the count" % [label,spoken])
 	return problems
-
 
 func overdue_badge_checks(game) -> void:
 	var job: Dictionary=game.model.s.jobs[0]
@@ -146,7 +129,6 @@ func overdue_badge_checks(game) -> void:
 	await settle()
 	proved.append("an overdue order shows a visible, unclipped !N badge on Orders in %d window, text-size and language cases" % checked)
 
-
 # --- ACC-033: tooltips on the visible rail and HUD buttons ---------------------------------------
 
 func tooltip_checks(game) -> void:
@@ -171,7 +153,6 @@ func tooltip_checks(game) -> void:
 	await drawer_tooltip_checks(game)
 	await key_hint_checks(game)
 
-
 ## Build 12: machine drawer buttons from button_at (Inspect work queue, Investigate stoppage…, …) and
 ## the upgrade button explain what they do instead of repeating their captions.
 func drawer_tooltip_checks(game) -> void:
@@ -191,7 +172,6 @@ func drawer_tooltip_checks(game) -> void:
 	check(game.station_investigate_button.tooltip_text.contains("stopped"),"Investigate stoppage explains the stoppage: "+game.station_investigate_button.tooltip_text)
 	check(game.upgrade_button.tooltip_text.contains("Mk") and game.upgrade_button.tooltip_text.contains(game.upgrade_button.text),"upgrade tooltip explains the upgrade and keeps the quote: "+game.upgrade_button.tooltip_text)
 	proved.append("%d machine drawer buttons and the upgrade button carry tooltips that differ from their captions" % drawer.size())
-
 
 ## Build 12: floor_hud.gd:shown_keys replaces each default "(W)/(Q)/(E)/(V)/(F)" hint with the key the
 ## player bound, in the shown tooltips (rail, camera and the drawer's Walk the floor button).
@@ -230,7 +210,6 @@ func key_hint_checks(game) -> void:
 	check(walk.tooltip_text.contains("(F)"),"restoring the default key restores (F): "+walk.tooltip_text)
 	check(cameras.any(func(tip): return tip.contains("(J)")),"camera tooltips name the remapped rotate key (J): %s" % [cameras])
 	proved.append("shown_keys shows remapped W/Q/E/V/F keys in rail, camera and drawer tooltips")
-
 
 # --- ACC-033: large-text settings change real font sizes ----------------------------------------
 
@@ -271,7 +250,6 @@ func text_scale_checks(game) -> void:
 	await settle()
 	proved.append("Floor text and the 24-point menu setting each change real font sizes at 640 × 360 and 1440 × 900 when compared off and on in the same window")
 
-
 # --- ACC-034: roster fatigue badge, real key events, zoom buttons and preflight fit -------------
 
 func roster_badge_checks(game) -> void:
@@ -295,7 +273,6 @@ func roster_badge_checks(game) -> void:
 	game.refresh()
 	proved.append("the Crew roster shows Tired/Exhausted n% badges in English and Spanish")
 
-
 func key(code: Key) -> void:
 	for down in [true,false]:
 		var event=InputEventKey.new()
@@ -304,7 +281,6 @@ func key(code: Key) -> void:
 		event.pressed=down
 		root.push_input(event)
 		await settle(1)
-
 
 func camera_input_checks(game):
 	var focused=root.gui_get_focus_owner()
@@ -325,7 +301,6 @@ func camera_input_checks(game):
 	check(game.wall_view.mode==mode and game.wall_view.turn==start,"three W presses and Q, E, E, Q return to the starting view")
 	proved.append("Q, E and W work through pushed key events")
 
-
 func click(button: Button) -> void:
 	var centre: Vector2=button.get_global_rect().get_center()
 	for down in [true,false]:
@@ -336,7 +311,6 @@ func click(button: Button) -> void:
 		event.pressed=down
 		root.push_input(event,true)
 		await settle(1)
-
 
 func zoom_checks(game) -> void:
 	var anchor=Vector2(720,470)
@@ -357,7 +331,6 @@ func zoom_checks(game) -> void:
 	check(is_equal_approx(game.zoom,1.5),"zoom in stops at 1.5")
 	game.zoom=game.DEFAULT_ZOOM
 	proved.append("the HUD zoom buttons step by 0.1 within 0.7–1.5 and keep the anchored tile in place")
-
 
 func preflight_fit_checks(game) -> void:
 	for window in [Vector2i(1440,900),Vector2i(1280,720),Vector2i(800,600)]:

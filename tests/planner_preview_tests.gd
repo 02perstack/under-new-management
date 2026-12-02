@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 12 planner completion (session 12B), headless:
 ## ACC-140 catalogue filter by process, footprint and tier, and a speed/price/upkeep/staffing/ports
 ##         comparison whose figures match what placement charges and the station runs at (PX-031).
@@ -25,23 +25,10 @@ const BuildCatalogue=preload("res://game/ui/build_catalogue_ui.gd")
 const Goals=preload("res://game/planner/scenario_planner.gd")
 const L=preload("res://game/ui/localization.gd")
 
-var failures: Array[String]=[]
 var proved: Dictionary={}
-
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, message: String) -> void:
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
-
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
-
 
 func run() -> void:
 	L.install()
@@ -75,12 +62,10 @@ func run() -> void:
 		print("PASS: planner preview, clearance, starter cells, selection, diagnosis and goals: "+"; ".join(lines))
 	quit(0 if failures.is_empty() else 1)
 
-
 func clear_model() -> Model:
 	var model=Model.new()
 	model.s.cash=50000
 	return model
-
 
 # ---------------------------------------------------------------- ACC-140
 
@@ -120,7 +105,6 @@ func catalogue_filter_compare() -> void:
 	check(BuildCatalogue.compare_text(ids).split("\n").size()==2,"the compare table has one line per machine")
 	proved["ACC-140"]="process/footprint/tier filters; %d-machine compare matches placement price, speed and buffer" % row_pair.size()
 
-
 func catalogue_compare_ui(game) -> void:
 	var catalogue=game.build_catalogue
 	catalogue.open("stage:0")
@@ -138,7 +122,6 @@ func catalogue_compare_ui(game) -> void:
 	check(catalogue.compare_ids.size()==1,"pressing again removes a machine from the compare")
 	catalogue.close()
 	await settle()
-
 
 # ---------------------------------------------------------------- ACC-141
 
@@ -181,7 +164,6 @@ func starter_cells() -> void:
 		check(model.s.stations[index].cell==[target.x,target.y] and int(model.s.stations[index].rotation)==1,"the moved starter machine keeps its new tile and orientation")
 	proved["ACC-141"]="%d starter cells place like manual builds (stations, cash), refuse the same tiles, undo atomically and stay editable" % LayoutTools.STARTER_CELLS.size()
 
-
 # ---------------------------------------------------------------- ACC-143
 
 func first_ok_cell(model, kind: int, rotation: int=0, dims: Vector2i=Vector2i.ONE, move_index: int=-1) -> Vector2i:
@@ -190,7 +172,6 @@ func first_ok_cell(model, kind: int, rotation: int=0, dims: Vector2i=Vector2i.ON
 			var preview: Dictionary=SitePlacement.machine_preview(model,kind,Vector2i(x,y),rotation,dims,move_index)
 			if preview.ok and preview.connectivity.ok: return Vector2i(x,y)
 	return Vector2i(-1,-1)
-
 
 func preview_agrees_with_commit() -> void:
 	var cases: int=0
@@ -229,7 +210,6 @@ func preview_agrees_with_commit() -> void:
 	check(SitePlacement.preview_text(move_preview).contains("Body") and SitePlacement.preview_text(move_preview).contains("Install route"),"the preview line names the checks")
 	proved["ACC-143"]="%d placements and a relocation: footprint, cost, work position, connectivity and rerouting match the commit; a refusal matches its reason" % cases
 
-
 # ---------------------------------------------------------------- ACC-144
 
 func link_and_aisle_diagnosis() -> void:
@@ -265,7 +245,6 @@ func link_and_aisle_diagnosis() -> void:
 	check(int(live.s.workers[1].get("aisle_wait",0))+int(live.s.workers[0].get("aisle_wait",0))>=1 and live.reason(live.s.jobs[1]).contains("marked aisle") or live.reason(live.s.jobs[0]).contains("marked aisle"),"the recorded wait names the marked aisle")
 	proved["ACC-144"]="belt link: %d handoffs = %d recorded, %d blocked minutes = study; aisle: %d steps, %d queue minutes" % [diagnosis.throughput,diagnosis.recorded_handoffs,diagnosis.blocked_minutes,aisle.throughput,aisle.queue_minutes]
 
-
 # ---------------------------------------------------------------- ACC-145
 
 func crossing_comparison() -> void:
@@ -295,7 +274,6 @@ func crossing_comparison() -> void:
 	check(priority.first!=priority.second or not priority.crossings.is_empty() or priority.first.on_time==priority.second.on_time,"priority comparison returns comparable evidence")
 	proved["ACC-145"]="same orders, single-lane vs two-lane crossing: aisle waiting %d vs %d minutes; crossing (1, 4) named" % [result.first.aisle_wait_minutes,result.second.aisle_wait_minutes]
 
-
 # ---------------------------------------------------------------- ACC-147
 
 func masked(rows: Array, receiving: Vector2i) -> Model:
@@ -305,7 +283,6 @@ func masked(rows: Array, receiving: Vector2i) -> Model:
 	model.s.workers=[]
 	model.s.jobs=[]
 	return model
-
 
 func separate_checks() -> void:
 	# Body: a wall tile under the machine.
@@ -333,7 +310,6 @@ func separate_checks() -> void:
 			check(result[name].ok==result[name].reason.is_empty(),"%s: a failing check explains itself" % name)
 	proved["ACC-147"]="body (wall), work position (off floor), service side (pocket) and install route (1-tile corridor for a 2 × 2) fail independently"
 
-
 # ---------------------------------------------------------------- ACC-148
 
 func overlay_findings() -> void:
@@ -351,7 +327,6 @@ func overlay_findings() -> void:
 	check(SitePlacement.overlay_findings(room,preview).filter(func(f): return f.check=="egress").front()["class"]=="warning","egress with exits is a scenario warning")
 	proved["ACC-148"]="%d overlay findings: four checks proven with their tiles, connectivity proven, egress unknown or warning" % findings.size()
 
-
 # ---------------------------------------------------------------- ACC-142
 
 func key(code: int, ctrl: bool=false) -> InputEventKey:
@@ -361,7 +336,6 @@ func key(code: int, ctrl: bool=false) -> InputEventKey:
 	event.pressed=true
 	event.ctrl_pressed=ctrl
 	return event
-
 
 func stacked_selection(game) -> void:
 	var model=game.model
@@ -391,12 +365,10 @@ func stacked_selection(game) -> void:
 	model.s.workers[0].cell=[1,8]
 	proved["ACC-142"]="machine and person on one tile: click, click again and C select each in turn and the status names the active one"
 
-
 # ---------------------------------------------------------------- ACC-149
 
 func screen(game, cell: Vector2i) -> Vector2:
 	return game.floor_camera.iso(Vector2(cell))
-
 
 func mouse(game, position: Vector2, pressed: bool) -> void:
 	var event:=InputEventMouseButton.new()
@@ -406,13 +378,11 @@ func mouse(game, position: Vector2, pressed: bool) -> void:
 	event.button_mask=MOUSE_BUTTON_MASK_LEFT if pressed else 0
 	game._gui_input(event)
 
-
 func motion(game, position: Vector2) -> void:
 	var event:=InputEventMouseMotion.new()
 	event.position=position
 	event.button_mask=MOUSE_BUTTON_MASK_LEFT
 	game._gui_input(event)
-
 
 func drag_rotate_copy(game) -> void:
 	game.reset_shift(false)
@@ -478,7 +448,6 @@ func drag_rotate_copy(game) -> void:
 	check(not refused.is_empty() and model.s.stations==opening_stations,"a paste onto machines is refused with a reason and changes nothing")
 	game.set_build_mode(false)
 	proved["ACC-149"]="drag with rotate commits a $100 move and undoes footprint and cash; drag-back cancels; Ctrl+C/V copies at normal price; a 2-machine partial blueprint places and undoes atomically"
-
 
 # ---------------------------------------------------------------- ACC-146
 

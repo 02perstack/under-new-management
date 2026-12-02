@@ -44,7 +44,6 @@ const NOTES={
 const RESPONSE_NAMES={"manual_fallback":"Manual fallback","shift_work":"Shift the work","controlled_shutdown":"Controlled shutdown"}
 const DISRUPTION_NAMES={"systems":"Systems outage","utilities":"Utilities loss","transport":"Transport disruption","supplier":"Key supplier loss"}
 
-var hazard_kind: int=0
 var report_kind: int=0
 var report_hazard: int=0
 var report_stop: bool=true

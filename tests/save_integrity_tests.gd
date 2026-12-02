@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-040: save integrity for every save-format-3 field and migration through the real load path.
 ## Crafted saves are rejected by save_validation.check_state, by the model's validate_state where the
 ## field is model-checked, and by main.gd parse_save_text / read_slot. Baseline-era (r67-dev) and
@@ -13,16 +13,7 @@ const R67="res://fixtures/baseline-2026-11-18-campaign-save.json"
 const BUILD4="res://fixtures/build4-crew-r2-campaign-save.json"
 const SLOT=1
 
-var failures: Array[String]=[]
 var game
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	game=load("res://main.tscn").instantiate()

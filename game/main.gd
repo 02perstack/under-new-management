@@ -13,7 +13,6 @@ const MUTED = UiTheme.MUTED
 const GOLD = UiTheme.TANGERINE_DARK
 const TEAL = UiTheme.TEAL_DARK
 const FLOOR_INK = Color("e6eee9")
-const FLOOR_MUTED = Color("95aaa7")
 const FLOOR_GOLD = Color("f7c979")
 const FLOOR_TEAL = Color("69d4bd")
 const COLORS = [Color("e6ae66"),Color("71cbb8"),Color("86abe1"),Color("e8c35a"),Color("6f9fd8"),Color("d9785a"),Color("7fbf86"),Color("8fd6cc")]
@@ -88,6 +87,9 @@ var floor_backdrop
 ## A paused floor is redrawn when what it shows changes, and at least this often as a backstop.
 const PAUSED_REDRAW_MS=250
 var paused_floor_key: int=0
+var soundscape_key: Array=[]
+var pressure_key: Array=[]
+var pressure_reading: Dictionary={}
 var paused_floor_drawn_ms: int=0
 var font = ThemeDB.fallback_font
 var ui: Control
@@ -158,7 +160,6 @@ var event_label: Label
 var play_button: Button
 var cap_button: Button
 var policy_button: Button
-var timer = 0.0
 var owner_pos = Vector2(4,7)
 var walking = false
 var owner_path: Array = []
@@ -1625,7 +1626,16 @@ func restore_save_data(data: Dictionary) -> void:
 
 ## Floor readings behind the adaptive music (ACC-089): overdue orders, the unfinished rush order, outages,
 ## quality holds, and how many orders wait or are open.
+## The music reading for the current minute. It is rebuilt only when the clock, the order book or a hold
+## changes, not on every frame.
 func floor_pressure() -> Dictionary:
+	var key: Array=[model.get_instance_id(),int(model.s.minute),model.s.jobs.size(),bool(model.s.get("quality_hold",false)),int(model.s.completed)]
+	if key!=pressure_key:
+		pressure_key=key
+		pressure_reading=measure_floor_pressure()
+	return pressure_reading
+
+func measure_floor_pressure() -> Dictionary:
 	var overdue: int=0
 	var waiting: int=0
 	for job in model.s.jobs:
@@ -1643,10 +1653,12 @@ func _process(delta) -> void:
 	elif session_ended(): music_base="results"
 	workshop_audio.set_music_context(workshop_audio.choose_context(music_base,floor_pressure() if music_base=="shift" and running else {},delta))
 	if running:
+		accumulator+=MAX_TICKS_PER_FRAME*SECONDS_PER_TICK if advance_until>=0 else delta*speed
+	# Most frames advance no tick; the alert and sound snapshots are taken only when one is due.
+	if running and accumulator>=SECONDS_PER_TICK:
 		var deliveries_before: int=model.s.completed
 		var alerts_before: Dictionary=alert_snapshot()
 		var sound_before: Dictionary=equipment_snapshot()
-		accumulator+=MAX_TICKS_PER_FRAME*SECONDS_PER_TICK if advance_until>=0 else delta*speed
 		var ticks=0
 		while accumulator>=SECONDS_PER_TICK and ticks<MAX_TICKS_PER_FRAME:
 			ticks+=1
@@ -1696,8 +1708,12 @@ func _process(delta) -> void:
 		voice_alerts(alerts_before)
 		if ticks>0: sound_equipment(sound_before)
 	if running and not shell.is_open():
-		var reading: Dictionary=soundscape_reading()
-		workshop_audio.set_soundscape(reading.zoom,reading.machines,reading.vehicles,reading.location)
+		# The reading changes only with the clock or the camera; workshop_audio re-applies the levels each frame.
+		var view_key: Array=[model.get_instance_id(),int(model.s.minute),zoom,size,iso(Vector2.ZERO)]
+		if view_key!=soundscape_key:
+			soundscape_key=view_key
+			var reading: Dictionary=soundscape_reading()
+			workshop_audio.set_soundscape(reading.zoom,reading.machines,reading.vehicles,reading.location)
 	if not owner_path.is_empty():
 		owner_timer+=delta
 		if owner_timer>=0.12:

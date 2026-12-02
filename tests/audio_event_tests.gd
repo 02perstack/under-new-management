@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 14C alert sounds and layered soundscape.
 ##
 ## ACC-210 PX-087  every event cue has a distinct original sound and a visible text equivalent.
@@ -10,19 +10,6 @@ extends SceneTree
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const L=preload("res://game/ui/localization.gd")
 const SIZE_BUDGET_BYTES=120000
-
-var failures: Array[String]=[]
-
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
-
 
 func run() -> void:
 	var cues: Array=WorkshopAudio.EVENT_CUES.keys()

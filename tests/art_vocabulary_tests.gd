@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 13C (ACC-180..185): what can be proven mechanically about the art and animation pass. Process motion is
 ## distinct per stage and runs only while Working; crew handoff motion keeps a readable before and after when motion
 ## is reduced; sector dressing differs by shape and material and stays off the floor; the four screen illustrations
@@ -15,20 +15,10 @@ const ScreenArt=preload("res://game/render/screen_art.gd")
 const CrewLook=preload("res://game/render/crew_look.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 
-var failures: Array[String]=[]
-
 class Canvas extends Control:
 	var kind: String="title"
 	func _draw() -> void:
 		ScreenArt.draw(self,Rect2(Vector2.ZERO,size),kind)
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	process_motion()

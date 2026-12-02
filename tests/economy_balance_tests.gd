@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-016: economy balance for the $150-$23,750 machine catalogue.
 ## Every campaign origin and difficulty must be winnable with a sensible build and not trivial;
 ## every Training scenario must be funded for one sensible upgrade without buying the premium line,
@@ -13,17 +13,8 @@ const CASH_LESSONS={"cash-commitment.json":"The lesson is committing scarce cash
 ## Scenarios that are reference data, not playable scenario files.
 const NOT_SCENARIOS=["reference-catalogue.json"]
 
-var failures: Array[String]=[]
 var sensible_runs: Dictionary={}
 var demand_seen: Array=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	constants_follow_the_catalogue()

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-102: proof for AUD-01 (one defensive save resolver) and PX-098 (destructive and invalid paths on disposable data).
 ## The parent run builds disposable slots, then starts a SEPARATE Godot process (same isolated profile) that resolves them
 ## with a fresh main.tscn and reports what Continue / Load would do. Safety: the suite refuses to touch saves unless user://
@@ -6,18 +6,7 @@ extends SceneTree
 
 const Model=preload("res://game/sim/simulation.gd")
 
-var failures: Array[String]=[]
-var checks: int=0
 var game
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func write_text(path: String, text: String) -> void:
 	var file=FileAccess.open(path,FileAccess.WRITE)

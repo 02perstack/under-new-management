@@ -175,13 +175,6 @@ func show_evidence() -> void:
 			lines.append("  "+L.f("%s %s: %s · %s",[L.t(row.label),", ".join(row.values.map(func(v): return str(v))),", ".join(row.preferences.map(func(p): return L.t(p))),L.t("survives") if row.survives else L.t("does not survive")]))
 	main.report_text.text="\n".join(lines)
 
-## Which planning conclusions survive changes in demand, time studies and staffing (HF-31).
-## ghost_evidence_ui.gd:check_survival
-func check_survival() -> Dictionary:
-	if main.ghost==null: return {}
-	survival=Experiment.robustness(main.model,main.ghost,mini(horizon(),60))
-	return survival
-
 func sweep_lines() -> Array[String]:
 	var lines: Array[String]=[]
 	if sweep.is_empty(): return [L.t("Choose an input to vary. Every other input stays fixed.")]

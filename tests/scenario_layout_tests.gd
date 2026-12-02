@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Layout=preload("res://game/sim/scenario_layout.gd")
@@ -6,9 +6,6 @@ const Planner=preload("res://game/planner/scenario_planner.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 
 var paths: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var passed=await verify()

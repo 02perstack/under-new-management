@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-018: vehicles, dock capacity and rooms change measured outcomes, not just pictures.
 ## A/B runs on identical fixtures: dock doors and unit types change truck turnaround; driving a
 ## unit causes fatigue; rooms change repair time, qualification time and fatigue over a real shift.
@@ -11,16 +11,6 @@ const ALL_ROOMS=[
 	{"name":"Training room","bounds":[9,0,2,2],"capacity":4,"access":"public","purpose":"office"},
 	{"name":"Maintenance bay","bounds":[9,7,2,2],"capacity":2,"access":"qualified","purpose":"storage"},
 ]
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	dock_doors_and_units_change_turnaround()

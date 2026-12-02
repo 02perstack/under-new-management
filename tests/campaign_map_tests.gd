@@ -1,7 +1,4 @@
-extends SceneTree
-
-func _initialize() -> void:
-	call_deferred("run")
+extends "res://tests/test_case.gd"
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -72,8 +69,4 @@ func run() -> void:
 
 	print("PASS: district selection, Rush Order briefing and launch, Back, and campaign origin launch.")
 	quit()
-
-
-
-
 

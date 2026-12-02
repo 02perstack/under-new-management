@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Real-scale machine art, per-machine prices and catalogue card layout (build 7 fixes).
 
 const Model=preload("res://game/sim/simulation.gd")
@@ -6,16 +6,6 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const Templates=preload("res://game/sim/planner_equipment_templates.gd")
 const Save=preload("res://game/sim/save_validation.gd")
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	every_machine_has_art()

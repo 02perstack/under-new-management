@@ -1,19 +1,9 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-015: save format 3 (eight stages, station.cost, crew wellbeing) and migration of a real baseline-era save.
 
 const Model=preload("res://game/sim/simulation.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const FIXTURE="res://fixtures/baseline-2026-11-18-campaign-save.json"
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	new_states_use_current_format()

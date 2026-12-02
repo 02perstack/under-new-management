@@ -1,10 +1,7 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const FIXTURE="res://Training/night-shift-fabrication.json"
 const SLOT=2
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()

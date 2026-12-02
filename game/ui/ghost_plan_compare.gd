@@ -4,6 +4,7 @@ const Variants=preload("res://game/sim/ghost_variants.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const Localization=preload("res://game/ui/localization.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
+const PlanAdoption=preload("res://game/sim/plan_adoption.gd")
 
 var candidates: Array=[]
 var result: Dictionary={}
@@ -231,7 +232,7 @@ func confirm_adoption() -> void:
 			var disclosure: Dictionary=host.model.plan_adoption_disclosure(entry.start_state)
 			host.model=outcome.plan
 			host.ghost=outcome.baseline
-			host.model.s.plan_adoption=load("res://game/sim/plan_adoption.gd").record(entry.name,int(host.model.s.minute),int(result.minutes),entry.metrics,result.baseline,disclosure)
+			host.model.s.plan_adoption=PlanAdoption.record(entry.name,int(host.model.s.minute),int(result.minutes),entry.metrics,result.baseline,disclosure)
 			if not host.is_rush_workshop():
 				host.opening_shift=outcome.plan.s.duplicate(true)
 			host.running=false

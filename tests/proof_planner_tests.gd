@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-100: proof for the planner acceptance texts that the shipped planner supports: HF-19 (tile scale in feet, save and
 ## reopen), HF-20 (blank shell, doors, columns, bays, underlay, layout round trip) and HF-22 (area templates and work-room
 ## purposes enforce their placement and access rules). Test-only. Parts the source does not implement (unit-string parsing,
@@ -9,18 +9,6 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Layout=preload("res://game/sim/scenario_layout.gd")
 const AreaTemplates=preload("res://game/sim/planner_area_templates.gd")
 const Rooms=preload("res://game/sim/planner_rooms.gd")
-
-var failures: Array[String]=[]
-var checks: int=0
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func brush_index(editor, kind: String) -> int:
 	for index in editor.brush.item_count:

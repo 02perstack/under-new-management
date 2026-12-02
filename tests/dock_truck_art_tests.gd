@@ -1,9 +1,6 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 const Truck=preload("res://game/render/dock_truck_art.gd")
 const Source=preload("res://game/sim/scenario_io.gd")
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var asset="res://Training/two-loads-staffed-loading.json"

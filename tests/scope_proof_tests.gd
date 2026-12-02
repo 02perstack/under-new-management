@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-078: proofs for two checklist targets the owner kept small in v1 (harness/scope-decisions.json,
 ## SD-2026-11-19-11). "Skill trees" maps to crew qualifications and development goals; "Research and
 ## development" maps to Mk 2/Mk 3 equipment upgrades and catalogue price tiers. Model-level proofs of
@@ -9,16 +9,6 @@ const Model=preload("res://game/sim/simulation.gd")
 const Crew=preload("res://game/sim/people.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Balance=preload("res://game/sim/economy_balance.gd")
-
-var failures: Array[String]=[]
-
-func _initialize() -> void:
-	call_deferred("run")
-
-func check(condition: bool, label: String) -> void:
-	if not condition:
-		failures.append(label)
-		printerr("FAIL: "+label)
 
 func run() -> void:
 	qualifications_unlock_in_order()

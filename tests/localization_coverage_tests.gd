@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## ACC-022: localisation coverage. Fails when a player-facing catalogue string (80 machines, storage,
 ## handling, packing, rooms, site items, stages, departments, field names and code values) has no
 ## Spanish key; when catalogue UI, wall or crew-UI source text bypasses localization.gd or lacks
@@ -21,23 +21,10 @@ const SECTIONS=["machines","storage","handling","packing","rooms","site"]
 ## main.gd was split in build 12; its moved functions (and their literals) live in the module files.
 const SOURCES=["game/ui/build_catalogue_ui.gd","game/ui/casual_mode.gd","game/ui/experiment_ui.gd","game/ui/floor_camera.gd","game/ui/floor_hud.gd","game/render/floor_painter.gd","game/ui/hud_panels.gd","game/main.gd","game/ui/placement_tool.gd","game/ui/report_dialogs.gd","game/ui/shell.gd","game/sim/site_placement.gd","game/ui/wall_view.gd"]
 
-var failures: Array[String]=[]
 var counts: Dictionary={}
-
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, message: String) -> void:
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
-
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
-
 
 func run() -> void:
 	L.install()
@@ -57,12 +44,10 @@ func run() -> void:
 		print("FAIL: %d localisation coverage checks failed." % failures.size())
 		quit(1)
 
-
 func key_for(section: String, row: Dictionary, index: int, field: String) -> String:
 	if section=="stages": return "catalogue.stage.%d.%s" % [index,field]
 	if section=="departments": return "catalogue.department.%s.%s" % [row.id,field]
 	return "catalogue.%s.%s" % [row.id,field]
-
 
 func catalogue_keys() -> void:
 	var data: Dictionary=Catalogue.data()
@@ -93,7 +78,6 @@ func catalogue_keys() -> void:
 	for key in L.Es.CATALOGUE:
 		check(not str(L.Es.CATALOGUE[key]).strip_edges().is_empty(),"empty Spanish text for %s" % key)
 
-
 ## Literal strings handed to the localiser must have Spanish; catalogue UI may not assign raw text.
 func source_routing() -> void:
 	var literal=RegEx.create_from_string("(?:L\\.(?:t|f)|fixed\\([^,]+,|caption\\([^,]+,|chip\\([^,]+,)\\(?\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
@@ -117,7 +101,6 @@ func source_routing() -> void:
 		total+=1
 	counts.literals=total
 
-
 func wall_and_fallback() -> void:
 	for index in WallView.MODE_NAMES.size():
 		check(L.has_spanish(WallView.MODE_NAMES[index]) and L.has_spanish(WallView.MODE_NAMES[index].to_lower()) and L.has_spanish(WallView.MODE_HELP[index]),"wall mode %s is translated" % WallView.MODE_NAMES[index])
@@ -132,18 +115,15 @@ func wall_and_fallback() -> void:
 	check(L.catalogue("m99.name","Future machine")=="Future machine","an unknown catalogue id falls back to its English name")
 	L.select_locale("en")
 
-
 func business() -> Model:
 	var model=Model.new()
 	model.start_business(1)
 	return model
 
-
 func worker_index(model, name: String) -> int:
 	for index in model.s.workers.size():
 		if model.s.workers[index].name==name: return index
 	return -1
-
 
 func gather(model, into: Dictionary) -> void:
 	for event in model.s.events: into[str(event)]=true
@@ -151,13 +131,11 @@ func gather(model, into: Dictionary) -> void:
 		for line in job.get("trace",[]):
 			if str(line).contains("fatigue") or str(line).contains("Familiar handover"): into[str(line)]=true
 
-
 func tick(model, minutes: int, into: Dictionary) -> void:
 	for minute in minutes:
 		if model.shift_ended(): break
 		model.tick()
 		gather(model,into)
-
 
 func crew_and_customer_text() -> void:
 	var found: Dictionary={}
@@ -263,7 +241,6 @@ func crew_and_customer_text() -> void:
 	counts.crew=total
 	L.select_locale("en")
 
-
 func spanish_screen() -> void:
 	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
 	var game=load("res://main.tscn").instantiate()
@@ -308,7 +285,6 @@ func spanish_screen() -> void:
 	game.queue_free()
 	await settle()
 
-
 func visible_text(node: Node) -> Array:
 	var found: Array=[]
 	for child in node.get_children():
@@ -316,7 +292,6 @@ func visible_text(node: Node) -> Array:
 			if (child is Label or child is Button) and not child.text.strip_edges().is_empty(): found.append(child)
 			found.append_array(visible_text(child))
 	return found
-
 
 ## ACC-030: strings the build 8 review found bypassing localisation. Each must have Spanish.
 const REVIEWED=["Live floor","Talk","Crew file","Close","Mini-map","Click to centre the camera there.","No qualifications yet","Changing for shift",
@@ -333,18 +308,15 @@ const REVIEWED=["Live floor","Talk","Crew file","Close","Mini-map","Click to cen
 const BRAND=["Work in Motion","WORK IN MOTION"]
 const SAME_IN_SPANISH=["Cursor","Normal","Audio"]
 
-
 func reviewed_strings() -> void:
 	for text in REVIEWED:
 		check(L.has_spanish(text),"reviewed string without Spanish: %s" % text)
 	for text in L.Es.HUD:
 		check(not str(L.Es.HUD[text]).strip_edges().is_empty(),"empty Spanish HUD text for %s" % text)
 
-
 ## What the player sees: Labels and Buttons draw atr(text) and tooltips are auto-translated the same way.
 func shown(control: Control, text: String) -> String:
 	return control.atr(text) if not text.is_empty() else text
-
 
 ## Visible texts under `node`, keyed by child-index path, so a rebuilt screen keys the same way.
 func collect(node: Node, skip: Array, into: Dictionary, path: String="") -> void:
@@ -360,7 +332,6 @@ func collect(node: Node, skip: Array, into: Dictionary, path: String="") -> void
 			into[key+":spoken"]={"control":child,"text":str(child.get("accessibility_name"))}
 		collect(child,skip,into,key)
 
-
 func names_in(game) -> Array:
 	var names: Array=BRAND.duplicate()
 	for worker in game.model.s.workers: names.append(str(worker.name))
@@ -371,7 +342,6 @@ func names_in(game) -> Array:
 	names.sort_custom(func(a,b): return a.length()>b.length())
 	return names
 
-
 ## A piece of shown text still carries English words once names, keys and numbers are removed.
 func still_english(part: String, names: Array) -> bool:
 	var rest: String=part.strip_edges().trim_prefix("•").strip_edges()
@@ -379,7 +349,6 @@ func still_english(part: String, names: Array) -> bool:
 	for name in names: rest=rest.replace(name,"")
 	rest=RegEx.create_from_string("\\b(?:Ctrl\\+)?[A-Z]\\b").sub(rest,"",true)
 	return RegEx.create_from_string("[A-Za-z]{2,}").search(rest)!=null
-
 
 ## Compares the same controls in English and Spanish part by part; an unchanged part with words is a
 ## string that bypassed localization.gd (or has no Spanish entry).
@@ -400,7 +369,6 @@ func compare_walk(english: Dictionary, spanish: Dictionary, names: Array, label:
 		for index in spanish_parts.size():
 			if spanish_parts[index]==english_parts[index] and still_english(spanish_parts[index],names):
 				check(false,"%s: English \"%s\" left in Spanish %s on %s (%s)" % [label,spanish_parts[index],key.get_slice(":",1),spanish[key].control.name,after.replace("\n"," | ")])
-
 
 ## ACC-080: build mode (hints before and while placing) and the report, business, materials, crew and
 ## experiment panels, walked in both languages with the same no-English-left rule. Skipped, each for a
@@ -469,7 +437,6 @@ func panel_walk() -> void:
 	game.queue_free()
 	await settle()
 
-
 func snapshot(game, locale: String, node: Node, skip: Array) -> Dictionary:
 	L.select_locale(locale)
 	game.refresh()
@@ -477,7 +444,6 @@ func snapshot(game, locale: String, node: Node, skip: Array) -> Dictionary:
 	var into: Dictionary={}
 	collect(node,skip,into)
 	return into
-
 
 ## Walks the live floor HUD with a selected worker at two window sizes, the Development goal dialog,
 ## the crew roster and the title, new game, settings, display and pause menus in both languages.

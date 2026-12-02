@@ -1,10 +1,7 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 
 const Crew=preload("res://game/sim/people.gd")
 const Save=preload("res://game/sim/save_validation.gd")
-
-func _initialize() -> void:
-	call_deferred("run")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()

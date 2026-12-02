@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## UI restyle (ACC-012): toybox theme, floor HUD, wall modes and cutaway geometry, camera rotation,
 ## build catalogue screen and placement, keyboard focus order and 800 × 600 text-scale layout.
 
@@ -6,8 +6,6 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const WallView=preload("res://game/ui/wall_view.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Templates=preload("res://game/sim/planner_equipment_templates.gd")
-
-var failures: Array[String]=[]
 
 class StubModel:
 	var s: Dictionary={"site":{"rooms":[{"name":"QC lab","bounds":[2,2,4,3]}]}}
@@ -17,20 +15,8 @@ class StubModel:
 	func receiving_cell() -> Vector2i: return Vector2i(0,4)
 	func dispatch_cell() -> Vector2i: return Vector2i(9,5)
 
-
-func _initialize() -> void:
-	call_deferred("run")
-
-
-func check(condition: bool, message: String) -> void:
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
-
-
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
-
 
 func run() -> void:
 	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
@@ -52,7 +38,6 @@ func run() -> void:
 	else:
 		print("FAIL: %d restyle checks failed." % failures.size())
 		quit(1)
-
 
 func theme_checks(game) -> void:
 	check(UiTheme.fonts_bundled(),"Baloo 2 and Nunito load from Art/Fonts")
@@ -89,7 +74,6 @@ func theme_checks(game) -> void:
 	check(game.hud.rail_button("Cursor").get_tooltip(Vector2.ZERO).contains("Keyboard floor cursor"),"the rail Cursor tooltip explains the keyboard cursor")
 	check(game.hud.avatars.filter(func(avatar): return avatar.visible).size()==game.model.s.workers.filter(func(worker): return not worker.has("departed")).size(),"crew bar shows everyone on the roster")
 
-
 func wall_mode_checks(game) -> void:
 	check(game.wall_view.mode==WallView.CUTAWAY,"cutaway is the default wall mode")
 	check(game.hud.wall_buttons[WallView.CUTAWAY].button_pressed and game.hud.wall_buttons[WallView.CUTAWAY].text.begins_with("•"),"cutaway radio is marked selected by state and text")
@@ -121,7 +105,6 @@ func wall_mode_checks(game) -> void:
 	check(game.wall_view.mode==WallView.DOWN,"Walls rail tool cycles the mode")
 	game.set_wall_mode(WallView.CUTAWAY)
 
-
 func key(code: Key) -> void:
 	for down in [true,false]:
 		var event=InputEventKey.new()
@@ -130,7 +113,6 @@ func key(code: Key) -> void:
 		event.pressed=down
 		root.push_input(event)
 		await settle(1)
-
 
 func geometry_checks() -> void:
 	var view=WallView.new()
@@ -181,7 +163,6 @@ func geometry_checks() -> void:
 	view.turn=2
 	check(walls.filter(func(wall): return view.faces_camera(wall)).all(func(wall): return wall.normal.x<-0.5 or wall.normal.y<-0.5),"after a half turn the former back walls face the camera")
 
-
 func rotation_checks(game):
 	var centre=Vector2(game.model.site_width()-1,game.model.site_height()-1)*0.5
 	var anchor: Vector2=game.iso(centre)
@@ -204,7 +185,6 @@ func rotation_checks(game):
 	check(game.hud.worker_energy.text.contains("%"),"energy is shown as text, not only a bar")
 	game.select_worker(-1)
 	check(not game.hud.worker_card.visible,"closing the inspector clears the selection")
-
 
 func catalogue_checks(game) -> void:
 	game.restart()
@@ -274,7 +254,6 @@ func catalogue_checks(game) -> void:
 	game.set_build_mode(false)
 	check(not screen.visible,"leaving Build closes the catalogue")
 
-
 func focus_checks(game) -> void:
 	game.restart()
 	await settle()
@@ -328,7 +307,6 @@ func focus_checks(game) -> void:
 	check(not screen.visible,"Escape closes the catalogue")
 	game.set_build_mode(false)
 
-
 func layout_overlaps(game, label: String):
 	var logical: Vector2=game.ui.size
 	var groups: Array=[game.play_button,game.speed_picker,game.mode_button,game.crew_toggle,game.orders_toggle,game.floor_tools,game.game_menu,
@@ -343,7 +321,6 @@ func layout_overlaps(game, label: String):
 			var overlap: Rect2=shown[a].get_rect().intersection(shown[b].get_rect())
 			check(overlap.get_area()<2.0,"%s and %s do not overlap at %s" % [shown[a].name,shown[b].name,label])
 	return shown
-
 
 func small_window_checks(game) -> void:
 	game.layout_floor_toolbar()
