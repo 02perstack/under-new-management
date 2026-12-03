@@ -19,6 +19,11 @@ const TEMPLATES=[
 	"Passed inspection. Handed to the outbound desk: %d for order %s.",
 	"Delivered with shipment %s.",
 	"Order %d outbound_order must name an outbound desk order.",
+	"No readable save in this slot: %s Current shift retained.",
+	"Portable save is incompatible or invalid: %s Current shift retained.",
+	"Include all three station types and keep their access tiles connected to receiving in both directions. Check any one-way aisles. %s",
+	"The plan or baseline has an invalid factory state: %s",
+	"%s stock is negative.",
 ]
 
 static var compiled: Array=[]
