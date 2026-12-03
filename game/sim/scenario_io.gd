@@ -210,7 +210,9 @@ static func parse(text: String) -> Dictionary:
 		var regional_error=RegionalNetwork.configure(model,data.regional_network)
 		if not regional_error.is_empty(): return {"error":regional_error}
 	if not Model.Receiving.valid_yard_layout(model): return {"error":"Inbound yard gate requires a clear vehicle route to and from the receiving dock."}
-	if not range(Model.CORE_STAGES).all(func(kind): return kinds.has(kind)) or not model.validate_state(): return {"error":"Include all three station types and keep their access tiles connected to receiving in both directions. Check any one-way aisles."}
+	if not range(Model.CORE_STAGES).all(func(kind): return kinds.has(kind)): return {"error":"Include all three station types and keep their access tiles connected to receiving in both directions. Check any one-way aisles."}
+	var problem: String=model.state_problem()
+	if not problem.is_empty(): return {"error":"Include all three station types and keep their access tiles connected to receiving in both directions. Check any one-way aisles. %s" % problem}
 	model.s.events.clear()
 	model.log_event("Workplace scenario loaded: "+data.name)
 	return {"model":model}

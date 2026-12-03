@@ -55,6 +55,9 @@ const MODES=["training","campaign","sandbox","workplace"]
 const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
 static var DURATIONS: Array=WorkplaceCatalogue.stage_column("minutes")
 static var PRICES: Array=WorkplaceCatalogue.stage_column("price")
+# A suite sets this to check every state rule after each minute. It is off in play and by default, because the full
+# check doubles tick cost on dense sites.
+static var check_every_minute: bool=false
 var s: Dictionary
 const LAYOUT_HISTORY_LIMIT = 32
 var layout_history: Array[Dictionary]=[]
@@ -2813,6 +2816,9 @@ func tick() -> void:
 	release_work()
 	assign_work(floor_rules.restrictions,floor_rules.room_tiles)
 	advance_site_systems()
+	if check_every_minute:
+		var problem: String=state_problem()
+		if not problem.is_empty(): push_error("Minute %d: %s" % [s.minute,problem])
 
 ## Safety incidents that start this minute, and a revised setup standard becoming ready.
 func advance_incidents() -> void:
@@ -3254,7 +3260,8 @@ func reason(job: Dictionary) -> String:
 		if st.kind==job.stage and station_available(st) and shared_tool_available(st): free_station=true
 	return "Waiting for a qualified, available person." if free_station else "Waiting for %s capacity (reserved or processing)." % TYPES[job.stage]
 
-## The one list of system state checks. validate_state() runs it on every tick and save_validation.gd runs it
+## The one list of system state checks. state_problem() runs it on load, import and replay, and after every minute in
+## suites that set check_every_minute; save_validation.gd runs it
 ## when a save loads, so a new system is added here once. SitePlacement reads the site, fleet and racks: keep it last.
 static func valid_systems(state: Dictionary) -> bool:
 	if not RegionalNetwork.valid(state) or not ItemInventory.valid(state) or not IndustryCampaign.valid(state): return false
@@ -3275,48 +3282,52 @@ static func valid_systems(state: Dictionary) -> bool:
 	return WorkshopGuideState.valid(state,SHIFT_LENGTH) and SitePlacement.valid(state)
 
 func validate_state() -> bool:
-	if PlannerTerrain.parse(s.get("site",{})).has("error"): return false
-	if not ItemInventory.valid(s): return false
+	return state_problem().is_empty()
+
+## The first broken state rule, in plain words, or "" when the state is valid.
+func state_problem() -> String:
+	if PlannerTerrain.parse(s.get("site",{})).has("error"): return "The site terrain is invalid."
+	if not ItemInventory.valid(s): return "Item inventory records are invalid."
 	var horizon=s.get("workplace",{}).get("run_minutes",SHIFT_LENGTH)
-	if not Units.whole(horizon,SHIFT_LENGTH,MINUTES_PER_WEEK): return false
-	if not Practice.valid(s,TYPES.size()): return false
-	if not FlowMetrics.valid_observation(s,shift_start()): return false
-	if not valid_systems(s): return false
-	if not s.workers.all(func(worker): return Crew.valid_labour(worker,s)): return false
-	if not valid_layout(): return false
+	if not Units.whole(horizon,SHIFT_LENGTH,MINUTES_PER_WEEK): return "The run length must be between one shift and one week."
+	if not Practice.valid(s,TYPES.size()): return "Supervised practice records are invalid."
+	if not FlowMetrics.valid_observation(s,shift_start()): return "Flow observation records are invalid."
+	if not valid_systems(s): return "A factory system record is invalid."
+	if not s.workers.all(func(worker): return Crew.valid_labour(worker,s)): return "A worker's labour record is invalid."
+	if not valid_layout(): return "The factory layout is invalid."
 	if s.has("supply"):
 		for i in MATERIALS.size():
-			if s.supply.stock[i]<0: return false
-		if not valid_material_lots(): return false
-		if not Receiving.valid_state(s.supply,MATERIALS.size(),s.minute,SUPPLY_LOT,SHIFT_LENGTH,s.workers): return false
+			if s.supply.stock[i]<0: return "%s stock is negative." % MATERIALS[i]
+		if not valid_material_lots(): return "Material lots do not match stock."
+		if not Receiving.valid_state(s.supply,MATERIALS.size(),s.minute,SUPPLY_LOT,SHIFT_LENGTH,s.workers): return "Receiving records are invalid."
 	var delivered = 0
 	var receivables=0
 	var collected=0
 	var occupied_jobs = {}
 	for w in s.workers:
-		if blocked(cell_vec(w.cell)): return false
+		if blocked(cell_vec(w.cell)): return "A worker stands on a blocked cell."
 		if w.job>=0:
-			if occupied_jobs.has(w.job): return false
+			if occupied_jobs.has(w.job): return "Two workers hold the same job."
 			occupied_jobs[w.job]=true
-			if s.stations[w.station].busy!=s.workers.find(w): return false
+			if s.stations[w.station].busy!=s.workers.find(w): return "A working station does not record its worker."
 	var blocked_jobs: Dictionary={}
 	for station in s.stations:
-		if not valid_station_record(station): return false
+		if not valid_station_record(station): return "A station record is invalid."
 		if not station.has("blocked_job"): continue
 		var id: int=station.blocked_job
-		if id<0 or id>=s.jobs.size() or blocked_jobs.has(id) or station.busy>=0: return false
-		if s.jobs[id].status!="Blocked output" or s.jobs[id].stage!=station.kind or s.jobs[id].has("output_slot"): return false
+		if id<0 or id>=s.jobs.size() or blocked_jobs.has(id) or station.busy>=0: return "A station's blocked output does not match its job."
+		if s.jobs[id].status!="Blocked output" or s.jobs[id].stage!=station.kind or s.jobs[id].has("output_slot"): return "A station's blocked output does not match its job."
 		blocked_jobs[id]=true
 	for j in s.jobs:
-		if j.status=="Blocked output" and not blocked_jobs.has(j.id): return false
+		if j.status=="Blocked output" and not blocked_jobs.has(j.id): return "A job waits on blocked output that no station holds."
 		if j.status=="Delivered": delivered+=1
 		if j.has("payment_due"):
 			if j.has("paid_at"): collected+=j.price
 			elif not j.has("returned_at"): receivables+=j.price
 	if s.has("finance"):
-		if s.finance.receivables!=receivables or s.finance.collected!=collected: return false
-		if not is_equal_approx(float(s.cash),float(s.finance.opening_cash+s.finance.get("recovery_funding",0)+s.finance.collected-s.finance.expenses)): return false
-	return delivered==int(s.completed)+int(s.get("completed_before_shift",0))
+		if s.finance.receivables!=receivables or s.finance.collected!=collected: return "Receivables or collections do not match the jobs."
+		if not is_equal_approx(float(s.cash),float(s.finance.opening_cash+s.finance.get("recovery_funding",0)+s.finance.collected-s.finance.expenses)): return "Cash does not match opening cash, collections and expenses."
+	return "" if delivered==int(s.completed)+int(s.get("completed_before_shift",0)) else "Delivered jobs do not match the completed count."
 
 
 

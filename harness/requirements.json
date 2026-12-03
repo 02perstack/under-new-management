@@ -941,11 +941,12 @@
       "harness/scope-reconciliation.json"
     ],
     "tests": [
-      "save_recovery_tests.gd"
+      "save_recovery_tests.gd",
+      "state_invariant_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "r49 release checksum, execution checkpoint and simulation benchmark; save_recovery_tests",
-    "next_action": "BUILT IN SWEEP (not proven): V1_RELEASE_CHECKLIST.md written as the reconciled release checklist; no item is ticked.",
+    "next_action": "PARTLY BUILT (#12, not independently accepted): one validator now names the broken rule (state_problem(), SaveValidation.problem()); state_invariant_tests.gd proves it and three suites check every minute. The reconciled release checklist (V1_RELEASE_CHECKLIST.md) still has no item ticked.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {

@@ -1556,7 +1556,11 @@ func read_candidate(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path): return {}
 	return parse_save_text(FileAccess.get_file_as_string(path))
 
+## Why the last parse_save_text() refused validation, or "" when it did not get that far.
+var save_problem: String=""
+
 func parse_save_text(text: String) -> Dictionary:
+	save_problem=""
 	if text.to_utf8_buffer().size()>4194304: return {}
 	var parser=JSON.new()
 	if parser.parse(text)!=OK: return {}
@@ -1567,15 +1571,18 @@ func parse_save_text(text: String) -> Dictionary:
 	Model.migrate_state(data.get("current"))
 	Model.migrate_state(data.get("ghost"))
 	Model.migrate_state(data.get("opening_shift"))
-	if not valid_save_shape(data.get("current")): return {}
-	if data.get("ghost")!=null and not valid_save_shape(data.ghost): return {}
+	save_problem=SaveValidation.problem(data.get("current"))
+	if save_problem.is_empty() and data.get("ghost")!=null: save_problem=SaveValidation.problem(data.ghost)
+	if not save_problem.is_empty(): return {}
 	var candidate=Model.new()
 	candidate.s=data.current
-	if not candidate.validate_state(): return {}
+	save_problem=candidate.state_problem()
+	if not save_problem.is_empty(): return {}
 	if data.get("ghost")!=null:
 		var baseline=Model.new()
 		baseline.s=data.ghost
-		if not baseline.validate_state() or baseline.s.minute!=candidate.s.minute or baseline.shift_start()!=candidate.shift_start(): return {}
+		save_problem=baseline.state_problem()
+		if not save_problem.is_empty() or baseline.s.minute!=candidate.s.minute or baseline.shift_start()!=candidate.shift_start(): return {}
 		for field in ["business","workplace","friday"]:
 			if baseline.s.has(field)!=candidate.s.has(field): return {}
 	if not data.get("tracked_order",-1) is int: data.erase("tracked_order")
@@ -1608,7 +1615,7 @@ func import_portable_save() -> void:
 			return
 		var data=parse_save_text(result.get("text",""))
 		if data.is_empty():
-			set_status("Portable save is incompatible or invalid. Current shift retained.")
+			set_status("Portable save is incompatible or invalid. Current shift retained." if save_problem.is_empty() else "Portable save is incompatible or invalid: %s Current shift retained." % save_problem)
 			return
 		var dialog=ConfirmationDialog.new()
 		dialog.title="Import portable save"
@@ -1638,7 +1645,7 @@ func load_game(slot: int=0) -> void:
 	product_panel.hide()
 	var data=read_slot(slot)
 	if data.is_empty():
-		set_status("No readable save in this slot. Current shift retained.")
+		set_status("No readable save in this slot. Current shift retained." if save_problem.is_empty() else "No readable save in this slot: %s Current shift retained." % save_problem)
 		return
 	restore_save_data(data)
 

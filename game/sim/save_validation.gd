@@ -58,27 +58,33 @@ static func check_site(site) -> bool:
 	if PlannerRooms.parse(site).has("error"): return false
 	return true
 
+const ADOPTION := "The adopted plan record is invalid."
+
 static func check_state(state) -> bool:
+	return problem(state).is_empty()
+
+## The first broken save rule, in plain words, or "" when the save is valid.
+static func problem(state) -> String:
 	if state is Dictionary and state.has("plan_adoption"):
 		var record=state.plan_adoption
-		if not record is Dictionary or not record.get("name") is String or not numbers(record,["minute","review_at","expected_on_time","expected_cash"]): return false
-		if record.name.is_empty() or not Units.whole(record.minute,0,2147483647) or not Units.whole(record.review_at,int(record.minute)+1,2147483647): return false
-		if not PlanAdoption.valid_extension(record): return false
-		if record.has("observed_on_time")!=record.has("observed_cash"): return false
-		if record.has("observed_on_time") and not numbers(record,["observed_on_time","observed_cash"]): return false
-	if not state is Dictionary or not numbers(state,["minute","cash","earned","travel","completed","late","released","cap","training"]): return false
-	if state.has("factory_finish") and not Units.whole(state.factory_finish,0,2): return false
+		if not record is Dictionary or not record.get("name") is String or not numbers(record,["minute","review_at","expected_on_time","expected_cash"]): return ADOPTION
+		if record.name.is_empty() or not Units.whole(record.minute,0,2147483647) or not Units.whole(record.review_at,int(record.minute)+1,2147483647): return ADOPTION
+		if not PlanAdoption.valid_extension(record): return ADOPTION
+		if record.has("observed_on_time")!=record.has("observed_cash"): return ADOPTION
+		if record.has("observed_on_time") and not numbers(record,["observed_on_time","observed_cash"]): return ADOPTION
+	if not state is Dictionary or not numbers(state,["minute","cash","earned","travel","completed","late","released","cap","training"]): return "The save is missing its core numbers."
+	if state.has("factory_finish") and not Units.whole(state.factory_finish,0,2): return "The factory finish value is invalid."
 	# E6: the mode is stored, and must agree with the records that mode needs.
-	if not state.get("mode") is String or state.mode not in Model.MODES or state.mode!=Model.derive_mode(state): return false
+	if not state.get("mode") is String or state.mode not in Model.MODES or state.mode!=Model.derive_mode(state): return "The saved mode does not match its records."
 	# Compared only after a type check: a crafted text value must be rejected, not raise a script error.
-	if not Units.whole(state.get("stage_count"),Model.TYPES.size(),Model.TYPES.size()) or not Units.whole(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT): return false
-	if not Model.valid_workshop_layout(state): return false
-	if not valid_core(state): return false
-	if not valid_links_and_stations(state): return false
-	if not valid_workers(state): return false
-	if not valid_crew_and_tools(state): return false
-	if not valid_jobs(state): return false
-	return valid_systems(state)
+	if not Units.whole(state.get("stage_count"),Model.TYPES.size(),Model.TYPES.size()) or not Units.whole(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT): return "The save format or stage count is not supported."
+	if not Model.valid_workshop_layout(state): return "The workshop layout is invalid."
+	if not valid_core(state): return "Core save sections are invalid."
+	if not valid_links_and_stations(state): return "Links or stations are invalid."
+	if not valid_workers(state): return "Worker records are invalid."
+	if not valid_crew_and_tools(state): return "Crew or tool records are invalid."
+	if not valid_jobs(state): return "Job records are invalid."
+	return "" if valid_systems(state) else "A factory system record is invalid."
 
 ## Required lists, release rule, section shapes, business, finance, quality, crew plan and supply.
 static func valid_core(state) -> bool:

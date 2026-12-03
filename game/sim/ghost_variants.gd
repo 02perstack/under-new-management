@@ -75,8 +75,10 @@ static func restore_models(payload: Dictionary) -> Dictionary:
 	plan.s=SaveValidation.normalize(payload.plan)
 	var baseline=Model.new()
 	baseline.s=SaveValidation.normalize(payload.baseline)
-	if not plan.validate_state() or not baseline.validate_state():
-		return {"error":"The plan or baseline has an invalid factory state."}
+	var problem: String=plan.state_problem()
+	if problem.is_empty(): problem=baseline.state_problem()
+	if not problem.is_empty():
+		return {"error":"The plan or baseline has an invalid factory state: %s" % problem}
 	if plan.s.minute!=baseline.s.minute or plan.shift_start()!=baseline.shift_start():
 		return {"error":"Plan and baseline must share the same shift and minute."}
 	for field in ["business","workplace","friday"]:

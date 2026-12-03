@@ -5,6 +5,7 @@ const People=preload("res://game/sim/people.gd")
 const Origins=["Empty site","Functioning shop","Turnaround"]
 
 func run() -> void:
+	preload("res://game/sim/simulation.gd").check_every_minute=true # HC-43: every simulated minute keeps every state rule
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame

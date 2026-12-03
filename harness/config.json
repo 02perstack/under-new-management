@@ -151,6 +151,7 @@
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
     "speed_tests.gd",
+    "state_invariant_tests.gd",
     "station_buffer_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
@@ -712,6 +713,10 @@
       "count": 1
     },
     "speed_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "state_invariant_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
