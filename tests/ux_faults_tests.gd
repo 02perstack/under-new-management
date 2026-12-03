@@ -238,6 +238,9 @@ func ghost(game) -> void:
 	game.fork_baseline()
 	var page=game.ghost_evidence
 	var live: Dictionary=game.model.s.duplicate(true)
+	# Show progress from the first step: on a fast machine the study can finish inside the usual 400 ms quiet time.
+	page.study_quiet_ms=0
+	page.study_slice_usec=0
 	page.vary("rush_orders")
 	var waited: int=0
 	while shown_dialog("Running sensitivity tests")==null and game.experiment_running and waited<600:
@@ -246,6 +249,8 @@ func ghost(game) -> void:
 	var dialog=shown_dialog("Running sensitivity tests")
 	check(dialog!=null and dialog.dialog_text.contains("test 1 of 4"),"a long study shows its progress")
 	if dialog!=null: dialog.canceled.emit()
+	page.study_quiet_ms=400
+	page.study_slice_usec=12000
 	await settle(4)
 	check(not game.experiment_running and page.sweep.cancelled and shown_dialog("Running sensitivity tests")==null,"the study can be cancelled")
 	check(game.model.s==live,"a cancelled study leaves the live plan unchanged")
