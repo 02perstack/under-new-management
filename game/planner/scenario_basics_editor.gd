@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const L=preload("res://game/ui/localization.gd")
 
 const Units=preload("res://game/sim/units.gd")
 
@@ -109,7 +110,7 @@ func apply_preset(index: int) -> void:
 	wip.value=entry.wip_cap
 	for material in stock.size(): stock[material].value=entry.stock[material]
 	preset.select(0)
-	feedback.text="%s loaded into the form. Adjust the values, then apply." % entry.label
+	feedback.text=L.f("%s loaded into the form. Adjust the values, then apply.",entry.label)
 
 func apply() -> void:
 	if starting_text!=editor.source.text:

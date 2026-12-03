@@ -1,4 +1,5 @@
 extends RefCounted
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const Units=preload("res://game/sim/units.gd")
 
@@ -47,7 +48,7 @@ static func start(model, first_order: int) -> void:
 
 static func enabled(model) -> bool:
 	var business: Dictionary=model.s.get("business",{})
-	return business.has("chapters") and not business.get("sandbox",false) and not model.s.has("workplace")
+	return business.has("chapters") and not model.is_sandbox() and not model.is_workplace()
 
 static func open_shift(model, first_order: int) -> void:
 	if not enabled(model): return
@@ -84,7 +85,7 @@ static func apply_finale_disruption(model, current: Dictionary) -> void:
 	var assembly=-1
 	for index in model.s.stations.size():
 		var machine: Dictionary=model.s.stations[index]
-		if machine.kind!=1 or machine.get("broken",false): continue
+		if machine.kind!=Catalogue.ASSEMBLY or machine.get("broken",false): continue
 		if assembly<0 or machine.worked>model.s.stations[assembly].worked:
 			assembly=index
 	if assembly<0: return
@@ -213,7 +214,7 @@ static func valid_state(state: Dictionary) -> bool:
 	var business=state.get("business",{})
 	if not business is Dictionary: return false
 	if not business.has("chapters"): return true
-	if state.has("workplace") or business.get("sandbox",false): return false
+	if state.get("mode") in ["workplace","sandbox"]: return false
 	if not Units.whole(business.get("origin"),0,STAGES.size()-1): return false
 	var progress=business.chapters
 	if not progress is Dictionary or progress.get("version")!=1 or not progress.get("best") is Dictionary: return false

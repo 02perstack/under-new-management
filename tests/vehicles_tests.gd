@@ -322,6 +322,10 @@ func validation_rejects_corruption() -> void:
 		cases[label].call(state)
 		check(not Vehicles.valid_state(state),"rejects "+label)
 		check(not Save.check_state(state),"save validation rejects "+label)
+		# E1: the per-tick check runs the same system list as the load check.
+		var running=model.copy_model()
+		running.s=state
+		check(not running.validate_state(),"per-tick validation rejects "+label)
 
 func unlicensed_operator(state: Dictionary) -> void:
 	for unit in state.fleet.units:

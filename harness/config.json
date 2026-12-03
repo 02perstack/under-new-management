@@ -14,6 +14,7 @@
     "proof_save_tests.gd": 240
   },
   "godot_suites": [
+    "accessibility_combined_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
@@ -56,12 +57,14 @@
     "finance_surface_tests.gd",
     "finance_tests.gd",
     "floor_art_tests.gd",
+    "floor_look_tests.gd",
     "floor_sprite_tests.gd",
     "flow_metrics_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
     "ghost_comparison_ui_tests.gd",
     "ghost_evidence_tests.gd",
+    "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
     "guided_shift_tests.gd",
     "handling_tests.gd",
@@ -86,6 +89,7 @@
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
     "new_stage_content_tests.gd",
+    "operations_desk_tests.gd",
     "operations_effects_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
@@ -150,6 +154,7 @@
     "station_buffer_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
+    "sweep_proof_tests.gd",
     "training_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
@@ -162,6 +167,10 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "accessibility_combined_tests.gd": {
+      "pattern": "PASS: accessibility combined \\d+ checks: keyboard-only core loop .* nothing clipped",
+      "count": 1
+    },
     "aisle_rule_ui_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -330,6 +339,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "floor_look_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "floor_sprite_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -352,6 +365,10 @@
     },
     "ghost_evidence_tests.gd": {
       "pattern": "PASS: ghost evidence \\d+ checks: ACC-237 .*ACC-234 .*ACC-235 .*ACC-236 ",
+      "count": 1
+    },
+    "ghost_methods_tests.gd": {
+      "pattern": "PASS: ghost methods \\d+ checks: three plans compared",
       "count": 1
     },
     "ghost_variants_tests.gd": {
@@ -450,6 +467,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "operations_desk_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "operations_effects_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -459,7 +480,7 @@
       "count": 1
     },
     "packaging_tests.gd": {
-      "pattern": "PASS: packaging profiles, packing stations, label holds, staging, consolidation and vehicle fit\\.",
+      "pattern": "PASS: packaging profiles, packing stations, label holds, staging, consolidation, vehicle fit and axle-load preview\\.",
       "count": 1
     },
     "partial_blueprint_tests.gd": {
@@ -703,6 +724,10 @@
       "count": 1
     },
     "supervised_practice_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "sweep_proof_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },

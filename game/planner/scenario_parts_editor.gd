@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const L=preload("res://game/ui/localization.gd")
 
 const Units=preload("res://game/sim/units.gd")
 
@@ -110,8 +111,8 @@ func build_catalogue(body: VBoxContainer) -> void:
 	var describe=func(index: int):
 		var recipe: Dictionary=catalogue.recipes[index]
 		var entries: Array=recipe.components.map(func(id): return catalogue.items[id].name)
-		details.text="%d kg · %d cm · %d operations\nReference items: %s\nSites with revisioned inventory issue these components. Other sites issue the order's material category." % [
-			recipe.workpiece.kg,recipe.workpiece.cm,recipe.route.size(),", ".join(entries)]
+		details.text=L.f("%d kg · %d cm · %d operations\nReference items: %s\nSites with revisioned inventory issue these components. Other sites issue the order's material category.",[
+			recipe.workpiece.kg,recipe.workpiece.cm,recipe.route.size(),", ".join(entries)])
 	picker.item_selected.connect(describe)
 	describe.call(0)
 	action(body,"AddReferenceRecipe","Add recipe as opening order",func():
@@ -129,7 +130,7 @@ func build_catalogue(body: VBoxContainer) -> void:
 		component_index=-1
 		refresh_pickers()
 		load_current()
-		feedback.text="Added %s. Check its route and outbound package against this site's limits." % order.name
+		feedback.text=L.f("Added %s. Check its route and outbound package against this site's limits.",order.name)
 	)
 
 func page(tabs: TabContainer, page_name: String) -> VBoxContainer:
@@ -291,10 +292,10 @@ func load_current() -> void:
 	due.set_value_no_signal(integer(orders[order_index],"due",1,int(due.max_value),120))
 	price.set_value_no_signal(integer(record,"price",0,100000,0))
 	if is_customer:
-		detail_note.text="%d of %d components. They are produced and staged before this customer job starts." % [current_components().size(),MAX_COMPONENTS]
+		detail_note.text=L.f("%d of %d components. They are produced and staged before this customer job starts.",[current_components().size(),MAX_COMPONENTS])
 		if draft.has("shipping"): detail_note.text+=" Edit its outbound package in Shipping."
 	else:
-		detail_note.text="This component is due with its customer job at minute %d." % int(due.value)
+		detail_note.text=L.f("This component is due with its customer job at minute %d.",int(due.value))
 	var workpiece=record.get("workpiece")
 	var has_size: bool=Scenario.Model.Parts.valid_size(workpiece)
 	size_enabled.set_pressed_no_signal(has_size)

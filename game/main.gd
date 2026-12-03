@@ -1,4 +1,5 @@
 extends Control
+const MotionArt=preload("res://game/render/motion_art.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
@@ -15,7 +16,6 @@ const TEAL = UiTheme.TEAL_DARK
 const FLOOR_INK = Color("e6eee9")
 const FLOOR_GOLD = Color("f7c979")
 const FLOOR_TEAL = Color("69d4bd")
-const COLORS = [Color("e6ae66"),Color("71cbb8"),Color("86abe1"),Color("e8c35a"),Color("6f9fd8"),Color("d9785a"),Color("7fbf86"),Color("8fd6cc")]
 var model = Model.new()
 var ghost = null
 var running = false
@@ -80,6 +80,8 @@ var active_drawer: String=""
 const DEFAULT_ZOOM = 1.25
 var zoom = DEFAULT_ZOOM
 var reduced_motion: bool=false
+## PX-025: crates moving between cells with nobody carrying them, {job id: {"from": cell, "at": seconds}}.
+var handoffs: Dictionary={}
 var strong_grid: bool=false
 const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 var pan = Vector2.ZERO
@@ -488,6 +490,27 @@ func layout_floor_toolbar() -> void:
 			control.size=Vector2(widths[index],42)
 		control.add_theme_font_size_override("font_size",(26 if compact else 14)+text_extra)
 	if hud!=null: hud.layout(compact,text_extra)
+	fit_button_text()
+
+## Large text in a small window (HC-30): a visible HUD button whose caption is wider than its box gets a
+## smaller font, never below 12, until it fits. The size the layout chose is kept as the base, so a shorter
+## caption later grows back; a size the layout sets again becomes the new base.
+func fit_button_text() -> void:
+	if ui==null: return
+	for control in ui.get_children():
+		if not control is Button or not control.visible or control.clip_text or control.text.is_empty(): continue
+		var current: int=control.get_theme_font_size("font_size")
+		var base: int=int(control.get_meta("fit_base",current)) if int(control.get_meta("fit_set",-1))==current else current
+		var box: StyleBox=control.get_theme_stylebox("normal")
+		var room: float=control.size.x-box.get_margin(SIDE_LEFT)-box.get_margin(SIDE_RIGHT)
+		if control.icon!=null: room-=control.icon.get_width()+control.get_theme_constant("h_separation")
+		var font: Font=control.get_theme_font("font")
+		var widest: String=Array(control.text.split("\n")).reduce(func(a,b): return a if a.length()>=b.length() else b,"")
+		var fitted: int=base
+		while fitted>12 and font.get_string_size(widest,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x>room: fitted-=1
+		control.set_meta("fit_base",base)
+		control.set_meta("fit_set",fitted)
+		if fitted!=current: control.add_theme_font_size_override("font_size",fitted)
 
 func make_ui() -> void:
 	ui=Control.new()
@@ -582,6 +605,7 @@ func make_drawers() -> void:
 	label_at("THE ORDER BOOK",Vector2(34,154),Vector2(240,26),17)
 	order_box=VBoxContainer.new()
 	order_scroll=ScrollContainer.new()
+	order_scroll.follow_focus=true
 	order_filter=LineEdit.new()
 	order_filter.position=Vector2(32,181)
 	order_filter.size=Vector2(246,30)
@@ -595,8 +619,8 @@ func make_drawers() -> void:
 	order_box.add_theme_constant_override("separation",10)
 	order_scroll.add_child(order_box)
 	label_at("RELEASE & DISPATCH",Vector2(34,693),Vector2(240,24),12,MUTED)
-	cap_button=button_at("WIP limit: 4",Rect2(32,724,116,34),func(): model.s.cap=2 if model.s.cap==8 else model.s.cap+2; refresh())
-	policy_button=button_at("Due date",Rect2(156,724,120,34),func(): model.s.policy="High value" if model.s.policy=="Due date" else "Due date"; refresh())
+	cap_button=button_at("WIP limit: 4",Rect2(32,724,116,34),func(): model.set_wip_cap(Model.MIN_WIP_CAP if model.s.cap>=Model.MAX_WIP_CAP else model.s.cap+2); refresh())
+	policy_button=button_at("Due date",Rect2(156,724,120,34),func(): model.set_dispatch_policy("High value" if model.s.policy=="Due date" else "Due date"); refresh())
 	orders_drawer=ui.get_children().slice(drawer_start)
 	drawer_start=ui.get_child_count()
 	var machine_drawer=panel(Rect2(1138,148,284,566))
@@ -658,6 +682,7 @@ func make_report_panel() -> void:
 	var content=VBoxContainer.new()
 	report_panel.add_child(content)
 	report_scroll=ScrollContainer.new()
+	report_scroll.follow_focus=true
 	report_scroll.custom_minimum_size=Vector2(750,395)
 	report_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(report_scroll)
@@ -674,6 +699,9 @@ func make_report_panel() -> void:
 	report_panel.visibility_changed.connect(func():
 		if report_panel.visible: report_scroll.set_deferred("scroll_vertical",0)
 	)
+	# B8: follow_focus scrolls before the report's wrapped text has its final height, and the later layout
+	# pass drops the scroll back to the top; scroll once the frame's layout has settled instead.
+	get_viewport().gui_focus_changed.connect(report_focus_changed)
 	report_replay=Button.new()
 	report_replay.text=L.t("Replay this shift")
 	report_replay.theme_type_variation="AccentButton"
@@ -723,6 +751,7 @@ func make_business_panel() -> void:
 	business_panel.add_theme_stylebox_override("panel",box_style(PANEL_DARK,TEAL))
 	ui.add_child(business_panel)
 	business_scroll=ScrollContainer.new()
+	business_scroll.follow_focus=true
 	business_scroll.custom_minimum_size=Vector2(720,490)
 	business_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	business_panel.add_child(business_scroll)
@@ -821,6 +850,11 @@ func make_inventory_panel() -> void:
 		purchase.pressed.connect(func(): set_status(model.buy_material(kind,supplier_picker.selected)); hud_panels.refresh_inventory())
 		inventory_content.add_child(purchase)
 		material_buttons.append(purchase)
+	var compare_suppliers=Button.new()
+	compare_suppliers.name="CompareSuppliers"
+	compare_suppliers.text="Compare suppliers"
+	compare_suppliers.pressed.connect(func(): report_dialogs.show_supplier_comparison(0))
+	inventory_content.add_child(compare_suppliers)
 	var lots=Button.new()
 	lots.text="Review material lots"
 	lots.pressed.connect(report_dialogs.show_material_lots)
@@ -1010,7 +1044,7 @@ func refresh() -> void:
 		var chapter=Model.Chapters.brief(model)
 		if not chapter.is_empty():
 			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,L.t(chapter.commitment)])
-		if b.get("sandbox",false):
+		if model.is_sandbox():
 			mission.text=L.f("Practice sandbox   •   Shift %d\nThe shift closes when all orders are delivered.",b.shift)
 		business_text.text="%s  /  SHIFT %d\nTrust %d/6   •   Next contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s" % [Model.SECTORS[b.sector],b.shift,b.trust,b.contract,"Owner" if b.lead<0 else model.s.workers[b.lead].name,"%d qualifying shifts left" % b.project if b.project>0 else "No active project", "Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned."]
 		if not chapter.is_empty():
@@ -1018,7 +1052,7 @@ func refresh() -> void:
 		business_text.text+="\n"+model.quality_status()
 		var expansion_review: String=model.expansion_review_summary()
 		if not expansion_review.is_empty(): business_text.text+="\n"+expansion_review
-		if b.has("difficulty") and not b.get("sandbox",false) and not model.s.has("workplace"):
+		if b.has("difficulty") and not model.is_sandbox() and not model.is_workplace():
 			business_text.text+=L.f("\n%s difficulty · %s bridge balance",[L.t(Model.DIFFICULTIES[b.difficulty]),L.money(int(b.get("bridge_due",0)))])
 		if b.project>0:
 			var readiness: String=model.commissioning_summary()
@@ -1037,7 +1071,7 @@ func refresh() -> void:
 	else:
 		game_menu.get_popup().set_item_text(4,"Friday Rush")
 		mission.text=L.t("Receive > Cut > Assemble > Inspect > Ship")
-	if model.s.has("workplace"):
+	if model.is_workplace():
 		var customer_orders: int=model.s.jobs.filter(func(job): return not job.has("component_for")).size()
 		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[model.s.workplace.name,model.s.business.shift,customer_orders])
 	var rush_case: bool=report_dialogs.is_rush_workshop()
@@ -1058,6 +1092,7 @@ func refresh() -> void:
 	hud_panels.refresh_station_details()
 	event_label.text=L.dynamic("\n".join(model.s.events.slice(0,3)))
 	if hud!=null: hud.sync()
+	fit_button_text()
 	queue_redraw()
 
 func refresh_orders() -> void:
@@ -1363,6 +1398,15 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 
 func show_report() -> void: report_dialogs.show_report()
 
+# Methods, not lambdas: the viewport outlives this node, and a bound method disconnects when it is freed.
+func report_focus_changed(control: Control) -> void:
+	if report_panel.visible and report_scroll.is_ancestor_of(control) and not get_tree().process_frame.is_connected(scroll_to_report_focus):
+		get_tree().process_frame.connect(scroll_to_report_focus,CONNECT_ONE_SHOT)
+
+func scroll_to_report_focus() -> void:
+	var control: Control=get_viewport().gui_get_focus_owner()
+	if control!=null and report_scroll.is_ancestor_of(control): report_scroll.ensure_control_visible(control)
+
 func toggle_field_guide() -> void:
 	if help_panel.visible:
 		help_panel.hide()
@@ -1659,6 +1703,7 @@ func _process(delta) -> void:
 		var deliveries_before: int=model.s.completed
 		var alerts_before: Dictionary=alert_snapshot()
 		var sound_before: Dictionary=equipment_snapshot()
+		var cells_before: Dictionary=MotionArt.job_cells(model)
 		var ticks=0
 		# One autosave per frame: several triggers can land in the same minute, and each save parses two files.
 		var autosave_due: bool=false
@@ -1694,7 +1739,7 @@ func _process(delta) -> void:
 					var guard: Dictionary=model.s.jobs[4]
 					var on_time: bool=rush.finished>=0 and rush.finished<=rush.due
 					shell.record_rush_result(on_time,on_time and guard.finished>=0 and guard.finished<=guard.due)
-				elif model.s.has("business") and not model.s.has("workplace") and not model.s.business.get("sandbox",false):
+				elif model.is_campaign():
 					Model.Chapters.record_close(model)
 					shell.record_campaign_shift(model)
 				save_game(3)
@@ -1709,6 +1754,7 @@ func _process(delta) -> void:
 			if workshop_checkpoint:
 				workshop_audio.play_cue("complete")
 				break
+		MotionArt.record_handoffs(cells_before,model,Time.get_ticks_msec()/1000.0,handoffs)
 		if autosave_due: save_game(3)
 		if ticks>0 and running: refresh()
 		voice_alerts(alerts_before)
@@ -1831,7 +1877,7 @@ func sound_equipment(before: Dictionary) -> Array[String]:
 const EquipmentAudioCue=preload("res://game/audio/equipment_audio.gd")
 
 func session_ended() -> bool:
-	return model.shift_ended() and (model.s.get("business",{}).get("sandbox",false) or ghost==null or ghost.shift_ended())
+	return model.shift_ended() and (model.is_sandbox() or ghost==null or ghost.shift_ended())
 
 func iso(cell: Vector2) -> Vector2: return floor_camera.iso(cell)
 

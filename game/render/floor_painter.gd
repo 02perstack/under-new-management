@@ -6,6 +6,7 @@ extends RefCounted
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Model = preload("res://game/sim/simulation.gd")
+const WorkplaceCatalogue = preload("res://game/sim/workplace_catalogue.gd")
 const UiTheme = preload("res://game/ui/ui_theme.gd")
 const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
@@ -13,7 +14,7 @@ const FloorArt = preload("res://game/render/floor_art.gd")
 const FLOOR_INK = Color("e6eee9")
 const FLOOR_GOLD = Color("f7c979")
 const FLOOR_TEAL = Color("69d4bd")
-const COLORS = [Color("e6ae66"),Color("71cbb8"),Color("86abe1"),Color("e8c35a"),Color("6f9fd8"),Color("d9785a"),Color("7fbf86"),Color("8fd6cc")]
+static var COLORS: Array=WorkplaceCatalogue.stage_column("color").map(func(hex): return Color(hex))
 const SECONDS_PER_TICK = 0.3
 const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
@@ -72,17 +73,22 @@ func crew_marker_font_size() -> int:
 	return maxi(9,mini(14,int(11*main.zoom)))+floor_text_extra()
 
 
-func crew_status_marker(w: Dictionary) -> String:
-	if main.model.worker_incident_active(w): return "AWAY"
-	if main.model.window_active(w.get("personal_leave",[])): return "TIME OFF"
-	if not main.model.roster_window_active(w): return "OFF SHIFT"
-	if main.model.calendar_break_active(w): return "BREAK"
+func crew_status_marker(w: Dictionary) -> String: return status_for(main.model,w)
+
+## The duty marker over a person's head; headless tests read it without a floor.
+static func status_for(model, w: Dictionary) -> String:
+	if model.worker_incident_active(w): return "AWAY"
+	if model.window_active(w.get("personal_leave",[])): return "TIME OFF"
+	if not model.roster_window_active(w): return "OFF SHIFT"
+	if model.calendar_break_active(w): return "BREAK"
 	if w.task=="Dock duty": return "DOCK"
 	if w.task=="Inbound dock duty": return "UNLOAD"
-	if w.task=="Equipment duty": return "EQUIPMENT"
+	if w.task in ["Equipment duty","Vehicle duty"]: return "EQUIPMENT"
+	# HC-20: the walk to the purchasing office shows on the floor like the other duties.
+	if w.task=="To purchasing office": return "OFFICE"
 	if w.has("aisle_wait_tile"): return "AISLE WAIT"
 	if w.training>0: return "MENTOR" if w.task=="Mentoring" else "TRAINING"
-	if w.get("break_until",0)>main.model.s.minute: return "BREAK"
+	if w.get("break_until",0)>model.s.minute: return "BREAK"
 	if Practice.ready(w): return "SIGN-OFF"
 	return ""
 
@@ -249,7 +255,7 @@ func draw_receiving_and_docks() -> void:
 	if not dock.is_empty():
 		draw_workshop_sprite(main.workshop_art.crate,receiving+Vector2(18,-5)*main.zoom,42.0)
 		main.draw_string(main.font,receiving+Vector2(-44,-25)*main.zoom,"CHECK IN" if Model.Receiving.ready(dock,main.model.s.minute) else "UNLOADING",
-			HORIZONTAL_ALIGNMENT_LEFT,-1,12,UiTheme.TANGERINE_DARK)
+			HORIZONTAL_ALIGNMENT_LEFT,-1,12+floor_text_extra(),UiTheme.TANGERINE_DARK)
 	var inbound_truck: Dictionary=main.model.s.get("supply",{}).get("receiving",{}).get("yard_truck",{})
 	if not inbound_truck.is_empty():
 		var label: String="INBOUND · "+str(inbound_truck.phase).to_upper()
@@ -281,6 +287,9 @@ func draw_links_and_batches() -> void:
 		var route: Array=link.get("route",[])
 		if route.is_empty():
 			main.draw_dashed_line(start,end,stripe,2*main.zoom,7*main.zoom)
+			for job in main.model.s.jobs:
+				if job.status=="Automated transfer" and job.transfer_link==index:
+					draw_workshop_sprite(main.workshop_art.crate,start.lerp(end,clampf(1.0-float(job.transfer_remaining)/float(maxi(1,int(link.minutes))),0,1)),38.0)
 		else:
 			for tile_index in range(1,route.size()):
 				var a=main.floor_camera.iso(Vector2(main.model.cell_vec(route[tile_index-1])))
@@ -304,6 +313,10 @@ func draw_links_and_batches() -> void:
 	for j in main.model.s.jobs:
 		if j.status in ["Waiting","Blocked output","Ready to dispatch"] or (j.status=="Assigned" and main.model.s.workers.any(func(worker): return worker.job==j.id and worker.task=="To pickup")):
 			var p=main.floor_camera.iso(Vector2(j.cell[0],j.cell[1]))+Vector2((j.id%3-1)*8,-j.id%2*5)
+			if main.handoffs.has(int(j.id)):
+				var handoff: Dictionary=main.handoffs[int(j.id)]
+				var from=main.floor_camera.iso(handoff.from)+Vector2((j.id%3-1)*8,-j.id%2*5)
+				p=MotionArt.handoff_point(from,p,Time.get_ticks_msec()/1000.0-float(handoff.at),main.running and not main.reduced_motion)
 			if j.has("outbound_cart_progress") and not j.get("outbound_cart_empty",false):
 				draw_outbound_cart(p)
 				p.y-=5*main.zoom

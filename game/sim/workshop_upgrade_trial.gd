@@ -39,7 +39,7 @@ static func compare(opening: Dictionary) -> Dictionary:
 			model.tick()
 			low=mini(low,int(model.s.cash))
 			queue+=model.s.jobs.filter(func(j): return j.status=="Waiting").size()
-			wip+=model.s.jobs.filter(func(j): return j.status in ["Waiting","Assigned","In progress","Blocked output","Working"]).size()
+			wip+=model.active_count()
 		var cutting_finished: int=model.s.jobs.filter(func(j): return int(j.stage)>0).size()
 		rows.append({"stage":stage,"cost":cost,"cutting_minutes":cutting_minutes,"on_time":model.on_time(),"delivered":int(model.s.completed),
 			"closing_cash":int(model.s.cash),"lowest_cash":low,"average_queue":float(queue)/HORIZON,

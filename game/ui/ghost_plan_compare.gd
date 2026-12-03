@@ -182,7 +182,7 @@ func run_comparison(reference, named: Array, horizon: int) -> void:
 		snapshots.append({"name":entry.name,"model":opening})
 		runs.append(opening.copy_model())
 	for index in runs.size():
-		result_label.text="Simulating GhostÃ¢â‚¬Â¦" if index==0 else "Simulating plan %d of %dÃ¢â‚¬Â¦" % [index,named.size()]
+		result_label.text="Simulating Ghost…" if index==0 else "Simulating plan %d of %d…" % [index,named.size()]
 		await get_tree().process_frame
 		if not visible or is_queued_for_deletion(): return
 		var slice_started: int=Time.get_ticks_usec()
@@ -208,10 +208,10 @@ func show_result(output: Dictionary) -> void:
 		result_label.text=result.error
 		return
 	var base: Dictionary=result.baseline
-	var lines=["Ghost: %d on time Ã‚Â· %d open Ã‚Â· $%d cash" % [base.on_time,base.open,base.cash]]
+	var lines=["Ghost: %d on time · %d open · $%d cash" % [base.on_time,base.open,base.cash]]
 	for row in result.plans:
 		var metrics: Dictionary=row.metrics
-		lines.append("%s: %d on time Ã‚Â· %d open Ã‚Â· $%d cash Ã‚Â· %+d tiles" % [
+		lines.append("%s: %d on time · %d open · $%d cash · %+d tiles" % [
 			row.name,metrics.on_time,metrics.open,metrics.cash,metrics.travel-base.travel])
 	result_label.text="\n\n".join(lines)
 	adopt_picker.clear()
@@ -233,7 +233,7 @@ func confirm_adoption() -> void:
 			var disclosure: Dictionary=host.model.plan_adoption_disclosure(entry.start_state)
 			host.model=outcome.plan
 			host.ghost=outcome.baseline
-			host.model.s.plan_adoption=PlanAdoption.record(entry.name,int(host.model.s.minute),int(result.minutes),entry.metrics,result.baseline,disclosure)
+			host.model.set_record("plan_adoption",PlanAdoption.record(entry.name,int(host.model.s.minute),int(result.minutes),entry.metrics,result.baseline,disclosure))
 			if not host.is_rush_workshop():
 				host.opening_shift=outcome.plan.s.duplicate(true)
 			host.running=false
@@ -278,11 +278,11 @@ func adoption_text(entry: Dictionary) -> String:
 	var L=Localization
 	var cost: Dictionary=adoption_cost(host.model.s,entry.get("start_state",{}))
 	var lines: Array=[L.f("Replace the live factory with the opening state of %s? The trial outcome is retained in the comparison.",entry.name)]
-	lines.append(L.f("Cost now: %s cash Ã‚Â· %d machine(s) changed Ã‚Â· %dm of machine downtime before they run.",[L.signed_money(int(cost.cash)),int(cost.changed),int(cost.downtime)]))
+	lines.append(L.f("Cost now: %s cash · %d machine(s) changed · %dm of machine downtime before they run.",[L.signed_money(int(cost.cash)),int(cost.changed),int(cost.downtime)]))
 	var disclosure: Dictionary=host.model.plan_adoption_disclosure(entry.get("start_state",{}))
 	lines.append(L.f("Planning allowance: %dm machine downtime; %dm staff training. This estimate does not add a delay to the saved plan.",[int(disclosure.downtime_minutes),int(disclosure.training_minutes)]))
 	for change in disclosure.changes: lines.append(L.dynamic(change))
-	lines.append(L.f("Trial result: %d on time Ã‚Â· %d open Ã‚Â· %s cash. Review at minute %d.",[int(entry.metrics.on_time),int(entry.metrics.open),L.money(int(entry.metrics.cash)),
+	lines.append(L.f("Trial result: %d on time · %d open · %s cash. Review at minute %d.",[int(entry.metrics.on_time),int(entry.metrics.open),L.money(int(entry.metrics.cash)),
 		int(host.model.s.minute)+int(result.get("minutes",0))]))
 	return "\n".join(lines)
 

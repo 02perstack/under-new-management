@@ -10,6 +10,7 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
+const Model=preload("res://game/sim/simulation.gd")
 const SectorArt=preload("res://game/render/sector_art.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const CrewLook=preload("res://game/render/crew_look.gd")
@@ -23,6 +24,7 @@ class Canvas extends Control:
 func run() -> void:
 	process_motion()
 	handoff_motion()
+	non_worker_handoff()
 	figure_cache()
 	sector_signatures()
 	await live_sector_floor()
@@ -208,3 +210,29 @@ func machine_silhouettes() -> void:
 		for stage in by_mask[key]: stages[stage]=true
 		check(stages.size()==1,"machines of different stages never share a silhouette")
 	check(by_mask.size()>=40,"at least 40 distinct silhouettes among 80 machines (%d)" % by_mask.size())
+
+## PX-025: an order that moves cell with nobody carrying it glides there; a carried one is left to the
+## carrier's figure; the glide eases, ends on the new point, expires, and is still under reduced motion.
+func non_worker_handoff() -> void:
+	var model=Model.new()
+	check(model.s.jobs.size()>=2,"the default shift has orders to move")
+	if model.s.jobs.size()<2: return
+	for worker in model.s.workers: worker.job=-1
+	var before: Dictionary=MotionArt.job_cells(model)
+	var free_job: Dictionary=model.s.jobs[0]
+	var carried_job: Dictionary=model.s.jobs[1]
+	free_job.cell=[int(free_job.cell[0])+2,int(free_job.cell[1])]
+	carried_job.cell=[int(carried_job.cell[0])+1,int(carried_job.cell[1])]
+	model.s.workers[0].job=int(carried_job.id)
+	var handoffs: Dictionary={}
+	MotionArt.record_handoffs(before,model,10.0,handoffs)
+	check(handoffs.has(int(free_job.id)) and not handoffs.has(int(carried_job.id)),"only the uncarried move becomes a handoff")
+	var from: Vector2=Vector2(0,0)
+	var to: Vector2=Vector2(100,0)
+	var mid: Vector2=MotionArt.handoff_point(from,to,MotionArt.HANDOFF_SECONDS*0.5,true)
+	check(is_equal_approx(mid.x,50.0),"the glide is halfway at half time")
+	check(MotionArt.handoff_point(from,to,MotionArt.HANDOFF_SECONDS*0.1,true).x<10.0,"the glide eases out of the machine")
+	check(MotionArt.handoff_point(from,to,MotionArt.HANDOFF_SECONDS,true)==to,"the glide ends on the new point")
+	check(MotionArt.handoff_point(from,to,0.1,false)==to,"reduced motion shows the new point at once")
+	MotionArt.record_handoffs(MotionArt.job_cells(model),model,11.0,handoffs)
+	check(handoffs.is_empty(),"finished handoffs are dropped")

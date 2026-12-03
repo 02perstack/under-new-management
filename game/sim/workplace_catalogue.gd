@@ -6,7 +6,30 @@ const Units=preload("res://game/sim/units.gd")
 
 const PATH="res://Catalogue/workplace_catalogue.json"
 const VERSION=1
-const STAGE_NAMES=["Cutting","Assembly","Inspection","Forming","Machining","Welding","Finishing","Electrical"]
+## E3: one row per production stage. Every per-stage list (names, standard minutes, station price, floor
+## colour, motion, default machine and audio cue) is a column of this table, so a stage is added in one place.
+## The catalogue JSON must agree with name, minutes and price (workplace_catalogue_tests.gd).
+const STAGES=[
+	{"name":"Cutting","minutes":8,"price":1800,"color":"e6ae66","motion":"saw","machine":"Cold saw","cue":"saw"},
+	{"name":"Assembly","minutes":14,"price":2400,"color":"71cbb8","motion":"press","machine":"Assembly bench","cue":"bench"},
+	{"name":"Inspection","minutes":6,"price":1200,"color":"86abe1","motion":"scan","machine":"Gauge bench","cue":"inspect"},
+	{"name":"Forming","minutes":10,"price":2600,"color":"e8c35a","motion":"form","machine":"Punch press","cue":"press"},
+	{"name":"Machining","minutes":16,"price":3200,"color":"6f9fd8","motion":"spindle","machine":"Drill and tap station","cue":"drill"},
+	{"name":"Welding","minutes":18,"price":2800,"color":"d9785a","motion":"weld","machine":"Spot welder","cue":"weld"},
+	{"name":"Finishing","minutes":20,"price":3000,"color":"7fbf86","motion":"spray","machine":"Deburr station","cue":"grinder"},
+	{"name":"Electrical","minutes":15,"price":2200,"color":"8fd6cc","motion":"solder","machine":"ESD bench","cue":"hum"},
+]
+## Stage ids with a fixed role: assembly and inspection drive holds, changeovers and rework.
+const CUTTING=0
+const ASSEMBLY=1
+const INSPECTION=2
+static var STAGE_NAMES: Array=stage_column("name")
+
+## One column of the stage table, read-only. `table` is only for tests that add a stage.
+static func stage_column(key: String, table: Array=STAGES) -> Array:
+	var column: Array=table.map(func(stage): return stage[key])
+	column.make_read_only()
+	return column
 const ROLES=["cut","assembly","inspection","process"]
 const SECTIONS={"storage":12,"handling":10,"packing":8,"rooms":16,"site":9}
 

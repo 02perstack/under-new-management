@@ -33,6 +33,7 @@ const Practice=preload("res://game/sim/supervised_practice.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const CraneZones=preload("res://game/sim/crane_zones.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
+const FloorPainter=preload("res://game/render/floor_painter.gd")
 
 const LIMITS=[0,250,500,1500,5000]
 const ROLE_ACTIONS={"dock":["purchase"],"floor":["service","stop_work","overtime"],"quality":["quality_hold"],"gm":["purchase","stop_work","quality_hold"]}
@@ -816,19 +817,22 @@ func show_handling(index: int=-1) -> void:
 # ---------------------------------------------------------------- overnight handover (HC-05, HC-20)
 
 ## What a person is doing now, as the floor shows it. people_surface.gd:duty
-func duty(worker: Dictionary) -> String:
+func duty(worker: Dictionary) -> String: return duty_for(model(),worker)
+
+## Static so a headless run can read the same words the handover shows.
+static func duty_for(model, worker: Dictionary) -> String:
 	if worker.has("departed"): return "left the company"
-	var marker: String=main.floor_painter.crew_status_marker(worker)
+	var marker: String=FloorPainter.status_for(model,worker)
 	match worker.task:
 		"Break room": return "on a break in the break room"
 		"To break room": return "walking to the break room"
 		"To purchasing office": return "walking to the office for purchasing"
 		"Dock duty": return "packing and loading at the dispatch dock"
 		"Inbound dock duty": return "unloading at the receiving dock"
-		"Equipment duty": return "driving equipment"
+		"Equipment duty","Vehicle duty": return "driving equipment"
 	if marker=="BREAK": return "on a break"
 	if marker in ["OFF SHIFT","TIME OFF","AWAY"]: return "off: "+marker.to_lower()
-	if int(worker.job)>=0 and int(worker.station)>=0: return "working at "+model().station_name(model().s.stations[int(worker.station)])
+	if int(worker.job)>=0 and int(worker.station)>=0: return "working at "+model.station_name(model.s.stations[int(worker.station)])
 	if int(worker.training)>0: return "training"
 	return "available"
 

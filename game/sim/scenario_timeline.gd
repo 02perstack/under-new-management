@@ -35,7 +35,7 @@ static func delay_supply(model, event: Dictionary) -> void:
 static func valid_state(state: Dictionary, shift_length: int) -> bool:
 	var timeline=state.get("timeline",[])
 	if not timeline is Array or timeline.size()>MAX_EVENTS: return false
-	if not timeline.is_empty() and (not state.has("workplace") or not state.has("supply")): return false
+	if not timeline.is_empty() and (state.get("mode")!="workplace" or not state.has("supply")): return false
 	var horizon=state.get("workplace",{}).get("run_minutes",shift_length)
 	if not Units.whole(horizon,shift_length,10080): return false
 	var previous_minute: int=1

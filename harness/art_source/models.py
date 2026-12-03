@@ -257,17 +257,17 @@ def robot_cell(ox, oy, front='y'):
     return b.item()
 
 
-def weld_bay(ox, oy, front='y', L=4.0, D=3.4):
+def weld_bay(ox, oy, front='y', L=4.0, D=3.4, screen='#C9422E', stripe='#8F2A1E', gas='#2F7A4E'):
     b = B(ox, oy, front)
     b.floorq(0, 0, L, D, '#BDB6AA', stroke=INK, sw=0.5)
     for u in (0, L - 0.06):
         b.box(u, 0, 0, 0.06, 0.06, 2.1, '#5C656C', sw=0.4)
     b.box(0, 0, 2.05, L, 0.06, 0.06, '#5C656C', sw=0.4)
     b.box(0, 0, 2.05, 0.06, D, 0.06, '#5C656C', sw=0.4)
-    b.raw(poly([b.p(0, 0, 0.15), b.p(L, 0, 0.15), b.p(L, 0, 2.05), b.p(0, 0, 2.05)], '#C9422E', INK, 0.5, 0.55))
-    b.raw(poly([b.p(0, 0, 0.15), b.p(0, D, 0.15), b.p(0, D, 2.05), b.p(0, 0, 2.05)], '#C9422E', INK, 0.5, 0.45))
+    b.raw(poly([b.p(0, 0, 0.15), b.p(L, 0, 0.15), b.p(L, 0, 2.05), b.p(0, 0, 2.05)], screen, INK, 0.5, 0.55))
+    b.raw(poly([b.p(0, 0, 0.15), b.p(0, D, 0.15), b.p(0, D, 2.05), b.p(0, 0, 2.05)], screen, INK, 0.5, 0.45))
     for k in range(1, 8):
-        b.ln([(k * L / 8, 0, 0.15), (k * L / 8, 0, 2.05)], '#8F2A1E', 0.5, 0.6)
+        b.ln([(k * L / 8, 0, 0.15), (k * L / 8, 0, 2.05)], stripe, 0.5, 0.6)
     tbl = b.box(0.8, 0.9, 0, 2.0, 1.2, 0.85, '#4A525A')
     b.box(0.75, 0.85, 0.85, 2.1, 1.3, 0.06, '#7E878E')
     for k in range(5): b.tq((0.75, 0.85, 0.85, 2.1, 1.3, 0.06), 0.1 + k * 0.42, 0.1, 0.16 + k * 0.42, 1.2, '#5C656C')
@@ -278,13 +278,13 @@ def weld_bay(ox, oy, front='y', L=4.0, D=3.4):
     b.box(2.5, 1.05, 0.91, 0.1, 0.9, 0.1, '#6E777E', sw=0.4)
     m = b.box(3.0, 0.3, 0, 0.6, 0.45, 0.75, '#3E6FA8')
     b.fq(m, 0.08, 0.45, 0.52, 0.65, '#2E3338', raw=True)
-    b.cyl(3.4, 0.25, 0, 0.12, 1.45, '#2F7A4E')
+    b.cyl(3.4, 0.25, 0, 0.12, 1.45, gas)
     b.ln([(0.2, 0.1, 2.3), (1.2, 0.6, 2.2), (1.7, 1.2, 1.4)], '#E8B923', 4)
     b.ln([(1.7, 1.2, 1.4), (1.7, 1.25, 1.2)], '#E8B923', 6)
     return b.item()
 
 
-def paint_booth(ox, oy, front='y'):
+def paint_booth(ox, oy, front='y', parts=('#C8402E', '#9AA3AA')):
     b = B(ox, oy, front)
     L, D, H = 6.0, 4.0, 3.4
     b.floorq(0, 0, L, D, '#BFC8CC', stroke=INK, sw=0.5)
@@ -308,7 +308,7 @@ def paint_booth(ox, oy, front='y'):
     b.box(-0.4, D * 0.55, 2.75, L + 1.6, 0.08, 0.1, '#5C656C', sw=0.4)
     for k, u in enumerate((0.6, 1.8, 3.0, 4.2, 5.4, 6.6)):
         b.ln([(u, D * 0.55 + 0.04, 2.75), (u, D * 0.55 + 0.04, 2.3)], '#2B2622', 0.8)
-        col = '#C8402E' if u < 3.5 else '#9AA3AA'
+        col = parts[0] if u < 3.5 else parts[1]
         p = b.box(u - 0.3, D * 0.55 - 0.05, 1.5, 0.6, 0.12, 0.8, col, sw=0.4)
         b.fq(p, 0.1, 0.15, 0.5, 0.25, shade(col, 0.8), raw=True)
     b.box(L, 0, 0, 0.15, D, H, '#E2E6E6', front=True, side=True)

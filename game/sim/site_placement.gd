@@ -36,6 +36,7 @@ const Cranes=preload("res://game/sim/crane_zones.gd")
 const L=preload("res://game/ui/localization.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 const SECTIONS=["storage","handling","packing","rooms","site"]
 const EFFECTS=["none","rack","staging","packing","carrier","unit","crane","dock","leveller","room","wall","walkway","lane"]
@@ -51,7 +52,6 @@ const MAX_DOCKS=8
 const MAX_ROOMS=16
 const MAX_RACKS=8
 const SERVICE=[Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP,Vector2i.RIGHT]
-const JOB_ACTIVE=["Waiting","Assigned","Ready to dispatch","Automated transfer","Blocked output","Component ready"]
 
 ## id -> [layer, footprint w, h (tiles, default for areas), reference cost $, per-tile reference $].
 ## Footprints match the real-scale sprites (floor_art item_size); a 2 m tile is the catalogue default.
@@ -307,7 +307,7 @@ static func clearance_targets(model, extra_targets: Array) -> Array:
 	for worker in model.s.workers:
 		if not worker.has("departed"): targets.append(model.cell_vec(worker.cell))
 	for job in model.s.jobs:
-		if job.status in JOB_ACTIVE: targets.append(model.cell_vec(job.cell))
+		if OrderStatus.is_on_floor(job): targets.append(model.cell_vec(job.cell))
 	var warehouse: Dictionary=model.s.get("supply",{}).get("warehouse",{})
 	for rack in warehouse.get("locations",[]): targets.append(model.cell_vec(rack.cell))
 	for dock in model.s.get("fleet",{}).get("docks",[]): targets.append(model.cell_vec(dock.cell))
@@ -354,7 +354,7 @@ static func floor_error(model, cells: Array, ignore_uid: int, allow_floor_marks:
 	for worker in model.s.workers:
 		if not worker.has("departed") and model.cell_vec(worker.cell) in cells: return L.t("A person is occupying that tile.")
 	for job in model.s.jobs:
-		if job.status in JOB_ACTIVE and model.cell_vec(job.cell) in cells: return L.t("Work in progress occupies that tile.")
+		if OrderStatus.is_on_floor(job) and model.cell_vec(job.cell) in cells: return L.t("Work in progress occupies that tile.")
 	return ""
 
 static func rect_overlaps(a: Array, b: Array) -> bool:

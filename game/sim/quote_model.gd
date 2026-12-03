@@ -1,5 +1,6 @@
 extends RefCounted
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 ## Bid preview and quote versus actual (build 15A, ACC-220: PX-057, AUD-09; ACC-226: MF-032, HF-28).
 ## Model only; 16B surfaces it.
 ##
@@ -16,8 +17,6 @@ const Units=preload("res://game/sim/units.gd")
 ## tick, Processing branch). reconcile() compares the estimate with the actual cost, time, price and
 ## margin row by row; every non-zero variance carries its explanation.
 
-const DONE=["Delivered","Consumed","Component ready","Ready to dispatch","In transit"]
-const UNRELEASED=["Backlog","Scheduled"]
 const QUOTE_FIELDS=["price","labour_minutes","labour_cost","material_cost","margin","delivery","due","term"]
 
 static func crew(model) -> Array:
@@ -49,7 +48,7 @@ static func operation_minutes(model, job: Dictionary) -> Array:
 static func committed_load(model) -> Dictionary:
 	var workload: Dictionary={}
 	for job in model.s.jobs:
-		if job.status in DONE: continue
+		if OrderStatus.is_finished(job): continue
 		for row in operation_minutes(model,job): workload[row.kind]=int(workload.get(row.kind,0))+int(row.minutes)
 	return workload
 
@@ -58,7 +57,7 @@ static func committed_material(model) -> Array:
 	var units: Array=[]
 	for kind in model.MATERIALS.size(): units.append(0)
 	for job in model.s.jobs:
-		if job.status not in UNRELEASED: continue
+		if not OrderStatus.is_unreleased(job): continue
 		var bill: Array=model.order_bill(job)
 		for kind in mini(bill.size(),units.size()): units[kind]+=int(bill[kind])
 	return units

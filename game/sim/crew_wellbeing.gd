@@ -32,7 +32,7 @@ const AMBITIONS={
 }
 
 static func enabled(model) -> bool:
-	return model.s.has("business") and not model.s.has("workplace")
+	return model.is_business()
 
 static func ensure(model) -> void:
 	if not enabled(model): return
@@ -109,11 +109,11 @@ static func advance(model) -> void:
 		if state.fatigue>=EXHAUSTED and worker.job<0 and worker.training==0 and worker.task=="Available" \
 				and worker.get("break_until",0)<=s.minute and model.within_worker_calendar(worker) and not model.shift_ended():
 			worker.break_until=s.minute+SELF_BREAK
-			model.log_event("%s took a %dm recovery break after a long stretch of work." % [worker.name,SELF_BREAK])
+			model.log_f("%s took a %dm recovery break after a long stretch of work.",[worker.name,SELF_BREAK])
 		if before<TIRED and state.fatigue>=TIRED:
-			model.log_event("%s is tired. New batches will take 15%% longer until they rest." % worker.name)
+			model.log_f("%s is tired. New batches will take 15%% longer until they rest.",[worker.name])
 		elif before<EXHAUSTED and state.fatigue>=EXHAUSTED:
-			model.log_event("%s is exhausted. New batches will take 30%% longer." % worker.name)
+			model.log_f("%s is exhausted. New batches will take 30%% longer.",[worker.name])
 		var ambition: String=state.ambition
 		if ambition=="mentor" and worker.task=="Mentoring": state.served=true
 		elif ambition=="broaden" and worker.task=="Training": state.served=true
@@ -156,7 +156,7 @@ static func record_operation(model, index: int, job: Dictionary) -> void:
 		var value: int=mini(RAPPORT_MAX,int(model.s.crew_rapport.get(key,0))+1)
 		model.s.crew_rapport[key]=value
 		if value==RAPPORT_FAMILIAR:
-			model.log_event("%s and %s now hand work over smoothly." % [model.s.workers[previous].name,model.s.workers[index].name])
+			model.log_f("%s and %s now hand work over smoothly.",[model.s.workers[previous].name,model.s.workers[index].name])
 	job.last_operator=index
 
 static func ambition_served_at_close(model, index: int) -> bool:
@@ -224,10 +224,10 @@ static func close_shift(model) -> void:
 				if kept:
 					state.morale=clampi(state.morale+8,0,100)
 					state.erase("notice")
-					model.log_event("%s withdrew their notice. The commitment was kept." % worker.name)
+					model.log_f("%s withdrew their notice. The commitment was kept.",[worker.name])
 				else:
 					state.morale=clampi(state.morale-10,0,100)
-					model.log_event("%s: the retention commitment was not kept. They will leave at shift %d." % [worker.name,notice.leave_shift])
+					model.log_f("%s: the retention commitment was not kept. They will leave at shift %d.",[worker.name,notice.leave_shift])
 		elif state.morale<=NOTICE_MORALE[difficulty]:
 			var cause: String=reasons[0] if not reasons.is_empty() else "low morale"
 			for reason in reasons:
@@ -235,7 +235,7 @@ static func close_shift(model) -> void:
 					cause=reason
 					break
 			state.notice={"given_shift":shift,"leave_shift":shift+NOTICE_SHIFTS,"cause":cause}
-			model.log_event("%s handed in notice (%s). Talk to them before shift %d." % [worker.name,cause,shift+NOTICE_SHIFTS])
+			model.log_f("%s handed in notice (%s). Talk to them before shift %d.",[worker.name,cause,shift+NOTICE_SHIFTS])
 
 ## New shift: overnight recovery and departures that are now due.
 static func open_shift(model) -> void:
@@ -253,7 +253,7 @@ static func open_shift(model) -> void:
 			if worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
 				depart(model,index)
 			else:
-				model.log_event("%s will leave after finishing their current assignment." % worker.name)
+				model.log_f("%s will leave after finishing their current assignment.",[worker.name])
 	People.open_shift_overtime(model)
 	raise_requests(model)
 
@@ -269,7 +269,7 @@ static func depart(model, index: int) -> void:
 	if s.has("crew_plan"):
 		for kind in s.crew_plan.size():
 			if int(s.crew_plan[kind])==index: s.crew_plan[kind]=-1
-	model.log_event("%s has left the company (%s). Their assignments are released." % [worker.name,worker.departed.cause])
+	model.log_f("%s has left the company (%s). Their assignments are released.",[worker.name,worker.departed.cause])
 
 ## Owner conversation with a worker under notice. commitment: "rest" or "ambition".
 static func retention_talk(model, index: int, commitment: String) -> String:
@@ -349,7 +349,7 @@ static func observations(model) -> Array[String]:
 			notes.append("%s: I %s, and nothing has moved on that yet this shift (morale %d/100)." % [worker.name,ambition_text(model,state.ambition).replace("wants","want"),state.morale])
 	return notes
 
-const PROCESS_COUNT=8   # must equal simulation.gd TYPES.size(); asserted by crew_wellbeing_tests.gd
+static var PROCESS_COUNT: int=preload("res://game/sim/workplace_catalogue.gd").STAGES.size()
 const MAX_COUNTER=1000000
 
 static func valid_ambition(value) -> bool:
@@ -460,7 +460,7 @@ static func raise_requests(model) -> void:
 			if worker.name!=event.worker or departed(worker): continue
 			var start: int=model.shift_start() if event.when=="start" else model.shift_limit()-int(event.minutes)
 			worker.wellbeing.request={"shift":shift,"text":event.text,"start":start,"end":start+int(event.minutes),"status":"pending"}
-			model.log_event("%s asked for %dm away %s for %s." % [worker.name,int(event.minutes),"at the start of the shift" if event.when=="start" else "before close",event.text])
+			model.log_f("%s asked for %dm away %s for %s.",[worker.name,int(event.minutes),"at the start of the shift" if event.when=="start" else "before close",event.text])
 
 static func respond_request(model, index: int, approve: bool) -> String:
 	if not enabled(model) or index<0 or index>=model.s.workers.size(): return "Choose a worker."

@@ -14,7 +14,7 @@ static func cash_report(game) -> void:
 	]
 	if outlook.bridge_due>0:
 		var bridge: String="Bridge balance %s" % money(outlook.bridge_due)
-		if not game.model.s.has("workplace"):
+		if not game.model.is_workplace():
 			bridge+="\nEstimated repayment %s when advancing · Cash afterward %s" % [money(outlook.bridge_payment),money(outlook.after_bridge)]
 		lines.append(bridge)
 	if outlook.after_shift>0: lines.append("Invoices due after this shift: %s" % money(outlook.after_shift))
@@ -49,7 +49,7 @@ static func maintenance_report(game, index: int) -> void:
 		if planned<=model.s.minute: plan_label+=" · Waiting to start"
 		lines.append(plan_label)
 	var last_start: int=model.service_deadline()
-	var timing: String="It waits for a safe opening." if model.s.get("business",{}).get("sandbox",false) else "It waits for a safe opening before the shift ends."
+	var timing: String="It waits for a safe opening." if model.is_sandbox() else "It waits for a safe opening before the shift ends."
 	lines.append("Preventive service costs %s and takes %dm. %s" % [money(model.SERVICE_COST),model.SERVICE_TIME,timing])
 	if model.shift_ended():
 		lines.append("This shift has ended. Service can be scheduled in an open shift.")

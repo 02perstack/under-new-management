@@ -79,8 +79,7 @@ func _initialize() -> void:
 	commissioning.s.stations[1].broken=true
 	check(commissioning.commissioning_blocker().contains("Assembly"),"broken equipment cannot commission")
 	var practice=Model.new()
-	practice.start_business(0)
-	practice.s.business.sandbox=true
+	practice.start_sandbox(0)
 	for step in range(Model.SHIFT_LENGTH+1): practice.tick()
 	check(not practice.shift_ended() and practice.s.minute>Model.SHIFT_LENGTH,"practice can continue beyond normal closing")
 	var buyer=Model.new()

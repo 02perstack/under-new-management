@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const L=preload("res://game/ui/localization.gd")
 
 const Model=Scenario.Model
 
@@ -120,10 +121,10 @@ func refresh() -> void:
 		feedback.text="This worker has invalid roster windows. Turn the limit off to replace them."
 		return
 	for shift in shifts:
-		windows.add_item("%s to %s" % [format_time(int(shift[0])),format_time(int(shift[1]))])
+		windows.add_item(L.f("%s to %s",[format_time(int(shift[0])),format_time(int(shift[1]))]))
 	feedback.text=""
 	if windows.item_count==0 and limit_to_roster.button_pressed:
-		feedback.text="No %s scheduled." % window_type.get_item_text(window_type.selected).to_lower()
+		feedback.text=L.f("No %s scheduled.",window_type.get_item_text(window_type.selected).to_lower())
 
 func active_key() -> String:
 	return ["weekly_availability","weekly_breaks","weekly_unpaid_breaks"][window_type.selected]

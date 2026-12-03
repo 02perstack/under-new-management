@@ -8,9 +8,9 @@ extends RefCounted
 
 const META_PATH="res://Art/Machines/sprites.json"
 const FOLDER="res://Art/Machines"
-const DEFAULTS=["Cold saw","Assembly bench","Gauge bench","Punch press","Drill and tap station","Spot welder","Deburr station","ESD bench"]
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const SpriteArt=preload("res://game/render/sprite_art.gd")
+static var DEFAULTS: Array=Catalogue.stage_column("machine")
 
 static var _meta: Dictionary={}
 static var _by_name: Dictionary={}

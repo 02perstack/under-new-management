@@ -1,3 +1,4 @@
+import json
 import re
 import tempfile
 import unittest
@@ -14,6 +15,55 @@ class LayoutTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         for name in ('game/sim/simulation.gd', 'tests/one_tests.gd', 'docs/DEPLOY.md'):
             (self.root/name).parent.mkdir(parents=True, exist_ok=True); (self.root/name).write_text('x')
+
+    def test_scripts_hold_no_double_encoded_text(self):
+        # UTF-8 read as Windows-1252 and saved again turns '·' into 'Â·' and '…' into 'â€¦'; players see the garbage.
+        garbled = re.compile('Ã.|Â[· -¿]|â€')
+        bad = [p.relative_to(ROOT).as_posix() for p in sorted(ROOT.glob('game/**/*.gd'))
+               if garbled.search(p.read_text(encoding='utf-8'))]
+        # JSON may escape the garbage as \u sequences, so check the decoded requirement text.
+        bad += [r['id'] for r in read_json(ROOT/'harness/requirements.json') if garbled.search(json.dumps(r, ensure_ascii=False))]
+        self.assertEqual([], bad)
+
+    def test_status_groups_are_not_rewritten_by_hand(self):
+        # E2: a list equal to an order_status.gd group must use the group, so a new status is added once.
+        source = (ROOT/'game/sim/order_status.gd').read_text(encoding='utf-8')
+        groups = {}
+        for name, body in re.findall(r'^const (\w+)=(.*)$', source, re.M):
+            groups[name] = set().union(*[groups[ref] for ref in re.findall(r'([A-Z_]+)', body) if ref in groups], re.findall(r'"([^"]+)"', body))
+        sets = [frozenset(v) for v in groups.values()]
+        bad = [f'{p.relative_to(ROOT).as_posix()}: {m}' for p in sorted(ROOT.glob('game/**/*.gd')) if p.name != 'order_status.gd'
+               for m in re.findall(r'\[("[^"\]]+"(?:\s*,\s*"[^"\]]+")+)\]', p.read_text(encoding='utf-8'))
+               if frozenset(re.findall(r'"([^"]+)"', m)) in sets]
+        self.assertEqual([], bad)
+
+    def test_ui_does_not_write_simulation_state(self):
+        # E4: panels change state through simulation methods, so each write sits beside its rule.
+        direct = re.compile(r'model\.s(?:\.\w+|\[[^\]]*\])+\s*(?:=[^=]|\+=|-=)|model\.s(?:\.\w+)+\.(?:append|erase|clear|push_back|remove_at|merge)\(')
+        alias = re.compile(r'var (\w+)(?:: *\w+)? *:?= *(?:main\.|game\.|host\.)?model\.s(?:\.\w+|\[[^\]]*\])*\s*$')
+        bad = []
+        for path in sorted([*ROOT.glob('game/ui/*.gd'), *ROOT.glob('game/planner/*.gd')]):
+            lines = path.read_text(encoding='utf-8').split('\n')
+            for i, line in enumerate(lines):
+                if direct.search(line): bad.append(f'{path.name}:{i+1}')
+                found = alias.search(line)
+                if not found: continue
+                name, indent = found.group(1), len(line) - len(line.lstrip('\t'))
+                write = re.compile(rf'\b{name}(?:\.\w+|\[[^\]]*\])+\s*(?:=[^=]|\+=|-=)|\b{name}(?:\.\w+)*\.(?:append|erase|clear|push_back|remove_at|merge)\(')
+                for j in range(i + 1, len(lines)):
+                    later = lines[j]
+                    if later.strip() and len(later) - len(later.lstrip('\t')) < indent: break
+                    if write.search(later): bad.append(f'{path.name}:{j+1}')
+        self.assertEqual([], bad)
+
+    def test_completion_patterns_hold_no_control_characters(self):
+        # "\bPASS\b" in JSON is a backspace, not a word boundary; the suite then never counts as complete.
+        patterns = read_json(ROOT/'harness/config.json')['completion']
+        self.assertEqual([], [name for name, rule in patterns.items() if re.search('[\x00-\x1f]', rule['pattern'])])
+        # The same slip in a script or test leaves an invisible character that changes what the code means.
+        files = [*ROOT.glob('game/**/*.gd'), *ROOT.glob('tests/*.gd'), *ROOT.glob('harness/**/*.py')]
+        self.assertEqual([], [p.relative_to(ROOT).as_posix() for p in files
+                              if re.search('[\x00-\x08\x0b\x0c\x0e-\x1f]', p.read_text(encoding='utf-8'))])
 
     def test_bare_names_written_before_the_folders_still_resolve(self):
         self.assertEqual('game/sim/simulation.gd', relative_source(self.root, 'simulation.gd'))

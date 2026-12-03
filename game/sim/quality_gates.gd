@@ -1,4 +1,5 @@
 extends RefCounted
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 ## Build 17A: in-process and final inspection gates (MF-015, HF-27; ACC-275, ACC-276). Model only, in
 ## the optional state.quality_gates section; absent means no cost and old saves behave as before.
 ##
@@ -23,7 +24,6 @@ const MAX_NCRS=32
 const CALIBRATION_COST=80
 const DISPOSITIONS=["rework","scrap","use_as_is"]
 const SCOPES=["order","lots"]
-const INSPECTION=2
 
 static func configure(model, spec) -> String:
 	if not spec is Dictionary: return "Quality gates need gates and gauges."
@@ -83,7 +83,7 @@ static func on_arrival(model, job: Dictionary) -> void:
 static func can_test(model, worker: int) -> bool:
 	if not Safety.present(model,worker): return false
 	var person: Dictionary=model.s.workers[worker]
-	return person.get("role","")=="quality" or INSPECTION in person.skills
+	return person.get("role","")=="quality" or Catalogue.INSPECTION in person.skills
 
 static func has_authority(model, worker: int, concession: bool=false) -> bool:
 	if not Safety.present(model,worker): return false
@@ -103,6 +103,31 @@ static func calibrate(model, name: String, by: int) -> String:
 	var text: String="%s calibrated by %s. Next due at %dm." % [name,model.s.workers[by].name,int(entry.calibrated_at)+int(entry.interval)]
 	model.log_event(text)
 	return text
+
+## HF-27: a setup approval is its own record: who approved the gate's setup, against which calibrated
+## gauge, when and on what evidence. A gate can be approved again after a new setup.
+static func approve_setup(model, gate_id: String, by: int, evidence: String) -> String:
+	var entry: Dictionary=gate(model,gate_id)
+	if entry.is_empty(): return "Choose a listed gate."
+	if not has_authority(model,by): return "The quality lead or business lead approves a setup."
+	var used: Dictionary=gauge(model,entry.gauge)
+	if not in_calibration(model,used): return "Calibrate %s before approving the setup." % entry.gauge
+	if not Safety.note_ok(evidence): return "Describe the setup evidence."
+	var book: Dictionary=model.s[KEY]
+	var approvals: Array=book.get("approvals",[])
+	if approvals.size()>=MAX_TESTS: return "The approval log is full."
+	approvals.append({"gate":gate_id,"by":by,"minute":int(model.s.minute),"gauge":entry.gauge,"evidence":evidence.strip_edges()})
+	book.approvals=approvals
+	var text: String="Setup at %s approved by %s against %s." % [entry.name,model.s.workers[by].name,entry.gauge]
+	model.log_event(text)
+	return text
+
+## The latest setup approval of a gate, or {} when its setup has not been approved.
+static func setup_approval(model, gate_id: String) -> Dictionary:
+	for index in range(model.s.get(KEY,{}).get("approvals",[]).size()-1,-1,-1):
+		var record: Dictionary=model.s[KEY].approvals[index]
+		if record.gate==gate_id: return record
+	return {}
 
 ## Orders that share any lot (or a lot split from it) with the failed order.
 static func genealogy(model, job: Dictionary) -> Dictionary:
@@ -202,8 +227,8 @@ static func dispose(model, id: int, order: int, kind: String, by: int, note: Str
 	var capacity: int=0
 	match kind:
 		"rework":
-			if job.status not in ["Waiting","Ready to dispatch","Blocked output"] or job.stage<=1 and not job.has("gate_due"): return "Rework an order at a production stopping point."
-			capacity=model.DURATIONS[1]
+			if job.status not in ["Waiting","Ready to dispatch","Blocked output"] or job.stage<=Catalogue.ASSEMBLY and not job.has("gate_due"): return "Rework an order at a production stopping point."
+			capacity=model.DURATIONS[Catalogue.ASSEMBLY]
 			cost=roundi(capacity*model.wage_per_minute())
 			job.erase("gate_due")
 			model.start_rework(job)
@@ -295,7 +320,7 @@ static func valid_state(state: Dictionary) -> bool:
 		if job.has("gate_due") and (book==null or not job.gate_due is String or not book.gates.any(func(entry): return entry.id==job.gate_due)): return false
 		if job.has("ncr") and (book==null or not Units.whole(job.ncr,1,100000) or not job.has("gate_due")): return false
 	if book==null: return true
-	if not book is Dictionary or book.size()!=7: return false
+	if not book is Dictionary or book.size()!=(8 if book.has("approvals") else 7): return false
 	for key in ["gates","gauges","tests","ncrs"]:
 		if not book.get(key) is Array: return false
 	if not book.get("counts") is Dictionary or not Units.whole(book.get("next_test"),1,1000000) or not Units.whole(book.get("next_ncr"),1,100000): return false
@@ -311,10 +336,15 @@ static func valid_state(state: Dictionary) -> bool:
 	var gates: Array=[]
 	for entry in book.gates:
 		if not entry is Dictionary or entry.size()!=5 or not Safety.note_ok(entry.get("id")) or entry.id in gates or not Safety.note_ok(entry.get("name")): return false
-		if not Units.whole(entry.get("stage"),1,7) or not Units.whole(entry.get("every"),1,50) or entry.get("gauge") not in gauges: return false
+		if not Units.whole(entry.get("stage"),1,Catalogue.STAGES.size()-1) or not Units.whole(entry.get("every"),1,50) or entry.get("gauge") not in gauges: return false
 		if not Units.whole(book.counts.get(entry.id),0,2147483647): return false
 		gates.append(entry.id)
 	if book.counts.size()!=gates.size(): return false
+	var approvals=book.get("approvals",[])
+	if not approvals is Array or approvals.size()>MAX_TESTS: return false
+	for record in approvals:
+		if not record is Dictionary or record.size()!=5 or record.get("gate") not in gates or record.get("gauge") not in gauges: return false
+		if not Units.whole(record.get("minute"),0,minute) or not Units.whole(record.get("by"),0,workers-1) or not Safety.note_ok(record.get("evidence")): return false
 	var tests: Dictionary={}
 	for test in book.tests:
 		if not test is Dictionary or test.size()!=8 or not Units.whole(test.get("id"),1,int(book.next_test)-1) or tests.has(test.id): return false

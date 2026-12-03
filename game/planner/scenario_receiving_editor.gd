@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const L=preload("res://game/ui/localization.gd")
 
 const Receiving=preload("res://game/sim/receiving.gd")
 const Units=preload("res://game/sim/units.gd")
@@ -239,8 +240,8 @@ func refresh_discrepancy() -> void:
 	if not is_instance_valid(discrepancy) or selected<0: return
 	var variance: int=int(actual.value-expected.value)
 	var text="Delivered quantity matches the order."
-	if variance<0: text="Short delivery by %d units." % -variance
-	elif variance>0: text="Over delivery by %d units." % variance
+	if variance<0: text=L.f("Short delivery by %d units.",-variance)
+	elif variance>0: text=L.f("Over delivery by %d units.",variance)
 	if actual.value>capacity.value:
 		text+=" Delivered quantity exceeds the dock capacity of %d units." % int(capacity.value)
 	discrepancy.text=text
@@ -268,5 +269,5 @@ func apply():
 
 func show_error(index: int, message: String):
 	select_shipment(index)
-	feedback.text="Shipment %d · %s" % [index+1,message]
+	feedback.text=L.f("Shipment %d · %s",[index+1,message])
 

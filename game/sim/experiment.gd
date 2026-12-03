@@ -1,4 +1,5 @@
 extends RefCounted
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 
 # Every pair sees the same extra delay on each outstanding purchase order.
 const SUPPLIER_DELAYS = [0, 8, 16, 24, 32]
@@ -104,7 +105,7 @@ static func preference_name(preference: int) -> String:
 
 static func apply_outage(model, minutes: int) -> void:
 	for station in model.s.stations:
-		if station.kind==1:
+		if station.kind==Catalogue.ASSEMBLY:
 			station.trial_outage_until=model.s.minute+minutes+1
 			break
 
@@ -284,7 +285,7 @@ static func group_value(model, key: String):
 ## plan against Ghost before a run (PX-062, HF-31). experiment.gd:input_ledger
 static func input_ledger(current, baseline, minutes: int) -> Dictionary:
 	var sources: Dictionary=current.s.get("workplace",{}).get("input_sources",{})
-	var authored: bool=current.s.has("workplace")
+	var authored: bool=current.is_workplace()
 	var differing: Array=[]
 	var held: Array=[]
 	var provenance: Array=[]

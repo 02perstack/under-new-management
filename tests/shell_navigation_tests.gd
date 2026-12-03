@@ -56,6 +56,8 @@ func run() -> void:
 	await settle()
 	assert(menu_fits(shell),"Campaign panel fits a small viewport with extra-large text.")
 	assert(shell.menu_box.get_node("District").size.x<=shell.menu_scroll.size.x)
+	# PX-029: each of the four screens shows its own illustration, which never takes input.
+	illustrated(shell.menu_box,"campaign")
 	# AUD-05: title-origin cancellation returns to the title; a live shift remains unchanged.
 	shell.open_title()
 	shell.open_new_game()
@@ -63,12 +65,20 @@ func run() -> void:
 	game.open_site_setup()
 	await settle()
 	var setup_dialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	illustrated(setup_dialog,"sandbox")
 	setup_dialog.hide()
 	setup_dialog.canceled.emit()
 	await settle()
 	assert(shell.screen=="title")
 	assert(JSON.stringify(game.model.s)==before_setup)
-	assert(shell.menu_box.get_node("ScreenIllustration").get_meta("illustration_kind")=="title")
+	illustrated(shell.menu_box,"title")
+	shell.enter_session()
+	game.show_report()
+	await settle()
+	illustrated(game.report_panel,"review")
+	game.report_panel.hide()
+	shell.open_title()
+	await settle()
 	# PX-030: finishes survive save serialization, without changing the simulation state.
 	shell.enter_session()
 	var old_state: Dictionary=game.model.s.duplicate(true)
@@ -114,3 +124,8 @@ func tap(key: Key) -> void:
 
 func menu_fits(shell) -> bool:
 	return shell.get_global_rect().grow(1).encloses(shell.shell_panel.get_global_rect())
+
+func illustrated(screen: Node, kind: String) -> void:
+	var picture: Control=screen.find_child("ScreenIllustration",true,false)
+	assert(picture!=null and picture.get_meta("illustration_kind")==kind,"the %s screen shows the %s illustration" % [kind,kind])
+	assert(picture.is_visible_in_tree() and picture.mouse_filter==Control.MOUSE_FILTER_IGNORE and picture.focus_mode==Control.FOCUS_NONE,"the %s illustration is visible and decorative" % kind)

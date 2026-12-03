@@ -2,6 +2,7 @@ extends RefCounted
 
 const Receipt=preload("res://game/sim/receiving.gd")
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 static func valid_size(value) -> bool:
 	return value is Dictionary and Units.whole(value.get("kg"),1,10000) and Units.whole(value.get("cm"),1,2000)
@@ -42,7 +43,7 @@ static func valid_state(state: Dictionary) -> bool:
 			if not Units.whole(id,job.id+1,jobs.size()-1) or checked.has(int(id)): return false
 			var child: Dictionary=jobs[int(id)]
 			if child.get("component_for",-1)!=job.id or child.due!=job.due: return false
-			if (child.status=="Consumed")!=(job.status not in ["Scheduled","Backlog"]): return false
+			if (child.status=="Consumed")!=(not OrderStatus.is_unreleased(job)): return false
 			checked[int(id)]=true
 	for job in jobs:
 		if job.has("component_for") and not checked.has(int(job.id)): return false

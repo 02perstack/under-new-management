@@ -9,10 +9,10 @@ extends RefCounted
 
 const L=preload("res://game/ui/localization.gd")
 const OperationsUI=preload("res://game/ui/operations_ui.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 ## Alert categories, most urgent first. Each row reads "! <Category> · <entity> · <issue>".
 const CATEGORIES=["Safety","Equipment","Staffing","Stock","Quality","Delivery"]
-const FLOOR_STATES=["Waiting","Assigned","Blocked output","Automated transfer","Ready to dispatch","Component ready"]
 
 ## All open alerts for the factory, ordered by category then entity.
 static func alerts(game) -> Array[Dictionary]:
@@ -33,7 +33,7 @@ static func alerts(game) -> Array[Dictionary]:
 		var issue: String=game.order_issue(job)
 		var category: String={"Materials":"Stock","Material held":"Quality","Rework":"Quality","Overdue":"Delivery"}.get(issue,"")
 		if category.is_empty(): continue
-		found.append({"category":category,"entity":entity_for_job(job),"index":int(job.id),"issue":issue,"name":"#%02d %s" % [job.id+1,job.name]})
+		found.append({"category":category,"entity":entity_for_job(job),"index":int(job.id),"issue":issue,"name":"#%02d %s" % [job.id+1,L.job(job.name)]})
 	found.sort_custom(func(a,b):
 		var rank_a: int=CATEGORIES.find(a.category)
 		var rank_b: int=CATEGORIES.find(b.category)
@@ -45,7 +45,7 @@ static func alert_label(alert: Dictionary) -> String:
 	return "! %s · %s · %s" % [L.t(alert.category),L.dynamic(str(alert.name)),L.t(alert.issue)]
 
 static func entity_for_job(job: Dictionary) -> String:
-	return "batch" if job.status in FLOOR_STATES else "order"
+	return "batch" if OrderStatus.is_on_floor(job) else "order"
 
 ## One inspector card. Sections keep the same order for every entity type (PX-013).
 ## responses: [{label, action: Callable, navigate: bool}] — the available actions, or none with
@@ -156,16 +156,16 @@ static func job_card(game, id: int) -> Dictionary:
 			for lot_id in model.held_material_lots(job):
 				var lot: int=lot_id
 				result.responses.append({"label":L.f("Review lot %d",lot+1),"action":func(): game.inspect_material_lot(lot,id,-1),"navigate":true})
-			if job.status in ["Waiting","Ready to dispatch","Blocked output","Component ready"] and not model.held_material_lots(job).is_empty():
+			if OrderStatus.is_resting(job) and not model.held_material_lots(job).is_empty():
 				result.responses.append({"label":L.t("Scrap batch and remake…"),"action":func(): game.confirm_batch_remake(id,-1),"navigate":false})
 		"Overdue":
 			result.owner=L.t("You (owner) set dispatch priority and the customer promise.")
 			if model.s.policy!="Due date":
 				result.responses.append({"label":L.t("Dispatch earliest due date first"),"action":func():
-					model.s.policy="Due date"
+					model.set_dispatch_policy("Due date")
 					game.set_status(L.t("Dispatch now serves the earliest due date first."))
 					game.investigate(entity,id),"navigate":false})
-			if model.s.has("shipping") and job.status in ["Ready to dispatch","In transit"]:
+			if model.s.has("shipping") and OrderStatus.is_outbound(job):
 				result.responses.append({"label":L.t("Inspect packing and shipping"),"action":func(): game.show_shipping(id),"navigate":true})
 		"Output blocked":
 			result.owner=L.t("You (owner) clear downstream space or add output buffer.")

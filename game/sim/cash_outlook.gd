@@ -114,7 +114,7 @@ static func forecast(model) -> Dictionary:
 	cause+=("; the next receipt ($%d) arrives at minute %d" % [int(next_receipt.amount),int(next_receipt.minute)]) if not next_receipt.is_empty() else "; no receipt is due before close"
 	var actions: Array=[]
 	var business: Dictionary=state.get("business",{})
-	if business.has("difficulty") and int(business.difficulty)<2 and not business.get("sandbox",false) and not business.get("bridge_used",false):
+	if business.has("difficulty") and int(business.difficulty)<2 and not model.is_sandbox() and not business.get("bridge_used",false):
 		actions.append({"kind":"bridge","text":"Request the one-time $%d bridge before minute %d." % [model.BRIDGE_AMOUNT,short_at],"covers":model.BRIDGE_AMOUNT+float(shortage.balance)>=0.0})
 	for at in services:
 		if at<=short_at:

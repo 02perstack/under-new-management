@@ -7,6 +7,7 @@ extends "res://tests/test_case.gd"
 ##                 machine tool, the cursor and Enter place a new machine; Space runs the shift; Review opens
 ##                 the shift report; the Game menu saves to a slot; after returning to the title, Continue
 ##                 resumes the saved floor.
+## PX-082          Tab and Shift+Tab inside the Sandbox setup dialog never leave it.
 ## ACC-269 PX-086  on the Controls page a key is remapped by keyboard, a key already used is refused and the
 ##                 earlier choice kept, the Run button and floor tooltips show the new key, a relaunch keeps
 ##                 it, Reset shortcuts restores the defaults, and the defaults hold after another relaunch.
@@ -67,6 +68,7 @@ func run() -> void:
 	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
 	var game=await new_game()
 	await journey(game)
+	await dialog_focus(game)
 	game=await remap_keys(game)
 	game.queue_free()
 	await settle()
@@ -147,8 +149,15 @@ func journey(game) -> void:
 	await press(game.shell.shortcut("run"))
 	check(not game.running and model.s.minute>0,"Space pauses it after %d minutes" % model.s.minute)
 	# Review.
-	await activate(game.optional_toolbar[1],"Review")
+	await review_by_keyboard(game)
 	check(game.report_panel.visible and game.session_panels.report_header.text=="SHIFT REPORT","Enter on Review opens the shift report")
+	# B8: Tab through the report links; the scroll follows so the focus ring stays on screen.
+	var links: Array=game.report_links.get_children().filter(func(node): return node is Control and node.visible and node.focus_mode!=Control.FOCUS_NONE)
+	if not links.is_empty():
+		var last: Control=links[-1]
+		await tab_to(last,"last report link")
+		await settle(3)
+		check(game.report_scroll.get_global_rect().grow(1).encloses(last.get_global_rect()),"the focused report link is scrolled into view")
 	game.report_panel.hide()
 	await settle()
 	# Save from the Game menu.
@@ -214,6 +223,9 @@ func remap_keys(game):
 	await open_controls(game)
 	var run_picker: OptionButton=picker_for(game.shell,"Run")
 	check(run_picker!=null,"the Controls page lists Run")
+	# B5: the site keys (M, Delete, [ and ]) are on the Controls page with the other shortcuts.
+	for caption in ["Move site item","Dismantle site item","Narrow site tool","Widen site tool"]:
+		check(picker_for(game.shell,caption)!=null,"the Controls page lists "+caption)
 	await choose_key(run_picker,KEY_B,"Run")
 	check(game.shell.shortcut("run")==KEY_B,"Run is remapped to B by keyboard")
 	var walls: OptionButton=picker_for(game.shell,"Cycle walls")
@@ -259,3 +271,54 @@ func remap_keys(game):
 	check(tips.contains("(W)") and tips.contains("(V)") and game.hud.walls_caption.text=="WALLS · W","the floor tooltips and walls caption show the default keys")
 	proved.append("ACC-269 remap by keyboard, conflict refused, Run label updated, kept after relaunch, reset to defaults after relaunch")
 	return game
+
+# ---------------------------------------------------------------- PX-082 focus stays in dialogs
+
+## Tabs forwards then backwards through an open dialog; every focus owner is one of its own controls.
+func tab_cycle(dialog: Window, label: String) -> void:
+	await settle()
+	var seen: Dictionary={}
+	var escaped: int=0
+	for shift in [false,true]:
+		for step in 40:
+			for pressed in [true,false]:
+				var event=InputEventKey.new()
+				event.keycode=KEY_TAB
+				event.physical_keycode=KEY_TAB
+				event.shift_pressed=shift
+				event.pressed=pressed
+				dialog.push_input(event)
+			await process_frame
+			var owner: Control=dialog.gui_get_focus_owner()
+			if owner==null or not dialog.is_ancestor_of(owner): escaped+=1
+			else: seen[owner]=true
+	check(escaped==0 and seen.size()>=2,"PX-082: Tab and Shift+Tab stay inside the %s dialog (%d controls visited, %d escapes)" % [label,seen.size(),escaped])
+
+func dialog_focus(game) -> void:
+	game.open_site_setup()
+	await settle()
+	var setup: Window=game.get_children().filter(func(node): return node is ConfirmationDialog and node.visible and node.title=="Sandbox site setup")[0]
+	await tab_cycle(setup,"Sandbox setup")
+	setup.hide()
+	setup.canceled.emit()
+	await settle()
+	game.shell.enter_session()
+	await settle()
+	proved.append("PX-082 Tab and Shift+Tab stay inside dialogs")
+
+## Review from the toolbar, or (compact HUD below 1000 × 625) from the Manage menu: Tab to Manage, Enter
+## opens it, arrows reach Review, Enter chooses it.
+func review_by_keyboard(game) -> void:
+	var review: Button=game.optional_toolbar.filter(func(button): return button.text=="Review")[0]
+	if review.is_visible_in_tree():
+		await activate(review,"Review")
+		return
+	if not await activate(game.floor_tools,"Manage"): return
+	var popup: PopupMenu=game.floor_tools.get_popup()
+	check(popup.visible,"Enter on Manage opens its menu")
+	var target: int=popup.get_item_index(game.optional_toolbar.find(review))
+	for step in popup.item_count:
+		if popup.get_focused_item()==target: break
+		await press(KEY_DOWN)
+	check(popup.get_focused_item()==target,"the arrows reach Review in the Manage menu")
+	await press(KEY_ENTER,3)

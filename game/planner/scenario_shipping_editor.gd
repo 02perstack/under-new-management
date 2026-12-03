@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const L=preload("res://game/ui/localization.gd")
 
 const Shipping=preload("res://game/sim/shipping.gd")
 const Timeline=preload("res://game/sim/scenario_timeline.gd")
@@ -494,7 +495,7 @@ func refresh_package_status() -> void:
 	var detail="Selected order has no package."
 	if Shipping.valid_load(selected):
 		detail="Selected package fits." if Shipping.fits(config,selected) else Shipping.fit_issue(config,selected)
-	package_status.text="%s %d of %d orders need attention." % [detail,incompatible,orders.size()]
+	package_status.text=L.f("%s %d of %d orders need attention.",[detail,incompatible,orders.size()])
 
 func packing_config() -> Dictionary:
 	var config=config_from_form()
@@ -509,7 +510,7 @@ func refresh_pickups() -> void:
 	var scheduled=scheduled_pickups()
 	pickup_picker.clear()
 	for minute in scheduled:
-		if minute not in cancelled_pickups: pickup_picker.add_item("Minute %d" % minute,minute)
+		if minute not in cancelled_pickups: pickup_picker.add_item(L.f("Minute %d",minute),minute)
 	if pickup_picker.item_count>0: pickup_picker.select(0)
 	add_cancellation.disabled=pickup_picker.item_count==0 or cancelled_pickups.size()>=MAX_CANCELLATIONS
 	pickup_picker.disabled=add_cancellation.disabled
@@ -519,10 +520,10 @@ func refresh_pickups() -> void:
 	for minute in cancelled_pickups:
 		var exists: bool=minute in scheduled
 		if not exists: conflicts+=1
-		cancelled_list.add_item("Minute %d · %s" % [minute,"cancelled" if exists else "outside current pickup schedule"])
+		cancelled_list.add_item(L.f("Minute %d · %s",[minute,"cancelled" if exists else "outside current pickup schedule"]))
 		cancelled_list.set_item_metadata(cancelled_list.item_count-1,minute)
 	remove_cancellation.disabled=true
-	pickup_status.text="%d of %d cancellations used." % [cancelled_pickups.size(),MAX_CANCELLATIONS]
+	pickup_status.text=L.f("%d of %d cancellations used.",[cancelled_pickups.size(),MAX_CANCELLATIONS])
 	if conflicts>0: pickup_status.text="Restore cancellations outside the current pickup schedule before applying."
 
 func apply() -> void:

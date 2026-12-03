@@ -1,4 +1,5 @@
 extends RefCounted
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 
 const VERSION=1
 const DEFAULT_ROUTES=[[0,1,2],[0,1,2],[0,1,0,2]]
@@ -59,8 +60,8 @@ static func item_definition(sector: int, module: int, revision: int, stage_names
 		var name: String=stage_names[kind]
 		var op: Dictionary={"id":"%s-%d" % [name.to_lower(),index+1],"name":name,"capability":name.to_lower(),
 			"predecessors":[] if ops.is_empty() else [ops.back().id],"time":{"cycle":int(stage_minutes[kind]),"source":"assumed"}}
-		if kind==1: last_assembly=op.id
-		if kind==2:
+		if kind==Catalogue.ASSEMBLY: last_assembly=op.id
+		if kind==Catalogue.INSPECTION:
 			op.check=true
 			op.rework_to=last_assembly if not last_assembly.is_empty() else op.id
 		ops.append(op)

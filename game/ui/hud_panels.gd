@@ -27,6 +27,7 @@ const ScenarioRosterEditor=preload("res://game/planner/scenario_roster_editor.gd
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const DevelopmentChoice=preload("res://game/sim/development_choice.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 var main
 
@@ -287,7 +288,7 @@ func talk_to_worker(index: int) -> void:
 		main.report_dialogs.report_navigation_link("Inspect interrupted assignment",from_worker,func(): focus_station(station))
 	for job in evidence:
 		var order: int=job.id
-		main.report_dialogs.report_navigation_link("#%02d %s · %s" % [order+1,job.name,"Rework" if job.get("reworked",false) else job.status],from_worker,func(): main.report_dialogs.inspect_order(order))
+		main.report_dialogs.report_navigation_link("#%02d %s · %s" % [order+1,L.job(job.name),"Rework" if job.get("reworked",false) else job.status],from_worker,func(): main.report_dialogs.inspect_order(order))
 	main.session_panels.open_report()
 	main.refresh()
 
@@ -465,16 +466,13 @@ func open_customer_bids() -> void:
 
 func choose_contract() -> void:
 	if not main.model.s.has("business"): return
-	var b: Dictionary=main.model.s.business
-	b.contract="Custom" if b.contract=="Repeat" else "Repeat"
+	main.model.cycle_contract()
 	main.refresh()
 
 
 func choose_lead() -> void:
 	if not main.model.s.has("business"): return
-	var b: Dictionary=main.model.s.business
-	b.lead=(b.lead+2)%(main.model.s.workers.size()+1)-1
-	if b.get("purchasing_backup",-1)==b.lead: b.erase("purchasing_backup")
+	main.model.cycle_business_lead()
 	main.refresh()
 
 
@@ -593,7 +591,7 @@ func machine_issue(index: int) -> String:
 
 
 func shipping_needs_attention(job: Dictionary) -> bool:
-	if job.status not in ["Ready to dispatch","In transit"]: return false
+	if not OrderStatus.is_outbound(job): return false
 	if job.due<main.model.s.minute: return true
 	if job.status=="In transit": return false
 	if not main.model.held_material_lots(job).is_empty(): return true
@@ -627,6 +625,9 @@ func show_machine_overview() -> void:
 	var rows: Array[Dictionary]=Status.motion_rows(main.model)
 	if not rows.is_empty():
 		main.report_text.text+="\n\n"+L.t("BATCHES · position, work state and urgency")+"\n"+"\n".join(rows.map(func(row): return row.text))
+	var vehicles: Array[Dictionary]=Status.vehicle_rows(main.model)
+	if not vehicles.is_empty():
+		main.report_text.text+="\n\n"+L.t("VEHICLES · position, task and driver")+"\n"+"\n".join(vehicles.map(func(row): return row.text))
 	main.report_dialogs.open_detail_report()
 
 
@@ -761,6 +762,7 @@ func open_shift_priorities() -> void:
 	summary.text="%d on time   ·   %d late   ·   %d open\nSelect an order to see the cause and its production history." % [main.model.on_time(),main.model.s.late,main.model.open_orders()]
 	content.add_child(summary)
 	var scroll=ScrollContainer.new()
+	scroll.follow_focus=true
 	scroll.custom_minimum_size=Vector2(680,340)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(scroll)
@@ -796,7 +798,7 @@ func shift_priorities() -> Array[Dictionary]:
 		var flag: String=order_issue(job)
 		if flag.is_empty() and job.status=="Waiting": flag="Queued"
 		if not flag.is_empty():
-			items.append({"id":job.id,"name":job.name,"due":job.due,"flag":flag,"reason":main.model.reason(job)})
+			items.append({"id":job.id,"name":L.job(job.name),"due":job.due,"flag":flag,"reason":main.model.reason(job)})
 	items.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
 	return items
 
@@ -868,7 +870,7 @@ func inspect_queue(kind: int) -> void:
 	for job in main.model.s.jobs:
 		if job.status=="Waiting" and job.stage==kind:
 			var id: int=job.id
-			main.report_dialogs.report_navigation_link("#%02d %s · %dm waiting" % [id+1,job.name,job.wait],func(): inspect_queue(kind),func(): main.report_dialogs.inspect_order(id,kind))
+			main.report_dialogs.report_navigation_link("#%02d %s · %dm waiting" % [id+1,L.job(job.name),job.wait],func(): inspect_queue(kind),func(): main.report_dialogs.inspect_order(id,kind))
 			main.report_links.get_child(-1).tooltip_text=main.model.reason(job)
 	if main.report_links.get_child_count()==0: main.report_text.text+="\nNo orders waiting."
 	main.report_dialogs.open_detail_report()

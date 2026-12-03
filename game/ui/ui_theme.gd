@@ -374,6 +374,9 @@ static func draw_state(canvas: CanvasItem, centre: Vector2, radius: float, state
 
 
 static func set_accessible(control: Control, name: String, description: String="") -> void:
-	control.tooltip_text=name if description.is_empty() else "%s\n%s" % [name,description]
+	# B5: a tooltip never repeats the caption already on the control; it adds the description, if any.
+	var caption: String=str(control.get("text")).strip_edges() if "text" in control else ""
+	if caption==name.strip_edges(): control.tooltip_text=description
+	else: control.tooltip_text=name if description.is_empty() else "%s\n%s" % [name,description]
 	if "accessibility_name" in control: control.set("accessibility_name",name)
 	if not description.is_empty() and "accessibility_description" in control: control.set("accessibility_description",description)

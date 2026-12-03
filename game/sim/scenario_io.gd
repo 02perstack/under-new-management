@@ -61,6 +61,7 @@ static func parse(text: String) -> Dictionary:
 	var model=Model.new()
 	model.start_business(1)
 	model.s.workplace={"name":data.name}
+	model.s.mode="workplace"
 	if data.has("run_minutes"):
 		if not Units.whole(data.run_minutes,Model.SHIFT_LENGTH,Model.MINUTES_PER_WEEK):
 			return {"error":"Workplace run length must be 220–10,080 minutes."}
@@ -253,6 +254,11 @@ static func add_order(model, order, arrival: int=0, parent_id: int=-1, latest_du
 		job.route=route.map(func(step): return int(step))
 		job.route_index=0
 		job.stage=job.route[0]
+	if order.has("outbound_order"):
+		# HC-18: the outbound desk order this floor order fills once it passes inspection.
+		if not order.outbound_order is String or order.outbound_order.is_empty() or order.outbound_order.length()>40 or parent_id>=0:
+			return "Order %d outbound_order must name an outbound desk order." % (id+1)
+		job.outbound_order=order.outbound_order
 	if order.has("operation_minutes"):
 		var times=order.operation_minutes
 		if not job.has("route") or not times is Array or times.size()!=job.route.size():
@@ -389,6 +395,8 @@ static func apply_site(model, site) -> String:
 	if site.has("tile_cm"):
 		if not Units.whole(site.tile_cm,25,500): return "Tile size must be a whole number from 25 to 500 cm."
 		model.s.site.tile_cm=int(site.tile_cm)
+	if not Units.valid_tile_tenths(site): return "The exact tile length must round to the tile size in cm."
+	if site.has("tile_tenths"): model.s.site.tile_tenths=int(site.tile_tenths)
 	var terrain=PlannerTerrain.parse(site)
 	if terrain.has("error"): return terrain.error
 	if not terrain.terrain.is_empty(): model.s.site.terrain=terrain.terrain

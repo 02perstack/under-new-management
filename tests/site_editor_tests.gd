@@ -88,9 +88,9 @@ func verify() -> void:
 	tiles.get_child(4+3*12).pressed.emit()
 	assert(tiles.get_child(4+3*12).text=="·")
 	for x in range(3,9): tiles.get_child(x+3*12).pressed.emit()
-	assert(tiles.get_child(8+3*12).text=="7")
+	assert(tiles.get_child(8+3*12).text=="■" and tiles.get_child(8+3*12).tooltip_text.contains("route step 7"))
 	buttons.get_child(0).pressed.emit()
-	assert(tiles.get_child(8+3*12).text=="S")
+	assert(tiles.get_child(8+3*12).text=="S+")
 	tiles.get_child(8+3*12).pressed.emit()
 	assert(not JSON.parse_string(source.text).links[0].has("route"))
 	dialog.confirmed.emit()
@@ -235,8 +235,26 @@ func verify() -> void:
 	assert(not view.get_child(6).text.contains("Change vs reference"))
 	traffic.confirmed.emit()
 
-	print("PASS: visual machine, handoff, belt routing, zones, event edits and read-only traffic study.")
+	route_direction(editor)
+	print("PASS: visual machine, handoff, belt routing with direction and service points, zones, event edits and read-only traffic study.")
 	quit()
 
 
 
+
+## PX-036: the drawn belt shows its direction, its end, where it can continue and which service point it can
+## end on next.
+func route_direction(editor) -> void:
+	var tiles: Dictionary={}
+	for y in 3:
+		for x in 4:
+			var button=Button.new()
+			button.disabled=Vector2i(x,y)==Vector2i(3,0)
+			tiles[Vector2i(x,y)]=button
+	var markers: Dictionary={Vector2i(2,1):"S","service (2, 1)":"Assembly 1",Vector2i(3,0):"M"}
+	editor.paint_route_tiles(tiles,{"receiving":[0,2],"dispatch":[3,2]},"0,0; 1,0; 1,1",markers)
+	assert(tiles[Vector2i(0,0)].text=="→" and tiles[Vector2i(1,0)].text=="↓" and tiles[Vector2i(1,1)].text=="■","each belt tile points to the next and the end is marked")
+	assert(tiles[Vector2i(2,1)].text=="S+" and tiles[Vector2i(2,1)].tooltip_text.contains("service point for Assembly 1") and tiles[Vector2i(2,1)].tooltip_text.contains("can end here next"),"the adjacent service point is offered as the end")
+	assert(tiles[Vector2i(0,1)].text=="+" and tiles[Vector2i(1,2)].text=="+","free neighbours of the end can extend the belt")
+	assert(tiles[Vector2i(2,0)].text=="·" and tiles[Vector2i(3,0)].text=="M" and tiles[Vector2i(0,2)].text=="R","tiles off the belt keep their markers")
+	for tile in tiles.values(): tile.free()

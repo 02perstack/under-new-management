@@ -1,4 +1,5 @@
 extends AcceptDialog
+const L=preload("res://game/ui/localization.gd")
 
 const Checks=preload("res://game/sim/scenario_preflight.gd")
 const ALL="All findings"
@@ -86,7 +87,7 @@ func inspect() -> void:
 	reviewed_text=editor.source.text
 	findings=Checks.inspect(reviewed_text)
 	var blockers=findings.filter(func(issue): return issue.blocking).size()
-	summary.text="%d validation blockers · %d planning findings" % [blockers,findings.size()-blockers]
+	summary.text=L.f("%d validation blockers · %d planning findings",[blockers,findings.size()-blockers])
 	category.clear()
 	category.add_item("%s (%d)" % [ALL,findings.size()])
 	for group in Checks.GROUPS:

@@ -1,4 +1,5 @@
 extends ConfirmationDialog
+const L=preload("res://game/ui/localization.gd")
 
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Layout=preload("res://game/sim/scenario_layout.gd")
@@ -128,14 +129,14 @@ func stage_import(outcome: Dictionary) -> void:
 		return
 	var checked=Layout.apply_layout(draft,result.layout)
 	if checked.has("error"):
-		feedback.text="Layout cannot be applied. "+checked.error
+		feedback.text=L.t("Layout cannot be applied. ")+checked.error
 		return
 	staged=checked.draft
 	original_text=editor.source.text
 	var model=checked.model
-	preview.text="%d × %d tiles · %d machines · %d belts or handoffs\nReceiving %s · Dispatch %s" % [
+	preview.text=L.f("%d × %d tiles · %d machines · %d belts or handoffs\nReceiving %s · Dispatch %s",[
 		model.site_width(),model.site_height(),model.s.stations.size(),model.s.links.size(),
-		str(model.receiving_cell()),str(model.dispatch_cell())]
+		str(model.receiving_cell()),str(model.dispatch_cell())])
 	feedback.text="Apply replaces the current floor, machines and belts in this draft."
 	get_ok_button().disabled=false
 	get_ok_button().grab_focus()
@@ -198,7 +199,7 @@ static func set_goal(model, id: String, edits: Dictionary={}) -> String:
 		if not (target is int or target is float) or not is_finite(float(target)) or float(target)<0 or float(target)>1000000: return "Goal targets are numbers from 0 to 1,000,000."
 		@warning_ignore("incompatible_ternary")
 		goal.target=int(target) if float(target)==floorf(float(target)) else float(target)
-	model.s.sandbox_goal=goal
+	model.set_record("sandbox_goal",goal)
 	return ""
 
 static func goal_value(model, metric: String) -> float:

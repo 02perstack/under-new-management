@@ -78,7 +78,7 @@ static func status(model, worker: Dictionary) -> String:
 static func qualified_coverage(model, kind: int, horizon: int=COVERAGE_WINDOW) -> Dictionary:
 	var first: int=model.s.minute
 	var last: int=first+horizon
-	if model.s.has("business") and not model.s.business.get("sandbox",false) and not model.s.get("casual_factory",false):
+	if model.mode() in ["campaign","workplace"] and not model.s.get("casual_factory",false):
 		last=mini(last,model.shift_limit())
 	var crew: Array=model.s.workers.filter(func(worker): return kind in worker.skills)
 	var gap: int=-1

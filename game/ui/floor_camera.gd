@@ -73,11 +73,14 @@ func worker_screen_position(worker: Dictionary) -> Vector2:
 
 
 func from_screen(point: Vector2) -> Vector2i:
+	var cell: Vector2=floor_point(point)
+	return Vector2i(round(cell.x),round(cell.y))
+
+## The exact (fractional) floor position under a screen point; iso() maps it back to the same point.
+func floor_point(point: Vector2) -> Vector2:
 	var p=(point-main.origin-main.pan)/main.zoom
-	if main.wall_view.turn!=0:
-		var cell: Vector2=main.wall_view.from_view(Vector2((p.x/31+p.y/15.5)/2,(p.y/15.5-p.x/31)/2))
-		return Vector2i(round(cell.x),round(cell.y))
-	return Vector2i(round((p.x/31+p.y/15.5)/2),round((p.y/15.5-p.x/31)/2))
+	var cell:=Vector2((p.x/31+p.y/15.5)/2,(p.y/15.5-p.x/31)/2)
+	return main.wall_view.from_view(cell) if main.wall_view.turn!=0 else cell
 
 
 func _gui_input(event) -> void:
@@ -432,7 +435,8 @@ func rotate_camera(step: int) -> void:
 
 
 func zoom_camera(amount: float, anchor: Vector2=ZOOM_ANCHOR) -> void:
-	var cell: Vector2=Vector2(from_screen(anchor))
+	# B5: keep the exact point under the cursor still, not the centre of its tile.
+	var cell: Vector2=floor_point(anchor)
 	main.zoom=clampf(main.zoom+amount,0.7,1.5)
 	main.pan+=anchor-iso(cell)
 	main.queue_redraw()

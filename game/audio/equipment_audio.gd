@@ -13,7 +13,7 @@ const MAX_PER_CUE=2
 const GAIN_DB=-4.0
 
 ## Stage index (workplace catalogue stages 0-7) to cue.
-const STAGE_CUES=["saw","bench","inspect","press","drill","weld","grinder","hum"]
+static var STAGE_CUES: Array=WorkplaceCatalogue.stage_column("cue")
 ## Cooldown in ms per cue, so a crowded floor never turns to noise.
 const COOLDOWN_MS={
 	"saw":1800,"press":1500,"weld":2200,"grinder":2200,"drill":2000,"bench":1700,"inspect":1400,"hum":3000,

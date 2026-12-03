@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const L=preload("res://game/ui/localization.gd")
 
 const MAX_RACKS=8
 
@@ -212,12 +213,12 @@ func refresh_map() -> void:
 	var occupied: Dictionary={}
 	for index in warehouse.locations.size():
 		occupied[layout.cell_vec(warehouse.locations[index].cell)]=index+1
-	tile_label.text="Tile (%d, %d)" % [selected_tile.x,selected_tile.y] if tiles.has(selected_tile) else "Select a free tile"
+	tile_label.text=L.f("Tile (%d, %d)",[selected_tile.x,selected_tile.y]) if tiles.has(selected_tile) else "Select a free tile"
 	save_rack.disabled=not tiles.has(selected_tile) or reserved.has(selected_tile) or layout.blocked(selected_tile)
 	for cell in tiles:
 		var tile: Button=tiles[cell]
 		tile.text=reserved.get(cell,"■" if tile.disabled else str(occupied[cell]) if occupied.has(cell) else "·")
-		tile.tooltip_text="Tile (%d, %d)" % [cell.x,cell.y]
+		tile.tooltip_text=L.f("Tile (%d, %d)",[cell.x,cell.y])
 		if not tile.disabled: tile.set_pressed_no_signal(cell==selected_tile)
 
 func keep_rack() -> void:

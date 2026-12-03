@@ -11,6 +11,10 @@ const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
 const GhostPromiseReview = preload("res://game/ui/ghost_promise_review.gd")
 const Investigation = preload("res://game/ui/investigation.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const Leadership=preload("res://game/sim/leadership_cases.gd")
+const Guide=preload("res://game/ui/workshop_guide.gd")
+const LEADERSHIP_CASE="rush-order.json"
+const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
@@ -18,6 +22,7 @@ const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 var main
 
@@ -161,7 +166,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 		if main.model.s.supply.has("warehouse"):
 			report_navigation_link("Check warehouse and putaway",from_order,show_warehouse)
 		report_navigation_link("Open materials and purchasing",from_order,main.hud_panels.open_inventory)
-	if main.model.s.has("shipping") and job.status in ["Ready to dispatch","In transit"]:
+	if main.model.s.has("shipping") and OrderStatus.is_outbound(job):
 		report_navigation_link("Inspect packing and shipping",from_order,func(): show_shipping(id))
 	if job.has("component_for"):
 		var parent_id: int=job.component_for
@@ -178,7 +183,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 		report_navigation_link("Review lot %d" % (lot_id+1),from_order,func(): inspect_material_lot(lot_id,id,queue_kind))
 	if main.model.s.has("finance") and job.status=="Delivered" and job.has("payment_due") and not job.has("returned_at"):
 		report_link("Accept customer return…",func(): confirm_customer_return(id,queue_kind))
-	if job.status in ["Waiting","Ready to dispatch","Blocked output","Component ready"] and not main.model.held_material_lots(job).is_empty():
+	if OrderStatus.is_resting(job) and not main.model.held_material_lots(job).is_empty():
 		report_link("Scrap batch and remake…",func(): confirm_batch_remake(id,queue_kind))
 	if (is_rush_workshop() and main.session_ended() or main.workshop_guide.has_debrief()) and queue_kind<0: report_link("Back to shift results",show_report)
 	if job.status=="Waiting" and main.model.s.get("safety_incidents",[]).any(func(incident):
@@ -434,6 +439,11 @@ func show_receiving() -> void:
 			var lot: Dictionary=supply.lots[id]
 			report_navigation_link("Lot %d · %s · %s" % [id+1,Model.MATERIALS[lot.kind],"On hold" if lot.get("held",false) else "Released"],
 				show_receiving,func(): inspect_material_lot(id,-1,-1,show_receiving))
+		# HF-09: a short receipt lists the unreleased orders it moves; each link opens the order.
+		for id in receipt.get("schedule_impact",[]):
+			var moved: Dictionary=main.model.s.jobs[int(id)]
+			report_navigation_link("Shortfall moves #%02d %s · due %dm" % [int(id)+1,L.job(moved.get("name","order")),int(moved.due)],
+				show_receiving,func(): inspect_order(int(id)))
 	if supply.has("warehouse"):
 		lines.append("Intake space: %d of %d units in use. Put cleared lots away at a rack before production can issue them." % [
 			main.model.warehouse_load(-1),main.model.warehouse_capacity(-1)])
@@ -481,7 +491,7 @@ func show_shipping(order: int=-1) -> void:
 	for station in config.stations:
 		lines.append("%s · up to %d kg and %d cm · %dm packing" % [station.format,station.max_kg,station.max_cm,station.minutes])
 	var outbound: Array=main.model.s.jobs.filter(func(job):
-		return job.status in ["Ready to dispatch","In transit"] or (job.status=="Delivered" and job.finished>=main.model.shift_start())
+		return OrderStatus.is_outbound(job) or (job.status=="Delivered" and job.finished>=main.model.shift_start())
 	)
 	outbound.sort_custom(func(a,b):
 		if (a.id==order)!=(b.id==order): return a.id==order
@@ -494,8 +504,8 @@ func show_shipping(order: int=-1) -> void:
 	for job in outbound:
 		var id: int=job.id
 		var prefix: String="! " if main.hud_panels.shipping_needs_attention(job) else ""
-		lines.append("%s#%02d %s · Due at minute %d\n%s" % [prefix,id+1,job.name,job.due,main.model.reason(job)])
-		report_navigation_link("%s#%02d %s · %s" % [prefix,id+1,job.name,job.status],func(): show_shipping(order),func(): inspect_order(id))
+		lines.append("%s#%02d %s · Due at minute %d\n%s" % [prefix,id+1,L.job(job.name),job.due,main.model.reason(job)])
+		report_navigation_link("%s#%02d %s · %s" % [prefix,id+1,L.job(job.name),job.status],func(): show_shipping(order),func(): inspect_order(id))
 	if outbound.is_empty(): lines.append("No batches in outbound flow this shift.")
 	report_navigation_link("Locate outbound staging",func(): show_shipping(order),func():
 		main.report_panel.hide()
@@ -705,15 +715,23 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 		if inspection_pending: main.session_panels.pin_report_action(sample)
 	var corrective: Dictionary=lot.get("corrective_action",{})
 	if not corrective.is_empty():
+		var state: Dictionary=Model.LotCorrectiveAction.summary(lot)
 		main.report_text.text+="\n\nCorrective action: "+corrective.action
-		if corrective.reviews.is_empty():
+		main.report_text.text+="\nOwner: %s · Measure: %s" % [corrective.get("owner","not named"),corrective.get("measure","not set")]
+		if state.state in ["awaiting_review","reopened"]:
 			main.report_text.text+="\nReview opens at minute %d." % corrective.review_from
 		for check in corrective.reviews:
 			main.report_text.text+="\n%dm · %s · %s" % [check.minute,"Verified" if check.effective else "Needs further work",check.evidence]
-		if main.model.s.minute>=corrective.review_from and (corrective.reviews.is_empty() or not corrective.reviews[-1].effective):
-			report_link("Review corrective action…",func(): open_corrective_action(id,order_id,queue_kind,true))
+		for entry in corrective.get("reopened",[]):
+			main.report_text.text+="\n%dm · Reopened · %s" % [int(entry.minute),entry.evidence]
+		if state.state!="verified":
+			report_link("Change owner and measure…",func(): open_corrective_action(id,order_id,queue_kind,"assign"))
+			if main.model.s.minute>=corrective.review_from:
+				report_link("Review corrective action…",func(): open_corrective_action(id,order_id,queue_kind,"review"))
+		else:
+			report_link("Reopen corrective action…",func(): open_corrective_action(id,order_id,queue_kind,"reopen"))
 	elif main.model.supports_lot_follow_up() and (lot.get("simulated_sample_failed",false) or review.get("failures",0)>0):
-		report_link("Record corrective action…",func(): open_corrective_action(id,order_id,queue_kind,false))
+		report_link("Record corrective action…",func(): open_corrective_action(id,order_id,queue_kind,"start"))
 	var scrapped: int=lot.get("scrapped",0)
 	if scrapped>0:
 		main.report_text.text+=L.f("\n\nScrapped stock: %d units · %s standard material value.",[scrapped,L.money(int(scrapped*Model.MATERIAL_PRICES[lot.kind]))])
@@ -768,26 +786,67 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 		report_navigation_link("Order %02d · %s" % [affected+1,main.model.s.jobs[affected].name],func(): inspect_material_lot(id,order_id,queue_kind,return_action),func(): inspect_order(affected))
 
 
-func open_corrective_action(id: int, order_id: int, queue_kind: int, review: bool) -> void:
+## `mode`: "start" opens an action, "review" checks it, "assign" changes owner and measure, "reopen" records new evidence.
+## MF-034: each supplier against Standard on the same demand, from what was actually delivered.
+const SUPPLIER_DEMAND=24
+
+func show_supplier_comparison(kind: int) -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("PURCHASING")
+	var lines: Array[String]=["SUPPLIERS · quoted price against what was delivered",""]
+	for other in range(1,Model.SUPPLIERS.size()):
+		lines.append_array(Model.SupplierPerformance.lines(main.model,Model.SupplierPerformance.compare(main.model,0,other,kind,SUPPLIER_DEMAND)))
+		lines.append("")
+	lines.append("Safety stock covers the observed lead-time spread at this demand. Cost per good unit counts short and rejected units.")
+	for index in Model.MATERIALS.size():
+		if index!=kind: report_link("Compare for %s" % Model.MATERIALS[index],func(): show_supplier_comparison(index))
+	main.report_text.text="\n".join(lines)
+	open_detail_report()
+
+
+func open_corrective_action(id: int, order_id: int, queue_kind: int, mode: String) -> void:
 	var dialog=ConfirmationDialog.new()
-	dialog.title="Review corrective action" if review else "Record corrective action"
+	dialog.name="CorrectiveAction"
+	dialog.title={"start":"Record corrective action","review":"Review corrective action","assign":"Owner and measure","reopen":"Reopen corrective action"}[mode]
 	dialog.dialog_hide_on_ok=false
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
+	var current: Dictionary=main.model.s.supply.lots[id].get("corrective_action",{})
 	var note=LineEdit.new()
+	note.name="Note"
 	note.max_length=160
-	note.placeholder_text="What did you verify?" if review else "What will you change before the next shift?"
+	note.placeholder_text={"start":"What will you change before the next shift?","review":"What did you verify?","reopen":"What new evidence shows it is not holding?"}.get(mode,"")
+	note.visible=mode!="assign"
 	body.add_child(note)
+	var owner=LineEdit.new()
+	owner.name="Owner"
+	owner.max_length=160
+	owner.placeholder_text="Who owns the action?"
+	owner.text=current.get("owner","")
+	owner.visible=mode in ["start","assign"]
+	body.add_child(owner)
+	var measure=LineEdit.new()
+	measure.name="Measure"
+	measure.max_length=160
+	measure.placeholder_text="How will you measure that it worked?"
+	measure.text=current.get("measure","")
+	measure.visible=mode in ["start","assign"]
+	body.add_child(measure)
 	var effective=CheckBox.new()
+	effective.name="Effective"
 	effective.text="Evidence shows the change is holding"
-	effective.visible=review
+	effective.visible=mode=="review"
 	body.add_child(effective)
 	var feedback=Label.new()
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	feedback.custom_minimum_size=Vector2(450,40)
 	body.add_child(feedback)
 	dialog.confirmed.connect(func():
-		var message: String=main.model.record_lot_corrective_action(id,note.text,review,effective.button_pressed)
+		var message: String
+		match mode:
+			"assign": message=main.model.assign_lot_corrective_action(id,owner.text,measure.text)
+			"reopen": message=main.model.reopen_lot_corrective_action(id,note.text)
+			_: message=main.model.record_lot_corrective_action(id,note.text,mode=="review",effective.button_pressed,owner.text,measure.text)
 		if not (message.begins_with("Corrective action opened") or message.begins_with("Lot ")):
 			feedback.text=message
 			return
@@ -795,7 +854,7 @@ func open_corrective_action(id: int, order_id: int, queue_kind: int, review: boo
 		inspect_material_lot(id,order_id,queue_kind)
 		dialog.queue_free()
 	)
-	Dialogs.present(main,dialog,Vector2i(530,170))
+	Dialogs.present(main,dialog,Vector2i(530,230))
 
 
 func open_lot_sample(id: int, order_id: int, queue_kind: int, return_action: Callable=Callable()) -> void:
@@ -862,7 +921,53 @@ func append_rush_debrief(lines: Array[String]) -> void:
 		main.report_replay.show()
 		report_link("Replay with Sam away 10m longer",replay_rush_with_absence)
 	report_link("Review rush order history",func(): inspect_order(0))
+	report_link("Compare leadership routes: coach, delegate or intervene",show_leadership_debrief)
 	main.workshop_guide.activate_rush()
+
+
+## PX-050: the three leadership routes, each run from the same start under the same policy, with what
+## each one bought and what it cost.
+func show_leadership_debrief() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("LEADERSHIP")
+	var entry: Dictionary=Leadership.cases().get(LEADERSHIP_CASE,{})
+	var lines: Array[String]=["LEADERSHIP · three routes from the same start",""]
+	lines.append_array(Guide.leadership_debrief_lines(entry,Leadership.run_case(LEADERSHIP_CASE)))
+	for route in entry.get("routes",[]): lines.append("\n%s\n%s" % [route.label,route.debrief])
+	report_link("Back to shift results",show_report)
+	main.report_text.text="\n".join(lines)
+	open_detail_report()
+
+
+## HF-32: what a Sandbox comparison assumes, and the settings this run started from.
+func show_sandbox_assumptions() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("ASSUMPTIONS")
+	var lines: Array[String]=["ASSUMPTIONS · what every comparison here takes as given",""]
+	for line in SandboxReplay.assumptions(main.model): lines.append("· "+L.t(line))
+	lines.append("")
+	lines.append(L.t("This run started from"))
+	for line in SandboxReplay.settings(main.opening_shift): lines.append("· "+line)
+	report_link("Replay from the opening with one decision changed",show_sandbox_decisions)
+	report_link("Back to shift results",show_report)
+	main.report_text.text="\n".join(lines)
+	open_detail_report()
+
+## HF-32: choose one decision to change, then replay the opening with and without it.
+func show_sandbox_decisions() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("REPLAY")
+	var minutes: int=maxi(SandboxReplay.MIN_MINUTES,int(main.model.s.minute)-int(main.opening_shift.get("minute",0)))
+	main.report_text.text=L.f("Change one decision and replay the opening for %dm. Everything else stays as it started.",minutes)
+	for decision in SandboxReplay.decisions(main.opening_shift):
+		report_link(decision.label,func():
+			clear_report_links()
+			main.report_text.text="\n".join(SandboxReplay.lines(SandboxReplay.compare(main.opening_shift,decision,minutes)))
+			report_link("Change a different decision",show_sandbox_decisions)
+			report_link("Assumptions behind this trade-off",show_sandbox_assumptions)
+			report_link("Back to shift results",show_report))
+	report_link("Back to shift results",show_report)
+	open_detail_report()
 
 
 func replay_rush_with_absence() -> void:
@@ -952,7 +1057,7 @@ func show_report() -> void:
 	main.inventory_panel.hide()
 	var friday: bool=main.model.s.get("friday",false)
 	var title=Model.SECTORS[main.model.s.business.sector] if main.model.s.has("business") else ("FRIDAY RUSH" if friday else "FIRST SHIFT")
-	if main.model.s.has("workplace"): title=main.model.s.workplace.name
+	if main.model.is_workplace(): title=main.model.s.workplace.name
 	var outcome="Progress"
 	if main.model.shift_ended():
 		var met: bool=friday and main.model.rush_met() and main.model.on_time()>=Model.FRIDAY_ON_TIME_TARGET and main.model.s.cash>=Model.FRIDAY_CASH_TARGET
@@ -988,7 +1093,7 @@ func show_report() -> void:
 		var improvement: String=main.model.quick_setup_summary(station)
 		if not improvement.is_empty(): lines.append(main.model.station_name(station)+" tooling review\n"+improvement)
 	if main.model.s.has("business"):
-		lines.append("%d batches sent to rework.%s" % [main.model.s.business.defects," Open Business to advance." if not main.model.s.has("workplace") else ""])
+		lines.append("%d batches sent to rework.%s" % [main.model.s.business.defects," Open Business to advance." if not main.model.is_workplace() else ""])
 	if main.model.has_method("finance_summary"):
 		var finance: String=main.model.call("finance_summary")
 		if not finance.is_empty(): lines.append(finance)
@@ -1020,10 +1125,13 @@ func show_report() -> void:
 		if friday:
 			lines.append(L.f("Rush on time: %s vs %s   •   Changes: %s vs %s",[L.t("yes") if main.model.rush_met() else L.t("no"),L.t("yes") if main.ghost.rush_met() else L.t("no"),L.money(int(main.model.s.interventions)),L.money(int(main.ghost.s.interventions))]))
 	if is_rush_workshop() and main.session_ended(): append_rush_debrief(lines)
-	elif main.session_ended() and main.model.s.has("business") and not main.model.s.has("workplace") and not main.model.s.business.get("sandbox",false):
+	elif main.session_ended() and main.model.is_campaign():
 		append_campaign_results(lines)
-	elif main.session_ended() and main.model.s.has("workplace") and not main.opening_shift.is_empty():
+	elif main.session_ended() and main.model.is_workplace() and not main.opening_shift.is_empty():
 		main.report_replay.show()
+	if main.model.is_sandbox() and not main.opening_shift.is_empty():
+		report_link("Assumptions behind this trade-off",show_sandbox_assumptions)
+		report_link("Replay from the opening with one decision changed",show_sandbox_decisions)
 	main.shell.record_ghost_review()
 	main.workshop_guide.append_debrief(lines)
 	IndustryCampaign.append_report(main,lines)

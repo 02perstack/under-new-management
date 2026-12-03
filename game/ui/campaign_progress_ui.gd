@@ -6,7 +6,7 @@ const FUNDING_COST=preload("res://game/sim/simulation.gd").EXPANSION_COST
 const FUNDING_TRUST=2
 
 static func available(model) -> bool:
-	return model.s.has("business") and not model.s.has("workplace") and not model.s.business.get("sandbox",false)
+	return model.is_campaign()
 
 static func milestone(model) -> String:
 	if not available(model): return ""

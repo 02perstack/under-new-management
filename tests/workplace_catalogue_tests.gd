@@ -6,9 +6,15 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Templates=preload("res://game/sim/planner_equipment_templates.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
+const Painter=preload("res://game/render/floor_painter.gd")
+const MachineArt=preload("res://game/render/machine_art.gd")
+const MotionArt=preload("res://game/render/motion_art.gd")
+const EquipmentAudio=preload("res://game/audio/equipment_audio.gd")
+const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 
 func run() -> void:
 	catalogue_is_valid_and_matches_simulation()
+	stage_table_drives_every_stage_list()
 	catalogue_rejects_bad_data()
 	new_stage_route_delivers()
 	legacy_orders_finish_after_inspection()
@@ -17,7 +23,7 @@ func run() -> void:
 	catalogue_templates_build_valid_scenarios()
 	await main_screen_draws_new_stage()
 	if failures.is_empty():
-		print("PASS: 80-machine catalogue, 8-stage simulation, routed new-stage delivery, legacy completion, save migration, workplace-scoped training, catalogue templates and new-stage drawing.")
+		print("PASS: 80-machine catalogue, one stage table, 8-stage simulation, routed new-stage delivery, legacy completion, save migration, workplace-scoped training, catalogue templates and new-stage drawing.")
 	quit(1 if not failures.is_empty() else 0)
 
 func catalogue_is_valid_and_matches_simulation() -> void:
@@ -34,6 +40,18 @@ func catalogue_is_valid_and_matches_simulation() -> void:
 	check(float(Catalogue.room("fatigue_recovery").multiplier)==3.0,"rooms expose simulation abilities")
 	var laser: Dictionary=Catalogue.machines(0).filter(func(m): return m.name=="Fibre laser cutter")[0]
 	check(int(laser.footprint[0])==5 and int(laser.footprint[1])==2 and laser.size_m[0]==9.5,"real size maps to tiles at 2 m per tile")
+
+## E3: every per-stage list is a column of Catalogue.STAGES, so a ninth stage is one new row.
+func stage_table_drives_every_stage_list() -> void:
+	var live: Dictionary={"name":Model.TYPES,"minutes":Model.DURATIONS,"price":Model.PRICES,"machine":MachineArt.DEFAULTS,
+		"motion":MotionArt.MOTIONS,"cue":EquipmentAudio.STAGE_CUES}
+	for key in live: check(live[key]==Catalogue.stage_column(key),"%s is the table's %s column" % [key,key])
+	check(Painter.COLORS==Catalogue.stage_column("color").map(func(hex): return Color(hex)),"floor colours are the table's colour column")
+	check(Wellbeing.PROCESS_COUNT==Catalogue.STAGES.size() and Catalogue.STAGE_NAMES==Model.TYPES,"crew and catalogue counts follow the table")
+	var ninth: Array=Catalogue.STAGES+[{"name":"Painting","minutes":12,"price":2500,"color":"c08bd6","motion":"spray","machine":"Paint booth","cue":"hum"}]
+	for key in Catalogue.STAGES[0]: check(Catalogue.stage_column(key,ninth).size()==9,"a ninth stage gives nine %s entries" % key)
+	check(Catalogue.ASSEMBLY==Catalogue.STAGE_NAMES.find("Assembly") and Catalogue.INSPECTION==Catalogue.STAGE_NAMES.find("Inspection"),"named stage ids point at their rows")
+	check(Model.TYPES.is_read_only(),"derived lists cannot be changed at run time")
 
 func catalogue_rejects_bad_data() -> void:
 	var base: String=FileAccess.get_file_as_string(Catalogue.PATH)

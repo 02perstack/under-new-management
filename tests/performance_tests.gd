@@ -20,6 +20,7 @@ const MAX_ZOOM=1.5
 const DEFAULT_ZOOM=1.25
 const DRAW_FRAMES=40
 const TICKS_PER_FRAME=8
+const GHOST_BASELINE=483000.0 # R2: twice the 8-tick frame baseline; a quiet run measured the Ghost pair at about 2x the live frame
 
 var perf: Dictionary={}
 
@@ -82,6 +83,10 @@ func run() -> void:
 	var batch_us: int=0
 	var mid_shift_done: bool=false
 	var draw: Dictionary={}
+	# R2: main.gd ticks the Ghost copy in the same frame as the live floor, so time that pair too.
+	var ghost=model.copy_model()
+	var ghost_frame_us: Array=[]
+	var ghost_batch_us: int=0
 	while not model.shift_ended():
 		Balance.maintain(model) # test automation (keeps the workshop supplied); deliberately not timed
 		var a: int=Time.get_ticks_usec()
@@ -90,11 +95,16 @@ func run() -> void:
 		tick_us.append(d)
 		tick_minutes.append(int(model.s.minute))
 		batch_us+=d
+		var g: int=Time.get_ticks_usec()
+		if not ghost.shift_ended(): ghost.tick()
+		ghost_batch_us+=d+Time.get_ticks_usec()-g
 		batch+=1
 		if batch==TICKS_PER_FRAME:
 			frame_us.append(batch_us)
+			ghost_frame_us.append(ghost_batch_us)
 			batch=0
 			batch_us=0
+			ghost_batch_us=0
 		if not mid_shift_done and tick_us.size()>=240:
 			mid_shift_done=true
 			draw=await measure_draw(game)
@@ -104,6 +114,7 @@ func run() -> void:
 	order.sort_custom(func(x,y): return tick_us[x]>tick_us[y])
 	perf.slowest_ticks=order.slice(0,8).map(func(i): return {"minute":tick_minutes[i],"us":tick_us[i]})
 	perf.frame8_us=stats(frame_us)
+	perf.frame8_with_ghost_us=stats(ghost_frame_us)
 	perf.draw=draw
 	perf.memory.after_shift=memory_snapshot()
 	check(model.validate_state() and Save.check_state(model.s),"a full shift keeps the state valid")
@@ -142,10 +153,10 @@ func run() -> void:
 	var f=FileAccess.open(dir+"/perf.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(perf,"\t"))
 	f.close()
-	print("PERF ",JSON.stringify({"tick_us":perf.tick_us,"frame8_us":perf.frame8_us,"draw":perf.draw,"save_us":perf.save_us,"load_us":perf.load_us,"save_bytes":perf.save_bytes,"mem_static_peak_mb":perf.memory.after_save_load.static_peak_mb}))
+	print("PERF ",JSON.stringify({"tick_us":perf.tick_us,"frame8_us":perf.frame8_us,"frame8_with_ghost_us":perf.frame8_with_ghost_us,"draw":perf.draw,"save_us":perf.save_us,"load_us":perf.load_us,"save_bytes":perf.save_bytes,"mem_static_peak_mb":perf.memory.after_save_load.static_peak_mb}))
 	if failures.is_empty():
-		print("PASS: mature 50-worker workshop full shift at 60x: tick mean %.0f us, p95 %.0f us, max %.0f us; 8-tick frame p95 %.0f us; floor draw (headless CPU-side) default zoom p95 %.0f us, max zoom p95 %.0f us; save %.0f us / %d bytes, load %.0f us; peak static memory %.1f MB." % [
-			perf.tick_us.mean,perf.tick_us.p95,perf.tick_us.max,perf.frame8_us.p95,perf.draw.default_zoom.p95,perf.draw.max_zoom.p95,
+		print("PASS: mature 50-worker workshop full shift at 60x: tick mean %.0f us, p95 %.0f us, max %.0f us; 8-tick frame p95 %.0f us (with Ghost %.0f us); floor draw (headless CPU-side) default zoom p95 %.0f us, max zoom p95 %.0f us; save %.0f us / %d bytes, load %.0f us; peak static memory %.1f MB." % [
+			perf.tick_us.mean,perf.tick_us.p95,perf.tick_us.max,perf.frame8_us.p95,perf.frame8_with_ghost_us.p95,perf.draw.default_zoom.p95,perf.draw.max_zoom.p95,
 			perf.save_us.mean,perf.save_bytes,perf.load_us.mean,perf.memory.after_save_load.static_peak_mb])
 	quit(1 if not failures.is_empty() else 0)
 
@@ -191,6 +202,7 @@ func budgets() -> void:
 		["tick p95 (us)",perf.tick_us.p95,32000.0,2.0],
 		["tick max (us)",perf.tick_us.max,44500.0,2.5],
 		["8-tick frame p95 (us)",perf.frame8_us.p95,241500.0,2.0],
+		["8-tick frame with Ghost p95 (us)",perf.frame8_with_ghost_us.p95,GHOST_BASELINE,2.0],
 		["floor draw default zoom p95 (us)",perf.draw.default_zoom.p95,97000.0,2.0],
 		["floor draw max zoom p95 (us)",perf.draw.max_zoom.p95,89000.0,2.0],
 		["save mean (us)",perf.save_us.mean,181000.0,2.0],

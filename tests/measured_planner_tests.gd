@@ -8,6 +8,7 @@ const ScenarioPartsEditor=preload("res://game/planner/scenario_parts_editor.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const PlannerVehicleRoute=preload("res://game/sim/planner_vehicle_route.gd")
 const PlannerEquipmentTemplates=preload("res://game/sim/planner_equipment_templates.gd")
+const Save=preload("res://game/sim/save_validation.gd")
 
 func _initialize() -> void:
 	call_deferred("verify")
@@ -24,6 +25,7 @@ func verify() -> void:
 	assert(editor.dimension_summary.text.contains("18.00 m (59.06 ft)"))
 	assert(editor.dimension_summary.text.contains("15.00 m (49.21 ft)"))
 	verify_imperial_scale(editor,source)
+	verify_typed_length(editor,source)
 	var reference="user://planner-test-underlay.png"
 	var image=Image.create_empty(16,16,false,Image.FORMAT_RGBA8)
 	image.fill(Color.BLUE)
@@ -173,7 +175,7 @@ func verify() -> void:
 	await process_frame
 	test_turn_envelope()
 	await verify_fabrication_plan()
-	print("PASS: measured ruler, straight route clearance, structural mask exchange, atomic undo/redo, and per-operation timings.")
+	print("PASS: measured ruler, typed feet-and-inches tile length, straight route clearance, structural mask exchange, atomic undo/redo, and per-operation timings.")
 	quit()
 
 func verify_imperial_scale(editor, source: TextEdit) -> void:
@@ -207,6 +209,41 @@ func verify_imperial_scale(editor, source: TextEdit) -> void:
 	assert(source.text==edited and editor.tile_size_input.value==200)
 	editor.undo_button.pressed.emit()
 	assert(source.text==original and editor.tile_size_input.value==150)
+
+## HF-19: type 10 ft 6 in, see 3,200.4 mm, toggle units, save and reopen to the same exact tile.
+func verify_typed_length(editor, source: TextEdit) -> void:
+	var original=source.text
+	var units: OptionButton=editor.find_child("TileUnits",true,false)
+	var typed: LineEdit=editor.find_child("TileLength",true,false)
+	var apply_size: Button=editor.find_child("ApplySiteSize",true,false)
+	typed.text_submitted.emit("ten feet")
+	assert(source.text==original and editor.typed_tenths==0 and not editor.feedback.text.is_empty())
+	typed.text_submitted.emit("10 ft 6 in")
+	assert(editor.feedback.text.contains("3,200.4 mm") and typed.text=="3,200.4 mm" and editor.tile_size_input.value==320)
+	apply_size.pressed.emit()
+	var site: Dictionary=editor.read_draft().site
+	assert(site.tile_cm==320 and site.tile_tenths==32004)
+	units.select(1)
+	units.item_selected.emit(1)
+	assert(is_equal_approx(editor.tile_size_input.value,10.5) and typed.text=="3,200.4 mm")
+	apply_size.pressed.emit()
+	assert(editor.read_draft().site.tile_tenths==32004)
+	units.select(0)
+	units.item_selected.emit(0)
+	var parsed=Scenario.parse(source.text)
+	assert(parsed.model.s.site.tile_tenths==32004)
+	var saved: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(parsed.model.s)))
+	assert(Save.check_state(saved) and saved.site.tile_tenths==32004)
+	saved.site.tile_tenths=40000
+	assert(not Save.check_state(saved))
+	typed.text=""
+	editor.draw_grid()
+	assert(typed.text=="3,200.4 mm" and editor.typed_tenths==32004)
+	editor.tile_size_input.value=300
+	apply_size.pressed.emit()
+	assert(editor.read_draft().site.tile_cm==300 and not editor.read_draft().site.has("tile_tenths"))
+	for step in 3: editor.undo_button.pressed.emit()
+	assert(source.text==original and editor.tile_size_input.value==150 and typed.text.is_empty())
 
 func verify_fabrication_plan() -> void:
 	var reference: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://Training/fabrication-shop.json"))
