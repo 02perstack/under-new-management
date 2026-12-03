@@ -12,6 +12,8 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const BuildCatalogue=preload("res://game/ui/build_catalogue_ui.gd")
 const WallView=preload("res://game/ui/wall_view.gd")
 const L=preload("res://game/ui/localization.gd")
+const EventText=preload("res://game/sim/event_text.gd")
+const Products=preload("res://game/sim/product_catalog.gd")
 
 ## Catalogue fields: shown text keyed by id, code values shown through a keyed word, or not shown.
 const SHOWN_TEXT=["name","long","capability","note","format"]
@@ -30,6 +32,8 @@ func run() -> void:
 	L.install()
 	catalogue_keys()
 	source_routing()
+	planner_routing()
+	event_templates()
 	wall_and_fallback()
 	crew_and_customer_text()
 	await spanish_screen()
@@ -38,7 +42,7 @@ func run() -> void:
 	await panel_walk()
 	L.select_locale("en")
 	if failures.is_empty():
-		print("PASS: Spanish keys for %d catalogue strings (80 machines, storage, handling, packing, rooms, site, stages, departments, fields and codes), %d routed UI literals in the catalogue, wall and crew UI, %d crew-event and customer-memory messages from the simulation, a Spanish catalogue screen with no English source text left, and English fallback; a live walk compared %d visible HUD, crew card, Development goal dialog and menu texts, tooltips and accessible names in English and Spanish with none left in English outside the allowlist." % [counts.get("catalogue",0),counts.get("literals",0),counts.get("crew",0),counts.get("walked",0)])
+		print("PASS: Spanish keys for %d catalogue strings (80 machines, storage, handling, packing, rooms, site, stages, departments, fields and codes), %d routed UI literals in the catalogue, wall and crew UI, %d planner strings, %d crew-event and customer-memory messages from the simulation, a Spanish catalogue screen with no English source text left, and English fallback; a live walk compared %d visible HUD, crew card, Development goal dialog and menu texts, tooltips and accessible names in English and Spanish with none left in English outside the allowlist." % [counts.get("catalogue",0),counts.get("literals",0),counts.get("planner",0),counts.get("crew",0),counts.get("walked",0)])
 		quit(0)
 	else:
 		print("FAIL: %d localisation coverage checks failed." % failures.size())
@@ -96,10 +100,27 @@ func source_routing() -> void:
 	for text in BuildCatalogue.UI_STRINGS+BuildCatalogue.FILTERS+BuildCatalogue.SITE_TABS.map(func(tab): return tab[1]):
 		check(L.has_spanish(text),"catalogue UI string without Spanish: %s" % text)
 		total+=1
-	for marker in ["NOTICE","AWAY","TIME OFF","OFF SHIFT","BREAK","DOCK","UNLOAD","EQUIPMENT","AISLE WAIT","MENTOR","TRAINING","SIGN-OFF","STEADY","TIRED","EXHAUSTED"]:
+	for marker in ["NOTICE","AWAY","TIME OFF","OFF SHIFT","BREAK","DOCK","UNLOAD","EQUIPMENT","OFFICE","AISLE WAIT","MENTOR","TRAINING","SIGN-OFF","STEADY","TIRED","EXHAUSTED"]:
 		check(L.has_spanish(marker),"floor marker without Spanish: %s" % marker)
 		total+=1
 	counts.literals=total
+
+## R5: every planner label, tooltip, title, picker item and localised literal has Spanish, so a new planner
+## string without a translation fails here.
+func planner_routing() -> void:
+	var shown=RegEx.create_from_string("(?:\\b(?:text|tooltip_text|placeholder_text|title|ok_button_text|cancel_button_text|dialog_text|accessibility_name)\\s*=\\s*|add_item\\(|L\\.(?:t|f)\\(|wrapped\\([^,()]+,\\s*|add_equipment_field\\([^,()]+,\\s*)\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var letters=RegEx.create_from_string("[A-Za-z]{2}")
+	var total: int=0
+	for file in DirAccess.get_files_at("res://game/planner"):
+		if not file.ends_with(".gd"): continue
+		var source: String=FileAccess.get_file_as_string("res://game/planner/"+file)
+		for found in shown.search_all(source):
+			var text: String=found.get_string(1).replace("\\n","\n").replace("\\\"","\"")
+			if letters.search(text)==null: continue
+			check(L.has_spanish(text),"game/planner/%s: no Spanish for \"%s\"" % [file,text])
+			total+=1
+	check(total>300,"the planner scan finds its strings (%d)" % total)
+	counts.planner=total
 
 func wall_and_fallback() -> void:
 	for index in WallView.MODE_NAMES.size():
@@ -113,6 +134,10 @@ func wall_and_fallback() -> void:
 	check(L.t("Cutaway")=="Corte","Spanish wall mode")
 	check(L.t("No such source string")=="No such source string","untranslated text falls back to English")
 	check(L.catalogue("m99.name","Future machine")=="Future machine","an unknown catalogue id falls back to its English name")
+	# B8: generated campaign products read in Spanish on order lists; a scenario author's own name stays.
+	for sector in Products.NAMES:
+		for name in sector: check(L.has_spanish(name) and L.job(name)!=name,"product name %s is translated" % name)
+	check(L.job("Field enclosure")=="Carcasa de campo" and L.job("Owner's trailer")=="Owner's trailer","order names translate and custom names stay")
 	L.select_locale("en")
 
 func business() -> Model:
@@ -530,3 +555,18 @@ func live_ui_walk() -> void:
 	L.select_locale("en")
 	game.queue_free()
 	await settle()
+
+## E5: every declared event template has Spanish with the same placeholders in order, a logged line
+## translates through its template (no regex table entry), and crew wellbeing logs only through templates.
+func event_templates() -> void:
+	L.select_locale("es")
+	for template in EventText.TEMPLATES:
+		var spanish: String=L.spanish_entry(template)
+		check(not spanish.is_empty() and spanish!=template,"event template has Spanish: "+template)
+		check(EventText.kinds(spanish)==EventText.kinds(template),"Spanish keeps the placeholders of: "+template)
+		var args: Array=EventText.kinds(template).map(func(kind): return 7 if kind=="d" else "Ana")
+		check(L.dynamic(template % args)==L.f(template,args),"a logged line translates through its template: "+template)
+	check(EventText.parse("Nothing declared here.").is_empty(),"undeclared lines are left to the table")
+	var source: String=FileAccess.get_file_as_string("res://game/sim/crew_wellbeing.gd")
+	check(not RegEx.create_from_string("log_event[(]\"[^\"]*%").search(source),"crew wellbeing formats events only through log_f")
+	L.select_locale("en")

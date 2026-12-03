@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const L=preload("res://game/ui/localization.gd")
 
 const Units=preload("res://game/sim/units.gd")
 
@@ -168,7 +169,7 @@ func load_incident(row: int) -> void:
 	remove.disabled=row<0
 	keep.text="Add incident" if row<0 else "Update incident"
 	keep.disabled=row<0 and entries.size()>=MAX_INCIDENTS
-	feedback.text="%d of %d incident slots used." % [entries.size(),MAX_INCIDENTS]
+	feedback.text=L.f("%d of %d incident slots used.",[entries.size(),MAX_INCIDENTS])
 
 func edited_record() -> Dictionary:
 	var record={"station":station.selected,"minute":int(minute.value),"hazard":Safety.HAZARDS[hazard.selected],"control_minutes":int(control_minutes.value)}
@@ -203,14 +204,14 @@ func open_zone() -> void:
 		dialog.queue_free()
 		zone_button.call_deferred("grab_focus")
 	var count=func():
-		legend.text="%d of 12 tiles restricted during the incident. R Receiving · D Dispatch · × unavailable" % selected.size()
+		legend.text=L.f("%d of 12 tiles restricted during the incident. R Receiving · D Dispatch · × unavailable",selected.size())
 	for y in layout.site_height():
 		for x in layout.site_width():
 			var cell=Vector2i(x,y)
 			var point=[x,y]
 			var button=Button.new()
 			button.custom_minimum_size=Vector2(25,25)
-			button.tooltip_text="Tile (%d, %d)" % [x,y]
+			button.tooltip_text=L.f("Tile (%d, %d)",[x,y])
 			button.name="Tile%d_%d" % [x,y]
 			button.disabled=layout.blocked(cell)
 			button.toggle_mode=true

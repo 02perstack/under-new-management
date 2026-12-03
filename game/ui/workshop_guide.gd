@@ -67,10 +67,10 @@ func activate_case(source: String) -> void:
 
 func activate_rush() -> void:
 	if not game.model.s.has("workshop_guide"):
-		game.model.s.workshop_guide={"kind":GuideState.RUSH,"notes":{}}
+		game.model.set_record("workshop_guide",{"kind":GuideState.RUSH,"notes":{}})
 
 func activate_first_shift() -> void:
-	game.model.s.workshop_guide={"kind":GuideState.FIRST_SHIFT,"notes":{}}
+	game.model.set_record("workshop_guide",{"kind":GuideState.FIRST_SHIFT,"notes":{}})
 	game.opening_shift=game.model.s.duplicate(true)
 
 func open_first_shift_prediction() -> void:
@@ -373,10 +373,11 @@ func start_transfer() -> void:
 	var error: String=game.start_workplace_case(FileAccess.get_file_as_string(TRANSFER_PATH))
 	if not error.is_empty(): game.set_status(error)
 	elif not prior.is_empty():
-		game.model.s.workshop_guide={"kind":GuideState.TRANSFER,"notes":{},"prior_rubric":prior}
+		var record: Dictionary={"kind":GuideState.TRANSFER,"notes":{},"prior_rubric":prior}
 		if not rush.is_empty():
-			game.model.s.workshop_guide.original_case=rush.case
-			game.model.s.workshop_guide.rush_evidence=rush
+			record.original_case=rush.case
+			record.rush_evidence=rush
+		game.model.set_record("workshop_guide",record)
 		game.opening_shift=game.model.s.duplicate(true)
 		game.save_game(3)
 
@@ -391,6 +392,7 @@ func open_upgrade_comparison() -> void:
 	dialog.title="Compare equipment upgrades"
 	dialog.min_size=Vector2i(520,340)
 	var scroll=ScrollContainer.new()
+	scroll.follow_focus=true
 	scroll.name="Comparison"
 	scroll.custom_minimum_size=Vector2(490,300)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED

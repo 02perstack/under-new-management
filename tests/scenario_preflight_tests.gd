@@ -19,6 +19,10 @@ func run() -> void:
 	quit()
 
 func verify() -> bool:
+	# B5: at 800x600 the preflight text grows to stay at least 16 px; full-size windows keep the base size.
+	if Preflight.text_size(Vector2i(800,600),13)<16 or Preflight.text_size(Vector2i(800,600),12)<16 or Preflight.text_size(Vector2i(1440,900),13)!=13:
+		print("FAIL: preflight text at 800x600 is %d px" % Preflight.text_size(Vector2i(800,600),12))
+		return false
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
@@ -53,6 +57,8 @@ func verify() -> bool:
 	await process_frame
 	assert(editor.preflight_tile==Vector2i(5,4) and is_instance_valid(editor.preflight_target))
 	assert(editor.preflight_target.has_theme_stylebox_override("normal"))
+	await process_frame
+	assert(centred(editor.grid_scroll,editor.preflight_target),"PX-040: the selected finding's tile is centred in the grid view")
 	var machine: ConfirmationDialog=editor.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Machine editor")[0]
 	assert(machine.find_child("EquipmentPicker",true,false).selected==1)
 	assert(source.text==starting)
@@ -130,3 +136,13 @@ func select_text(dialog: Preflight, expected: String) -> void:
 func open_dialog() -> Preflight:
 	opener.pressed.emit()
 	return editor.get_children().filter(func(node): return node is Preflight and not node.is_queued_for_deletion())[0]
+
+## Centred on each axis, unless the scroll is already at that axis's edge.
+func centred(scroll: ScrollContainer, tile: Control) -> bool:
+	var offset: Vector2=tile.get_global_rect().get_center()-scroll.get_global_rect().get_center()
+	var bars=[scroll.get_h_scroll_bar(),scroll.get_v_scroll_bar()]
+	for axis in 2:
+		var bar: ScrollBar=bars[axis]
+		var at_edge: bool=bar.value<=bar.min_value+0.5 or bar.value>=bar.max_value-bar.page-0.5
+		if absf(offset[axis])>1.0 and not at_edge: return false
+	return scroll.get_global_rect().encloses(tile.get_global_rect())

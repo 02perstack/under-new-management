@@ -1,4 +1,5 @@
 extends VBoxContainer
+const L=preload("res://game/ui/localization.gd")
 
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
@@ -40,6 +41,9 @@ var width_input: SpinBox
 var tile_size_input: SpinBox
 var tile_units: OptionButton
 var imperial_tiles: bool=false
+## HF-19: the exact typed tile length in tenths of a mm (0 when the size came from the number box).
+var typed_tenths: int=0
+var tile_length_input: LineEdit
 var measure_start=Vector2i(-1,-1)
 var dimension_summary: Label
 var undo_button: Button
@@ -65,10 +69,10 @@ func setup(input: TextEdit) -> void:
 	height_input=dimension(controls,"Height",10)
 	brush=OptionButton.new()
 	for label in ["Toggle floor","Set receiving","Set dispatch"]: brush.add_item(label)
-	for kind in Zones.KINDS: brush.add_item("Paint "+Zones.LABELS[kind].to_lower())
+	for kind in Zones.KINDS: brush.add_item(L.t("Paint ")+Zones.LABELS[kind].to_lower())
 	brush.add_item("Erase zone")
 	for kind in Structure.LABELS:
-		brush.add_item("Place "+Structure.LABELS[kind].to_lower())
+		brush.add_item(L.t("Place ")+Structure.LABELS[kind].to_lower())
 		brush.set_item_metadata(brush.item_count-1,kind)
 	brush.add_item("Measure between tiles")
 	brush.item_selected.connect(func(_index): measure_start=Vector2i(-1,-1))
@@ -99,6 +103,13 @@ func build_tool_rows(controls: HBoxContainer) -> void:
 	tile_units.add_item("ft")
 	tile_units.item_selected.connect(change_tile_units)
 	layout_tools.add_child(tile_units)
+	tile_length_input=LineEdit.new()
+	tile_length_input.name="TileLength"
+	tile_length_input.placeholder_text="or type 10 ft 6 in"
+	tile_length_input.accessibility_name="Tile size as a length with units"
+	tile_length_input.custom_minimum_size.x=140
+	tile_length_input.text_submitted.connect(type_tile_length)
+	layout_tools.add_child(tile_length_input)
 	show_tile_scale(0)
 	undo_button=Button.new()
 	undo_button.text="Undo edit"
@@ -287,7 +298,7 @@ func open_area_templates() -> void:
 	var picker=OptionButton.new()
 	body.add_child(picker)
 	for area in AreaTemplates.AREAS:
-		picker.add_item("%s · %d × %d tiles · %s" % [area[0],area[1],area[2],Zones.LABELS[area[3]]])
+		picker.add_item(L.f("%s · %d × %d tiles · %s",[area[0],area[1],area[2],Zones.LABELS[area[3]]]))
 	var inputs: Dictionary={}
 	anchor_fields(body,inputs)
 	var rotate=CheckBox.new()
@@ -340,13 +351,13 @@ func open_equipment_templates() -> void:
 		fields.visible=not support or spec[1]=="rack"
 		turn.visible=not support
 		if not support:
-			note.text="%s · %d × %d tiles · %d min · fits up to %d kg / %d cm · buffer %d." % [
-				Scenario.Model.TYPES[spec[1]],spec[2],spec[3],spec[4],spec[5],spec[6],spec[7]]
-		elif spec[1]=="rack": note.text="Adds a rack with capacity for %d stock units." % spec[2]
+			note.text=L.f("%s · %d × %d tiles · %d min · fits up to %d kg / %d cm · buffer %d.",[
+				Scenario.Model.TYPES[spec[1]],spec[2],spec[3],spec[4],spec[5],spec[6],spec[7]])
+		elif spec[1]=="rack": note.text=L.f("Adds a rack with capacity for %d stock units.",spec[2])
 		elif spec[1]=="cart":
-			note.text="Replaces the outbound cart. Capacity %d kg, width %d cm, speed %d min per tile." % [spec[2],spec[3],spec[4]]
+			note.text=L.f("Replaces the outbound cart. Capacity %d kg, width %d cm, speed %d min per tile.",[spec[2],spec[3],spec[4]])
 		else:
-			note.text="Sets the %s packing profile to %d kg / %d cm and %d min per batch." % [spec[2],spec[3],spec[4],spec[5]]
+			note.text=L.f("Sets the %s packing profile to %d kg / %d cm and %d min per batch.",[spec[2],spec[3],spec[4],spec[5]])
 		note.text+=" Example game parameters."
 	var populate=func(index: int):
 		picker.clear()
@@ -523,8 +534,17 @@ func highlight_preflight_tile(cell: Vector2i) -> void:
 	outline.set_corner_radius_all(3)
 	tile.add_theme_stylebox_override("normal",outline)
 	preflight_target=tile
-	grid_scroll.ensure_control_visible.call_deferred(tile)
 	tile.grab_focus()
+	if not get_tree().process_frame.is_connected(centre_tile): get_tree().process_frame.connect(centre_tile,CONNECT_ONE_SHOT)
+
+## PX-040: put a preflight tile in the middle of the grid view (as far as the grid's edges allow), once the
+## frame's layout has settled so follow_focus cannot pull it back to an edge.
+func centre_tile() -> void:
+	var tile: Control=preflight_target
+	if not is_instance_valid(tile) or not is_instance_valid(grid_scroll): return
+	var offset: Vector2=tile.get_global_rect().get_center()-grid_scroll.get_global_rect().get_center()
+	grid_scroll.scroll_horizontal+=int(offset.x)
+	grid_scroll.scroll_vertical+=int(offset.y)
 
 func set_aisle_capacity(value: float) -> void:
 	var draft=read_draft()
@@ -605,7 +625,7 @@ func open_aisle_rules(opener: Control=null) -> void:
 		var rule=rules.get(cell,{"direction":"both","width":1})
 		button.set_pressed_no_signal(cell==state.tile)
 		button.text=AISLE_SYMBOLS[rule.direction]+str(rule.width)
-		button.tooltip_text="Tile (%d, %d) · %s · %d lane(s)" % [cell.x,cell.y,rule.direction,rule.width]
+		button.tooltip_text=L.f("Tile (%d, %d) · %s · %d lane(s)",[cell.x,cell.y,rule.direction,rule.width])
 	var show_selection=func():
 		var cell: Vector2i=state.tile
 		var rule=rules.get(cell,{"direction":"both","width":1})
@@ -613,8 +633,8 @@ func open_aisle_rules(opener: Control=null) -> void:
 			direction.select(AISLE_DIRECTIONS.find(rule.direction))
 			lanes.set_value_no_signal(rule.width)
 		var limit: String="Unlimited entries" if rate==0 else "%d entries/min" % (rate*rule.width)
-		summary.text="Tile (%d, %d) · %s · %d %s · %s" % [
-			cell.x,cell.y,"Both ways" if rule.direction=="both" else rule.direction.capitalize(),rule.width,"lane" if rule.width==1 else "lanes",limit]
+		summary.text=L.f("Tile (%d, %d) · %s · %d %s · %s",[
+			cell.x,cell.y,"Both ways" if rule.direction=="both" else rule.direction.capitalize(),rule.width,"lane" if rule.width==1 else "lanes",limit])
 		show_tile.call(cell)
 	var save_selection=func():
 		var cell: Vector2i=state.tile
@@ -788,12 +808,12 @@ func open_traffic_study() -> void:
 	var run=func():
 		analysis.clear()
 		analysis.merge(Traffic.analyze(model,int(horizon.value)))
-		summary.text="%d simulated minutes · %d delivered (%d on time)\n%d unladen / %d loaded steps · %d opposing crossings (%d loaded/unladen)\n%d belt batch-minutes · %d worker-minutes at %d active terminals\n%d station-block minutes · %d belt-buffer wait minutes\nMarked aisle tiles blocked by belts: %d" % [
+		summary.text=L.f("%d simulated minutes · %d delivered (%d on time)\n%d unladen / %d loaded steps · %d opposing crossings (%d loaded/unladen)\n%d belt batch-minutes · %d worker-minutes at %d active terminals\n%d station-block minutes · %d belt-buffer wait minutes\nMarked aisle tiles blocked by belts: %d",[
 			analysis.minutes,analysis.delivered,analysis.on_time,analysis.unladen_steps,analysis.material_steps,analysis.crossings,analysis.mixed_crossings,
 			analysis.belt_batch_minutes,analysis.terminal_worker_minutes,analysis.terminal_overlap_tiles,
-			analysis.station_block_minutes,analysis.belt_buffer_minutes,analysis.blocked_aisle_tiles]
-		detail.text="Shared space indicates potential conflict. Aisle entries per lane/min: %s. Aisle delay: %d worker-minutes." % [
-			str(analysis.aisle_capacity) if analysis.aisle_capacity>0 else "unlimited",analysis.aisle_wait_minutes]
+			analysis.station_block_minutes,analysis.belt_buffer_minutes,analysis.blocked_aisle_tiles])
+		detail.text=L.f("Shared space indicates potential conflict. Aisle entries per lane/min: %s. Aisle delay: %d worker-minutes.",[
+			str(analysis.aisle_capacity) if analysis.aisle_capacity>0 else "unlimited",analysis.aisle_wait_minutes])
 		hotspot.clear()
 		hotspot.add_item("Jump to hotspot")
 		for cell in Traffic.hotspots(analysis):
@@ -806,13 +826,13 @@ func open_traffic_study() -> void:
 			comparison.text="Keep a reference, edit the layout and reopen this study in the same site setup."
 		else:
 			var reference=Traffic.analyze(traffic_reference.model,int(horizon.value))
-			comparison.text="Change vs reference · %dm horizon · Delivered %+d (%+d on time)\nWalking steps %+d · Opposing crossings %+d · Blocked aisle tiles %+d\nStation-block %+d · Belt wait %+d · Aisle wait %+d minutes\nWorker-minutes at active terminals %+d" % [
+			comparison.text=L.f("Change vs reference · %dm horizon · Delivered %+d (%+d on time)\nWalking steps %+d · Opposing crossings %+d · Blocked aisle tiles %+d\nStation-block %+d · Belt wait %+d · Aisle wait %+d minutes\nWorker-minutes at active terminals %+d",[
 				int(horizon.value),analysis.delivered-reference.delivered,analysis.on_time-reference.on_time,
 				analysis.unladen_steps+analysis.material_steps-reference.unladen_steps-reference.material_steps,
 				analysis.crossings-reference.crossings,analysis.blocked_aisle_tiles-reference.blocked_aisle_tiles,
 				analysis.station_block_minutes-reference.station_block_minutes,analysis.belt_buffer_minutes-reference.belt_buffer_minutes,
 				analysis.aisle_wait_minutes-reference.aisle_wait_minutes,
-				analysis.terminal_worker_minutes-reference.terminal_worker_minutes]
+				analysis.terminal_worker_minutes-reference.terminal_worker_minutes])
 			if traffic_reference.conditions!=study_conditions(draft):
 				comparison.text+="\nOther scenario inputs also changed. Compare with care."
 		repaint.call()
@@ -940,7 +960,7 @@ func check_clearance() -> void:
 		if primary.is_empty(): detour="No walking route."
 		if start==finish: detour="Receiving and the selected destination share a tile."
 		elif not alternate.is_empty(): detour="Detour: %d tiles (%+d)." % [alternate.size(),alternate.size()-primary.size()]
-		summary.text="Shortest walk: %d tiles. %s\nR receiving · T target · 1 shortest · 2 detour · + shared · X tested closure · B belt · ■ blocked." % [primary.size(),detour]
+		summary.text=L.f("Shortest walk: %d tiles. %s\nR receiving · T target · 1 shortest · 2 detour · + shared · X tested closure · B belt · ■ blocked.",[primary.size(),detour])
 		var tile_cm: int=int(model.s.site.get("tile_cm",0))
 		if tile_cm>0 and (not primary.is_empty() or start==finish):
 			summary.text+="\nShortest walk: "+physical_distance(primary.size(),tile_cm)
@@ -1016,7 +1036,7 @@ func check_handling_route() -> void:
 		var route=VehicleRoute.find_route(model,start,finish,int(inputs.load_width.value),int(inputs.load_length.value))
 		summary.text="No handling route fits. Try an interior start or finish, clear obstructions, or use smaller equipment."
 		if not route.is_empty():
-			summary.text="Route fits this grid check. Travel: "+physical_distance(route.size()-1,pitch)+"."
+			summary.text=L.t("Route fits this grid check. Travel: ")+physical_distance(route.size()-1,pitch)+"."
 		summary.text+="\nThis check uses a centred rectangle and a conservative turn envelope. Steering and load stability are outside this check."
 		Nodes.clear_children(grid_preview)
 		for y in model.site_height():
@@ -1135,7 +1155,7 @@ func open_event_editor() -> void:
 				schedule.append({"target":index,"start":window[0],"end":window[1]})
 		schedule.sort_custom(func(a,b): return a.start<b.start)
 		for event in schedule:
-			list.add_item("%03d - %03dm   %s" % [event.start,event.end,targets[event.target].label])
+			list.add_item(L.f("%03d - %03dm   %s",[event.start,event.end,targets[event.target].label]))
 			list.set_item_metadata(list.item_count-1,event)
 		remove.disabled=true
 	list.item_selected.connect(func(_index): remove.disabled=false)
@@ -1277,6 +1297,7 @@ func build_route_preview(parent: VBoxContainer, draft: Dictionary, controls: Dic
 		for index in model.s.stations.size():
 			for tile in model.station_cells(model.s.stations[index]): markers[tile]="M"
 			markers[model.service_cell(index)]="S"
+			markers["service %s" % model.service_cell(index)]=model.station_name(model.s.stations[index])
 	for y in mini(site.mask.size(),24):
 		var row: String=str(site.mask[y])
 		for x in mini(row.length(),preview.columns):
@@ -1284,7 +1305,7 @@ func build_route_preview(parent: VBoxContainer, draft: Dictionary, controls: Dic
 			var button=Button.new()
 			button.custom_minimum_size=Vector2(27,27)
 			button.disabled=row[x]!="." or markers.get(at)=="M"
-			button.tooltip_text="Tile %d, %d" % [x,y]
+			button.tooltip_text=L.f("Tile %d, %d",[x,y])
 			preview.add_child(button)
 			tiles[at]=button
 			button.pressed.connect(func():
@@ -1303,7 +1324,7 @@ func build_route_preview(parent: VBoxContainer, draft: Dictionary, controls: Dic
 						return
 				points.append([x,y])
 				set_preview_route(controls,points)
-				help.text="%d route tiles. Apply changes to check floor access and machine clearance." % points.size()
+				help.text=L.f("%d route tiles. Apply changes to check floor access and machine clearance.",points.size())
 			)
 	var actions=HBoxContainer.new()
 	parent.add_child(actions)
@@ -1326,20 +1347,36 @@ func build_route_preview(parent: VBoxContainer, draft: Dictionary, controls: Dic
 	controls.route.text_changed.connect(func(_text): paint_route_tiles(tiles,site,controls.route.text,markers))
 	paint_route_tiles(tiles,site,controls.route.text,markers)
 
+const ROUTE_ARROWS={Vector2i(1,0):"→",Vector2i(-1,0):"←",Vector2i(0,1):"↓",Vector2i(0,-1):"↑"}
+
+## PX-036: while drawing, each belt tile shows the direction the load travels, the end shows ■, free tiles
+## that can extend the belt show +, and a service point the belt can end on next shows S+ with its machine.
 func paint_route_tiles(tiles: Dictionary, site: Dictionary, text: String, markers: Dictionary) -> void:
 	var route=read_route(text)
 	var points: Array=route.get("points",[])
 	var indices: Dictionary={}
 	for index in points.size():
-		indices[Vector2i(points[index][0],points[index][1])]=index+1
+		indices[Vector2i(points[index][0],points[index][1])]=index
+	var last: Vector2i=Vector2i(points[-1][0],points[-1][1]) if not points.is_empty() else Vector2i(-99,-99)
 	for at in tiles:
 		var button: Button=tiles[at]
 		var coordinate=[at.x,at.y]
-		button.text=str(indices[at]) if indices.has(at) else markers.get(at,"×" if button.disabled else "·")
-		if not indices.has(at):
+		var service: String=str(markers.get("service %s" % at,""))
+		var next_step: bool=not points.is_empty() and not indices.has(at) and not button.disabled and absi(at.x-last.x)+absi(at.y-last.y)==1
+		var note: String=""
+		if indices.has(at):
+			var step: int=indices[at]
+			if step==points.size()-1: button.text="■"
+			else: button.text=ROUTE_ARROWS.get(Vector2i(points[step+1][0],points[step+1][1])-at,"?")
+			note=" · route step %d" % (step+1)
+		else:
+			button.text=markers.get(at,"×" if button.disabled else "·")
 			if coordinate==site.receiving: button.text="R"
 			elif coordinate==site.dispatch: button.text="D"
-		button.tooltip_text="Tile %d, %d%s" % [at.x,at.y," · route step "+str(indices[at]) if indices.has(at) else ""]
+			if next_step: button.text="S+" if not service.is_empty() else "+"
+		if not service.is_empty(): note+=" · service point for "+service+(" · the belt can end here next" if next_step else "")
+		elif next_step: note+=" · the belt can continue here"
+		button.tooltip_text=L.f("Tile %d, %d%s",[at.x,at.y,note])
 
 func set_preview_route(controls: Dictionary, points: Array) -> void:
 	var entries: Array[String]=[]
@@ -1503,12 +1540,27 @@ func tile_centimetres() -> int:
 func change_tile_units(index: int) -> void:
 	var tile_cm:=tile_centimetres()
 	imperial_tiles=index==1
-	show_tile_scale(tile_cm)
+	show_tile_scale(tile_cm,typed_tenths)
 
-func show_tile_scale(tile_cm: int) -> void:
+## Typed lengths in any unit ("10 ft 6 in", "3.2 m") set the tile size and keep the exact value.
+func type_tile_length(text: String) -> void:
+	var parsed: Dictionary=Units.parse_length(text)
+	if parsed.has("error"):
+		feedback.text=Localization.t(parsed.error)
+		return
+	if int(parsed.tenths)<2500 or int(parsed.tenths)>50000:
+		feedback.text=Localization.t("Enter a tile from 25 to 500 cm (0.82 to 16.41 ft).")
+		return
+	show_tile_scale(roundi(float(parsed.tenths)/100.0),int(parsed.tenths))
+	feedback.text=Localization.f("Tile size %s. Apply the site size to keep it.",Units.format_mm(int(parsed.tenths)))
+
+func show_tile_scale(tile_cm: int, tenths: int=0) -> void:
+	typed_tenths=tenths if tenths>0 and roundi(float(tenths)/100.0)==tile_cm else 0
 	tile_size_input.step=0.01 if imperial_tiles else 1.0
 	tile_size_input.max_value=16.41 if imperial_tiles else 500.0
-	tile_size_input.set_value_no_signal(tile_cm/CM_PER_FOOT if imperial_tiles else float(tile_cm))
+	var exact_cm: float=typed_tenths/100.0 if typed_tenths>0 else float(tile_cm)
+	tile_size_input.set_value_no_signal(exact_cm/CM_PER_FOOT if imperial_tiles else float(tile_cm))
+	if tile_length_input!=null: tile_length_input.text=Units.format_mm(typed_tenths) if typed_tenths>0 else ""
 	tile_size_input.get_line_edit().accessibility_name="Tile size in feet" if imperial_tiles else "Tile size in centimetres"
 	tile_size_input.tooltip_text=(
 		"Use 0.82-16.41 ft per tile, or zero for an unscaled plan. The saved scale rounds to the nearest centimetre."
@@ -1529,6 +1581,8 @@ func resize_site() -> void:
 		return
 	if tile_cm==0: site.erase("tile_cm")
 	else: site.tile_cm=tile_cm
+	if tile_cm>0 and typed_tenths>0 and roundi(float(typed_tenths)/100.0)==tile_cm: site.tile_tenths=typed_tenths
+	else: site.erase("tile_tenths")
 	site.width=int(width_input.value)
 	site.height=int(height_input.value)
 	var rows: Array[String]=[]
@@ -1634,13 +1688,13 @@ func draw_grid() -> void:
 	if capacity is int or capacity is float: aisle_limit.set_value_no_signal(capacity)
 	if Units.whole(site.get("width"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):
 		width_input.set_value_no_signal(site.width)
-		show_tile_scale(tile_cm)
+		show_tile_scale(tile_cm,int(site.get("tile_tenths",0)) if Units.valid_tile_tenths(site) else 0)
 	if Units.whole(site.get("height"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):
 		height_input.set_value_no_signal(site.height)
 	if site.mask.is_empty() or site.mask.size()>24: return
 	var columns: int=str(site.mask[0]).length()
 	if columns<1 or columns>24: return
-	dimension_summary.text="Plan: %d × %d tiles" % [columns,site.mask.size()]
+	dimension_summary.text=L.f("Plan: %d × %d tiles",[columns,site.mask.size()])
 	if tile_cm>0:
 		dimension_summary.text+=" · Width %s · Depth %s" % [physical_distance(columns,tile_cm),physical_distance(site.mask.size(),tile_cm)]
 	Nodes.clear_children(grid)
@@ -1663,7 +1717,7 @@ func draw_grid() -> void:
 			var zone: String=marked.get(cell,"")
 			var symbol: String=Zones.SYMBOLS.get(zone,"·")
 			tile.text="R" if at==site.receiving else ("D" if at==site.dispatch else (symbol if x<row.length() and row[x]=="." else "×"))
-			tile.tooltip_text="Tile %d, %d · %s" % [x,y,Zones.LABELS.get(zone,"Unmarked")]
+			tile.tooltip_text=L.f("Tile %d, %d · %s",[x,y,Zones.LABELS.get(zone,"Unmarked")])
 			if zone=="aisle":
 				var rule=aisle_rules.get(cell,{"direction":"both","width":1})
 				tile.tooltip_text+=" · %s · %d lane(s)" % [rule.direction,rule.width]
@@ -1685,12 +1739,12 @@ func draw_grid() -> void:
 func measure_tile(site: Dictionary, cell: Vector2i) -> void:
 	if measure_start.x<0:
 		measure_start=cell
-		feedback.text="Select a second tile to measure from (%d, %d)." % [cell.x,cell.y]
+		feedback.text=L.f("Select a second tile to measure from (%d, %d).",[cell.x,cell.y])
 		return
 	var offset=cell-measure_start
 	var distance=Vector2(offset).length()
 	var tile_cm: int=int(site.tile_cm) if Units.whole(site.get("tile_cm"),25,500) else 0
-	feedback.text="Centre to centre: %.2f tiles (%d across, %d deep)." % [distance,absi(offset.x),absi(offset.y)]
+	feedback.text=L.f("Centre to centre: %.2f tiles (%d across, %d deep).",[distance,absi(offset.x),absi(offset.y)])
 	if tile_cm>0: feedback.text+=" "+physical_distance(distance,tile_cm)
 	measure_start=Vector2i(-1,-1)
 

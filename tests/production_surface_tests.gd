@@ -63,6 +63,7 @@ func run() -> void:
 	game.queue_free()
 	await settle()
 	await motion_list()
+	await vehicle_list()
 	await callouts()
 	finish()
 
@@ -561,3 +562,41 @@ func callouts() -> void:
 	proved.append("ACC-179 %d selections at the 24×24/32-machine site over zooms 0.7–1.5: %d selected callouts, %d alert callouts, %d deferred to the inspector or overflow, none over a control, neighbour or each other" % [cases,selected_shown,alerts_shown,overflowed])
 	game.queue_free()
 	await settle()
+
+## PX-085: on the mature workshop every handling unit and every truck at the site has a still row that
+## matches what its sprite shows: the task it is moving on, and where a truck stands.
+func vehicle_list() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/mature-workshop.json")).is_empty(),"the mature workshop loads")
+	if game.shell.is_open(): game.shell.enter_session()
+	game.reduced_motion=true
+	var fleet: Dictionary=game.model.s.fleet
+	var moving: bool=false
+	var truck_seen: bool=false
+	for tick in 240:
+		game.model.tick()
+		moving=moving or fleet.units.any(func(unit): return int(unit.move)>=0)
+		truck_seen=truck_seen or fleet.trucks.any(func(truck): return truck.phase in ["Yard","At door"])
+		if fleet.units.any(func(unit): return int(unit.move)>=0) and fleet.trucks.any(func(truck): return truck.phase in ["Yard","At door"]): break
+	var rows: Array[Dictionary]=Status.vehicle_rows(game.model)
+	var units: Array=rows.filter(func(row): return row.kind=="unit")
+	check(units.size()==fleet.units.size() and not units.is_empty(),"every handling unit has a row (%d of %d)" % [units.size(),fleet.units.size()])
+	var busy: int=0
+	for index in fleet.units.size():
+		var unit: Dictionary=fleet.units[index]
+		var text: String=units[index].text
+		check(text.begins_with(unit.name+" · tile %d,%d" % [int(unit.cell[0]),int(unit.cell[1])]),"%s's row names its tile" % unit.name)
+		if int(unit.move)<0: continue
+		busy+=1
+		check(text.contains("Heading to pick up at") or text.contains("Carrying to"),"a moving unit says where it is going: "+text)
+	var present: Array=fleet.trucks.filter(func(truck): return truck.phase in ["Yard","At door"])
+	check(rows.filter(func(row): return row.kind=="truck" and row.id>=0).size()==present.size(),"every truck in the yard or at a door has a row")
+	game.hud_panels.show_machine_overview()
+	await settle(1)
+	check(page(game).contains("VEHICLES · position, task and driver") and page(game).contains(units[0].text),"the machine board carries the vehicle list")
+	check(busy>0 and truck_seen,"the sample includes a moving unit and a truck on site (%d moving)" % busy)
+	game.queue_free()
+	await settle()
+	proved.append("PX-085 %d handling units and %d trucks with still rows under reduced motion" % [units.size(),present.size()])

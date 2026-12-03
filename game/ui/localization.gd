@@ -14,6 +14,7 @@ const PILOT={
 	"Start":"Comenzar","Back to floor":"Volver a la fábrica",
 	"Export portable save…":"Exportar partida portátil…","Import portable save…":"Importar partida portátil…"
 }
+const EventText=preload("res://game/sim/event_text.gd")
 const TABLES=[PILOT,Es.UI,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION]
 
 static var installed: Translation
@@ -126,6 +127,11 @@ static func site_name(english: String, catalogue_data: Dictionary) -> String:
 	return english
 
 ## Translates simulation-composed English text line by line (crew events, customer memory).
+## B8: an order's product name on a Spanish page. Generated campaign products have entries; names a
+## scenario author typed stay as written.
+static func job(name: String) -> String:
+	return t(name)
+
 static func dynamic(text: String) -> String:
 	if text.is_empty() or not spanish(): return text
 	var lines: PackedStringArray=text.split("\n")
@@ -164,6 +170,12 @@ static func line(text: String, depth: int=0, misses=null) -> String:
 	if text.is_empty() or depth>6: return text
 	var exact: String=spanish_entry(text) if misses!=null else t(text)
 	if not exact.is_empty() and exact!=text: return exact
+	var event: Array=EventText.parse(text)
+	if not event.is_empty():
+		var spanish: String=spanish_entry(event[0]) if misses!=null else t(event[0])
+		if not spanish.is_empty() and spanish!=event[0]:
+			var values: Array=event[1].map(func(value): return line(value,depth+1,misses) if value is String else value)
+			return spanish % values
 	if compiled.is_empty():
 		for pattern in Es.PATTERNS: compiled.append([RegEx.create_from_string(pattern[0]),pattern[1]])
 	for pattern in compiled:

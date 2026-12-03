@@ -498,7 +498,7 @@ const GUIDE_DUES=[75,105,130,155,185,215,240,270]
 func start_guide() -> void:
 	enter_session()
 	game.reset_shift(false)
-	for index in mini(GUIDE_DUES.size(),game.model.s.jobs.size()): game.model.s.jobs[index].due=GUIDE_DUES[index]
+	game.model.set_due_dates(GUIDE_DUES)
 	game.workshop_guide.activate_first_shift()
 	guided_model=game.model
 	guide_edit_minute=-1
@@ -577,7 +577,7 @@ func _process(_delta: float) -> void:
 
 func guide_comparison_ready() -> bool:
 	return game.model.s.minute>guide_edit_minute and game.model.s.minute==game.ghost.s.minute \
-		and game.model.s.jobs[0].stage>=2 and game.ghost.s.jobs[0].stage>=2
+		and game.model.s.jobs[0].stage>=game.Model.INSPECTION and game.ghost.s.jobs[0].stage>=game.Model.INSPECTION
 
 func station_layout(stations: Array) -> Array:
 	var placements: Array=[]
@@ -868,7 +868,7 @@ func open_display_settings() -> void:
 	if session_open:
 		var finish: int=int(game.model.s.get("factory_finish",0))
 		add_action(L.f("Factory finish: %s",L.t(["Warm workshop","Cool workshop","Stone workshop"][finish])),func():
-			game.model.s.factory_finish=(finish+1)%3
+			game.model.set_factory_finish((finish+1)%game.Model.FACTORY_FINISHES)
 			game.queue_redraw()
 			open_display_settings())
 	add_settings_section("Readability and motion")

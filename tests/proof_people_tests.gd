@@ -4,6 +4,10 @@ extends "res://tests/test_case.gd"
 ## exercises the shipped models and the real Crew and Shift plan screens and edits no source.
 
 const Model=preload("res://game/sim/simulation.gd")
+const FloorPainter=preload("res://game/render/floor_painter.gd")
+const PeopleSurface=preload("res://game/ui/people_surface.gd")
+const ScenarioIO=preload("res://game/sim/scenario_io.gd")
+const ShippingRules=preload("res://game/sim/shipping.gd")
 const People=preload("res://game/sim/people.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
@@ -35,6 +39,7 @@ func run() -> void:
 	handover_vs_waiting()
 	shift_rollover_custody()
 	break_room_and_office()
+	office_and_packing_on_the_floor()
 	training_options_observed()
 	scripted_incident_and_ghost()
 	if failures.is_empty():
@@ -326,3 +331,31 @@ func scripted_incident_and_ghost() -> void:
 		check(not compared.plans[0].changes.any(func(line): return str(line).contains("Safety incidents")),"incident script is common, not a difference")
 		var replay=PlanCompare.replay(SaveValidation.normalize(JSON.parse_string(JSON.stringify(compared))))
 		check(not replay.has("error") and replay.plans[0].metrics==compared.plans[0].metrics,"replay from export reproduces the incident run")
+
+## HC-20: in one run, the lead's walk to the office and the dock handler's packing duty each show their own
+## floor marker, and the handover describes each the way the marker shows it.
+func office_and_packing_on_the_floor() -> void:
+	var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://Training/two-loads-staffed-loading.json"))
+	data.site.rooms=[{"name":"Office","bounds":[10,0,2,2],"capacity":2,"access":"qualified","purpose":"office"}]
+	var parsed: Dictionary=ScenarioIO.parse(JSON.stringify(data))
+	check(parsed.has("model"),"the staffed-loading site takes an office: "+str(parsed.get("error","")))
+	if not parsed.has("model"): return
+	var model=parsed.model
+	model.s.business.lead=0
+	model.s.business.purchase_limit=5000
+	model.tick()
+	var lead: Dictionary=model.s.workers[0]
+	check(lead.task=="To purchasing office" and FloorPainter.status_for(model,lead)=="OFFICE" and PeopleSurface.duty_for(model,lead)=="walking to the office for purchasing","the lead's office walk shows OFFICE on the floor and in the handover")
+	# Later in the same run, an order is packed at dispatch as a carrier is due.
+	while model.s.minute<35: model.tick()
+	var order: Dictionary=model.s.jobs[1]
+	var dispatch_point: Vector2i=model.dispatch_cell()
+	order.status="Ready to dispatch"
+	order.cell=[dispatch_point.x,dispatch_point.y]
+	order.packed_at=model.s.minute
+	ShippingRules.advance(model)
+	check(model.s.shipping.has("dock_handler"),"a packed order calls a dock handler")
+	if not model.s.shipping.has("dock_handler"): return
+	var handler: Dictionary=model.s.workers[model.s.shipping.dock_handler]
+	check(FloorPainter.status_for(model,handler)=="DOCK" and PeopleSurface.duty_for(model,handler)=="packing and loading at the dispatch dock","the dock handler shows DOCK on the floor and packing in the handover")
+	check(model.s.shipping.dock_handler!=0 or lead.task!="To purchasing office","office and packing duties are two people at once")

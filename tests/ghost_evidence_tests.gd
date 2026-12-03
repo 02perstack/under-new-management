@@ -182,7 +182,26 @@ func timeline(game) -> void:
 	check(press(game,"Show the Ghost timeline") and page(game).contains("TIMELINE · Ghost · Hand-offs"),"the Ghost branch has its own timeline")
 	game.ghost_evidence.set_branch("plan")
 	game.ghost_evidence.set_filter("")
-	proved.append("ACC-235 filtered linked timeline on both branches; jump to order, resource and floor")
+	# PX-063: a supplier-delay shortage and a machine outage name no order, yet each row links to the order it
+	# holds up and the resource behind it, and jumps there.
+	var delay: Dictionary=shortages.filter(func(row): return row.text.begins_with("Supplier delay:"))[0]
+	check(delay.order>=0 and not str(delay.resource).is_empty() and delay.cell.size()==2,"the supplier delay links an order, a resource and the dock: "+str(delay))
+	var jumped: Dictionary=game.jump_to_event(delay)
+	check(jumped.order==delay.order and jumped.centre==Vector2i(int(delay.cell[0]),int(delay.cell[1])),"the shortage row jumps to its order and the dock")
+	var broken=game.model.copy_model()
+	var open: Array=broken.s.jobs.filter(func(job): return not broken.OrderStatus.is_finished(job) and not job.has("component_for"))
+	check(not open.is_empty(),"an order is still open to be held up")
+	if open.is_empty(): return
+	var needed: Array=broken.s.stations.filter(func(s): return int(s.kind)==int(open[0].get("stage",0)))
+	var station: Dictionary=needed[0] if not needed.is_empty() else broken.s.stations[0]
+	var index: int=broken.s.stations.find(station)
+	broken.log_event("%s broke down." % broken.station_name(station))
+	var outage: Dictionary=Report.event_timeline(broken).back()
+	check(outage.kind=="outage" and outage.station==index and outage.order>=0 and outage.resource==broken.station_name(station),"the outage row links its machine and the order it holds up: "+str(outage))
+	game.selected_station=-1
+	jumped=game.jump_to_event(outage)
+	check(jumped.station==index and jumped.order==outage.order and jumped.centre==Vector2i(int(station.cell[0]),int(station.cell[1])),"the outage row jumps to its machine and order")
+	proved.append("ACC-235 PX-063 filtered linked timeline on both branches; jump to order, resource and floor, including shortage and outage rows")
 
 # ---------------------------------------------------------------- PX-068 AUD-10
 

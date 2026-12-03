@@ -24,6 +24,9 @@ const DailyManagement=preload("res://game/sim/daily_management.gd")
 const Crew=preload("res://game/sim/people.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
+const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
+const SitePlacement=preload("res://game/sim/site_placement.gd")
+const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const CrewLook=preload("res://game/sim/crew_profile.gd")
 ## Build 16A: delegated roles and scripted site cases, equipment profiles and retained condition.
@@ -38,15 +41,20 @@ const W = 12
 const H = 10
 const MIN_SITE_SIZE = 4
 const MAX_SITE_SIZE = 24
-const TYPES = ["Cutting", "Assembly", "Inspection", "Forming", "Machining", "Welding", "Finishing", "Electrical"]
+static var TYPES: Array=WorkplaceCatalogue.STAGE_NAMES
 ## Stages 0-2 keep their original meaning so older saves and scenarios stay valid.
 const CORE_STAGES = 3
+const ASSEMBLY = WorkplaceCatalogue.ASSEMBLY
+const INSPECTION = WorkplaceCatalogue.INSPECTION
 const DONE_STAGE = 8
 ## Save format 3: eight stages (stage_count), per-machine station.cost and crew wellbeing records.
-const SAVE_FORMAT = 3
+const SAVE_FORMAT = 4
+## E6: the game mode is one explicit field. training: the first-shift tutorial floor; campaign: a business run;
+## sandbox: a business without goals or failure; workplace: an authored one-shift scenario.
+const MODES=["training","campaign","sandbox","workplace"]
 const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
-const DURATIONS = [8, 14, 6, 10, 16, 18, 20, 15]
-const PRICES = [1800, 2400, 1200, 2600, 3200, 2800, 3000, 2200]
+static var DURATIONS: Array=WorkplaceCatalogue.stage_column("minutes")
+static var PRICES: Array=WorkplaceCatalogue.stage_column("price")
 var s: Dictionary
 const LAYOUT_HISTORY_LIMIT = 32
 var layout_history: Array[Dictionary]=[]
@@ -103,10 +111,12 @@ const PlanAdoption=preload("res://game/sim/plan_adoption.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
+const EventText=preload("res://game/sim/event_text.gd")
 const CHANGEOVER_TIME=3
 
 func _init() -> void:
-	s = {"minute":0,"cash":12000.0,"earned":0.0,"travel":0,"completed":0,"late":0,"released":0,"cap":4,"policy":"Due date","stations":[],"workers":[],"jobs":[],"events":["First shift: four people, eight orders. Try shortening the hand-offs."],"training":0,"stage_count":TYPES.size(),"save_format":SAVE_FORMAT}
+	s = {"minute":0,"cash":12000.0,"earned":0.0,"travel":0,"completed":0,"late":0,"released":0,"cap":4,"policy":"Due date","stations":[],"workers":[],"jobs":[],"events":["First shift: four people, eight orders. Try shortening the hand-offs."],"training":0,"stage_count":TYPES.size(),"save_format":SAVE_FORMAT,"mode":"training"}
 	for row in [[0,2,2],[1,8,2],[2,8,7]]:
 		s.stations.append({"kind":row[0],"cell":[row[1],row[2]],"busy":-1,"worked":0})
 	var names = ["Mara","Jules","Ren","Sam"]
@@ -176,6 +186,7 @@ static func dollars(amount: int) -> String:
 
 func start_business(origin: int, difficulty: int=1, chapters_enabled: bool=false) -> void:
 	difficulty=clampi(difficulty,0,DIFFICULTIES.size()-1)
+	s.mode="campaign"
 	s.business={"origin":origin,"shift":1,"sector":0,"trust":0,"lead":-1,"coach_until":0,"defects":0,"project":0,"contract":"Repeat","active_contract":"Repeat","history":[]}
 	s.business.product_plan={"sector":0,"module":0,"quantity":1,"revision":1}
 	s.business.check_commissioning=true
@@ -203,7 +214,7 @@ const DEMAND_LEVELS={"strong":{"orders":9,"order_percent":4,"bid_percent":4},
 	"weak":{"orders":6,"order_percent":0,"bid_percent":-4}}
 
 func demand_level() -> String:
-	if not s.has("business") or s.has("workplace"): return "steady"
+	if not is_business(): return "steady"
 	var business: Dictionary=s.business
 	var history: Array=business.get("history",[])
 	if history.is_empty(): return "steady"
@@ -234,7 +245,7 @@ func configure_contract(first: int, count: int=8) -> void:
 			job.price=roundi(float(job.price*terms.percent)/100.0)
 
 func customer_terms_label() -> String:
-	if not s.has("finance") or s.has("workplace"): return ""
+	if not s.has("finance") or is_workplace(): return ""
 	return CUSTOMER_TERMS[s.business.get("customer_terms",0)].label
 
 func rotate_customer_terms() -> String:
@@ -243,7 +254,7 @@ func rotate_customer_terms() -> String:
 	return "Next shift's new orders: "+customer_terms_label()+". Existing terms stay in effect."
 
 func campaign_bids_available() -> bool:
-	return s.has("finance") and not s.has("workplace") and not s.business.get("sandbox",false)
+	return s.has("finance") and is_campaign()
 
 func quoted_bid(index: int, relaxed: bool) -> Dictionary:
 	var offer: Dictionary=BID_CUSTOMERS[index]
@@ -368,7 +379,7 @@ func release_booked_bid() -> void:
 	log_event("Released the "+str(offer.name)+" commitment to the order book.")
 
 func set_product_plan(module: int, quantity: int) -> String:
-	if not s.has("business") or s.has("workplace"): return "Open a campaign business to configure products."
+	if not is_business(): return "Open a campaign business to configure products."
 	var sector: int=s.business.sector
 	if not Catalog.compatible(sector,module): return "This module is incompatible with the current sector."
 	if quantity<1 or quantity>3: return "Choose 1–3 units per order."
@@ -425,9 +436,9 @@ func advance_operation(job: Dictionary) -> void:
 	job.stage=job.route[job.route_index] if job.route_index<job.route.size() else TYPES.size()
 
 func start_rework(job: Dictionary) -> void:
-	job.stage=1
+	job.stage=ASSEMBLY
 	if job.has("route"):
-		job.route_index=job.route.rfind(1)
+		job.route_index=job.route.rfind(ASSEMBLY)
 
 func order_bill(job: Dictionary) -> Array:
 	if job.has("bom"): return job.bom
@@ -441,7 +452,7 @@ func held_material_lots(job: Dictionary) -> Array[int]:
 	for allocation in job.get("material_lots",[]):
 		var held_id: int=held_lot_ancestor(lots[allocation.id])
 		if held_id>=0 and held_id not in result: result.append(held_id)
-	if job.status not in ["Backlog","Scheduled"]:
+	if not OrderStatus.is_unreleased(job):
 		for child in job.get("components",[]):
 			for lot_id in held_material_lots(s.jobs[child]):
 				if lot_id not in result: result.append(lot_id)
@@ -451,7 +462,7 @@ func remake_held_batch(id: int) -> String:
 	if id<0 or id>=s.jobs.size(): return "Select a recorded order."
 	var job: Dictionary=s.jobs[id]
 	if not job.get("partial_departures",[]).is_empty(): return "Some packages have already left. Resolve the shipped units before remaking the batch."
-	if job.status not in ["Waiting","Ready to dispatch","Blocked output","Component ready"] or held_material_lots(job).is_empty():
+	if not OrderStatus.is_resting(job) or held_material_lots(job).is_empty():
 		return "Remake requires a held batch at a production stopping point."
 	if job.has("components"): return "This assembly includes issued components. Keep it on hold until its linked lots are reviewed."
 	var scrapped: Array=job.get("discarded_batches",[])
@@ -460,7 +471,7 @@ func remake_held_batch(id: int) -> String:
 	job.discarded_batches=scrapped
 	for station in s.stations:
 		if station.get("blocked_job",-1)==id: station.erase("blocked_job")
-	for key in ["material_lots","warehouse_pickups","warehouse_next","packing_ready_at","packed_at","carrier_loading","outbound_cart_progress","outbound_cart_empty","outbound_unit","output_slot","automated_this_step","inspected_at","setup_checked","worn_tooling","reworked","fit_failure_cause"]:
+	for key in ["material_lots","warehouse_pickups","warehouse_next","packing_ready_at","packed_at","carrier_loading","outbound_cart_progress","outbound_cart_empty","outbound_unit","output_slot","automated_this_step","inspected_at","outbound_handed","setup_checked","worn_tooling","reworked","fit_failure_cause"]:
 		job.erase(key)
 	var entry=receiving_cell()
 	job.cell=[entry.x,entry.y]
@@ -510,17 +521,44 @@ func record_lot_sample(id: int, checked: int, failures: int, evidence: String) -
 	return detail
 
 func supports_lot_follow_up() -> bool:
-	return s.has("business") and not s.has("workplace") and not s.business.get("sandbox",false)
+	return is_campaign()
 
-func record_lot_corrective_action(id: int, note: String, review: bool=false, effective: bool=false) -> String:
-	if not supports_lot_follow_up(): return "Cross-shift corrective actions are available in Campaign."
-	var lots: Array=s.get("supply",{}).get("lots",[])
-	if id<0 or id>=lots.size(): return "Select a recorded lot."
-	var lot: Dictionary=lots[id]
-	var error=LotCorrectiveAction.review(lot,note,effective,s.minute) if review else 		LotCorrectiveAction.start(lot,note,s.minute,maxi(s.minute+1,shift_start()+SHIFT_LENGTH))
+func record_lot_corrective_action(id: int, note: String, review: bool=false, effective: bool=false, owner: String="", measure: String="") -> String:
+	var lot=follow_up_lot(id)
+	if lot is String: return lot
+	var error=LotCorrectiveAction.review(lot,note,effective,s.minute) if review else LotCorrectiveAction.start(lot,note,s.minute,next_shift_start(),owner,measure)
 	if not error.is_empty(): return error
 	var result="Corrective action opened for lot %d." % (id+1)
 	if review: result="Lot %d corrective action %s." % [id+1,"verified" if effective else "needs further work"]
+	return trace_lot(id,result)
+
+## PX-076: change who owns an open action and how its effect will be measured.
+func assign_lot_corrective_action(id: int, owner: String, measure: String) -> String:
+	var lot=follow_up_lot(id)
+	if lot is String: return lot
+	var error: String=LotCorrectiveAction.assign(lot,owner,measure)
+	if not error.is_empty(): return error
+	return trace_lot(id,"Lot %d corrective action owned by %s; measure: %s." % [id+1,owner.strip_edges(),measure.strip_edges()])
+
+## PX-076: later evidence reopens a verified action; it is reviewed again from the next shift.
+func reopen_lot_corrective_action(id: int, evidence: String) -> String:
+	var lot=follow_up_lot(id)
+	if lot is String: return lot
+	var error: String=LotCorrectiveAction.reopen(lot,evidence,s.minute,next_shift_start())
+	if not error.is_empty(): return error
+	return trace_lot(id,"Lot %d corrective action reopened: %s" % [id+1,evidence.strip_edges()])
+
+func next_shift_start() -> int:
+	return maxi(s.minute+1,shift_start()+SHIFT_LENGTH)
+
+## The lot a follow-up action applies to, or the reason there is none.
+func follow_up_lot(id: int):
+	if not supports_lot_follow_up(): return "Cross-shift corrective actions are available in Campaign."
+	var lots: Array=s.get("supply",{}).get("lots",[])
+	if id<0 or id>=lots.size(): return "Select a recorded lot."
+	return lots[id]
+
+func trace_lot(id: int, result: String) -> String:
 	log_event(result)
 	for order in orders_for_material_lot(id): trace_order(s.jobs[order],result)
 	return result
@@ -828,7 +866,7 @@ func advance_logistics() -> void:
 	for job in s.jobs:
 		if job.status=="In transit" and job.delivery_due<=s.minute:
 			deliver_order(job)
-		elif job.status=="Ready to dispatch" and held_material_lots(job).is_empty() and (next_job.is_empty() or job.due<next_job.due):
+		elif job.status=="Ready to dispatch" and not job.has("outbound_handed") and held_material_lots(job).is_empty() and (next_job.is_empty() or job.due<next_job.due):
 			next_job=job
 		if job.status=="Delivered" and job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at") and job.payment_due<=s.minute:
 			job.paid_at=s.minute
@@ -972,7 +1010,7 @@ func receipt_schedule_impact(kind: int) -> Dictionary:
 	var arrival_index: int=0
 	var pipeline: int=0
 	var affected: Array=[]
-	var open: Array=s.jobs.filter(func(job): return job.status in ["Backlog","Scheduled"])
+	var open: Array=s.jobs.filter(func(job): return OrderStatus.is_unreleased(job))
 	open.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
 	for job in open:
 		var bill: Array=order_bill(job)
@@ -1232,10 +1270,10 @@ func delivery_target() -> int:
 	return DELIVERY_TARGETS[s.business.get("difficulty",1)]
 
 func request_bridge_funding() -> String:
-	if not s.has("finance") or not s.has("business") or s.has("workplace") or not s.business.has("difficulty"):
+	if not s.has("finance") or not is_business() or not s.business.has("difficulty"):
 		return "Bridge funding is available in new campaigns."
 	var business: Dictionary=s.business
-	if business.get("sandbox",false) or business.difficulty==2: return "Bridge funding is unavailable in this mode."
+	if is_sandbox() or business.difficulty==2: return "Bridge funding is unavailable in this mode."
 	if business.get("bridge_used",false): return "The one-time bridge has already been used."
 	if s.cash>=BRIDGE_RESERVE: return "Bridge funding requires cash below %s." % dollars(BRIDGE_RESERVE)
 	business.bridge_used=true
@@ -1247,7 +1285,7 @@ func request_bridge_funding() -> String:
 
 func campaign_cash_blocker() -> String:
 	var business: Dictionary=s.get("business",{})
-	if s.cash>=0 or s.has("workplace") or not business.has("difficulty") or business.get("sandbox",false): return ""
+	if s.cash>=0 or is_workplace() or not business.has("difficulty") or is_sandbox(): return ""
 	if business.difficulty<2 and not business.get("bridge_used",false): return "bridge"
 	# HC-06 (ACC-227): Supported and Standard stay recoverable after the bridge; only Hard closes.
 	if business.difficulty<2: return "recovery"
@@ -1266,7 +1304,7 @@ func solvency() -> Dictionary:
 		"recovery_plans":int(business.get("recovery_plans",0))}
 
 func agree_recovery_plan() -> String:
-	if not s.has("finance") or not s.has("business") or s.has("workplace") or not s.business.has("difficulty") or s.business.get("sandbox",false):
+	if not s.has("finance") or not is_business() or not s.business.has("difficulty") or is_sandbox():
 		return "Recovery plans are available in campaigns."
 	if int(s.business.difficulty)==2: return "Hard play can close the business. Restore a save or replay the shift."
 	if s.cash>=0: return "A recovery plan covers a negative cash balance."
@@ -1287,7 +1325,7 @@ static func station_invested(station: Dictionary) -> int:
 
 ## Per-shift carrying cost of every owned machine (campaign and sandbox businesses only).
 func machine_carrying_cost() -> int:
-	if not s.has("business") or s.has("workplace"): return 0
+	if not is_business(): return 0
 	var total: int=0
 	for station in s.stations:
 		total+=int(round(float(station_invested(station))*CARRY_PERCENT/100.0))
@@ -1296,7 +1334,7 @@ func machine_carrying_cost() -> int:
 ## Per-shift carrying cost of placed site items (racks, rooms, docks, vehicles…): the same 3% of the
 ## price paid as a machine, in the same businesses (ACC-073).
 func site_item_carrying_cost() -> int:
-	if not s.has("business") or s.has("workplace"): return 0
+	if not is_business(): return 0
 	var total: int=0
 	for item in s.get("site_items",[]):
 		total+=int(round(float(item.get("cost",0))*CARRY_PERCENT/100.0))
@@ -1319,12 +1357,13 @@ func carrying_charge(at_minute: int) -> int:
 func start_sandbox(origin: int) -> void:
 	start_business(origin,1,false)
 	s.business.sandbox=true
+	s.mode="sandbox"
 	s.cash=SANDBOX_CASH
 	s.finance.opening_cash=s.cash
 	begin_shift_finances()
 
 func next_business_shift() -> String:
-	if s.has("workplace"): return "Workplace scenarios cover one shift. Import the scenario again to try another plan."
+	if is_workplace(): return "Workplace scenarios cover one shift. Import the scenario again to try another plan."
 	if not shift_ended(): return "Finish the current shift first."
 	var business: Dictionary=s.business
 	var cash: float=s.cash
@@ -1399,7 +1438,7 @@ func next_business_shift() -> String:
 
 func business_goal_met() -> bool:
 	if Chapters.enabled(self): return Chapters.goal_met(self)
-	return s.has("business") and not s.business.get("sandbox",false) and s.business.sector==SECTORS.size()-1 and shift_ended() and on_time()>=delivery_target() and s.cash>=s.business.get("bridge_due",0)
+	return mode() in ["campaign","workplace"] and s.business.sector==SECTORS.size()-1 and shift_ended() and on_time()>=delivery_target() and s.cash>=s.business.get("bridge_due",0)
 
 func commissioning_blocker() -> String:
 	return first_commissioning_blocker(commissioning_readiness())
@@ -1436,7 +1475,7 @@ func commissioning_readiness() -> Array[Dictionary]:
 
 func fund_expansion() -> String:
 	var business: Dictionary=s.business
-	if business.get("sandbox",false): return "Sandbox has no expansion targets."
+	if is_sandbox(): return "Sandbox has no expansion targets."
 	if business.sector==SECTORS.size()-1: return "All sectors are open."
 	if business.project>0: return "Expansion is already underway."
 	if business.trust<2 or s.cash<EXPANSION_COST: return "Expansion needs trust 2/6 and %s." % dollars(EXPANSION_COST)
@@ -1472,7 +1511,7 @@ func install_fixture(index: int) -> String:
 	if not s.has("business") or shift_ended(): return "Fixtures are installed during business shifts."
 	if index<0 or index>=s.stations.size(): return "Select an Assembly station."
 	var station: Dictionary=s.stations[index]
-	if station.kind!=1: return "Select an Assembly station."
+	if station.kind!=ASSEMBLY: return "Select an Assembly station."
 	if station.get("fixture",false): return "This station already has a fit fixture."
 	if not station_available(station): return "Wait for Assembly to become idle."
 	if s.cash<FIXTURE_COST: return "Insufficient cash for the fit fixture."
@@ -1588,7 +1627,7 @@ func review_quality_hold() -> String:
 	if s.get("quality_standard",false): return "The revised setup standard is already active."
 	if s.get("quality_review_due",0)>s.minute: return "A quality review is already underway."
 	for station in s.stations:
-		if station.kind==1 and station.busy>=0: return "Let reserved Assembly work finish before reviewing the setup."
+		if station.kind==ASSEMBLY and station.busy>=0: return "Let reserved Assembly work finish before reviewing the setup."
 	s.quality_review_due=s.minute+QUALITY_REVIEW_TIME
 	log_event("Assembly setup review started. Keep containment active for 12m.")
 	return "Review started. Advance time for 12m, then lift the hold to use the revised setup."
@@ -1623,7 +1662,7 @@ func start_preventive_service(station: Dictionary) -> String:
 	return message
 
 func service_deadline() -> int:
-	return (s.minute+SHIFT_LENGTH if s.get("business",{}).get("sandbox",false) else shift_limit())-SERVICE_TIME
+	return (s.minute+SHIFT_LENGTH if is_sandbox() else shift_limit())-SERVICE_TIME
 
 func schedule_station_service(index: int, minute: int) -> String:
 	if not s.has("supply") or shift_ended(): return "Schedule service during an open shift with maintenance enabled."
@@ -1849,6 +1888,7 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 		if job.has("component_for"):
 			job.status="Component ready"
 			trace_order(job,"Component inspected and staged for assembly.")
+		elif job.has("outbound_order") and hand_to_outbound(job): pass
 		elif s.has("finance") or not held_material_lots(job).is_empty():
 			job.status="Ready to dispatch"
 			job.inspected_at=s.minute
@@ -1912,6 +1952,25 @@ func belt_buffer_full(link: Dictionary) -> bool:
 			queued+=1
 	return queued>=int(link.get("buffer",1))
 
+## HC-18: an inspected floor order that names an outbound desk order is marked ready on that desk (the
+## same LoadPlan.mark_ready the desk's own link uses) and leaves the floor's dispatch queue; the desk packs,
+## ships and delivers it. False, with the reason on the order's trace, when the desk cannot take it.
+func hand_to_outbound(job: Dictionary) -> bool:
+	var plan=s.get(LoadPlan.KEY)
+	if not plan is Dictionary:
+		trace_order(job,"No outbound desk on this site; dispatched from the floor.")
+		return false
+	var units: int=maxi(1,int(job.get("units",1)))
+	var refusal: String=LoadPlan.mark_ready(plan,job.outbound_order,units,s.minute)
+	if not refusal.is_empty():
+		trace_order(job,"Outbound desk refused the handover: %s Dispatched from the floor." % refusal)
+		return false
+	job.status="Ready to dispatch"
+	job.inspected_at=s.minute
+	job.outbound_handed=s.minute
+	trace_order(job,"Passed inspection. Handed to the outbound desk: %d for order %s." % [units,job.outbound_order])
+	return true
+
 func advance_automated_transfers() -> void:
 	var links: Array=s.get("links",[])
 	if links.is_empty(): return
@@ -1934,7 +1993,7 @@ func advance_automated_transfers() -> void:
 			in_use[index]=int(in_use.get(index,0))+1
 	for job in s.jobs:
 		if job.status!="Waiting" or job.has("warehouse_pickups") or job.has("gate_due") or job.get("automated_this_step",false) or not held_material_lots(job).is_empty(): continue
-		if job.stage==1 and s.get("quality_hold",false): continue
+		if job.stage==ASSEMBLY and s.get("quality_hold",false): continue
 		for index in links.size():
 			var link: Dictionary=links[index]
 			if link.from!=job.cell or link_outage_active(link) or int(in_use.get(index,0))>=link.capacity: continue
@@ -1962,7 +2021,7 @@ func buy_spare() -> String:
 
 func shift_ended() -> bool:
 	if s.get("casual_factory",false): return false
-	if s.has("business") and s.business.get("sandbox",false): return open_orders()==0
+	if is_sandbox(): return open_orders()==0
 	if s.has("business"): return s.minute>=shift_limit()
 	return s.minute>=RUSH_CLOSE if s.get("friday",false) else s.completed==s.jobs.size()
 
@@ -1983,7 +2042,7 @@ func workplace_stages() -> Array:
 	for job in s.jobs:
 		for step in job.get("route",[]): used[int(step)]=true
 	var plan: Dictionary=s.get("business",{}).get("product_plan",{})
-	if not s.has("workplace") and plan.has("module"):
+	if not is_workplace() and plan.has("module"):
 		for step in Catalog.added_stages(int(plan.module)): used[int(step)]=true
 	var stages: Array=used.keys(); stages.sort()
 	return stages
@@ -2043,6 +2102,7 @@ static func valid_station_record(station) -> bool:
 ## Upgrades a saved state to SAVE_FORMAT in place. Idempotent; returns the state.
 ## Format 1 (baseline era): three stages, finished orders at stage 3, no station cost, no wellbeing.
 ## Format 2: eight stages with stage_count. Format 3: explicit station.cost and campaign wellbeing records.
+## Format 4: the explicit mode field (E6), derived from the keys older saves used to imply it.
 ## A state from a newer format is left untouched so validation rejects it.
 static func migrate_state(state):
 	if not state is Dictionary: return state
@@ -2067,6 +2127,7 @@ static func migrate_state(state):
 				if worker is Dictionary and not worker.has("wellbeing") and worker.get("name") is String:
 					worker.wellbeing=Wellbeing.default_record(worker.name)
 			if not state.has("crew_rapport"): state.crew_rapport={}
+	if int(format)<4: state.mode=derive_mode(state)
 	RouteModel.migrate(state)
 	InventoryPolicy.migrate(state)
 	Scheduling.migrate(state)
@@ -2075,10 +2136,29 @@ static func migrate_state(state):
 	state.save_format=SAVE_FORMAT
 	return state
 
+## The mode an older save implied by which records it held.
+static func derive_mode(state: Dictionary) -> String:
+	if state.has("workplace"): return "workplace"
+	var business=state.get("business")
+	if business is Dictionary: return "sandbox" if business.get("sandbox",false) else "campaign"
+	return "training"
+
+func mode() -> String: return str(s.get("mode","training"))
+func is_workplace() -> bool: return mode()=="workplace"
+func is_sandbox() -> bool: return mode()=="sandbox"
+func is_campaign() -> bool: return mode()=="campaign"
+## Campaign or sandbox: a business with its own finance, products and shifts.
+func is_business() -> bool: return mode() in ["campaign","sandbox"]
+
 func copy_model():
 	var other = get_script().new()
 	other.s = s.duplicate(true)
 	return other
+
+## E5: log an event from a declared EventText template, so it translates without a regex.
+func log_f(template: String, args: Array, context: Dictionary={}) -> void:
+	if template not in EventText.TEMPLATES: push_error("Undeclared event template: "+template)
+	log_event(template % args,context)
 
 func log_event(message: String, context: Dictionary={}) -> void:
 	s.events.push_front("%03dm  %s" % [s.minute,message])
@@ -2227,6 +2307,49 @@ func preferred_worker(kind: int) -> int:
 	if index<0 or index>=s.workers.size() or kind not in s.workers[index].skills: return -1
 	return index
 
+## E4: the UI changes state only through these, so every write sits beside its rule.
+const POLICIES=["Due date","High value"]
+const MIN_WIP_CAP=2
+const MAX_WIP_CAP=8
+const FACTORY_FINISHES=3
+
+func set_wip_cap(cap: int) -> String:
+	if cap<MIN_WIP_CAP or cap>MAX_WIP_CAP: return "The WIP limit is %d to %d orders." % [MIN_WIP_CAP,MAX_WIP_CAP]
+	s.cap=cap
+	return ""
+
+func set_dispatch_policy(policy: String) -> String:
+	if policy not in POLICIES: return "Dispatch priority is earliest due date or highest value."
+	s.policy=policy
+	return ""
+
+## PX-030: a cosmetic floor finish; cost, function and status cues do not depend on it.
+func set_factory_finish(finish: int) -> String:
+	if finish<0 or finish>=FACTORY_FINISHES: return "Choose one of the three factory finishes."
+	s.factory_finish=finish
+	return ""
+
+## The guided first shift's teaching due dates, in order.
+func set_due_dates(dues: Array) -> void:
+	for index in mini(dues.size(),s.jobs.size()): s.jobs[index].due=int(dues[index])
+
+func cycle_contract() -> void:
+	if s.has("business"): s.business.contract="Custom" if s.business.contract=="Repeat" else "Repeat"
+
+## Steps the business lead through no lead (-1) and each worker; a backup cannot also be the lead.
+func cycle_business_lead() -> void:
+	if not s.has("business"): return
+	var b: Dictionary=s.business
+	b.lead=(b.lead+2)%(s.workers.size()+1)-1
+	if b.get("purchasing_backup",-1)==b.lead: b.erase("purchasing_backup")
+
+func record_tooling_trial(index: int, trial: Dictionary) -> void:
+	if index>=0 and index<s.stations.size(): s.stations[index].tooling_trial=trial
+
+func set_record(key: String, value) -> void:
+	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules"],"set_record only stores whole records the caller validated")
+	s[key]=value
+
 func set_crew_plan(preferences: Array) -> String:
 	if shift_ended(): return "Open the next shift before changing the crew plan."
 	if preferences.is_empty() or preferences.size()>TYPES.size(): return "Choose one preference per process."
@@ -2296,10 +2419,7 @@ func constraint_release_plan() -> Dictionary:
 	return best
 
 func active_count() -> int:
-	var count = 0
-	for j in s.jobs:
-		if j.status in ["Waiting","Assigned","Automated transfer","Blocked output"]: count+=1
-	return count
+	return s.jobs.filter(OrderStatus.is_wip).size()
 
 func cell_vec(cell) -> Vector2i:
 	return Vector2i(int(cell[0]),int(cell[1]))
@@ -2459,7 +2579,7 @@ func valid_layout() -> bool:
 	for worker in s.workers:
 		targets.append(cell_vec(worker.cell))
 	for job in s.jobs:
-		if job.status in ["Waiting","Assigned","Ready to dispatch","Automated transfer","Blocked output","Component ready"]: targets.append(cell_vec(job.cell))
+		if OrderStatus.is_on_floor(job): targets.append(cell_vec(job.cell))
 	for target in targets:
 		if blocked(target) or (target!=entry and path_between(entry,target).is_empty()): return false
 		if directional and target!=entry and path_between(target,entry).is_empty(): return false
@@ -2485,7 +2605,7 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 	for w in s.workers:
 		if footprint.has(cell_vec(w.cell)): return "A person is occupying that tile."
 	for j in s.jobs:
-		if j.status in ["Waiting","Assigned","Ready to dispatch"] and footprint.has(cell_vec(j.cell)): return "Work in progress occupies that tile."
+		if OrderStatus.is_on_floor(j) and footprint.has(cell_vec(j.cell)): return "Work in progress occupies that tile."
 	if move_index>=0 and (not station_available(s.stations[move_index]) or station_output_count(move_index)>0): return "Wait until this station is idle before relocating it."
 	var cost = 100 if move_index>=0 else (price if price>=0 else PRICES[kind])
 	if s.cash<cost: return "Insufficient cash for this change."
@@ -2670,7 +2790,7 @@ func aisle_entry_delays() -> Dictionary:
 	return delays
 
 func tick() -> void:
-	if s.has("business") and not s.business.get("sandbox",false) and shift_ended(): return
+	if mode() in ["campaign","workplace"] and shift_ended(): return
 	if s.get("friday",false) and shift_ended(): return
 	s.minute+=1
 	advance_inventory_ledger()
@@ -2705,6 +2825,7 @@ func advance_incidents() -> void:
 		if station.busy>=0: trace_order(s.jobs[s.workers[station.busy].job],event)
 		if incident.has("zone"): restricted_now=true
 	if restricted_now: replan_travel()
+	SafetyIncidents.advance_recovery(self)
 	if s.get("quality_review_due",0)==s.minute:
 		s.quality_standard=true
 		log_event("Revised Assembly setup standard is ready. Lift the hold when ready.")
@@ -2840,7 +2961,7 @@ func advance_crew() -> Dictionary:
 					w.processing_total=w.remaining
 					job.cell=w.cell.duplicate()
 					trace_order(job,"%s began %s." % [w.name,TYPES[job.stage]])
-					if job.stage==1 and (s.has("business") or s.get("friday",false)):
+					if job.stage==ASSEMBLY and (s.has("business") or s.get("friday",false)):
 						var station: Dictionary=s.stations[w.station]
 						var coach_due: int=s.get("business",{}).get("coach_until",0)
 						var coached: bool=coach_due>0 and s.minute>=coach_due
@@ -2926,7 +3047,7 @@ func assign_work(restrictions: Dictionary, room_tiles: Dictionary) -> void:
 	var routes: Dictionary=path_context(Vector2i(-1,-1),restrictions)
 	routes.single=false
 	for job in candidates:
-		if job.stage==1 and s.get("quality_hold",false): continue
+		if job.stage==ASSEMBLY and s.get("quality_hold",false): continue
 		if restrictions.has(cell_vec(job.cell)): continue
 		# Machines that could take this batch whoever carries it; nothing changes them until it is assigned.
 		var open_stations: Array[int]=[]
@@ -3010,7 +3131,7 @@ func processing_time(job: Dictionary) -> int:
 func improve_changeover(index: int) -> String:
 	if shift_ended() or index<0 or index>=s.stations.size(): return "Select a machine during an open shift."
 	var station: Dictionary=s.stations[index]
-	if station.kind==2: return "This inspection desk does not use product changeovers."
+	if station.kind==INSPECTION: return "This inspection desk does not use product changeovers."
 	if station.get("quick_setup",false): return "Quick-change tooling is already installed."
 	if not station.has("setup"): return "Observe this machine processing a campaign product first."
 	if not station_available(station): return "Wait until the machine is available."
@@ -3035,7 +3156,7 @@ func quick_setup_summary(station: Dictionary) -> String:
 	return "%s · %s" % [prior,follow]
 
 func apply_changeover(worker: Dictionary, job: Dictionary) -> void:
-	if not job.has("product") or job.stage==2: return
+	if not job.has("product") or job.stage==INSPECTION: return
 	var station: Dictionary=s.stations[worker.station]
 	var product: Dictionary=job.product
 	var setup="%d/%d/%d" % [job.sector,product.module,job.get("spec",0)]
@@ -3117,7 +3238,7 @@ func reason(job: Dictionary) -> String:
 				if not safety_hold.is_empty(): return "%s stopped: %s. Review the incident before resuming." % [station_name(s.stations[w.station]),safety_hold.hazard]
 				if station_outage_active(s.stations[w.station]): return "%s is offline for a scripted outage." % station_name(s.stations[w.station])
 				return "%s · %s · %s" % [w.name,w.task,TYPES[job.stage]]
-	if job.stage==1 and s.get("quality_hold",false): return "Assembly is held for quality containment."
+	if job.stage==ASSEMBLY and s.get("quality_hold",false): return "Assembly is held for quality containment."
 	if job.has("workpiece") and not s.stations.any(func(station): return station.kind==job.stage and Parts.compatible(station,job)):
 		return "No %s machine can take a %d kg, %d cm workpiece." % [TYPES[job.stage],job.workpiece.kg,job.workpiece.cm]
 	if s.has("safety_incidents"):
@@ -3133,30 +3254,35 @@ func reason(job: Dictionary) -> String:
 		if st.kind==job.stage and station_available(st) and shared_tool_available(st): free_station=true
 	return "Waiting for a qualified, available person." if free_station else "Waiting for %s capacity (reserved or processing)." % TYPES[job.stage]
 
+## The one list of system state checks. validate_state() runs it on every tick and save_validation.gd runs it
+## when a save loads, so a new system is added here once. SitePlacement reads the site, fleet and racks: keep it last.
+static func valid_systems(state: Dictionary) -> bool:
+	if not RegionalNetwork.valid(state) or not ItemInventory.valid(state) or not IndustryCampaign.valid(state): return false
+	if not ScenarioTimeline.valid_state(state,SHIFT_LENGTH) or not Chapters.valid_state(state): return false
+	if not Warehouse.valid_state(state,MAX_SITE_SIZE,SHIFT_LENGTH) or not Shipping.valid_state(state,SHIFT_LENGTH): return false
+	if not SafetyIncidents.valid_state(state,SHIFT_LENGTH,MAX_SITE_SIZE) or not Parts.valid_state(state): return false
+	if not RouteModel.valid_state(state) or not InventoryPolicy.valid_state(state) or not Scheduling.valid_state(state): return false
+	if not Packaging.valid_state(state) or not LoadPlan.valid_state(state) or not Vehicles.valid_state(state): return false
+	if not ShiftEvents.valid_state(state) or not CapitalPlan.valid_state(state) or not DailyManagement.valid_actions(state): return false
+	if not state.jobs.all(func(job): return QuoteModel.valid_job(job)): return false
+	if not Delegation.valid_state(state) or not Equipment.valid_state(state) or not Crew.valid_walks(state): return false
+	if not SafetyIncidents.valid_reports(state,MAX_SITE_SIZE) or not Hazards.valid_state(state): return false
+	if not QualityGates.valid_state(state) or not Maintenance.valid_state(state): return false
+	# HF-09: a receipt names the orders its shortfall moved; the receiving report opens them by id.
+	for receipt in state.get("supply",{}).get("receiving",{}).get("receipts",[]):
+		var moved=receipt.get("schedule_impact",[])
+		if not moved is Array or not moved.all(func(id): return Units.whole(id,0,state.jobs.size()-1)): return false
+	return WorkshopGuideState.valid(state,SHIFT_LENGTH) and SitePlacement.valid(state)
+
 func validate_state() -> bool:
 	if PlannerTerrain.parse(s.get("site",{})).has("error"): return false
 	if not ItemInventory.valid(s): return false
-	if not RegionalNetwork.valid(s): return false
 	var horizon=s.get("workplace",{}).get("run_minutes",SHIFT_LENGTH)
 	if not Units.whole(horizon,SHIFT_LENGTH,MINUTES_PER_WEEK): return false
 	if not Practice.valid(s,TYPES.size()): return false
 	if not FlowMetrics.valid_observation(s,shift_start()): return false
-	if not Warehouse.valid_state(s,MAX_SITE_SIZE,SHIFT_LENGTH): return false
-	if not Shipping.valid_state(s,SHIFT_LENGTH): return false
-	if not SafetyIncidents.valid_state(s,SHIFT_LENGTH,MAX_SITE_SIZE): return false
-	if not Parts.valid_state(s): return false
-	if not RouteModel.valid_state(s): return false
-	if not InventoryPolicy.valid_state(s): return false
-	if not Scheduling.valid_state(s): return false
-	if not Packaging.valid_state(s): return false
-	if not LoadPlan.valid_state(s): return false
-	if not CapitalPlan.valid_state(s): return false
-	if not DailyManagement.valid_actions(s): return false
-	if not Delegation.valid_state(s) or not Equipment.valid_state(s) or not Crew.valid_walks(s): return false
-	if not SafetyIncidents.valid_reports(s,MAX_SITE_SIZE) or not Hazards.valid_state(s) or not QualityGates.valid_state(s) or not Maintenance.valid_state(s): return false
+	if not valid_systems(s): return false
 	if not s.workers.all(func(worker): return Crew.valid_labour(worker,s)): return false
-	if not s.jobs.all(func(job): return QuoteModel.valid_job(job)): return false
-	if not ShiftEvents.valid_state(s): return false
 	if not valid_layout(): return false
 	if s.has("supply"):
 		for i in MATERIALS.size():

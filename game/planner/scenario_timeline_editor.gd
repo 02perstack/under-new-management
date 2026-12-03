@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const L=preload("res://game/ui/localization.gd")
 
 const Timeline=preload("res://game/sim/scenario_timeline.gd")
 const ShippingEditor=preload("res://game/planner/scenario_shipping_editor.gd")
@@ -85,9 +86,9 @@ func refresh_list() -> void:
 	for index in indices:
 		var event: Dictionary=entries[index]
 		if event.kind==Timeline.SUPPLY_DELAY:
-			schedule.add_item("%03dm · %s deliveries delayed %dm" % [event.minute,Scenario.Model.MATERIALS[int(event.material)],event.delay_minutes])
+			schedule.add_item(L.f("%03dm · %s deliveries delayed %dm",[event.minute,Scenario.Model.MATERIALS[int(event.material)],event.delay_minutes]))
 		else:
-			schedule.add_item("%03dm · %s · due %dm" % [event.minute,event.order.name,event.order.due])
+			schedule.add_item(L.f("%03dm · %s · due %dm",[event.minute,event.order.name,event.order.due]))
 		schedule.set_item_metadata(schedule.item_count-1,index)
 
 func load_event(index: int) -> void:

@@ -35,6 +35,16 @@ static func configure(model, incidents) -> String:
 				var cell: Vector2i=model.cell_vec(point)
 				if model.blocked(cell): return "Safety zone tiles must be unoccupied floor tiles."
 				incident.zone.append([cell.x,cell.y])
+		# MF-027: an incident may take a person off the floor (injury or absence) from its minute.
+		if record.has("absent"):
+			if not Units.whole(record.absent,0,model.s.workers.size()-1) or not Units.whole(record.get("absent_minutes"),1,model.SHIFT_LENGTH):
+				return "An incident absence names a worker and 1 to %d minutes." % model.SHIFT_LENGTH
+			incident.absent=int(record.absent)
+			incident.absent_minutes=int(record.absent_minutes)
+			var worker: Dictionary=model.s.workers[incident.absent]
+			var windows: Array=worker.get("incident_absences",[])
+			windows.append([incident.minute,incident.minute+incident.absent_minutes])
+			worker.incident_absences=windows
 		entries.append(incident)
 	entries.sort_custom(func(a,b): return a.minute<b.minute)
 	model.s.safety_incidents=entries
@@ -55,7 +65,18 @@ static func valid_state(state: Dictionary, shift_length: int, max_size: int) -> 
 			if not evidence is String or evidence.strip_edges().is_empty() or evidence.length()>160: return false
 		elif incident.has("reviewer") or incident.has("evidence"):
 			return false
+		if incident.has("absent") and (not Units.whole(incident.absent,0,state.workers.size()-1) or not Units.whole(incident.get("absent_minutes"),1,shift_length)): return false
+		if incident.has("recovered_at") and (not incident.has("controlled_at") or not Units.whole(incident.recovered_at,int(incident.controlled_at),int(state.minute))): return false
 	return true
+
+## MF-027: recovery is the first minute the stopped machine processes work again after sign-off.
+static func advance_recovery(model) -> void:
+	for incident in model.s.get("safety_incidents",[]):
+		if not incident.has("controlled_at") or incident.has("recovered_at"): continue
+		var station: Dictionary=model.s.stations[incident.station]
+		if station.busy>=0 and model.s.workers[station.busy].task=="Processing":
+			incident.recovered_at=int(model.s.minute)
+			model.log_event("%s recovered at minute %d, %dm after the %s." % [model.station_name(station),int(model.s.minute),int(model.s.minute)-int(incident.minute),incident.hazard.to_lower()])
 
 static func restricted_tiles(state: Dictionary) -> Dictionary:
 	var tiles: Dictionary={}

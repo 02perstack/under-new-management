@@ -52,6 +52,7 @@ const DONE=["Delivered","Consumed","Ready to dispatch","Component ready"]
 const SHIFT_MOVE=30
 const HORIZONS=[0,30,60]
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 const HIGHLIGHT_CORAL=Color("d9785a")
 
 var main
@@ -188,7 +189,7 @@ func sample_jobs(now: int) -> void:
 	for job in main.model.s.jobs:
 		var id: int=int(job.id)
 		var status: String=str(job.status)
-		if status in ["Backlog","Scheduled"]: continue
+		if status in OrderStatus.UNRELEASED: continue
 		if not job_flow.has(id):
 			if status in DONE and int(job.get("finished",-1))>=0 and int(job.finished)<now-1: continue
 			job_flow[id]={"started":int(job.started) if int(job.get("started",-1))>=0 else now-1,"finished":-1,"intervals":[]}
@@ -525,7 +526,7 @@ func order_lines(po: int) -> Array[String]:
 	if not status.jobs.is_empty():
 		var linked: Array=status.jobs.map(func(ref):
 			var job: Dictionary=live_job(ref)
-			return ref if job.is_empty() else "%s (%s, %s)" % [ref,job.name,L.f("due %d",int(job.due))])
+			return ref if job.is_empty() else "%s (%s, %s)" % [ref,L.job(job.name),L.f("due %d",int(job.due))])
 		lines.append("    "+L.f("Feeds %s",", ".join(linked)))
 	var flags: Array=status.flags.duplicate()
 	if line.status=="open" and int(status.outstanding)>0 and minute()>int(line.window[1]) and "late" not in flags: flags.append("late")
@@ -848,7 +849,7 @@ func show_dock() -> void:
 
 func rule_status(job: Dictionary) -> String:
 	var status: String=str(job.status)
-	if status in ["Backlog","Scheduled"]: return "backlog"
+	if status in OrderStatus.UNRELEASED: return "backlog"
 	if status=="Waiting": return "queued"
 	if status in RUNNING: return "running"
 	return "done"
@@ -900,7 +901,7 @@ func set_rule(part: String, value: String, limit: int=0) -> String:
 		"assignment": next.assignment=value
 	var issue: String=Rules.rules_issue(next)
 	if not issue.is_empty(): return issue
-	main.model.s[Rules.KEY]=next
+	main.model.set_record(Rules.KEY,next)
 	var names: Dictionary={"release":RELEASE_NAMES,"dispatch":DISPATCH_NAMES,"assignment":ASSIGNMENT_NAMES}[part]
 	return L.f("%s rule: %s.",[L.t(part.capitalize()),L.t(names[value])])
 
@@ -964,7 +965,7 @@ func capacity_plan() -> Dictionary:
 ## inventory_surface.gd:likely_lines
 func likely_lines() -> Array[String]:
 	var lines: Array[String]=[L.t("LIKELY RESULT · this floor and its current settings, simulated to shift close")]
-	if main.model.s.has("workplace") or main.model.s.get("friday",false):
+	if main.model.is_workplace() or main.model.s.get("friday",false):
 		lines.append("  "+L.t("Not shown in scenarios: it would reveal scheduled events."))
 		return lines
 	var forecast=main.model.copy_model()
@@ -1019,7 +1020,7 @@ func batches() -> Array:
 	for id in job_flow:
 		var entry: Dictionary=job_flow[id]
 		var job: Dictionary=main.model.s.jobs[int(id)] if int(id)<main.model.s.jobs.size() else {}
-		rows.append({"id":"%s (%s)" % [job_ref(job),job.name] if not job.is_empty() else "Job %d" % (int(id)+1),"started":int(entry.started),"finished":int(entry.finished),"intervals":entry.intervals})
+		rows.append({"id":"%s (%s)" % [job_ref(job),L.job(job.name)] if not job.is_empty() else "Job %d" % (int(id)+1),"started":int(entry.started),"finished":int(entry.finished),"intervals":entry.intervals})
 	if main.production_surface.has_definition(): rows.append_array(Flow.batches_from_tasks(main.production_surface.definition().get("tasks",[])))
 	return rows
 

@@ -1,12 +1,12 @@
 extends RefCounted
 
-const PRODUCTION_STATES=["Waiting","Assigned","Automated transfer","Blocked output"]
+const OrderStatus=preload("res://game/sim/order_status.gd")
 const STATE_KEY="flow_observation"
 
 static func floor_counts(model) -> Dictionary:
 	var counts={"wip":0,"queued":0,"blocked":0,"dispatch":0,"in_transit":0}
 	for order in model.s.jobs:
-		if order.status in PRODUCTION_STATES: counts.wip+=1
+		if OrderStatus.is_wip(order): counts.wip+=1
 		match order.status:
 			"Waiting": counts.queued+=1
 			"Blocked output": counts.blocked+=1

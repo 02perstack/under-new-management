@@ -394,22 +394,22 @@
     "release": "v1",
     "owner": "Production and shipping",
     "acceptance": "Release the old and new item/BOM revisions together, process alternate capabilities, reconcile parts, package tare, staffed loading, split delivery and payment.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "freight_surface_tests.gd",
       "fabrication_tests.gd",
       "production_parts_tests.gd",
       "physical_freight_tests.gd",
       "reference_factory_tests.gd",
-      "reference_catalogue_tests.gd",
-      "freight_surface_tests.gd"
+      "reference_catalogue_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "fabrication_tests, production_parts_tests, physical_freight_tests, reference_factory_tests, reference_catalogue_tests",
-    "next_action": "Build 15B: packed loads wait in outbound staging until a booked carrier and suitable load are ready (ACC-231, freight_surface_tests.gd). Still open: inspected output flowing from the live floor's inspection into the desk (the desk runs alongside shipping.gd) and the shared BOM/revision acceptance of this group.",
+    "next_action": "Implemented 2026-12-03: a scenario floor order may name outbound_order; when it passes inspection on the live floor (Simulation.finish_station_batch -> hand_to_outbound) its units are marked ready on the outbound desk through LoadPlan.mark_ready, it leaves both floor dispatch paths (shipping.gd queue and advance_logistics), and the desk delivery of a shipment carrying it closes it on the floor. freight_surface_tests.floor_handover drives it end to end in main.tscn.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -441,21 +441,22 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Run overnight with staff, equipment and stock custody. Exercise lead actions, accountable owner override, worker stories, fatigue, safety controls and later follow-up.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
-      "calendar_tests.gd",
+      "proof_people_tests.gd",
       "people_surface_tests.gd",
+      "calendar_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
       "supervised_practice_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "The handover lists each person's duty as the floor marker shows it (ACC-287, a break proven); office and packing duties are listed but not proven in one run, and the office walk has no floor marker.",
+    "next_action": "Implemented 2026-12-03: the walk to the purchasing office has its own OFFICE floor marker and forklift drivers on vehicle duty show EQUIPMENT; in one run of Training/two-loads-staffed-loading.json with an office, the lead walks to the office (OFFICE, \"walking to the office for purchasing\") and later the dock handler packs at dispatch (DOCK, \"packing and loading at the dispatch dock\"), the handover wording read from the same marker (proof_people_tests.gd office_and_packing_on_the_floor).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -564,7 +565,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 13C: figure, motion and sector art mechanically proven (ACC-181, ACC-182, ACC-185); style judgement is owner review of work/dev-b13c-review/ contact sheets.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -585,7 +586,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 13C: machine silhouettes differ across stages (ACC-185); equipment progression and crew status need owner review of the contact sheets.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -649,7 +650,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 13C: stage motion and handoff motion proven mechanically (ACC-180, ACC-181); whether they feel quick and satisfying is owner review.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -669,7 +670,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -725,6 +726,7 @@
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "ghost_methods_tests.gd",
       "ghost_variants_tests.gd",
       "workshop_guide_tests.gd",
       "training_tests.gd",
@@ -734,7 +736,8 @@
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
     "next_action": "Build 15B added Ghost evidence (input ledger, provenance, linked timeline, threshold sweeps, authored replays; ACC-234..237, ghost_evidence_tests.gd). Still open: adopting with dated evidence through the evidence page, exercising each supported role and management method and scoring transfer.",
-    "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
+    "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md",
+    "notes": "2026-12-03: ghost_methods_tests.gd proves paired plans, varied disturbances (control, four alone, combined; independent and reproducible), adoption with a dated record and the follow-up at review; workshop_guide_tests.gd proves transfer scoring. Open only for \"exercise each supported role and management method\": no method system exists, so it waits on the owner decision in BACKLOG.md."
   },
   {
     "id": "HC-34",
@@ -793,6 +796,7 @@
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "ghost_methods_tests.gd",
       "ghost_variants_tests.gd",
       "workshop_guide_tests.gd",
       "training_tests.gd",
@@ -802,7 +806,8 @@
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
     "next_action": "Build 15B made Ghost evidence a game-menu clipboard (ACC-234..237, ghost_evidence_tests.gd). Still open: the shared acceptance of this group (paired plans under varied disturbances adopted with dated evidence, each role and method exercised, transfer scored).",
-    "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
+    "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md",
+    "notes": "2026-12-03: ghost_methods_tests.gd proves paired plans, varied disturbances (control, four alone, combined; independent and reproducible), adoption with a dated record and the follow-up at review; workshop_guide_tests.gd proves transfer scoring. Open only for \"exercise each supported role and management method\": no method system exists, so it waits on the owner decision in BACKLOG.md."
   },
   {
     "id": "HC-37",
@@ -1171,7 +1176,7 @@
     "release": "v1",
     "owner": "Receiving and inventory",
     "acceptance": "Watch two inbound trucks compete for a shared bay. A short or damaged delivery changes receiving work and the downstream schedule.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1184,8 +1189,8 @@
       "warehouse_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "receiving_tests, warehouse_tests, physical_freight_tests, reference_factory_tests",
-    "next_action": "BUILT IN SWEEP (not proven): simulation.gd receipt_schedule_impact(kind) walks unreleased orders in due order against usable stock and the incoming deliveries and names, per uncovered order, the delivery that could cover it, its earliest start and whether its due time is at risk; check_in_delivery() runs it after a short or damaged receipt, stores the affected order ids on the receipt (schedule_impact), traces each order and logs the shortfall. A test would load Training/short-delivery.json, check in 6 of 10 with one rejected and assert the affected orders and their new earliest start; the receiving desk could list them (screens lane).",
+    "evidence_leads": "physical_freight_tests, proof_logistics_tests, receiving_tests, reference_factory_tests, warehouse_tests",
+    "next_action": "Done 2026-12-03: a short receipt records and traces the orders it moves; the receiving report links each one; crafted ids are rejected (receiving_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1220,12 +1225,14 @@
     "release": "v1",
     "owner": "Production and shipping",
     "acceptance": "Preview where each load fits. Reject height, width, placement or payload conflicts with a specific reason. If needed details are unknown, mark the result as requiring review.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "packaging_tests.gd",
+      "freight_surface_tests.gd",
       "fabrication_tests.gd",
       "physical_freight_tests.gd",
       "production_parts_tests.gd",
@@ -1234,8 +1241,8 @@
       "reference_factory_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "fabrication_tests, production_parts_tests, physical_freight_tests, reference_factory_tests, reference_catalogue_tests",
-    "next_action": "BUILT IN SWEEP (not proven): load_plan.gd gains optional carrier axle_cm, axle_limits_kg, tare_axle_kg and jurisdiction (axle_profile_issue() validates them in carrier_issue()); preview(carrier, loads) shows each load's deck positions and cm span, front and rear axle loads, and one status: fits, rejected (height, width, length, payload, position or axle, with a specific reason) or requires_review (no axle profile, load without dimensions or mass, overhang); preview_for(), preview_lines(); build() refuses an axle overload when the carrier has a profile. simulation.gd outbound_load_preview(). A test would preview a fitting load, a front-axle overload and a carrier with no axle data (requires review); the freight desk needs to show preview_lines() (screens lane).",
+    "evidence_leads": "fabrication_tests, physical_freight_tests, production_parts_tests, proof_logistics_tests, reference_catalogue_tests, reference_factory_tests, packaging_tests",
+    "next_action": "Implemented 2026-12-03: the outbound desk shows each open shipment's deck plan from load_plan.preview(): every load's deck position and mass, axle loads against their limits, a rejection with its reason, and a review note when the carrier has no axle profile (freight_surface_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1415,12 +1422,13 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Enter `10 ft 6 in` and see `3,200.4 mm`. Toggle units, save, reopen and recover the same boundary. A footprint keeps its orientation and tolerance.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "sweep_proof_tests.gd",
       "measured_planner_tests.gd",
       "measured_terrain_tests.gd",
       "physical_belt_tests.gd",
@@ -1430,8 +1438,8 @@
       "site_editor_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "BUILT IN SWEEP (not proven): new units.gd: one internal representation in tenths of mm and grams; parse_length() accepts m, cm, mm, ft, decimal and fractional inches and mixed forms (10 ft 6 in -> 32004 tenths, format_length() -> \"3,200.4 mm\"); parse_mass() accepts kg, g, t, lb, oz; footprint(), with_display_unit() (display only, geometry untouched), revise() (bumps revision), extent() (rotation), within_tolerance(), valid_footprint(). Not yet wired into the planner, which still stores scale in whole cm. A test would parse the examples, toggle units, save and reopen a footprint and check orientation and tolerance; the planner entry field needs the screens lane.",
+    "evidence_leads": "measured_planner_tests, measured_terrain_tests, physical_belt_tests, planner_terrain_ui_tests, proof_planner_tests, scenario_layout_tests, site_editor_tests, sweep_proof_tests",
+    "next_action": "Implemented 2026-12-03: the site editor takes a typed tile length in any unit (\"10 ft 6 in\" shows 3,200.4 mm) and keeps it exactly as site.tile_tenths beside the whole-cm tile the simulation uses; toggling cm/ft, saving and reopening recover the same value, and a mismatched exact length is rejected by scenario and save validation (measured_planner_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1456,7 +1464,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Open: ramps, yard areas, underlay calibration persistence and plan-vs-isometric comparison are not proven. See handover-b11a.md.",
+    "next_action": "Open: ramps, yard areas, underlay calibration persistence and plan-vs-isometric comparison are not proven. See docs/archive/handover-b11a.md.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1501,7 +1509,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module area_rules.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): defect fixed: planner_area_templates.gd apply() now compares receiving and dispatch as integer cells (dock_cell()), so a template over a dock is refused on JSON-parsed drafts (handover-b11a.md repro). New area_rules.gd reads the planner geometry: kind_at() (storage, handoff, aisle, receiving, dispatch, floor), profile() with purpose, allowed stock (narrowed by template name, e.g. Quarantine buffer holds quarantine only), units per tile, permitted people, equipment and tasks; check() gives the reason a stock kind, role or equipment is not allowed; area_tiles(), capacity(); location() gives building \u203a area \u203a rack \u203a bin from the warehouse racks; occupancy() lists the people and batches in an area with over-capacity. simulation.gd area_check(), area_location(), area_occupancy(). Not built: named area instances in the draft, and enforcing the rules in task assignment. A regression would apply the Dock access lane at (0,3) on the template draft and expect the overlap error; an acceptance test would draw a quarantine area and check stock, people and occupancy.",
+    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module area_rules.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): defect fixed: planner_area_templates.gd apply() now compares receiving and dispatch as integer cells (dock_cell()), so a template over a dock is refused on JSON-parsed drafts (docs/archive/handover-b11a.md repro). New area_rules.gd reads the planner geometry: kind_at() (storage, handoff, aisle, receiving, dispatch, floor), profile() with purpose, allowed stock (narrowed by template name, e.g. Quarantine buffer holds quarantine only), units per tile, permitted people, equipment and tasks; check() gives the reason a stock kind, role or equipment is not allowed; area_tiles(), capacity(); location() gives building \u203a area \u203a rack \u203a bin from the warehouse racks; occupancy() lists the people and batches in an area with over-capacity. simulation.gd area_check(), area_location(), area_occupancy(). Not built: named area instances in the draft, and enforcing the rules in task assignment. A regression would apply the Dock access lane at (0,3) on the template draft and expect the overlap error; an acceptance test would draw a quarantine area and check stock, people and occupancy.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1567,7 +1575,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 13C: machine silhouettes differ across stages (ACC-185); recognition of a guarded CNC, press brake or staffed break room is owner review of the contact sheets.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -1600,22 +1608,23 @@
     "release": "v1",
     "owner": "Production and shipping",
     "acceptance": "Choose containment, correction and prevention. See a stopped output and its effect on promises. Test whether a corrective action holds on subsequent shifts.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "operations_desk_tests.gd",
+      "quality_gates_tests.gd",
       "fabrication_tests.gd",
       "physical_freight_tests.gd",
       "production_parts_tests.gd",
-      "quality_gates_tests.gd",
       "reference_catalogue_tests.gd",
       "reference_factory_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "fabrication_tests, production_parts_tests, physical_freight_tests, reference_factory_tests, reference_catalogue_tests",
-    "next_action": "BUILT IN SWEEP (not proven): the Quality gates page makes inspection, calibration, failure, rework, scrap and release evidence explicit per NCR and verifies prevention on a later shift (operations_desk.gd:show_quality, ncr_lines). Setup approval is still not a separate record. A test would drive the page through fail, contain, dispose, correct, prevent and verify on the next shift and assert each line appears.",
+    "evidence_leads": "fabrication_tests, physical_freight_tests, production_parts_tests, quality_gates_tests, reference_catalogue_tests, reference_factory_tests, operations_desk_tests",
+    "next_action": "Implemented 2026-12-03: setup approval is its own record (quality_gates.approve_setup): approver with quality or business authority, a gauge in calibration, minute and evidence; shown per gate on the quality page and validated in saves (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1714,20 +1723,21 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "Start an attractive sample shop without configuring a full materials database. Open the relevant assumptions when a trade-off needs explanation. Replay a problem with one decision changed.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "keyboard_journey_tests.gd",
+      "operations_desk_tests.gd",
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd",
-      "keyboard_journey_tests.gd"
+      "guided_shift_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Build 16B: Sandbox practice starts from a working sample shop without a materials database, by keyboard (ACC-268). Next: open the relevant assumptions for a trade-off and replay a problem with one decision changed from the sandbox. Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Implemented 2026-12-03: the Sandbox shift report links Assumptions behind this trade-off (the shared model assumptions, also written into comparison exports, plus the dispatch rule, WIP limit, cash, crew, machines, orders and lead time the run started from) and Replay from the opening with one decision changed: the other dispatch rule or one WIP slot more or fewer, replayed from the same opening for the same minutes with and without the change (game/sim/sandbox_replay.gd; operations_desk_tests.gd sandbox_trade_off). Player mid-shift changes are not replayed, and the page says so.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1956,7 +1966,7 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "The Live view shows the chosen order, due time and current risk. Selecting it opens the matching order. Authored cases can designate their own commitment.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1965,11 +1975,12 @@
       "ui_tests.gd",
       "shell_navigation_tests.gd",
       "guided_shift_tests.gd",
-      "investigation_path_tests.gd"
+      "investigation_path_tests.gd",
+      "sweep_proof_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "BUILT IN SWEEP (not proven): authored scenarios designate their own commitment with \"commitment\": {\"order\": n, \"reason\": text}. scenario_io.gd apply_commitment(); save_validation.gd valid_commitment(); simulation.gd authored_commitment(), authored_commitment_reason(); investigation.gd pinned_promise() prefers the authored commitment while it is open. A test would load a scenario that names a later-due order, check the Live pinned promise opens that order (not the earliest due), reject a bad order number, and round-trip the save.",
+    "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests, investigation_path_tests, sweep_proof_tests",
+    "next_action": "Done 2026-12-03: authored commitment pins its order, refuses bad orders and reasons, survives save, and stops pinning once delivered (sweep_proof_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2182,7 +2193,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 13C: figure cache and baked drawing keep one art style (ACC-185); the opening and busy-minute captures still need owner review.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -2203,7 +2214,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 13C: sector signature props differ and sit on the apron (ACC-182, ACC-183); identifying sectors from unlabelled captures is owner review.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -2213,19 +2224,20 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Place each tier side by side. Players can see the changed tooling, capacity or automation and confirm the actual benefit in the inspector.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "floor_look_tests.gd",
       "proof_art_capture_tests.gd",
       "shell_navigation_tests.gd",
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Open: identical sprites for some same-stage machines (handover item 1); visual tier judgement is human.",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
+    "next_action": "Implemented 2026-12-03 (B9): the three machine pairs that shared one sprite (MIG/TIG weld booth, powder-coat/wet-paint booth, assembly bench/torque-tool station) now have their own models in harness/art_source; floor_look_tests.gd asserts no two catalogue machines share a sprite in Art/Machines or Art/Machines/hd. The visual-tier judgement is a person check in V1_RELEASE_CHECKLIST.md.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2245,7 +2257,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Open: crew figures differ, legibility at play zoom is human evidence.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -2255,7 +2267,7 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "The material and worker move together at each handoff. Fast-forward and reduced motion retain a readable before and after state.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2266,8 +2278,8 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Build 13C: cargo moves with the worker, reduced motion keeps before and after (ACC-181); animation of other handoffs (machine to cart) needs a main.gd hook, see the hand-over note. Owner review pending.",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
+    "next_action": "Implemented 2026-12-03: main.gd records every order that changes cell in a frame with nobody carrying it (MotionArt.job_cells/record_handoffs) and the floor painter eases its crate from the old cell to the new one over 0.45 s (MotionArt.handoff_point); reduced motion and pause show the new cell at once; crates on routeless automated links now ride the link line. art_vocabulary_tests.non_worker_handoff proves only uncarried moves animate, the ease, the end point, reduced motion and expiry.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2287,7 +2299,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 13C: eight stage motions run only while Working (ACC-180); owner review pending.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -2297,19 +2309,20 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "At play zoom, distinguish working, starved, blocked, failed and serviced using a shared visual vocabulary with accessible equivalents.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "floor_look_tests.gd",
       "proof_art_capture_tests.gd",
       "shell_navigation_tests.gd",
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Open: only four state shapes exist, not five (handover item 2). BUILT IN SWEEP (not proven): Preserved five-state floor glyph and inspector display. Final acceptance remains required.",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
+    "next_action": "Implemented 2026-12-03 (B10): floor_look_tests.gd draws working, starved, blocked, failed and serviced through floor_painter.draw_station_status on a recording canvas and asserts five different glyphs.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2329,7 +2342,7 @@
       "production_surface_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 13B surfaced in the game and proved by ACC-179 (production_surface_tests.gd:callouts; status_vocabulary.gd:place_callouts; floor_callouts.gd:update, control_rects). Headless run; verify the visible journey on the final candidate.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -2339,19 +2352,19 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Each screen signals its purpose through composition, illustration and information hierarchy. Buttons, icons, type and focus remain familiar across screens.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
-      "art_vocabulary_tests.gd",
       "shell_navigation_tests.gd",
+      "art_vocabulary_tests.gd",
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Build 13C: four distinct illustrations drawn from one token set exist (ACC-184); placing them on the screens needs main.gd/shell.gd hooks, see the hand-over note. Owner review pending. BUILT IN SWEEP (not proven): Connected existing title, campaign, Sandbox and Review illustrations to their screens. Final acceptance remains required.",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
+    "next_action": "Implemented 2026-12-03: the title, campaign, Sandbox setup and shift Review screens each show their own illustration from the shared token set, visible and decorative (no input, no focus); shell_navigation_tests.gd opens all four at 800x500 with extra-large text. The owner art review is a person check in V1_RELEASE_CHECKLIST.md.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2360,18 +2373,19 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Change a finish or theme and save it. Costs, machine function, contrast and status cues stay consistent.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "floor_look_tests.gd",
       "shell_navigation_tests.gd",
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json. BUILT IN SWEEP (not proven): Three free factory floor finishes, selected in display settings during play, retained in factory save state; rendering only, with strict save validation. Final visual contrast and acceptance proof required.",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
+    "next_action": "Implemented 2026-12-03: the factory finish is set through simulation.set_factory_finish (free, three finishes, unknown refused), survives a save round trip, a missing finish is rejected, three hours under the stone finish match the warm finish exactly, and status rings, labels and marker outlines keep 4.5:1 contrast on every floor palette (floor_geometry.FINISH_PALETTES).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2438,7 +2452,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Open: only whole-factory blueprints on an empty floor are atomic; sub-layout duplication with rotating links is not implemented. See handover-b11a.md.",
+    "next_action": "Open: only whole-factory blueprints on an empty floor are atomic; sub-layout duplication with rotating links is not implemented. See docs/archive/handover-b11a.md.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2492,21 +2506,21 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Draw and edit a path, see direction and compatible service points, and confirm what happens when a path fails or a batch falls back to manual handling.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "site_editor_tests.gd",
       "measured_planner_tests.gd",
       "physical_belt_tests.gd",
       "proof_logistics_tests.gd",
-      "scenario_layout_tests.gd",
-      "site_editor_tests.gd"
+      "scenario_layout_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Open: endpoint validation and fallback proven; the drawn path direction and service-point display is not exercised.",
+    "next_action": "Implemented 2026-12-03: while drawing a belt in the machine and handoff editor, each route tile shows an arrow to the next tile and the end shows a block; free edge neighbours of the end show + and a service point that can end the belt next shows S+, with tooltips naming the machine it serves (site_editor_tests.gd route_direction).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2581,12 +2595,13 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Find invalid endpoints, unreachable work, clearance issues or missing qualifications. Select each warning to highlight its location and correct it before the run.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "scenario_preflight_tests.gd",
       "measured_planner_tests.gd",
       "physical_belt_tests.gd",
       "proof_logistics_tests.gd",
@@ -2595,7 +2610,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Open: preflight findings and correction proven at data level; selecting a warning to highlight its tile is not exercised here.",
+    "next_action": "Implemented 2026-12-03: choosing Review on a preflight finding outlines its tile, gives it focus and centres it in the site grid view (as far as the grid edges allow) after layout settles, then opens the matching editor (scenario_preflight_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2698,7 +2713,7 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Before choosing, see qualification timing, wage or course cost, lost production time and shift coverage. Review the observed impact afterward.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2708,11 +2723,12 @@
       "people_tests.gd",
       "proof_people_tests.gd",
       "scenario_roster_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "supervised_practice_tests.gd",
+      "sweep_proof_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): new development_choice.gd compare() returns, for one worker and their first missing process, three options (paid course, supervised practice, defer) with qualification timing, course fee, wage cost, lost production minutes (learner plus mentor and assessor), process cover before/during/after, whether it fits the remaining shift and what blocks it; lines() renders them without colour. simulation.gd compare_development(index). A test would compare before choosing, then take each branch and check the observed impact matches the preview; the people desk needs to show it (screens lane). Open: no pre-choice comparison of training/practice/deferral exists (only cost labels); observed branches are tested. BUILT IN SWEEP (not proven): Training comparison separates immediate training charges from whole-trial cash movement. Final acceptance remains required. BUILT IN SWEEP (not proven): training/practice/deferral comparison authored in learning-cases.json and the Field guide page Choose cover; not yet shown in the crew panel before the choice (main.gd lane). Integrated screen wiring added; prior lane notes describe the pre-integration state. Full acceptance remains open.",
+    "evidence_leads": "calendar_tests, people_tests, proof_people_tests, scenario_roster_editor_tests, supervised_practice_tests, sweep_proof_tests",
+    "next_action": "Done 2026-12-03: pre-choice comparison (hud_panels open_training_comparison) lists course, practice and defer; the course outcome matches the preview (sweep_proof_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2815,21 +2831,22 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Coach, delegate or intervene directly in comparable conditions. Each route has a plausible benefit and cost documented in the debrief.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
-      "calendar_tests.gd",
       "leadership_cases_tests.gd",
+      "operations_desk_tests.gd",
+      "calendar_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
       "supervised_practice_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "Build 17C leadership cases proven headless (ACC-290, leadership_cases_tests.gd); status stays open until 17B surfaces the debrief and the player journey is checked.",
+    "next_action": "Implemented 2026-12-03: the route runner moved from the test into game/sim/leadership_cases.gd. After The Rush Order the shift results link to a LEADERSHIP page that runs coach, delegate and intervene from the same start and shows each route with its measured on-time count and cash, benefit, cost, risk and debrief (operations_desk_tests.gd leadership_page). The player journey through it is a person check in V1_RELEASE_CHECKLIST.md.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3122,21 +3139,21 @@
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "Filter key events and jump from a delivery, outage, handoff or shortage to the matching order, resource and floor location.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "ghost_evidence_tests.gd",
       "ghost_variants_tests.gd",
       "workshop_guide_tests.gd",
       "training_tests.gd",
-      "industry_tests.gd",
-      "ghost_evidence_tests.gd"
+      "industry_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
-    "next_action": "Build 15B: the linked timeline filters deliveries, hand-offs and shortages and jumps to order, resource and floor from hand-off and machine rows (ACC-235). Still open: an outage row and a shortage row that jump to their matching order and resource (supplier delays carry no order or resource yet), so the requirement stays open.",
+    "next_action": "Implemented 2026-12-03: a supplier-delay shortage row links the earliest-due order that uses the material, the supplier and the receiving dock; a machine outage row links the machine and the order blocked, worked or waiting there, else the earliest-due open order that still needs it. Both rows jump to their order, resource and floor cell (ghost_evidence_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3268,7 +3285,7 @@
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "Apply selected changes with disclosed cost and downtime. Store the comparison and schedule a later review against the baseline.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -3278,11 +3295,12 @@
       "industry_tests.gd",
       "proof_ghost_tests.gd",
       "training_tests.gd",
-      "workshop_guide_tests.gd"
+      "workshop_guide_tests.gd",
+      "sweep_proof_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
-    "next_action": "BUILT IN SWEEP (not proven): new plan_adoption.gd disclose(live, plan) returns cost (cash the plan spent before its opening), machine downtime (16m per installed, relocated or upgraded station, 12m per fixture), training minutes, affected stations and change lines; confirmation_text(); record() extends plan_adoption with baseline and disclosed figures; review() compares observed results with expectation and baseline; save_validation.gd checks the new fields via valid_extension(). simulation.gd plan_adoption_disclosure(plan_state). ghost_plan_compare.gd confirm_adoption() still needs to show confirmation_text() and store record() (screens lane). A test would adopt a plan with a relocation and purchase and check the disclosed cost and downtime and the later review. Open: adoption keeps baseline and schedules review; confirmation does not disclose cost or downtime (handover item 4). BUILT IN SWEEP (not proven): Preserved adoption cost and downtime disclosure. Final acceptance remains required. Integrated screen wiring added; prior lane notes describe the pre-integration state. Full acceptance remains open.",
+    "evidence_leads": "ghost_variants_tests, industry_tests, proof_ghost_tests, training_tests, workshop_guide_tests, sweep_proof_tests",
+    "next_action": "Done 2026-12-03: ghost_plan_compare shows the disclosed cost, downtime and training before adoption and stores them on the record (sweep_proof_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3358,22 +3376,22 @@
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "A plausible local upgrade improves its station metric. Players can use Ghost to discover where the real limit is and compare the system outcomes.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
       "case_pairs_tests.gd",
+      "workshop_guide_tests.gd",
       "ghost_variants_tests.gd",
       "industry_tests.gd",
       "proof_ghost_tests.gd",
-      "training_tests.gd",
-      "workshop_guide_tests.gd"
+      "training_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
-    "next_action": "Build 19 measures baseline, Cutting/Assembly upgrades and a separately costed constraint-relief plan at equal horizon. In-game debrief shows measurements; independent learner transfer remains unproven.",
+    "next_action": "Implemented 2026-12-03 (ledger refresh): the in-game Compare equipment upgrades dialog shows baseline, Cutting and Assembly upgrades and constraint relief from the same opening, with average WIP from OrderStatus.WIP (workshop_guide_tests.gd, case_pairs_tests.gd). Independent learner transfer is a person check in V1_RELEASE_CHECKLIST.md.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3428,12 +3446,14 @@
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "Assign an owner and follow-up measure. Verify that an early review cannot close it and later evidence determines whether it holds or needs reopening.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "sweep_proof_tests.gd",
+      "operations_desk_tests.gd",
       "ghost_variants_tests.gd",
       "workshop_guide_tests.gd",
       "training_tests.gd",
@@ -3441,8 +3461,8 @@
       "case_pairs_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
-    "next_action": "BUILT IN SWEEP (not proven): lot corrective actions take an accountable owner and follow-up measure and can be reopened by later evidence. lot_corrective_action.gd start(owner, measure), assign(), reopen(), summary(), reopened_after_review(); valid() checks owner/measure/reopened history; simulation.gd assign_lot_corrective_action(), reopen_lot_corrective_action(), lot_corrective_action_summary(). A test would assign an owner and measure, show an early review is refused, verify in a later shift, reopen on later evidence, re-verify, and round-trip the save; the report dialog still needs controls for owner, measure and reopen (screens lane).",
+    "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests, case_pairs_tests, sweep_proof_tests",
+    "next_action": "Implemented 2026-12-03: the lot report names the corrective action's owner and measure and offers Change owner and measure, Review and Reopen through simulation.assign_lot_corrective_action / reopen_lot_corrective_action; review waits for the next shift and later evidence reopens a verified action (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3554,7 +3574,7 @@
       "keyboard_journey_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 16B: full acceptance proven in the real game scene (ACC-268, keyboard_journey_tests.gd). Check the visible journey on the final candidate.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -3564,18 +3584,19 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Focus is visible, order follows the screen, dialogs keep navigation within their controls, and closing returns focus to the invoking action.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "keyboard_journey_tests.gd",
       "shell_navigation_tests.gd",
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Focus return after reports, drawers and responses is tested (ACC-121, ACC-123); dialogs keeping navigation within their controls is not yet proven.",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
+    "next_action": "Implemented 2026-12-03: dialogs are their own windows, so focus cannot leave them; keyboard_journey_tests.gd pushes 40 Tab and 40 Shift+Tab presses into the Sandbox setup dialog and every focus owner is one of its controls. Focus return after reports, drawers and responses stays covered by ACC-121 and ACC-123. The report panel is a panel, not a dialog, and is not trapped.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3584,18 +3605,19 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "At supported extremes, important text and controls remain legible, reachable and unclipped across title, Live, Build, Sandbox and Review.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "accessibility_combined_tests.gd",
       "shell_navigation_tests.gd",
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
+    "next_action": "Implemented 2026-12-03: accessibility_combined_tests.gd runs the keyboard-only core loop (title, Sandbox, floor cursor, build, run, review, save, resume) with 24-point menu text, large floor text and reduced motion in the smallest supported window (960 x 600), then checks title, Live floor, Build and the shift report there and at the largest window (1920 x 1200): every visible button and single-line label is inside the window (scroll areas must fit and follow focus) and wide enough for its text. Fixes found by it: main.gd fit_button_text shrinks an overflowing HUD caption (never below 12 points) until it fits; the keyboard journey reaches Review through the compact Manage menu.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3615,7 +3637,7 @@
       "production_surface_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 13B surfaced in the game and proved by ACC-178 (production_surface_tests.gd:status_vocabulary; status_vocabulary.gd:machine_line; hud_panels.gd:show_machine_overview, refresh_station_details). Headless run; verify the visible journey on the final candidate.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -3625,19 +3647,19 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Every important movement or animated alert has a stable equivalent for batch position, work state and urgency.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "production_surface_tests.gd",
       "shell_navigation_tests.gd",
-      "ui_tests.gd",
-      "production_surface_tests.gd"
+      "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "BUILT IN SWEEP (not proven): status_vocabulary.gd vehicle_motion_rows() gives the motion-free list for handling units (tile, task such as carrying 40 kg to a door, urgency such as truck waiting or no route), fleet trucks (scheduled, in the yard or at a door, pallets handled, arrival) and the inbound and outbound yard trucks, kept apart from motion_rows() so batch rows keep their order ids; Spanish strings in localization_es.gd (# Sweep model). hud_panels.gd still needs to append these rows to the reduced-motion list (screens lane). A test would load Training/mature-workshop.json, run a few minutes with reduced motion and check every moving unit and truck has a stable row that matches the floor.",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
+    "next_action": "Implemented 2026-12-03: status_vocabulary.vehicle_rows() gives every handling unit (tile, task, driver) and every truck in the yard or at a door a still row on the machine board; checked on Training/mature-workshop.json under reduced motion (production_surface_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3657,7 +3679,7 @@
       "keyboard_journey_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 16B: full acceptance proven in the real game scene (ACC-269, keyboard_journey_tests.gd). Check the visible journey on the final candidate.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -3679,7 +3701,7 @@
       "caption_soundscape_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 16B: full acceptance proven in the real game scene (ACC-238 meaning and timing of each caption, ACC-260 simultaneous captions stacked urgent first at their cue's moment and full captions fitted in English and Spanish at compact and large text, caption_soundscape_tests.gd). Limitation: identifying events by ear and muted comprehension by real players are visible-journey evidence for the final candidate.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -3701,7 +3723,7 @@
       "caption_soundscape_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Build 15B: full acceptance proven in the real game scene (ACC-239, caption_soundscape_tests.gd). Limitation: proven headless and muted; hearing the cues and layers on real speakers is a visible-journey check for the final candidate. Check the visible journey on the final candidate.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -3721,7 +3743,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -3741,7 +3763,7 @@
       "ui_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "r47\u00c3\u00a2\u00e2\u201a\u00ac\u00e2\u20ac\u0153r49 graphical runs; shell_navigation_tests, ui_tests",
+    "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
     "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
@@ -3905,7 +3927,7 @@
     "description": "Measure maximum-site FPS and control responsiveness.",
     "release": "v1",
     "owner": "Candidate acceptance",
-    "acceptance": "Record frame rate, frame time and responsiveness for representative 24\u00c3\u0192\u00e2\u20ac\u201d24 play, editing and comparisons on Windows and Web. Compare against recorded hardware and a fixed workload.",
+    "acceptance": "Record frame rate, frame time and responsiveness for representative 24\u00d724 play, editing and comparisons on Windows and Web. Compare against recorded hardware and a fixed workload.",
     "status": "open",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
@@ -4278,7 +4300,7 @@
     "release": "v1",
     "owner": "Production and shipping",
     "acceptance": "Follow a failed test to affected stock and orders. Authorised disposition preserves genealogy and records the cost and capacity used.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -4289,11 +4311,12 @@
       "production_parts_tests.gd",
       "quality_gates_tests.gd",
       "reference_catalogue_tests.gd",
-      "reference_factory_tests.gd"
+      "reference_factory_tests.gd",
+      "operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "fabrication_tests, production_parts_tests, physical_freight_tests, reference_factory_tests, reference_catalogue_tests",
-    "next_action": "BUILT IN SWEEP (not proven): Quality gates page sets up a gate if none, lists gates and gauge calibration with Calibrate, orders sampled at a gate with pass / fail, and each NCR with genealogy, promise effect, containment (order or lots), rework / scrap / use-as-is dispositions, correction, prevention, lot release and verification (operations_desk.gd:show_quality, ncr_lines). A test would record a failure from the page, contain the lots, dispose each linked order and assert the NCR lines and released lots.",
+    "evidence_leads": "fabrication_tests, physical_freight_tests, production_parts_tests, quality_gates_tests, reference_catalogue_tests, reference_factory_tests, operations_desk_tests",
+    "next_action": "Done 2026-12-03: Quality gates page driven by its links: failure, NCR, containment, dispositions, correction and prevention (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4302,7 +4325,7 @@
     "release": "v1",
     "owner": "Production and shipping",
     "acceptance": "Compare planned service with waiting for a breakdown using the same orders. A stopped asset remains unavailable until the scenario's restart checks pass.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -4314,11 +4337,12 @@
       "production_parts_tests.gd",
       "reference_catalogue_tests.gd",
       "reference_factory_tests.gd",
-      "room_abilities_tests.gd"
+      "room_abilities_tests.gd",
+      "operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "fabrication_tests, production_parts_tests, physical_freight_tests, reference_factory_tests, reference_catalogue_tests",
-    "next_action": "BUILT IN SWEEP (not proven): Maintenance work orders page turns work orders on, shows policy, technicians, spares and spend, plans service at the selected machine, lists orders with downtime and what each waits for, records each restart check and restarts, switches policy and compares planned against breakdown on the same orders (operations_desk.gd:show_maintenance, policy_comparison). A test would plan service from the page, tick to restart, press each check and Restart, and assert the hold clears and the comparison lines.",
+    "evidence_leads": "fabrication_tests, maintenance_tests, physical_freight_tests, production_parts_tests, reference_catalogue_tests, reference_factory_tests, room_abilities_tests, operations_desk_tests",
+    "next_action": "Done 2026-12-03: Maintenance page: comparison, planned service to restart, checks enforced, restart (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4477,12 +4501,13 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "A congested crossing is visible before an incident. Separate paths or change traffic timing and compare exposure, travel and service under identical demand.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "operations_desk_tests.gd",
       "calendar_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
@@ -4490,8 +4515,8 @@
       "supervised_practice_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): Vehicle and pedestrian traffic page runs Traffic.vehicle_exposure on a copy for the next 60 minutes and lists exposure minutes, crossing tiles and named congested or blind crossings (operations_desk.gd:show_traffic, traffic_lines). A layout-against-layout comparison is not on the page. A test would open the page on a site with a fleet, press Run and assert the crossing warnings shown match crossing_warnings.",
+    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, site_operations_editor_tests, supervised_practice_tests, operations_desk_tests",
+    "next_action": "Implemented 2026-12-03: on Training/mature-workshop.json the traffic page lists exactly the planner crossing_warnings() for the next hour, and Compare this layout with the Ghost layout studies both layouts from the same start side by side with the change in exposure, crossings, warnings and on-time orders (operations_desk_tests.gd fleet_traffic).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4500,7 +4525,7 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "A misplaced pallet or moved machine produces a named preflight warning and can trigger a stop. Relocating it clears the relevant condition.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -4510,11 +4535,12 @@
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
       "site_operations_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "supervised_practice_tests.gd",
+      "operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): Hazards and egress page lists named preflight warnings with STOP markers, marks an emergency route along the receiving row, leaves a pallet at a machine's service side and moves floor items to a clear tile (operations_desk.gd:show_hazards, egress_row, free_tile). A test would place the pallet from the page, assert the access warning and the machine hold, press Move and assert the hold clears.",
+    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, site_operations_editor_tests, supervised_practice_tests, operations_desk_tests",
+    "next_action": "Done 2026-12-03: Hazards page: pallet at a service side is a STOP warning and hold; moving it clears the hold; emergency route marked (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4523,7 +4549,7 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "A player identifies what is exposed and can choose a design or workflow control. Measure the simulated change without labelling the result as an engineering or compliance assessment.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -4533,11 +4559,12 @@
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
       "site_operations_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "supervised_practice_tests.gd",
+      "operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): Hazards and egress page records a hazard area at the selected machine, lists exposure by person and controls, offers each design or workflow control with cost, install stop and added minutes, applies it and compares it on the same orders over 60 minutes with the disclaimer (operations_desk.gd:show_hazards, control_comparison). A test would record an area, press Compare and Apply, and assert the comparison lines and reduced residual exposure on the page.",
+    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, site_operations_editor_tests, supervised_practice_tests, operations_desk_tests",
+    "next_action": "Done 2026-12-03: Hazards page: area recorded, controls compared with the disclaimer and applied (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4546,7 +4573,7 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "A worker raises a concern. Affected activity pauses while safe work continues. Reports remain visible and carry no reporting penalty.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -4556,11 +4583,12 @@
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
       "site_operations_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "supervised_practice_tests.gd",
+      "operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): Safety and quality desk (Game menu id 16, also linked from the Safety clipboard) > Safety reports raises a concern or near miss at the selected machine with stop-work on or off, lists every report open or closed with status and escalation (operations_desk.gd:show_reports, report_links; main.gd:handle_game_menu 16; report_dialogs.gd:show_safety_incidents link). A test would open the desk, press Raise report, assert only that machine holds while others run, the report stays listed after closure and escalation lines appear after 10 minutes with nobody acting.",
+    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, site_operations_editor_tests, supervised_practice_tests, operations_desk_tests",
+    "next_action": "Done 2026-12-03: Safety reports: one machine stops, escalation climbs, reports stay listed (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4569,12 +4597,13 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Author an incident with an explicit trigger or time, affected area, qualified cover and recovery conditions. Replay it in Ghost with the same starting event.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "sweep_proof_tests.gd",
       "calendar_tests.gd",
       "people_tests.gd",
       "proof_people_tests.gd",
@@ -4583,7 +4612,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): owner to confirm utility-loss scope; recorded in KNOWN_LIMITATIONS.md and V1_RELEASE_CHECKLIST.md.",
+    "next_action": "Implemented 2026-12-03: an authored incident has a minute, a stopped machine and an optional injured or absent worker (absent, absent_minutes); sign-off needs a qualified, present worker after the control time, and recovery is recorded at the first minute the machine processes again. Ghost replays the same incident from the same start to the same recovery, and a later sign-off recovers later (sweep_proof_tests.gd scripted_incident). Utility loss stays excluded pending an owner decision.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4592,7 +4621,7 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Assign an owner and an evidence check. A stopped zone stays stopped until its conditions are met. The next shift can verify that the correction held.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -4602,11 +4631,12 @@
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
       "site_operations_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "supervised_practice_tests.gd",
+      "operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): Safety reports page walks investigate (owner and evidence check), corrective action, evidence by the owner, authorise restart and next-shift verify held / did not hold, showing restart blockers and failed earlier corrections (operations_desk.gd:show_reports, report_links). A test would press each link in order, assert the hold lifts only after evidence and restart, verify is refused before the next shift and a failed verify stops the machine again.",
+    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, site_operations_editor_tests, supervised_practice_tests, operations_desk_tests",
+    "next_action": "Done 2026-12-03: Safety reports: restart refused until owner, action and evidence; verify waits for the next shift; a failed check stops the machine again (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4733,12 +4763,14 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "Compare a cheap unreliable supplier with a dependable alternative under the same demand. Use observed lead time, quality, cash and service.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "sweep_proof_tests.gd",
+      "operations_desk_tests.gd",
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
@@ -4746,7 +4778,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "BUILT IN SWEEP (not proven): new supplier_performance.gd: every purchase is logged in s.supply.purchases (place() from simulation.buy_material; record() on docking, plain receipt and check_in_delivery) with promised and actual arrival, ordered, received, held and rejected units and cost; optional scenario supplier_profiles (configure() via scenario_io.gd) make a supplier late or short reproducibly by a seeded roll; observed() gives per supplier mean and worst lead, late orders, fill, lot sample failures and cost per good unit; compare(first, second, demand) uses observed figures (else quoted terms) for cost per shift, cost per good unit and the safety stock the lead spread needs; lines(); valid_supply() is called from save_validation.gd. simulation.gd supplier_performance(), compare_suppliers(). A test would configure an unreliable Economy profile, buy from Economy and Standard under the same demand for a shift and assert Economy quotes less but costs more per good unit, then round-trip the save; a purchasing screen is the screens lane.",
+    "next_action": "Implemented 2026-12-03: supplier_performance.observed() and compare() rebuilt; an unreliable Economy profile quotes less but costs more per good unit and needs more safety stock under the same demand (sweep_proof_tests.gd). Compare suppliers on the inventory panel opens the purchasing page (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4870,7 +4902,7 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Compare manual fallback, shifting work or controlled shutdown. Recover with the same quantities, authorisations and customer commitments intact.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -4880,11 +4912,12 @@
       "maintenance_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "supervised_practice_tests.gd",
+      "operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): Business continuity page schedules a systems, utilities, transport or supplier disruption with manual fallback, shifting work or controlled shutdown, compares the three responses on the same orders, lists events with cost and records recovery with the quantities / authorisations / commitments integrity check (operations_desk.gd:show_continuity, disruption_plan, response_comparison). A test would schedule each kind from the page, tick past its end, press Record recovery and assert the integrity line.",
+    "evidence_leads": "calendar_tests, maintenance_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests, operations_desk_tests",
+    "next_action": "Done 2026-12-03: Continuity page: three responses compared, disruption scheduled, recovery recorded with the integrity check (operations_desk_tests.gd).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5024,8 +5057,8 @@
     "description": "Make Restart work in each offered mode. Confirm destructive switches. Return to the title when setup opened there is cancelled. Require an actual Ghost comparison in the tutorial.",
     "release": "v1",
     "owner": "Live and review",
-    "acceptance": "Cover title \u00c3\u00a2\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 setup \u00c3\u00a2\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 cancel, pause \u00c3\u00a2\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 restart, scenario replacement, and tutorial completion. An order or queue report cannot complete the Ghost step.",
-    "status": "open",
+    "acceptance": "Cover title \u2192 setup \u2192 cancel, pause \u2192 restart, scenario replacement, and tutorial completion. An order or queue report cannot complete the Ghost step.",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -5038,7 +5071,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Open: restart, confirm and tutorial gate proven; cancel from setup returns to the New game page, not the title (handover-b11b.md item 7). BUILT IN SWEEP (not proven): Return to title when setup from the menu is cancelled; in-session cancellation retains its opener. Final acceptance remains required.",
+    "next_action": "Implemented 2026-12-03 (ledger refresh): restart, confirm and the tutorial gate are proven, and cancelling Sandbox setup opened from the title returns to the title with the live shift unchanged (shell_navigation_tests.gd); in-session cancellation returns focus to its opener. The person acceptance pass is listed in V1_RELEASE_CHECKLIST.md.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5178,11 +5211,12 @@
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
     "next_action": "17B surfaces delegation, mentoring sign-off and staffing (ACC-280 to ACC-283); Your First Shift Away with transfer to a second case and expert review remain (training content is 17C's).",
-    "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
+    "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md",
+    "notes": "2026-12-03: workshop_guide_tests.gd runs Your First Shift Away from prediction through outage, recovery, debrief and scoring, then the transfer case with its own score and export. The subject-expert review is a person check in V1_RELEASE_CHECKLIST.md; the described features (mentoring, genealogy, sampling and others) are not all verified here."
   },
   {
     "id": "AUD-12",
-    "description": "Profile the 24\u00c3\u0192\u00e2\u20ac\u201d24 floor, fast-forward and Ghost batches. Cache static rendering where measured. Verify exact ZIP, checksum, release manifest, migrations, restart and recovery. Cover clean Windows, high DPI, small displays, keyboard input, Unicode paths and ordinary save folders.",
+    "description": "Profile the 24\u00d724 floor, fast-forward and Ghost batches. Cache static rendering where measured. Verify exact ZIP, checksum, release manifest, migrations, restart and recovery. Cover clean Windows, high DPI, small displays, keyboard input, Unicode paths and ordinary save folders.",
     "release": "v1",
     "owner": "Candidate acceptance",
     "acceptance": "Retain measured timings, version and checksum, input test results, a clean-machine run and fresh-player/facilitator notes. Validate workplace predictions separately with observed data.",
@@ -6150,7 +6184,7 @@
     "description": "Build catalogue and site placement prices use the locale money format",
     "release": "v1",
     "owner": "Art, accessibility, sound",
-    "acceptance": "In English the Build catalogue budget, price chips, detail price and Place action read $12,000 style; in Spanish they read 12.000 $ style with no leading $ and no comma grouping, and the Place action reads \"Colocar \u00c3\u201a\u00c2\u00b7 <amount> $\".",
+    "acceptance": "In English the Build catalogue budget, price chips, detail price and Place action read $12,000 style; in Spanish they read 12.000 $ style with no leading $ and no comma grouping, and the Place action reads \"Colocar \u00b7 <amount> $\".",
     "status": "implemented",
     "sources": [
       "build_catalogue_ui.gd",
@@ -6378,7 +6412,7 @@
     "description": "Weekday and date formatting go through localization.gd",
     "release": "v1",
     "owner": "Art, accessibility, sound",
-    "acceptance": "L.weekday, L.weekday_short, L.date_label and L.clock_time format the shift calendar for English and Spanish (lunes, d\u00c3\u0192\u00c2\u00ada 3; Lun, Mi\u00c3\u0192\u00c2\u00a9, S\u00c3\u0192\u00c2\u00a1b; 24-hour time). The floor clock caption and tooltip, the top metrics and the shift report show them.",
+    "acceptance": "L.weekday, L.weekday_short, L.date_label and L.clock_time format the shift calendar for English and Spanish (lunes, d\u00eda 3; Lun, Mi\u00e9, S\u00e1b; 24-hour time). The floor clock caption and tooltip, the top metrics and the shift report show them.",
     "status": "implemented",
     "sources": [
       "localization.gd",
@@ -7970,7 +8004,7 @@
     "description": "Packed size checks on the item card",
     "release": "v1",
     "owner": "Production and shipping",
-    "acceptance": "At the same 45 kg the bracket fits a carton while the frame needs the long skid; the controls crate fits the delivery van's interior but not its 120\u00c3\u0192\u00e2\u20ac\u201d150 cm doorway; the skid passes the door.",
+    "acceptance": "At the same 45 kg the bracket fits a carton while the frame needs the long skid; the controls crate fits the delivery van's interior but not its 120\u00d7150 cm doorway; the skid passes the door.",
     "status": "implemented",
     "sources": [
       "production_surface.gd",
@@ -8036,7 +8070,7 @@
     "description": "Floor callouts that never cover controls or neighbours",
     "release": "v1",
     "owner": "Art, accessibility, sound",
-    "acceptance": "On a 24\u00c3\u0192\u00e2\u20ac\u201d24 site with 32 machines at zooms 0.7, 1.0, 1.25 and 1.5, every placed callout for the selected machine and urgent alerts stays inside the view and off every visible HUD control, every neighbouring machine and every other callout; when no spot is free the selected machine stays legible in the inspector and extra alerts are counted in an overflow chip; callouts step aside in build mode.",
+    "acceptance": "On a 24\u00d724 site with 32 machines at zooms 0.7, 1.0, 1.25 and 1.5, every placed callout for the selected machine and urgent alerts stays inside the view and off every visible HUD control, every neighbouring machine and every other callout; when no spot is free the selected machine stays legible in the inspector and extra alerts are counted in an overflow chip; callouts step aside in build mode.",
     "status": "implemented",
     "sources": [
       "production_surface.gd",
@@ -8493,7 +8527,7 @@
     "description": "Shared dock appointments, receivers and rescheduling in the game",
     "release": "v1",
     "owner": "Receiving and inventory",
-    "acceptance": "The DOCK APPOINTMENTS clipboard plans open purchase lines on one shared door; two trucks arriving together wait for the busy receiver; an unqualified worker cannot receive; sending a second qualified receiver and moving a truck 30 minutes later each change dock dwell and usable-stock minutes, reported before \u00c3\u00a2\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 after.",
+    "acceptance": "The DOCK APPOINTMENTS clipboard plans open purchase lines on one shared door; two trucks arriving together wait for the busy receiver; an unqualified worker cannot receive; sending a second qualified receiver and moving a truck 30 minutes later each change dock dwell and usable-stock minutes, reported before \u2192 after.",
     "status": "implemented",
     "sources": [
       "inventory_surface.gd",
@@ -8642,7 +8676,7 @@
     "description": "Separate release, dispatch and assignment rules and the capacity plan in the game",
     "release": "v1",
     "owner": "Production and shipping",
-    "acceptance": "On the live order book the SCHEDULING RULES clipboard shows which work is released, which queued order goes next and who takes it; changing release (all \u00c3\u00a2\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 WIP cap \u00c3\u00a2\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 material ready), dispatch (FIFO \u00c3\u00a2\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 due date) and assignment (first qualified \u00c3\u00a2\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 least loaded \u00c3\u00a2\u00e2\u20ac\u00a0\u00e2\u20ac\u2122 most skilled) through its links changes only that decision and is saved as game state; the capacity plan names shift, resource and material (BAR@1 delivery) constraints.",
+    "acceptance": "On the live order book the SCHEDULING RULES clipboard shows which work is released, which queued order goes next and who takes it; changing release (all \u2192 WIP cap \u2192 material ready), dispatch (FIFO \u2192 due date) and assignment (first qualified \u2192 least loaded \u2192 most skilled) through its links changes only that decision and is saved as game state; the capacity plan names shift, resource and material (BAR@1 delivery) constraints.",
     "status": "implemented",
     "sources": [
       "inventory_surface.gd",
@@ -8786,7 +8820,7 @@
     "description": "Floor callouts follow Larger floor text when it is on at launch",
     "release": "v1",
     "owner": "Production surface and accessibility",
-    "acceptance": "With Larger floor text on in the saved settings before the game starts, the selected-machine and alert callouts are created at the larger font, each box is measured for it, no callout text is trimmed or cut off, and the same game compared with the setting off shows smaller text and smaller boxes (800 \u00c3\u0192\u00e2\u20ac\u201d 600 and 1440 \u00c3\u0192\u00e2\u20ac\u201d 900).",
+    "acceptance": "With Larger floor text on in the saved settings before the game starts, the selected-machine and alert callouts are created at the larger font, each box is measured for it, no callout text is trimmed or cut off, and the same game compared with the setting off shows smaller text and smaller boxes (800 \u00d7 600 and 1440 \u00d7 900).",
     "status": "implemented",
     "sources": [
       "floor_callouts.gd",
@@ -8826,7 +8860,7 @@
     "description": "Inventory ledger, zone and dock pages fit small windows",
     "release": "v1",
     "owner": "Receiving and inventory",
-    "acceptance": "At 640 \u00c3\u0192\u00e2\u20ac\u201d 360, 800 \u00c3\u0192\u00e2\u20ac\u201d 600 and 1440 \u00c3\u0192\u00e2\u20ac\u201d 900, in English and Spanish, the ledger, a zone page and the dock page keep the clipboard on screen with no text line or action cut off and every action reachable by scrolling.",
+    "acceptance": "At 640 \u00d7 360, 800 \u00d7 600 and 1440 \u00d7 900, in English and Spanish, the ledger, a zone page and the dock page keep the clipboard on screen with no text line or action cut off and every action reachable by scrolling.",
     "status": "implemented",
     "sources": [
       "inventory_surface.gd",
@@ -8871,7 +8905,7 @@
     "description": "Inventory ledger and dock work by keyboard",
     "release": "v1",
     "owner": "Receiving and inventory",
-    "acceptance": "With real key events at 640 \u00c3\u0192\u00e2\u20ac\u201d 360 and 800 \u00c3\u0192\u00e2\u20ac\u201d 600, Tab reaches every ledger action and keeps the focused action in view, Down and Up step through them in order, Enter opens the dock and returns to the ledger, a form opened by Enter cancels with Escape, and keyboard focus stays inside the clipboard throughout.",
+    "acceptance": "With real key events at 640 \u00d7 360 and 800 \u00d7 600, Tab reaches every ledger action and keeps the focused action in view, Down and Up step through them in order, Enter opens the dock and returns to the ledger, a form opened by Enter cancels with Escape, and keyboard focus stays inside the clipboard throughout.",
     "status": "implemented",
     "sources": [
       "inventory_surface.gd",
@@ -10260,10 +10294,10 @@
   },
   {
     "id": "ACC-288",
-    "description": "Finance desk pages fit 640 \u00c3\u0192\u00e2\u20ac\u201d 360 and 800 \u00c3\u0192\u00e2\u20ac\u201d 600 in English and Spanish",
+    "description": "Finance desk pages fit 640 \u00d7 360 and 800 \u00d7 600 in English and Spanish",
     "release": "v1",
     "owner": "Art, accessibility, sound",
-    "acceptance": "finance_surface_tests.gd: every FINANCE DESK page (desk, quotes and bids, quote vs actual, cash forecast, capital plan, daily management, action review, balanced review) at 640 \u00c3\u0192\u00e2\u20ac\u201d 360 and 800 \u00c3\u0192\u00e2\u20ac\u201d 600 in English and Spanish, measured through the rendered rects: the clipboard stays on screen, the page area stays inside it, every text line is laid out and no wider than its area, the page title is untrimmed, no link is narrower, shorter or truncated against its text, links stay inside the page area and the last action scrolls into view. No clipping was found, so finance_surface.gd needed no change.",
+    "acceptance": "finance_surface_tests.gd: every FINANCE DESK page (desk, quotes and bids, quote vs actual, cash forecast, capital plan, daily management, action review, balanced review) at 640 \u00d7 360 and 800 \u00d7 600 in English and Spanish, measured through the rendered rects: the clipboard stays on screen, the page area stays inside it, every text line is laid out and no wider than its area, the page title is untrimmed, no link is narrower, shorter or truncated against its text, links stay inside the page area and the last action scrolls into view. No clipping was found, so finance_surface.gd needed no change.",
     "status": "implemented",
     "sources": [
       "finance_surface.gd",
@@ -10287,7 +10321,7 @@
     "description": "People desk entry points, small-window fit, Spanish and frame cost",
     "release": "v1",
     "owner": "Art, accessibility, sound",
-    "acceptance": "people_surface_tests.gd: the Game menu's People desk entry (id 15) has a tooltip and opens the desk by keyboard; the entry, its tooltip and the crew panel button read in Spanish; every desk page fits 640 \u00c3\u0192\u00e2\u20ac\u201d 360 and 800 \u00c3\u0192\u00e2\u20ac\u201d 600 in English and Spanish by the inventory_screen_tests.gd measure; every desk literal and every model message shown has Spanish (crew names excepted as data) and no English heading is left on the Spanish pages; a desk page left open adds no per-frame cost against the floor alone and the heaviest page builds in one click under 250 ms.",
+    "acceptance": "people_surface_tests.gd: the Game menu's People desk entry (id 15) has a tooltip and opens the desk by keyboard; the entry, its tooltip and the crew panel button read in Spanish; every desk page fits 640 \u00d7 360 and 800 \u00d7 600 in English and Spanish by the inventory_screen_tests.gd measure; every desk literal and every model message shown has Spanish (crew names excepted as data) and no English heading is left on the Spanish pages; a desk page left open adds no per-frame cost against the floor alone and the heaviest page builds in one click under 250 ms.",
     "status": "implemented",
     "sources": [
       "people_surface.gd",

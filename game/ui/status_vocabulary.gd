@@ -11,6 +11,8 @@ extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Investigation=preload("res://game/ui/investigation.gd")
+const Vehicles=preload("res://game/sim/vehicles.gd")
+const DockTruckArt=preload("res://game/render/dock_truck_art.gd")
 
 ## category, glyph, shape, word, tone (greyscale luminance 0–1 of the glyph's tint).
 const STATES={
@@ -107,7 +109,30 @@ static func motion_rows(model) -> Array[Dictionary]:
 					position=L.f("Waiting at tile %d,%d",[cell.x,cell.y])
 		var urgency_text: String=urgency(job,int(model.s.minute),Investigation.blocked_reason(model,job))
 		rows.append({"id":int(job.id),"position":position,"state":state_word,"urgency":urgency_text,
-			"text":L.f("#%02d %s · %s · %s · %s",[int(job.id)+1,job.name,position,state_word,urgency_text])})
+			"text":L.f("#%02d %s · %s · %s · %s",[int(job.id)+1,L.job(job.name),position,state_word,urgency_text])})
+	return rows
+
+## PX-085: every handling unit and truck as a still row: where it is, what it is doing and for whom,
+## so reduced motion loses nothing the moving sprites show.
+static func vehicle_rows(model) -> Array[Dictionary]:
+	var rows: Array[Dictionary]=[]
+	var fleet: Dictionary=model.s.get("fleet",{})
+	for index in fleet.get("units",[]).size():
+		var unit: Dictionary=fleet.units[index]
+		var cell: Vector2i=model.cell_vec(unit.cell)
+		var move: Dictionary=Vehicles.move_by_id(fleet,int(unit.move)) if int(unit.move)>=0 else {}
+		var doing: String=L.t("Parked")
+		if move.get("status","")=="To pickup": doing=L.f("Heading to pick up at %s",Vehicles.endpoint_name(model,move.from))
+		elif move.get("status","")=="Carrying": doing=L.f("Carrying to %s",Vehicles.endpoint_name(model,move.to))
+		var driver: String=model.s.workers[int(unit.operator)].name if int(unit.operator)>=0 and int(unit.operator)<model.s.workers.size() else L.t("no driver")
+		rows.append({"kind":"unit","id":index,"text":L.f("%s · tile %d,%d · %s · %s",[unit.name,cell.x,cell.y,doing,driver])})
+	for truck in fleet.get("trucks",[]):
+		if truck.phase in ["Scheduled","Departed"]: continue
+		var place: String=L.t("in the yard") if truck.phase=="Yard" else L.f("at door %s",str(fleet.docks[int(truck.door)].name) if int(truck.door)>=0 and int(truck.door)<fleet.docks.size() else "?")
+		rows.append({"kind":"truck","id":int(truck.id),"text":L.f("%s truck %d (%s) · %s · %d of %d pallets handled",[L.t("Inbound" if truck.direction=="in" else "Outbound"),int(truck.id)+1,truck.carrier,place,int(truck.handled),int(truck.pallets)])})
+	var pose: Dictionary=DockTruckArt.outbound_pose(model.s.get("shipping",{}),model.s.jobs,float(model.s.minute))
+	if not pose.is_empty():
+		rows.append({"kind":"truck","id":-1,"text":L.f("Outbound carrier · %s · %d loads",[L.t(str(pose.label).capitalize()),int(pose.get("loads",0))])})
 	return rows
 
 # ---------------------------------------------------------------- floor callouts (PX-028)

@@ -36,12 +36,24 @@ func run() -> void:
 	assert(model.check_in_delivery(7,1).begins_with("Held and rejected"))
 	assert(model.check_in_delivery(6,1).begins_with("Checked in 7 of 10"))
 	assert(receiving.receipts[0].rejected==1 and model.s.supply.stock==[4,6,0])
+	# HF-09: a short receipt names the unreleased orders it moves, in due order, and traces each one.
+	assert(receiving.receipts[0].schedule_impact==[0,1])
+	var crafted=model.copy_model()
+	crafted.s.supply.receiving.receipts[0].schedule_impact=[0,99]
+	assert(not crafted.validate_state() and not Simulation.valid_systems(crafted.s))
+	var kits: Dictionary=model.receipt_schedule_impact(1)
+	assert(kits.affected.map(func(row): return row.job)==[0,1] and kits.affected.all(func(row): return row.at_risk and row.earliest_start==-1))
+	assert(model.s.jobs[0].get("trace",[]).any(func(entry): return str(entry).contains("no Electrical kits")))
+	# Sheet stock is short too, but the yard delivery covers it before the order is due.
+	var sheet: Dictionary=model.receipt_schedule_impact(0)
+	assert(sheet.affected.size()==1 and sheet.affected[0].job==2 and sheet.affected[0].earliest_start==10 and not sheet.affected[0].at_risk)
 	var lot_id: int=receiving.receipts[0].held_lot
 	assert(model.usable_stock(1)==0 and model.set_material_lot_hold(lot_id,false).begins_with("Record an incoming inspection"))
 	assert(model.record_lot_sample(lot_id,2,1,"Found a damaged connector").contains("1 of 2 failed"))
 	assert(model.set_material_lot_hold(lot_id,false).contains("sample failed"))
 	assert(model.record_lot_sample(lot_id,2,0,"Follow-up after inspection").contains("0 of 2 failed"))
 	assert(model.set_material_lot_hold(lot_id,false).contains("released") and model.usable_stock(1)==6)
+	assert(model.receipt_schedule_impact(1).affected.map(func(row): return row.job)==[1])
 	for minute in range(7):
 		model.tick()
 		baseline.tick()
@@ -79,6 +91,8 @@ func verify_controls(source: String) -> bool:
 	var dialog: ConfirmationDialog=game.get_children().filter(func(child): return child is ConfirmationDialog)[0]
 	dialog.confirmed.emit()
 	assert(game.model.s.supply.receiving.receipts.size()==1 and game.report_text.text.contains("received 7 of 10"))
+	var moved: Array=game.report_links.get_children().filter(func(link): return link.text.begins_with("Shortfall moves"))
+	assert(moved.size()==2 and moved[0].text.contains("#01") and moved[1].text.contains("#02"))
 	game.report_links.get_child(0).pressed.emit()
 	assert(game.report_text.text.contains("Incoming inspection required"))
 	assert(game.report_links.get_child(0).text.begins_with("Record sample"))

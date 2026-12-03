@@ -1,4 +1,5 @@
 extends RefCounted
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Units=preload("res://game/sim/units.gd")
 
 const FIRST_SHIFT_AWAY="first_shift_away"
@@ -9,7 +10,7 @@ const NOTE_LIMIT=240
 const NOTES=["prediction","decision","recovery","debrief"]
 
 static func activate_first_shift_away(state: Dictionary, shift_length: int) -> bool:
-	if not state.has("workplace") or not state.has("business") or not state.has("supply"): return false
+	if state.get("mode")!="workplace" or not state.has("business") or not state.has("supply"): return false
 	if state.supply.stock[1]>0 or state.jobs.size()<2: return false
 	var orders: Array[int]=[]
 	for order in state.jobs:
@@ -17,7 +18,7 @@ static func activate_first_shift_away(state: Dictionary, shift_length: int) -> b
 	if orders.is_empty(): return false
 	for index in state.stations.size():
 		var station: Dictionary=state.stations[index]
-		if station.kind!=1 or station.get("outages",[]).is_empty(): continue
+		if station.kind!=Catalogue.ASSEMBLY or station.get("outages",[]).is_empty(): continue
 		var outage: Array=station.outages[0]
 		if outage[0]<=0 or outage[1]>=shift_length: continue
 		state.workshop_guide={
@@ -46,7 +47,7 @@ static func valid(state: Dictionary, shift_length: int) -> bool:
 		if state.get("workplace",{}).get("name")!="The revised ETA": return false
 		var prior=guide.get("prior_rubric")
 		return prior is Array and prior.size()==4 and prior.all(func(score): return Units.whole(score,0,2))
-	if not state.has("workplace") or not state.has("business") or not state.has("supply"): return false
+	if state.get("mode")!="workplace" or not state.has("business") or not state.has("supply"): return false
 	var outage=guide.get("outage")
 	if not outage is Array or outage.size()!=2 or not Units.whole(outage[0],1,shift_length-2) or not Units.whole(outage[1],int(outage[0])+1,shift_length-1):
 		return false

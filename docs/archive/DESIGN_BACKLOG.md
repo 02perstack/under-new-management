@@ -1,5 +1,7 @@
 # Work in Motion design and acceptance backlog
 
+> **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
+
 Use this alongside PROJECT_BRIEF.md. Preserve the three origins, the isometric floor and owner character, worker autonomy, cross-shift continuity, and reproducible Ghost comparisons. Each new mechanic should produce an observable operating consequence and an explainable decision.
 
 Use the [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) to sequence all 100 play experience and 42 manufacturing operations improvements alongside the existing AUD work. The [play experience backlog](PLAY_EXPERIENCE_BACKLOG.md) and [manufacturing operations backlog](MANUFACTURING_OPERATIONS_BACKLOG.md) retain their individual acceptance checks.
@@ -23,7 +25,7 @@ Use the [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) to sequen
 
 ### r8 audit backlog and traceability
 
-The [r8 role audit](../FactoryFork-Role-Audit-r8.md) is the detailed requirements index. Its 628 numbered role entries, 20 simulated developer/tester seats, 11 findings and five cross-cutting recommendations remain in scope. The tasks below consolidate shared implementation. A role entry is closed only when its challenge, learning evidence and UI path are covered by a shared acceptance test or a specialist case. Record exceptions explicitly. Priorities describe sequencing, and every item below is open unless its acceptance evidence is recorded in [PLAYTEST_CHECKLIST.md](PLAYTEST_CHECKLIST.md).
+The [r8 role audit](../../FactoryFork-Role-Audit-r8.md) is the detailed requirements index. Its 628 numbered role entries, 20 simulated developer/tester seats, 11 findings and five cross-cutting recommendations remain in scope. The tasks below consolidate shared implementation. A role entry is closed only when its challenge, learning evidence and UI path are covered by a shared acceptance test or a specialist case. Record exceptions explicitly. Priorities describe sequencing, and every item below is open unless its acceptance evidence is recorded in [PLAYTEST_CHECKLIST.md](PLAYTEST_CHECKLIST.md).
 
 | ID | Priority and owner | Consolidated work | Acceptance evidence |
 |---|---|---|---|
@@ -101,7 +103,7 @@ Parallel waves: start A, B, C and F work on fixtures and agreed interfaces while
 
 ### Parallel build plan
 
-The [interaction specification](archive/REVIEW_IMPLEMENTATION.md) includes the eight UI/UX benchmark recommendations and the Sims-inspired Live and Build design. Keep the wider production, campaign, training and release backlog below in scope.
+The [interaction specification](REVIEW_IMPLEMENTATION.md) includes the eight UI/UX benchmark recommendations and the Sims-inspired Live and Build design. Keep the wider production, campaign, training and release backlog below in scope.
 
 | Package | Owner and boundaries | Can start when | Integration test |
 |---|---|---|---|

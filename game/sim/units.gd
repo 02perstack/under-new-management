@@ -98,5 +98,20 @@ static func number_value(text: String):
 	if text.count(".")>1 or text=="." or not text.is_valid_float(): return null
 	return float(text)
 
+## HF-19: a site may keep the exact typed tile length (tenths of a mm) beside the whole-cm tile the
+## simulation uses; the two must agree, so the exact entry survives saving and reopening.
+static func valid_tile_tenths(site: Dictionary) -> bool:
+	if not site.has("tile_tenths"): return true
+	return whole(site.tile_tenths,2500,50000) and whole(site.get("tile_cm"),25,500) and roundi(float(site.tile_tenths)/100.0)==int(site.tile_cm)
+
+## 32004 -> "3,200.4 mm"
+static func format_mm(tenths: int) -> String:
+	var whole_mm: String=str(tenths/TENTHS_PER_MM)
+	var grouped: String=""
+	for i in whole_mm.length():
+		if i>0 and (whole_mm.length()-i)%3==0: grouped+=","
+		grouped+=whole_mm[i]
+	return "%s.%d mm" % [grouped,tenths%TENTHS_PER_MM]
+
 static func whole(value, low: int, high: int) -> bool:
 	return (value is int or value is float) and value>=low and value<=high and floor(value)==value

@@ -52,7 +52,7 @@ static func draw_at(canvas: CanvasItem, point: Vector2, zoom: float, font: Font,
 	var loaded: bool=pose.get("inbound",false) or int(pose.get("loads",0))>0
 	if FloorArt.draw_vehicle(canvas,"p06",point,heading,zoom,loaded):
 		var count: String=" · %d" % pose.loads if pose.get("loads",0)>0 else ""
-		canvas.draw_string(font,point+Vector2(-28,-58)*zoom,pose.label+count,HORIZONTAL_ALIGNMENT_LEFT,-1,12,LABEL_SAND)
+		canvas.draw_string(font,point+Vector2(-28,-58)*zoom,pose.label+count,HORIZONTAL_ALIGNMENT_LEFT,-1,12+text_extra(canvas),LABEL_SAND)
 		return
 	var shell=Color("89664a") if pose.get("inbound",false) else Color("547772")
 	var roof=Color("d1aa76") if pose.get("inbound",false) else Color("a1b8a1")
@@ -66,9 +66,13 @@ static func draw_at(canvas: CanvasItem, point: Vector2, zoom: float, font: Font,
 		canvas.draw_circle(point+axle*zoom,5*zoom,Color("192b2b"))
 		canvas.draw_circle(point+axle*zoom,2*zoom,Color("9da79a"))
 	var manifest: String=" · %d" % pose.loads if pose.loads>0 else ""
-	canvas.draw_string(font,point+Vector2(-28,-27)*zoom,pose.label+manifest,HORIZONTAL_ALIGNMENT_LEFT,-1,12,LABEL_SAND)
+	canvas.draw_string(font,point+Vector2(-28,-27)*zoom,pose.label+manifest,HORIZONTAL_ALIGNMENT_LEFT,-1,12+text_extra(canvas),LABEL_SAND)
 
 static func polygon(point: Vector2, zoom: float, corners: Array) -> PackedVector2Array:
 	var vertices=PackedVector2Array()
 	for corner in corners: vertices.append(point+corner*zoom)
 	return vertices
+
+## B5: floor captions follow the Larger floor text setting, like the painter's own labels.
+static func text_extra(canvas) -> int:
+	return canvas.floor_painter.floor_text_extra() if "floor_painter" in canvas else 0

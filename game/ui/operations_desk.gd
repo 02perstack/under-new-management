@@ -27,6 +27,7 @@ const Maintenance=preload("res://game/sim/maintenance.gd")
 
 const COMPARE_MINUTES=60
 const NOTES={
+	"setup":"First piece measured within tolerance on the gate gauge.",
 	"concern":"Seen on the floor during the shift.",
 	"check":"Guard and access confirmed clear before restart.",
 	"action":"Area cleared, guard refitted and the crew briefed.",
@@ -300,6 +301,10 @@ func show_traffic() -> void:
 	link(L.f("Run the study for the next %dm",COMPARE_MINUTES),func():
 		last_result=traffic_lines()
 		show_traffic())
+	if main.ghost!=null and main.ghost!=main.model:
+		link(L.f("Compare this layout with the Ghost layout over %dm",COMPARE_MINUTES),func():
+			last_result=layout_comparison_lines(main.ghost)
+			show_traffic())
 	back_links()
 	finish(lines)
 
@@ -311,6 +316,18 @@ func traffic_lines() -> Array:
 	if warnings.is_empty(): rows.append("  "+L.t("No congested crossings: people and powered vehicles did not share a tile."))
 	for warning in warnings.slice(0,6): rows.append("  "+L.dynamic(warning.text))
 	return rows
+
+## MF-023: the same study on this floor and on the Ghost plan, from the same start, side by side.
+func layout_comparison_lines(plan) -> Array:
+	var live: Dictionary=Traffic.vehicle_exposure(model(),COMPARE_MINUTES)
+	var other: Dictionary=Traffic.vehicle_exposure(plan,COMPARE_MINUTES)
+	var row=func(label: String, study: Dictionary, warnings: int) -> String:
+		return L.f("%s: %d exposure minute(s) · %d crossing tile(s) · %d warning(s) · %d on time",[L.t(label),int(study.exposure_minutes),int(study.get("crossing_tiles",0)),warnings,int(study.on_time)])
+	var live_warnings: int=Traffic.crossing_warnings(model(),live).size()
+	var plan_warnings: int=Traffic.crossing_warnings(plan,other).size()
+	return [L.f("LAYOUT COMPARISON · next %dm from the same start",COMPARE_MINUTES),row.call("This layout",live,live_warnings),row.call("Ghost layout",other,plan_warnings),
+		L.f("Ghost change: exposure %+d · crossing tiles %+d · warnings %+d · on time %+d",[int(other.exposure_minutes)-int(live.exposure_minutes),
+			int(other.get("crossing_tiles",0))-int(live.get("crossing_tiles",0)),plan_warnings-live_warnings,int(other.on_time)-int(live.on_time)])]
 
 # ---------------------------------------------------------------- quality gates (MF-015, HF-27)
 
@@ -332,7 +349,13 @@ func show_quality() -> void:
 	var gm: int=person(func(index): return QualityGates.has_authority(model(),index,true))
 	lines.append("")
 	lines.append(L.t("GATES"))
-	for entry in book.gates: lines.append("  "+L.f("%s · before %s · every %d order(s) · gauge %s",[L.dynamic(entry.name),L.t(model().TYPES[int(entry.stage)]),int(entry.every),L.dynamic(entry.gauge)]))
+	for entry in book.gates:
+		lines.append("  "+L.f("%s · before %s · every %d order(s) · gauge %s",[L.dynamic(entry.name),L.t(model().TYPES[int(entry.stage)]),int(entry.every),L.dynamic(entry.gauge)]))
+		var approval: Dictionary=QualityGates.setup_approval(model(),entry.id)
+		if approval.is_empty(): lines.append("    "+L.t("Setup not approved"))
+		else: lines.append("    "+L.f("Setup approved by %s at %dm against %s · %s",[worker_name(int(approval.by)),int(approval.minute),L.dynamic(approval.gauge),L.dynamic(approval.evidence)]))
+		var gate_id: String=entry.id
+		if lead>=0: link(L.f("Approve the setup at %s (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.approve_setup(model(),gate_id,lead,note("setup")),show_quality))
 	lines.append(L.t("GAUGES"))
 	for line in QualityGates.calibration_lines(model()): lines.append("  "+L.dynamic(line))
 	for entry in book.gauges:

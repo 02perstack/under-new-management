@@ -6,6 +6,7 @@ extends RefCounted
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Model = preload("res://game/sim/simulation.gd")
+const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
 const GhostVariants = preload("res://game/sim/ghost_variants.gd")
 const Experiment = preload("res://game/sim/experiment.gd")
@@ -239,7 +240,7 @@ func open_tooling_project() -> void:
 		main.set_status("Select a Cutting or Assembly machine first.")
 		return
 	var station: Dictionary=main.model.s.stations[index]
-	if station.kind==2:
+	if station.kind==Model.INSPECTION:
 		main.set_status("Select a Cutting or Assembly machine that uses changeovers.")
 		return
 	var measured: Dictionary=station.get("changeover_observation",{})
@@ -285,9 +286,9 @@ func run_tooling_trial(index: int) -> void:
 	run_experiment(plan,main.model,setup,func(outcome: Dictionary):
 		if main.model!=live_model or index>=main.model.s.stations.size() or not is_same(station,main.model.s.stations[index]): return
 		var comparison: Dictionary=outcome.trials[0]
-		station.tooling_trial={"minutes":outcome.minutes,"start":outcome.start,
+		main.model.record_tooling_trial(index,{"minutes":outcome.minutes,"start":outcome.start,
 			"on_time_delta":comparison.plan.on_time-comparison.baseline.on_time,
-			"cash_delta":comparison.plan.cash-comparison.baseline.cash}
+			"cash_delta":comparison.plan.cash-comparison.baseline.cash})
 		main.set_status("Tooling trial saved. Reopen the project in Business to adopt it.")
 	)
 
@@ -426,13 +427,12 @@ func export_comparison() -> void:
 		return
 	var source_plan=main.model if main.experiment_result.is_empty() else main.experiment_plan
 	var source_baseline=main.ghost if main.experiment_result.is_empty() else main.experiment_baseline
-	var aisle_rules="Workers can share tiles. Marked aisles can constrain travel direction and entries per lane per simulated minute."
 	file.store_string(JSON.stringify({
 		"format_version":1,
 		"record_type":"trial" if not main.experiment_result.is_empty() else "shift_snapshot",
 		"time_unit":"simulated minute",
 		"distance_unit":"tile",
-		"assumptions":["One batch per order","Fixed processing times for the same job and equipment state",aisle_rules,"Delivery and payment have separate events" if source_plan.s.has("finance") else "Inspection completion counts as shipment and payment"],
+		"assumptions":SandboxReplay.assumptions(source_plan),
 		"experiment":main.experiment_result,
 		"current":source_plan.s,
 		"baseline":source_baseline.s

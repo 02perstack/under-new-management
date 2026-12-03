@@ -39,7 +39,7 @@ func setup(owner_game) -> void:
 
 func open() -> void:
 	var model=game.model
-	if not model.s.has("business") or model.s.has("workplace"):
+	if not model.is_business():
 		game.set_status("Start a campaign business to configure products.")
 		return
 	var sector: int=model.s.business.sector

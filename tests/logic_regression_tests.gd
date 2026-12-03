@@ -9,6 +9,7 @@ const Crew=preload("res://game/sim/people.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Save=preload("res://game/sim/save_validation.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 func run() -> void:
 	scenario_station_error_names_the_station_and_kind_range()
@@ -17,8 +18,9 @@ func run() -> void:
 	departed_worker_cannot_start_a_development_goal()
 	notice_threshold_is_exact_for_every_difficulty()
 	renegotiation_cut_and_price_floor()
+	work_status_lists_agree()
 	if failures.is_empty():
-		print("PASS: scenario station errors, Mk upgrade charge and commissioning, catalogue-scaled upgrade price, departed development goals, notice thresholds both sides, renegotiation cut and the -15% price floor.")
+		print("PASS: scenario station errors, Mk upgrade charge and commissioning, catalogue-scaled upgrade price, departed development goals, notice thresholds both sides, renegotiation cut and the -15% price floor; WIP and floor-tile status lists agree.")
 	quit(1 if not failures.is_empty() else 0)
 
 func scenario_station_error_names_the_station_and_kind_range() -> void:
@@ -200,3 +202,19 @@ func renegotiation_cut_and_price_floor() -> void:
 		check(quote.price==roundi(base.price*(100+int(case[1]))/100.0),"%s: quote $%d" % [case[2],quote.price])
 		check(Save.check_state(model.s),"%s: history validates" % case[2])
 	check(Wellbeing.PRICE_FLOOR_PERCENT==-15,"the documented floor is -15%")
+
+## E2: one WIP list and one floor-tile list. Placement on any order sitting on the floor gives the work-in-progress
+## reason (before, "Automated transfer" and "Blocked output" fell through to an access message).
+func work_status_lists_agree() -> void:
+	check(OrderStatus.WIP.all(func(status): return status in OrderStatus.ON_FLOOR),"every WIP status is on the floor")
+	for status in OrderStatus.ON_FLOOR:
+		var model=Model.new()
+		var tile:=Vector2i(4,3)
+		check(model.place(1,tile,-1,0,true).is_empty(),"%s: free tile accepts a preview" % status)
+		model.s.jobs[0].status=status
+		model.s.jobs[0].cell=[tile.x,tile.y]
+		check(model.place(1,tile,-1,0,true)=="Work in progress occupies that tile.","%s: placement names the work in progress" % status)
+	var counted=Model.new()
+	var before: int=counted.active_count()
+	counted.s.jobs[0].status="Automated transfer"
+	check(counted.active_count()==before+1,"automated transfer counts as WIP")

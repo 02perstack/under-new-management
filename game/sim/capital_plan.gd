@@ -17,6 +17,7 @@ extends RefCounted
 
 const Quote=preload("res://game/sim/quote_model.gd")
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 const KEY="capital"
 const KINDS=["repair","replace","buy","lease","second_shift"]
 const LEASE_PERCENT=12
@@ -41,7 +42,7 @@ static func constraint(model) -> Dictionary:
 static func protected_promise(model, kind: int) -> String:
 	var chosen: Dictionary={}
 	for job in model.s.jobs:
-		if job.status in Quote.DONE or kind not in model.remaining_operations(job): continue
+		if OrderStatus.is_finished(job) or kind not in model.remaining_operations(job): continue
 		if chosen.is_empty() or int(job.due)<int(chosen.due): chosen=job
 	if chosen.is_empty(): return "%s capacity for future orders" % model.TYPES[kind]
 	return "Order %02d %s due at minute %d" % [int(chosen.id)+1,chosen.name,int(chosen.due)]
@@ -135,7 +136,7 @@ static func decision_effects(model, bid_index: int=0) -> Array:
 	var minutes: int=0
 	var counted: int=0
 	for job in model.s.jobs:
-		if job.status in Quote.DONE: continue
+		if OrderStatus.is_finished(job): continue
 		for row in Quote.operation_minutes(model,job):
 			if int(row.kind)!=kind: continue
 			contribution+=int(job.price)-Quote.bill_cost(model,job)

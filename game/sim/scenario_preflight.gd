@@ -58,6 +58,7 @@ static func check_partial_geometry(draft: Dictionary, findings: Array[Dictionary
 	var model=Model.new()
 	model.start_business(1)
 	model.s.workplace={}
+	model.s.mode="workplace"
 	if draft.has("site") and not Scenario.apply_site(model,draft.site).is_empty(): return
 	if not Scenario.apply_optional_inputs(model,draft).is_empty(): return
 	var stations=draft.get("stations")

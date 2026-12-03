@@ -52,6 +52,7 @@ func run() -> void:
 	gate_and_delivery(game,desk,loads,shipment)
 	returns(game,desk,shipment)
 	spanish(game,desk)
+	floor_handover(game,desk)
 	game.queue_free()
 	await settle()
 	finish()
@@ -74,6 +75,7 @@ func item(id: String, dims: Array, kg: int, policy: String) -> Dictionary:
 func scenario() -> Dictionary:
 	var data: Dictionary=JSON.parse_string(Scenario.template())
 	data.name="Outbound desk"
+	data.orders[0].outbound_order="O6"
 	data.production={"items":[item("BRK",[30,20,10],2,"lot"),item("TUBE",[150,40,40],2,"serial"),item("PUMP",[140,90,100],600,"serial")],"routes":[],"machines":[]}
 	data.packaging={
 		"profiles":[
@@ -200,6 +202,18 @@ func staging_and_booking(game, desk, _loads: Dictionary) -> String:
 	desk.show_desk()
 	check(page(game).contains("SH-0001 · Line haul · pickup minute 100 · ETA minute 160 · freight $400 · built") and page(game).contains("3 loads: LD-0004, LD-0005, LD-0003 · orders O1, O2"),
 		"one shipment lists its loads and the two orders it serves")
+	# HF-11: the built shipment shows where each load sits on the deck, and the axle loads once the carrier has a profile.
+	check(page(game).contains("Deck: LD-0004 0–") and page(game).contains("LD-0003 "),"the desk shows each load's deck position: "+page(game))
+	check(page(game).contains("Check before loading: Line haul has no axle profile"),"a carrier without axle data is flagged for review")
+	var truck: Dictionary=Packaging.find(desk.plan().carriers,"TRUCK")
+	truck.merge({"axle_cm":[100,1100],"axle_limits_kg":[9000,11000],"tare_axle_kg":[2000,3000],"jurisdiction":"Test"},true)
+	desk.show_desk()
+	check(page(game).contains("Axles: front ") and page(game).contains(" of 9000 kg · rear ") and not page(game).contains("no axle profile"),"axle loads against their limits: "+page(game))
+	truck.axle_limits_kg=[1000,11000]
+	desk.show_desk()
+	check(page(game).contains("Deck plan rejected: Front axle"),"an overloaded axle is shown as rejected with its reason")
+	for key in ["axle_cm","axle_limits_kg","tare_axle_kg","jurisdiction"]: truck.erase(key)
+	proved.append("HF-11 deck and axle preview")
 	check(desk.location(load_of(desk,"LD-0004"))=="in outbound staging, booked on SH-0001","finished goods wait in staging for the booked collection")
 	# A late delivery: the pump crate leaves on a dedicated truck that arrives after the order's due minute.
 	advance(game,30)
@@ -310,3 +324,49 @@ func spanish(game, desk) -> void:
 	check(missing.is_empty(),"every desk string has Spanish: "+str(missing))
 	L.select_locale("en")
 	proved.append("Spanish desk")
+
+## HC-18: a floor order that names a desk order, once it passes inspection on the live floor, is marked
+## ready on the outbound desk (not queued for the floor's own dispatch), and closes on the floor when the
+## desk delivers the shipment that carries it.
+func floor_handover(game, desk) -> void:
+	var model=game.model
+	L.select_locale("en")
+	desk.plan().orders.append({"id":"O6","customer":"ACME","item":"BRK@1","qty":2,"ready":0,"due":int(model.s.minute)+400,"price":50})
+	var job: Dictionary=model.s.jobs[0]
+	check(job.get("outbound_order","")=="O6","the scenario's floor order names its desk order")
+	var inspection: int=-1
+	for index in model.s.stations.size():
+		if int(model.s.stations[index].kind)==model.INSPECTION: inspection=index
+	check(inspection>=0,"the site has an inspection station")
+	if inspection<0: return
+	job.units=2
+	if job.has("route"): job.route_index=job.route.size()-1
+	job.stage=model.INSPECTION
+	job.status="Assigned"
+	model.finish_station_batch(inspection,job)
+	var order: Dictionary=Packaging.find(desk.plan().orders,"O6")
+	check(job.status=="Ready to dispatch" and job.has("outbound_handed") and int(order.ready)==2,"inspection hands the order to the desk: %s, O6 ready %d" % [job.status,int(order.ready)])
+	check(job.get("trace",[]).any(func(entry): return str(entry).contains("Handed to the outbound desk: 2 for order O6")) or str(job).contains("Handed to the outbound desk: 2 for order O6"),"the order's trace says where it went")
+	if model.s.has("shipping"):
+		model.Shipping.advance(model)
+		check(not job.has("packing_ready_at") and not job.has("packed_at"),"the floor's own dispatch leaves a handed order alone")
+	var completed: int=int(model.s.completed)
+	var loads: String=desk.pack("O6",2,"PK1")
+	var load_id: String=desk.pk().loads.back().id
+	model.s.minute+=5 # packing takes a few minutes
+	desk.add_staging(1)
+	var staged: String=desk.stage(load_id)
+	var booked: String=desk.book("DED",int(model.s.minute)+60,[load_id])
+	var ship_id: String=desk.plan().shipments.back().id
+	var start: int=int(model.s.minute)
+	model.s.minute=start+5 # the desk works at the factory minute; the floor shift may already be closed
+	var steps: Array=[desk.start_loading(ship_id)]
+	model.s.minute=start+30
+	steps.append(desk.finish_loading(ship_id))
+	model.s.minute=start+60
+	steps.append(desk.release(ship_id))
+	model.s.minute=start+120
+	steps.append(desk.deliver(ship_id,"R. Ortiz"))
+	var trail: String="; ".join([loads,staged,booked]+steps)
+	check(job.status=="Delivered" and int(model.s.completed)==completed+1,"delivering the desk shipment closes the floor order (%s; %s)" % [job.status,trail])
+	proved.append("HC-18 inspected floor output handed to the outbound desk and closed by its delivery")

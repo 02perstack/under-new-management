@@ -5,7 +5,8 @@ extends RefCounted
 ## as "before" or "after".
 
 ## One motion per production stage, in the order of Simulation.TYPES.
-const MOTIONS=["saw","press","scan","form","spindle","weld","spray","solder"]
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
+static var MOTIONS: Array=Catalogue.stage_column("motion")
 ## How far the animated part of each cycle swings, in sprite pixels at zoom 1 (before the progress term).
 const SWING=6.0
 
@@ -73,3 +74,39 @@ static func draw(canvas: CanvasItem, point: Vector2, zoom: float, kind: int, act
 	for i in int(shape.sparks):
 		var jitter: float=float((spark_tick+i*5)%7)-3.0
 		canvas.draw_circle(centre+shape.b*zoom+Vector2(jitter*1.4,float(i)*2.0-1.0)*zoom,1.2*zoom,colour)
+
+
+## PX-025: non-worker handoffs. A crate that changes cell in a frame while nobody carries it (a machine
+## output dropping to its cart or handoff point, an automated link delivering) glides from its old cell to
+## the new one instead of jumping. main.gd records the moves after each frame's ticks; the painter eases.
+const HANDOFF_SECONDS=0.45
+
+## {job id: [cell, carried]} before the frame's ticks; carried is true when a person holds the order.
+static func job_cells(model) -> Dictionary:
+	var carried: Dictionary={}
+	for worker in model.s.workers:
+		if int(worker.job)>=0: carried[int(worker.job)]=true
+	var out: Dictionary={}
+	for job in model.s.jobs: out[int(job.id)]=[Vector2(model.cell_vec(job.cell)),carried.has(int(job.id))]
+	return out
+
+## Adds a handoff for every order that moved cell with nobody carrying it before or after, and drops
+## finished ones. `into` maps job id to {"from": cell, "at": seconds}.
+static func record_handoffs(before: Dictionary, model, now_s: float, into: Dictionary) -> void:
+	for id in into.keys():
+		if now_s-float(into[id].at)>=HANDOFF_SECONDS: into.erase(id)
+	var carried: Dictionary={}
+	for worker in model.s.workers:
+		if int(worker.job)>=0: carried[int(worker.job)]=true
+	for job in model.s.jobs:
+		var id: int=int(job.id)
+		if not before.has(id) or before[id][1] or carried.has(id): continue
+		var cell: Vector2=Vector2(model.cell_vec(job.cell))
+		if cell!=before[id][0]: into[id]={"from":before[id][0],"at":now_s}
+
+## Where a crate is drawn: eased from its old point to its new one. Still frames (paused or reduced
+## motion) show the new point at once.
+static func handoff_point(from: Vector2, to: Vector2, elapsed_s: float, animate: bool) -> Vector2:
+	if not animate or elapsed_s>=HANDOFF_SECONDS or elapsed_s<0.0: return to
+	var t: float=elapsed_s/HANDOFF_SECONDS
+	return from.lerp(to,t*t*(3.0-2.0*t))

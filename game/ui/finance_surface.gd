@@ -38,7 +38,7 @@ var pair: int=0
 var baseline: Dictionary={}  ## balanced review baseline: {"shift","card"}
 
 func available() -> bool:
-	return model().s.has("finance") and model().s.has("business") and not model().s.has("workplace")
+	return model().s.has("finance") and model().is_business()
 
 func back_links() -> void:
 	if page!="desk": link(L.t("Finance desk"),open_desk)

@@ -81,7 +81,7 @@ Checks cover unique reservations, floor access, cash reconciliation, full-order 
 - `PROJECT_BRIEF.md`: accepted design direction and staged master build brief.
 - `tests.gd`, `ui_tests.gd`: regression checks.
 
-See [RELEASE_LEDGER.md](docs/RELEASE_LEDGER.md) for current acceptance evidence and remaining release gates.
+See [BACKLOG.md](docs/BACKLOG.md) for the development backlog and [V1_RELEASE_CHECKLIST.md](docs/V1_RELEASE_CHECKLIST.md) for release gates.
 
 ## Documents
 
@@ -89,6 +89,7 @@ See [RELEASE_LEDGER.md](docs/RELEASE_LEDGER.md) for current acceptance evidence 
 - [SUPPORT_GUIDE.md](docs/SUPPORT_GUIDE.md): common problems, exporting a save, reporting bugs.
 - [RELEASE_NOTES_BUILD9.md](docs/archive/RELEASE_NOTES_BUILD9.md): what changed in builds 7-9.
 - [RELEASE_NOTES_BUILDS10-17.md](docs/archive/RELEASE_NOTES_BUILDS10-17.md): what changed in builds 10-17.
+- [BACKLOG.md](docs/BACKLOG.md): the single development backlog.
 - [V1_RELEASE_CHECKLIST.md](docs/V1_RELEASE_CHECKLIST.md): v1 release gates, human checks and owner decisions.
 - [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md): unverified items, open findings, owner exclusions.
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): Godot, font and asset licences.

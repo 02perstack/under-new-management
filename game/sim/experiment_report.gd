@@ -335,6 +335,11 @@ static func link_disruption(model, row: Dictionary) -> void:
 			for job in model.s.jobs:
 				if job.status!="Waiting" or int(job.get("stage",-1))!=int(station.kind): continue
 				if order<0 or int(job.due)<int(model.s.jobs[order].due): order=int(job.id)
+		# Nothing queued there yet: the outage holds up the earliest-due open order that still needs this machine.
+		if order<0:
+			for job in model.s.jobs:
+				if model.OrderStatus.is_finished(job) or job.has("component_for") or int(job.get("stage",0))>int(station.kind): continue
+				if order<0 or int(job.due)<int(model.s.jobs[order].due): order=int(job.id)
 		if order>=0 and order<model.s.jobs.size():
 			row.order=order
 			row.order_name=str(model.s.jobs[order].name)

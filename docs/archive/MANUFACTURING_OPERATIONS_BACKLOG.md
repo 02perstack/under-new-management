@@ -1,5 +1,7 @@
 # Work in Motion manufacturing operations backlog
 
+> **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
+
 Baseline: r34. The biggest gap is physical flow outside the three core workstations. A purchase becomes usable stock when its timer expires. A finished job can progress to dispatch on a timed rule. The factory can display storage and handoff zones, but their capacities and inventory do not drive putaway and picking. The next simulation layer should make those transitions real work that a manager can see, delegate and improve.
 
 Read this alongside the [design backlog](DESIGN_BACKLOG.md) and [play experience backlog](PLAY_EXPERIENCE_BACKLOG.md). The MF entries refine the existing work. Implement them using the same placement, inventory, lot, event, crew and reporting systems. Keep all entries open pending their acceptance checks.
@@ -15,7 +17,7 @@ Read this alongside the [design backlog](DESIGN_BACKLOG.md) and [play experience
 | Safety and reliability | Clearance and traffic estimates, stop-work, timed incident absences and outages, handover, wear, maintenance and spares | Hazard sources and controls, separation of vehicles and pedestrians, near-miss investigation, controlled restart, resource-based maintenance |
 | Management | Qualified coverage, delegation, purchasing authority, bid/terms, commissioning and shift reports | Cross-department staffing, integrated capacity and working capital, performance by loss reason, supplier and carrier decisions, continuity and risk management |
 
-The model findings are grounded in [receive, dispatch and lot logic](../game/sim/simulation.gd), [scenario validation](../game/sim/scenario_io.gd), [catalogue and bills of materials](../game/sim/product_catalog.gd), [zones](../game/sim/planner_zones.gd) and [scenario events](../game/sim/scenario_timeline.gd).
+The model findings are grounded in [receive, dispatch and lot logic](../../game/sim/simulation.gd), [scenario validation](../../game/sim/scenario_io.gd), [catalogue and bills of materials](../../game/sim/product_catalog.gd), [zones](../../game/sim/planner_zones.gd) and [scenario events](../../game/sim/scenario_timeline.gd).
 
 ## 1. Suppliers, receiving and inventory
 

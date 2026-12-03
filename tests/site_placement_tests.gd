@@ -260,6 +260,7 @@ func crane_rule_direction() -> void:
 	var scenario=crane_model()
 	scenario.s.workers[2].licences=["crane"]
 	scenario.s.workplace={"overhead_cranes":[{"name":"Bay crane","bounds":[7,1,3,3],"capacity_kg":5000,"hook_cm":700}]}
+	scenario.s.mode="workplace"
 	check(Rooms.setup_minutes(scenario,scenario.s.jobs[0],3)==2,"scenario crane zones follow the same rule")
 
 

@@ -13,6 +13,7 @@ func fixture(sandbox: bool):
 	var model=Model.new()
 	model.start_business(1)
 	model.s.business.sandbox=sandbox
+	model.s.mode="sandbox" if sandbox else "campaign"
 	model.s.cap=1
 	for minute in 20:
 		model.tick()

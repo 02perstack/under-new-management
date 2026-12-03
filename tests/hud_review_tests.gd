@@ -144,7 +144,8 @@ func tooltip_checks(game) -> void:
 		var tip: String=button.get_tooltip(button.size*0.5)
 		check(not tip.strip_edges().is_empty(),"%s has a tooltip" % button.name)
 		check(tip.strip_edges()!=button.text.strip_edges(),"ACC-081: %s tooltip says what it does, not just its caption \"%s\"" % [button.name,button.text])
-		if button in game.hud.rail: check(tip.contains("\n") and tip.length()>button.text.length()+10,"rail %s tooltip describes the tool, not just its caption: %s" % [button.name,tip])
+		# B5: the rail label is already on the button, so its tooltip is the description alone.
+		if button in game.hud.rail: check(tip.length()>10 and not tip.begins_with(button.text.strip_edges()+"\n"),"rail %s tooltip describes the tool without repeating its caption: %s" % [button.name,tip])
 		if button in game.hud.camera_buttons: check(tip.contains("Rotate") or tip.contains("Zoom"),"camera %s tooltip names the action: %s" % [button.name,tip])
 	for button in [game.hud.catalogue_button,game.station_toggle,game.receiving_button,game.shipping_button,game.safety_button,game.warehouse_button,game.cap_button,game.policy_button]:
 		var spoken: String=button.get_tooltip(button.size*0.5).strip_edges()
@@ -318,9 +319,16 @@ func zoom_checks(game) -> void:
 	var zoom_out: Button=game.hud.camera_buttons.filter(func(button): return button.name=="ZoomOut")[0]
 	game.zoom=1.0
 	var cell: Vector2i=game.from_screen(anchor)
+	var point: Vector2=game.floor_camera.floor_point(anchor)
 	await click(zoom_in)
 	check(is_equal_approx(game.zoom,1.1),"the HUD + button zooms in by a tenth (%s)" % game.zoom)
-	check(game.from_screen(anchor)==cell and game.iso(Vector2(cell)).distance_to(anchor)<1.0,"zooming in keeps the anchored tile at the view centre")
+	# B5: the exact floor point under the anchor holds still, not the centre of its tile.
+	check(game.from_screen(anchor)==cell and game.floor_camera.floor_point(anchor).distance_to(point)<0.01,"zooming in keeps the anchored point at the view centre")
+	var wheel_at=Vector2(410,300)
+	var held: Vector2=game.floor_camera.floor_point(wheel_at)
+	game.floor_camera.zoom_camera(0.1,wheel_at)
+	check(game.floor_camera.floor_point(wheel_at).distance_to(held)<0.01,"wheel zoom holds the exact point under the cursor")
+	game.floor_camera.zoom_camera(-0.1,wheel_at)
 	await click(zoom_out)
 	await click(zoom_out)
 	check(is_equal_approx(game.zoom,0.9),"the HUD - button zooms out by a tenth (%s)" % game.zoom)

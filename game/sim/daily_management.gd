@@ -22,6 +22,7 @@ extends RefCounted
 const Quote=preload("res://game/sim/quote_model.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 const DEFAULT_LIMIT=500
 const OVERTIME_PERCENT=150
 const OUTSOURCE_PERCENT=35
@@ -40,7 +41,7 @@ static func present(model, kind: int) -> Dictionary:
 
 ## Forward estimate: orders in due order, each stage's work queued behind the earlier orders.
 static func estimate(model, skip: Array=[], relieve: Dictionary={}) -> Array:
-	var orders: Array=model.s.jobs.filter(func(job): return job.status not in Quote.DONE and int(job.id) not in skip)
+	var orders: Array=model.s.jobs.filter(func(job): return not OrderStatus.is_finished(job) and int(job.id) not in skip)
 	orders.sort_custom(func(a,b): return int(a.due)<int(b.due) or (int(a.due)==int(b.due) and int(a.id)<int(b.id)))
 	var queued: Dictionary={}
 	var rows: Array=[]
@@ -259,7 +260,7 @@ static func scorecard(model) -> Dictionary:
 	var queue: int=0
 	var wip: int=0
 	for job in state.jobs:
-		if job.status in ["Waiting","Assigned","Automated transfer","Blocked output"]: wip+=1
+		if OrderStatus.is_wip(job): wip+=1
 		if int(job.due)<=int(state.minute) and int(job.due)>start:
 			due_so_far+=1
 			if job.status!="Delivered" or int(job.finished)>int(job.due): missed+=1

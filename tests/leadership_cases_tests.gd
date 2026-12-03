@@ -4,10 +4,9 @@ extends SceneTree
 const Balance=preload("res://game/sim/economy_balance.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Guide=preload("res://game/ui/workshop_guide.gd")
-const Scenario=preload("res://game/sim/scenario_io.gd")
+const Leadership=preload("res://game/sim/leadership_cases.gd")
 const FILE="res://Training/cases/leadership-cases.json"
 const ROUTES=["coach","delegate","intervene"]
-const MAX_TICKS=1500
 var failures: Array[String]=[]
 var checks: int=0
 
@@ -22,43 +21,11 @@ func _initialize() -> void:
 	if failures.is_empty(): print("PASS: leadership cases %d checks: ACC-290 coach, delegate and intervene each deliver a measured benefit and cost under identical conditions." % checks)
 	quit(0 if failures.is_empty() else 1)
 
-## Runs one route on a fresh copy of the scenario and returns its measured result.
 func run_route(file: String, route: Dictionary) -> Dictionary:
-	var parsed=Scenario.parse(FileAccess.get_file_as_string("res://Training/"+file))
-	if parsed.has("error"):
-		check(false,file+" parses: "+str(parsed.error))
-		return {}
-	var model=parsed.model
-	var opening: Array[String]=[]
-	for action in route.actions:
-		match str(action["do"]):
-			"train": opening.append(model.train(int(action.worker)))
-			"appoint": opening.append(Delegation.appoint(model,str(action.role),int(action.holder),int(action.backup),int(action.limit)))
-			_: check(false,"%s uses a known action, not %s" % [route.id,action["do"]])
-	var event_log: Array=[]
-	var lowest: int=int(model.s.cash)
-	var off_floor: int=0
-	var ticks: int=0
-	while not model.shift_ended() and ticks<MAX_TICKS:
-		lowest=mini(lowest,int(model.s.cash))
-		if route.get("delegate_purchasing",false):
-			var need: Array=Balance.material_shortfall(model)
-			for kind in need.size():
-				for lot in range(ceili(float(need[kind])/model.SUPPLY_LOT)):
-					Delegation.act(model,"dock","purchase",kind)
-		else:
-			Balance.buy_shortfall(model,int(route.supplier),event_log)
-		Balance.attend(model,event_log)
-		off_floor+=model.s.workers.filter(func(w): return int(w.training)>0).size()
-		model.tick()
-		ticks+=1
-	var customer: Array=model.s.jobs.filter(func(j): return not j.has("component_for"))
-	var rush: Dictionary=customer[0]
-	var refused: int=model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()
-	return {"id":route.id,"opening":opening,"valid":model.validate_state(),"orders":customer.size(),
-		"delivered":customer.filter(func(j): return j.status=="Delivered").size(),"on_time":model.on_time(),
-		"end_cash":int(model.s.cash),"min_cash":lowest,"rush_finish":int(rush.finished),"rush_due":int(rush.due),
-		"crew_minutes_off":off_floor,"refused":refused}
+	for action in route.actions: check(str(action["do"]) in ["train","appoint"],"%s uses a known action, not %s" % [route.id,action["do"]])
+	var result: Dictionary=Leadership.run_route(file,route)
+	check(not result.is_empty(),file+" parses")
+	return result
 
 func leadership_routes_are_credible() -> void:
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(FILE))

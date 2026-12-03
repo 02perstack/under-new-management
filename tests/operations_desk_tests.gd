@@ -1,0 +1,334 @@
+extends "res://tests/test_case.gd"
+## The SAFETY AND QUALITY DESK pages in the real game (main.tscn), driven only by their link buttons.
+##
+## MF-026 MF-028  SAFETY REPORTS: a report stops one machine; escalation climbs while nobody owns it; restart
+##                is refused until owner, action and evidence exist; verification waits for the next shift and
+##                a failed check stops the machine again.
+## MF-024 MF-025  HAZARDS AND EGRESS: a pallet at a service side is a named STOP warning that holds the machine
+##                until it is moved; a hazard area offers controls that are compared and applied.
+## MF-023         TRAFFIC: the study reports steps, exposure and crossings for the next hour; on a fleet site the
+##                warnings are the planner's, and the Ghost layout is compared from the same start.
+## MF-015 HF-27   QUALITY GATES: setup approval is recorded against a calibrated gauge; a sampled order fails, the NCR is contained, every linked order is disposed,
+##                and correction and prevention are recorded.
+## MF-016         MAINTENANCE: planned service runs to restart, each restart check is confirmed and the machine
+##                restarts; planned and breakdown are compared on the same orders.
+## PX-076         LOT CORRECTIVE ACTION: owner and measure are named and changed from the lot report,
+##                review waits for the next shift, and later evidence reopens a verified action.
+## MF-040         CONTINUITY: three responses compared, a disruption scheduled and recovery recorded with the
+##                integrity check.
+
+const Model=preload("res://game/sim/simulation.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
+const QualityGates=preload("res://game/sim/quality_gates.gd")
+const Maintenance=preload("res://game/sim/maintenance.gd")
+const Hazards=preload("res://game/sim/hazards.gd")
+const L=preload("res://game/ui/localization.gd")
+const Leadership=preload("res://game/sim/leadership_cases.gd")
+const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
+const Traffic=preload("res://game/sim/planner_traffic.gd")
+const Vehicles=preload("res://game/sim/vehicles.gd")
+
+var game
+
+func links() -> Array:
+	return game.report_links.get_children().filter(func(node): return node is Button and not node.is_queued_for_deletion())
+
+## Presses the first link whose label starts with `prefix`; a missing link is a failure.
+func press(prefix: String) -> bool:
+	for button in links():
+		if button.text.begins_with(prefix):
+			button.pressed.emit()
+			return true
+	check(false,"link '%s' is offered; have %s" % [prefix,str(links().map(func(button): return button.text))])
+	return false
+
+func has_link(prefix: String) -> bool:
+	return links().any(func(button): return button.text.begins_with(prefix))
+
+func page() -> String:
+	return game.report_text.text
+
+func tick(minutes: int) -> void:
+	for minute in minutes: game.model.tick()
+
+func fresh() -> void:
+	game.model=Model.new()
+	game.model.start_business(1)
+	game.ghost=game.model.copy_model()
+	game.model.tick()
+	game.refresh()
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	reports()
+	hazards()
+	traffic()
+	leadership_page()
+	await sandbox_trade_off()
+	await fleet_traffic()
+	quality()
+	maintenance()
+	continuity()
+	await lot_corrective_action()
+	supplier_page()
+	if failures.is_empty():
+		print("PASS: safety and quality desk pages: reports, hazards, traffic, quality gates, maintenance, continuity and lot corrective action (%d checks)." % checks)
+	quit(1 if not failures.is_empty() else 0)
+
+func reports() -> void:
+	fresh()
+	game.operations_desk.open_desk()
+	press("Safety reports")
+	press("Raise report at Cutting")
+	var stations: Array=game.model.s.stations
+	check(stations[0].get("holds",{}).has("report"),"the report stops Cutting")
+	check(range(1,stations.size()).all(func(i): return not stations[i].has("holds")),"other machines keep working")
+	tick(3)
+	game.operations_desk.show_reports()
+	check(page().contains("Escalated at") and page().contains("Owner"),"an unowned report escalates to the owner")
+	press("Report 1: authorise restart")
+	check(not Safety.reports(game.model.s)[0].has("restart") and stations[0].holds.has("report"),"restart is refused before investigation, action and evidence")
+	press("Report 1: investigate")
+	press("Report 1: record corrective action")
+	press("Report 1: Mara records the evidence")
+	press("Report 1: authorise restart")
+	var record: Dictionary=Safety.reports(game.model.s)[0]
+	check(record.has("restart") and not stations[0].has("holds"),"restart lifts the stop once the evidence is in")
+	press("Report 1: verify the correction held")
+	check(not record.has("verified"),"verification waits for the next shift")
+	game.model.s.minute=int(record.restart.verify_from)
+	game.operations_desk.show_reports()
+	press("Report 1: the correction did not hold")
+	check(not record.has("restart") and stations[0].get("holds",{}).has("report") and record.history.size()==1,"a failed check stops the machine again and keeps the history")
+	check(page().contains("Earlier correction failed"),"the page shows the failed correction")
+
+func hazards() -> void:
+	fresh()
+	game.operations_desk.show_hazards()
+	press("Leave a pallet at the service side of Cutting")
+	check(Hazards.preflight(game.model).any(func(warning): return warning.stop),"the pallet is a STOP warning")
+	check(page().contains("STOP · ") and game.model.s.stations[0].get("holds",{}).has("obstruction"),"the warning is listed and Cutting holds")
+	press("Move Pallet of blanks to a clear tile")
+	check(not game.model.s.stations[0].get("holds",{}).has("obstruction"),"moving the pallet clears the hold")
+	press("Record Manual lifting and repetition at Cutting")
+	check(game.model.s.get(Hazards.KEY,{}).get("areas",[]).size()==1,"the hazard area is recorded")
+	press("Compare Vacuum lift assist")
+	check(page().contains("never stood idle"),"a control whose install never fits the shift says so")
+	press("Compare Job rotation and team lifts")
+	check(page().contains("COMPARISON") and page().contains("Exposure change") and page().contains("not an engineering"),"the comparison runs on the same orders with the disclaimer")
+	press("Apply Job rotation and team lifts")
+	check(game.model.s[Hazards.KEY].areas[0].controls.has("rotation") or not game.model.s[Hazards.KEY].areas[0].controls.is_empty(),"the workflow control is applied")
+	check(not has_link("Apply Job rotation"),"an applied control is no longer offered")
+	press("Mark the emergency route along the receiving row")
+	check(not game.model.s[Hazards.KEY].get("egress",[]).is_empty(),"the emergency route is marked")
+
+func traffic() -> void:
+	fresh()
+	var before: String=JSON.stringify(game.model.s)
+	game.operations_desk.show_traffic()
+	press("Run the study for the next 60m")
+	check(page().contains("60m studied") and page().contains("exposure minute"),"the study reports the next hour")
+	check(JSON.stringify(game.model.s)==before,"the study runs on a copy")
+
+func quality() -> void:
+	fresh()
+	game.operations_desk.show_quality()
+	press("Set up an inspection gate")
+	game.model.s.workers[1].role="quality"
+	game.model.s.business.lead=2  # concessions (use as is) need the business lead
+	# HF-27: setup approval is its own record, refused against an out-of-date gauge.
+	game.operations_desk.show_quality()
+	check(page().contains("Setup not approved"),"a new gate starts with its setup unapproved")
+	var gauge: Dictionary=QualityGates.gauge(game.model,"Caliper set")
+	gauge.calibrated_at=-1000
+	check(QualityGates.approve_setup(game.model,"G1",1,"First piece").begins_with("Calibrate Caliper set"),"a setup cannot be approved against an overdue gauge")
+	check(QualityGates.approve_setup(game.model,"G1",0,"First piece").begins_with("The quality lead"),"only a quality or business lead approves a setup")
+	gauge.calibrated_at=int(game.model.s.minute)
+	press("Approve the setup at Inspection gate")
+	var approval: Dictionary=QualityGates.setup_approval(game.model,"G1")
+	check(approval.get("gauge","")=="Caliper set" and int(approval.get("minute",-1))==int(game.model.s.minute) and page().contains("Setup approved by "),"the approval names who, when, the gauge and the evidence")
+	check(game.model.validate_state(),"the approval record is valid state")
+	var crafted: Dictionary=game.model.s.duplicate(true)
+	crafted[QualityGates.KEY].approvals[0].gate="G9"
+	check(not QualityGates.valid_state(crafted),"an approval for a missing gate is rejected")
+	var waiting: Array=[]
+	for minute in 400:
+		waiting=game.model.s.jobs.filter(func(job): return job.has("gate_due"))
+		if not waiting.is_empty() or game.model.shift_ended(): break
+		game.model.tick()
+	check(not waiting.is_empty(),"an order reaches the gate")
+	if waiting.is_empty(): return
+	var order: int=int(waiting[0].id)
+	game.operations_desk.show_quality()
+	press("Order %02d: record a failure" % (order+1))
+	var ncrs: Array=game.model.s[QualityGates.KEY].ncrs
+	check(ncrs.size()==1 and page().contains("NCR 1"),"the failure opens an NCR shown with its genealogy")
+	if ncrs.is_empty(): return
+	press("NCR 1: hold the linked lots")
+	check(ncrs[0].has("containment"),"the NCR is contained")
+	# The failed order is reworked at its stopping point; orders not yet started need another disposition.
+	for linked in ncrs[0].orders:
+		for kind in ["rework","scrap","use as is"]:
+			if ncrs[0].dispositions.any(func(entry): return int(entry.order)==int(linked)): break
+			press("NCR 1 · order %02d: %s" % [int(linked)+1,kind])
+	check(ncrs[0].dispositions.any(func(entry): return int(entry.order)==order and entry.kind=="rework"),"the failed order is reworked")
+	check(ncrs[0].dispositions.size()==ncrs[0].orders.size(),"every linked order is disposed")
+	press("NCR 1: record the correction")
+	press("NCR 1: record prevention")
+	check(ncrs[0].has("correction") and ncrs[0].has("prevention") and page().contains("verify from"),"correction and prevention are recorded with a later verification")
+
+func maintenance() -> void:
+	fresh()
+	game.operations_desk.show_maintenance()
+	press("Use work orders")
+	game.model.s.workers[0].role="maintenance"
+	press("Compare planned and breakdown over 60m")
+	check(page().contains("COMPARISON") and page().contains("planned:") and page().contains("breakdown:"),"planned and breakdown compared on the same orders")
+	press("Plan service at Cutting now")
+	var orders: Array=game.model.s[Maintenance.KEY].orders
+	check(orders.size()==1,"a work order is planned")
+	for minute in 200:
+		if orders[0].state=="restart" or game.model.shift_ended(): break
+		game.model.tick()
+	check(orders[0].state=="restart","the service runs to its restart checks")
+	game.operations_desk.show_maintenance()
+	press("WO 1: restart")
+	check(orders[0].state=="restart","restart is refused until the checks pass")
+	for item in game.model.s[Maintenance.KEY].checks: press("WO 1: confirm %s" % item)
+	press("WO 1: restart")
+	check(orders[0].state=="closed" and not game.model.s.stations[0].get("holds",{}).has("maintenance"),"the machine restarts after the checks")
+
+func continuity() -> void:
+	fresh()
+	game.operations_desk.show_continuity()
+	press("Compare the three responses over 60m")
+	for name in ["Manual fallback","Shift the work","Controlled shutdown"]:
+		check(page().contains(name+":"),"the comparison lists %s" % name)
+	press("Schedule it now")
+	var events: Array=game.model.s.get(Maintenance.CONTINUITY,{}).get("events",[])
+	check(events.size()==1,"the disruption is scheduled")
+	if events.is_empty(): return
+	for minute in 40:
+		if events[0].state=="ended": break
+		game.model.tick()
+	game.operations_desk.show_continuity()
+	press("Disruption 1: record recovery")
+	check(events[0].has("recovered") and page().contains("quantities intact"),"recovery is recorded with the integrity check")
+
+## Fills the open corrective-action dialog and confirms it.
+func confirm_action(fields: Dictionary) -> void:
+	await process_frame
+	var dialog: ConfirmationDialog=game.find_child("CorrectiveAction",true,false)
+	check(dialog!=null,"the corrective action dialog opens")
+	if dialog==null: return
+	for name in fields:
+		var field=dialog.find_child(name,true,false)
+		if field is CheckBox: field.button_pressed=fields[name]
+		else: field.text=fields[name]
+	dialog.confirmed.emit()
+	if is_instance_valid(dialog) and not dialog.is_queued_for_deletion(): dialog.queue_free()
+	await process_frame
+
+func lot_corrective_action() -> void:
+	fresh()
+	var model=game.model
+	model.ensure_material_lots()
+	model.set_material_lot_hold(0,true)
+	model.record_lot_sample(0,1,1,"Failed receiving check")
+	game.report_dialogs.inspect_material_lot(0,-1,0)
+	press("Record corrective action")
+	await confirm_action({"Note":"Recalibrate the supplier gauge","Owner":"Mara","Measure":"First-pass yield on the next 20 parts"})
+	var lot: Dictionary=model.s.supply.lots[0]
+	check(lot.get("corrective_action",{}).get("owner","")=="Mara","the action opens with its owner")
+	check(page().contains("Owner: Mara · Measure: First-pass yield on the next 20 parts"),"the lot report shows owner and measure")
+	check(not has_link("Review corrective action"),"review waits for the next shift")
+	press("Change owner and measure")
+	await confirm_action({"Owner":"Ben","Measure":"Scrap rate over a week"})
+	check(lot.corrective_action.owner=="Ben" and page().contains("Owner: Ben · Measure: Scrap rate over a week"),"the owner and measure change before verification")
+	for minute in range(Model.SHIFT_LENGTH): model.tick()
+	model.next_business_shift()
+	model.tick()
+	game.report_dialogs.inspect_material_lot(0,-1,0)
+	press("Review corrective action")
+	await confirm_action({"Note":"20 of 20 passed","Effective":true})
+	check(Model.LotCorrectiveAction.summary(lot).state=="verified" and has_link("Reopen corrective action") and not has_link("Change owner"),"a verified action can only be reopened")
+	model.tick()
+	game.report_dialogs.inspect_material_lot(0,-1,0)
+	press("Reopen corrective action")
+	await confirm_action({"Note":"Two failures on the next lot"})
+	check(Model.LotCorrectiveAction.summary(lot).state=="reopened","later evidence reopens the action")
+	check(page().contains("Reopened · Two failures on the next lot") and page().contains("Review opens at minute"),"the report shows the reopening and the next review")
+	check(model.validate_state(),"the reopened history is valid state")
+
+## MF-034: the purchasing button opens the supplier comparison on the report page.
+func supplier_page() -> void:
+	fresh()
+	var button: Button=game.find_child("CompareSuppliers",true,false)
+	check(button!=null,"the inventory panel offers the supplier comparison")
+	if button==null: return
+	button.pressed.emit()
+	check(page().contains("SUPPLIERS · quoted price against what was delivered") and page().contains("Economy: quoted") and page().contains("quoted terms, no deliveries yet"),"the page compares each supplier with Standard")
+	press("Compare for Electrical kits")
+	check(page().contains("Electrical kits · 24 units per shift"),"another material can be compared")
+
+## MF-023: on a fleet site the page lists exactly the planner's crossing warnings, and the Ghost layout is
+## compared with this one from the same start.
+func fleet_traffic() -> void:
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/mature-workshop.json")).is_empty(),"the mature workshop with its fleet loads")
+	await process_frame
+	for minute in 20: game.model.tick()
+	var study: Dictionary=Traffic.vehicle_exposure(game.model,game.operations_desk.COMPARE_MINUTES)
+	var warnings: Array=Traffic.crossing_warnings(game.model,study)
+	game.operations_desk.show_traffic()
+	press("Run the study for the next 60m")
+	check(page().contains("%d exposure minute(s)" % int(study.exposure_minutes)),"the page reports the planner's exposure")
+	for warning in warnings.slice(0,6): check(page().contains(warning.text),"the page lists the crossing warning: "+warning.text)
+	if warnings.is_empty(): check(page().contains("No congested crossings"),"no warnings is said in words")
+	var plan=game.model.copy_model()
+	plan.s.fleet.units=plan.s.fleet.units.filter(func(unit): return not Vehicles.powered(Vehicles.row(unit.type)))
+	game.ghost=plan
+	game.operations_desk.show_traffic()
+	press("Compare this layout with the Ghost layout")
+	var other: Dictionary=Traffic.vehicle_exposure(plan,game.operations_desk.COMPARE_MINUTES)
+	check(page().contains("LAYOUT COMPARISON") and page().contains("This layout: %d exposure" % int(study.exposure_minutes)) and page().contains("Ghost layout: %d exposure" % int(other.exposure_minutes)),"both layouts are studied from the same start")
+	check(int(other.exposure_minutes)==0 and page().contains("Ghost change: exposure %+d" % -int(study.exposure_minutes)),"a plan without powered vehicles removes the exposure")
+
+## PX-050: after The Rush Order, the shift results link to the leadership page, which shows every route's
+## measured result with its benefit, cost and debrief.
+func leadership_page() -> void:
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/rush-order.json")).is_empty(),"The Rush Order loads")
+	var lines: Array[String]=[]
+	game.report_dialogs.clear_report_links()
+	game.report_dialogs.append_rush_debrief(lines)
+	check(press("Compare leadership routes"),"the rush debrief links the leadership routes")
+	var entry: Dictionary=Leadership.cases()["rush-order.json"]
+	for route in entry.routes:
+		check(page().contains(route.label) and page().contains(route.benefit) and page().contains(route.cost) and page().contains(route.debrief),"the page shows %s with its benefit, cost and debrief" % route.id)
+	check(page().contains("closing cash") and page().count(" on time · $")==3,"each route shows its measured result")
+	check(press("Back to shift results"),"the page returns to the shift results")
+
+## HF-32: from a Sandbox run, the shift report opens the assumptions and the opening settings, and replays the
+## opening with one decision changed; the result matches the same replay run headless.
+func sandbox_trade_off() -> void:
+	game.launch_business(0,true)
+	await process_frame
+	check(game.model.is_sandbox(),"Sandbox practice starts")
+	for minute in 90: game.model.tick()
+	game.show_report()
+	check(press("Assumptions behind this trade-off"),"the Sandbox report links the assumptions")
+	check(page().contains("One batch per order") and page().contains("WIP limit: %d" % int(game.opening_shift.cap)) and page().contains("Dispatch rule: "+str(game.opening_shift.policy)),"the page lists the model assumptions and the opening settings")
+	check(press("Replay from the opening with one decision changed"),"the assumptions page leads to the replay")
+	var decisions: Array=SandboxReplay.decisions(game.opening_shift)
+	check(decisions.size()>=2,"at least a dispatch rule and a WIP limit can change")
+	var decision: Dictionary=decisions[0]
+	check(press(decision.label),"choose one decision to change")
+	var expected: Dictionary=SandboxReplay.compare(game.opening_shift,decision,90)
+	check(page().contains("REPLAY · "+decision.label) and page().contains("Unchanged: %d on time" % expected.unchanged.on_time) and page().contains("Changed: %d on time" % expected.changed.on_time),"the page shows the replay with and without the decision")
+	check(expected.unchanged.valid and expected.changed.valid and game.model.s.minute==90,"both replays end valid and the live run is untouched")
+	var cap=SandboxReplay.compare(game.opening_shift,decisions.filter(func(d): return d.kind=="cap")[0],90)
+	check(JSON.stringify(cap.unchanged)==JSON.stringify(expected.unchanged),"the unchanged replay is the same whichever decision is tested")
+	check(game.model.set_wip_cap(99).begins_with("The WIP limit") and game.model.s.cap>=2,"an out-of-range WIP limit is refused")

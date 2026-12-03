@@ -26,11 +26,12 @@ func _initialize() -> void:
 	stations()
 	staging_and_consolidation()
 	vehicle_fit()
+	axle_preview()
 	schema()
 	spanish_messages()
 	print("Packaging: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
-		print("PASS: packaging profiles, packing stations, label holds, staging, consolidation and vehicle fit.")
+		print("PASS: packaging profiles, packing stations, label holds, staging, consolidation, vehicle fit and axle-load preview.")
 		quit(0)
 	else:
 		quit(1)
@@ -291,3 +292,30 @@ func spanish_messages() -> void:
 	for english in samples:
 		check(L.dynamic(english)==samples[english],"Spanish: %s -> %s" % [english,L.dynamic(english)])
 	L.select_locale("en")
+
+## HF-11: the load preview places each load on the deck and reports axle loads. Missing axle data or a load
+## without dimensions asks for review instead of claiming a fit; an overloaded axle is rejected with its reason.
+func axle_preview() -> void:
+	var model=make_model().model
+	var pk: Dictionary=model.s[Packaging.KEY]
+	var plan: Dictionary=model.s[LoadPlan.KEY]
+	var truck: Dictionary=Packaging.find(plan.carriers,"TRUCK")
+	var skid: Dictionary=Packaging.pack(pk,"PK2","SKID",[line("PUMP",1,"O4",[],["P-1"])],0).load
+	var plain: Dictionary=LoadPlan.preview(truck,[skid])
+	check(plain.status=="requires_review" and plain.placements.size()==1 and Array(plain.unknown).any(func(u): return u.contains("no axle profile")),"no axle data needs review: "+str(plain))
+	check(plain.placements[0].from_cm==0 and plain.placements[0].kg==640,"the skid sits at the deck front")
+	var axled: Dictionary=truck.duplicate(true)
+	axled.merge({"axle_cm":[100,1100],"axle_limits_kg":[9000,11000],"tare_axle_kg":[2000,3000],"jurisdiction":"Test"},true)
+	check(LoadPlan.axle_profile_issue(axled).is_empty(),"a full axle profile is accepted")
+	var fits: Dictionary=LoadPlan.preview(axled,[skid])
+	check(fits.status=="fits" and fits.axle_kg[0]+fits.axle_kg[1]==5000+640,"axle loads add the tare and the load: "+str(fits))
+	check(fits.axle_kg[0]>2000+320,"a load at the deck front sits mostly on the front axle")
+	var tight: Dictionary=axled.duplicate(true)
+	tight.axle_limits_kg=[2100,11000]
+	var over: Dictionary=LoadPlan.preview(tight,[skid])
+	check(over.status=="rejected" and str(over.reason).begins_with("Front axle"),"a front-axle overload is rejected with its reason: "+str(over))
+	var partial: Dictionary=truck.duplicate(true)
+	partial.axle_cm=[100,1100]
+	check(LoadPlan.axle_profile_issue(partial).contains("together"),"partial axle data is refused")
+	var unknown: Dictionary=LoadPlan.preview(axled,[skid,{"id":"LD-X"}])
+	check(unknown.status=="requires_review" and Array(unknown.unknown).any(func(u): return u.contains("LD-X")),"a load without dimensions needs review")

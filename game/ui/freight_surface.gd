@@ -145,7 +145,17 @@ func rebook(shipment_id: String, kind: String) -> String:
 
 func deliver(shipment_id: String, signed_by: String, received: Dictionary={}, refused: bool=false) -> String:
 	var success: String=L.f("%s refused by the customer.",shipment_id) if refused else L.f("%s delivered; proof of delivery signed by %s.",[shipment_id,signed_by])
-	return done(LoadPlan.deliver(plan(),pk(),shipment_id,minute(),signed_by,received,refused),success)
+	var refusal: String=LoadPlan.deliver(plan(),pk(),shipment_id,minute(),signed_by,received,refused)
+	if refusal.is_empty() and not refused: deliver_floor_orders(shipment_id)
+	return done(refusal,success)
+
+## HC-18: floor orders handed to the desk close on the floor when a shipment carrying their desk order is delivered.
+func deliver_floor_orders(shipment_id: String) -> void:
+	var received: Dictionary=Packaging.find(plan().shipments,shipment_id).get("pod",{}).get("received",{})
+	for job in main.model.s.jobs:
+		if job.has("outbound_handed") and job.status=="Ready to dispatch" and int(received.get(job.outbound_order,0))>0:
+			main.model.trace_order(job,"Delivered with shipment %s." % shipment_id)
+			main.model.deliver_order(job)
 
 func pay(order_id: String, amount: int) -> String:
 	return done(LoadPlan.record_payment(plan(),order_id,amount,minute()),L.f("Payment of %s recorded on order %s.",[L.money(amount),order_id]))
@@ -226,10 +236,25 @@ func shipment_lines(shipment: Dictionary) -> Array[String]:
 			if order not in orders: orders.append(order)
 	var lines: Array[String]=[L.f("%s · %s · pickup minute %d · ETA minute %d · freight %s · %s",[shipment.id,carrier_name(shipment.carrier),int(shipment.slot),int(shipment.eta),L.money(int(shipment.freight_cost)),L.t(shipment.state)])]
 	lines.append("  "+L.f("%d loads: %s · orders %s",[loads.size(),", ".join(loads.map(func(unit_load): return unit_load.id)),", ".join(orders)]))
+	if str(shipment.state) in ["built","loading","loaded"]: lines.append_array(deck_lines(shipment,loads))
 	if not shipment.pod.is_empty():
 		var received: Array=[]
 		for order in shipment.pod.received: received.append("%s %d" % [order,int(shipment.pod.received[order])])
 		lines.append("  "+L.f("Proof of delivery: minute %d, signed by %s, received %s",[int(shipment.pod.minute),shipment.pod.signed_by,", ".join(received) if not received.is_empty() else L.t("nothing (refused)")]))
+	return lines
+
+## HF-11: where each load sits on the deck and what each axle carries, before the truck is loaded.
+func deck_lines(shipment: Dictionary, loads: Array) -> Array[String]:
+	var preview: Dictionary=LoadPlan.preview(Packaging.find(plan().carriers,shipment.carrier),loads)
+	var lines: Array[String]=[]
+	if preview.status=="rejected":
+		lines.append("  "+L.f("Deck plan rejected: %s",L.dynamic(str(preview.reason))))
+		return lines
+	var spots: Array=preview.placements.map(func(row): return L.f("%s %d–%d cm %d kg",[row.load,int(row.from_cm),int(row.to_cm),int(row.kg)]))
+	lines.append("  "+L.f("Deck: %s",", ".join(spots)))
+	if preview.has("axle_kg"):
+		lines.append("  "+L.f("Axles: front %d of %d kg · rear %d of %d kg",[int(preview.axle_kg[0]),int(preview.axle_limits_kg[0]),int(preview.axle_kg[1]),int(preview.axle_limits_kg[1])]))
+	for note in preview.unknown: lines.append("  "+L.f("Check before loading: %s",L.dynamic(str(note))))
 	return lines
 
 ## Every fulfilment event for one order in time order: the order's own events, each of its loads' events

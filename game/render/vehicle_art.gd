@@ -82,7 +82,7 @@ static func draw_fleet(canvas, model, zoom: float, font: Font) -> void:
 	var waiting: int=fleet.trucks.filter(func(truck): return truck.phase=="Yard").size()
 	if waiting>0 and not fleet.docks.is_empty():
 		var at: Vector2=canvas.iso(Vector2(model.cell_vec(fleet.docks[0].cell)))
-		canvas.draw_string(font,at+Vector2(-40,48)*zoom,"YARD · %d WAITING" % waiting,HORIZONTAL_ALIGNMENT_LEFT,-1,11,LABEL_SAND)
+		canvas.draw_string(font,at+Vector2(-40,48)*zoom,"YARD · %d WAITING" % waiting,HORIZONTAL_ALIGNMENT_LEFT,-1,11+text_extra(canvas),LABEL_SAND)
 	var order: Array=range(fleet.units.size())
 	order.sort_custom(func(a,b): return int(fleet.units[a].cell[0])+int(fleet.units[a].cell[1])<int(fleet.units[b].cell[0])+int(fleet.units[b].cell[1]))
 	for index in order: draw_unit(canvas,model,index,zoom,font)
@@ -122,12 +122,12 @@ static func draw_dock(canvas, model, index: int, zoom: float, font: Font) -> voi
 		if not truck.is_empty(): draw_truck(Frame.new(canvas,edge,out,zoom,tile_m()),truck)
 	var tint: Color={"in":Color("d1aa76"),"out":Color("a1b8a1"),"both":Color("c9c3a3")}[dock.direction]
 	var point: Vector2=canvas.iso(Vector2(cell))
-	canvas.draw_string(font,point+Vector2(-26,26)*zoom,"%s · %s" % [dock.name.to_upper(),dock.direction.to_upper()],HORIZONTAL_ALIGNMENT_LEFT,-1,10,tint)
+	canvas.draw_string(font,point+Vector2(-26,26)*zoom,"%s · %s" % [dock.name.to_upper(),dock.direction.to_upper()],HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),tint)
 	if truck.is_empty():
-		if dock.occupant!="": canvas.draw_string(font,point+Vector2(-26,38)*zoom,dock.occupant.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,10,tint)
+		if dock.occupant!="": canvas.draw_string(font,point+Vector2(-26,38)*zoom,dock.occupant.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),tint)
 		return
 	canvas.draw_string(font,point+Vector2(-26,38)*zoom,"%s · %d/%d" % [truck.carrier.to_upper(),int(truck.handled),int(truck.pallets)],
-		HORIZONTAL_ALIGNMENT_LEFT,-1,10,LABEL_SAND)
+		HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),LABEL_SAND)
 
 
 ## Build 9: the site's own box truck (p06) or trailer (p07) placed at this door, or "".
@@ -189,7 +189,7 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 	var screen_dir: Vector2=canvas.iso(Vector2(cell)+heading)-canvas.iso(Vector2(cell))
 	if FloorArt.draw_vehicle(canvas,str(unit.type),canvas.iso(Vector2(cell)),screen_dir,zoom,carrying,lift,driven):
 		var at: Vector2=canvas.iso(Vector2(cell))
-		canvas.draw_string(font,at+Vector2(-24,-46)*zoom,unit.name,HORIZONTAL_ALIGNMENT_LEFT,-1,10,NAME_CREAM)
+		canvas.draw_string(font,at+Vector2(-24,-46)*zoom,unit.name,HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),NAME_CREAM)
 		return
 	var frame=Frame.new(canvas,Vector2(cell),heading,zoom,tile_m())
 	frame.anchor=Vector2(cell)-frame.along*(1.1/tile_m())
@@ -201,7 +201,7 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 		"h00": draw_hand_cart(frame,carrying,driven,shirt)
 		_: draw_generic(frame,body,lift,carrying,driven,shirt)
 	var point: Vector2=canvas.iso(Vector2(cell))
-	canvas.draw_string(font,point+Vector2(-24,-46)*zoom,unit.name,HORIZONTAL_ALIGNMENT_LEFT,-1,10,NAME_CREAM)
+	canvas.draw_string(font,point+Vector2(-24,-46)*zoom,unit.name,HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),NAME_CREAM)
 
 
 static func draw_load(frame, u: float, v: float, z: float, length: float, depth: float) -> void:
@@ -269,3 +269,7 @@ static func draw_generic(frame, body: Color, lift: float, carrying: bool, driven
 	if driven: frame.person(0.7,0.0,shirt)
 	if lift>0.2: frame.box(1.85,-0.4,0.1,0.08,0.8,lift+0.4,STEEL)
 	if carrying: draw_load(frame,1.95,-0.5,minf(lift,1.0)+0.05,1.1,1.0)
+
+## B5: floor captions follow the Larger floor text setting, like the painter's own labels.
+static func text_extra(canvas) -> int:
+	return canvas.floor_painter.floor_text_extra() if "floor_painter" in canvas else 0

@@ -6,18 +6,8 @@ const PlannerZones=preload("res://game/sim/planner_zones.gd")
 const PlannerStructure=preload("res://game/sim/planner_structure.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const PlanAdoption=preload("res://game/sim/plan_adoption.gd")
-const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
-const RouteModel=preload("res://game/sim/route_model.gd")
-const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
-const Scheduling=preload("res://game/sim/scheduling.gd")
-const Packaging=preload("res://game/sim/packaging.gd")
-const LoadPlan=preload("res://game/sim/load_plan.gd")
-const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
-const Vehicles=preload("res://game/sim/vehicles.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
-const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
-const SitePlacement=preload("res://game/sim/site_placement.gd")
 const Units=preload("res://game/sim/units.gd")
 
 ## JSON numbers load as floats; whole floats become ints. Every save, comparison and scenario reader uses this.
@@ -57,6 +47,7 @@ static func check_site(site) -> bool:
 	if not coordinate(site.get("receiving")) or (site.has("dispatch") and not coordinate(site.dispatch)): return false
 	if not Units.whole(site.get("aisle_capacity",0),0,8): return false
 	if site.has("tile_cm") and not Units.whole(site.tile_cm,25,500): return false
+	if not Units.valid_tile_tenths(site): return false
 	var mask=site.get("mask",[])
 	if not mask is Array or (not mask.is_empty() and mask.size()!=site.height): return false
 	for row in mask:
@@ -77,17 +68,10 @@ static func check_state(state) -> bool:
 		if record.has("observed_on_time") and not numbers(record,["observed_on_time","observed_cash"]): return false
 	if not state is Dictionary or not numbers(state,["minute","cash","earned","travel","completed","late","released","cap","training"]): return false
 	if state.has("factory_finish") and not Units.whole(state.factory_finish,0,2): return false
+	# E6: the mode is stored, and must agree with the records that mode needs.
+	if not state.get("mode") is String or state.mode not in Model.MODES or state.mode!=Model.derive_mode(state): return false
 	# Compared only after a type check: a crafted text value must be rejected, not raise a script error.
 	if not Units.whole(state.get("stage_count"),Model.TYPES.size(),Model.TYPES.size()) or not Units.whole(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT): return false
-	if not RegionalNetwork.valid(state): return false
-	if not ItemInventory.valid(state): return false
-	if not RouteModel.valid_state(state): return false
-	if not InventoryPolicy.valid_state(state): return false
-	if not Scheduling.valid_state(state): return false
-	if not Packaging.valid_state(state): return false
-	if not LoadPlan.valid_state(state): return false
-	if not IndustryCampaign.valid(state): return false
-	if not Vehicles.valid_state(state): return false
 	if not Model.valid_workshop_layout(state): return false
 	if not valid_core(state): return false
 	if not valid_links_and_stations(state): return false
@@ -174,7 +158,7 @@ static func valid_links_and_stations(state) -> bool:
 			var opening: int=state.get("business",{}).get("shift_start",0)
 			var horizon=state.get("workplace",{}).get("run_minutes",Model.SHIFT_LENGTH)
 			if not Units.whole(horizon,Model.SHIFT_LENGTH,Model.MINUTES_PER_WEEK): return false
-			var deadline: int=int(state.minute)+Model.SHIFT_LENGTH if state.get("business",{}).get("sandbox",false) else opening+int(horizon)
+			var deadline: int=int(state.minute)+Model.SHIFT_LENGTH if state.get("mode")=="sandbox" else opening+int(horizon)
 			if not state.has("supply") or not Units.whole(station.planned_service,opening+1,deadline-Model.SERVICE_TIME): return false
 		if station.has("changeover_observation") and not valid_counter_record(station.changeover_observation,["count","minutes"]): return false
 		if station.has("quick_setup_review") and (not station.get("quick_setup",false) or not valid_counter_record(station.quick_setup_review,["adopted","baseline_count","baseline_minutes","review_from","follow_count","follow_minutes"])): return false
@@ -272,28 +256,9 @@ static func valid_jobs(state) -> bool:
 				if not item is String or item.is_empty() or item.length()>60: return false
 	return true
 
-## Timeline, warehouse, shipping, safety, parts and the later management systems; placed items last.
+## Every system's state check: the same list validate_state() runs on each tick (simulation.gd valid_systems).
 static func valid_systems(state) -> bool:
-	if not Model.ScenarioTimeline.valid_state(state,Model.SHIFT_LENGTH): return false
-	if not Model.Warehouse.valid_state(state,Model.MAX_SITE_SIZE,Model.SHIFT_LENGTH): return false
-	if not Model.Shipping.valid_state(state,Model.SHIFT_LENGTH): return false
-	if not Model.SafetyIncidents.valid_state(state,Model.SHIFT_LENGTH,Model.MAX_SITE_SIZE): return false
-	if not Model.Parts.valid_state(state): return false
-	if not Model.ShiftEvents.valid_state(state): return false
-	if not Model.Chapters.valid_state(state): return false
-	# Build 15A: capital projects, daily management actions and quoted orders.
-	if not Model.CapitalPlan.valid_state(state) or not Model.DailyManagement.valid_actions(state): return false
-	if not state.jobs.all(func(job): return Model.QuoteModel.valid_job(job)): return false
-	# Build 16A: delegation roles, audit and cases; equipment units; floor walks.
-	if not Model.Delegation.valid_state(state) or not Model.Equipment.valid_state(state) or not Model.Crew.valid_walks(state): return false
-	# Build 17A: worker reports and station holds, hazards, quality gates, maintenance and continuity.
-	if not Model.SafetyIncidents.valid_reports(state,Model.MAX_SITE_SIZE) or not Model.Hazards.valid_state(state): return false
-	if not Model.QualityGates.valid_state(state) or not Model.Maintenance.valid_state(state): return false
-	if not WorkshopGuideState.valid(state,Model.SHIFT_LENGTH): return false
-	# Placed site items read site.rooms, site.mask, the fleet and warehouse racks: checked only after
-	# check_site and the section, fleet and warehouse checks, so a crafted non-dictionary site is rejected.
-	if not SitePlacement.valid(state): return false
-	return true
+	return Model.valid_systems(state)
 
 
 

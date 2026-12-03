@@ -1,5 +1,7 @@
 # Work in Motion release ledger
 
+> **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
+
 Baseline r21. Open items below retain the source requirements in DESIGN_BACKLOG.md, PROJECT_BRIEF.md, RELEASE_CANDIDATE.md, PLAYTEST_CHECKLIST.md, the role and game reviews, and the approved release brief. A package is a checkpoint. An item closes when its acceptance evidence is recorded.
 
 | ID | Source and area | Owner | Dependencies | Acceptance and status |
@@ -157,11 +159,11 @@ Next local sequence: finish a keyboard walkthrough of the campaign and crew tool
 ## r34 play experience and manufacturing review
 
 - The r34 Windows source build ran The Rush Order through the campaign map, purchasing, batch tracking, shift results and replay using scripted controls. Separate model runs confirmed that express purchasing alone misses both promises and that training with high-value dispatch can keep both. Fresh-player discovery and voluntary replay remain open.
-- The [play experience backlog](PLAY_EXPERIENCE_BACKLOG.md) tracks all 100 ranked suggestions. The [manufacturing operations backlog](MANUFACTURING_OPERATIONS_BACKLOG.md) tracks receiving through shipping and the related management decisions. The [fun and visual review](../Work-in-Motion-r34-Fun-and-Visual-Review.md) records the play walkthrough and findings.
+- The [play experience backlog](PLAY_EXPERIENCE_BACKLOG.md) tracks all 100 ranked suggestions. The [manufacturing operations backlog](MANUFACTURING_OPERATIONS_BACKLOG.md) tracks receiving through shipping and the related management decisions. The [fun and visual review](../../Work-in-Motion-r34-Fun-and-Visual-Review.md) records the play walkthrough and findings.
 
 ## r35 receiving preview
 
-- The [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) assigns all 142 PX and MF suggestions once across nine packages. The first receiving and Live/Review changes are in [r35 release notes](archive/RELEASE_NOTES_R35.md).
+- The [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) assigns all 142 PX and MF suggestions once across nine packages. The first receiving and Live/Review changes are in [r35 release notes](RELEASE_NOTES_R35.md).
 - All 38 automated suites passed. The focused check covered short receipts, rejected and held quantities, inspection gating, dock queue, invalid data rejection, save restoration and Ghost isolation. It also verified the direct purchasing path and replay in the Rush Order.
 - The Windows executable passed the scripted launch, play, save and backup recovery journey. The exact exported Windows resource pack passed a graphical Short Delivery walkthrough through dock check-in. The Web export was built. Browser receiving checks and independent player checks remain open.
 
@@ -169,13 +171,13 @@ Next local sequence: finish a keyboard walkthrough of the campaign and crew tool
 
 - Two Loads, One Dock connects receiving, physical rack capacity, whole-lot transfers, multi-rack picking, dimensioned cartons and crates, outbound staging, scheduled carrier dispatch and a scripted safety hold with a recorded restart check.
 - The main menu and logo landing use original artwork. The campaign map is directly selectable. Warehouse setup is visual. Work clipboards, terminals and a printed shift report share keyboard focus, responsive layout and a consistent back path.
-- The [50-game design review](../Work-in-Motion-50-Game-Design-Review.md) covers gameplay, navigation and layout, design inferences and testable adaptations.
+- The [50-game design review](../../Work-in-Motion-50-Game-Design-Review.md) covers gameplay, navigation and layout, design inferences and testable adaptations.
 - The 39 automated suites passed. A graphical walkthrough exercised the warehouse and campaign, and an integrated run reached carton and crate dispatch after closing the safety hold. Independent play sessions, deeper configurable scenarios and expanded workplace validation remain open.
 - The extracted Windows r36 executable passed launch, save and backup recovery. The extracted Windows resource pack passed a graphical landing and menu check and the complete dock-to-dispatch exercise. Chrome 157.0.8103.52 ran the exact Web ZIP at its subpath and verified landing, menu, Settings and Back with no runtime errors. Full browser workshop and save/reload are open.
 
 ## r37 integrated preview
 
-- [r37 acceptance record](archive/REMAINING_ACCEPTANCE_R37.md) covers each implementation package and independent evidence. Visual Shipping and Safety setup, parallel component work, workpiece constraints, linked shift events and purchasing backup are integrated.
+- [r37 acceptance record](REMAINING_ACCEPTANCE_R37.md) covers each implementation package and independent evidence. Visual Shipping and Safety setup, parallel component work, workpiece constraints, linked shift events and purchasing backup are integrated.
 - The 41 automated suites passed, including rechecks after fixing two test failures. The exact Windows resource pack passed menu and dock-to-dispatch checks. The extracted executable passed save, quit, relaunch and backup recovery.
 - The exact r37 Web ZIP completed Two Loads, One Dock in Chrome 157.0.8103.52. The test covered receipt and lot inspection, both putaway moves, safety verification, three deliveries, full named save and Continue with both states preserved, direct trial export and identical replay, closed-snapshot feedback, and scenario JSON import/export. The browser reported no runtime errors.
 
