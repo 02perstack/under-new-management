@@ -1,5 +1,7 @@
 # Known limitations (candidate-build17 and sweep)
 
+Development fixes for the items below are tracked in [BACKLOG.md](BACKLOG.md).
+
 ## Not verified (no evidence exists yet)
 - **Screen reader:** accessible names and keyboard access were added, but no screen-reader run has been done.
 - **Spanish quality:** no native-speaker review. Many strings are still English (see below).
@@ -58,7 +60,7 @@ Three half-wired sweep modules were cut. Their requirements stay open.
 - Adopting a Ghost trial does not state cost or downtime (PX-069); no unit-string parser such as `10 ft 6 in` (HF-19); ramps, yard areas and sub-layout blueprints are incomplete (HF-20, PX-033).
 - Catalogue machines may give no measurable benefit at an empty-workshop start under the stage-price plan (owner decision pending; see `Training/Leadership-Cases.md`).
 - Cancelling setup from the New game page returns to that page, not the title (AUD-05).
-- Defects outside their owners' files are listed in `handover-b15c.md` (focus ring off-screen on report open, floor-text size mismatch, English job names in Spanish pages).
+- Focus ring off-screen on report open, floor-text size mismatch, English job names in Spanish pages (tracked as [BACKLOG.md](BACKLOG.md) B8).
 
 ### Excluded (owner decision 2026-11-19)
 Out of scope: multiplayer and networking; cloud, database or online persistence; procedural generation (the seeded challenge stays); AI rivals; player XP; a separate research tree; voice acting; spatial audio for v1; live ops. Deferred to v2: player profiles. Kept, small: reputation-driven demand, adaptive music, a skill tree mapped to crew qualifications, research mapped to Mk upgrades and catalogue tiers.

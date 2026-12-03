@@ -1,14 +1,16 @@
 # Integrated Windows candidate checklist
 
+> **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
+
 This consolidates DESIGN_BACKLOG, REVIEW_IMPLEMENTATION, PROJECT_BRIEF, RELEASE_CANDIDATE, the role audit, and the 100-game benchmark. Keep the existing isometric simulation, local saves, Ghost and workshop paths as the baseline. Check a requirement only after its acceptance test.
 
 The [r8 audit work queue](DESIGN_BACKLOG.md#r8-audit-backlog-and-traceability) adds AUD-01 through AUD-12 with owners, dependencies and acceptance evidence. Record each task's status here with the build, test result and remaining external evidence. The source audit preserves all 628 role entries and 20 developer/tester perspectives.
 
-Use the [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) for the combined build and test sequence. The [fun and visual review](../Work-in-Motion-r34-Fun-and-Visual-Review.md) records the Rush Order walkthrough and the next player tests.
+Use the [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) for the combined build and test sequence. The [fun and visual review](../../Work-in-Motion-r34-Fun-and-Visual-Review.md) records the Rush Order walkthrough and the next player tests.
 
 ## Current candidate
 
-Use the [r41 acceptance record](archive/REMAINING_ACCEPTANCE_R41.md) for outstanding design, QA and independent evidence. The [release ledger](RELEASE_LEDGER.md) records which tests ran on each version. Use the [release rehearsal](../Training/Release-rehearsal.md) for clean-machine, fresh-player and facilitator sessions.
+Use the [r41 acceptance record](REMAINING_ACCEPTANCE_R41.md) for outstanding design, QA and independent evidence. The [release ledger](RELEASE_LEDGER.md) records which tests ran on each version. Use the [release rehearsal](../../Training/Release-rehearsal.md) for clean-machine, fresh-player and facilitator sessions.
 
 ## Baseline and earlier verification
 
