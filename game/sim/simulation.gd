@@ -55,6 +55,9 @@ const MODES=["training","campaign","sandbox","workplace"]
 const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
 static var DURATIONS: Array=WorkplaceCatalogue.stage_column("minutes")
 static var PRICES: Array=WorkplaceCatalogue.stage_column("price")
+# A suite sets this to check every state rule after each minute. It is off in play and by default, because the full
+# check doubles tick cost on dense sites.
+static var check_every_minute: bool=false
 var s: Dictionary
 const LAYOUT_HISTORY_LIMIT = 32
 var layout_history: Array[Dictionary]=[]
@@ -2813,6 +2816,9 @@ func tick() -> void:
 	release_work()
 	assign_work(floor_rules.restrictions,floor_rules.room_tiles)
 	advance_site_systems()
+	if check_every_minute:
+		var problem: String=state_problem()
+		if not problem.is_empty(): push_error("Minute %d: %s" % [s.minute,problem])
 
 ## Safety incidents that start this minute, and a revised setup standard becoming ready.
 func advance_incidents() -> void:
@@ -3254,7 +3260,8 @@ func reason(job: Dictionary) -> String:
 		if st.kind==job.stage and station_available(st) and shared_tool_available(st): free_station=true
 	return "Waiting for a qualified, available person." if free_station else "Waiting for %s capacity (reserved or processing)." % TYPES[job.stage]
 
-## The one list of system state checks. validate_state() runs it on every tick and save_validation.gd runs it
+## The one list of system state checks. state_problem() runs it on load, import and replay, and after every minute in
+## suites that set check_every_minute; save_validation.gd runs it
 ## when a save loads, so a new system is added here once. SitePlacement reads the site, fleet and racks: keep it last.
 static func valid_systems(state: Dictionary) -> bool:
 	if not RegionalNetwork.valid(state) or not ItemInventory.valid(state) or not IndustryCampaign.valid(state): return false

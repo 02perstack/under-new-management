@@ -25,6 +25,7 @@ func start_transfer(model, job_index: int=0):
 	return job
 
 func run() -> void:
+	preload("res://game/sim/simulation.gd").check_every_minute=true # HC-43: every simulated minute keeps every state rule
 	valid_invalid_full_interrupted_links()
 	link_revalidation_on_move_and_removal()
 	save_with_work_in_transit()
