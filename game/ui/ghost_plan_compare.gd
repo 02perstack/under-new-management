@@ -1,6 +1,7 @@
 extends ConfirmationDialog
 
 const Variants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const Localization=preload("res://game/ui/localization.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
@@ -300,11 +301,11 @@ static func apply_adoption(current, entry: Dictionary, reference: Dictionary, co
 			return {"error":"The plan belongs to a different business opening."}
 	if current.s.get("workplace",{}).get("name","")!=restored.plan.s.get("workplace",{}).get("name",""):
 		return {"error":"The plan belongs to a different workplace scenario."}
-	var live: Dictionary=Variants.normalize(current.s.duplicate(true))
+	var live: Dictionary=SaveValidation.normalize(current.s.duplicate(true))
 	var matches: bool=live==restored.baseline.s or live==restored.plan.s
 	for row in compared:
 		if matches: break
-		matches=live==Variants.normalize(row.start_state.duplicate(true))
+		matches=live==SaveValidation.normalize(row.start_state.duplicate(true))
 	if not matches: return {"error":"The live factory has changed since this comparison. Compare it again before adopting."}
 	return restored
 
@@ -314,7 +315,7 @@ func open_replay() -> void:
 		if file.has("error"):
 			show_result(file)
 			return
-		var restored: Dictionary=restore_comparison(Variants.normalize(JSON.parse_string(file.text)))
+		var restored: Dictionary=restore_comparison(SaveValidation.normalize(JSON.parse_string(file.text)))
 		if restored.has("error"):
 			show_result(restored)
 			return

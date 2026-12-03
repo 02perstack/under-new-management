@@ -9,6 +9,7 @@ const PlannerStructure=preload("res://game/sim/planner_structure.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
 const PlannerZones=preload("res://game/sim/planner_zones.gd")
+const Units=preload("res://game/sim/units.gd")
 const MAX_TEXT = 65536
 ## Build 8 (ACC-019): mature workshops carry up to 50 people with roles, a fleet and crane zones.
 const MAX_WORKERS = 50
@@ -35,9 +36,6 @@ static func template() -> String:
 		]
 	},"\t")
 
-static func bounded(value, minimum: int, maximum: int) -> bool:
-	return (value is int or value is float) and value>=minimum and value<=maximum and floor(value)==value
-
 static func valid_name(value) -> bool:
 	return value is String and not value.strip_edges().is_empty() and value.length()<=60 and not value.contains("\n") and not value.contains("\r")
 
@@ -47,13 +45,13 @@ static func parse(text: String) -> Dictionary:
 	if json.parse(text)!=OK: return {"error":"Invalid JSON near line %d." % json.get_error_line()}
 	var data=json.data
 	if not data is Dictionary or data.get("version")!=1: return {"error":"Expected a version 1 scenario object."}
-	if not valid_name(data.get("name")) or not bounded(data.get("cash"),0,1000000) or not bounded(data.get("wip_cap"),1,8):
+	if not valid_name(data.get("name")) or not Units.whole(data.get("cash"),0,1000000) or not Units.whole(data.get("wip_cap"),1,8):
 		return {"error":"Check the scenario name, starting cash, and WIP limit (1–8)."}
 	var stock=data.get("stock")
 	if not stock is Array or stock.size()!=3:
 		return {"error":"Stock needs three quantities: sheet stock, electrical kits, and mechanical kits."}
 	for units in stock:
-		if not bounded(units,0,10000): return {"error":"Stock quantities must be whole numbers from 0 to 10,000."}
+		if not Units.whole(units,0,10000): return {"error":"Stock quantities must be whole numbers from 0 to 10,000."}
 	var orders=data.get("orders")
 	if not orders is Array or orders.size()<1 or orders.size()>64:
 		return {"error":"Provide 1–64 orders."}
@@ -64,7 +62,7 @@ static func parse(text: String) -> Dictionary:
 	model.start_business(1)
 	model.s.workplace={"name":data.name}
 	if data.has("run_minutes"):
-		if not bounded(data.run_minutes,Model.SHIFT_LENGTH,Model.MINUTES_PER_WEEK):
+		if not Units.whole(data.run_minutes,Model.SHIFT_LENGTH,Model.MINUTES_PER_WEEK):
 			return {"error":"Workplace run length must be 220–10,080 minutes."}
 		model.s.workplace.run_minutes=int(data.run_minutes)
 	if data.has("site"):
@@ -87,7 +85,7 @@ static func parse(text: String) -> Dictionary:
 		if not shipping_error.is_empty(): return {"error":shipping_error}
 	if data.has("stock_inspection"):
 		var specification=data.stock_inspection
-		if not specification is Dictionary or not bounded(specification.get("material"),0,2) or not bounded(specification.get("seed"),0,10000) or not bounded(specification.get("tolerance_um"),1,50):
+		if not specification is Dictionary or not Units.whole(specification.get("material"),0,2) or not Units.whole(specification.get("seed"),0,10000) or not Units.whole(specification.get("tolerance_um"),1,50):
 			return {"error":"Stock inspection requires material, seed (0–10,000) and tolerance_um (1–50)."}
 		if model.s.supply.stock[int(specification.material)]==0: return {"error":"Stock inspection requires starting stock for the selected material."}
 		model.ensure_material_lots()
@@ -117,7 +115,7 @@ static func parse(text: String) -> Dictionary:
 		if not inventory_error.is_empty(): return {"error":inventory_error}
 		if model.s.item_inventory.values().any(func(record): return record.has("lots")):
 			var location=data.get("item_store_cell")
-			if not location is Array or location.size()!=2 or not bounded(location[0],0,model.site_width()-1) or not bounded(location[1],0,model.site_height()-1):
+			if not location is Array or location.size()!=2 or not Units.whole(location[0],0,model.site_width()-1) or not Units.whole(location[1],0,model.site_height()-1):
 				return {"error":"Physical parts lots require an item_store_cell within the site."}
 			model.s.item_store_cell=[int(location[0]),int(location[1])]
 			if not model.floor_has(model.cell_vec(model.s.item_store_cell)):
@@ -135,9 +133,9 @@ static func parse(text: String) -> Dictionary:
 	model.s.stations.clear()
 	var kinds: Dictionary={}
 	for station in stations:
-		if not station is Dictionary or not bounded(station.get("kind"),0,Model.TYPES.size()-1) \
-			or not bounded(station.get("x"),0,model.site_width()-1) or not bounded(station.get("y"),0,model.site_height()-1) \
-			or not bounded(station.get("rotation",0),0,3):
+		if not station is Dictionary or not Units.whole(station.get("kind"),0,Model.TYPES.size()-1) \
+			or not Units.whole(station.get("x"),0,model.site_width()-1) or not Units.whole(station.get("y"),0,model.site_height()-1) \
+			or not Units.whole(station.get("rotation",0),0,3):
 			return {"error":"Check station %d. Use valid kind (0–%d), grid coordinates and rotation (0–3)." % [model.s.stations.size()+1,Model.TYPES.size()-1]}
 		var cell=Vector2i(int(station.x),int(station.y))
 		if model.blocked(cell) or cell==model.receiving_cell() or cell==model.dispatch_cell() or model.s.workers.any(func(worker): return model.cell_vec(worker.cell)==cell):
@@ -146,7 +144,7 @@ static func parse(text: String) -> Dictionary:
 		var machine={"kind":kind,"cell":[cell.x,cell.y],"rotation":int(station.get("rotation",0)),"busy":-1,"worked":0}
 		if station.has("footprint"):
 			var footprint=station.footprint
-			if not footprint is Array or footprint.size()!=2 or not bounded(footprint[0],1,6) or not bounded(footprint[1],1,6):
+			if not footprint is Array or footprint.size()!=2 or not Units.whole(footprint[0],1,6) or not Units.whole(footprint[1],1,6):
 				return {"error":"Machine footprint must contain width and height from 1 to 6."}
 			machine.footprint=[int(footprint[0]),int(footprint[1])]
 		if station.has("name"):
@@ -156,16 +154,16 @@ static func parse(text: String) -> Dictionary:
 			if catalogue_stage>=0 and catalogue_stage!=kind:
 				return {"error":"Station %d is named %s, a catalogue %s machine, but is placed as %s. Use kind %d or another name." % [model.s.stations.size()+1,machine.name,Model.TYPES[catalogue_stage],Model.TYPES[kind],catalogue_stage]}
 		if station.has("process_minutes"):
-			if not bounded(station.process_minutes,1,220): return {"error":"Machine processing time must be 1–220 minutes."}
+			if not Units.whole(station.process_minutes,1,220): return {"error":"Machine processing time must be 1–220 minutes."}
 			machine.process_minutes=int(station.process_minutes)
 		if station.has("max_workpiece"):
 			if not Model.Parts.valid_size(station.max_workpiece): return {"error":"Machine workpiece limits need kg (1–10,000) and cm (1–2,000)."}
 			machine.max_workpiece={"kg":int(station.max_workpiece.kg),"cm":int(station.max_workpiece.cm)}
 		if station.has("tool_pool"):
-			if not bounded(station.tool_pool,0,8): return {"error":"Shared tool pool must be 0–8."}
+			if not Units.whole(station.tool_pool,0,8): return {"error":"Shared tool pool must be 0–8."}
 			machine.tool_pool=int(station.tool_pool)
 		if station.has("output_buffer"):
-			if not bounded(station.output_buffer,0,8): return {"error":"Station output buffer must hold 0–8 batches."}
+			if not Units.whole(station.output_buffer,0,8): return {"error":"Station output buffer must hold 0–8 batches."}
 			machine.output_buffer=int(station.output_buffer)
 		if station.has("outages"):
 			var parsed=parse_windows(station.outages,"Machine outages")
@@ -181,10 +179,10 @@ static func parse(text: String) -> Dictionary:
 		if not cranes is Array or cranes.is_empty() or cranes.size()>Model.MAX_CRANE_ZONES: return {"error":"Provide one to %d overhead crane zones." % Model.MAX_CRANE_ZONES}
 		var zones: Array=[]
 		for crane in cranes:
-			if not crane is Dictionary or not valid_name(crane.get("name")) or not bounded(crane.get("capacity_kg"),100,100000) or not bounded(crane.get("hook_cm"),200,2000):
+			if not crane is Dictionary or not valid_name(crane.get("name")) or not Units.whole(crane.get("capacity_kg"),100,100000) or not Units.whole(crane.get("hook_cm"),200,2000):
 				return {"error":"Each crane zone needs a name, capacity_kg (100–100,000) and hook_cm (200–2,000)."}
 			var bounds=crane.get("bounds")
-			if not bounds is Array or bounds.size()!=4 or not bounded(bounds[0],0,model.site_width()-1) or not bounded(bounds[1],0,model.site_height()-1) 				or not bounded(bounds[2],1,model.site_width()-int(bounds[0])) or not bounded(bounds[3],1,model.site_height()-int(bounds[1])):
+			if not bounds is Array or bounds.size()!=4 or not Units.whole(bounds[0],0,model.site_width()-1) or not Units.whole(bounds[1],0,model.site_height()-1) 				or not Units.whole(bounds[2],1,model.site_width()-int(bounds[0])) or not Units.whole(bounds[3],1,model.site_height()-int(bounds[1])):
 				return {"error":"Crane zone bounds must be [x, y, width, height] inside the site."}
 			zones.append({"name":crane.name.strip_edges(),"bounds":bounds.map(func(v): return int(v)),"capacity_kg":int(crane.capacity_kg),"hook_cm":int(crane.hook_cm)})
 		model.s.workplace.overhead_cranes=zones
@@ -218,9 +216,9 @@ static func parse(text: String) -> Dictionary:
 
 static func add_order(model, order, arrival: int=0, parent_id: int=-1, latest_due: int=Model.SHIFT_LENGTH) -> String:
 	var id: int=model.s.jobs.size()
-	if not order is Dictionary or not valid_name(order.get("name")) or not bounded(order.get("material"),0,2) \
-		or not bounded(order.get("units"),1,100) or not bounded(order.get("due"),arrival+1,latest_due) \
-		or not bounded(order.get("price"),0,100000) or not bounded(order.get("setup",0),0,2):
+	if not order is Dictionary or not valid_name(order.get("name")) or not Units.whole(order.get("material"),0,2) \
+		or not Units.whole(order.get("units"),1,100) or not Units.whole(order.get("due"),arrival+1,latest_due) \
+		or not Units.whole(order.get("price"),0,100000) or not Units.whole(order.get("setup",0),0,2):
 		return "Check order %d. Supply a name, material (0–2), units, due minute after arrival, price and setup (0–2)." % (id+1)
 	var job: Dictionary=model.new_order(id,id)
 	if order.has("recipe_snapshot"):
@@ -247,10 +245,10 @@ static func add_order(model, order, arrival: int=0, parent_id: int=-1, latest_du
 		return "Configure shipping before assigning order packages."
 	if order.has("route"):
 		var route=order.route
-		if not route is Array or route.size()<1 or route.size()>8 or not bounded(route.back(),2,2):
+		if not route is Array or route.size()<1 or route.size()>8 or not Units.whole(route.back(),2,2):
 			return "Order %d route needs 1–8 steps ending in Inspection (2)." % (id+1)
 		for step in route.slice(0,-1):
-			if not bounded(step,0,Model.TYPES.size()-1) or int(step)==2: return "Order %d may use Inspection only as its final step." % (id+1)
+			if not Units.whole(step,0,Model.TYPES.size()-1) or int(step)==2: return "Order %d may use Inspection only as its final step." % (id+1)
 		if job.spec==2 and 1 not in route: return "Order %d needs Assembly for complex setup and rework." % (id+1)
 		job.route=route.map(func(step): return int(step))
 		job.route_index=0
@@ -260,7 +258,7 @@ static func add_order(model, order, arrival: int=0, parent_id: int=-1, latest_du
 		if not job.has("route") or not times is Array or times.size()!=job.route.size():
 			return "Order %d needs one processing time per route operation." % (id+1)
 		for minutes in times:
-			if not bounded(minutes,1,220): return "Operation processing time must be 1-220 minutes."
+			if not Units.whole(minutes,1,220): return "Operation processing time must be 1-220 minutes."
 		job.operation_minutes=times.map(func(minutes): return int(minutes))
 	if arrival>0:
 		job.scenario_arrival=arrival
@@ -269,7 +267,7 @@ static func add_order(model, order, arrival: int=0, parent_id: int=-1, latest_du
 	return ""
 
 static func valid_recipe_snapshot(record) -> bool:
-	if not record is Dictionary or not valid_name(record.get("id")) or not bounded(record.get("revision"),1,100000): return false
+	if not record is Dictionary or not valid_name(record.get("id")) or not Units.whole(record.get("revision"),1,100000): return false
 	var items=record.get("items")
 	return items is Array and items.size()>=1 and items.size()<=64 and items.all(valid_name) and (not record.has("bom") or ItemInventory.valid_bom(record.bom))
 
@@ -294,12 +292,12 @@ static func apply_timeline(model, timeline) -> String:
 	var horizon: int=model.shift_limit()
 	var events: Array[Dictionary]=[]
 	for event in timeline:
-		if not event is Dictionary or not bounded(event.get("minute"),1,horizon-1):
+		if not event is Dictionary or not Units.whole(event.get("minute"),1,horizon-1):
 			return "Timeline events need a whole minute from 1 to %d." % (horizon-1)
 		var minute: int=int(event.minute)
 		match event.get("kind"):
 			Timeline.SUPPLY_DELAY:
-				if not bounded(event.get("material"),0,Model.MATERIALS.size()-1) or not bounded(event.get("delay_minutes"),1,Model.SHIFT_LENGTH):
+				if not Units.whole(event.get("material"),0,Model.MATERIALS.size()-1) or not Units.whole(event.get("delay_minutes"),1,Model.SHIFT_LENGTH):
 					return "Supply delays need a material and 1–%d minutes of delay." % Model.SHIFT_LENGTH
 				events.append({"kind":Timeline.SUPPLY_DELAY,"minute":minute,"material":int(event.material),"delay_minutes":int(event.delay_minutes)})
 			Timeline.RUSH_ORDER:
@@ -320,11 +318,11 @@ static func apply_links(model, links) -> String:
 	model.s.links=[]
 	var directions: Dictionary={}
 	for link in links:
-		if not link is Dictionary or not bounded(link.get("minutes"),1,220) or not bounded(link.get("capacity"),1,8):
+		if not link is Dictionary or not Units.whole(link.get("minutes"),1,220) or not Units.whole(link.get("capacity"),1,8):
 			return "Each link needs a travel time (1–220 minutes) and capacity (1–8 batches)."
 		for key in ["from","to"]:
 			var point=link.get(key)
-			if not point is Array or point.size()!=2 or not bounded(point[0],0,model.site_width()-1) or not bounded(point[1],0,model.site_height()-1):
+			if not point is Array or point.size()!=2 or not Units.whole(point[0],0,model.site_width()-1) or not Units.whole(point[1],0,model.site_height()-1):
 				return "Each link endpoint must be an [x, y] tile inside the site."
 			if model.blocked(model.cell_vec(point)): return "Link endpoints must be on unoccupied floor tiles."
 		var start=model.cell_vec(link.from)
@@ -344,9 +342,9 @@ static func apply_links(model, links) -> String:
 			if not route is Array or route.size()<3 or route.size()>model.site_width()*model.site_height():
 				return "A physical belt requires at least three route tiles."
 			for tile in route:
-				if not tile is Array or tile.size()!=2 or not bounded(tile[0],0,model.site_width()-1) or not bounded(tile[1],0,model.site_height()-1):
+				if not tile is Array or tile.size()!=2 or not Units.whole(tile[0],0,model.site_width()-1) or not Units.whole(tile[1],0,model.site_height()-1):
 					return "Each belt tile must be an [x, y] coordinate inside the site."
-			if not bounded(link.get("buffer",1),1,8): return "Belt output buffer must hold 1–8 batches."
+			if not Units.whole(link.get("buffer",1),1,8): return "Belt output buffer must hold 1–8 batches."
 			handoff.buffer=int(link.get("buffer",1))
 			handoff.route=route.map(func(tile): return [int(tile[0]),int(tile[1])])
 		model.s.links.append(handoff)
@@ -359,20 +357,20 @@ static func parse_windows(value, label: String) -> Dictionary:
 	var windows: Array=[]
 	var end: int=0
 	for interval in value:
-		if not interval is Array or interval.size()!=2 or not bounded(interval[0],end,Model.SHIFT_LENGTH-1) or not bounded(interval[1],int(interval[0])+1,Model.SHIFT_LENGTH):
+		if not interval is Array or interval.size()!=2 or not Units.whole(interval[0],end,Model.SHIFT_LENGTH-1) or not Units.whole(interval[1],int(interval[0])+1,Model.SHIFT_LENGTH):
 			return {"error":label+" must be ordered [start, end] minutes without overlap."}
 		windows.append([int(interval[0]),int(interval[1])])
 		end=int(interval[1])
 	return {"windows":windows}
 
 static func apply_site(model, site) -> String:
-	if not site is Dictionary or not bounded(site.get("width"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE) \
-		or not bounded(site.get("height"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE):
+	if not site is Dictionary or not Units.whole(site.get("width"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE) \
+		or not Units.whole(site.get("height"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE):
 		return "Site width and height must be whole numbers from %d to %d." % [Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE]
 	var width: int=int(site.width)
 	var height: int=int(site.height)
 	var receiving=site.get("receiving")
-	if not receiving is Array or receiving.size()!=2 or not bounded(receiving[0],0,width-1) or not bounded(receiving[1],0,height-1):
+	if not receiving is Array or receiving.size()!=2 or not Units.whole(receiving[0],0,width-1) or not Units.whole(receiving[1],0,height-1):
 		return "Site receiving must be an [x, y] tile inside the site."
 	var mask: Array=[]
 	if site.has("mask"):
@@ -389,7 +387,7 @@ static func apply_site(model, site) -> String:
 	if rooms.has("error"): return rooms.error
 	if site.has("rooms") and not site.rooms.is_empty(): model.s.site.rooms=site.rooms.duplicate(true)
 	if site.has("tile_cm"):
-		if not bounded(site.tile_cm,25,500): return "Tile size must be a whole number from 25 to 500 cm."
+		if not Units.whole(site.tile_cm,25,500): return "Tile size must be a whole number from 25 to 500 cm."
 		model.s.site.tile_cm=int(site.tile_cm)
 	var terrain=PlannerTerrain.parse(site)
 	if terrain.has("error"): return terrain.error
@@ -397,7 +395,7 @@ static func apply_site(model, site) -> String:
 	if not model.floor_has(model.receiving_cell()): return "Receiving must be on a floor tile."
 	if site.has("dispatch"):
 		var dispatch=site.dispatch
-		if not dispatch is Array or dispatch.size()!=2 or not bounded(dispatch[0],0,width-1) or not bounded(dispatch[1],0,height-1):
+		if not dispatch is Array or dispatch.size()!=2 or not Units.whole(dispatch[0],0,width-1) or not Units.whole(dispatch[1],0,height-1):
 			return "Site dispatch must be an [x, y] tile inside the site."
 		model.s.site.dispatch=[int(dispatch[0]),int(dispatch[1])]
 		if not model.floor_has(model.dispatch_cell()): return "Dispatch must be on a floor tile."
@@ -406,7 +404,7 @@ static func apply_site(model, site) -> String:
 	if not zone_result.zones.is_empty(): model.s.site.zones=zone_result.zones
 	if not zone_result.aisle_rules.is_empty(): model.s.site.aisle_rules=zone_result.aisle_rules
 	if site.has("aisle_capacity"):
-		if not bounded(site.aisle_capacity,0,8): return "Aisle capacity must be 0 (unlimited) or 1–8 entries per lane per minute."
+		if not Units.whole(site.aisle_capacity,0,8): return "Aisle capacity must be 0 (unlimited) or 1–8 entries per lane per minute."
 		if int(site.aisle_capacity)>0: model.s.site.aisle_capacity=int(site.aisle_capacity)
 	return ""
 
@@ -415,7 +413,7 @@ static func apply_optional_inputs(model, data: Dictionary) -> String:
 		var rates=data.process_minutes
 		if not rates is Array or rates.size()!=3: return "Provide three process times in minutes."
 		for minutes in rates:
-			if not bounded(minutes,1,220): return "Process times must be whole minutes from 1 to 220."
+			if not Units.whole(minutes,1,220): return "Process times must be whole minutes from 1 to 220."
 		model.s.workplace.process_minutes=rates.map(func(minutes): return int(minutes))
 	if data.has("input_sources"):
 		var sources=data.input_sources
@@ -433,14 +431,14 @@ static func apply_optional_inputs(model, data: Dictionary) -> String:
 	var locations: Dictionary={}
 	for worker in data.workers:
 		if not worker is Dictionary or not valid_name(worker.get("name")) \
-			or not bounded(worker.get("x"),0,model.site_width()-1) or not bounded(worker.get("y"),0,model.site_height()-1) \
-			or not bounded(worker.get("hourly_wage"),0,1000):
+			or not Units.whole(worker.get("x"),0,model.site_width()-1) or not Units.whole(worker.get("y"),0,model.site_height()-1) \
+			or not Units.whole(worker.get("hourly_wage"),0,1000):
 			return "Check worker name, floor position and hourly wage (0–1,000)."
 		var skills=worker.get("skills")
 		if not skills is Array or skills.size()<1 or skills.size()>Model.TYPES.size(): return "Each worker needs one to %d skills." % Model.TYPES.size()
 		var qualifications: Array=[]
 		for skill in skills:
-			if not bounded(skill,0,Model.TYPES.size()-1) or int(skill) in qualifications: return "Worker skills must be distinct values from 0 to %d." % (Model.TYPES.size()-1)
+			if not Units.whole(skill,0,Model.TYPES.size()-1) or int(skill) in qualifications: return "Worker skills must be distinct values from 0 to %d." % (Model.TYPES.size()-1)
 			qualifications.append(int(skill))
 		var name: String=worker.name.strip_edges()
 		var cell=Vector2i(int(worker.x),int(worker.y))
@@ -488,7 +486,7 @@ static func apply_site_continuity(model, roles, cases) -> String:
 		if not role is Dictionary or not role.get("holder") is String or not role.get("backup") is String or seen.has(role.get("role")):
 			return "Each site role needs a role, a holder and a backup named on the roster."
 		seen[role.get("role")]=true
-		if not bounded(role.get("limit",0),0,Model.Delegation.MAX_LIMIT): return "Site role limits run from 0 to 100,000."
+		if not Units.whole(role.get("limit",0),0,Model.Delegation.MAX_LIMIT): return "Site role limits run from 0 to 100,000."
 		var holder: int=int(names.get(role.holder.strip_edges().to_lower(),-1))
 		var backup: int=int(names.get(role.backup.strip_edges().to_lower(),-1))
 		if holder<0 or backup<0: return "Site role holders and backups must be named on the roster."
@@ -512,7 +510,7 @@ static func apply_safety_operations(model, data: Dictionary) -> String:
 		var spec=data.hazards
 		if not spec is Dictionary: return "Hazards need areas, an emergency route and floor items."
 		for area in spec.get("areas",[]):
-			if not area is Dictionary or not bounded(area.get("station"),0,model.s.stations.size()-1) or not bounded(area.get("rate"),1,Model.Hazards.MAX_RATE):
+			if not area is Dictionary or not Units.whole(area.get("station"),0,model.s.stations.size()-1) or not Units.whole(area.get("rate"),1,Model.Hazards.MAX_RATE):
 				return "Each hazard area needs a station index, a hazard and a rate from 1 to 10."
 			var result: String=Model.Hazards.add_area(model,int(area.station),str(area.get("kind","")),int(area.rate))
 			if not result.contains(" recorded at "): return "Hazard: "+result
@@ -521,7 +519,7 @@ static func apply_safety_operations(model, data: Dictionary) -> String:
 			var marked: String=Model.Hazards.mark_egress(model,spec.egress)
 			if not marked.begins_with("Emergency route marked"): return marked
 		for item in spec.get("obstructions",[]):
-			if not item is Dictionary or not item.get("cell") is Array or not bounded(item.get("height_cm",120),1,Model.Hazards.MAX_HEIGHT_CM): return "Each floor item needs a name, kind, tile and height."
+			if not item is Dictionary or not item.get("cell") is Array or not Units.whole(item.get("height_cm",120),1,Model.Hazards.MAX_HEIGHT_CM): return "Each floor item needs a name, kind, tile and height."
 			var placed: String=Model.Hazards.place(model,str(item.get("name","")),str(item.get("kind","")),item.cell,int(item.get("height_cm",120)))
 			if not placed.contains(" placed at "): return "Floor item: "+placed
 	if data.has("quality_gates"):
@@ -533,10 +531,10 @@ static func apply_safety_operations(model, data: Dictionary) -> String:
 	if data.has("disruptions"):
 		if not data.disruptions is Array or data.disruptions.size()>Model.Maintenance.MAX_EVENTS: return "Disruptions are a list of up to %d events." % Model.Maintenance.MAX_EVENTS
 		for event in data.disruptions:
-			if not event is Dictionary or not bounded(event.get("start"),0,Model.MINUTES_PER_WEEK) or not bounded(event.get("duration"),1,Model.MINUTES_PER_DAY):
+			if not event is Dictionary or not Units.whole(event.get("start"),0,Model.MINUTES_PER_WEEK) or not Units.whole(event.get("duration"),1,Model.MINUTES_PER_DAY):
 				return "Each disruption needs a kind, start minute, duration and response."
 			var stations=event.get("stations",[])
-			if not stations is Array or not stations.all(func(index): return bounded(index,0,model.s.stations.size()-1)): return "Disruption stations are station indexes."
+			if not stations is Array or not stations.all(func(index): return Units.whole(index,0,model.s.stations.size()-1)): return "Disruption stations are station indexes."
 			var scheduled: String=Model.Maintenance.disrupt(model,str(event.get("kind","")),int(event.start),int(event.duration),str(event.get("response","")),
 				stations.map(func(index): return int(index)),str(event.get("supplier","")))
 			if not scheduled.contains(" scheduled from "): return "Disruption: "+scheduled
@@ -548,7 +546,7 @@ static func apply_commitment(model, commitment) -> String:
 	if not commitment is Dictionary: return "Commitment must be an object with an order number."
 	var order=commitment.get("order")
 	var top: Array=model.s.jobs.filter(func(job): return not job.has("component_for"))
-	if not bounded(order,1,top.size()): return "Commitment order must be one of the scenario's orders (1–%d)." % top.size()
+	if not Units.whole(order,1,top.size()): return "Commitment order must be one of the scenario's orders (1–%d)." % top.size()
 	var reason=commitment.get("reason","")
 	if not reason is String or reason.length()>120 or reason.contains("
 "): return "Commitment reason must be at most 120 characters on one line."

@@ -3,19 +3,17 @@ extends RefCounted
 ## Authored measured ground geometry. Vehicle limits below are game assumptions,
 ## not manufacturer specifications or real-factory safety certification.
 const Equipment=preload("res://game/sim/equipment_profiles.gd")
+const Units=preload("res://game/sim/units.gd")
 const GRADE_LIMITS={"h00":5.0,"h01":8.0,"h05":3.0,"h06":10.0}
 const INDOOR_UNITS=["h01","h02","h04","h05"]
 const DIRECTIONS=["east","west","north","south"]
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and is_finite(float(value)) and value==floor(value) and value>=low and value<=high
 
 static func parse(site: Dictionary) -> Dictionary:
 	var records=site.get("terrain",[])
 	if not records is Array or records.size()>64: return {"error":"Use up to 64 yard or ramp regions."}
 	if records.is_empty(): return {"terrain":[]}
-	if not whole(site.get("tile_cm"),25,500): return {"error":"Set a measured tile size before adding yards or ramps."}
-	if not whole(site.get("width"),4,24) or not whole(site.get("height"),4,24): return {"error":"Terrain requires a valid measured site."}
+	if not Units.whole(site.get("tile_cm"),25,500): return {"error":"Set a measured tile size before adding yards or ramps."}
+	if not Units.whole(site.get("width"),4,24) or not Units.whole(site.get("height"),4,24): return {"error":"Terrain requires a valid measured site."}
 	var occupied: Dictionary={}
 	var normalized: Array=[]
 	var mask=site.get("mask",[])
@@ -25,12 +23,12 @@ static func parse(site: Dictionary) -> Dictionary:
 		var name=record.get("name")
 		if not name is String or name.strip_edges().is_empty() or name.length()>48 or "\n" in name or "\r" in name: return {"error":"Terrain needs a name of 1 to 48 characters."}
 		var bounds=record.get("bounds")
-		if not bounds is Array or bounds.size()!=4 or not whole(bounds[0],0,int(site.width)-1) or not whole(bounds[1],0,int(site.height)-1) or not whole(bounds[2],1,int(site.width)) or not whole(bounds[3],1,int(site.height)): return {"error":"Terrain bounds need whole x, y, width and depth values inside the site."}
+		if not bounds is Array or bounds.size()!=4 or not Units.whole(bounds[0],0,int(site.width)-1) or not Units.whole(bounds[1],0,int(site.height)-1) or not Units.whole(bounds[2],1,int(site.width)) or not Units.whole(bounds[3],1,int(site.height)): return {"error":"Terrain bounds need whole x, y, width and depth values inside the site."}
 		var area=Rect2i(int(bounds[0]),int(bounds[1]),int(bounds[2]),int(bounds[3]))
 		if area.end.x>int(site.width) or area.end.y>int(site.height): return {"error":"Terrain bounds extend outside the site."}
 		var item={"name":name.strip_edges(),"kind":record.kind,"surface":record.surface,"bounds":bounds.map(func(v): return int(v))}
 		if record.kind=="ramp":
-			if record.get("direction") not in DIRECTIONS or not whole(record.get("rise_cm"),1,500): return {"error":"Ramps need a cardinal direction and a rise from 1 to 500 cm."}
+			if record.get("direction") not in DIRECTIONS or not Units.whole(record.get("rise_cm"),1,500): return {"error":"Ramps need a cardinal direction and a rise from 1 to 500 cm."}
 			item.direction=record.direction
 			item.rise_cm=int(record.rise_cm)
 			if grade(site,item)>50.0: return {"error":"Ramp rise exceeds half its measured run."}
@@ -44,7 +42,7 @@ static func parse(site: Dictionary) -> Dictionary:
 	return {"terrain":normalized}
 
 static func grade(site: Dictionary, record: Dictionary) -> float:
-	if record.get("kind")!="ramp" or not whole(site.get("tile_cm"),25,500): return 0.0
+	if record.get("kind")!="ramp" or not Units.whole(site.get("tile_cm"),25,500): return 0.0
 	var along: int=int(record.bounds[2]) if record.direction in ["east","west"] else int(record.bounds[3])
 	return float(record.rise_cm)*100.0/(along*int(site.tile_cm))
 

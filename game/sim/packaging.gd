@@ -10,6 +10,7 @@ extends RefCounted
 ## Records are JSON-safe; every check accepts whole floats so saved files validate after a round trip.
 
 const Items=preload("res://game/sim/item_master.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="packaging"
 const KINDS=["carton","tote","pallet","skid","crate","rack"]
 const LIFTS=["hand","forklift","crane"]
@@ -22,9 +23,6 @@ const MAX_STATIONS=16
 const MAX_LOADS=512
 const MAX_LINES=16
 const MAX_HISTORY=64
-
-static func whole(value, low: int, high: int) -> bool:
-	return Items.whole(value,low,high)
 
 static func dims_text(dims: Array) -> String:
 	return "%d×%d×%d" % [int(dims[0]),int(dims[1]),int(dims[2])]
@@ -61,19 +59,19 @@ static func profile_issue(profile) -> String:
 		return "%s needs inner_cm and outer_cm [length, width, height]." % label
 	for axis in 3:
 		if profile.inner_cm[axis]>profile.outer_cm[axis]: return "%s inner dimensions must fit inside its outer dimensions." % label
-	if not whole(profile.get("tare_kg"),0,Items.MAX_KG) or not whole(profile.get("dunnage_kg",0),0,Items.MAX_KG):
+	if not Units.whole(profile.get("tare_kg"),0,Items.MAX_KG) or not Units.whole(profile.get("dunnage_kg",0),0,Items.MAX_KG):
 		return "%s needs tare_kg and dunnage_kg." % label
-	if not whole(profile.get("max_gross_kg"),1,Items.MAX_KG) or int(profile.max_gross_kg)<=int(profile.tare_kg)+int(profile.get("dunnage_kg",0)):
+	if not Units.whole(profile.get("max_gross_kg"),1,Items.MAX_KG) or int(profile.max_gross_kg)<=int(profile.tare_kg)+int(profile.get("dunnage_kg",0)):
 		return "%s rated gross mass must exceed its tare and dunnage." % label
-	if not whole(profile.get("max_pieces"),1,10000): return "%s pack quantity must be 1–10,000 pieces." % label
-	if not whole(profile.get("minutes"),1,480): return "%s packing time must be 1–480 minutes." % label
+	if not Units.whole(profile.get("max_pieces"),1,10000): return "%s pack quantity must be 1–10,000 pieces." % label
+	if not Units.whole(profile.get("minutes"),1,480): return "%s packing time must be 1–480 minutes." % label
 	if profile.get("lift","hand") not in LIFTS: return "%s lift must be %s." % [label,", ".join(LIFTS)]
 	if not profile.get("stackable",false) is bool or not profile.get("returnable",false) is bool:
 		return "%s stackable and returnable are true or false." % label
 	var supplies=profile.get("supplies",{})
 	if not supplies is Dictionary or supplies.size()>8: return "%s supplies map up to 8 consumables to a count per load." % label
 	for name in supplies:
-		if not Items.valid_id(name) or not whole(supplies[name],1,1000): return "%s supplies map up to 8 consumables to a count per load." % label
+		if not Items.valid_id(name) or not Units.whole(supplies[name],1,1000): return "%s supplies map up to 8 consumables to a count per load." % label
 	return ""
 
 static func normalize_profile(profile: Dictionary) -> Dictionary:
@@ -108,7 +106,7 @@ static func content_line(items: Array, key: String, qty: int, order: String, lot
 
 static func line_issue(line) -> String:
 	if not line is Dictionary or not Items.valid_id(line.get("order")) or not Items.valid_id(line.get("item")) \
-		or not whole(line.get("qty"),1,10000) or not whole(line.get("unit_kg"),1,Items.MAX_KG) or not Items.valid_dims(line.get("dims_cm")):
+		or not Units.whole(line.get("qty"),1,10000) or not Units.whole(line.get("unit_kg"),1,Items.MAX_KG) or not Items.valid_dims(line.get("dims_cm")):
 		return "Each load line needs an order, an item, a quantity, a unit mass and dimensions."
 	var lots=line.get("lots",[])
 	var serials=line.get("serials",[])
@@ -153,8 +151,8 @@ static func station_issue(station, _profile_ids: Array) -> String:
 		return "Each packing station needs an id and a name."
 	var kinds=station.get("kinds")
 	if not kinds is Array or kinds.is_empty() or not kinds.all(func(k): return k in KINDS): return "%s must list the container kinds it can pack." % station.id
-	if not whole(station.get("capacity"),1,32): return "%s capacity must be 1–32 loads." % station.id
-	if not whole(station.get("staff_required"),1,8) or not whole(station.get("staff",0),0,8): return "%s needs 1–8 required packers and 0–8 assigned." % station.id
+	if not Units.whole(station.get("capacity"),1,32): return "%s capacity must be 1–32 loads." % station.id
+	if not Units.whole(station.get("staff_required"),1,8) or not Units.whole(station.get("staff",0),0,8): return "%s needs 1–8 required packers and 0–8 assigned." % station.id
 	if station.get("lift","hand") not in LIFTS: return "%s lift must be %s." % [station.id,", ".join(LIFTS)]
 	if not station.get("verifies_labels",true) is bool: return "%s verifies_labels is true or false." % station.id
 	return ""
@@ -254,14 +252,21 @@ static func repack(pk: Dictionary, load_id: String, profile_id: String, minute: 
 			return "Packaging shortage: %s needs %d %s, %d on hand." % [profile.name,int(profile.supplies[name]),name,int(pk.supplies.get(name,0))]
 	var fit: String=fit_issue(profile,unit_load.contents)
 	if not fit.is_empty(): return fit
+	# The same station limits pack() applies: what it can build and what it can lift.
+	var station: Dictionary=find(pk.stations,unit_load.station)
+	if profile.kind not in station.kinds: return "%s cannot pack a %s." % [station.name,profile.kind]
+	var gross: int=int(unit_load.net_kg)+int(profile.tare_kg)+int(profile.dunnage_kg)
+	var lift: String=required_lift(profile,gross)
+	if LIFTS.find(lift)>LIFTS.find(station.get("lift","hand")):
+		return "This %s weighs %d kg and needs a %s; %s has %s only." % [profile.name,gross,lift,station.name,station.get("lift","hand")]
 	for name in profile.supplies: pk.supplies[name]=int(pk.supplies[name])-int(profile.supplies[name])
 	unit_load.profile=profile.id
 	unit_load.kind=profile.kind
 	unit_load.outer_cm=profile.outer_cm.duplicate()
 	unit_load.tare_kg=int(profile.tare_kg)
 	unit_load.dunnage_kg=int(profile.dunnage_kg)
-	unit_load.gross_kg=int(unit_load.net_kg)+int(unit_load.tare_kg)+int(unit_load.dunnage_kg)
-	unit_load.lift=required_lift(profile,int(unit_load.gross_kg))
+	unit_load.gross_kg=gross
+	unit_load.lift=lift
 	unit_load.stackable=profile.stackable
 	unit_load.repacks=int(unit_load.repacks)+1
 	if unit_load.hold=="damaged packaging": unit_load.hold=""
@@ -303,14 +308,14 @@ static func load_issue(unit_load, pk: Dictionary, seen: Dictionary, serials: Dic
 			if serials.has(serial): return "Serial %s is in two loads." % serial
 			serials[serial]=true
 	for field in ["net_kg","tare_kg","dunnage_kg","gross_kg","packed_at","ready_at","relabels","repacks"]:
-		if not whole(unit_load.get(field),0,2147483647): return "Load %s %s must be a whole number." % [unit_load.id,field]
+		if not Units.whole(unit_load.get(field),0,2147483647): return "Load %s %s must be a whole number." % [unit_load.id,field]
 	if int(unit_load.net_kg)!=net_kg(contents) or int(unit_load.gross_kg)!=int(unit_load.net_kg)+int(unit_load.tare_kg)+int(unit_load.dunnage_kg):
 		return "Load %s weights do not add up." % unit_load.id
 	if unit_load.label!=label_for(contents): return "Load %s label does not match its contents." % unit_load.id
 	var history=unit_load.get("history")
 	if not history is Array or history.size()>MAX_HISTORY: return "Load %s history is invalid." % unit_load.id
 	for entry in history:
-		if not entry is Dictionary or not whole(entry.get("minute"),0,2147483647) or not entry.get("event") is String or not entry.get("note","") is String:
+		if not entry is Dictionary or not Units.whole(entry.get("minute"),0,2147483647) or not entry.get("event") is String or not entry.get("note","") is String:
 			return "Load %s history is invalid." % unit_load.id
 	return ""
 
@@ -334,8 +339,8 @@ static func state_issue(pk) -> String:
 	var supplies=pk.get("supplies")
 	if not supplies is Dictionary or supplies.size()>32: return "Packaging supplies map a consumable to a count on hand."
 	for name in supplies:
-		if not Items.valid_id(name) or not whole(supplies[name],0,1000000): return "Packaging supplies map a consumable to a count on hand."
-	if not whole(pk.get("next_load"),1,1000000): return "Packaging needs next_load."
+		if not Items.valid_id(name) or not Units.whole(supplies[name],0,1000000): return "Packaging supplies map a consumable to a count on hand."
+	if not Units.whole(pk.get("next_load"),1,1000000): return "Packaging needs next_load."
 	var seen: Dictionary={}
 	var serials: Dictionary={}
 	for unit_load in pk.loads:
@@ -359,15 +364,12 @@ static func configure(model, data) -> String:
 	if not profiles is Array or not stations is Array: return "Packaging profiles and stations are lists."
 	for profile in profiles:
 		if not profile is Dictionary: return "Each packaging profile needs an id and a name."
-		pk.profiles.append(normalize_profile(profile.duplicate(true)))
+		pk.profiles.append(profile.duplicate(true))
 	for station in stations:
 		if not station is Dictionary: return "Each packing station needs an id and a name."
-		var record: Dictionary=station.duplicate(true)
-		if not record.has("staff"): record.staff=record.get("staff_required",1)
-		if not record.has("lift"): record.lift="hand"
-		if not record.has("verifies_labels"): record.verifies_labels=true
-		pk.stations.append(record)
+		pk.stations.append(station.duplicate(true))
 	pk.supplies=data.get("supplies",{}).duplicate(true) if data.get("supplies",{}) is Dictionary else data.get("supplies")
+	migrate({KEY:pk}) # record defaults
 	var issue: String=state_issue(pk)
 	if not issue.is_empty(): return "Packaging: "+issue
 	model.s[KEY]=pk

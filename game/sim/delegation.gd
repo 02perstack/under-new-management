@@ -16,6 +16,7 @@ extends RefCounted
 const Receipt=preload("res://game/sim/receiving.gd")
 const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const People=preload("res://game/sim/people.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="delegation"
 const MAX_AUDIT=200
 const MAX_CASES=32
@@ -43,9 +44,6 @@ const PREVENTION={
 	"supplier_delay":"Hold safety stock or a second supplier for the delayed material.",
 	"quality_hold":"Confirm the setup standard at the first-off check.",
 }
-
-static func whole(value, low: int, high: int) -> bool:
-	return Receipt.whole(value,low,high)
 
 static func empty() -> Dictionary:
 	return {"roles":{},"audit":[],"cases":[],"next_audit":1,"next_case":1}
@@ -251,12 +249,12 @@ static func audit_lines(model, filter_role: String="") -> Array:
 static func script_case(model, spec) -> String:
 	if not spec is Dictionary or spec.get("kind") not in CASE_KINDS: return "Cases are absence, injury, breakdown, supplier delay or quality hold."
 	if not ROLES.has(spec.get("owner")): return "A case needs an owning role: dock, floor, quality or general manager."
-	if not whole(spec.get("minute"),int(model.s.minute)+1,2147483647): return "Cases start after minute %d." % int(model.s.minute)
-	if not whole(spec.get("duration",30),1,model.MINUTES_PER_DAY) or not whole(spec.get("respond_within",RESPONSE_MINUTES),1,model.SHIFT_LENGTH):
+	if not Units.whole(spec.get("minute"),int(model.s.minute)+1,2147483647): return "Cases start after minute %d." % int(model.s.minute)
+	if not Units.whole(spec.get("duration",30),1,model.MINUTES_PER_DAY) or not Units.whole(spec.get("respond_within",RESPONSE_MINUTES),1,model.SHIFT_LENGTH):
 		return "Case durations run from 1 to 1,440 minutes and responses from 1 to 220."
 	var kind: String=spec.kind
-	var worker: int=int(spec.get("worker",-1)) if whole(spec.get("worker",-1),-1,model.s.workers.size()-1) else -2
-	var station: int=int(spec.get("station",-1)) if whole(spec.get("station",-1),-1,model.s.stations.size()-1) else -2
+	var worker: int=int(spec.get("worker",-1)) if Units.whole(spec.get("worker",-1),-1,model.s.workers.size()-1) else -2
+	var station: int=int(spec.get("station",-1)) if Units.whole(spec.get("station",-1),-1,model.s.stations.size()-1) else -2
 	if kind in ["absence","injury"] and worker<0: return "Choose the person affected."
 	if kind in ["injury","breakdown"] and station<0: return "Choose the machine affected."
 	if worker==-2 or station==-2: return "Choose a person and machine on this site."
@@ -443,20 +441,20 @@ static func valid_state(state) -> bool:
 	if not state is Dictionary or not state.has(KEY): return true
 	var data=state[KEY]
 	if not data is Dictionary or not data.get("roles") is Dictionary or not data.get("audit") is Array or not data.get("cases") is Array: return false
-	if not whole(data.get("next_audit"),1,2147483647) or not whole(data.get("next_case"),1,100000): return false
+	if not Units.whole(data.get("next_audit"),1,2147483647) or not Units.whole(data.get("next_case"),1,100000): return false
 	var workers: int=state.get("workers",[]).size()
 	var stations: int=state.get("stations",[]).size()
 	for role in data.roles:
 		var entry=data.roles[role]
 		if not ROLES.has(role) or not entry is Dictionary: return false
-		if not whole(entry.get("holder"),0,workers-1) or not whole(entry.get("backup"),0,workers-1) or int(entry.holder)==int(entry.backup): return false
-		if not whole(entry.get("limit"),0,MAX_LIMIT) or not whole(entry.get("spent"),0,MAX_LIMIT) or not whole(entry.get("spent_shift"),1,2147483647): return false
+		if not Units.whole(entry.get("holder"),0,workers-1) or not Units.whole(entry.get("backup"),0,workers-1) or int(entry.holder)==int(entry.backup): return false
+		if not Units.whole(entry.get("limit"),0,MAX_LIMIT) or not Units.whole(entry.get("spent"),0,MAX_LIMIT) or not Units.whole(entry.get("spent_shift"),1,2147483647): return false
 	if data.audit.size()>MAX_AUDIT: return false
 	var previous: int=0
 	for entry in data.audit:
-		if not entry is Dictionary or not whole(entry.get("id"),previous+1,int(data.next_audit)-1) or not whole(entry.get("minute"),0,int(state.minute)): return false
+		if not entry is Dictionary or not Units.whole(entry.get("id"),previous+1,int(data.next_audit)-1) or not Units.whole(entry.get("minute"),0,int(state.minute)): return false
 		previous=int(entry.id)
-		if not whole(entry.get("shift"),1,2147483647) or not whole(entry.get("actor_index"),-1,workers-1) or not whole(entry.get("amount"),0,MAX_LIMIT): return false
+		if not Units.whole(entry.get("shift"),1,2147483647) or not Units.whole(entry.get("actor_index"),-1,workers-1) or not Units.whole(entry.get("amount"),0,MAX_LIMIT): return false
 		if not ROLES.has(entry.get("role")) or entry.get("result") not in ["done","refused"]: return false
 		for field in ["actor","authority","action","target","before","after","reason"]:
 			if not entry.get(field) is String or entry[field].length()>400: return false
@@ -467,19 +465,19 @@ static func valid_state(state) -> bool:
 		ids.append(record.id)
 		if record.get("kind") not in CASE_KINDS or record.get("state") not in CASE_STATES: return false
 		if not ROLES.has(record.get("owner")) or not ROLES.has(record.get("original_owner")): return false
-		if not whole(record.get("minute"),0,2147483647) or not whole(record.get("duration"),1,1440) or not whole(record.get("respond_within"),1,220): return false
-		if not whole(record.get("worker"),-1,workers-1) or not whole(record.get("station"),-1,stations-1): return false
+		if not Units.whole(record.get("minute"),0,2147483647) or not Units.whole(record.get("duration"),1,1440) or not Units.whole(record.get("respond_within"),1,220): return false
+		if not Units.whole(record.get("worker"),-1,workers-1) or not Units.whole(record.get("station"),-1,stations-1): return false
 		if record.kind in ["absence","injury"] and int(record.worker)<0: return false
 		if record.kind in ["injury","breakdown"] and int(record.station)<0: return false
 		if not record.get("sequence") is Array or record.sequence.size()>STEPS.size(): return false
 		for entry in record.sequence:
-			if not entry is Dictionary or entry.get("step") not in STEPS or not whole(entry.get("minute"),0,int(state.minute)) or not entry.get("by") is String: return false
+			if not entry is Dictionary or entry.get("step") not in STEPS or not Units.whole(entry.get("minute"),0,int(state.minute)) or not entry.get("by") is String: return false
 		var rank: int=CASE_STATES.find(record.state)
 		for pair in [["fired_at",1],["responded_at",2],["resumed_at",3],["verified_at",4]]:
 			if (rank>=pair[1])!=record.has(pair[0]): return false
-			if record.has(pair[0]) and not whole(record[pair[0]],0,int(state.minute)): return false
+			if record.has(pair[0]) and not Units.whole(record[pair[0]],0,int(state.minute)): return false
 		if rank>=2 and (not record.get("responder") is String or not record.get("authority") is String): return false
 		if rank>=4 and (not record.get("verified_by") is String or not record.get("note") is String or record.note.strip_edges().is_empty() or record.note.length()>MAX_TEXT): return false
-		if record.has("escalated_at") and (not whole(record.escalated_at,0,int(state.minute)) or record.owner!="gm"): return false
-		if record.has("delayed_until") and not whole(record.delayed_until,0,2147483647): return false
+		if record.has("escalated_at") and (not Units.whole(record.escalated_at,0,int(state.minute)) or record.owner!="gm"): return false
+		if record.has("delayed_until") and not Units.whole(record.delayed_until,0,2147483647): return false
 	return true

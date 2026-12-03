@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 const Roster=preload("res://game/planner/scenario_roster_editor.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Save=preload("res://game/sim/save_validation.gd")
-const Variants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 
 func run() -> void:
@@ -120,5 +120,5 @@ func add_window(editor: Roster, kind: int, from: String, to: String) -> void:
 	button.pressed.emit()
 
 func canonical(data: Dictionary) -> Dictionary:
-	return Variants.normalize(JSON.parse_string(JSON.stringify(data)))
+	return SaveValidation.normalize(JSON.parse_string(JSON.stringify(data)))
 

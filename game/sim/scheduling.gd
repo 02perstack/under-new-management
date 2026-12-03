@@ -1,4 +1,5 @@
 extends RefCounted
+const Units=preload("res://game/sim/units.gd")
 ## Scheduling model (build 13A, ACC-167 and ACC-168). Model and schema only; 14B surfaces it.
 ##
 ## PX-065: release, dispatch and assignment are three separate rules.
@@ -23,16 +24,13 @@ const ON_FLOOR=["queued","running"]
 const CAPACITY_SHARE=0.85
 const MAX_MINUTE=2147483647
 
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or (value is float and is_finite(value) and value==floorf(value))) and value>=low and value<=high
-
 static func default_rules() -> Dictionary:
 	return {"release":{"kind":"all","limit":0},"dispatch":"fifo","assignment":"first_qualified"}
 
 static func rules_issue(rules) -> String:
 	if not rules is Dictionary or rules.size()!=3: return "Scheduling rules name a release, a dispatch and an assignment rule."
 	var release_entry=rules.get("release")
-	if not release_entry is Dictionary or release_entry.get("kind") not in RELEASE_RULES or not whole(release_entry.get("limit"),0,1000): return "Release is %s with a WIP limit of 0–1,000." % ", ".join(RELEASE_RULES)
+	if not release_entry is Dictionary or release_entry.get("kind") not in RELEASE_RULES or not Units.whole(release_entry.get("limit"),0,1000): return "Release is %s with a WIP limit of 0–1,000." % ", ".join(RELEASE_RULES)
 	if release_entry.kind=="wip_cap" and int(release_entry.limit)<1: return "A WIP cap needs a limit of at least 1."
 	if rules.get("dispatch") not in DISPATCH_RULES: return "Dispatch is %s." % ", ".join(DISPATCH_RULES)
 	if rules.get("assignment") not in ASSIGNMENT_RULES: return "Assignment is %s." % ", ".join(ASSIGNMENT_RULES)

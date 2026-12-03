@@ -165,6 +165,11 @@ func stations() -> void:
 	check(a.contents[0].qty==5 and a.contents[0].lots==["LOT-A"],"the held load keeps its contents and lots")
 	check(Packaging.relabel(pk,a.id,35).is_empty() and a.hold.is_empty() and Packaging.verify_label(pk,a.id,36).is_empty() and a.relabels==1,"a relabel releases the hold")
 	check(Packaging.repack(pk,a.id,"CTN",37)=="The Carton holds at most 4 pieces; this load has 5.","repack checks the new profile")
+	check(Packaging.repack(pk,a.id,"PAL",37)=="Carton bench cannot pack a pallet.","repack is limited to the kinds the load's station builds")
+	var bench: Dictionary=Packaging.find(pk.stations,"PK1")
+	bench.kinds.append("pallet")
+	check(Packaging.repack(pk,a.id,"PAL",37)=="This Pallet weighs 32 kg and needs a forklift; Carton bench has hand only." and a.kind=="tote","repack needs the station's lifting gear")
+	bench.lift="forklift"
 	var tote_to_pallet: String=Packaging.repack(pk,a.id,"PAL",37)
 	check(tote_to_pallet.is_empty() and a.kind=="pallet" and a.contents[0].lots==["LOT-A"] and a.gross_kg==10+20+2 and a.repacks==1,"repack moves the same contents and lots: "+tote_to_pallet)
 	check(Packaging.state_issue(pk).is_empty(),"packaging stays valid after station work: "+Packaging.state_issue(pk))

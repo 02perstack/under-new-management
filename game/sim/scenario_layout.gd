@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Scenario=preload("res://game/sim/scenario_io.gd")
+const Units=preload("res://game/sim/units.gd")
 const FORMAT="work-in-motion-layout"
 const VERSION=1
 const SITE_FIELDS=["width","height","tile_cm","mask","receiving","dispatch","zones","aisle_capacity","aisle_rules","structure","rooms","terrain"]
@@ -87,7 +88,7 @@ static func carry_station_events(draft: Dictionary, candidate: Dictionary) -> St
 		if not station is Dictionary: return "Correct the scenario's machine records first."
 		if station.has("outages") and station.outages!=[]: targets[index]=true
 	for incident in incidents:
-		if not incident is Dictionary or not Scenario.bounded(incident.get("station"),0,original.size()-1):
+		if not incident is Dictionary or not Units.whole(incident.get("station"),0,original.size()-1):
 			return "Correct the scenario's safety incident machine references first."
 		targets[int(incident.station)]=true
 	var matched: Dictionary={}

@@ -769,6 +769,20 @@ func show_handling(index: int=-1) -> void:
 		lines.append("  "+L.f("%s · %d moves a shift (%+d) · %s · %d operator minutes, %d driver(s) · cash now %s · per shift %s · over the period %s",[L.t(row.option),int(row.capacity),
 			int(row.capacity_change),L.t("meets demand") if row.meets_demand else L.t("short of demand"),int(row.operator_minutes),int(row.drivers_needed),
 			L.money(int(row.cash_now)),L.money(int(row.per_shift)),L.signed_money(-int(row.horizon_cash))]))
+	# Campaign crews start without licences, so a bought forklift or crane needs a certified operator.
+	var drivers: Array=present_crew().filter(func(i): return "forklift" in model().s.workers[i].get("licences",[]))
+	var operators: Array=present_crew().filter(func(i): return "crane" in model().s.workers[i].get("licences",[]))
+	lines.append("")
+	lines.append(L.f("LICENCES · %d forklift driver(s) · %d crane operator(s)",[drivers.size(),operators.size()]))
+	for licence in ["forklift","crane"]:
+		var holders: Array=drivers if licence=="forklift" else operators
+		var candidates: Array=present_crew().filter(func(i): return i not in holders)
+		if candidates.is_empty(): continue
+		var who: int=candidates[0]
+		var person: String=model().s.workers[who].name
+		link(L.f("Certify %s as a forklift driver" if licence=="forklift" else "Certify %s as a crane operator",person),func():
+			var error: String=Vehicles.grant_licence(model(),who,licence)
+			act(error if not error.is_empty() else L.f("%s is certified.",person),func(): show_handling(station)))
 	var units: Array=model().s.get(Equipment.KEY,{}).get("units",[])
 	if not units.is_empty():
 		lines.append("")

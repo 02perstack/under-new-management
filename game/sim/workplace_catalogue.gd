@@ -1,4 +1,5 @@
 extends RefCounted
+const Units=preload("res://game/sim/units.gd")
 ## Data-driven workplace catalogue: 8 production stages, 80 machines, storage, handling, packing,
 ## rooms with simulation abilities, site items and departments. Source data is versioned JSON so
 ## players can recreate their own workplace; the simulation reads stages and machines from it.
@@ -27,9 +28,6 @@ static func decode(source: String) -> Dictionary:
 	return {"error":error} if not error.is_empty() else parsed
 
 
-static func whole(value, low: float, high: float) -> bool:
-	return (value is int or value is float) and float(value)==floor(float(value)) and value>=low and value<=high
-
 
 static func number(value, low: float, high: float) -> bool:
 	return (value is int or value is float) and value>=low and value<=high
@@ -40,14 +38,14 @@ static func text(value, limit: int=120) -> bool:
 
 
 static func validate(cat: Dictionary) -> String:
-	if cat.get("version")!=VERSION and not whole(cat.get("version"),VERSION,VERSION): return "Unsupported catalogue version."
+	if cat.get("version")!=VERSION and not Units.whole(cat.get("version"),VERSION,VERSION): return "Unsupported catalogue version."
 	if not number(cat.get("tile_m"),0.5,5.0): return "Tile size must be 0.5 to 5 m."
 	var stages=cat.get("stages")
 	if not stages is Array or stages.size()!=STAGE_NAMES.size(): return "Catalogue needs exactly %d stages." % STAGE_NAMES.size()
 	for i in stages.size():
 		var stage_entry=stages[i]
-		if not stage_entry is Dictionary or not whole(stage_entry.get("id"),i,i) or stage_entry.get("name")!=STAGE_NAMES[i]: return "Stage %d must be %s." % [i,STAGE_NAMES[i]]
-		if stage_entry.get("role") not in ROLES or not whole(stage_entry.get("minutes"),1,240) or not whole(stage_entry.get("station_cost"),1,1000000) or not text(stage_entry.get("long"),40):
+		if not stage_entry is Dictionary or not Units.whole(stage_entry.get("id"),i,i) or stage_entry.get("name")!=STAGE_NAMES[i]: return "Stage %d must be %s." % [i,STAGE_NAMES[i]]
+		if stage_entry.get("role") not in ROLES or not Units.whole(stage_entry.get("minutes"),1,240) or not Units.whole(stage_entry.get("station_cost"),1,1000000) or not text(stage_entry.get("long"),40):
 			return "Stage %s has invalid role, minutes, cost or label." % STAGE_NAMES[i]
 	if stages[1].role!="assembly" or stages[2].role!="inspection": return "Stages 1 and 2 must keep the assembly and inspection roles."
 	var machine_list=cat.get("machines")
@@ -57,14 +55,14 @@ static func validate(cat: Dictionary) -> String:
 		if not machine is Dictionary or not text(machine.get("id"),16) or ids.has(machine.id): return "Machine IDs must be unique."
 		if not text(machine.get("name"),48) or names.has(machine.name): return "Machine names must be unique: %s." % str(machine.get("name"))
 		ids[machine.id]=true; names[machine.name]=true
-		if not whole(machine.get("stage"),0,STAGE_NAMES.size()-1) or not whole(machine.get("skill"),0,STAGE_NAMES.size()-1): return "%s has an invalid stage." % machine.name
+		if not Units.whole(machine.get("stage"),0,STAGE_NAMES.size()-1) or not Units.whole(machine.get("skill"),0,STAGE_NAMES.size()-1): return "%s has an invalid stage." % machine.name
 		var size=machine.get("size_m"); var footprint=machine.get("footprint")
 		if not size is Array or size.size()!=3 or not size.all(func(v): return number(v,0.0,60.0)) or float(size[0])<=0 or float(size[1])<=0: return "%s needs a real size in metres." % machine.name
-		if not footprint is Array or footprint.size()!=2 or not footprint.all(func(v): return whole(v,1,12)): return "%s needs a footprint of 1 to 12 tiles." % machine.name
+		if not footprint is Array or footprint.size()!=2 or not footprint.all(func(v): return Units.whole(v,1,12)): return "%s needs a footprint of 1 to 12 tiles." % machine.name
 		for axis in 2:
 			if absf(float(footprint[axis])*float(cat.tile_m)-float(size[axis]))>float(cat.tile_m): return "%s footprint does not match its size." % machine.name
-		if not whole(machine.get("minutes"),1,240) or not whole(machine.get("max_kg"),1,100000) or not whole(machine.get("max_cm"),1,2000): return "%s has invalid cycle or workpiece limits." % machine.name
-		if not whole(machine.get("output_buffer"),0,12) or not number(machine.get("power_kw"),0,500) or not whole(machine.get("cost"),1,10000000) or not text(machine.get("capability"),120):
+		if not Units.whole(machine.get("minutes"),1,240) or not Units.whole(machine.get("max_kg"),1,100000) or not Units.whole(machine.get("max_cm"),1,2000): return "%s has invalid cycle or workpiece limits." % machine.name
+		if not Units.whole(machine.get("output_buffer"),0,12) or not number(machine.get("power_kw"),0,500) or not Units.whole(machine.get("cost"),1,10000000) or not text(machine.get("capability"),120):
 			return "%s has invalid buffer, power, cost or capability." % machine.name
 		per_stage[int(machine.stage)]=int(per_stage.get(int(machine.stage),0))+1
 	for i in STAGE_NAMES.size():

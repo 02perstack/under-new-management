@@ -85,9 +85,6 @@ static func restore_models(payload: Dictionary) -> Dictionary:
 	return {"plan":plan,"baseline":baseline}
 
 ## Saves, comparisons and scenarios share one reader: see save_validation.gd.
-static func normalize(value):
-	return SaveValidation.normalize(value)
-
 static func valid_title(title: String) -> bool:
 	return not title.is_empty() and title.length()<=60 and not ("\n" in title or "\r" in title)
 

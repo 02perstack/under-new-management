@@ -2,6 +2,7 @@ extends RefCounted
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const People=preload("res://game/sim/people.gd")
+const Units=preload("res://game/sim/units.gd")
 ## Living crew model: fatigue, ambitions, morale, working rapport, notice and retention.
 ## Requirements: HC-04, PX-048, PX-049, MF-037 (fatigue/retention), with customer memory for PX-058.
 ## All values are integers so saves, Ghost copies and replays stay deterministic.
@@ -365,8 +366,8 @@ static func valid_customer_delivery(state: Dictionary) -> bool:
 	for customer in records:
 		var record=records[customer]
 		if not customer is String or customer.is_empty() or customer.length()>80 or not record is Dictionary: return false
-		if not integer(record.get("delivered"),0,MAX_COUNTER) or not integer(record.get("on_time"),0,int(record.get("delivered",0))): return false
-		if not integer(record.get("revised",0),0,MAX_COUNTER): return false
+		if not Units.whole(record.get("delivered"),0,MAX_COUNTER) or not Units.whole(record.get("on_time"),0,int(record.get("delivered",0))): return false
+		if not Units.whole(record.get("revised",0),0,MAX_COUNTER): return false
 		for field in record:
 			if field not in ["delivered","on_time","revised"]: return false
 	return true
@@ -378,31 +379,31 @@ static func valid(state: Dictionary) -> bool:
 		if worker.has("wellbeing"):
 			var record=worker.wellbeing
 			if not record is Dictionary: return false
-			if not integer(record.get("fatigue"),0,FATIGUE_MAX) or not integer(record.get("morale"),0,100): return false
-			if not valid_ambition(record.get("ambition")) or not record.get("served") is bool or not integer(record.get("unserved_shifts",0),0,1000000): return false
+			if not Units.whole(record.get("fatigue"),0,FATIGUE_MAX) or not Units.whole(record.get("morale"),0,100): return false
+			if not valid_ambition(record.get("ambition")) or not record.get("served") is bool or not Units.whole(record.get("unserved_shifts",0),0,1000000): return false
 			if record.has("leaving") and not record.leaving is bool: return false
 			if record.has("last_review"):
 				var review=record.last_review
-				if not review is Dictionary or not integer(review.get("shift"),1,MAX_COUNTER) or not integer(review.get("change"),-100,100) or not review.get("reasons") is Array: return false
+				if not review is Dictionary or not Units.whole(review.get("shift"),1,MAX_COUNTER) or not Units.whole(review.get("change"),-100,100) or not review.get("reasons") is Array: return false
 				for reason in review.reasons:
 					if not reason is String: return false
 			if record.has("request"):
 				var request=record.request
-				if request is Dictionary and request.has("answered_at") and not integer(request.answered_at,0,int(state.minute)): return false
+				if request is Dictionary and request.has("answered_at") and not Units.whole(request.answered_at,0,int(state.minute)): return false
 				if not request is Dictionary or not request.get("text") is String or request.get("status") not in ["pending","approved","declined","ignored"]: return false
-				if not integer(request.get("shift"),1,1000000) or not integer(request.get("start"),0,2147483647) or not integer(request.get("end"),int(request.get("start",0))+1,2147483647): return false
+				if not Units.whole(request.get("shift"),1,1000000) or not Units.whole(request.get("start"),0,2147483647) or not Units.whole(request.get("end"),int(request.get("start",0))+1,2147483647): return false
 			if record.has("notice"):
 				var notice=record.notice
-				if not notice is Dictionary or not integer(notice.get("given_shift"),1,1000000) or not integer(notice.get("leave_shift"),1,1000000) or not notice.get("cause") is String: return false
-				if notice.has("commitment") and (notice.commitment not in ["rest","ambition"] or not integer(notice.get("committed_shift"),1,1000000)): return false
+				if not notice is Dictionary or not Units.whole(notice.get("given_shift"),1,1000000) or not Units.whole(notice.get("leave_shift"),1,1000000) or not notice.get("cause") is String: return false
+				if notice.has("commitment") and (notice.commitment not in ["rest","ambition"] or not Units.whole(notice.get("committed_shift"),1,1000000)): return false
 		if worker.has("personal_leave"):
 			var leave=worker.personal_leave
 			if not leave is Array: return false
 			for interval in leave:
-				if not interval is Array or interval.size()!=2 or not integer(interval[0],0,2147483647) or not integer(interval[1],int(interval[0])+1,2147483647): return false
+				if not interval is Array or interval.size()!=2 or not Units.whole(interval[0],0,2147483647) or not Units.whole(interval[1],int(interval[0])+1,2147483647): return false
 		if worker.has("departed"):
 			var gone=worker.departed
-			if not gone is Dictionary or not integer(gone.get("minute"),0,int(state.minute)) or not integer(gone.get("shift"),1,MAX_COUNTER) or not gone.get("cause") is String: return false
+			if not gone is Dictionary or not Units.whole(gone.get("minute"),0,int(state.minute)) or not Units.whole(gone.get("shift"),1,MAX_COUNTER) or not gone.get("cause") is String: return false
 			if int(worker.get("job",-1))>=0: return false
 	var rapport_records=state.get("crew_rapport",{})
 	if not rapport_records is Dictionary: return false
@@ -411,13 +412,10 @@ static func valid(state: Dictionary) -> bool:
 		var pair: PackedStringArray=key.split(":")
 		if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int(): return false
 		if int(pair[0])<0 or int(pair[0])>=int(pair[1]) or int(pair[1])>=count: return false
-		if not integer(rapport_records[key],0,RAPPORT_MAX): return false
+		if not Units.whole(rapport_records[key],0,RAPPORT_MAX): return false
 	for job in state.jobs:
-		if job.has("last_operator") and not integer(job.last_operator,0,count-1): return false
+		if job.has("last_operator") and not Units.whole(job.last_operator,0,count-1): return false
 	return true
-
-static func integer(value, low: int, high: int) -> bool:
-	return (value is int or (value is float and value==floor(value))) and value>=low and value<=high
 
 const PRICE_FLOOR_PERCENT=-15
 ## Customer memory (PX-058): kept, renegotiated and missed promises change later quotes.

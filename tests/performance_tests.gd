@@ -149,30 +149,32 @@ func run() -> void:
 			perf.save_us.mean,perf.save_bytes,perf.load_us.mean,perf.memory.after_save_load.static_peak_mb])
 	quit(1 if not failures.is_empty() else 0)
 
-## Forced redraw of the whole floor through main.tscn; one sample is two process_frame waits (draw + idle).
+## Forced redraw of the whole floor through main.tscn. Each sample runs from the node's draw signal to a deferred
+## call queued there, so it covers main._draw and not the headless frame pacing (about 16.7 ms) a frame wait adds.
 func measure_draw(game) -> Dictionary:
 	var out: Dictionary={}
+	var mark: Dictionary={"start":0,"us":-1}
+	var timer: Callable=func():
+		mark.start=Time.get_ticks_usec()
+		(func(): mark.us=Time.get_ticks_usec()-mark.start).call_deferred()
+	game.draw.connect(timer)
 	for entry in [["default_zoom",DEFAULT_ZOOM],["max_zoom",MAX_ZOOM]]:
 		game.zoom=entry[1]
 		game.queue_redraw()
 		await process_frame
 		var samples: Array=[]
 		for i in DRAW_FRAMES:
+			mark.us=-1
 			game.queue_redraw()
-			var a: int=Time.get_ticks_usec()
 			await process_frame
-			samples.append(Time.get_ticks_usec()-a)
+			await process_frame
+			check(mark.us>=0,"the floor redraws when asked")
+			samples.append(mark.us)
 		var s: Dictionary=stats(samples)
 		s.zoom=entry[1]
 		out[entry[0]]=s
+	game.draw.disconnect(timer)
 	game.zoom=DEFAULT_ZOOM
-	# Idle baseline: the same frame wait with no redraw requested, so the draw cost can be read net of loop overhead.
-	var idle: Array=[]
-	for i in 20:
-		var a: int=Time.get_ticks_usec()
-		await process_frame
-		idle.append(Time.get_ticks_usec()-a)
-	out.idle_frame=stats(idle)
 	out.draw_calls_reported=int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	out.meaning="headless dummy renderer: CPU-side canvas command cost only; no GPU, no frame rate"
 	return out

@@ -1,4 +1,5 @@
 extends RefCounted
+const Units=preload("res://game/sim/units.gd")
 
 ## MF-034 (sweep, roadmap 18A): supplier performance from observed deliveries.
 ## Every purchase is logged in s.supply.purchases with its promised and actual arrival, units
@@ -10,9 +11,6 @@ extends RefCounted
 
 const MAX_PURCHASES := 128
 const PROFILE_KEYS := ["late_percent","late_minutes","short_percent","short_units"]
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and value>=low and value<=high and floor(value)==value
 
 ## Deterministic 0–99 roll from the purchase number, supplier and a salt.
 static func roll(index: int, supplier: String, salt: String) -> int:
@@ -26,7 +24,7 @@ static func configure(model, spec) -> String:
 		var row=spec[name]
 		if not name is String or name.strip_edges().is_empty() or name.length()>60 or not row is Dictionary: return "Each supplier profile is keyed by supplier name."
 		for key in PROFILE_KEYS:
-			if not whole(row.get(key,0),0,100 if key.ends_with("percent") else 10080): return "Supplier %s %s must be a whole number." % [name,key]
+			if not Units.whole(row.get(key,0),0,100 if key.ends_with("percent") else 10080): return "Supplier %s %s must be a whole number." % [name,key]
 		profiles[name]={}
 		for key in PROFILE_KEYS: profiles[name][key]=int(row.get(key,0))
 	model.s.supply.supplier_profiles=profiles
@@ -72,18 +70,18 @@ static func valid_supply(supply: Dictionary, minute: int) -> bool:
 			var row=profiles[name]
 			if not name is String or not row is Dictionary: return false
 			for key in PROFILE_KEYS:
-				if not whole(row.get(key),0,100 if key.ends_with("percent") else 10080): return false
-	if supply.has("purchase_count") and not whole(supply.purchase_count,0,2147483647): return false
+				if not Units.whole(row.get(key),0,100 if key.ends_with("percent") else 10080): return false
+	if supply.has("purchase_count") and not Units.whole(supply.purchase_count,0,2147483647): return false
 	if not supply.has("purchases"): return true
 	var purchases=supply.purchases
 	if not purchases is Array or purchases.size()>MAX_PURCHASES: return false
 	var last: int=-1
 	for purchase in purchases:
-		if not purchase is Dictionary or not whole(purchase.get("po"),last+1,int(supply.get("purchase_count",0))-1): return false
+		if not purchase is Dictionary or not Units.whole(purchase.get("po"),last+1,int(supply.get("purchase_count",0))-1): return false
 		last=int(purchase.po)
-		if not purchase.get("supplier") is String or not whole(purchase.get("kind"),0,63): return false
-		if not whole(purchase.get("ordered"),0,minute) or not whole(purchase.get("promised"),0,10080) or not whole(purchase.get("expected_arrival"),int(purchase.ordered),2147483647): return false
-		if not whole(purchase.get("arrived"),-1,minute) or (int(purchase.arrived)>=0 and int(purchase.arrived)<int(purchase.ordered)): return false
+		if not purchase.get("supplier") is String or not Units.whole(purchase.get("kind"),0,63): return false
+		if not Units.whole(purchase.get("ordered"),0,minute) or not Units.whole(purchase.get("promised"),0,10080) or not Units.whole(purchase.get("expected_arrival"),int(purchase.ordered),2147483647): return false
+		if not Units.whole(purchase.get("arrived"),-1,minute) or (int(purchase.arrived)>=0 and int(purchase.arrived)<int(purchase.ordered)): return false
 		for key in ["ordered_units","cost","received","held","rejected"]:
-			if not whole(purchase.get(key),0,10000000): return false
+			if not Units.whole(purchase.get(key),0,10000000): return false
 	return true

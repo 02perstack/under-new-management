@@ -18,6 +18,7 @@ extends RefCounted
 const Receipt=preload("res://game/sim/receiving.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="hazards"
 const DISCLAIMER="Simulated exposure index for comparing options in this game. It is not an engineering, occupational-hygiene or compliance assessment."
 const MAX_AREAS=16
@@ -51,9 +52,6 @@ const KINDS={
 		"controls":{"isolation":{"title":"Lockable isolation points","type":"design","reduction":75,"cost":1200,"install":20,"minutes":0},
 			"lockout":{"title":"Lockout-tagout procedure","type":"workflow","reduction":45,"cost":0,"install":0,"minutes":2}}},
 }
-
-static func whole(value, low: int, high: int) -> bool:
-	return Receipt.whole(value,low,high)
 
 static func ensure(model) -> Dictionary:
 	if not model.s.has(KEY): model.s[KEY]={"areas":[],"next":1,"obstructions":[],"next_obstruction":1,"egress":[]}
@@ -164,7 +162,7 @@ static func mark_egress(model, tiles: Array) -> String:
 	if tiles.size()>model.MAX_SITE_SIZE*2: return "Mark at most %d emergency route tiles." % (model.MAX_SITE_SIZE*2)
 	var cells: Array=[]
 	for tile in tiles:
-		if not tile is Array or tile.size()!=2 or not whole(tile[0],0,model.MAX_SITE_SIZE-1) or not whole(tile[1],0,model.MAX_SITE_SIZE-1): return "Emergency route tiles need whole [x, y] floor positions."
+		if not tile is Array or tile.size()!=2 or not Units.whole(tile[0],0,model.MAX_SITE_SIZE-1) or not Units.whole(tile[1],0,model.MAX_SITE_SIZE-1): return "Emergency route tiles need whole [x, y] floor positions."
 		if not model.floor_has(Vector2i(int(tile[0]),int(tile[1])))  or [int(tile[0]),int(tile[1])] in cells: return "Emergency route tiles must be distinct floor tiles."
 		cells.append([int(tile[0]),int(tile[1])])
 	ensure(model).egress=cells
@@ -266,36 +264,36 @@ static func enforce(model) -> void:
 
 static func valid_state(state: Dictionary) -> bool:
 	for station in state.stations:
-		if station.has("control_until") and not whole(station.control_until,1,2147483647): return false
-		if station.has("control_minutes") and not whole(station.control_minutes,1,60): return false
+		if station.has("control_until") and not Units.whole(station.control_until,1,2147483647): return false
+		if station.has("control_minutes") and not Units.whole(station.control_minutes,1,60): return false
 	if not state.has(KEY):
 		return state.stations.all(func(station): return not station.get("holds",{}).has("obstruction"))
 	var book=state[KEY]
 	if not book is Dictionary or book.size()!=5: return false
 	for key in ["areas","obstructions","egress"]:
 		if not book.get(key) is Array: return false
-	if not whole(book.get("next"),1,100000) or not whole(book.get("next_obstruction"),1,100000): return false
+	if not Units.whole(book.get("next"),1,100000) or not Units.whole(book.get("next_obstruction"),1,100000): return false
 	if book.areas.size()>MAX_AREAS or book.obstructions.size()>MAX_OBSTRUCTIONS or book.egress.size()>48: return false
 	var ids: Dictionary={}
 	for area in book.areas:
-		if not area is Dictionary or area.size()!=7 or not whole(area.get("id"),1,int(book.next)-1) or ids.has(area.id): return false
+		if not area is Dictionary or area.size()!=7 or not Units.whole(area.get("id"),1,int(book.next)-1) or ids.has(area.id): return false
 		ids[area.id]=true
-		if not whole(area.get("station"),0,state.stations.size()-1) or not KINDS.has(area.get("kind")) or not whole(area.get("rate"),1,MAX_RATE): return false
-		if not area.get("controls") is Array or area.controls.size()>2 or not whole(area.get("exposure"),0,2147483647) or not area.get("exposed") is Dictionary: return false
+		if not Units.whole(area.get("station"),0,state.stations.size()-1) or not KINDS.has(area.get("kind")) or not Units.whole(area.get("rate"),1,MAX_RATE): return false
+		if not area.get("controls") is Array or area.controls.size()>2 or not Units.whole(area.get("exposure"),0,2147483647) or not area.get("exposed") is Dictionary: return false
 		var seen: Array=[]
 		for control in area.controls:
 			if not KINDS[area.kind].controls.has(control) or control in seen: return false
 			seen.append(control)
 		for name in area.exposed:
-			if not name is String or not whole(area.exposed[name],1,2147483647): return false
+			if not name is String or not Units.whole(area.exposed[name],1,2147483647): return false
 	ids={}
 	for item in book.obstructions:
-		if not item is Dictionary or item.size()!=5 or not whole(item.get("id"),1,int(book.next_obstruction)-1) or ids.has(item.id): return false
+		if not item is Dictionary or item.size()!=5 or not Units.whole(item.get("id"),1,int(book.next_obstruction)-1) or ids.has(item.id): return false
 		ids[item.id]=true
 		var name=item.get("name")
-		if not Safety.note_ok(name) or name.length()>60 or item.get("kind") not in OBSTRUCTION_KINDS or not whole(item.get("height_cm"),1,MAX_HEIGHT_CM): return false
+		if not Safety.note_ok(name) or name.length()>60 or item.get("kind") not in OBSTRUCTION_KINDS or not Units.whole(item.get("height_cm"),1,MAX_HEIGHT_CM): return false
 		if not Safety.valid_zone([item.get("cell")],24): return false
 	if not Safety.valid_zone(book.egress.slice(0,12),24): return false
 	for tile in book.egress:
-		if not tile is Array or tile.size()!=2 or not whole(tile[0],0,23) or not whole(tile[1],0,23): return false
+		if not tile is Array or tile.size()!=2 or not Units.whole(tile[0],0,23) or not Units.whole(tile[1],0,23): return false
 	return true

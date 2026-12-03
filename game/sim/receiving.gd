@@ -1,33 +1,31 @@
 extends RefCounted
+const Units=preload("res://game/sim/units.gd")
 
 const MAX_UNITS=10000
 const MAX_MINUTE=2147483647
 
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and value>=low and value<=high and floor(value)==value
-
 static func valid_delivery(delivery, kinds: int, capacity: int=MAX_UNITS) -> bool:
 	if not delivery is Dictionary: return false
-	if not whole(delivery.get("kind"),0,kinds-1) or not whole(delivery.get("arrival"),0,MAX_MINUTE): return false
-	if not whole(delivery.get("units"),1,capacity) or not whole(delivery.get("expected_units",delivery.units),1,MAX_UNITS): return false
+	if not Units.whole(delivery.get("kind"),0,kinds-1) or not Units.whole(delivery.get("arrival"),0,MAX_MINUTE): return false
+	if not Units.whole(delivery.get("units"),1,capacity) or not Units.whole(delivery.get("expected_units",delivery.units),1,MAX_UNITS): return false
 	if not delivery.get("requires_inspection",false) is bool: return false
-	if delivery.has("sku") and (not delivery.sku is String or delivery.sku.is_empty() or delivery.sku.length()>60 or not whole(delivery.get("sku_price"),1,100000) or not whole(delivery.get("sku_order"),1,10000000)): return false
-	if not whole(delivery.get("return_credit",0),0,1000000): return false
+	if delivery.has("sku") and (not delivery.sku is String or delivery.sku.is_empty() or delivery.sku.length()>60 or not Units.whole(delivery.get("sku_price"),1,100000) or not Units.whole(delivery.get("sku_order"),1,10000000)): return false
+	if not Units.whole(delivery.get("return_credit",0),0,1000000): return false
 	if delivery.has("supplier") and (not delivery.supplier is String or delivery.supplier.strip_edges().is_empty() or delivery.supplier.length()>60 or "\n" in delivery.supplier or "\r" in delivery.supplier): return false
 	return true
 
 static func configure(supply: Dictionary, spec, kinds: int, minimum_capacity: int, shift_length: int, run_length: int=0) -> String:
 	var horizon: int=run_length if run_length>0 else shift_length
-	if not spec is Dictionary or not whole(spec.get("dock_capacity"),minimum_capacity,MAX_UNITS) or not whole(spec.get("unload_minutes"),1,shift_length):
+	if not spec is Dictionary or not Units.whole(spec.get("dock_capacity"),minimum_capacity,MAX_UNITS) or not Units.whole(spec.get("unload_minutes"),1,shift_length):
 		return "Receiving needs dock_capacity (%d–%d units) and unload_minutes (1–%d)." % [minimum_capacity,MAX_UNITS,shift_length]
-	if not whole(spec.get("dock_skill",-1),-1,2): return "Choose a receiving dock qualification from -1 to 2."
+	if not Units.whole(spec.get("dock_skill",-1),-1,2): return "Choose a receiving dock qualification from -1 to 2."
 	if spec.has("yard_gate") and not valid_yard_cell(spec.yard_gate): return "Inbound yard gate needs two nonnegative tile coordinates."
 	var shipments=spec.get("shipments",[])
 	if not shipments is Array or shipments.size()>16:
 		return "Use at most 16 scheduled receiving shipments."
 	var pending: Array=[]
 	for shipment in shipments:
-		if not valid_delivery(shipment,kinds,int(spec.dock_capacity)) or not whole(shipment.arrival,1,horizon-1) or not shipment.has("supplier"):
+		if not valid_delivery(shipment,kinds,int(spec.dock_capacity)) or not Units.whole(shipment.arrival,1,horizon-1) or not shipment.has("supplier"):
 			return "Each shipment needs a material kind, units within dock capacity, a supplier, and arrival before minute %d." % horizon
 		pending.append({"kind":int(shipment.kind),"units":int(shipment.units),
 			"expected_units":int(shipment.get("expected_units",shipment.units)),
@@ -44,7 +42,7 @@ static func configure(supply: Dictionary, spec, kinds: int, minimum_capacity: in
 static func valid_state(supply: Dictionary, kinds: int, minute: int, minimum_capacity: int, shift_length: int, workers: Array=[]) -> bool:
 	if not supply.has("receiving"): return true
 	var receiving=supply.receiving
-	if not receiving is Dictionary or not whole(receiving.get("capacity"),minimum_capacity,MAX_UNITS) or not whole(receiving.get("unload_minutes"),1,shift_length):
+	if not receiving is Dictionary or not Units.whole(receiving.get("capacity"),minimum_capacity,MAX_UNITS) or not Units.whole(receiving.get("unload_minutes"),1,shift_length):
 		return false
 	var dock=receiving.get("dock")
 	var receipts=receiving.get("receipts")
@@ -58,9 +56,9 @@ static func valid_state(supply: Dictionary, kinds: int, minute: int, minimum_cap
 		if truck.phase=="Approaching" and supply.incoming.is_empty(): return false
 		if truck.has("heading") and not valid_heading(truck.heading): return false
 	var skill=receiving.get("dock_skill",-1)
-	if not whole(skill,-1,2): return false
+	if not Units.whole(skill,-1,2): return false
 	if receiving.has("handler"):
-		if skill<0 or dock.is_empty() or not whole(receiving.handler,0,workers.size()-1): return false
+		if skill<0 or dock.is_empty() or not Units.whole(receiving.handler,0,workers.size()-1): return false
 		var worker: Dictionary=workers[int(receiving.handler)]
 		if worker.get("job")!=-1 or worker.get("task")!="Inbound dock duty" or skill not in worker.get("skills",[]): return false
 	for i in workers.size():
@@ -76,25 +74,25 @@ static func valid_state(supply: Dictionary, kinds: int, minute: int, minimum_cap
 	var unload: int=int(receiving.unload_minutes)
 	for receipt in receipts:
 		if not valid_delivery(receipt,kinds,int(receiving.capacity)): return false
-		if not whole(receipt.get("unloaded_at"),maxi(last_receipt,int(receipt.arrival))+unload,minute): return false
-		if not whole(receipt.get("checked_at"),int(receipt.unloaded_at),minute): return false
-		if not whole(receipt.get("rejected"),0,int(receipt.units)): return false
+		if not Units.whole(receipt.get("unloaded_at"),maxi(last_receipt,int(receipt.arrival))+unload,minute): return false
+		if not Units.whole(receipt.get("checked_at"),int(receipt.unloaded_at),minute): return false
+		if not Units.whole(receipt.get("rejected"),0,int(receipt.units)): return false
 		var counted: int=int(receipt.rejected)
 		if receipt.has("sku"):
 			if receipt.has("available_lot") or receipt.has("held_lot"): return false
 			for field in ["sku_intake_lot","sku_held_lot"]:
-				if not whole(receipt.get(field),-1,999): return false
+				if not Units.whole(receipt.get(field),-1,999): return false
 			last_receipt=int(receipt.checked_at)
 			continue
 		for field in ["available_lot","held_lot"]:
 			var id=receipt.get(field)
-			if not whole(id,-1,lots.size()-1): return false
+			if not Units.whole(id,-1,lots.size()-1): return false
 			if id==-1: continue
 			if used_lots.has(int(id)) or (field=="available_lot" and receipt.get("requires_inspection",false)): return false
 			var lot=lots[int(id)]
 			if not lot is Dictionary or lot.get("kind")!=receipt.kind or lot.get("minute")!=receipt.checked_at or lot.get("supplier")!=receipt.get("supplier","Unrecorded supplier"):
 				return false
-			if not whole(lot.get("received"),1,int(receipt.units)): return false
+			if not Units.whole(lot.get("received"),1,int(receipt.units)): return false
 			if field=="held_lot" and receipt.get("requires_inspection",false) and lot.get("inspection_required",false)!=true: return false
 			used_lots[int(id)]=true
 			counted+=int(lot.received)
@@ -103,11 +101,11 @@ static func valid_state(supply: Dictionary, kinds: int, minute: int, minimum_cap
 	if not dock.is_empty():
 		if not valid_delivery(dock,kinds,int(receiving.capacity)): return false
 		if skill<0:
-			if not whole(dock.get("unloaded_at"),maxi(last_receipt,int(dock.arrival))+unload,minute+unload): return false
+			if not Units.whole(dock.get("unloaded_at"),maxi(last_receipt,int(dock.arrival))+unload,minute+unload): return false
 		else:
-			if not whole(dock.get("unload_left"),0,unload): return false
+			if not Units.whole(dock.get("unload_left"),0,unload): return false
 			if dock.unload_left==0:
-				if not whole(dock.get("unloaded_at"),maxi(last_receipt,int(dock.arrival))+unload,minute) or receiving.has("handler"): return false
+				if not Units.whole(dock.get("unloaded_at"),maxi(last_receipt,int(dock.arrival))+unload,minute) or receiving.has("handler"): return false
 			elif dock.get("unloaded_at",-1)!=-1: return false
 	return true
 
@@ -115,10 +113,10 @@ static func ready(delivery: Dictionary, minute: int) -> bool:
 	return not delivery.is_empty() and int(delivery.get("unloaded_at",-1))>=0 and int(delivery.unloaded_at)<=minute
 
 static func valid_yard_cell(point) -> bool:
-	return point is Array and point.size()==2 and whole(point[0],0,500) and whole(point[1],0,500)
+	return point is Array and point.size()==2 and Units.whole(point[0],0,500) and Units.whole(point[1],0,500)
 
 static func valid_heading(direction) -> bool:
-	return (direction is Array and direction.size()==2 and whole(direction[0],-1,1) and whole(direction[1],-1,1)
+	return (direction is Array and direction.size()==2 and Units.whole(direction[0],-1,1) and Units.whole(direction[1],-1,1)
 		and absi(int(direction[0]))+absi(int(direction[1]))==1)
 
 static func valid_yard_layout(model) -> bool:
@@ -215,15 +213,15 @@ static func release_handler(model, receiving: Dictionary) -> void:
 
 static func dock_issue(trucks, site) -> String:
 	if not trucks is Array or trucks.is_empty() or trucks.size()>32: return "Plan 1–32 trucks."
-	if not site is Dictionary or not whole(site.get("doors"),1,16) or not whole(site.get("staging_capacity"),1,MAX_UNITS) or not site.get("fast",false) is bool: return "A dock needs 1–16 doors, a staging capacity and a fast-receiving flag."
+	if not site is Dictionary or not Units.whole(site.get("doors"),1,16) or not Units.whole(site.get("staging_capacity"),1,MAX_UNITS) or not site.get("fast",false) is bool: return "A dock needs 1–16 doors, a staging capacity and a fast-receiving flag."
 	var workers=site.get("workers")
 	if not workers is Array or workers.size()>32: return "List the site's receiving workers."
 	for worker in workers:
 		if not worker is Dictionary or not worker.get("id") is String or not worker.get("qualified") is bool or not worker.get("at") is String: return "Each worker needs an id, a receiving qualification and a location."
 	var ids: Dictionary={}
 	for truck in trucks:
-		if not truck is Dictionary or not truck.get("id") is String or ids.has(truck.id) or not whole(truck.get("arrival"),0,MAX_MINUTE) or not whole(truck.get("units"),1,int(site.staging_capacity)) \
-			or not whole(truck.get("unload_minutes"),1,1440) or not whole(truck.get("check_minutes"),0,1440) or not truck.get("inspect",false) is bool:
+		if not truck is Dictionary or not truck.get("id") is String or ids.has(truck.id) or not Units.whole(truck.get("arrival"),0,MAX_MINUTE) or not Units.whole(truck.get("units"),1,int(site.staging_capacity)) \
+			or not Units.whole(truck.get("unload_minutes"),1,1440) or not Units.whole(truck.get("check_minutes"),0,1440) or not truck.get("inspect",false) is bool:
 			return "Each truck needs a unique id, an arrival, units within staging capacity, unload and check minutes."
 		ids[truck.id]=true
 	return ""

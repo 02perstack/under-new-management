@@ -13,7 +13,7 @@ PERF = {
     'scenario': 'res://Training/mature-workshop.json', 'workers': 50, 'stations': 30, 'shift_ticks': 480,
     'machine': {'os': 'Windows', 'cpu': 'Test CPU', 'rendering_driver': 'dummy', 'headless': True},
     'tick_us': STAT, 'frame8_us': STAT, 'save_us': STAT, 'load_us': STAT,
-    'draw': {'default_zoom': STAT, 'max_zoom': STAT, 'idle_frame': STAT, 'meaning': 'headless CPU-side only'},
+    'draw': {'default_zoom': STAT, 'max_zoom': STAT, 'meaning': 'headless CPU-side only'},
     'save_bytes': 1048576, 'save_limit_bytes': 4194304,
     'memory': {'start': {'static_mb': 1.5, 'static_peak_mb': 2.0, 'objects': 10, 'nodes': 3, 'resources': 4}},
     'notes': ['Not real Web browser frame rate.'],

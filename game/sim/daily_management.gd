@@ -21,15 +21,13 @@ extends RefCounted
 
 const Quote=preload("res://game/sim/quote_model.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
+const Units=preload("res://game/sim/units.gd")
 const DEFAULT_LIMIT=500
 const OVERTIME_PERCENT=150
 const OUTSOURCE_PERCENT=35
 const RENEGOTIATE_PERCENT=8
 const ACTION_STATES=["open","closed","carried"]
 const KINDS=["late_risk","breakdown","service_due","material","quality_hold","safety","cash"]
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or (value is float and is_finite(value) and value==floorf(value))) and value>=low and value<=high
 
 static func present(model, kind: int) -> Dictionary:
 	var names: Array=[]
@@ -231,14 +229,14 @@ static func review_actions(model) -> Array:
 static func valid_actions(state: Dictionary) -> bool:
 	var business=state.get("business",{})
 	if not business is Dictionary: return false
-	if business.has("delegation_limit") and not whole(business.delegation_limit,0,100000): return false
+	if business.has("delegation_limit") and not Units.whole(business.delegation_limit,0,100000): return false
 	if not business.has("daily_actions"): return true
 	if not business.daily_actions is Array: return false
 	for action in business.daily_actions:
 		if not action is Dictionary or action.get("kind") not in KINDS or action.get("state") not in ACTION_STATES: return false
 		if not action.get("ref") is String or not action.get("owner") is String or not action.get("action") is String: return false
-		if not whole(action.get("due"),0,2147483647) or not whole(action.get("shift"),1,1000000) or not action.get("delegated") is bool: return false
-		if action.state=="closed" and not whole(action.get("closed_at"),0,2147483647): return false
+		if not Units.whole(action.get("due"),0,2147483647) or not Units.whole(action.get("shift"),1,1000000) or not action.get("delegated") is bool: return false
+		if action.state=="closed" and not Units.whole(action.get("closed_at"),0,2147483647): return false
 	return true
 
 # ---------------------------------------------------------------- balanced review (MF-033)

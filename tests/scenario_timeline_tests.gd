@@ -4,7 +4,6 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Editor=preload("res://game/planner/site_editor.gd")
 const TimelineEditor=preload("res://game/planner/scenario_timeline_editor.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
-const Variants=preload("res://game/sim/ghost_variants.gd")
 
 func _initialize() -> void:
 	call_deferred("verify")
@@ -33,7 +32,7 @@ func verify() -> void:
 	var saved=JSON.parse_string(JSON.stringify(model.s))
 	assert(SaveValidation.check_state(saved))
 	var reopened=Scenario.Model.new()
-	reopened.s=Variants.normalize(saved)
+	reopened.s=SaveValidation.normalize(saved)
 	var ghost=model.copy_model()
 	for minute in range(10):
 		model.tick()

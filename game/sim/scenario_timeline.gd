@@ -1,4 +1,5 @@
 extends RefCounted
+const Units=preload("res://game/sim/units.gd")
 
 const MAX_EVENTS=16
 const SUPPLY_DELAY="supply_delay"
@@ -36,21 +37,21 @@ static func valid_state(state: Dictionary, shift_length: int) -> bool:
 	if not timeline is Array or timeline.size()>MAX_EVENTS: return false
 	if not timeline.is_empty() and (not state.has("workplace") or not state.has("supply")): return false
 	var horizon=state.get("workplace",{}).get("run_minutes",shift_length)
-	if not bounded(horizon,shift_length,10080): return false
+	if not Units.whole(horizon,shift_length,10080): return false
 	var previous_minute: int=1
 	var releases: Dictionary={}
 	for event in timeline:
-		if not event is Dictionary or not bounded(event.get("minute"),previous_minute,int(horizon)-1): return false
+		if not event is Dictionary or not Units.whole(event.get("minute"),previous_minute,int(horizon)-1): return false
 		previous_minute=int(event.minute)
 		match event.get("kind"):
 			SUPPLY_DELAY:
-				if not bounded(event.get("material"),0,state.supply.stock.size()-1) or not bounded(event.get("delay_minutes"),1,shift_length): return false
+				if not Units.whole(event.get("material"),0,state.supply.stock.size()-1) or not Units.whole(event.get("delay_minutes"),1,shift_length): return false
 			RUSH_ORDER:
-				if not bounded(event.get("job_id"),0,state.jobs.size()-1): return false
+				if not Units.whole(event.get("job_id"),0,state.jobs.size()-1): return false
 				var id: int=int(event.job_id)
 				var job: Dictionary=state.jobs[id]
 				if releases.has(id) or job.get("scenario_arrival")!=event.minute: return false
-				if not bounded(job.get("due"),int(event.minute)+1,int(horizon)): return false
+				if not Units.whole(job.get("due"),int(event.minute)+1,int(horizon)): return false
 				if (job.status=="Scheduled")!=(event.minute>state.minute): return false
 				releases[id]=true
 			_:
@@ -59,5 +60,3 @@ static func valid_state(state: Dictionary, shift_length: int) -> bool:
 		if job.has("scenario_arrival") and not releases.has(int(job.id)): return false
 	return true
 
-static func bounded(value, minimum: int, maximum: int) -> bool:
-	return (value is int or value is float) and value>=minimum and value<=maximum and floor(value)==value

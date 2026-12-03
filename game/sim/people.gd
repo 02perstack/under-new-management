@@ -10,6 +10,7 @@ const ONBOARDING_SHIFTS=1
 const Receipt=preload("res://game/sim/receiving.gd")
 const CrewWellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook=preload("res://game/sim/crew_profile.gd")
+const Units=preload("res://game/sim/units.gd")
 const CANDIDATES=[
 	{"name":"Avery","skills":[0,1],"note":"Fabricator who wants to develop as a mentor"},
 	{"name":"Dani","skills":[1,2],"note":"Assembler interested in quality and process design"},
@@ -150,17 +151,17 @@ static func valid_development(worker: Dictionary,state: Dictionary) -> bool:
 	var previous: int=0
 	for index in goals.size():
 		var goal=goals[index]
-		if not goal is Dictionary or not Receipt.whole(goal.get("kind"),0,2): return false
+		if not goal is Dictionary or not Units.whole(goal.get("kind"),0,2): return false
 		if not worker.skills.any(func(kind): return int(kind)==int(goal.kind)): return false
-		if not Receipt.whole(goal.get("started_at"),previous,int(state.minute)): return false
+		if not Units.whole(goal.get("started_at"),previous,int(state.minute)): return false
 		if not goal.get("evidence") is Array or goal.evidence.size()>DEVELOPMENT_TARGET: return false
 		previous=int(goal.started_at)
 		for record in goal.evidence:
-			if not record is Dictionary or not Receipt.whole(record.get("order"),0,state.jobs.size()-1): return false
-			if not Receipt.whole(record.get("minute"),previous,int(state.minute)): return false
+			if not record is Dictionary or not Units.whole(record.get("order"),0,state.jobs.size()-1): return false
+			if not Units.whole(record.get("minute"),previous,int(state.minute)): return false
 			previous=int(record.minute)
 		if goal.has("reviewed_at"):
-			if goal.evidence.size()!=DEVELOPMENT_TARGET or not Receipt.whole(goal.reviewed_at,previous,int(state.minute)): return false
+			if goal.evidence.size()!=DEVELOPMENT_TARGET or not Units.whole(goal.reviewed_at,previous,int(state.minute)): return false
 			if not goal.get("note") is String or goal.note.strip_edges().is_empty() or goal.note.length()>160: return false
 			previous=int(goal.reviewed_at)
 		elif index!=goals.size()-1 or goal.has("note"): return false
@@ -516,18 +517,18 @@ static func valid_labour(worker: Dictionary, _state: Dictionary) -> bool:
 		var entries=worker.overtime_log
 		if not entries is Array or entries.size()>MAX_OVERTIME_LOG: return false
 		for entry in entries:
-			if not entry is Dictionary or not Receipt.whole(entry.get("shift"),1,2147483647) or not Receipt.whole(entry.get("minutes"),1,OVERTIME_LIMIT): return false
-	if worker.has("onboarding") and (not worker.onboarding is Dictionary or not Receipt.whole(worker.onboarding.get("until_shift"),1,2147483647)): return false
+			if not entry is Dictionary or not Units.whole(entry.get("shift"),1,2147483647) or not Units.whole(entry.get("minutes"),1,OVERTIME_LIMIT): return false
+	if worker.has("onboarding") and (not worker.onboarding is Dictionary or not Units.whole(worker.onboarding.get("until_shift"),1,2147483647)): return false
 	if worker.has("restricted_duties"):
 		var rule=worker.restricted_duties
 		if not rule is Dictionary or not rule.get("roles") is Array or rule.roles.is_empty() or rule.roles.size()>LABOUR_ROLES.size(): return false
-		if not rule.roles.all(func(role): return role is String and role in LABOUR_ROLES) or not Receipt.whole(rule.get("until_shift"),1,2147483647): return false
+		if not rule.roles.all(func(role): return role is String and role in LABOUR_ROLES) or not Units.whole(rule.get("until_shift"),1,2147483647): return false
 		if not rule.get("reason") is String or rule.reason.strip_edges().is_empty() or rule.reason.length()>60: return false
 	if worker.has("reserved_work"):
 		var reserved=worker.reserved_work
 		if not reserved is Array or reserved.size()>MAX_RESERVED: return false
 		for entry in reserved:
-			if not entry is Dictionary or not Receipt.whole(entry.get("start"),0,2147483647) or not Receipt.whole(entry.get("end"),int(entry.get("start",0))+1,2147483647): return false
+			if not entry is Dictionary or not Units.whole(entry.get("start"),0,2147483647) or not Units.whole(entry.get("end"),int(entry.get("start",0))+1,2147483647): return false
 			if not entry.get("reason") is String or entry.reason.strip_edges().is_empty() or entry.reason.length()>60: return false
 	return true
 
@@ -536,15 +537,15 @@ static func valid_walks(state: Dictionary) -> bool:
 	var walks=state.floor_walks
 	if not walks is Array or walks.size()>MAX_WALKS: return false
 	for walk in walks:
-		if not walk is Dictionary or not Receipt.whole(walk.get("minute"),0,int(state.minute)) or not Receipt.whole(walk.get("shift"),1,2147483647): return false
-		if not Receipt.whole(walk.get("station"),0,state.stations.size()-1) or not Receipt.whole(walk.get("worker"),-1,state.workers.size()-1): return false
-		if not Receipt.whole(walk.get("order"),-1,state.jobs.size()-1) or walk.get("kind") not in ["observation","explanation","concern"]: return false
+		if not walk is Dictionary or not Units.whole(walk.get("minute"),0,int(state.minute)) or not Units.whole(walk.get("shift"),1,2147483647): return false
+		if not Units.whole(walk.get("station"),0,state.stations.size()-1) or not Units.whole(walk.get("worker"),-1,state.workers.size()-1): return false
+		if not Units.whole(walk.get("order"),-1,state.jobs.size()-1) or walk.get("kind") not in ["observation","explanation","concern"]: return false
 		if not walk.get("text") is String or walk.text.length()>400: return false
 		if walk.has("findings"):
 			if not walk.findings is Array or walk.findings.size()>8: return false
 			for finding in walk.findings:
 				if not finding is Dictionary or finding.get("kind") not in ["observation","explanation","concern"]: return false
-				if not Receipt.whole(finding.get("order"),-1,state.jobs.size()-1): return false
+				if not Units.whole(finding.get("order"),-1,state.jobs.size()-1): return false
 				for key in ["text","choice"]:
 					if not finding.get(key) is String or finding[key].length()>400: return false
 		if walk.has("follow_up") and not valid_walk_follow_up(walk.follow_up,state): return false
@@ -577,9 +578,9 @@ static func review_walk_follow_up(model, index: int, evidence: String, complete:
 	return "Follow-up reviewed. The original observation is retained."
 
 static func valid_walk_follow_up(follow, state: Dictionary) -> bool:
-	if not follow is Dictionary or not Receipt.whole(follow.get("owner"),0,state.workers.size()-1): return false
+	if not follow is Dictionary or not Units.whole(follow.get("owner"),0,state.workers.size()-1): return false
 	if not follow.get("action") is String or follow.action.strip_edges().is_empty() or follow.action.length()>160: return false
-	if not Receipt.whole(follow.get("due_shift"),1,2147483647) or not Receipt.whole(follow.get("due_minute"),1,2147483647): return false
+	if not Units.whole(follow.get("due_shift"),1,2147483647) or not Units.whole(follow.get("due_minute"),1,2147483647): return false
 	if follow.get("status") not in ["open","needs_work","closed"] or not follow.get("reviews") is Array or follow.reviews.size()>8: return false
 	if follow.reviews.is_empty(): return follow.status=="open"
 	var previous_shift: int=0
@@ -587,8 +588,8 @@ static func valid_walk_follow_up(follow, state: Dictionary) -> bool:
 	var closed: bool=false
 	for review in follow.reviews:
 		if closed: return false
-		if not review is Dictionary or not Receipt.whole(review.get("shift"),int(follow.due_shift),int(state.get("business",{}).get("shift",1))): return false
-		if not Receipt.whole(review.get("minute"),0,int(state.minute)) or not review.get("complete") is bool: return false
+		if not review is Dictionary or not Units.whole(review.get("shift"),int(follow.due_shift),int(state.get("business",{}).get("shift",1))): return false
+		if not Units.whole(review.get("minute"),0,int(state.minute)) or not review.get("complete") is bool: return false
 		if int(review.shift)==int(follow.due_shift) and int(review.minute)<int(follow.due_minute): return false
 		if int(review.shift)<previous_shift or (int(review.shift)==previous_shift and int(review.minute)<previous_minute): return false
 		if not review.get("evidence") is String or review.evidence.strip_edges().is_empty() or review.evidence.length()>160: return false

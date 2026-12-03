@@ -1660,6 +1660,8 @@ func _process(delta) -> void:
 		var alerts_before: Dictionary=alert_snapshot()
 		var sound_before: Dictionary=equipment_snapshot()
 		var ticks=0
+		# One autosave per frame: several triggers can land in the same minute, and each save parses two files.
+		var autosave_due: bool=false
 		while accumulator>=SECONDS_PER_TICK and ticks<MAX_TICKS_PER_FRAME:
 			ticks+=1
 			accumulator-=SECONDS_PER_TICK
@@ -1671,16 +1673,17 @@ func _process(delta) -> void:
 				adoption.observed_on_time=model.on_time()
 				adoption.observed_cash=int(model.s.cash)
 				model.log_event("Adopted plan reached its scheduled review. Open Review to compare with the trial.")
-				save_game(3)
+				autosave_due=true
 			if model.s.get("casual_factory",false): casual_mode.advance_casual_maintenance()
 			var workshop_checkpoint: bool=workshop_guide.after_tick()
-			if (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0: save_game(3)
+			if (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0: autosave_due=true
 			if advance_until>=0 and model.s.minute>=advance_until:
 				advance_until=-1
 				accumulator=0.0
 				running=false
 				set_status("Scheduled order received. Review the new commitment.")
 				save_game(3)
+				autosave_due=false
 				refresh()
 				break
 			if session_ended():
@@ -1695,15 +1698,18 @@ func _process(delta) -> void:
 					Model.Chapters.record_close(model)
 					shell.record_campaign_shift(model)
 				save_game(3)
+				autosave_due=false
 				report_dialogs.show_report()
 				break
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
 				save_game(3)
+				autosave_due=false
 				casual_mode.open_casual_orders()
 				break
 			if workshop_checkpoint:
 				workshop_audio.play_cue("complete")
 				break
+		if autosave_due: save_game(3)
 		if ticks>0 and running: refresh()
 		voice_alerts(alerts_before)
 		if ticks>0: sound_equipment(sound_before)

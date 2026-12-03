@@ -1,6 +1,7 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
 
 const Receiving=preload("res://game/sim/receiving.gd")
+const Units=preload("res://game/sim/units.gd")
 const MAX_SHIPMENTS=16
 
 var draft: Dictionary
@@ -111,7 +112,7 @@ func setup(host, scenario: Dictionary, button: Control):
 	for value in Scenario.Model.MATERIALS: material.add_item(value)
 	details.add_child(material)
 	var horizon=draft.get("run_minutes",Scenario.Model.SHIFT_LENGTH)
-	var last_arrival: int=int(horizon)-1 if Scenario.bounded(horizon,Scenario.Model.SHIFT_LENGTH,Scenario.Model.MINUTES_PER_WEEK) else Scenario.Model.SHIFT_LENGTH-1
+	var last_arrival: int=int(horizon)-1 if Units.whole(horizon,Scenario.Model.SHIFT_LENGTH,Scenario.Model.MINUTES_PER_WEEK) else Scenario.Model.SHIFT_LENGTH-1
 	arrival=number(details,"ShipmentArrival","Arrival (scenario minute)",1,last_arrival,20)
 	expected=number(details,"ShipmentExpected","Expected quantity",1,Receiving.MAX_UNITS,Scenario.Model.SUPPLY_LOT)
 	actual=number(details,"ShipmentActual","Quantity delivered",1,Receiving.MAX_UNITS,Scenario.Model.SUPPLY_LOT)
@@ -153,7 +154,7 @@ func number(parent: Control, field_name: String, label: String, low: int, high: 
 	control.get_line_edit().accessibility_name=label
 	control.min_value=low
 	control.max_value=high
-	control.value=initial if Receiving.whole(initial,low,high) else low
+	control.value=initial if Units.whole(initial,low,high) else low
 	control.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	parent.add_child(control)
 	return control
@@ -196,7 +197,7 @@ func load_shipment() -> void:
 
 func integer(record: Dictionary, key: String, low: int, high: int, fallback: int) -> int:
 	var value=record.get(key)
-	return int(value) if Receiving.whole(value,low,high) else fallback
+	return int(value) if Units.whole(value,low,high) else fallback
 
 func write_shipment() -> void:
 	if selected<0: return
@@ -251,7 +252,7 @@ func apply():
 			var shipment: Dictionary=shipments[index]
 			if not Scenario.valid_name(shipment.get("supplier")):
 				return show_error(index,"Enter a supplier name.")
-			if Receiving.whole(shipment.get("units"),1,Receiving.MAX_UNITS) and shipment.units>capacity.value:
+			if Units.whole(shipment.get("units"),1,Receiving.MAX_UNITS) and shipment.units>capacity.value:
 				return show_error(index,"Delivered quantity exceeds dock capacity.")
 		config.dock_capacity=int(capacity.value)
 		config.unload_minutes=int(unload.value)

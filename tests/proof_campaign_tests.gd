@@ -7,7 +7,7 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Preflight=preload("res://game/sim/scenario_preflight.gd")
-const Variants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const Basics=preload("res://game/planner/scenario_basics_editor.gd")
 
 var game
@@ -228,16 +228,16 @@ func rush_journey() -> void:
 	check(rush.due==190 and game.mission.text.contains("RUSH CONTROL MODULE") and game.mission.text.contains("190"),"floor HUD states the rush commitment")
 	check(model.s.minute==0 and not game.running,"time has not advanced before the first decision")
 	# PX-002 mechanics: consequential choices exist at minute 0 and change the outcome.
-	var before: String=JSON.stringify(Variants.normalize(model.copy_model().s))
+	var before: String=JSON.stringify(SaveValidation.normalize(model.copy_model().s))
 	var early=model.copy_model()
 	var standard=model.copy_model()
 	check(early.buy_material(1).length()>0,"buying early is an immediate choice")
-	check(JSON.stringify(Variants.normalize(early.s))!=before,"the choice changes the plan before any time passes")
+	check(JSON.stringify(SaveValidation.normalize(early.s))!=before,"the choice changes the plan before any time passes")
 	for tick in 60:
 		early.tick()
 		standard.tick()
 	check(early.s.cash!=standard.s.cash or early.s.jobs[0].stage!=standard.s.jobs[0].stage,"the first choice has a measurable consequence within an hour")
-	var opening: Dictionary=Variants.normalize(game.opening_shift.duplicate(true))
+	var opening: Dictionary=SaveValidation.normalize(game.opening_shift.duplicate(true))
 	await advance(true)
 	check(game.session_ended(),"shift ends")
 	game.show_report()
@@ -254,10 +254,10 @@ func rush_journey() -> void:
 	await settle()
 	check(game.model.s.minute==0 and game.model.s.workplace.name=="The Rush Order","replay returns to minute 0 of the same case")
 	check(game.model.s.jobs[0].due==190 and game.model.s.jobs[4].due==guard.due and game.model.s.jobs[0].name==rush.name,"replay carries the same two promises")
-	check(Variants.normalize(game.model.s.duplicate(true))==opening,"replay restores the exact opening state")
+	check(SaveValidation.normalize(game.model.s.duplicate(true))==opening,"replay restores the exact opening state")
 
 func state_text() -> String:
-	return JSON.stringify(Variants.normalize(game.model.s.duplicate(true)))
+	return JSON.stringify(SaveValidation.normalize(game.model.s.duplicate(true)))
 
 ## PX-020 and AUD-05 (cancel paths): cancel setup, import and replacement confirmations; the live shift
 ## and its save are untouched and the invoking screen is shown again.
@@ -364,7 +364,7 @@ func restart_in_every_mode() -> void:
 		shell.hide()
 		var model_before=game.model
 		check(entry.check.call(game.model),"%s starts" % entry.name)
-		var opening_text: String=JSON.stringify(Variants.normalize(game.model.s.duplicate(true)))
+		var opening_text: String=JSON.stringify(SaveValidation.normalize(game.model.s.duplicate(true)))
 		var opening_minute: int=game.model.s.minute
 		for tick in 40: game.model.tick()
 		check(game.model.s.minute==opening_minute+40,"%s advances" % entry.name)
@@ -384,7 +384,7 @@ func restart_in_every_mode() -> void:
 		check(entry.check.call(game.model),"%s: still the same mode after restart" % entry.name)
 		check(game.model.s.minute==opening_minute or (not game.model.s.has("business") and game.model.s.minute==0),"%s: back at the opening minute (%d)" % [entry.name,game.model.s.minute])
 		if game.model.s.has("business") or game.model.s.has("workplace"):
-			check(JSON.stringify(Variants.normalize(game.model.s.duplicate(true)))==opening_text,"%s: opening state restored exactly" % entry.name)
+			check(JSON.stringify(SaveValidation.normalize(game.model.s.duplicate(true)))==opening_text,"%s: opening state restored exactly" % entry.name)
 		check(game.model.s.completed==0 and model_before!=game.model or game.model.s.completed==0,"%s: shift progress discarded" % entry.name)
 
 ## AUD-05 tutorial: the Ghost step needs a real comparison; order and queue reports cannot complete it.

@@ -1,5 +1,7 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
 
+const Units=preload("res://game/sim/units.gd")
+
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const MAX_INCIDENTS=16
 
@@ -52,7 +54,7 @@ func setup(host, scenario: Dictionary, floor_plan, button: Control) -> void:
 		var machine: Dictionary=draft.stations[index]
 		var kinds=["Cutting","Assembly","Inspection"]
 		var kind=machine.get("kind")
-		var machine_name: String=str(machine.get("name",kinds[int(kind)] if Scenario.bounded(kind,0,2) else "Machine"))
+		var machine_name: String=str(machine.get("name",kinds[int(kind)] if Units.whole(kind,0,2) else "Machine"))
 		stations.append("%d · %s (%s, %s)" % [index+1,machine_name,machine.get("x","?"),machine.get("y","?")])
 	title="Safety incident schedule"
 	ok_button_text="Apply incidents"

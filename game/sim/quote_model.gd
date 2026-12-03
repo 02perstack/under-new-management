@@ -1,4 +1,5 @@
 extends RefCounted
+const Units=preload("res://game/sim/units.gd")
 ## Bid preview and quote versus actual (build 15A, ACC-220: PX-057, AUD-09; ACC-226: MF-032, HF-28).
 ## Model only; 16B surfaces it.
 ##
@@ -18,9 +19,6 @@ extends RefCounted
 const DONE=["Delivered","Consumed","Component ready","Ready to dispatch","In transit"]
 const UNRELEASED=["Backlog","Scheduled"]
 const QUOTE_FIELDS=["price","labour_minutes","labour_cost","material_cost","margin","delivery","due","term"]
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or (value is float and is_finite(value) and value==floorf(value))) and value>=low and value<=high
 
 static func crew(model) -> Array:
 	return model.s.workers.filter(func(worker): return not worker.has("departed"))
@@ -219,8 +217,8 @@ static func compare_orders(a: Dictionary, b: Dictionary) -> Array:
 static func valid_job(job: Dictionary) -> bool:
 	if not job.has("quote"): return not job.has("labour_minutes")
 	var quote=job.quote
-	if not quote is Dictionary or not whole(job.get("labour_minutes"),0,10000000): return false
+	if not quote is Dictionary or not Units.whole(job.get("labour_minutes"),0,10000000): return false
 	for field in QUOTE_FIELDS:
-		if not whole(quote.get(field),-10000000,10000000): return false
+		if not Units.whole(quote.get(field),-10000000,10000000): return false
 	if not (quote.get("wage") is float or quote.get("wage") is int) or float(quote.wage)<0.0: return false
-	return whole(quote.get("released_at"),0,2147483647)
+	return Units.whole(quote.get("released_at"),0,2147483647)

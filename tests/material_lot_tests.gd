@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Model=preload("res://game/sim/simulation.gd")
-const GhostVariants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 
 func _initialize() -> void:
@@ -51,7 +51,7 @@ func _initialize() -> void:
 	assert(model.s.supply.lots[1].scrapped==remaining and model.s.supply.stock[0]==0)
 	assert(model.s.cash==before_cash and model.held_material_lots(order)==[1])
 	var restored=model.copy_model()
-	restored.s=GhostVariants.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	restored.s=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	assert(restored.validate_state() and restored.s.supply.lots[1].scrapped==remaining)
 	assert(model.scrap_held_stock(1).begins_with("Only"))
 	var remake=Model.new()
@@ -74,7 +74,7 @@ func _initialize() -> void:
 	remake.issue_material(batch)
 	assert(batch.material_lots[0].id!=original_lot and remake.validate_state())
 	var roundtrip=remake.copy_model()
-	roundtrip.s=GhostVariants.normalize(JSON.parse_string(JSON.stringify(remake.s)))
+	roundtrip.s=SaveValidation.normalize(JSON.parse_string(JSON.stringify(remake.s)))
 	assert(roundtrip.validate_state() and roundtrip.s.jobs[0].discarded_batches==batch.discarded_batches)
 	var fixture=FileAccess.get_file_as_string("res://Training/held-shipment.json")
 	var sampled=ScenarioIo.parse(fixture)
@@ -112,7 +112,7 @@ func _initialize() -> void:
 	assert(return_case.s.cash==before_return+1050 and return_case.s.supply.stock[1]==0 and return_case.s.supply.lots[1].returned==8)
 	assert(return_case.supplier_return_quote(1)<0 and return_case.validate_state())
 	var preserved=return_case.copy_model()
-	preserved.s=GhostVariants.normalize(JSON.parse_string(JSON.stringify(return_case.s)))
+	preserved.s=SaveValidation.normalize(JSON.parse_string(JSON.stringify(return_case.s)))
 	assert(preserved.validate_state())
 	print("PASS: FIFO split allocations, supplier and opening provenance, ledger conservation and Ghost isolation.")
 	quit()

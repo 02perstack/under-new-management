@@ -20,6 +20,7 @@ extends RefCounted
 const Receipt=preload("res://game/sim/receiving.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="maintenance"
 const CONTINUITY="continuity"
 const POLICIES=["breakdown","planned"]
@@ -32,9 +33,6 @@ const RESPONSES=["manual_fallback","shift_work","controlled_shutdown"]
 const FALLBACK_COST=6
 const MAX_EVENTS=8
 
-static func whole(value, low: int, high: int) -> bool:
-	return Receipt.whole(value,low,high)
-
 static func configure(model, spec) -> String:
 	if not spec is Dictionary: return "Maintenance needs restart checks and a policy."
 	var checks=spec.get("restart_checks",["Guards refitted","First piece within tolerance"])
@@ -46,7 +44,7 @@ static func configure(model, spec) -> String:
 	var policy=spec.get("policy","breakdown")
 	if policy not in POLICIES: return "Maintenance policy is breakdown or planned."
 	var threshold=spec.get("threshold",model.SERVICE_INTERVAL)
-	if not whole(threshold,1,model.FAILURE_WEAR-1): return "Planned service threshold runs from 1 to %d wear minutes." % (model.FAILURE_WEAR-1)
+	if not Units.whole(threshold,1,model.FAILURE_WEAR-1): return "Planned service threshold runs from 1 to %d wear minutes." % (model.FAILURE_WEAR-1)
 	model.s[KEY]={"orders":[],"next":1,"checks":names,"policy":policy,"threshold":int(threshold),"spent":0}
 	return ""
 
@@ -378,7 +376,7 @@ static func valid_maintenance(state: Dictionary) -> bool:
 	if not state.has(KEY): return state.stations.all(func(station): return not station.get("holds",{}).has("maintenance"))
 	var book=state[KEY]
 	if not book is Dictionary or book.size()!=6 or not book.get("orders") is Array or book.orders.size()>MAX_ORDERS: return false
-	if not whole(book.get("next"),1,1000000) or book.get("policy") not in POLICIES or not whole(book.get("threshold"),1,1000) or not whole(book.get("spent"),0,2147483647): return false
+	if not Units.whole(book.get("next"),1,1000000) or book.get("policy") not in POLICIES or not Units.whole(book.get("threshold"),1,1000) or not Units.whole(book.get("spent"),0,2147483647): return false
 	var checks=book.get("checks")
 	if not checks is Array or checks.is_empty() or checks.size()>MAX_CHECKS or not checks.all(func(check): return Safety.note_ok(check)): return false
 	var minute: int=int(state.minute)
@@ -386,19 +384,19 @@ static func valid_maintenance(state: Dictionary) -> bool:
 	var open: Dictionary={}
 	var ids: Dictionary={}
 	for order in book.orders:
-		if not order is Dictionary or not whole(order.get("id"),1,int(book.next)-1) or ids.has(order.id): return false
+		if not order is Dictionary or not Units.whole(order.get("id"),1,int(book.next)-1) or ids.has(order.id): return false
 		ids[order.id]=true
-		if not whole(order.get("station"),0,state.stations.size()-1) or order.get("kind") not in KINDS or order.get("state") not in STATES: return false
-		if not whole(order.get("opened"),0,minute) or not whole(order.get("due"),int(order.opened),2147483647) or not whole(order.get("downtime"),0,2147483647): return false
-		if not whole(order.get("technician"),-1,workers-1) or not whole(order.get("until"),-1,2147483647) or not order.get("spare") is bool: return false
+		if not Units.whole(order.get("station"),0,state.stations.size()-1) or order.get("kind") not in KINDS or order.get("state") not in STATES: return false
+		if not Units.whole(order.get("opened"),0,minute) or not Units.whole(order.get("due"),int(order.opened),2147483647) or not Units.whole(order.get("downtime"),0,2147483647): return false
+		if not Units.whole(order.get("technician"),-1,workers-1) or not Units.whole(order.get("until"),-1,2147483647) or not order.get("spare") is bool: return false
 		if not order.get("checks") is Dictionary or not order.get("waiting_for") is String or order.waiting_for.length()>60: return false
 		for check in order.checks:
-			if check not in checks or not whole(order.checks[check],0,workers-1): return false
+			if check not in checks or not Units.whole(order.checks[check],0,workers-1): return false
 		if order.state=="repair" and (int(order.technician)<0 or int(order.until)<0): return false
 		if order.state!="restart" and order.state!="closed" and not order.checks.is_empty(): return false
 		if order.has("restarted") != (order.state=="closed"): return false
 		if order.size()!=(13 if order.has("restarted") else 12): return false
-		if order.has("restarted") and (not order.restarted is Dictionary or order.restarted.size()!=2 or not whole(order.restarted.get("by"),0,workers-1) or not whole(order.restarted.get("minute"),0,minute)): return false
+		if order.has("restarted") and (not order.restarted is Dictionary or order.restarted.size()!=2 or not Units.whole(order.restarted.get("by"),0,workers-1) or not Units.whole(order.restarted.get("minute"),0,minute)): return false
 		if order.state!="closed":
 			if open.has(int(order.station)): return false
 			open[int(order.station)]=int(order.id)
@@ -418,20 +416,20 @@ static func find_state(book: Dictionary, id: int) -> String:
 static func valid_continuity(state: Dictionary) -> bool:
 	if not state.has(CONTINUITY): return state.stations.all(func(station): return not station.get("holds",{}).has("utility"))
 	var book=state[CONTINUITY]
-	if not book is Dictionary or book.size()!=2 or not book.get("events") is Array or book.events.size()>MAX_EVENTS or not whole(book.get("next"),1,100000): return false
+	if not book is Dictionary or book.size()!=2 or not book.get("events") is Array or book.events.size()>MAX_EVENTS or not Units.whole(book.get("next"),1,100000): return false
 	var ids: Dictionary={}
 	for event in book.events:
-		if not event is Dictionary or not whole(event.get("id"),1,int(book.next)-1) or ids.has(event.id): return false
+		if not event is Dictionary or not Units.whole(event.get("id"),1,int(book.next)-1) or ids.has(event.id): return false
 		ids[event.id]=true
 		if event.get("kind") not in DISRUPTIONS or event.get("response") not in RESPONSES or event.get("state") not in ["scheduled","active","ended","recovered"]: return false
-		if not whole(event.get("start"),0,2147483647) or not whole(event.get("end"),int(event.start)+1,2147483647) or not whole(event.get("cost"),0,2147483647): return false
-		if not event.get("stations") is Array or not event.stations.all(func(index): return whole(index,0,state.stations.size()-1)) or not event.get("supplier") is String: return false
+		if not Units.whole(event.get("start"),0,2147483647) or not Units.whole(event.get("end"),int(event.start)+1,2147483647) or not Units.whole(event.get("cost"),0,2147483647): return false
+		if not event.get("stations") is Array or not event.stations.all(func(index): return Units.whole(index,0,state.stations.size()-1)) or not event.get("supplier") is String: return false
 		var size: int=9+int(event.has("snapshot"))+int(event.has("recovered"))
 		if event.size()!=size or event.has("snapshot")!=(event.state!="scheduled") or event.has("recovered")!=(event.state=="recovered"): return false
 		if event.has("snapshot") and (not event.snapshot is Dictionary or event.snapshot.size()!=10): return false
 		if event.has("recovered"):
 			var r=event.recovered
-			if not r is Dictionary or r.size()!=5 or not whole(r.get("by"),0,state.workers.size()-1) or not whole(r.get("minute"),0,int(state.minute)): return false
+			if not r is Dictionary or r.size()!=5 or not Units.whole(r.get("by"),0,state.workers.size()-1) or not Units.whole(r.get("minute"),0,int(state.minute)): return false
 			for key in ["quantities","authorisations","commitments"]:
 				if not r.get(key) is bool: return false
 	for station in state.stations:

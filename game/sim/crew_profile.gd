@@ -5,6 +5,7 @@ extends RefCounted
 ## so nothing is lost and nothing needs migrating.
 
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
+const Units=preload("res://game/sim/units.gd")
 const SKIN=["#F1C7A1","#E3AE86","#C68B63","#A06A47","#7A4B31","#F6D8C0"]
 const HAIR=["#2A2420","#5A3A22","#8B5A2B","#C9A063","#B5651D","#7A7F85","#3B2618","#D8C08A"]
 const HAIR_STYLES=8
@@ -137,7 +138,7 @@ static func valid_appearance(record) -> bool:
 	if not record is Dictionary: return false
 	for key in record:
 		if key not in APPEARANCE_KEYS: return false
-	if not whole(record.get("skin"),0,SKIN.size()-1) or not whole(record.get("hair_style"),0,HAIR_STYLES-1) or not whole(record.get("hair_colour"),0,HAIR.size()-1): return false
+	if not Units.whole(record.get("skin"),0,SKIN.size()-1) or not Units.whole(record.get("hair_style"),0,HAIR_STYLES-1) or not Units.whole(record.get("hair_colour"),0,HAIR.size()-1): return false
 	if record.get("headwear") not in HEADWEAR or not record.get("glasses") is bool: return false
 	var ppe=record.get("ppe")
 	if not ppe is Array or ppe.size()>PPE.size(): return false
@@ -156,9 +157,6 @@ static func valid(state: Dictionary) -> bool:
 		if worker.has("appearance") and not valid_appearance(worker.appearance): return false
 	return true
 
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and float(value)==floor(float(value)) and value>=low and value<=high
 
 
 static func summary(worker: Dictionary) -> String:

@@ -7,6 +7,7 @@ const Vehicles=preload("res://game/sim/vehicles.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const WallView=preload("res://game/ui/wall_view.gd")
 
 func run() -> void:
@@ -255,7 +256,7 @@ func save_load_is_deterministic() -> void:
 	for minute in 9: model.tick()
 	check(model.s.fleet.moves.any(func(m): return m.status in ["To pickup","Carrying"]),"fixture has moves in progress")
 	var saved: String=JSON.stringify({"current":model.s})
-	var data: Dictionary=Variants.normalize(JSON.parse_string(saved))
+	var data: Dictionary=SaveValidation.normalize(JSON.parse_string(saved))
 	check(Save.check_state(data.current),"saved fleet state validates after JSON round trip")
 	var restored=Model.new()
 	restored.s=data.current
@@ -263,8 +264,8 @@ func save_load_is_deterministic() -> void:
 	for minute in 60:
 		model.tick()
 		restored.tick()
-	var left=Variants.normalize(JSON.parse_string(JSON.stringify(model.s)))
-	var right=Variants.normalize(JSON.parse_string(JSON.stringify(restored.s)))
+	var left=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	var right=SaveValidation.normalize(JSON.parse_string(JSON.stringify(restored.s)))
 	check(left.fleet==right.fleet and left.events==right.events and left.workers==right.workers,"save/load continues identically")
 	var legacy: Dictionary=model.s.duplicate(true)
 	legacy.erase("fleet")
@@ -397,7 +398,7 @@ func room_delivery() -> void:
 	check(move.status=="Carrying" and model.s.fleet.units[0].get("note")=="route","blocked opening holds the active delivery")
 	check(str(model.s.events).contains("room doorway is blocked"),"the active unit identifies the blocked doorway")
 	var restored=Model.new()
-	restored.s=Variants.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	restored.s=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	var resumed=restored.s.fleet.moves[0]
 	check(Save.check_state(restored.s),"waiting delivery survives save validation")
 	restored.s.fleet.walkways=[]

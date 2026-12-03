@@ -4,13 +4,11 @@ extends RefCounted
 const Model=preload("res://game/sim/simulation.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
+const Units=preload("res://game/sim/units.gd")
 const COPY_KEYS=["footprint","name","process_minutes","max_workpiece","output_buffer","cost"]
 
 static func point(value, size: Vector2i) -> bool:
-	return value is Array and value.size()==2 and integer(value[0],0,size.x-1) and integer(value[1],0,size.y-1)
-
-static func integer(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and is_finite(float(value)) and value==floor(value) and value>=low and value<=high
+	return value is Array and value.size()==2 and Units.whole(value[0],0,size.x-1) and Units.whole(value[1],0,size.y-1)
 
 static func vec(value: Array) -> Vector2i:
 	return Vector2i(int(value[0]),int(value[1]))
@@ -75,14 +73,14 @@ static func validate(value) -> bool:
 	if not stations is Array or stations.size()>size.x*size.y: return false
 	var occupied: Dictionary={}
 	for station in stations:
-		if not station is Dictionary or not point(station.get("cell"),size) or not integer(station.get("kind"),0,Model.TYPES.size()-1) or not integer(station.get("rotation"),0,3): return false
+		if not station is Dictionary or not point(station.get("cell"),size) or not Units.whole(station.get("kind"),0,Model.TYPES.size()-1) or not Units.whole(station.get("rotation"),0,3): return false
 		if not Model.valid_station_record(station): return false
 		if station.has("footprint") and (not point(station.footprint,Vector2i(7,7)) or station.footprint[0]<1 or station.footprint[1]<1): return false
-		if station.has("cost") and not integer(station.cost,1,1000000): return false
-		if station.has("output_buffer") and not integer(station.output_buffer,0,8): return false
+		if station.has("cost") and not Units.whole(station.cost,1,1000000): return false
+		if station.has("output_buffer") and not Units.whole(station.output_buffer,0,8): return false
 		if station.has("max_workpiece"):
 			var workpiece=station.max_workpiece
-			if not workpiece is Dictionary or not integer(workpiece.get("kg"),1,10000) or not integer(workpiece.get("cm"),1,2000): return false
+			if not workpiece is Dictionary or not Units.whole(workpiece.get("kg"),1,10000) or not Units.whole(workpiece.get("cm"),1,2000): return false
 		var bounds=Rect2i(vec(station.cell),dimensions(station))
 		if not Rect2i(Vector2i.ZERO,size).encloses(bounds): return false
 		for y in range(bounds.position.y,bounds.end.y):
@@ -99,15 +97,15 @@ static func validate(value) -> bool:
 	if not links is Array or links.size()>32: return false
 	var seen: Dictionary={}
 	for link in links:
-		if not link is Dictionary or not integer(link.get("source"),0,stations.size()-1) or not integer(link.get("target"),0,stations.size()-1): return false
+		if not link is Dictionary or not Units.whole(link.get("source"),0,stations.size()-1) or not Units.whole(link.get("target"),0,stations.size()-1): return false
 		if not point(link.get("from"),size) or not point(link.get("to"),size) or link.from==link.to: return false
 		if vec(link.from)!=service(stations[int(link.source)]) or vec(link.to)!=service(stations[int(link.target)]): return false
-		if not integer(link.get("minutes"),1,220) or not integer(link.get("capacity"),1,8): return false
+		if not Units.whole(link.get("minutes"),1,220) or not Units.whole(link.get("capacity"),1,8): return false
 		var key=str(link.from)+":"+str(link.to)
 		if seen.has(key): return false
 		seen[key]=true
 		if link.has("route"):
-			if not link.route is Array or link.route.size()<3 or link.route.size()>size.x*size.y or not integer(link.get("buffer",1),1,8): return false
+			if not link.route is Array or link.route.size()<3 or link.route.size()>size.x*size.y or not Units.whole(link.get("buffer",1),1,8): return false
 			for tile in link.route:
 				if not point(tile,size): return false
 	return true

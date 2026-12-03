@@ -3,7 +3,6 @@ extends SceneTree
 const Model=preload("res://game/sim/simulation.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
-const Variants=preload("res://game/sim/ghost_variants.gd")
 const People=preload("res://game/sim/people.gd")
 
 func _initialize() -> void:
@@ -40,7 +39,7 @@ func verify_pair() -> void:
 	invalid.workers[0].practice.mentor="bad reference"
 	assert(not SaveValidation.check_state(invalid))
 	var replay=Model.new()
-	replay.s=Variants.normalize(restored_state)
+	replay.s=SaveValidation.normalize(restored_state)
 	while model.s.minute<28:
 		model.tick()
 		replay.tick()

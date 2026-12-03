@@ -1,4 +1,5 @@
 extends RefCounted
+const Units=preload("res://game/sim/units.gd")
 ## Delivery exceptions and returns (MF-021). Model only; surfaced in 15B. A case is opened against a
 ## customer order and the shipped load that carried it (damage, refusal, wrong address, wrong order or
 ## a customer return). It is received back (with its return freight and who pays it), inspected,
@@ -12,9 +13,6 @@ const ACTIONS=["restock","rework","scrap"]
 const PAYERS=["us","customer","carrier"]
 const RESOLUTIONS=["credit","replacement"]
 const MAX_CASES=256
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or (value is float and is_finite(value) and value==floorf(value))) and value>=low and value<=high
 
 static func find(records: Array, id: String) -> Dictionary:
 	for record in records:
@@ -148,7 +146,7 @@ static func case_issue(case, plan: Dictionary, seen: Array) -> String:
 	var order: Dictionary=find(plan.orders,str(case.get("order")))
 	if shipment.is_empty() or order.is_empty() or order.customer!=case.get("customer") or not case.get("load") is String: return "Return %s must name its customer, order, shipment and load." % case.id
 	if not case.load in shipment.loads: return "Return %s load is not on its shipment." % case.id
-	if not whole(case.get("qty"),1,100000) or not whole(case.get("opened_at"),0,2147483647) or not whole(case.get("return_freight"),0,10000000):
+	if not Units.whole(case.get("qty"),1,100000) or not Units.whole(case.get("opened_at"),0,2147483647) or not Units.whole(case.get("return_freight"),0,10000000):
 		return "Return %s needs a quantity, an opening minute and its freight." % case.id
 	for field in ["inspection","disposition","resolution"]:
 		if not case.get(field) is Dictionary: return "Return %s %s must be an object." % [case.id,field]
@@ -158,7 +156,7 @@ static func case_issue(case, plan: Dictionary, seen: Array) -> String:
 	if (stage>=3)!=(case.disposition.get("action") in ACTIONS): return "Return %s disposition does not match its state." % case.id
 	if stage>=3 and case.disposition.get("by") not in plan.authorisers: return "Return %s was dispositioned by someone not authorised." % case.id
 	if (stage>=4)!=(case.resolution.get("kind") in RESOLUTIONS): return "Return %s resolution does not match its state." % case.id
-	if stage>=4 and not whole(case.resolution.get("amount"),0,1000000000): return "Return %s resolution needs an amount." % case.id
+	if stage>=4 and not Units.whole(case.resolution.get("amount"),0,1000000000): return "Return %s resolution needs an amount." % case.id
 	if not case.get("history") is Array: return "Return %s needs a history." % case.id
 	return ""
 

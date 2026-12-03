@@ -45,6 +45,8 @@ const Practice=preload("res://game/sim/supervised_practice.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Surface=preload("res://game/ui/people_surface.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
+const Vehicles=preload("res://game/sim/vehicles.gd")
 const L=preload("res://game/ui/localization.gd")
 const FIT_WINDOWS=[Vector2i(640,360),Vector2i(800,600)]
 
@@ -92,9 +94,34 @@ func run() -> void:
 	await fit_pages(game)
 	await frame_cost(game)
 	await spanish(game)
+	await licensing(game)
 	game.queue_free()
 	await settle()
 	finish()
+
+## A campaign crew starts without licences: a bought forklift only moves once someone is certified
+## from the handling page.
+func licensing(game) -> void:
+	L.select_locale("en")
+	game.launch_business(1)
+	await settle()
+	var model=game.model
+	var placed: bool=false
+	for y in range(1,model.site_height()-1):
+		for x in range(1,model.site_width()-1):
+			if not placed and Placement.place(model,"h03",Vector2i(x,y)).begins_with("Placed"): placed=true
+	check(placed,"a counterbalance forklift can be bought in a campaign")
+	var unit: Dictionary=model.s.fleet.units.back() if placed else {}
+	check(placed and not Vehicles.find_operator(model,unit),"nobody in a new campaign crew can drive it")
+	game.open_people(0)
+	await settle()
+	game.people_surface.show_handling(0)
+	await settle()
+	check(page(game).contains("LICENCES · 0 forklift driver(s)"),"the handling page shows no licensed drivers")
+	await click_link(game,"Certify ")
+	await settle()
+	check(page(game).contains("LICENCES · 1 forklift driver(s)"),"certifying adds a driver")
+	check(placed and Vehicles.find_operator(model,unit),"the forklift finds its certified driver")
 
 func finish() -> void:
 	L.select_locale("en")

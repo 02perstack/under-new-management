@@ -1,17 +1,18 @@
 extends RefCounted
 
 const Receipt=preload("res://game/sim/receiving.gd")
+const Units=preload("res://game/sim/units.gd")
 const MAX_COUNT=10000000
 
 static func valid_key(key) -> bool:
-	return key is String and key.length()<=60 and "\n" not in key and "\r" not in key and key.contains("@") and key.get_slice_count("@")==2 and not key.get_slice("@",0).strip_edges().is_empty() and Receipt.whole(key.get_slice("@",1).to_int(),1,100000) and str(key.get_slice("@",1).to_int())==key.get_slice("@",1)
+	return key is String and key.length()<=60 and "\n" not in key and "\r" not in key and key.contains("@") and key.get_slice_count("@")==2 and not key.get_slice("@",0).strip_edges().is_empty() and Units.whole(key.get_slice("@",1).to_int(),1,100000) and str(key.get_slice("@",1).to_int())==key.get_slice("@",1)
 
 static func configure(model, spec) -> String:
 	if not spec is Dictionary or spec.is_empty() or spec.size()>256: return "Provide between 1 and 256 item inventory records."
 	var records: Dictionary={}
 	for key in spec:
 		var record=spec[key]
-		if not valid_key(key) or not record is Dictionary or not Receipt.whole(record.get("stock"),0,MAX_COUNT) or not Receipt.whole(record.get("price"),1,100000): return "Each stocked item needs an ID@revision, starting stock and a unit price."
+		if not valid_key(key) or not record is Dictionary or not Units.whole(record.get("stock"),0,MAX_COUNT) or not Units.whole(record.get("price"),1,100000): return "Each stocked item needs an ID@revision, starting stock and a unit price."
 		records[key]={"opening":int(record.stock),"stock":int(record.stock),"price":int(record.price),"received":0}
 		if not record.get("lots",false) is bool: return "Physical item lot tracking must be true or false."
 		if not record.get("inspect",false) is bool: return "Item inspection must be true or false."
@@ -27,7 +28,7 @@ static func valid_bom(bom) -> bool:
 	if not bom is Array or bom.is_empty() or bom.size()>32: return false
 	var seen: Dictionary={}
 	for line in bom:
-		if not line is Dictionary or not Receipt.whole(line.get("units"),1,10000): return false
+		if not line is Dictionary or not Units.whole(line.get("units"),1,10000): return false
 		var options=line.get("approved")
 		if not options is Array or options.is_empty() or options.size()>8: return false
 		for key in options:
@@ -77,20 +78,20 @@ static func valid(state: Dictionary) -> bool:
 	if not state.has("item_inventory"): return true
 	var inventory=state.item_inventory
 	if not inventory is Dictionary or inventory.is_empty() or inventory.size()>256 or not state.get("jobs") is Array: return false
-	if not Receipt.whole(state.get("minute"),0,2147483647): return false
+	if not Units.whole(state.get("minute"),0,2147483647): return false
 	if inventory.values().any(func(record): return record is Dictionary and record.has("lots")):
 		var cell=state.get("item_store_cell")
 		var site=state.get("site",{})
-		if not site is Dictionary or not cell is Array or cell.size()!=2 or not Receipt.whole(cell[0],0,int(site.get("width",12))-1) or not Receipt.whole(cell[1],0,int(site.get("height",10))-1): return false
+		if not site is Dictionary or not cell is Array or cell.size()!=2 or not Units.whole(cell[0],0,int(site.get("width",12))-1) or not Units.whole(cell[1],0,int(site.get("height",10))-1): return false
 	var used: Dictionary={}
 	var lot_usage: Dictionary={}
 	for key in inventory:
 		var record=inventory[key]
 		if not valid_key(key) or not record is Dictionary: return false
 		for field in ["opening","stock","received"]:
-			if not Receipt.whole(record.get(field),0,MAX_COUNT): return false
-		if not Receipt.whole(record.get("price"),1,100000): return false
-		if not Receipt.whole(record.get("held",0),0,int(record.received)): return false
+			if not Units.whole(record.get(field),0,MAX_COUNT): return false
+		if not Units.whole(record.get("price"),1,100000): return false
+		if not Units.whole(record.get("held",0),0,int(record.received)): return false
 		if record.has("lots") and not valid_lots(record,int(state.minute)): return false
 	for job in state.jobs:
 		if not job is Dictionary or not job.get("recipe_snapshot",{}) is Dictionary: return false
@@ -101,7 +102,7 @@ static func valid(state: Dictionary) -> bool:
 		if not valid_bom(bom): return false
 		var issues=job.get("item_issues",{})
 		var started=job.get("started")
-		if not Receipt.whole(started,-1,2147483647) or not issues is Dictionary or (started>=0 and issues.is_empty()): return false
+		if not Units.whole(started,-1,2147483647) or not issues is Dictionary or (started>=0 and issues.is_empty()): return false
 		var job_lots=job.get("item_lot_issues",{})
 		if not job_lots is Dictionary: return false
 		if issues.is_empty():
@@ -113,7 +114,7 @@ static func valid(state: Dictionary) -> bool:
 			var quantity: int=0
 			for key in line.approved:
 				if not issues.has(key): continue
-				if not inventory.has(key) or not Receipt.whole(issues[key],1,int(line.units)): return false
+				if not inventory.has(key) or not Units.whole(issues[key],1,int(line.units)): return false
 				quantity+=int(issues[key])
 				used[key]=int(used.get(key,0))+int(issues[key])
 				matched+=1
@@ -138,7 +139,7 @@ static func valid_dock_receipts(state: Dictionary) -> bool:
 	if not supply is Dictionary or not supply.get("incoming",[]) is Array: return false
 	var receiving=supply.get("receiving",{})
 	if not receiving is Dictionary or not receiving.get("receipts",[]) is Array: return false
-	if not Receipt.whole(state.get("item_dock_sequence",0),0,MAX_COUNT): return false
+	if not Units.whole(state.get("item_dock_sequence",0),0,MAX_COUNT): return false
 	var custody: Array=supply.get("incoming",[]).duplicate()
 	custody.append(receiving.get("dock",{}))
 	custody.append_array(receiving.get("receipts",[]))
@@ -153,11 +154,11 @@ static func valid_dock_receipts(state: Dictionary) -> bool:
 		var record: Dictionary=state.item_inventory[unit_load.sku]
 		if not record.has("lots") or unit_load.sku_price!=record.price: return false
 		if not unit_load.has("checked_at"): continue
-		if not Receipt.whole(unit_load.get("rejected"),0,int(unit_load.units)): return false
+		if not Units.whole(unit_load.get("rejected"),0,int(unit_load.units)): return false
 		var amount: int=int(unit_load.rejected)
 		for field in ["sku_intake_lot","sku_held_lot"]:
 			var raw_id=unit_load.get(field)
-			if not Receipt.whole(raw_id,-1,record.lots.size()-1): return false
+			if not Units.whole(raw_id,-1,record.lots.size()-1): return false
 			var id: int=int(raw_id)
 			if id<0: continue
 			var lot: Dictionary=record.lots[id]
@@ -268,8 +269,8 @@ static func valid_lots(record: Dictionary,minute: int) -> bool:
 	var opening: int=0
 	for i in record.lots.size():
 		var lot=record.lots[i]
-		if not lot is Dictionary or lot.get("id")!=i or not Receipt.whole(lot.get("received_at"),0,minute): return false
-		if not Receipt.whole(lot.get("quantity"),1,MAX_COUNT) or not Receipt.whole(lot.get("remaining"),0,int(lot.quantity)): return false
+		if not lot is Dictionary or lot.get("id")!=i or not Units.whole(lot.get("received_at"),0,minute): return false
+		if not Units.whole(lot.get("quantity"),1,MAX_COUNT) or not Units.whole(lot.get("remaining"),0,int(lot.quantity)): return false
 		if lot.get("source")=="Opening stock":
 			if i!=0 or lot.received_at!=0 or lot.get("stage")!="store" or lot.get("stored_at")!=0: return false
 			opening=int(lot.quantity)
@@ -282,13 +283,13 @@ static func valid_lots(record: Dictionary,minute: int) -> bool:
 				held+=int(lot.remaining)
 			"intake": pass
 			"moving":
-				if not Receipt.whole(lot.get("ready"),minute+1,2147483647): return false
+				if not Units.whole(lot.get("ready"),minute+1,2147483647): return false
 			"store":
-				if not Receipt.whole(lot.get("stored_at"),int(lot.received_at),minute): return false
+				if not Units.whole(lot.get("stored_at"),int(lot.received_at),minute): return false
 				stored+=int(lot.remaining)
 			"returned":
 				if not record.has("held") or lot.source!="Purchased delivery" or lot.remaining!=0 or lot.get("returned")!=lot.quantity: return false
-				if lot.get("return_credit")!=int(lot.quantity)*int(record.price) or not Receipt.whole(lot.get("returned_at"),int(lot.received_at),minute): return false
+				if lot.get("return_credit")!=int(lot.quantity)*int(record.price) or not Units.whole(lot.get("returned_at"),int(lot.received_at),minute): return false
 			_: return false
 		if lot.stage!="store" and (lot.has("stored_at") or (lot.stage!="returned" and lot.remaining!=lot.quantity)): return false
 	if opening!=record.opening or received!=record.received: return false
@@ -300,9 +301,9 @@ static func record_issue(record: Dictionary,issues,expected: int,started: int,us
 	var total: int=0
 	var last_id: int=-1
 	for problem in issues:
-		if not problem is Dictionary or not Receipt.whole(problem.get("id"),last_id+1,record.lots.size()-1): return false
+		if not problem is Dictionary or not Units.whole(problem.get("id"),last_id+1,record.lots.size()-1): return false
 		var lot: Dictionary=record.lots[int(problem.id)]
-		if lot.stage!="store" or lot.stored_at>started or not Receipt.whole(problem.get("units"),1,int(lot.quantity)): return false
+		if lot.stage!="store" or lot.stored_at>started or not Units.whole(problem.get("units"),1,int(lot.quantity)): return false
 		total+=int(problem.units)
 		last_id=int(problem.id)
 		usage[key][last_id]=int(usage[key].get(last_id,0))+int(problem.units)

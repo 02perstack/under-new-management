@@ -12,6 +12,7 @@ extends RefCounted
 const Items=preload("res://game/sim/item_master.gd")
 const Packaging=preload("res://game/sim/packaging.gd")
 const Returns=preload("res://game/sim/returns.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="outbound"
 const SERVICES=["scheduled","parcel","dedicated"]
 const SHIPMENT_STATES=["built","loading","loaded","missed","departed","delivered","refused"]
@@ -23,9 +24,6 @@ const MAX_SHIPMENTS=256
 const MAX_EVENTS=4000
 const MAX_PAYMENTS=512
 const MAX_MINUTE=2147483647
-
-static func whole(value, low: int, high: int) -> bool:
-	return Items.whole(value,low,high)
 
 static func find(records: Array, id: String) -> Dictionary:
 	return Packaging.find(records,id)
@@ -133,7 +131,7 @@ static func axle_profile_issue(carrier: Dictionary) -> String:
 	if present.size()!=keys.size(): return "%s axle data needs axle_cm, axle_limits_kg and tare_axle_kg together." % label
 	for key in keys:
 		var pair=carrier[key]
-		if not pair is Array or pair.size()!=2 or not pair.all(func(v): return whole(v,0,100000)): return "%s %s must be [front, rear]." % [label,key]
+		if not pair is Array or pair.size()!=2 or not pair.all(func(v): return Units.whole(v,0,100000)): return "%s %s must be [front, rear]." % [label,key]
 	if int(carrier.axle_cm[0])>=int(carrier.axle_cm[1]): return "%s front axle must be ahead of the rear axle." % label
 	if int(carrier.axle_limits_kg[0])<=0 or int(carrier.axle_limits_kg[1])<=0: return "%s axle limits must be positive." % label
 	if carrier.has("jurisdiction") and not Items.valid_name(carrier.jurisdiction): return "%s jurisdiction must be a short name." % label
@@ -457,7 +455,7 @@ static func deliver(plan: Dictionary, pk: Dictionary, shipment_id: String, minut
 	if not refused:
 		for order_id in on_board: accepted[order_id]=int(received.get(order_id,on_board[order_id]))
 		for order_id in received:
-			if not on_board.has(order_id) or not whole(received[order_id],0,int(on_board[order_id])):
+			if not on_board.has(order_id) or not Units.whole(received[order_id],0,int(on_board[order_id])):
 				return "Shipment %s carried no %s units for order %s." % [shipment.id,str(received[order_id]),order_id]
 	shipment.pod={"minute":minute,"signed_by":signed_by,"received":accepted}
 	shipment.state="refused" if refused else "delivered"
@@ -556,17 +554,17 @@ static func carrier_issue(carrier) -> String:
 	var label: String=carrier.id
 	if carrier.get("service") not in SERVICES: return "%s service must be %s." % [label,", ".join(SERVICES)]
 	var slots=carrier.get("slots")
-	if not slots is Array or slots.size()>64 or not slots.all(func(s): return whole(s,0,MAX_MINUTE)): return "%s pickup slots must be minutes." % label
+	if not slots is Array or slots.size()>64 or not slots.all(func(s): return Units.whole(s,0,MAX_MINUTE)): return "%s pickup slots must be minutes." % label
 	for index in range(1,slots.size()):
 		if int(slots[index])<=int(slots[index-1]): return "%s pickup slots must be in order." % label
 	if (carrier.service=="dedicated")!=slots.is_empty(): return "%s: a dedicated service is booked on demand; other services list their slots." % label
 	for field in ["cutoff_minutes","transit_minutes","lead_minutes"]:
-		if not whole(carrier.get(field),0,100000): return "%s needs %s." % [label,field]
-	if not whole(carrier.get("cost"),0,10000000) or not whole(carrier.get("missed_fee"),0,10000000): return "%s needs a cost and a missed-pickup fee." % label
+		if not Units.whole(carrier.get(field),0,100000): return "%s needs %s." % [label,field]
+	if not Units.whole(carrier.get("cost"),0,10000000) or not Units.whole(carrier.get("missed_fee"),0,10000000): return "%s needs a cost and a missed-pickup fee." % label
 	if not Items.valid_dims(carrier.get("interior_cm")): return "%s needs interior_cm [length, width, height]." % label
 	var door=carrier.get("door_cm")
-	if not door is Array or door.size()!=2 or not door.all(func(v): return whole(v,1,Items.MAX_CM)): return "%s needs door_cm [width, height]." % label
-	if not whole(carrier.get("payload_kg"),1,100000) or not whole(carrier.get("positions"),1,64): return "%s needs a payload and 1–64 floor positions." % label
+	if not door is Array or door.size()!=2 or not door.all(func(v): return Units.whole(v,1,Items.MAX_CM)): return "%s needs door_cm [width, height]." % label
+	if not Units.whole(carrier.get("payload_kg"),1,100000) or not Units.whole(carrier.get("positions"),1,64): return "%s needs a payload and 1–64 floor positions." % label
 	var eligible=carrier.get("eligible")
 	if not eligible is Array or eligible.is_empty() or not eligible.all(func(k): return k in Packaging.KINDS): return "%s must list the container kinds it carries." % label
 	var axle_issue: String=axle_profile_issue(carrier)
@@ -576,14 +574,14 @@ static func carrier_issue(carrier) -> String:
 static func customer_issue(customer) -> String:
 	if not customer is Dictionary or not Items.valid_id(customer.get("id")) or not Items.valid_name(customer.get("name")): return "Each customer needs an id and a name."
 	if not customer.get("consolidate") is bool or not customer.get("partial") is bool: return "%s consolidate and partial are true or false." % customer.id
-	if not whole(customer.get("max_wait_minutes"),0,100000) or not whole(customer.get("terms_minutes"),0,1000000): return "%s needs a maximum wait and payment terms." % customer.id
+	if not Units.whole(customer.get("max_wait_minutes"),0,100000) or not Units.whole(customer.get("terms_minutes"),0,1000000): return "%s needs a maximum wait and payment terms." % customer.id
 	return ""
 
 static func order_issue(order, customers: Array) -> String:
 	if not order is Dictionary or not Items.valid_id(order.get("id")) or not Items.valid_id(order.get("item")): return "Each order needs an id and an item."
 	if not customers.any(func(c): return c.id==order.get("customer")): return "Order %s names an unknown customer." % order.id
-	if not whole(order.get("qty"),1,100000) or not whole(order.get("ready"),0,int(order.qty)): return "Order %s needs a quantity and a ready count." % order.id
-	if not whole(order.get("due"),0,MAX_MINUTE) or not whole(order.get("price"),0,10000000): return "Order %s needs a due minute and a unit price." % order.id
+	if not Units.whole(order.get("qty"),1,100000) or not Units.whole(order.get("ready"),0,int(order.qty)): return "Order %s needs a quantity and a ready count." % order.id
+	if not Units.whole(order.get("due"),0,MAX_MINUTE) or not Units.whole(order.get("price"),0,10000000): return "Order %s needs a due minute and a unit price." % order.id
 	if not order.get("replaces","") is String: return "Order %s replaces must be a return id." % order.id
 	return ""
 
@@ -593,9 +591,9 @@ static func shipment_issue(shipment, plan: Dictionary, pk: Dictionary, used: Dic
 	if carrier.is_empty(): return "Shipment %s names an unknown carrier." % shipment.id
 	if shipment.get("state") not in SHIPMENT_STATES: return "Shipment %s has an unknown state." % shipment.id
 	for field in ["slot","eta","freight_cost"]:
-		if not whole(shipment.get(field),0,MAX_MINUTE): return "Shipment %s needs %s." % [shipment.id,field]
+		if not Units.whole(shipment.get(field),0,MAX_MINUTE): return "Shipment %s needs %s." % [shipment.id,field]
 	for field in ["loading_start","loading_finish","departed_at"]:
-		if not whole(shipment.get(field),-1,MAX_MINUTE): return "Shipment %s needs %s." % [shipment.id,field]
+		if not Units.whole(shipment.get(field),-1,MAX_MINUTE): return "Shipment %s needs %s." % [shipment.id,field]
 	if not shipment.get("split_from") is String or not shipment.get("pod") is Dictionary: return "Shipment %s is incomplete." % shipment.id
 	var loads=shipment.get("loads")
 	var positions=shipment.get("positions")
@@ -606,27 +604,27 @@ static func shipment_issue(shipment, plan: Dictionary, pk: Dictionary, used: Dic
 		if unit_load.is_empty() or used.has(id): return "Shipment %s load %s is unknown or on two shipments." % [shipment.id,str(id)]
 		used[id]=true
 		var place=positions.get(id)
-		if not place is Array or place.size()!=2 or not whole(place[0],0,63) or not whole(place[1],1,64) or int(place[0])+int(place[1])>int(carrier.positions):
+		if not place is Array or place.size()!=2 or not Units.whole(place[0],0,63) or not Units.whole(place[1],1,64) or int(place[0])+int(place[1])>int(carrier.positions):
 			return "Shipment %s position for %s is outside the vehicle." % [shipment.id,str(id)]
 		for index in range(int(place[0]),int(place[0])+int(place[1])):
 			if index in taken: return "Shipment %s reserves position %d twice." % [shipment.id,index]
 			taken.append(index)
 	if shipment.state in ["delivered","refused"]:
 		var pod: Dictionary=shipment.pod
-		if not whole(pod.get("minute"),0,MAX_MINUTE) or not Items.valid_name(pod.get("signed_by")) or not pod.get("received") is Dictionary:
+		if not Units.whole(pod.get("minute"),0,MAX_MINUTE) or not Items.valid_name(pod.get("signed_by")) or not pod.get("received") is Dictionary:
 			return "Shipment %s needs proof of delivery." % shipment.id
 		var on_board: Dictionary=order_qty_in(shipment_loads(pk,shipment))
 		for order_id in pod.received:
-			if not on_board.has(order_id) or not whole(pod.received[order_id],0,int(on_board[order_id])): return "Shipment %s proof of delivery exceeds its contents." % shipment.id
+			if not on_board.has(order_id) or not Units.whole(pod.received[order_id],0,int(on_board[order_id])): return "Shipment %s proof of delivery exceeds its contents." % shipment.id
 	return ""
 
 static func plan_issue(plan, pk) -> String:
 	if not plan is Dictionary: return "Outbound must be an object."
 	for field in ["carriers","customers","orders","shipments","events","payments","returns","authorisers"]:
 		if not plan.get(field) is Array: return "Outbound needs %s." % field
-	if not whole(plan.get("staging_capacity"),1,256) or not whole(plan.get("loader_minutes_per_position"),0,120) or not whole(plan.get("loader_free_at"),0,MAX_MINUTE):
+	if not Units.whole(plan.get("staging_capacity"),1,256) or not Units.whole(plan.get("loader_minutes_per_position"),0,120) or not Units.whole(plan.get("loader_free_at"),0,MAX_MINUTE):
 		return "Outbound needs staging_capacity, loader_minutes_per_position and loader_free_at."
-	if not whole(plan.get("next_shipment"),1,1000000) or not whole(plan.get("next_return"),1,1000000): return "Outbound needs next_shipment and next_return."
+	if not Units.whole(plan.get("next_shipment"),1,1000000) or not Units.whole(plan.get("next_return"),1,1000000): return "Outbound needs next_shipment and next_return."
 	if plan.carriers.size()>MAX_CARRIERS or plan.customers.size()>MAX_CUSTOMERS or plan.orders.size()>MAX_ORDERS or plan.shipments.size()>MAX_SHIPMENTS \
 		or plan.events.size()>MAX_EVENTS or plan.payments.size()>MAX_PAYMENTS: return "Outbound lists too many records."
 	for group in [plan.carriers,plan.customers,plan.orders]:
@@ -653,10 +651,10 @@ static func plan_issue(plan, pk) -> String:
 		if shipment.id in shipment_ids or int(shipment.id.substr(3))>=int(plan.next_shipment): return "Shipment %s id is reused." % shipment.id
 		shipment_ids.append(shipment.id)
 	for entry in plan.events:
-		if not entry is Dictionary or not whole(entry.get("minute"),0,MAX_MINUTE) or not entry.get("ref") is String or entry.get("event") not in EVENTS:
+		if not entry is Dictionary or not Units.whole(entry.get("minute"),0,MAX_MINUTE) or not entry.get("ref") is String or entry.get("event") not in EVENTS:
 			return "Outbound events need a minute, a reference and a known event."
 	for payment in plan.payments:
-		if not payment is Dictionary or find(plan.orders,str(payment.get("order"))).is_empty() or not whole(payment.get("amount"),1,10000000) or not whole(payment.get("minute"),0,MAX_MINUTE):
+		if not payment is Dictionary or find(plan.orders,str(payment.get("order"))).is_empty() or not Units.whole(payment.get("amount"),1,10000000) or not Units.whole(payment.get("minute"),0,MAX_MINUTE):
 			return "Payments need a known order, an amount and a minute."
 	for order in plan.orders:
 		if paid(plan,order.id)>invoiced(plan,order.id): return "Order %s is paid beyond its invoice." % order.id
@@ -678,16 +676,7 @@ static func configure(model, data) -> String:
 		if key not in ["staging_capacity","loader_minutes_per_position","carriers","customers","orders","authorisers"]:
 			return "Outbound contains staging_capacity, loader_minutes_per_position, carriers, customers, orders and authorisers."
 		plan[key]=data[key].duplicate(true) if data[key] is Array else data[key]
-	for carrier in plan.carriers:
-		if carrier is Dictionary:
-			for field in [["slots",[]],["cutoff_minutes",0],["lead_minutes",0],["missed_fee",0]]:
-				if not carrier.has(field[0]): carrier[field[0]]=field[1].duplicate() if field[1] is Array else field[1]
-	for customer in plan.customers:
-		if customer is Dictionary:
-			for field in [["consolidate",false],["partial",false],["max_wait_minutes",100000],["terms_minutes",0]]:
-				if not customer.has(field[0]): customer[field[0]]=field[1]
-	for order in plan.orders:
-		if order is Dictionary and not order.has("ready"): order.ready=0
+	migrate({KEY:plan}) # record defaults
 	var issue: String=plan_issue(plan,model.s.get(Packaging.KEY))
 	if not issue.is_empty(): return "Outbound: "+issue
 	model.s[KEY]=plan

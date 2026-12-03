@@ -11,6 +11,7 @@ extends RefCounted
 ## aisle uses the usual data-sheet sum: turning radius + axle-to-fork-face + load length + 200 mm.
 
 const Receipt=preload("res://game/sim/receiving.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="equipment"
 const CLEARANCE_MM=200
 const SIDE_CLEARANCE_MM=150
@@ -342,19 +343,19 @@ static func advance(model) -> void:
 static func valid_state(state) -> bool:
 	if not state is Dictionary or not state.has(KEY): return true
 	var data=state[KEY]
-	if not data is Dictionary or not data.get("units") is Array or data.units.size()>MAX_UNITS or not Receipt.whole(data.get("next"),1,100000): return false
+	if not data is Dictionary or not data.get("units") is Array or data.units.size()>MAX_UNITS or not Units.whole(data.get("next"),1,100000): return false
 	var ids: Array=[]
 	var linked: Array=[]
 	for unit in data.units:
 		if not unit is Dictionary or not unit.get("id") is String or unit.id in ids or not PROFILES.has(unit.get("profile")): return false
 		ids.append(unit.id)
-		if not Receipt.whole(unit.get("fleet"),-1,MAX_UNITS-1) or not unit.get("leased") is bool: return false
+		if not Units.whole(unit.get("fleet"),-1,MAX_UNITS-1) or not unit.get("leased") is bool: return false
 		for field in ["minutes","since_service","charging_until","service_until","services","charges"]:
-			if not Receipt.whole(unit.get(field),0,2147483647): return false
-		if not Receipt.whole(unit.get("condition"),0,100) or not Receipt.whole(unit.get("charge"),0,int(PROFILES[unit.profile].runtime_minutes)): return false
-		if not Receipt.whole(unit.get("acquired_shift"),1,2147483647): return false
+			if not Units.whole(unit.get(field),0,2147483647): return false
+		if not Units.whole(unit.get("condition"),0,100) or not Units.whole(unit.get("charge"),0,int(PROFILES[unit.profile].runtime_minutes)): return false
+		if not Units.whole(unit.get("acquired_shift"),1,2147483647): return false
 		if unit.has("assigned") and not unit.assigned is bool: return false
-		if unit.has("billed_shift") and not Receipt.whole(unit.billed_shift,0,int(state.get("business",{}).get("shift",1))): return false
+		if unit.has("billed_shift") and not Units.whole(unit.billed_shift,0,int(state.get("business",{}).get("shift",1))): return false
 		if int(unit.fleet)>=0:
 			var fleet: Array=state.get("fleet",{}).get("units",[])
 			if int(unit.fleet)>=fleet.size() or int(unit.fleet) in linked: return false

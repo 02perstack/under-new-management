@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Receipt=preload("res://game/sim/receiving.gd")
+const Units=preload("res://game/sim/units.gd")
 const FORMATS=["Carton","Pallet","Crate"]
 const EXTRA_PICKUP_LEAD=12
 const EXTRA_PICKUP_SLOTS=2
@@ -8,9 +9,9 @@ const EXTRA_PICKUP_COST=350
 const HANDLING_TYPES=["Hand cart","Pallet jack","Forklift"]
 
 static func valid_config(config, shift_length: int) -> bool:
-	if (not config is Dictionary or not Receipt.whole(config.get("staging_slots"),1,64)
-		or not Receipt.whole(config.get("carrier_slots"),1,64) or not Receipt.whole(config.get("first_pickup"),1,shift_length)
-		or not Receipt.whole(config.get("pickup_interval"),1,shift_length)):
+	if (not config is Dictionary or not Units.whole(config.get("staging_slots"),1,64)
+		or not Units.whole(config.get("carrier_slots"),1,64) or not Units.whole(config.get("first_pickup"),1,shift_length)
+		or not Units.whole(config.get("pickup_interval"),1,shift_length)):
 		return false
 	var stations=config.get("stations")
 	if config.has("carrier") and not valid_carrier(config.carrier): return false
@@ -21,13 +22,13 @@ static func valid_config(config, shift_length: int) -> bool:
 			if not valid_cart(unit) or not unit.get("track_deadhead",false): return false
 	if config.has("yard_gate"):
 		var gate=config.yard_gate
-		if not gate is Array or gate.size()!=2 or not Receipt.whole(gate[0],0,500) or not Receipt.whole(gate[1],0,500): return false
+		if not gate is Array or gate.size()!=2 or not Units.whole(gate[0],0,500) or not Units.whole(gate[1],0,500): return false
 		if not config.get("yard_check_corners",false) is bool: return false
 	var cancelled=config.get("cancelled_pickups",[])
 	if not cancelled is Array or cancelled.size()>16: return false
 	var cancel_times: Array=[]
 	for pickup in cancelled:
-		if not Receipt.whole(pickup,int(config.first_pickup),shift_length) or pickup in cancel_times:
+		if not Units.whole(pickup,int(config.first_pickup),shift_length) or pickup in cancel_times:
 			return false
 		if (int(pickup)-int(config.first_pickup))%int(config.pickup_interval)!=0: return false
 		cancel_times.append(pickup)
@@ -36,30 +37,30 @@ static func valid_config(config, shift_length: int) -> bool:
 	for station in stations:
 		if not station is Dictionary or station.get("format") not in FORMATS or station.format in seen:
 			return false
-		if (not Receipt.whole(station.get("max_kg"),1,10000) or not Receipt.whole(station.get("max_cm"),1,2000)
-			or not Receipt.whole(station.get("minutes"),1,shift_length)): return false
+		if (not Units.whole(station.get("max_kg"),1,10000) or not Units.whole(station.get("max_cm"),1,2000)
+			or not Units.whole(station.get("minutes"),1,shift_length)): return false
 		seen.append(station.format)
 	return true
 
 static func valid_load(unit_load) -> bool:
-	return (unit_load is Dictionary and unit_load.get("format") in FORMATS and Receipt.whole(unit_load.get("kg"),1,10000)
-		and Receipt.whole(unit_load.get("cm"),1,2000) and Receipt.whole(unit_load.get("slots"),1,64)
-		and (not unit_load.has("width_cm") or Receipt.whole(unit_load.width_cm,1,2000))
-		and (not unit_load.has("height_cm") or Receipt.whole(unit_load.height_cm,1,2000))
-		and Receipt.whole(unit_load.get("count",1),1,16))
+	return (unit_load is Dictionary and unit_load.get("format") in FORMATS and Units.whole(unit_load.get("kg"),1,10000)
+		and Units.whole(unit_load.get("cm"),1,2000) and Units.whole(unit_load.get("slots"),1,64)
+		and (not unit_load.has("width_cm") or Units.whole(unit_load.width_cm,1,2000))
+		and (not unit_load.has("height_cm") or Units.whole(unit_load.height_cm,1,2000))
+		and Units.whole(unit_load.get("count",1),1,16))
 
 static func packages_left(job: Dictionary) -> int:
 	return int(job.package.get("count",1))-job.get("partial_departures",[]).size()
 
 static func valid_cart(cart) -> bool:
-	return (cart is Dictionary and Receipt.whole(cart.get("capacity_kg"),1,160000)
-		and Receipt.whole(cart.get("width_cm"),1,500) and Receipt.whole(cart.get("minutes_per_tile"),1,10)
+	return (cart is Dictionary and Units.whole(cart.get("capacity_kg"),1,160000)
+		and Units.whole(cart.get("width_cm"),1,500) and Units.whole(cart.get("minutes_per_tile"),1,10)
 		and cart.get("track_deadhead",false) is bool and cart.get("kind","Hand cart") in HANDLING_TYPES
 		and cart.get("check_corners",false) is bool
-		and Receipt.whole(cart.get("operator_skill",-1),-1,2)
+		and Units.whole(cart.get("operator_skill",-1),-1,2)
 		and (cart.get("operator_skill",-1)<0 or cart.get("track_deadhead",false))
 		and (not cart.get("check_corners",false) or cart.get("track_deadhead",false))
-		and Receipt.whole(cart.get("turn_clearance_cm",0),0,500))
+		and Units.whole(cart.get("turn_clearance_cm",0),0,500))
 
 static func handling_name(config: Dictionary) -> String:
 	return unit_name(config.get("outbound_cart",{}))
@@ -69,16 +70,16 @@ static func unit_name(equipment: Dictionary) -> String:
 	return "Outbound cart" if kind=="Hand cart" else kind
 
 static func valid_carrier(carrier) -> bool:
-	return (carrier is Dictionary and Receipt.whole(carrier.get("payload_kg"),1,640000)
-		and Receipt.whole(carrier.get("deck_length_cm"),1,2000)
-		and Receipt.whole(carrier.get("door_width_cm"),1,2000)
-		and Receipt.whole(carrier.get("door_height_cm"),1,2000)
-		and Receipt.whole(carrier.get("load_minutes_per_slot",0),0,30)
-		and Receipt.whole(carrier.get("dock_window",0),0,220)
-		and Receipt.whole(carrier.get("lift_capacity_kg",10000),1,10000)
-		and Receipt.whole(carrier.get("heavy_load_kg",10000),1,10000)
-		and Receipt.whole(carrier.get("heavy_setup_minutes",0),0,30)
-		and Receipt.whole(carrier.get("dock_skill",-1),-1,2)
+	return (carrier is Dictionary and Units.whole(carrier.get("payload_kg"),1,640000)
+		and Units.whole(carrier.get("deck_length_cm"),1,2000)
+		and Units.whole(carrier.get("door_width_cm"),1,2000)
+		and Units.whole(carrier.get("door_height_cm"),1,2000)
+		and Units.whole(carrier.get("load_minutes_per_slot",0),0,30)
+		and Units.whole(carrier.get("dock_window",0),0,220)
+		and Units.whole(carrier.get("lift_capacity_kg",10000),1,10000)
+		and Units.whole(carrier.get("heavy_load_kg",10000),1,10000)
+		and Units.whole(carrier.get("heavy_setup_minutes",0),0,30)
+		and Units.whole(carrier.get("dock_skill",-1),-1,2)
 		and (carrier.get("dock_skill",-1)<0 or carrier.get("dock_window",0)>0)
 		and ((carrier.get("dock_window",0)==0)==(carrier.get("load_minutes_per_slot",0)==0)))
 
@@ -167,7 +168,7 @@ static func valid_state(state: Dictionary, shift_length: int) -> bool:
 	if enabled and (not state.has("finance") or not valid_config(state.shipping,shift_length)): return false
 	var duty: int=-1
 	if enabled and state.shipping.has("dock_handler"):
-		if not Receipt.whole(state.shipping.dock_handler,0,state.workers.size()-1): return false
+		if not Units.whole(state.shipping.dock_handler,0,state.workers.size()-1): return false
 		duty=int(state.shipping.dock_handler)
 		if state.shipping.get("carrier",{}).get("dock_skill",-1) not in state.workers[duty].skills: return false
 		if state.workers[duty].job!=-1 or state.workers[duty].task!="Dock duty": return false
@@ -175,8 +176,8 @@ static func valid_state(state: Dictionary, shift_length: int) -> bool:
 		if state.workers[index].task=="Dock duty" and index!=duty: return false
 	if enabled and state.shipping.has("extra_pickup"):
 		var booking=state.shipping.extra_pickup
-		if not booking is Dictionary or not Receipt.whole(booking.get("booked_at"),0,int(state.minute)): return false
-		if not Receipt.whole(booking.get("minute"),int(booking.booked_at)+EXTRA_PICKUP_LEAD,shift_length): return false
+		if not booking is Dictionary or not Units.whole(booking.get("booked_at"),0,int(state.minute)): return false
+		if not Units.whole(booking.get("minute"),int(booking.booked_at)+EXTRA_PICKUP_LEAD,shift_length): return false
 		if booking.minute!=int(booking.booked_at)+EXTRA_PICKUP_LEAD: return false
 		if booking.get("slots")!=EXTRA_PICKUP_SLOTS or booking.get("cost")!=EXTRA_PICKUP_COST: return false
 		if scheduled_pickup(state.shipping,int(booking.minute))==booking.minute: return false
@@ -203,10 +204,10 @@ static func valid_state(state: Dictionary, shift_length: int) -> bool:
 		if not enabled or not valid_load(job.package) or not fits(state.shipping,job.package): return false
 		if job.has("outbound_cart_progress"):
 			if not job.has("packing_ready_at"): return false
-			if not Receipt.whole(job.outbound_cart_progress,0,int(state.minute)+10): return false
+			if not Units.whole(job.outbound_cart_progress,0,int(state.minute)+10): return false
 			if state.shipping.has("outbound_fleet"):
 				var unit=job.get("outbound_unit")
-				if not Receipt.whole(unit,0,state.shipping.outbound_fleet.size()-1) or fleet_owners.has(int(unit)): return false
+				if not Units.whole(unit,0,state.shipping.outbound_fleet.size()-1) or fleet_owners.has(int(unit)): return false
 				if not equipment_fits(state.shipping.outbound_fleet[int(unit)],job.package): return false
 				if not valid_tracked_custody(state.shipping.fleet_positions[int(unit)],job): return false
 				fleet_owners[int(unit)]=true
@@ -218,10 +219,10 @@ static func valid_state(state: Dictionary, shift_length: int) -> bool:
 		if job.has("partial_departures") and not job.partial_departures is Array: return false
 		if job.has("packing_ready_at"):
 			if job.status!="Ready to dispatch" or job.has("packed_at") or job.package.format in active: return false
-			if not Receipt.whole(job.packing_ready_at,1,int(state.minute)+shift_length+576): return false
+			if not Units.whole(job.packing_ready_at,1,int(state.minute)+shift_length+576): return false
 			active.append(job.package.format)
 		if job.has("packed_at"):
-			if job.status not in ["Ready to dispatch","In transit","Delivered"] or not Receipt.whole(job.packed_at,1,int(state.minute)):
+			if job.status not in ["Ready to dispatch","In transit","Delivered"] or not Units.whole(job.packed_at,1,int(state.minute)):
 				return false
 			if job.status=="Ready to dispatch": slots+=int(job.package.slots)*packages_left(job)
 		if job.has("partial_departures"):
@@ -229,7 +230,7 @@ static func valid_state(state: Dictionary, shift_length: int) -> bool:
 			if not job.has("packed_at") or not history is Array or history.size()>=int(job.package.get("count",1)): return false
 			var last: int=int(job.packed_at)-1
 			for departure in history:
-				if not Receipt.whole(departure,last+1,int(state.minute)) or next_pickup(state.shipping,int(departure))!=departure: return false
+				if not Units.whole(departure,last+1,int(state.minute)) or next_pickup(state.shipping,int(departure))!=departure: return false
 				if not reserve_manifest_capacity(state.shipping,departure_totals,int(departure),job.package): return false
 				last=int(departure)
 		if job.has("carrier_loading"):
@@ -242,7 +243,7 @@ static func valid_state(state: Dictionary, shift_length: int) -> bool:
 			loading_bays[loading.departure]=bay
 			if not reserve_manifest_capacity(state.shipping,planned_totals,int(loading.departure),job.package): return false
 		if job.status in ["In transit","Delivered"]:
-			if not job.has("packed_at") or not Receipt.whole(job.get("dispatched_at"),int(job.packed_at),int(state.minute)): return false
+			if not job.has("packed_at") or not Units.whole(job.get("dispatched_at"),int(job.packed_at),int(state.minute)): return false
 			if next_pickup(state.shipping,int(job.dispatched_at))!=job.dispatched_at: return false
 			if packages_left(job)!=1 or (job.has("partial_departures") and not job.partial_departures.is_empty() and job.dispatched_at<=job.partial_departures.back()): return false
 			if not reserve_manifest_capacity(state.shipping,departure_totals,int(job.dispatched_at),job.package): return false
@@ -268,7 +269,7 @@ static func valid_operators(state: Dictionary) -> bool:
 		var position: Dictionary=positions[index]
 		if not position.has("operator"): continue
 		var handler=position.operator
-		if not Receipt.whole(handler,0,state.workers.size()-1) or assigned.has(int(handler)): return false
+		if not Units.whole(handler,0,state.workers.size()-1) or assigned.has(int(handler)): return false
 		var worker: Dictionary=state.workers[int(handler)]
 		var required: int=int(units[index].get("operator_skill",-1))
 		if worker.job!=-1 or worker.task!="Equipment duty" or not worker.skills.any(func(skill): return int(skill)==required):
@@ -289,18 +290,18 @@ static func valid_yard_truck(state: Dictionary) -> bool:
 		and (not truck.has("heading") or (state.shipping.get("yard_check_corners",false) and valid_heading(truck.heading))))
 
 static func valid_heading(heading) -> bool:
-	return (heading is Array and heading.size()==2 and Receipt.whole(heading[0],-1,1) and Receipt.whole(heading[1],-1,1)
+	return (heading is Array and heading.size()==2 and Units.whole(heading[0],-1,1) and Units.whole(heading[1],-1,1)
 		and absi(int(heading[0]))+absi(int(heading[1]))==1)
 
 static func whole_truck_minute(state: Dictionary, truck: Dictionary) -> bool:
-	if not Receipt.whole(truck.get("departure"),0,int(state.minute)+220): return false
+	if not Units.whole(truck.get("departure"),0,int(state.minute)+220): return false
 	return truck.departure>state.minute if truck.get("phase")=="Approaching" else truck.departure<=state.minute
 
 static func valid_cart_cell(state: Dictionary, cell) -> bool:
 	var site: Dictionary=state.get("site",{})
 	var model=load("res://game/sim/simulation.gd")
 	if not cell is Array or cell.size()!=2: return false
-	if not Receipt.whole(cell[0],0,int(site.get("width",model.W))-1) or not Receipt.whole(cell[1],0,int(site.get("height",model.H))-1): return false
+	if not Units.whole(cell[0],0,int(site.get("width",model.W))-1) or not Units.whole(cell[1],0,int(site.get("height",model.H))-1): return false
 	var mask: Array=site.get("mask",[])
 	return mask.is_empty() or mask[int(cell[1])][int(cell[0])]=="."
 
@@ -317,9 +318,9 @@ static func reserve_manifest_capacity(config: Dictionary, manifest: Dictionary, 
 static func valid_loading(state: Dictionary, job: Dictionary) -> bool:
 	var loading=job.carrier_loading
 	if (not job.has("packed_at") or job.status!="Ready to dispatch" or not loading is Dictionary
-		or not Receipt.whole(loading.get("departure"),int(state.minute)+1,int(state.minute)+220)
-		or not Receipt.whole(loading.get("start"),int(job.packed_at),int(state.minute))
-		or not Receipt.whole(loading.get("finish"),int(loading.start)+1,int(loading.departure))): return false
+		or not Units.whole(loading.get("departure"),int(state.minute)+1,int(state.minute)+220)
+		or not Units.whole(loading.get("start"),int(job.packed_at),int(state.minute))
+		or not Units.whole(loading.get("finish"),int(loading.start)+1,int(loading.departure))): return false
 	var config: Dictionary=state.shipping
 	var per_slot: int=config.get("carrier",{}).get("load_minutes_per_slot",0)
 	var scheduled: bool=scheduled_pickup(config,int(loading.departure))==loading.departure

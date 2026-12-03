@@ -3,7 +3,6 @@ extends SceneTree
 const GuideState=preload("res://game/sim/workshop_guide_state.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
-const Variants=preload("res://game/sim/ghost_variants.gd")
 const AWAY="res://Training/first-shift-away.json"
 
 func _initialize() -> void:
@@ -55,7 +54,7 @@ func verify() -> void:
 	await process_frame
 	var stored=JSON.parse_string(JSON.stringify(game.model.s))
 	assert(SaveValidation.check_state(stored),"Recorded notes survive save validation.")
-	assert(Variants.normalize(stored).workshop_guide.notes==guide.guide().notes)
+	assert(SaveValidation.normalize(stored).workshop_guide.notes==guide.guide().notes)
 	stored.workshop_guide.outage[0]="broken"
 	assert(not SaveValidation.check_state(stored))
 	game.running=true
@@ -121,7 +120,7 @@ func verify() -> void:
 		assert(dialogs.size()==1)
 		var export_path:=ProjectSettings.globalize_path("user://transfer-assessment-test.json")
 		dialogs[0].file_selected.emit(export_path)
-		var exported=Variants.normalize(JSON.parse_string(FileAccess.get_file_as_string(export_path)))
+		var exported=SaveValidation.normalize(JSON.parse_string(FileAccess.get_file_as_string(export_path)))
 		assert(exported.original_scores==[2,2,2,2] and exported.transfer_scores==[1,1,1,1])
 	print("PASS: guided workshop prediction, decision, outage and recovery pauses, save validation, debrief, replay and transfer.")
 	quit()
@@ -179,7 +178,7 @@ func verify_prediction_integrity(game) -> void:
 	assert(guide.guide().notes.prediction=="Recorded before a purchase.","already-open dialog cannot overwrite prediction after intervention")
 	dialog.canceled.emit()
 	await process_frame
-	var saved=Variants.normalize(JSON.parse_string(JSON.stringify(game.model.s)))
+	var saved=SaveValidation.normalize(JSON.parse_string(JSON.stringify(game.model.s)))
 	assert(SaveValidation.check_state(saved))
 	assert(not GuideState.prediction_matches_opening(saved,game.opening_shift),"saved operating change keeps the prediction closed")
 	var malformed: Dictionary=saved.duplicate(true)

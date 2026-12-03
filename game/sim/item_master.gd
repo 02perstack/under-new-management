@@ -1,4 +1,5 @@
 extends RefCounted
+const Units=preload("res://game/sim/units.gd")
 ## Item master (HF-01, HF-07, MF-009). An item has revisions; each revision states its unit, lot
 ## policy, expected yield, net dimensions and mass, the geometry after the operations that change it,
 ## its bill of materials (issued by operation, with approved substitutes) and the route it follows.
@@ -15,9 +16,6 @@ const MAX_STAGES=8
 const MAX_CM=5000
 const MAX_KG=100000
 
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or (value is float and is_finite(value) and value==floorf(value))) and value>=low and value<=high
-
 static func valid_id(value) -> bool:
 	return value is String and not value.strip_edges().is_empty() and value.length()<=40 and value==value.strip_edges()
 
@@ -26,7 +24,7 @@ static func valid_name(value) -> bool:
 
 ## Three whole centimetre lengths, each 1–5,000.
 static func valid_dims(value) -> bool:
-	return value is Array and value.size()==3 and value.all(func(v): return whole(v,1,MAX_CM))
+	return value is Array and value.size()==3 and value.all(func(v): return Units.whole(v,1,MAX_CM))
 
 ## Defaults for fields added after an item record was first written (migration, ACC-136).
 static func normalize_revision(record: Dictionary) -> Dictionary:
@@ -47,12 +45,12 @@ static func normalize_item(item: Dictionary) -> Dictionary:
 static func revision_issue(item: Dictionary, record) -> String:
 	if not record is Dictionary: return "Each revision must be an object."
 	var label: String="%s revision %s" % [item.get("id","?"),str(record.get("revision","?"))]
-	if not whole(record.get("revision"),1,100000): return "Revision numbers must be whole numbers from 1."
+	if not Units.whole(record.get("revision"),1,100000): return "Revision numbers must be whole numbers from 1."
 	if record.get("unit") not in UNITS: return "%s needs a unit (%s)." % [label,", ".join(UNITS)]
 	if record.get("lot_policy") not in LOT_POLICIES: return "%s needs a lot policy (%s)." % [label,", ".join(LOT_POLICIES)]
-	if not whole(record.get("yield_percent"),1,100): return "%s expected yield must be 1–100%%." % label
+	if not Units.whole(record.get("yield_percent"),1,100): return "%s expected yield must be 1–100%%." % label
 	if not valid_dims(record.get("dims_cm")): return "%s needs net dimensions [length, width, height] in cm (1–5,000)." % label
-	if not whole(record.get("mass_kg"),1,MAX_KG): return "%s needs a net mass in kg (1–100,000)." % label
+	if not Units.whole(record.get("mass_kg"),1,MAX_KG): return "%s needs a net mass in kg (1–100,000)." % label
 	if record.unit!="ea" and record.lot_policy=="serial": return "%s: serial tracking needs a unit of ea." % label
 	var bom=record.get("bom")
 	if not bom is Array or bom.size()>MAX_BOM: return "%s bill of materials must list at most %d lines." % [label,MAX_BOM]
@@ -61,13 +59,13 @@ static func revision_issue(item: Dictionary, record) -> String:
 	if item.get("kind")!="manufactured":
 		if not bom.is_empty() or not route.is_empty(): return "%s is %s: it has no bill of materials or route." % [label,item.get("kind")]
 	for line in bom:
-		if not line is Dictionary or not valid_id(line.get("item")) or not whole(line.get("qty"),1,1000) or not line.get("issue_op","") is String:
+		if not line is Dictionary or not valid_id(line.get("item")) or not Units.whole(line.get("qty"),1,1000) or not line.get("issue_op","") is String:
 			return "%s bill lines need an item id, a quantity (1–1,000) and an optional issuing operation." % label
 		if line.item==item.get("id"): return "%s cannot consume itself." % label
 	var stages=record.get("stages")
 	if not stages is Array or stages.size()>MAX_STAGES: return "%s may record geometry after at most %d operations." % [label,MAX_STAGES]
 	for stage in stages:
-		if not stage is Dictionary or not valid_id(stage.get("after_op")) or not valid_dims(stage.get("dims_cm")) or not whole(stage.get("mass_kg"),1,MAX_KG):
+		if not stage is Dictionary or not valid_id(stage.get("after_op")) or not valid_dims(stage.get("dims_cm")) or not Units.whole(stage.get("mass_kg"),1,MAX_KG):
 			return "%s stage geometry needs after_op, dims_cm and mass_kg." % label
 	var substitutes=record.get("substitutes")
 	if not substitutes is Dictionary: return "%s substitutes must map an item id to approved alternates." % label
@@ -82,7 +80,7 @@ static func revision_issue(item: Dictionary, record) -> String:
 ## HF-07 packed load: container inner/outer dimensions, tare and the gross packed mass.
 static func packaging_issue(value) -> String:
 	if not value is Dictionary or not valid_name(value.get("container")) or not valid_dims(value.get("inner_cm")) or not valid_dims(value.get("outer_cm")) \
-		or not whole(value.get("tare_kg"),0,MAX_KG) or not whole(value.get("gross_kg"),1,MAX_KG):
+		or not Units.whole(value.get("tare_kg"),0,MAX_KG) or not Units.whole(value.get("gross_kg"),1,MAX_KG):
 		return "packaging needs container, inner_cm, outer_cm, tare_kg and gross_kg."
 	for axis in 3:
 		if value.inner_cm[axis]>value.outer_cm[axis]: return "packaging inner dimensions must fit inside the outer dimensions."
@@ -99,7 +97,7 @@ static func item_issue(item) -> String:
 		if not issue.is_empty(): return issue
 		if seen.has(int(record.revision)): return "%s revision %d is listed twice." % [item.id,int(record.revision)]
 		seen[int(record.revision)]=true
-	if not whole(item.get("default_revision"),1,100000) or not seen.has(int(item.default_revision)): return "%s default revision must be one of its revisions." % item.id
+	if not Units.whole(item.get("default_revision"),1,100000) or not seen.has(int(item.default_revision)): return "%s default revision must be one of its revisions." % item.id
 	return ""
 
 ## Empty when every item is valid and every bill line, substitute and route refers to a known record.

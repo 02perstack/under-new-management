@@ -47,7 +47,7 @@ def render(perf, sizes=()):
     if 'frame8_us' in perf:
         lines.append(stat_row('8 ticks = one frame at 60x', perf['frame8_us']))
     draw = perf.get('draw', {})
-    for key, label in (('default_zoom', 'Floor draw frame, default zoom'), ('max_zoom', 'Floor draw frame, max zoom'), ('idle_frame', 'Idle frame (no redraw)')):
+    for key, label in (('default_zoom', 'Floor draw, default zoom'), ('max_zoom', 'Floor draw, max zoom')):
         if key in draw:
             lines.append(stat_row(label, draw[key]))
     if 'save_us' in perf:

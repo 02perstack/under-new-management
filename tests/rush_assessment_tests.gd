@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 
 const Compare=preload("res://game/ui/ghost_plan_compare.gd")
-const GhostVariants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -37,7 +37,7 @@ func run() -> void:
 		await process_frame
 		dialog(comparison,"Adopt factory plan").confirmed.emit()
 		await process_frame
-		assert(GhostVariants.normalize(game.opening_shift.duplicate(true))==GhostVariants.normalize(opening.duplicate(true)))
+		assert(SaveValidation.normalize(game.opening_shift.duplicate(true))==SaveValidation.normalize(opening.duplicate(true)))
 		assert(game.model.s.policy==["Due date","High value"][index] and game.ghost.s.policy=="Due date",game.status.text)
 		game.show_report()
 		assert(game.model.s.workshop_guide.notes.prediction==prediction,"adoption preserves the pre-intervention prediction")
@@ -135,5 +135,5 @@ func export_record(game, label: String, filename: String) -> Dictionary:
 	var path=ProjectSettings.globalize_path("user://"+filename)
 	dialogs[0].file_selected.emit(path)
 	await process_frame
-	return GhostVariants.normalize(JSON.parse_string(FileAccess.get_file_as_string(path)))
+	return SaveValidation.normalize(JSON.parse_string(FileAccess.get_file_as_string(path)))
 

@@ -2,6 +2,7 @@ extends RefCounted
 
 const PATH="res://Training/reference-catalogue.json"
 const Scenario=preload("res://game/sim/scenario_io.gd")
+const Units=preload("res://game/sim/units.gd")
 
 static func load_reference() -> Dictionary:
 	return decode(FileAccess.get_file_as_string(PATH))
@@ -14,7 +15,7 @@ static func decode(source: String) -> Dictionary:
 	for item in data.items:
 		if not item is Dictionary or not Scenario.valid_name(item.get("id")) or items_by_id.has(item.id) or not Scenario.valid_name(item.get("name")):
 			return {"error":"Catalogue item IDs and names must be nonempty and IDs must be unique."}
-		if not Scenario.bounded(item.get("material"),0,2) or not Scenario.Model.Parts.valid_size(item):
+		if not Units.whole(item.get("material"),0,2) or not Scenario.Model.Parts.valid_size(item):
 			return {"error":"Catalogue item %s has invalid material, mass or dimensions." % item.id}
 		items_by_id[item.id]=item
 	var ids: Dictionary={}

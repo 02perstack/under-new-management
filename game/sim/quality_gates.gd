@@ -14,6 +14,7 @@ extends RefCounted
 const Receipt=preload("res://game/sim/receiving.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="quality_gates"
 const MAX_GATES=6
 const MAX_GAUGES=6
@@ -23,9 +24,6 @@ const CALIBRATION_COST=80
 const DISPOSITIONS=["rework","scrap","use_as_is"]
 const SCOPES=["order","lots"]
 const INSPECTION=2
-
-static func whole(value, low: int, high: int) -> bool:
-	return Receipt.whole(value,low,high)
 
 static func configure(model, spec) -> String:
 	if not spec is Dictionary: return "Quality gates need gates and gauges."
@@ -37,15 +35,15 @@ static func configure(model, spec) -> String:
 	var names: Array=[]
 	for gauge_row in gauges:
 		if not gauge_row is Dictionary or not Safety.note_ok(gauge_row.get("name")) or gauge_row.name.length()>40 or gauge_row.name in names: return "Each gauge needs a distinct name."
-		if not whole(gauge_row.get("interval"),1,100000) or not whole(gauge_row.get("calibrated_at",0),0,int(model.s.minute)): return "Each gauge needs a calibration interval in minutes."
+		if not Units.whole(gauge_row.get("interval"),1,100000) or not Units.whole(gauge_row.get("calibrated_at",0),0,int(model.s.minute)): return "Each gauge needs a calibration interval in minutes."
 		names.append(gauge_row.name)
 		book.gauges.append({"name":gauge_row.name.strip_edges(),"interval":int(gauge_row.interval),"calibrated_at":int(gauge_row.get("calibrated_at",0))})
 	var ids: Array=[]
 	for gate_row in gates:
 		if not gate_row is Dictionary or not Safety.note_ok(gate_row.get("id")) or gate_row.id.length()>12 or gate_row.id in ids: return "Each gate needs a short distinct id."
 		if not Safety.note_ok(gate_row.get("name")) or gate_row.name.length()>60: return "Each gate needs a name."
-		if not whole(gate_row.get("stage"),1,model.TYPES.size()-1): return "A gate sits before a stage from 1 to %d." % (model.TYPES.size()-1)
-		if not whole(gate_row.get("every"),1,50) or gate_row.get("gauge") not in names: return "Each gate samples every 1 to 50 orders with a named gauge."
+		if not Units.whole(gate_row.get("stage"),1,model.TYPES.size()-1): return "A gate sits before a stage from 1 to %d." % (model.TYPES.size()-1)
+		if not Units.whole(gate_row.get("every"),1,50) or gate_row.get("gauge") not in names: return "Each gate samples every 1 to 50 orders with a named gauge."
 		ids.append(gate_row.id)
 		book.gates.append({"id":gate_row.id,"name":gate_row.name.strip_edges(),"stage":int(gate_row.stage),"every":int(gate_row.every),"gauge":gate_row.gauge})
 		book.counts[gate_row.id]=0
@@ -295,12 +293,12 @@ static func valid_state(state: Dictionary) -> bool:
 	var book=state.get(KEY,null)
 	for job in state.jobs:
 		if job.has("gate_due") and (book==null or not job.gate_due is String or not book.gates.any(func(entry): return entry.id==job.gate_due)): return false
-		if job.has("ncr") and (book==null or not whole(job.ncr,1,100000) or not job.has("gate_due")): return false
+		if job.has("ncr") and (book==null or not Units.whole(job.ncr,1,100000) or not job.has("gate_due")): return false
 	if book==null: return true
 	if not book is Dictionary or book.size()!=7: return false
 	for key in ["gates","gauges","tests","ncrs"]:
 		if not book.get(key) is Array: return false
-	if not book.get("counts") is Dictionary or not whole(book.get("next_test"),1,1000000) or not whole(book.get("next_ncr"),1,100000): return false
+	if not book.get("counts") is Dictionary or not Units.whole(book.get("next_test"),1,1000000) or not Units.whole(book.get("next_ncr"),1,100000): return false
 	if book.gates.is_empty() or book.gates.size()>MAX_GATES or book.gauges.is_empty() or book.gauges.size()>MAX_GAUGES: return false
 	if book.tests.size()>MAX_TESTS or book.ncrs.size()>MAX_NCRS: return false
 	var minute: int=int(state.minute)
@@ -308,59 +306,59 @@ static func valid_state(state: Dictionary) -> bool:
 	var gauges: Array=[]
 	for entry in book.gauges:
 		if not entry is Dictionary or entry.size()!=3 or not Safety.note_ok(entry.get("name")) or entry.name in gauges: return false
-		if not whole(entry.get("interval"),1,100000) or not whole(entry.get("calibrated_at"),0,minute): return false
+		if not Units.whole(entry.get("interval"),1,100000) or not Units.whole(entry.get("calibrated_at"),0,minute): return false
 		gauges.append(entry.name)
 	var gates: Array=[]
 	for entry in book.gates:
 		if not entry is Dictionary or entry.size()!=5 or not Safety.note_ok(entry.get("id")) or entry.id in gates or not Safety.note_ok(entry.get("name")): return false
-		if not whole(entry.get("stage"),1,7) or not whole(entry.get("every"),1,50) or entry.get("gauge") not in gauges: return false
-		if not whole(book.counts.get(entry.id),0,2147483647): return false
+		if not Units.whole(entry.get("stage"),1,7) or not Units.whole(entry.get("every"),1,50) or entry.get("gauge") not in gauges: return false
+		if not Units.whole(book.counts.get(entry.id),0,2147483647): return false
 		gates.append(entry.id)
 	if book.counts.size()!=gates.size(): return false
 	var tests: Dictionary={}
 	for test in book.tests:
-		if not test is Dictionary or test.size()!=8 or not whole(test.get("id"),1,int(book.next_test)-1) or tests.has(test.id): return false
-		if not whole(test.get("order"),0,state.jobs.size()-1) or test.get("gate") not in gates or test.get("gauge") not in gauges: return false
-		if not whole(test.get("minute"),0,minute) or not whole(test.get("by"),0,workers-1) or not test.get("passed") is bool or not Safety.note_ok(test.get("evidence")): return false
+		if not test is Dictionary or test.size()!=8 or not Units.whole(test.get("id"),1,int(book.next_test)-1) or tests.has(test.id): return false
+		if not Units.whole(test.get("order"),0,state.jobs.size()-1) or test.get("gate") not in gates or test.get("gauge") not in gauges: return false
+		if not Units.whole(test.get("minute"),0,minute) or not Units.whole(test.get("by"),0,workers-1) or not test.get("passed") is bool or not Safety.note_ok(test.get("evidence")): return false
 		tests[test.id]=test
 	var ids: Dictionary={}
 	for ncr in book.ncrs:
-		if not ncr is Dictionary or not whole(ncr.get("id"),1,int(book.next_ncr)-1) or ids.has(ncr.id): return false
+		if not ncr is Dictionary or not Units.whole(ncr.get("id"),1,int(book.next_ncr)-1) or ids.has(ncr.id): return false
 		ids[ncr.id]=true
-		if not whole(ncr.get("test"),1,int(book.next_test)-1) or not whole(ncr.get("order"),0,state.jobs.size()-1) or ncr.get("gate") not in gates: return false
-		if not whole(ncr.get("opened"),0,minute) or not whole(ncr.get("stock_units"),0,2147483647): return false
+		if not Units.whole(ncr.get("test"),1,int(book.next_test)-1) or not Units.whole(ncr.get("order"),0,state.jobs.size()-1) or ncr.get("gate") not in gates: return false
+		if not Units.whole(ncr.get("opened"),0,minute) or not Units.whole(ncr.get("stock_units"),0,2147483647): return false
 		var lots=ncr.get("lots")
 		var orders=ncr.get("orders")
 		var lot_count: int=state.get("supply",{}).get("lots",[]).size()
-		if not lots is Array or lots.is_empty() or lots.size()>64 or not lots.all(func(lot): return whole(lot,0,lot_count-1)): return false
-		if not orders is Array or orders.is_empty() or orders.size()>64 or not orders.all(func(order): return whole(order,0,state.jobs.size()-1)) or int(ncr.order) not in orders: return false
+		if not lots is Array or lots.is_empty() or lots.size()>64 or not lots.all(func(lot): return Units.whole(lot,0,lot_count-1)): return false
+		if not orders is Array or orders.is_empty() or orders.size()>64 or not orders.all(func(order): return Units.whole(order,0,state.jobs.size()-1)) or int(ncr.order) not in orders: return false
 		if ncr.has("containment"):
 			var c=ncr.containment
-			if not c is Dictionary or c.size()!=4 or c.get("scope") not in SCOPES or not whole(c.get("by"),0,workers-1) or not whole(c.get("minute"),int(ncr.opened),minute): return false
+			if not c is Dictionary or c.size()!=4 or c.get("scope") not in SCOPES or not Units.whole(c.get("by"),0,workers-1) or not Units.whole(c.get("minute"),int(ncr.opened),minute): return false
 			if not c.get("held") is Array or not c.held.all(func(lot): return lot in lots): return false
 		var dispositions=ncr.get("dispositions")
 		if not dispositions is Array or dispositions.size()>orders.size() or (not dispositions.is_empty() and not ncr.has("containment")): return false
 		var disposed: Array=[]
 		for entry in dispositions:
-			if not entry is Dictionary or entry.size()!=8 or entry.get("kind") not in DISPOSITIONS or not whole(entry.get("order"),0,state.jobs.size()-1): return false
-			if int(entry.order) not in orders or int(entry.order) in disposed or not whole(entry.get("by"),0,workers-1) or not whole(entry.get("minute"),0,minute): return false
-			if not whole(entry.get("cost"),0,10000000) or not whole(entry.get("capacity_minutes"),0,100000) or not Safety.note_ok(entry.get("note")) or not entry.get("allocations") is Array: return false
+			if not entry is Dictionary or entry.size()!=8 or entry.get("kind") not in DISPOSITIONS or not Units.whole(entry.get("order"),0,state.jobs.size()-1): return false
+			if int(entry.order) not in orders or int(entry.order) in disposed or not Units.whole(entry.get("by"),0,workers-1) or not Units.whole(entry.get("minute"),0,minute): return false
+			if not Units.whole(entry.get("cost"),0,10000000) or not Units.whole(entry.get("capacity_minutes"),0,100000) or not Safety.note_ok(entry.get("note")) or not entry.get("allocations") is Array: return false
 			disposed.append(int(entry.order))
 		for pair in [["correction","containment"],["prevention","correction"],["verification","prevention"],["released","correction"]]:
 			if ncr.has(pair[0]) and not ncr.has(pair[1]): return false
 		var size: int=9+int(ncr.has("containment"))+int(ncr.has("correction"))+int(ncr.has("prevention"))+int(ncr.has("verification"))+int(ncr.has("released"))
 		if ncr.size()!=size: return false
-		if ncr.has("correction") and (not ncr.correction is Dictionary or ncr.correction.size()!=2 or not Safety.note_ok(ncr.correction.get("text")) or not whole(ncr.correction.get("minute"),0,minute)): return false
+		if ncr.has("correction") and (not ncr.correction is Dictionary or ncr.correction.size()!=2 or not Safety.note_ok(ncr.correction.get("text")) or not Units.whole(ncr.correction.get("minute"),0,minute)): return false
 		if ncr.has("prevention"):
 			var p=ncr.prevention
-			if not p is Dictionary or p.size()!=3 or not Safety.note_ok(p.get("text")) or not whole(p.get("minute"),0,minute) or not whole(p.get("review_from"),int(p.minute)+1,2147483647): return false
+			if not p is Dictionary or p.size()!=3 or not Safety.note_ok(p.get("text")) or not Units.whole(p.get("minute"),0,minute) or not Units.whole(p.get("review_from"),int(p.minute)+1,2147483647): return false
 		if ncr.has("verification"):
 			var v=ncr.verification
-			if not v is Dictionary or v.size()!=5 or not whole(v.get("by"),0,workers-1) or not whole(v.get("minute"),int(ncr.prevention.review_from),minute): return false
-			if not whole(v.get("tests"),1,MAX_TESTS) or not whole(v.get("failures"),0,int(v.tests)) or v.get("held")!=(int(v.failures)==0): return false
+			if not v is Dictionary or v.size()!=5 or not Units.whole(v.get("by"),0,workers-1) or not Units.whole(v.get("minute"),int(ncr.prevention.review_from),minute): return false
+			if not Units.whole(v.get("tests"),1,MAX_TESTS) or not Units.whole(v.get("failures"),0,int(v.tests)) or v.get("held")!=(int(v.failures)==0): return false
 		if ncr.has("released"):
 			var r=ncr.released
-			if not r is Dictionary or r.size()!=3 or not whole(r.get("by"),0,workers-1) or not whole(r.get("minute"),0,minute) or not r.get("lots") is Array: return false
+			if not r is Dictionary or r.size()!=3 or not Units.whole(r.get("by"),0,workers-1) or not Units.whole(r.get("minute"),0,minute) or not r.get("lots") is Array: return false
 	for job in state.jobs:
 		if job.has("ncr") and not ids.has(job.ncr): return false
 	return true

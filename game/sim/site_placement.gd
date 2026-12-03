@@ -35,6 +35,7 @@ const Structure=preload("res://game/sim/planner_structure.gd")
 const Cranes=preload("res://game/sim/crane_zones.gd")
 const L=preload("res://game/ui/localization.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
+const Units=preload("res://game/sim/units.gd")
 
 const SECTIONS=["storage","handling","packing","rooms","site"]
 const EFFECTS=["none","rack","staging","packing","carrier","unit","crane","dock","leveller","room","wall","walkway","lane"]
@@ -940,9 +941,6 @@ static func storage_slots(state: Dictionary) -> int:
 
 # ------------------------------------------------------------------ save validation (new fields only)
 
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and is_finite(float(value)) and float(value)==floor(float(value)) and value>=low and value<=high
-
 static func valid(state) -> bool:
 	if not state is Dictionary: return false
 	if state.has("site_base"):
@@ -952,27 +950,27 @@ static func valid(state) -> bool:
 			if key not in ["shipping","marks"] or not base[key] is Dictionary: return false
 		if base.has("shipping"):
 			var ship: Dictionary=base.shipping
-			if not state.get("shipping") is Dictionary or not whole(ship.get("staging_slots"),1,64) or not whole(ship.get("carrier_slots"),1,64) or not ship.get("stations") is Array: return false
+			if not state.get("shipping") is Dictionary or not Units.whole(ship.get("staging_slots"),1,64) or not Units.whole(ship.get("carrier_slots"),1,64) or not ship.get("stations") is Array: return false
 		if base.has("marks"):
 			if not state.get("fleet") is Dictionary: return false
 			for key in ["walkways","lanes","crossings"]:
 				if not base.marks.get(key) is Array: return false
 				for tile in base.marks[key]:
-					if not tile is Array or tile.size()!=2 or not whole(tile[0],0,MAX_SITE-1) or not whole(tile[1],0,MAX_SITE-1): return false
+					if not tile is Array or tile.size()!=2 or not Units.whole(tile[0],0,MAX_SITE-1) or not Units.whole(tile[1],0,MAX_SITE-1): return false
 	if not state.has("site_items"): return not state.has("site_item_next")
 	var list=state.site_items
-	if not list is Array or list.is_empty() or list.size()>MAX_ITEMS or not whole(state.get("site_item_next"),list.size(),2147483647): return false
+	if not list is Array or list.is_empty() or list.size()>MAX_ITEMS or not Units.whole(state.get("site_item_next"),list.size(),2147483647): return false
 	var uids: Dictionary={}
 	for item in list:
 		if not item is Dictionary or not item.get("id") is String or not placeable(item.id): return false
-		if not whole(item.get("uid"),0,int(state.site_item_next)-1) or uids.has(int(item.uid)): return false
+		if not Units.whole(item.get("uid"),0,int(state.site_item_next)-1) or uids.has(int(item.uid)): return false
 		uids[int(item.uid)]=true
 		if item.get("section")!=row(item.id).section or item.get("effect") not in EFFECTS: return false
 		var cell=item.get("cell"); var size=item.get("size")
-		if not cell is Array or cell.size()!=2 or not whole(cell[0],0,MAX_SITE-1) or not whole(cell[1],0,MAX_SITE-1): return false
-		if not size is Array or size.size()!=2 or not whole(size[0],1,MAX_AREA) or not whole(size[1],1,MAX_AREA): return false
+		if not cell is Array or cell.size()!=2 or not Units.whole(cell[0],0,MAX_SITE-1) or not Units.whole(cell[1],0,MAX_SITE-1): return false
+		if not size is Array or size.size()!=2 or not Units.whole(size[0],1,MAX_AREA) or not Units.whole(size[1],1,MAX_AREA): return false
 		if int(cell[0])+int(size[0])>MAX_SITE or int(cell[1])+int(size[1])>MAX_SITE: return false
-		if not whole(item.get("rotation"),0,3) or not whole(item.get("cost"),1,10000000): return false
+		if not Units.whole(item.get("rotation"),0,3) or not Units.whole(item.get("cost"),1,10000000): return false
 		if item.has("link") and (not item.link is String or item.link.length()>60): return false
 		if not linked(state,item): return false
 	return true

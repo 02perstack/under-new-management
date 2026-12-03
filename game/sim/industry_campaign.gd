@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Receipt=preload("res://game/sim/receiving.gd")
+const Units=preload("res://game/sim/units.gd")
 const STAGES=[
 	{"file":"packaging-changeover","name":"Market Quay · Food Packaging","on_time":2,"commitment":"Protect at least two customer promises through a scheduled line clearance."},
 	{"file":"plastics-tooling","name":"Industrial Row · Plastics Moulding","on_time":3,"commitment":"Deliver every customer order on time by managing press tooling and fit."},
@@ -73,7 +74,7 @@ static func append_report(game,lines: Array[String]) -> void:
 static func valid(state: Dictionary) -> bool:
 	if not state.has("industry_circuit"): return true
 	var context=state.industry_circuit
-	if not context is Dictionary or not Receipt.whole(context.get("stage"),0,STAGES.size()-1) or not Receipt.whole(context.get("opening_cash"),0,1000000):
+	if not context is Dictionary or not Units.whole(context.get("stage"),0,STAGES.size()-1) or not Units.whole(context.get("opening_cash"),0,1000000):
 		return false
 	if not context.get("history") is Array or context.history.size()!=context.stage: return false
 	var workplace=state.get("workplace")
@@ -81,8 +82,8 @@ static func valid(state: Dictionary) -> bool:
 	if workplace.name!=str(STAGES[int(context.stage)].name).get_slice(" · ",1): return false
 	for index in context.history.size():
 		var record=context.history[index]
-		if not record is Dictionary or record.get("stage")!=index or not Receipt.whole(record.get("cash"),0,1000000):
+		if not record is Dictionary or record.get("stage")!=index or not Units.whole(record.get("cash"),0,1000000):
 			return false
-		if not Receipt.whole(record.get("on_time"),STAGES[index].on_time,3) or not Receipt.whole(record.get("paid"),3,3): return false
+		if not Units.whole(record.get("on_time"),STAGES[index].on_time,3) or not Units.whole(record.get("paid"),3,3): return false
 	var expected: int=8500 if context.history.is_empty() else int(context.history.back().cash)
 	return context.opening_cash==expected and state.finance.get("opening_cash")==expected

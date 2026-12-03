@@ -12,6 +12,7 @@ const Equipment=preload("res://game/sim/equipment_profiles.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
+const Units=preload("res://game/sim/units.gd")
 const LICENCES=["forklift","crane"]
 const DRIVEN_KINDS=["cart","vehicle"]
 const HAND_CART="h00"
@@ -114,9 +115,6 @@ static func operator_holds(model, worker: Dictionary) -> bool:
 
 # --- Configuration -------------------------------------------------------------------------------
 
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and value>=low and value<=high and floor(value)==value
-
 static func number(value, low: float, high: float) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value>=low and value<=high
 
@@ -124,7 +122,7 @@ static func label(value, limit: int=40) -> bool:
 	return value is String and not value.strip_edges().is_empty() and value.length()<=limit and not "\n" in value and not "\r" in value
 
 static func point(value, size: int) -> bool:
-	return value is Array and value.size()==2 and whole(value[0],0,size-1) and whole(value[1],0,size-1)
+	return value is Array and value.size()==2 and Units.whole(value[0],0,size-1) and Units.whole(value[1],0,size-1)
 
 static func open_tile(model, cell: Vector2i) -> bool:
 	return model.floor_has(cell) and not model.blocked(cell)
@@ -182,8 +180,8 @@ static func configure(model, spec) -> String:
 		fleet.rack_heights_m.append(float(height))
 	for truck in trucks:
 		if not truck is Dictionary or truck.get("direction") not in ["in","out"]: return "Trucks need an in or out direction."
-		if not whole(truck.get("arrival"),model.s.minute+1,2147483647): return "Truck arrivals must be after minute %d." % model.s.minute
-		if not whole(truck.get("pallet_width_cm",0),0,MAX_CM) or not whole(truck.get("pallets"),1,MAX_PALLETS) or not whole(truck.get("pallet_kg"),1,MAX_KG) or not whole(truck.get("pallet_cm",PALLET_CM),1,MAX_CM):
+		if not Units.whole(truck.get("arrival"),model.s.minute+1,2147483647): return "Truck arrivals must be after minute %d." % model.s.minute
+		if not Units.whole(truck.get("pallet_width_cm",0),0,MAX_CM) or not Units.whole(truck.get("pallets"),1,MAX_PALLETS) or not Units.whole(truck.get("pallet_kg"),1,MAX_KG) or not Units.whole(truck.get("pallet_cm",PALLET_CM),1,MAX_CM):
 			return "Trucks carry 1 to %d pallets with a weight and length." % MAX_PALLETS
 		if not fleet.docks.any(func(dock): return dock.direction in [truck.direction,"both"]): return "No %sbound dock door for this truck." % truck.direction
 		var reasons: Array=fleet.units.map(func(unit): return suitability(row(unit.type),int(truck.pallet_kg),int(truck.get("pallet_cm",PALLET_CM)),0.0))
@@ -204,8 +202,8 @@ static func request_move(model, from: Dictionary, to: Dictionary, kg: int, cm: i
 	var fleet: Dictionary=model.s.fleet
 	if not valid_endpoint(model.s,from) or not valid_endpoint(model.s,to): return "Choose receiving, dispatch, a rack, a machine or a dock door."
 	if endpoint_cell(model,from)==endpoint_cell(model,to): return "Pickup and drop-off are the same tile."
-	if not whole(kg,1,MAX_KG) or not whole(cm,1,MAX_CM): return "Loads need 1 to %d kg and 1 to %d cm." % [MAX_KG,MAX_CM]
-	if not whole(width_cm,0,MAX_CM): return "Invalid pallet width."
+	if not Units.whole(kg,1,MAX_KG) or not Units.whole(cm,1,MAX_CM): return "Loads need 1 to %d kg and 1 to %d cm." % [MAX_KG,MAX_CM]
+	if not Units.whole(width_cm,0,MAX_CM): return "Invalid pallet width."
 	if fleet.moves.size()>=MAX_MOVES: return "The move queue is full."
 	var lift: float=maxf(endpoint_lift(fleet,from),endpoint_lift(fleet,to))
 	var reasons: Array=fleet.units.map(func(unit): return suitability(row(unit.type),kg,cm,lift))
@@ -221,10 +219,10 @@ static func valid_endpoint(state: Dictionary, endpoint) -> bool:
 	if not endpoint is Dictionary or endpoint.get("kind") not in ENDPOINTS: return false
 	var index=endpoint.get("index",-1)
 	match endpoint.kind:
-		"receiving","dispatch": return whole(index,-1,-1)
-		"rack": return whole(index,0,state.get("supply",{}).get("warehouse",{}).get("locations",[]).size()-1)
-		"station": return whole(index,0,state.get("stations",[]).size()-1)
-		"door": return whole(index,0,state.get("fleet",{}).get("docks",[]).size()-1)
+		"receiving","dispatch": return Units.whole(index,-1,-1)
+		"rack": return Units.whole(index,0,state.get("supply",{}).get("warehouse",{}).get("locations",[]).size()-1)
+		"station": return Units.whole(index,0,state.get("stations",[]).size()-1)
+		"door": return Units.whole(index,0,state.get("fleet",{}).get("docks",[]).size()-1)
 	return false
 
 static func endpoint_cell(model, endpoint: Dictionary) -> Vector2i:
@@ -261,14 +259,13 @@ static func tile_cm(model) -> int:
 	return int(site.get("tile_cm",roundi(float(Catalogue.data().get("tile_m",2.0))*100.0)))
 
 ## Clear aisle width per marked aisle tile: lanes from the aisle rule multiplied by the tile pitch.
+## Reads the site as stored, like Zones.direction_map: zones are validated on load and on every edit.
 static func aisle_widths(model) -> Dictionary:
 	var site: Dictionary=model.s.get("site",{})
-	var parsed: Dictionary=Zones.parse(site)
 	var widths: Dictionary={}
-	if parsed.has("error"): return widths
 	var pitch: int=tile_cm(model)
-	for tile in parsed.zones.get("aisle",[]): widths[Vector2i(int(tile[0]),int(tile[1]))]=pitch
-	for rule in parsed.aisle_rules: widths[Vector2i(int(rule.tile[0]),int(rule.tile[1]))]=pitch*int(rule.width)
+	for tile in site.get("zones",{}).get("aisle",[]): widths[Vector2i(int(tile[0]),int(tile[1]))]=pitch
+	for rule in site.get("aisle_rules",[]): widths[Vector2i(int(rule.tile[0]),int(rule.tile[1]))]=pitch*int(rule.width)
 	return widths
 
 static func tile_set(points: Array) -> Dictionary:
@@ -744,7 +741,7 @@ static func valid_trail(trail, created: int, minute: int) -> bool:
 	if not trail is Array or trail.size()>MAX_TRAIL: return false
 	var last: int=created
 	for entry in trail:
-		if not entry is Dictionary or not whole(entry.get("minute"),last,minute): return false
+		if not entry is Dictionary or not Units.whole(entry.get("minute"),last,minute): return false
 		if not label(entry.get("at"),80) or not label(entry.get("event"),80): return false
 		last=int(entry.minute)
 	return true
@@ -770,8 +767,8 @@ static func valid_state(state) -> bool:
 	# A fleet started from the Build screen (placed) may hold only doors or floor markings for a while.
 	if not units is Array or (units.is_empty() and not fleet.get("placed",false)) or units.size()>MAX_UNITS: return false
 	if not docks is Array or docks.size()>MAX_DOCKS or not trucks is Array or trucks.size()>MAX_TRUCKS: return false
-	if not moves is Array or moves.size()>MAX_MOVES or not whole(fleet.get("next_move"),0,2147483647): return false
-	if not whole(fleet.get("unit_kg"),1,2000): return false
+	if not moves is Array or moves.size()>MAX_MOVES or not Units.whole(fleet.get("next_move"),0,2147483647): return false
+	if not Units.whole(fleet.get("unit_kg"),1,2000): return false
 	var minute: int=int(state.get("minute",0))
 	for key in ["walkways","crossings","lanes"]:
 		var tiles=fleet.get(key)
@@ -787,16 +784,16 @@ static func valid_state(state) -> bool:
 	var by_id: Dictionary={}
 	var last_id: int=-1
 	for move in moves:
-		if not move is Dictionary or not whole(move.get("id"),last_id+1,int(fleet.next_move)-1): return false
+		if not move is Dictionary or not Units.whole(move.get("id"),last_id+1,int(fleet.next_move)-1): return false
 		last_id=int(move.id)
 		if not valid_endpoint(state,move.get("from")) or not valid_endpoint(state,move.get("to")): return false
-		if not whole(move.get("width_cm",0),0,MAX_CM) or not whole(move.get("kg"),1,MAX_KG) or not whole(move.get("cm"),1,MAX_CM) or not number(move.get("lift_m"),0.0,MAX_LIFT): return false
-		if move.get("status") not in MOVE_STATUS or not whole(move.get("created"),0,minute): return false
-		if not whole(move.get("truck"),-1,trucks.size()-1) or not whole(move.get("unit"),-1,units.size()-1): return false
+		if not Units.whole(move.get("width_cm",0),0,MAX_CM) or not Units.whole(move.get("kg"),1,MAX_KG) or not Units.whole(move.get("cm"),1,MAX_CM) or not number(move.get("lift_m"),0.0,MAX_LIFT): return false
+		if move.get("status") not in MOVE_STATUS or not Units.whole(move.get("created"),0,minute): return false
+		if not Units.whole(move.get("truck"),-1,trucks.size()-1) or not Units.whole(move.get("unit"),-1,units.size()-1): return false
 		if (move.status=="Queued")!=(int(move.unit)<0) and move.status!="Done": return false
-		if move.status=="Done" and not whole(move.get("finished"),int(move.created),minute): return false
+		if move.status=="Done" and not Units.whole(move.get("finished"),int(move.created),minute): return false
 		if move.status!="Done" and move.get("finished")!=-1: return false
-		if move.status=="Carrying" and not whole(move.get("picked"),int(move.created),minute): return false
+		if move.status=="Carrying" and not Units.whole(move.get("picked"),int(move.created),minute): return false
 		if move.has("note") and move.note not in ["unreachable","reserved"]: return false
 		if move.has("trail") and not valid_trail(move.trail,int(move.created),minute): return false
 		by_id[int(move.id)]=move
@@ -806,16 +803,16 @@ static func valid_state(state) -> bool:
 		var unit=units[index]
 		if not unit is Dictionary or not label(unit.get("name")) or not point(unit.get("cell"),size): return false
 		var entry: Dictionary=row(str(unit.get("type","")))
-		if entry.is_empty() or not whole(unit.get("progress"),0,int(entry.minutes_per_tile)-1): return false
-		if not whole(unit.get("worked"),0,2147483647) or not whole(unit.get("waits"),0,2147483647): return false
+		if entry.is_empty() or not Units.whole(unit.get("progress"),0,int(entry.minutes_per_tile)-1): return false
+		if not Units.whole(unit.get("worked"),0,2147483647) or not Units.whole(unit.get("waits"),0,2147483647): return false
 		var heading=unit.get("heading")
-		if not heading is Array or heading.size()!=2 or not whole(heading[0],-1,1) or not whole(heading[1],-1,1) or absi(int(heading[0]))+absi(int(heading[1]))!=1: return false
+		if not heading is Array or heading.size()!=2 or not Units.whole(heading[0],-1,1) or not Units.whole(heading[1],-1,1) or absi(int(heading[0]))+absi(int(heading[1]))!=1: return false
 		if unit.has("home") and not point(unit.home,size): return false
 		if unit.has("parking") and (unit.parking!=true or not unit.has("home") or int(unit.move)>=0): return false
 		var cell: Vector2i=Vector2i(int(unit.cell[0]),int(unit.cell[1]))
 		if cells.has(cell): return false
 		cells[cell]=true
-		if not whole(unit.get("operator"),-1,workers.size()-1) or not whole(unit.get("move"),-1,2147483647): return false
+		if not Units.whole(unit.get("operator"),-1,workers.size()-1) or not Units.whole(unit.get("move"),-1,2147483647): return false
 		if int(unit.operator)>=0:
 			if operators.has(int(unit.operator)) or not licensed(workers[int(unit.operator)],entry): return false
 			operators[int(unit.operator)]=true
@@ -825,7 +822,7 @@ static func valid_state(state) -> bool:
 			if not suitability(entry,int(move.kg),int(move.cm),float(move.lift_m)).is_empty(): return false
 		if unit.has("duty"):
 			var duty=unit.duty
-			if not duty is Dictionary or not whole(duty.get("door"),0,docks.size()-1) or not whole(duty.get("minute"),0,minute): return false
+			if not duty is Dictionary or not Units.whole(duty.get("door"),0,docks.size()-1) or not Units.whole(duty.get("minute"),0,minute): return false
 		if unit.has("note") and unit.note not in ["licence","route"]: return false
 	for move in moves:
 		if move.status in ["To pickup","Carrying"] and int(units[int(move.unit)].move)!=int(move.id): return false
@@ -836,30 +833,30 @@ static func valid_state(state) -> bool:
 		var dock=docks[index]
 		if not dock is Dictionary or not label(dock.get("name")) or not point(dock.get("cell"),size) or dock.get("direction") not in DIRECTIONS: return false
 		var occupant=dock.get("occupant")
-		if not occupant is String or not whole(dock.get("claimed"),-1,minute): return false
+		if not occupant is String or not Units.whole(dock.get("claimed"),-1,minute): return false
 		if occupant in CLAIMANTS:
 			if int(dock.claimed)<0: return false
 		elif occupant.begins_with("truck:"):
 			var id: String=occupant.trim_prefix("truck:")
-			if not id.is_valid_int() or not whole(int(id),0,trucks.size()-1) or int(dock.claimed)!=-1: return false
+			if not id.is_valid_int() or not Units.whole(int(id),0,trucks.size()-1) or int(dock.claimed)!=-1: return false
 			if occupants.has(int(id)): return false
 			occupants[int(id)]=index
 		elif occupant!="" or int(dock.claimed)!=-1: return false
 	for index in trucks.size():
 		var truck=trucks[index]
-		if not truck is Dictionary or not whole(truck.get("id"),index,index) or truck.get("direction") not in ["in","out"]: return false
-		if not whole(truck.get("arrival"),1,2147483647) or not whole(truck.get("pallets"),1,MAX_PALLETS) or not label(truck.get("carrier")): return false
-		if not whole(truck.get("pallet_width_cm",0),0,MAX_CM) or not whole(truck.get("pallet_kg"),1,MAX_KG) or not whole(truck.get("pallet_cm"),1,MAX_CM) or not whole(truck.get("handled"),0,int(truck.get("pallets",0))): return false
-		if truck.get("phase") not in TRUCK_PHASES or not whole(truck.get("door"),-1,docks.size()-1): return false
+		if not truck is Dictionary or not Units.whole(truck.get("id"),index,index) or truck.get("direction") not in ["in","out"]: return false
+		if not Units.whole(truck.get("arrival"),1,2147483647) or not Units.whole(truck.get("pallets"),1,MAX_PALLETS) or not label(truck.get("carrier")): return false
+		if not Units.whole(truck.get("pallet_width_cm",0),0,MAX_CM) or not Units.whole(truck.get("pallet_kg"),1,MAX_KG) or not Units.whole(truck.get("pallet_cm"),1,MAX_CM) or not Units.whole(truck.get("handled"),0,int(truck.get("pallets",0))): return false
+		if truck.get("phase") not in TRUCK_PHASES or not Units.whole(truck.get("door"),-1,docks.size()-1): return false
 		match truck.phase:
 			"Scheduled":
 				if int(truck.arrival)<=minute or int(truck.door)!=-1 or int(truck.handled)!=0: return false
 			"Yard":
 				if int(truck.arrival)>minute or int(truck.door)!=-1 or int(truck.handled)!=0: return false
 			"At door":
-				if occupants.get(index,-1)!=int(truck.door) or not whole(truck.get("docked"),int(truck.arrival),minute): return false
+				if occupants.get(index,-1)!=int(truck.door) or not Units.whole(truck.get("docked"),int(truck.arrival),minute): return false
 				if docks[int(truck.door)].direction not in [truck.direction,"both"]: return false
 			"Departed":
-				if int(truck.door)<0 or int(truck.handled)!=int(truck.pallets) or not whole(truck.get("departed"),int(truck.arrival),minute): return false
+				if int(truck.door)<0 or int(truck.handled)!=int(truck.pallets) or not Units.whole(truck.get("departed"),int(truck.arrival),minute): return false
 		if truck.phase!="At door" and occupants.has(index): return false
 	return true

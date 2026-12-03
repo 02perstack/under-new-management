@@ -1,5 +1,7 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
 
+const Units=preload("res://game/sim/units.gd")
+
 const ShippingEditor=preload("res://game/planner/scenario_shipping_editor.gd")
 const ReferenceCatalogue=preload("res://game/sim/reference_catalogue.gd")
 const MAX_ORDERS=64
@@ -302,10 +304,10 @@ func load_current() -> void:
 	var has_route: bool=existing is Array
 	custom_route.set_pressed_no_signal(has_route)
 	route=DEFAULT_ROUTE.duplicate()
-	if has_route and existing.size()>=1 and existing.size()<=MAX_ROUTE_STEPS and existing.back()==2 and existing.slice(0,-1).all(func(step): return Scenario.bounded(step,0,1)):
+	if has_route and existing.size()>=1 and existing.size()<=MAX_ROUTE_STEPS and existing.back()==2 and existing.slice(0,-1).all(func(step): return Units.whole(step,0,1)):
 		route=existing.map(func(step): return int(step))
 	var times=record.get("operation_minutes")
-	var valid_times: bool=times is Array and times.size()==route.size() and times.all(func(minutes): return Scenario.bounded(minutes,1,220))
+	var valid_times: bool=times is Array and times.size()==route.size() and times.all(func(minutes): return Units.whole(minutes,1,220))
 	operation_minutes=times.map(func(minutes): return int(minutes)) if valid_times else route.map(func(kind): return Scenario.Model.DURATIONS[kind])
 	timed_route.set_pressed_no_signal(valid_times)
 	refresh_size()
@@ -313,7 +315,7 @@ func load_current() -> void:
 
 func integer(record: Dictionary, key: String, low: int, high: int, fallback: int) -> int:
 	var value=record.get(key)
-	return int(value) if Scenario.bounded(value,low,high) else fallback
+	return int(value) if Units.whole(value,low,high) else fallback
 
 func write_current() -> void:
 	var record=current_record()

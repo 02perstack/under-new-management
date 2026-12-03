@@ -7,7 +7,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const People=preload("res://game/sim/people.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
-const Variants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const PlanCompare=preload("res://game/ui/ghost_plan_compare.gd")
 
 func business(rooms: Array=[]) -> Model:
@@ -324,5 +324,5 @@ func scripted_incident_and_ghost() -> void:
 	if not compared.has("error"):
 		for row in compared.plans: check(row.start_state.safety_incidents==start.s.safety_incidents,"%s starts from the same incident" % row.name)
 		check(not compared.plans[0].changes.any(func(line): return str(line).contains("Safety incidents")),"incident script is common, not a difference")
-		var replay=PlanCompare.replay(Variants.normalize(JSON.parse_string(JSON.stringify(compared))))
+		var replay=PlanCompare.replay(SaveValidation.normalize(JSON.parse_string(JSON.stringify(compared))))
 		check(not replay.has("error") and replay.plans[0].metrics==compared.plans[0].metrics,"replay from export reproduces the incident run")

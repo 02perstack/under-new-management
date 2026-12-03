@@ -2,6 +2,7 @@ extends SceneTree
 
 const Model=preload("res://game/sim/simulation.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const PlanCompare=preload("res://game/ui/ghost_plan_compare.gd")
 
@@ -14,8 +15,8 @@ func _initialize() -> void:
 	assert(Variants.save_variant(name,plan,baseline).is_empty())
 	assert(name in Variants.list_variants())
 	var restored=Variants.load_variant(name)
-	assert(restored.plan.s==Variants.normalize(JSON.parse_string(JSON.stringify(plan.s))))
-	assert(restored.baseline.s==Variants.normalize(JSON.parse_string(JSON.stringify(baseline.s))))
+	assert(restored.plan.s==SaveValidation.normalize(JSON.parse_string(JSON.stringify(plan.s))))
+	assert(restored.baseline.s==SaveValidation.normalize(JSON.parse_string(JSON.stringify(baseline.s))))
 	restored.plan.s.cap=3
 	assert(Variants.load_variant(name).plan.s.cap==2)
 	assert(Variants.save_variant(name,restored.plan,restored.baseline).is_empty(),"Overwrite preserves backup")
@@ -38,7 +39,7 @@ func _initialize() -> void:
 	two.s.cap=6
 	var compared=PlanCompare.compare(reference,[{"name":"Release 3","model":one},{"name":"Release 6","model":two}],36)
 	assert(compared.plans.size()==2 and reference.s.minute==0 and one.s.minute==0 and two.s.minute==0)
-	var comparison_file=Variants.normalize(JSON.parse_string(JSON.stringify(compared)))
+	var comparison_file=SaveValidation.normalize(JSON.parse_string(JSON.stringify(compared)))
 	var replayed=PlanCompare.replay(comparison_file)
 	assert(replayed.plans[0].metrics==compared.plans[0].metrics and replayed.plans[1].orders==compared.plans[1].orders)
 	var adopted=PlanCompare.apply_adoption(reference,compared.plans[0],compared.baseline_state)

@@ -102,6 +102,7 @@ const DevelopmentChoice=preload("res://game/sim/development_choice.gd")
 const PlanAdoption=preload("res://game/sim/plan_adoption.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
+const Units=preload("res://game/sim/units.gd")
 const CHANGEOVER_TIME=3
 
 func _init() -> void:
@@ -1153,7 +1154,7 @@ func account_material_allocations(job: Dictionary, allocations, lots: Array, ass
 	for allocation in allocations:
 		if not allocation is Dictionary or not allocation.get("id") is int or allocation.id<0 or allocation.id>=lots.size(): return false
 		if not allocation.get("units") is int or allocation.units<=0: return false
-		if s.supply.has("warehouse") and not Receiving.whole(allocation.get("source_location"),0,s.supply.warehouse.locations.size()-1): return false
+		if s.supply.has("warehouse") and not Units.whole(allocation.get("source_location"),0,s.supply.warehouse.locations.size()-1): return false
 		assigned[allocation.id]+=allocation.units
 		by_material[lots[allocation.id].kind]+=allocation.units
 	return allocations.is_empty() or by_material==order_bill(job)
@@ -1176,22 +1177,22 @@ func valid_material_lots() -> bool:
 		var scrap=lot.get("scrapped",0)
 		if not scrap is int or scrap<0 or scrap>lot.received-lot.remaining: return false
 		var returned=lot.get("returned",0)
-		if not Receiving.whole(returned,0,lot.received-lot.remaining-int(scrap)): return false
+		if not Units.whole(returned,0,lot.received-lot.remaining-int(scrap)): return false
 		var split_out=lot.get("split_out",0)
-		if not Receiving.whole(split_out,0,lot.received-lot.remaining-int(scrap)-int(returned)): return false
-		if not Receiving.whole(lot.get("return_credit",0),0,1000000): return false
+		if not Units.whole(split_out,0,lot.received-lot.remaining-int(scrap)-int(returned)): return false
+		if not Units.whole(lot.get("return_credit",0),0,1000000): return false
 		if lot.has("split_from"):
-			if not s.supply.has("warehouse") or not Receiving.whole(lot.split_from,0,index-1): return false
+			if not s.supply.has("warehouse") or not Units.whole(lot.split_from,0,index-1): return false
 			var parent: Dictionary=lots[lot.split_from]
 			if parent.kind!=lot.kind or parent.supplier!=lot.supplier or parent.minute!=lot.minute: return false
-			if not Receiving.whole(lot.get("split_at"),parent.get("split_at",parent.minute),s.minute): return false
+			if not Units.whole(lot.get("split_at"),parent.get("split_at",parent.minute),s.minute): return false
 			if lot.get("return_credit")!=parent.get("return_credit"): return false
 			if parent.has("return_credit") and lot.get("return_basis_units")!=parent.get("return_basis_units",parent.received): return false
 			split_totals[lot.split_from]+=lot.received
 		elif lot.has("split_at") or lot.has("return_basis_units"): return false
 		if lot.has("return_basis_units") and not lot.has("return_credit"): return false
 		if returned>0:
-			if lot.remaining>0 or not lot.has("return_credit") or not Receiving.whole(lot.get("returned_at"),lot.minute,s.minute): return false
+			if lot.remaining>0 or not lot.has("return_credit") or not Units.whole(lot.get("returned_at"),lot.minute,s.minute): return false
 			if lot.get("credited",-1)!=prorated_supplier_credit(lot,returned): return false
 		elif lot.has("returned_at") or lot.has("credited"): return false
 		if not valid_lot_sample(lot.get("sample_review",{}),lot.received): return false
@@ -2156,8 +2157,8 @@ static func valid_weekly_availability(windows) -> bool:
 	if not windows is Array or windows.size()>16: return false
 	var previous_end: int=0
 	for interval in windows:
-		if not interval is Array or interval.size()!=2 or not Receiving.whole(interval[0],previous_end,MINUTES_PER_WEEK-1) \
-			or not Receiving.whole(interval[1],int(interval[0])+1,MINUTES_PER_WEEK): return false
+		if not interval is Array or interval.size()!=2 or not Units.whole(interval[0],previous_end,MINUTES_PER_WEEK-1) \
+			or not Units.whole(interval[1],int(interval[0])+1,MINUTES_PER_WEEK): return false
 		previous_end=int(interval[1])
 	return true
 
@@ -3137,7 +3138,7 @@ func validate_state() -> bool:
 	if not ItemInventory.valid(s): return false
 	if not RegionalNetwork.valid(s): return false
 	var horizon=s.get("workplace",{}).get("run_minutes",SHIFT_LENGTH)
-	if not Receiving.whole(horizon,SHIFT_LENGTH,MINUTES_PER_WEEK): return false
+	if not Units.whole(horizon,SHIFT_LENGTH,MINUTES_PER_WEEK): return false
 	if not Practice.valid(s,TYPES.size()): return false
 	if not FlowMetrics.valid_observation(s,shift_start()): return false
 	if not Warehouse.valid_state(s,MAX_SITE_SIZE,SHIFT_LENGTH): return false

@@ -1,4 +1,5 @@
 extends RefCounted
+const Units=preload("res://game/sim/units.gd")
 
 const FIRST_SHIFT_AWAY="first_shift_away"
 const FIRST_SHIFT="first_shift"
@@ -38,28 +39,25 @@ static func valid(state: Dictionary, shift_length: int) -> bool:
 	if guide.has("rubric"):
 		if not guide.rubric is Array or guide.rubric.size()!=4: return false
 		for score in guide.rubric:
-			if not whole(score,0,2): return false
+			if not Units.whole(score,0,2): return false
 	if guide.kind==RUSH:
 		return state.get("workplace",{}).get("name")=="The Rush Order" and state.get("jobs",[]).size()>4
 	if guide.kind==TRANSFER:
 		if state.get("workplace",{}).get("name")!="The revised ETA": return false
 		var prior=guide.get("prior_rubric")
-		return prior is Array and prior.size()==4 and prior.all(func(score): return whole(score,0,2))
+		return prior is Array and prior.size()==4 and prior.all(func(score): return Units.whole(score,0,2))
 	if not state.has("workplace") or not state.has("business") or not state.has("supply"): return false
 	var outage=guide.get("outage")
-	if not outage is Array or outage.size()!=2 or not whole(outage[0],1,shift_length-2) or not whole(outage[1],int(outage[0])+1,shift_length-1):
+	if not outage is Array or outage.size()!=2 or not Units.whole(outage[0],1,shift_length-2) or not Units.whole(outage[1],int(outage[0])+1,shift_length-1):
 		return false
 	var orders=guide.get("orders")
 	if not orders is Array or orders.is_empty() or orders.size()>state.jobs.size(): return false
 	var used: Dictionary={}
 	for order in orders:
-		if not whole(order,0,state.jobs.size()-1) or state.jobs[int(order)].get("sector",-1)!=1: return false
+		if not Units.whole(order,0,state.jobs.size()-1) or state.jobs[int(order)].get("sector",-1)!=1: return false
 		if used.has(int(order)): return false
 		used[int(order)]=true
 	return true
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and value>=low and value<=high and floor(value)==value
 
 ## Authored case options (PX-071): the JSON lists player actions by method name; this turns one
 ## option into the step dictionary economy_balance.gd's authored policy runs.

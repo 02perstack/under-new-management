@@ -2,6 +2,7 @@ extends RefCounted
 
 const Receipt=preload("res://game/sim/receiving.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
+const Units=preload("res://game/sim/units.gd")
 const HAZARDS=["Blocked access","Near miss","Guard fault","Spill"]
 
 static func valid_zone(zone, max_size: int) -> bool:
@@ -9,14 +10,14 @@ static func valid_zone(zone, max_size: int) -> bool:
 	var seen: Array=[]
 	for cell in zone:
 		if not cell is Array or cell.size()!=2 or cell in seen: return false
-		if not Receipt.whole(cell[0],0,max_size-1) or not Receipt.whole(cell[1],0,max_size-1): return false
+		if not Units.whole(cell[0],0,max_size-1) or not Units.whole(cell[1],0,max_size-1): return false
 		seen.append(cell)
 	return true
 
 static func valid_incident(record, station_count: int, shift_length: int) -> bool:
-	return (record is Dictionary and Receipt.whole(record.get("station"),0,station_count-1)
-		and Receipt.whole(record.get("minute"),1,shift_length-1) and record.get("hazard") in HAZARDS
-		and Receipt.whole(record.get("control_minutes"),1,shift_length))
+	return (record is Dictionary and Units.whole(record.get("station"),0,station_count-1)
+		and Units.whole(record.get("minute"),1,shift_length-1) and record.get("hazard") in HAZARDS
+		and Units.whole(record.get("control_minutes"),1,shift_length))
 
 static func configure(model, incidents) -> String:
 	if not incidents is Array or incidents.size()>16: return "Use at most 16 safety incidents."
@@ -48,8 +49,8 @@ static func valid_state(state: Dictionary, shift_length: int, max_size: int) -> 
 		if not valid_zone(incident.get("zone",[]),max_size): return false
 		previous=incident.minute
 		if incident.has("controlled_at"):
-			if not Receipt.whole(incident.controlled_at,int(incident.minute)+int(incident.control_minutes),int(state.minute)): return false
-			if not Receipt.whole(incident.get("reviewer"),0,state.workers.size()-1): return false
+			if not Units.whole(incident.controlled_at,int(incident.minute)+int(incident.control_minutes),int(state.minute)): return false
+			if not Units.whole(incident.get("reviewer"),0,state.workers.size()-1): return false
 			var evidence=incident.get("evidence")
 			if not evidence is String or evidence.strip_edges().is_empty() or evidence.length()>160: return false
 		elif incident.has("reviewer") or incident.has("evidence"):
@@ -127,7 +128,7 @@ static func valid_holds(state: Dictionary) -> bool:
 			var value=holds[key]
 			if key=="obstruction":
 				if not note_ok(value): return false
-			elif not Receipt.whole(value,1,100000): return false
+			elif not Units.whole(value,1,100000): return false
 	return true
 
 static func present(model, index: int) -> bool:
@@ -295,32 +296,32 @@ static func valid_step(value, keys: Dictionary, workers: int, minute: int) -> bo
 	if not value is Dictionary or value.size()!=keys.size(): return false
 	for key in keys:
 		match keys[key]:
-			"worker": if not Receipt.whole(value.get(key),0,workers-1): return false
-			"minute": if not Receipt.whole(value.get(key),0,minute): return false
+			"worker": if not Units.whole(value.get(key),0,workers-1): return false
+			"minute": if not Units.whole(value.get(key),0,minute): return false
 			"note": if not note_ok(value.get(key)): return false
-			"future": if not Receipt.whole(value.get(key),1,2147483647): return false
+			"future": if not Units.whole(value.get(key),1,2147483647): return false
 	return true
 
 static func valid_reports(state: Dictionary, max_size: int) -> bool:
 	if not valid_holds(state): return false
 	if not state.has(REPORTS): return state.stations.all(func(station): return not station.get("holds",{}).has("report"))
 	var book=state[REPORTS]
-	if not book is Dictionary or book.size()!=2 or not book.get("reports") is Array or not Receipt.whole(book.get("next"),1,100000): return false
+	if not book is Dictionary or book.size()!=2 or not book.get("reports") is Array or not Units.whole(book.get("next"),1,100000): return false
 	if book.reports.size()>MAX_REPORTS: return false
 	var workers: int=state.workers.size()
 	var minute: int=int(state.minute)
 	var ids: Dictionary={}
 	var held: Dictionary={}
 	for record in book.reports:
-		if not record is Dictionary or not Receipt.whole(record.get("id"),1,int(book.next)-1) or ids.has(record.id): return false
+		if not record is Dictionary or not Units.whole(record.get("id"),1,int(book.next)-1) or ids.has(record.id): return false
 		ids[record.id]=true
-		if not Receipt.whole(record.get("by"),0,workers-1) or not Receipt.whole(record.get("station"),0,state.stations.size()-1): return false
+		if not Units.whole(record.get("by"),0,workers-1) or not Units.whole(record.get("station"),0,state.stations.size()-1): return false
 		if record.get("hazard") not in REPORT_HAZARDS or record.get("kind") not in REPORT_KINDS or not note_ok(record.get("note")): return false
-		if not Receipt.whole(record.get("minute"),0,minute) or not record.get("stopped") is bool or not Receipt.whole(record.get("level"),0,2): return false
+		if not Units.whole(record.get("minute"),0,minute) or not record.get("stopped") is bool or not Units.whole(record.get("level"),0,2): return false
 		if not valid_zone(record.get("zone",[]),max_size) or not record.get("escalations") is Array or not record.get("history") is Array: return false
 		if record.escalations.size()!=int(record.level): return false
 		for step in record.escalations:
-			if not step is Dictionary or step.size()!=2 or not Receipt.whole(step.get("minute"),int(record.minute),minute) or not note_ok(step.get("to")): return false
+			if not step is Dictionary or step.size()!=2 or not Units.whole(step.get("minute"),int(record.minute),minute) or not note_ok(step.get("to")): return false
 		for key in STEP_KEYS:
 			if key!="failed" and record.has(key) and not valid_step(record[key],STEP_KEYS[key],workers,minute): return false
 		for pair in [["action","investigation"],["evidence","action"],["restart","evidence"],["verified","restart"]]:

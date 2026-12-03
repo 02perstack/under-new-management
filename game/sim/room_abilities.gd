@@ -14,6 +14,7 @@ extends RefCounted
 
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Cranes=preload("res://game/sim/crane_zones.gd")
+const Units=preload("res://game/sim/units.gd")
 const SHIFT_CHANGE_MAX=60
 const ABILITIES=["fatigue_recovery","training_speed","repair_speed","setup_time","incident_recovery","shift_change"]
 
@@ -190,18 +191,15 @@ static func changing(worker: Dictionary, minute: int) -> bool:
 # --- Save validation --------------------------------------------------------------------------
 
 static func valid(state: Dictionary) -> bool:
-	if state.has("shift_change_minutes") and not whole(state.shift_change_minutes,1,SHIFT_CHANGE_MAX): return false
+	if state.has("shift_change_minutes") and not Units.whole(state.shift_change_minutes,1,SHIFT_CHANGE_MAX): return false
 	var minute: int=int(state.get("minute",0))
 	for worker in state.get("workers",[]):
-		if worker.has("shift_change_until") and not whole(worker.shift_change_until,0,minute+SHIFT_CHANGE_MAX): return false
+		if worker.has("shift_change_until") and not Units.whole(worker.shift_change_until,0,minute+SHIFT_CHANGE_MAX): return false
 	for incident in state.get("safety_incidents",[]):
 		if incident is Dictionary and incident.has("first_aid_from"):
-			if not whole(incident.first_aid_from,1,1000000) or int(incident.first_aid_from)<=int(incident.get("control_minutes",0)): return false
+			if not Units.whole(incident.first_aid_from,1,1000000) or int(incident.first_aid_from)<=int(incident.get("control_minutes",0)): return false
 	return true
 
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and float(value)==floor(float(value)) and value>=low and value<=high
 
 
 static func multiplier_text(value: float) -> String:

@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 
 const Model=preload("res://game/sim/simulation.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const PlanCompare=preload("res://game/ui/ghost_plan_compare.gd")
 const Review=preload("res://game/ui/ghost_promise_review.gd")
 
@@ -43,7 +44,7 @@ func variants_and_replay() -> void:
 	var signatures={}
 	for p in result.plans: signatures[JSON.stringify([p.metrics,p.orders])]=true
 	check(signatures.size()>=2,"plans produce different results")
-	var exported=Variants.normalize(JSON.parse_string(JSON.stringify(result)))
+	var exported=SaveValidation.normalize(JSON.parse_string(JSON.stringify(result)))
 	var replay=PlanCompare.replay(exported)
 	check(not replay.has("error"),"export replays")
 	if not replay.has("error"):

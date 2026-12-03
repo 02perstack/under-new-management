@@ -1,5 +1,7 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
 
+const Units=preload("res://game/sim/units.gd")
+
 const DEFAULTS={"name":"Custom workshop","cash":12000,"wip_cap":4,"stock":[16,0,0]}
 const PRESETS=[
 	{"label":"Starter workshop","cash":12000,"wip_cap":4,"stock":[16,0,0]},
@@ -95,7 +97,7 @@ func number(parent: Control, key: String, label: String, low: int, high: int, va
 	field.get_line_edit().accessibility_name=label
 	field.min_value=low
 	field.max_value=high
-	field.value=value if Scenario.bounded(value,low,high) else fallback
+	field.value=value if Units.whole(value,low,high) else fallback
 	field.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	parent.add_child(field)
 	return field

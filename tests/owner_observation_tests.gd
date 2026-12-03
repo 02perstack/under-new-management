@@ -1,7 +1,7 @@
 extends SceneTree
 const People=preload("res://game/sim/people.gd")
 const Validation=preload("res://game/sim/save_validation.gd")
-const Variants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 var failures: Array[String]=[]
 func check(ok: bool, message: String) -> void:
 	if not ok:
@@ -61,7 +61,7 @@ func run():
 	var record: Dictionary=model.s.floor_walks[0]
 	check(record.follow_up.status=="closed" and record.follow_up.reviews.size()==1,"later evidence is appended and closes the follow-up")
 	for key in original: check(record[key]==original[key],"review preserves original "+key)
-	var saved: Dictionary=Variants.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	var saved: Dictionary=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	check(Validation.check_state(saved),"follow-up and observation form a valid persisted state")
 	var invalid: Dictionary=saved.duplicate(true)
 	invalid.floor_walks[0].follow_up.owner=999
@@ -94,7 +94,7 @@ func run():
 	before=game.model.s.duplicate(true)
 	var refused: Dictionary=People.floor_walk(game.model,0)
 	check(refused.record_index==-1 and game.model.s==before,"full unresolved history is retained atomically without morale farming")
-	check(Validation.check_state(Variants.normalize(JSON.parse_string(JSON.stringify(game.model.s)))),"bounded pending history remains a valid save")
+	check(Validation.check_state(SaveValidation.normalize(JSON.parse_string(JSON.stringify(game.model.s)))),"bounded pending history remains a valid save")
 	if failures.is_empty(): print("PASS: owner observation journey")
 	quit(0 if failures.is_empty() else 1)
 func find_dialog(game, title: String) -> ConfirmationDialog:

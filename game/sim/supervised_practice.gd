@@ -8,6 +8,7 @@ const MAX_HISTORY=12
 const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const People=preload("res://game/sim/people.gd")
+const Units=preload("res://game/sim/units.gd")
 
 static func start(model, index: int) -> String:
 	if model.shift_ended() or not worker_index(model.s.workers,index):
@@ -123,16 +124,16 @@ static func valid(state: Dictionary, skill_count: int) -> bool:
 			var learner=worker.practice_learner
 			if not worker_index(workers,learner) or learner==index: return false
 			var practice=workers[int(learner)].get("practice")
-			if not practice is Dictionary or practice.get("mentor")!=index or not whole(practice.get("remaining"),1,PRACTICE_MINUTES):
+			if not practice is Dictionary or practice.get("mentor")!=index or not Units.whole(practice.get("remaining"),1,PRACTICE_MINUTES):
 				return false
 	return true
 
 static func valid_learner(workers: Array, index: int, skill_count: int) -> bool:
 	var learner: Dictionary=workers[index]
 	var practice=learner.practice
-	if not practice is Dictionary or not whole(practice.get("kind"),0,skill_count-1) \
+	if not practice is Dictionary or not Units.whole(practice.get("kind"),0,skill_count-1) \
 		or not worker_index(workers,practice.get("mentor")) or practice.mentor==index \
-		or not whole(practice.get("remaining"),0,PRACTICE_MINUTES):
+		or not Units.whole(practice.get("remaining"),0,PRACTICE_MINUTES):
 		return false
 	var mentor: Dictionary=workers[int(practice.mentor)]
 	if practice.kind in learner.skills or practice.kind not in mentor.skills: return false
@@ -144,10 +145,7 @@ static func valid_learner(workers: Array, index: int, skill_count: int) -> bool:
 		and not learner.has("mentoring_partner") and not mentor.has("mentoring_partner")
 
 static func worker_index(workers: Array, value) -> bool:
-	return whole(value,0,workers.size()-1)
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and value>=low and value<=high and floor(value)==value
+	return Units.whole(value,0,workers.size()-1)
 
 # ---------------------------------------------------------------- build 16A sign-off windows
 
@@ -213,14 +211,14 @@ static func valid_windows(state: Dictionary, skill_count: int) -> bool:
 		if worker.has("sign_off_window"):
 			var window=worker.sign_off_window
 			if not window is Dictionary or not worker_index(workers,window.get("assessor")) or int(window.assessor)==index: return false
-			if not whole(window.get("kind"),0,skill_count-1) or not whole(window.get("start"),0,2147483647) or not whole(window.get("end"),int(window.get("start",0))+1,int(window.get("start",0))+60): return false
+			if not Units.whole(window.get("kind"),0,skill_count-1) or not Units.whole(window.get("start"),0,2147483647) or not Units.whole(window.get("end"),int(window.get("start",0))+1,int(window.get("start",0))+60): return false
 			var practice=worker.get("practice")
 			if not practice is Dictionary or int(practice.get("kind",-1))!=int(window.kind): return false
 		if worker.has("sign_off_history"):
 			var history=worker.sign_off_history
 			if not history is Array or history.size()>MAX_HISTORY: return false
 			for entry in history:
-				if not entry is Dictionary or not whole(entry.get("kind"),0,skill_count-1) or not entry.get("assessor") is String: return false
-				if not whole(entry.get("start"),0,2147483647) or not whole(entry.get("end"),int(entry.get("start",0))+1,2147483647) or not whole(entry.get("minute"),0,int(state.minute)): return false
+				if not entry is Dictionary or not Units.whole(entry.get("kind"),0,skill_count-1) or not entry.get("assessor") is String: return false
+				if not Units.whole(entry.get("start"),0,2147483647) or not Units.whole(entry.get("end"),int(entry.get("start",0))+1,2147483647) or not Units.whole(entry.get("minute"),0,int(state.minute)): return false
 				if entry.get("result") not in ["completed","missed"] or not entry.get("in_window") is bool: return false
 	return true

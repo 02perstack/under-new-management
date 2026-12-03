@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Receiving=preload("res://game/sim/receiving.gd")
+const Units=preload("res://game/sim/units.gd")
 
 static func configure(model, spec) -> String:
 	if not spec is Dictionary or not model.s.get("supply",{}).has("receiving"):
@@ -32,9 +33,9 @@ static func valid(state: Dictionary) -> bool:
 	var horizon: int=int(workplace.get("run_minutes",220))
 	var name=network.get("name")
 	if not name is String or name.strip_edges().is_empty() or name.length()>40 or "\n" in name or "\r" in name: return false
-	if not Receiving.whole(network.get("kind"),0,2) or not Receiving.whole(network.get("opening_stock"),1,1000): return false
-	if not Receiving.whole(network.get("local_demand"),1,int(network.opening_stock)) or not Receiving.whole(network.get("local_filled"),0,int(network.local_demand)): return false
-	if not Receiving.whole(network.get("local_due"),1,horizon-1) or not Receiving.whole(network.get("lead"),1,horizon-1) or not Receiving.whole(network.get("price"),1,10000): return false
+	if not Units.whole(network.get("kind"),0,2) or not Units.whole(network.get("opening_stock"),1,1000): return false
+	if not Units.whole(network.get("local_demand"),1,int(network.opening_stock)) or not Units.whole(network.get("local_filled"),0,int(network.local_demand)): return false
+	if not Units.whole(network.get("local_due"),1,horizon-1) or not Units.whole(network.get("lead"),1,horizon-1) or not Units.whole(network.get("price"),1,10000): return false
 	if not network.get("transfers") is Array or network.transfers.size()>16: return false
 	var recent: int=0
 	var local_stock: int=int(network.opening_stock)
@@ -45,8 +46,8 @@ static func valid(state: Dictionary) -> bool:
 	var custody: Array=awaiting+[receiving.dock]+receiving.receipts
 	for i in network.transfers.size():
 		var transfer=network.transfers[i]
-		if not transfer is Dictionary or not Receiving.whole(transfer.get("departed"),recent,minute): return false
-		if not Receiving.whole(transfer.get("units"),1,local_stock) or transfer.get("arrival")!=int(transfer.departed)+int(network.lead) or transfer.arrival>=horizon: return false
+		if not transfer is Dictionary or not Units.whole(transfer.get("departed"),recent,minute): return false
+		if not Units.whole(transfer.get("units"),1,local_stock) or transfer.get("arrival")!=int(transfer.departed)+int(network.lead) or transfer.arrival>=horizon: return false
 		recent=int(transfer.departed)
 		local_stock-=int(transfer.units)
 		var source=transfer_name(network,i+1)

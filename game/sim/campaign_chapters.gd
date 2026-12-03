@@ -1,5 +1,6 @@
 extends RefCounted
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
+const Units=preload("res://game/sim/units.gd")
 
 const SECTORS=["fabrication","electrical","industrial"]
 const FINALE="finale"
@@ -213,37 +214,34 @@ static func valid_state(state: Dictionary) -> bool:
 	if not business is Dictionary: return false
 	if not business.has("chapters"): return true
 	if state.has("workplace") or business.get("sandbox",false): return false
-	if not integer(business.get("origin"),0,STAGES.size()-1): return false
+	if not Units.whole(business.get("origin"),0,STAGES.size()-1): return false
 	var progress=business.chapters
 	if not progress is Dictionary or progress.get("version")!=1 or not progress.get("best") is Dictionary: return false
 	if not progress.get("finale_ready") is bool or not progress.get("finished") is bool: return false
 	if progress.has("finale_record"):
 		var record=progress.finale_record
 		if not progress.finished or not record is Dictionary or not record.get("mastered") is bool: return false
-		if not integer(record.get("shift"),1,int(business.shift)) or not integer(record.get("due"),0,int(state.minute)): return false
-		if not integer(record.get("delivered_at"),0,int(record.due)) or not integer(record.get("on_time"),1,2147483647): return false
-		if not integer(record.get("cash"),0,2147483647): return false
+		if not Units.whole(record.get("shift"),1,int(business.shift)) or not Units.whole(record.get("due"),0,int(state.minute)): return false
+		if not Units.whole(record.get("delivered_at"),0,int(record.due)) or not Units.whole(record.get("on_time"),1,2147483647): return false
+		if not Units.whole(record.get("cash"),0,2147483647): return false
 	var current=progress.get("current")
 	if not current is Dictionary or current.get("shift")!=business.shift: return false
-	if not integer(business.get("sector"),0,SECTORS.size()-1): return false
+	if not Units.whole(business.get("sector"),0,SECTORS.size()-1): return false
 	var sector: int=int(business.sector)
 	if current.has("replay"):
 		if current.get("replay")!=true or current.get("kind") not in SECTORS or not progress.best.has(current.kind): return false
 	elif current.get("kind") not in [SECTORS[sector],FINALE]: return false
 	if progress.has("replay_next") and (progress.replay_next not in SECTORS or not progress.best.has(progress.replay_next)): return false
 	if progress.has("milestones") and not valid_milestones(progress.milestones,int(business.shift)): return false
-	if not integer(current.get("first_order"),0,state.jobs.size()-2): return false
+	if not Units.whole(current.get("first_order"),0,state.jobs.size()-2): return false
 	if current.has("mastery_rule") and current.mastery_rule!=MASTERY_RULES[int(business.origin)]: return false
 	if current.kind==FINALE:
 		if sector!=2 or not progress.finale_ready or current.get("outage_minutes") not in [0,30,40]: return false
 	elif current.get("outage_minutes")!=0: return false
 	for kind in progress.best:
-		if (kind not in SECTORS and kind!=FINALE) or not integer(progress.best[kind],1,2): return false
+		if (kind not in SECTORS and kind!=FINALE) or not Units.whole(progress.best[kind],1,2): return false
 	return progress.finale_ready==progress.best.has("industrial") and progress.finished==progress.best.has(FINALE) \
 		and (not progress.finished or progress.finale_ready)
-
-static func integer(value, low: int, high: int) -> bool:
-	return (value is int or value is float) and value>=low and value<=high and value==floor(value)
 
 # ---------------------------------------------------------------- build 15A (ACC-227)
 
@@ -311,9 +309,9 @@ static func request_replay(model, kind: String) -> String:
 static func valid_milestones(milestones, shift: int) -> bool:
 	if not milestones is Array or milestones.size()>MAX_MILESTONES: return false
 	for entry in milestones:
-		if not entry is Dictionary or (entry.get("kind") not in SECTORS and entry.get("kind")!=FINALE) or not integer(entry.get("shift"),1,shift): return false
+		if not entry is Dictionary or (entry.get("kind") not in SECTORS and entry.get("kind")!=FINALE) or not Units.whole(entry.get("shift"),1,shift): return false
 		if not entry.get("mastered") is bool or not entry.get("replay") is bool or not entry.get("crew") is Array or not entry.get("customers") is Array: return false
-		if not integer(entry.get("on_time"),0,2147483647) or not (entry.get("cash") is int or entry.get("cash") is float): return false
+		if not Units.whole(entry.get("on_time"),0,2147483647) or not (entry.get("cash") is int or entry.get("cash") is float): return false
 		if not valid_names(entry.crew) or not valid_names(entry.customers): return false
 	return true
 

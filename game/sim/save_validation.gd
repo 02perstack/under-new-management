@@ -18,6 +18,7 @@ const Vehicles=preload("res://game/sim/vehicles.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
+const Units=preload("res://game/sim/units.gd")
 
 ## JSON numbers load as floats; whole floats become ints. Every save, comparison and scenario reader uses this.
 static func normalize(value):
@@ -28,9 +29,6 @@ static func normalize(value):
 	elif value is float and value==floor(value): return int(value)
 	return value
 
-static func integer(value, low: int, high: int) -> bool:
-	return (value is float or value is int) and value>=low and value<=high and floor(value)==value
-
 static func numbers(record: Dictionary, fields: Array) -> bool:
 	for field in fields:
 		var value=record.get(field)
@@ -38,27 +36,27 @@ static func numbers(record: Dictionary, fields: Array) -> bool:
 	return true
 
 static func coordinate(value) -> bool:
-	return value is Array and value.size()==2 and integer(value[0],0,Model.MAX_SITE_SIZE-1) and integer(value[1],0,Model.MAX_SITE_SIZE-1)
+	return value is Array and value.size()==2 and Units.whole(value[0],0,Model.MAX_SITE_SIZE-1) and Units.whole(value[1],0,Model.MAX_SITE_SIZE-1)
 
 static func valid_counter_record(record, fields: Array) -> bool:
 	if not record is Dictionary: return false
 	for field in fields:
-		if not integer(record.get(field),0,2147483647): return false
+		if not Units.whole(record.get(field),0,2147483647): return false
 	return true
 
 static func windows(value) -> bool:
 	if not value is Array: return false
 	for interval in value:
-		if not interval is Array or interval.size()!=2 or not integer(interval[0],0,2147483647) or not integer(interval[1],int(interval[0])+1,2147483647): return false
+		if not interval is Array or interval.size()!=2 or not Units.whole(interval[0],0,2147483647) or not Units.whole(interval[1],int(interval[0])+1,2147483647): return false
 	return true
 
 static func check_site(site) -> bool:
 	if not site is Dictionary: return false
 	if site.is_empty(): return true
-	if not integer(site.get("width"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE) or not integer(site.get("height"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE): return false
+	if not Units.whole(site.get("width"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE) or not Units.whole(site.get("height"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE): return false
 	if not coordinate(site.get("receiving")) or (site.has("dispatch") and not coordinate(site.dispatch)): return false
-	if not integer(site.get("aisle_capacity",0),0,8): return false
-	if site.has("tile_cm") and not integer(site.tile_cm,25,500): return false
+	if not Units.whole(site.get("aisle_capacity",0),0,8): return false
+	if site.has("tile_cm") and not Units.whole(site.tile_cm,25,500): return false
 	var mask=site.get("mask",[])
 	if not mask is Array or (not mask.is_empty() and mask.size()!=site.height): return false
 	for row in mask:
@@ -73,14 +71,14 @@ static func check_state(state) -> bool:
 	if state is Dictionary and state.has("plan_adoption"):
 		var record=state.plan_adoption
 		if not record is Dictionary or not record.get("name") is String or not numbers(record,["minute","review_at","expected_on_time","expected_cash"]): return false
-		if record.name.is_empty() or not integer(record.minute,0,2147483647) or not integer(record.review_at,int(record.minute)+1,2147483647): return false
+		if record.name.is_empty() or not Units.whole(record.minute,0,2147483647) or not Units.whole(record.review_at,int(record.minute)+1,2147483647): return false
 		if not PlanAdoption.valid_extension(record): return false
 		if record.has("observed_on_time")!=record.has("observed_cash"): return false
 		if record.has("observed_on_time") and not numbers(record,["observed_on_time","observed_cash"]): return false
 	if not state is Dictionary or not numbers(state,["minute","cash","earned","travel","completed","late","released","cap","training"]): return false
-	if state.has("factory_finish") and not integer(state.factory_finish,0,2): return false
+	if state.has("factory_finish") and not Units.whole(state.factory_finish,0,2): return false
 	# Compared only after a type check: a crafted text value must be rejected, not raise a script error.
-	if not integer(state.get("stage_count"),Model.TYPES.size(),Model.TYPES.size()) or not integer(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT): return false
+	if not Units.whole(state.get("stage_count"),Model.TYPES.size(),Model.TYPES.size()) or not Units.whole(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT): return false
 	if not RegionalNetwork.valid(state): return false
 	if not ItemInventory.valid(state): return false
 	if not RouteModel.valid_state(state): return false
@@ -109,17 +107,17 @@ static func valid_core(state) -> bool:
 		if state.has(section) and not state[section] is Dictionary: return false
 	if state.has("business"):
 		var business: Dictionary=state.business
-		if not integer(business.get("sector"),0,Model.SECTORS.size()-1) or not integer(business.get("lead",-1),-1,state.workers.size()-1): return false
-		if not integer(business.get("purchasing_backup",-1),-1,state.workers.size()-1): return false
+		if not Units.whole(business.get("sector"),0,Model.SECTORS.size()-1) or not Units.whole(business.get("lead",-1),-1,state.workers.size()-1): return false
+		if not Units.whole(business.get("purchasing_backup",-1),-1,state.workers.size()-1): return false
 		if business.get("purchasing_backup",-1)>=0 and business.purchasing_backup==business.get("lead",-1): return false
 		if not numbers(business,["origin","shift","trust","project","defects"]) or not business.get("contract") is String: return false
-		if not integer(business.get("customer_terms",0),0,Model.CUSTOMER_TERMS.size()-1) or not integer(business.get("shift_start",0),0,int(state.minute)): return false
-		if business.has("difficulty") and not integer(business.difficulty,0,Model.DIFFICULTIES.size()-1): return false
+		if not Units.whole(business.get("customer_terms",0),0,Model.CUSTOMER_TERMS.size()-1) or not Units.whole(business.get("shift_start",0),0,int(state.minute)): return false
+		if business.has("difficulty") and not Units.whole(business.difficulty,0,Model.DIFFICULTIES.size()-1): return false
 		if business.has("demand_level") and str(business.demand_level) not in Model.DEMAND_LEVELS: return false
 		if business.has("expansion_record"):
 			var record=business.expansion_record
 			if not valid_counter_record(record,["cost","funded_shift","target_sector","baseline_on_time","accepted_shift"]): return false
-			if not integer(record.target_sector,1,Model.SECTORS.size()-1) or not numbers(record,["baseline_cash"]): return false
+			if not Units.whole(record.target_sector,1,Model.SECTORS.size()-1) or not numbers(record,["baseline_cash"]): return false
 			if record.has("accepted_checks"):
 				if record.accepted_shift<=0 or not record.accepted_checks is Array or record.accepted_checks.size()>1+2*Model.TYPES.size(): return false
 				for evidence in record.accepted_checks:
@@ -136,13 +134,13 @@ static func valid_core(state) -> bool:
 	if state.has("crew_plan"):
 		if not state.crew_plan is Array or state.crew_plan.size()!=Model.TYPES.size(): return false
 		for worker in state.crew_plan:
-			if not integer(worker,-1,state.workers.size()-1): return false
+			if not Units.whole(worker,-1,state.workers.size()-1): return false
 	if state.has("supply"):
 		for key in ["stock","used","received"]:
 			var totals=state.supply.get(key)
 			if not totals is Array or totals.size()!=Model.MATERIALS.size(): return false
 			for value in totals:
-				if not integer(value,0,2147483647): return false
+				if not Units.whole(value,0,2147483647): return false
 		if not state.supply.get("incoming") is Array or not numbers(state.supply,["spend"]): return false
 		if not SupplierPerformance.valid_supply(state.supply,int(state.minute)): return false
 		for delivery in state.supply.incoming:
@@ -158,37 +156,37 @@ static func valid_links_and_stations(state) -> bool:
 		if not link is Dictionary or not coordinate(link.get("from")) or not coordinate(link.get("to")) or not numbers(link,["minutes","capacity"]): return false
 		if not windows(link.get("outages",[])): return false
 		if link.has("route"):
-			if not integer(link.get("buffer",1),1,8): return false
+			if not Units.whole(link.get("buffer",1),1,8): return false
 			if not link.route is Array or link.route.size()<3 or link.route.size()>576: return false
 			for tile in link.route:
 				if not coordinate(tile): return false
 	for station in state.stations:
 		if not station is Dictionary or not coordinate(station.get("cell")): return false
-		if station.has("cost") and not integer(station.cost,1,1000000): return false
-		if station.has("upgrade_spend") and not integer(station.upgrade_spend,0,1000000): return false
+		if station.has("cost") and not Units.whole(station.cost,1,1000000): return false
+		if station.has("upgrade_spend") and not Units.whole(station.upgrade_spend,0,1000000): return false
 		# kind is type-checked before valid_station_record compares it with a catalogue name's stage.
-		if not integer(station.get("kind"),0,Model.TYPES.size()-1) or not integer(station.get("busy"),-1,state.workers.size()-1) or not integer(station.get("rotation",0),0,3) or not numbers(station,["worked"]): return false
+		if not Units.whole(station.get("kind"),0,Model.TYPES.size()-1) or not Units.whole(station.get("busy"),-1,state.workers.size()-1) or not Units.whole(station.get("rotation",0),0,3) or not numbers(station,["worked"]): return false
 		if not Model.valid_station_record(station): return false
-		if not integer(station.get("equipment_level",1),1,3): return false
+		if not Units.whole(station.get("equipment_level",1),1,3): return false
 		if not station.get("quick_setup",false) is bool: return false
 		if not station.get("stop_work",false) is bool: return false
 		if station.has("planned_service"):
 			var opening: int=state.get("business",{}).get("shift_start",0)
 			var horizon=state.get("workplace",{}).get("run_minutes",Model.SHIFT_LENGTH)
-			if not integer(horizon,Model.SHIFT_LENGTH,Model.MINUTES_PER_WEEK): return false
+			if not Units.whole(horizon,Model.SHIFT_LENGTH,Model.MINUTES_PER_WEEK): return false
 			var deadline: int=int(state.minute)+Model.SHIFT_LENGTH if state.get("business",{}).get("sandbox",false) else opening+int(horizon)
-			if not state.has("supply") or not integer(station.planned_service,opening+1,deadline-Model.SERVICE_TIME): return false
+			if not state.has("supply") or not Units.whole(station.planned_service,opening+1,deadline-Model.SERVICE_TIME): return false
 		if station.has("changeover_observation") and not valid_counter_record(station.changeover_observation,["count","minutes"]): return false
 		if station.has("quick_setup_review") and (not station.get("quick_setup",false) or not valid_counter_record(station.quick_setup_review,["adopted","baseline_count","baseline_minutes","review_from","follow_count","follow_minutes"])): return false
 		if station.has("tooling_trial"):
 			var trial=station.tooling_trial
 			if not trial is Dictionary or not numbers(trial,["start","minutes","on_time_delta","cash_delta"]): return false
-			if not integer(trial.start,0,int(state.minute)) or not integer(trial.minutes,13,90): return false
-		if not integer(station.get("output_buffer",0),0,8): return false
-		if not integer(station.get("tool_pool",0),0,8): return false
-		if station.has("blocked_job") and not integer(station.blocked_job,0,state.jobs.size()-1): return false
+			if not Units.whole(trial.start,0,int(state.minute)) or not Units.whole(trial.minutes,13,90): return false
+		if not Units.whole(station.get("output_buffer",0),0,8): return false
+		if not Units.whole(station.get("tool_pool",0),0,8): return false
+		if station.has("blocked_job") and not Units.whole(station.blocked_job,0,state.jobs.size()-1): return false
 		var size=station.get("footprint",[1,1])
-		if not coordinate(size) or not integer(size[0],1,6) or not integer(size[1],1,6): return false
+		if not coordinate(size) or not Units.whole(size[0],1,6) or not Units.whole(size[1],1,6): return false
 		if not windows(station.get("outages",[])): return false
 	return true
 
@@ -198,21 +196,21 @@ static func valid_workers(state) -> bool:
 		var worker=state.workers[index]
 		if not worker is Dictionary or not coordinate(worker.get("cell")) or not worker.get("skills") is Array or not worker.get("path") is Array: return false
 		if not worker.get("name") is String or not worker.get("task") is String or not worker.get("note") is String or not numbers(worker,["remaining","training","train_kind","worked"]): return false
-		if not integer(worker.get("job"),-1,state.jobs.size()-1) or not integer(worker.get("station"),-1,state.stations.size()-1): return false
-		if worker.has("mentoring_partner") and (not integer(worker.mentoring_partner,0,state.workers.size()-1) or worker.mentoring_partner==index): return false
+		if not Units.whole(worker.get("job"),-1,state.jobs.size()-1) or not Units.whole(worker.get("station"),-1,state.stations.size()-1): return false
+		if worker.has("mentoring_partner") and (not Units.whole(worker.mentoring_partner,0,state.workers.size()-1) or worker.mentoring_partner==index): return false
 		if not coordinate(worker.get("previous",worker.cell)) or not windows(worker.get("incident_absences",[])): return false
 		if worker.has("availability") and not windows(worker.availability): return false
 		if worker.has("weekly_availability") and not Model.valid_weekly_availability(worker.weekly_availability): return false
 		if not Model.valid_roster_breaks(worker): return false
 		if not Model.Crew.valid_development(worker,state): return false
 		if not Model.Crew.valid_labour(worker,state): return false
-		if not integer(worker.get("aisle_wait",0),0,2147483647): return false
+		if not Units.whole(worker.get("aisle_wait",0),0,2147483647): return false
 		if worker.has("aisle_wait_tile") and not coordinate(worker.aisle_wait_tile): return false
-		if worker.has("aisle_queue_since") and (not worker.has("aisle_wait_tile") or not integer(worker.aisle_queue_since,0,int(state.minute))): return false
+		if worker.has("aisle_queue_since") and (not worker.has("aisle_wait_tile") or not Units.whole(worker.aisle_queue_since,0,int(state.minute))): return false
 		if worker.job>=0 and (worker.station<0 or state.stations[int(worker.station)].busy!=index): return false
 		if worker.job<0 and worker.station>=0: return false
 		for skill in worker.skills:
-			if not integer(skill,0,Model.TYPES.size()-1): return false
+			if not Units.whole(skill,0,Model.TYPES.size()-1): return false
 		for point in worker.path:
 			if not coordinate(point): return false
 	return true
@@ -239,9 +237,9 @@ static func valid_jobs(state) -> bool:
 		var job=state.jobs[index]
 		if not job is Dictionary or job.get("id")!=index or not coordinate(job.get("cell")) or not job.get("name") is String: return false
 		if not job.get("status") in ["Waiting","Assigned","Ready to dispatch","Automated transfer","Blocked output","Backlog","Scheduled","In transit","Delivered","Component ready","Consumed"]: return false
-		if not numbers(job,["price","due","material","started","finished","wait"]) or not integer(job.get("stage"),0,Model.DONE_STAGE): return false
+		if not numbers(job,["price","due","material","started","finished","wait"]) or not Units.whole(job.get("stage"),0,Model.DONE_STAGE): return false
 		if job.status in ["Waiting","Assigned","Backlog","Scheduled","Automated transfer","Blocked output"] and job.stage>=Model.TYPES.size(): return false
-		if job.status=="Automated transfer" and (not integer(job.get("transfer_link"),0,links.size()-1) or not numbers(job,["transfer_remaining"])): return false
+		if job.status=="Automated transfer" and (not Units.whole(job.get("transfer_link"),0,links.size()-1) or not numbers(job,["transfer_remaining"])): return false
 		if job.status=="In transit" and not numbers(job,["delivery_due"]): return false
 		if job.has("dispatch_route"):
 			var route=job.dispatch_route
@@ -249,27 +247,27 @@ static func valid_jobs(state) -> bool:
 			if not numbers(job,["dispatched_at","delivery_due"]) or job.delivery_due-job.dispatched_at!=Model.TRANSIT_TIME+route.size()-1: return false
 			for point in route:
 				if not coordinate(point): return false
-		if job.has("returned_at") and (not state.has("finance") or job.status!="Delivered" or not job.has("payment_due") or not integer(job.returned_at,int(job.finished),int(state.minute))): return false
+		if job.has("returned_at") and (not state.has("finance") or job.status!="Delivered" or not job.has("payment_due") or not Units.whole(job.returned_at,int(job.finished),int(state.minute))): return false
 		if job.has("output_slot") and not coordinate(job.output_slot): return false
 		if job.has("bom"):
 			if not job.bom is Array or job.bom.size()!=Model.MATERIALS.size(): return false
 			for units in job.bom:
-				if not integer(units,0,2147483647): return false
+				if not Units.whole(units,0,2147483647): return false
 		if job.has("trace") and not job.trace is Array: return false
 		if job.has("route"):
-			if not job.route is Array or not integer(job.get("route_index"),0,job.route.size()): return false
+			if not job.route is Array or not Units.whole(job.get("route_index"),0,job.route.size()): return false
 			for step in job.route:
-				if not integer(step,0,Model.TYPES.size()-1): return false
+				if not Units.whole(step,0,Model.TYPES.size()-1): return false
 		if job.has("operation_minutes"):
 			var times=job.operation_minutes
 			if not job.has("route") or not times is Array or times.size()!=job.route.size(): return false
 			for minutes in times:
-				if not integer(minutes,1,220): return false
+				if not Units.whole(minutes,1,220): return false
 		if job.has("recipe_snapshot"):
 			var recipe=job.recipe_snapshot
 			if recipe is Dictionary and recipe.has("bom") and not ItemInventory.valid_bom(recipe.bom): return false
 			if not recipe is Dictionary or not recipe.get("id") is String or recipe.id.is_empty() or recipe.id.length()>60: return false
-			if not integer(recipe.get("revision"),1,100000) or not recipe.get("items") is Array or recipe.items.is_empty() or recipe.items.size()>64: return false
+			if not Units.whole(recipe.get("revision"),1,100000) or not recipe.get("items") is Array or recipe.items.is_empty() or recipe.items.size()>64: return false
 			for item in recipe.items:
 				if not item is String or item.is_empty() or item.length()>60: return false
 	return true
@@ -316,7 +314,7 @@ static func valid_systems(state) -> bool:
 
 ## PX-011 (sweep): an authored commitment names one top-level job and an optional short reason.
 static func valid_commitment(value, jobs: Array) -> bool:
-	if not value is Dictionary or not integer(value.get("job"),0,jobs.size()-1): return false
+	if not value is Dictionary or not Units.whole(value.get("job"),0,jobs.size()-1): return false
 	if not jobs[int(value.job)] is Dictionary or jobs[int(value.job)].has("component_for"): return false
 	for key in value:
 		if key not in ["job","reason"]: return false

@@ -22,6 +22,7 @@ const Nodes=preload("res://game/ui/nodes.gd")
 const Localization=preload("res://game/ui/localization.gd")
 const PlannerTerrainEditor=preload("res://game/planner/planner_terrain_editor.gd")
 const ScenarioRosterEditor=preload("res://game/planner/scenario_roster_editor.gd")
+const Units=preload("res://game/sim/units.gd")
 const AISLE_DIRECTIONS=["both","east","west","south","north"]
 const AISLE_SYMBOLS={"both":"A","east":"E","west":"W","south":"S","north":"N"}
 const CM_PER_FOOT=30.48
@@ -1186,7 +1187,7 @@ func read_draft(normalize_layout: bool=true) -> Dictionary:
 		return {}
 	if not normalize_layout: return draft
 	var site: Dictionary=draft.site
-	if not site.has("mask") and Scenario.bounded(site.get("width"),4,24) and Scenario.bounded(site.get("height"),4,24):
+	if not site.has("mask") and Units.whole(site.get("width"),4,24) and Units.whole(site.get("height"),4,24):
 		site.mask=[]
 		for row in int(site.height): site.mask.append(".".repeat(int(site.width)))
 	if not site.has("dispatch") and site.get("receiving") is Array:
@@ -1444,7 +1445,7 @@ func update_equipment(draft: Dictionary,kind: String,index: int,controls: Dictio
 				if incident is Dictionary and incident.get("station")==index:
 					return "Reassign or remove this machine's scheduled safety incidents first."
 			for incident in incidents:
-				if incident is Dictionary and Scenario.bounded(incident.get("station"),index+1,items.size()-1):
+				if incident is Dictionary and Units.whole(incident.get("station"),index+1,items.size()-1):
 					incident.station=int(incident.station)-1
 		items.remove_at(index)
 		return ""
@@ -1628,13 +1629,13 @@ func draw_grid() -> void:
 	var draft=read_draft()
 	if draft.is_empty(): return
 	var site: Dictionary=draft.site
-	var tile_cm: int=int(site.tile_cm) if Scenario.bounded(site.get("tile_cm"),25,500) else 0
+	var tile_cm: int=int(site.tile_cm) if Units.whole(site.get("tile_cm"),25,500) else 0
 	var capacity=site.get("aisle_capacity",0)
 	if capacity is int or capacity is float: aisle_limit.set_value_no_signal(capacity)
-	if Scenario.bounded(site.get("width"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):
+	if Units.whole(site.get("width"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):
 		width_input.set_value_no_signal(site.width)
 		show_tile_scale(tile_cm)
-	if Scenario.bounded(site.get("height"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):
+	if Units.whole(site.get("height"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):
 		height_input.set_value_no_signal(site.height)
 	if site.mask.is_empty() or site.mask.size()>24: return
 	var columns: int=str(site.mask[0]).length()
@@ -1688,7 +1689,7 @@ func measure_tile(site: Dictionary, cell: Vector2i) -> void:
 		return
 	var offset=cell-measure_start
 	var distance=Vector2(offset).length()
-	var tile_cm: int=int(site.tile_cm) if Scenario.bounded(site.get("tile_cm"),25,500) else 0
+	var tile_cm: int=int(site.tile_cm) if Units.whole(site.get("tile_cm"),25,500) else 0
 	feedback.text="Centre to centre: %.2f tiles (%d across, %d deep)." % [distance,absi(offset.x),absi(offset.y)]
 	if tile_cm>0: feedback.text+=" "+physical_distance(distance,tile_cm)
 	measure_start=Vector2i(-1,-1)

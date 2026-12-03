@@ -17,6 +17,7 @@ extends RefCounted
 ## tolerance_class, qualification, orientation ("any"|"fixed"), outside {lead_minutes}, consumes [{item, qty}].
 
 const Items=preload("res://game/sim/item_master.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="production_definition"
 const MAX_ROUTES=64
 const MAX_OPS=32
@@ -32,9 +33,6 @@ const OUTSIDE_STATES=["not sent","sent","returned"]
 ## surrounding spaces, which no valid id can have, so it never matches.
 const NO_ROUTES: Array=[" no routes "]
 
-static func whole(value, low: int, high: int) -> bool:
-	return Items.whole(value,low,high)
-
 # ---------------------------------------------------------------- routes (HF-02, MF-010)
 
 static func op_index(route: Dictionary) -> Dictionary:
@@ -46,7 +44,7 @@ static func time_issue(record, label: String, partial: bool) -> String:
 	if not record is Dictionary: return "%s time must be an object." % label
 	for key in record:
 		if key in TIME_FIELDS:
-			if not whole(record[key],0,1440): return "%s %s must be 0–1,440 minutes." % [label,key]
+			if not Units.whole(record[key],0,1440): return "%s %s must be 0–1,440 minutes." % [label,key]
 		elif key=="per":
 			if record[key] not in ["piece","batch"]: return "%s cycle is per piece or per batch." % label
 		elif key=="source":
@@ -57,7 +55,7 @@ static func time_issue(record, label: String, partial: bool) -> String:
 
 ## Empty when the route's operations have unique ids, known acyclic predecessors and bounded rework.
 static func route_issue(route) -> String:
-	if not route is Dictionary or not Items.valid_id(route.get("id")) or not whole(route.get("revision"),1,100000):
+	if not route is Dictionary or not Items.valid_id(route.get("id")) or not Units.whole(route.get("revision"),1,100000):
 		return "Each route needs an id and a revision."
 	var ops=route.get("ops")
 	if not ops is Array or ops.size()>MAX_OPS: return "Route %s may have at most %d operations." % [route.id,MAX_OPS]
@@ -73,7 +71,7 @@ static func route_issue(route) -> String:
 		if not preds is Array or not preds.all(func(p): return p is String and ids.has(p) and p!=op.id): return "%s predecessors must be other operations of the route." % label
 		for flag in ["optional","check"]:
 			if not op.get(flag,false) is bool: return "%s %s must be true or false." % [label,flag]
-		if not whole(op.get("repeat",1),1,5): return "%s repeats 1–5 times." % label
+		if not Units.whole(op.get("repeat",1),1,5): return "%s repeats 1–5 times." % label
 		var timing=op.get("time",{})
 		var issue: String=time_issue(timing,label,false) if not op.has("outside") else (time_issue(timing,label,true) if not timing.is_empty() else "")
 		if not issue.is_empty(): return issue
@@ -84,19 +82,19 @@ static func route_issue(route) -> String:
 			issue=time_issue(overrides[key],"%s override %s" % [label,key],true)
 			if not issue.is_empty(): return issue
 		var changeover=op.get("changeover",{})
-		if not changeover is Dictionary or not changeover.values().all(func(v): return whole(v,0,1440)): return "%s changeover maps a previous family to setup minutes." % label
+		if not changeover is Dictionary or not changeover.values().all(func(v): return Units.whole(v,0,1440)): return "%s changeover maps a previous family to setup minutes." % label
 		if op.has("batch"):
 			var batch=op.batch
-			if not batch is Array or batch.size()!=2 or not whole(batch[0],1,10000) or not whole(batch[1],int(batch[0]) if whole(batch[0],1,10000) else 1,10000):
+			if not batch is Array or batch.size()!=2 or not Units.whole(batch[0],1,10000) or not Units.whole(batch[1],int(batch[0]) if Units.whole(batch[0],1,10000) else 1,10000):
 				return "%s batch range is [minimum, maximum]." % label
 		for field in ["family","fixture","tool","qualification"]:
 			if op.has(field) and not Items.valid_id(op[field]): return "%s %s must be a short id." % [label,field]
-		if op.has("tolerance_class") and not whole(op.tolerance_class,1,5): return "%s tolerance class is 1 (finest) to 5." % label
+		if op.has("tolerance_class") and not Units.whole(op.tolerance_class,1,5): return "%s tolerance class is 1 (finest) to 5." % label
 		if op.get("orientation","any") not in ["any","fixed"]: return "%s orientation is any or fixed." % label
-		if op.has("outside") and (not op.outside is Dictionary or not whole(op.outside.get("lead_minutes"),1,10080) or not Items.valid_name(op.outside.get("supplier",""))):
+		if op.has("outside") and (not op.outside is Dictionary or not Units.whole(op.outside.get("lead_minutes"),1,10080) or not Items.valid_name(op.outside.get("supplier",""))):
 			return "%s outside work needs a supplier and lead_minutes (1–10,080)." % label
 		var consumes=op.get("consumes",[])
-		if not consumes is Array or consumes.size()>8 or not consumes.all(func(c): return c is Dictionary and Items.valid_id(c.get("item")) and whole(c.get("qty"),1,1000)):
+		if not consumes is Array or consumes.size()>8 or not consumes.all(func(c): return c is Dictionary and Items.valid_id(c.get("item")) and Units.whole(c.get("qty"),1,1000)):
 			return "%s consumes up to eight [item, qty] components." % label
 		if op.has("rework_to"):
 			if not op.get("check",false): return "%s: only a check operation has a rework route." % label
@@ -178,14 +176,14 @@ static func machine_issue(machine) -> String:
 		return "Each machine capability record needs an id and a name."
 	var caps=machine.get("capabilities")
 	if not caps is Array or caps.is_empty() or caps.size()>16 or not caps.all(func(c): return Items.valid_id(c)): return "%s needs 1–16 capabilities." % machine.id
-	if not Items.valid_dims(machine.get("envelope_cm")) or not whole(machine.get("max_kg"),1,Items.MAX_KG): return "%s needs an envelope_cm and max_kg." % machine.id
+	if not Items.valid_dims(machine.get("envelope_cm")) or not Units.whole(machine.get("max_kg"),1,Items.MAX_KG): return "%s needs an envelope_cm and max_kg." % machine.id
 	for field in ["fixtures","tools"]:
 		if not machine.get(field,[]) is Array or not machine.get(field,[]).all(func(c): return Items.valid_id(c)): return "%s %s must be ids." % [machine.id,field]
-	if not whole(machine.get("tolerance_class",3),1,5) or not machine.get("available",true) is bool or not whole(machine.get("hourly_cost",0),0,100000): return "%s tolerance class, availability or hourly cost is invalid." % machine.id
+	if not Units.whole(machine.get("tolerance_class",3),1,5) or not machine.get("available",true) is bool or not Units.whole(machine.get("hourly_cost",0),0,100000): return "%s tolerance class, availability or hourly cost is invalid." % machine.id
 	if machine.has("group") and not Items.valid_id(machine.group): return "%s group must be an id." % machine.id
 	if machine.has("batch"):
 		var batch=machine.batch
-		if not batch is Array or batch.size()!=2 or not whole(batch[0],1,10000) or not whole(batch[1],1,10000) or batch[0]>batch[1]: return "%s batch range is [minimum, maximum]." % machine.id
+		if not batch is Array or batch.size()!=2 or not Units.whole(batch[0],1,10000) or not Units.whole(batch[1],1,10000) or batch[0]>batch[1]: return "%s batch range is [minimum, maximum]." % machine.id
 	return ""
 
 ## Empty when the machine can run the operation on this workpiece and quantity; otherwise the first
@@ -316,7 +314,7 @@ static func release_work_order(definition: Dictionary, item_id: String, quantity
 	var item: Dictionary=Items.find(definition.items,item_id)
 	if item.is_empty(): return {"error":"Unknown item %s." % item_id}
 	if item.kind!="manufactured": return {"error":"%s is %s; it is received, not made." % [item.name,item.kind]}
-	if not whole(quantity,1,10000): return {"error":"Release 1–10,000 pieces."}
+	if not Units.whole(quantity,1,10000): return {"error":"Release 1–10,000 pieces."}
 	var record: Dictionary=Items.revision(item,int(item.default_revision))
 	var route: Dictionary=find_route(definition,record.route)
 	if route.is_empty(): return {"error":"%s revision %d has no route." % [item.name,int(record.revision)]}
@@ -511,16 +509,16 @@ static func definition_issue(definition) -> String:
 		if machine.id in machine_ids: return "Machine id %s is used twice." % machine.id
 		machine_ids.append(machine.id)
 	var staging=definition.get("staging",{})
-	if not staging is Dictionary or not staging.keys().all(func(k): return not Items.find(items,k).is_empty()) or not staging.values().all(func(v): return whole(v,0,1000000)):
+	if not staging is Dictionary or not staging.keys().all(func(k): return not Items.find(items,k).is_empty()) or not staging.values().all(func(v): return Units.whole(v,0,1000000)):
 		return "Staged quantities must be known items with whole quantities."
 	var orders: Array=definition.get("work_orders",[])
 	if orders.size()>MAX_WORK_ORDERS: return "Too many work orders."
 	for index in orders.size():
 		var order_entry=orders[index]
-		if not order_entry is Dictionary or not whole(order_entry.get("id"),index,index) or order_entry.get("status") not in WORK_ORDER_STATES or not whole(order_entry.get("quantity"),1,10000):
+		if not order_entry is Dictionary or not Units.whole(order_entry.get("id"),index,index) or order_entry.get("status") not in WORK_ORDER_STATES or not Units.whole(order_entry.get("quantity"),1,10000):
 			return "Work order %d needs its id, quantity and status." % (index+1)
 		var item: Dictionary=Items.find(items,str(order_entry.get("item","")))
-		if item.is_empty() or not whole(order_entry.get("revision"),1,100000) or Items.revision(item,int(order_entry.revision)).is_empty(): return "Work order %d refers to an unknown item revision." % (index+1)
+		if item.is_empty() or not Units.whole(order_entry.get("revision"),1,100000) or Items.revision(item,int(order_entry.revision)).is_empty(): return "Work order %d refers to an unknown item revision." % (index+1)
 		var frozen=order_entry.get("definition")
 		if not frozen is Dictionary or not frozen.get("route") is Dictionary or not route_issue(frozen.route).is_empty(): return "Work order %d route snapshot is invalid." % (index+1)
 		if not Items.revision_issue(item,frozen.get("item")).is_empty() or int(frozen.item.revision)!=int(order_entry.revision): return "Work order %d item snapshot is invalid." % (index+1)
@@ -528,37 +526,37 @@ static func definition_issue(definition) -> String:
 		if not done is Dictionary: return "Work order %d progress is invalid." % (index+1)
 		var ops: Dictionary=op_index(frozen.route)
 		for key in done:
-			if not ops.has(key) or not whole(done[key],0,int(ops[key].get("repeat",1))): return "Work order %d records progress on an unknown operation." % (index+1)
+			if not ops.has(key) or not Units.whole(done[key],0,int(ops[key].get("repeat",1))): return "Work order %d records progress on an unknown operation." % (index+1)
 		if (order_entry.status=="complete")!=route_complete(frozen.route,done): return "Work order %d status does not match its progress." % (index+1)
-		if order_entry.status=="complete" and not whole(order_entry.get("good"),0,int(order_entry.quantity)): return "Work order %d good count is invalid." % (index+1)
-		if order_entry.has("parent") and not whole(order_entry.parent,0,orders.size()-1): return "Work order %d parent is invalid." % (index+1)
+		if order_entry.status=="complete" and not Units.whole(order_entry.get("good"),0,int(order_entry.quantity)): return "Work order %d good count is invalid." % (index+1)
+		if order_entry.has("parent") and not Units.whole(order_entry.parent,0,orders.size()-1): return "Work order %d parent is invalid." % (index+1)
 	var tasks: Array=definition.get("tasks",[])
 	if tasks.size()>MAX_TASKS: return "Too many tasks."
 	for index in tasks.size():
 		var task=tasks[index]
-		if not task is Dictionary or not whole(task.get("id"),index,index) or task.get("status") not in TASK_STATES: return "Task %d needs an id and status." % (index+1)
+		if not task is Dictionary or not Units.whole(task.get("id"),index,index) or task.get("status") not in TASK_STATES: return "Task %d needs an id and status." % (index+1)
 		for field in ["person","machine","destination","location","op","fixture"]:
 			if not task.get(field) is String: return "Task %d %s is invalid." % [index+1,field]
-		if not whole(task.get("work_order"),-1,orders.size()-1) or not task.get("materials") is Dictionary or not task.materials.values().all(func(v): return whole(v,0,1000000)):
+		if not Units.whole(task.get("work_order"),-1,orders.size()-1) or not task.get("materials") is Dictionary or not task.materials.values().all(func(v): return Units.whole(v,0,1000000)):
 			return "Task %d work order or materials are invalid." % (index+1)
 		var started: bool=task.status!="reserved"
-		if not whole(task.get("actual_start"),-1,2147483647) or (int(task.actual_start)>=0)!=started: return "Task %d start does not match its status." % (index+1)
-		if not whole(task.get("actual_finish"),-1,2147483647) or (int(task.actual_finish)>=0)!=(task.status=="finished"): return "Task %d finish does not match its status." % (index+1)
+		if not Units.whole(task.get("actual_start"),-1,2147483647) or (int(task.actual_start)>=0)!=started: return "Task %d start does not match its status." % (index+1)
+		if not Units.whole(task.get("actual_finish"),-1,2147483647) or (int(task.actual_finish)>=0)!=(task.status=="finished"): return "Task %d finish does not match its status." % (index+1)
 		if task.status=="finished" and int(task.actual_finish)<int(task.actual_start): return "Task %d finishes before it starts." % (index+1)
-		if not whole(task.get("good"),0,1000000) or not whole(task.get("scrap"),0,1000000): return "Task %d counts are invalid." % (index+1)
+		if not Units.whole(task.get("good"),0,1000000) or not Units.whole(task.get("scrap"),0,1000000): return "Task %d counts are invalid." % (index+1)
 		var pauses=task.get("pauses")
 		if not pauses is Array: return "Task %d pauses are invalid." % (index+1)
 		var last: int=int(task.actual_start)
 		for pause_index in pauses.size():
 			var pause=pauses[pause_index]
-			if not pause is Dictionary or not whole(pause.get("from"),last,2147483647) or not Items.valid_name(pause.get("reason")) or not whole(pause.get("to"),-1,2147483647):
+			if not pause is Dictionary or not Units.whole(pause.get("from"),last,2147483647) or not Items.valid_name(pause.get("reason")) or not Units.whole(pause.get("to"),-1,2147483647):
 				return "Task %d pause %d is invalid." % [index+1,pause_index+1]
 			var open: bool=int(pause.to)<0
 			if open!=(task.status=="paused" and pause_index==pauses.size()-1) or (not open and int(pause.to)<int(pause.from)): return "Task %d pause %d does not match its status." % [index+1,pause_index+1]
 			last=int(pause.to) if not open else int(pause.from)
 		if task.has("outside"):
 			var outside=task.outside
-			if not outside is Dictionary or outside.get("status") not in OUTSIDE_STATES or not whole(outside.get("lead_minutes"),1,10080) or not whole(outside.get("return_due"),-1,2147483647):
+			if not outside is Dictionary or outside.get("status") not in OUTSIDE_STATES or not Units.whole(outside.get("lead_minutes"),1,10080) or not Units.whole(outside.get("return_due"),-1,2147483647):
 				return "Task %d outside work is invalid." % (index+1)
 			if (outside.status=="not sent")!=(int(outside.return_due)<0): return "Task %d outside return time does not match its status." % (index+1)
 	return ""

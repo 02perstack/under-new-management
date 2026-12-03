@@ -2,7 +2,7 @@ extends SceneTree
 const Challenge=preload("res://game/sim/seeded_challenge.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Save=preload("res://game/sim/save_validation.gd")
-const Variants=preload("res://game/sim/ghost_variants.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 
 func _initialize() -> void:
 	var path=Challenge.STORE
@@ -21,13 +21,13 @@ func _initialize() -> void:
 	assert(Challenge.record(model).has("error"))
 	for minute in 25: model.tick()
 	var restored=Model.new()
-	restored.s=Variants.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	restored.s=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	assert(Save.check_state(restored.s) and restored.validate_state())
 	assert(restored.s.workplace.seeded_challenge==model.s.workplace.seeded_challenge)
 	while not model.shift_ended():
 		model.tick()
 		restored.tick()
-	assert(Variants.normalize(model.s.duplicate(true))==Variants.normalize(restored.s.duplicate(true)))
+	assert(SaveValidation.normalize(model.s.duplicate(true))==SaveValidation.normalize(restored.s.duplicate(true)))
 	var result=Challenge.record(restored)
 	assert(result.has("result"),str(result))
 	assert(result.result.completed==restored.s.completed and result.result.on_time==restored.on_time())

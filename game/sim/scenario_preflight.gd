@@ -4,6 +4,7 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Model=Scenario.Model
 const Zones=preload("res://game/sim/planner_zones.gd")
 const Traffic=preload("res://game/sim/planner_traffic.gd")
+const Units=preload("res://game/sim/units.gd")
 
 const GROUPS=["Floor access","Machines","Logistics","Crew and safety","Scenario"]
 const NO_TILE=Vector2i(-1,-1)
@@ -91,16 +92,16 @@ static func diagnostic_station(station) -> Dictionary:
 	var kind=station.get("kind")
 	var rotation=station.get("rotation",0)
 	var footprint=station.get("footprint",[1,1])
-	if anchor==NO_TILE or not Scenario.bounded(kind,0,2) or not Scenario.bounded(rotation,0,3):
+	if anchor==NO_TILE or not Units.whole(kind,0,2) or not Units.whole(rotation,0,3):
 		return {}
-	if not footprint is Array or footprint.size()!=2 or not Scenario.bounded(footprint[0],1,6) or not Scenario.bounded(footprint[1],1,6):
+	if not footprint is Array or footprint.size()!=2 or not Units.whole(footprint[0],1,6) or not Units.whole(footprint[1],1,6):
 		return {}
 	var normalized={"kind":int(kind),"cell":[anchor.x,anchor.y],"rotation":int(rotation),"footprint":[int(footprint[0]),int(footprint[1])]}
 	if Scenario.valid_name(station.get("name")): normalized.name=station.name
 	return normalized
 
 static func point(value) -> Vector2i:
-	if not value is Array or value.size()!=2 or not Scenario.bounded(value[0],0,Model.MAX_SITE_SIZE-1) or not Scenario.bounded(value[1],0,Model.MAX_SITE_SIZE-1):
+	if not value is Array or value.size()!=2 or not Units.whole(value[0],0,Model.MAX_SITE_SIZE-1) or not Units.whole(value[1],0,Model.MAX_SITE_SIZE-1):
 		return NO_TILE
 	return Vector2i(int(value[0]),int(value[1]))
 

@@ -16,6 +16,7 @@ extends RefCounted
 ## with the baseline taken when it was planned.
 
 const Quote=preload("res://game/sim/quote_model.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="capital"
 const KINDS=["repair","replace","buy","lease","second_shift"]
 const LEASE_PERCENT=12
@@ -24,9 +25,6 @@ const INSTALL_MINUTES=20
 const TRIAL_MINUTES=30
 const HORIZON=4
 const STATES=["planned","proving","proven","reviewed"]
-
-static func whole(value, low: int, high: int) -> bool:
-	return (value is int or (value is float and is_finite(value) and value==floorf(value))) and value>=low and value<=high
 
 ## The stage with the most committed work for its machines (ties: earliest stage).
 static func constraint(model) -> Dictionary:
@@ -243,13 +241,13 @@ static func review(model, id: String) -> Dictionary:
 static func valid_state(state) -> bool:
 	if not state is Dictionary or not state.has(KEY): return true
 	var capital=state[KEY]
-	if not capital is Dictionary or not capital.get("projects") is Array or not whole(capital.get("next"),1,100000): return false
+	if not capital is Dictionary or not capital.get("projects") is Array or not Units.whole(capital.get("next"),1,100000): return false
 	var ids: Array=[]
 	for project in capital.projects:
 		if not project is Dictionary or not project.get("id") is String or project.id in ids or project.get("state") not in STATES: return false
 		ids.append(project.id)
-		if project.get("option") not in ["replace","buy","lease"] or not whole(project.get("kind"),0,64) or not project.get("owner") is String: return false
-		if not project.get("acceptance") is Dictionary or not whole(project.acceptance.get("trial_minutes"),1,100000) or not project.get("baseline") is Dictionary: return false
-		if project.state!="planned" and (not whole(project.get("launched_at"),0,2147483647) or not whole(project.get("launch_worked"),0,2147483647)): return false
-		if project.state in ["proven","reviewed"] and not whole(project.get("proven_at"),int(project.launched_at),2147483647): return false
+		if project.get("option") not in ["replace","buy","lease"] or not Units.whole(project.get("kind"),0,64) or not project.get("owner") is String: return false
+		if not project.get("acceptance") is Dictionary or not Units.whole(project.acceptance.get("trial_minutes"),1,100000) or not project.get("baseline") is Dictionary: return false
+		if project.state!="planned" and (not Units.whole(project.get("launched_at"),0,2147483647) or not Units.whole(project.get("launch_worked"),0,2147483647)): return false
+		if project.state in ["proven","reviewed"] and not Units.whole(project.get("proven_at"),int(project.launched_at),2147483647): return false
 	return true

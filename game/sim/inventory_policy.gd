@@ -20,6 +20,7 @@ extends RefCounted
 ## ready / to_zone / next_state while in transit, reason while blocked.
 
 const Items=preload("res://game/sim/item_master.gd")
+const Units=preload("res://game/sim/units.gd")
 const KEY="inventory_ledger"
 const STATES=["available","reserved","in_transit","blocked","quarantined","expired","returned","wip","consumed","finished","shipped","scrapped"]
 ## States that hold usable stock for a requirement (in transit counts when it will arrive usable).
@@ -39,9 +40,6 @@ const RESERVATION_STATES=["open","issued","short","released"]
 const MAX_LOTS=2000
 const MAX_COUNT=10000000
 const MAX_MINUTE=2147483647
-
-static func whole(value, low: int, high: int) -> bool:
-	return Items.whole(value,low,high)
 
 static func empty_ledger() -> Dictionary:
 	return {"items":{},"substitutions":[],"zones":[],"lots":[],"orders":[],"reservations":[],"queue":[],"moves":[],"sources":{},"minutes_per_tile":1}
@@ -320,9 +318,9 @@ static func add_order(ledger: Dictionary, spec: Dictionary) -> Dictionary:
 
 static func order_spec_issue(ledger: Dictionary, spec) -> String:
 	if not spec is Dictionary or not Items.valid_name(spec.get("supplier")) or not ledger.items.has(spec.get("item","")): return "A purchase line needs a supplier and a stocked item revision."
-	if not whole(spec.get("ordered"),1,MAX_COUNT) or not whole(spec.get("unit_cost"),0,1000000): return "A purchase line needs an ordered quantity and a unit cost."
+	if not Units.whole(spec.get("ordered"),1,MAX_COUNT) or not Units.whole(spec.get("unit_cost"),0,1000000): return "A purchase line needs an ordered quantity and a unit cost."
 	var window=spec.get("window")
-	if not window is Array or window.size()!=2 or not whole(window[0],0,MAX_MINUTE) or not whole(window[1],int(window[0]),MAX_MINUTE): return "A purchase line needs a delivery window [from, to]."
+	if not window is Array or window.size()!=2 or not Units.whole(window[0],0,MAX_MINUTE) or not Units.whole(window[1],int(window[0]),MAX_MINUTE): return "A purchase line needs a delivery window [from, to]."
 	var jobs=spec.get("jobs",[])
 	if not jobs is Array or jobs.size()>32 or not jobs.all(func(job): return Items.valid_id(job)): return "Linked jobs must be order references."
 	return ""
@@ -665,23 +663,23 @@ static func item_issue(key, record) -> String:
 	if not valid_key(key) or not record is Dictionary: return "Ledger items are keyed ITEM@revision."
 	if record.get("unit") not in Items.UNITS: return "%s needs a unit (%s)." % [key,", ".join(Items.UNITS)]
 	var packs=record.get("packs",{})
-	if not packs is Dictionary or packs.size()>4 or not packs.keys().all(func(k): return Items.valid_id(k) and k not in Items.UNITS) or not packs.values().all(func(v): return whole(v,2,100000)):
+	if not packs is Dictionary or packs.size()>4 or not packs.keys().all(func(k): return Items.valid_id(k) and k not in Items.UNITS) or not packs.values().all(func(v): return Units.whole(v,2,100000)):
 		return "%s packs map a pack name to 2–100,000 base units." % key
-	if not record.get("inspect",false) is bool or not whole(record.get("expiry_minutes",0),0,MAX_MINUTE): return "%s inspection is true/false and expiry is whole minutes." % key
+	if not record.get("inspect",false) is bool or not Units.whole(record.get("expiry_minutes",0),0,MAX_MINUTE): return "%s inspection is true/false and expiry is whole minutes." % key
 	var reorder=record.get("reorder",{})
-	if not reorder is Dictionary or (not reorder.is_empty() and (not whole(reorder.get("point"),0,MAX_COUNT) or not whole(reorder.get("quantity"),1,MAX_COUNT))): return "%s reorder needs a point and a quantity." % key
+	if not reorder is Dictionary or (not reorder.is_empty() and (not Units.whole(reorder.get("point"),0,MAX_COUNT) or not Units.whole(reorder.get("quantity"),1,MAX_COUNT))): return "%s reorder needs a point and a quantity." % key
 	var suppliers=record.get("suppliers",[])
 	if not suppliers is Array or suppliers.size()>8: return "%s lists at most 8 suppliers." % key
 	for supplier in suppliers:
-		if not supplier is Dictionary or not Items.valid_name(supplier.get("id")) or not whole(supplier.get("lead_minutes"),0,MAX_MINUTE) or not whole(supplier.get("unit_cost"),0,1000000) or not supplier.get("approved") is bool:
+		if not supplier is Dictionary or not Items.valid_name(supplier.get("id")) or not Units.whole(supplier.get("lead_minutes"),0,MAX_MINUTE) or not Units.whole(supplier.get("unit_cost"),0,1000000) or not supplier.get("approved") is bool:
 			return "%s suppliers need an id, lead time, unit cost and approval." % key
 	return ""
 
 static func zone_issue(record) -> String:
-	if not record is Dictionary or not Items.valid_id(record.get("id")) or record.get("kind") not in ZONE_KINDS or not whole(record.get("capacity"),1,MAX_COUNT):
+	if not record is Dictionary or not Items.valid_id(record.get("id")) or record.get("kind") not in ZONE_KINDS or not Units.whole(record.get("capacity"),1,MAX_COUNT):
 		return "Zones need an id, a kind (%s) and a capacity." % ", ".join(ZONE_KINDS)
 	var cell=record.get("cell")
-	if not cell is Array or cell.size()!=2 or not whole(cell[0],0,255) or not whole(cell[1],0,255): return "Zone %s needs a floor cell [x, y]." % record.id
+	if not cell is Array or cell.size()!=2 or not Units.whole(cell[0],0,255) or not Units.whole(cell[1],0,255): return "Zone %s needs a floor cell [x, y]." % record.id
 	return ""
 
 ## Empty, or the first reason a ledger is malformed or does not reconcile. Used by saves and scenarios.
@@ -691,7 +689,7 @@ static func ledger_issue(ledger) -> String:
 		if key not in empty_ledger(): return "Unknown inventory ledger field %s." % key
 	for key in ["substitutions","zones","lots","orders","reservations","queue","moves"]:
 		if not ledger.get(key) is Array: return "Inventory %s must be a list." % key
-	if not ledger.get("items") is Dictionary or not ledger.get("sources") is Dictionary or not whole(ledger.get("minutes_per_tile"),1,60): return "Inventory items, sources and travel rate are required."
+	if not ledger.get("items") is Dictionary or not ledger.get("sources") is Dictionary or not Units.whole(ledger.get("minutes_per_tile"),1,60): return "Inventory items, sources and travel rate are required."
 	if ledger.items.size()>256 or ledger.lots.size()>MAX_LOTS or ledger.zones.size()>32 or ledger.orders.size()>256 or ledger.moves.size()>MAX_LOTS*4: return "The inventory ledger is too large."
 	for key in ledger.items:
 		var problem: String=item_issue(key,ledger.items[key])
@@ -709,46 +707,46 @@ static func ledger_issue(ledger) -> String:
 		var source=ledger.sources[key]
 		if not ledger.items.has(key) or not source is Dictionary or source.size()!=6: return "Inventory sources are kept per stocked item."
 		for field in ["opening","received","produced","customer_returned","count_gain","count_loss"]:
-			if not whole(source.get(field),0,MAX_COUNT): return "%s source %s is invalid." % [key,field]
+			if not Units.whole(source.get(field),0,MAX_COUNT): return "%s source %s is invalid." % [key,field]
 	for index in ledger.orders.size():
 		var line=ledger.orders[index]
-		if not line is Dictionary or not whole(line.get("id"),index,index) or not order_spec_issue(ledger,line).is_empty() or line.get("status") not in PO_STATES: return "Purchase line %d is invalid." % (index+1)
+		if not line is Dictionary or not Units.whole(line.get("id"),index,index) or not order_spec_issue(ledger,line).is_empty() or line.get("status") not in PO_STATES: return "Purchase line %d is invalid." % (index+1)
 		for field in ["received","returned","credit"]:
-			if not whole(line.get(field),0,MAX_COUNT*1000): return "Purchase line %d %s is invalid." % [index+1,field]
-		if not line.get("receipts") is Array or not line.receipts.all(func(id): return whole(id,0,ledger.lots.size()-1)) or not line.get("flags") is Array: return "Purchase line %d receipts are invalid." % (index+1)
+			if not Units.whole(line.get(field),0,MAX_COUNT*1000): return "Purchase line %d %s is invalid." % [index+1,field]
+		if not line.get("receipts") is Array or not line.receipts.all(func(id): return Units.whole(id,0,ledger.lots.size()-1)) or not line.get("flags") is Array: return "Purchase line %d receipts are invalid." % (index+1)
 	for index in ledger.lots.size():
 		var problem: String=lot_issue(ledger,index,zone_ids)
 		if not problem.is_empty(): return problem
 	for index in ledger.reservations.size():
 		var reservation=ledger.reservations[index]
-		if not reservation is Dictionary or not whole(reservation.get("id"),index,index) or not ledger.items.has(reservation.get("item","")) or not ledger.items.has(reservation.get("requirement","")) \
-			or not whole(reservation.get("quantity"),1,MAX_COUNT) or reservation.get("status") not in RESERVATION_STATES or not reservation.get("ref") is String or not reservation.get("lots") is Array:
+		if not reservation is Dictionary or not Units.whole(reservation.get("id"),index,index) or not ledger.items.has(reservation.get("item","")) or not ledger.items.has(reservation.get("requirement","")) \
+			or not Units.whole(reservation.get("quantity"),1,MAX_COUNT) or reservation.get("status") not in RESERVATION_STATES or not reservation.get("ref") is String or not reservation.get("lots") is Array:
 			return "Reservation %d is invalid." % (index+1)
 		if not fill_issue(ledger,reservation.requirement,reservation.item).is_empty(): return "Reservation %d uses an unapproved revision." % (index+1)
 	for entry in ledger.queue:
-		if not entry is Dictionary or not whole(entry.get("lot"),0,ledger.lots.size()-1) or not whole(entry.get("quantity"),1,MAX_COUNT) or entry.get("to_zone") not in zone_ids \
-			or entry.get("kind") not in MOVE_KINDS or not whole(entry.get("since"),0,MAX_MINUTE): return "A queued move is invalid."
+		if not entry is Dictionary or not Units.whole(entry.get("lot"),0,ledger.lots.size()-1) or not Units.whole(entry.get("quantity"),1,MAX_COUNT) or entry.get("to_zone") not in zone_ids \
+			or entry.get("kind") not in MOVE_KINDS or not Units.whole(entry.get("since"),0,MAX_MINUTE): return "A queued move is invalid."
 	for entry in ledger.moves:
-		if not entry is Dictionary or not entry.get("kind") is String or not whole(entry.get("lot"),0,ledger.lots.size()-1) or not whole(entry.get("minute"),0,MAX_MINUTE): return "A movement record is invalid."
+		if not entry is Dictionary or not entry.get("kind") is String or not Units.whole(entry.get("lot"),0,ledger.lots.size()-1) or not Units.whole(entry.get("minute"),0,MAX_MINUTE): return "A movement record is invalid."
 	var issues: Array=reconcile(ledger)
 	return "" if issues.is_empty() else "Inventory does not reconcile: "+issues[0]
 
 static func lot_issue(ledger: Dictionary, index: int, zone_ids: Array) -> String:
 	var record=ledger.lots[index]
 	var label: String="Lot %d" % (index+1)
-	if not record is Dictionary or not whole(record.get("id"),index,index) or not ledger.items.has(record.get("item","")) or record.get("state") not in STATES or record.get("origin") not in ORIGINS:
+	if not record is Dictionary or not Units.whole(record.get("id"),index,index) or not ledger.items.has(record.get("item","")) or record.get("state") not in STATES or record.get("origin") not in ORIGINS:
 		return "%s needs an id, a stocked item, a state and an origin." % label
-	if not whole(record.get("quantity"),0,MAX_COUNT) or not whole(record.get("received_at"),0,MAX_MINUTE) or not whole(record.get("expires_at"),-1,MAX_MINUTE): return "%s quantity or times are invalid." % label
+	if not Units.whole(record.get("quantity"),0,MAX_COUNT) or not Units.whole(record.get("received_at"),0,MAX_MINUTE) or not Units.whole(record.get("expires_at"),-1,MAX_MINUTE): return "%s quantity or times are invalid." % label
 	for field in ["zone","supplier","supplier_lot","route","shipment"]:
 		if not record.get(field) is String: return "%s %s is invalid." % [label,field]
-	if not whole(record.get("parent"),-1,index-1) or not whole(record.get("po"),-1,ledger.orders.size()-1) or not whole(record.get("work_order"),-1,100000) or not whole(record.get("reservation"),-1,ledger.reservations.size()-1):
+	if not Units.whole(record.get("parent"),-1,index-1) or not Units.whole(record.get("po"),-1,ledger.orders.size()-1) or not Units.whole(record.get("work_order"),-1,100000) or not Units.whole(record.get("reservation"),-1,ledger.reservations.size()-1):
 		return "%s links are invalid." % label
 	if (record.origin=="split" or record.origin=="customer_return")!=(int(record.parent)>=0): return "%s parent does not match its origin." % label
-	if not record.get("inputs") is Array or not record.inputs.all(func(id): return whole(id,0,index-1)) or (record.origin=="produced")!=(not record.inputs.is_empty()): return "%s inputs are invalid." % label
+	if not record.get("inputs") is Array or not record.inputs.all(func(id): return Units.whole(id,0,index-1)) or (record.origin=="produced")!=(not record.inputs.is_empty()): return "%s inputs are invalid." % label
 	if record.origin=="receipt" and (int(record.po)<0 or index not in ledger.orders[int(record.po)].receipts.map(func(id): return int(id))): return "%s is not on its purchase line." % label
 	var transit: bool=record.state=="in_transit"
 	if transit!=record.has("ready") or transit!=record.has("to_zone") or transit!=record.has("next_state"): return "%s transit fields do not match its state." % label
-	if transit and (not whole(record.ready,0,MAX_MINUTE) or record.to_zone not in zone_ids or record.next_state not in ["available","reserved","finished"]): return "%s transit is invalid." % label
+	if transit and (not Units.whole(record.ready,0,MAX_MINUTE) or record.to_zone not in zone_ids or record.next_state not in ["available","reserved","finished"]): return "%s transit is invalid." % label
 	if record.state in ["reserved"] or (transit and record.next_state=="reserved"):
 		if int(record.reservation)<0: return "%s is reserved without a reservation." % label
 	if record.state=="shipped" and not Items.valid_id(record.shipment): return "%s is shipped without a shipment." % label
@@ -781,8 +779,8 @@ static func configure(model, data) -> String:
 	var opening=data.get("opening",[])
 	if not opening is Array: return "Opening stock must be a list."
 	for spec in opening:
-		if not spec is Dictionary or not ledger.items.has(spec.get("item","")) or not whole(spec.get("quantity"),1,MAX_COUNT) or zone(ledger,str(spec.get("zone",""))).is_empty() \
-			or not whole(spec.get("expires_at",-1),-1,MAX_MINUTE) or not str(spec.get("supplier_lot","")).length()<=40:
+		if not spec is Dictionary or not ledger.items.has(spec.get("item","")) or not Units.whole(spec.get("quantity"),1,MAX_COUNT) or zone(ledger,str(spec.get("zone",""))).is_empty() \
+			or not Units.whole(spec.get("expires_at",-1),-1,MAX_MINUTE) or not str(spec.get("supplier_lot","")).length()<=40:
 			return "Inventory ledger: opening stock needs a stocked item, a quantity and a zone."
 		var state: String="quarantined" if zone(ledger,spec.zone).kind=="quarantine" else "available"
 		new_lot(ledger,{"item":spec.item,"quantity":int(spec.quantity),"state":state,"zone":spec.zone,"expires_at":int(spec.get("expires_at",-1)),"supplier_lot":str(spec.get("supplier_lot","")),"origin":"opening"})
