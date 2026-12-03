@@ -1,8 +1,6 @@
 extends RefCounted
 const LotCorrectiveAction=preload("res://game/sim/lot_corrective_action.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
-const CrewLife=preload("res://game/sim/crew_life.gd")
-const UtilityNetwork=preload("res://game/sim/utility_network.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
@@ -100,7 +98,6 @@ const BID_CUSTOMERS = [
 const Catalog=preload("res://game/sim/product_catalog.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
-const DayNight=preload("res://game/sim/day_night.gd")
 const DevelopmentChoice=preload("res://game/sim/development_choice.gd")
 const PlanAdoption=preload("res://game/sim/plan_adoption.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
@@ -570,7 +567,6 @@ func scrap_held_stock(id: int) -> String:
 	if not lot.get("held",false) or lot.remaining<=0: return "Only remaining stock on hold can be scrapped."
 	if s.supply.get("warehouse",{}).get("move",{}).get("lot",-1)==id: return "Wait for the warehouse transfer to finish before scrapping."
 	var units: int=lot.remaining
-	if not UtilityNetwork.add_waste(self,units): return "Waste staging is full. Dispose of waste before scrapping more."
 	lot.scrapped=int(lot.get("scrapped",0))+units
 	lot.remaining=0
 	s.supply.stock[lot.kind]-=units
@@ -2052,18 +2048,21 @@ static func migrate_state(state):
 	var format=state.get("save_format",0)
 	if not (format is int or format is float) or int(format)>SAVE_FORMAT: return state
 	if not state.has("stage_count"):
-		for job in state.get("jobs",[]):
-			if job is Dictionary and int(job.get("stage",-1))==CORE_STAGES: job.stage=DONE_STAGE
+		var jobs=state.get("jobs")
+		for job in jobs if jobs is Array else []:
+			if job is Dictionary and (job.get("stage") is int or job.get("stage") is float) and int(job.stage)==CORE_STAGES: job.stage=DONE_STAGE
 		var plan=state.get("crew_plan")
 		if plan is Array and plan.size()==CORE_STAGES:
 			for k in range(CORE_STAGES,TYPES.size()): plan.append(-1)
 		state.stage_count=TYPES.size()
 	if int(format)<3:
-		for station in state.get("stations",[]):
+		var stations=state.get("stations")
+		for station in stations if stations is Array else []:
 			if station is Dictionary and not station.has("cost") and (station.get("kind") is int or station.get("kind") is float) and int(station.kind)>=0 and int(station.kind)<TYPES.size():
 				station.cost=PRICES[int(station.kind)]
 		if state.has("business") and not state.has("workplace"):
-			for worker in state.get("workers",[]):
+			var workers=state.get("workers")
+			for worker in workers if workers is Array else []:
 				if worker is Dictionary and not worker.has("wellbeing") and worker.get("name") is String:
 					worker.wellbeing=Wellbeing.default_record(worker.name)
 			if not state.has("crew_rapport"): state.crew_rapport={}
@@ -2832,7 +2831,6 @@ func advance_crew() -> Dictionary:
 				else:
 					w.task="Processing"
 					w.remaining=station_processing_time(s.stations[w.station],job)
-					if w.has("life"): CrewLife.note_station(w,w.station)
 					apply_changeover(w,job)
 					if s.has("supply") and s.stations[w.station].get("wear",0)>=SERVICE_INTERVAL:
 						w.remaining+=8

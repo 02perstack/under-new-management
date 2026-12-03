@@ -27,6 +27,7 @@ func run() -> void:
 	r67_save_loads_through_the_slot()
 	build4_save_loads_through_the_slot()
 	tampered_legacy_save_is_rejected_by_the_slot()
+	null_containers_are_rejected_before_migration_fails()
 	if failures.is_empty():
 		print("PASS: format-3 fields (cost, process_minutes, name, stage_count/save_format, fleet, rooms, crane zones, crew look, carrying cost, wellbeing) reject crafted saves; r67-dev and build-4 saves migrate through read_slot and parse_save_text.")
 	quit(1 if not failures.is_empty() else 0)
@@ -270,3 +271,18 @@ func tampered_legacy_save_is_rejected_by_the_slot() -> void:
 	raw.current.save_format=Model.SAVE_FORMAT+1
 	write_slot(JSON.stringify(raw))
 	check(game.read_slot(SLOT).is_empty(),"a save claiming a newer format is refused, not downgraded")
+
+## Migration runs before validation, so a null where a list belongs must be rejected, not raise a
+## script error (the harness fails a suite on any script error in its log).
+func null_containers_are_rejected_before_migration_fails() -> void:
+	var cases: Array=[
+		{"save_format":0,"jobs":null},
+		{"save_format":2,"stations":null},
+		{"save_format":2,"business":{},"workers":null},
+		{"save_format":0,"jobs":[{"stage":null}]},
+		{"production_definition":{"items":null,"work_orders":null}},
+		{"production_definition":{"items":[{"revisions":null}]}},
+		{"inventory_ledger":{"lots":null}},
+	]
+	for state in cases:
+		check(game.parse_save_text(envelope(state)).is_empty(),"parse_save_text rejects "+JSON.stringify(state))

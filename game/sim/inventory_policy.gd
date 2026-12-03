@@ -800,7 +800,7 @@ static func migrate(state) -> void:
 	var defaults: Dictionary=empty_ledger()
 	for key in defaults:
 		if not ledger.has(key): ledger[key]=defaults[key]
-	for record in ledger.lots:
+	for record in ledger.lots if ledger.lots is Array else []:
 		if not record is Dictionary: continue
 		for field in [["expires_at",-1],["supplier",""],["supplier_lot",""],["po",-1],["parent",-1],["inputs",[]],["work_order",-1],["route",""],["shipment",""],["reservation",-1]]:
 			if not record.has(field[0]): record[field[0]]=field[1].duplicate() if field[1] is Array else field[1]

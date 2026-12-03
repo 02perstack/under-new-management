@@ -14,6 +14,7 @@ func run() -> void:
 	for sandbox in [false,true]:
 		game.launch_business(1,sandbox)
 		assert(game.model.s.business.get("sandbox",false)==sandbox)
+		if sandbox: assert(game.model.s.cash==Model.SANDBOX_CASH and game.model.s.finance.opening_cash==Model.SANDBOX_CASH)
 		game.open_people(0)
 		game.find_child("LiveWeeklyRoster",true,false).pressed.emit()
 		var editor: Roster=game.get_children().filter(func(node): return node is Roster)[0]

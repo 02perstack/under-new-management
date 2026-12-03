@@ -65,10 +65,20 @@ func _initialize() -> void:
 	var replaced: bool=LayoutTools.upsert(library,replacement)==0
 	written=LayoutTools.write_library(library,library_path) and written
 	var restored=LayoutTools.load_library(library_path,legacy_path)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(legacy_path))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(library_path))
+	var damaged=FileAccess.open(library_path,FileAccess.WRITE)
+	damaged.store_string("{")
+	damaged.close()
+	var recovered=LayoutTools.load_library(library_path,legacy_path)
+	var rewritten: bool=LayoutTools.write_library(recovered,library_path)
+	var backup_kept: bool=LayoutTools.read_library(library_path+".backup")!=null
+	for path in [legacy_path,library_path,library_path+".backup"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	if not imported or not added or not written or not replaced or restored.size()!=2 or restored[0].name!="FIRST FACTORY" or restored[1].name!="Second factory":
 		printerr("Legacy import, independent slots or named replacement failed.")
+		quit(1)
+		return
+	if recovered.size()!=2 or not rewritten or not backup_kept:
+		printerr("A damaged blueprint library did not recover from its backup.")
 		quit(1)
 		return
 	print("PASS: blueprint library migration, named replacement, atomic build, cost, Ghost independence and undo.")

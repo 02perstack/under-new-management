@@ -88,7 +88,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): new crew_life.gd adds work preferences (on-time finish, extra hours, familiar team, learning, steady station; named defaults for the starting crew), workplace trust 0-100 and a closest colleague from rapport beside the existing ambitions, morale and life-event requests: preference_kept() judges each preference at shift close; close_shift() (called from crew_wellbeing.gd close_shift) moves trust with kept preferences and answered, declined or ignored requests, adds the morale change and reasons and keeps a short log; note_station() (simulation tick) tracks station changes; closest(), summary(); valid() is called from save_validation.gd. Effects are opt-in: enable() sets s.business.crew_life, so default balance and state are unchanged until the owner turns it on (an owner decision). simulation.gd enable_crew_life(), crew_life_summary(). A test would enable it, run two shifts where one preference is kept and one request is declined, and check trust, morale reasons and the save; the crew card is the screens lane.",
+    "next_action": "REMOVED IN AUDIT (2026-12-02): crew_life.gd was never switched on (enable() had no caller), so it was cut. Preferences and trust beyond ambition remain to be built with a screen and a test.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -432,7 +432,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): new day_night.gd follows the one simulation clock: phase(model, minute) gives night/dawn/day/dusk, a 0-1 light level, weekday, clock text and minutes to the next change from sunrise and sunset (defaults 06:30 and 19:30, or scenario \"daylight\" {sunrise, sunset} parsed in scenario_io.gd and checked by save_validation.gd via valid_daylight()); attendance() lists who is rostered, on a break or off at that minute and which stations may run unattended (station unattended: true), with a one-line summary. simulation.gd day_night(), attendance_now(). Not built: the day/night floor view itself (screens lane) and a multi-day overnight acceptance run. A test would step the clock across dusk and midnight and check the phase and attendance change on the same minute the roster does.",
+    "next_action": "REMOVED IN AUDIT (2026-12-02): day_night.gd and the scenario \"daylight\" field were stored but never read, so they were cut. The floor dimming in floor_painter.gd:daylight() follows the calendar clock. A day/night view and an overnight run remain to be built.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1406,7 +1406,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): new day_night.gd follows the one simulation clock: phase(model, minute) gives night/dawn/day/dusk, a 0-1 light level, weekday, clock text and minutes to the next change from sunrise and sunset (defaults 06:30 and 19:30, or scenario \"daylight\" {sunrise, sunset} parsed in scenario_io.gd and checked by save_validation.gd via valid_daylight()); attendance() lists who is rostered, on a break or off at that minute and which stations may run unattended (station unattended: true), with a one-line summary. simulation.gd day_night(), attendance_now(). Not built: the day/night floor view itself (screens lane) and a multi-day overnight acceptance run. A test would step the clock across dusk and midnight and check the phase and attendance change on the same minute the roster does.",
+    "next_action": "REMOVED IN AUDIT (2026-12-02): day_night.gd and the scenario \"daylight\" field were stored but never read, so they were cut. The floor dimming in floor_painter.gd:daylight() follows the calendar clock. A day/night view and an overnight run remain to be built.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4628,7 +4628,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "BUILT IN SWEEP (not proven): new utility_network.gd (s.utilities, scenario field \"utilities\" parsed in scenario_io.gd): power, compressed-air and extraction networks each serve a floor rectangle; affected() finds the machines whose footprint touches it; outage() schedules a maintenance.gd utilities disruption for exactly those machines, so only the affected assets go offline under the existing response and recovery rules; waste staging tiles with a unit capacity fill from scrap_held_stock() (which refuses when staging is full), dispose() empties it at $6 per unit safely or $2 with a logged compliance finding; networks_for(), waste_blocks(), summary(); valid_state() from save_validation.gd. simulation.gd utility_outage(), utility_affected(), dispose_waste(). Not built: waste tiles blocking floor paths, and scrap from discarded batches feeding waste. Roadmap marks MF-029 as a defer-to-v2 candidate; kept here as no owner deferral is recorded. A test would configure two networks, cut one, and check only its machines hold and the other keeps working, then fill and dispose waste and compare costs.",
+    "next_action": "REMOVED IN AUDIT (2026-12-02): utility_network.gd was cut. Waste staging could fill with no way to dispose of it, blocking scrap for the session, and network outages had no caller. Utility-linked outages and waste handling remain to be built with a screen and a test.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {

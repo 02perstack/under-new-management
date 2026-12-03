@@ -209,19 +209,31 @@ static func upsert(library: Array, blueprint: Dictionary) -> int:
 	library.append(blueprint)
 	return library.size()-1
 
+# The library, else its backup when the library is damaged, else the legacy single blueprint.
 static func load_library(path: String=LIBRARY_PATH, legacy_path: String=BLUEPRINT_PATH) -> Array:
-	if not FileAccess.file_exists(path):
-		if not FileAccess.file_exists(legacy_path): return []
-		var legacy=JSON.parse_string(FileAccess.get_file_as_string(legacy_path))
-		return [legacy] if valid_blueprint(legacy) else []
-	var data=JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not data is Dictionary or data.get("version")!=1 or not data.get("blueprints") is Array: return []
+	for candidate in [path,path+".backup"]:
+		var library=read_library(candidate)
+		if library!=null: return library
+	if not FileAccess.file_exists(legacy_path): return []
+	var legacy=JSON.parse_string(FileAccess.get_file_as_string(legacy_path))
+	return [legacy] if valid_blueprint(legacy) else []
+
+## The valid blueprints in a library file, or null when the file is missing or unreadable.
+static func read_library(path: String):
+	if not FileAccess.file_exists(path): return null
+	var parser=JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(path))!=OK: return null
+	var data=parser.data
+	if not data is Dictionary or data.get("version")!=1 or not data.get("blueprints") is Array: return null
 	var library: Array=[]
 	for blueprint in data.blueprints:
 		if valid_blueprint(blueprint): upsert(library,blueprint)
 	return library
 
+# Keeps the last readable library as .backup, so one damaged write never loses every blueprint.
 static func write_library(library: Array, path: String=LIBRARY_PATH) -> bool:
+	if read_library(path)!=null and DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(path+".backup"))!=OK:
+		return false
 	var temporary=path+".pending"
 	var file=FileAccess.open(temporary,FileAccess.WRITE)
 	if file==null: return false

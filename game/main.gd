@@ -888,8 +888,8 @@ func open_business() -> void: hud_panels.open_business()
 
 func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 	reset_shift(false)
-	model.start_business(origin_cell,1 if sandbox else next_difficulty,not sandbox)
-	if sandbox: model.s.business.sandbox=true
+	if sandbox: model.start_sandbox(origin_cell)
+	else: model.start_business(origin_cell,next_difficulty,true)
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	business_panel.hide()

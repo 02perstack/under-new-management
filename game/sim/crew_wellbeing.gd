@@ -1,7 +1,6 @@
 extends RefCounted
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
-const CrewLife=preload("res://game/sim/crew_life.gd")
 const People=preload("res://game/sim/people.gd")
 ## Living crew model: fatigue, ambitions, morale, working rapport, notice and retention.
 ## Requirements: HC-04, PX-048, PX-049, MF-037 (fatigue/retention), with customer memory for PX-058.
@@ -209,7 +208,6 @@ static func close_shift(model) -> void:
 			reasons.append("long shift")
 		else:
 			change+=1
-		change+=CrewLife.close_shift(model,index,reasons)
 		change+=close_requests(model,worker,reasons)
 		if strongest_rapport(model,index)>=RAPPORT_FAMILIAR:
 			change+=2

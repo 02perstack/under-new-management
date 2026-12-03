@@ -592,7 +592,7 @@ static func migrate(state) -> void:
 	for key in ["items","routes","machines","work_orders","tasks"]:
 		if not definition.has(key): definition[key]=[]
 	if not definition.has("staging"): definition.staging={}
-	for item in definition.items:
+	for item in definition.items if definition.items is Array else []:
 		if item is Dictionary: Items.normalize_item(item)
-	for order_entry in definition.work_orders:
+	for order_entry in definition.work_orders if definition.work_orders is Array else []:
 		if order_entry is Dictionary and order_entry.get("definition") is Dictionary and order_entry.definition.get("item") is Dictionary: Items.normalize_revision(order_entry.definition.item)

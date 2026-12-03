@@ -15,9 +15,6 @@ const Packaging=preload("res://game/sim/packaging.gd")
 const LoadPlan=preload("res://game/sim/load_plan.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
-const CrewLife=preload("res://game/sim/crew_life.gd")
-const UtilityNetwork=preload("res://game/sim/utility_network.gd")
-const DayNight=preload("res://game/sim/day_night.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
@@ -93,8 +90,6 @@ static func check_state(state) -> bool:
 	if not LoadPlan.valid_state(state): return false
 	if not IndustryCampaign.valid(state): return false
 	if not Vehicles.valid_state(state): return false
-	if not CrewLife.valid(state): return false
-	if not UtilityNetwork.valid_state(state): return false
 	if not Model.valid_workshop_layout(state): return false
 	if not valid_core(state): return false
 	if not valid_links_and_stations(state): return false
@@ -130,7 +125,6 @@ static func valid_core(state) -> bool:
 				for evidence in record.accepted_checks:
 					if not evidence is String or evidence.length()>120: return false
 			if record.has("review_shift") and (not valid_counter_record(record,["review_shift","review_on_time"]) or not numbers(record,["review_cash"])): return false
-	if state.get("workplace",{}).has("daylight") and not DayNight.valid_daylight(state.workplace.daylight): return false
 	if state.get("workplace",{}).has("commitment") and not valid_commitment(state.workplace.commitment,state.jobs): return false
 	if state.has("finance") and not numbers(state.finance,["opening_cash","receivables","collected","expenses","next_dispatch"]): return false
 	if state.has("finance") and state.finance.has("shift"):

@@ -140,8 +140,9 @@ static func role_evidence(model, average_wip: float, lowest_cash: int) -> Dictio
 ## Workshop notes and facilitator scores are observations, not operating interventions.
 static func prediction_matches_opening(state: Dictionary, opening: Dictionary) -> bool:
 	if not prediction_open(int(state.get("minute",-1)),0) or opening.is_empty(): return false
-	var current: Dictionary=state.duplicate(true)
-	var initial: Dictionary=opening.duplicate(true)
-	current.erase("workshop_guide")
-	initial.erase("workshop_guide")
-	return current==initial
+	# Runs every frame while the guide shows, so compare in place instead of deep-copying both states.
+	for key in state:
+		if key!="workshop_guide" and (not opening.has(key) or state[key]!=opening[key]): return false
+	for key in opening:
+		if key!="workshop_guide" and not state.has(key): return false
+	return true

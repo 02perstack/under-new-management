@@ -35,10 +35,11 @@ The integrated source passes `python -m harness verify` (all gates, 2 December 2
 ### Removed in the code review (2 December 2026)
 These sweep modules had no screen, no test and no caller, so they were cut. Their requirements stay open with a note: improvement projects (HF-30, MF-042), engineering change control (MF-035), recall drills (MF-039), area rules (HF-22) and route resource trade-offs (MF-041). Unused helpers were also removed from units, day/night, supplier performance, load plan, plan adoption, vehicles and the reduced-motion vehicle rows (PX-085).
 
-### Half-wired sweep features (decision needed)
-- **Waste staging (MF-029):** a scenario can configure utility networks and waste staging, and scrap fills it, but nothing in the game can dispose of waste. Once it is full, scrapping is refused for the rest of the session. No shipped scenario configures it yet.
-- **Crew life effects (HC-04):** preferences and trust are tracked, but the switch that turns their effects on is never called, so they never apply.
-- **Day and night (HC-19, HF-18):** a scenario's daylight setting is validated and stored, but nothing reads it any more.
+### Removed in the audit (2 December 2026)
+Three half-wired sweep modules were cut. Their requirements stay open.
+- **Utilities and waste staging (MF-029):** `utility_network.gd`. Waste could fill with no way to dispose of it, which blocked scrapping for the rest of the session. Network outages had no caller. A scenario's `utilities` field is now ignored.
+- **Crew life effects (HC-04):** `crew_life.gd`. Its switch was never called, so it never applied.
+- **Day and night (HC-19, HF-18):** `day_night.gd`. A scenario's `daylight` field is now ignored. The floor still dims by the calendar clock.
 
 ### Not yet done by a person (human checks)
 - Fresh player's first 90 seconds, timed (PX-002); a player explaining a Ghost comparison (PX-006).

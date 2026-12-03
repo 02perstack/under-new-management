@@ -36,7 +36,8 @@ static func normalize_revision(record: Dictionary) -> Dictionary:
 
 static func normalize_item(item: Dictionary) -> Dictionary:
 	if not item.has("kind"): item.kind="manufactured"
-	for record in item.get("revisions",[]):
+	var revisions=item.get("revisions")
+	for record in revisions if revisions is Array else []:
 		if record is Dictionary: normalize_revision(record)
 	if not item.has("default_revision") and item.get("revisions") is Array and not item.revisions.is_empty() and item.revisions.back() is Dictionary:
 		item.default_revision=item.revisions.back().get("revision",1)

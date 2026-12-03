@@ -3,8 +3,6 @@ extends RefCounted
 const Model = preload("res://game/sim/simulation.gd")
 const Timeline = preload("res://game/sim/scenario_timeline.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
-const UtilityNetwork=preload("res://game/sim/utility_network.gd")
-const DayNight=preload("res://game/sim/day_night.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const PlannerStructure=preload("res://game/sim/planner_structure.gd")
@@ -199,12 +197,6 @@ static func parse(text: String) -> Dictionary:
 	if data.has("site_roles") or data.has("site_cases"):
 		var site_error: String=apply_site_continuity(model,data.get("site_roles",[]),data.get("site_cases",[]))
 		if not site_error.is_empty(): return {"error":site_error}
-	if data.has("utilities"):
-		var utility_error: String=UtilityNetwork.configure(model,data.utilities)
-		if not utility_error.is_empty(): return {"error":"Utilities: "+utility_error}
-	if data.has("daylight"):
-		if not DayNight.valid_daylight(data.daylight): return {"error":"Daylight needs sunrise and sunset minutes of the day (0–1,439), sunset at least 90 minutes later."}
-		model.s.workplace.daylight={"sunrise":int(data.daylight.get("sunrise",390)),"sunset":int(data.daylight.get("sunset",1170))}
 	if data.has("supplier_profiles"):
 		var profile_error: String=SupplierPerformance.configure(model,data.supplier_profiles)
 		if not profile_error.is_empty(): return {"error":profile_error}
