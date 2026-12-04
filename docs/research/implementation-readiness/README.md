@@ -11,6 +11,7 @@ Reviewed main `da2bf3dc65cb887b5e354fb7f57de18da4d0ba30`. The current delta supe
 | [current-delta.json](current-delta.json) | Current status, closed tasks, active production PRs and architecture coverage |
 | [acceptance-PX019.md](acceptance-PX019.md) | #13 parent acceptance gaps; do not reopen completed children |
 | [regression-delta-001.md](regression-delta-001.md) | Shipment order identity, return capacity and split-invoice returns |
+| [regression-delta-002.md](regression-delta-002.md) | Workforce replay, target-shift feasibility, overtime save invariants and ordinary Ghost comparison integrity |
 | [accounting-implementation-delta.md](accounting-implementation-delta.md) | Source-grounded posting map and #167–172 acceptance sequence |
 | [fixture-catalog.json](fixture-catalog.json) + [reference-check.mjs](reference-check.mjs) | 52 datasets; 376 passing reference checks, including 53 for WIM-FIN-WEEK-002. These are not production tests. |
 
