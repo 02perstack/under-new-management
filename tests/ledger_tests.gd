@@ -51,7 +51,7 @@ func _initialize():
 	game.start_business(1)
 	game.s.cap=1
 	var order: Dictionary=game.s.jobs[0]
-	while not order.has("paid_at") and not game.shift_ended():
+	while (not order.has("paid_at") or game.s.minute<=Ledger.ACCRUAL_MINUTES) and not game.shift_ended():
 		game.tick()
 		if not game.validate_state():
 			expect(false,"Minute %d: %s" % [game.s.minute,game.state_problem()])
@@ -59,11 +59,17 @@ func _initialize():
 	var kinds: Dictionary={}
 	for entry in game.s.ledger.entries: kinds[entry.kind]=true
 	expect(order.has("paid_at") and kinds.has("invoice") and kinds.has("collect") and kinds.has("spend"),"A shift posts invoices, collections and spending: %s" % str(kinds.keys()))
-	expect(Ledger.balance(game,"revenue")==-int(order.price)*100,"Revenue matches the invoice.")
-	expect(absf(game.s.cash*100.0-Ledger.balance(game,"cash")-game.s.ledger.residual)<0.01 and Ledger.balance(game,"receivables")==int(game.s.finance.receivables)*100,"Cash and receivables reconcile.")
+	expect(Ledger.balance(game,"revenue")==-int(game.s.earned)*100,"Revenue matches the invoiced total.")
+	var accrued: float=0.0
+	for account in game.s.ledger.pending: accrued+=float(game.s.ledger.pending[account])/Ledger.MICRO
+	expect(game.s.ledger.entries.filter(func(e): return e.kind=="spend").size()<=game.s.minute/Ledger.ACCRUAL_MINUTES*Ledger.ACCOUNTS.size(),"Routine spending posts at most once per account per hour.")
+	expect(absf(game.s.cash*100.0-Ledger.balance(game,"cash")-float(game.s.ledger.residual)/Ledger.MICRO+accrued)<0.01 and Ledger.balance(game,"receivables")==int(game.s.finance.receivables)*100,"Cash and receivables reconcile.")
 	var copy=game.copy_model()
 	copy.spend(10,"upkeep")
-	expect(copy.s.ledger.entries.size()==game.s.ledger.entries.size()+1 and Ledger.balance(game,"upkeep")!=Ledger.balance(copy,"upkeep"),"A Ghost copy posts to its own journal.")
+	expect(int(copy.s.ledger.pending.get("upkeep",0))==int(game.s.ledger.pending.get("upkeep",0))+1000*Ledger.MICRO,"A Ghost copy accrues to its own journal.")
+	copy.s.minute+=Ledger.ACCRUAL_MINUTES
+	copy.spend(0,"upkeep")
+	expect(copy.s.ledger.entries.size()>game.s.ledger.entries.size() and Ledger.balance(copy,"upkeep")>=Ledger.balance(game,"upkeep")+1000 and copy.validate_state() and game.validate_state(),"The next hour posts the copy's accrual; the original is untouched.")
 	game.s.cash+=1
 	expect(not game.validate_state(),"A cash edit that bypasses the ledger fails the state check.")
 	game.s.cash-=1
@@ -71,8 +77,11 @@ func _initialize():
 	# Save, reload and an old save without a ledger.
 	var loaded=Model.migrate_state(JSON.parse_string(JSON.stringify(game.s)))
 	expect(SaveValidation.check_state(loaded) and JSON.stringify(loaded.ledger.accounts)==JSON.stringify(JSON.parse_string(JSON.stringify(game.s.ledger.accounts))),"A saved journal reloads and replays.")
+	expect(Ledger.valid_journal(loaded),"The saved journal replays to its snapshot.")
 	loaded.ledger.entries[1].lines[0].debit_cents+=1
-	expect(not SaveValidation.check_state(loaded),"A tampered journal is refused on load.")
+	expect(not Ledger.valid_journal(loaded),"A tampered journal does not replay.")
+	loaded.ledger.accounts.cash+=1
+	expect(not SaveValidation.check_state(loaded),"An unbalanced snapshot is refused on load.")
 	var old: Dictionary=JSON.parse_string(JSON.stringify(game.s))
 	old.erase("ledger")
 	old.save_format=3

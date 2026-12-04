@@ -66,7 +66,7 @@ static func check_state(state) -> bool:
 
 ## The first broken save rule, in plain words, or "" when the save is valid.
 static func problem(state) -> String:
-	if state is Dictionary and not Model.Ledger.valid_journal(state): return "The ledger journal does not replay to its balances."
+	if state is Dictionary and not Model.Ledger.valid_snapshot(state): return "The ledger record is invalid."
 	if state is Dictionary and state.has("plan_adoption"):
 		var record=state.plan_adoption
 		if not record is Dictionary or not record.get("name") is String or not numbers(record,["minute","review_at","expected_on_time","expected_cash"]): return ADOPTION

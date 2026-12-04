@@ -334,6 +334,12 @@ func floor_handover(game, desk) -> void:
 	desk.plan().orders.append({"id":"O6","customer":"ACME","item":"BRK@1","qty":2,"ready":0,"due":int(model.s.minute)+400,"price":50})
 	var job: Dictionary=model.s.jobs[0]
 	check(job.get("outbound_order","")=="O6","the scenario's floor order names its desk order")
+	# The floor may already have delivered and invoiced that order; re-delivering it would invoice it twice (#167),
+	# so the handover runs on a fresh order that names the same desk order.
+	if job.status=="Delivered":
+		job=model.new_order(model.s.jobs.size(),0)
+		job.outbound_order="O6"
+		model.s.jobs.append(job)
 	var inspection: int=-1
 	for index in model.s.stations.size():
 		if int(model.s.stations[index].kind)==model.INSPECTION: inspection=index

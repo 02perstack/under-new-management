@@ -11,19 +11,30 @@ const ACCOUNTS=["cash","receivables","raw_inventory","wip","finished_goods","equ
 const SPEND_ACCOUNT={"labor":"wages","upkeep":"upkeep","carrying":"carrying","site_items":"site_items","materials":"materials",
 	"equipment":"equipment","refund":"revenue"}
 const MAX_CENTS=100000000000000
+## Routine spending (wages, carrying, energy, every spend() call) accrues per account and posts one entry per
+## account per shift (220 minutes), so the journal stays small; cash still moves, and reconciles, every minute.
+## shortcut: entries still accumulate across shifts; weekly period close (#171) must compact them.
+const ACCRUAL_MINUTES=220
+## Accruals are whole millionths of a cent, so they survive a save exactly.
+const MICRO=1000000
+const MAX_MICRO=1000000000000000000
 
 static func empty() -> Dictionary:
 	var accounts: Dictionary={}
 	for account in ACCOUNTS: accounts[account]=0
-	# `residual` is the fraction of a cent of cash moved but not yet posted, so sub-cent wages never drift.
-	return {"accounts":accounts,"entries":[],"refs":{},"residual":0.0}
+	# `residual` is the fraction of a cent of cash moved but not yet posted, in MICRO cents: a whole number, because
+	# a save turns whole floats into ints and the reloaded ledger must compare equal.
+	# `pending` holds accrued spending (MICRO cents, debit account -> credited from cash) not yet posted.
+	# Every account is keyed in `pending` too, so its key order survives a save and reload.
+	# Keys in save (sorted) order, so a reloaded ledger compares equal to the live one.
+	return {"accounts":accounts,"entries":[],"pending":accounts.duplicate(),"period":0,"refs":{},"residual":0}
 
 ## Starts a fresh journal whose opening entry carries the state's cash and receivables against equity.
 static func open(state: Dictionary) -> void:
 	state[KEY]=empty()
 	var exact: float=float(state.get("cash",0))*100.0
 	var cash: int=int(exact)
-	state[KEY].residual=exact-cash
+	state[KEY].residual=roundi((exact-cash)*MICRO)
 	var receivables: int=int(state.get("finance",{}).get("receivables",0))*100
 	var lines: Array=[]
 	for pair in [["cash",cash],["receivables",receivables],["equity",-cash-receivables]]:
@@ -75,15 +86,22 @@ static func normal(lines: Array) -> Array:
 static func move(model, amount: float, debit: String, credit: String, kind: String, ref: String="") -> String:
 	if not model.s.has(KEY): open(model.s)
 	var ledger: Dictionary=model.s[KEY]
+	post_accruals(model)
+	if kind=="spend" and ref.is_empty():
+		if not debit in ACCOUNTS or credit!="cash": return "Unknown account %s." % debit
+		var micro: int=roundi(amount*100.0*MICRO)
+		ledger.pending[debit]=int(ledger.pending[debit])+micro
+		model.s.cash-=micro/(100.0*MICRO)
+		return ""
 	var cash_side: int=(1 if debit=="cash" else 0)-(1 if credit=="cash" else 0)
 	var exact: float=amount*100.0
 	var cents: int=roundi(exact)
 	# Whole-cent amounts (invoices, collections) post exactly; only sub-cent cash carries the residual.
 	if absf(exact-cents)>0.000001:
 		if cash_side==0: return "Amounts must be whole cents."
-		exact+=ledger.residual*cash_side
+		exact+=float(ledger.residual)/MICRO*cash_side
 		cents=int(exact)
-	else: exact=cents+ledger.residual*cash_side
+	else: exact=cents+float(ledger.residual)/MICRO*cash_side
 	if ref.is_empty(): ref=str(ledger.entries.size())
 	if cents!=0:
 		var lines: Array=[{"account":debit,"debit_cents":absi(cents),"credit_cents":0},{"account":credit,"debit_cents":0,"credit_cents":absi(cents)}]
@@ -93,9 +111,26 @@ static func move(model, amount: float, debit: String, credit: String, kind: Stri
 			push_error(refused)
 			return refused
 	if cash_side!=0:
-		ledger.residual=(exact-cents)*cash_side
+		ledger.residual=roundi((exact-cents)*cash_side*MICRO)
 		model.s.cash+=amount*cash_side
 	return ""
+
+## Posts the whole cents accrued in an earlier hour, one entry per account; sub-cent remainders keep accruing.
+static func post_accruals(model) -> void:
+	var ledger: Dictionary=model.s[KEY]
+	var period: int=int(model.s.get("minute",0))/ACCRUAL_MINUTES
+	if period==int(ledger.period): return
+	ledger.period=period
+	for account in ledger.pending.keys():
+		var cents: int=int(ledger.pending[account])/MICRO
+		if cents==0: continue
+		var lines: Array=[{"account":account,"debit_cents":absi(cents),"credit_cents":0},{"account":"cash","debit_cents":0,"credit_cents":absi(cents)}]
+		if cents<0: lines=[lines[1].merged({"debit_cents":-cents,"credit_cents":0},true),lines[0].merged({"debit_cents":0,"credit_cents":-cents},true)]
+		var refused: String=post_state(model.s,lines,{"minute":int(model.s.minute),"kind":"spend","ref":"hour:%d:%s" % [period,account]})
+		if not refused.is_empty():
+			push_error(refused)
+			continue
+		ledger.pending[account]=int(ledger.pending[account])-cents*MICRO
 
 ## Snapshot checks cheap enough for every minute: the snapshot balances and cash and receivables reconcile.
 static func valid_state(state: Dictionary) -> bool:
@@ -104,8 +139,10 @@ static func valid_state(state: Dictionary) -> bool:
 static func valid_snapshot(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var ledger=state[KEY]
-	if not ledger is Dictionary or not ledger.get("accounts") is Dictionary or not ledger.get("entries") is Array or not ledger.get("refs") is Dictionary or not (ledger.get("residual") is float or ledger.get("residual") is int): return false
-	if ledger.accounts.size()!=ACCOUNTS.size() or absf(ledger.residual)>=1.0: return false
+	if not ledger is Dictionary or not ledger.get("accounts") is Dictionary or not ledger.get("entries") is Array or not ledger.get("refs") is Dictionary or not Units.whole(ledger.get("residual"),1-MICRO,MICRO-1): return false
+	if ledger.accounts.size()!=ACCOUNTS.size() or not ledger.get("pending") is Dictionary or ledger.pending.size()!=ACCOUNTS.size() or not Units.whole(ledger.get("period"),0,2147483647): return false
+	for account in ledger.pending:
+		if not account in ACCOUNTS or not Units.whole(ledger.pending[account],-MAX_MICRO,MAX_MICRO): return false
 	var total: int=0
 	for account in ACCOUNTS:
 		if not Units.whole(ledger.accounts.get(account),-MAX_CENTS,MAX_CENTS): return false
@@ -117,21 +154,21 @@ static func valid_snapshot(state: Dictionary) -> bool:
 static func reconciles(state: Dictionary) -> bool:
 	if not state.has("finance"): return true
 	var ledger: Dictionary=state[KEY]
-	if absf(float(state.get("cash",0))*100.0-int(ledger.accounts.cash)-float(ledger.residual))>0.01: return false
+	var accrued: float=0.0
+	for account in ledger.pending: accrued+=float(ledger.pending[account])/MICRO
+	if absf(float(state.get("cash",0))*100.0-int(ledger.accounts.cash)-float(ledger.residual)/MICRO+accrued)>0.01: return false
 	return int(ledger.accounts.receivables)==int(state.finance.get("receivables",0))*100
 
-## Full replay for loaded saves: every entry balances and the entries sum to the snapshot. Reconciling with cash
-## stays with validate_state, as the per-minute cash rule does.
+## Full O(n) replay for audits and tests: every entry balances and the entries sum to the snapshot. Loading checks
+## only the snapshot (valid_snapshot), so load cost does not grow with the journal.
 static func valid_journal(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	if not valid_snapshot(state): return false
-	var sums: Dictionary={}
-	for account in ACCOUNTS: sums[account]=0
+	# One scratch journal replays every entry: each must post (balanced, whole, unique) and land at its index.
+	var scratch: Dictionary={KEY:empty()}
 	var index: int=0
 	for entry in state[KEY].entries:
 		if not entry is Dictionary or not entry.get("lines") is Array or int(state[KEY].refs.get("%s|%s" % [entry.get("kind"),entry.get("ref")],-1))!=index: return false
-		var scratch: Dictionary={KEY:empty()}
 		if not post_state(scratch,entry.lines,entry).is_empty(): return false
-		for account in ACCOUNTS: sums[account]+=int(scratch[KEY].accounts[account])
 		index+=1
-	return ACCOUNTS.all(func(account): return sums[account]==int(state[KEY].accounts[account]))
+	return ACCOUNTS.all(func(account): return int(scratch[KEY].accounts[account])==int(state[KEY].accounts[account]))
