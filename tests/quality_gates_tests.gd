@@ -242,3 +242,14 @@ func ncr_limits() -> void:
 	full.s.jobs[id].erase("ncr")
 	check(Gates.record_test(full,id,3,false,"Bore 12.31 mm").contains("NCR %d" % (Gates.MAX_NCRS+1)),"a full log drops its oldest closed NCR for a new one")
 	check(book.ncrs.size()==Gates.MAX_NCRS and Gates.find_ncr(full,4).is_empty() and not Gates.find_ncr(full,6).is_empty(),"only the oldest closed NCR is dropped")
+	var wide=model.copy_model()
+	var source: Dictionary=wide.s.jobs[id]
+	for n in 70:
+		var twin: Dictionary=source.duplicate(true)
+		twin.id=wide.s.jobs.size()
+		twin.erase("gate_due")
+		wide.s.jobs.append(twin)
+	var ncrs: String=JSON.stringify(wide.s.quality_gates.ncrs)
+	var next: int=int(wide.s.quality_gates.next_ncr)
+	check(Gates.record_test(wide,id,3,false,"Bore 12.31 mm").contains("more than 64"),"an NCR reaching too many orders is refused with a reason")
+	check(JSON.stringify(wide.s.quality_gates.ncrs)==ncrs and int(wide.s.quality_gates.next_ncr)==next and not wide.s.jobs[id].has("ncr"),"a refused NCR changes nothing")

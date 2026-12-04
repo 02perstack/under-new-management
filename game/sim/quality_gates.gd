@@ -171,6 +171,7 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 	var closed: int=book.ncrs.find_custom(func(entry): return entry.has("released") and entry.get("verification",{}).get("held",false))
 	if book.ncrs.size()>=MAX_NCRS and closed<0: return text+" The nonconformance log is full."
 	var trace: Dictionary=genealogy(model,job)
+	if trace.orders.size()>64 or trace.lots.size()>64: return text+" The failed lots reach more than 64 orders or lots; too wide for one nonconformance. Hold the order and investigate."
 	var ncr: Dictionary={"id":int(book.next_ncr),"test":int(test.id),"order":order,"gate":entry.id,"opened":int(model.s.minute),
 		"lots":trace.lots,"orders":trace.orders,"stock_units":trace.stock_units,"dispositions":[]}
 	book.next_ncr=int(book.next_ncr)+1
