@@ -42,11 +42,19 @@
   "active_production_prs": [
     {
       "id": 191,
-      "scope": "SPC p-chart + gate sampling"
+      "scope": "SPC p-chart + gate sampling",
+      "issues": [
+        32,
+        114
+      ]
     },
     {
       "id": 192,
-      "scope": "SMED learning case and assessment"
+      "scope": "SMED learning case and assessment",
+      "issues": [
+        32,
+        116
+      ]
     }
   ],
   "decisions": {
@@ -265,5 +273,20 @@
     "All 112 open feature titles matched previous expected coverage list; exact Cairn key markers and hashes matched all 19. No CLI/adapter execution.",
     "Search results capped at 100; union ascending and descending feature result sets yielded 112. Parent relationships retained from original snapshot, not freshly traversed by adapter.",
     "Closed entries are historical, not implementation recommendations. Local production work remains unknown."
+  ],
+  "closed_known_tasks": [
+    49,
+    50,
+    51,
+    52,
+    53,
+    79,
+    82,
+    86,
+    87,
+    88,
+    90,
+    91,
+    92
   ]
 }
