@@ -269,10 +269,12 @@ func soundscape(game) -> void:
 	for channel in WorkshopAudio.CHANNELS: buses[channel]=AudioServer.get_bus_volume_db(AudioServer.get_bus_index(channel))
 	# A busy shift: run the live floor until machines work and crew walk, sampling what reaches the soundscape.
 	game.running=true
-	game.speed=60
+	# Fixed ticks per frame, not delta*speed: under CPU load long frames hit the 8-tick cap and skip past the busy minutes.
+	game.speed=0
 	var most: Dictionary={"machines":0,"vehicles":0}
 	var fed: int=0
 	for frame in 90:
+		game.accumulator=3*game.SECONDS_PER_TICK
 		await process_frame
 		var state: Dictionary=audio.layer_state
 		var reading: Dictionary=game.soundscape_reading()
