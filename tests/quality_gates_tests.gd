@@ -31,6 +31,7 @@ func run() -> void:
 	gates_sample_and_hold()
 	failed_test_follows_genealogy()
 	scenario_and_validation()
+	spc_chart_and_signal()
 	if failures.is_empty():
 		print("PASS: quality gates %d checks: ACC-275 gates, sampling, calibration, nonconformance, containment through lots to stock and orders, rework and scrap with cost and capacity; ACC-276 correction, prevention verified next shift, promise effect." % checks)
 	quit(1 if not failures.is_empty() else 0)
@@ -162,3 +163,47 @@ func scenario_and_validation() -> void:
 		var bad: Dictionary=JSON.parse_string(JSON.stringify(model.s))
 		entry[1].call(bad)
 		check(not Save.check_state(Save.normalize(bad)),"a crafted save with %s is rejected" % entry[0])
+
+## WIM-SPC-REF-001: p-chart limits from a baseline proportion, 3 sigma, lower limit clipped at 0.
+func spc_chart_and_signal() -> void:
+	for row in [[200,10,0.05,0.0037668949777326793,0.09623310502226733,"none"],[200,0,0.0,0.0037668949777326793,0.09623310502226733,"below"],
+			[200,24,0.12,0.0037668949777326793,0.09623310502226733,"above"],[100,0,0.0,0.0,0.1153834841531101,"none"],
+			[100,12,0.12,0.0,0.1153834841531101,"above"],[400,34,0.085,0.017308257923444953,0.08269174207655505,"above"]]:
+		var c: Dictionary=Gates.p_chart(row[0],row[1],0.05)
+		check(c.valid and is_equal_approx(c.proportion,row[2]) and absf(c.lower-row[3])<1e-12 and absf(c.upper-row[4])<1e-12 and c.signal==row[5],"SPC fixture row %s" % [row])
+	for bad in [[0,0],[200,201],[200,2.5]]: check(not Gates.p_chart(bad[0],bad[1],0.05).valid,"SPC refuses %s" % [bad])
+	var model=gated_model()
+	var book: Dictionary=model.s.quality_gates
+	# Only measured tests count; a gate with no tests is unavailable, not zero defects.
+	var before: String=JSON.stringify(model.s)
+	check(Gates.review_chart(model,"G1",4,3).contains("measured"),"SPC refuses a gate without enough measured tests")
+	check(JSON.stringify(model.s)==before,"refused SPC review leaves state unchanged")
+	for i in 10:
+		book.tests.append({"id":book.next_test,"order":0,"gate":"G1","gauge":"Caliper A","minute":0,"by":3,"passed":i%5!=0 if i<5 else i<6,"evidence":"m"})
+		book.next_test+=1
+	before=JSON.stringify(model.s)
+	check(Gates.review_chart(model,"G1",5,0).contains("authority"),"SPC review needs quality authority")
+	check(JSON.stringify(model.s)==before,"unauthorised review leaves state unchanged")
+	var text: String=Gates.review_chart(model,"G1",5,3)
+	check(text.contains("above") and book.spc.has("G1"),"a high defect proportion signals and opens a 100% sampling alarm: "+text)
+	var twin=gated_model()
+	twin.s.quality_gates.tests=book.tests.duplicate(true); twin.s.quality_gates.next_test=book.next_test
+	Gates.review_chart(twin,"G1",5,3)
+	check(JSON.stringify(twin.s.quality_gates.spc)==JSON.stringify(book.spc),"SPC review is deterministic")
+	check(round_trip(model),"SPC alarm survives save validation")
+	var crafted: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+	crafted.quality_gates.spc.G1.upper=2
+	check(not Gates.valid_state(crafted),"a crafted SPC alarm is rejected")
+	# Consequence: while the alarm is open the gate samples every order instead of every second.
+	book.counts.G1=1
+	var job: Dictionary={"id":99,"status":"Waiting","stage":1,"trace":[]}
+	model.s.jobs.append(job)
+	Gates.on_arrival(model,job)
+	check(job.get("gate_due","")=="G1","an open SPC alarm samples an order the normal interval would skip")
+	# Independent hold reasons: a lot hold and the Assembly hold do not clear the alarm, and clearing it touches neither.
+	model.s.quality_hold=true
+	if not model.s.supply.has("lots"): model.s.supply.lots=[]
+	model.s.supply.lots.append({"held":true})
+	check(Gates.clear_alarm(model,"G1",3,"").contains("evidence") and book.spc.has("G1"),"clearing needs evidence")
+	check(Gates.clear_alarm(model,"G1",3,"Fixture reset, 20 parts in tolerance").contains("cleared") and not book.spc.has("G1"),"quality clears the SPC alarm")
+	check(model.s.quality_hold and model.s.supply.lots[-1].held,"clearing the SPC alarm leaves other holds in place")
