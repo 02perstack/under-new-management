@@ -23,6 +23,7 @@ const ALL_ROOMS=[
 ]
 
 func run() -> void:
+	preload("res://game/sim/simulation.gd").check_every_minute=true # HC-43: every simulated minute keeps every state rule
 	room_mapping_and_validation()
 	break_room_recovers_fatigue_faster()
 	training_room_speeds_courses_and_practice()
@@ -309,7 +310,7 @@ func save_round_trip_and_ghost_isolation() -> void:
 	model.s.workers[1].appearance.glasses=true
 	Rooms.set_shift_change(model,4)
 	var restored=Model.new()
-	restored.s=JSON.parse_string(JSON.stringify(model.s))
+	restored.s=Save.normalize(JSON.parse_string(JSON.stringify(model.s))) # as a real load does
 	check(Save.check_state(restored.s),"JSON round-trip validates")
 	check(int(restored.s.workers[1].appearance.hair_colour)==4 and restored.s.workers[1].appearance.glasses==true,"personal look survives save/load")
 	check(Rooms.active(restored.s).size()==Rooms.ABILITIES.size(),"room abilities survive save/load")

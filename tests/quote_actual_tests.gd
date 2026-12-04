@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_case.gd"
 ## Build 15A model acceptance (headless): ACC-220 bid preview and quote versus actual, ACC-221 cash
 ## forecast, ACC-222 competing investments, ACC-223 commissioning project, ACC-224 integrated plan,
 ## ACC-225 daily management meeting, ACC-226 order economics, decision effects and balanced review.
@@ -11,16 +11,8 @@ const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const L=preload("res://game/ui/localization.gd")
 
-var failures: Array[String]=[]
-var checks: int=0
-
-func check(condition: bool, message: String) -> void:
-	checks+=1
-	if not condition:
-		failures.append(message)
-		printerr("CHECK FAILED: "+message)
-
 func _initialize() -> void:
+	preload("res://game/sim/simulation.gd").check_every_minute=true # HC-43: every simulated minute keeps every state rule
 	bid_preview_and_actual()
 	cash_forecast()
 	investments()
@@ -38,8 +30,7 @@ func prepared():
 	var model=Model.new()
 	model.start_business(1)
 	model.s.cap=24
-	model.s.supply.stock[0]=80
-	model.s.supply.received[0]=80
+	set_stock(model,0,80)
 	for station in model.s.stations: station.process_minutes=1
 	return model
 
@@ -68,8 +59,7 @@ func bid_preview_and_actual() -> void:
 	check(estimate.margin==estimate.price-estimate.material_cost-estimate.labour.cost,"margin")
 	var worn=model.copy_model()
 	worn.s.stations[0].wear=Model.SERVICE_INTERVAL
-	worn.s.supply.stock[0]=0
-	worn.s.supply.received[0]=0
+	set_stock(worn,0,0)
 	var risky: Dictionary=Quote.preview(worn,0)
 	check(not risky.has("error") and risky.risks.any(func(line): return line.contains("due service")),"a worn machine is an uncertainty: "+str(risky.get("risks",[])))
 	check(not risky.has("error") and (risky.delivery<0 or risky.delivery_range[1]==risky.delivery_range[0]+Model.REPAIR_TIME),"a worn machine widens the delivery range by a repair")
@@ -117,7 +107,7 @@ func cash_forecast() -> void:
 	model.deliver_order(first)
 	var station: Dictionary=model.s.stations[0]
 	check(model.schedule_station_service(0,model.s.minute+5).contains("planned"),"a planned service")
-	model.s.cash=260.0
+	set_cash(model,260.0)
 	var forecast: Dictionary=CashOutlook.forecast(model)
 	check(forecast.earned==first.price and forecast.invoices.size()==1 and not forecast.invoices[0].paid,"earned revenue counts the invoice raised on delivery")
 	check(forecast.received==0 and forecast.scheduled_receipts.size()==1 and forecast.scheduled_receipts[0].minute==first.payment_due,"receipts are separate: none yet, one scheduled")
@@ -137,7 +127,7 @@ func cash_forecast() -> void:
 	check(shortage.actions.any(func(row): return row.kind=="bridge" and row.covers),"the bridge covers the shortfall")
 	model.s.business.bridge_used=true
 	check(not CashOutlook.forecast(model).shortage.actions.any(func(row): return row.kind=="bridge"),"a used bridge is no longer offered")
-	model.s.cash=20000.0
+	set_cash(model,20000.0)
 	check(CashOutlook.forecast(model).shortage.is_empty(),"no shortage with enough cash")
 
 # ---------------------------------------------------------------- ACC-222 (PX-056, MF-038)

@@ -46,6 +46,7 @@ func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
 
 func run() -> void:
+	preload("res://game/sim/simulation.gd").check_every_minute=true # HC-43: every simulated minute keeps every state rule
 	L.install()
 	L.select_locale("en")
 	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
@@ -184,8 +185,7 @@ func end_shift(game) -> void:
 ## The quote_actual_tests.gd fixture: enough material, a high WIP cap and one-minute machines.
 func fast(game) -> void:
 	game.model.s.cap=24
-	game.model.s.supply.stock[0]=80
-	game.model.s.supply.received[0]=80
+	set_stock(game.model,0,80)
 	for station in game.model.s.stations: station.process_minutes=1
 
 # ---------------------------------------------------------------- ACC-261 quotes and bids
@@ -260,7 +260,7 @@ func cash(game) -> void:
 	first.payment_term=150
 	model.deliver_order(first)
 	check(model.schedule_station_service(0,model.s.minute+5).contains("planned"),"a planned service")
-	model.s.cash=260.0
+	set_cash(model,260.0)
 	await open_business_desk(game)
 	check(await click_link(game,"Cash forecast"),"the cash forecast opens by mouse")
 	var forecast: Dictionary=CashOutlook.forecast(model)
@@ -285,7 +285,7 @@ func capital(game) -> void:
 	game.launch_business(1)
 	await settle()
 	var model=game.model
-	model.s.cash=4000.0
+	set_cash(model,4000.0)
 	await open_business_desk(game)
 	check(await keyboard_link(game,"Capital plan"),"the capital plan opens by keyboard")
 	var text: String=page(game)
@@ -322,7 +322,7 @@ func capital(game) -> void:
 			model.place(kind,Vector2i(x,y))
 			placed=model.s.stations.size()>count
 	check(placed,"the new machine is placed")
-	model.s.cash=4000.0
+	set_cash(model,4000.0)
 	game.finance_surface.show_capital()
 	await settle()
 	check(await click_link(game,"Launch CP-001"),"launch by mouse once ready")
@@ -454,7 +454,7 @@ func campaign_board(game) -> void:
 	check(model.s.business.chapters.get("replay_next","")=="fabrication" and page(game).contains("%s opens for replay next shift. Earned results are kept." % title),"the replay is queued with results kept")
 	var best: int=int(model.s.business.chapters.best.fabrication)
 	model.s.minute=model.shift_limit()
-	model.s.cash=maxf(model.s.cash,float(model.s.business.get("bridge_due",0))+100.0)
+	set_cash(model,maxf(model.s.cash,float(model.s.business.get("bridge_due",0))+100.0))
 	game.business_action("next_business_shift")
 	await settle()
 	await open_board(game)
