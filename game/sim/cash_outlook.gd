@@ -74,6 +74,11 @@ static func forecast(model) -> Dictionary:
 	var earned: int=0
 	var invoices: Array=[]
 	for order in state.jobs:
+		# A split order (no payment_due) is invoiced per shipment.
+		for shipment in order.get("shipments",[]):
+			if order.has("returned_at") or int(shipment.invoiced_at)<=shift_open: continue
+			earned+=int(shipment.amount)
+			invoices.append({"order":int(order.id),"amount":int(shipment.amount),"invoiced_at":int(shipment.invoiced_at),"paid":shipment.has("paid_at"),"shipment":shipment.id})
 		if order.status!="Delivered" or not order.has("payment_due") or order.has("returned_at") or int(order.finished)<=shift_open: continue
 		earned+=int(order.price)
 		invoices.append({"order":int(order.id),"amount":int(order.price),"invoiced_at":int(order.finished),"paid":order.has("paid_at")})
