@@ -49,6 +49,7 @@ func _initialize() -> void:
 	next_shift_coverage_gaps()
 	labour_plan_across_roles()
 	stale_labour_plan()
+	optimal_labour_allocation()
 	print("People build 16A: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
 		print("PASS: staffing costs, paid breaks, dispatch exclusion, Ghost isolation, recruitment cap and worker observations; ACC-252 next-shift coverage gaps and ACC-253 labour plans (%d checks)." % checks)
@@ -98,6 +99,26 @@ func next_shift_coverage_gaps() -> void:
 
 ## MF-037: a surge plan across roles within qualified coverage and hours, with onboarding,
 ## restricted duties and the next-shift consequences of repeated overtime and a training gap.
+# #119 WIM-LABOUR-REF-002: Mara covers operators, handlers and quality; Jules only operators; Ren
+# only handlers and quality. First-fit gave Mara to operators and left quality on overtime.
+func optimal_labour_allocation() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	model.s.workers[0].skills=[0,2]
+	model.s.workers[1].skills=[0]
+	model.s.workers[2].skills=[2]
+	Vehicles.grant_licence(model,0,"forklift")
+	Vehicles.grant_licence(model,2,"forklift")
+	model.s.workers[3].departed=true
+	var shift: int=People.available_minutes(model,model.s.workers[1],People.next_shift_window(model))
+	var plan: Dictionary=People.labour_plan(model,{"operators":shift,"handlers":shift,"quality":shift})
+	var regular: int=0
+	for row in plan.rows: regular+=int(row.regular)
+	check(shift>0 and regular==3*shift and plan.overtime.is_empty() and plan.within_coverage,"Labour: max allocation covers all three roles from regular hours: %d of %d, overtime %s" % [regular,3*shift,str(plan.overtime)])
+	var again: Dictionary=People.labour_plan(model,{"operators":shift,"handlers":shift,"quality":shift})
+	check(str(again.assignments)==str(plan.assignments),"Labour: allocation is deterministic")
+
 # #119 WIM-LABOUR-REF-002: a plan made stale by another commitment is refused whole.
 func stale_labour_plan() -> void:
 	var model=Model.new()
@@ -134,7 +155,7 @@ func labour_plan_across_roles() -> void:
 	for row in plan.rows: rows[row.role]=row
 	check(plan.within_coverage and rows.size()==5,"the surge plan fits qualified coverage: "+str(plan.rows))
 	check(rows.handlers.qualified==["Jules"] and rows.maintenance.qualified==["Sam"] and rows.supervisors.qualified==["Ren"],"each role draws only on qualified people")
-	check(rows.operators.regular==290 and rows.operators.overtime==210 and plan.overtime=={0:120,1:90},"operators need 210m of overtime from Mara and Jules: "+str(plan.overtime))
+	check(rows.operators.regular==370 and rows.operators.overtime==130 and plan.overtime=={0:120,1:10},"operators need 130m of overtime from Mara and Jules once Ren's spare hours count (#119): "+str(plan.overtime))
 	var text: String=" ".join(plan.consequences)
 	check(text.contains("Mara: overtime for 2 shifts running") and not text.contains("Jules: overtime"),"repeated overtime is flagged for Mara only: "+text)
 	check(text.contains("Training gap: Jules covers handlers alone"),"the single-cover training gap is flagged")
@@ -145,7 +166,7 @@ func labour_plan_across_roles() -> void:
 	var limited: Dictionary=People.labour_plan(restricted,{"supervisors":100})
 	check(not limited.within_coverage and limited.rows[0].qualified.is_empty(),"a restricted supervisor leaves supervision uncovered")
 	check(People.apply_labour_plan(model,plan).contains("applied"),"the plan is applied")
-	check(People.overtime_minutes(model.s.workers[0],2)==120 and People.overtime_minutes(model.s.workers[1],2)==90,"overtime is booked for the next shift")
+	check(People.overtime_minutes(model.s.workers[0],2)==120 and People.overtime_minutes(model.s.workers[1],2)==10,"overtime is booked for the next shift")
 	check(People.hire(model).contains("Avery"),"Avery joins")
 	var onboarding: Dictionary=People.labour_plan(model,{"operators":100,"handlers":10})
 	check(" ".join(onboarding.consequences).contains("Avery is onboarding") and not People.covers(model,4,"handlers"),"onboarding counts half and keeps Avery off handling")

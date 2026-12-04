@@ -326,7 +326,7 @@ static func available_minutes(model, worker: Dictionary, window: Array) -> int:
 		if absence_reason(model,worker,minute).is_empty(): minutes+=1
 	return minutes
 
-## A labour plan for the next shift. demand: {role: minutes}. Scarce roles are filled first from
+## A labour plan for the next shift. demand: {role: minutes}. Maximum coverage (max-flow) from
 ## regular hours (onboarding counts at 50%, tired people at 80%), then from overtime within the limit.
 static func labour_plan(model, demand: Dictionary) -> Dictionary:
 	var window: Array=next_shift_window(model)
@@ -347,28 +347,36 @@ static func labour_plan(model, demand: Dictionary) -> Dictionary:
 	for role in roles:
 		qualified[role]=capacity.keys().filter(func(index): return covers(model,index,role))
 	roles.sort_custom(func(a,b): return qualified[a].size()<qualified[b].size())
+	# Max-flow over worker minutes: regular hours first, then the same flow widened by overtime room,
+	# so regular cover stays maximal and overtime only fills what no rearrangement of hours can.
+	var flow: Dictionary={}
+	var left: Dictionary={}
+	for role in roles:
+		flow[role]={}
+		left[role]=int(demand[role])
+	var room: Dictionary=capacity.duplicate()
+	augment_labour(roles,qualified,flow,left,room)
+	for index in room: room[index]=int(room[index])+int(overtime_room[index])
+	augment_labour(roles,qualified,flow,left,room)
+	var regular_left: Dictionary=capacity.duplicate()
 	var rows: Array=[]
 	var assignments: Array=[]
 	var planned_overtime: Dictionary={}
 	for role in roles:
-		var need: int=int(demand[role])
-		var row: Dictionary={"role":role,"needed":need,"regular":0,"overtime":0,"gap":0,"qualified":qualified[role].map(func(index): return str(model.s.workers[index].name))}
+		var row: Dictionary={"role":role,"needed":int(demand[role]),"regular":0,"overtime":0,"gap":int(left[role]),"qualified":qualified[role].map(func(index): return str(model.s.workers[index].name))}
+		var extra: Array=[]
 		for index in qualified[role]:
-			var take: int=mini(need,int(capacity[index]))
-			if take<=0: continue
-			capacity[index]=int(capacity[index])-take
-			need-=take
-			row.regular+=take
-			assignments.append({"worker":index,"name":model.s.workers[index].name,"role":role,"minutes":take,"overtime":false})
-		for index in qualified[role]:
-			var take: int=mini(need,int(overtime_room[index]))
-			if take<=0: continue
-			overtime_room[index]=int(overtime_room[index])-take
-			need-=take
-			row.overtime+=take
-			planned_overtime[index]=int(planned_overtime.get(index,0))+take
-			assignments.append({"worker":index,"name":model.s.workers[index].name,"role":role,"minutes":take,"overtime":true})
-		row.gap=need
+			var used: int=int(flow[role].get(index,0))
+			var take: int=mini(used,int(regular_left[index]))
+			regular_left[index]=int(regular_left[index])-take
+			if take>0:
+				row.regular+=take
+				assignments.append({"worker":index,"name":model.s.workers[index].name,"role":role,"minutes":take,"overtime":false})
+			if used>take: extra.append([index,used-take])
+		for pair in extra:
+			row.overtime+=pair[1]
+			planned_overtime[pair[0]]=int(planned_overtime.get(pair[0],0))+pair[1]
+			assignments.append({"worker":pair[0],"name":model.s.workers[pair[0]].name,"role":role,"minutes":pair[1],"overtime":true})
 		rows.append(row)
 	var consequences: Array=[]
 	for index in planned_overtime:
@@ -387,6 +395,55 @@ static func labour_plan(model, demand: Dictionary) -> Dictionary:
 		if restriction_active(model,worker): consequences.append("%s is on restricted duties: no %s." % [worker.name,", ".join(worker.restricted_duties.roles)])
 	return {"window":window,"shift":next_shift,"rows":rows,"assignments":assignments,"overtime":planned_overtime,
 		"within_coverage":rows.all(func(row): return row.gap==0),"consequences":consequences}
+
+## Edmonds-Karp augmenting paths from roles (left: unmet minutes) to workers (room: free minutes).
+## flow[role][worker] is updated in place; BFS order follows roles and worker ids, so ties are stable.
+static func augment_labour(roles: Array, qualified: Dictionary, flow: Dictionary, left: Dictionary, room: Dictionary) -> void:
+	while true:
+		var parent: Dictionary={}
+		var queue: Array=[]
+		for role in roles:
+			if int(left[role])>0:
+				parent[role]=null
+				queue.append(role)
+		var end: int=-1
+		var at: int=0
+		while at<queue.size() and end<0:
+			var node=queue[at]
+			at+=1
+			if node is String:
+				for index in qualified[node]:
+					if parent.has(index): continue
+					parent[index]=node
+					if int(room[index])>0:
+						end=index
+						break
+					queue.append(index)
+			else:
+				for role in roles:
+					if not parent.has(role) and int(flow[role].get(node,0))>0:
+						parent[role]=node
+						queue.append(role)
+		if end<0: return
+		var amount: int=int(room[end])
+		var worker: int=end
+		while true:
+			var role: String=parent[worker]
+			if parent[role]==null:
+				amount=mini(amount,int(left[role]))
+				break
+			worker=parent[role]
+			amount=mini(amount,int(flow[role][worker]))
+		room[end]=int(room[end])-amount
+		worker=end
+		while true:
+			var role: String=parent[worker]
+			flow[role][worker]=int(flow[role].get(worker,0))+amount
+			if parent[role]==null:
+				left[role]=int(left[role])-amount
+				break
+			worker=parent[role]
+			flow[role][worker]=int(flow[role][worker])-amount
 
 ## Commit a plan's overtime to the next shift.
 static func apply_labour_plan(model, plan: Dictionary) -> String:
