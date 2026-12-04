@@ -11,8 +11,9 @@ func run() -> void:
 	new_states_use_current_format()
 	baseline_save_migrates_and_validates()
 	newer_and_unmigrated_formats_are_rejected()
+	await older_saves_load_through_a_clean_slot()
 	if failures.is_empty():
-		print("PASS: save format %d, baseline-era campaign save migrates, validates, keeps its progress and keeps simulating." % Model.SAVE_FORMAT)
+		print("PASS: save format %d, baseline-era campaign save migrates, validates, keeps its progress and keeps simulating; format-2 training, sandbox and workplace saves load through an empty slot in their own mode." % Model.SAVE_FORMAT)
 	quit(1 if not failures.is_empty() else 0)
 
 func load_fixture() -> Dictionary:
@@ -113,3 +114,35 @@ func newer_and_unmigrated_formats_are_rejected() -> void:
 	check(not Save.check_state(missing),"a save without a format is not current")
 	Model.migrate_state(missing)
 	check(Save.check_state(missing),"format-2 save migrates to format 3")
+
+## #91: a format-2 save of each mode, written to an empty slot in the isolated profile, loads as a returning player's would.
+func older_saves_load_through_a_clean_slot() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	var slot: int=0
+	for mode in ["training","sandbox","workplace"]:
+		var path: String="res://fixtures/format2-%s-save.json" % mode
+		var text: String=FileAccess.get_file_as_string(path)
+		var raw=JSON.parse_string(text)
+		check(raw is Dictionary and int(raw.current.save_format)==2 and not raw.current.has("mode"),"%s fixture is a format-2 save without a mode" % mode)
+		if not raw is Dictionary: continue
+		var paths: Array[String]=game.slot_paths(slot)
+		check(paths.all(func(file): return not FileAccess.file_exists(file)),"slot %d starts empty for the %s save" % [slot,mode])
+		var file=FileAccess.open(paths[0],FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+		var data: Dictionary=game.read_slot(slot)
+		slot+=1
+		check(not data.is_empty(),"the format-2 %s save loads through read_slot: %s" % [mode,game.save_problem])
+		if data.is_empty(): continue
+		check(data.current.mode==mode and int(data.current.save_format)==Model.SAVE_FORMAT,"the %s save migrates to format %d in %s mode" % [mode,Model.SAVE_FORMAT,mode])
+		check(not data.recovered and data.backup=="none","the %s save loads from the main file with no backup" % mode)
+		check(int(data.current.minute)==int(raw.current.minute) and float(data.current.cash)==float(raw.current.cash),"the %s save keeps its clock and cash" % mode)
+		check(data.current.stations.all(func(station): return station.has("cost")),"the %s stations are priced" % mode)
+		var model=Model.new()
+		model.s=data.current
+		check(model.state_problem()=="","the migrated %s save passes the full model check: %s" % [mode,model.state_problem()])
+		for minute in 30: model.tick()
+		check(model.state_problem()=="","the migrated %s save keeps simulating: %s" % [mode,model.state_problem()])
+	game.queue_free()

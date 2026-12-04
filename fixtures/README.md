@@ -26,3 +26,16 @@ cost, crew wellbeing and rapport already present). It was produced headlessly:
 
 `save_integrity_tests.gd` (ACC-040) writes both fixtures to a slot file in the isolated user profile
 and loads them through `read_slot` and `parse_save_text`.
+
+`format2-training-save.json`, `format2-sandbox-save.json` and `format2-workplace-save.json` (#91) are
+made from current saves, because no older build of these modes is tagged. They were produced headlessly:
+
+1. A one-off script started each mode with the model alone: a new training model, `start_sandbox(0)`,
+   and the workplace from `scenario_io.gd` `template()`. It ticked each one to minute 60.
+2. It undid what `migrate_state()` adds below format 3 and 4. It removed `mode`, set `save_format` to 2,
+   removed each station `cost` that equals its stage price, and, for a business without a workplace,
+   removed worker `wellbeing` and `crew_rapport`. It kept `stage_count`, so jobs keep their stages.
+3. It wrote a version-1 envelope with no Ghost, build `format2-fixture`, as `main.gd` `save_game` does.
+
+These are reconstructions, not saves written by a real older build. `save_format_tests.gd` writes each
+one to a slot in the isolated user profile, loads it through `read_slot`, and expects its mode back.

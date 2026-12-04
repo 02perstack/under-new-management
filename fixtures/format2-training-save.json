@@ -1,0 +1,493 @@
+{
+	"build": "format2-fixture",
+	"current": {
+		"cap": 4,
+		"cash": 11120.0,
+		"completed": 0,
+		"earned": 0.0,
+		"event_history": [
+			{
+				"minute": 1,
+				"order": 0,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 1,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 2,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 3,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 0,
+				"text": "Mara reserved Cutting for this batch."
+			},
+			{
+				"minute": 6,
+				"order": 0,
+				"text": "Mara picked up the batch."
+			},
+			{
+				"minute": 11,
+				"order": 0,
+				"text": "Mara began Cutting."
+			},
+			{
+				"minute": 19,
+				"order": 0,
+				"text": "Jules reserved Assembly for this batch."
+			},
+			{
+				"minute": 19,
+				"order": 1,
+				"text": "Mara reserved Cutting for this batch."
+			},
+			{
+				"minute": 24,
+				"order": 1,
+				"text": "Mara picked up the batch."
+			},
+			{
+				"minute": 25,
+				"order": 0,
+				"text": "Jules picked up the batch."
+			},
+			{
+				"minute": 29,
+				"order": 1,
+				"text": "Mara began Cutting."
+			},
+			{
+				"minute": 32,
+				"order": 0,
+				"text": "Jules began Assembly."
+			},
+			{
+				"minute": 39,
+				"order": 2,
+				"text": "Mara reserved Cutting for this batch."
+			},
+			{
+				"minute": 44,
+				"order": 2,
+				"text": "Mara picked up the batch."
+			},
+			{
+				"minute": 46,
+				"order": 0,
+				"text": "Ren reserved Inspection for this batch."
+			},
+			{
+				"minute": 46,
+				"order": 1,
+				"text": "Jules reserved Assembly for this batch."
+			},
+			{
+				"minute": 49,
+				"order": 2,
+				"text": "Mara began Cutting."
+			},
+			{
+				"minute": 53,
+				"order": 1,
+				"text": "Jules picked up the batch."
+			},
+			{
+				"minute": 57,
+				"order": 0,
+				"text": "Ren picked up the batch."
+			},
+			{
+				"minute": 60,
+				"order": 1,
+				"text": "Jules began Assembly."
+			}
+		],
+		"events": [
+			"First shift: four people, eight orders. Try shortening the hand-offs."
+		],
+		"flow_observation": {
+			"blocked_total": 0,
+			"count": 60,
+			"first_minute": 1,
+			"last_minute": 60,
+			"queue_total": 123,
+			"shift_start": 0,
+			"wip_total": 240
+		},
+		"jobs": [
+			{
+				"cell": [
+					8,
+					3
+				],
+				"due": 65,
+				"finished": -1,
+				"id": 0,
+				"material": 160,
+				"name": "Field enclosure",
+				"price": 740,
+				"stage": 2,
+				"started": 1,
+				"status": "Assigned",
+				"trace": [
+					"1m   Released to production.",
+					"1m   Mara reserved Cutting for this batch.",
+					"6m   Mara picked up the batch.",
+					"11m   Mara began Cutting.",
+					"19m   Jules reserved Assembly for this batch.",
+					"25m   Jules picked up the batch.",
+					"32m   Jules began Assembly.",
+					"46m   Ren reserved Inspection for this batch.",
+					"57m   Ren picked up the batch."
+				],
+				"wait": 3
+			},
+			{
+				"cell": [
+					8,
+					3
+				],
+				"due": 87,
+				"finished": -1,
+				"id": 1,
+				"material": 200,
+				"name": "Workshop module",
+				"price": 890,
+				"stage": 1,
+				"started": 1,
+				"status": "Assigned",
+				"trace": [
+					"1m   Released to production.",
+					"19m   Mara reserved Cutting for this batch.",
+					"24m   Mara picked up the batch.",
+					"29m   Mara began Cutting.",
+					"46m   Jules reserved Assembly for this batch.",
+					"53m   Jules picked up the batch.",
+					"60m   Jules began Assembly."
+				],
+				"wait": 27
+			},
+			{
+				"cell": [
+					2,
+					3
+				],
+				"due": 109,
+				"finished": -1,
+				"id": 2,
+				"material": 240,
+				"name": "Sensor housing",
+				"price": 1040,
+				"stage": 0,
+				"started": 1,
+				"status": "Assigned",
+				"trace": [
+					"1m   Released to production.",
+					"39m   Mara reserved Cutting for this batch.",
+					"44m   Mara picked up the batch.",
+					"49m   Mara began Cutting."
+				],
+				"wait": 39
+			},
+			{
+				"cell": [
+					0,
+					5
+				],
+				"due": 131,
+				"finished": -1,
+				"id": 3,
+				"material": 160,
+				"name": "Field enclosure",
+				"price": 740,
+				"stage": 0,
+				"started": 1,
+				"status": "Waiting",
+				"trace": [
+					"1m   Released to production."
+				],
+				"wait": 60
+			},
+			{
+				"cell": [
+					0,
+					5
+				],
+				"due": 153,
+				"finished": -1,
+				"id": 4,
+				"material": 200,
+				"name": "Workshop module",
+				"price": 890,
+				"stage": 0,
+				"started": -1,
+				"status": "Backlog",
+				"wait": 0
+			},
+			{
+				"cell": [
+					0,
+					5
+				],
+				"due": 175,
+				"finished": -1,
+				"id": 5,
+				"material": 240,
+				"name": "Sensor housing",
+				"price": 1040,
+				"stage": 0,
+				"started": -1,
+				"status": "Backlog",
+				"wait": 0
+			},
+			{
+				"cell": [
+					0,
+					5
+				],
+				"due": 197,
+				"finished": -1,
+				"id": 6,
+				"material": 160,
+				"name": "Field enclosure",
+				"price": 740,
+				"stage": 0,
+				"started": -1,
+				"status": "Backlog",
+				"wait": 0
+			},
+			{
+				"cell": [
+					0,
+					5
+				],
+				"due": 219,
+				"finished": -1,
+				"id": 7,
+				"material": 200,
+				"name": "Workshop module",
+				"price": 890,
+				"stage": 0,
+				"started": -1,
+				"status": "Backlog",
+				"wait": 0
+			}
+		],
+		"late": 0,
+		"minute": 60,
+		"policy": "Due date",
+		"released": 4,
+		"save_format": 2,
+		"stage_count": 8,
+		"stations": [
+			{
+				"busy": 0,
+				"cell": [
+					2,
+					2
+				],
+				"kind": 0,
+				"worked": 29
+			},
+			{
+				"busy": 1,
+				"cell": [
+					8,
+					2
+				],
+				"kind": 1,
+				"worked": 14
+			},
+			{
+				"busy": 2,
+				"cell": [
+					8,
+					7
+				],
+				"kind": 2,
+				"worked": 0
+			}
+		],
+		"training": 0,
+		"travel": 60,
+		"workers": [
+			{
+				"appearance": {
+					"glasses": false,
+					"hair_colour": 5,
+					"hair_style": 0,
+					"headwear": "none",
+					"ppe": [
+						"gloves",
+						"ear_defenders",
+						"safety_glasses"
+					],
+					"skin": 4
+				},
+				"cell": [
+					2,
+					3
+				],
+				"department": "fabrication",
+				"job": 2,
+				"name": "Mara",
+				"note": "Craft specialist · wants to mentor",
+				"path": [],
+				"previous": [
+					2,
+					3
+				],
+				"processing_total": 12,
+				"remaining": 1,
+				"skills": [
+					0
+				],
+				"station": 0,
+				"task": "Processing",
+				"train_kind": -1,
+				"training": 0,
+				"worked": 29
+			},
+			{
+				"appearance": {
+					"glasses": true,
+					"hair_colour": 1,
+					"hair_style": 5,
+					"headwear": "none",
+					"ppe": [
+						"gloves",
+						"ear_defenders",
+						"safety_glasses"
+					],
+					"skin": 4
+				},
+				"cell": [
+					8,
+					3
+				],
+				"department": "fabrication",
+				"job": 1,
+				"name": "Jules",
+				"note": "Adaptable maker · interested in assembly",
+				"path": [],
+				"previous": [
+					8,
+					3
+				],
+				"processing_total": 16,
+				"remaining": 16,
+				"skills": [
+					0,
+					1
+				],
+				"station": 1,
+				"task": "Processing",
+				"train_kind": -1,
+				"training": 0,
+				"worked": 14
+			},
+			{
+				"appearance": {
+					"glasses": false,
+					"hair_colour": 6,
+					"hair_style": 4,
+					"headwear": "none",
+					"ppe": [],
+					"skin": 1
+				},
+				"cell": [
+					9,
+					5
+				],
+				"department": "assembly",
+				"job": 0,
+				"name": "Ren",
+				"note": "Team lead · values clear priorities",
+				"path": [
+					[
+						9,
+						6
+					],
+					[
+						9,
+						7
+					],
+					[
+						9,
+						8
+					],
+					[
+						8,
+						8
+					]
+				],
+				"previous": [
+					9,
+					4
+				],
+				"remaining": 0,
+				"skills": [
+					1,
+					2
+				],
+				"station": 2,
+				"task": "Carrying",
+				"train_kind": -1,
+				"training": 0,
+				"worked": 0
+			},
+			{
+				"appearance": {
+					"glasses": false,
+					"hair_colour": 1,
+					"hair_style": 2,
+					"headwear": "none",
+					"ppe": [
+						"lab_coat",
+						"safety_glasses"
+					],
+					"skin": 3
+				},
+				"cell": [
+					4,
+					8
+				],
+				"department": "quality",
+				"job": -1,
+				"name": "Sam",
+				"note": "Quality specialist · wants broader skills",
+				"path": [],
+				"previous": [
+					4,
+					8
+				],
+				"remaining": 0,
+				"skills": [
+					2
+				],
+				"station": -1,
+				"task": "Available",
+				"train_kind": -1,
+				"training": 0,
+				"worked": 0
+			}
+		]
+	},
+	"ghost": null,
+	"guide_progress": {},
+	"name": "Format 2 training",
+	"opening_shift": {},
+	"saved_at": "2026-12-04T00:00:00",
+	"tracked_order": -1,
+	"version": 1
+}
