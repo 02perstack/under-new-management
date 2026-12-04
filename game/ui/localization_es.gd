@@ -2105,7 +2105,7 @@ const PRODUCTION={
 	"minute %d · %s · %s · %s · %s · %s":"minuto %d · %s · %s · %s · %s · %s","Jump to minute %d: %s":"Ir al minuto %d: %s",
 	"WHERE THE RECOMMENDATION REVERSES":"DÓNDE SE INVIERTE LA RECOMENDACIÓN","Vary %s":"Variar %s",
 	"Choose an input to vary. Every other input stays fixed.":"Elige un dato que variar. Todos los demás se mantienen fijos.",
-	"%s · %d min · %s":"%s · %d min · %s","%d: on time plan %d / Ghost %d · cash %s · %s":"%d: a tiempo plan %d / Ghost %d · caja %s · %s","Not comparable: plan ran %d min, baseline %d min":"No comparable: el plan corrió %d min, la base %d min",
+	"%s · %d min · %s":"%s · %d min · %s","%d: on time plan %d / Ghost %d · cash %s · %s":"%d: a tiempo plan %d / Ghost %d · caja %s · %s","Not comparable: plan ran %d min, baseline %d min":"No comparable: el plan corrió %d min, la base %d min","No tested value could be compared: the branches ran for different lengths.":"No se pudo comparar ningún valor probado: las ramas duraron tiempos distintos.","The preferred plan holds across every comparable tested value; %d not comparable.":"El plan preferido se mantiene en todos los valores comparables; %d no comparables.",
 	"The preferred plan holds across every tested value.":"El plan preferido se mantiene en todos los valores probados.",
 	"Reverses between %d and %d: %s, then %s.":"Se invierte entre %d y %d: %s, después %s.","Cancelled: only the values above were tested.":"Cancelado: solo se probaron los valores anteriores.",
 	"observed":"observado","assumed (game default)":"supuesto (valor del juego)","built-in scenario":"escenario incluido","fixed horizon":"horizonte fijo",

@@ -181,7 +181,10 @@ func sweep_lines() -> Array[String]:
 	lines.append(L.f("%s · %d min · %s",[L.t(sweep.label),int(sweep.minutes),L.t(sweep.kind)]))
 	for trial in sweep.trials:
 		lines.append("  "+L.f("%d: on time plan %d / Ghost %d · cash %s · %s",[int(trial.value),int(trial.plan.on_time),int(trial.baseline.on_time),L.signed_money(int(trial.cash_difference)),L.f("Not comparable: plan ran %d min, baseline %d min",[int(trial.plan_minutes),int(trial.baseline_minutes)]) if trial.get("unmatched",false) else L.t(Experiment.preference_name(trial.preferred))]))
-	if sweep.reversals.is_empty(): lines.append("  "+L.t("The preferred plan holds across every tested value."))
+	var unmatched: int=sweep.trials.filter(func(t): return t.get("unmatched",false)).size()
+	if unmatched>0 and unmatched==sweep.trials.size(): lines.append("  "+L.t("No tested value could be compared: the branches ran for different lengths."))
+	elif unmatched>0 and sweep.reversals.is_empty(): lines.append("  "+L.f("The preferred plan holds across every comparable tested value; %d not comparable.",[unmatched]))
+	elif sweep.reversals.is_empty(): lines.append("  "+L.t("The preferred plan holds across every tested value."))
 	for reversal in sweep.reversals:
 		lines.append("  "+L.f("Reverses between %d and %d: %s, then %s.",[int(reversal.between[0]),int(reversal.between[1]),L.t(reversal.from),L.t(reversal.to)]))
 		lines.append("  "+L.dynamic(reversal.uncertainty))
