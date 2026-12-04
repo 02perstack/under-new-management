@@ -1,6 +1,6 @@
 # Work in Motion development contract
 
-Read `harness/README.md`, `harness/baseline.json`,
+Read `harness/README.md`,
 `harness/requirements.json` and the latest ledger/evidence before changing code.
 The roadmap and specifications in `harness/recovered/` preserve historical scope
 and evidence as reference records.

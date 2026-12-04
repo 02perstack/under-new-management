@@ -62,14 +62,13 @@ simulates file vs symbol staleness without writing records.
 
 ## Scope and references
 
-- `baseline.json`: archive hashes, all 458 original source hashes, live comparison.
 - `requirements.json`: 230 imported original IDs plus seven harness requirements.
   Product release assignments awaiting exact reconciliation are explicitly
   `see-roadmap`; no imported requirement is marked verified.
-- `coverage-import.json`: counts from the preserved canonical inventory.
 - `recovered/`: roadmap, scope audit, manufacturing spec, review framework,
   full coverage CSV and original-ID evidence leads, preserved rather than rewritten.
 - `release-gates.json`: product, artifact and platform blockers.
+- Release notes R7 to R41, except R35, and the r67 source-hash baseline were removed in #87. Git history keeps them.
 
 CI uses the same command and uploads evidence even when tests fail. The inherited
 engine checksum is retained from r67's Pages workflow. The existing Pages workflow is now manual and depends on source verification and
