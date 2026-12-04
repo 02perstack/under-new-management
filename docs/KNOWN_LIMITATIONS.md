@@ -24,7 +24,8 @@ Development fixes for the items below are tracked in [BACKLOG.md](BACKLOG.md).
 Also: no audio for new equipment; the overhead crane is art and catalogue only.
 
 ## Owner-approved exclusions (decision 2026-11-19)
-- **Out of scope:** multiplayer/networking; cloud, database or online persistence; procedural generation (the seeded challenge stays); AI rivals; player XP; a separate research tree; voice acting; spatial audio for v1; live ops.
+- **Out of scope:** procedural generation (the seeded challenge stays); player XP; a separate research tree; voice acting; spatial audio for v1; live ops.
+- **Brought into scope (owner decision 2026-12-03):** multiplayer/networking; cloud, database or online persistence; AI rivals. Planned in #100 and #103.
 - **Deferred to v2:** player profiles.
 - **Kept, small:** reputation-driven demand, adaptive music, a skill tree mapped to crew qualifications, research mapped to Mk upgrades and catalogue tiers.
 
@@ -63,4 +64,4 @@ Three half-wired sweep modules were cut. Their requirements stay open.
 - Focus ring off-screen on report open, floor-text size mismatch, English job names in Spanish pages (tracked as [BACKLOG.md](BACKLOG.md) B8).
 
 ### Excluded (owner decision 2026-11-19)
-Out of scope: multiplayer and networking; cloud, database or online persistence; procedural generation (the seeded challenge stays); AI rivals; player XP; a separate research tree; voice acting; spatial audio for v1; live ops. Deferred to v2: player profiles. Kept, small: reputation-driven demand, adaptive music, a skill tree mapped to crew qualifications, research mapped to Mk upgrades and catalogue tiers.
+Out of scope: procedural generation (the seeded challenge stays); player XP; a separate research tree; voice acting; spatial audio for v1; live ops. Multiplayer and networking, cloud, database or online persistence, and AI rivals were brought into scope on 2026-12-03 (#100, #103). Deferred to v2: player profiles. Kept, small: reputation-driven demand, adaptive music, a skill tree mapped to crew qualifications, research mapped to Mk upgrades and catalogue tiers.
