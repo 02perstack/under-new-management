@@ -1,6 +1,20 @@
 # Work in Motion — implementation readiness handover
 
-**Snapshot:** 4 December 2026; source commit `923125d8a5ae0ca5d39887c912a56bb446650b8d` (main at start). Research-only branch. No production code, tests, requirement status, issue closure, release or Cairn registration changed by this package.
+**Original snapshot (historical):** 4 December 2026; source commit `923125d8a5ae0ca5d39887c912a56bb446650b8d` (main at start). Research-only branch. No production code, production tests, requirement status, issue closure, release or Cairn registration changed by this package. The approved #169 issue wording was corrected separately.
+
+## Current independent review — 4 December 2026
+
+Reviewed main `da2bf3dc65cb887b5e354fb7f57de18da4d0ba30`. The current delta supersedes stale status assertions below: 150 open issues; all 19 architectures registered and 112 open-feature coverage hashes matched; 153 registered Godot suites; GitHub source verification succeeded. Four additional tasks closed since original snapshot. No independent Godot or Cairn adapter run. Read the delta and selected issue rather than rerunning the original broad audit.
+
+| Current resource | Purpose |
+|---|---|
+| [current-delta.json](current-delta.json) | Current status, closed tasks, active production PRs and architecture coverage |
+| [acceptance-PX019.md](acceptance-PX019.md) | #13 parent acceptance gaps; do not reopen completed children |
+| [regression-delta-001.md](regression-delta-001.md) | Shipment order identity, return capacity and split-invoice returns |
+| [accounting-implementation-delta.md](accounting-implementation-delta.md) | Source-grounded posting map and #167–172 acceptance sequence |
+| [fixture-catalog.json](fixture-catalog.json) + [reference-check.mjs](reference-check.mjs) | 52 datasets; 376 passing reference checks, including 53 for WIM-FIN-WEEK-002. These are not production tests. |
+
+The context helper consumes the delta, suppresses closed work, and exposes the new accounting fixture to relevant tasks. Historical source anchors, snapshot metadata and proposed prerequisites still need live verification. The previously unresolved WIP recognition conflict is resolved by the owner: raw → WIP → FG → COGS at declared sale/delivery.
 
 ## Start here
 
@@ -16,9 +30,9 @@ Use the issue number to retrieve **one** feature packet, not all research files.
 | [issue-context-index.json](issue-context-index.json) | 154 open issue bodies/comments indexed: 19 epics, 112 features, 22 tasks, 1 audit; 277/277 comments retrieved; full text remains on GitHub |
 | [dependency-map.json](dependency-map.json) | 14 shared contracts, 158 proposed feature prerequisite edges, zero detected cycles, 111 referenced registered suites and likely shared file hotspots |
 | [source-fixtures.json](source-fixtures.json) | 12 verbatim structured reference payloads from issue comments, with provenance |
-| [fixture-catalog.json](fixture-catalog.json) | 39 normalized additional reference datasets, four protocol pointers, 102 selected independent arithmetic/structural checks; not executed in Godot |
+| [fixture-catalog.json](fixture-catalog.json) | 40 normalized additional reference datasets, four protocol pointers, 102 historical arithmetic/structural checks; current executable checker has 376 checks; not executed in Godot |
 | [cairn-audit.json](cairn-audit.json) | 19 epic architecture marker/coverage audit, native task-child and ordered acceptance reconciliation |
-| [cairn-registration-drafts.json](cairn-registration-drafts.json) | Six refreshed candidate architecture drafts, ready for actual Cairn recheck; not posted with registration markers |
+| [cairn-registration-drafts.json](cairn-registration-drafts.json) | Six historical candidate architecture drafts; corresponding architectures are now registered; do not repost |
 | [decision-register.md](decision-register.md) | Confirmed owner answers, genuinely outstanding decisions, recommended engineering choices and empirical gates |
 | [regression-plan.md](regression-plan.md) | Integrated waves, parallel write-ownership rules, local validation commands, acceptance and release gates |
 
@@ -43,7 +57,7 @@ Example: `git show "${ref}:$path/fixture-catalog.json" | python -c "import sys,j
 
 > Implement only the selected feature/native task. Use the packet and live issue/architecture/owner answers as the context boundary. Confirm current code and named tests before proposing replacements. Reuse the authoritative model and existing interfaces; no second ledger, inventory, calendar, event log, scoring system or simulation engine. Select one or more applicable reference cases and show actual positive, refusal and recovery tests. Follow the shared contract ownership and report files changed. Stop on an unresolved design conflict, stale/missing Cairn architecture, or failed prerequisite; do not mark any requirement verified without evidence. Run focused suites then trace/integrated verification. Keep PR draft/reviewable and do not merge/publish without explicit human approval. Report exact test commands, outcomes, requirement IDs, limitations and source/artifact evidence.
 
-## Audit boundaries
+## Original snapshot audit boundaries (historical; current delta above takes precedence)
 
 - Register: 475 rows, 381 marked implemented, 94 open; 462 V1 rows, 368 marked implemented. All 94 open IDs explicitly referenced by open issues. This is not commercial acceptance.
 - All 154 open issues and 277 comments retrieved and scanned. Issue context file contains pointers and referenced existing paths, not a full source call graph; the focused entry points are curated starting points, not asserted future write sets.
