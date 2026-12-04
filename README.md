@@ -6,6 +6,8 @@
 [![Godot 4.7](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/download/archive/4.7.2-stable/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+![Heavy fabrication hall up close: crew and forklifts move steel between a plasma table, tube laser, press brake, roll former, weld booths and a powder-coat booth under an overhead crane](docs/media/heavy-fabrication.gif)
+
 Build a workshop, lead a crew and fulfil orders. Then test a decision the honest way: copy your factory as a **Ghost** baseline, change one thing, and watch both timelines run the same shift side by side.
 
 It plays as a game, and it works as a discussion exercise for managers and supervisors. The [workshop pack](Training/Workshop.md) has ready-made cases and facilitation notes.
@@ -20,6 +22,15 @@ It plays as a game, and it works as a discussion exercise for managers and super
 - **Site designer.** Recreate a real workplace in the site designer: floor shape, entries, routes, roster, process times and disruptions. Save it as JSON and share it.
 - **Experiments and reports.** Run paired stress trials and export readable HTML, CSV and JSON comparisons.
 - **Accessible by default.** It is fully playable by keyboard and gamepad, and you can remap the floor keys. It has large text, reduced motion, captions, and an English and a pilot Spanish interface.
+
+Four showcase workplaces ship with the game (**New game → Workshop scenarios**):
+
+| | |
+|---|---|
+| ![Electronics Assembly: pick-and-place, reflow and soldering stations on a blue ESD cleanroom floor, with a white QC lab beyond](docs/media/electronics-assembly.gif) | ![Food Packaging Plant: a paced packing line, parts washer, drying rack and leak test rig, with a receiving check area and QC lab](docs/media/food-packaging.gif) |
+| **Electronics Assembly:** ESD cleanroom, kitting and QC lab | **Food Packaging Plant:** packing line, wash, dry and leak test |
+| ![Distribution Centre: two inbound dock doors, forklifts, a reach truck, an order picker and a tugger train beside pallet racking](docs/media/distribution-centre.gif) | ![Heavy Fabrication overview: an L-shaped hall with a steel yard, weld bay crane, maintenance bay and tool crib](docs/media/heavy-fabrication-overview.png) |
+| **Distribution Centre:** dock doors, racking and a mixed fleet | **Heavy Fabrication:** L-shaped hall, weld bay crane and steel yard |
 
 ## Play
 

@@ -1,0 +1,743 @@
+{
+  "version": 1,
+  "name": "Heavy Fabrication",
+  "cash": 22000,
+  "wip_cap": 6,
+  "run_minutes": 300,
+  "stock": [
+    30,
+    0,
+    10
+  ],
+  "site": {
+    "width": 24,
+    "height": 20,
+    "receiving": [
+      0,
+      4
+    ],
+    "dispatch": [
+      12,
+      19
+    ],
+    "tile_cm": 250,
+    "mask": [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "...............#########",
+      "...............#########",
+      "...............#########",
+      "...............#########",
+      "...............#########",
+      "...............#########",
+      "...............#########",
+      "...............#########",
+      "...............#########",
+      "...............#########"
+    ],
+    "terrain": [
+      {
+        "name": "Steel yard",
+        "kind": "yard",
+        "surface": "gravel",
+        "bounds": [
+          0,
+          0,
+          6,
+          3
+        ]
+      }
+    ],
+    "rooms": [
+      {
+        "name": "Maintenance bay",
+        "kind": "r10",
+        "bounds": [
+          18,
+          1,
+          5,
+          3
+        ],
+        "capacity": 4,
+        "access": "qualified",
+        "purpose": "work",
+        "doors": [
+          [
+            18,
+            3,
+            "south"
+          ],
+          [
+            19,
+            3,
+            "south"
+          ],
+          [
+            20,
+            3,
+            "south"
+          ],
+          [
+            21,
+            3,
+            "south"
+          ],
+          [
+            22,
+            3,
+            "south"
+          ]
+        ]
+      },
+      {
+        "name": "Tool crib",
+        "kind": "r11",
+        "bounds": [
+          18,
+          5,
+          3,
+          2
+        ],
+        "capacity": 2,
+        "access": "qualified",
+        "purpose": "work",
+        "doors": [
+          [
+            18,
+            6,
+            "south"
+          ],
+          [
+            19,
+            6,
+            "south"
+          ],
+          [
+            20,
+            6,
+            "south"
+          ]
+        ]
+      },
+      {
+        "name": "First-aid room",
+        "kind": "r03",
+        "bounds": [
+          21,
+          5,
+          2,
+          2
+        ],
+        "capacity": 2,
+        "access": "qualified",
+        "purpose": "work",
+        "doors": [
+          [
+            21,
+            6,
+            "south"
+          ],
+          [
+            22,
+            6,
+            "south"
+          ]
+        ]
+      },
+      {
+        "name": "Scrap and waste area",
+        "kind": "r14",
+        "bounds": [
+          1,
+          16,
+          4,
+          3
+        ],
+        "capacity": 2,
+        "access": "qualified",
+        "purpose": "work",
+        "doors": [
+          [
+            1,
+            18,
+            "south"
+          ],
+          [
+            2,
+            18,
+            "south"
+          ],
+          [
+            3,
+            18,
+            "south"
+          ],
+          [
+            4,
+            18,
+            "south"
+          ]
+        ]
+      },
+      {
+        "name": "Break room",
+        "kind": "r00",
+        "bounds": [
+          6,
+          16,
+          4,
+          3
+        ],
+        "capacity": 10,
+        "access": "qualified",
+        "purpose": "break",
+        "doors": [
+          [
+            6,
+            18,
+            "south"
+          ],
+          [
+            7,
+            18,
+            "south"
+          ],
+          [
+            8,
+            18,
+            "south"
+          ],
+          [
+            9,
+            18,
+            "south"
+          ]
+        ]
+      }
+    ]
+  },
+  "overhead_cranes": [
+    {
+      "name": "Weld bay crane",
+      "bounds": [
+        7,
+        4,
+        10,
+        5
+      ],
+      "capacity_kg": 10000,
+      "hook_cm": 800
+    }
+  ],
+  "stations": [
+    {
+      "name": "Plasma table",
+      "kind": 0,
+      "x": 2,
+      "y": 6,
+      "footprint": [
+        4,
+        2
+      ]
+    },
+    {
+      "name": "Tube laser",
+      "kind": 0,
+      "x": 2,
+      "y": 9,
+      "footprint": [
+        6,
+        1
+      ]
+    },
+    {
+      "name": "Horizontal band saw",
+      "kind": 0,
+      "x": 2,
+      "y": 12,
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    {
+      "name": "Press brake",
+      "kind": 3,
+      "x": 8,
+      "y": 5,
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    {
+      "name": "Roll former",
+      "kind": 3,
+      "x": 8,
+      "y": 8,
+      "footprint": [
+        4,
+        1
+      ]
+    },
+    {
+      "name": "MIG weld booth",
+      "kind": 5,
+      "x": 12,
+      "y": 5,
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "Robot weld cell",
+      "kind": 5,
+      "x": 14,
+      "y": 7,
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "Boring mill",
+      "kind": 4,
+      "x": 8,
+      "y": 11,
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "name": "Shot-blast cabinet",
+      "kind": 6,
+      "x": 12,
+      "y": 11
+    },
+    {
+      "name": "Powder-coat booth",
+      "kind": 6,
+      "x": 12,
+      "y": 13,
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "name": "Final assembly bay",
+      "kind": 1,
+      "x": 5,
+      "y": 14,
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "Pressure test bay",
+      "kind": 2,
+      "x": 9,
+      "y": 14,
+      "footprint": [
+        2,
+        1
+      ]
+    }
+  ],
+  "warehouse": {
+    "intake_capacity": 120,
+    "transfer_minutes": 4,
+    "opening_locations": [
+      0,
+      1,
+      2
+    ],
+    "locations": [
+      {
+        "name": "Plate rack",
+        "capacity": 80,
+        "cell": [
+          1,
+          4
+        ]
+      },
+      {
+        "name": "Bar rack",
+        "capacity": 80,
+        "cell": [
+          3,
+          4
+        ]
+      },
+      {
+        "name": "Finished rack",
+        "capacity": 80,
+        "cell": [
+          14,
+          17
+        ]
+      }
+    ]
+  },
+  "fleet": {
+    "units": [
+      {
+        "type": "h03",
+        "cell": [
+          5,
+          3
+        ],
+        "name": "Forklift 1"
+      },
+      {
+        "type": "h03",
+        "cell": [
+          6,
+          4
+        ],
+        "name": "Forklift 2"
+      },
+      {
+        "type": "h01",
+        "cell": [
+          10,
+          17
+        ],
+        "name": "Pallet jack"
+      }
+    ],
+    "docks": [
+      {
+        "name": "Steel door",
+        "cell": [
+          0,
+          4
+        ],
+        "direction": "in"
+      },
+      {
+        "name": "Dispatch door",
+        "cell": [
+          12,
+          19
+        ],
+        "direction": "out"
+      }
+    ],
+    "trucks": [
+      {
+        "direction": "in",
+        "arrival": 20,
+        "pallets": 3,
+        "pallet_kg": 900,
+        "carrier": "Consolidated Steel"
+      }
+    ]
+  },
+  "workers": [
+    {
+      "name": "Arlo",
+      "skills": [
+        0,
+        3
+      ],
+      "x": 6,
+      "y": 7,
+      "hourly_wage": 34,
+      "role": "fabrication"
+    },
+    {
+      "name": "Bea",
+      "skills": [
+        0
+      ],
+      "x": 4,
+      "y": 10,
+      "hourly_wage": 32,
+      "role": "fabrication"
+    },
+    {
+      "name": "Cole",
+      "skills": [
+        3,
+        4
+      ],
+      "x": 7,
+      "y": 7,
+      "hourly_wage": 34,
+      "role": "fabrication"
+    },
+    {
+      "name": "Dara",
+      "skills": [
+        5
+      ],
+      "x": 11,
+      "y": 7,
+      "hourly_wage": 32,
+      "role": "fabrication",
+      "licences": [
+        "crane"
+      ]
+    },
+    {
+      "name": "Emil",
+      "skills": [
+        5,
+        6
+      ],
+      "x": 13,
+      "y": 9,
+      "hourly_wage": 34,
+      "role": "fabrication"
+    },
+    {
+      "name": "Fern",
+      "skills": [
+        4,
+        6
+      ],
+      "x": 10,
+      "y": 10,
+      "hourly_wage": 34,
+      "role": "fabrication"
+    },
+    {
+      "name": "Gil",
+      "skills": [
+        1,
+        2
+      ],
+      "x": 6,
+      "y": 13,
+      "hourly_wage": 34,
+      "role": "assembly"
+    },
+    {
+      "name": "Hal",
+      "skills": [
+        2
+      ],
+      "x": 8,
+      "y": 13,
+      "hourly_wage": 32,
+      "role": "quality"
+    },
+    {
+      "name": "Ivy",
+      "skills": [
+        1
+      ],
+      "x": 4,
+      "y": 13,
+      "hourly_wage": 32,
+      "role": "assembly",
+      "licences": [
+        "forklift"
+      ]
+    },
+    {
+      "name": "Jon",
+      "skills": [
+        0,
+        1
+      ],
+      "x": 6,
+      "y": 5,
+      "hourly_wage": 34,
+      "role": "logistics",
+      "licences": [
+        "forklift"
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "name": "Compressor skid",
+      "material": 0,
+      "units": 2,
+      "route": [
+        0,
+        5,
+        6,
+        2
+      ],
+      "operation_minutes": [
+        9,
+        12,
+        10,
+        6
+      ],
+      "due": 200,
+      "price": 7200,
+      "workpiece": {
+        "kg": 380,
+        "cm": 220
+      },
+      "package": {
+        "format": "Pallet",
+        "kg": 410,
+        "cm": 240,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Conveyor frame",
+      "material": 0,
+      "units": 2,
+      "route": [
+        0,
+        5,
+        6,
+        2
+      ],
+      "operation_minutes": [
+        9,
+        12,
+        10,
+        6
+      ],
+      "due": 160,
+      "price": 4600,
+      "workpiece": {
+        "kg": 180,
+        "cm": 240
+      },
+      "package": {
+        "format": "Crate",
+        "kg": 200,
+        "cm": 260,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Pump guard kit",
+      "material": 0,
+      "units": 3,
+      "route": [
+        0,
+        3,
+        2
+      ],
+      "operation_minutes": [
+        6,
+        6,
+        4
+      ],
+      "due": 110,
+      "price": 2300,
+      "workpiece": {
+        "kg": 25,
+        "cm": 90
+      },
+      "package": {
+        "format": "Crate",
+        "kg": 45,
+        "cm": 110,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Gearbox housing",
+      "material": 2,
+      "units": 2,
+      "route": [
+        4,
+        6,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        14,
+        10,
+        10,
+        6
+      ],
+      "due": 190,
+      "price": 5200,
+      "workpiece": {
+        "kg": 150,
+        "cm": 120
+      },
+      "package": {
+        "format": "Crate",
+        "kg": 170,
+        "cm": 140,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Tank cradle",
+      "material": 0,
+      "units": 2,
+      "route": [
+        0,
+        3,
+        5,
+        2
+      ],
+      "operation_minutes": [
+        8,
+        8,
+        12,
+        6
+      ],
+      "due": 180,
+      "price": 4100,
+      "workpiece": {
+        "kg": 240,
+        "cm": 200
+      },
+      "package": {
+        "format": "Crate",
+        "kg": 260,
+        "cm": 220,
+        "slots": 1
+      }
+    }
+  ],
+  "shipping": {
+    "staging_slots": 4,
+    "carrier_slots": 4,
+    "first_pickup": 80,
+    "pickup_interval": 35,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 45,
+        "max_cm": 130,
+        "minutes": 5
+      },
+      {
+        "format": "Crate",
+        "max_kg": 400,
+        "max_cm": 300,
+        "minutes": 9
+      },
+      {
+        "format": "Pallet",
+        "max_kg": 800,
+        "max_cm": 260,
+        "minutes": 8
+      }
+    ]
+  },
+  "input_sources": {
+    "site": "assumption",
+    "stations": "assumption",
+    "workers": "assumption",
+    "orders": "assumption",
+    "stock": "assumption"
+  }
+}
