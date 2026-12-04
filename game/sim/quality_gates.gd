@@ -237,10 +237,11 @@ static func dispose(model, id: int, order: int, kind: String, by: int, note: Str
 			if ncr.containment.scope!="lots": return "Hold the linked lots before scrapping a batch."
 			capacity=completed_minutes(model,job)
 			for allocation in allocations: cost+=int(allocation.units)*model.MATERIAL_PRICES[int(model.s.supply.lots[int(allocation.id)].kind)]
+			var due=job.get("gate_due")
 			job.erase("gate_due")
 			var result: String=model.remake_held_batch(order)
 			if not result.begins_with("Held batch scrapped"):
-				if int(ncr.order)==order: job.gate_due=ncr.gate
+				if due!=null: job.gate_due=due
 				return result
 		"use_as_is":
 			job.erase("gate_due")

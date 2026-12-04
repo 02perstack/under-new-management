@@ -88,6 +88,14 @@ func failed_test_follows_genealogy() -> void:
 	var others: Array=ncr.orders.filter(func(order): return order!=id)
 	check(others.all(func(order): return not model.held_material_lots(model.s.jobs[order]).is_empty()),"every linked order is held through its lot")
 	check(round_trip(model),"an open contained NCR saves and validates")
+	var refused=model.copy_model()
+	var linked: int=others.front()
+	var held_job: Dictionary=refused.s.jobs[linked]
+	held_job.gate_due="G2"
+	held_job.partial_departures=[{"units":1}]
+	var before: String=JSON.stringify(held_job)
+	check(not Gates.dispose(refused,1,linked,"scrap",3,"Same bore fault").contains("NCR 1"),"a refused remake records no scrap disposition")
+	check(JSON.stringify(held_job)==before,"a refused scrap leaves the linked order unchanged, gate stop included")
 	var stage_before: int=int(failed.stage)
 	check(Gates.dispose(model,1,id,"use_as_is",3,"Customer concession").contains("general manager"),"use as is needs the general manager or business lead")
 	result=Gates.dispose(model,1,id,"rework",3,"Re-bore and re-check")
@@ -207,3 +215,4 @@ func spc_chart_and_signal() -> void:
 	check(Gates.clear_alarm(model,"G1",3,"").contains("evidence") and book.spc.has("G1"),"clearing needs evidence")
 	check(Gates.clear_alarm(model,"G1",3,"Fixture reset, 20 parts in tolerance").contains("cleared") and not book.spc.has("G1"),"quality clears the SPC alarm")
 	check(model.s.quality_hold and model.s.supply.lots[-1].held,"clearing the SPC alarm leaves other holds in place")
+
