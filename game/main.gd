@@ -1376,6 +1376,8 @@ func reset_shift(friday: bool) -> void:
 	running=false
 	accumulator=0
 	selected_station=-1
+	selected_item=-1
+	selected_worker=-1
 	owner_pos=Vector2(4,7)
 	owner_path=[]
 	placement_tool.cancel_tool()
@@ -1672,8 +1674,11 @@ func restore_save_data(data: Dictionary) -> void:
 	inventory_panel.hide()
 	running=false
 	selected_station=-1
+	# Item uids restart per save: a kept selection would point at a different item.
+	selected_item=-1
+	selected_worker=-1
 	accumulator=0
-	placement_tool.cancel_tool()
+	placement_tool.set_build_mode(false)
 	set_status("Recovered the previous save from backup. Paused for review." if data.get("recovered",false) else "Shift and baseline restored. Paused for review.")
 	shell.restore_guide(data.get("guide_progress",{}))
 	refresh()
