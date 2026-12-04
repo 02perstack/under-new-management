@@ -40,6 +40,7 @@
     "content_pack_tests.gd",
     "controller_tests.gd",
     "core_build10_tests.gd",
+    "core_model_tests.gd",
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_wellbeing_tests.gd",
@@ -742,6 +743,10 @@
     },
     "ui_restyle_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "core_model_tests.gd": {
+      "pattern": "RESULT: 0 failures\\.",
       "count": 1
     },
     "ui_tests.gd": {
