@@ -26,15 +26,15 @@
         },
         {
           "id": "N01.02",
-          "title": "A manufacturing manager can fulfil an engineered product",
-          "success": "Customer-specific engineering release controls frozen revisions and readiness.",
+          "title": "A manufacturing manager can manage customer-specific engineering release",
+          "success": "Manage customer-specific design definition, engineering capacity and design approval before the frozen revision enters #21; production and commissioning remain #21/#24.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E23; #5 #21 #24 #104.",
-            "Deliver the capability: Customer-specific engineering release controls frozen revisions and readiness.",
-            "Verify the result: Prove coexistence of old and new revisions without wrong releases.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E23; #5 #21 #24 #104.",
+            "Deliver the capability: Manage customer-specific design definition, engineering capacity and design approval before the frozen revision enters #21; production and commissioning remain #21/#24.",
+            "Verify the result: Verify engineering work consumes resources and blocks unready design; reuse the existing frozen revision release.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A manufacturing manager can fulfil an engineered product\n\n## What success looks like\n\nCustomer-specific engineering release controls frozen revisions and readiness.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E23; #5 #21 #24 #104.\n2. Deliver the capability: Customer-specific engineering release controls frozen revisions and readiness.\n3. Verify the result: Prove coexistence of old and new revisions without wrong releases.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A manufacturing manager can manage customer-specific engineering release\n\n## What success looks like\n\nManage customer-specific design definition, engineering capacity and design approval before the frozen revision enters #21; production and commissioning remain #21/#24.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E23; #5 #21 #24 #104.\n2. Deliver the capability: Manage customer-specific design definition, engineering capacity and design approval before the frozen revision enters #21; production and commissioning remain #21/#24.\n3. Verify the result: Verify engineering work consumes resources and blocks unready design; reuse the existing frozen revision release.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         },
         {
           "id": "N01.03",
@@ -97,7 +97,8 @@
           "draft": "# A manufacturing manager can operate a remanufacturing process\n\n## What success looks like\n\nGrade, repair, recover or reject used products.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E23; #5 #21 #24 #104.\n2. Deliver the capability: Grade, repair, recover or reject used products.\n3. Verify the result: Reconcile parts, recovered value and waste.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Manufacturers can operate different production models\n\n## Understanding the problem\n\nProduction models differ in flow, release, cost and capacity; changing art is insufficient.\n\n## What success looks like\n\nSelect a production model with meaningful scheduling, inventory and commercial effects.\n\nReuse and dependencies: E23; #5 #21 #24 #104.\n\n## Persona\n\nThe manufacturing manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A manufacturing manager can choose a fulfilment policy\n2. A manufacturing manager can fulfil an engineered product\n3. A manufacturing manager can operate a job shop\n4. A manufacturing manager can operate a paced production line\n5. A manufacturing manager can operate batch production\n6. A manufacturing manager can operate continuous production\n7. A manufacturing manager can operate a remanufacturing process\n\n## Out of scope\n\nSeparate engines; unsupported physical or chemical fidelity.\n"
+      "draft": "# Manufacturers can operate different production models\n\n## Understanding the problem\n\nProduction models differ in flow, release, cost and capacity; changing art is insufficient.\n\n## What success looks like\n\nSelect a production model with meaningful scheduling, inventory and commercial effects.\n\nReuse and dependencies: E23; #5 #21 #24 #104.\n\n## Persona\n\nThe manufacturing manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A manufacturing manager can choose a fulfilment policy\n2. A manufacturing manager can manage customer-specific engineering release\n3. A manufacturing manager can operate a job shop\n4. A manufacturing manager can operate a paced production line\n5. A manufacturing manager can operate batch production\n6. A manufacturing manager can operate continuous production\n7. A manufacturing manager can operate a remanufacturing process\n\n## Out of scope\n\nSeparate engines; unsupported physical or chemical fidelity.\n",
+      "issue": 193
     },
     {
       "id": "N02",
@@ -159,26 +160,26 @@
         {
           "id": "N02.05",
           "title": "A warehouse manager can investigate inventory discrepancies",
-          "success": "Cycle counting and authorised adjustment maintain stock and value history.",
+          "success": "Use the existing cycle-count command and stock ledger to investigate differences, document cause and approve adjustments; do not rebuild counting.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E24; #18 #22 #25 #119 #160.",
-            "Deliver the capability: Cycle counting and authorised adjustment maintain stock and value history.",
-            "Verify the result: Reconcile counted and book quantities; preserve provenance.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E24; #18 #22 #25 #119 #160.",
+            "Deliver the capability: Use the existing cycle-count command and stock ledger to investigate differences, document cause and approve adjustments; do not rebuild counting.",
+            "Verify the result: Reconcile physical and book quantities and valuation; preserve discrepancy and approval provenance.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A warehouse manager can investigate inventory discrepancies\n\n## What success looks like\n\nCycle counting and authorised adjustment maintain stock and value history.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E24; #18 #22 #25 #119 #160.\n2. Deliver the capability: Cycle counting and authorised adjustment maintain stock and value history.\n3. Verify the result: Reconcile counted and book quantities; preserve provenance.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A warehouse manager can investigate inventory discrepancies\n\n## What success looks like\n\nUse the existing cycle-count command and stock ledger to investigate differences, document cause and approve adjustments; do not rebuild counting.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E24; #18 #22 #25 #119 #160.\n2. Deliver the capability: Use the existing cycle-count command and stock ledger to investigate differences, document cause and approve adjustments; do not rebuild counting.\n3. Verify the result: Reconcile physical and book quantities and valuation; preserve discrepancy and approval provenance.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         },
         {
           "id": "N02.06",
-          "title": "A warehouse manager can process a returned product",
-          "success": "Inspect, restock, repair or dispose with commercial credit.",
+          "title": "A warehouse manager can determine the disposition of a returned product",
+          "success": "Use #25/#21 return and credit transactions; add warehouse inspection, grading, restocking, repair or disposal decisions.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E24; #18 #22 #25 #119 #160.",
-            "Deliver the capability: Inspect, restock, repair or dispose with commercial credit.",
-            "Verify the result: Prove split-shipment return, refund and duplicate protection.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E24; #18 #22 #25 #119 #160.",
+            "Deliver the capability: Use #25/#21 return and credit transactions; add warehouse inspection, grading, restocking, repair or disposal decisions.",
+            "Verify the result: Reconcile returned quantities and value across dispositions; prove no duplicate return/refund.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A warehouse manager can process a returned product\n\n## What success looks like\n\nInspect, restock, repair or dispose with commercial credit.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E24; #18 #22 #25 #119 #160.\n2. Deliver the capability: Inspect, restock, repair or dispose with commercial credit.\n3. Verify the result: Prove split-shipment return, refund and duplicate protection.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A warehouse manager can determine the disposition of a returned product\n\n## What success looks like\n\nUse #25/#21 return and credit transactions; add warehouse inspection, grading, restocking, repair or disposal decisions.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E24; #18 #22 #25 #119 #160.\n2. Deliver the capability: Use #25/#21 return and credit transactions; add warehouse inspection, grading, restocking, repair or disposal decisions.\n3. Verify the result: Reconcile returned quantities and value across dispositions; prove no duplicate return/refund.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         },
         {
           "id": "N02.07",
@@ -193,7 +194,8 @@
           "draft": "# A warehouse manager can manage multiple client accounts\n\n## What success looks like\n\n3PL clients have distinct stock ownership, SLA and activity charging.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E24; #18 #22 #25 #119 #160.\n2. Deliver the capability: 3PL clients have distinct stock ownership, SLA and activity charging.\n3. Verify the result: Prove account isolation and reconciled charges.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Warehouse managers can operate a complete distribution business\n\n## Understanding the problem\n\nRacking and transport alone do not model complete distribution operations.\n\n## What success looks like\n\nManage fulfilment, accuracy, reverse logistics and client service through shared inventory.\n\nReuse and dependencies: E24; #18 #22 #25 #119 #160.\n\n## Persona\n\nThe warehouse manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A warehouse manager can optimise storage assignment\n2. A warehouse manager can maintain pick-face availability\n3. A warehouse manager can choose a picking strategy\n4. A warehouse manager can consolidate outbound freight\n5. A warehouse manager can investigate inventory discrepancies\n6. A warehouse manager can process a returned product\n7. A warehouse manager can manage multiple client accounts\n\n## Out of scope\n\nSecond stock or fleet engine; live freight booking.\n"
+      "draft": "# Warehouse managers can operate a complete distribution business\n\n## Understanding the problem\n\nRacking and transport alone do not model complete distribution operations.\n\n## What success looks like\n\nManage fulfilment, accuracy, reverse logistics and client service through shared inventory.\n\nReuse and dependencies: E24; #18 #22 #25 #119 #160.\n\n## Persona\n\nThe warehouse manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A warehouse manager can optimise storage assignment\n2. A warehouse manager can maintain pick-face availability\n3. A warehouse manager can choose a picking strategy\n4. A warehouse manager can consolidate outbound freight\n5. A warehouse manager can investigate inventory discrepancies\n6. A warehouse manager can determine the disposition of a returned product\n7. A warehouse manager can manage multiple client accounts\n\n## Out of scope\n\nSecond stock or fleet engine; live freight booking.\n",
+      "issue": 194
     },
     {
       "id": "N03",
@@ -301,7 +303,8 @@
           "draft": "# A supply-chain manager can collaborate with a supplier\n\n## What success looks like\n\nForecast sharing, qualification and development affect future performance.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E25; #21 #22 #25 #120 #121 #126 #134.\n2. Deliver the capability: Forecast sharing, qualification and development affect future performance.\n3. Verify the result: Trace agreed actions to lead time, quality and reliability.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Supply-chain managers can coordinate an industrial network\n\n## Understanding the problem\n\nSupplier and network decisions have delayed effects on service and cash.\n\n## What success looks like\n\nDesign sourcing, replenishment, subcontracting and transport policies with traceable consequences.\n\nReuse and dependencies: E25; #21 #22 #25 #120 #121 #126 #134.\n\n## Persona\n\nThe supply-chain manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A supply-chain manager can negotiate a supplier agreement\n2. A supply-chain manager can design a sourcing strategy\n3. A supply-chain manager can establish a replenishment policy\n4. A supply-chain manager can plan material requirements\n5. A supply-chain manager can outsource a production operation\n6. A supply-chain manager can select a transport strategy\n7. A supply-chain manager can design a distribution network\n8. A supply-chain manager can collaborate with a supplier\n\n## Out of scope\n\nReal booking or purchasing integration; duplicate multi-site ledger.\n"
+      "draft": "# Supply-chain managers can coordinate an industrial network\n\n## Understanding the problem\n\nSupplier and network decisions have delayed effects on service and cash.\n\n## What success looks like\n\nDesign sourcing, replenishment, subcontracting and transport policies with traceable consequences.\n\nReuse and dependencies: E25; #21 #22 #25 #120 #121 #126 #134.\n\n## Persona\n\nThe supply-chain manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A supply-chain manager can negotiate a supplier agreement\n2. A supply-chain manager can design a sourcing strategy\n3. A supply-chain manager can establish a replenishment policy\n4. A supply-chain manager can plan material requirements\n5. A supply-chain manager can outsource a production operation\n6. A supply-chain manager can select a transport strategy\n7. A supply-chain manager can design a distribution network\n8. A supply-chain manager can collaborate with a supplier\n\n## Out of scope\n\nReal booking or purchasing integration; duplicate multi-site ledger.\n",
+      "issue": 195
     },
     {
       "id": "N04",
@@ -326,15 +329,15 @@
         },
         {
           "id": "N04.02",
-          "title": "A commercial manager can negotiate a customer contract",
-          "success": "Price, service, payment and risk use capacity and cost evidence.",
+          "title": "A commercial manager can negotiate a customer service agreement",
+          "success": "Add persistent customer-specific contractual service obligations beyond individual quote viability in #34; use existing bids and terms.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E26; #34 #123 #129 #135 #138.",
-            "Deliver the capability: Price, service, payment and risk use capacity and cost evidence.",
-            "Verify the result: Retain terms; verify margin, cash and delivery effects.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E26; #34 #123 #129 #135 #138.",
+            "Deliver the capability: Add persistent customer-specific contractual service obligations beyond individual quote viability in #34; use existing bids and terms.",
+            "Verify the result: Verify agreement affects subsequent orders, delivery promises, payment and margin.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A commercial manager can negotiate a customer contract\n\n## What success looks like\n\nPrice, service, payment and risk use capacity and cost evidence.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E26; #34 #123 #129 #135 #138.\n2. Deliver the capability: Price, service, payment and risk use capacity and cost evidence.\n3. Verify the result: Retain terms; verify margin, cash and delivery effects.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A commercial manager can negotiate a customer service agreement\n\n## What success looks like\n\nAdd persistent customer-specific contractual service obligations beyond individual quote viability in #34; use existing bids and terms.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E26; #34 #123 #129 #135 #138.\n2. Deliver the capability: Add persistent customer-specific contractual service obligations beyond individual quote viability in #34; use existing bids and terms.\n3. Verify the result: Verify agreement affects subsequent orders, delivery promises, payment and margin.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         },
         {
           "id": "N04.03",
@@ -409,7 +412,8 @@
           "draft": "# A commercial manager can manage after-sales obligations\n\n## What success looks like\n\nWarranty and service consume capacity and influence retention.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E26; #34 #123 #129 #135 #138.\n2. Deliver the capability: Warranty and service consume capacity and influence retention.\n3. Verify the result: Reconcile service and returns without duplicate claims.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Commercial managers can develop profitable markets\n\n## Understanding the problem\n\nOrders alone omit acquisition, negotiation and product lifecycle.\n\n## What success looks like\n\nConnect commercial choices to capacity, cash, customers and demand.\n\nReuse and dependencies: E26; #34 #123 #129 #135 #138.\n\n## Persona\n\nThe commercial manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A commercial manager can develop a sales pipeline\n2. A commercial manager can negotiate a customer contract\n3. A commercial manager can segment customers\n4. A commercial manager can allocate marketing investment\n5. A commercial manager can launch a new product\n6. A commercial manager can manage a product lifecycle\n7. A commercial manager can evaluate customer relationships\n8. A commercial manager can manage after-sales obligations\n\n## Out of scope\n\nA competing market engine; real marketing integration.\n"
+      "draft": "# Commercial managers can develop profitable markets\n\n## Understanding the problem\n\nOrders alone omit acquisition, negotiation and product lifecycle.\n\n## What success looks like\n\nConnect commercial choices to capacity, cash, customers and demand.\n\nReuse and dependencies: E26; #34 #123 #129 #135 #138.\n\n## Persona\n\nThe commercial manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A commercial manager can develop a sales pipeline\n2. A commercial manager can negotiate a customer service agreement\n3. A commercial manager can segment customers\n4. A commercial manager can allocate marketing investment\n5. A commercial manager can launch a new product\n6. A commercial manager can manage a product lifecycle\n7. A commercial manager can evaluate customer relationships\n8. A commercial manager can manage after-sales obligations\n\n## Out of scope\n\nA competing market engine; real marketing integration.\n",
+      "issue": 196
     },
     {
       "id": "N05",
@@ -481,31 +485,20 @@
           "draft": "# A project manager can evaluate project performance\n\n## What success looks like\n\nProgress, cost and earned value derive from actual work.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E27; #24 #30 #122.\n2. Deliver the capability: Progress, cost and earned value derive from actual work.\n3. Verify the result: Verify reference arithmetic and incomplete-project handling.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         },
         {
-          "id": "N05.06",
-          "title": "A project manager can commission an industrial investment",
-          "success": "Plan installation, testing and transition around production.",
-          "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E27; #24 #30 #122.",
-            "Deliver the capability: Plan installation, testing and transition around production.",
-            "Verify the result: Reuse #24; prove readiness, downtime and operating impact.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
-          ],
-          "draft": "# A project manager can commission an industrial investment\n\n## What success looks like\n\nPlan installation, testing and transition around production.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E27; #24 #30 #122.\n2. Deliver the capability: Plan installation, testing and transition around production.\n3. Verify the result: Reuse #24; prove readiness, downtime and operating impact.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
-        },
-        {
           "id": "N05.07",
-          "title": "A project manager can demonstrate realised benefits",
-          "success": "Review completed projects against promised benefits.",
+          "title": "A project manager can demonstrate realised capital-project benefits",
+          "success": "Review completed industrial capital and R&D projects against promised benefits; #30 remains the improvement-project owner.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E27; #24 #30 #122.",
-            "Deliver the capability: Review completed projects against promised benefits.",
-            "Verify the result: Record dated actual gains, failed assumptions and follow-up.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E27; #24 #30 #122.",
+            "Deliver the capability: Review completed industrial capital and R&D projects against promised benefits; #30 remains the improvement-project owner.",
+            "Verify the result: Record dated actual gains, failed assumptions and follow-up using the common project evidence.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A project manager can demonstrate realised benefits\n\n## What success looks like\n\nReview completed projects against promised benefits.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E27; #24 #30 #122.\n2. Deliver the capability: Review completed projects against promised benefits.\n3. Verify the result: Record dated actual gains, failed assumptions and follow-up.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A project manager can demonstrate realised capital-project benefits\n\n## What success looks like\n\nReview completed industrial capital and R&D projects against promised benefits; #30 remains the improvement-project owner.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E27; #24 #30 #122.\n2. Deliver the capability: Review completed industrial capital and R&D projects against promised benefits; #30 remains the improvement-project owner.\n3. Verify the result: Record dated actual gains, failed assumptions and follow-up using the common project evidence.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Project managers can deliver industrial change\n\n## Understanding the problem\n\nIndustrial projects compete with live production for money, labour and equipment.\n\n## What success looks like\n\nPlan, deliver and assess industrial expansion, R&D and improvement.\n\nReuse and dependencies: E27; #24 #30 #122.\n\n## Persona\n\nThe project manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A project manager can establish a project baseline\n2. A project manager can schedule dependent activities\n3. A project manager can allocate project resources\n4. A project manager can manage a project variation\n5. A project manager can evaluate project performance\n6. A project manager can commission an industrial investment\n7. A project manager can demonstrate realised benefits\n\n## Out of scope\n\nAccreditation; duplicate resources, improvement or accounting engines.\n"
+      "draft": "# Project managers can deliver industrial change\n\n## Understanding the problem\n\nIndustrial projects compete with live production for money, labour and equipment.\n\n## What success looks like\n\nPlan, deliver and assess industrial expansion, R&D and improvement.\n\nReuse and dependencies: E27; #24 #30 #122.\n\n## Persona\n\nThe project manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A project manager can establish a project baseline\n2. A project manager can schedule dependent activities\n3. A project manager can allocate project resources\n4. A project manager can manage a project variation\n5. A project manager can evaluate project performance\n6. A project manager can demonstrate realised capital-project benefits\n\n## Out of scope\n\nAccreditation; duplicate resources, improvement or accounting engines.\n",
+      "issue": 197
     },
     {
       "id": "N06",
@@ -601,7 +594,8 @@
           "draft": "# A quality manager can maintain controlled work instructions\n\n## What success looks like\n\nApproved document revisions authorise work.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E28; #25 #32 #114 #115.\n2. Deliver the capability: Approved document revisions authorise work.\n3. Verify the result: Refuse obsolete release; retain valid history.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Quality managers can maintain a controlled production system\n\n## Understanding the problem\n\nInspection alone cannot establish prevention or controlled work.\n\n## What success looks like\n\nConnect control plans, measurement, audits, quality costs and process risk.\n\nReuse and dependencies: E28; #25 #32 #114 #115.\n\n## Persona\n\nThe quality manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A quality manager can establish a control plan\n2. A quality manager can evaluate measurement reliability\n3. A quality manager can evaluate process capability\n4. A quality manager can evaluate quality costs\n5. A quality manager can conduct a process audit\n6. A quality manager can anticipate process failure modes\n7. A quality manager can maintain controlled work instructions\n\n## Out of scope\n\nReal certification; measurement-system analysis remains decision-gated.\n"
+      "draft": "# Quality managers can maintain a controlled production system\n\n## Understanding the problem\n\nInspection alone cannot establish prevention or controlled work.\n\n## What success looks like\n\nConnect control plans, measurement, audits, quality costs and process risk.\n\nReuse and dependencies: E28; #25 #32 #114 #115.\n\n## Persona\n\nThe quality manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A quality manager can establish a control plan\n2. A quality manager can evaluate measurement reliability\n3. A quality manager can evaluate process capability\n4. A quality manager can evaluate quality costs\n5. A quality manager can conduct a process audit\n6. A quality manager can anticipate process failure modes\n7. A quality manager can maintain controlled work instructions\n\n## Out of scope\n\nReal certification; measurement-system analysis remains decision-gated.\n",
+      "issue": 198
     },
     {
       "id": "N07",
@@ -697,7 +691,8 @@
           "draft": "# A safety manager can develop a resource-recovery strategy\n\n## What success looks like\n\nReuse and recycling reduce waste where viable.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E29; #23 #26 #109 #126 #127.\n2. Deliver the capability: Reuse and recycling reduce waste where viable.\n3. Verify the result: Reconcile recovered materials and costs through #26/#127.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Safety managers can reduce workplace risk\n\n## Understanding the problem\n\nHazards must arise from work and exposure rather than random punishment.\n\n## What success looks like\n\nIdentify, reduce and investigate risk while protecting workers.\n\nReuse and dependencies: E29; #23 #26 #109 #126 #127.\n\n## Persona\n\nThe safety manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A safety manager can assess workplace hazards\n2. A safety manager can select a risk control\n3. A safety manager can manage authorised work\n4. A safety manager can investigate an incident\n5. A safety manager can improve ergonomic conditions\n6. A safety manager can rehearse an emergency response\n7. A safety manager can develop a resource-recovery strategy\n\n## Out of scope\n\nReal hazardous-work instruction or legal certification.\n"
+      "draft": "# Safety managers can reduce workplace risk\n\n## Understanding the problem\n\nHazards must arise from work and exposure rather than random punishment.\n\n## What success looks like\n\nIdentify, reduce and investigate risk while protecting workers.\n\nReuse and dependencies: E29; #23 #26 #109 #126 #127.\n\n## Persona\n\nThe safety manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A safety manager can assess workplace hazards\n2. A safety manager can select a risk control\n3. A safety manager can manage authorised work\n4. A safety manager can investigate an incident\n5. A safety manager can improve ergonomic conditions\n6. A safety manager can rehearse an emergency response\n7. A safety manager can develop a resource-recovery strategy\n\n## Out of scope\n\nReal hazardous-work instruction or legal certification.\n",
+      "issue": 199
     },
     {
       "id": "N08",
@@ -781,7 +776,8 @@
           "draft": "# A maintenance manager can evaluate asset replacement\n\n## What success looks like\n\nCompare repair, overhaul, replacement and redundancy.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E30; #17 #24 #118 #122.\n2. Deliver the capability: Compare repair, overhaul, replacement and redundancy.\n3. Verify the result: Trace lifecycle costs using capital and ledger.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Maintenance managers can manage industrial assets throughout their life\n\n## Understanding the problem\n\nPreventive/reactive decisions alone omit work backlogs, reliability and lifecycle.\n\n## What success looks like\n\nManage asset condition, history, service capacity and investment.\n\nReuse and dependencies: E30; #17 #24 #118 #122.\n\n## Persona\n\nThe maintenance manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A maintenance manager can assess asset criticality\n2. A maintenance manager can manage a maintenance backlog\n3. A maintenance manager can investigate a recurring failure\n4. A maintenance manager can evaluate condition monitoring\n5. A maintenance manager can plan a major shutdown\n6. A maintenance manager can evaluate asset replacement\n\n## Out of scope\n\nSeparate equipment condition or maintenance clock.\n"
+      "draft": "# Maintenance managers can manage industrial assets throughout their life\n\n## Understanding the problem\n\nPreventive/reactive decisions alone omit work backlogs, reliability and lifecycle.\n\n## What success looks like\n\nManage asset condition, history, service capacity and investment.\n\nReuse and dependencies: E30; #17 #24 #118 #122.\n\n## Persona\n\nThe maintenance manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A maintenance manager can assess asset criticality\n2. A maintenance manager can manage a maintenance backlog\n3. A maintenance manager can investigate a recurring failure\n4. A maintenance manager can evaluate condition monitoring\n5. A maintenance manager can plan a major shutdown\n6. A maintenance manager can evaluate asset replacement\n\n## Out of scope\n\nSeparate equipment condition or maintenance clock.\n",
+      "issue": 200
     },
     {
       "id": "N09",
@@ -877,7 +873,8 @@
           "draft": "# A workforce manager can choose a labour model\n\n## What success looks like\n\nPermanent, temporary and contracted capacity differ in costs and constraints.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E31 G06; #27 #106 #107 #119 #124 #125.\n2. Deliver the capability: Permanent, temporary and contracted capacity differ in costs and constraints.\n3. Verify the result: Verify resource commitments and costs.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Workforce managers can develop a sustainable organisation\n\n## Understanding the problem\n\nIndividual hiring and training do not establish long-term organisational capability.\n\n## What success looks like\n\nDevelop skills, recruitment, succession and sustainable change.\n\nReuse and dependencies: E31 G06; #27 #106 #107 #119 #124 #125.\n\n## Persona\n\nThe workforce manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A workforce manager can forecast staffing requirements\n2. A workforce manager can establish a recruitment strategy\n3. A workforce manager can develop a career pathway\n4. A workforce manager can establish a succession plan\n5. A workforce manager can conduct a development review\n6. A workforce manager can lead organisational change\n7. A workforce manager can choose a labour model\n\n## Out of scope\n\nReal employment law, clinical assessments or demographic stereotypes.\n"
+      "draft": "# Workforce managers can develop a sustainable organisation\n\n## Understanding the problem\n\nIndividual hiring and training do not establish long-term organisational capability.\n\n## What success looks like\n\nDevelop skills, recruitment, succession and sustainable change.\n\nReuse and dependencies: E31 G06; #27 #106 #107 #119 #124 #125.\n\n## Persona\n\nThe workforce manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A workforce manager can forecast staffing requirements\n2. A workforce manager can establish a recruitment strategy\n3. A workforce manager can develop a career pathway\n4. A workforce manager can establish a succession plan\n5. A workforce manager can conduct a development review\n6. A workforce manager can lead organisational change\n7. A workforce manager can choose a labour model\n\n## Out of scope\n\nReal employment law, clinical assessments or demographic stereotypes.\n",
+      "issue": 201
     },
     {
       "id": "N10",
@@ -961,7 +958,8 @@
           "draft": "# An executive can resolve a governance dilemma\n\n## What success looks like\n\nEthical and stakeholder choices have transparent consequences.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E32 G07; #99 #121–128 #135–139.\n2. Deliver the capability: Ethical and stakeholder choices have transparent consequences.\n3. Verify the result: Record reasoning; permit defensible alternatives.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Executives can govern an industrial enterprise\n\n## Understanding the problem\n\nGovernance, accountability and incentives must reach operations.\n\n## What success looks like\n\nLink board-level commitments and strategic choices to operating evidence.\n\nReuse and dependencies: E32 G07; #99 #121–128 #135–139.\n\n## Persona\n\nThe executive uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. An executive can establish corporate objectives\n2. An executive can align departmental incentives\n3. An executive can govern delegated authority\n4. An executive can prioritise an investment portfolio\n5. An executive can lead a business turnaround\n6. An executive can resolve a governance dilemma\n\n## Out of scope\n\nM&A, securities trading, jurisdiction-specific legal advice.\n"
+      "draft": "# Executives can govern an industrial enterprise\n\n## Understanding the problem\n\nGovernance, accountability and incentives must reach operations.\n\n## What success looks like\n\nLink board-level commitments and strategic choices to operating evidence.\n\nReuse and dependencies: E32 G07; #99 #121–128 #135–139.\n\n## Persona\n\nThe executive uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. An executive can establish corporate objectives\n2. An executive can align departmental incentives\n3. An executive can govern delegated authority\n4. An executive can prioritise an investment portfolio\n5. An executive can lead a business turnaround\n6. An executive can resolve a governance dilemma\n\n## Out of scope\n\nM&A, securities trading, jurisdiction-specific legal advice.\n",
+      "issue": 202
     },
     {
       "id": "N11",
@@ -1057,7 +1055,8 @@
           "draft": "# A modernisation manager can evaluate technology adoption\n\n## What success looks like\n\nImplementation, training, downtime and data failures affect value.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E33 G01 G11; #4 #5 #17 #22 #24 #118.\n2. Deliver the capability: Implementation, training, downtime and data failures affect value.\n3. Verify the result: Trace adoption and ROI through project and ledger evidence.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Managers can modernise industrial operations\n\n## Understanding the problem\n\nTechnology must change work and information flows rather than grant bonuses.\n\n## What success looks like\n\nDevelop increasingly automated and digital operations through investment and adoption.\n\nReuse and dependencies: E33 G01 G11; #4 #5 #17 #22 #24 #118.\n\n## Persona\n\nThe modernisation manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A modernisation manager can introduce digital stock tracking\n2. A modernisation manager can introduce warehouse management capabilities\n3. A modernisation manager can introduce production information systems\n4. A modernisation manager can configure automated material flow\n5. A modernisation manager can establish conditional operating rules\n6. A modernisation manager can introduce automated inspection\n7. A modernisation manager can evaluate technology adoption\n\n## Out of scope\n\nProduction-ready PLC coding; real ERP integrations; duplicate data engines.\n"
+      "draft": "# Managers can modernise industrial operations\n\n## Understanding the problem\n\nTechnology must change work and information flows rather than grant bonuses.\n\n## What success looks like\n\nDevelop increasingly automated and digital operations through investment and adoption.\n\nReuse and dependencies: E33 G01 G11; #4 #5 #17 #22 #24 #118.\n\n## Persona\n\nThe modernisation manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A modernisation manager can introduce digital stock tracking\n2. A modernisation manager can introduce warehouse management capabilities\n3. A modernisation manager can introduce production information systems\n4. A modernisation manager can configure automated material flow\n5. A modernisation manager can establish conditional operating rules\n6. A modernisation manager can introduce automated inspection\n7. A modernisation manager can evaluate technology adoption\n\n## Out of scope\n\nProduction-ready PLC coding; real ERP integrations; duplicate data engines.\n",
+      "issue": 203
     },
     {
       "id": "N12",
@@ -1081,28 +1080,16 @@
           "draft": "# A manager can switch responsibility within a company\n\n## What success looks like\n\nRole changes authority, attention and information while preserving state.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.\n2. Deliver the capability: Role changes authority, attention and information while preserving state.\n3. Verify the result: Verify permissions, time, selection and Ghost.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         },
         {
-          "id": "N12.02",
-          "title": "A manager can operate from a contextual live view",
-          "success": "Minimal HUD shows time, objectives, critical alerts and current role.",
-          "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.",
-            "Deliver the capability: Minimal HUD shows time, objectives, critical alerts and current role.",
-            "Verify the result: Verify first decisions and primary actions; no hidden hazards.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
-          ],
-          "draft": "# A manager can operate from a contextual live view\n\n## What success looks like\n\nMinimal HUD shows time, objectives, critical alerts and current role.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.\n2. Deliver the capability: Minimal HUD shows time, objectives, critical alerts and current role.\n3. Verify the result: Verify first decisions and primary actions; no hidden hazards.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
-        },
-        {
           "id": "N12.03",
           "title": "A manager can inspect work through its physical context",
-          "success": "Select machines, workers, lots, trucks, areas and desks for status and actions.",
+          "success": "Provide one cross-domain world-to-record navigation contract across machines, people, lots, vehicles and areas; reuse existing machine and order inspectors rather than duplicate them.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.",
-            "Deliver the capability: Select machines, workers, lots, trucks, areas and desks for status and actions.",
-            "Verify the result: Verify entity references, keyboard alternatives and return path.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.",
+            "Deliver the capability: Provide one cross-domain world-to-record navigation contract across machines, people, lots, vehicles and areas; reuse existing machine and order inspectors rather than duplicate them.",
+            "Verify the result: Verify stable entity links and keyboard alternatives across representative domains.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A manager can inspect work through its physical context\n\n## What success looks like\n\nSelect machines, workers, lots, trucks, areas and desks for status and actions.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.\n2. Deliver the capability: Select machines, workers, lots, trucks, areas and desks for status and actions.\n3. Verify the result: Verify entity references, keyboard alternatives and return path.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A manager can inspect work through its physical context\n\n## What success looks like\n\nProvide one cross-domain world-to-record navigation contract across machines, people, lots, vehicles and areas; reuse existing machine and order inspectors rather than duplicate them.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.\n2. Deliver the capability: Provide one cross-domain world-to-record navigation contract across machines, people, lots, vehicles and areas; reuse existing machine and order inspectors rather than duplicate them.\n3. Verify the result: Verify stable entity links and keyboard alternatives across representative domains.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         },
         {
           "id": "N12.04",
@@ -1151,21 +1138,10 @@
             "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
           ],
           "draft": "# A manager can resume an interrupted planning activity\n\n## What success looks like\n\nRecover drafts, filters, camera views and selections without committing.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.\n2. Deliver the capability: Recover drafts, filters, camera views and selections without committing.\n3. Verify the result: Test cancel, interruption, reload and return.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
-        },
-        {
-          "id": "N12.08",
-          "title": "A manager can choose an accessible presentation",
-          "success": "Text, contrast, motion, captions and plain alternatives preserve actions.",
-          "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.",
-            "Deliver the capability: Text, contrast, motion, captions and plain alternatives preserve actions.",
-            "Verify the result: Verify responsive keyboard/mouse journeys and supported devices.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
-          ],
-          "draft": "# A manager can choose an accessible presentation\n\n## What success looks like\n\nText, contrast, motion, captions and plain alternatives preserve actions.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.\n2. Deliver the capability: Text, contrast, motion, captions and plain alternatives preserve actions.\n3. Verify the result: Verify responsive keyboard/mouse journeys and supported devices.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Managers can operate through role-specific workspaces\n\n## Understanding the problem\n\nGeneric menus obscure responsibilities and turn play into software administration.\n\n## What success looks like\n\nOne company is accessible through role-aware, contextual workspaces.\n\nReuse and dependencies: E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.\n\n## Persona\n\nThe manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A manager can switch responsibility within a company\n2. A manager can operate from a contextual live view\n3. A manager can inspect work through its physical context\n4. A manager can use a specialist operating workspace\n5. A manager can navigate across operating scales\n6. A manager can find a business action quickly\n7. A manager can resume an interrupted planning activity\n8. A manager can choose an accessible presentation\n\n## Out of scope\n\nSeparate simulations; duplicate domain commands; mandatory decorative travel.\n"
+      "draft": "# Managers can operate through role-specific workspaces\n\n## Understanding the problem\n\nGeneric menus obscure responsibilities and turn play into software administration.\n\n## What success looks like\n\nOne company is accessible through role-aware, contextual workspaces.\n\nReuse and dependencies: E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.\n\n## Persona\n\nThe manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A manager can switch responsibility within a company\n2. A manager can inspect work through its physical context\n3. A manager can use a specialist operating workspace\n4. A manager can navigate across operating scales\n5. A manager can find a business action quickly\n6. A manager can resume an interrupted planning activity\n\n## Out of scope\n\nSeparate simulations; duplicate domain commands; mandatory decorative travel.\n",
+      "issue": 204
     },
     {
       "id": "N13",
@@ -1178,15 +1154,15 @@
       "features": [
         {
           "id": "N13.01",
-          "title": "A manager can receive a prioritised business inbox",
-          "success": "Crew notes, supplier notices, emails, briefings and requests appear by role and urgency.",
+          "title": "A manager can receive a prioritised business correspondence inbox",
+          "success": "Crew notes, supplier notices, emails, briefings and approvals form a role-aware correspondence queue. #69 remains owner of transient alerts and feedback; link to it for critical alerts.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.",
-            "Deliver the capability: Crew notes, supplier notices, emails, briefings and requests appear by role and urgency.",
-            "Verify the result: Deduplicate and escalate; never suppress required safety notices.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.",
+            "Deliver the capability: Crew notes, supplier notices, emails, briefings and approvals form a role-aware correspondence queue. #69 remains owner of transient alerts and feedback; link to it for critical alerts.",
+            "Verify the result: Deduplicate by event, escalate and link to existing alert/action records; never suppress safety.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A manager can receive a prioritised business inbox\n\n## What success looks like\n\nCrew notes, supplier notices, emails, briefings and requests appear by role and urgency.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n2. Deliver the capability: Crew notes, supplier notices, emails, briefings and requests appear by role and urgency.\n3. Verify the result: Deduplicate and escalate; never suppress required safety notices.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A manager can receive a prioritised business correspondence inbox\n\n## What success looks like\n\nCrew notes, supplier notices, emails, briefings and approvals form a role-aware correspondence queue. #69 remains owner of transient alerts and feedback; link to it for critical alerts.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n2. Deliver the capability: Crew notes, supplier notices, emails, briefings and approvals form a role-aware correspondence queue. #69 remains owner of transient alerts and feedback; link to it for critical alerts.\n3. Verify the result: Deduplicate by event, escalate and link to existing alert/action records; never suppress safety.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         },
         {
           "id": "N13.02",
@@ -1202,15 +1178,15 @@
         },
         {
           "id": "N13.03",
-          "title": "A manager can hold a decision meeting",
-          "success": "Huddles, planning meetings and board reviews show agenda, evidence and actions.",
+          "title": "A manager can hold a cross-department decision meeting",
+          "success": "Bring separate role perspectives into one decision meeting with agenda, evidence, options and actions. #108 owns huddles, #120 S&OP and #128 board reviews; use their existing commands and records.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.",
-            "Deliver the capability: Huddles, planning meetings and board reviews show agenda, evidence and actions.",
-            "Verify the result: Reuse #108/#120/#128; preserve decisions and owners.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.",
+            "Deliver the capability: Bring separate role perspectives into one decision meeting with agenda, evidence, options and actions. #108 owns huddles, #120 S&OP and #128 board reviews; use their existing commands and records.",
+            "Verify the result: Prove a cross-functional meeting produces one authorised decision and action trail without reimplementing existing meeting types.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A manager can hold a decision meeting\n\n## What success looks like\n\nHuddles, planning meetings and board reviews show agenda, evidence and actions.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n2. Deliver the capability: Huddles, planning meetings and board reviews show agenda, evidence and actions.\n3. Verify the result: Reuse #108/#120/#128; preserve decisions and owners.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A manager can hold a cross-department decision meeting\n\n## What success looks like\n\nBring separate role perspectives into one decision meeting with agenda, evidence, options and actions. #108 owns huddles, #120 S&OP and #128 board reviews; use their existing commands and records.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n2. Deliver the capability: Bring separate role perspectives into one decision meeting with agenda, evidence, options and actions. #108 owns huddles, #120 S&OP and #128 board reviews; use their existing commands and records.\n3. Verify the result: Prove a cross-functional meeting produces one authorised decision and action trail without reimplementing existing meeting types.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         },
         {
           "id": "N13.04",
@@ -1238,30 +1214,19 @@
         },
         {
           "id": "N13.06",
-          "title": "A manager can review a contextual business report",
-          "success": "Paper, terminal and executive dashboard views present appropriate detail.",
+          "title": "A manager can read an appropriate workplace artefact",
+          "success": "Render a single authorised record as a contextual clipboard, paper report, terminal or executive summary; #58/#128/#135 continue to own shift, board and accounting content.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.",
-            "Deliver the capability: Paper, terminal and executive dashboard views present appropriate detail.",
-            "Verify the result: Verify totals agree with drill-down and export; accessible plain view.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.",
+            "Deliver the capability: Render a single authorised record as a contextual clipboard, paper report, terminal or executive summary; #58/#128/#135 continue to own shift, board and accounting content.",
+            "Verify the result: Verify totals and commands are identical across artefact, accessible plain view and drill-down; do not create parallel report engines.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A manager can review a contextual business report\n\n## What success looks like\n\nPaper, terminal and executive dashboard views present appropriate detail.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n2. Deliver the capability: Paper, terminal and executive dashboard views present appropriate detail.\n3. Verify the result: Verify totals agree with drill-down and export; accessible plain view.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
-        },
-        {
-          "id": "N13.07",
-          "title": "A manager can handover responsibility",
-          "success": "Handover preserves exceptions, obligations and custody.",
-          "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.",
-            "Deliver the capability: Handover preserves exceptions, obligations and custody.",
-            "Verify the result: Reuse #110/#28; prove acknowledgement and recovery.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
-          ],
-          "draft": "# A manager can handover responsibility\n\n## What success looks like\n\nHandover preserves exceptions, obligations and custody.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n2. Deliver the capability: Handover preserves exceptions, obligations and custody.\n3. Verify the result: Reuse #110/#28; prove acknowledgement and recovery.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A manager can read an appropriate workplace artefact\n\n## What success looks like\n\nRender a single authorised record as a contextual clipboard, paper report, terminal or executive summary; #58/#128/#135 continue to own shift, board and accounting content.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n2. Deliver the capability: Render a single authorised record as a contextual clipboard, paper report, terminal or executive summary; #58/#128/#135 continue to own shift, board and accounting content.\n3. Verify the result: Verify totals and commands are identical across artefact, accessible plain view and drill-down; do not create parallel report engines.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Managers can coordinate through workplace communication\n\n## Understanding the problem\n\nReal businesses communicate through notes, emails, meetings and approvals, not button lists.\n\n## What success looks like\n\nMessages and artefacts lead to decisions, action and follow-up without busywork.\n\nReuse and dependencies: E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n\n## Persona\n\nThe manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A manager can receive a prioritised business inbox\n2. A manager can record a workplace observation\n3. A manager can hold a decision meeting\n4. A manager can request an authorised decision\n5. A manager can follow a business commitment\n6. A manager can review a contextual business report\n7. A manager can handover responsibility\n\n## Out of scope\n\nReal email delivery, voice acting, mandatory typing or duplicate action systems.\n"
+      "draft": "# Managers can coordinate through workplace communication\n\n## Understanding the problem\n\nReal businesses communicate through notes, emails, meetings and approvals, not button lists.\n\n## What success looks like\n\nMessages and artefacts lead to decisions, action and follow-up without busywork.\n\nReuse and dependencies: E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n\n## Persona\n\nThe manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A manager can receive a prioritised business correspondence inbox\n2. A manager can record a workplace observation\n3. A manager can hold a cross-department decision meeting\n4. A manager can request an authorised decision\n5. A manager can follow a business commitment\n6. A manager can read an appropriate workplace artefact\n\n## Out of scope\n\nReal email delivery, voice acting, mandatory typing or duplicate action systems.\n",
+      "issue": 205
     },
     {
       "id": "N14",
@@ -1345,7 +1310,8 @@
           "draft": "# A player can build in a creative sandbox\n\n## What success looks like\n\nConfigurable construction exemptions support unrestricted creativity.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150.\n2. Deliver the capability: Configurable construction exemptions support unrestricted creativity.\n3. Verify the result: Keep creative runs separate from assessed and ranked runs.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Players can create a distinctive industrial company\n\n## Understanding the problem\n\nPlayers need ownership, attachment and creative expression beyond order completion.\n\n## What success looks like\n\nCreate recognisable facilities and company histories shaped by decisions.\n\nReuse and dependencies: E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150.\n\n## Persona\n\nThe player uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A player can personalise a company identity\n2. A player can design a distinctive industrial facility\n3. A player can explore a factory in detail\n4. A player can capture a factory showcase\n5. A player can review a company history\n6. A player can build in a creative sandbox\n\n## Out of scope\n\nProvider branding stays #150; no arbitrary XP or cosmetic scoring.\n"
+      "draft": "# Players can create a distinctive industrial company\n\n## Understanding the problem\n\nPlayers need ownership, attachment and creative expression beyond order completion.\n\n## What success looks like\n\nCreate recognisable facilities and company histories shaped by decisions.\n\nReuse and dependencies: E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150.\n\n## Persona\n\nThe player uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A player can personalise a company identity\n2. A player can design a distinctive industrial facility\n3. A player can explore a factory in detail\n4. A player can capture a factory showcase\n5. A player can review a company history\n6. A player can build in a creative sandbox\n\n## Out of scope\n\nProvider branding stays #150; no arbitrary XP or cosmetic scoring.\n",
+      "issue": 206
     },
     {
       "id": "N15",
@@ -1356,18 +1322,6 @@
       "success": "Create and exchange safe versioned data-only content.",
       "nonGoals": "Public executable mod SDK, hosted discovery and moderation require approval.",
       "features": [
-        {
-          "id": "N15.01",
-          "title": "A player can create a custom industrial challenge",
-          "success": "Existing scenario format supports goals, constraints, rosters and curated events.",
-          "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E38 G16; #15 #20 #148.",
-            "Deliver the capability: Existing scenario format supports goals, constraints, rosters and curated events.",
-            "Verify the result: Validate; preserve reproducible objectives.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
-          ],
-          "draft": "# A player can create a custom industrial challenge\n\n## What success looks like\n\nExisting scenario format supports goals, constraints, rosters and curated events.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E38 G16; #15 #20 #148.\n2. Deliver the capability: Existing scenario format supports goals, constraints, rosters and curated events.\n3. Verify the result: Validate; preserve reproducible objectives.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
-        },
         {
           "id": "N15.02",
           "title": "A player can configure a custom product",
@@ -1417,7 +1371,8 @@
           "draft": "# A player can maintain installed content\n\n## What success looks like\n\nUpdate or remove packages with save dependency checks.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E38 G16; #15 #20 #148.\n2. Deliver the capability: Update or remove packages with save dependency checks.\n3. Verify the result: Refuse corruption; preserve valid saves.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Players can create reusable industrial challenges\n\n## Understanding the problem\n\nProvider authoring does not cover creative sharing for ordinary players.\n\n## What success looks like\n\nCreate and exchange safe versioned data-only content.\n\nReuse and dependencies: E38 G16; #15 #20 #148.\n\n## Persona\n\nThe player uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A player can create a custom industrial challenge\n2. A player can configure a custom product\n3. A player can assemble a custom campaign\n4. A player can exchange a content package\n5. A player can maintain installed content\n\n## Out of scope\n\nPublic executable mod SDK, hosted discovery and moderation require approval.\n"
+      "draft": "# Players can create reusable industrial challenges\n\n## Understanding the problem\n\nProvider authoring does not cover creative sharing for ordinary players.\n\n## What success looks like\n\nCreate and exchange safe versioned data-only content.\n\nReuse and dependencies: E38 G16; #15 #20 #148.\n\n## Persona\n\nThe player uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A player can configure a custom product\n2. A player can assemble a custom campaign\n3. A player can exchange a content package\n4. A player can maintain installed content\n\n## Out of scope\n\nPublic executable mod SDK, hosted discovery and moderation require approval.\n",
+      "issue": 207
     },
     {
       "id": "N16",
@@ -1442,39 +1397,15 @@
         },
         {
           "id": "N16.02",
-          "title": "A professional can compare a model with a reference case",
-          "success": "Use analytical fixtures and independent measurements for supported mechanisms.",
+          "title": "A professional can compare a model with an independent reference case",
+          "success": "A professional can inspect supported analytical and observed reference cases with expected outputs and tolerances; #149 owns client calibration and #31 owns experiment execution.",
           "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.",
-            "Deliver the capability: Use analytical fixtures and independent measurements for supported mechanisms.",
-            "Verify the result: Record expected values, tolerance and limits.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+            "Audit existing implementation and confirm the remaining user outcome; reuse E39 G08 G18; #20 #31 #33 #131 #149.",
+            "Deliver the capability: A professional can inspect supported analytical and observed reference cases with expected outputs and tolerances; #149 owns client calibration and #31 owns experiment execution.",
+            "Verify the result: Record expected values, provenance, tolerance, error and limits; distinguish model validity from source-test success.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
           ],
-          "draft": "# A professional can compare a model with a reference case\n\n## What success looks like\n\nUse analytical fixtures and independent measurements for supported mechanisms.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.\n2. Deliver the capability: Use analytical fixtures and independent measurements for supported mechanisms.\n3. Verify the result: Record expected values, tolerance and limits.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
-        },
-        {
-          "id": "N16.03",
-          "title": "A professional can evaluate uncertainty in a decision",
-          "success": "Compare reproducible variation and sensitivity across matched horizons.",
-          "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.",
-            "Deliver the capability: Compare reproducible variation and sensitivity across matched horizons.",
-            "Verify the result: Verify aligned conditions and labelled uncertainty.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
-          ],
-          "draft": "# A professional can evaluate uncertainty in a decision\n\n## What success looks like\n\nCompare reproducible variation and sensitivity across matched horizons.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.\n2. Deliver the capability: Compare reproducible variation and sensitivity across matched horizons.\n3. Verify the result: Verify aligned conditions and labelled uncertainty.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
-        },
-        {
-          "id": "N16.04",
-          "title": "A professional can evaluate a model calibration",
-          "success": "Compare model against observations and held-out data where available.",
-          "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.",
-            "Deliver the capability: Compare model against observations and held-out data where available.",
-            "Verify the result: Report fit and error; reuse #149.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
-          ],
-          "draft": "# A professional can evaluate a model calibration\n\n## What success looks like\n\nCompare model against observations and held-out data where available.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.\n2. Deliver the capability: Compare model against observations and held-out data where available.\n3. Verify the result: Report fit and error; reuse #149.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+          "draft": "# A professional can compare a model with an independent reference case\n\n## What success looks like\n\nA professional can inspect supported analytical and observed reference cases with expected outputs and tolerances; #149 owns client calibration and #31 owns experiment execution.\n\n## Acceptance Criteria\n\n1. Audit existing implementation and confirm the remaining user outcome; reuse E39 G08 G18; #20 #31 #33 #131 #149.\n2. Deliver the capability: A professional can inspect supported analytical and observed reference cases with expected outputs and tolerances; #149 owns client calibration and #31 owns experiment execution.\n3. Verify the result: Record expected values, provenance, tolerance, error and limits; distinguish model validity from source-test success.\n4. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
         },
         {
           "id": "N16.05",
@@ -1489,18 +1420,6 @@
           "draft": "# A professional can recognise unsupported model conditions\n\n## What success looks like\n\nExpose model envelope and invalid assumptions.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.\n2. Deliver the capability: Expose model envelope and invalid assumptions.\n3. Verify the result: Refuse misleading analysis; explain limits.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         },
         {
-          "id": "N16.06",
-          "title": "A professional can reproduce an analysis",
-          "success": "Export versions, inputs, seeds, decisions and evidence.",
-          "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.",
-            "Deliver the capability: Export versions, inputs, seeds, decisions and evidence.",
-            "Verify the result: Verify supported replay and explicit incompatibility.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
-          ],
-          "draft": "# A professional can reproduce an analysis\n\n## What success looks like\n\nExport versions, inputs, seeds, decisions and evidence.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.\n2. Deliver the capability: Export versions, inputs, seeds, decisions and evidence.\n3. Verify the result: Verify supported replay and explicit incompatibility.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
-        },
-        {
           "id": "N16.07",
           "title": "A professional can select a reviewed training case",
           "success": "Identify reviewed version, specialist evidence and limitations.",
@@ -1513,7 +1432,8 @@
           "draft": "# A professional can select a reviewed training case\n\n## What success looks like\n\nIdentify reviewed version, specialist evidence and limitations.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E39 G08 G18; #20 #31 #33 #131 #149.\n2. Deliver the capability: Identify reviewed version, specialist evidence and limitations.\n3. Verify the result: Separate verification from domain and human acceptance.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Professionals can trust simulation evidence\n\n## Understanding the problem\n\nSoftware tests alone cannot establish workplace realism.\n\n## What success looks like\n\nExpose assumptions, uncertainty, reference cases, calibration and independent evidence.\n\nReuse and dependencies: E39 G08 G18; #20 #31 #33 #131 #149.\n\n## Persona\n\nThe professional uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A professional can inspect a model assumption\n2. A professional can compare a model with a reference case\n3. A professional can evaluate uncertainty in a decision\n4. A professional can evaluate a model calibration\n5. A professional can recognise unsupported model conditions\n6. A professional can reproduce an analysis\n7. A professional can select a reviewed training case\n\n## Out of scope\n\nGuaranteed predictions or certification; duplicate experiment engine.\n"
+      "draft": "# Professionals can trust simulation evidence\n\n## Understanding the problem\n\nSoftware tests alone cannot establish workplace realism.\n\n## What success looks like\n\nExpose assumptions, uncertainty, reference cases, calibration and independent evidence.\n\nReuse and dependencies: E39 G08 G18; #20 #31 #33 #131 #149.\n\n## Persona\n\nThe professional uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A professional can inspect a model assumption\n2. A professional can compare a model with an independent reference case\n3. A professional can recognise unsupported model conditions\n4. A professional can select a reviewed training case\n\n## Out of scope\n\nGuaranteed predictions or certification; duplicate experiment engine.\n",
+      "issue": 208
     },
     {
       "id": "N17",
@@ -1585,7 +1505,19 @@
           "draft": "# A player can resume a cooperative company\n\n## What success looks like\n\nPause, disconnect and reconnect preserve business state.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E37 G15; #100 #132 #133 #153.\n2. Deliver the capability: Pause, disconnect and reconnect preserve business state.\n3. Verify the result: Verify duplicate/conflicting commands and session recovery.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Players can operate a cooperative company\n\n## Understanding the problem\n\nCompetitive MBA sessions do not cover collaborative factory play with friends.\n\n## What success looks like\n\nShare an authoritative company with duties, coordination and recovery.\n\nReuse and dependencies: E37 G15; #100 #132 #133 #153.\n\n## Persona\n\nThe player uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A player can build a shared factory\n2. A player can specialise in company responsibilities\n3. A player can coordinate a shared decision\n4. A player can observe a shared company\n5. A player can resume a cooperative company\n\n## Out of scope\n\nPublic matchmaking, public rankings and paid advantages.\n"
+      "draft": "# Players can operate a cooperative company\n\n## Understanding the problem\n\nCompetitive MBA sessions do not cover collaborative factory play with friends.\n\n## What success looks like\n\nShare an authoritative company with duties, coordination and recovery.\n\nReuse and dependencies: E37 G15; #100 #132 #133 #153.\n\n## Persona\n\nThe player uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A player can build a shared factory\n2. A player can specialise in company responsibilities\n3. A player can coordinate a shared decision\n4. A player can observe a shared company\n5. A player can resume a cooperative company\n\n## Out of scope\n\nPublic matchmaking, public rankings and paid advantages.\n",
+      "issue": 209
     }
-  ]
+  ],
+  "retiredFeatureDrafts": {
+    "N05.06": "#24: extend commissioning acceptance to live project transition; no separate commissioning feature.",
+    "N12.02": "#68: minimal contextual live HUD; #57 owns guidance.",
+    "N12.08": "#42/#62: accessibility and responsive presentation.",
+    "N13.07": "#110/#28: handover; N13.05 provides references to outstanding commitments.",
+    "N15.01": "#148: reuse the no-code editor for entertainment and #20 for experiment/scenario round-trip.",
+    "N16.03": "#31: align Ghost uncertainty and sensitivity; #131 owns external random streams.",
+    "N16.04": "#149: calibration including fit and held-out data.",
+    "N16.06": "#31/#20: evidence export and replay; N16.01 adds provenance."
+  },
+  "registrationStatus": "17 top-level epic issues created, native feature registration pending; no feature issues created yet. Draft IDs remain stable even when retired to existing owners."
 }
