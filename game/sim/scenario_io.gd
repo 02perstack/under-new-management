@@ -71,6 +71,7 @@ static func parse(text: String) -> Dictionary:
 		if not site_error.is_empty(): return {"error":site_error}
 	model.s.cash=int(data.cash)
 	model.s.finance.opening_cash=int(data.cash)
+	model.Ledger.open(model.s)
 	model.begin_shift_finances()
 	model.s.cap=int(data.wip_cap)
 	model.s.supply.stock=stock.map(func(units): return int(units))

@@ -14,6 +14,7 @@ const SafetyIncidents=preload("res://game/sim/safety_incidents.gd")
 const Parts=preload("res://game/sim/production_parts.gd")
 const RouteModel=preload("res://game/sim/route_model.gd")
 const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
 const Scheduling=preload("res://game/sim/scheduling.gd")
 const Packaging=preload("res://game/sim/packaging.gd")
 const LoadPlan=preload("res://game/sim/load_plan.gd")
@@ -197,6 +198,7 @@ func start_business(origin: int, difficulty: int=1, chapters_enabled: bool=false
 	s.business.difficulty=difficulty
 	s.cash=START_CASH[origin]+DIFFICULTY_CASH[difficulty]
 	s.finance={"opening_cash":s.cash,"receivables":0,"collected":0,"expenses":0,"recovery_funding":0,"next_dispatch":0}
+	Ledger.open(s)
 	begin_shift_finances()
 	s.supply={"stock":[16,0,0],"received":[16,0,0],"used":[0,0,0],"incoming":[],"spend":0}
 	configure_contract(0)
@@ -812,7 +814,7 @@ func finance_summary() -> String:
 		ledger.invoiced,ledger.materials,ledger.labor,ledger.upkeep,ledger.operating_result,ledger.cash_change,ledger.collections,ledger.spending,ledger.funding]
 
 func spend(amount: float, category: String="") -> void:
-	s.cash-=amount
+	Ledger.move(self,amount,Ledger.SPEND_ACCOUNT.get(category,"upkeep"),"cash","spend")
 	if s.has("finance"): s.finance.expenses+=amount
 	if s.has("finance") and s.finance.has("shift") and category in ["labor","upkeep","carrying","site_items"]:
 		s.finance.shift[category]=s.finance.shift.get(category,0)+amount
@@ -852,11 +854,12 @@ func deliver_order(job: Dictionary) -> void:
 			log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
 			return
 		job.payment_due=s.minute+int(job.get("payment_term",PAYMENT_TERM))
+		Ledger.move(self,job.price,"receivables","revenue","invoice","order:%d" % job.id)
 		s.finance.receivables+=job.price
 		trace_order(job,"Delivered %s. Invoiced %s, payable at %dm." % ["late" if late else "on time",dollars(job.price),job.payment_due])
 		log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
 	else:
-		s.cash+=job.price
+		Ledger.move(self,job.price,"cash","revenue","sale","order:%d" % job.id)
 		trace_order(job,"Shipped %s." % ("late" if late else "on time"))
 		log_event("Order %02d shipped%s." % [job.id+1," late" if late else " on time"])
 
@@ -893,6 +896,7 @@ func add_shipment_invoice(job: Dictionary, shipment: String, units: int, ordered
 	job.ordered_units=ordered
 	job.ledger_item=item
 	job.shipments=job.get("shipments",[])+[{"id":shipment,"units":units,"amount":amount,"invoiced_at":s.minute,"payment_due":s.minute+int(job.get("payment_term",PAYMENT_TERM))}]
+	Ledger.move(self,amount,"receivables","revenue","invoice","order:%d:%s" % [job.id,shipment])
 	s.finance.receivables+=amount
 	trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s." % [shipment,units,ordered,dollars(amount)])
 	# deliver_order sets Delivered first, so a remainder billed from inside it does not deliver twice.
@@ -906,9 +910,10 @@ func accept_customer_return(id: int) -> String:
 		return "A return requires a delivered order with an invoice and can be accepted once."
 	job.returned_at=s.minute
 	if job.has("paid_at"):
-		spend(job.price)
+		spend(job.price,"refund")
 		trace_order(job,"Customer return accepted. Refunded %s. Returned goods are written off." % dollars(job.price))
 	else:
+		Ledger.move(self,job.price,"revenue","receivables","return","order:%d" % job.id)
 		s.finance.receivables-=job.price
 		trace_order(job,"Customer return accepted. Cancelled %s receivable. Returned goods are written off." % dollars(job.price))
 	log_event("Return accepted for order %02d." % (id+1))
@@ -925,14 +930,14 @@ func advance_logistics() -> void:
 			job.paid_at=s.minute
 			s.finance.receivables-=job.price
 			s.finance.collected+=job.price
-			s.cash+=job.price
+			Ledger.move(self,job.price,"cash","receivables","collect","order:%d" % job.id)
 			trace_order(job,"Customer paid %s." % dollars(job.price))
 		for shipment in job.get("shipments",[]):
 			if not shipment.has("paid_at") and int(shipment.payment_due)<=s.minute:
 				shipment.paid_at=s.minute
 				s.finance.receivables-=int(shipment.amount)
 				s.finance.collected+=int(shipment.amount)
-				s.cash+=int(shipment.amount)
+				Ledger.move(self,int(shipment.amount),"cash","receivables","collect","order:%d:%s" % [job.id,shipment.id])
 				trace_order(job,"Customer paid %s for shipment %s." % [dollars(int(shipment.amount)),shipment.id])
 	if s.has("shipping"):
 		Shipping.advance(self)
@@ -1338,7 +1343,7 @@ func request_bridge_funding() -> String:
 	if s.cash>=BRIDGE_RESERVE: return "Bridge funding requires cash below %s." % dollars(BRIDGE_RESERVE)
 	business.bridge_used=true
 	business.bridge_due=BRIDGE_AMOUNT
-	s.cash+=BRIDGE_AMOUNT
+	Ledger.move(self,BRIDGE_AMOUNT,"cash","loans","bridge","bridge")
 	s.finance.recovery_funding+=BRIDGE_AMOUNT
 	log_event("Received %s emergency funding. Surplus cash repays it at shift close." % dollars(BRIDGE_AMOUNT))
 	return "Received %s. Repayment uses cash above %s when you advance shifts." % [dollars(BRIDGE_AMOUNT),dollars(BRIDGE_RESERVE)]
@@ -1370,7 +1375,7 @@ func agree_recovery_plan() -> String:
 	if s.cash>=0: return "A recovery plan covers a negative cash balance."
 	if not s.business.get("bridge_used",false): return "Request the one-time bridge first."
 	var funding: int=ceili(-float(s.cash))+BRIDGE_RESERVE
-	s.cash+=funding
+	Ledger.move(self,funding,"cash","loans","recovery","plan:%d" % int(s.business.get("recovery_plans",0)))
 	s.finance.recovery_funding+=funding
 	s.business.bridge_due=float(s.business.get("bridge_due",0))+funding
 	s.business.recovery_plans=int(s.business.get("recovery_plans",0))+1
@@ -1420,6 +1425,7 @@ func start_sandbox(origin: int) -> void:
 	s.mode="sandbox"
 	s.cash=SANDBOX_CASH
 	s.finance.opening_cash=s.cash
+	Ledger.open(s)
 	begin_shift_finances()
 
 func next_business_shift() -> String:
@@ -1476,7 +1482,9 @@ func next_business_shift() -> String:
 	business.defects=0
 	business.lead_spend=0
 	s.erase("quality")
-	s.cash=cash
+	if repayment>0: Ledger.move(self,repayment,"loans","cash","repay","shift:%d" % (business.shift-1))
+	# The reset of a negative workplace balance is new owner money.
+	if cash!=s.cash: Ledger.move(self,cash-s.cash,"cash","equity","reset","shift:%d" % (business.shift-1))
 	if s.has("finance") and cash!=history[0].cash:
 		s.finance.recovery_funding=cash-history[0].cash+s.finance.get("recovery_funding",0)
 	s.completed_before_shift=int(s.get("completed_before_shift",0))+s.completed
@@ -3333,6 +3341,8 @@ static func systems() -> Array[Dictionary]:
 		{name="spare parts",valid=func(st): return Parts.valid_state(st)},
 		{name="route",valid=func(st): return RouteModel.valid_state(st),migrate=func(st): RouteModel.migrate(st)},
 		{name="inventory policy",valid=func(st): return InventoryPolicy.valid_state(st),migrate=func(st): InventoryPolicy.migrate(st)},
+		# Ledger validity runs in state_problem after the finance rules; this entry only migrates.
+		{name="ledger",valid=func(_st): return true,migrate=func(st): Ledger.migrate(st)},
 		{name="schedule",valid=func(st): return Scheduling.valid_state(st),migrate=func(st): Scheduling.migrate(st)},
 		{name="packaging",valid=func(st): return Packaging.valid_state(st),migrate=func(st): Packaging.migrate(st)},
 		{name="load plan",valid=func(st): return LoadPlan.valid_state(st),migrate=func(st): LoadPlan.migrate(st)},
@@ -3421,6 +3431,8 @@ func state_problem() -> String:
 	if s.has("finance"):
 		if s.finance.receivables!=receivables or s.finance.collected!=collected: return "Receivables or collections do not match the jobs."
 		if not is_equal_approx(float(s.cash),float(s.finance.opening_cash+s.finance.get("recovery_funding",0)+s.finance.collected-s.finance.expenses)): return "Cash does not match opening cash, collections and expenses."
+	# After the finance rules, so a receivables or cash mismatch keeps its own message.
+	if not Ledger.valid_state(s): return "The ledger does not balance or reconcile with cash and receivables."
 	return "" if delivered==int(s.completed)+int(s.get("completed_before_shift",0)) else "Delivered jobs do not match the completed count."
 
 

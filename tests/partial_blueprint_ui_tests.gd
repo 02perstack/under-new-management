@@ -45,7 +45,7 @@ func run() -> void:
 	game.shell.enter_session()
 	game.model=Model.new()
 	game.model.start_business(0)
-	game.model.s.cash=100000
+	game.model.Ledger.move(game.model,100000-game.model.s.cash,"cash","equity","adjust")
 	game.model.s.finance.opening_cash=100000
 	check(game.model.place(0,Vector2i(2,2)).begins_with("Layout updated"),"first source machine")
 	check(game.model.place(1,Vector2i(5,2)).begins_with("Layout updated"),"second source machine")
