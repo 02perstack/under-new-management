@@ -522,18 +522,6 @@
           "draft": "# A quality manager can establish a control plan\n\n## What success looks like\n\nControls follow actual product, process and revision.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E28; #25 #32 #114 #115.\n2. Deliver the capability: Controls follow actual product, process and revision.\n3. Verify the result: Verify application at release and quality provenance.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         },
         {
-          "id": "N06.02",
-          "title": "A quality manager can evaluate measurement reliability",
-          "success": "Distinguish measurement from process variation; scope approval needed.",
-          "criteria": [
-            "Inspect existing implementation and confirm remaining gap using E28; #25 #32 #114 #115.",
-            "Deliver the capability: Distinguish measurement from process variation; scope approval needed.",
-            "Verify the result: Verify reference fixtures; refuse unsupported claims.",
-            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
-          ],
-          "draft": "# A quality manager can evaluate measurement reliability\n\n## What success looks like\n\nDistinguish measurement from process variation; scope approval needed.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E28; #25 #32 #114 #115.\n2. Deliver the capability: Distinguish measurement from process variation; scope approval needed.\n3. Verify the result: Verify reference fixtures; refuse unsupported claims.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
-        },
-        {
           "id": "N06.03",
           "title": "A quality manager can evaluate process capability",
           "success": "Use appropriate observations and disclosed assumptions.",
@@ -594,7 +582,7 @@
           "draft": "# A quality manager can maintain controlled work instructions\n\n## What success looks like\n\nApproved document revisions authorise work.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E28; #25 #32 #114 #115.\n2. Deliver the capability: Approved document revisions authorise work.\n3. Verify the result: Refuse obsolete release; retain valid history.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
         }
       ],
-      "draft": "# Quality managers can maintain a controlled production system\n\n## Understanding the problem\n\nInspection alone cannot establish prevention or controlled work.\n\n## What success looks like\n\nConnect control plans, measurement, audits, quality costs and process risk.\n\nReuse and dependencies: E28; #25 #32 #114 #115.\n\n## Persona\n\nThe quality manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A quality manager can establish a control plan\n2. A quality manager can evaluate measurement reliability\n3. A quality manager can evaluate process capability\n4. A quality manager can evaluate quality costs\n5. A quality manager can conduct a process audit\n6. A quality manager can anticipate process failure modes\n7. A quality manager can maintain controlled work instructions\n\n## Out of scope\n\nReal certification; measurement-system analysis remains decision-gated.\n",
+      "draft": "# Quality managers can maintain a controlled production system\n\n## Understanding the problem\n\nInspection alone cannot establish prevention or controlled work.\n\n## What success looks like\n\nConnect control plans, measurement, audits, quality costs and process risk.\n\nReuse and dependencies: E28; #25 #32 #114 #115.\n\n## Persona\n\nThe quality manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A quality manager can establish a control plan\n2. A quality manager can evaluate process capability\n3. A quality manager can evaluate quality costs\n4. A quality manager can conduct a process audit\n5. A quality manager can anticipate process failure modes\n6. A quality manager can maintain controlled work instructions\n\n## Out of scope\n\nReal certification; measurement-system analysis remains decision-gated.\n",
       "issue": 198
     },
     {
@@ -1517,7 +1505,24 @@
     "N15.01": "#148: reuse the no-code editor for entertainment and #20 for experiment/scenario round-trip.",
     "N16.03": "#31: align Ghost uncertainty and sensitivity; #131 owns external random streams.",
     "N16.04": "#149: calibration including fit and held-out data.",
-    "N16.06": "#31/#20: evidence export and replay; N16.01 adds provenance."
+    "N16.06": "#31/#20: evidence export and replay; N16.01 adds provenance.",
+    "N06.02": "D01: preserve measurement-system analysis as deferred until owner explicitly approves scope."
   },
-  "registrationStatus": "17 top-level epic issues created, native feature registration pending; no feature issues created yet. Draft IDs remain stable even when retired to existing owners."
+  "registrationStatus": "17 top-level epic issues created, native feature registration pending; no feature issues created yet. Draft IDs remain stable even when retired to existing owners.",
+  "deferredFeatures": [
+    {
+      "id": "N06.02",
+      "title": "A quality manager can evaluate measurement reliability",
+      "success": "Distinguish measurement from process variation; scope approval needed.",
+      "criteria": [
+        "Inspect existing implementation and confirm remaining gap using E28; #25 #32 #114 #115.",
+        "Deliver the capability: Distinguish measurement from process variation; scope approval needed.",
+        "Verify the result: Verify reference fixtures; refuse unsupported claims.",
+        "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+      ],
+      "draft": "# A quality manager can evaluate measurement reliability\n\n## What success looks like\n\nDistinguish measurement from process variation; scope approval needed.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E28; #25 #32 #114 #115.\n2. Deliver the capability: Distinguish measurement from process variation; scope approval needed.\n3. Verify the result: Verify reference fixtures; refuse unsupported claims.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n",
+      "decision": "D01",
+      "reason": "Explicitly deferred in #98; do not create or link as an active capability without approval."
+    }
+  ]
 }
