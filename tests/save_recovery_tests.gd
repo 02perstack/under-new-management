@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	call_deferred("run_test")
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run_test")
 
 func run_test() -> void:
 	var game=load("res://main.tscn").instantiate()

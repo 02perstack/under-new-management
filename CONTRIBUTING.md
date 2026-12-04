@@ -10,7 +10,7 @@ and evidence as reference records.
 1. State requirement IDs, acceptance, file ownership and a bounded task.
 2. Preserve old source, packages and player saves. Use isolated profiles for tests.
 3. Implement the smallest complete behavior within the selected scope.
-4. Run `python -m harness trace`, focused checks, then `python -m harness verify`.
+4. Run `python -m harness trace`, focused checks, then `python -m harness verify` Suites refuse to run against the real player profile, so run a focused suite with an isolated profile, the way `harness/core.py` (`suite_env`) does: point `APPDATA`, `LOCALAPPDATA`, `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` at a directory under `harness/runtime/`, then `godot --headless --path . --script tests/<name>_tests.gd`.
 5. Read failed logs. Never turn a failing test into a pass by suppressing errors.
 6. Record source digest, commands, exit codes, logs, limitations and next action.
 

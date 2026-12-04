@@ -7,7 +7,7 @@ const SOURCE="res://Training/live-regional-network.json"
 var failures: int=0
 
 func _initialize() -> void:
-	call_deferred("run")
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
 
 func run() -> void:
 	var source=FileAccess.get_file_as_string(SOURCE)
