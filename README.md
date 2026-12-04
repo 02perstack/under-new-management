@@ -4,6 +4,7 @@
 
 [![Verification](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml/badge.svg?branch=main)](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml)
 [![Godot 4.7](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/download/archive/4.7.2-stable/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Build a workshop, lead a crew and fulfil orders. Then test a decision the honest way: copy your factory as a **Ghost** baseline, change one thing, and watch both timelines run the same shift side by side.
 
@@ -84,4 +85,4 @@ The model is deterministic, and its costs and timings are illustrative. It is go
 
 ## Licence
 
-The project has no licence of its own yet, so all rights are reserved until one is added. It is built with the [Godot Engine](https://godotengine.org) (MIT) and uses the Baloo 2 and Nunito fonts (SIL OFL 1.1). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Work in Motion is released under the [MIT License](LICENSE). It is built with the [Godot Engine](https://godotengine.org) (MIT) and uses the Baloo 2 and Nunito fonts (SIL OFL 1.1). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
