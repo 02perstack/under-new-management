@@ -121,12 +121,13 @@ static func post_accruals(model) -> void:
 	var period: int=int(model.s.get("minute",0))/ACCRUAL_MINUTES
 	if period==int(ledger.period): return
 	ledger.period=period
-	for account in ledger.pending.keys():
+	# Chart order, not dictionary order: a reloaded save lists keys sorted, and replays must post identically.
+	for account in ACCOUNTS:
 		var cents: int=int(ledger.pending[account])/MICRO
 		if cents==0: continue
 		var lines: Array=[{"account":account,"debit_cents":absi(cents),"credit_cents":0},{"account":"cash","debit_cents":0,"credit_cents":absi(cents)}]
 		if cents<0: lines=[lines[1].merged({"debit_cents":-cents,"credit_cents":0},true),lines[0].merged({"debit_cents":0,"credit_cents":-cents},true)]
-		var refused: String=post_state(model.s,lines,{"minute":int(model.s.minute),"kind":"spend","ref":"hour:%d:%s" % [period,account]})
+		var refused: String=post_state(model.s,lines,{"minute":int(model.s.minute),"kind":"spend","ref":"period:%d:%s" % [period,account]})
 		if not refused.is_empty():
 			push_error(refused)
 			continue
