@@ -1040,7 +1040,7 @@ func refresh() -> void:
 	if model.s.has("business"):
 		var b: Dictionary=model.s.business
 		game_menu.get_popup().set_item_text(4,"Friday Rush")
-		mission.text=L.f("%s   •   Shift %d   •   Close at 220m\nDeliver at least %d orders on time to earn customer trust.",[L.t(Model.SECTORS[b.sector]),b.shift,model.delivery_target()])
+		mission.text=L.f("%s   •   Shift %d   •   Close at %dm\nDeliver at least %d orders on time to earn customer trust.",[L.t(Model.SECTORS[b.sector]),b.shift,model.shift_limit(),model.delivery_target()])
 		var chapter=Model.Chapters.brief(model)
 		if not chapter.is_empty():
 			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,L.t(chapter.commitment)])
