@@ -19,6 +19,7 @@ func run() -> void:
 	notice_threshold_is_exact_for_every_difficulty()
 	renegotiation_cut_and_price_floor()
 	work_status_lists_agree()
+	saved_status_list_is_shared()
 	if failures.is_empty():
 		print("PASS: scenario station errors, Mk upgrade charge and commissioning, catalogue-scaled upgrade price, departed development goals, notice thresholds both sides, renegotiation cut and the -15% price floor; WIP and floor-tile status lists agree.")
 	quit(1 if not failures.is_empty() else 0)
@@ -202,6 +203,25 @@ func renegotiation_cut_and_price_floor() -> void:
 		check(quote.price==roundi(base.price*(100+int(case[1]))/100.0),"%s: quote $%d" % [case[2],quote.price])
 		check(Save.check_state(model.s),"%s: history validates" % case[2])
 	check(Wellbeing.PRICE_FLOOR_PERCENT==-15,"the documented floor is -15%")
+
+## #82: the save check reads the shared status list. Saved strings stay unchanged, open work cannot sit past its
+## last stage, unknown strings are refused, and every status survives a save/reload through the migrate path.
+func saved_status_list_is_shared() -> void:
+	var saved:=["Backlog","Scheduled","Waiting","Assigned","Automated transfer","Blocked output","Ready to dispatch","Component ready","Delivered","Consumed","In transit"]
+	check(OrderStatus.ALL.size()==saved.size() and saved.all(func(status): return status in OrderStatus.ALL),"the shared list holds exactly the saved strings")
+	check(OrderStatus.OPEN==OrderStatus.UNRELEASED+OrderStatus.WIP,"open work is unreleased plus WIP")
+	for status in saved:
+		var model=Model.new()
+		model.s.jobs[0].status=status
+		var state: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+		check(state.jobs[0].status==status,"%s: save/reload keeps the string" % status)
+		var rule_only: Dictionary={"jobs":[{"status":status,"stage":Model.TYPES.size(),"transfer_link":0,"transfer_remaining":1,"delivery_due":1}],"links":[{}]}
+		if status in OrderStatus.OPEN: check(not Save.valid_jobs(rule_only),"%s: open work cannot sit past its last stage" % status)
+	var model=Model.new()
+	model.s.jobs[0].status="Shipped"
+	check(not Save.check_state(model.s),"an unknown status is refused")
+	model.s.jobs[0].status="Backlog"
+	check(Save.check_state(Save.normalize(JSON.parse_string(JSON.stringify(model.s)))),"a backlog order validates after save/reload")
 
 ## E2: one WIP list and one floor-tile list. Placement on any order sitting on the floor gives the work-in-progress
 ## reason (before, "Automated transfer" and "Blocked output" fell through to an access message).
