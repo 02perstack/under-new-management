@@ -1,0 +1,633 @@
+{
+	"build": "format2-fixture",
+	"current": {
+		"business": {
+			"active_contract": "Repeat",
+			"check_commissioning": true,
+			"coach_until": 0,
+			"contract": "Repeat",
+			"defects": 0,
+			"difficulty": 1,
+			"history": [],
+			"lead": -1,
+			"origin": 0,
+			"product_plan": {
+				"module": 0,
+				"quantity": 1,
+				"revision": 1,
+				"sector": 0
+			},
+			"project": 0,
+			"sandbox": true,
+			"sector": 0,
+			"shift": 1,
+			"trust": 0
+		},
+		"cap": 4,
+		"cash": 39880.0,
+		"completed": 0,
+		"earned": 0.0,
+		"event_history": [
+			{
+				"minute": 0,
+				"text": "Business opened in Metal fabrication."
+			},
+			{
+				"minute": 1,
+				"order": 0,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 0,
+				"text": "2 Sheet stock issued from inventory."
+			},
+			{
+				"minute": 1,
+				"order": 1,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 1,
+				"text": "2 Sheet stock issued from inventory."
+			},
+			{
+				"minute": 1,
+				"order": 2,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 2,
+				"text": "2 Sheet stock issued from inventory."
+			},
+			{
+				"minute": 1,
+				"order": 3,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 3,
+				"text": "2 Sheet stock issued from inventory."
+			}
+		],
+		"events": [
+			"000m  Business opened in Metal fabrication.",
+			"First shift: four people, eight orders. Try shortening the hand-offs."
+		],
+		"finance": {
+			"collected": 0,
+			"expenses": 120.0,
+			"next_dispatch": 0,
+			"opening_cash": 40000,
+			"receivables": 0,
+			"recovery_funding": 0,
+			"shift": {
+				"cash_open": 40000,
+				"collected_open": 0,
+				"funding_open": 0,
+				"labor": 120.0,
+				"materials_delivered": 0,
+				"spent_open": 0,
+				"upkeep": 0.0
+			}
+		},
+		"flow_observation": {
+			"blocked_total": 0,
+			"count": 60,
+			"first_minute": 1,
+			"last_minute": 60,
+			"queue_total": 240,
+			"shift_start": 0,
+			"wip_total": 240
+		},
+		"jobs": [
+			{
+				"bom": [
+					2,
+					0,
+					0
+				],
+				"cell": [
+					0,
+					5
+				],
+				"due": 86,
+				"finished": -1,
+				"id": 0,
+				"material": 160,
+				"material_lots": [
+					{
+						"id": 0,
+						"units": 2
+					}
+				],
+				"name": "Field enclosure",
+				"payment_term": 25,
+				"price": 820,
+				"product": {
+					"catalog_version": 1,
+					"module": 0,
+					"quantity": 1,
+					"revision": 1
+				},
+				"route": [
+					0,
+					1,
+					2
+				],
+				"route_index": 0,
+				"sector": 0,
+				"spec": 0,
+				"stage": 0,
+				"started": 1,
+				"status": "Waiting",
+				"trace": [
+					"1m   Released to production.",
+					"1m   2 Sheet stock issued from inventory."
+				],
+				"units": 2,
+				"wait": 60
+			},
+			{
+				"bom": [
+					2,
+					0,
+					0
+				],
+				"cell": [
+					0,
+					5
+				],
+				"due": 106,
+				"finished": -1,
+				"id": 1,
+				"material": 160,
+				"material_lots": [
+					{
+						"id": 0,
+						"units": 2
+					}
+				],
+				"name": "Mounting plate",
+				"payment_term": 25,
+				"price": 820,
+				"product": {
+					"catalog_version": 1,
+					"module": 0,
+					"quantity": 1,
+					"revision": 1
+				},
+				"route": [
+					0,
+					1,
+					2
+				],
+				"route_index": 0,
+				"sector": 0,
+				"spec": 0,
+				"stage": 0,
+				"started": 1,
+				"status": "Waiting",
+				"trace": [
+					"1m   Released to production.",
+					"1m   2 Sheet stock issued from inventory."
+				],
+				"units": 2,
+				"wait": 60
+			},
+			{
+				"bom": [
+					2,
+					0,
+					0
+				],
+				"cell": [
+					0,
+					5
+				],
+				"due": 126,
+				"finished": -1,
+				"id": 2,
+				"material": 160,
+				"material_lots": [
+					{
+						"id": 0,
+						"units": 2
+					}
+				],
+				"name": "Guard panel",
+				"payment_term": 25,
+				"price": 820,
+				"product": {
+					"catalog_version": 1,
+					"module": 0,
+					"quantity": 1,
+					"revision": 1
+				},
+				"route": [
+					0,
+					1,
+					2
+				],
+				"route_index": 0,
+				"sector": 0,
+				"spec": 0,
+				"stage": 0,
+				"started": 1,
+				"status": "Waiting",
+				"trace": [
+					"1m   Released to production.",
+					"1m   2 Sheet stock issued from inventory."
+				],
+				"units": 2,
+				"wait": 60
+			},
+			{
+				"bom": [
+					2,
+					0,
+					0
+				],
+				"cell": [
+					0,
+					5
+				],
+				"due": 146,
+				"finished": -1,
+				"id": 3,
+				"material": 160,
+				"material_lots": [
+					{
+						"id": 0,
+						"units": 2
+					}
+				],
+				"name": "Field enclosure",
+				"payment_term": 25,
+				"price": 820,
+				"product": {
+					"catalog_version": 1,
+					"module": 0,
+					"quantity": 1,
+					"revision": 1
+				},
+				"route": [
+					0,
+					1,
+					2
+				],
+				"route_index": 0,
+				"sector": 0,
+				"spec": 0,
+				"stage": 0,
+				"started": 1,
+				"status": "Waiting",
+				"trace": [
+					"1m   Released to production.",
+					"1m   2 Sheet stock issued from inventory."
+				],
+				"units": 2,
+				"wait": 60
+			},
+			{
+				"bom": [
+					2,
+					0,
+					0
+				],
+				"cell": [
+					0,
+					5
+				],
+				"due": 166,
+				"finished": -1,
+				"id": 4,
+				"material": 160,
+				"name": "Mounting plate",
+				"payment_term": 25,
+				"price": 820,
+				"product": {
+					"catalog_version": 1,
+					"module": 0,
+					"quantity": 1,
+					"revision": 1
+				},
+				"route": [
+					0,
+					1,
+					2
+				],
+				"route_index": 0,
+				"sector": 0,
+				"spec": 0,
+				"stage": 0,
+				"started": -1,
+				"status": "Backlog",
+				"units": 2,
+				"wait": 0
+			},
+			{
+				"bom": [
+					2,
+					0,
+					0
+				],
+				"cell": [
+					0,
+					5
+				],
+				"due": 186,
+				"finished": -1,
+				"id": 5,
+				"material": 160,
+				"name": "Guard panel",
+				"payment_term": 25,
+				"price": 820,
+				"product": {
+					"catalog_version": 1,
+					"module": 0,
+					"quantity": 1,
+					"revision": 1
+				},
+				"route": [
+					0,
+					1,
+					2
+				],
+				"route_index": 0,
+				"sector": 0,
+				"spec": 0,
+				"stage": 0,
+				"started": -1,
+				"status": "Backlog",
+				"units": 2,
+				"wait": 0
+			},
+			{
+				"bom": [
+					2,
+					0,
+					0
+				],
+				"cell": [
+					0,
+					5
+				],
+				"due": 206,
+				"finished": -1,
+				"id": 6,
+				"material": 160,
+				"name": "Field enclosure",
+				"payment_term": 25,
+				"price": 820,
+				"product": {
+					"catalog_version": 1,
+					"module": 0,
+					"quantity": 1,
+					"revision": 1
+				},
+				"route": [
+					0,
+					1,
+					2
+				],
+				"route_index": 0,
+				"sector": 0,
+				"spec": 0,
+				"stage": 0,
+				"started": -1,
+				"status": "Backlog",
+				"units": 2,
+				"wait": 0
+			},
+			{
+				"bom": [
+					2,
+					0,
+					0
+				],
+				"cell": [
+					0,
+					5
+				],
+				"due": 226,
+				"finished": -1,
+				"id": 7,
+				"material": 160,
+				"name": "Mounting plate",
+				"payment_term": 25,
+				"price": 820,
+				"product": {
+					"catalog_version": 1,
+					"module": 0,
+					"quantity": 1,
+					"revision": 1
+				},
+				"route": [
+					0,
+					1,
+					2
+				],
+				"route_index": 0,
+				"sector": 0,
+				"spec": 0,
+				"stage": 0,
+				"started": -1,
+				"status": "Backlog",
+				"units": 2,
+				"wait": 0
+			}
+		],
+		"late": 0,
+		"minute": 60,
+		"policy": "Due date",
+		"released": 4,
+		"save_format": 2,
+		"stage_count": 8,
+		"stations": [],
+		"supply": {
+			"incoming": [],
+			"lots": [
+				{
+					"id": 0,
+					"kind": 0,
+					"minute": 1,
+					"received": 16,
+					"remaining": 8,
+					"supplier": "Opening inventory (origin unrecorded)"
+				}
+			],
+			"received": [
+				16,
+				0,
+				0
+			],
+			"spend": 0,
+			"stock": [
+				8,
+				0,
+				0
+			],
+			"used": [
+				8,
+				0,
+				0
+			]
+		},
+		"training": 0,
+		"travel": 0,
+		"workers": [
+			{
+				"appearance": {
+					"glasses": false,
+					"hair_colour": 5,
+					"hair_style": 0,
+					"headwear": "none",
+					"ppe": [
+						"gloves",
+						"ear_defenders",
+						"safety_glasses"
+					],
+					"skin": 4
+				},
+				"cell": [
+					1,
+					8
+				],
+				"department": "fabrication",
+				"job": -1,
+				"name": "Mara",
+				"note": "Craft specialist · wants to mentor",
+				"path": [],
+				"previous": [
+					1,
+					8
+				],
+				"remaining": 0,
+				"skills": [
+					0
+				],
+				"station": -1,
+				"task": "Available",
+				"train_kind": -1,
+				"training": 0,
+				"worked": 0
+			},
+			{
+				"appearance": {
+					"glasses": true,
+					"hair_colour": 1,
+					"hair_style": 5,
+					"headwear": "none",
+					"ppe": [
+						"gloves",
+						"ear_defenders",
+						"safety_glasses"
+					],
+					"skin": 4
+				},
+				"cell": [
+					2,
+					8
+				],
+				"department": "fabrication",
+				"job": -1,
+				"name": "Jules",
+				"note": "Adaptable maker · interested in assembly",
+				"path": [],
+				"previous": [
+					2,
+					8
+				],
+				"remaining": 0,
+				"skills": [
+					0,
+					1
+				],
+				"station": -1,
+				"task": "Available",
+				"train_kind": -1,
+				"training": 0,
+				"worked": 0
+			},
+			{
+				"appearance": {
+					"glasses": false,
+					"hair_colour": 6,
+					"hair_style": 4,
+					"headwear": "none",
+					"ppe": [],
+					"skin": 1
+				},
+				"cell": [
+					3,
+					8
+				],
+				"department": "assembly",
+				"job": -1,
+				"name": "Ren",
+				"note": "Team lead · values clear priorities",
+				"path": [],
+				"previous": [
+					3,
+					8
+				],
+				"remaining": 0,
+				"skills": [
+					1,
+					2
+				],
+				"station": -1,
+				"task": "Available",
+				"train_kind": -1,
+				"training": 0,
+				"worked": 0
+			},
+			{
+				"appearance": {
+					"glasses": false,
+					"hair_colour": 1,
+					"hair_style": 2,
+					"headwear": "none",
+					"ppe": [
+						"lab_coat",
+						"safety_glasses"
+					],
+					"skin": 3
+				},
+				"cell": [
+					4,
+					8
+				],
+				"department": "quality",
+				"job": -1,
+				"name": "Sam",
+				"note": "Quality specialist · wants broader skills",
+				"path": [],
+				"previous": [
+					4,
+					8
+				],
+				"remaining": 0,
+				"skills": [
+					2
+				],
+				"station": -1,
+				"task": "Available",
+				"train_kind": -1,
+				"training": 0,
+				"worked": 0
+			}
+		]
+	},
+	"ghost": null,
+	"guide_progress": {},
+	"name": "Format 2 sandbox",
+	"opening_shift": {},
+	"saved_at": "2026-12-04T00:00:00",
+	"tracked_order": -1,
+	"version": 1
+}

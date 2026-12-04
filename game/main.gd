@@ -1549,6 +1549,9 @@ func read_slot(slot: int) -> Dictionary:
 		if data.is_empty(): continue
 		data.recovered=index==1
 		data.modified=FileAccess.get_modified_time(paths[index])
+		# Backup status for Continue and Load: the backup was loaded, a valid backup is kept, or none exists yet.
+		data.backup="recovered" if index==1 else ("kept" if not read_candidate(paths[1]).is_empty() else "none")
+		save_problem=""
 		return data
 	return {}
 

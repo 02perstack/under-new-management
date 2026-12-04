@@ -1,0 +1,584 @@
+{
+	"build": "format2-fixture",
+	"current": {
+		"business": {
+			"active_contract": "Repeat",
+			"check_commissioning": true,
+			"coach_until": 0,
+			"contract": "Repeat",
+			"defects": 0,
+			"difficulty": 1,
+			"history": [],
+			"lead": -1,
+			"origin": 1,
+			"product_plan": {
+				"module": 0,
+				"quantity": 1,
+				"revision": 1,
+				"sector": 0
+			},
+			"project": 0,
+			"sector": 0,
+			"shift": 1,
+			"trust": 0
+		},
+		"cap": 4,
+		"cash": 11880.0,
+		"completed": 0,
+		"earned": 0.0,
+		"event_history": [
+			{
+				"minute": 0,
+				"text": "Business opened in Metal fabrication."
+			},
+			{
+				"minute": 0,
+				"text": "Workplace scenario loaded: Workshop comparison"
+			},
+			{
+				"minute": 1,
+				"order": 0,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 0,
+				"text": "2 Sheet stock issued from inventory."
+			},
+			{
+				"minute": 1,
+				"order": 1,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 1,
+				"text": "3 Sheet stock issued from inventory."
+			},
+			{
+				"minute": 1,
+				"order": 2,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 2,
+				"text": "2 Sheet stock issued from inventory."
+			},
+			{
+				"minute": 1,
+				"order": 3,
+				"text": "Released to production."
+			},
+			{
+				"minute": 1,
+				"order": 3,
+				"text": "2 Sheet stock issued from inventory."
+			},
+			{
+				"minute": 1,
+				"order": 0,
+				"text": "Mara reserved Cutting for this batch."
+			},
+			{
+				"minute": 6,
+				"order": 0,
+				"text": "Mara picked up the batch."
+			},
+			{
+				"minute": 11,
+				"order": 0,
+				"text": "Mara began Cutting."
+			},
+			{
+				"minute": 19,
+				"order": 0,
+				"text": "Jules reserved Assembly for this batch."
+			},
+			{
+				"minute": 19,
+				"order": 1,
+				"text": "Mara reserved Cutting for this batch."
+			},
+			{
+				"minute": 24,
+				"order": 1,
+				"text": "Mara picked up the batch."
+			},
+			{
+				"minute": 25,
+				"order": 0,
+				"text": "Jules picked up the batch."
+			},
+			{
+				"minute": 29,
+				"order": 1,
+				"text": "Mara began Cutting."
+			},
+			{
+				"minute": 32,
+				"order": 0,
+				"text": "Jules began Assembly."
+			},
+			{
+				"minute": 41,
+				"order": 2,
+				"text": "Mara reserved Cutting for this batch."
+			},
+			{
+				"minute": 46,
+				"order": 2,
+				"text": "Mara picked up the batch."
+			},
+			{
+				"minute": 46,
+				"order": 0,
+				"text": "Ren reserved Inspection for this batch."
+			},
+			{
+				"minute": 46,
+				"order": 1,
+				"text": "Jules reserved Assembly for this batch."
+			},
+			{
+				"minute": 51,
+				"order": 2,
+				"text": "Mara began Cutting."
+			},
+			{
+				"minute": 53,
+				"order": 1,
+				"text": "Jules picked up the batch."
+			},
+			{
+				"minute": 57,
+				"order": 0,
+				"text": "Ren picked up the batch."
+			},
+			{
+				"minute": 59,
+				"order": 3,
+				"text": "Mara reserved Cutting for this batch."
+			},
+			{
+				"minute": 60,
+				"order": 1,
+				"text": "Jules began Assembly."
+			},
+			{
+				"minute": 60,
+				"order": 1,
+				"text": "Complex setup ran without verification."
+			}
+		],
+		"events": [
+			"000m  Workplace scenario loaded: Workshop comparison"
+		],
+		"finance": {
+			"collected": 0,
+			"expenses": 120.0,
+			"next_dispatch": 0,
+			"opening_cash": 12000,
+			"receivables": 0,
+			"recovery_funding": 0,
+			"shift": {
+				"cash_open": 12000,
+				"collected_open": 0,
+				"funding_open": 0,
+				"labor": 120.0,
+				"materials_delivered": 0,
+				"spent_open": 0,
+				"upkeep": 0.0
+			}
+		},
+		"flow_observation": {
+			"blocked_total": 0,
+			"count": 60,
+			"first_minute": 1,
+			"last_minute": 60,
+			"queue_total": 123,
+			"shift_start": 0,
+			"wip_total": 240
+		},
+		"jobs": [
+			{
+				"cell": [
+					8,
+					3
+				],
+				"due": 85,
+				"finished": -1,
+				"id": 0,
+				"material": 160,
+				"material_lots": [
+					{
+						"id": 0,
+						"units": 2
+					}
+				],
+				"name": "Panel batch",
+				"price": 820,
+				"route": [
+					0,
+					1,
+					2
+				],
+				"route_index": 2,
+				"sector": 0,
+				"setup_checked": false,
+				"spec": 0,
+				"stage": 2,
+				"started": 1,
+				"status": "Assigned",
+				"trace": [
+					"1m   Released to production.",
+					"1m   2 Sheet stock issued from inventory.",
+					"1m   Mara reserved Cutting for this batch.",
+					"6m   Mara picked up the batch.",
+					"11m   Mara began Cutting.",
+					"19m   Jules reserved Assembly for this batch.",
+					"25m   Jules picked up the batch.",
+					"32m   Jules began Assembly.",
+					"46m   Ren reserved Inspection for this batch.",
+					"57m   Ren picked up the batch."
+				],
+				"units": 2,
+				"wait": 3,
+				"worn_tooling": false
+			},
+			{
+				"cell": [
+					8,
+					3
+				],
+				"due": 125,
+				"finished": -1,
+				"id": 1,
+				"material": 200,
+				"material_lots": [
+					{
+						"id": 0,
+						"units": 3
+					}
+				],
+				"name": "Precision enclosure",
+				"price": 1080,
+				"sector": 0,
+				"setup_checked": false,
+				"spec": 2,
+				"stage": 1,
+				"started": 1,
+				"status": "Assigned",
+				"trace": [
+					"1m   Released to production.",
+					"1m   3 Sheet stock issued from inventory.",
+					"19m   Mara reserved Cutting for this batch.",
+					"24m   Mara picked up the batch.",
+					"29m   Mara began Cutting.",
+					"46m   Jules reserved Assembly for this batch.",
+					"53m   Jules picked up the batch.",
+					"60m   Jules began Assembly.",
+					"60m   Complex setup ran without verification."
+				],
+				"units": 3,
+				"wait": 25,
+				"worn_tooling": false
+			},
+			{
+				"cell": [
+					2,
+					3
+				],
+				"due": 150,
+				"finished": -1,
+				"id": 2,
+				"material": 240,
+				"material_lots": [
+					{
+						"id": 0,
+						"units": 2
+					}
+				],
+				"name": "Mounting plate batch",
+				"price": 880,
+				"sector": 0,
+				"spec": 0,
+				"stage": 1,
+				"started": 1,
+				"status": "Waiting",
+				"trace": [
+					"1m   Released to production.",
+					"1m   2 Sheet stock issued from inventory.",
+					"41m   Mara reserved Cutting for this batch.",
+					"46m   Mara picked up the batch.",
+					"51m   Mara began Cutting."
+				],
+				"units": 2,
+				"wait": 43
+			},
+			{
+				"cell": [
+					0,
+					5
+				],
+				"due": 165,
+				"finished": -1,
+				"id": 3,
+				"material": 160,
+				"material_lots": [
+					{
+						"id": 0,
+						"units": 2
+					}
+				],
+				"name": "Guard panel batch",
+				"price": 880,
+				"sector": 0,
+				"spec": 0,
+				"stage": 0,
+				"started": 1,
+				"status": "Assigned",
+				"trace": [
+					"1m   Released to production.",
+					"1m   2 Sheet stock issued from inventory.",
+					"59m   Mara reserved Cutting for this batch."
+				],
+				"units": 2,
+				"wait": 59
+			}
+		],
+		"late": 0,
+		"minute": 60,
+		"policy": "Due date",
+		"released": 4,
+		"save_format": 2,
+		"site": {
+			"height": 10,
+			"mask": [],
+			"receiving": [
+				0,
+				5
+			],
+			"width": 12
+		},
+		"stage_count": 8,
+		"stations": [
+			{
+				"busy": 0,
+				"cell": [
+					2,
+					2
+				],
+				"kind": 0,
+				"rotation": 0,
+				"wear": 28,
+				"worked": 28
+			},
+			{
+				"busy": 1,
+				"cell": [
+					8,
+					2
+				],
+				"kind": 1,
+				"rotation": 0,
+				"wear": 14,
+				"worked": 14
+			},
+			{
+				"busy": 2,
+				"cell": [
+					8,
+					7
+				],
+				"kind": 2,
+				"rotation": 0,
+				"worked": 0
+			}
+		],
+		"supply": {
+			"incoming": [],
+			"lots": [
+				{
+					"id": 0,
+					"kind": 0,
+					"minute": 1,
+					"received": 16,
+					"remaining": 7,
+					"supplier": "Opening inventory (origin unrecorded)"
+				}
+			],
+			"received": [
+				16,
+				0,
+				0
+			],
+			"spend": 0,
+			"stock": [
+				7,
+				0,
+				0
+			],
+			"used": [
+				9,
+				0,
+				0
+			]
+		},
+		"training": 0,
+		"travel": 61,
+		"workers": [
+			{
+				"cell": [
+					2,
+					4
+				],
+				"job": 3,
+				"name": "Mara",
+				"note": "Imported staffing input",
+				"path": [
+					[
+						2,
+						5
+					],
+					[
+						1,
+						5
+					],
+					[
+						0,
+						5
+					]
+				],
+				"previous": [
+					2,
+					3
+				],
+				"processing_total": 8,
+				"remaining": 0,
+				"skills": [
+					0
+				],
+				"station": 0,
+				"task": "To pickup",
+				"train_kind": -1,
+				"training": 0,
+				"wage": 0.5,
+				"worked": 28
+			},
+			{
+				"cell": [
+					8,
+					3
+				],
+				"job": 1,
+				"name": "Jules",
+				"note": "Imported staffing input",
+				"path": [],
+				"previous": [
+					8,
+					3
+				],
+				"processing_total": 18,
+				"remaining": 18,
+				"skills": [
+					0,
+					1
+				],
+				"station": 1,
+				"task": "Processing",
+				"train_kind": -1,
+				"training": 0,
+				"wage": 0.5,
+				"worked": 14
+			},
+			{
+				"cell": [
+					9,
+					5
+				],
+				"job": 0,
+				"name": "Ren",
+				"note": "Imported staffing input",
+				"path": [
+					[
+						9,
+						6
+					],
+					[
+						9,
+						7
+					],
+					[
+						9,
+						8
+					],
+					[
+						8,
+						8
+					]
+				],
+				"previous": [
+					9,
+					4
+				],
+				"remaining": 0,
+				"skills": [
+					1,
+					2
+				],
+				"station": 2,
+				"task": "Carrying",
+				"train_kind": -1,
+				"training": 0,
+				"wage": 0.5,
+				"worked": 0
+			},
+			{
+				"cell": [
+					4,
+					8
+				],
+				"job": -1,
+				"name": "Sam",
+				"note": "Imported staffing input",
+				"path": [],
+				"previous": [
+					4,
+					8
+				],
+				"remaining": 0,
+				"skills": [
+					2
+				],
+				"station": -1,
+				"task": "Available",
+				"train_kind": -1,
+				"training": 0,
+				"wage": 0.5,
+				"worked": 0
+			}
+		],
+		"workplace": {
+			"custom_roster": true,
+			"input_sources": {
+				"orders": "estimate",
+				"process_minutes": "estimate",
+				"workers": "estimate"
+			},
+			"name": "Workshop comparison",
+			"process_minutes": [
+				8,
+				14,
+				6
+			]
+		}
+	},
+	"ghost": null,
+	"guide_progress": {},
+	"name": "Format 2 workplace",
+	"opening_shift": {},
+	"saved_at": "2026-12-04T00:00:00",
+	"tracked_order": -1,
+	"version": 1
+}
