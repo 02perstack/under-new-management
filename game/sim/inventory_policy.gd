@@ -293,12 +293,19 @@ static func ship(ledger: Dictionary, lot_id: int, quantity: int, shipment: Strin
 	log_move(ledger,"ship",int(shipped.id),quantity,from,shipment,minute)
 	return {"lot":shipped}
 
+## Units already returned against a shipped lot; the shipped lot keeps its original quantity as history.
+static func returned_from(ledger: Dictionary, shipped_id: int) -> int:
+	var total: int=0
+	for record in ledger.lots:
+		if record.get("origin","")=="customer_return" and int(record.get("parent",-1))==shipped_id: total+=int(record.quantity)
+	return total
+
 ## A customer return comes back as its own lot whose parent is the shipped lot.
 static func customer_return(ledger: Dictionary, shipment: String, key: String, quantity: int, minute: int, zone_id: String) -> Dictionary:
 	var place: Dictionary=zone(ledger,zone_id)
 	if place.is_empty() or not zone_accepts(place,"returned"): return {"error":"Customer returns go to a returns zone."}
 	for record in ledger.lots:
-		if record.state=="shipped" and record.shipment==shipment and record.item==key and int(record.quantity)>=quantity and quantity>0:
+		if record.state=="shipped" and record.shipment==shipment and record.item==key and quantity>0 				and int(record.quantity)-returned_from(ledger,int(record.id))>=quantity:
 			sources(ledger,key).customer_returned+=quantity
 			var back: Dictionary=new_lot(ledger,{"item":key,"quantity":quantity,"state":"returned","zone":zone_id,"received_at":minute,"origin":"customer_return",
 				"parent":record.id,"work_order":record.work_order,"route":record.route,"shipment":shipment})
