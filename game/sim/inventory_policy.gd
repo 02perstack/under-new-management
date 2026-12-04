@@ -63,8 +63,16 @@ static func sources(ledger: Dictionary, key: String) -> Dictionary:
 	if not ledger.sources.has(key): ledger.sources[key]={"opening":0,"received":0,"produced":0,"customer_returned":0,"count_gain":0,"count_loss":0}
 	return ledger.sources[key]
 
+## The log is history only (nothing refers to a move by index), so a full log drops its oldest record.
 static func log_move(ledger: Dictionary, kind: String, lot_id: int, quantity: int, from: String, to: String, minute: int, ref: String="") -> void:
+	if ledger.moves.size()>=MAX_LOTS*4: ledger.moves.pop_front()
 	ledger.moves.append({"kind":kind,"lot":lot_id,"quantity":quantity,"from":from,"to":to,"minute":minute,"ref":ref})
+
+const LOTS_FULL="The inventory lot ledger is full."
+
+## Whether `adding` more lots would pass the saved-ledger limit; commands refuse before changing anything.
+static func lots_full(ledger: Dictionary, adding: int=1) -> bool:
+	return ledger.lots.size()+adding>MAX_LOTS
 
 ## A new root or child lot. Children copy their supplier identity so a split stays attached to the supplier lot.
 static func new_lot(ledger: Dictionary, fields: Dictionary) -> Dictionary:
@@ -166,6 +174,7 @@ static func move(ledger: Dictionary, lot_id: int, quantity: int, to: String, min
 	if quantity<1 or quantity>int(source.quantity): return {"error":"Move 1–%d units of lot %d." % [int(source.quantity),lot_id+1]}
 	if not zone_accepts(destination,source.state): return {"error":"%s cannot hold %s stock." % [to,source.state]}
 	if source.zone==to: return {"error":"Lot %d is already in %s." % [lot_id+1,to]}
+	if lots_full(ledger): return {"error":LOTS_FULL}
 	if zone_used(ledger,to)+quantity>int(destination.capacity):
 		ledger.queue.append({"lot":lot_id,"quantity":quantity,"to_zone":to,"kind":kind,"since":minute})
 		return {"queued":true,"reason":"%s is full (%d/%d): %d units wait for space." % [to,zone_used(ledger,to),int(destination.capacity),quantity]}
@@ -195,6 +204,7 @@ static func advance(ledger: Dictionary, minute: int) -> Array:
 		var source: Dictionary=lot(ledger,int(entry.lot))
 		if source.is_empty() or int(source.quantity)<int(entry.quantity) or source.state not in ["available","reserved","finished"]: continue
 		var result: Dictionary=move(ledger,int(entry.lot),int(entry.quantity),entry.to_zone,minute,entry.kind)
+		if result.get("error","")==LOTS_FULL: ledger.queue.append(entry)
 		if result.get("queued",false): ledger.queue.back().since=int(entry.since)
 	return expired
 
@@ -222,6 +232,7 @@ static func reserve(ledger: Dictionary, ref: String, key: String, quantity: int,
 	var free: int=0
 	for record in rows: free+=int(record.quantity)
 	if free<quantity: return {"error":"Only %d of %d %s are free to reserve for %s." % [free,quantity,key,ref],"short":quantity-free}
+	if lots_full(ledger,rows.size()): return {"error":LOTS_FULL}
 	var reservation: Dictionary={"id":ledger.reservations.size(),"ref":ref,"item":key,"requirement":needed,"quantity":quantity,"lots":[],"status":"open"}
 	var remaining: int=quantity
 	for record in rows:
@@ -273,6 +284,7 @@ static func complete(ledger: Dictionary, work_order: int, key: String, quantity:
 	var place: Dictionary=zone(ledger,zone_id)
 	if place.is_empty() or not zone_accepts(place,"finished") or not ledger.items.has(key) or quantity<1: return {"error":"Choose a stocked finished item, a quantity and a finished-goods zone."}
 	if zone_used(ledger,zone_id)+quantity>int(place.capacity): return {"error":"%s is full: finished work queues at the machine." % zone_id}
+	if lots_full(ledger): return {"error":LOTS_FULL}
 	var inputs: Array=[]
 	for record in ledger.lots:
 		if record.state=="wip" and int(record.work_order)==work_order:
@@ -295,6 +307,7 @@ static func complete_work_order(ledger: Dictionary, order_entry: Dictionary, min
 static func ship(ledger: Dictionary, lot_id: int, quantity: int, shipment: String, minute: int) -> Dictionary:
 	var source: Dictionary=lot(ledger,lot_id)
 	if source.is_empty() or source.state!="finished" or quantity<1 or quantity>int(source.quantity) or not Items.valid_id(shipment): return {"error":"Ship 1 or more units of a finished lot on a named shipment."}
+	if lots_full(ledger): return {"error":LOTS_FULL}
 	var from: String=source.zone
 	var shipped: Dictionary=split(ledger,source,quantity,"shipped","",{"shipment":shipment})
 	log_move(ledger,"ship",int(shipped.id),quantity,from,shipment,minute)
@@ -311,6 +324,7 @@ static func returned_from(ledger: Dictionary, shipped_id: int) -> int:
 static func customer_return(ledger: Dictionary, shipment: String, key: String, quantity: int, minute: int, zone_id: String) -> Dictionary:
 	var place: Dictionary=zone(ledger,zone_id)
 	if place.is_empty() or not zone_accepts(place,"returned"): return {"error":"Customer returns go to a returns zone."}
+	if lots_full(ledger): return {"error":LOTS_FULL}
 	for record in ledger.lots:
 		if record.state=="shipped" and record.shipment==shipment and record.item==key and quantity>0 				and int(record.quantity)-returned_from(ledger,int(record.id))>=quantity:
 			sources(ledger,key).customer_returned+=quantity
@@ -358,6 +372,7 @@ static func receive(ledger: Dictionary, po_id: int, quantity: int, minute: int, 
 	var landing: String=first_zone(ledger,"quarantine" if inspect else "receiving")
 	if landing.is_empty() or (damaged>0 and first_zone(ledger,"quarantine").is_empty()): return {"error":"This site needs a %s zone for that receipt." % ("quarantine" if inspect or damaged>0 else "receiving")}
 	if zone_used(ledger,landing)+base>int(zone(ledger,landing).capacity): return {"error":"%s is full: the truck waits at the dock." % landing}
+	if lots_full(ledger,2 if damaged>0 else 1): return {"error":LOTS_FULL}
 	var wrong: bool=delivered!=line.item
 	var state: String="blocked" if wrong else ("quarantined" if inspect else "available")
 	var expiry: int=int(ledger.items[delivered].get("expiry_minutes",0))
@@ -392,6 +407,7 @@ static func hold(ledger: Dictionary, lot_id: int, quantity: int, reason: String,
 	var quarantine: String=first_zone(ledger,"quarantine")
 	if source.is_empty() or source.state!="available" or quantity<1 or quantity>int(source.quantity) or quarantine.is_empty() or not Items.valid_name(reason):
 		return {"error":"Hold 1 or more available units with a reason; the site needs a quarantine zone."}
+	if lots_full(ledger): return {"error":LOTS_FULL}
 	var from: String=source.zone
 	var held: Dictionary=split(ledger,source,quantity,"quarantined",quarantine,{"reason":reason})
 	log_move(ledger,"hold",int(held.id),quantity,from,quarantine,minute,reason)
@@ -405,6 +421,7 @@ static func disposition(ledger: Dictionary, lot_id: int, accepted: int, rejected
 	if accepted<0 or rejected<0 or accepted+rejected!=int(source.quantity): return {"error":"Accepted and rejected units must add up to the %d held." % int(source.quantity)}
 	var to: String=accept_zone if not accept_zone.is_empty() else first_zone(ledger,"receiving")
 	if accepted>0 and (zone(ledger,to).is_empty() or not zone_accepts(zone(ledger,to),"available")): return {"error":"Accepted stock needs a receiving or storage zone."}
+	if lots_full(ledger,2): return {"error":LOTS_FULL}
 	var result: Dictionary={}
 	if rejected>0:
 		result.rejected=split(ledger,source,rejected,"blocked",source.zone,{"reason":"Rejected at inspection."})
@@ -569,6 +586,7 @@ static func cycle_count(ledger: Dictionary, zone_id: String, key: String, counte
 	var system: int=0
 	for record in rows: system+=int(record.quantity)
 	var difference: int=counted-system
+	if difference>0 and lots_full(ledger): return {"error":LOTS_FULL}
 	var affected: Array=[]
 	if difference<0:
 		var missing: int=-difference

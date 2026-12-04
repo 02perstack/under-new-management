@@ -389,4 +389,22 @@ func ledger_warehouse_acceptance():
 	scenario.inventory_ledger=ledger_data()
 	scenario.inventory_ledger.lots=[]
 	assert(not Scenario.parse(JSON.stringify(scenario)).get("error","").is_empty(),"authored scenarios cannot inject live lots")
+	ledger_limits(traced.copy_model())
 	print("Ledger warehouse model: zones, handling time, reservations, FIFO/FEFO, trace, reconciliation, save/reload, Ghost and schema checked.")
+
+## Audit A: a full ledger refuses new lots without change and trims the oldest movement records, so saves stay valid.
+func ledger_limits(full) -> void:
+	var l: Dictionary=full.s[InventoryLedger.KEY]
+	var minute: int=300
+	while l.lots.size()<InventoryLedger.MAX_LOTS:
+		InventoryLedger.cycle_count(l,"Near rack","TUBE@2",41,minute)
+		InventoryLedger.cycle_count(l,"Near rack","TUBE@2",40,minute)
+	var before: Dictionary=l.duplicate(true)
+	var refused: Dictionary=InventoryLedger.cycle_count(l,"Near rack","TUBE@2",41,minute)
+	assert(refused.get("error","")=="The inventory lot ledger is full." and l==before,"a new lot past the limit is refused without change: "+str(refused))
+	assert(full.validate_state() and Validation.check_state(full.s),"a full lot ledger still validates and saves")
+	while l.moves.size()<InventoryLedger.MAX_LOTS*4: l.moves.append(l.moves[0].duplicate())
+	var newest: Dictionary=l.moves.back()
+	InventoryLedger.cycle_count(l,"Near rack","TUBE@2",39,minute)
+	assert(l.moves.size()==InventoryLedger.MAX_LOTS*4 and l.moves[-2]==newest and int(l.moves.back().quantity)==-1,"a full movement log drops its oldest record")
+	assert(full.validate_state() and Validation.check_state(full.s),"a full movement log still validates and saves")
