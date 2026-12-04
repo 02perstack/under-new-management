@@ -1,6 +1,6 @@
 # Build and publish Work in Motion
 
-The intended repository is `02perstack/work-in-motion-`. Put this Godot project at the repository root, alongside `.github/workflows/pages.yml`. Keep build outputs and local saves outside the source tree. Commit the project and the bundled fictional workshop cases. Review staged files for credentials, private workplace data, and generated assets before the initial push.
+The repository is [`02perstack/work-in-motion-`](https://github.com/02perstack/work-in-motion-). Keep build outputs and local saves outside the source tree, and review staged files for credentials, private workplace data and generated assets before pushing.
 
 ## Local browser build
 
@@ -22,7 +22,7 @@ Save and reload at the same URL, and test campaign, workshop import, JSON/HTML/C
 
 After repository creation and permission checks, configure **Settings → Pages → Build and deployment → Source → GitHub Actions**. The phase-one harness makes **Work in Motion Web** a manual Actions workflow. It first calls source verification, then runs `python3 -m harness release-check`. Phase one intentionally refuses product release certification, so publication remains blocked until a later implementation verifies all product gates. Pushes and pull requests run source verification without publishing. The export workflow retains the recorded engine/template digests and Pages configuration for later authorized use. Hosted execution remains unverified. See [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
-Verify the URL shown by the deployment job. If GitHub uses the default account domain, the expected URL is `https://nathantaylorops.github.io/work-in-motion/`. Confirm the built revision, test directly at that URL, and record the browser version and results in the playtest checklist.
+Verify the URL shown by the deployment job. With the default account domain, the URL is `https://02perstack.github.io/work-in-motion-/`. Confirm the built revision, test directly at that URL, and record the browser version and results in the playtest checklist.
 
 ## Windows release
 

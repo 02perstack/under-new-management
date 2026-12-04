@@ -1,6 +1,7 @@
 name: Work in Motion verification
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -11,8 +12,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Install checksum-pinned baseline engine
@@ -31,7 +32,7 @@ jobs:
         run: python -m harness verify
       - name: Preserve all evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: harness-evidence
           path: harness/evidence/
