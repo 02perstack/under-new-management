@@ -285,6 +285,13 @@ static func complete(ledger: Dictionary, work_order: int, key: String, quantity:
 	log_move(ledger,"produce",int(made.id),quantity,"WO %d" % (work_order+1),zone_id,minute)
 	return {"lot":made}
 
+## Stocks a finished route_model.gd work order under its frozen revision (ITEM@revision) at its good quantity.
+## A second call is refused by complete(): the order's WIP lots are already consumed.
+static func complete_work_order(ledger: Dictionary, order_entry: Dictionary, minute: int, zone_id: String) -> Dictionary:
+	if order_entry.get("status","")!="complete": return {"error":"Work order %d has not finished its route." % (int(order_entry.id)+1)}
+	var revision: int=int(order_entry.revision)
+	return complete(ledger,int(order_entry.id),"%s@%d" % [order_entry.item,revision],int(order_entry.good),minute,"%s r%d" % [order_entry.definition.route.id,revision],zone_id)
+
 static func ship(ledger: Dictionary, lot_id: int, quantity: int, shipment: String, minute: int) -> Dictionary:
 	var source: Dictionary=lot(ledger,lot_id)
 	if source.is_empty() or source.state!="finished" or quantity<1 or quantity>int(source.quantity) or not Items.valid_id(shipment): return {"error":"Ship 1 or more units of a finished lot on a named shipment."}

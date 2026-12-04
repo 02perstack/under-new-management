@@ -23,6 +23,7 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Items=preload("res://game/sim/item_master.gd")
 const Routes=preload("res://game/sim/route_model.gd")
 const Catalog=preload("res://game/sim/product_catalog.gd")
+const Ledger=preload("res://game/sim/inventory_policy.gd")
 
 var failures: Array[String]=[]
 var checks: int=0
@@ -36,6 +37,7 @@ func _initialize() -> void:
 	subassembly_merge()
 	revisions_saves_and_migration()
 	task_reservation()
+	revisioned_order_to_split_shipment()
 	print("Production definition: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
 		print("PASS: item revisions, routes, capabilities, timing, batches, subassembly merges, work order revisions, saves, migration and task reservations.")
@@ -428,3 +430,61 @@ func task_reservation() -> void:
 	check(Routes.finish_task(pool,task,70,7,1).is_empty() and task.actual_finish==70 and task.good==7 and task.scrap==1 and task.location=="dock","actual finish, counts and destination recorded")
 	check(not pool.people[1].busy and not pool.machines[2].get("busy",false) and int(pool.fixtures["frame-jig"])==1,"finishing releases the person, machine and fixture")
 	check(Routes.definition_issue(definition).is_empty(),"the task record validates: "+Routes.definition_issue(definition))
+
+## #21 slice (WIM-BOM-REF-001): a released revision's finished output enters stock under that revision
+## and leaves on split shipments; refusals change nothing; the journey survives a save round trip.
+func revisioned_order_to_split_shipment() -> void:
+	var definition: Dictionary={"items":[item("guard-panel","purchased"),item("guard-rail","purchased"),
+		item("guard","manufactured","guard-r1",[{"item":"guard-panel","qty":1,"issue_op":"assemble"},{"item":"guard-rail","qty":2,"issue_op":"assemble"}])],
+		"routes":[{"id":"guard-r1","revision":1,"ops":[op("assemble","assemble"),op("inspect","inspect",["assemble"],4,{"check":true,"rework_to":"assemble"}),op("pack","pack",["inspect"])]}],
+		"machines":[],"work_orders":[],"staging":{},"tasks":[]}
+	var model=Model.new()
+	model.start_business(1)
+	var setup: String=Ledger.configure(model,{"items":{"guard-panel@1":{"unit":"ea"},"guard-rail@1":{"unit":"ea"},"guard@1":{"unit":"ea"}},
+		"zones":[{"id":"Line","kind":"lineside","capacity":100,"cell":[0,0]},{"id":"FG","kind":"finished","capacity":20,"cell":[2,0]}],
+		"opening":[{"item":"guard-panel@1","quantity":12,"zone":"Line"},{"item":"guard-rail@1","quantity":30,"zone":"Line"}]})
+	check(setup.is_empty(),"the reference ledger configures: "+setup)
+	model.s[Routes.KEY]=definition
+	var ledger: Dictionary=model.s[Ledger.KEY]
+	var a: Dictionary=Routes.release_work_order(definition,"guard",4)
+	var before: String=JSON.stringify(ledger)
+	check(Ledger.complete_work_order(ledger,a,10,"FG").error=="Work order 1 has not finished its route." and JSON.stringify(ledger)==before,"an unfinished order cannot be stocked and changes nothing")
+	for line in [["guard-panel@1",4],["guard-rail@1",8]]:
+		check(Ledger.issue(ledger,int(Ledger.reserve(ledger,"WO 1",line[0],line[1],5).reservation.id),0,5).is_empty(),"order A draws "+line[0])
+	for step in ["assemble","inspect","pack"]: Routes.complete_operation(definition,a,step)
+	var made: Dictionary=Ledger.complete_work_order(ledger,a,20,"FG")
+	check(made.has("lot") and made.lot.item=="guard@1" and int(made.lot.quantity)==4 and made.lot.route=="guard-r1 r1","order A stocks four revision-1 guards: "+str(made))
+	before=JSON.stringify(ledger)
+	check(Ledger.complete_work_order(ledger,a,21,"FG").has("error") and JSON.stringify(ledger)==before,"a finished order is stocked once")
+	check(Ledger.ship(ledger,int(made.lot.id),1,"A1",20).has("lot"),"shipment A1 takes one unit")
+	# Save after the first shipment and continue from the restored state.
+	var restored: Dictionary=Model.migrate_state(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.check_state(restored) and Ledger.valid_state(restored) and Routes.valid_state(restored),"the journey validates after a save round trip")
+	definition=restored[Routes.KEY]
+	ledger=restored[Ledger.KEY]
+	check(Ledger.ship(ledger,int(made.lot.id),3,"A2",50).has("lot"),"shipment A2 takes the other three after reload")
+	var guard: Dictionary=Items.find(definition.items,"guard")
+	var revised: Dictionary=guard.revisions[0].duplicate(true)
+	revised.bom=[{"item":"guard-panel","qty":1,"issue_op":"assemble"},{"item":"guard-rail","qty":3,"issue_op":"assemble"}]
+	check(Items.add_revision(guard,revised).is_empty(),"revision 2 becomes the default")
+	var b: Dictionary=Routes.release_work_order(definition,"guard",6)
+	check(int(b.revision)==2 and int(definition.work_orders[0].revision)==1,"order B is revision 2; order A stays revision 1")
+	before=JSON.stringify(ledger)
+	check(Ledger.reserve(ledger,"WO 2","guard-rail@1",23,60).has("error") and JSON.stringify(ledger)==before,"too few rails refuses and changes nothing")
+	for line in [["guard-panel@1",6],["guard-rail@1",18]]:
+		check(Ledger.issue(ledger,int(Ledger.reserve(ledger,"WO 2",line[0],line[1],60).reservation.id),int(b.id),60).is_empty(),"order B draws "+line[0])
+	for step in ["assemble","inspect","pack"]: Routes.complete_operation(definition,b,step)
+	before=JSON.stringify(ledger)
+	check(Ledger.complete_work_order(ledger,b,65,"FG").has("error") and JSON.stringify(ledger)==before,"revision 2 output is refused until guard@2 is a stocked item")
+	ledger.items["guard@2"]={"unit":"ea"}
+	made=Ledger.complete_work_order(ledger,b,65,"FG")
+	check(made.has("lot") and made.lot.item=="guard@2" and int(made.lot.quantity)==6,"order B stocks six revision-2 guards, not revision 1")
+	check(Ledger.ship(ledger,int(made.lot.id),2,"B1",70).has("lot") and Ledger.ship(ledger,int(made.lot.id),4,"B2",90).has("lot"),"order B ships as two and four")
+	before=JSON.stringify(ledger)
+	check(Ledger.ship(ledger,int(made.lot.id),1,"B3",95).has("error") and JSON.stringify(ledger)==before,"an emptied lot cannot ship again")
+	var shipped: Dictionary={}
+	for record in ledger.lots:
+		if record.state=="shipped": shipped[record.shipment]=[record.item,int(record.quantity)]
+	check(shipped=={"A1":["guard@1",1],"A2":["guard@1",3],"B1":["guard@2",2],"B2":["guard@2",4]},"each shipment keeps its revision and quantity: "+str(shipped))
+	check(Ledger.on_hand(ledger,"guard-panel@1",100)==2 and Ledger.on_hand(ledger,"guard-rail@1",100)==4,"closing parts are two panels and four rails")
+	check(Ledger.valid_state(restored) and Save.check_state(restored),"the finished journey still validates")
