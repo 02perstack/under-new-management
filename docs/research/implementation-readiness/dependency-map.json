@@ -1132,6 +1132,10 @@
       138
     ],
     [
+      137,
+      138
+    ],
+    [
       135,
       139
     ],
@@ -3282,5 +3286,6 @@
     "No common live-save format migration, order status or stage schema change concurrently without integration owner; merge only with explicit human approval.",
     "Check actual diff at PR time; listed hotspots are conservative candidates, not verified write sets."
   ],
-  "validation_errors": []
+  "validation_errors": [],
+  "validation_note": "No cycles among proposed feature-level prerequisites. Task/child containment is not a dependency edge; some child tasks may run before their feature completion prerequisites."
 }
