@@ -22,12 +22,17 @@ func run() -> void:
 	check(holder>=0 and holder<base.workers.size()-1,"a worker holds a job and has a later colleague")
 	if holder>=0 and holder<base.workers.size()-1:
 		broken("two workers on one job",func(s): s.workers[holder+1].job=s.workers[holder].job,"Two workers hold the same job.")
+	# #79: each game system is registered once, and a broken system record names its system.
+	var names: Array=Model.systems().map(func(system): return system.name)
+	check(names.size()==Model.systems().size() and names.all(func(n): return names.count(n)==1),"every registered system has its own name")
+	check(names.back()=="site placement","SitePlacement is checked last")
+	broken("a receipt that moved a missing order",func(s): s.supply.get_or_add("receiving",{}).get_or_add("receipts",[]).append({"schedule_impact":[s.jobs.size()]}),"The receiving schedule record is invalid.")
 	var save: Dictionary=base.duplicate(true)
 	save.mode="nonsense"
 	check(Save.problem(save)=="The saved mode does not match its records.","a crafted mode names its rule: "+Save.problem(save))
 	check(not Save.check_state(save),"check_state still refuses it")
 	if failures.is_empty():
-		print("PASS: state_problem() and SaveValidation.problem() accept a running shift and name the broken rule for negative stock, mismatched receivables, a false completed count, two workers on one job and a crafted save mode.")
+		print("PASS: state_problem() and SaveValidation.problem() accept a running shift and name the broken rule for negative stock, mismatched receivables, a false completed count, two workers on one job, a broken system record and a crafted save mode.")
 	quit(1 if not failures.is_empty() else 0)
 
 func broken(label: String, corrupt: Callable, expected: String) -> void:

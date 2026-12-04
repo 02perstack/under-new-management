@@ -2131,11 +2131,8 @@ static func migrate_state(state):
 					worker.wellbeing=Wellbeing.default_record(worker.name)
 			if not state.has("crew_rapport"): state.crew_rapport={}
 	if int(format)<4: state.mode=derive_mode(state)
-	RouteModel.migrate(state)
-	InventoryPolicy.migrate(state)
-	Scheduling.migrate(state)
-	Packaging.migrate(state)
-	LoadPlan.migrate(state)
+	for system in systems():
+		if system.has("migrate"): system.migrate.call(state)
 	state.save_format=SAVE_FORMAT
 	return state
 
@@ -3101,9 +3098,8 @@ func assign_work(restrictions: Dictionary, room_tiles: Dictionary) -> void:
 
 ## Hazards, capital projects, equipment and flow measurements.
 func advance_site_systems() -> void:
-	if s.has(Hazards.KEY): Hazards.advance(self)
-	if s.has(CapitalPlan.KEY): CapitalPlan.advance(self)
-	if s.has(Equipment.KEY): Equipment.advance(self)
+	for system in systems():
+		if system.has("advance"): system.advance.call(self)
 	FlowMetrics.observe(self)
 
 ## Build 15A (ACC-228): inventory ledger arrivals, expiry and queued moves are model state and
@@ -3260,26 +3256,63 @@ func reason(job: Dictionary) -> String:
 		if st.kind==job.stage and station_available(st) and shared_tool_available(st): free_station=true
 	return "Waiting for a qualified, available person." if free_station else "Waiting for %s capacity (reserved or processing)." % TYPES[job.stage]
 
-## The one list of system state checks. state_problem() runs it on load, import and replay, and after every minute in
-## suites that set check_every_minute; save_validation.gd runs it
-## when a save loads, so a new system is added here once. SitePlacement reads the site, fleet and racks: keep it last.
+static var registered: Array[Dictionary]=[]
+
+## The one registration per game system, so a new system is added here once: its name, its state check, and its
+## optional save migration and per-minute step. state_problem() and SaveValidation.problem() run the checks in this
+## order, migrate_state() the migrations and advance_site_systems() the steps. Steps that must run between core tick
+## stages stay in tick(). SitePlacement reads the site, fleet and racks: keep it last.
+static func systems() -> Array[Dictionary]:
+	if not registered.is_empty(): return registered
+	registered.assign([
+		{name="regional network",valid=func(st): return RegionalNetwork.valid(st)},
+		{name="item inventory",valid=func(st): return ItemInventory.valid(st)},
+		{name="industry campaign",valid=func(st): return IndustryCampaign.valid(st)},
+		{name="scenario timeline",valid=func(st): return ScenarioTimeline.valid_state(st,SHIFT_LENGTH)},
+		{name="chapter",valid=func(st): return Chapters.valid_state(st)},
+		{name="warehouse",valid=func(st): return Warehouse.valid_state(st,MAX_SITE_SIZE,SHIFT_LENGTH)},
+		{name="shipping",valid=func(st): return Shipping.valid_state(st,SHIFT_LENGTH)},
+		{name="safety incident",valid=func(st): return SafetyIncidents.valid_state(st,SHIFT_LENGTH,MAX_SITE_SIZE)},
+		{name="spare parts",valid=func(st): return Parts.valid_state(st)},
+		{name="route",valid=func(st): return RouteModel.valid_state(st),migrate=func(st): RouteModel.migrate(st)},
+		{name="inventory policy",valid=func(st): return InventoryPolicy.valid_state(st),migrate=func(st): InventoryPolicy.migrate(st)},
+		{name="schedule",valid=func(st): return Scheduling.valid_state(st),migrate=func(st): Scheduling.migrate(st)},
+		{name="packaging",valid=func(st): return Packaging.valid_state(st),migrate=func(st): Packaging.migrate(st)},
+		{name="load plan",valid=func(st): return LoadPlan.valid_state(st),migrate=func(st): LoadPlan.migrate(st)},
+		{name="vehicle",valid=func(st): return Vehicles.valid_state(st)},
+		{name="shift event",valid=func(st): return ShiftEvents.valid_state(st)},
+		# Hazards, CapitalPlan and Equipment keep this relative order: it is the order their minutes advance in.
+		{name="hazard",valid=func(st): return Hazards.valid_state(st),advance=func(sim): if sim.s.has(Hazards.KEY): Hazards.advance(sim)},
+		{name="capital plan",valid=func(st): return CapitalPlan.valid_state(st),advance=func(sim): if sim.s.has(CapitalPlan.KEY): CapitalPlan.advance(sim)},
+		{name="daily management",valid=func(st): return DailyManagement.valid_actions(st)},
+		{name="quote",valid=func(st): return st.jobs.all(func(job): return QuoteModel.valid_job(job))},
+		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
+		{name="equipment",valid=func(st): return Equipment.valid_state(st),advance=func(sim): if sim.s.has(Equipment.KEY): Equipment.advance(sim)},
+		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
+		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE)},
+		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},
+		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
+		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
+		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
+		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
+	])
+	return registered
+
+## The name of the first system whose record is broken, or "" when every system record is valid.
+static func broken_system(state: Dictionary) -> String:
+	for system in systems():
+		if not system.valid.call(state): return system.name
+	return ""
+
 static func valid_systems(state: Dictionary) -> bool:
-	if not RegionalNetwork.valid(state) or not ItemInventory.valid(state) or not IndustryCampaign.valid(state): return false
-	if not ScenarioTimeline.valid_state(state,SHIFT_LENGTH) or not Chapters.valid_state(state): return false
-	if not Warehouse.valid_state(state,MAX_SITE_SIZE,SHIFT_LENGTH) or not Shipping.valid_state(state,SHIFT_LENGTH): return false
-	if not SafetyIncidents.valid_state(state,SHIFT_LENGTH,MAX_SITE_SIZE) or not Parts.valid_state(state): return false
-	if not RouteModel.valid_state(state) or not InventoryPolicy.valid_state(state) or not Scheduling.valid_state(state): return false
-	if not Packaging.valid_state(state) or not LoadPlan.valid_state(state) or not Vehicles.valid_state(state): return false
-	if not ShiftEvents.valid_state(state) or not CapitalPlan.valid_state(state) or not DailyManagement.valid_actions(state): return false
-	if not state.jobs.all(func(job): return QuoteModel.valid_job(job)): return false
-	if not Delegation.valid_state(state) or not Equipment.valid_state(state) or not Crew.valid_walks(state): return false
-	if not SafetyIncidents.valid_reports(state,MAX_SITE_SIZE) or not Hazards.valid_state(state): return false
-	if not QualityGates.valid_state(state) or not Maintenance.valid_state(state): return false
-	# HF-09: a receipt names the orders its shortfall moved; the receiving report opens them by id.
+	return broken_system(state).is_empty()
+
+## HF-09: a receipt names the orders its shortfall moved; the receiving report opens them by id.
+static func valid_schedule_impact(state: Dictionary) -> bool:
 	for receipt in state.get("supply",{}).get("receiving",{}).get("receipts",[]):
 		var moved=receipt.get("schedule_impact",[])
 		if not moved is Array or not moved.all(func(id): return Units.whole(id,0,state.jobs.size()-1)): return false
-	return WorkshopGuideState.valid(state,SHIFT_LENGTH) and SitePlacement.valid(state)
+	return true
 
 func validate_state() -> bool:
 	return state_problem().is_empty()
@@ -3292,7 +3325,8 @@ func state_problem() -> String:
 	if not Units.whole(horizon,SHIFT_LENGTH,MINUTES_PER_WEEK): return "The run length must be between one shift and one week."
 	if not Practice.valid(s,TYPES.size()): return "Supervised practice records are invalid."
 	if not FlowMetrics.valid_observation(s,shift_start()): return "Flow observation records are invalid."
-	if not valid_systems(s): return "A factory system record is invalid."
+	var broken: String=broken_system(s)
+	if not broken.is_empty(): return "The %s record is invalid." % broken
 	if not s.workers.all(func(worker): return Crew.valid_labour(worker,s)): return "A worker's labour record is invalid."
 	if not valid_layout(): return "The factory layout is invalid."
 	if s.has("supply"):
