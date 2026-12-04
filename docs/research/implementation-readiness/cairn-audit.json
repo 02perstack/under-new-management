@@ -28,7 +28,9 @@
           "body": null
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [],
+      "question_state": "none_in_architecture"
     },
     {
       "epic": 4,
@@ -75,7 +77,7 @@
       "uncovered": [],
       "renamed": [],
       "missing_exact_section_headings": [],
-      "original_open_questions": "1. #16: which real-world measurement inputs does v1 support: dimensions and underlay only, or also DXF import?",
+      "original_open_questions": "1. #16: which real-world measurement inputs does v1 support: dimensions and underlay only, or also DXF import?\n2. #18: should storage areas enforce hard capacity limits, or only warn when stock lands outside its zone?",
       "subsequent_comments": [
         {
           "url": "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7394547538",
@@ -90,7 +92,11 @@
           "body": "**Decision:** Catalogue machines keep their current balance, and the catalogue explains when each machine pays off.\r\n\r\nThe owner asked for the best answer to be researched. `Training/cases/strategy-policies.json` shows that pricier catalogue machines add no throughput on an empty site. That happens because no stage is a bottleneck yet. In origins 1 and 2, the catalogue line wins service where it fixes a bottleneck. That is a correct Theory of Constraints lesson, so rebalancing would teach the wrong thing. #17 should say, for each machine, whether its stage is the current bottleneck. Energy cost from #26 will add a second trade-off through `power_kw`.\n\n<!-- cairn -->"
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7394547538"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 5,
@@ -132,7 +138,7 @@
       "uncovered": [],
       "renamed": [],
       "missing_exact_section_headings": [],
-      "original_open_questions": "1. #23: which utilities are in scope for v1: power only, or also compressed air, water and waste routes?",
+      "original_open_questions": "1. #23: which utilities are in scope for v1: power only, or also compressed air, water and waste routes?\n2. #24: does an engineering change need a sign-off step by a named role, or only a readiness check?\n3. #25: is a recall drill a scripted scenario, or can it be triggered by any supplier quality failure?\n4. #26: which environmental measures appear: waste only, or also energy and emissions?",
       "subsequent_comments": [
         {
           "url": "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7394548273",
@@ -147,7 +153,11 @@
           "body": "**Decision:** Open questions 1, 3 and 4 of the architecture are answered.\r\n\r\n1. Utilities for #23: \"Power only\". Compressed air, water and waste routes are not part of v1.\r\n3. Recall drill for #25: \"Both\". A scripted scenario exists, and any supplier quality failure can also start a recall.\r\n4. Environmental measures for #26: \"Waste, energy, emissions\". Emission factors must be labelled as assumptions.\r\n\r\nNo open questions remain on this epic.\n\n<!-- cairn -->"
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 6,
@@ -174,7 +184,7 @@
       "uncovered": [],
       "renamed": [],
       "missing_exact_section_headings": [],
-      "original_open_questions": "1. #27: which employee needs and life events are in scope for v1?",
+      "original_open_questions": "1. #27: which employee needs and life events are in scope for v1?\n2. #28: does the overnight shift run fully unattended, or does the owner check in at fixed times?\n3. #29: may players write their own exercise cases, or only configure the built-in ones?",
       "subsequent_comments": [
         {
           "url": "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7394548960",
@@ -189,7 +199,11 @@
           "body": "**Decision:** Open questions 2 and 3 of the architecture are answered.\r\n\r\n2. Overnight shift for #28: \"Unattended + morning report\". The night runs alone, and the owner reads a report at the next shift.\r\n3. Exercise cases for #29: \"all should be possible\". Players configure built-in cases, write their own in the game, and trainers can supply case files.\r\n\r\nNo open questions remain on this epic. Player-written cases mean #29 needs a case editor and file validation.\n\n<!-- cairn -->"
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7395879187"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 7,
@@ -241,7 +255,7 @@
       "uncovered": [],
       "renamed": [],
       "missing_exact_section_headings": [],
-      "original_open_questions": "1. #30: which improvement methods does v1 support: DMAIC, PDCA, or both?",
+      "original_open_questions": "1. #30: which improvement methods does v1 support: DMAIC, PDCA, or both?\n2. #32: which named management methods should v1 teach?\n3. #70: should scenarios ask two or three questions before and after, to measure learning?",
       "subsequent_comments": [
         {
           "url": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
@@ -250,7 +264,11 @@
           "body": "**Decision:** Open questions 1, 2 and 3 of the architecture are answered.\r\n\r\n1. Project methods for #30: \"both and others for a total of the top 10 international methods\", later widened to 15.\r\n2. Named methods for #32: \"all included\". Each is named only once its mechanism, scenario and assessment pass.\r\n3. Learning questions for #70: \"Optional, trainer turns on\". Normal play shows no questions.\r\n\r\nThe 15 methods are PDCA, DMAIC, A3, 8D, Kaizen event, Theory of Constraints, Value Stream Mapping, SMED, TPM and 5S. The other five are poka-yoke, heijunka, Gemba walk, statistical process control charts and Hoshin Kanri. Kanban and standard work are also taught as mechanisms. No open questions remain on this epic.\n\n<!-- cairn -->"
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 8,
@@ -281,7 +299,11 @@
           "body": "**Decision:** Open question 1 of the architecture is answered.\r\n\r\n1. Ledgers for #34: \"Also inventory value\". v1 shows cash, receivables and the value of stock and work in progress, but not depreciation.\r\n\r\nNo open questions remain on this epic.\n\n<!-- cairn -->"
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/8#issuecomment-7395880565"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 9,
@@ -342,7 +364,11 @@
           "body": "**Decision:** Open question 1 of the architecture is answered.\r\n\r\n1. Benchmark games for #39: \"Factorio, Two Point Hospital, Production Line\".\r\n\r\nNo open questions remain on this epic.\n\n<!-- cairn -->"
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/9#issuecomment-7395881229"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 10,
@@ -394,7 +420,7 @@
       "uncovered": [],
       "renamed": [],
       "missing_exact_section_headings": [],
-      "original_open_questions": "1. #42: which inputs and display modes does v1 claim: keyboard and mouse only, or also gamepad and screen readers?",
+      "original_open_questions": "1. #42: which inputs and display modes does v1 claim: keyboard and mouse only, or also gamepad and screen readers?\n2. #61: should the title art be redrawn in the floor's flat style, or should the floor art move towards the painted title?",
       "subsequent_comments": [
         {
           "url": "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395881962",
@@ -403,7 +429,11 @@
           "body": "**Decision:** Open questions 1 and 2 of the architecture are answered.\r\n\r\n1. Inputs for #42: \"Keyboard + mouse\". Gamepad and screen-reader claims are withheld from v1.\r\n2. Art direction for #61: \"redraw title in floor style but also increase detail and quality of floor style\".\r\n\r\nNo open questions remain on this epic. The floor art upgrade in #61 overlaps the living floor in #73, so the two share one art pass.\n\n<!-- cairn -->"
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395881962"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 11,
@@ -457,7 +487,9 @@
       "missing_exact_section_headings": [],
       "original_open_questions": "None",
       "subsequent_comments": [],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [],
+      "question_state": "none_in_architecture"
     },
     {
       "epic": 55,
@@ -486,7 +518,9 @@
       "missing_exact_section_headings": [],
       "original_open_questions": "None",
       "subsequent_comments": [],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [],
+      "question_state": "none_in_architecture"
     },
     {
       "epic": 67,
@@ -522,7 +556,11 @@
           "body": "**Decision:** Open question 1 of the architecture is answered.\r\n\r\n1. Ratings for #72: \"Stars, hidden in workshops\". Three stars cover on-time orders, cash and waste, and workshop mode hides them.\r\n\r\nNo open questions remain on this epic.\n\n<!-- cairn -->"
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/67#issuecomment-7395883999"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 97,
@@ -620,7 +658,8 @@
       "draft_architecture_urls": [
         "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7400657520",
         "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7400693095"
-      ]
+      ],
+      "question_state": "draft_not_registered"
     },
     {
       "epic": 98,
@@ -717,7 +756,8 @@
       ],
       "draft_architecture_urls": [
         "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7400658586"
-      ]
+      ],
+      "question_state": "draft_not_registered"
     },
     {
       "epic": 99,
@@ -808,7 +848,8 @@
       ],
       "draft_architecture_urls": [
         "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7400659806"
-      ]
+      ],
+      "question_state": "draft_not_registered"
     },
     {
       "epic": 100,
@@ -850,7 +891,7 @@
       "uncovered": [],
       "renamed": [],
       "missing_exact_section_headings": [],
-      "original_open_questions": "1. Should a round run each firm's full minute-by-minute factory simulation, or an aggregated firm model calibrated against it?",
+      "original_open_questions": "1. Should a round run each firm's full minute-by-minute factory simulation, or an aggregated firm model calibrated against it?\n2. Where does the first hosted session run: on an instructor's own machine on a local network, or on a hosted server?\n3. How many firms should one market support at launch: up to 10, or up to 30?",
       "subsequent_comments": [
         {
           "url": "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7400421207",
@@ -871,7 +912,11 @@
           "body": "**Decision:** The owner answered all three open questions in the architecture of #100.\n\n1. Firm model: measure first. #129 benchmarks the full factory simulation for many firms, then chooses. An aggregated model is used only if the full one is too slow, and it must stay traceable to the factory model.\n2. First hosted session: the instructor's own machine on a local network, as a headless Godot host. Hosted servers come later with #103.\n3. Firm count at launch: up to 30 firms in one market. The #129 benchmark must therefore include 30 firms.\n\nNo open questions remain for this epic.\n\n<!-- cairn -->"
         }
       ],
-      "draft_architecture_urls": []
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7404858908"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 101,
@@ -913,7 +958,7 @@
       "uncovered": [],
       "renamed": [],
       "missing_exact_section_headings": [],
-      "original_open_questions": "1. How long is one accounting period: one shift, one simulated week, or one simulated month?",
+      "original_open_questions": "1. How long is one accounting period: one shift, one simulated week, or one simulated month?\n2. Should the journal start in every business mode at once, or first in the MBA market only?",
       "subsequent_comments": [
         {
           "url": "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404956254",
@@ -924,7 +969,11 @@
       ],
       "draft_architecture_urls": [
         "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7400660787"
-      ]
+      ],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404956254"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
     },
     {
       "epic": 102,
@@ -1009,7 +1058,8 @@
       ],
       "draft_architecture_urls": [
         "https://github.com/02perstack/work-in-motion-/issues/102#issuecomment-7400661769"
-      ]
+      ],
+      "question_state": "draft_not_registered"
     },
     {
       "epic": 103,
@@ -1106,7 +1156,8 @@
       ],
       "draft_architecture_urls": [
         "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7400662702"
-      ]
+      ],
+      "question_state": "draft_not_registered"
     },
     {
       "epic": 104,
@@ -1191,7 +1242,8 @@
       ],
       "draft_architecture_urls": [
         "https://github.com/02perstack/work-in-motion-/issues/104#issuecomment-7400669168"
-      ]
+      ],
+      "question_state": "draft_not_registered"
     }
   ],
   "task_breakdown": [
@@ -1210,7 +1262,50 @@
         92
       ],
       "status": "has_open_native_children",
-      "parent_architecture": "current"
+      "parent_architecture": "current",
+      "native_order": [
+        79,
+        90,
+        91,
+        92
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": true,
+      "decomposition_state": "references_match_native_order",
+      "native_children": [
+        {
+          "id": 79,
+          "state": "closed",
+          "title": "Register each game system once for tick, migration and validation",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 90,
+          "state": "closed",
+          "title": "Show each save's mode, place and backup status on Continue and Load",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 91,
+          "state": "closed",
+          "title": "Migrate an older save of every mode in a clean profile",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 92,
+          "state": "open",
+          "title": "Prove recovery keeps the last valid save in every mode",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
     },
     {
       "feature": 14,
@@ -1222,7 +1317,23 @@
       ],
       "criteria_task_refs": [],
       "status": "has_open_native_children",
-      "parent_architecture": "current"
+      "parent_architecture": "current",
+      "native_order": [
+        80
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 80,
+          "state": "open",
+          "title": "Pass UI panels the model and callbacks instead of the main scene",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
     },
     {
       "feature": 15,
@@ -1254,7 +1365,23 @@
       ],
       "criteria_task_refs": [],
       "status": "has_open_native_children",
-      "parent_architecture": "current"
+      "parent_architecture": "current",
+      "native_order": [
+        81
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 81,
+          "state": "open",
+          "title": "Define each station type in one table",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
     },
     {
       "feature": 18,
@@ -1296,7 +1423,23 @@
       ],
       "criteria_task_refs": [],
       "status": "has_open_native_children",
-      "parent_architecture": "current"
+      "parent_architecture": "current",
+      "native_order": [
+        82
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 82,
+          "state": "open",
+          "title": "Replace order status strings with one shared status list",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
     },
     {
       "feature": 22,
@@ -1571,7 +1714,32 @@
       ],
       "criteria_task_refs": [],
       "status": "has_open_native_children",
-      "parent_architecture": "current"
+      "parent_architecture": "current",
+      "native_order": [
+        78,
+        84
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 78,
+          "state": "open",
+          "title": "Reconcile the v1 release checklist with status, owners and evidence",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 84,
+          "state": "open",
+          "title": "Record retired backlogs in the acceptance plan",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
     },
     {
       "feature": 56,
@@ -1583,7 +1751,23 @@
       ],
       "criteria_task_refs": [],
       "status": "has_open_native_children",
-      "parent_architecture": "current"
+      "parent_architecture": "current",
+      "native_order": [
+        85
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 85,
+          "state": "open",
+          "title": "Correct the stale known-gaps list",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
     },
     {
       "feature": 57,
@@ -1765,7 +1949,23 @@
       ],
       "criteria_task_refs": [],
       "status": "has_open_native_children",
-      "parent_architecture": "current"
+      "parent_architecture": "current",
+      "native_order": [
+        83
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 83,
+          "state": "open",
+          "title": "Translate event lines from templates instead of reverse-parsing English",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
     },
     {
       "feature": 76,
@@ -2039,7 +2239,62 @@
         166
       ],
       "status": "has_open_native_children",
-      "parent_architecture": "current"
+      "parent_architecture": "current",
+      "native_order": [
+        161,
+        162,
+        163,
+        164,
+        165,
+        166
+      ],
+      "native_order_source": "direct REST sub-issues endpoint inspected in this sweep",
+      "acceptance_matches_native_order": true,
+      "decomposition_state": "references_match_native_order",
+      "native_children": [
+        {
+          "id": 161,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 162,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 163,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 164,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 165,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 166,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
     },
     {
       "feature": 130,
@@ -2113,7 +2368,62 @@
         172
       ],
       "status": "has_open_native_children",
-      "parent_architecture": "current"
+      "parent_architecture": "current",
+      "native_order": [
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "native_order_source": "direct REST sub-issues endpoint inspected in this sweep",
+      "acceptance_matches_native_order": true,
+      "decomposition_state": "references_match_native_order",
+      "native_children": [
+        {
+          "id": 167,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 168,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 169,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 170,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 171,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 172,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
     },
     {
       "feature": 136,
@@ -2365,5 +2675,6 @@
       "status": "no_native_children",
       "parent_architecture": "missing"
     }
-  ]
+  ],
+  "note": "All 19 epic native child lists were directly inspected. Open-child hashes computed from titles. For nine features with native task children, order compared to criteria. Absence of children does not imply a defect; Cairn permits one focused change without tasks. Six missing architecture markers block formal decomposition under Cairn. No local CLI executed."
 }
