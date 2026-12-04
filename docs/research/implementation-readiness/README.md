@@ -4,6 +4,8 @@
 
 ## Start here
 
+**New executable development support:** [Development toolkit](DEVELOPMENT-TOOLKIT.md) — independent reference checks, focused harness verification, failure summaries, proposed Godot regression candidates, task write-set coordination and session checkpoints. Read this before using the older command examples.
+
 **Claude-specific entry:** [Lean development workflow](CLAUDE-QUICKSTART.md). A read-only [context utility](context.mjs) assembles one feature or native-task brief, exact acceptance and decision references, selected [source symbols](symbol-index.json), fixture IDs and optional live drift checks. The refreshed [issue snapshot](live-context-snapshot.json) retains exact issue bodies and comment metadata for deterministic retrieval. Do not load these entire files into Claude. The original handover remains below for human review.
 
 Use the issue number to retrieve **one** feature packet, not all research files. GitHub remains authoritative; this package is a compact index, candidate dependency graph, numerical oracle library and execution plan. It does not replace existing issues, native children, owner answers or source tests.
