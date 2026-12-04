@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: web-${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  group: pages
   cancel-in-progress: true
 
 env:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Enforce product release acceptance
         run: python3 -m harness release-check
       - name: Install matching Godot and Web release template
@@ -58,13 +58,13 @@ jobs:
           done
           touch "$export_dir/.nojekyll"
       - name: Upload website
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/wim-site
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     needs: export
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -76,7 +76,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - name: Deploy website
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

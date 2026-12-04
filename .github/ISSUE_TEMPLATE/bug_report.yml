@@ -1,0 +1,34 @@
+name: Bug report
+description: Something in the game doesn't work as expected
+labels: [bug]
+body:
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: The build label shown on the title menu.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Windows, Web, From source in Godot]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version (Web only)
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Save or screenshot
+      description: Attach an exported portable save (Menu → Save → Export portable save…) if the bug depends on game state, or a screenshot for display problems. Saves can contain names you typed, so review before sharing.
