@@ -335,6 +335,11 @@ func ledger_warehouse_acceptance():
 		var after: Dictionary=InventoryLedger.balances(r,key)
 		var before: Dictionary=InventoryLedger.balances(t,key)
 		for state in before: assert(int(after[state])==int(before[state]),"%s %s reconciles after reload" % [key,state])
+	# WIM-RECALL-REF-002: returns count against what is still with the customer (8 shipped, 2 back).
+	var before_over: Dictionary=r.duplicate(true)
+	assert(InventoryLedger.customer_return(r,"SHIP-12","FRAME@1",7,160,"Returns").has("error") and r==before_over,"a return past the remaining 6 is refused without change")
+	assert(not InventoryLedger.customer_return(r,"SHIP-12","FRAME@1",6,160,"Returns").has("error"),"exactly the remaining 6 come back")
+	assert(InventoryLedger.customer_return(r,"SHIP-12","FRAME@1",1,170,"Returns").has("error") and InventoryLedger.balances(r,"FRAME@1").returned==8,"nothing returns once every shipped unit is back")
 	var ghost=ledger_model().copy_model()
 	ledger_script(ghost.s[InventoryLedger.KEY])
 	assert(JSON.stringify(ghost.s[InventoryLedger.KEY])==JSON.stringify(t),"a Ghost replay of the same moves reproduces the ledger")
