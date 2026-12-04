@@ -75,6 +75,7 @@ func _initialize():
 	expect(SaveValidation.check_state(JSON.parse_string(JSON.stringify(site.s))),"A shipment in transit survives the save format.")
 	check_cash_outlook()
 	check_planned_service()
+	check_split_shipments()
 	print("Finance and fulfilment: %d failures." % failures)
 	if failures==0: print("PASS: finance and fulfilment — inspection before dispatch, delivery on the scheduled minute, invoicing without early cash, collection on the due date, cross-shift delivery and payment, unpaid and paid customer returns without double refunds, in-house dispatch routes in saves, cash outlook forecasts and planned machine service; ledger reconciles throughout.")
 	quit(1 if failures else 0)
@@ -142,3 +143,47 @@ func check_planned_service() -> void:
 	model.tick()
 	expect(not station.has("planned_service") and model.s.finance.shift.upkeep==Model.SERVICE_COST,"An unsafe window expires without additional cost.")
 
+
+## WIM-BOM-REF-001: each delivered shipment invoices its share of the order price; collections follow per shipment.
+func check_split_shipments() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.toggle_release_pause()
+	var a: Dictionary=model.s.jobs[0]
+	var b: Dictionary=model.s.jobs[1]
+	a.price=400
+	b.price=720
+	a.payment_term=30
+	b.payment_term=30
+	var plan: Array=[[30,"A1",a,1,4],[60,"A2",a,3,4],[80,"B1",b,2,6],[100,"B2",b,4,6]]
+	var expected: Dictionary={30:[100,0],60:[300,100],80:[540,100],90:[240,400],100:[720,400],110:[480,640],130:[0,1120]}
+	var base: int=model.s.minute
+	var cash: float=model.s.cash
+	for minute in range(0,131):
+		model.s.minute=base+minute
+		for step in plan:
+			if step[0]==minute: expect(model.invoice_shipment(int(step[2].id),step[1],step[3],step[4]).is_empty(),"Shipment %s invoices." % step[1])
+		model.advance_logistics()
+		if expected.has(minute):
+			expect(model.s.finance.receivables==expected[minute][0] and model.s.finance.collected==expected[minute][1],"At %d AR/receipts should be %s, got %d/%d." % [minute,str(expected[minute]),model.s.finance.receivables,model.s.finance.collected])
+			expect(model.validate_state(),"Split invoices reconcile at %d: %s" % [minute,model.state_problem()])
+		if minute==60:
+			var saved: Dictionary=Model.migrate_state(JSON.parse_string(JSON.stringify(model.s)))
+			expect(SaveValidation.check_state(saved) and saved.jobs[0].shipments.size()==2,"Open shipment receivables survive a save.")
+	expect(model.s.cash==cash+1120 and a.shipments.map(func(x): return x.amount)==[100,300],"Collections total the contract value.")
+	var before: String=JSON.stringify(model.s)
+	for refused in [[0,"A1",1,4],[0,"A3",1,4],[1,"B3",0,6],[1,"B3",1,7],[99,"Z1",1,1]]:
+		expect(not model.invoice_shipment(refused[0],refused[1],refused[2],refused[3]).is_empty() and JSON.stringify(model.s)==before,"Refused shipment %s changes nothing." % str(refused))
+	var even=Model.new()
+	even.start_business(1)
+	var c: Dictionary=even.s.jobs[0]
+	c.price=100
+	for id in ["C1","C2","C3"]: even.invoice_shipment(0,id,1,3)
+	expect(c.shipments.map(func(x): return x.amount)==[33,33,34] and even.s.finance.receivables==100 and even.validate_state(),"Rounding reconciles to the price.")
+	var rest=Model.new()
+	rest.start_business(1)
+	var d: Dictionary=rest.s.jobs[0]
+	d.price=100
+	rest.invoice_shipment(0,"D1",1,3)
+	rest.deliver_order(d)
+	expect(d.shipments.map(func(x): return x.amount)==[33,67] and rest.s.finance.receivables==100 and not d.has("payment_due"),"Whole delivery of a split order bills only the remainder.")
