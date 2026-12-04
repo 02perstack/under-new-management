@@ -35,6 +35,7 @@ func run() -> void:
 	continuity_responses()
 	continuity_recovery()
 	overlapping_shutdown()
+	event_log_recycles()
 	scenario_and_validation()
 	if failures.is_empty():
 		print("PASS: maintenance %d checks: ACC-277 work orders, technician and spare availability, verified restart, planned service against breakdown on the same orders; ACC-278 continuity fallback, shifted work and controlled shutdown recovered with quantities, authorisations and commitments intact." % checks)
@@ -212,3 +213,12 @@ func overlapping_shutdown() -> void:
 	for minute in 10: ending.tick()
 	check(ending.s.stations[0].get("holds",{}).get("utility",-1)==1,"a utility event ending under a shutdown leaves the shutdown hold")
 
+func event_log_recycles() -> void:
+	var model=business()
+	for n in Maintenance.MAX_EVENTS: Maintenance.disrupt(model,"systems",100,5,"shift_work")
+	check(Maintenance.disrupt(model,"systems",100,5,"shift_work").contains("at most"),"a log of open disruptions refuses another")
+	model.s.continuity.events[2].state="recovered"
+	model.s.continuity.events[4].state="recovered"
+	check(Maintenance.disrupt(model,"systems",100,5,"shift_work").contains("scheduled"),"a full log drops its oldest recovered disruption")
+	var ids: Array=model.s.continuity.events.map(func(event): return int(event.id))
+	check(model.s.continuity.events.size()==Maintenance.MAX_EVENTS and 3 not in ids and 5 in ids and Maintenance.MAX_EVENTS+1 in ids,"only the oldest recovered disruption is dropped: %s" % str(ids))

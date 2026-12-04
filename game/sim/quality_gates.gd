@@ -168,11 +168,13 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 		job.erase("gate_due")
 		return text
 	if not job.has("material_lots") or job.material_lots.is_empty(): return text+" No material genealogy is recorded; hold the order and investigate."
-	if book.ncrs.size()>=MAX_NCRS: return text+" The nonconformance log is full."
+	var closed: int=book.ncrs.find_custom(func(entry): return entry.has("released") and entry.get("verification",{}).get("held",false))
+	if book.ncrs.size()>=MAX_NCRS and closed<0: return text+" The nonconformance log is full."
 	var trace: Dictionary=genealogy(model,job)
 	var ncr: Dictionary={"id":int(book.next_ncr),"test":int(test.id),"order":order,"gate":entry.id,"opened":int(model.s.minute),
 		"lots":trace.lots,"orders":trace.orders,"stock_units":trace.stock_units,"dispositions":[]}
 	book.next_ncr=int(book.next_ncr)+1
+	if book.ncrs.size()>=MAX_NCRS: book.ncrs.remove_at(closed)
 	book.ncrs.append(ncr)
 	job.ncr=int(ncr.id)
 	var linked: String="NCR %d: lots %s reach %d orders and %d unissued units." % [ncr.id,", ".join(trace.lots.map(func(lot): return str(int(lot)+1))),trace.orders.size(),trace.stock_units]

@@ -227,7 +227,10 @@ static func disrupt(model, kind: String, start: int, duration: int, response: St
 	if kind=="supplier" and not model.SUPPLIERS.any(func(terms): return terms.name==supplier): return "Name the supplier that is lost."
 	if not model.s.has(CONTINUITY): model.s[CONTINUITY]={"events":[],"next":1}
 	var book: Dictionary=model.s[CONTINUITY]
-	if book.events.size()>=MAX_EVENTS: return "Use at most %d disruptions." % MAX_EVENTS
+	if book.events.size()>=MAX_EVENTS:
+		var recovered: int=book.events.find_custom(func(entry): return entry.state=="recovered")
+		if recovered<0: return "Use at most %d open disruptions; recover one first." % MAX_EVENTS
+		book.events.remove_at(recovered)
 	var event: Dictionary={"id":int(book.next),"kind":kind,"start":start,"end":start+duration,"response":response,"stations":stations.duplicate(),
 		"supplier":supplier,"state":"scheduled","cost":0}
 	book.next=int(book.next)+1
