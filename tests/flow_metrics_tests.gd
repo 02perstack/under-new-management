@@ -74,6 +74,12 @@ func timed_open_wip() -> void:
 	var later: Dictionary=Flow.timed_flow(batches,100)
 	assert(later.open_ids==["B2","Later"] and later.finished_count==2 and later.reconciled)
 	assert(Flow.timed_flow([{"id":"X","started":0,"finished":10,"intervals":[{"kind":"queue","from":0,"to":10},{"kind":"processing","from":0,"to":10}]}],20).has("error"),"overlapping time is rejected, not double counted")
+	# WIM-VSM-REF-002: a partial overlap with slack left over must still be rejected.
+	var vsm: Dictionary={"id":"B1","started":0,"finished":20,"intervals":[{"kind":"processing","from":0,"to":8},{"kind":"queue","from":6,"to":10},{"kind":"handling","from":12,"to":14}]}
+	assert(Flow.timed_flow([vsm],20).has("error"),"partial overlap is rejected even when time is left over")
+	vsm.intervals[1].from=8
+	var vsm_row: Dictionary=Flow.timed_flow([vsm],20).batches[0]
+	assert(vsm_row.processing==8 and vsm_row.queue==2 and vsm_row.handling==2 and vsm_row.other==8 and vsm_row.elapsed==20,"adjacent half-open intervals reconcile")
 	var tasks: Array=[{"id":0,"actual_start":10,"actual_finish":-1,"pauses":[{"from":20,"to":25,"reason":"Die change"},{"from":30,"to":-1,"reason":"No operator"}]}]
 	var from_tasks: Dictionary=Flow.timed_flow(Flow.batches_from_tasks(tasks),40)
 	assert(from_tasks.open_ids==["task 1"] and from_tasks.batches[0].processing==15 and from_tasks.batches[0].queue==15 and from_tasks.reconciled,"route-model tasks feed the measure: "+str(from_tasks.batches))
