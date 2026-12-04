@@ -4,6 +4,8 @@ Start with [CLAUDE-QUICKSTART.md](CLAUDE-QUICKSTART.md) and CONTRIBUTING.md in t
 
 ## Current drift since the research baseline
 
+**Current authority:** [current-delta.json](current-delta.json) and the [README](README.md) supersede the historical snapshot below. D02 is owner-resolved, the 19 architecture records are current at the delta, and the original four regression candidates have corresponding merged fixes. Use [regression-delta-001.md](regression-delta-001.md) and [regression-delta-002.md](regression-delta-002.md) for remaining source-derived gaps.
+
 Main observed at `14b939b24fdc465683a391c6c724000a8c2938f0`, two commits ahead of `923125d8a5ae0ca5d39887c912a56bb446650b8d`. The comparison retrieved on 4 December 2026 shows the harness config change and rename to `tests/core_model_tests.gd` (including UID). #86 was observed closed. Current config has 153 registered Godot suites, up from 152 at the snapshot. No game-model changes in that comparison. Do not start #86 again. Existing research counts remain historical; refresh selected issue and source before coding. A strict context preflight may flag the changed config even when selected game modules are unchanged: inspect the actual diff and record disposition rather than bypassing it. The focused runner reads current config, not the old inventory.
 
 ## Quick start
@@ -57,7 +59,7 @@ The checkpoint includes committed differences from the starting commit, staged/u
 
 ## Reference checks vs Godot regression candidates
 
-[reference-check.mjs](reference-check.mjs) validates all 51 catalog records, recomputes selected numerical expectations for 47, and reports the four structural-only contracts. It checks arithmetic and provenance presence, not validity of every field, manufacturing compliance, permissions or actual simulator behavior. Its output defaults to failure details only. #169 remains policy-dependent; successful hypothetical accrual arithmetic does not approve WIP policy.
+[reference-check.mjs](reference-check.mjs) validates all 52 catalog records, including WIM-FIN-WEEK-002; the latest recorded checker result is 376 reference checks. It checks arithmetic and provenance presence, not validity of every field, manufacturing compliance, permissions or actual simulator behavior. Its output defaults to failure details only. #169 follows the recorded owner-approved accrual boundary; detailed costing, migration and reversal policies still require implementation evidence.
 
 [reference-candidates.gd.txt](reference-candidates.gd.txt) contains four source-bound GDScript model regression candidates. They are **not** registered tests and have not been compiled/run by Godot. Review, port each relevant method into the existing appropriate suite in the isolated implementation worktree, preserving existing completion markers and assertions. Do not add the whole text as a new suite by default.
 
