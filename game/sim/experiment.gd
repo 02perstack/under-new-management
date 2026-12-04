@@ -354,6 +354,12 @@ static func begin_sweep(current, baseline, factor: String, values: Array, minute
 	if not SWEEP_FACTORS.has(factor) or values.is_empty():
 		result.error="Choose a factor and at least one tested value."
 		return result
+	var limit: int=STRESS_LIMITS.get(factor,-1)
+	for value in values:
+		# JSON-reloaded sweeps carry whole numbers as floats (rerun_sweep).
+		if not (value is int or (value is float and value==floorf(value))) or (limit>=0 and (value<0 or value>limit)):
+			result.error="Tested values must be whole numbers within the factor's limits."
+			return result
 	return result
 
 static func append_sweep_trial(result: Dictionary, value: int, pair: Dictionary) -> void:
