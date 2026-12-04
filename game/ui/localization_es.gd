@@ -1933,6 +1933,8 @@ const PRODUCTION={
 	"Enable at least one packing profile in Capacity.":"Activa al menos un perfil de embalaje en Capacidad.",
 	"%s %d of %d orders need attention.":"%s %d de %d pedidos necesitan atención.",
 	"Minute %d":"Minuto %d",
+	"Shift %d":"Turno %d","First Shift":"Primer turno","Sandbox":"Práctica libre","Workshop":"Taller",
+	"Backup kept":"Copia de seguridad guardada","No backup yet":"Aún sin copia de seguridad","Recovered from backup":"Recuperado de la copia de seguridad",
 	"Minute %d · %s":"Minuto %d · %s",
 	"%d of %d cancellations used.":"%d de %d cancelaciones usadas.",
 	"Restore cancellations outside the current pickup schedule before applying.":"Restaura las cancelaciones fuera del calendario de recogidas actual antes de aplicar.",

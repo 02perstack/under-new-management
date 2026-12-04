@@ -9,6 +9,7 @@ const Nodes=preload("res://game/ui/nodes.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
+const Model=preload("res://game/sim/simulation.gd")
 const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
 const CASUAL_PROGRESS_PATH="user://casual_progress.cfg"
 
@@ -751,33 +752,31 @@ func enter_session() -> void:
 	hide()
 	screen=""
 
+const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","none":"No backup yet"}
+
+## One description of a save for Continue and Load: name, mode, place, shift and minute, then save time and backup status.
 func save_description(data: Dictionary) -> String:
 	var state: Dictionary=data.get("current",{})
-	var workplace: Dictionary=state.get("workplace",{})
 	var business: Dictionary=state.get("business",{})
-	var mode="First Shift"
-	if not workplace.is_empty(): mode=workplace.get("name","Workshop")
-	elif not business.is_empty(): mode="Sandbox" if business.get("sandbox",false) else "Campaign"
-	elif state.get("friday",false): mode="Friday Rush"
-	var detail="%s · Shift %d · Minute %d" % [mode,business.get("shift",1),state.get("minute",0)-business.get("shift_start",0)]
-	var item_name: String=data.get("name","")
-	if not item_name.is_empty(): detail=item_name+" · "+detail
-	if data.has("saved_at"): detail+="\n"+str(data.saved_at).replace("T"," ")
-	if data.get("recovered",false): detail+=" · Backup"
-	return detail
+	var mode: String={"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
+	var parts: Array[String]=[]
+	if not str(data.get("name","")).is_empty(): parts.append(data.name)
+	parts.append(mode)
+	if mode=="Workshop": parts.append(str(state.get("workplace",{}).get("name","")))
+	elif mode=="Campaign": parts.append(Model.SECTORS[clampi(int(business.get("sector",0)),0,Model.SECTORS.size()-1)])
+	parts.append("Shift %d" % business.get("shift",1))
+	parts.append("Minute %d" % (state.get("minute",0)-business.get("shift_start",0)))
+	var status: String=BACKUP_STATUS.get(data.get("backup","none"),BACKUP_STATUS.none)
+	return " · ".join(parts)+"\n"+(str(data.saved_at).replace("T"," ")+" · " if data.has("saved_at") else "")+status
 
 func open_load() -> void:
 	return_screen=PAUSE if session_open else TITLE
 	show_page("load","Load a saved shift")
 	for slot in range(4):
 		var data: Dictionary=game.read_slot(slot)
-		var label: String=game.slot_label(slot,data.get("name",""))
+		var label: String=game.slot_label(slot,"")
 		if not data.is_empty():
-			var state: Dictionary=data.current
-			var mode="Workshop" if state.has("workplace") else ("Campaign" if state.has("business") else ("Friday Rush" if state.get("friday",false) else "First Shift"))
-			label+="  ·  %s  ·  Shift %d  ·  %dm" % [mode,state.get("business",{}).get("shift",1),state.minute]
-			if data.has("saved_at"): label+="\n"+str(data.saved_at).replace("T"," ")+"  ·  "+str(data.get("build",""))
-			if data.get("recovered",false): label+="  ·  Backup"
+			label+="\n"+save_description(data)
 		else:
 			label+="  ·  Empty"
 		add_action(label,func():
