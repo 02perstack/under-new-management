@@ -844,7 +844,11 @@ func deliver_order(job: Dictionary) -> void:
 		if job.has("shipments"):
 			# A split order bills its unshipped remainder as one last shipment, never the whole price again.
 			var left: int=int(job.ordered_units)-shipped_units(job)
-			if left>0: invoice_shipment(job.id,"final",left,int(job.ordered_units))
+			var n: int=job.shipments.size()
+			while job.shipments.any(func(x): return x.id=="final-%d" % n): n+=1
+			var final_id: String="final-%d" % n
+			# The whole-order delivery is the remainder's evidence; it has no ledger shipment of its own.
+			if left>0: add_shipment_invoice(job,final_id,left,int(job.ordered_units),job.ledger_item)
 			log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
 			return
 		job.payment_due=s.minute+int(job.get("payment_term",PAYMENT_TERM))
@@ -861,20 +865,38 @@ static func shipped_units(job: Dictionary) -> int:
 	for shipment in job.get("shipments",[]): total+=int(shipment.units)
 	return total
 
-## Invoices one delivered shipment of an order split into `ordered` units. Amounts are cumulative floors of the price,
-## so the shipments of a fully shipped order total its price to the cent. Refusals change nothing.
-func invoice_shipment(id: int, shipment: String, units: int, ordered: int) -> String:
+## Units of `item` the inventory ledger shipped as `shipment`, less the units any order already invoiced against it.
+func uninvoiced_shipped(shipment: String, item: String) -> int:
+	var total: int=0
+	for record in s.get(InventoryPolicy.KEY,{}).get("lots",[]):
+		if record.state=="shipped" and record.shipment==shipment and record.item==item: total+=int(record.quantity)
+	for job in s.jobs:
+		for invoiced in job.get("shipments",[]):
+			if invoiced.id==shipment and job.get("ledger_item","")==item: total-=int(invoiced.units)
+	return total
+
+## Invoices one delivered ledger shipment of an order split into `ordered` units of `item`. Amounts are cumulative
+## floors of the price, so a fully shipped order totals its price to the cent and is delivered. Refusals change nothing.
+func invoice_shipment(id: int, shipment: String, units: int, ordered: int, item: String) -> String:
 	if not s.has("finance") or id<0 or id>=s.jobs.size(): return "Select an order to invoice."
 	var job: Dictionary=s.jobs[id]
-	if job.has("payment_due"): return "Order %02d is already invoiced in full." % (id+1)
-	if not Items.valid_id(shipment) or job.get("shipments",[]).any(func(x): return x.id==shipment): return "Shipment %s is already invoiced." % shipment
+	if job.has("payment_due") or job.status=="Delivered": return "Order %02d is already invoiced in full." % (id+1)
+	if item!=job.get("ledger_item",item): return "Order %02d ships %s." % [id+1,job.ledger_item]
+	if not Items.valid_id(shipment) or units<1 or uninvoiced_shipped(shipment,item)<units: return "Shipment %s has not shipped %d uninvoiced units of %s." % [shipment,units,item]
+	return add_shipment_invoice(job,shipment,units,ordered,item)
+
+func add_shipment_invoice(job: Dictionary, shipment: String, units: int, ordered: int, item: String) -> String:
 	var before: int=shipped_units(job)
-	if ordered<1 or ordered!=int(job.get("ordered_units",ordered)) or units<1 or before+units>ordered: return "A shipment invoices 1 to the order's unshipped units."
+	if ordered<1 or ordered!=int(job.get("ordered_units",ordered)) or units<1 or before+units>ordered or job.get("shipments",[]).any(func(x): return x.id==shipment):
+		return "A shipment invoices 1 to the order's unshipped units once."
 	var amount: int=int(job.price)*(before+units)/ordered-int(job.price)*before/ordered
 	job.ordered_units=ordered
+	job.ledger_item=item
 	job.shipments=job.get("shipments",[])+[{"id":shipment,"units":units,"amount":amount,"invoiced_at":s.minute,"payment_due":s.minute+int(job.get("payment_term",PAYMENT_TERM))}]
 	s.finance.receivables+=amount
 	trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s." % [shipment,units,ordered,dollars(amount)])
+	# deliver_order sets Delivered first, so a remainder billed from inside it does not deliver twice.
+	if before+units==ordered and job.status!="Delivered": deliver_order(job)
 	return ""
 
 func accept_customer_return(id: int) -> String:
