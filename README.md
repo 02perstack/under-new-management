@@ -6,6 +6,8 @@
 [![Godot 4.7](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/download/archive/4.7.2-stable/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+![A plastics moulding shop running at 8× speed: crew carry parts between presses, deburring and gauge check while the HUD tracks cash, orders and the Ghost baseline](docs/media/hero.gif)
+
 Build a workshop, lead a crew and fulfil orders. Then test a decision the honest way: copy your factory as a **Ghost** baseline, change one thing, and watch both timelines run the same shift side by side.
 
 It plays as a game, and it works as a discussion exercise for managers and supervisors. The [workshop pack](Training/Workshop.md) has ready-made cases and facilitation notes.
@@ -20,6 +22,11 @@ It plays as a game, and it works as a discussion exercise for managers and super
 - **Site designer.** Recreate a real workplace in the site designer: floor shape, entries, routes, roster, process times and disruptions. Save it as JSON and share it.
 - **Experiments and reports.** Run paired stress trials and export readable HTML, CSV and JSON comparisons.
 - **Accessible by default.** It is fully playable by keyboard and gamepad, and you can remap the floor keys. It has large text, reduced motion, captions, and an English and a pilot Spanish interface.
+
+| | |
+|---|---|
+| ![Two Loads, One Dock: a small workshop with receiving, a safety stop at the assembly bench and a constraint marker](docs/media/two-loads-one-dock.png) | ![Fabrication Shop: three stations with a limited-capacity constraint highlighted](docs/media/fabrication-shop.png) |
+| ![Night Shift Fabrication: crew handing over a cut across a shift change](docs/media/night-shift.png) | ![Mature 50-Person Workshop: a large floor with many stations and crew](docs/media/mature-workshop.png) |
 
 ## Play
 
