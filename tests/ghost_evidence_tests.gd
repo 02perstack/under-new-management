@@ -281,4 +281,14 @@ func sweep_horizons(game) -> void:
 	game.ghost.s.minute=game.ghost.shift_limit()-5
 	var uneven: Dictionary=Experiment.threshold_sweep(game.model,game.ghost,"supplier_delay",[0,16],30)
 	check(uneven.trials.all(func(t): return t.unmatched and t.preferred==0) and uneven.reversals.is_empty(),"Ghost: unequal horizons prefer neither branch: "+str(uneven.trials.map(func(t): return [t.get("plan_minutes"),t.get("baseline_minutes"),t.preferred])))
+	game.ghost_evidence.sweep=uneven
+	var uneven_text: String="\n".join(game.ghost_evidence.sweep_lines())
+	check(uneven_text.contains("Not comparable: plan ran 10 min, baseline 5 min") and not uneven_text.contains("tie"),"Ghost: the page says an unmatched trial is not comparable instead of a tie: "+uneven_text)
+	check(uneven_text.contains("No tested value could be compared: the branches ran for different lengths.") and not uneven_text.contains("holds across every tested value"),"Ghost: an all-unmatched sweep does not claim the preferred plan holds: "+uneven_text)
+	var mixed: Dictionary=cut.duplicate(true)
+	mixed.trials[0].unmatched=true
+	mixed.reversals=[]
+	game.ghost_evidence.sweep=mixed
+	var mixed_text: String="\n".join(game.ghost_evidence.sweep_lines())
+	check(mixed_text.contains("The preferred plan holds across every comparable tested value; 1 not comparable."),"Ghost: a partly unmatched sweep qualifies the claim: "+mixed_text)
 	proved.append("WIM-GHOST-REF-002 truncated horizon, ordered values and unmatched horizons")
