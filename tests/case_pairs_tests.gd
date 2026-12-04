@@ -25,6 +25,7 @@ func _initialize() -> void:
 	local_incentive_backfires()
 	roles_get_evidence_and_rubric()
 	tempting_upgrade_is_measured()
+	smed_preparer_is_assessed_from_the_model()
 	if not failed: print("PASS: core case pairs, prediction review, setup reduction, rework repeat, design verification, incentive backfire and role rubrics.")
 	quit(1 if failed else 0)
 
@@ -211,3 +212,18 @@ func tempting_upgrade_is_measured() -> void:
 	check(result.rows[3].cost>result.rows[1].cost,"comparison discloses the higher capacity-plan investment")
 	var again: Dictionary=WorkshopUpgradeTrial.compare(opening)
 	check(result==again,"repeated comparison uses identical assumptions and measured results")
+
+## Issue #32 SMED (WIM-SMED-REF-001): the learner decides whether a preparer moves setup external; the
+## assessment comes from the route model's measured sequence against the stopped-setup baseline.
+func smed_preparer_is_assessed_from_the_model() -> void:
+	var spec: Dictionary=GuideState.load_learning().smed_preparer
+	var unassessed: Dictionary=GuideState.smed_assessment(spec,-1)
+	check(unassessed.status=="unassessed" and not unassessed.has("evidence"),"no decision is unassessed, not a zero: "+str(unassessed))
+	var kept: Dictionary=GuideState.smed_assessment(spec,0)
+	check(kept.status=="not met" and kept.evidence.urgent_finish==70 and kept.evidence.urgent_late and kept.evidence.machine_minutes==115,"stopped setups: urgent late at 70, machine 115: "+str(kept))
+	var prepared: Dictionary=GuideState.smed_assessment(spec,1)
+	var e: Dictionary=prepared.evidence
+	check(prepared.status=="met" and e.urgent_finish==61 and not e.urgent_late and e.urgent_due==65,"preparer: urgent on time at 61: "+str(prepared))
+	check(e.machine_minutes==97 and e.baseline_machine_minutes==115 and e.person_minutes==e.baseline_person_minutes,"machine time saved, person time moved not removed")
+	check(not prepared.has("question") and GuideState.smed_assessment(spec,1,true).question==spec.question,"learning question only when the trainer turns it on")
+	check(GuideState.smed_assessment(spec,7).status=="unassessed","an unknown choice is not scored")
