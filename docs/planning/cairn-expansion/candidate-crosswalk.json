@@ -5,9 +5,9 @@
     "industrial": 193,
     "entertainment": 108,
     "byDisposition": {
-      "consolidate-feature-draft": 187,
+      "consolidate-feature-draft": 186,
       "reuse-or-amend-existing": 112,
-      "decision-gated": 2
+      "decision-gated": 3
     }
   },
   "note": "Primary ownership mapping, not a claim of code completeness. Additional supporting owners appear in individual drafts and amendments. Every original E20–E39 and G01–G18 statement maps exactly once. D identifiers are not implementable issues.",
@@ -394,8 +394,8 @@
     },
     {
       "candidate": "E28.02",
-      "owner": "N06.02",
-      "disposition": "consolidate-feature-draft"
+      "owner": "D01",
+      "disposition": "decision-gated"
     },
     {
       "candidate": "E28.03",
