@@ -48,6 +48,7 @@ func _initialize() -> void:
 	assert(People.qualified_coverage(delegation,2).gap==-1)
 	next_shift_coverage_gaps()
 	labour_plan_across_roles()
+	stale_labour_plan()
 	print("People build 16A: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
 		print("PASS: staffing costs, paid breaks, dispatch exclusion, Ghost isolation, recruitment cap and worker observations; ACC-252 next-shift coverage gaps and ACC-253 labour plans (%d checks)." % checks)
@@ -97,6 +98,27 @@ func next_shift_coverage_gaps() -> void:
 
 ## MF-037: a surge plan across roles within qualified coverage and hours, with onboarding,
 ## restricted duties and the next-shift consequences of repeated overtime and a training gap.
+# #119 WIM-LABOUR-REF-002: a plan made stale by another commitment is refused whole.
+func stale_labour_plan() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	Vehicles.grant_licence(model,1,"forklift")
+	model.s.workers[3].role="maintenance"
+	model.s.business.lead=2
+	var demand: Dictionary={"operators":500,"handlers":150,"quality":200,"maintenance":60,"supervisors":100}
+	var plan: Dictionary=People.labour_plan(model,demand)
+	check(plan.within_coverage and plan.overtime.has(0) and plan.overtime.has(1),"Labour: baseline plan uses two overtime workers")
+	if not plan.within_coverage or not plan.overtime.has(0) or not plan.overtime.has(1): return
+	var booked: String=People.approve_overtime(model,1,People.OVERTIME_LIMIT,int(plan.shift))
+	check(booked.contains("approved"),"Labour: independent commitment exhausts second worker's overtime")
+	if not booked.contains("approved"): return
+	var first_before: int=People.overtime_minutes(model.s.workers[0],int(plan.shift))
+	var second_before: int=People.overtime_minutes(model.s.workers[1],int(plan.shift))
+	var message: String=People.apply_labour_plan(model,plan)
+	check(People.overtime_minutes(model.s.workers[0],int(plan.shift))==first_before and People.overtime_minutes(model.s.workers[1],int(plan.shift))==second_before,"Labour: stale plan refuses without partial booking")
+	check(not message.contains(" applied:"),"Labour: refusal is not reported as an applied plan")
+
 func labour_plan_across_roles() -> void:
 	var model=Model.new()
 	model.start_business(1)

@@ -392,6 +392,11 @@ static func labour_plan(model, demand: Dictionary) -> Dictionary:
 static func apply_labour_plan(model, plan: Dictionary) -> String:
 	if not plan.get("within_coverage",false): return "The plan leaves a coverage gap. Change the demand or the crew first."
 	var lines: Array=[]
+	# Check every booking against current state first so a stale plan books nothing.
+	var trial=model.copy_model()
+	for index in plan.overtime:
+		var result: String=approve_overtime(trial,int(index),int(plan.overtime[index]),int(plan.shift))
+		if not result.contains(" approved"): return "The plan is out of date: %s Make a new plan." % result
 	for index in plan.overtime:
 		lines.append(approve_overtime(model,int(index),int(plan.overtime[index]),int(plan.shift)))
 	if lines.is_empty(): return "Labour plan for shift %d applied with no overtime." % int(plan.shift)
