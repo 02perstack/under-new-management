@@ -3,7 +3,7 @@
 Work in Motion bundles the following third-party material. Full licence texts are in the files named below and ship with every package.
 
 ## Godot Engine 4.7.2
-- Licence: MIT. Text in [GODOT-LICENSE.txt](GODOT-LICENSE.txt); component copyrights and licences in [GODOT-COPYRIGHT.txt](GODOT-COPYRIGHT.txt).
+- Licence: MIT. Text in [GODOT-LICENSE.txt](licenses/GODOT-LICENSE.txt); component copyrights and licences in [GODOT-COPYRIGHT.txt](licenses/GODOT-COPYRIGHT.txt).
 - The Windows and Web builds include the Godot runtime (export templates), so these files must stay with any package.
 
 ## Fonts (Art/Fonts)

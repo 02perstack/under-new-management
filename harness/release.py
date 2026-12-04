@@ -153,8 +153,9 @@ def execute(p):
     run(p.artifact_cmd(digest))
     p.outputs.mkdir(parents=True, exist_ok=True)
     run(p.archive_cmd())
-    zip_tree([p.work / 'windows'], p.zips['Windows'], flat=True)
-    zip_tree([p.work / WEB_DIR], p.zips['Web'], flat=True)
+    notices = [p.root / 'THIRD_PARTY_NOTICES.md', p.root / 'licenses']  # the packages ship the Godot runtime, so its licences ship too
+    zip_tree([p.work / 'windows', *notices], p.zips['Windows'], flat=True)
+    zip_tree([p.work / WEB_DIR, *notices], p.zips['Web'], flat=True)
     zip_tree(p.evidence_members(), p.zips['Evidence'])
     print('checksums verified:', write_checksums(list(p.zips.values()), p.sums))
 
