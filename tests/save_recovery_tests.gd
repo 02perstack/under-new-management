@@ -41,7 +41,8 @@ func run_test() -> void:
 	assert(game.read_slot(slot).recovered,"Mismatched Ghost clocks are rejected")
 	for path in paths:
 		if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	print("PASS: defensive slot metadata, nested save rejection, aligned Ghost, and backup rotation.")
+	recovery_in_every_mode(game,slot)
+	print("PASS: defensive slot metadata, nested save rejection, aligned Ghost, and backup rotation; every mode keeps its last valid save and a refused recovery keeps the live shift.")
 	quit()
 
 func write_save(path: String, payload: Dictionary) -> void:
@@ -49,3 +50,63 @@ func write_save(path: String, payload: Dictionary) -> void:
 	assert(file!=null)
 	file.store_string(JSON.stringify(payload))
 	file.close()
+
+## #92: each mode, with and without a Ghost, keeps its last valid save through a damaged primary.
+func recovery_in_every_mode(game, slot: int) -> void:
+	var paths=game.slot_paths(slot)
+	var setups: Dictionary={
+		"training":func(): game.reset_shift(false); game.fork_baseline(),
+		"training without Ghost":func(): game.reset_shift(false),
+		"campaign":func(): game.reset_shift(false); game.model.start_business(1); game.fork_baseline(),
+		"sandbox":func(): game.reset_shift(false); game.model.start_sandbox(0); game.fork_baseline(),
+		"workplace":func(): assert(game.start_workplace_case(game.ScenarioIo.template())==""),
+	}
+	for label in setups:
+		setups[label].call()
+		if game.opening_shift.is_empty(): game.opening_shift=game.model.s.duplicate(true)
+		var mode: String=game.model.mode()
+		assert(label.begins_with(mode),"%s setup is in %s mode" % [label,mode])
+		for i in range(12): advance(game)
+		var a: Dictionary=game.parse_save_text(game.portable_save_text())
+		game.save_game(slot,"A")
+		for i in range(12): advance(game)
+		game.save_game(slot,"B")
+		var backup_a: String=FileAccess.get_file_as_string(paths[1])
+		assert(game.read_candidate(paths[1]).name=="A","%s: second save keeps A as the backup" % label)
+		var damaged: Dictionary=game.read_candidate(paths[0])
+		damaged.current.minute=-5
+		write_save(paths[0],damaged)
+		var read: Dictionary=game.read_slot(slot)
+		assert(read.recovered and read.backup=="recovered" and read.name=="A","%s: damaged primary recovers A" % label)
+		game.load_game(slot)
+		assert(game.model.mode()==mode,"%s: recovery keeps the mode" % label)
+		assert(normalized(game.model.s)==normalized(a.current),"%s: recovered state matches A" % label)
+		assert((game.ghost==null)==(a.ghost==null),"%s: Ghost presence survives recovery" % label)
+		if game.ghost!=null: assert(normalized(game.ghost.s)==normalized(a.ghost),"%s: recovered Ghost matches A" % label)
+		assert(normalized(game.opening_shift)==normalized(a.get("opening_shift",{})),"%s: opening shift survives recovery" % label)
+		for i in range(12): advance(game)
+		game.save_game(slot,"C")
+		assert(FileAccess.get_file_as_string(paths[1])==backup_a,"%s: saving C after recovery keeps A's backup bytes" % label)
+		assert(game.read_slot(slot).name=="C" and game.read_slot(slot).backup=="kept","%s: C round-trips with A kept" % label)
+		# Both files damaged: the load is refused and the live shift and Ghost stay as they were.
+		write_save(paths[0],damaged)
+		var broken_backup: Dictionary=game.read_candidate(paths[1])
+		broken_backup.current.minute=-5
+		write_save(paths[1],broken_backup)
+		var live_model=game.model
+		var live_ghost=game.ghost
+		var live_state: String=normalized(game.model.s)
+		var live_ghost_state: String=normalized(game.ghost.s) if game.ghost!=null else ""
+		game.load_game(slot)
+		assert(game.model==live_model and game.ghost==live_ghost and normalized(game.model.s)==live_state,"%s: refused recovery keeps the live shift" % label)
+		assert(game.ghost==null or normalized(game.ghost.s)==live_ghost_state,"%s: refused recovery keeps the live Ghost" % label)
+		for path in paths:
+			if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+func advance(game) -> void:
+	game.model.tick()
+	if game.ghost!=null: game.ghost.tick()
+
+## Saved state as the load path sees it, without wall-clock metadata (states carry none).
+func normalized(state) -> String:
+	return JSON.stringify(state,"",true)
