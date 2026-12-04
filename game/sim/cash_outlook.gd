@@ -20,6 +20,11 @@ static func project(model) -> Dictionary:
 		if order.status!="Delivered" or not order.has("payment_due") or order.has("paid_at") or order.has("returned_at"): continue
 		var due: int=maxi(start+1,order.payment_due)
 		invoice_dates[due]=int(invoice_dates.get(due,0))+int(order.price)
+	for order in state.jobs:
+		for shipment in order.get("shipments",[]):
+			if shipment.has("paid_at"): continue
+			var due: int=maxi(start+1,int(shipment.payment_due))
+			invoice_dates[due]=int(invoice_dates.get(due,0))+int(shipment.amount)
 	var dates: Array=invoice_dates.keys()
 	dates.sort()
 	var events: Array[Dictionary]=[]

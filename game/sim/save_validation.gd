@@ -240,6 +240,14 @@ static func valid_jobs(state) -> bool:
 			for point in route:
 				if not coordinate(point): return false
 		if job.has("returned_at") and (not state.has("finance") or job.status!="Delivered" or not job.has("payment_due") or not Units.whole(job.returned_at,int(job.finished),int(state.minute))): return false
+		if job.has("shipments"):
+			if not state.has("finance") or job.has("payment_due") or not job.shipments is Array or not job.get("ledger_item") is String or not Units.whole(job.get("ordered_units"),1,2147483647): return false
+			var shipped: int=0
+			for shipment in job.shipments:
+				if not shipment is Dictionary or not shipment.get("id") is String or not Units.whole(shipment.get("units"),1,int(job.ordered_units)) or not numbers(shipment,["amount","invoiced_at","payment_due"]): return false
+				if shipment.has("paid_at") and not Units.whole(shipment.paid_at,int(shipment.payment_due),int(state.minute)): return false
+				shipped+=int(shipment.units)
+			if shipped>int(job.ordered_units): return false
 		if job.has("output_slot") and not coordinate(job.output_slot): return false
 		if job.has("bom"):
 			if not job.bom is Array or job.bom.size()!=Model.MATERIALS.size(): return false

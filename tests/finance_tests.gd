@@ -3,6 +3,7 @@ extends SceneTree
 const Model = preload("res://game/sim/simulation.gd")
 const SaveValidation = preload("res://game/sim/save_validation.gd")
 const Scenario = preload("res://game/sim/scenario_io.gd")
+const Ledger = preload("res://game/sim/inventory_policy.gd")
 var failures=0
 
 func expect(condition: bool, message: String) -> void:
@@ -75,6 +76,7 @@ func _initialize():
 	expect(SaveValidation.check_state(JSON.parse_string(JSON.stringify(site.s))),"A shipment in transit survives the save format.")
 	check_cash_outlook()
 	check_planned_service()
+	check_split_shipments()
 	print("Finance and fulfilment: %d failures." % failures)
 	if failures==0: print("PASS: finance and fulfilment — inspection before dispatch, delivery on the scheduled minute, invoicing without early cash, collection on the due date, cross-shift delivery and payment, unpaid and paid customer returns without double refunds, in-house dispatch routes in saves, cash outlook forecasts and planned machine service; ledger reconciles throughout.")
 	quit(1 if failures else 0)
@@ -142,3 +144,61 @@ func check_planned_service() -> void:
 	model.tick()
 	expect(not station.has("planned_service") and model.s.finance.shift.upkeep==Model.SERVICE_COST,"An unsafe window expires without additional cost.")
 
+
+## Gives the model an inventory ledger whose finished lots ship as the named shipments: {shipment: [item, units]}.
+func ship_through_ledger(model, shipments: Dictionary) -> void:
+	expect(Ledger.configure(model,{"items":{"part@1":{"unit":"ea"},"guard@1":{"unit":"ea"},"guard@2":{"unit":"ea"}},
+		"zones":[{"id":"FG","kind":"finished","capacity":100,"cell":[2,0]}],"opening":[]}).is_empty(),"The ledger configures.")
+	var ledger: Dictionary=model.s[Ledger.KEY]
+	for id in shipments:
+		var wo: int=ledger.lots.size()
+		Ledger.new_lot(ledger,{"item":"part@1","quantity":1,"state":"wip","zone":"","work_order":wo})
+		Ledger.sources(ledger,"part@1").opening+=1
+		var made: Dictionary=Ledger.complete(ledger,wo,shipments[id][0],shipments[id][1],0,"r1","FG").get("lot",{})
+		expect(Ledger.ship(ledger,int(made.id),shipments[id][1],id,0).has("lot"),"Ledger ships %s." % id)
+
+## WIM-BOM-REF-001: each delivered shipment invoices its share of the order price; collections follow per shipment.
+func check_split_shipments() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.toggle_release_pause()
+	ship_through_ledger(model,{"A1":["guard@1",1],"A2":["guard@1",3],"B1":["guard@2",2],"B2":["guard@2",4],"X1":["guard@2",1]})
+	var a: Dictionary=model.s.jobs[0]
+	var b: Dictionary=model.s.jobs[1]
+	a.price=400
+	b.price=720
+	a.payment_term=30
+	b.payment_term=30
+	var plan: Array=[[30,"A1",a,1,4,"guard@1"],[60,"A2",a,3,4,"guard@1"],[80,"B1",b,2,6,"guard@2"],[100,"B2",b,4,6,"guard@2"]]
+	var expected: Dictionary={30:[100,0],60:[300,100],80:[540,100],90:[240,400],100:[720,400],110:[480,640],130:[0,1120]}
+	var base: int=model.s.minute
+	var cash: float=model.s.cash
+	for minute in range(0,131):
+		model.s.minute=base+minute
+		for step in plan:
+			if step[0]==minute: expect(model.invoice_shipment(int(step[2].id),step[1],step[3],step[4],step[5]).is_empty(),"Shipment %s invoices." % step[1])
+		if minute==30: expect(a.status!="Delivered","A part shipment leaves the order open.")
+		model.advance_logistics()
+		if expected.has(minute):
+			expect(model.s.finance.receivables==expected[minute][0] and model.s.finance.collected==expected[minute][1],"At %d AR/receipts should be %s, got %d/%d." % [minute,str(expected[minute]),model.s.finance.receivables,model.s.finance.collected])
+			expect(model.validate_state(),"Split invoices reconcile at %d: %s" % [minute,model.state_problem()])
+		if minute==60:
+			expect(a.status=="Delivered" and model.s.completed==1,"The last shipment delivers the order once.")
+			var saved: Dictionary=Model.migrate_state(JSON.parse_string(JSON.stringify(model.s)))
+			expect(SaveValidation.check_state(saved) and saved.jobs[0].shipments.size()==2,"Open shipment receivables survive a save.")
+	expect(b.status=="Delivered" and model.s.completed==2,"Both orders are delivered.")
+	expect(model.s.cash==cash+1120 and a.shipments.map(func(x): return x.amount)==[100,300],"Collections total the contract value.")
+	var c: Dictionary=model.s.jobs[2]
+	c.price=90
+	var before: String=JSON.stringify(model.s)
+	for refused in [[0,"A1",1,4,"guard@1"],[2,"A1",1,4,"guard@1"],[2,"Z9",1,3,"guard@2"],[2,"X1",1,3,"guard@1"],[2,"X1",2,3,"guard@2"],[2,"X1",0,3,"guard@2"],[99,"X1",1,1,"guard@2"]]:
+		expect(not model.invoice_shipment(refused[0],refused[1],refused[2],refused[3],refused[4]).is_empty() and JSON.stringify(model.s)==before,"Refused shipment %s changes nothing." % str(refused))
+	expect(model.invoice_shipment(2,"X1",1,3,"guard@2").is_empty() and model.invoice_shipment(2,"B2",1,3,"guard@2").begins_with("Shipment B2"),"A ledger shipment is invoiced only up to its shipped units.")
+	var rest=Model.new()
+	rest.start_business(1)
+	ship_through_ledger(rest,{"final":["guard@1",1]})
+	var d: Dictionary=rest.s.jobs[0]
+	d.price=100
+	expect(rest.invoice_shipment(0,"final",1,3,"guard@1").is_empty(),"A shipment may be called final.")
+	rest.deliver_order(d)
+	expect(d.shipments.map(func(x): return x.amount)==[33,67] and d.shipments[1].id=="final-1" and rest.s.finance.receivables==100 and rest.s.completed==1 and not d.has("payment_due") and rest.validate_state(),"Whole delivery of a split order bills only the remainder under a new id: "+str(d.shipments))

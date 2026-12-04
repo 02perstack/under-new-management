@@ -1,6 +1,7 @@
 extends RefCounted
 const LotCorrectiveAction=preload("res://game/sim/lot_corrective_action.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
+const Items=preload("res://game/sim/item_master.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
@@ -840,6 +841,16 @@ func deliver_order(job: Dictionary) -> void:
 				var component_bill: Array=order_bill(s.jobs[id])
 				for kind in component_bill.size():
 					s.finance.shift.materials_delivered+=component_bill[kind]*MATERIAL_PRICES[kind]
+		if job.has("shipments"):
+			# A split order bills its unshipped remainder as one last shipment, never the whole price again.
+			var left: int=int(job.ordered_units)-shipped_units(job)
+			var n: int=job.shipments.size()
+			while job.shipments.any(func(x): return x.id=="final-%d" % n): n+=1
+			var final_id: String="final-%d" % n
+			# The whole-order delivery is the remainder's evidence; it has no ledger shipment of its own.
+			if left>0: add_shipment_invoice(job,final_id,left,int(job.ordered_units),job.ledger_item)
+			log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
+			return
 		job.payment_due=s.minute+int(job.get("payment_term",PAYMENT_TERM))
 		s.finance.receivables+=job.price
 		trace_order(job,"Delivered %s. Invoiced %s, payable at %dm." % ["late" if late else "on time",dollars(job.price),job.payment_due])
@@ -848,6 +859,45 @@ func deliver_order(job: Dictionary) -> void:
 		s.cash+=job.price
 		trace_order(job,"Shipped %s." % ("late" if late else "on time"))
 		log_event("Order %02d shipped%s." % [job.id+1," late" if late else " on time"])
+
+static func shipped_units(job: Dictionary) -> int:
+	var total: int=0
+	for shipment in job.get("shipments",[]): total+=int(shipment.units)
+	return total
+
+## Units of `item` the inventory ledger shipped as `shipment`, less the units any order already invoiced against it.
+func uninvoiced_shipped(shipment: String, item: String) -> int:
+	var total: int=0
+	for record in s.get(InventoryPolicy.KEY,{}).get("lots",[]):
+		if record.state=="shipped" and record.shipment==shipment and record.item==item: total+=int(record.quantity)
+	for job in s.jobs:
+		for invoiced in job.get("shipments",[]):
+			if invoiced.id==shipment and job.get("ledger_item","")==item: total-=int(invoiced.units)
+	return total
+
+## Invoices one delivered ledger shipment of an order split into `ordered` units of `item`. Amounts are cumulative
+## floors of the price, so a fully shipped order totals its price to the cent and is delivered. Refusals change nothing.
+func invoice_shipment(id: int, shipment: String, units: int, ordered: int, item: String) -> String:
+	if not s.has("finance") or id<0 or id>=s.jobs.size(): return "Select an order to invoice."
+	var job: Dictionary=s.jobs[id]
+	if job.has("payment_due") or job.status=="Delivered": return "Order %02d is already invoiced in full." % (id+1)
+	if item!=job.get("ledger_item",item): return "Order %02d ships %s." % [id+1,job.ledger_item]
+	if not Items.valid_id(shipment) or units<1 or uninvoiced_shipped(shipment,item)<units: return "Shipment %s has not shipped %d uninvoiced units of %s." % [shipment,units,item]
+	return add_shipment_invoice(job,shipment,units,ordered,item)
+
+func add_shipment_invoice(job: Dictionary, shipment: String, units: int, ordered: int, item: String) -> String:
+	var before: int=shipped_units(job)
+	if ordered<1 or ordered!=int(job.get("ordered_units",ordered)) or units<1 or before+units>ordered or job.get("shipments",[]).any(func(x): return x.id==shipment):
+		return "A shipment invoices 1 to the order's unshipped units once."
+	var amount: int=int(job.price)*(before+units)/ordered-int(job.price)*before/ordered
+	job.ordered_units=ordered
+	job.ledger_item=item
+	job.shipments=job.get("shipments",[])+[{"id":shipment,"units":units,"amount":amount,"invoiced_at":s.minute,"payment_due":s.minute+int(job.get("payment_term",PAYMENT_TERM))}]
+	s.finance.receivables+=amount
+	trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s." % [shipment,units,ordered,dollars(amount)])
+	# deliver_order sets Delivered first, so a remainder billed from inside it does not deliver twice.
+	if before+units==ordered and job.status!="Delivered": deliver_order(job)
+	return ""
 
 func accept_customer_return(id: int) -> String:
 	if not s.has("finance") or id<0 or id>=s.jobs.size(): return "Select a delivered order with an invoice."
@@ -877,6 +927,13 @@ func advance_logistics() -> void:
 			s.finance.collected+=job.price
 			s.cash+=job.price
 			trace_order(job,"Customer paid %s." % dollars(job.price))
+		for shipment in job.get("shipments",[]):
+			if not shipment.has("paid_at") and int(shipment.payment_due)<=s.minute:
+				shipment.paid_at=s.minute
+				s.finance.receivables-=int(shipment.amount)
+				s.finance.collected+=int(shipment.amount)
+				s.cash+=int(shipment.amount)
+				trace_order(job,"Customer paid %s for shipment %s." % [dollars(int(shipment.amount)),shipment.id])
 	if s.has("shipping"):
 		Shipping.advance(self)
 	elif not next_job.is_empty() and s.finance.next_dispatch<=s.minute and not Maintenance.dispatch_blocked(self):
@@ -3358,6 +3415,9 @@ func state_problem() -> String:
 		if j.has("payment_due"):
 			if j.has("paid_at"): collected+=j.price
 			elif not j.has("returned_at"): receivables+=j.price
+		for shipment in j.get("shipments",[]):
+			if shipment.has("paid_at"): collected+=int(shipment.amount)
+			else: receivables+=int(shipment.amount)
 	if s.has("finance"):
 		if s.finance.receivables!=receivables or s.finance.collected!=collected: return "Receivables or collections do not match the jobs."
 		if not is_equal_approx(float(s.cash),float(s.finance.opening_cash+s.finance.get("recovery_funding",0)+s.finance.collected-s.finance.expenses)): return "Cash does not match opening cash, collections and expenses."
