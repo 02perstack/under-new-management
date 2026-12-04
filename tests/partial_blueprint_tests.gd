@@ -12,7 +12,7 @@ func check(ok: bool, message: String) -> void:
 func empty_floor():
 	var model=Model.new()
 	model.start_business(0)
-	model.s.cash=100000
+	model.Ledger.move(model,100000-model.s.cash,"cash","equity","adjust")
 	model.s.finance.opening_cash=100000
 	return model
 
@@ -72,7 +72,7 @@ func _initialize() -> void:
 	malformed.links[0].source=99
 	check(not Partial.validate(malformed),"dangling link rejected")
 	var poor=empty_floor()
-	poor.s.cash=0
+	poor.Ledger.move(poor,0-poor.s.cash,"cash","equity","adjust")
 	poor.s.finance.opening_cash=0
 	var poor_before: Dictionary=poor.s.duplicate(true)
 	check(not Partial.paste(poor,saved,Vector2i(1,1)).is_empty() and poor.s==poor_before,"insufficient cash atomic")

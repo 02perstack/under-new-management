@@ -175,7 +175,7 @@ func reconciles(model) -> bool:
 
 func site_items_carry_and_reconcile() -> void:
 	var model=shop()
-	model.s.cash=60000
+	model.Ledger.move(model,60000-model.s.cash,"cash","equity","adjust")
 	model.begin_shift_finances()
 	model.s.finance.opening_cash=model.s.cash-model.s.finance.collected+model.s.finance.expenses-model.s.finance.get("recovery_funding",0)
 	check(reconciles(model),"the shop reconciles before any site item")

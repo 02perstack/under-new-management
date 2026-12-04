@@ -12,7 +12,8 @@ func _initialize() -> void:
 ## per-minute cash rule (#53) still holds.
 func set_cash(model, value: float) -> void:
 	if model.s.has("finance"): model.s.finance.opening_cash+=value-float(model.s.cash)
-	model.s.cash=value
+	# Owner money in or out, posted like any other cash movement (#167).
+	model.Ledger.move(model,value-float(model.s.cash),"cash","equity","adjust")
 
 ## Sets a material's stock through its lots and received total, so the per-minute lot rules (#53) still hold.
 func set_stock(model, kind: int, units: int) -> void:

@@ -81,6 +81,7 @@
     "layout_tests.gd",
     "leadership_cases_tests.gd",
     "ledger_replay_tests.gd",
+    "ledger_tests.gd",
     "localization_coverage_tests.gd",
     "localization_money_tests.gd",
     "localization_tests.gd",
@@ -431,6 +432,10 @@
     },
     "ledger_replay_tests.gd": {
       "pattern": "Ledger replay and migrations: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "ledger_tests.gd": {
+      "pattern": "Ledger: 0 failures\\.",
       "count": 1
     },
     "localization_coverage_tests.gd": {
