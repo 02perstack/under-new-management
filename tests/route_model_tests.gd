@@ -34,6 +34,7 @@ func _initialize() -> void:
 	capability_and_alternates()
 	timing_resolution()
 	batches_and_changeovers()
+	smed_external_preparation()
 	subassembly_merge()
 	revisions_saves_and_migration()
 	task_reservation()
@@ -270,6 +271,43 @@ func batches_and_changeovers() -> void:
 	var task: Dictionary=reserved.task
 	check(task.outside.status=="not sent" and Routes.send_outside(task,100).is_empty() and task.outside.status=="sent" and task.location=="outside","outside work has a send status")
 	check(Routes.receive_outside(task,300).contains("580") and Routes.receive_outside(task,580).is_empty() and task.outside.status=="returned","it returns only after its lead time")
+
+## SMED (WIM-SMED-REF-001): a free, qualified second person prepares the next family's tools while the
+## previous batch runs, so only the internal part of the changeover stops the machine.
+func smed_external_preparation() -> void:
+	var brake: Dictionary=machines()[2]
+	var thick: Dictionary=op("long","bend",[],3,{"family":"thick"})
+	thick.time={"setup":15,"external_setup":9,"cycle":3,"per":"piece","source":"measured"}
+	var thin: Dictionary=op("urgent","bend",[],2,{"family":"thin"})
+	thin.time={"setup":15,"external_setup":9,"cycle":2,"per":"piece","source":"measured"}
+	check(Routes.route_issue({"id":"smed","revision":1,"ops":[thick]}).is_empty(),"external setup is a valid time field")
+	var bad: Dictionary=thick.duplicate(true)
+	bad.time.external_setup=2000
+	check(not Routes.route_issue({"id":"smed","revision":1,"ops":[bad]}).is_empty(),"external setup over a day is refused")
+	var large: Array=[{"name":"long","op":thick,"quantity":20,"due":200},{"name":"urgent","op":thin,"quantity":5,"due":75}]
+	var split: Array=[{"name":"long-a","op":thick,"quantity":10,"due":200},{"name":"urgent","op":thin,"quantity":5,"due":75},{"name":"long-b","op":thick,"quantity":10,"due":200}]
+	var before: String=str(split)
+	var lp: Dictionary=Routes.sequence(brake,large,0,"",true)
+	check(lp.rows[1].start==75 and lp.rows[1].run_start==81 and lp.finish.urgent==91 and lp.rows[1].late and lp.rows[1].external_preparation=={"start":66,"finish":75},"large_prepared: preparation alone does not rescue the urgent order: "+str(lp))
+	check(lp.occupied_minutes==91 and lp.setup_minutes==21 and lp.external_person_minutes==9 and lp.person_minutes==100,"large_prepared totals")
+	var sp: Dictionary=Routes.sequence(brake,split,0,"",true)
+	check(sp.finish.urgent==61 and not sp.rows[1].late and sp.finish["long-b"]==97 and sp.rows[2].external_preparation=={"start":52,"finish":61},"split_prepared: urgent on time, long-b done at 97: "+str(sp))
+	check(sp.occupied_minutes==97 and sp.setup_minutes==27 and sp.external_person_minutes==18 and sp.person_minutes==115,"split_prepared totals: machine time saved, person time unchanged")
+	check(sp.rows[0].internal_setup==15 and sp.rows[0].external_preparation==null,"the first setup has no preparation")
+	var none: Dictionary=Routes.sequence(brake,split)
+	check(none.finish.urgent==70 and none.occupied_minutes==115 and none.setup_minutes==45 and none.external_person_minutes==0 and none.person_minutes==115,"preparer_unavailable: the full stopped setup stays; no automatic saving")
+	var short: Array=[{"name":"tiny","op":thick,"quantity":2},{"name":"urgent","op":thin,"quantity":5}]
+	var sh: Dictionary=Routes.sequence(brake,short,0,"",true)
+	check(sh.rows[1].internal_setup==15 and sh.rows[1].external_preparation==null,"resource_conflict: preparation that cannot fit inside the previous run is not credited: "+str(sh))
+	check(str(split)==before,"sequencing does not change the batches")
+	var definition: Dictionary=sample_definition()
+	definition.routes[0].ops[0].time.external_setup=4
+	definition.routes[0].ops[0].time.setup=6
+	var model=Model.new()
+	model.start_business(1)
+	model.s[Routes.KEY]=definition
+	var restored: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+	check(Save.check_state(restored) and int(restored[Routes.KEY].routes[0].ops[0].time.external_setup)==4,"external setup survives a save round trip")
 
 func subassembly_merge() -> void:
 	var definition: Dictionary=sample_definition()
