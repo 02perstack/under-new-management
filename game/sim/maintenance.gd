@@ -239,11 +239,15 @@ static func active(state: Dictionary, kind: String) -> Dictionary:
 		if event.state=="active" and event.kind==kind: return event
 	return {}
 
+## A controlled shutdown owns every machine's utility hold while it runs.
+static func shutdown_active(state: Dictionary) -> bool:
+	return state.get(CONTINUITY,{}).get("events",[]).any(func(event): return event.state=="active" and event.response=="controlled_shutdown")
+
 ## Hook from release_paused(): order release under a disruption.
 static func release_blocked(model) -> bool:
+	if shutdown_active(model.s): return true
 	for event in model.s[CONTINUITY].events:
 		if event.state!="active": continue
-		if event.response=="controlled_shutdown": return true
 		if event.kind=="systems": return event.response!="manual_fallback" or int(model.s.minute)%2==1
 	return false
 
@@ -273,7 +277,7 @@ static func start_event(model, event: Dictionary) -> void:
 	event.snapshot=snapshot(model)
 	var held: Array=[]
 	if event.response=="controlled_shutdown": held=range(model.s.stations.size())
-	elif event.kind=="utilities" and event.response=="shift_work": held=event.stations
+	elif event.kind=="utilities" and event.response=="shift_work" and not shutdown_active(model.s): held=event.stations
 	for index in held: Safety.hold(model.s.stations[int(index)],"utility",int(event.id))
 	if event.kind=="supplier" and event.response!="manual_fallback":
 		for delivery in model.s.get("supply",{}).get("incoming",[]):
@@ -300,11 +304,11 @@ static func advance_continuity(model) -> void:
 		if event.response=="manual_fallback":
 			model.spend(FALLBACK_COST,"upkeep")
 			event.cost=int(event.cost)+FALLBACK_COST
-			if event.kind=="utilities":
+			if event.kind=="utilities" and not shutdown_active(model.s):
 				for index in event.stations:
 					if minute%2==1: Safety.hold(model.s.stations[int(index)],"utility",int(event.id))
 					else: Safety.release(model.s.stations[int(index)],"utility")
-		elif event.kind=="utilities" and event.response!="controlled_shutdown":
+		elif event.kind=="utilities" and event.response!="controlled_shutdown" and not shutdown_active(model.s):
 			for index in event.stations: Safety.hold(model.s.stations[int(index)],"utility",int(event.id))
 
 ## Recovery check against the snapshot taken when the disruption began.
