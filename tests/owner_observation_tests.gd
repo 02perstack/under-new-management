@@ -7,7 +7,8 @@ func check(ok: bool, message: String) -> void:
 	if not ok:
 		failures.append(message)
 		printerr("FAIL: "+message)
-func _initialize() -> void: call_deferred("run")
+func _initialize() -> void:
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
 func run():
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)

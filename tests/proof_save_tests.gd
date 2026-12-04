@@ -27,11 +27,6 @@ func run() -> void:
 	if "child" in args:
 		await child()
 		return
-	var user_dir: String=ProjectSettings.globalize_path("user://").replace("\\","/").to_lower()
-	if not user_dir.contains("/harness/runtime/"):
-		printerr("FAIL: refusing to run destructive save tests outside an isolated profile: "+user_dir)
-		quit(1)
-		return
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
