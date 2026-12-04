@@ -19,6 +19,7 @@ class GameStub:
 	func is_rush_workshop() -> bool: return false
 
 func run() -> void:
+	preload("res://game/sim/simulation.gd").check_every_minute=true # HC-43: every simulated minute keeps every state rule
 	authored_commitment()
 	training_comparison_matches_the_outcome()
 	adoption_discloses_cost_and_downtime()
@@ -121,7 +122,7 @@ func length_entry() -> void:
 func supplier_comparison() -> void:
 	var model=Model.new()
 	model.start_business(1)
-	model.s.cash=100000
+	set_cash(model,100000)
 	check(Suppliers.configure(model,{"Economy":{"late_percent":100,"late_minutes":120,"short_percent":100,"short_units":3}}).is_empty(),"an unreliable Economy profile is set")
 	var before: Dictionary=Suppliers.compare(model,0,2,0,24)
 	check(not before.rows[0].observed and not before.rows[1].observed and before.cheaper_per_good=="Economy","with no deliveries the comparison uses quoted terms")

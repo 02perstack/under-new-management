@@ -35,6 +35,7 @@ func has_event(model, text: String) -> bool:
 	return event_texts(model).any(func(line): return line.contains(text))
 
 func run() -> void:
+	preload("res://game/sim/simulation.gd").check_every_minute=true # HC-43: every simulated minute keeps every state rule
 	await roster_board()
 	handover_vs_waiting()
 	shift_rollover_custody()
@@ -247,7 +248,7 @@ func break_room_and_office() -> void:
 	var model2=business(office)
 	model2.s.business.lead=0
 	model2.s.business.purchase_limit=800
-	model2.s.supply.stock=[0,0,0]
+	for kind in 3: set_stock(model2,kind,0)
 	var walked=false
 	var bought_before_arrival=false
 	var arrived=false

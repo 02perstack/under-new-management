@@ -8,6 +8,26 @@ var checks: int=0
 func _initialize() -> void:
 	call_deferred("run")
 
+## Sets cash the way a fixture means it: as if the business had opened with that much more or less, so the
+## per-minute cash rule (#53) still holds.
+func set_cash(model, value: float) -> void:
+	if model.s.has("finance"): model.s.finance.opening_cash+=value-float(model.s.cash)
+	model.s.cash=value
+
+## Sets a material's stock through its lots and received total, so the per-minute lot rules (#53) still hold.
+func set_stock(model, kind: int, units: int) -> void:
+	var change: int=units-int(model.s.supply.stock[kind])
+	if not model.s.supply.has("lots"): change=0 # older models track stock without lots
+	if change>0: model.append_material_lot(kind,change,"Test stock",model.s.minute)
+	for lot in model.s.supply.get("lots",[]):
+		if change>=0: break
+		if lot.kind!=kind: continue
+		var taken: int=mini(-change,int(lot.remaining))
+		lot.remaining-=taken
+		change+=taken
+	model.s.supply.received[kind]+=units-int(model.s.supply.stock[kind]) # stock + used + discarded = received
+	model.s.supply.stock[kind]=units
+
 ## Records one check; a failed one is kept in `failures` and reported on stderr.
 func check(condition: bool, label: String) -> void:
 	checks+=1
