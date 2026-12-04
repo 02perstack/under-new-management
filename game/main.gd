@@ -1040,7 +1040,7 @@ func refresh() -> void:
 	if model.s.has("business"):
 		var b: Dictionary=model.s.business
 		game_menu.get_popup().set_item_text(4,"Friday Rush")
-		mission.text=L.f("%s   •   Shift %d   •   Close at 220m\nDeliver at least %d orders on time to earn customer trust.",[L.t(Model.SECTORS[b.sector]),b.shift,model.delivery_target()])
+		mission.text=L.f("%s   •   Shift %d   •   Close at %dm\nDeliver at least %d orders on time to earn customer trust.",[L.t(Model.SECTORS[b.sector]),b.shift,model.shift_limit(),model.delivery_target()])
 		var chapter=Model.Chapters.brief(model)
 		if not chapter.is_empty():
 			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,L.t(chapter.commitment)])
@@ -1376,6 +1376,8 @@ func reset_shift(friday: bool) -> void:
 	running=false
 	accumulator=0
 	selected_station=-1
+	selected_item=-1
+	selected_worker=-1
 	owner_pos=Vector2(4,7)
 	owner_path=[]
 	placement_tool.cancel_tool()
@@ -1672,8 +1674,11 @@ func restore_save_data(data: Dictionary) -> void:
 	inventory_panel.hide()
 	running=false
 	selected_station=-1
+	# Item uids restart per save: a kept selection would point at a different item.
+	selected_item=-1
+	selected_worker=-1
 	accumulator=0
-	placement_tool.cancel_tool()
+	placement_tool.set_build_mode(false)
 	set_status("Recovered the previous save from backup. Paused for review." if data.get("recovered",false) else "Shift and baseline restored. Paused for review.")
 	shell.restore_guide(data.get("guide_progress",{}))
 	refresh()

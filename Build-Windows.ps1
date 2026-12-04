@@ -14,6 +14,8 @@ if ($destinationPath.TrimEnd([IO.Path]::DirectorySeparatorChar) -eq $projectPath
 
 New-Item -ItemType Directory -Path $destinationPath -Force | Out-Null
 $executable = Join-Path $destinationPath 'WorkInMotion.exe'
+# Stale outputs from an earlier export must not pass the checks below.
+Remove-Item -LiteralPath $executable, (Join-Path $destinationPath 'WorkInMotion.pck') -ErrorAction SilentlyContinue
 & $Godot --headless --path $projectPath --export-release 'Windows Desktop' $executable
 if ($LASTEXITCODE -ne 0) {
     throw 'Windows export failed. Use the Godot console executable and install its matching export templates.'

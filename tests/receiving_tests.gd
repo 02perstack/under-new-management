@@ -8,7 +8,7 @@ const Main=preload("res://main.tscn")
 const Simulation=preload("res://game/sim/simulation.gd")
 
 func _initialize() -> void:
-	call_deferred("run")
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
 
 func run() -> void:
 	ledger_receiving_acceptance()

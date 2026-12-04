@@ -1110,7 +1110,7 @@ const REPORT={
 	"Casual Factory · Shift %d · %d total shipped":"Fábrica casual · Turno %d · %d enviados en total",
 	"\nFloor %.1f × %.1f m (%.1f × %.1f ft) · %.1f m walked":"\nPlanta de %.1f × %.1f m (%.1f × %.1f ft) · %.1f m recorridos",
 	"Metal fabrication":"Fabricación metálica","Electrical assembly":"Montaje eléctrico","Industrial equipment":"Equipos industriales",
-	"%s   •   Shift %d   •   Close at 220m\nDeliver at least %d orders on time to earn customer trust.":"%s   •   Turno %d   •   Cierre a los 220 min\nEntrega al menos %d pedidos a tiempo para ganarte la confianza del cliente.",
+	"%s   •   Shift %d   •   Close at %dm\nDeliver at least %d orders on time to earn customer trust.":"%s   •   Turno %d   •   Cierre a los %d min\nEntrega al menos %d pedidos a tiempo para ganarte la confianza del cliente.",
 	"%s · Shift %d\n%s":"%s · Turno %d\n%s",
 	"Practice sandbox   •   Shift %d\nThe shift closes when all orders are delivered.":"Práctica libre   •   Turno %d\nEl turno se cierra cuando se entregan todos los pedidos.",
 	"Supported":"Asistida","Hard":"Difícil",

@@ -6,7 +6,16 @@ var failures: Array[String]=[]
 var checks: int=0
 
 func _initialize() -> void:
-	call_deferred("run")
+	if isolated_profile(self): call_deferred("run")
+
+## Suites can write saves, so they refuse to run against the real player profile: only under the
+## harness/runtime profile the harness gives each suite. Quits non-zero and returns false otherwise.
+static func isolated_profile(tree: SceneTree) -> bool:
+	var user_dir: String=OS.get_user_data_dir().replace("\\","/").to_lower()
+	if user_dir.contains("/harness/runtime/"): return true
+	printerr("FAIL: refusing to run outside an isolated profile (user dir "+user_dir+"). Run suites through the harness; see CONTRIBUTING.md.")
+	tree.quit(1)
+	return false
 
 ## Sets cash the way a fixture means it: as if the business had opened with that much more or less, so the
 ## per-minute cash rule (#53) still holds.

@@ -75,7 +75,7 @@ static func on_arrival(model, job: Dictionary) -> void:
 		if int(entry.stage)!=int(job.stage): continue
 		var count: int=int(book.counts[entry.id])
 		book.counts[entry.id]=count+1
-		if count%int(entry.every)!=0: continue
+		if count%int(entry.every)!=0 and not book.get("spc",{}).has(entry.id): continue
 		job.gate_due=entry.id
 		model.trace_order(job,"Sampled at %s. Waits for a test before %s." % [entry.name,model.TYPES[int(entry.stage)]])
 		return
@@ -168,11 +168,14 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 		job.erase("gate_due")
 		return text
 	if not job.has("material_lots") or job.material_lots.is_empty(): return text+" No material genealogy is recorded; hold the order and investigate."
-	if book.ncrs.size()>=MAX_NCRS: return text+" The nonconformance log is full."
+	var closed: int=book.ncrs.find_custom(func(entry): return entry.has("released") and entry.get("verification",{}).get("held",false))
+	if book.ncrs.size()>=MAX_NCRS and closed<0: return text+" The nonconformance log is full."
 	var trace: Dictionary=genealogy(model,job)
+	if trace.orders.size()>64 or trace.lots.size()>64: return text+" The failed lots reach more than 64 orders or lots; too wide for one nonconformance. Hold the order and investigate."
 	var ncr: Dictionary={"id":int(book.next_ncr),"test":int(test.id),"order":order,"gate":entry.id,"opened":int(model.s.minute),
 		"lots":trace.lots,"orders":trace.orders,"stock_units":trace.stock_units,"dispositions":[]}
 	book.next_ncr=int(book.next_ncr)+1
+	if book.ncrs.size()>=MAX_NCRS: book.ncrs.remove_at(closed)
 	book.ncrs.append(ncr)
 	job.ncr=int(ncr.id)
 	var linked: String="NCR %d: lots %s reach %d orders and %d unissued units." % [ncr.id,", ".join(trace.lots.map(func(lot): return str(int(lot)+1))),trace.orders.size(),trace.stock_units]
@@ -237,10 +240,11 @@ static func dispose(model, id: int, order: int, kind: String, by: int, note: Str
 			if ncr.containment.scope!="lots": return "Hold the linked lots before scrapping a batch."
 			capacity=completed_minutes(model,job)
 			for allocation in allocations: cost+=int(allocation.units)*model.MATERIAL_PRICES[int(model.s.supply.lots[int(allocation.id)].kind)]
+			var due=job.get("gate_due")
 			job.erase("gate_due")
 			var result: String=model.remake_held_batch(order)
 			if not result.begins_with("Held batch scrapped"):
-				if int(ncr.order)==order: job.gate_due=ncr.gate
+				if due!=null: job.gate_due=due
 				return result
 		"use_as_is":
 			job.erase("gate_due")
@@ -314,13 +318,55 @@ static func promise_effect(model, id: int) -> Array:
 				" · at risk of missing its promise" if job.status!="Delivered" and int(model.s.minute)+remaining>int(job.due) else ""]})
 	return rows
 
+## Statistical process control: a p-chart of the gate's failed fraction. Limits are baseline ± 3 sigma
+## for the subgroup size, lower clipped at 0. A count that is not a whole number within n is refused.
+static func p_chart(n, defects, baseline: float) -> Dictionary:
+	if not Units.whole(n,1,1000000) or not Units.whole(defects,0,int(n)) or baseline<0.0 or baseline>1.0: return {"valid":false}
+	var sigma: float=sqrt(baseline*(1.0-baseline)/float(n))
+	var p: float=float(defects)/float(n)
+	var lower: float=maxf(0.0,baseline-3.0*sigma)
+	var upper: float=minf(1.0,baseline+3.0*sigma)
+	return {"valid":true,"proportion":p,"lower":lower,"upper":upper,"signal":"above" if p>upper else ("below" if p<lower else "none")}
+
+## Chart a gate from recorded tests only (a test exists only when a calibrated gauge measured it; untested
+## orders are unavailable, never counted as passes). The first `baseline` tests set the centre line; every
+## later test forms the subgroup. An "above" signal opens an alarm that samples every order at the gate.
+static func review_chart(model, gate_id: String, baseline: int, by: int) -> String:
+	var book: Dictionary=model.s.get(KEY,{})
+	if gate(model,gate_id).is_empty(): return "Choose a quality gate."
+	var tests: Array=book.tests.filter(func(test): return test.gate==gate_id)
+	if baseline<1 or tests.size()<=baseline: return "%s has %d measured tests; the chart needs more than %d (baseline plus a subgroup)." % [gate_id,tests.size(),max(baseline,0)]
+	if not has_authority(model,by): return "A chart review needs quality authority."
+	var base_defects: int=tests.slice(0,baseline).filter(func(test): return not test.passed).size()
+	var sample: Array=tests.slice(baseline)
+	var defects: int=sample.filter(func(test): return not test.passed).size()
+	var chart: Dictionary=p_chart(sample.size(),defects,float(base_defects)/float(baseline))
+	var text: String="%s p-chart: %d/%d failed against baseline %d/%d, limits %.3f–%.3f: %s." % [gate_id,defects,sample.size(),base_defects,baseline,chart.lower,chart.upper,chart.signal]
+	if chart.signal=="above" and not book.get("spc",{}).has(gate_id):
+		if not book.has("spc"): book.spc={}
+		book.spc[gate_id]={"minute":int(model.s.minute),"by":by,"n":sample.size(),"defects":defects,"lower":chart.lower,"upper":chart.upper}
+		text+=" Out of control: every order is sampled at this gate until the cause is cleared."
+	model.log_event(text)
+	return text
+
+## Clears only this gate's SPC alarm; lot holds, NCR containment and the Assembly hold are separate.
+static func clear_alarm(model, gate_id: String, by: int, evidence: String) -> String:
+	var alarms: Dictionary=model.s.get(KEY,{}).get("spc",{})
+	if not alarms.has(gate_id): return "This gate has no open SPC alarm."
+	if not has_authority(model,by): return "Clearing an SPC alarm needs quality authority."
+	if not Safety.note_ok(evidence): return "Record the cause evidence in 1–160 characters."
+	alarms.erase(gate_id)
+	var text: String="%s SPC alarm cleared by %s: %s" % [gate_id,model.s.workers[by].name,evidence.strip_edges()]
+	model.log_event(text)
+	return text
+
 static func valid_state(state: Dictionary) -> bool:
 	var book=state.get(KEY,null)
 	for job in state.jobs:
 		if job.has("gate_due") and (book==null or not job.gate_due is String or not book.gates.any(func(entry): return entry.id==job.gate_due)): return false
 		if job.has("ncr") and (book==null or not Units.whole(job.ncr,1,100000) or not job.has("gate_due")): return false
 	if book==null: return true
-	if not book is Dictionary or book.size()!=(8 if book.has("approvals") else 7): return false
+	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc")): return false
 	for key in ["gates","gauges","tests","ncrs"]:
 		if not book.get(key) is Array: return false
 	if not book.get("counts") is Dictionary or not Units.whole(book.get("next_test"),1,1000000) or not Units.whole(book.get("next_ncr"),1,100000): return false
@@ -345,6 +391,13 @@ static func valid_state(state: Dictionary) -> bool:
 	for record in approvals:
 		if not record is Dictionary or record.size()!=5 or record.get("gate") not in gates or record.get("gauge") not in gauges: return false
 		if not Units.whole(record.get("minute"),0,minute) or not Units.whole(record.get("by"),0,workers-1) or not Safety.note_ok(record.get("evidence")): return false
+	var alarms=book.get("spc",{})
+	if not alarms is Dictionary: return false
+	for id in alarms:
+		var a=alarms[id]
+		if id not in gates or not a is Dictionary or a.size()!=6 or not Units.whole(a.get("minute"),0,minute) or not Units.whole(a.get("by"),0,workers-1): return false
+		if not Units.whole(a.get("n"),1,MAX_TESTS) or not Units.whole(a.get("defects"),0,int(a.n)): return false
+		if not (a.get("lower") is float or a.get("lower") is int) or not (a.get("upper") is float or a.get("upper") is int) or not (0<=a.lower and a.lower<=a.upper and a.upper<=1) or float(a.defects)/float(a.n)<=float(a.upper): return false
 	var tests: Dictionary={}
 	for test in book.tests:
 		if not test is Dictionary or test.size()!=8 or not Units.whole(test.get("id"),1,int(book.next_test)-1) or tests.has(test.id): return false

@@ -474,6 +474,21 @@ func build_screen_end_to_end() -> void:
 	check(game.model.s.fleet.docks.size()>=1,"a dock door placed through the floor tool")
 	game.queue_redraw()
 	await settle(2)
+	# Loading another save drops Build mode and every selection: item uids restart per save.
+	var other: Dictionary=game.model.s.duplicate(true)
+	var other_items: int=other.get("site_items",[]).size()
+	game.set_build_mode(true)
+	game.selected_item=int(game.model.s.site_items[0].uid)
+	game.selected_worker=0
+	game.restore_save_data({"current":other,"ghost":null,"opening_shift":{},"guide_progress":{}})
+	check(not game.build_mode and game.selected_item==-1 and game.selected_worker==-1,"loading a save clears Build mode and selections")
+	game.dismantle_selected()
+	check(game.model.s.get("site_items",[]).size()==other_items,"Delete after a load dismantles nothing")
+	game.set_build_mode(true)
+	game.selected_item=int(game.model.s.site_items[0].uid)
+	game.selected_worker=0
+	game.reset_shift(false)
+	check(not game.build_mode and game.selected_item==-1 and game.selected_worker==-1,"a fresh shift clears Build mode and selections")
 	screen.close()
 	game.set_build_mode(false)
 	game.queue_free()

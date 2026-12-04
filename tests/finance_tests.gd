@@ -4,6 +4,7 @@ const Model = preload("res://game/sim/simulation.gd")
 const SaveValidation = preload("res://game/sim/save_validation.gd")
 const Scenario = preload("res://game/sim/scenario_io.gd")
 const Ledger = preload("res://game/sim/inventory_policy.gd")
+const CashOutlook = preload("res://game/sim/cash_outlook.gd")
 var failures=0
 
 func expect(condition: bool, message: String) -> void:
@@ -77,6 +78,7 @@ func _initialize():
 	check_cash_outlook()
 	check_planned_service()
 	check_split_shipments()
+	check_split_forecast()
 	print("Finance and fulfilment: %d failures." % failures)
 	if failures==0: print("PASS: finance and fulfilment — inspection before dispatch, delivery on the scheduled minute, invoicing without early cash, collection on the due date, cross-shift delivery and payment, unpaid and paid customer returns without double refunds, in-house dispatch routes in saves, cash outlook forecasts and planned machine service; ledger reconciles throughout.")
 	quit(1 if failures else 0)
@@ -202,3 +204,20 @@ func check_split_shipments() -> void:
 	expect(rest.invoice_shipment(0,"final",1,3,"guard@1").is_empty(),"A shipment may be called final.")
 	rest.deliver_order(d)
 	expect(d.shipments.map(func(x): return x.amount)==[33,67] and d.shipments[1].id=="final-1" and rest.s.finance.receivables==100 and rest.s.completed==1 and not d.has("payment_due") and rest.validate_state(),"Whole delivery of a split order bills only the remainder under a new id: "+str(d.shipments))
+
+## Audit C: the cash forecast counts a split order's shipment invoices raised this shift, as finance_summary does.
+func check_split_forecast() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.toggle_release_pause()
+	ship_through_ledger(model,{"S1":["guard@1",1],"S2":["guard@1",1]})
+	var order: Dictionary=model.s.jobs[0]
+	order.price=1000
+	var earned_open: int=model.s.earned
+	model.tick()
+	expect(model.invoice_shipment(0,"S1",1,2,"guard@1").is_empty(),"The first shipment invoices.")
+	model.tick()
+	expect(model.invoice_shipment(0,"S2",1,2,"guard@1").is_empty() and order.status=="Delivered","The second shipment invoices and delivers.")
+	var forecast: Dictionary=CashOutlook.forecast(model)
+	expect(model.shift_finances().invoiced-earned_open==1000,"finance_summary counts the order's $1000.")
+	expect(forecast.earned==1000 and forecast.invoices.size()==2,"The forecast counts both shipment invoices: %s" % str(forecast.get("invoices",[])))

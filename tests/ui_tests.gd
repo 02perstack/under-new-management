@@ -1,6 +1,6 @@
 extends SceneTree
 func _initialize() -> void:
-	call_deferred("run_tests")
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run_tests")
 func run_tests() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -164,6 +164,14 @@ func run_tests() -> void:
 	if trial_file.load("user://ghost_trial_setups.cfg")==OK:
 		trial_file.erase_section("UI test · saved trial")
 		trial_file.save("user://ghost_trial_setups.cfg")
+
+	# The business mission names the minute the simulation really closes.
+	game.model=load("res://game/sim/simulation.gd").new()
+	game.model.start_business(0)
+	game.model.s.business.shift=2
+	game.model.s.business.shift_start=220
+	game.refresh()
+	assert(game.mission.text.contains("Close at %dm" % game.model.shift_limit()) and game.model.shift_limit()==440,"mission close minute follows shift_limit: "+game.mission.text)
 
 	print("PASS: save/load, layout controls, and workshop case launch with matching Ghost.")
 	quit()

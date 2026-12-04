@@ -253,5 +253,102 @@
       }
     ],
     "note": "The crew panel now offers Compare training options, with paid training, supervised practice and deferral trials and explicit fees, time away and qualification status. Native-language and learner validation remain open."
+  },
+  "smed_preparer": {
+    "fixture": "WIM-SMED-REF-001",
+    "story": "Press brake 2 stops for every 15-minute changeover. The urgent thin-sheet order, promised for minute 65, finishes late between two thick-sheet batches.",
+    "decision": "Assign a qualified preparer so 9 minutes of each later changeover (tools fetched and pre-set) happen while the previous batch runs, or keep every setup with the machine stopped.",
+    "machine": {
+      "id": "brake-2",
+      "name": "Press brake 2",
+      "group": "brakes",
+      "capabilities": [
+        "bend"
+      ],
+      "envelope_cm": [
+        300,
+        120,
+        80
+      ],
+      "max_kg": 500,
+      "tolerance_class": 1,
+      "available": true,
+      "hourly_cost": 95,
+      "batch": [
+        1,
+        40
+      ]
+    },
+    "batches": [
+      {
+        "name": "long-a",
+        "op": {
+          "id": "long",
+          "name": "Long",
+          "capability": "bend",
+          "predecessors": [],
+          "family": "thick",
+          "time": {
+            "setup": 15,
+            "external_setup": 9,
+            "cycle": 3,
+            "per": "piece",
+            "source": "measured"
+          }
+        },
+        "quantity": 10,
+        "due": 200
+      },
+      {
+        "name": "urgent",
+        "op": {
+          "id": "urgent",
+          "name": "Urgent",
+          "capability": "bend",
+          "predecessors": [],
+          "family": "thin",
+          "time": {
+            "setup": 15,
+            "external_setup": 9,
+            "cycle": 2,
+            "per": "piece",
+            "source": "measured"
+          }
+        },
+        "quantity": 5,
+        "due": 65
+      },
+      {
+        "name": "long-b",
+        "op": {
+          "id": "long",
+          "name": "Long",
+          "capability": "bend",
+          "predecessors": [],
+          "family": "thick",
+          "time": {
+            "setup": 15,
+            "external_setup": 9,
+            "cycle": 3,
+            "per": "piece",
+            "source": "measured"
+          }
+        },
+        "quantity": 10,
+        "due": 200
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep setups with the machine stopped",
+        "preparer": false
+      },
+      {
+        "label": "Assign a preparer and move setup external",
+        "preparer": true
+      }
+    ],
+    "question": "Machine time fell but person time did not. Where did the changeover work go, and what would happen if the preparer were busy?",
+    "limits": "A teaching model of one machine; it makes no claim about accreditation or training effectiveness."
   }
 }
