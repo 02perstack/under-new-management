@@ -36,7 +36,9 @@
     98,
     97,
     169,
-    78
+    78,
+    31,
+    119
   ],
   "new_open_issues": [],
   "active_production_prs": [
@@ -288,5 +290,20 @@
     90,
     91,
     92
+  ],
+  "supplemental_research": [
+    {
+      "id": "WIM-REG-DELTA-002",
+      "path": "regression-delta-002.md",
+      "issues": [
+        31,
+        119
+      ],
+      "comments": [
+        "https://github.com/02perstack/work-in-motion-/issues/119#issuecomment-7419059571",
+        "https://github.com/02perstack/work-in-motion-/issues/31#issuecomment-7419060837"
+      ],
+      "status": "source_reviewed_candidates_not_executed"
+    }
   ]
 }
