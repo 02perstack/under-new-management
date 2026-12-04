@@ -41,6 +41,7 @@ func run() -> void:
 	await sweep(game)
 	invalid_sweep(game)
 	spanish(game)
+	sweep_horizons(game)
 	game.queue_free()
 	await settle()
 	finish()
@@ -265,3 +266,19 @@ func invalid_sweep(game) -> void:
 	var valid: Dictionary=Experiment.begin_sweep(game.model,game.ghost,"supplier_delay",[0,220],30)
 	check(not valid.has("error"),"Ghost: valid boundary samples still accepted")
 	check(game.model.s==live_before and game.ghost.s==baseline_before,"Ghost: input validation does not mutate either live state")
+
+## WIM-GHOST-REF-002: a horizon cut short by the shift reports the minutes actually run, tested values are
+## ordered, and branches that ran unequal horizons are not compared.
+func sweep_horizons(game) -> void:
+	var error: String=game.start_workplace_case(Scenario.template())
+	check(error.is_empty(),"the comparison workshop loads for horizon checks")
+	game.fork_baseline()
+	game.model.s.minute=game.model.shift_limit()-10
+	game.ghost.s.minute=game.ghost.shift_limit()-10
+	var cut: Dictionary=Experiment.threshold_sweep(game.model,game.ghost,"supplier_delay",[32,0,16],30)
+	check(not cut.has("error") and cut.trials.all(func(t): return t.plan_minutes==10 and t.baseline_minutes==10),"Ghost: a truncated sweep reports the 10 minutes actually run, not the 30 requested: "+str(cut.trials.map(func(t): return [t.get("plan_minutes"),t.get("baseline_minutes")])))
+	check(cut.values==[0,16,32] and cut.trials.map(func(t): return t.value)==[0,16,32],"Ghost: unordered tested values run in ascending order: "+str(cut.trials.map(func(t): return t.value)))
+	game.ghost.s.minute=game.ghost.shift_limit()-5
+	var uneven: Dictionary=Experiment.threshold_sweep(game.model,game.ghost,"supplier_delay",[0,16],30)
+	check(uneven.trials.all(func(t): return t.unmatched and t.preferred==0) and uneven.reversals.is_empty(),"Ghost: unequal horizons prefer neither branch: "+str(uneven.trials.map(func(t): return [t.get("plan_minutes"),t.get("baseline_minutes"),t.preferred])))
+	proved.append("WIM-GHOST-REF-002 truncated horizon, ordered values and unmatched horizons")
