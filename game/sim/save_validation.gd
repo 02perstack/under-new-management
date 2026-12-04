@@ -84,7 +84,8 @@ static func problem(state) -> String:
 	if not valid_workers(state): return "Worker records are invalid."
 	if not valid_crew_and_tools(state): return "Crew or tool records are invalid."
 	if not valid_jobs(state): return "Job records are invalid."
-	return "" if valid_systems(state) else "A factory system record is invalid."
+	var broken: String=Model.broken_system(state)
+	return "" if broken.is_empty() else "The %s record is invalid." % broken
 
 ## Required lists, release rule, section shapes, business, finance, quality, crew plan and supply.
 static func valid_core(state) -> bool:

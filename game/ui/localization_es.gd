@@ -375,6 +375,8 @@ const CREW={
 }
 
 const PATTERNS=[
+	# shortcut: the system name stays in English; translate the registered names if Spanish players need them.
+	["^The (.+) record is invalid\\.$","El registro de sistema «{1}» no es válido."],
 	["^(\\d+)m left$","quedan {1} min"],
 	["^(\\d+m\\s+)(.+)$","{1}{t2}"],
 	["^order (\\d+) (.+)$","pedido {1} {2}"],
@@ -1194,7 +1196,6 @@ const POLISH={
 	"The run length must be between one shift and one week.":"La duración debe estar entre un turno y una semana.",
 	"Supervised practice records are invalid.":"Los registros de práctica supervisada no son válidos.",
 	"Flow observation records are invalid.":"Los registros de observación del flujo no son válidos.",
-	"A factory system record is invalid.":"Un registro de sistema de la fábrica no es válido.",
 	"A worker's labour record is invalid.":"El registro laboral de un trabajador no es válido.",
 	"The factory layout is invalid.":"La distribución de la fábrica no es válida.",
 	"Material lots do not match stock.":"Los lotes de material no coinciden con las existencias.",
