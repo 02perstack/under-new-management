@@ -143,13 +143,19 @@ static func timed_flow(batches: Array, horizon: int) -> Dictionary:
 		var open: bool=finished<0 or finished>horizon
 		var end: int=horizon if open else finished
 		var row: Dictionary={"id":batch.id,"open":open,"elapsed":end-started,"processing":0,"queue":0,"handling":0,"other":0}
+		var spans: Array=[]
 		for interval in batch.get("intervals",[]):
 			if interval.kind not in TIMED_KINDS: continue
-			var to: int=int(interval.to) if int(interval.to)>=0 else end
+			var to: int=mini(int(interval.to) if int(interval.to)>=0 else end,end)
 			var from: int=maxi(int(interval.from),started)
-			row[interval.kind]+=maxi(0,mini(to,end)-from)
+			if to<=from: continue
+			row[interval.kind]+=to-from
+			spans.append([from,to])
+		# Half-open [from,to): any span starting before the previous one ends is overlap, even with time left over.
+		spans.sort_custom(func(a,b): return a[0]<b[0])
+		for i in range(1,spans.size()):
+			if spans[i][0]<spans[i-1][1]: return {"error":"Batch %s has overlapping intervals." % str(batch.id)}
 		row.other=row.elapsed-row.processing-row.queue-row.handling
-		if row.other<0: return {"error":"Batch %s has overlapping intervals." % str(batch.id)}
 		for key in totals: totals[key]+=row[key]
 		if open: open_ids.append(batch.id)
 		else: done_count+=1
