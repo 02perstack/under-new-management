@@ -6,6 +6,8 @@ extends RefCounted
 const UNRELEASED=["Backlog","Scheduled"]
 ## Released and counted against the WIP limit.
 const WIP=["Waiting","Assigned","Automated transfer","Blocked output"]
+## Not finished yet: an order here must still have a stage left to run.
+const OPEN=UNRELEASED+WIP
 ## Occupying a floor tile: WIP plus finished work still standing on the floor.
 const ON_FLOOR=WIP+["Ready to dispatch","Component ready"]
 ## Sitting at a stopping point between operations, where held lots can be inspected or reworked.
@@ -14,6 +16,8 @@ const RESTING=["Waiting","Ready to dispatch","Blocked output","Component ready"]
 const FINISHED=["Delivered","Consumed","Component ready","Ready to dispatch","In transit"]
 ## Packed and leaving, or left, for the customer.
 const OUTBOUND=["Ready to dispatch","In transit"]
+## Every status a save may hold. These strings are saved, so never rename one.
+const ALL=OPEN+["Ready to dispatch","Component ready","Delivered","Consumed","In transit"]
 
 static func is_unreleased(job: Dictionary) -> bool: return job.status in UNRELEASED
 static func is_wip(job: Dictionary) -> bool: return job.status in WIP

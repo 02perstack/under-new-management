@@ -9,6 +9,7 @@ const PlanAdoption=preload("res://game/sim/plan_adoption.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 ## JSON numbers load as floats; whole floats become ints. Every save, comparison and scenario reader uses this.
 static func normalize(value):
@@ -227,9 +228,9 @@ static func valid_jobs(state) -> bool:
 	for index in state.jobs.size():
 		var job=state.jobs[index]
 		if not job is Dictionary or job.get("id")!=index or not coordinate(job.get("cell")) or not job.get("name") is String: return false
-		if not job.get("status") in ["Waiting","Assigned","Ready to dispatch","Automated transfer","Blocked output","Backlog","Scheduled","In transit","Delivered","Component ready","Consumed"]: return false
+		if not job.get("status") in OrderStatus.ALL: return false
 		if not numbers(job,["price","due","material","started","finished","wait"]) or not Units.whole(job.get("stage"),0,Model.DONE_STAGE): return false
-		if job.status in ["Waiting","Assigned","Backlog","Scheduled","Automated transfer","Blocked output"] and job.stage>=Model.TYPES.size(): return false
+		if job.status in OrderStatus.OPEN and job.stage>=Model.TYPES.size(): return false
 		if job.status=="Automated transfer" and (not Units.whole(job.get("transfer_link"),0,links.size()-1) or not numbers(job,["transfer_remaining"])): return false
 		if job.status=="In transit" and not numbers(job,["delivery_due"]): return false
 		if job.has("dispatch_route"):
