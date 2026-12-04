@@ -1610,6 +1610,377 @@
       "negative_cases": [
         "No double recognition on collection"
       ]
+    },
+    {
+      "fixture_id": "WIM-FIN-WEEK-002",
+      "version": 1,
+      "issue": 135,
+      "related_issues": [
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/135#issuecomment-7400939238",
+        "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404933092",
+        "https://github.com/02perstack/work-in-motion-/issues/169"
+      ],
+      "basis_commit": "da2bf3dc65cb887b5e354fb7f57de18da4d0ba30",
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": [
+        "Whole cents, positive debit/negative credit; fictional currency.",
+        "Two relative weekly buckets. First six events occur before the week boundary; collection occurs at the boundary in week 1. Use current simulation calendar constant, not a second calendar.",
+        "Accrual policy approved; direct labour paid and capitalized; no V1 depreciation, tax or other overhead.",
+        "Loan, equipment and interest events are proposed illustrative test assumptions; interest paid classified as operating for this fixture only."
+      ],
+      "inputs": {
+        "accounts": {
+          "cash": "asset",
+          "receivables": "asset",
+          "raw_inventory": "asset",
+          "wip": "asset",
+          "finished_goods": "asset",
+          "equipment": "asset",
+          "payables": "liability",
+          "loans": "liability",
+          "owner_equity": "equity",
+          "revenue": "revenue",
+          "cost_of_sales": "expense",
+          "interest_expense": "expense"
+        },
+        "events": [
+          {
+            "id": "capital",
+            "lines": [
+              [
+                "cash",
+                1000000
+              ],
+              [
+                "owner_equity",
+                -1000000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": "financing"
+          },
+          {
+            "id": "purchase_on_credit",
+            "lines": [
+              [
+                "raw_inventory",
+                200000
+              ],
+              [
+                "payables",
+                -200000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": null
+          },
+          {
+            "id": "issue_material",
+            "lines": [
+              [
+                "wip",
+                120000
+              ],
+              [
+                "raw_inventory",
+                -120000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": null
+          },
+          {
+            "id": "pay_direct_labour",
+            "lines": [
+              [
+                "wip",
+                80000
+              ],
+              [
+                "cash",
+                -80000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": "operating"
+          },
+          {
+            "id": "complete_production",
+            "lines": [
+              [
+                "finished_goods",
+                200000
+              ],
+              [
+                "wip",
+                -200000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": null
+          },
+          {
+            "id": "deliver_on_credit",
+            "lines": [
+              [
+                "receivables",
+                350000
+              ],
+              [
+                "revenue",
+                -350000
+              ],
+              [
+                "cost_of_sales",
+                200000
+              ],
+              [
+                "finished_goods",
+                -200000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": null
+          },
+          {
+            "id": "collect_invoice",
+            "lines": [
+              [
+                "cash",
+                350000
+              ],
+              [
+                "receivables",
+                -350000
+              ]
+            ],
+            "week": 1,
+            "cash_flow": "operating"
+          },
+          {
+            "id": "pay_supplier",
+            "lines": [
+              [
+                "payables",
+                200000
+              ],
+              [
+                "cash",
+                -200000
+              ]
+            ],
+            "week": 1,
+            "cash_flow": "operating"
+          },
+          {
+            "id": "borrow",
+            "week": 1,
+            "cash_flow": "financing",
+            "lines": [
+              [
+                "cash",
+                100000
+              ],
+              [
+                "loans",
+                -100000
+              ]
+            ]
+          },
+          {
+            "id": "buy_equipment",
+            "week": 1,
+            "cash_flow": "investing",
+            "lines": [
+              [
+                "equipment",
+                150000
+              ],
+              [
+                "cash",
+                -150000
+              ]
+            ]
+          },
+          {
+            "id": "repay_principal",
+            "week": 1,
+            "cash_flow": "financing",
+            "lines": [
+              [
+                "loans",
+                20000
+              ],
+              [
+                "cash",
+                -20000
+              ]
+            ]
+          },
+          {
+            "id": "pay_interest",
+            "week": 1,
+            "cash_flow": "operating",
+            "lines": [
+              [
+                "interest_expense",
+                5000
+              ],
+              [
+                "cash",
+                -5000
+              ]
+            ]
+          }
+        ],
+        "migration_after_event_ids": [
+          "pay_direct_labour",
+          "deliver_on_credit"
+        ],
+        "refusals": [
+          {
+            "id": "collect_invoice",
+            "lines": [
+              [
+                "cash",
+                350000
+              ],
+              [
+                "receivables",
+                -350000
+              ]
+            ],
+            "reason": "duplicate_event"
+          },
+          {
+            "id": "bad_balance",
+            "lines": [
+              [
+                "cash",
+                1
+              ],
+              [
+                "revenue",
+                -2
+              ]
+            ],
+            "reason": "unbalanced"
+          },
+          {
+            "id": "bad_fraction",
+            "lines": [
+              [
+                "cash",
+                0.5
+              ],
+              [
+                "revenue",
+                -0.5
+              ]
+            ],
+            "reason": "not_integer"
+          },
+          {
+            "id": "bad_account",
+            "lines": [
+              [
+                "unknown",
+                10
+              ],
+              [
+                "cash",
+                -10
+              ]
+            ],
+            "reason": "unknown_account"
+          }
+        ]
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 0,
+            "cash": 920000,
+            "receivables": 350000,
+            "raw_inventory": 80000,
+            "wip": 0,
+            "finished_goods": 0,
+            "equipment": 0,
+            "assets": 1350000,
+            "liabilities": 200000,
+            "equity": 1150000,
+            "revenue": 350000,
+            "cogs": 200000,
+            "interest": 0,
+            "profit": 150000,
+            "operating": -80000,
+            "investing": 0,
+            "financing": 1000000,
+            "net_change": 920000
+          },
+          {
+            "week": 1,
+            "cash": 995000,
+            "receivables": 0,
+            "raw_inventory": 80000,
+            "wip": 0,
+            "finished_goods": 0,
+            "equipment": 150000,
+            "assets": 1225000,
+            "liabilities": 80000,
+            "equity": 1145000,
+            "revenue": 0,
+            "cogs": 0,
+            "interest": 5000,
+            "profit": -5000,
+            "operating": 145000,
+            "investing": -150000,
+            "financing": 80000,
+            "net_change": 75000
+          }
+        ],
+        "migration_openings": [
+          {
+            "after": "pay_direct_labour",
+            "cash": 920000,
+            "receivables": 0,
+            "raw_inventory": 80000,
+            "wip": 200000,
+            "finished_goods": 0,
+            "equipment": 0,
+            "payables": -200000,
+            "loans": 0,
+            "owner_equity": -1000000
+          },
+          {
+            "after": "deliver_on_credit",
+            "cash": 920000,
+            "receivables": 350000,
+            "raw_inventory": 80000,
+            "wip": 0,
+            "finished_goods": 0,
+            "equipment": 0,
+            "payables": -200000,
+            "loans": 0,
+            "owner_equity": -1150000
+          }
+        ],
+        "refusals_unchanged": true
+      },
+      "negative_cases": [
+        "Post every event once; repeat collection or migrate same save twice: no extra journal entries, cash or receivables movement.",
+        "Unknown account, fractional cents, unbalanced entry: refuse atomically.",
+        "For migration do not recognize historic profit as new revenue; reconstruct known opening assets/liabilities/equity. Missing historic costs require explicit migration policy/diagnostic, never silent zero.",
+        "Week 0 statements remain identical after week 1 posts; collection at boundary recognizes cash, not revenue."
+      ]
     }
   ],
   "protocol_references": [
