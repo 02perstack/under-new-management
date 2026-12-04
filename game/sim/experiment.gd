@@ -336,7 +336,7 @@ static func sweep_pair(current, baseline, factor: String, value: int) -> Diction
 static func threshold_sweep(current, baseline, factor: String, values: Array, minutes: int, cancelled: Callable=Callable()) -> Dictionary:
 	var result: Dictionary=begin_sweep(current,baseline,factor,values,minutes)
 	if result.has("error"): return result
-	for value in values:
+	for value in result.values:
 		if cancelled.is_valid() and cancelled.call():
 			result.cancelled=true
 			break
@@ -360,11 +360,22 @@ static func begin_sweep(current, baseline, factor: String, values: Array, minute
 		if not (value is int or (value is float and value==floorf(value))) or (limit>=0 and (value<0 or value>limit)):
 			result.error="Tested values must be whole numbers within the factor's limits."
 			return result
+	# Unique ascending so reversals fall between neighbouring values; requested_values discloses the input.
+	var ordered: Array=[]
+	for value in values:
+		if not ordered.has(int(value)): ordered.append(int(value))
+	ordered.sort()
+	result.requested_values=result.values
+	result.values=ordered
 	return result
 
 static func append_sweep_trial(result: Dictionary, value: int, pair: Dictionary) -> void:
 	var trial: Dictionary={"value":value,"plan":metrics(pair.plan),"baseline":metrics(pair.baseline)}
-	trial.preferred=preferred_branch(trial)
+	# Minutes each branch actually ran: a shift close stops the clock before the requested horizon.
+	trial.plan_minutes=int(pair.plan.s.minute)-int(result.start)
+	trial.baseline_minutes=int(pair.baseline.s.minute)-int(result.baseline_state.minute)
+	trial.unmatched=trial.plan_minutes!=trial.baseline_minutes
+	trial.preferred=0 if trial.unmatched else preferred_branch(trial)
 	trial.on_time_difference=int(trial.plan.on_time)-int(trial.baseline.on_time)
 	trial.cash_difference=int(trial.plan.cash)-int(trial.baseline.cash)
 	result.trials.append(trial)
@@ -373,7 +384,7 @@ static func finish_sweep(result: Dictionary) -> Dictionary:
 	for index in range(1,result.trials.size()):
 		var before: Dictionary=result.trials[index-1]
 		var after: Dictionary=result.trials[index]
-		if before.preferred!=after.preferred:
+		if before.preferred!=after.preferred and not before.get("unmatched",false) and not after.get("unmatched",false):
 			result.reversals.append({"between":[before.value,after.value],"from":preference_name(before.preferred),"to":preference_name(after.preferred),
 				"uncertainty":"the reversal lies between %d and %d; values inside that interval were not tested" % [before.value,after.value]})
 	var diffs: Array=result.trials.map(func(trial): return trial.on_time_difference)
