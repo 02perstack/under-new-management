@@ -71,7 +71,6 @@ function existingFor(f,g,children){
   if((item.body||"").trim()!==f.draft.split("\n").slice(2).join("\n").trim())fatal("Existing orphan differs from approved draft: #"+i.number);
   return {id:String(i.number),linked:false};
 }
-const section=/^(## Acceptance Criteria[ \t]*\r?\n)([\s\S]*?)(?=^## |\s*$)/m;
 // Use a line scanner rather than the regex for replacement, preserving other sections.
 function criteriaBounds(body){
   const lines=body.replace(/\r\n/g,"\n").split("\n");
@@ -121,7 +120,7 @@ if(!amendmentsOnly){
     if(newIds.some(id=>!fresh.children.some(c=>String(c.id)===id&&c.kind==="feature")))fatal("Native link missing #"+g.parent);
     const existingRefs=old.filter(x=>/^#\d+$/.test(x)).map(x=>x.slice(1));
     const refs=g.newEpic?newIds:[...new Set([...existingRefs,...newIds])];
-    if(fresh.children.some(c=>!refs.includes(String(c.id))))fatal("Unrepresented native child on #"+g.parent+"; review before replacing criteria");
+    if(fresh.children.some(c=>c.state==="open"&&!refs.includes(String(c.id))))fatal("Unrepresented native child on #"+g.parent+"; review before replacing criteria");
     const draft="# "+fresh.item.title+"\n\n"+replaceCriteria(fresh.item.body,refs);
     validate("epic",draft);
     if(fresh.item.body.trim()!==draft.split("\n").slice(2).join("\n").trim())adapter(["save-item","--kind","epic","--id",String(g.parent),"--file","-"],draft);
@@ -138,7 +137,7 @@ if(amendmentsOnly){
   for(const a of selected){
     const old=allItems.find(i=>i.number===a.issue);
     if(!old||old.state!=="open"||!old.labels.some(l=>l.name==="feature"))fatal("Amendment target not an open feature #"+a.issue);
-    const note="Consolidated product expansion: "+a.success+"\n\nPreserve existing requirement IDs, task references, prior owner decisions and evidence. Treat this as design/acceptance guidance for the next Cairn architecture and task review, not approval of previously excluded scope or a completion claim.\n\nSource: "+a.source+".";
+    const note="**Decision:** Preserve this feature as the owner of the proposed expansion.\n\nThe consolidated product plan assigns an additional outcome to this issue. Keep its existing title, requirements, tasks, owner decisions and evidence. Architecture review is required before adding implementation tasks. Previously excluded scope remains gated.\n\nSee the canonical amendment for #"+a.issue+" at https://github.com/"+repo+"/blob/planning/consolidated-product-scope-2026-12-04/docs/planning/cairn-expansion/existing-issue-amendments.json.";
     validate("comment",note);
     if(apply){const v=adapter(["comment","--on",String(a.issue),"--key","product-expansion-20261204","--file","-"],note);result.push({issue:a.issue,comment:v.comment.url,created:v.created})}
     else result.push({issue:a.issue,action:"record scoped design comment"});
