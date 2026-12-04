@@ -54,6 +54,11 @@ static func project(model) -> Dictionary:
 		"site_carrying":model.site_item_carrying_cost() if end>start else 0,
 		"site_items":int(state.finance.get("shift",{}).get("site_items",0))}
 
+## Mirrors every refusal in simulation.gd request_bridge_funding, so the offer is never refused when taken.
+static func bridge_offered(model) -> bool:
+	var business: Dictionary=model.s.get("business",{})
+	return model.s.has("finance") and model.is_business() and business.has("difficulty") and not model.is_sandbox() 		and int(business.difficulty)!=2 and not business.get("bridge_used",false) and model.s.cash<model.BRIDGE_RESERVE
+
 ## Build 15A, ACC-221 (PX-059). Separates revenue earned this shift (invoices raised on delivery,
 ## paid or not) from cash receipts (collections already in and those scheduled) and from upcoming
 ## payments (payroll, machine carrying, planned machine service, the bridge repayment at close).
@@ -118,8 +123,7 @@ static func forecast(model) -> Dictionary:
 	if float(shortage.service)>0.0 and causes[0][0]!="planned service": cause+=" plus $%d planned service" % roundi(float(shortage.service))
 	cause+=("; the next receipt ($%d) arrives at minute %d" % [int(next_receipt.amount),int(next_receipt.minute)]) if not next_receipt.is_empty() else "; no receipt is due before close"
 	var actions: Array=[]
-	var business: Dictionary=state.get("business",{})
-	if business.has("difficulty") and int(business.difficulty)<2 and not model.is_sandbox() and not business.get("bridge_used",false):
+	if bridge_offered(model):
 		actions.append({"kind":"bridge","text":"Request the one-time $%d bridge before minute %d." % [model.BRIDGE_AMOUNT,short_at],"covers":model.BRIDGE_AMOUNT+float(shortage.balance)>=0.0})
 	for at in services:
 		if at<=short_at:

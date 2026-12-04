@@ -129,6 +129,22 @@ func cash_forecast() -> void:
 	check(not CashOutlook.forecast(model).shortage.actions.any(func(row): return row.kind=="bridge"),"a used bridge is no longer offered")
 	set_cash(model,20000.0)
 	check(CashOutlook.forecast(model).shortage.is_empty(),"no shortage with enough cash")
+	# Audit B: the forecast offers the bridge exactly when request_bridge_funding would grant it.
+	model.s.business.bridge_used=false
+	var cases: Dictionary={"workplace":[260.0,"workplace",false],"campaign $3000":[3000.0,"campaign",false],"campaign $2000":[2000.0,"campaign",false],
+		"sandbox":[260.0,"sandbox",false],"bridge used":[260.0,"campaign",true]}
+	for name in cases:
+		var variant=model.copy_model()
+		set_cash(variant,cases[name][0])
+		variant.s.mode=cases[name][1]
+		variant.s.business.bridge_used=cases[name][2]
+		var offered: bool=CashOutlook.bridge_offered(variant)
+		check(offered==variant.copy_model().request_bridge_funding().begins_with("Received"),"%s: the bridge offer matches acceptance" % name)
+		check(offered==(name=="campaign $2000"),"%s: offered only to a campaign below the reserve" % name)
+	var workplace=model.copy_model()
+	set_cash(workplace,260.0)
+	workplace.s.mode="workplace"
+	check(not CashOutlook.forecast(workplace).shortage.actions.any(func(row): return row.kind=="bridge"),"a workplace shortage offers no bridge")
 
 # ---------------------------------------------------------------- ACC-222 (PX-056, MF-038)
 
