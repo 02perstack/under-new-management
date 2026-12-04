@@ -1,0 +1,108 @@
+extends SceneTree
+## PROPOSED source-bound model regressions, not a registered suite.
+## Review and port to the existing suites. This is expected to expose source-level
+## gaps; no runtime result has been recorded. Do not weaken existing tests.
+const Flow=preload("res://game/sim/flow_metrics.gd")
+const Inventory=preload("res://game/sim/inventory_policy.gd")
+const Model=preload("res://game/sim/simulation.gd")
+const People=preload("res://game/sim/people.gd")
+const Vehicles=preload("res://game/sim/vehicles.gd")
+const Experiment=preload("res://game/sim/experiment.gd")
+
+var failures: int=0
+var checks: int=0
+
+func check(condition: bool, message: String) -> void:
+	checks+=1
+	if not condition:
+		failures+=1
+		printerr("REFERENCE FAIL: "+message)
+
+func _initialize() -> void:
+	exclusive_flow()
+	cumulative_return()
+	stale_labour_plan()
+	invalid_sweep()
+	print("REFERENCE CANDIDATE SUMMARY: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures>0 else 0)
+
+# #32 WIM-VSM-REF-002. Existing suite: flow_metrics_tests.gd.
+# A residual >=0 does not establish exclusive time intervals.
+func exclusive_flow() -> void:
+	var intervals: Array=[
+		{"kind":"processing","from":0,"to":8},
+		{"kind":"queue","from":6,"to":10},
+		{"kind":"handling","from":12,"to":14}
+	]
+	var batch: Dictionary={"id":"B1","started":0,"finished":20,"intervals":intervals}
+	var invalid: Dictionary=Flow.timed_flow([batch],20)
+	check(invalid.has("error"),"VSM: partial overlap must be rejected even when residual is positive")
+	intervals[1].from=8
+	var valid: Dictionary=Flow.timed_flow([batch],20)
+	check(not valid.has("error"),"VSM: adjacent half-open intervals are valid")
+	if not valid.has("error"):
+		var row: Dictionary=valid.batches[0]
+		check(row.processing==8 and row.queue==2 and row.handling==2 and row.other==8 and row.elapsed==20,"VSM: exclusive elapsed breakdown reconciles")
+
+# #25 WIM-RECALL-REF-002. Locate the actual inventory-policy suite when integrating.
+# Focused finished-unit return boundary; this is NOT the full component genealogy case.
+func cumulative_return() -> void:
+	var ledger: Dictionary=Inventory.empty_ledger()
+	ledger.zones=[{"id":"F","kind":"finished","capacity":100,"cell":[0,0]},{"id":"R","kind":"returns","capacity":100,"cell":[1,0]}]
+	var lot: Dictionary=Inventory.new_lot(ledger,{"item":"GUARD@1","quantity":20,"state":"finished","zone":"F"})
+	Inventory.sources(ledger,"GUARD@1").opening=20
+	var dispatch: Dictionary=Inventory.ship(ledger,int(lot.id),20,"ship1",10)
+	check(not dispatch.has("error"),"Recall: original 20-unit shipment is valid")
+	if dispatch.has("error"): return
+	var returned: Dictionary=Inventory.customer_return(ledger,"ship1","GUARD@1",3,20,"R")
+	check(not returned.has("error"),"Recall: first three-unit return is accepted")
+	if returned.has("error"): return
+	var before: Dictionary=ledger.duplicate(true)
+	var rejected: Dictionary=Inventory.customer_return(ledger,"ship1","GUARD@1",18,21,"R")
+	check(rejected.has("error"),"Recall: 18 additional units exceed remaining external custody of 17")
+	check(ledger==before,"Recall: refused return leaves ledger unchanged")
+	# Use the valid snapshot, even if the prior candidate failed.
+	var restored: Dictionary=before.duplicate(true)
+	var remaining: Dictionary=Inventory.customer_return(restored,"ship1","GUARD@1",17,22,"R")
+	check(not remaining.has("error"),"Recall: exactly 17 remaining units can be returned")
+	if remaining.has("error"): return
+	var closed: Dictionary=restored.duplicate(true)
+	var duplicate: Dictionary=Inventory.customer_return(restored,"ship1","GUARD@1",1,23,"R")
+	check(duplicate.has("error") and restored==closed,"Recall: no extra return after all shipped units returned")
+
+# #119 WIM-LABOUR-REF-002. Existing suite: people_tests.gd.
+# Reuse its real role setup; this checks the stale commit, not an abstract X/Y/Z solver.
+func stale_labour_plan() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	Vehicles.grant_licence(model,1,"forklift")
+	model.s.workers[3].role="maintenance"
+	model.s.business.lead=2
+	var demand: Dictionary={"operators":500,"handlers":150,"quality":200,"maintenance":60,"supervisors":100}
+	var plan: Dictionary=People.labour_plan(model,demand)
+	check(plan.within_coverage and plan.overtime.has(0) and plan.overtime.has(1),"Labour: baseline plan uses two overtime workers")
+	if not plan.within_coverage or not plan.overtime.has(0) or not plan.overtime.has(1): return
+	var booked: String=People.approve_overtime(model,1,People.OVERTIME_LIMIT,int(plan.shift))
+	check(booked.contains("approved"),"Labour: independent commitment exhausts second worker's overtime")
+	if not booked.contains("approved"): return
+	var first_before: int=People.overtime_minutes(model.s.workers[0],int(plan.shift))
+	var second_before: int=People.overtime_minutes(model.s.workers[1],int(plan.shift))
+	var message: String=People.apply_labour_plan(model,plan)
+	check(People.overtime_minutes(model.s.workers[0],int(plan.shift))==first_before and People.overtime_minutes(model.s.workers[1],int(plan.shift))==second_before,"Labour: stale plan refuses without partial booking")
+	check(not message.contains(" applied:"),"Labour: refusal is not reported as an applied plan")
+
+# #31 WIM-GHOST-REF-002. Existing suite: ghost_evidence_tests.gd.
+# Do not invent a new upper limit; use existing supplier_delay STRESS_LIMITS.
+func invalid_sweep() -> void:
+	var live=Model.new()
+	live.start_business(1)
+	var baseline=live.copy_model()
+	var live_before: Dictionary=live.s.duplicate(true)
+	var baseline_before: Dictionary=baseline.s.duplicate(true)
+	for value in [-1,221,1.5,"invalid"]:
+		var result: Dictionary=Experiment.begin_sweep(live,baseline,"supplier_delay",[value],30)
+		check(result.has("error"),"Ghost: reject invalid supplier-delay sample "+str(value))
+	var valid: Dictionary=Experiment.begin_sweep(live,baseline,"supplier_delay",[0,220],30)
+	check(not valid.has("error"),"Ghost: valid boundary samples still accepted")
+	check(live.s==live_before and baseline.s==baseline_before,"Ghost: input validation does not mutate either live state")
