@@ -12,7 +12,7 @@ extends RefCounted
 ##   "tasks":       reservations with actual start, finish, pauses, counts and material location }
 ##
 ## Operation: id, name, capability, predecessors, optional, check, rework_to, repeat, family,
-## time {setup, cleanup, first_piece, load, unload, cycle, per, source}, overrides {machine id or
+## time {setup, cleanup, first_piece, load, unload, cycle, external_setup, per, source}, overrides {machine id or
 ## "group:<name>": partial time}, changeover {family: setup minutes}, batch [min, max], fixture, tool,
 ## tolerance_class, qualification, orientation ("any"|"fixed"), outside {lead_minutes}, consumes [{item, qty}].
 
@@ -24,7 +24,7 @@ const MAX_OPS=32
 const MAX_MACHINES=64
 const MAX_WORK_ORDERS=256
 const MAX_TASKS=512
-const TIME_FIELDS=["setup","cleanup","first_piece","load","unload","cycle"]
+const TIME_FIELDS=["setup","cleanup","first_piece","load","unload","cycle","external_setup"]
 const SOURCES=["measured","estimated","assumed"]
 const TASK_STATES=["reserved","running","paused","finished"]
 const WORK_ORDER_STATES=["released","complete"]
@@ -289,22 +289,38 @@ static func occupancy(op: Dictionary, machine: Dictionary, quantity: int, previo
 		"setup_minutes":setup,"profile":timing.profile,"source":timing.source.get("cycle","assumed")}
 
 ## Runs batches in sequence on one machine. Each entry is {"name","op","quantity","due"}; returns
-## each batch's finish minute, lateness and the machine's total setup and occupied minutes.
-static func sequence(machine: Dictionary, batches: Array, start_minute: int=0, previous_family: String="") -> Dictionary:
+## each batch's start, run start, finish and lateness and the machine's total setup and occupied minutes.
+## SMED: with a qualified, free preparer, the external_setup part of each later changeover is done while
+## the previous batch runs (after its own setup), so only the internal part stops the machine. Preparation
+## that cannot fit inside the previous run is not credited. Person minutes do not change: the work moves.
+static func sequence(machine: Dictionary, batches: Array, start_minute: int=0, previous_family: String="", preparer: bool=false) -> Dictionary:
 	var clock: int=start_minute
 	var family: String=previous_family
 	var rows: Array=[]
 	var setup_total: int=0
+	var external_total: int=0
+	var person_total: int=0
 	for batch in batches:
 		var timing: Dictionary=occupancy(batch.op,machine,int(batch.quantity),family)
 		if timing.has("error"): return timing
-		clock+=timing.machine_minutes
-		setup_total+=timing.setup_minutes
+		var setup: int=int(timing.setup_minutes)
+		var external: int=mini(int(resolve_time(batch.op,machine).values.get("external_setup",0)),setup)
+		var prep=null
+		if preparer and external>0 and not rows.is_empty() and rows[-1].finish-rows[-1].run_start>=external:
+			prep={"start":clock-external,"finish":clock}
+		else: external=0
+		var start: int=clock
+		clock+=int(timing.machine_minutes)-external
+		setup_total+=setup-external
+		external_total+=external
+		person_total+=int(timing.labour_minutes)
 		family=batch.op.get("family","")
-		rows.append({"name":batch.name,"finish":clock,"late":batch.has("due") and clock>int(batch.due)})
+		rows.append({"name":batch.name,"start":start,"run_start":start+setup-external,"finish":clock,"internal_setup":setup-external,
+			"external_setup":external,"external_preparation":prep,"late":batch.has("due") and clock>int(batch.due)})
 	var finishes: Dictionary={}
 	for row in rows: finishes[row.name]=row.finish
-	return {"rows":rows,"finish":finishes,"setup_minutes":setup_total,"occupied_minutes":clock-start_minute}
+	return {"rows":rows,"finish":finishes,"setup_minutes":setup_total,"occupied_minutes":clock-start_minute,
+		"external_person_minutes":external_total,"person_minutes":person_total}
 
 # ---------------------------------------------------------------- work orders and staging (MF-009, MF-011, PX-066)
 
