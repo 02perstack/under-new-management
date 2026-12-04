@@ -168,11 +168,14 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 		job.erase("gate_due")
 		return text
 	if not job.has("material_lots") or job.material_lots.is_empty(): return text+" No material genealogy is recorded; hold the order and investigate."
-	if book.ncrs.size()>=MAX_NCRS: return text+" The nonconformance log is full."
+	var closed: int=book.ncrs.find_custom(func(entry): return entry.has("released") and entry.get("verification",{}).get("held",false))
+	if book.ncrs.size()>=MAX_NCRS and closed<0: return text+" The nonconformance log is full."
 	var trace: Dictionary=genealogy(model,job)
+	if trace.orders.size()>64 or trace.lots.size()>64: return text+" The failed lots reach more than 64 orders or lots; too wide for one nonconformance. Hold the order and investigate."
 	var ncr: Dictionary={"id":int(book.next_ncr),"test":int(test.id),"order":order,"gate":entry.id,"opened":int(model.s.minute),
 		"lots":trace.lots,"orders":trace.orders,"stock_units":trace.stock_units,"dispositions":[]}
 	book.next_ncr=int(book.next_ncr)+1
+	if book.ncrs.size()>=MAX_NCRS: book.ncrs.remove_at(closed)
 	book.ncrs.append(ncr)
 	job.ncr=int(ncr.id)
 	var linked: String="NCR %d: lots %s reach %d orders and %d unissued units." % [ncr.id,", ".join(trace.lots.map(func(lot): return str(int(lot)+1))),trace.orders.size(),trace.stock_units]
@@ -237,10 +240,11 @@ static func dispose(model, id: int, order: int, kind: String, by: int, note: Str
 			if ncr.containment.scope!="lots": return "Hold the linked lots before scrapping a batch."
 			capacity=completed_minutes(model,job)
 			for allocation in allocations: cost+=int(allocation.units)*model.MATERIAL_PRICES[int(model.s.supply.lots[int(allocation.id)].kind)]
+			var due=job.get("gate_due")
 			job.erase("gate_due")
 			var result: String=model.remake_held_batch(order)
 			if not result.begins_with("Held batch scrapped"):
-				if int(ncr.order)==order: job.gate_due=ncr.gate
+				if due!=null: job.gate_due=due
 				return result
 		"use_as_is":
 			job.erase("gate_due")

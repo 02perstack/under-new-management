@@ -32,6 +32,7 @@ func run() -> void:
 	failed_test_follows_genealogy()
 	scenario_and_validation()
 	spc_chart_and_signal()
+	ncr_limits()
 	if failures.is_empty():
 		print("PASS: quality gates %d checks: ACC-275 gates, sampling, calibration, nonconformance, containment through lots to stock and orders, rework and scrap with cost and capacity; ACC-276 correction, prevention verified next shift, promise effect." % checks)
 	quit(1 if not failures.is_empty() else 0)
@@ -88,6 +89,14 @@ func failed_test_follows_genealogy() -> void:
 	var others: Array=ncr.orders.filter(func(order): return order!=id)
 	check(others.all(func(order): return not model.held_material_lots(model.s.jobs[order]).is_empty()),"every linked order is held through its lot")
 	check(round_trip(model),"an open contained NCR saves and validates")
+	var refused=model.copy_model()
+	var linked: int=others.front()
+	var held_job: Dictionary=refused.s.jobs[linked]
+	held_job.gate_due="G2"
+	held_job.partial_departures=[{"units":1}]
+	var before: String=JSON.stringify(held_job)
+	check(not Gates.dispose(refused,1,linked,"scrap",3,"Same bore fault").contains("NCR 1"),"a refused remake records no scrap disposition")
+	check(JSON.stringify(held_job)==before,"a refused scrap leaves the linked order unchanged, gate stop included")
 	var stage_before: int=int(failed.stage)
 	check(Gates.dispose(model,1,id,"use_as_is",3,"Customer concession").contains("general manager"),"use as is needs the general manager or business lead")
 	result=Gates.dispose(model,1,id,"rework",3,"Re-bore and re-check")
@@ -207,3 +216,40 @@ func spc_chart_and_signal() -> void:
 	check(Gates.clear_alarm(model,"G1",3,"").contains("evidence") and book.spc.has("G1"),"clearing needs evidence")
 	check(Gates.clear_alarm(model,"G1",3,"Fixture reset, 20 parts in tolerance").contains("cleared") and not book.spc.has("G1"),"quality clears the SPC alarm")
 	check(model.s.quality_hold and model.s.supply.lots[-1].held,"clearing the SPC alarm leaves other holds in place")
+
+## A failed test at G1 with genealogy, ready to open an NCR.
+func failing_at_gate():
+	var model=gated_model()
+	model.s.quality_gates.gauges[0].interval=2000
+	run_until(model,60,func(): return model.s.jobs[0].has("gate_due"))
+	Gates.record_test(model,0,3,true,"Bore in tolerance")
+	run_until(model,120,func(): return model.s.jobs.any(func(job): return job.get("gate_due","")=="G1"))
+	return model
+
+func ncr_limits() -> void:
+	var model=failing_at_gate()
+	var id: int=int(model.s.jobs.filter(func(job): return job.get("gate_due","")=="G1").front().id)
+	var full=model.copy_model()
+	var book: Dictionary=full.s.quality_gates
+	for n in Gates.MAX_NCRS:
+		book.ncrs.append({"id":n+1,"order":id,"orders":[id],"dispositions":[]})
+	book.next_ncr=Gates.MAX_NCRS+1
+	check(Gates.record_test(full,id,3,false,"Bore 12.31 mm").contains("log is full"),"a log of open NCRs refuses a new one")
+	book.ncrs[3].released={}
+	book.ncrs[3].verification={"held":true}
+	book.ncrs[5].released={}
+	book.ncrs[5].verification={"held":true}
+	full.s.jobs[id].erase("ncr")
+	check(Gates.record_test(full,id,3,false,"Bore 12.31 mm").contains("NCR %d" % (Gates.MAX_NCRS+1)),"a full log drops its oldest closed NCR for a new one")
+	check(book.ncrs.size()==Gates.MAX_NCRS and Gates.find_ncr(full,4).is_empty() and not Gates.find_ncr(full,6).is_empty(),"only the oldest closed NCR is dropped")
+	var wide=model.copy_model()
+	var source: Dictionary=wide.s.jobs[id]
+	for n in 70:
+		var twin: Dictionary=source.duplicate(true)
+		twin.id=wide.s.jobs.size()
+		twin.erase("gate_due")
+		wide.s.jobs.append(twin)
+	var ncrs: String=JSON.stringify(wide.s.quality_gates.ncrs)
+	var next: int=int(wide.s.quality_gates.next_ncr)
+	check(Gates.record_test(wide,id,3,false,"Bore 12.31 mm").contains("more than 64"),"an NCR reaching too many orders is refused with a reason")
+	check(JSON.stringify(wide.s.quality_gates.ncrs)==ncrs and int(wide.s.quality_gates.next_ncr)==next and not wide.s.jobs[id].has("ncr"),"a refused NCR changes nothing")

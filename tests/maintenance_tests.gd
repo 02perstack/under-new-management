@@ -34,6 +34,8 @@ func run() -> void:
 	planned_against_breakdown()
 	continuity_responses()
 	continuity_recovery()
+	overlapping_shutdown()
+	event_log_recycles()
 	scenario_and_validation()
 	if failures.is_empty():
 		print("PASS: maintenance %d checks: ACC-277 work orders, technician and spare availability, verified restart, planned service against breakdown on the same orders; ACC-278 continuity fallback, shifted work and controlled shutdown recovered with quantities, authorisations and commitments intact." % checks)
@@ -182,3 +184,41 @@ func scenario_and_validation() -> void:
 		var bad: Dictionary=JSON.parse_string(JSON.stringify(model.s))
 		entry[1].call(bad)
 		check(not Save.check_state(Save.normalize(bad)),"a crafted save with %s is rejected" % entry[0])
+
+func overlapping_shutdown() -> void:
+	for shutdown_first in [true,false]:
+		var model=business()
+		var first: Array=["systems",1,60,"controlled_shutdown"] if shutdown_first else ["systems",1,60,"manual_fallback"]
+		var second: Array=["systems",1,60,"manual_fallback"] if shutdown_first else ["systems",1,60,"controlled_shutdown"]
+		Maintenance.disrupt(model,first[0],first[1],first[2],first[3])
+		Maintenance.disrupt(model,second[0],second[1],second[2],second[3])
+		model.tick()
+		var released: int=int(model.s.released)
+		for minute in 10: model.tick()
+		check(int(model.s.released)==released,"a controlled shutdown stops release whatever the event order (%s)" % str(shutdown_first))
+		var power=business()
+		var utility: Array=["utilities",1,60,"manual_fallback" if shutdown_first else "shift_work",[0]]
+		if shutdown_first: Maintenance.disrupt(power,"systems",1,60,"controlled_shutdown")
+		Maintenance.disrupt(power,utility[0],utility[1],utility[2],utility[3],utility[4])
+		if not shutdown_first: Maintenance.disrupt(power,"systems",1,60,"controlled_shutdown")
+		var shutdown_id: int=1 if shutdown_first else 2
+		var held: bool=true
+		for minute in 10:
+			power.tick()
+			if minute>0: held=held and power.s.stations[0].get("holds",{}).get("utility",-1)==shutdown_id
+		check(held,"a utility response never lifts or takes over a controlled shutdown's hold (%s)" % str(shutdown_first))
+	var ending=business()
+	Maintenance.disrupt(ending,"systems",1,60,"controlled_shutdown")
+	Maintenance.disrupt(ending,"utilities",1,5,"shift_work",[0])
+	for minute in 10: ending.tick()
+	check(ending.s.stations[0].get("holds",{}).get("utility",-1)==1,"a utility event ending under a shutdown leaves the shutdown hold")
+
+func event_log_recycles() -> void:
+	var model=business()
+	for n in Maintenance.MAX_EVENTS: Maintenance.disrupt(model,"systems",100,5,"shift_work")
+	check(Maintenance.disrupt(model,"systems",100,5,"shift_work").contains("at most"),"a log of open disruptions refuses another")
+	model.s.continuity.events[2].state="recovered"
+	model.s.continuity.events[4].state="recovered"
+	check(Maintenance.disrupt(model,"systems",100,5,"shift_work").contains("scheduled"),"a full log drops its oldest recovered disruption")
+	var ids: Array=model.s.continuity.events.map(func(event): return int(event.id))
+	check(model.s.continuity.events.size()==Maintenance.MAX_EVENTS and 3 not in ids and 5 in ids and Maintenance.MAX_EVENTS+1 in ids,"only the oldest recovered disruption is dropped: %s" % str(ids))
