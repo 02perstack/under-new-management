@@ -39,6 +39,7 @@ func run() -> void:
 	await ledger(game)
 	timeline(game)
 	await sweep(game)
+	invalid_sweep(game)
 	spanish(game)
 	game.queue_free()
 	await settle()
@@ -253,3 +254,14 @@ func spanish(game) -> void:
 	check(missing.is_empty(),"every evidence string has Spanish: "+str(missing))
 	L.select_locale("en")
 	proved.append("Spanish evidence page")
+
+## WIM-GHOST-REF-002: out-of-range or non-integer sweep values are refused and leave both branches untouched.
+func invalid_sweep(game) -> void:
+	var live_before: Dictionary=game.model.s.duplicate(true)
+	var baseline_before: Dictionary=game.ghost.s.duplicate(true)
+	for value in [-1,221,1.5,"invalid"]:
+		var result: Dictionary=Experiment.begin_sweep(game.model,game.ghost,"supplier_delay",[value],30)
+		check(result.has("error"),"Ghost: reject invalid supplier-delay sample "+str(value))
+	var valid: Dictionary=Experiment.begin_sweep(game.model,game.ghost,"supplier_delay",[0,220],30)
+	check(not valid.has("error"),"Ghost: valid boundary samples still accepted")
+	check(game.model.s==live_before and game.ghost.s==baseline_before,"Ghost: input validation does not mutate either live state")
