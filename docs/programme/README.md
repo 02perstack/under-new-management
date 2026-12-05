@@ -23,3 +23,16 @@
 The audit JSON was parsed and round-tripped using the GitHub connector. The baseline is derived from three pages of live open issues, excluding pull requests. No Godot or Python harness execution occurred in this engagement. No claims of new passing CI or commercial readiness.
 
 This checkpoint is deliberately bounded. It does not replace the existing harness, Cairn or any authorised product scope.
+
+## Continuation increment — research, shared ownership and Cairn
+
+Start with [research and scope drift](research-scope-drift-2026-12-05.json), [shared-system review](shared-system-review.json), [Cairn coverage](cairn-coverage-2026-12-05.json) and [methodology registry](methodology-registry.json). These are revision-bound review records, not a second delivery backlog. Use the existing research context helper only with strict live checks and current issue/architecture evidence. [PR #176](https://github.com/02perstack/work-in-motion-/pull/176) now carries a warning against snapshot-only implementation.
+
+- 58 open issues absent from original snapshot; 5 retitles, 91 changed bodies, 116 changed source-lead occurrences. The historical graph has 158 candidate edges; 148 have open endpoints, with no cycle in that filtered graph. This is not a fully rebuilt dependency graph.
+- 301 candidate references, 112 draft features, 109 amendments and eight planning decision IDs reconciled structurally. Three decision-gated candidates resolve to qualified planning IDs; semantic overlap and release approval remain open.
+- All 28 shared groups mapped to 89 current issues, 68 existing source leads and 53 registered suite leads; only explicit existing ownership is treated as confirmed.
+- 26 of 43 open epics have current Cairn title coverage; 17 missing, none stale. Eight open features with children have 19 native task links recorded. No actual Cairn adapter mutation.
+- Fifteen named methods plus Kanban/standard work map to 17 open feature records. Preserve owner-authorised scope and human learning-evidence gates.
+- Run `node docs/programme/validate.mjs` on this branch to check structural snapshot integrity. The same validation function was executed against retrieved JSON and rejected six deliberately corrupted cases; the standalone Node entry point and Godot/harness were not executed. Snapshot freshness must be checked separately.
+
+Audit disposition at this checkpoint: 90 items reviewed or acted on in some form (9 confirmed findings, 72 partial, 1 issue updated, 5 branch corrections, 3 unable to verify); 226 pending. Next: reconcile the actual release/scope and supersession decisions; refresh individual context packets for near-term tasks; establish authoritative write sets and approved hard prerequisites; then register authorised features/architecture through Cairn and reconcile acceptance evidence. Do not convert structural reference checks into product acceptance.
