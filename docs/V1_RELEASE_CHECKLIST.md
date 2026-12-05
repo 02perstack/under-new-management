@@ -28,14 +28,20 @@ Development work is in [BACKLOG.md](BACKLOG.md); this checklist holds only perso
 - [ ] Owner review: hero workshop, sectors, crew legibility, process motion, machine recognition (PX-021, PX-022, PX-024, PX-026, HC-25, HC-26, HC-29, HF-25)
 - [ ] Role and benchmark reviews (HC-34, HC-37, HC-38, HC-39); specialist scenarios checked with subject experts before any role-specific claim (AUD-11)
 
-## 4. Owner decisions
-- [ ] Utility-loss scope (MF-027)
-- [ ] Empty-workshop catalogue benefit (strategy finding)
-- [ ] AUD-05 cancel behaviour
-- [ ] Accept the open-requirement list as v1 scope or defer to v2
-- [ ] Confirm the exclusions of 2026-11-19 are unchanged
-- [ ] Owner decisions listed at the end of [BACKLOG.md](BACKLOG.md) (removed features: v1 or v2)
-- [ ] Publishing approval (HC-42)
+## 4. Owner decisions and scope reconciliation
+
+Recorded answers (not acceptance checkmarks):
+- Utility loss: power only in V1, per [#5](https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541); reconcile MF-029's broader historical wording in #78.
+- Empty-workshop catalogue economics: retain balance and explain when each machine pays off, per [#4](https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7396009067); verify the actual catalogue experience.
+- AUD-05 title-origin cancellation is marked implemented in the requirement ledger; exact candidate navigation still needs acceptance.
+- The removed-module decisions and approved methods are linked in [BACKLOG.md](BACKLOG.md) and [decision reconciliation](programme/decision-reconciliation.json). These are recorded scope, not new approval.
+- Multiplayer, online/cloud saves and rival AI are restored at product level, per [#100](https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7398208463) and [#103](https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7398209011). Do not infer V1 allocation of all affected variants. V2 player profiles remain deferred; the local learner record in [#141](https://github.com/02perstack/work-in-motion-/issues/141#issuecomment-7443761986) is separate.
+- The V1 input claim is keyboard and mouse, per [#10](https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395881962). Screen reader, physical controller and touch remain separate verification/claim gates; no unsupported claim may be published.
+
+Outstanding gates (leave unchecked until actual evidence/approval):
+- [ ] Reconcile original requirement wording, bounded V1 scope, expanded capabilities and 24 affected generic checklist targets in #78; preserve original decisions and explicit release allocation.
+- [ ] Reconcile all release-specific evidence: later V2/V3 freeze dependencies must not be mistaken for V1 evidence or bypassed. Current release-check logic still needs review and verification.
+- [ ] Publishing approval for the exact frozen V1 source/artifacts (HC-42, #48).
 
 ## 5. Documents
 - [ ] RELEASE_NOTES_BUILDS10-17.md and KNOWN_LIMITATIONS.md read by the owner
