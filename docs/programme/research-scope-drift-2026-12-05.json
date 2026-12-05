@@ -30,7 +30,9 @@
     "draft_exact_title_matches": 0,
     "missing_draft_parents": 0,
     "amendments": 109,
-    "amendments_nonopen": 0
+    "amendments_nonopen": 0,
+    "planning_decision_gated_candidates": 3,
+    "unknown_planning_decisions": 0
   },
   "issue_drift": [
     {
@@ -12637,8 +12639,9 @@
         "candidate": "E28.02",
         "owner": "D01",
         "disposition": "decision-gated",
-        "owner_type": "decision_or_other",
-        "owner_exists": null
+        "owner_type": "planning_decision",
+        "owner_exists": true,
+        "qualified_owner": "PLANNING-20261204:D01"
       },
       {
         "candidate": "E28.03",
@@ -13358,8 +13361,9 @@
         "candidate": "E38.05",
         "owner": "D06",
         "disposition": "decision-gated",
-        "owner_type": "decision_or_other",
-        "owner_exists": null
+        "owner_type": "planning_decision",
+        "owner_exists": true,
+        "qualified_owner": "PLANNING-20261204:D06"
       },
       {
         "candidate": "E38.06",
@@ -14114,8 +14118,9 @@
         "candidate": "G16.05",
         "owner": "D06",
         "disposition": "decision-gated",
-        "owner_type": "decision_or_other",
-        "owner_exists": null
+        "owner_type": "planning_decision",
+        "owner_exists": true,
+        "qualified_owner": "PLANNING-20261204:D06"
       },
       {
         "candidate": "G16.06",
@@ -14207,6 +14212,72 @@
         "disposition": "reuse-or-amend-existing",
         "owner_type": "existing_issue",
         "owner_exists": true
+      }
+    ],
+    "planning_decisions": [
+      {
+        "id": "D01",
+        "scope": "Expand beyond approved fifteen methodologies plus Kanban/standard work; measurement-system analysis; additional frameworks, analytical tools and leadership philosophies.",
+        "owner": "#32 #198 #97",
+        "default": "Keep current approved claims. Additional concepts require mechanism, scenario, assessment and evidence before advertising.",
+        "qualified_id": "PLANNING-20261204:D01",
+        "authority": "proposal_or_gate_not_owner_approval"
+      },
+      {
+        "id": "D02",
+        "scope": "Multi-storey floors, mezzanines, larger/multi-building geometry and utilities beyond power.",
+        "owner": "#16 #23 #26",
+        "default": "Retain approved geometry/power scope; assess engine, safety and resource contracts before expanding.",
+        "qualified_id": "PLANNING-20261204:D02",
+        "authority": "proposal_or_gate_not_owner_approval"
+      },
+      {
+        "id": "D03",
+        "scope": "New industrial sector packs including automotive, process/chemical, pharmaceutical and additional logistics variants.",
+        "owner": "#104 #193 #194",
+        "default": "Six current sector packs first; new packs only after reusable primitives and envelope review.",
+        "qualified_id": "PLANNING-20261204:D03",
+        "authority": "proposal_or_gate_not_owner_approval"
+      },
+      {
+        "id": "D04",
+        "scope": "Full procedural generation, separate player XP, separate research tree, live ops, voice acting and spatial audio.",
+        "owner": "#35 #67 #74",
+        "default": "Prior exclusions stand. Curated seeded event chains, functional progress and existing music are in scope.",
+        "qualified_id": "PLANNING-20261204:D04",
+        "authority": "proposal_or_gate_not_owner_approval"
+      },
+      {
+        "id": "D05",
+        "scope": "Mergers/acquisitions, international tax/regulation and real securities-market models.",
+        "owner": "#99 #101 #202",
+        "default": "Defer unless explicitly approved; keep bounded fictional financial and regulatory assumptions.",
+        "qualified_id": "PLANNING-20261204:D05",
+        "authority": "proposal_or_gate_not_owner_approval"
+      },
+      {
+        "id": "D06",
+        "scope": "Public content discovery, marketplace, Steam Workshop, public rankings/matchmaking and executable modding.",
+        "owner": "#207 #209 #153",
+        "default": "Offline data-only exchange and private/cohort play first; separate approval for hosted infrastructure, moderation, privacy and compatibility.",
+        "qualified_id": "PLANNING-20261204:D06",
+        "authority": "proposal_or_gate_not_owner_approval"
+      },
+      {
+        "id": "D07",
+        "scope": "AI conversation/coach, real ERP/WMS/MES integration, 3D walkthrough, console/mobile, controller/screen-reader/touch claims, personal gaming profiles.",
+        "owner": "#204 #205 #46 #42 #103",
+        "default": "No implied implementation or platform/accessibility claim; review separately. Keep accessibility alternatives and input verification.",
+        "qualified_id": "PLANNING-20261204:D07",
+        "authority": "proposal_or_gate_not_owner_approval"
+      },
+      {
+        "id": "D08",
+        "scope": "Formal benchmark scope expansion from three approved games to the curated 25; independent assessment and external certification claims.",
+        "owner": "#39 #33 #48",
+        "default": "Use all 25 as design references, not certified or approved acceptance benchmarks; human evidence remains required.",
+        "qualified_id": "PLANNING-20261204:D08",
+        "authority": "proposal_or_gate_not_owner_approval"
       }
     ]
   }
