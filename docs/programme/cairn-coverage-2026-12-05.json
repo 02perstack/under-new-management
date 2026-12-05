@@ -490,6 +490,390 @@
       "architecture_comment": null,
       "status": "missing",
       "basis": "previous increment direct comments read and baseline zero native child count"
+    },
+    {
+      "epic": 67,
+      "title": "Players can enjoy every minute of a shift",
+      "children": [
+        {
+          "id": 72,
+          "title": "A player can chase goals within each shift",
+          "state": "open"
+        },
+        {
+          "id": 73,
+          "title": "A player can watch a living factory floor",
+          "state": "open"
+        },
+        {
+          "id": 74,
+          "title": "A player can hear a factory that responds to its work",
+          "state": "open"
+        },
+        {
+          "id": 223,
+          "title": "A player can earn stars for a scenario",
+          "state": "open"
+        },
+        {
+          "id": 224,
+          "title": "A player can play a dated challenge from the title screen",
+          "state": "open"
+        },
+        {
+          "id": 225,
+          "title": "A player can see their personal best on each scenario card",
+          "state": "open"
+        },
+        {
+          "id": 226,
+          "title": "A player can hear consistent interface sounds",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7427090014,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/67#issuecomment-7427090014",
+        "coverage": "72:543b5828,73:7efd7c4c,74:8a3cc87e,223:a11d0d46,224:0f2bf606,225:4030a35f,226:93472a8b"
+      },
+      "comment_count": 6,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 97,
+      "title": "Supervisors can practise leading their crew through a shift",
+      "children": [
+        {
+          "id": 106,
+          "title": "A supervisor can hold a difficult conversation with a crew member",
+          "state": "open"
+        },
+        {
+          "id": 107,
+          "title": "A supervisor can teach a crew member a new job",
+          "state": "open"
+        },
+        {
+          "id": 108,
+          "title": "A supervisor can run a start-of-shift huddle",
+          "state": "open"
+        },
+        {
+          "id": 109,
+          "title": "A supervisor can stop work for a safety concern",
+          "state": "open"
+        },
+        {
+          "id": 110,
+          "title": "A supervisor can hand over a shift with a checklist",
+          "state": "open"
+        },
+        {
+          "id": 111,
+          "title": "A supervisor can finish a leadership case in a short break",
+          "state": "open"
+        },
+        {
+          "id": 112,
+          "title": "A supervisor can start in a guided simple mode",
+          "state": "closed"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7425549399,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7425549399",
+        "coverage": "106:fa770081,107:f0ac186a,108:5fd2bb79,109:8a353eb6,110:51b8b64b,111:b0d13ebf"
+      },
+      "comment_count": 10,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 98,
+      "title": "Plant managers can run a plant with standard performance tools",
+      "children": [
+        {
+          "id": 113,
+          "title": "A plant manager can follow core performance measures over time",
+          "state": "open"
+        },
+        {
+          "id": 114,
+          "title": "A plant manager can watch control charts on live plant measures",
+          "state": "open"
+        },
+        {
+          "id": 115,
+          "title": "A plant manager can trace a problem to its root cause",
+          "state": "open"
+        },
+        {
+          "id": 116,
+          "title": "A plant manager can shorten a changeover",
+          "state": "open"
+        },
+        {
+          "id": 117,
+          "title": "A plant manager can explain spending against a budget",
+          "state": "open"
+        },
+        {
+          "id": 118,
+          "title": "A plant manager can compare maintenance strategies",
+          "state": "open"
+        },
+        {
+          "id": 119,
+          "title": "A plant manager can plan staffing from a skills matrix",
+          "state": "open"
+        },
+        {
+          "id": 120,
+          "title": "A plant manager can balance demand against capacity each month",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7425556358,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7425556358",
+        "coverage": "113:5aacf495,114:cbb36bcf,115:de4c0afb,116:0a8abbc2,117:ce5b13a3,118:4fd985ea,119:bf26886d,120:f1c9956d"
+      },
+      "comment_count": 10,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 99,
+      "title": "Executives can steer a multi-site manufacturing business",
+      "children": [
+        {
+          "id": 121,
+          "title": "An executive can run several sites from one order book",
+          "state": "open"
+        },
+        {
+          "id": 122,
+          "title": "An executive can approve an investment on its expected return",
+          "state": "open"
+        },
+        {
+          "id": 123,
+          "title": "An executive can choose which markets to pursue",
+          "state": "open"
+        },
+        {
+          "id": 124,
+          "title": "An executive can redesign the organisation",
+          "state": "open"
+        },
+        {
+          "id": 125,
+          "title": "An executive can follow culture measures",
+          "state": "open"
+        },
+        {
+          "id": 126,
+          "title": "An executive can prepare for operating risks",
+          "state": "open"
+        },
+        {
+          "id": 127,
+          "title": "An executive can weigh environmental impact against cost",
+          "state": "open"
+        },
+        {
+          "id": 128,
+          "title": "An executive can present a quarterly board pack",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7407778967,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7407778967",
+        "coverage": "121:10c8aa65,122:478adf67,123:3413e34f,124:6556cb51,125:507641b1,126:be73cef9,127:6cb5289f,128:65889f00"
+      },
+      "comment_count": 7,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 100,
+      "title": "MBA students can compete against rival firms in a shared market",
+      "children": [
+        {
+          "id": 129,
+          "title": "An MBA student can compete against computer-run rival firms",
+          "state": "open"
+        },
+        {
+          "id": 130,
+          "title": "An MBA student can decide in quarter rounds",
+          "state": "open"
+        },
+        {
+          "id": 131,
+          "title": "An MBA student can face disruptions the whole class shares",
+          "state": "open"
+        },
+        {
+          "id": 132,
+          "title": "An MBA student can play in a team against other student teams",
+          "state": "open"
+        },
+        {
+          "id": 133,
+          "title": "An MBA student can see their team's standing",
+          "state": "open"
+        },
+        {
+          "id": 134,
+          "title": "An MBA student can see the bullwhip effect",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7400057055,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7400057055",
+        "coverage": "129:9ed65bcb,130:554e29eb,131:5fe10c01,132:416cbac1,133:87fa17fb,134:97fc2229"
+      },
+      "comment_count": 7,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 101,
+      "title": "MBA students can analyse a firm's full financial performance",
+      "children": [
+        {
+          "id": 135,
+          "title": "An MBA student can read reconciled financial statements",
+          "state": "open"
+        },
+        {
+          "id": 136,
+          "title": "An MBA student can trace any figure to its events",
+          "state": "open"
+        },
+        {
+          "id": 137,
+          "title": "An MBA student can explain cost variances",
+          "state": "open"
+        },
+        {
+          "id": 138,
+          "title": "An MBA student can see activity-based contribution margins",
+          "state": "open"
+        },
+        {
+          "id": 139,
+          "title": "An MBA student can finance the firm under loan covenants",
+          "state": "open"
+        },
+        {
+          "id": 140,
+          "title": "An MBA student can export clean time series",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7404933092,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404933092",
+        "coverage": "135:1a14fa1a,136:5b9d34f6,137:7437a5cc,138:a5adeb3b,139:ad036de7,140:51a7d6f4"
+      },
+      "comment_count": 6,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 102,
+      "title": "Instructors can assess a cohort across a programme",
+      "children": [
+        {
+          "id": 141,
+          "title": "An instructor can give each learner a persistent record",
+          "state": "open"
+        },
+        {
+          "id": 142,
+          "title": "An instructor can score each run on the rubric",
+          "state": "open"
+        },
+        {
+          "id": 143,
+          "title": "An instructor can follow a cohort's scores over a programme",
+          "state": "open"
+        },
+        {
+          "id": 144,
+          "title": "An instructor can award a certificate at a pass level",
+          "state": "open"
+        },
+        {
+          "id": 145,
+          "title": "An instructor can launch cases from a learning platform",
+          "state": "open"
+        },
+        {
+          "id": 146,
+          "title": "An instructor can choose cases from level tracks",
+          "state": "open"
+        },
+        {
+          "id": 147,
+          "title": "An instructor can read teaching notes for each case",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7407780051,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/102#issuecomment-7407780051",
+        "coverage": "141:bbcdd9b3,142:d91e5db4,143:6229451d,144:e8984d0a,145:e976aebb,146:166a8b74,147:fcc24cfb"
+      },
+      "comment_count": 6,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 103,
+      "title": "Training providers can deliver the simulator to their own clients",
+      "children": [
+        {
+          "id": 150,
+          "title": "A training provider can brand the game",
+          "state": "open"
+        },
+        {
+          "id": 151,
+          "title": "A training provider can manage client seats",
+          "state": "open"
+        },
+        {
+          "id": 152,
+          "title": "A training provider can deliver sessions in a browser",
+          "state": "open"
+        },
+        {
+          "id": 153,
+          "title": "A training provider can keep client data private",
+          "state": "open"
+        },
+        {
+          "id": 154,
+          "title": "A training provider can offer the game in their learners' languages",
+          "state": "open"
+        },
+        {
+          "id": 230,
+          "title": "A training provider can keep each learner's saves centrally",
+          "state": "open"
+        },
+        {
+          "id": 231,
+          "title": "A training provider can offer the game to learners who use a screen reader",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443885712,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7443885712",
+        "coverage": "150:e3ae1345,151:d096eeb6,152:e5705970,153:7361d561,154:041fa34d,230:3b2fd39b,231:ecd1bc8b"
+      },
+      "comment_count": 12,
+      "status": "fingerprint_pending"
     }
   ],
   "feature_task_relationships": []
