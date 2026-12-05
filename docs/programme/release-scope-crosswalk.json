@@ -1,26 +1,26 @@
 {
   "schema": 1,
   "revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
-  "notice": "Read-only scope reconciliation overlay, not a second requirements ledger. Release allocations not approved here; labels explicitly distinguish bounded recorded scope from proposals and unknowns. Direct issue references are literal ID matches, not proof. Native parents use open epic/feature inventory, so closed parent links may be absent.",
+  "notice": "Read-only scope reconciliation overlay, not a second requirements ledger. Release allocations not approved here; labels explicitly distinguish bounded recorded scope from proposals and unknowns. Direct issue references are literal ID matches, not proof. Native parents use open epic/feature inventory, so closed parent links may be absent. Literal ID scan does not expand ranges; release labels are review classifications, not milestones. Issue mutation delta records subsequent readback-verified body edits.",
   "counts": {
     "open_issues": 203,
     "requirement_rows": 475,
     "open_requirements": 94,
-    "open_requirements_with_direct_open_refs": 91,
-    "open_requirements_without_direct_open_refs": 3,
-    "open_requirements_closed_refs_only": 3,
+    "open_requirements_with_direct_open_refs": 93,
+    "open_requirements_without_direct_open_refs": 1,
+    "open_requirements_closed_refs_only": 1,
     "distinct_excluded_targets": 35,
     "restored_product_targets_distinct": 24,
     "remaining_original_exclusions_distinct": 11,
     "review_targets": 1435,
     "allocation_counts": {
       "unallocated_requires_owner_or_existing_scope_evidence": 49,
-      "candidate_v1_existing_core_epic_review_required": 52,
+      "candidate_v1_existing_core_epic_review_required": 51,
+      "v1_requirement_reference_needs_bounded_acceptance_review": 26,
       "bounded_v1_scope_recorded": 33,
       "product_scope_restored_release_unallocated": 22,
-      "expanded_epic_children_not_registered": 16,
       "shared_foundation_v1_dependency_expanded_acceptance_unallocated": 6,
-      "v1_requirement_reference_needs_bounded_acceptance_review": 25
+      "expanded_epic_children_not_registered": 16
     }
   },
   "release_gates": [
@@ -1245,13 +1245,18 @@
       "kind": "feature",
       "native_parent": 67,
       "epic": 67,
-      "release_allocation": "candidate_v1_existing_core_epic_review_required",
+      "release_allocation": "v1_requirement_reference_needs_bounded_acceptance_review",
       "basis": [
-        "existing core epic; no automatic scope approval"
+        "Direct IDs restored on #74, which explicitly replaces #41; no acceptance closure."
       ],
-      "requirement_refs_direct": [],
+      "requirement_refs_direct": [
+        "PX-089",
+        "PX-090"
+      ],
       "requirement_refs_inherited": [],
-      "requirement_releases": [],
+      "requirement_releases": [
+        "v1"
+      ],
       "requirement_scope_review": "not_independently_accepted",
       "architecture_status": "current"
     },
@@ -5029,7 +5034,9 @@
       "id": "PX-089",
       "release": "v1",
       "implementation_status": "open",
-      "open_issue_refs": [],
+      "open_issue_refs": [
+        74
+      ],
       "closed_issue_refs": [
         41
       ],
@@ -5039,7 +5046,9 @@
       "id": "PX-090",
       "release": "v1",
       "implementation_status": "open",
-      "open_issue_refs": [],
+      "open_issue_refs": [
+        74
+      ],
       "closed_issue_refs": [
         41
       ],
@@ -7956,5 +7965,19 @@
     "Complete expanded feature release allocation and delivery forecast.",
     "Reconcile bounded shared accounting dependency versus MBA acceptance.",
     "Preserve older selectors until valid release-specific supersession implementation and approval."
+  ],
+  "issue_mutation_delta": [
+    {
+      "issue": 74,
+      "effect": "PX-089/PX-090 direct references restored; replacement acceptance carried forward"
+    },
+    {
+      "issue": 141,
+      "effect": "recorded local V1 decision clarified"
+    },
+    {
+      "issue": 145,
+      "effect": "recorded first LMS standard clarified; actual pilot remains open"
+    }
   ]
 }
