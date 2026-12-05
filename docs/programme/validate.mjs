@@ -32,7 +32,27 @@ function validate(d){
  check(d.methods.methods.length===17&&unique(d.methods.methods,"issue")&&d.methods.methods.every(x=>open.has(x.issue))&&d.methods.methods.filter(x=>x.scope==="owner_approved_named_method").length===15&&d.methods.methods.filter(x=>x.scope==="additional_owner_approved_teaching_mechanism").length===2,"methodology scope mismatch");
  return {passed:errors.length===0,errors,revision:rev,audit_dispositions:d.audit.items.reduce((a,x)=>(a[x.disposition]=(a[x.disposition]||0)+1,a),{}),notice:"Structural snapshot integrity only; not live freshness, architecture approval, Godot verification or release evidence."};
 }
+function validateReleaseScope(d){
+ const errors=[];const check=(ok,msg)=>{if(!ok)errors.push(msg)};const unique=(r,k)=>new Set(r.map(x=>x[k])).size===r.length;
+ const rev=d.baseline.main_revision;check([d.scope.revision,d.decisions.revision,d.packets.revision].every(x=>x===rev),"release-scope overlay revision mismatch");
+ const issues=new Set(d.baseline.open_issue_inventory.map(x=>x.number));const rows=d.scope.issue_scope,req=d.scope.requirement_issue_crosswalk;
+ check(rows.length===issues.size&&unique(rows,"issue")&&rows.every(r=>issues.has(r.issue)),"release issue scope coverage mismatch");
+ check(req.length===d.baseline.source_counts.requirement_rows&&unique(req,"id"),"requirement crosswalk coverage mismatch");
+ check(req.filter(r=>r.implementation_status==="open").length===d.scope.counts.open_requirements,"open requirement count mismatch");
+ check(req.filter(r=>r.implementation_status==="open"&&r.open_issue_refs.length).length===d.scope.counts.open_requirements_with_direct_open_refs,"open requirement linkage mismatch");
+ const reqIDs=new Set(req.map(r=>r.id));
+ check(rows.every(r=>[...r.requirement_refs_direct,...r.requirement_refs_inherited].every(id=>reqIDs.has(id))),"unknown requirement reference");
+ check(req.every(r=>r.open_issue_refs.every(n=>issues.has(n))),"open requirement linked to non-open issue");
+ const impacts=d.scope.scope_selector_impact;const keys=x=>new Set(x.flatMap(r=>r.matched_targets.map(t=>JSON.stringify(t)))).size;
+ check(keys(impacts.filter(x=>x.kind==="exclude"))===d.scope.counts.distinct_excluded_targets,"exclusion distinct count mismatch");
+ check(keys(impacts.filter(x=>x.effective_state==="product_restored_v1_allocation_unresolved"))===d.scope.counts.restored_product_targets_distinct,"restored scope count mismatch");
+ const decisions=[...d.decisions.research_decisions,...d.decisions.recorded_bounded_decisions];
+ check(d.decisions.research_decisions.length===8&&unique(decisions,"id")&&decisions.every(r=>r.sources.length>0),"decision index incomplete");
+ const decisionIDs=new Set(decisions.map(r=>r.id));check(d.packets.packets.length===9&&unique(d.packets.packets,"issue")&&d.packets.packets.every(p=>issues.has(p.issue)&&p.decision_refs.every(id=>decisionIDs.has(id))&&p.first_read_paths.every(x=>x.exists)&&p.write_set.startsWith("not approved")),"context packet incomplete or write set unapproved condition missing");
+ return {passed:errors.length===0,errors};
+}
+Object.assign(files,{scope:"release-scope-crosswalk.json",decisions:"decision-reconciliation.json",packets:"priority-context-packets.json"});
 try {
  const d=Object.fromEntries(Object.entries(files).map(([k,p])=>[k,JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'))]));
- const result=validate(d);console.log(JSON.stringify(result,null,2));if(!result.passed)process.exitCode=1;
+ const result=validate(d);const releaseScope=validateReleaseScope(d);result.release_scope=releaseScope;result.passed=result.passed&&releaseScope.passed;console.log(JSON.stringify(result,null,2));if(!result.passed)process.exitCode=1;
 } catch(e){console.error(e.message);process.exitCode=2;}
