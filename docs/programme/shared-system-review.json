@@ -38,7 +38,7 @@
         }
       ],
       "candidate_coordination_lead": 30,
-      "lead_status": "proposed_not_assignment",
+      "lead_status": "existing_issue_scope_confirmed",
       "historical_contract_ids": [
         "METRICS",
         "CASE"
@@ -153,7 +153,15 @@
       ],
       "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
       "write_set_status": "unapproved_read_leads_only",
-      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance.",
+      "ownership_evidence": {
+        "mechanism_issue": 32,
+        "consumer_issue": null,
+        "source": "https://github.com/02perstack/work-in-motion-/issues/32",
+        "merged_prs": [],
+        "notice": "#30 records PDCA projects; #32 owns PDCA mechanism, scenario and assessment. Scope of other structured methods still requires reconciliation.",
+        "project_record_issue": 30
+      }
     },
     {
       "id": "SMED",
@@ -173,8 +181,8 @@
           "native_children": 0
         }
       ],
-      "candidate_coordination_lead": 116,
-      "lead_status": "proposed_not_assignment",
+      "candidate_coordination_lead": 238,
+      "lead_status": "existing_issue_scope_confirmed",
       "historical_contract_ids": [
         "METRICS",
         "CASE"
@@ -300,7 +308,17 @@
       ],
       "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
       "write_set_status": "unapproved_read_leads_only",
-      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance.",
+      "ownership_evidence": {
+        "mechanism_issue": 238,
+        "consumer_issue": 116,
+        "source": "https://github.com/02perstack/work-in-motion-/issues/116",
+        "merged_prs": [
+          190,
+          192
+        ],
+        "notice": "Current issue bodies explicitly designate methodology issue as reusable mechanism and professional issue as consuming live-play UI."
+      }
     },
     {
       "id": "SPC",
@@ -320,8 +338,8 @@
           "native_children": 0
         }
       ],
-      "candidate_coordination_lead": 114,
-      "lead_status": "proposed_not_assignment",
+      "candidate_coordination_lead": 244,
+      "lead_status": "existing_issue_scope_confirmed",
       "historical_contract_ids": [
         "HOLDS",
         "METRICS"
@@ -418,7 +436,16 @@
       ],
       "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
       "write_set_status": "unapproved_read_leads_only",
-      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance.",
+      "ownership_evidence": {
+        "mechanism_issue": 244,
+        "consumer_issue": 114,
+        "source": "https://github.com/02perstack/work-in-motion-/issues/114",
+        "merged_prs": [
+          191
+        ],
+        "notice": "Current issue bodies explicitly designate methodology issue as reusable mechanism and professional issue as consuming live-play UI."
+      }
     },
     {
       "id": "METRIC_DEFINITIONS",
