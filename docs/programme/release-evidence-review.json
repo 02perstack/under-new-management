@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+  "notice": "CI metadata and source inspection only. Evidence archive contents have not been downloaded or validated. No release certification or fresh Godot execution.",
+  "main_ci": {
+    "id": 47442030938,
+    "head_sha": "a85258381cfdb574a3cfe7f41915771c11890d26",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/02perstack/work-in-motion-/actions/runs/47442030938",
+    "jobs": [
+      {
+        "id": 145421942442,
+        "name": "verify",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v7",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install checksum-pinned baseline engine",
+            "conclusion": "success"
+          },
+          {
+            "name": "Execute source gates",
+            "conclusion": "success"
+          },
+          {
+            "name": "Preserve all evidence",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v7",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15898726930,
+        "name": "harness-evidence",
+        "digest": "sha256:78531a542031c6888b4a4e59bc7d013ee93b64360186cf8047fe2be25e9b3197",
+        "size_bytes": 161931,
+        "expires_at": "2027-01-03T22:59:12Z",
+        "expired": false,
+        "content_inspected": false
+      }
+    ]
+  },
+  "governance_ci_observation": {
+    "id": 47563077995,
+    "head_sha": "946b5907878b92f2fb34cc15658c58befe26b908",
+    "status": "in_progress",
+    "conclusion": null,
+    "artifacts": 0,
+    "notice": "May change after observation; check live final head."
+  },
+  "published_releases": 0,
+  "release_source_findings": [
+    {
+      "id": "REL-01",
+      "issue": 44,
+      "source": "harness/release.py:Plan.archive_cmd, execute",
+      "state": "existing_review_confirmed",
+      "finding": "Exports read working tree; git archive reads supplied tag. Provenance records shortened tag commit without checking return status or equality with clean HEAD.",
+      "required": "Reuse existing #44 decision: assert clean tracked/untracked relevant source and full resolved tag equals checkout before export; test mismatch, invalid tag and dirty source."
+    },
+    {
+      "id": "REL-02",
+      "issue": 44,
+      "source": "harness/artifacts.py:inspect_build",
+      "state": "source_confirmed_not_runtime_reproduced",
+      "finding": "source_provenance_verified is recorded but not included in passed; mismatching or absent supplied digest can coexist with a passing package/startup report. Existing tests cover missing assets but not otherwise passing mismatched provenance.",
+      "required": "Do not conflate integrity/startup with provenance. Keep partial standalone results explicitly partial; candidate-certification path must fail on missing/mismatched provenance; test valid, missing and mismatched digest."
+    },
+    {
+      "id": "REL-03",
+      "issue": 44,
+      "source": "harness/release.py:execute, zip_tree; harness/artifacts.py:package_directory",
+      "state": "source_confirmed_not_runtime_reproduced",
+      "finding": "Final distribution ZIPs are generated after the intermediate ZIP extraction checks; final checksums verify archive bytes, not final member allowlist/extraction. Windows and Web archives explicitly add notices/licences, but not launch/support guides, release notes or workshop materials required by checklist. Work/export directories are not required empty by refuse_overwrite.",
+      "required": "Check final ZIPs, exact required member manifest and forbidden data; refuse stale work tree or use unique empty staging; verify contents including guide, notices, supported workshop materials and versioned documentation. No automatic release."
+    },
+    {
+      "id": "REL-04",
+      "issue": 44,
+      "source": "harness/release.py:run, execute",
+      "state": "source_confirmed_not_runtime_reproduced",
+      "finding": "run() fixes cwd to module ROOT; Plan accepts --root, but git archive and artifact subprocesses use module ROOT rather than p.root. Alternate-root packaging may mix trees.",
+      "required": "Use one resolved root consistently or explicitly refuse alternate roots; regression test two distinct source roots and an invalid root before mutation."
+    },
+    {
+      "id": "REL-05",
+      "issue": 46,
+      "source": ".github/workflows/pages.yml; docs/DEPLOY.md",
+      "state": "existing_review_confirmed",
+      "finding": "Manual Pages workflow runs release-check before export; candidate Web validation needs an independent nonpublishing path. Pages workflow exports again rather than deploys an already verified immutable candidate.",
+      "required": "Build candidate once, record exact hash, run browser acceptance at repository subpath, and publish only approved identical payload with digest verification; do not bypass release-check."
+    },
+    {
+      "id": "REL-06",
+      "issue": 78,
+      "source": "harness/core.py:release_status; harness/release-gates.json",
+      "state": "existing_review_confirmed",
+      "finding": "All nonverified gates currently block release, including later freeze dependencies; source evidence alone not enough.",
+      "required": "Use existing #78 oracle for release-specific eligibility and exact candidate approvals; no gate weakened."
+    },
+    {
+      "id": "REL-07",
+      "issue": 48,
+      "source": ".github/workflows/harness.yml; main CI artifact metadata",
+      "state": "confirmed_evidence_retention_risk",
+      "finding": "30-day CI retention; current main evidence archive expires 2027-01-03T22:59:12Z. No published releases observed.",
+      "required": "Before expiration, authorized integrator retains exact evidence archive and digest alongside immutable candidate records; inspect report/log contents and remove secrets before any public distribution."
+    },
+    {
+      "id": "REL-08",
+      "issue": 44,
+      "source": ".github/workflows/harness.yml; .github/workflows/pages.yml; .github/dependabot.yml",
+      "state": "source_confirmed_policy_review",
+      "finding": "Engine/templates are checksum-pinned; GitHub actions use major version tags; monthly Dependabot updates configured. Workflow read permissions are restricted; deploy escalates only pages/id-token.",
+      "required": "Review immutable action commit pinning with verified upstream refs and update process. Do not substitute invented SHAs. Actual branch protection and secret scanning settings require admin access."
+    }
+  ],
+  "candidate_acceptance": [
+    {
+      "issue": 44,
+      "gate": "freeze/package",
+      "required": [
+        "full commit and clean source digest",
+        "Godot and template version/digests",
+        "final Source/Windows/Web/Evidence ZIP hashes and member manifests",
+        "exact report and review identity"
+      ]
+    },
+    {
+      "issue": 45,
+      "gate": "independent Windows",
+      "required": [
+        "exact downloaded ZIP checksum",
+        "clean Windows machine, Unicode and space path",
+        "each claimed mode, save/quit/Continue and corrupt-primary recovery",
+        "record supported OS/hardware only when verified"
+      ]
+    },
+    {
+      "issue": 46,
+      "gate": "exact Web",
+      "required": [
+        "same candidate files and digest at /work-in-motion-/",
+        "desktop browser version and origin, focus, boot, save/reload, portable save round trip",
+        "document origin-scoped storage and Windows/Web separation"
+      ]
+    },
+    {
+      "issue": 47,
+      "gate": "performance",
+      "required": [
+        "candidate hash and workload plus machine metadata",
+        "actual rendered FPS/input responsiveness and Web independent of headless",
+        "memory and repeated save/load timings"
+      ]
+    },
+    {
+      "issue": 48,
+      "gate": "approval/publication",
+      "required": [
+        "exact candidate-specific approval",
+        "artifact digests match frozen records",
+        "release notes, known limitations and retained evidence",
+        "rollback/recovery and save compatibility reviewed"
+      ]
+    }
+  ]
+}
