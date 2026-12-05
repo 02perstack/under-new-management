@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
-  "notice": "Partial collection, fingerprint evaluation pending. #193–209 no comments and no native children verified in previous increment; do not infer other missing records.",
+  "notice": "Live native child lists and latest keyed Cairn architecture comments; independently replicated architecture.js status title fingerprint algorithm, SHA-256 prefix, two standard vector checks. No Cairn CLI or adapter invocation/registration. Missing #193–209 confirmed in previous increment. Open epic and open features with native children only; closed parent epics excluded. Current means title coverage current, not architecture approved for implementation.",
   "epics": [
     {
       "epic": 4,
@@ -49,7 +49,9 @@
         "coverage": "14:47f16072,15:80d49c2e,16:41691e46,17:eb1660c7,18:676ffc0a,227:46d83a5e,228:766f4636"
       },
       "comment_count": 8,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 5,
@@ -92,7 +94,9 @@
         "coverage": "21:9cfbbfe6,22:ab20a0e0,23:bb8ae63d,24:3e7d63e8,25:30ae9cb8,26:a98b51f9"
       },
       "comment_count": 4,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 6,
@@ -120,7 +124,9 @@
         "coverage": "27:c9fe0005,28:57b0cf4e,29:0d455b5f"
       },
       "comment_count": 4,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 7,
@@ -158,7 +164,9 @@
         "coverage": "31:879b7faa,33:c4f737c7,63:27a898ad,70:30f78886,71:42a30fd0"
       },
       "comment_count": 11,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 8,
@@ -181,7 +189,9 @@
         "coverage": "34:dab2a6dc,35:057e131b"
       },
       "comment_count": 5,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 9,
@@ -219,7 +229,9 @@
         "coverage": "36:fdef7ac3,37:f2dd3bdf,39:87885e7c,59:a1fa263a,219:3adc620c"
       },
       "comment_count": 9,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 10,
@@ -272,7 +284,9 @@
         "coverage": "40:86bd79da,42:cdc5841f,43:2c5e3eea,60:76234ac0,61:63120f3e,62:bba972c5,68:a44cee0b"
       },
       "comment_count": 7,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 11,
@@ -325,7 +339,9 @@
         "coverage": "44:3f5ded1d,45:3286279f,46:dd94d46e,47:c083a359,48:dad763a9,56:a30fd69c,75:a9cd3771,76:05e64f88"
       },
       "comment_count": 6,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 55,
@@ -353,143 +369,9 @@
         "coverage": "65:0b5fa286,66:a43042ab,77:16f24b6a"
       },
       "comment_count": 6,
-      "status": "fingerprint_pending"
-    },
-    {
-      "epic": 193,
-      "title": "Manufacturers can operate different production models",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 194,
-      "title": "Warehouse managers can operate a complete distribution business",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 195,
-      "title": "Supply-chain managers can coordinate an industrial network",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 196,
-      "title": "Commercial managers can develop profitable markets",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 197,
-      "title": "Project managers can deliver industrial change",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 198,
-      "title": "Quality managers can maintain a controlled production system",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 199,
-      "title": "Safety managers can reduce workplace risk",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 200,
-      "title": "Maintenance managers can manage industrial assets throughout their life",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 201,
-      "title": "Workforce managers can develop a sustainable organisation",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 202,
-      "title": "Executives can govern an industrial enterprise",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 203,
-      "title": "Managers can modernise industrial operations",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 204,
-      "title": "Managers can operate through role-specific workspaces",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 205,
-      "title": "Managers can coordinate through workplace communication",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 206,
-      "title": "Players can create a distinctive industrial company",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 207,
-      "title": "Players can create reusable industrial challenges",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 208,
-      "title": "Professionals can trust simulation evidence",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
-    },
-    {
-      "epic": 209,
-      "title": "Players can operate a cooperative company",
-      "children": [],
-      "architecture_comment": null,
-      "status": "missing",
-      "basis": "previous increment direct comments read and baseline zero native child count"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 67,
@@ -537,7 +419,9 @@
         "coverage": "72:543b5828,73:7efd7c4c,74:8a3cc87e,223:a11d0d46,224:0f2bf606,225:4030a35f,226:93472a8b"
       },
       "comment_count": 6,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 97,
@@ -585,7 +469,9 @@
         "coverage": "106:fa770081,107:f0ac186a,108:5fd2bb79,109:8a353eb6,110:51b8b64b,111:b0d13ebf"
       },
       "comment_count": 10,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 98,
@@ -638,7 +524,9 @@
         "coverage": "113:5aacf495,114:cbb36bcf,115:de4c0afb,116:0a8abbc2,117:ce5b13a3,118:4fd985ea,119:bf26886d,120:f1c9956d"
       },
       "comment_count": 10,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 99,
@@ -691,7 +579,9 @@
         "coverage": "121:10c8aa65,122:478adf67,123:3413e34f,124:6556cb51,125:507641b1,126:be73cef9,127:6cb5289f,128:65889f00"
       },
       "comment_count": 7,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 100,
@@ -734,7 +624,9 @@
         "coverage": "129:9ed65bcb,130:554e29eb,131:5fe10c01,132:416cbac1,133:87fa17fb,134:97fc2229"
       },
       "comment_count": 7,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 101,
@@ -777,7 +669,9 @@
         "coverage": "135:1a14fa1a,136:5b9d34f6,137:7437a5cc,138:a5adeb3b,139:ad036de7,140:51a7d6f4"
       },
       "comment_count": 6,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 102,
@@ -825,7 +719,9 @@
         "coverage": "141:bbcdd9b3,142:d91e5db4,143:6229451d,144:e8984d0a,145:e976aebb,146:166a8b74,147:fcc24cfb"
       },
       "comment_count": 6,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 103,
@@ -873,7 +769,9 @@
         "coverage": "150:e3ae1345,151:d096eeb6,152:e5705970,153:7361d561,154:041fa34d,230:3b2fd39b,231:ecd1bc8b"
       },
       "comment_count": 12,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 104,
@@ -916,7 +814,179 @@
         "coverage": "155:bef033a3,156:7fee0a4b,157:f08fbeae,158:a5e664e5,159:963d917e,160:033b1ee0"
       },
       "comment_count": 6,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 193,
+      "title": "Manufacturers can operate different production models",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 194,
+      "title": "Warehouse managers can operate a complete distribution business",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 195,
+      "title": "Supply-chain managers can coordinate an industrial network",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 196,
+      "title": "Commercial managers can develop profitable markets",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 197,
+      "title": "Project managers can deliver industrial change",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 198,
+      "title": "Quality managers can maintain a controlled production system",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 199,
+      "title": "Safety managers can reduce workplace risk",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 200,
+      "title": "Maintenance managers can manage industrial assets throughout their life",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 201,
+      "title": "Workforce managers can develop a sustainable organisation",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 202,
+      "title": "Executives can govern an industrial enterprise",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 203,
+      "title": "Managers can modernise industrial operations",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 204,
+      "title": "Managers can operate through role-specific workspaces",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 205,
+      "title": "Managers can coordinate through workplace communication",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 206,
+      "title": "Players can create a distinctive industrial company",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 207,
+      "title": "Players can create reusable industrial challenges",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 208,
+      "title": "Professionals can trust simulation evidence",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 209,
+      "title": "Players can operate a cooperative company",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 248,
@@ -954,7 +1024,9 @@
         "coverage": "64:8ee6ea40,215:485b73da,216:a0fcdc26,217:fc68f2fb,218:7026b4b0"
       },
       "comment_count": 1,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 249,
@@ -997,7 +1069,9 @@
         "coverage": "30:72e47022,32:fa52df4d,233:209b0030,232:e416173f,234:da372065,235:74e391f3"
       },
       "comment_count": 1,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 250,
@@ -1040,7 +1114,9 @@
         "coverage": "236:36f34de6,237:49715e72,238:8ce84d17,242:806b49e8,246:0933f968,247:eaa88889"
       },
       "comment_count": 1,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 251,
@@ -1083,7 +1159,9 @@
         "coverage": "239:1caa5ebc,240:17c1328a,241:87b904a0,243:57da28af,244:d3c972cd,245:c0ac9d3c"
       },
       "comment_count": 1,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 252,
@@ -1111,7 +1189,9 @@
         "coverage": "19:66836eed,229:8b89509e,20:22bcc262"
       },
       "comment_count": 1,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 253,
@@ -1144,7 +1224,9 @@
         "coverage": "38:feffb9fc,57:05900168,220:c3f637b4,221:93279895"
       },
       "comment_count": 1,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     },
     {
       "epic": 254,
@@ -1172,8 +1254,215 @@
         "coverage": "58:783e567b,69:fe458cc4,222:87f8ceb4"
       },
       "comment_count": 1,
-      "status": "fingerprint_pending"
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 255,
+      "title": "Training providers can model a client's own operation",
+      "children": [
+        {
+          "id": 148,
+          "title": "A training provider can build a case without editing files",
+          "state": "open"
+        },
+        {
+          "id": 149,
+          "title": "A training provider can calibrate a case to client data",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443890186,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/255#issuecomment-7443890186",
+        "coverage": "148:a396b4ea,149:1d47634c"
+      },
+      "comment_count": 1,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
     }
   ],
-  "feature_task_relationships": []
+  "feature_task_relationships": [
+    {
+      "feature": 14,
+      "title": "A player can preview a factory edit",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 80,
+          "title": "Pass UI panels the model and callbacks instead of the main scene",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 17,
+      "title": "A player can choose suitable equipment",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 81,
+          "title": "Define each station type in one table",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 21,
+      "title": "A factory manager can fulfil a revisioned customer order",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 82,
+          "title": "Replace order status strings with one shared status list",
+          "state": "closed",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 48,
+      "title": "A player can download the approved v1 release from GitHub",
+      "native_count": 2,
+      "children": [
+        {
+          "id": 78,
+          "title": "Reconcile the v1 release checklist with status, owners and evidence",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 84,
+          "title": "Record retired backlogs in the acceptance plan",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 56,
+      "title": "A player can try the game from its GitHub page",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 85,
+          "title": "Correct the stale known-gaps list",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 75,
+      "title": "A player can read every measurement in their own locale",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 83,
+          "title": "Translate event lines from templates instead of reverse-parsing English",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 129,
+      "title": "An MBA student can compete against computer-run rival firms",
+      "native_count": 6,
+      "children": [
+        {
+          "id": 161,
+          "title": "Add a market that steps several firm models together",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 162,
+          "title": "Benchmark a 30-firm market for one quarter",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 163,
+          "title": "Add validated firm decisions for each round",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 164,
+          "title": "Split market demand between firms by price, quality and delivery",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 165,
+          "title": "Add computer-run rival firms",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 166,
+          "title": "Let a student run a firm in the market",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 135,
+      "title": "An MBA student can read reconciled financial statements",
+      "native_count": 6,
+      "children": [
+        {
+          "id": 167,
+          "title": "Add a double-entry ledger with a chart of accounts",
+          "state": "closed",
+          "kind": "task"
+        },
+        {
+          "id": 168,
+          "title": "Post material purchases and direct labour to inventory accounts",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 169,
+          "title": "Value inventory from the inventory ledger",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 170,
+          "title": "Check that the books balance after every simulated minute",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 171,
+          "title": "Migrate older saves to the ledger",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 172,
+          "title": "Show the three financial statements for each week",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "epics": 43,
+    "current": 26,
+    "missing": 17,
+    "stale": 0,
+    "native_feature_links": 144,
+    "open_features_with_native_tasks": 8,
+    "task_links": 19
+  }
 }
