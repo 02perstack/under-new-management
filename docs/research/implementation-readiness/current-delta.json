@@ -1,0 +1,309 @@
+{
+  "id": "WIM-DELTA-20261204-A",
+  "source_commit": "da2bf3dc65cb887b5e354fb7f57de18da4d0ba30",
+  "source_verification": {
+    "run": "https://github.com/02perstack/work-in-motion-/actions/runs/47367353667",
+    "conclusion": "success",
+    "scope": "GitHub Actions source verification; not a local rerun or release acceptance"
+  },
+  "counts": {
+    "open_issues": 150,
+    "epics": 19,
+    "features": 112,
+    "tasks": 18,
+    "audits": 1,
+    "requirements": 475,
+    "implemented": 381,
+    "open_requirements": 94,
+    "godot_suites": 153,
+    "review_targets": 1435,
+    "open_review_targets": 1324
+  },
+  "closed_since_original": [
+    53,
+    82,
+    86,
+    92
+  ],
+  "changed_issues": [
+    25,
+    32,
+    135,
+    104,
+    103,
+    102,
+    99,
+    98,
+    97,
+    169,
+    78,
+    31,
+    119
+  ],
+  "new_open_issues": [],
+  "active_production_prs": [
+    {
+      "id": 191,
+      "scope": "SPC p-chart + gate sampling",
+      "issues": [
+        32,
+        114
+      ]
+    },
+    {
+      "id": 192,
+      "scope": "SMED learning case and assessment",
+      "issues": [
+        32,
+        116
+      ]
+    }
+  ],
+  "decisions": {
+    "D02": {
+      "status": "resolved",
+      "issues": [
+        169,
+        135,
+        117,
+        121,
+        122,
+        137,
+        138,
+        139,
+        140
+      ],
+      "owner_url": "https://github.com/02perstack/work-in-motion-/issues/169#issuecomment-7416206793",
+      "rule": "raw materials -> WIP -> finished goods -> COGS at declared sale/delivery; no expense at issue",
+      "current_task_body": "Material bought, used and scrapped moves between cash, payables, raw materials, work in progress, finished goods and applicable cost or loss accounts at the approved carrying cost.\n\n## Technical notes\n\n- Read unit costs from `game/sim/inventory_policy.gd` (`unit_cost` on purchase lines). Receiving posts inventory against payables or cash. Issuing material to an order transfers its carrying cost from raw-material inventory to work in progress; completion transfers WIP to finished goods; recognise cost of goods sold at the declared sale or delivery boundary. This follows the [owner-approved accrual decision](https://github.com/02perstack/work-in-motion-/issues/169#issuecomment-7416206793). Scrap and returns post their own entries.\n- Material is valued in one place only, as the architecture of #101 decides.\n- Check: after a campaign shift, the raw-material, WIP and finished-goods accounts reconcile to the authoritative inventory and production custody records, without duplicate valuation.\n"
+    }
+  },
+  "retired_regression_slices": [
+    {
+      "issue": 32,
+      "pr": 178,
+      "scope": "overlapping flow intervals"
+    },
+    {
+      "issue": 25,
+      "pr": 179,
+      "scope": "cumulative return cap"
+    },
+    {
+      "issue": 119,
+      "pr": 180,
+      "scope": "stale overtime plan refusal"
+    },
+    {
+      "issue": 31,
+      "pr": 181,
+      "scope": "invalid sweep inputs"
+    },
+    {
+      "issue": 31,
+      "pr": 183,
+      "scope": "sweep horizon and matching"
+    },
+    {
+      "issue": 119,
+      "pr": 184,
+      "scope": "maximum-flow allocation"
+    },
+    {
+      "issue": 21,
+      "pr": 185,
+      "scope": "frozen revision completion"
+    },
+    {
+      "issue": 13,
+      "pr": 186,
+      "scope": "every-mode save recovery"
+    },
+    {
+      "issue": 31,
+      "pr": 187,
+      "scope": "unmatched trials presentation"
+    },
+    {
+      "issue": 21,
+      "pr": 189,
+      "scope": "split invoices and collection"
+    },
+    {
+      "issue": 116,
+      "pr": 190,
+      "scope": "external preparation sequencing helper (not live integration)"
+    }
+  ],
+  "architectures": [
+    {
+      "epic": 3,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/3#issuecomment-7394383405",
+      "feature_count": 1,
+      "mismatches": []
+    },
+    {
+      "epic": 4,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7394385199",
+      "feature_count": 7,
+      "mismatches": []
+    },
+    {
+      "epic": 5,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7394387176",
+      "feature_count": 6,
+      "mismatches": []
+    },
+    {
+      "epic": 6,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7394389128",
+      "feature_count": 3,
+      "mismatches": []
+    },
+    {
+      "epic": 7,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395678269",
+      "feature_count": 8,
+      "mismatches": []
+    },
+    {
+      "epic": 8,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/8#issuecomment-7394392946",
+      "feature_count": 2,
+      "mismatches": []
+    },
+    {
+      "epic": 9,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/9#issuecomment-7395675049",
+      "feature_count": 8,
+      "mismatches": []
+    },
+    {
+      "epic": 10,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395676666",
+      "feature_count": 8,
+      "mismatches": []
+    },
+    {
+      "epic": 11,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/11#issuecomment-7395920682",
+      "feature_count": 8,
+      "mismatches": []
+    },
+    {
+      "epic": 55,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/55#issuecomment-7395922632",
+      "feature_count": 3,
+      "mismatches": []
+    },
+    {
+      "epic": 67,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/67#issuecomment-7395679831",
+      "feature_count": 3,
+      "mismatches": []
+    },
+    {
+      "epic": 97,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7407777023",
+      "feature_count": 7,
+      "mismatches": []
+    },
+    {
+      "epic": 98,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7407778009",
+      "feature_count": 8,
+      "mismatches": []
+    },
+    {
+      "epic": 99,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7407778967",
+      "feature_count": 8,
+      "mismatches": []
+    },
+    {
+      "epic": 100,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7400057055",
+      "feature_count": 6,
+      "mismatches": []
+    },
+    {
+      "epic": 101,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404933092",
+      "feature_count": 6,
+      "mismatches": []
+    },
+    {
+      "epic": 102,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/102#issuecomment-7407780051",
+      "feature_count": 7,
+      "mismatches": []
+    },
+    {
+      "epic": 103,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7407781100",
+      "feature_count": 7,
+      "mismatches": []
+    },
+    {
+      "epic": 104,
+      "status": "current",
+      "url": "https://github.com/02perstack/work-in-motion-/issues/104#issuecomment-7407782029",
+      "feature_count": 6,
+      "mismatches": []
+    }
+  ],
+  "notes": [
+    "Historical source anchors and prerequisite proposals remain pinned to original source; check live paths and task status; no implication of acceptance.",
+    "All 112 open feature titles matched previous expected coverage list; exact Cairn key markers and hashes matched all 19. No CLI/adapter execution.",
+    "Search results capped at 100; union ascending and descending feature result sets yielded 112. Parent relationships retained from original snapshot, not freshly traversed by adapter.",
+    "Closed entries are historical, not implementation recommendations. Local production work remains unknown."
+  ],
+  "closed_known_tasks": [
+    49,
+    50,
+    51,
+    52,
+    53,
+    79,
+    82,
+    86,
+    87,
+    88,
+    90,
+    91,
+    92
+  ],
+  "supplemental_research": [
+    {
+      "id": "WIM-REG-DELTA-002",
+      "path": "regression-delta-002.md",
+      "issues": [
+        31,
+        119
+      ],
+      "comments": [
+        "https://github.com/02perstack/work-in-motion-/issues/119#issuecomment-7419059571",
+        "https://github.com/02perstack/work-in-motion-/issues/31#issuecomment-7419060837"
+      ],
+      "status": "source_reviewed_candidates_not_executed"
+    }
+  ]
+}

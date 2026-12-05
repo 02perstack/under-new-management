@@ -1,0 +1,326 @@
+{
+  "schema": 1,
+  "revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+  "notice": "Decision overlay, not a mutation to scope-decisions.json or an owner approval. Source comments are recorded decisions; engineering recommendations remain separate. Planning D01–D08 have unrelated qualified IDs in release-scope drift overlay.",
+  "research_decisions": [
+    {
+      "id": "RESEARCH-20261204:D01",
+      "status": "partially_resolved",
+      "recorded": "Product scope restored for network play, rivals and online/cloud storage. Local V1 learner record with random ID and file export explicitly approved; V2 player profiles remain deferred.",
+      "remaining": "Exact V1 allocation of the 24 affected generic checklist targets; hosted/network variants not automatically V1.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7398208463",
+        "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7398209011",
+        "https://github.com/02perstack/work-in-motion-/issues/141#issuecomment-7443761986",
+        "https://github.com/02perstack/work-in-motion-/issues/78#issuecomment-7405779051"
+      ],
+      "issues": [
+        78,
+        100,
+        103,
+        141,
+        230
+      ]
+    },
+    {
+      "id": "RESEARCH-20261204:D02",
+      "status": "resolved",
+      "recorded": "Raw materials to WIP to finished goods to COGS at sale/delivery; one ledger in all business modes; no V1 depreciation.",
+      "remaining": "Implementation and verification of #168–172, not an owner-policy question.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/169#issuecomment-7416206793",
+        "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404956254",
+        "https://github.com/02perstack/work-in-motion-/issues/8#issuecomment-7420170529"
+      ],
+      "issues": [
+        34,
+        135,
+        168,
+        169,
+        170,
+        171,
+        172
+      ]
+    },
+    {
+      "id": "RESEARCH-20261204:D03",
+      "status": "empirical_gate",
+      "recorded": "Full-model benchmark first; up to 30 firms; instructor LAN first; no speculative aggregate.",
+      "remaining": "Actual measured hardware/time/memory and fidelity budget, choose model after benchmark; other multi-year/network requirements remain unallocated.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7404858908",
+        "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7419514060",
+        "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7419514820",
+        "https://github.com/02perstack/work-in-motion-/issues/162"
+      ],
+      "issues": [
+        129,
+        162,
+        98,
+        99
+      ]
+    },
+    {
+      "id": "RESEARCH-20261204:D04",
+      "status": "partially_resolved",
+      "recorded": "SCORM 1.2 first; LTI 1.3 follows hosting; no xAPI/cmi5 speculative adapters.",
+      "remaining": "Actual client LMS and real frame interoperability testing.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/145#issuecomment-7443762427"
+      ],
+      "issues": [
+        145,
+        77,
+        103
+      ]
+    },
+    {
+      "id": "RESEARCH-20261204:D05",
+      "status": "partially_resolved",
+      "recorded": "All required cases complete programme; best attempt used for pass; first/latest visible; missing unassessed.",
+      "remaining": "Pass mark, instructor override and course-specific rubric policy remain open.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/102#issuecomment-7443762822"
+      ],
+      "issues": [
+        142,
+        143,
+        144
+      ]
+    },
+    {
+      "id": "RESEARCH-20261204:D06",
+      "status": "partially_resolved",
+      "recorded": "Host in client region, client identity, no stored passwords, small fixed monthly cap.",
+      "remaining": "Exact location, login provider, budget amount, contractual commitments; do not provision infrastructure.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7443763202"
+      ],
+      "issues": [
+        103,
+        151,
+        152,
+        153
+      ]
+    },
+    {
+      "id": "RESEARCH-20261204:D07",
+      "status": "partially_resolved",
+      "recorded": "Contract plus grace period, deletion on request, at most one day data loss, one working day recovery; support access consented/time-limited/logged.",
+      "remaining": "Exact grace period, contract terms, client/legal requirements and tested security/backup controls.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7443763202"
+      ],
+      "issues": [
+        153,
+        230,
+        141
+      ]
+    },
+    {
+      "id": "RESEARCH-20261204:D08",
+      "status": "partially_resolved",
+      "recorded": "Pilot languages first; target WCAG 2.2 AA with NVDA Windows and VoiceOver Mac; desktop browsers fully supported, tablets best effort. V1 claims remain keyboard/mouse.",
+      "remaining": "Actual language, client accessibility obligations and real-device validation.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7443763202",
+        "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395881962"
+      ],
+      "issues": [
+        154,
+        231,
+        42
+      ]
+    }
+  ],
+  "recorded_bounded_decisions": [
+    {
+      "id": "WIM-SCOPE:GEOMETRY",
+      "status": "resolved_bounded",
+      "recorded": "Dimensions and underlay; no DXF V1; hard zone/capacity limits.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7394547538"
+      ],
+      "issues": [
+        16,
+        18
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:CATALOGUE",
+      "status": "resolved_bounded",
+      "recorded": "Retain existing machine balance; explain bottleneck benefit.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7396009067"
+      ],
+      "issues": [
+        17,
+        85
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:CHANGE",
+      "status": "resolved_bounded",
+      "recorded": "Readiness check only, dated review; no additional approval gate.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7394548273"
+      ],
+      "issues": [
+        24
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:UTILITIES",
+      "status": "resolved_bounded",
+      "recorded": "Power only in V1; compressed air, water and waste routes out of V1. Environmental waste measurement is not a waste routing claim.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541",
+        "https://github.com/02perstack/work-in-motion-/issues/23#issuecomment-7399627377"
+      ],
+      "issues": [
+        23,
+        26,
+        78
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:RECALL",
+      "status": "resolved_bounded",
+      "recorded": "Both scripted and supplier-triggered recalls; environmental measures waste, energy and labelled emissions.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541"
+      ],
+      "issues": [
+        25,
+        26
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:WORKFORCE",
+      "status": "resolved_bounded",
+      "recorded": "Full life events including fatigue, time off, skills, relationships, illness, family events and resignations.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7394548960"
+      ],
+      "issues": [
+        27
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:OVERNIGHT_CASES",
+      "status": "resolved_bounded",
+      "recorded": "Unattended night and morning report; configure built-in, author in-game and trainer file cases.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7395879187"
+      ],
+      "issues": [
+        28,
+        29
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:METHODS",
+      "status": "resolved_bounded",
+      "recorded": "15 named methods plus Kanban/standard work; optional trainer-enabled questions; method naming after mechanism, case and assessment pass. #32 only PDCA after split; #30 project lifecycle.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+        "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749"
+      ],
+      "issues": [
+        30,
+        32,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:BENCHMARK",
+      "status": "resolved_bounded",
+      "recorded": "Factorio, Two Point Hospital, Production Line approved benchmarks; other references not approved acceptance benchmarks.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/9#issuecomment-7395881229"
+      ],
+      "issues": [
+        39
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:ART_INPUT",
+      "status": "resolved_bounded",
+      "recorded": "Keyboard/mouse V1; withhold gamepad and screen-reader claims; title/menu and detailed floor art coordinated.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395881962",
+        "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7420148615"
+      ],
+      "issues": [
+        40,
+        42,
+        61,
+        73
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:PUBLISH",
+      "status": "resolved_bounded",
+      "recorded": "GitHub Releases and Pages V1, no store pages; local report file and portable save transfer; exact candidate approval outstanding.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/11#issuecomment-7395882660"
+      ],
+      "issues": [
+        48,
+        56,
+        76
+      ]
+    },
+    {
+      "id": "WIM-SCOPE:STARS",
+      "status": "resolved_bounded",
+      "recorded": "Three stars for on-time orders, cash and waste; hide in workshops; moved to #223.",
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/67#issuecomment-7395883999",
+        "https://github.com/02perstack/work-in-motion-/issues/67#issuecomment-7426583715"
+      ],
+      "issues": [
+        72,
+        223
+      ]
+    }
+  ],
+  "supersession": [
+    {
+      "previous": [
+        "SD-2026-11-19-01",
+        "SD-2026-11-19-02",
+        "SD-2026-11-19-04"
+      ],
+      "newer": [
+        "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7398208463",
+        "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7398209011"
+      ],
+      "effect": "restored at product level only; do not deactivate V1 selectors or mark target verified without explicit allocation and valid implementation"
+    }
+  ],
+  "remaining_owner_questions": [
+    "Which of the 24 restored product-scope targets enter V1 versus later releases?",
+    "Exact course pass/override rules and pilot LMS when required.",
+    "Hosted client location, identity, spending cap, contract/grace period, language and accessibility obligations when deployment is relevant."
+  ],
+  "empirical_gates": [
+    "30-firm benchmark; full vs traceable aggregate selection",
+    "Exact release artifact and human acceptance; no scope decision replaces evidence"
+  ]
+}

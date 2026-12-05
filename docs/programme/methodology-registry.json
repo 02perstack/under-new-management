@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+  "notice": "Owner authorised fifteen named methods plus Kanban and standard work as teaching mechanisms. Latest split decision registers all 17 features. Issue evidence claims are not independent runtime proof. Do not advertise a named method before its mechanism, scenario and assessment pass; no learning-transfer claims without human evidence.",
+  "counts": {
+    "named_methods": 15,
+    "additional_mechanisms": 2,
+    "feature_records": 17,
+    "open": 17
+  },
+  "methods": [
+    {
+      "issue": 32,
+      "method": "PDCA",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add PDCA as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner runs a Plan-Do-Check-Act cycle on a real problem. They plan a change with a prediction, run it on the floor, check the measured result against the baseline, and act on what they learn. #30 records PDCA projects; this feature owns the PDCA mechanism, scenario and assessment. An assessment scores the result.\n\nThe game names PDCA only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): PDCA is one of the fifteen approved methods.",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": {
+        "project_record_owner": 30,
+        "remaining": "Keep project lifecycle separate from method mechanism and assessment."
+      }
+    },
+    {
+      "issue": 232,
+      "method": "DMAIC",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add DMAIC as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner works through Define, Measure, Analyse, Improve and Control on a real problem. Each phase uses evidence from the game, and the control phase shows whether the gain holds. #30 records DMAIC projects; this feature owns the DMAIC mechanism, scenario and assessment. An assessment scores the result.\n\nThe game names DMAIC only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): DMAIC is one of the fifteen approved methods. Split from #32 on 5 December 2026.",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 233,
+      "method": "A3",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add A3 problem solving as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner fills one A3 page from evidence in the game: background, current condition, root cause, countermeasure and follow-up. The countermeasure changes the floor, and the follow-up shows its measured effect. #30 records A3 projects; this feature owns the A3 mechanism, scenario and assessment. An assessment scores the result.\n\nThe game names A3 problem solving only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): A3 problem solving is one of the fifteen approved methods. Split from #32 on 5 December 2026.",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 234,
+      "method": "8D",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add 8D problem solving as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner works a quality problem through the eight disciplines, from containment to root cause and a verified permanent correction. Containment and correction change what happens on the floor. #30 records 8D projects; this feature owns the 8D mechanism, scenario and assessment. An assessment scores the result.\n\nThe game names 8D problem solving only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): 8D problem solving is one of the fifteen approved methods. Split from #32 on 5 December 2026.",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 235,
+      "method": "Kaizen event",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add Kaizen event as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner runs a short, focused Kaizen event on one area. They measure the baseline, change the work, and see the measured result on the same clock. An assessment scores the result.\n\nThe game names Kaizen event only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): Kaizen event is one of the fifteen approved methods. Split from #32 on 5 December 2026.",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 236,
+      "method": "Theory of Constraints",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add Theory of Constraints as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner applies the five focusing steps to measured flow. They identify the constraint, exploit its time, subordinate release to it, then compare elevation with the shifted constraint. The design reuses the 420-minute takt fixture, `constraint_release_tests.gd` and the Wrong Bottleneck case. An assessment scores the result.\n\nThe game names Theory of Constraints only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): Theory of Constraints is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399779549), [note 2](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399324143).",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 237,
+      "method": "Value Stream Mapping",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add Value Stream Mapping as a working mechanism with a scenario.",
+      "evidence_claims": "- Exclusive elapsed time (PR #178, [progress note](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7407762749)): `timed_flow` now rejects partially overlapping intervals, using fixture WIM-VSM-REF-002.",
+      "actual_issue_scope": "## What success looks like\n\nThe learner maps a value stream from measured flow. Processing is kept apart from waiting and handling time, and processing share is not called value-added share without separate evidence. The design reuses `flow_metrics.gd:timed_flow` and keeps its measurement boundaries. An assessment scores the result.\n\nThe game names Value Stream Mapping only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): Value Stream Mapping is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399779549), [note 2](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7405306186).\n\nEvidence so far:\n\n- Exclusive elapsed time (PR #178, [progress note](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7407762749)): `timed_flow` now rejects partially overlapping intervals, using fixture WIM-VSM-REF-002.",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 238,
+      "method": "SMED",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add SMED as a working mechanism with a scenario.",
+      "evidence_claims": "- SMED mechanism (PR #190): external setup runs during the previous batch when a qualified preparer is free.",
+      "actual_issue_scope": "## What success looks like\n\nThe learner separates internal from external setup and moves setup work outside the stopped time. External work still costs labour time, and overlapping work needs a qualified person who is free. An assessment scores the result.\n\nThe game names SMED only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): SMED is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399779549).\n\nEvidence so far:\n\n- SMED mechanism (PR #190): external setup runs during the previous batch when a qualified preparer is free.\n- SMED case (PR #192): the `smed_preparer` learning case with a model-scored assessment. SMED now has mechanism, scenario and assessment, but is not yet reachable from live play.",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": {
+        "professional_consumer": 116,
+        "merged_prs": [
+          190,
+          192
+        ],
+        "remaining": "Workshop UI reachability and live plant consumer are outstanding."
+      }
+    },
+    {
+      "issue": 239,
+      "method": "TPM",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add TPM as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner practises total productive maintenance: equipment care and operator participation, not only breakdown response. The design compares maintenance policies with `maintenance.gd:compare_policies` under identical demand and starting condition. An assessment scores the result.\n\nThe game names TPM only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): TPM is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399781261).",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": {
+        "professional_consumer": 118,
+        "remaining": "Confirm current TPM mechanism and assessment reuse."
+      }
+    },
+    {
+      "issue": 240,
+      "method": "5S",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add 5S as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner organises a station through sort, set in order, shine, standardise and sustain. The time saved on tool retrieval shows on the floor, and the setup cost is counted. An assessment scores the result.\n\nThe game names 5S only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): 5S is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399781261).",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 241,
+      "method": "Poka-yoke",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add poka-yoke as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner adds a fixture that stops a wrong component or setup before work goes on. A wrong part is prevented or caught at once, and a correct part passes with no invented productivity bonus. The design reuses `quality_gates.gd` and the fit-check. An assessment scores the result.\n\nThe game names poka-yoke only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): poka-yoke is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399781261).",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 242,
+      "method": "Heijunka",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add heijunka as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner levels the volume and mix of a schedule. They compare earlier customer availability against extra changeover time, not throughput alone. An assessment scores the result.\n\nThe game names heijunka only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): heijunka is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399780295).",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 243,
+      "method": "Gemba walk",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add Gemba walk as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner goes to where the work happens. They inspect a waiting order and confirm its cause before proposing a countermeasure, using the blocked-reason data from #71. An assessment scores the result.\n\nThe game names Gemba walk only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): Gemba walk is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399782067).",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 244,
+      "method": "SPC",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add SPC as a working mechanism with a scenario.",
+      "evidence_claims": "- SPC p-chart (PR #191): a signal above the limit opens an alarm that tightens gate sampling. Scenario and assessment are still pending.",
+      "actual_issue_scope": "## What success looks like\n\nThe learner reads a statistical process control chart. A signal opens an investigation, not automatic blame. The design uses the 200-unit p-chart fixture from #98. An assessment scores the result.\n\nThe game names SPC only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): SPC is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399782067).\n\nEvidence so far:\n\n- SPC p-chart (PR #191): a signal above the limit opens an alarm that tightens gate sampling. Scenario and assessment are still pending.",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": {
+        "professional_consumer": 114,
+        "merged_prs": [
+          191
+        ],
+        "remaining": "Scenario, assessment and live UI are outstanding."
+      }
+    },
+    {
+      "issue": 245,
+      "method": "Hoshin Kanri",
+      "scope": "owner_approved_named_method",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add Hoshin Kanri as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner links a site target to a named owner, action, measure and dated review. Success is not awarded for entering targets or holding meetings. An assessment scores the result.\n\nThe game names Hoshin Kanri only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): Hoshin Kanri is one of the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399782067).",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 246,
+      "method": "Kanban",
+      "scope": "additional_owner_approved_teaching_mechanism",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add Kanban as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner runs pull with a production or withdrawal signal. A WIP cap alone is not labelled Kanban. The design uses the two-card, five-unit replenishment fixture in #64. An assessment scores the result.\n\nThe game names Kanban only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): Kanban is taught as a mechanism alongside the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399780295).",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    },
+    {
+      "issue": 247,
+      "method": "Standard work",
+      "scope": "additional_owner_approved_teaching_mechanism",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+      "split_decision": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749",
+      "state": "open",
+      "acceptance": "1. Add standard work as a working mechanism with a scenario.",
+      "evidence_claims": null,
+      "actual_issue_scope": "## What success looks like\n\nThe learner sets takt and cycle time, a work sequence and the standard in-process stock. A changed sequence or stock level has an observable effect on the floor. An assessment scores the result.\n\nThe game names standard work only after its mechanism, scenario and assessment pass.\n\nRequirements covered: HC-34, HC-37, shared by every method feature split from #32.\n\nApproved V1 scope ([owner decision in #7](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873)): standard work is taught as a mechanism alongside the fifteen approved methods. Split from #32 on 5 December 2026.\n\nDesign notes on #32: [note 1](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7399780295).",
+      "acceptance_status": "not_independently_verified",
+      "known_reuse": null
+    }
+  ]
+}

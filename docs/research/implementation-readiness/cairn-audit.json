@@ -1,0 +1,2680 @@
+{
+  "schema": 1,
+  "source_commit": "923125d8a5ae0ca5d39887c912a56bb446650b8d",
+  "cairn_source": "https://github.com/maxfelker/cairn/blob/c6a501ee1ab4935c5dc554041aea58bab5078d97/skills/cairn/architecture.js",
+  "method": "Reimplemented marker/coverage/title SHA-256 status in connector JavaScript with abc self-test; native parent metadata and open child listing. Not actual Cairn CLI or adapter invocation. Exact heading check is informational; actual check accepts aliases.",
+  "architecture": [
+    {
+      "epic": 3,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/3#issuecomment-7394383405",
+      "feature_count": 1,
+      "expected_coverage": [
+        {
+          "id": 13,
+          "title": "A player can recover saved progress",
+          "hash": "d78988e7"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "None",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/3#issuecomment-7396045747",
+          "heading": "**Feature completed: A player can operate a consistent factory** #12",
+          "explicit_owner_answer": false,
+          "body": null
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [],
+      "question_state": "none_in_architecture"
+    },
+    {
+      "epic": 4,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7394385199",
+      "feature_count": 7,
+      "expected_coverage": [
+        {
+          "id": 14,
+          "title": "A player can preview a factory edit",
+          "hash": "47f16072"
+        },
+        {
+          "id": 15,
+          "title": "A player can duplicate a reusable production cell",
+          "hash": "80d49c2e"
+        },
+        {
+          "id": 16,
+          "title": "A player can recreate a measured workplace",
+          "hash": "41691e46"
+        },
+        {
+          "id": 17,
+          "title": "A player can choose suitable equipment",
+          "hash": "eb1660c7"
+        },
+        {
+          "id": 18,
+          "title": "A player can assign functional storage areas",
+          "hash": "676ffc0a"
+        },
+        {
+          "id": 19,
+          "title": "A player can diagnose a material route",
+          "hash": "66836eed"
+        },
+        {
+          "id": 20,
+          "title": "A player can run a custom factory experiment",
+          "hash": "22bcc262"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. #16: which real-world measurement inputs does v1 support: dimensions and underlay only, or also DXF import?\n2. #18: should storage areas enforce hard capacity limits, or only warn when stock lands outside its zone?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7394547538",
+          "heading": "**Decision:** Open questions 1 and 2 of the architecture are answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open questions 1 and 2 of the architecture are answered.\r\n\r\n1. Measurement inputs for #16: \"Dimensions + underlay\". DXF import is not part of v1.\r\n2. Storage rules for #18: \"Hard limits\". Stock cannot enter the wrong zone or exceed its capacity.\r\n\r\nNo open questions remain on this epic.\n\n<!-- cairn -->"
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7396009067",
+          "heading": "**Decision:** Catalogue machines keep their current balance, and the catalogue explains when each machine pays off.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Catalogue machines keep their current balance, and the catalogue explains when each machine pays off.\r\n\r\nThe owner asked for the best answer to be researched. `Training/cases/strategy-policies.json` shows that pricier catalogue machines add no throughput on an empty site. That happens because no stage is a bottleneck yet. In origins 1 and 2, the catalogue line wins service where it fixes a bottleneck. That is a correct Theory of Constraints lesson, so rebalancing would teach the wrong thing. #17 should say, for each machine, whether its stage is the current bottleneck. Energy cost from #26 will add a second trade-off through `power_kw`.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7394547538"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 5,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7394387176",
+      "feature_count": 6,
+      "expected_coverage": [
+        {
+          "id": 21,
+          "title": "A factory manager can fulfil a revisioned customer order",
+          "hash": "9cfbbfe6"
+        },
+        {
+          "id": 22,
+          "title": "A factory manager can allocate a shared handling fleet",
+          "hash": "ab20a0e0"
+        },
+        {
+          "id": 23,
+          "title": "A factory manager can recover from a utility interruption",
+          "hash": "bb8ae63d"
+        },
+        {
+          "id": 24,
+          "title": "A factory manager can commission a changed production process",
+          "hash": "3e7d63e8"
+        },
+        {
+          "id": 25,
+          "title": "A factory manager can contain a supplier quality failure",
+          "hash": "30ae9cb8"
+        },
+        {
+          "id": 26,
+          "title": "A factory manager can compare environmental process trade-offs",
+          "hash": "a98b51f9"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. #23: which utilities are in scope for v1: power only, or also compressed air, water and waste routes?\n2. #24: does an engineering change need a sign-off step by a named role, or only a readiness check?\n3. #25: is a recall drill a scripted scenario, or can it be triggered by any supplier quality failure?\n4. #26: which environmental measures appear: waste only, or also energy and emissions?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7394548273",
+          "heading": "**Decision:** Open question 2 of the architecture is answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open question 2 of the architecture is answered.\r\n\r\n2. Change control for #24: \"Readiness check only\". The new route runs once tooling, skills and materials are ready, with a dated review.\r\n\r\nQuestions 1, 3 and 4 are still open, for #23, #25 and #26.\n\n<!-- cairn -->"
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541",
+          "heading": "**Decision:** Open questions 1, 3 and 4 of the architecture are answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open questions 1, 3 and 4 of the architecture are answered.\r\n\r\n1. Utilities for #23: \"Power only\". Compressed air, water and waste routes are not part of v1.\r\n3. Recall drill for #25: \"Both\". A scripted scenario exists, and any supplier quality failure can also start a recall.\r\n4. Environmental measures for #26: \"Waste, energy, emissions\". Emission factors must be labelled as assumptions.\r\n\r\nNo open questions remain on this epic.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 6,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7394389128",
+      "feature_count": 3,
+      "expected_coverage": [
+        {
+          "id": 27,
+          "title": "A manager can respond to employee needs",
+          "hash": "c9fe0005"
+        },
+        {
+          "id": 28,
+          "title": "A manager can delegate a continuous overnight shift",
+          "hash": "57b0cf4e"
+        },
+        {
+          "id": 29,
+          "title": "A manager can configure a workforce disruption exercise",
+          "hash": "0d455b5f"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. #27: which employee needs and life events are in scope for v1?\n2. #28: does the overnight shift run fully unattended, or does the owner check in at fixed times?\n3. #29: may players write their own exercise cases, or only configure the built-in ones?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7394548960",
+          "heading": "**Decision:** Open question 1 of the architecture is answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open question 1 of the architecture is answered.\r\n\r\n1. Employee needs for #27: \"Full life events\". The scope includes fatigue, time off, skills, relationships, illness, family events and resignations.\r\n\r\nThe fairness test across several roster fixtures matters more with this scope. Questions 2 and 3 are still open, for #28 and #29.\n\n<!-- cairn -->"
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7395879187",
+          "heading": "**Decision:** Open questions 2 and 3 of the architecture are answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open questions 2 and 3 of the architecture are answered.\r\n\r\n2. Overnight shift for #28: \"Unattended + morning report\". The night runs alone, and the owner reads a report at the next shift.\r\n3. Exercise cases for #29: \"all should be possible\". Players configure built-in cases, write their own in the game, and trainers can supply case files.\r\n\r\nNo open questions remain on this epic. Player-written cases mean #29 needs a case editor and file validation.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7395879187"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 7,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395678269",
+      "feature_count": 8,
+      "expected_coverage": [
+        {
+          "id": 30,
+          "title": "A learner can run a structured improvement project",
+          "hash": "72e47022"
+        },
+        {
+          "id": 31,
+          "title": "A learner can compare competing management decisions",
+          "hash": "879b7faa"
+        },
+        {
+          "id": 32,
+          "title": "A learner can practise a management methodology",
+          "hash": "f97e8222"
+        },
+        {
+          "id": 33,
+          "title": "A learner can demonstrate transferable management learning",
+          "hash": "c4f737c7"
+        },
+        {
+          "id": 63,
+          "title": "A learner can take a one-page debrief of their shift",
+          "hash": "27a898ad"
+        },
+        {
+          "id": 64,
+          "title": "A learner can recognise the management concept each control practises",
+          "hash": "8ee6ea40"
+        },
+        {
+          "id": 70,
+          "title": "A learner can practise each concept with built-in teaching support",
+          "hash": "0af4eae8"
+        },
+        {
+          "id": 71,
+          "title": "A learner can ask what is happening on the floor",
+          "hash": "42a30fd0"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. #30: which improvement methods does v1 support: DMAIC, PDCA, or both?\n2. #32: which named management methods should v1 teach?\n3. #70: should scenarios ask two or three questions before and after, to measure learning?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873",
+          "heading": "**Decision:** Open questions 1, 2 and 3 of the architecture are answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open questions 1, 2 and 3 of the architecture are answered.\r\n\r\n1. Project methods for #30: \"both and others for a total of the top 10 international methods\", later widened to 15.\r\n2. Named methods for #32: \"all included\". Each is named only once its mechanism, scenario and assessment pass.\r\n3. Learning questions for #70: \"Optional, trainer turns on\". Normal play shows no questions.\r\n\r\nThe 15 methods are PDCA, DMAIC, A3, 8D, Kaizen event, Theory of Constraints, Value Stream Mapping, SMED, TPM and 5S. The other five are poka-yoke, heijunka, Gemba walk, statistical process control charts and Hoshin Kanri. Kanban and standard work are also taught as mechanisms. No open questions remain on this epic.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 8,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/8#issuecomment-7394392946",
+      "feature_count": 2,
+      "expected_coverage": [
+        {
+          "id": 34,
+          "title": "An owner can make a financially viable commitment",
+          "hash": "dab2a6dc"
+        },
+        {
+          "id": 35,
+          "title": "An owner can progress through a distinct business origin",
+          "hash": "057e131b"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. #34: which ledgers does v1 show: cash and receivables only, or also inventory value and depreciation?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/8#issuecomment-7395880565",
+          "heading": "**Decision:** Open question 1 of the architecture is answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open question 1 of the architecture is answered.\r\n\r\n1. Ledgers for #34: \"Also inventory value\". v1 shows cash, receivables and the value of stock and work in progress, but not depreciation.\r\n\r\nNo open questions remain on this epic.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/8#issuecomment-7395880565"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 9,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/9#issuecomment-7395675049",
+      "feature_count": 8,
+      "expected_coverage": [
+        {
+          "id": 36,
+          "title": "A player can complete the Rush Order showcase",
+          "hash": "fdef7ac3"
+        },
+        {
+          "id": 37,
+          "title": "A player can switch between operating workspaces",
+          "hash": "f2dd3bdf"
+        },
+        {
+          "id": 38,
+          "title": "A player can make an informed first decision",
+          "hash": "feffb9fc"
+        },
+        {
+          "id": 39,
+          "title": "A player can recognise familiar management-game interactions",
+          "hash": "87885e7c"
+        },
+        {
+          "id": 57,
+          "title": "A player can learn the controls one step at a time",
+          "hash": "05900168"
+        },
+        {
+          "id": 58,
+          "title": "A player can see how their shift went at a glance",
+          "hash": "783e567b"
+        },
+        {
+          "id": 59,
+          "title": "A player can watch their factory race its Ghost on the floor",
+          "hash": "a1fa263a"
+        },
+        {
+          "id": 69,
+          "title": "A player can see what each action changed",
+          "hash": "fe458cc4"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. #39: which games should the familiar interactions be benchmarked against?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/9#issuecomment-7395881229",
+          "heading": "**Decision:** Open question 1 of the architecture is answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open question 1 of the architecture is answered.\r\n\r\n1. Benchmark games for #39: \"Factorio, Two Point Hospital, Production Line\".\r\n\r\nNo open questions remain on this epic.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/9#issuecomment-7395881229"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 10,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395676666",
+      "feature_count": 8,
+      "expected_coverage": [
+        {
+          "id": 40,
+          "title": "A player can recognise active industrial work",
+          "hash": "86bd79da"
+        },
+        {
+          "id": 41,
+          "title": "A player can hear meaningful factory feedback",
+          "hash": "6d20747e"
+        },
+        {
+          "id": 42,
+          "title": "A player can play the whole game by keyboard with sound muted",
+          "hash": "cdc5841f"
+        },
+        {
+          "id": 43,
+          "title": "A player can edit a crowded factory comfortably",
+          "hash": "2c5e3eea"
+        },
+        {
+          "id": 60,
+          "title": "A player can feel each order's outcome as it happens",
+          "hash": "76234ac0"
+        },
+        {
+          "id": 61,
+          "title": "A player can recognise one art style from title to floor",
+          "hash": "63120f3e"
+        },
+        {
+          "id": 62,
+          "title": "A player can read every label without overlap",
+          "hash": "bba972c5"
+        },
+        {
+          "id": 68,
+          "title": "A player can find every action in a calmer HUD",
+          "hash": "a44cee0b"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. #42: which inputs and display modes does v1 claim: keyboard and mouse only, or also gamepad and screen readers?\n2. #61: should the title art be redrawn in the floor's flat style, or should the floor art move towards the painted title?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395881962",
+          "heading": "**Decision:** Open questions 1 and 2 of the architecture are answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open questions 1 and 2 of the architecture are answered.\r\n\r\n1. Inputs for #42: \"Keyboard + mouse\". Gamepad and screen-reader claims are withheld from v1.\r\n2. Art direction for #61: \"redraw title in floor style but also increase detail and quality of floor style\".\r\n\r\nNo open questions remain on this epic. The floor art upgrade in #61 overlaps the living floor in #73, so the two share one art pass.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395881962"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 11,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/11#issuecomment-7395920682",
+      "feature_count": 8,
+      "expected_coverage": [
+        {
+          "id": 44,
+          "title": "A player can obtain a consistent release package",
+          "hash": "3f5ded1d"
+        },
+        {
+          "id": 45,
+          "title": "A player can resume the installed Windows game",
+          "hash": "3286279f"
+        },
+        {
+          "id": 46,
+          "title": "A player can play the hosted browser edition",
+          "hash": "dd94d46e"
+        },
+        {
+          "id": 47,
+          "title": "A player can operate a dense factory responsively",
+          "hash": "c083a359"
+        },
+        {
+          "id": 48,
+          "title": "A player can access an approved commercial release",
+          "hash": "0ef1abc0"
+        },
+        {
+          "id": 56,
+          "title": "A player can try the game from its GitHub page",
+          "hash": "a30fd69c"
+        },
+        {
+          "id": 75,
+          "title": "A player can read every measurement in their own locale",
+          "hash": "a9cd3771"
+        },
+        {
+          "id": 76,
+          "title": "A player can save a problem report to share",
+          "hash": "05e64f88"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "None",
+      "subsequent_comments": [],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [],
+      "question_state": "none_in_architecture"
+    },
+    {
+      "epic": 55,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/55#issuecomment-7395922632",
+      "feature_count": 3,
+      "expected_coverage": [
+        {
+          "id": 65,
+          "title": "A trainer can run a timed workshop session",
+          "hash": "0b5fa286"
+        },
+        {
+          "id": 66,
+          "title": "A trainer can compare every team's results",
+          "hash": "a43042ab"
+        },
+        {
+          "id": 77,
+          "title": "A trainer can print each learner's completion record",
+          "hash": "16f24b6a"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "None",
+      "subsequent_comments": [],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [],
+      "question_state": "none_in_architecture"
+    },
+    {
+      "epic": 67,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/67#issuecomment-7395679831",
+      "feature_count": 3,
+      "expected_coverage": [
+        {
+          "id": 72,
+          "title": "A player can chase goals within each shift",
+          "hash": "543b5828"
+        },
+        {
+          "id": 73,
+          "title": "A player can watch a living factory floor",
+          "hash": "7efd7c4c"
+        },
+        {
+          "id": 74,
+          "title": "A player can hear a factory that responds to its work",
+          "hash": "8a3cc87e"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. #72: should scenarios award medals or stars, given the training audience?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/67#issuecomment-7395883999",
+          "heading": "**Decision:** Open question 1 of the architecture is answered.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Open question 1 of the architecture is answered.\r\n\r\n1. Ratings for #72: \"Stars, hidden in workshops\". Three stars cover on-time orders, cash and waste, and workshop mode hides them.\r\n\r\nNo open questions remain on this epic.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/67#issuecomment-7395883999"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 97,
+      "status": "missing",
+      "architecture_url": null,
+      "feature_count": 7,
+      "expected_coverage": [
+        {
+          "id": 106,
+          "title": "A supervisor can hold a difficult conversation with a crew member",
+          "hash": "fa770081"
+        },
+        {
+          "id": 107,
+          "title": "A supervisor can teach a crew member a new job",
+          "hash": "f0ac186a"
+        },
+        {
+          "id": 108,
+          "title": "A supervisor can run a start-of-shift huddle",
+          "hash": "5fd2bb79"
+        },
+        {
+          "id": 109,
+          "title": "A supervisor can stop work for a safety concern",
+          "hash": "8a353eb6"
+        },
+        {
+          "id": 110,
+          "title": "A supervisor can hand over a shift with a checklist",
+          "hash": "51b8b64b"
+        },
+        {
+          "id": 111,
+          "title": "A supervisor can finish a leadership case in a short break",
+          "hash": "b0d13ebf"
+        },
+        {
+          "id": 112,
+          "title": "A supervisor can start in a guided simple mode",
+          "hash": "a2d5b249"
+        }
+      ],
+      "uncovered": [
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112
+      ],
+      "renamed": [],
+      "missing_exact_section_headings": [
+        "Shared foundation",
+        "Decisions",
+        "Interfaces",
+        "Build order",
+        "Trade-offs",
+        "Open questions"
+      ],
+      "original_open_questions": null,
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7399439536",
+          "heading": "**Decision:** Reuse leadership route comparisons for short supervisor practice; assess observed actions rather than a personality score.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7399754462",
+          "heading": "**Decision:** Align supervisor training cases with the existing practice and sign-off mechanism before changing training duration.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7400442889",
+          "heading": "**Decision:** Keep supervisor architecture on the shared crew, authority and scenario model.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7400657520",
+          "heading": "Draft architecture for Cairn review — not yet registered by the Cairn adapter. Based on source d7e896b and the linked feature research. Proposed decisions below do not change approved V1 scope.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7400693095",
+          "heading": "Draft architecture for Cairn review — revision 2, not yet registered by the Cairn adapter. Supersedes [draft revision 1](https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7400657520). Based on source d7e896b and the linked feature research. Proposed decisions below do not change approved V1 scope.",
+          "explicit_owner_answer": false,
+          "body": null
+        }
+      ],
+      "draft_architecture_urls": [
+        "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7400657520",
+        "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7400693095"
+      ],
+      "question_state": "draft_not_registered"
+    },
+    {
+      "epic": 98,
+      "status": "missing",
+      "architecture_url": null,
+      "feature_count": 8,
+      "expected_coverage": [
+        {
+          "id": 113,
+          "title": "A plant manager can follow core performance measures over time",
+          "hash": "5aacf495"
+        },
+        {
+          "id": 114,
+          "title": "A plant manager can tell a real change from noise",
+          "hash": "366003eb"
+        },
+        {
+          "id": 115,
+          "title": "A plant manager can trace a problem to its root cause",
+          "hash": "de4c0afb"
+        },
+        {
+          "id": 116,
+          "title": "A plant manager can shorten a changeover",
+          "hash": "0a8abbc2"
+        },
+        {
+          "id": 117,
+          "title": "A plant manager can explain spending against a budget",
+          "hash": "ce5b13a3"
+        },
+        {
+          "id": 118,
+          "title": "A plant manager can compare maintenance strategies",
+          "hash": "4fd985ea"
+        },
+        {
+          "id": 119,
+          "title": "A plant manager can plan staffing from a skills matrix",
+          "hash": "bf26886d"
+        },
+        {
+          "id": 120,
+          "title": "A plant manager can balance demand against capacity each month",
+          "hash": "f1c9956d"
+        }
+      ],
+      "uncovered": [
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120
+      ],
+      "renamed": [],
+      "missing_exact_section_headings": [
+        "Shared foundation",
+        "Decisions",
+        "Interfaces",
+        "Build order",
+        "Trade-offs",
+        "Open questions"
+      ],
+      "original_open_questions": null,
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7399440279",
+          "heading": "**Decision:** Extend the existing scorecard with traceable measurement inputs before adding new performance displays.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7399467134",
+          "heading": "**Decision:** Start statistical process control with an interpretable attribute chart rather than an unsupported universal defect threshold.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7400443812",
+          "heading": "**Decision:** Establish the shared measurement foundation before adding professional dashboards or planning tools.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7400658586",
+          "heading": "Draft architecture for Cairn review — not yet registered by the Cairn adapter. Based on source d7e896b and the linked feature research. Proposed decisions below do not change approved V1 scope.",
+          "explicit_owner_answer": false,
+          "body": null
+        }
+      ],
+      "draft_architecture_urls": [
+        "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7400658586"
+      ],
+      "question_state": "draft_not_registered"
+    },
+    {
+      "epic": 99,
+      "status": "missing",
+      "architecture_url": null,
+      "feature_count": 8,
+      "expected_coverage": [
+        {
+          "id": 121,
+          "title": "An executive can run several sites from one order book",
+          "hash": "10c8aa65"
+        },
+        {
+          "id": 122,
+          "title": "An executive can approve an investment on its expected return",
+          "hash": "478adf67"
+        },
+        {
+          "id": 123,
+          "title": "An executive can choose which markets to pursue",
+          "hash": "3413e34f"
+        },
+        {
+          "id": 124,
+          "title": "An executive can redesign the organisation",
+          "hash": "6556cb51"
+        },
+        {
+          "id": 125,
+          "title": "An executive can follow culture measures",
+          "hash": "507641b1"
+        },
+        {
+          "id": 126,
+          "title": "An executive can prepare for operating risks",
+          "hash": "be73cef9"
+        },
+        {
+          "id": 127,
+          "title": "An executive can weigh environmental impact against cost",
+          "hash": "6cb5289f"
+        },
+        {
+          "id": 128,
+          "title": "An executive can present a quarterly board pack",
+          "hash": "65889f00"
+        }
+      ],
+      "uncovered": [
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128
+      ],
+      "renamed": [],
+      "missing_exact_section_headings": [
+        "Shared foundation",
+        "Decisions",
+        "Interfaces",
+        "Build order",
+        "Trade-offs",
+        "Open questions"
+      ],
+      "original_open_questions": null,
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7399441191",
+          "heading": "**Decision:** Use existing regional transfers and capital commissioning as the first multi-site and investment reference paths.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7400444718",
+          "heading": "**Decision:** Reuse one multi-model runner and one ledger for executive operations rather than create an executive-only simulation.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7400659806",
+          "heading": "Draft architecture for Cairn review — not yet registered by the Cairn adapter. Based on source d7e896b and the linked feature research. Proposed decisions below do not change approved V1 scope.",
+          "explicit_owner_answer": false,
+          "body": null
+        }
+      ],
+      "draft_architecture_urls": [
+        "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7400659806"
+      ],
+      "question_state": "draft_not_registered"
+    },
+    {
+      "epic": 100,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7400057055",
+      "feature_count": 6,
+      "expected_coverage": [
+        {
+          "id": 129,
+          "title": "An MBA student can compete against computer-run rival firms",
+          "hash": "9ed65bcb"
+        },
+        {
+          "id": 130,
+          "title": "An MBA student can decide in quarter rounds",
+          "hash": "554e29eb"
+        },
+        {
+          "id": 131,
+          "title": "An MBA student can face disruptions the whole class shares",
+          "hash": "5fe10c01"
+        },
+        {
+          "id": 132,
+          "title": "An MBA student can play in a team against other student teams",
+          "hash": "416cbac1"
+        },
+        {
+          "id": 133,
+          "title": "An MBA student can see their team's standing",
+          "hash": "87fa17fb"
+        },
+        {
+          "id": 134,
+          "title": "An MBA student can see the bullwhip effect",
+          "hash": "97fc2229"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. Should a round run each firm's full minute-by-minute factory simulation, or an aggregated firm model calibrated against it?\n2. Where does the first hosted session run: on an instructor's own machine on a local network, or on a hosted server?\n3. How many firms should one market support at launch: up to 10, or up to 30?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7400421207",
+          "heading": "**Decision:** Treat the recorded architecture as the current design baseline, not approval of its unanswered choices.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7400694236",
+          "heading": "**Decision:** Recommend full simulation as the reference, a ten-firm launch benchmark and local testing before hosted delivery.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7404858908",
+          "heading": "**Decision:** The owner answered all three open questions in the architecture of #100.",
+          "explicit_owner_answer": true,
+          "body": "**Decision:** The owner answered all three open questions in the architecture of #100.\n\n1. Firm model: measure first. #129 benchmarks the full factory simulation for many firms, then chooses. An aggregated model is used only if the full one is too slow, and it must stay traceable to the factory model.\n2. First hosted session: the instructor's own machine on a local network, as a headless Godot host. Hosted servers come later with #103.\n3. Firm count at launch: up to 30 firms in one market. The #129 benchmark must therefore include 30 firms.\n\nNo open questions remain for this epic.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7404858908"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 101,
+      "status": "current",
+      "architecture_url": "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404933092",
+      "feature_count": 6,
+      "expected_coverage": [
+        {
+          "id": 135,
+          "title": "An MBA student can read reconciled financial statements",
+          "hash": "1a14fa1a"
+        },
+        {
+          "id": 136,
+          "title": "An MBA student can trace any figure to its events",
+          "hash": "5b9d34f6"
+        },
+        {
+          "id": 137,
+          "title": "An MBA student can explain cost variances",
+          "hash": "7437a5cc"
+        },
+        {
+          "id": 138,
+          "title": "An MBA student can see activity-based contribution margins",
+          "hash": "a5adeb3b"
+        },
+        {
+          "id": 139,
+          "title": "An MBA student can finance the firm under loan covenants",
+          "hash": "ad036de7"
+        },
+        {
+          "id": 140,
+          "title": "An MBA student can export clean time series",
+          "hash": "51a7d6f4"
+        }
+      ],
+      "uncovered": [],
+      "renamed": [],
+      "missing_exact_section_headings": [],
+      "original_open_questions": "1. How long is one accounting period: one shift, one simulated week, or one simulated month?\n2. Should the journal start in every business mode at once, or first in the MBA market only?",
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404956254",
+          "heading": "**Decision:** The owner answered both open questions in the architecture of #101.",
+          "explicit_owner_answer": true,
+          "body": "**Decision:** The owner answered both open questions in the architecture of #101.\n\n1. Accounting period: one simulated week. Shifts roll up into weeks, and an MBA quarter holds several periods.\n2. Rollout: the journal starts in every business mode at once. Campaign, sandbox and MBA saves all migrate to it in #135, so only one money model ever exists.\n\nNo open questions remain for this epic.\n\n<!-- cairn -->"
+        }
+      ],
+      "draft_architecture_urls": [
+        "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7400660787"
+      ],
+      "recorded_no_open_questions": [
+        "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404956254"
+      ],
+      "question_state": "recorded_answer_closes_architecture_questions"
+    },
+    {
+      "epic": 102,
+      "status": "missing",
+      "architecture_url": null,
+      "feature_count": 7,
+      "expected_coverage": [
+        {
+          "id": 141,
+          "title": "An instructor can give each learner a persistent record",
+          "hash": "bbcdd9b3"
+        },
+        {
+          "id": 142,
+          "title": "An instructor can score each run on the rubric",
+          "hash": "d91e5db4"
+        },
+        {
+          "id": 143,
+          "title": "An instructor can follow a cohort's scores over a programme",
+          "hash": "6229451d"
+        },
+        {
+          "id": 144,
+          "title": "An instructor can award a certificate at a pass level",
+          "hash": "e8984d0a"
+        },
+        {
+          "id": 145,
+          "title": "An instructor can launch cases from a learning platform",
+          "hash": "e976aebb"
+        },
+        {
+          "id": 146,
+          "title": "An instructor can choose cases from level tracks",
+          "hash": "166a8b74"
+        },
+        {
+          "id": 147,
+          "title": "An instructor can read teaching notes for each case",
+          "hash": "fcc24cfb"
+        }
+      ],
+      "uncovered": [
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147
+      ],
+      "renamed": [],
+      "missing_exact_section_headings": [
+        "Shared foundation",
+        "Decisions",
+        "Interfaces",
+        "Build order",
+        "Trade-offs",
+        "Open questions"
+      ],
+      "original_open_questions": null,
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/102#issuecomment-7399443535",
+          "heading": "**Decision:** Keep learner reasoning and rubric evidence as the authoritative assessment record; introduce LMS integration only through a real delivery feature.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/102#issuecomment-7400446210",
+          "heading": "**Decision:** Reuse case and assessment evidence before introducing persistent learner accounts and platform integrations.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/102#issuecomment-7400661769",
+          "heading": "Draft architecture for Cairn review — not yet registered by the Cairn adapter. Based on source d7e896b and the linked feature research. Proposed decisions below do not change approved V1 scope.",
+          "explicit_owner_answer": false,
+          "body": null
+        }
+      ],
+      "draft_architecture_urls": [
+        "https://github.com/02perstack/work-in-motion-/issues/102#issuecomment-7400661769"
+      ],
+      "question_state": "draft_not_registered"
+    },
+    {
+      "epic": 103,
+      "status": "missing",
+      "architecture_url": null,
+      "feature_count": 7,
+      "expected_coverage": [
+        {
+          "id": 148,
+          "title": "A training provider can build a case without editing files",
+          "hash": "a396b4ea"
+        },
+        {
+          "id": 149,
+          "title": "A training provider can calibrate a case to client data",
+          "hash": "1d47634c"
+        },
+        {
+          "id": 150,
+          "title": "A training provider can brand the game",
+          "hash": "e3ae1345"
+        },
+        {
+          "id": 151,
+          "title": "A training provider can manage client seats",
+          "hash": "d096eeb6"
+        },
+        {
+          "id": 152,
+          "title": "A training provider can deliver sessions in a browser",
+          "hash": "e5705970"
+        },
+        {
+          "id": 153,
+          "title": "A training provider can keep client data private",
+          "hash": "7361d561"
+        },
+        {
+          "id": 154,
+          "title": "A training provider can offer the game in their learners' languages",
+          "hash": "041fa34d"
+        }
+      ],
+      "uncovered": [
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154
+      ],
+      "renamed": [],
+      "missing_exact_section_headings": [
+        "Shared foundation",
+        "Decisions",
+        "Interfaces",
+        "Build order",
+        "Trade-offs",
+        "Open questions"
+      ],
+      "original_open_questions": null,
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7398209011",
+          "heading": "**Decision:** Cloud delivery and online saving are now in scope, so this epic can be broken into features.",
+          "explicit_owner_answer": false,
+          "body": "**Decision:** Cloud delivery and online saving are now in scope, so this epic can be broken into features.\n\nThe owner reversed the exclusion of 2026-11-19 on cloud and online saving on 2026-12-03. Training providers need browser delivery with saves held centrally.\n\n<!-- cairn -->"
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7399467972",
+          "heading": "**Decision:** Deliver the first hosted capability without replacing the local simulation or exposing client data to other organisations.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7399755317",
+          "heading": "**Decision:** Test tenant isolation with two synthetic organisations even if the first hosted pilot serves only one.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7400446853",
+          "heading": "**Decision:** Establish data isolation before hosted learner records become accessible to clients.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7400662702",
+          "heading": "Draft architecture for Cairn review — not yet registered by the Cairn adapter. Based on source d7e896b and the linked feature research. Proposed decisions below do not change approved V1 scope.",
+          "explicit_owner_answer": false,
+          "body": null
+        }
+      ],
+      "draft_architecture_urls": [
+        "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7400662702"
+      ],
+      "question_state": "draft_not_registered"
+    },
+    {
+      "epic": 104,
+      "status": "missing",
+      "architecture_url": null,
+      "feature_count": 6,
+      "expected_coverage": [
+        {
+          "id": 155,
+          "title": "A player can run a clean electronics assembly",
+          "hash": "bef033a3"
+        },
+        {
+          "id": 156,
+          "title": "A player can run a heavy fabrication shop",
+          "hash": "7fee0a4b"
+        },
+        {
+          "id": 157,
+          "title": "A player can run a food plant",
+          "hash": "f08fbeae"
+        },
+        {
+          "id": 158,
+          "title": "A player can run a plastics moulding shop",
+          "hash": "a5e664e5"
+        },
+        {
+          "id": 159,
+          "title": "A player can run a medical-device cleanroom",
+          "hash": "963d917e"
+        },
+        {
+          "id": 160,
+          "title": "A player can run a distribution warehouse",
+          "hash": "033b1ee0"
+        }
+      ],
+      "uncovered": [
+        155,
+        156,
+        157,
+        158,
+        159,
+        160
+      ],
+      "renamed": [],
+      "missing_exact_section_headings": [
+        "Shared foundation",
+        "Decisions",
+        "Interfaces",
+        "Build order",
+        "Trade-offs",
+        "Open questions"
+      ],
+      "original_open_questions": null,
+      "subsequent_comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/104#issuecomment-7399468816",
+          "heading": "**Decision:** Extend existing sector scenarios through shared process constraints, not separate simulation engines.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/104#issuecomment-7400447774",
+          "heading": "**Decision:** Use the first electronics environment to prove a shared data-only sector format before extending other environments.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/104#issuecomment-7400669168",
+          "heading": "Draft architecture for Cairn review — not yet registered by the Cairn adapter. Based on source d7e896b and the linked feature research. Proposed decisions below do not change approved V1 scope.",
+          "explicit_owner_answer": false,
+          "body": null
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/104#issuecomment-7405604154",
+          "heading": "**WIM-SECTOR-CONTRACT-002 — shared sector pack identity, reproducibility and import boundaries (proposed, not executed)**",
+          "explicit_owner_answer": false,
+          "body": null
+        }
+      ],
+      "draft_architecture_urls": [
+        "https://github.com/02perstack/work-in-motion-/issues/104#issuecomment-7400669168"
+      ],
+      "question_state": "draft_not_registered"
+    }
+  ],
+  "task_breakdown": [
+    {
+      "feature": 13,
+      "parent": 3,
+      "total_children": 4,
+      "completed_children": 3,
+      "open_children": [
+        92
+      ],
+      "criteria_task_refs": [
+        79,
+        90,
+        91,
+        92
+      ],
+      "status": "has_open_native_children",
+      "parent_architecture": "current",
+      "native_order": [
+        79,
+        90,
+        91,
+        92
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": true,
+      "decomposition_state": "references_match_native_order",
+      "native_children": [
+        {
+          "id": 79,
+          "state": "closed",
+          "title": "Register each game system once for tick, migration and validation",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 90,
+          "state": "closed",
+          "title": "Show each save's mode, place and backup status on Continue and Load",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 91,
+          "state": "closed",
+          "title": "Migrate an older save of every mode in a clean profile",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 92,
+          "state": "open",
+          "title": "Prove recovery keeps the last valid save in every mode",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": 14,
+      "parent": 4,
+      "total_children": 1,
+      "completed_children": 0,
+      "open_children": [
+        80
+      ],
+      "criteria_task_refs": [],
+      "status": "has_open_native_children",
+      "parent_architecture": "current",
+      "native_order": [
+        80
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 80,
+          "state": "open",
+          "title": "Pass UI panels the model and callbacks instead of the main scene",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": 15,
+      "parent": 4,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 16,
+      "parent": 4,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 17,
+      "parent": 4,
+      "total_children": 1,
+      "completed_children": 0,
+      "open_children": [
+        81
+      ],
+      "criteria_task_refs": [],
+      "status": "has_open_native_children",
+      "parent_architecture": "current",
+      "native_order": [
+        81
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 81,
+          "state": "open",
+          "title": "Define each station type in one table",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": 18,
+      "parent": 4,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 19,
+      "parent": 4,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 20,
+      "parent": 4,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 21,
+      "parent": 5,
+      "total_children": 1,
+      "completed_children": 0,
+      "open_children": [
+        82
+      ],
+      "criteria_task_refs": [],
+      "status": "has_open_native_children",
+      "parent_architecture": "current",
+      "native_order": [
+        82
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 82,
+          "state": "open",
+          "title": "Replace order status strings with one shared status list",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": 22,
+      "parent": 5,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 23,
+      "parent": 5,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [
+        78
+      ],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 24,
+      "parent": 5,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 25,
+      "parent": 5,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 26,
+      "parent": 5,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 27,
+      "parent": 6,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 28,
+      "parent": 6,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 29,
+      "parent": 6,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 30,
+      "parent": 7,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 31,
+      "parent": 7,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 32,
+      "parent": 7,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 33,
+      "parent": 7,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 34,
+      "parent": 8,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 35,
+      "parent": 8,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 36,
+      "parent": 9,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 37,
+      "parent": 9,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 38,
+      "parent": 9,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 39,
+      "parent": 9,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 40,
+      "parent": 10,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 41,
+      "parent": 10,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 42,
+      "parent": 10,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 43,
+      "parent": 10,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 44,
+      "parent": 11,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 45,
+      "parent": 11,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 46,
+      "parent": 11,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 47,
+      "parent": 11,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 48,
+      "parent": 11,
+      "total_children": 2,
+      "completed_children": 0,
+      "open_children": [
+        78,
+        84
+      ],
+      "criteria_task_refs": [],
+      "status": "has_open_native_children",
+      "parent_architecture": "current",
+      "native_order": [
+        78,
+        84
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 78,
+          "state": "open",
+          "title": "Reconcile the v1 release checklist with status, owners and evidence",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 84,
+          "state": "open",
+          "title": "Record retired backlogs in the acceptance plan",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": 56,
+      "parent": 11,
+      "total_children": 1,
+      "completed_children": 0,
+      "open_children": [
+        85
+      ],
+      "criteria_task_refs": [],
+      "status": "has_open_native_children",
+      "parent_architecture": "current",
+      "native_order": [
+        85
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 85,
+          "state": "open",
+          "title": "Correct the stale known-gaps list",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": 57,
+      "parent": 9,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 58,
+      "parent": 9,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 59,
+      "parent": 9,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 60,
+      "parent": 10,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 61,
+      "parent": 10,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 62,
+      "parent": 10,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 63,
+      "parent": 7,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 64,
+      "parent": 7,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 65,
+      "parent": 55,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 66,
+      "parent": 55,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 68,
+      "parent": 10,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 69,
+      "parent": 9,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 70,
+      "parent": 7,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 71,
+      "parent": 7,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 72,
+      "parent": 67,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 73,
+      "parent": 67,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 74,
+      "parent": 67,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 75,
+      "parent": 11,
+      "total_children": 1,
+      "completed_children": 0,
+      "open_children": [
+        83
+      ],
+      "criteria_task_refs": [],
+      "status": "has_open_native_children",
+      "parent_architecture": "current",
+      "native_order": [
+        83
+      ],
+      "native_order_source": "direct REST sub-issues endpoint",
+      "acceptance_matches_native_order": false,
+      "decomposition_state": "partial_or_supporting_children_review_required",
+      "native_children": [
+        {
+          "id": 83,
+          "state": "open",
+          "title": "Translate event lines from templates instead of reverse-parsing English",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": 76,
+      "parent": 11,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 77,
+      "parent": 55,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 106,
+      "parent": 97,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 107,
+      "parent": 97,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 108,
+      "parent": 97,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 109,
+      "parent": 97,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 110,
+      "parent": 97,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 111,
+      "parent": 97,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 112,
+      "parent": 97,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 113,
+      "parent": 98,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 114,
+      "parent": 98,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 115,
+      "parent": 98,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 116,
+      "parent": 98,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 117,
+      "parent": 98,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 118,
+      "parent": 98,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 119,
+      "parent": 98,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 120,
+      "parent": 98,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 121,
+      "parent": 99,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 122,
+      "parent": 99,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 123,
+      "parent": 99,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 124,
+      "parent": 99,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 125,
+      "parent": 99,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 126,
+      "parent": 99,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 127,
+      "parent": 99,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 128,
+      "parent": 99,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 129,
+      "parent": 100,
+      "total_children": 6,
+      "completed_children": 0,
+      "open_children": [
+        161,
+        162,
+        163,
+        164,
+        165,
+        166
+      ],
+      "criteria_task_refs": [
+        161,
+        162,
+        163,
+        164,
+        165,
+        166
+      ],
+      "status": "has_open_native_children",
+      "parent_architecture": "current",
+      "native_order": [
+        161,
+        162,
+        163,
+        164,
+        165,
+        166
+      ],
+      "native_order_source": "direct REST sub-issues endpoint inspected in this sweep",
+      "acceptance_matches_native_order": true,
+      "decomposition_state": "references_match_native_order",
+      "native_children": [
+        {
+          "id": 161,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 162,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 163,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 164,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 165,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 166,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": 130,
+      "parent": 100,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 131,
+      "parent": 100,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 132,
+      "parent": 100,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 133,
+      "parent": 100,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 134,
+      "parent": 100,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 135,
+      "parent": 101,
+      "total_children": 6,
+      "completed_children": 0,
+      "open_children": [
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "criteria_task_refs": [
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "status": "has_open_native_children",
+      "parent_architecture": "current",
+      "native_order": [
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "native_order_source": "direct REST sub-issues endpoint inspected in this sweep",
+      "acceptance_matches_native_order": true,
+      "decomposition_state": "references_match_native_order",
+      "native_children": [
+        {
+          "id": 167,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 168,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 169,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 170,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 171,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        },
+        {
+          "id": 172,
+          "state": "open",
+          "labels": [
+            "task"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": 136,
+      "parent": 101,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 137,
+      "parent": 101,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 138,
+      "parent": 101,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 139,
+      "parent": 101,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 140,
+      "parent": 101,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "current"
+    },
+    {
+      "feature": 141,
+      "parent": 102,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 142,
+      "parent": 102,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 143,
+      "parent": 102,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 144,
+      "parent": 102,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 145,
+      "parent": 102,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 146,
+      "parent": 102,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 147,
+      "parent": 102,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 148,
+      "parent": 103,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 149,
+      "parent": 103,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 150,
+      "parent": 103,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 151,
+      "parent": 103,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 152,
+      "parent": 103,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 153,
+      "parent": 103,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 154,
+      "parent": 103,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 155,
+      "parent": 104,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 156,
+      "parent": 104,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 157,
+      "parent": 104,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 158,
+      "parent": 104,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 159,
+      "parent": 104,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    },
+    {
+      "feature": 160,
+      "parent": 104,
+      "total_children": 0,
+      "completed_children": 0,
+      "open_children": [],
+      "criteria_task_refs": [],
+      "status": "no_native_children",
+      "parent_architecture": "missing"
+    }
+  ],
+  "note": "All 19 epic native child lists were directly inspected. Open-child hashes computed from titles. For nine features with native task children, order compared to criteria. Absence of children does not imply a defect; Cairn permits one focused change without tasks. Six missing architecture markers block formal decomposition under Cairn. No local CLI executed."
+}

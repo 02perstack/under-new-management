@@ -1,6 +1,6 @@
 # Known limitations (candidate-build17 and sweep)
 
-Development fixes for the items below are tracked in [BACKLOG.md](BACKLOG.md).
+Development fixes are tracked in [BACKLOG.md](BACKLOG.md) and the corresponding native GitHub issues. Historical observations are retained separately from the dated known-gap reconciliation below.
 
 ## Not verified (no evidence exists yet)
 - **Screen reader:** accessible names and keyboard access were added, but no screen-reader run has been done.
@@ -29,8 +29,8 @@ Also: no audio for new equipment; the overhead crane is art and catalogue only.
 - **Deferred to v2:** player profiles.
 - **Kept, small:** reputation-driven demand, adaptive music, a skill tree mapped to crew qualifications, research mapped to Mk upgrades and catalogue tiers.
 
-## Status after build 17 and the sweep
-This section is the current position. Sections above date from build 9 and are kept for history.
+## Historical status after build 17 and the sweep
+The following sweep observations are historical; the dated reconciliation below distinguishes current implementation records from product acceptance.
 
 ### Sweep work: verified source, unproven behaviour
 The integrated source passes `python -m harness verify` (all gates, 2 December 2026), so the sweep work loads and breaks no existing suite. Most sweep items still have **no suite of their own**: the tempting-upgrade case, transfer exercise and cover-option comparison (`Training/cases/learning-cases.json`), the Field guide page, and the model and screen items marked "BUILT IN SWEEP (not proven)" in `harness/requirements.json`. A passing source run does not authorise a release.
@@ -52,16 +52,33 @@ Three half-wired sweep modules were cut. Their requirements stay open.
 - Visible (not emulated) supported window sizes; crowded Build controls (PX-095).
 - Confirm utility-loss scope for scripted events with the owner (MF-027).
 
-### Known gaps in the game
-- No physical owner avatar walking the floor (HC-03); no life events or preferences beyond ambition (HC-04).
-- No day/night view or multi-day overnight run (HC-19, HF-18); office and packing duties not proven in one run (HC-20).
-- Handling and truck/crane checks are not wired to live floor equipment (HC-16).
-- Owner is not a field on lot corrective actions (PX-076); authored scenarios cannot designate their own pinned promise (PX-011).
-- Four machine states, not five (PX-027); some same-stage machines share a sprite (PX-023).
-- Adopting a Ghost trial does not state cost or downtime (PX-069); no unit-string parser such as `10 ft 6 in` (HF-19); ramps, yard areas and sub-layout blueprints are incomplete (HF-20, PX-033).
-- Catalogue machines may give no measurable benefit at an empty-workshop start under the stage-price plan (owner decision pending; see `Training/Leadership-Cases.md`).
-- Cancelling setup from the New game page returns to that page, not the title (AUD-05).
-- Focus ring off-screen on report open, floor-text size mismatch, English job names in Spanish pages (tracked as [BACKLOG.md](BACKLOG.md) B8).
+### Known gaps in the game — reconciled source snapshot, 5 December 2026
+
+This list distinguishes implementation records from unexecuted product acceptance. Source baseline: `a85258381cfdb574a3cfe7f41915771c11890d26`. The current requirement register and native issues remain authoritative for changes after this revision.
+
+- Owner avatar and continuous overnight continuity need acceptance under [#28](https://github.com/02perstack/work-in-motion-/issues/28) (HC-03, HC-05, HC-19, HF-18). Full life events and fair consequences remain under [#27](https://github.com/02perstack/work-in-motion-/issues/27) (HC-04).
+- Live floor handling and truck/crane integration remain under [#22](https://github.com/02perstack/work-in-motion-/issues/22) (HC-16).
+- Ramps and yard areas (HF-20), atomic partial blueprints (PX-033) and the remaining placement/build journeys need specific acceptance; see [#16](https://github.com/02perstack/work-in-motion-/issues/16), [#15](https://github.com/02perstack/work-in-motion-/issues/15) and [#14](https://github.com/02perstack/work-in-motion-/issues/14).
+- Catalogue balance is a recorded design decision, not an unresolved question: retain balance, explain bottleneck benefit, and verify the remaining catalogue experience under [#17](https://github.com/02perstack/work-in-motion-/issues/17). [Decision](https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7396009067).
+- Save recovery has a closed feature [#13](https://github.com/02perstack/work-in-motion-/issues/13), but PX-019 is still open in the requirements register; reconcile the parent acceptance and exact candidate evidence before claiming complete recovery.
+- Screen reader, native-speaker Spanish quality, physical devices and human usability remain separate claims; see the V1 release checklist. Historic B8 observations are not a current measured defect count.
+
+### Implemented according to the requirement ledger — acceptance remains distinct
+
+The eight stale gap entries identified by [#85](https://github.com/02perstack/work-in-motion-/issues/85) are no longer listed as missing implementations. Their current requirement rows are marked implemented, with the following source-reviewed test leads. This review did not run those suites or certify the product.
+
+| Requirement | Recorded implementation | Source/test lead |
+|---|---|---|
+| HC-20 | Office walk and packing/dock duty visible in one run | `proof_people_tests.gd`, `office_and_packing_on_the_floor` |
+| PX-076 | Corrective-action owner, measure, review/reopen | `operations_desk_tests.gd` |
+| PX-011 | Authored pinned commitment and delivered-state unpin | `sweep_proof_tests.gd`, `authored_commitment` |
+| PX-027 | Five distinguishable machine-state glyphs | `floor_look_tests.gd`, `five_machine_states_draw_five_glyphs` |
+| PX-023 | Distinct machine sprite models | `floor_look_tests.gd` |
+| PX-069 | Adoption discloses and records cost/downtime/training | `sweep_proof_tests.gd`, `adoption_discloses_cost_and_downtime` |
+| HF-19 | Exact typed length, unit toggle, save and reload | `measured_planner_tests.gd` |
+| AUD-05 | Title-origin setup cancellation preserves live shift | `shell_navigation_tests.gd` |
+
+Art recognition, real player navigation, long-run continuity and platform-specific acceptance still need their applicable evidence.
 
 ### Excluded (owner decision 2026-11-19)
 Out of scope: procedural generation (the seeded challenge stays); player XP; a separate research tree; voice acting; spatial audio for v1; live ops. Multiplayer and networking, cloud, database or online persistence, and AI rivals were brought into scope on 2026-12-03 (#100, #103). Deferred to v2: player profiles. Kept, small: reputation-driven demand, adaptive music, a skill tree mapped to crew qualifications, research mapped to Mk upgrades and catalogue tiers.

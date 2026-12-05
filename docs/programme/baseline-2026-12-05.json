@@ -1,0 +1,3251 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "repository": "02perstack/work-in-motion-",
+  "main_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+  "branches": [
+    {
+      "name": "main",
+      "sha": "a85258381cfdb574a3cfe7f41915771c11890d26"
+    },
+    {
+      "name": "planning/consolidated-product-scope-2026-12-04",
+      "sha": "32989394aa2787d43c70a9778c177106dcbf8176"
+    },
+    {
+      "name": "research/implementation-readiness-2026-12-04",
+      "sha": "8462874d06ea47b2aff90f4ad3877d250878ec8e"
+    }
+  ],
+  "open_pull_requests": [
+    176
+  ],
+  "open_issue_count": 203,
+  "labels": {
+    "epic": 43,
+    "feature": 142,
+    "task": 18
+  },
+  "open_epics_without_native_children": [
+    209,
+    208,
+    207,
+    206,
+    205,
+    204,
+    203,
+    202,
+    201,
+    200,
+    199,
+    198,
+    197,
+    196,
+    195,
+    194,
+    193
+  ],
+  "open_features_without_native_children": [
+    247,
+    246,
+    245,
+    244,
+    243,
+    242,
+    241,
+    240,
+    239,
+    238,
+    237,
+    236,
+    235,
+    234,
+    233,
+    232,
+    231,
+    230,
+    229,
+    228,
+    227,
+    226,
+    225,
+    224,
+    223,
+    222,
+    221,
+    220,
+    219,
+    218,
+    217,
+    216,
+    215,
+    160,
+    159,
+    158,
+    157,
+    156,
+    155,
+    154,
+    153,
+    152,
+    151,
+    150,
+    149,
+    148,
+    147,
+    146,
+    145,
+    144,
+    143,
+    142,
+    141,
+    140,
+    139,
+    138,
+    137,
+    136,
+    134,
+    133,
+    132,
+    131,
+    130,
+    128,
+    127,
+    126,
+    125,
+    124,
+    123,
+    122,
+    121,
+    120,
+    119,
+    118,
+    117,
+    116,
+    115,
+    114,
+    113,
+    111,
+    110,
+    109,
+    108,
+    107,
+    106,
+    77,
+    76,
+    74,
+    73,
+    72,
+    71,
+    70,
+    69,
+    68,
+    66,
+    65,
+    64,
+    63,
+    62,
+    61,
+    60,
+    59,
+    58,
+    57,
+    47,
+    46,
+    45,
+    44,
+    43,
+    42,
+    40,
+    39,
+    38,
+    37,
+    36,
+    35,
+    34,
+    33,
+    32,
+    31,
+    30,
+    29,
+    28,
+    27,
+    26,
+    25,
+    24,
+    23,
+    22,
+    20,
+    19,
+    18,
+    16,
+    15
+  ],
+  "open_issue_inventory": [
+    {
+      "number": 1,
+      "title": "Codebase audit: top 5 refactors to make new features easier to add",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:52:16Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 4,
+      "title": "Players can build a functional factory",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:18:56Z",
+      "subissues": {
+        "total": 7,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 5,
+      "title": "Factory managers can fulfil manufacturing commitments",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:06:45Z",
+      "subissues": {
+        "total": 6,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 6,
+      "title": "Managers can develop a resilient workforce",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:06:47Z",
+      "subissues": {
+        "total": 3,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 7,
+      "title": "Learners can improve a business using evidence",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:18:59Z",
+      "subissues": {
+        "total": 5,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 8,
+      "title": "Owners can grow a sustainable business",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:06:51Z",
+      "subissues": {
+        "total": 2,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 9,
+      "title": "Players can enjoy a complete factory game",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:01Z",
+      "subissues": {
+        "total": 5,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 10,
+      "title": "Players can read a polished industrial world",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:06:55Z",
+      "subissues": {
+        "total": 8,
+        "completed": 1,
+        "percent_completed": 12
+      },
+      "milestone": null
+    },
+    {
+      "number": 11,
+      "title": "Players can install a trustworthy release",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:06:19Z",
+      "subissues": {
+        "total": 8,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 14,
+      "title": "A player can preview a factory edit",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:39Z",
+      "subissues": {
+        "total": 1,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 15,
+      "title": "A player can duplicate a reusable production cell",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:13:41Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 16,
+      "title": "A player can recreate a measured workplace",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:04Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 17,
+      "title": "A player can choose suitable equipment",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T06:03:23Z",
+      "subissues": {
+        "total": 1,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 18,
+      "title": "A player can assign functional storage areas",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:08Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 19,
+      "title": "A player can diagnose a material route",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:43Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 20,
+      "title": "A player can run a custom factory experiment",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:11Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 21,
+      "title": "A factory manager can fulfil a revisioned customer order",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:16Z",
+      "subissues": {
+        "total": 1,
+        "completed": 1,
+        "percent_completed": 100
+      },
+      "milestone": null
+    },
+    {
+      "number": 22,
+      "title": "A factory manager can allocate a shared handling fleet",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:20Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 23,
+      "title": "A factory manager can recover from a utility interruption",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:23Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 24,
+      "title": "A factory manager can commission a changed production process",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:26Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 25,
+      "title": "A factory manager can contain a supplier quality failure",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:30Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 26,
+      "title": "A factory manager can compare environmental process trade-offs",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:34Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 27,
+      "title": "A manager can respond to employee needs",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:37Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 28,
+      "title": "A manager can delegate a continuous overnight shift",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:40Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 29,
+      "title": "A manager can configure a workforce disruption exercise",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:43Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 30,
+      "title": "A learner can run a structured improvement project",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:15Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 31,
+      "title": "A learner can compare competing management decisions",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:19Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 32,
+      "title": "A learner can practise PDCA",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:13:59Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 33,
+      "title": "A learner can demonstrate transferable management learning",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:22Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 34,
+      "title": "An owner can make a financially viable commitment",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:47Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 35,
+      "title": "An owner can progress through a distinct business origin",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:50Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 36,
+      "title": "A player can complete the Rush Order showcase",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:26Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 37,
+      "title": "A player can switch between operating workspaces",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:21Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 38,
+      "title": "A player can make an informed first decision",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:29Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 39,
+      "title": "A player can recognise familiar management-game interactions",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:33Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 40,
+      "title": "A player can recognise active industrial work",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:53Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 42,
+      "title": "A player can play the whole game by keyboard with sound muted",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:14:48Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 43,
+      "title": "A player can edit a crowded factory comfortably",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:25:35Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 44,
+      "title": "A player can obtain a consistent release package",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:25:38Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 45,
+      "title": "A player can resume the installed Windows game",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:59:18Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 46,
+      "title": "A player can play the hosted browser edition",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:59:27Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 47,
+      "title": "A player can operate a dense factory responsively",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:25:41Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 48,
+      "title": "A player can download the approved v1 release from GitHub",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:25:45Z",
+      "subissues": {
+        "total": 2,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 55,
+      "title": "Trainers can run a group workshop with the game",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:06:58Z",
+      "subissues": {
+        "total": 3,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 56,
+      "title": "A player can try the game from its GitHub page",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T02:54:57Z",
+      "subissues": {
+        "total": 1,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 57,
+      "title": "A player can learn the controls one step at a time",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:25Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 58,
+      "title": "A player can see how their shift went at a glance",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:44:24Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 59,
+      "title": "A player can watch their factory race its Ghost on the floor",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:44:27Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 60,
+      "title": "A player can feel each order's outcome as it happens",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:14:59Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 61,
+      "title": "A player can recognise one art style from title to floor",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:15:34Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 62,
+      "title": "A player can read every label without overlap",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T02:58:36Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 63,
+      "title": "A learner can take a one-page debrief of their shift",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:06:47Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 64,
+      "title": "A learner can recognise the management concept each control practises",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:07:47Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 65,
+      "title": "A trainer can run a timed workshop session",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T02:54:12Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 66,
+      "title": "A trainer can compare every team's results",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:53:12Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 67,
+      "title": "Players can enjoy every minute of a shift",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:45Z",
+      "subissues": {
+        "total": 7,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 68,
+      "title": "A player can find every action in a calmer HUD",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T02:58:39Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 69,
+      "title": "A player can see what each action changed",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:28Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 70,
+      "title": "A learner can see how each report statistic is calculated",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:18Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 71,
+      "title": "A learner can ask what is happening on the floor",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:44:34Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 72,
+      "title": "A player can chase goals within each shift",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:32Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 73,
+      "title": "A player can watch a living factory floor",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:29:36Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 74,
+      "title": "A player can hear a factory that responds to its work",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:35Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 75,
+      "title": "A player can read every measurement in their own locale",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:59:56Z",
+      "subissues": {
+        "total": 1,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 76,
+      "title": "A player can save a problem report to share",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:09:26Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 77,
+      "title": "A trainer can print each learner's completion record",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:16:45Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 78,
+      "title": "Reconcile the v1 release checklist with status, owners and evidence",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T09:07:10Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 80,
+      "title": "Pass UI panels the model and callbacks instead of the main scene",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T02:54:59Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 81,
+      "title": "Define each station type in one table",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:44:36Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 83,
+      "title": "Translate event lines from templates instead of reverse-parsing English",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:45:21Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 84,
+      "title": "Record retired backlogs in the acceptance plan",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:19:04Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 85,
+      "title": "Correct the stale known-gaps list",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:19:06Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 97,
+      "title": "Supervisors can practise leading their crew through a shift",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:07:12Z",
+      "subissues": {
+        "total": 7,
+        "completed": 1,
+        "percent_completed": 14
+      },
+      "milestone": null
+    },
+    {
+      "number": 98,
+      "title": "Plant managers can run a plant with standard performance tools",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:07:33Z",
+      "subissues": {
+        "total": 8,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 99,
+      "title": "Executives can steer a multi-site manufacturing business",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:07:16Z",
+      "subissues": {
+        "total": 8,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 100,
+      "title": "MBA students can compete against rival firms in a shared market",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:07:17Z",
+      "subissues": {
+        "total": 6,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 101,
+      "title": "MBA students can analyse a firm's full financial performance",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:07:19Z",
+      "subissues": {
+        "total": 6,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 102,
+      "title": "Instructors can assess a cohort across a programme",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:10:24Z",
+      "subissues": {
+        "total": 7,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 103,
+      "title": "Training providers can deliver the simulator to their own clients",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:03Z",
+      "subissues": {
+        "total": 7,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 104,
+      "title": "Players can run workshops in environments built for their sector",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:07:24Z",
+      "subissues": {
+        "total": 6,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 106,
+      "title": "A supervisor can hold a difficult conversation with a crew member",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:01:30Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 107,
+      "title": "A supervisor can teach a crew member a new job",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:01:32Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 108,
+      "title": "A supervisor can run a start-of-shift huddle",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:01:35Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 109,
+      "title": "A supervisor can stop work for a safety concern",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:05:36Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 110,
+      "title": "A supervisor can hand over a shift with a checklist",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:05:40Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 111,
+      "title": "A supervisor can finish a leadership case in a short break",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:00:04Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 113,
+      "title": "A plant manager can follow core performance measures over time",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:00:09Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 114,
+      "title": "A plant manager can watch control charts on live plant measures",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:13:37Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 115,
+      "title": "A plant manager can trace a problem to its root cause",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:00:25Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 116,
+      "title": "A plant manager can shorten a changeover",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:13:40Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 117,
+      "title": "A plant manager can explain spending against a budget",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:25:48Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 118,
+      "title": "A plant manager can compare maintenance strategies",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:13:43Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 119,
+      "title": "A plant manager can plan staffing from a skills matrix",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T17:31:13Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 120,
+      "title": "A plant manager can balance demand against capacity each month",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T07:48:09Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 121,
+      "title": "An executive can run several sites from one order book",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:25:56Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 122,
+      "title": "An executive can approve an investment on its expected return",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:11:18Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 123,
+      "title": "An executive can choose which markets to pursue",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:37:03Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 124,
+      "title": "An executive can redesign the organisation",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:37:05Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 125,
+      "title": "An executive can follow culture measures",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:25:59Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 126,
+      "title": "An executive can prepare for operating risks",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:37:56Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 127,
+      "title": "An executive can weigh environmental impact against cost",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:37:58Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 128,
+      "title": "An executive can present a quarterly board pack",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:38:00Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 129,
+      "title": "An MBA student can compete against computer-run rival firms",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:02Z",
+      "subissues": {
+        "total": 6,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 130,
+      "title": "An MBA student can decide in quarter rounds",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:06Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 131,
+      "title": "An MBA student can face disruptions the whole class shares",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:09Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 132,
+      "title": "An MBA student can play in a team against other student teams",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:12Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 133,
+      "title": "An MBA student can see their team's standing",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:15Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 134,
+      "title": "An MBA student can see the bullwhip effect",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:22Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 135,
+      "title": "An MBA student can read reconciled financial statements",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:25Z",
+      "subissues": {
+        "total": 6,
+        "completed": 1,
+        "percent_completed": 16
+      },
+      "milestone": null
+    },
+    {
+      "number": 136,
+      "title": "An MBA student can trace any figure to its events",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:29Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 137,
+      "title": "An MBA student can explain cost variances",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:32Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 138,
+      "title": "An MBA student can see activity-based contribution margins",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:35Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 139,
+      "title": "An MBA student can finance the firm under loan covenants",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:39:22Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 140,
+      "title": "An MBA student can export clean time series",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:39:24Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 141,
+      "title": "An instructor can give each learner a persistent record",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:10:21Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 142,
+      "title": "An instructor can score each run on the rubric",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:05:45Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 143,
+      "title": "An instructor can follow a cohort's scores over a programme",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:40:38Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 144,
+      "title": "An instructor can award a certificate at a pass level",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:45Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 145,
+      "title": "An instructor can launch cases from a learning platform",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:10:23Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 146,
+      "title": "An instructor can choose cases from level tracks",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:51Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 147,
+      "title": "An instructor can read teaching notes for each case",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:54Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 148,
+      "title": "A training provider can build a case without editing files",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:40:50Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 149,
+      "title": "A training provider can calibrate a case to client data",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T07:57:25Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 150,
+      "title": "A training provider can brand the game",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:40:55Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 151,
+      "title": "A training provider can manage client seats",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T03:40:57Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 152,
+      "title": "A training provider can deliver sessions in a browser",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:46Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 153,
+      "title": "A training provider can keep client data private",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T08:14:41Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 154,
+      "title": "A training provider can offer the game in their learners' languages",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:57:50Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 155,
+      "title": "A player can run a clean electronics assembly",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:26:57Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 156,
+      "title": "A player can run a heavy fabrication shop",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:27:01Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 157,
+      "title": "A player can run a food plant",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:27:04Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 158,
+      "title": "A player can run a plastics moulding shop",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:27:07Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 159,
+      "title": "A player can run a medical-device cleanroom",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:27:10Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 160,
+      "title": "A player can run a distribution warehouse",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:27:13Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 161,
+      "title": "Add a market that steps several firm models together",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:05:28Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 162,
+      "title": "Benchmark a 30-firm market for one quarter",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T07:45:08Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 163,
+      "title": "Add validated firm decisions for each round",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:05:31Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 164,
+      "title": "Split market demand between firms by price, quality and delivery",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:05:34Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 165,
+      "title": "Add computer-run rival firms",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:05:38Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 166,
+      "title": "Let a student run a firm in the market",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T07:47:23Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 168,
+      "title": "Post material purchases and direct labour to inventory accounts",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T23:30:26Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 169,
+      "title": "Value inventory from the inventory ledger",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:15:57Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 170,
+      "title": "Check that the books balance after every simulated minute",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:16:01Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 171,
+      "title": "Migrate older saves to the ledger",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:16:05Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 172,
+      "title": "Show the three financial statements for each week",
+      "labels": [
+        "task"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T07:45:51Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 193,
+      "title": "Manufacturers can operate different production models",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:57:09Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 194,
+      "title": "Warehouse managers can operate a complete distribution business",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:57:11Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 195,
+      "title": "Supply-chain managers can coordinate an industrial network",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:55:00Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 196,
+      "title": "Commercial managers can develop profitable markets",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:57:14Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 197,
+      "title": "Project managers can deliver industrial change",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:57:16Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 198,
+      "title": "Quality managers can maintain a controlled production system",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T19:04:26Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 199,
+      "title": "Safety managers can reduce workplace risk",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:55:08Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 200,
+      "title": "Maintenance managers can manage industrial assets throughout their life",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:55:10Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 201,
+      "title": "Workforce managers can develop a sustainable organisation",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:55:20Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 202,
+      "title": "Executives can govern an industrial enterprise",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:55:22Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 203,
+      "title": "Managers can modernise industrial operations",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:55:24Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 204,
+      "title": "Managers can operate through role-specific workspaces",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:57:26Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 205,
+      "title": "Managers can coordinate through workplace communication",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:57:28Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 206,
+      "title": "Players can create a distinctive industrial company",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:55:29Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 207,
+      "title": "Players can create reusable industrial challenges",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:57:30Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 208,
+      "title": "Professionals can trust simulation evidence",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:57:33Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 209,
+      "title": "Players can operate a cooperative company",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T18:55:34Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 215,
+      "title": "A learner can look up the definition of a game term",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:54:11Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 216,
+      "title": "A learner can write a reflection when a shift ends",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:54:19Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 217,
+      "title": "A learner can practise a scenario built on a common wrong instinct",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:54:30Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 218,
+      "title": "A learner can see which scenarios practise each concept",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:54:41Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 219,
+      "title": "A player can launch a campaign scenario from the map",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:54:50Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 220,
+      "title": "A player can stay in a simple guided mode",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:54:58Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 221,
+      "title": "A player can see each control's shortcut on hover",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:55:07Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 222,
+      "title": "A player can jump from a notification to its cause",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:55:16Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 223,
+      "title": "A player can earn stars for a scenario",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:55:25Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 224,
+      "title": "A player can play a dated challenge from the title screen",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:55:34Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 225,
+      "title": "A player can see their personal best on each scenario card",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:55:42Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 226,
+      "title": "A player can hear consistent interface sounds",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:55:53Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 227,
+      "title": "A player can build by dragging with the mouse",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:56:04Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 228,
+      "title": "A player can cycle through overlapping objects to select one",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:56:20Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 229,
+      "title": "A player can compare material routes between two layouts",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:56:30Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 230,
+      "title": "A training provider can keep each learner's saves centrally",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:56:39Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 231,
+      "title": "A training provider can offer the game to learners who use a screen reader",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-04T22:56:47Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 232,
+      "title": "A learner can practise DMAIC",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:11:25Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 233,
+      "title": "A learner can practise A3 problem solving",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:11:32Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 234,
+      "title": "A learner can practise 8D problem solving",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:11:40Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 235,
+      "title": "A learner can practise a Kaizen event",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:11:48Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 236,
+      "title": "A learner can practise Theory of Constraints",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:11:55Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 237,
+      "title": "A learner can practise Value Stream Mapping",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:12:03Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 238,
+      "title": "A learner can practise SMED",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:12:10Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 239,
+      "title": "A learner can practise TPM",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:12:18Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 240,
+      "title": "A learner can practise 5S",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:12:25Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 241,
+      "title": "A learner can practise poka-yoke",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:12:33Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 242,
+      "title": "A learner can practise heijunka",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:12:42Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 243,
+      "title": "A learner can practise a Gemba walk",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:12:49Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 244,
+      "title": "A learner can practise SPC",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:12:57Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 245,
+      "title": "A learner can practise Hoshin Kanri",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:13:05Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 246,
+      "title": "A learner can practise Kanban",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:13:13Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 247,
+      "title": "A learner can practise standard work",
+      "labels": [
+        "feature"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:13:32Z",
+      "subissues": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 248,
+      "title": "Learners can understand the concepts they practise",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:06Z",
+      "subissues": {
+        "total": 5,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 249,
+      "title": "Learners can solve problems with structured methods",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:09Z",
+      "subissues": {
+        "total": 6,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 250,
+      "title": "Learners can improve flow with lean methods",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:11Z",
+      "subissues": {
+        "total": 6,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 251,
+      "title": "Learners can sustain stable operations with lean methods",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:14Z",
+      "subissues": {
+        "total": 6,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 252,
+      "title": "Players can test how a factory layout performs",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:16Z",
+      "subissues": {
+        "total": 3,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 253,
+      "title": "Players can learn the game on their own",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:18Z",
+      "subissues": {
+        "total": 4,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 254,
+      "title": "Players can understand the effect of their decisions",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:20Z",
+      "subissues": {
+        "total": 3,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    },
+    {
+      "number": 255,
+      "title": "Training providers can model a client's own operation",
+      "labels": [
+        "epic"
+      ],
+      "assignees": [],
+      "updated_at": "2026-12-05T19:19:23Z",
+      "subissues": {
+        "total": 2,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "milestone": null
+    }
+  ],
+  "source_counts": {
+    "requirement_rows": 475,
+    "implemented": 381,
+    "open": 94,
+    "registered_godot_suites": 154,
+    "review_targets": 1435,
+    "acceptance_plan_open_targets": 1324,
+    "published_releases": 0
+  },
+  "latest_workflow": {
+    "id": 47442030938,
+    "head_sha": "a85258381cfdb574a3cfe7f41915771c11890d26",
+    "conclusion": "success"
+  },
+  "known_limits": [
+    "No claim about local Claude worktrees or unpushed changes.",
+    "Rulesets GET returned empty; main branch marked unprotected in branch listing; branch protection GET returned 403.",
+    "GitHub Project mutation and Cairn native architecture registration unavailable through this connector.",
+    "Issue statuses and registered suites do not establish acceptance."
+  ]
+}

@@ -1,0 +1,2419 @@
+{
+  "schema": 1,
+  "source_commit": "923125d8a5ae0ca5d39887c912a56bb446650b8d",
+  "usage": "Select fixture by ID; source-fixtures.json contains 12 verbatim structured payloads. These normalized cases are illustrative test oracles, not scenario import files, live business data, compliance evidence or passed runtime tests. Never silently change source assumptions; if policy unresolved, resolve first. Arithmetic checks cover selected invariants, not every field or engine behavior.",
+  "verbatim_fixture_ids": [
+    "WIM-EQ-REF-001",
+    "WIM-FIN-REF-001",
+    "WIM-SPC-REF-001",
+    "WIM-CAL-REF-001",
+    "WIM-BOM-REF-001",
+    "WIM-SMED-REF-001",
+    "WIM-PLASTICS-REF-001",
+    "WIM-FOOD-REF-001",
+    "WIM-ESD-REF-001",
+    "WIM-MED-REF-001",
+    "WIM-FAB-REF-001",
+    "WIM-DIST-REF-001"
+  ],
+  "normalized_fixtures": [
+    {
+      "fixture_id": "WIM-POWER-REF-002",
+      "version": 1,
+      "issue": 23,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/23#issuecomment-7405234347"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Half-open intervals, ready demand, independent stations; fallback E2 even minutes only, $6/min while event active; overlap rule proposed, alternative reject atomically pending policy.",
+      "inputs": {
+        "horizon": 50,
+        "stations": [
+          "A",
+          "B",
+          "C"
+        ],
+        "units_per_minute": 1,
+        "events": [
+          {
+            "id": "E1",
+            "stations": [
+              "A",
+              "B"
+            ],
+            "start": 10,
+            "end": 30
+          },
+          {
+            "id": "E2",
+            "stations": [
+              "B"
+            ],
+            "start": 20,
+            "end": 40
+          }
+        ],
+        "save_minute": 25
+      },
+      "expected": {
+        "normal": {
+          "A": 30,
+          "B": 20,
+          "C": 50,
+          "total": 100
+        },
+        "fallback_E2": {
+          "A": 30,
+          "B": 25,
+          "C": 50,
+          "total": 105,
+          "fallback_cost": 120
+        }
+      },
+      "negative_cases": [
+        "Reversed event submission gives same OR outcome",
+        "Do not clear unrelated holds",
+        "Save/reload at 25"
+      ]
+    },
+    {
+      "fixture_id": "WIM-CHANGE-REF-002",
+      "version": 1,
+      "issue": 24,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/24#issuecomment-7405236189"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Fictional six-unit order, readiness-only owner decision; live availability distinct from engineering definition.",
+      "inputs": {
+        "readiness_flags": [
+          "tooling",
+          "skills",
+          "materials"
+        ],
+        "flag_combinations": [
+          "000",
+          "001",
+          "010",
+          "011",
+          "100",
+          "101",
+          "110",
+          "111"
+        ],
+        "units": 6,
+        "components_per_unit": 3,
+        "available_cases": [
+          18,
+          17
+        ]
+      },
+      "expected": {
+        "eligible_flags": [
+          "111"
+        ],
+        "component_need": 18,
+        "available18": "eligible subject to other rules",
+        "available17": "refuse or refresh stale approval"
+      },
+      "negative_cases": [
+        "Old revision unchanged",
+        "Duplicate command not a new order",
+        "Later dated review"
+      ]
+    },
+    {
+      "fixture_id": "WIM-RECALL-REF-002",
+      "version": 1,
+      "issue": 25,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/25#issuecomment-7405235309"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "All assemblies contain two affected components; initial return accepted; no other loss.",
+      "inputs": {
+        "affected_components": 100,
+        "raw": 30,
+        "wip": 20,
+        "components_in_assemblies": 50,
+        "components_per_assembly": 2,
+        "finished_assemblies": 5,
+        "shipped_assemblies": 20,
+        "return_assemblies": 3,
+        "unaffected": 50
+      },
+      "expected": {
+        "net_custody_components": {
+          "raw": 30,
+          "wip": 20,
+          "finished": 10,
+          "returned": 6,
+          "external": 34,
+          "total": 100
+        },
+        "historical_shipped_assemblies": 20,
+        "net_external_assemblies": 17,
+        "return18": "reject",
+        "return17": "accept if eligible",
+        "remaining_after17": 0
+      },
+      "negative_cases": [
+        "Reject cumulative excess even after reload",
+        "Historical shipments not added to current custody",
+        "Preserve unaffected 50"
+      ]
+    },
+    {
+      "fixture_id": "WIM-IMPROVE-REF-003",
+      "version": 1,
+      "issue": 30,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/30#issuecomment-7405396721"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Spend before receipt; illustrative disposal only if supported. Independent equipment and qualified installers; fixture follows A relocation.",
+      "inputs": {
+        "finance": {
+          "opening": 1000,
+          "equipment_spend": 300,
+          "disposal_receipt": 200
+        },
+        "schedule": {
+          "relocations": [
+            16,
+            16
+          ],
+          "fixture_after_A": 12,
+          "installers": [
+            1,
+            2
+          ]
+        },
+        "quality": {
+          "baseline": [
+            20,
+            200
+          ],
+          "trial": [
+            8,
+            200
+          ],
+          "review": [
+            12,
+            200
+          ],
+          "target": 0.05
+        }
+      },
+      "expected": {
+        "gross_outlay": 300,
+        "net_outflow": 100,
+        "cash_floor": 700,
+        "closing_cash": 900,
+        "relocation_only": {
+          "one_installer_elapsed": 32,
+          "two_installers_elapsed": 16,
+          "station_minutes": 32
+        },
+        "with_fixture": {
+          "one_installer_elapsed": 44,
+          "two_installers_elapsed": 28,
+          "station_minutes": 44
+        },
+        "quality_rates": [
+          0.1,
+          0.04,
+          0.06
+        ],
+        "sustained_pass": false
+      },
+      "negative_cases": [
+        "Repeated adoption no duplicate spend",
+        "Do not use operating receipts as project savings",
+        "Forecast != actual"
+      ]
+    },
+    {
+      "fixture_id": "WIM-GHOST-REF-002",
+      "version": 1,
+      "issue": 31,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/31#issuecomment-7405305439"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Campaign/workplace without supported shift continuation; no false elapsed-time label.",
+      "inputs": {
+        "requested_minutes": 30,
+        "remaining_in_shift": 10,
+        "branch_start_equal": true,
+        "supplier_delay_bounds": [
+          0,
+          220
+        ],
+        "invalid_values": [
+          -1,
+          221,
+          1.5,
+          "invalid"
+        ],
+        "unordered_values": [
+          32,
+          0,
+          16
+        ]
+      },
+      "expected": {
+        "actual_plan_minutes": 10,
+        "actual_baseline_minutes": 10,
+        "status": "truncated_or_refused",
+        "unordered": "normalize unique ascending with disclosure or refuse"
+      },
+      "negative_cases": [
+        "Unequal actual horizons suppress preferred-branch claim",
+        "Rejected/cancelled runs preserve live state",
+        "Cancellation retains completed pairs only"
+      ]
+    },
+    {
+      "fixture_id": "WIM-VSM-REF-002",
+      "version": 1,
+      "issue": 32,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7405306186"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Exclusive batch elapsed-time intervals, not parallel labour usage. Boundary choice must be explicit.",
+      "inputs": {
+        "window": [
+          0,
+          20
+        ],
+        "invalid_intervals": [
+          [
+            "processing",
+            0,
+            8
+          ],
+          [
+            "queue",
+            6,
+            10
+          ],
+          [
+            "handling",
+            12,
+            14
+          ]
+        ],
+        "valid_intervals": [
+          [
+            "processing",
+            0,
+            8
+          ],
+          [
+            "queue",
+            8,
+            10
+          ],
+          [
+            "handling",
+            12,
+            14
+          ]
+        ],
+        "task": {
+          "reserved": 5,
+          "start": 12,
+          "pause": [
+            16,
+            19
+          ],
+          "finish": 25
+        }
+      },
+      "expected": {
+        "invalid": "reject 2-minute overlap",
+        "valid": {
+          "processing": 8,
+          "queue": 2,
+          "handling": 2,
+          "other": 8,
+          "elapsed": 20,
+          "processing_share": 0.4
+        },
+        "reservation_to_finish": {
+          "queue": 10,
+          "processing": 10,
+          "elapsed": 20
+        },
+        "start_to_finish": {
+          "queue": 3,
+          "processing": 10,
+          "elapsed": 13
+        },
+        "horizon10": {
+          "queue": 5,
+          "processing": 0,
+          "elapsed": 5
+        },
+        "horizon18": {
+          "queue": 9,
+          "processing": 4,
+          "elapsed": 13
+        }
+      },
+      "negative_cases": [
+        "Reversed intervals rejected",
+        "Adjacent endpoints valid",
+        "Processing not automatically value-added"
+      ]
+    },
+    {
+      "fixture_id": "WIM-PLAY-REF-002",
+      "version": 1,
+      "issue": 72,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/72#issuecomment-7405691371"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Illustrative thresholds only; approved criteria delivery/cash/waste. Debt and safety eligibility policy unresolved.",
+      "inputs": {
+        "thresholds": {
+          "on_time_orders": 3,
+          "cash_min": 6500,
+          "waste_kg_max": 2
+        },
+        "cases": [
+          [
+            3,
+            6600,
+            2
+          ],
+          [
+            3,
+            6400,
+            1
+          ],
+          [
+            2,
+            6800,
+            3
+          ]
+        ]
+      },
+      "expected": {
+        "stars": [
+          3,
+          2,
+          1
+        ],
+        "workshop": "hide stars, same model",
+        "unknown_waste": "unavailable"
+      },
+      "negative_cases": [
+        "Repeated record no duplicate award",
+        "Rules revision keeps prior best separate"
+      ]
+    },
+    {
+      "fixture_id": "WIM-LEAD-REF-002",
+      "version": 1,
+      "issue": 106,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/106#issuecomment-7405397709"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Half-open leave; component-only morale; discretionary fictional request; ready demand and qualified cover.",
+      "inputs": {
+        "requested_leave": [
+          20,
+          50
+        ],
+        "approve_at": 30,
+        "starting_morale": 70,
+        "approval_delta": 6,
+        "decline_delta": -6,
+        "close_approval_delta": 2,
+        "close_decline_delta": -2,
+        "demand": 20,
+        "cover_minutes": 15,
+        "units_per_minute": 1
+      },
+      "expected": {
+        "authorized_leave": [
+          30,
+          50
+        ],
+        "duration": 20,
+        "approval_morale": 76,
+        "decline_morale": 64,
+        "close_component_only_approval": 78,
+        "close_component_only_decline": 62,
+        "covered": 15,
+        "outstanding": 5,
+        "without_cover_outstanding": 20
+      },
+      "negative_cases": [
+        "Repeat response no new leave/morale",
+        "Approval at 50 refused",
+        "Save at 40"
+      ]
+    },
+    {
+      "fixture_id": "WIM-TEACH-REF-002",
+      "version": 1,
+      "issue": 107,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/107#issuecomment-7405398668"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "No acceleration; actual paired practice only; reserved idle capacity distinct.",
+      "inputs": {
+        "practice_required": 20,
+        "presence_intervals": [
+          [
+            0,
+            8
+          ],
+          [
+            13,
+            25
+          ]
+        ],
+        "mentor_absent": [
+          8,
+          13
+        ],
+        "rate": 1,
+        "people": 2
+      },
+      "expected": {
+        "remaining_at8": 12,
+        "remaining_at13": 12,
+        "remaining_at25": 0,
+        "elapsed": 25,
+        "delivered_pair_minutes": 20,
+        "delivered_person_minutes": 40,
+        "qualification": "await signoff"
+      },
+      "negative_cases": [
+        "Unqualified/duplicate signoff refused",
+        "Mentor departure reconciles reservations"
+      ]
+    },
+    {
+      "fixture_id": "WIM-HUDDLE-REF-002",
+      "version": 1,
+      "issue": 108,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/108#issuecomment-7405399796"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Independent paths and ready demand for illustrative maximum; no automatic productivity bonus.",
+      "inputs": {
+        "participants": 3,
+        "huddle_minutes": 5,
+        "units_per_person_minute": 1,
+        "first_shortage_minute": 0,
+        "resolves": 20,
+        "recurs": 30
+      },
+      "expected": {
+        "elapsed": 5,
+        "person_minutes": 15,
+        "max_opportunity_units": 15,
+        "active_action_count_before_resolution": 1,
+        "recurrence_new_identity": true
+      },
+      "negative_cases": [
+        "Repeat H1 idempotent",
+        "H2 same issue carried, not duplicate",
+        "Cancellation not successful resolution"
+      ]
+    },
+    {
+      "fixture_id": "WIM-SAFETY-REF-002",
+      "version": 1,
+      "issue": 109,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/109#issuecomment-7405488477"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Fictional production capacity only, not injury counts or real restart procedure.",
+      "inputs": {
+        "machines": 2,
+        "window": 30,
+        "stop_one_for": 12,
+        "rate": 1,
+        "max_report_book": 64,
+        "max_history_validator": 8
+      },
+      "expected": {
+        "baseline_possible_units": 60,
+        "protected_possible_units": 48,
+        "opportunity_cost": 12,
+        "report_65": "active protection retained",
+        "failed_verification_9": "no invalid save or silent release"
+      },
+      "negative_cases": [
+        "Changed correction invalidates earlier evidence",
+        "R2 clear keeps R1 hold",
+        "Independent utility hold remains"
+      ]
+    },
+    {
+      "fixture_id": "WIM-HANDOVER-REF-002",
+      "version": 1,
+      "issue": 110,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/110#issuecomment-7405489754"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Instant check-in in oracle; ten-minute response lag is authored, not magical missing-note penalty.",
+      "inputs": {
+        "due": 40,
+        "arrival": 20,
+        "inspection_complete_branch": 20,
+        "inspection_delayed_branch": 30,
+        "processing": 15,
+        "role_limit": 600,
+        "already_spent": 450
+      },
+      "expected": {
+        "complete_finish": 35,
+        "delayed_finish": 45,
+        "late_delayed": 5,
+        "remaining_authority": 150,
+        "commit150": "allow if otherwise eligible",
+        "commit151": "refuse"
+      },
+      "negative_cases": [
+        "Same physical facts both branches",
+        "Backup does not reset spending",
+        "Save across handover"
+      ]
+    },
+    {
+      "fixture_id": "WIM-LEAD-CASE-REF-003",
+      "version": 1,
+      "issue": 111,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/111#issuecomment-7405490883"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "No other cash moves; tick-end minimum distinct from intra-tick floor; human duration target unmeasured.",
+      "inputs": {
+        "opening_cash": 1000,
+        "final_tick_spend": 100,
+        "requested_horizon": 1800,
+        "max_ticks": 1500,
+        "target_real_minutes": [
+          2,
+          3,
+          5,
+          3
+        ]
+      },
+      "expected": {
+        "closing_cash": 900,
+        "sampled_minimum_cash": 900,
+        "actual_advance_if_no_other_limit": 1500,
+        "case_status": "truncated",
+        "target_session_minutes": 13
+      },
+      "negative_cases": [
+        "No customer order gives explicit invalid case",
+        "Wrong opening command not executed silently"
+      ]
+    },
+    {
+      "fixture_id": "WIM-RCA-REF-002",
+      "version": 1,
+      "issue": 115,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/115#issuecomment-7405307065"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Selected bounded evidence snapshot with stable identity; no unlimited duplicate log.",
+      "inputs": {
+        "initial_events_same_minute": 2,
+        "source_minute": 10,
+        "rolling_limit": 320,
+        "additional_events": 321
+      },
+      "expected": {
+        "selected_event_retained": true,
+        "rolling_source_present": false,
+        "identity_distinct": true
+      },
+      "negative_cases": [
+        "Save/reload and locale change retain original meaning",
+        "Missing target explicit"
+      ]
+    },
+    {
+      "fixture_id": "WIM-LABOUR-REF-002",
+      "version": 1,
+      "issue": 119,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/119#issuecomment-7405253904"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Exclusive regular minutes; no additional constraints.",
+      "inputs": {
+        "workers": [
+          {
+            "id": "A",
+            "skills": [
+              "X",
+              "Y",
+              "Z"
+            ],
+            "minutes": 60
+          },
+          {
+            "id": "B",
+            "skills": [
+              "X"
+            ],
+            "minutes": 60
+          },
+          {
+            "id": "C",
+            "skills": [
+              "Y",
+              "Z"
+            ],
+            "minutes": 60
+          }
+        ],
+        "demand": {
+          "X": 60,
+          "Y": 60,
+          "Z": 60
+        },
+        "stale_overtime": [
+          30,
+          30
+        ]
+      },
+      "expected": {
+        "bad_greedy_covered": 120,
+        "bad_greedy_short": 60,
+        "feasible": {
+          "X": "B",
+          "Y": "A",
+          "Z": "C",
+          "covered": 180,
+          "short": 0
+        },
+        "stale": "atomic refusal"
+      },
+      "negative_cases": [
+        "Permute worker/role order",
+        "No repeated plan apply",
+        "Departed worker or cap change invalidates plan"
+      ]
+    },
+    {
+      "fixture_id": "WIM-NETWORK-REF-002",
+      "version": 1,
+      "issue": 121,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/121#issuecomment-7405605379"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "One firm, same carrying cost, no freight, external sale accrual policy conditional.",
+      "inputs": {
+        "siteA": 100,
+        "siteB": 20,
+        "unit_cost": 5,
+        "transfer": 30,
+        "external_sale_qty": 10,
+        "external_price_per_unit": 8
+      },
+      "expected": {
+        "opening_group_qty": 120,
+        "opening_value": 600,
+        "transit": {
+          "A": 70,
+          "transit": 30,
+          "B": 20,
+          "value": 600
+        },
+        "after_release": {
+          "A": 70,
+          "B": 50,
+          "transit": 0,
+          "value": 600
+        },
+        "internal_group_cash_change": 0,
+        "internal_revenue": 0,
+        "after_sale": {
+          "B": 40,
+          "group_qty": 110,
+          "inventory_value": 550,
+          "AR": 80,
+          "COGS": 50,
+          "gross_profit": 30
+        }
+      },
+      "negative_cases": [
+        "Partial receipt retains remainder custody",
+        "Repeated receipt no duplicate",
+        "60+50 reservations cannot exceed 100"
+      ]
+    },
+    {
+      "fixture_id": "WIM-CAPEX-REF-002",
+      "version": 1,
+      "issue": 122,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/122#issuecomment-7405606289"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Fictional year-end cash flows; no tax/salvage; uniform interpolation only stated.",
+      "inputs": {
+        "cash_flow_cases": [
+          [
+            -100,
+            230,
+            -132
+          ],
+          [
+            -100,
+            -10,
+            -10
+          ],
+          [
+            -100,
+            60,
+            60
+          ]
+        ],
+        "discount_rate": 0.1,
+        "zero_rate": 0
+      },
+      "expected": {
+        "multiple_irr": [
+          0.1,
+          0.2
+        ],
+        "no_positive_irr": true,
+        "third_npv": 4.132231404958674,
+        "third_uniform_payback_years": 1.6666666666666667,
+        "third_discrete_payback_year": 2,
+        "third_zero_discount_npv": 20
+      },
+      "negative_cases": [
+        "Invalid discount <= -1 refused",
+        "New asset idle not proven by old asset production",
+        "No realised return without actual ledger"
+      ]
+    },
+    {
+      "fixture_id": "WIM-MARKET-HOST-REF-002",
+      "version": 1,
+      "issue": 132,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/132#issuecomment-7405609010"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Proposed instructor LAN host, explicit missing-decision policy pending.",
+      "inputs": {
+        "firms": [
+          "A",
+          "B"
+        ],
+        "round": "R",
+        "first_revision": 1,
+        "replacement_revision": 2,
+        "command_id": "A-R-1"
+      },
+      "expected": {
+        "duplicate_same_payload": "original receipt",
+        "duplicate_changed_payload": "conflict",
+        "stale_revision": "refused",
+        "host_round_advance_count": 1,
+        "reconnect": "authoritative R+1"
+      },
+      "negative_cases": [
+        "Arrival permutation same accepted decisions and seed",
+        "Cross-firm denial",
+        "No half-committed round"
+      ]
+    },
+    {
+      "fixture_id": "WIM-ASSESS-REF-002",
+      "version": 1,
+      "issue": 142,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/142#issuecomment-7405491549"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Tiny synthetic arithmetic, not evidence of reliability; no assumed pass threshold.",
+      "inputs": {
+        "assessor_A": [
+          2,
+          2,
+          1,
+          2
+        ],
+        "assessor_B": [
+          2,
+          1,
+          1,
+          2
+        ],
+        "cohort_totals": [
+          7,
+          5,
+          null
+        ]
+      },
+      "expected": {
+        "A_total": 7,
+        "B_total": 6,
+        "criterion_agreement": 0.75,
+        "mean_abs_criterion_difference": 0.25,
+        "assessed_mean": 6,
+        "coverage": 0.6666666666666666
+      },
+      "negative_cases": [
+        "Unassessed distinct from zero",
+        "Preserve original and moderated records"
+      ]
+    },
+    {
+      "fixture_id": "WIM-CAL-REF-002",
+      "version": 1,
+      "issue": 149,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/149#issuecomment-7405307728"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Threshold illustration not approved universal policy; input provenance distinct for branches.",
+      "inputs": {
+        "measured_input_groups": [
+          "orders",
+          "workers",
+          "process_minutes"
+        ],
+        "reuse": "WIM-CAL-REF-001",
+        "illustrative_holdout_threshold": 10
+      },
+      "expected": {
+        "no_observations": "measured inputs; output fit not assessed",
+        "fit_mae": 6.666666666666667,
+        "holdout_mae": 20,
+        "illustrative_threshold_pass": false,
+        "changed_model": "new validation unassessed"
+      },
+      "negative_cases": [
+        "Fit/holdout overlap not independent",
+        "Old validation remains historical"
+      ]
+    },
+    {
+      "fixture_id": "WIM-CLOUD-SAVE-REF-002",
+      "version": 1,
+      "issue": 152,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/152#issuecomment-7405690551"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Compare-and-swap and validated simulation; protected central save prospective.",
+      "inputs": {
+        "server_revision": 7,
+        "X_expected": 7,
+        "Y_expected": 7,
+        "request_id": "U1",
+        "second_expected": 8
+      },
+      "expected": {
+        "X_accepted": 8,
+        "Y_stale_conflict": true,
+        "retry_U1_revision": 8,
+        "changed_payload_conflict": true,
+        "explicit_new_save_revision": 9
+      },
+      "negative_cases": [
+        "Invalid payload cannot overwrite",
+        "Expired permission refused",
+        "No silent merge"
+      ]
+    },
+    {
+      "fixture_id": "WIM-LEDGER-REF-003",
+      "version": 1,
+      "issue": 168,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/168#issuecomment-7405607208"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Integer cents; interest operating under stated fictional classification.",
+      "inputs": {
+        "opening_cash": 100000,
+        "opening_equity": 100000,
+        "credit_purchase": 30000,
+        "AP_payment": 12000,
+        "borrow": 50000,
+        "principal": 10000,
+        "interest": 1000
+      },
+      "expected": {
+        "cash": 127000,
+        "inventory": 30000,
+        "AP": 18000,
+        "debt": 40000,
+        "assets": 157000,
+        "liabilities": 58000,
+        "equity": 99000,
+        "operating_CF": -13000,
+        "financing_CF": 40000,
+        "net_CF": 27000
+      },
+      "negative_cases": [
+        "Unbalanced 1000 vs 999 rejected",
+        "Duplicate conflicting payload refused",
+        "Ghost deep-copy journal"
+      ]
+    },
+    {
+      "fixture_id": "WIM-INV-COST-REF-002",
+      "version": 1,
+      "issue": 169,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/169#issuecomment-7405608178"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Conditional accrual policy, unpaid credit invoice, good return accepted after inspection.",
+      "inputs": {
+        "components": 10,
+        "component_cost": 10,
+        "direct_labour": 50,
+        "finished_units": 5,
+        "delivered": 3,
+        "sale_unit": 50,
+        "good_return": 1,
+        "rounding_total_cents": 10000,
+        "rounding_units": 3
+      },
+      "expected": {
+        "WIP_value": 150,
+        "unit_cost": 30,
+        "after_delivery": {
+          "AR": 150,
+          "revenue": 150,
+          "COGS": 90,
+          "inventory": 60,
+          "GP": 60
+        },
+        "after_return": {
+          "AR": 100,
+          "net_revenue": 100,
+          "net_COGS": 60,
+          "inventory": 90,
+          "GP": 40,
+          "net_shipped": 2
+        },
+        "rounding": [
+          3334,
+          3333,
+          3333
+        ]
+      },
+      "negative_cases": [
+        "Return3 additional refused",
+        "No restoration of eligible stock for unrecoverable return",
+        "No duplicate scrap expense"
+      ]
+    },
+    {
+      "fixture_id": "WIM-SCALE-ORACLE-001",
+      "version": 1,
+      "issue": 16,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/16#issuecomment-7399312953",
+        "https://github.com/02perstack/work-in-motion-/issues/16#issuecomment-7399637314"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Owner-approved dimensions/underlay only; grid tolerance disclosed.",
+      "inputs": {
+        "known_mm": 12000,
+        "pixels": 600,
+        "tile_mm": 500,
+        "floor_mm": [
+          12000,
+          8000
+        ]
+      },
+      "expected": {
+        "mm_per_pixel": 20,
+        "grid": [
+          24,
+          16
+        ]
+      },
+      "negative_cases": [
+        "No DXF importer",
+        "Reload preserves scale and geometry"
+      ]
+    },
+    {
+      "fixture_id": "WIM-ZONE-ORACLE-001",
+      "version": 1,
+      "issue": 18,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/18#issuecomment-7399314495",
+        "https://github.com/02perstack/work-in-motion-/issues/18#issuecomment-7399638100",
+        "https://github.com/02perstack/work-in-motion-/issues/18#issuecomment-7399702990"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Receiving excess remains last valid custody; no held unit available.",
+      "inputs": {
+        "quarantine_capacity": 10,
+        "ordinary_capacity": 20,
+        "held_receipt": 12,
+        "released_receipt": 15,
+        "destination_existing": 9,
+        "capacity": 10,
+        "release_request": 2
+      },
+      "expected": {
+        "quarantine": 10,
+        "held_waiting": 2,
+        "released": 15,
+        "total": 27,
+        "overcapacity_release": "reject"
+      },
+      "negative_cases": [
+        "No overflow",
+        "Save/Ghost preserve positions"
+      ]
+    },
+    {
+      "fixture_id": "WIM-RESOURCE-ORACLE-001",
+      "version": 1,
+      "issue": 26,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/26#issuecomment-7399301032",
+        "https://github.com/02perstack/work-in-motion-/issues/26#issuecomment-7399630757"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Assumed equal output, no overhead/recovery credit, electricity emissions only.",
+      "inputs": {
+        "good_units": 100,
+        "A": {
+          "input_kg": 120,
+          "scrap_kg": 20,
+          "kWh": 40,
+          "min": 100
+        },
+        "B": {
+          "input_kg": 110,
+          "scrap_kg": 10,
+          "kWh": 50,
+          "min": 120
+        },
+        "rates": {
+          "material": 2,
+          "electricity": 0.2,
+          "disposal": 0.5,
+          "labour_hour": 30,
+          "emissions": 0.5
+        }
+      },
+      "expected": {
+        "A": {
+          "cost": 308,
+          "kgCO2e": 20,
+          "intensity": 0.2
+        },
+        "B": {
+          "cost": 295,
+          "kgCO2e": 25,
+          "intensity": 0.25
+        },
+        "B_savings": 13
+      },
+      "negative_cases": [
+        "No complete product footprint claim"
+      ]
+    },
+    {
+      "fixture_id": "WIM-OEE-ORACLE-001",
+      "version": 1,
+      "issue": 113,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7399440279",
+        "https://github.com/02perstack/work-in-motion-/issues/113#issuecomment-7400245123"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "One asset and compatible product cycle; denominator must be valid.",
+      "inputs": {
+        "planned_minutes": 480,
+        "downtime": 60,
+        "ideal_cycle": 2,
+        "total_parts": 180,
+        "first_pass_good": 171
+      },
+      "expected": {
+        "availability": 0.875,
+        "performance": 0.8571428571428571,
+        "quality": 0.95,
+        "OEE": 0.7125
+      },
+      "negative_cases": [
+        "Empty denominator unavailable",
+        "Do not silently cap >100%"
+      ]
+    },
+    {
+      "fixture_id": "WIM-BUDGET-ORACLE-001",
+      "version": 1,
+      "issue": 117,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/117#issuecomment-7400265290"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Actual minus budget; positive adverse expense; frozen monthly budget.",
+      "inputs": {
+        "budget": {
+          "material": 2000,
+          "labour": 1000
+        },
+        "actual": {
+          "material": 2200,
+          "labour": 900
+        }
+      },
+      "expected": {
+        "material_variance": 200,
+        "labour_variance": -100,
+        "total_adverse": 100
+      },
+      "negative_cases": [
+        "Revision cannot rewrite historical budget"
+      ]
+    },
+    {
+      "fixture_id": "WIM-SOP-ORACLE-001",
+      "version": 1,
+      "issue": 120,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/120#issuecomment-7400267519",
+        "https://github.com/02perstack/work-in-motion-/issues/120#issuecomment-7405104417"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "All capacity produces accepted units; unmet demand backordered.",
+      "inputs": {
+        "months": [
+          {
+            "opening": 20,
+            "capacity": 70,
+            "forecast": 100,
+            "actual_new": 110
+          },
+          {
+            "opening": 0,
+            "capacity": 100,
+            "forecast": 90,
+            "actual_new": 80
+          }
+        ]
+      },
+      "expected": {
+        "month1": {
+          "planned_short": 10,
+          "fulfilled": 90,
+          "backlog": 20,
+          "forecast_error": 10
+        },
+        "month2": {
+          "fulfilled": 100,
+          "backlog": 0,
+          "closing_stock": 0,
+          "forecast_error": -10
+        },
+        "MAE": 10,
+        "bias": 0
+      },
+      "negative_cases": [
+        "Prior backlog not counted as new demand"
+      ]
+    },
+    {
+      "fixture_id": "WIM-CAPEX-ORACLE-001",
+      "version": 1,
+      "issue": 122,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7399441191"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Source rounded NPV $1190.83 and IRR 16.6487%; no tax/salvage.",
+      "inputs": {
+        "cash_flows": [
+          -10000,
+          4500,
+          4500,
+          4500
+        ],
+        "discount": 0.1
+      },
+      "expected": {
+        "NPV": 1190.8339594289982,
+        "IRR": 0.16648741726482197,
+        "simple_uniform_payback": 2.2222222222222223,
+        "discrete_payback_year": 3
+      },
+      "negative_cases": [
+        "Forecast not actual"
+      ]
+    },
+    {
+      "fixture_id": "WIM-SITE-ENERGY-ORACLE-001",
+      "version": 1,
+      "issue": 127,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/127#issuecomment-7400286271"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Weighted totals; partial electricity boundary only.",
+      "inputs": {
+        "A": {
+          "units": 100,
+          "kWh": 40
+        },
+        "B": {
+          "units": 50,
+          "kWh": 30
+        },
+        "factor": 0.5
+      },
+      "expected": {
+        "total_units": 150,
+        "total_kWh": 70,
+        "intensity": 0.4666666666666667,
+        "emissions": 35
+      },
+      "negative_cases": [
+        "No arithmetic mean of site intensities"
+      ]
+    },
+    {
+      "fixture_id": "WIM-BULLWHIP-ORACLE-001",
+      "version": 1,
+      "issue": 134,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/134#issuecomment-7400306950"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Population variance, fixed observation window; tests metric not emergent causality.",
+      "inputs": {
+        "demand": [
+          90,
+          110,
+          90,
+          110
+        ],
+        "upstream": [
+          80,
+          120,
+          80,
+          120
+        ],
+        "constant_demand": [
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "expected": {
+        "demand_population_variance": 100,
+        "upstream_population_variance": 400,
+        "ratio": 4,
+        "constant_demand_ratio": null
+      },
+      "negative_cases": [
+        "Zero denominator unavailable"
+      ]
+    },
+    {
+      "fixture_id": "WIM-VARIANCE-ORACLE-001",
+      "version": 1,
+      "issue": 137,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/137#issuecomment-7400308959",
+        "https://github.com/02perstack/work-in-motion-/issues/137#issuecomment-7405101621"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Standard at actual accepted output; positive adverse; variance is analysis not new posting.",
+      "inputs": {
+        "output": 100,
+        "material": {
+          "SQ": 200,
+          "SP": 5,
+          "AQ": 220,
+          "AP": 6
+        },
+        "labour": {
+          "SH": 50,
+          "SR": 24,
+          "AH": 55,
+          "AR": 26
+        }
+      },
+      "expected": {
+        "material_price": 220,
+        "material_usage": 100,
+        "labour_rate": 110,
+        "labour_efficiency": 120,
+        "total_standard": 2200,
+        "total_actual": 2750,
+        "total_adverse": 550
+      },
+      "negative_cases": [
+        "Favourable sign and zero usage"
+      ]
+    },
+    {
+      "fixture_id": "WIM-ABC-ORACLE-001",
+      "version": 1,
+      "issue": 138,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/138#issuecomment-7400309631",
+        "https://github.com/02perstack/work-in-motion-/issues/138#issuecomment-7405103160"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Fixed pools exclude variable costs already counted; zero driver pool shown unallocated.",
+      "inputs": {
+        "pools": {
+          "setup": {
+            "cost": 600,
+            "drivers": 6
+          },
+          "inspection": {
+            "cost": 400,
+            "drivers": 20
+          }
+        },
+        "A": {
+          "qty": 100,
+          "price": 30,
+          "variable": 14,
+          "setups": 4,
+          "checks": 5
+        },
+        "B": {
+          "qty": 50,
+          "price": 50,
+          "variable": 25,
+          "setups": 2,
+          "checks": 15
+        }
+      },
+      "expected": {
+        "rates": {
+          "setup": 100,
+          "inspection": 20
+        },
+        "allocated": {
+          "A": 500,
+          "B": 500,
+          "total": 1000
+        },
+        "contribution": {
+          "A": 1600,
+          "B": 1250
+        },
+        "after_allocation": {
+          "A": 1100,
+          "B": 750,
+          "total": 1850
+        }
+      },
+      "negative_cases": [
+        "No duplicate expense",
+        "Variable contribution distinct from allocation"
+      ]
+    },
+    {
+      "fixture_id": "WIM-DEBT-ORACLE-001",
+      "version": 1,
+      "issue": 139,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/139#issuecomment-7400310414"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Fictional covenant and classification; no real lending compliance.",
+      "inputs": {
+        "loan": 10000,
+        "principal": 1000,
+        "interest": 100,
+        "current_ratio_min": 1.5,
+        "asset_cases": [
+          1500,
+          1400
+        ],
+        "current_liabilities": 1000
+      },
+      "expected": {
+        "closing_debt": 9000,
+        "cash_change": 8900,
+        "interest_expense": 100,
+        "ratios": [
+          1.5,
+          1.4
+        ],
+        "passes": [
+          true,
+          false
+        ]
+      },
+      "negative_cases": [
+        "No principal expense",
+        "Waiver and check timing explicit"
+      ]
+    },
+    {
+      "fixture_id": "WIM-MARKET-BENCH-ORACLE-001",
+      "version": 1,
+      "issue": 162,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/162#issuecomment-7405039858"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Continuous quarter, no calendar compression. This checks count only, not performance.",
+      "inputs": {
+        "weeks": 13,
+        "days_per_week": 7,
+        "hours_per_day": 24,
+        "minutes_per_hour": 60,
+        "firms": [
+          10,
+          20,
+          30
+        ]
+      },
+      "expected": {
+        "minutes_per_firm": 131040,
+        "successful_tick_counts": [
+          1310400,
+          2620800,
+          3931200
+        ]
+      },
+      "negative_cases": [
+        "Record actual elapsed wall time and hardware",
+        "Idle ticks do not count"
+      ]
+    },
+    {
+      "fixture_id": "WIM-ALLOCATION-ORACLE-001",
+      "version": 1,
+      "issue": 164,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/164#issuecomment-7405040888"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Largest remainder illustrative stable tie rule; demand distinct from sales.",
+      "inputs": {
+        "demand": 101,
+        "weights": [
+          1,
+          1,
+          1
+        ],
+        "stable_tie_order": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "expected": {
+        "allocation": [
+          34,
+          34,
+          33
+        ],
+        "total": 101
+      },
+      "negative_cases": [
+        "Zero/invalid weight explicit policy",
+        "No automatic extra campaign orders"
+      ]
+    },
+    {
+      "fixture_id": "WIM-WAGE-ORACLE-001",
+      "version": 1,
+      "issue": 168,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/168#issuecomment-7405048540"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Round cumulative half-up, fractional carry persists; do not round each minute.",
+      "inputs": {
+        "hourly_cents": 2000,
+        "minutes": [
+          1,
+          2,
+          3,
+          60
+        ]
+      },
+      "expected": {
+        "cumulative_cents": [
+          33,
+          67,
+          100,
+          2000
+        ]
+      },
+      "negative_cases": [
+        "Save at minute1/resume"
+      ]
+    },
+    {
+      "fixture_id": "WIM-WEEK-ORACLE-001",
+      "version": 1,
+      "issue": 172,
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/172#issuecomment-7405053776"
+      ],
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "No associated cost; owner-approved weekly periods; boundary inclusive policy explicit.",
+      "inputs": {
+        "opening_cash": 1000,
+        "opening_equity": 1000,
+        "week1_credit_delivery": 300,
+        "week2_collection": 300
+      },
+      "expected": {
+        "week1": {
+          "profit": 300,
+          "cash": 1000,
+          "AR": 300,
+          "operating_CF": 0,
+          "equity": 1300
+        },
+        "week2": {
+          "profit": 0,
+          "cash": 1300,
+          "AR": 0,
+          "operating_CF": 300,
+          "equity": 1300
+        }
+      },
+      "negative_cases": [
+        "No double recognition on collection"
+      ]
+    },
+    {
+      "fixture_id": "WIM-FIN-WEEK-002",
+      "version": 1,
+      "issue": 135,
+      "related_issues": [
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/135#issuecomment-7400939238",
+        "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404933092",
+        "https://github.com/02perstack/work-in-motion-/issues/169"
+      ],
+      "basis_commit": "da2bf3dc65cb887b5e354fb7f57de18da4d0ba30",
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": [
+        "Whole cents, positive debit/negative credit; fictional currency.",
+        "Two relative weekly buckets. First six events occur before the week boundary; collection occurs at the boundary in week 1. Use current simulation calendar constant, not a second calendar.",
+        "Accrual policy approved; direct labour paid and capitalized; no V1 depreciation, tax or other overhead.",
+        "Loan, equipment and interest events are proposed illustrative test assumptions; interest paid classified as operating for this fixture only."
+      ],
+      "inputs": {
+        "accounts": {
+          "cash": "asset",
+          "receivables": "asset",
+          "raw_inventory": "asset",
+          "wip": "asset",
+          "finished_goods": "asset",
+          "equipment": "asset",
+          "payables": "liability",
+          "loans": "liability",
+          "owner_equity": "equity",
+          "revenue": "revenue",
+          "cost_of_sales": "expense",
+          "interest_expense": "expense"
+        },
+        "events": [
+          {
+            "id": "capital",
+            "lines": [
+              [
+                "cash",
+                1000000
+              ],
+              [
+                "owner_equity",
+                -1000000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": "financing"
+          },
+          {
+            "id": "purchase_on_credit",
+            "lines": [
+              [
+                "raw_inventory",
+                200000
+              ],
+              [
+                "payables",
+                -200000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": null
+          },
+          {
+            "id": "issue_material",
+            "lines": [
+              [
+                "wip",
+                120000
+              ],
+              [
+                "raw_inventory",
+                -120000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": null
+          },
+          {
+            "id": "pay_direct_labour",
+            "lines": [
+              [
+                "wip",
+                80000
+              ],
+              [
+                "cash",
+                -80000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": "operating"
+          },
+          {
+            "id": "complete_production",
+            "lines": [
+              [
+                "finished_goods",
+                200000
+              ],
+              [
+                "wip",
+                -200000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": null
+          },
+          {
+            "id": "deliver_on_credit",
+            "lines": [
+              [
+                "receivables",
+                350000
+              ],
+              [
+                "revenue",
+                -350000
+              ],
+              [
+                "cost_of_sales",
+                200000
+              ],
+              [
+                "finished_goods",
+                -200000
+              ]
+            ],
+            "week": 0,
+            "cash_flow": null
+          },
+          {
+            "id": "collect_invoice",
+            "lines": [
+              [
+                "cash",
+                350000
+              ],
+              [
+                "receivables",
+                -350000
+              ]
+            ],
+            "week": 1,
+            "cash_flow": "operating"
+          },
+          {
+            "id": "pay_supplier",
+            "lines": [
+              [
+                "payables",
+                200000
+              ],
+              [
+                "cash",
+                -200000
+              ]
+            ],
+            "week": 1,
+            "cash_flow": "operating"
+          },
+          {
+            "id": "borrow",
+            "week": 1,
+            "cash_flow": "financing",
+            "lines": [
+              [
+                "cash",
+                100000
+              ],
+              [
+                "loans",
+                -100000
+              ]
+            ]
+          },
+          {
+            "id": "buy_equipment",
+            "week": 1,
+            "cash_flow": "investing",
+            "lines": [
+              [
+                "equipment",
+                150000
+              ],
+              [
+                "cash",
+                -150000
+              ]
+            ]
+          },
+          {
+            "id": "repay_principal",
+            "week": 1,
+            "cash_flow": "financing",
+            "lines": [
+              [
+                "loans",
+                20000
+              ],
+              [
+                "cash",
+                -20000
+              ]
+            ]
+          },
+          {
+            "id": "pay_interest",
+            "week": 1,
+            "cash_flow": "operating",
+            "lines": [
+              [
+                "interest_expense",
+                5000
+              ],
+              [
+                "cash",
+                -5000
+              ]
+            ]
+          }
+        ],
+        "migration_after_event_ids": [
+          "pay_direct_labour",
+          "deliver_on_credit"
+        ],
+        "refusals": [
+          {
+            "id": "collect_invoice",
+            "lines": [
+              [
+                "cash",
+                350000
+              ],
+              [
+                "receivables",
+                -350000
+              ]
+            ],
+            "reason": "duplicate_event"
+          },
+          {
+            "id": "bad_balance",
+            "lines": [
+              [
+                "cash",
+                1
+              ],
+              [
+                "revenue",
+                -2
+              ]
+            ],
+            "reason": "unbalanced"
+          },
+          {
+            "id": "bad_fraction",
+            "lines": [
+              [
+                "cash",
+                0.5
+              ],
+              [
+                "revenue",
+                -0.5
+              ]
+            ],
+            "reason": "not_integer"
+          },
+          {
+            "id": "bad_account",
+            "lines": [
+              [
+                "unknown",
+                10
+              ],
+              [
+                "cash",
+                -10
+              ]
+            ],
+            "reason": "unknown_account"
+          }
+        ]
+      },
+      "expected": {
+        "weeks": [
+          {
+            "week": 0,
+            "cash": 920000,
+            "receivables": 350000,
+            "raw_inventory": 80000,
+            "wip": 0,
+            "finished_goods": 0,
+            "equipment": 0,
+            "assets": 1350000,
+            "liabilities": 200000,
+            "equity": 1150000,
+            "revenue": 350000,
+            "cogs": 200000,
+            "interest": 0,
+            "profit": 150000,
+            "operating": -80000,
+            "investing": 0,
+            "financing": 1000000,
+            "net_change": 920000
+          },
+          {
+            "week": 1,
+            "cash": 995000,
+            "receivables": 0,
+            "raw_inventory": 80000,
+            "wip": 0,
+            "finished_goods": 0,
+            "equipment": 150000,
+            "assets": 1225000,
+            "liabilities": 80000,
+            "equity": 1145000,
+            "revenue": 0,
+            "cogs": 0,
+            "interest": 5000,
+            "profit": -5000,
+            "operating": 145000,
+            "investing": -150000,
+            "financing": 80000,
+            "net_change": 75000
+          }
+        ],
+        "migration_openings": [
+          {
+            "after": "pay_direct_labour",
+            "cash": 920000,
+            "receivables": 0,
+            "raw_inventory": 80000,
+            "wip": 200000,
+            "finished_goods": 0,
+            "equipment": 0,
+            "payables": -200000,
+            "loans": 0,
+            "owner_equity": -1000000
+          },
+          {
+            "after": "deliver_on_credit",
+            "cash": 920000,
+            "receivables": 350000,
+            "raw_inventory": 80000,
+            "wip": 0,
+            "finished_goods": 0,
+            "equipment": 0,
+            "payables": -200000,
+            "loans": 0,
+            "owner_equity": -1150000
+          }
+        ],
+        "refusals_unchanged": true
+      },
+      "negative_cases": [
+        "Post every event once; repeat collection or migrate same save twice: no extra journal entries, cash or receivables movement.",
+        "Unknown account, fractional cents, unbalanced entry: refuse atomically.",
+        "For migration do not recognize historic profit as new revenue; reconstruct known opening assets/liabilities/equity. Missing historic costs require explicit migration policy/diagnostic, never silent zero.",
+        "Week 0 statements remain identical after week 1 posts; collection at boundary recognizes cash, not revenue."
+      ]
+    }
+  ],
+  "protocol_references": [
+    {
+      "id": "WIM-ACCESS-REF-002",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/42#issuecomment-7405692194",
+      "note": "Protocol/reference only; consult linked source; not numerical engine oracle."
+    },
+    {
+      "id": "WIM-SCOPE-GATE-REF-003",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/78#issuecomment-7405779051",
+      "note": "Protocol/reference only; consult linked source; not numerical engine oracle."
+    },
+    {
+      "id": "WIM-PLAN-PROVENANCE-REF-001",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/84#issuecomment-7405779851",
+      "note": "Protocol/reference only; consult linked source; not numerical engine oracle."
+    },
+    {
+      "id": "WIM-TENANT-REF-002",
+      "source": "https://github.com/02perstack/work-in-motion-/issues/153#issuecomment-7405689688",
+      "note": "Protocol/reference only; consult linked source; not numerical engine oracle."
+    }
+  ],
+  "arithmetic_checks": [
+    {
+      "name": "WIM-EQ-REF-001 structural",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 balanced capital",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 snapshot capital",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 equation capital",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 balanced purchase_on_credit",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 snapshot purchase_on_credit",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 equation purchase_on_credit",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 balanced issue_material",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 snapshot issue_material",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 equation issue_material",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 balanced pay_direct_labour",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 snapshot pay_direct_labour",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 equation pay_direct_labour",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 balanced complete_production",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 snapshot complete_production",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 equation complete_production",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 balanced deliver_on_credit",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 snapshot deliver_on_credit",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 equation deliver_on_credit",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 balanced collect_invoice",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 snapshot collect_invoice",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 equation collect_invoice",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 balanced pay_supplier",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 snapshot pay_supplier",
+      "pass": true
+    },
+    {
+      "name": "WIM-FIN-REF-001 equation pay_supplier",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 valid n200-at-baseline",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 limits n200-at-baseline",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 valid n200-low",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 limits n200-low",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 valid n200-high",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 limits n200-high",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 valid n100-clipped-lower",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 limits n100-clipped-lower",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 valid n100-upper",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 limits n100-upper",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 valid n400-high",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 limits n400-high",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 valid invalid-empty",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 valid invalid-count",
+      "pass": true
+    },
+    {
+      "name": "WIM-SPC-REF-001 valid invalid-fraction",
+      "pass": true
+    },
+    {
+      "name": "WIM-CAL-REF-001 fit",
+      "pass": true
+    },
+    {
+      "name": "WIM-CAL-REF-001 holdout",
+      "pass": true
+    },
+    {
+      "name": "WIM-BOM-REF-001 totals",
+      "pass": true
+    },
+    {
+      "name": "WIM-BOM-REF-001 A1 delivery",
+      "pass": true
+    },
+    {
+      "name": "WIM-BOM-REF-001 A2 delivery",
+      "pass": true
+    },
+    {
+      "name": "WIM-BOM-REF-001 A1 collection",
+      "pass": true
+    },
+    {
+      "name": "WIM-BOM-REF-001 B1 delivery",
+      "pass": true
+    },
+    {
+      "name": "WIM-BOM-REF-001 A2 collection",
+      "pass": true
+    },
+    {
+      "name": "WIM-BOM-REF-001 B2 delivery",
+      "pass": true
+    },
+    {
+      "name": "WIM-BOM-REF-001 B1 collection",
+      "pass": true
+    },
+    {
+      "name": "WIM-BOM-REF-001 B2 collection",
+      "pass": true
+    },
+    {
+      "name": "WIM-SMED-REF-001 large_baseline",
+      "pass": true
+    },
+    {
+      "name": "WIM-SMED-REF-001 split_baseline",
+      "pass": true
+    },
+    {
+      "name": "WIM-SMED-REF-001 large_prepared",
+      "pass": true
+    },
+    {
+      "name": "WIM-SMED-REF-001 split_prepared",
+      "pass": true
+    },
+    {
+      "name": "WIM-PLASTICS-REF-001 opening",
+      "pass": true
+    },
+    {
+      "name": "WIM-PLASTICS-REF-001 issue_batch_1",
+      "pass": true
+    },
+    {
+      "name": "WIM-PLASTICS-REF-001 finish_batch_1",
+      "pass": true
+    },
+    {
+      "name": "WIM-PLASTICS-REF-001 inspect_and_release",
+      "pass": true
+    },
+    {
+      "name": "WIM-PLASTICS-REF-001 issue_batch_2",
+      "pass": true
+    },
+    {
+      "name": "WIM-PLASTICS-REF-001 finish_batch_2",
+      "pass": true
+    },
+    {
+      "name": "WIM-FOOD-REF-001 due-first",
+      "pass": true
+    },
+    {
+      "name": "WIM-FOOD-REF-001 group-plain-first",
+      "pass": true
+    },
+    {
+      "name": "WIM-ESD-REF-001 yield",
+      "pass": true
+    },
+    {
+      "name": "WIM-MED-REF-001 yield",
+      "pass": true
+    },
+    {
+      "name": "WIM-FAB-REF-001 schedule",
+      "pass": true
+    },
+    {
+      "name": "WIM-DIST-REF-001 custody after replenish departure",
+      "pass": true
+    },
+    {
+      "name": "WIM-DIST-REF-001 custody after P1 pick",
+      "pass": true
+    },
+    {
+      "name": "WIM-DIST-REF-001 custody after replenish receipt",
+      "pass": true
+    },
+    {
+      "name": "WIM-DIST-REF-001 custody after P2 pick",
+      "pass": true
+    },
+    {
+      "name": "WIM-DIST-REF-001 rate shared_crossing",
+      "pass": true
+    },
+    {
+      "name": "WIM-DIST-REF-001 rate segregated_route",
+      "pass": true
+    },
+    {
+      "name": "power overlap",
+      "pass": true
+    },
+    {
+      "name": "recall conserved",
+      "pass": true
+    },
+    {
+      "name": "improvement gross/net",
+      "pass": true
+    },
+    {
+      "name": "VSM corrected sum",
+      "pass": true
+    },
+    {
+      "name": "leadership coverage and leave",
+      "pass": true
+    },
+    {
+      "name": "practice paired",
+      "pass": true
+    },
+    {
+      "name": "huddle person minutes",
+      "pass": true
+    },
+    {
+      "name": "safety output",
+      "pass": true
+    },
+    {
+      "name": "handover",
+      "pass": true
+    },
+    {
+      "name": "labour feasible",
+      "pass": true
+    },
+    {
+      "name": "network carrying value",
+      "pass": true
+    },
+    {
+      "name": "multiple IRR",
+      "pass": true
+    },
+    {
+      "name": "base NPV and IRR",
+      "pass": true
+    },
+    {
+      "name": "assessment agreement",
+      "pass": true
+    },
+    {
+      "name": "ledger balance",
+      "pass": true
+    },
+    {
+      "name": "return accrual",
+      "pass": true
+    },
+    {
+      "name": "scale",
+      "pass": true
+    },
+    {
+      "name": "zone",
+      "pass": true
+    },
+    {
+      "name": "resource",
+      "pass": true
+    },
+    {
+      "name": "OEE",
+      "pass": true
+    },
+    {
+      "name": "budget",
+      "pass": true
+    },
+    {
+      "name": "SOP",
+      "pass": true
+    },
+    {
+      "name": "bullwhip",
+      "pass": true
+    },
+    {
+      "name": "variance",
+      "pass": true
+    },
+    {
+      "name": "ABC",
+      "pass": true
+    },
+    {
+      "name": "debt",
+      "pass": true
+    },
+    {
+      "name": "benchmark",
+      "pass": true
+    },
+    {
+      "name": "allocation",
+      "pass": true
+    },
+    {
+      "name": "wage",
+      "pass": true
+    },
+    {
+      "name": "weekly accrual",
+      "pass": true
+    }
+  ],
+  "arithmetic_checks_passed": 102
+}

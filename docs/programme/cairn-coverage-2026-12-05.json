@@ -1,0 +1,1468 @@
+{
+  "schema": 1,
+  "revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+  "notice": "Live native child lists and latest keyed Cairn architecture comments; independently replicated architecture.js status title fingerprint algorithm, SHA-256 prefix, two standard vector checks. No Cairn CLI or adapter invocation/registration. Missing #193–209 confirmed in previous increment. Open epic and open features with native children only; closed parent epics excluded. Current means title coverage current, not architecture approved for implementation.",
+  "epics": [
+    {
+      "epic": 4,
+      "title": "Players can build a functional factory",
+      "children": [
+        {
+          "id": 14,
+          "title": "A player can preview a factory edit",
+          "state": "open"
+        },
+        {
+          "id": 15,
+          "title": "A player can duplicate a reusable production cell",
+          "state": "open"
+        },
+        {
+          "id": 16,
+          "title": "A player can recreate a measured workplace",
+          "state": "open"
+        },
+        {
+          "id": 17,
+          "title": "A player can choose suitable equipment",
+          "state": "open"
+        },
+        {
+          "id": 18,
+          "title": "A player can assign functional storage areas",
+          "state": "open"
+        },
+        {
+          "id": 227,
+          "title": "A player can build by dragging with the mouse",
+          "state": "open"
+        },
+        {
+          "id": 228,
+          "title": "A player can cycle through overlapping objects to select one",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443884035,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7443884035",
+        "coverage": "14:47f16072,15:80d49c2e,16:41691e46,17:eb1660c7,18:676ffc0a,227:46d83a5e,228:766f4636"
+      },
+      "comment_count": 8,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 5,
+      "title": "Factory managers can fulfil manufacturing commitments",
+      "children": [
+        {
+          "id": 21,
+          "title": "A factory manager can fulfil a revisioned customer order",
+          "state": "open"
+        },
+        {
+          "id": 22,
+          "title": "A factory manager can allocate a shared handling fleet",
+          "state": "open"
+        },
+        {
+          "id": 23,
+          "title": "A factory manager can recover from a utility interruption",
+          "state": "open"
+        },
+        {
+          "id": 24,
+          "title": "A factory manager can commission a changed production process",
+          "state": "open"
+        },
+        {
+          "id": 25,
+          "title": "A factory manager can contain a supplier quality failure",
+          "state": "open"
+        },
+        {
+          "id": 26,
+          "title": "A factory manager can compare environmental process trade-offs",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7394387176,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7394387176",
+        "coverage": "21:9cfbbfe6,22:ab20a0e0,23:bb8ae63d,24:3e7d63e8,25:30ae9cb8,26:a98b51f9"
+      },
+      "comment_count": 4,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 6,
+      "title": "Managers can develop a resilient workforce",
+      "children": [
+        {
+          "id": 27,
+          "title": "A manager can respond to employee needs",
+          "state": "open"
+        },
+        {
+          "id": 28,
+          "title": "A manager can delegate a continuous overnight shift",
+          "state": "open"
+        },
+        {
+          "id": 29,
+          "title": "A manager can configure a workforce disruption exercise",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7394389128,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7394389128",
+        "coverage": "27:c9fe0005,28:57b0cf4e,29:0d455b5f"
+      },
+      "comment_count": 4,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 7,
+      "title": "Learners can improve a business using evidence",
+      "children": [
+        {
+          "id": 31,
+          "title": "A learner can compare competing management decisions",
+          "state": "open"
+        },
+        {
+          "id": 33,
+          "title": "A learner can demonstrate transferable management learning",
+          "state": "open"
+        },
+        {
+          "id": 63,
+          "title": "A learner can take a one-page debrief of their shift",
+          "state": "open"
+        },
+        {
+          "id": 70,
+          "title": "A learner can see how each report statistic is calculated",
+          "state": "open"
+        },
+        {
+          "id": 71,
+          "title": "A learner can ask what is happening on the floor",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443884603,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7443884603",
+        "coverage": "31:879b7faa,33:c4f737c7,63:27a898ad,70:30f78886,71:42a30fd0"
+      },
+      "comment_count": 11,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 8,
+      "title": "Owners can grow a sustainable business",
+      "children": [
+        {
+          "id": 34,
+          "title": "An owner can make a financially viable commitment",
+          "state": "open"
+        },
+        {
+          "id": 35,
+          "title": "An owner can progress through a distinct business origin",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7420176607,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/8#issuecomment-7420176607",
+        "coverage": "34:dab2a6dc,35:057e131b"
+      },
+      "comment_count": 5,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 9,
+      "title": "Players can enjoy a complete factory game",
+      "children": [
+        {
+          "id": 36,
+          "title": "A player can complete the Rush Order showcase",
+          "state": "open"
+        },
+        {
+          "id": 37,
+          "title": "A player can switch between operating workspaces",
+          "state": "open"
+        },
+        {
+          "id": 39,
+          "title": "A player can recognise familiar management-game interactions",
+          "state": "open"
+        },
+        {
+          "id": 59,
+          "title": "A player can watch their factory race its Ghost on the floor",
+          "state": "open"
+        },
+        {
+          "id": 219,
+          "title": "A player can launch a campaign scenario from the map",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443885220,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/9#issuecomment-7443885220",
+        "coverage": "36:fdef7ac3,37:f2dd3bdf,39:87885e7c,59:a1fa263a,219:3adc620c"
+      },
+      "comment_count": 9,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 10,
+      "title": "Players can read a polished industrial world",
+      "children": [
+        {
+          "id": 40,
+          "title": "A player can recognise active industrial work",
+          "state": "open"
+        },
+        {
+          "id": 41,
+          "title": "A player can hear meaningful factory feedback",
+          "state": "closed"
+        },
+        {
+          "id": 42,
+          "title": "A player can play the whole game by keyboard with sound muted",
+          "state": "open"
+        },
+        {
+          "id": 43,
+          "title": "A player can edit a crowded factory comfortably",
+          "state": "open"
+        },
+        {
+          "id": 60,
+          "title": "A player can feel each order's outcome as it happens",
+          "state": "open"
+        },
+        {
+          "id": 61,
+          "title": "A player can recognise one art style from title to floor",
+          "state": "open"
+        },
+        {
+          "id": 62,
+          "title": "A player can read every label without overlap",
+          "state": "open"
+        },
+        {
+          "id": 68,
+          "title": "A player can find every action in a calmer HUD",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7420163004,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7420163004",
+        "coverage": "40:86bd79da,42:cdc5841f,43:2c5e3eea,60:76234ac0,61:63120f3e,62:bba972c5,68:a44cee0b"
+      },
+      "comment_count": 7,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 11,
+      "title": "Players can install a trustworthy release",
+      "children": [
+        {
+          "id": 44,
+          "title": "A player can obtain a consistent release package",
+          "state": "open"
+        },
+        {
+          "id": 45,
+          "title": "A player can resume the installed Windows game",
+          "state": "open"
+        },
+        {
+          "id": 46,
+          "title": "A player can play the hosted browser edition",
+          "state": "open"
+        },
+        {
+          "id": 47,
+          "title": "A player can operate a dense factory responsively",
+          "state": "open"
+        },
+        {
+          "id": 48,
+          "title": "A player can download the approved v1 release from GitHub",
+          "state": "open"
+        },
+        {
+          "id": 56,
+          "title": "A player can try the game from its GitHub page",
+          "state": "open"
+        },
+        {
+          "id": 75,
+          "title": "A player can read every measurement in their own locale",
+          "state": "open"
+        },
+        {
+          "id": 76,
+          "title": "A player can save a problem report to share",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7425530872,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/11#issuecomment-7425530872",
+        "coverage": "44:3f5ded1d,45:3286279f,46:dd94d46e,47:c083a359,48:dad763a9,56:a30fd69c,75:a9cd3771,76:05e64f88"
+      },
+      "comment_count": 6,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 55,
+      "title": "Trainers can run a group workshop with the game",
+      "children": [
+        {
+          "id": 65,
+          "title": "A trainer can run a timed workshop session",
+          "state": "open"
+        },
+        {
+          "id": 66,
+          "title": "A trainer can compare every team's results",
+          "state": "open"
+        },
+        {
+          "id": 77,
+          "title": "A trainer can print each learner's completion record",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7420180583,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/55#issuecomment-7420180583",
+        "coverage": "65:0b5fa286,66:a43042ab,77:16f24b6a"
+      },
+      "comment_count": 6,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 67,
+      "title": "Players can enjoy every minute of a shift",
+      "children": [
+        {
+          "id": 72,
+          "title": "A player can chase goals within each shift",
+          "state": "open"
+        },
+        {
+          "id": 73,
+          "title": "A player can watch a living factory floor",
+          "state": "open"
+        },
+        {
+          "id": 74,
+          "title": "A player can hear a factory that responds to its work",
+          "state": "open"
+        },
+        {
+          "id": 223,
+          "title": "A player can earn stars for a scenario",
+          "state": "open"
+        },
+        {
+          "id": 224,
+          "title": "A player can play a dated challenge from the title screen",
+          "state": "open"
+        },
+        {
+          "id": 225,
+          "title": "A player can see their personal best on each scenario card",
+          "state": "open"
+        },
+        {
+          "id": 226,
+          "title": "A player can hear consistent interface sounds",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7427090014,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/67#issuecomment-7427090014",
+        "coverage": "72:543b5828,73:7efd7c4c,74:8a3cc87e,223:a11d0d46,224:0f2bf606,225:4030a35f,226:93472a8b"
+      },
+      "comment_count": 6,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 97,
+      "title": "Supervisors can practise leading their crew through a shift",
+      "children": [
+        {
+          "id": 106,
+          "title": "A supervisor can hold a difficult conversation with a crew member",
+          "state": "open"
+        },
+        {
+          "id": 107,
+          "title": "A supervisor can teach a crew member a new job",
+          "state": "open"
+        },
+        {
+          "id": 108,
+          "title": "A supervisor can run a start-of-shift huddle",
+          "state": "open"
+        },
+        {
+          "id": 109,
+          "title": "A supervisor can stop work for a safety concern",
+          "state": "open"
+        },
+        {
+          "id": 110,
+          "title": "A supervisor can hand over a shift with a checklist",
+          "state": "open"
+        },
+        {
+          "id": 111,
+          "title": "A supervisor can finish a leadership case in a short break",
+          "state": "open"
+        },
+        {
+          "id": 112,
+          "title": "A supervisor can start in a guided simple mode",
+          "state": "closed"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7425549399,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/97#issuecomment-7425549399",
+        "coverage": "106:fa770081,107:f0ac186a,108:5fd2bb79,109:8a353eb6,110:51b8b64b,111:b0d13ebf"
+      },
+      "comment_count": 10,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 98,
+      "title": "Plant managers can run a plant with standard performance tools",
+      "children": [
+        {
+          "id": 113,
+          "title": "A plant manager can follow core performance measures over time",
+          "state": "open"
+        },
+        {
+          "id": 114,
+          "title": "A plant manager can watch control charts on live plant measures",
+          "state": "open"
+        },
+        {
+          "id": 115,
+          "title": "A plant manager can trace a problem to its root cause",
+          "state": "open"
+        },
+        {
+          "id": 116,
+          "title": "A plant manager can shorten a changeover",
+          "state": "open"
+        },
+        {
+          "id": 117,
+          "title": "A plant manager can explain spending against a budget",
+          "state": "open"
+        },
+        {
+          "id": 118,
+          "title": "A plant manager can compare maintenance strategies",
+          "state": "open"
+        },
+        {
+          "id": 119,
+          "title": "A plant manager can plan staffing from a skills matrix",
+          "state": "open"
+        },
+        {
+          "id": 120,
+          "title": "A plant manager can balance demand against capacity each month",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7425556358,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7425556358",
+        "coverage": "113:5aacf495,114:cbb36bcf,115:de4c0afb,116:0a8abbc2,117:ce5b13a3,118:4fd985ea,119:bf26886d,120:f1c9956d"
+      },
+      "comment_count": 10,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 99,
+      "title": "Executives can steer a multi-site manufacturing business",
+      "children": [
+        {
+          "id": 121,
+          "title": "An executive can run several sites from one order book",
+          "state": "open"
+        },
+        {
+          "id": 122,
+          "title": "An executive can approve an investment on its expected return",
+          "state": "open"
+        },
+        {
+          "id": 123,
+          "title": "An executive can choose which markets to pursue",
+          "state": "open"
+        },
+        {
+          "id": 124,
+          "title": "An executive can redesign the organisation",
+          "state": "open"
+        },
+        {
+          "id": 125,
+          "title": "An executive can follow culture measures",
+          "state": "open"
+        },
+        {
+          "id": 126,
+          "title": "An executive can prepare for operating risks",
+          "state": "open"
+        },
+        {
+          "id": 127,
+          "title": "An executive can weigh environmental impact against cost",
+          "state": "open"
+        },
+        {
+          "id": 128,
+          "title": "An executive can present a quarterly board pack",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7407778967,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7407778967",
+        "coverage": "121:10c8aa65,122:478adf67,123:3413e34f,124:6556cb51,125:507641b1,126:be73cef9,127:6cb5289f,128:65889f00"
+      },
+      "comment_count": 7,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 100,
+      "title": "MBA students can compete against rival firms in a shared market",
+      "children": [
+        {
+          "id": 129,
+          "title": "An MBA student can compete against computer-run rival firms",
+          "state": "open"
+        },
+        {
+          "id": 130,
+          "title": "An MBA student can decide in quarter rounds",
+          "state": "open"
+        },
+        {
+          "id": 131,
+          "title": "An MBA student can face disruptions the whole class shares",
+          "state": "open"
+        },
+        {
+          "id": 132,
+          "title": "An MBA student can play in a team against other student teams",
+          "state": "open"
+        },
+        {
+          "id": 133,
+          "title": "An MBA student can see their team's standing",
+          "state": "open"
+        },
+        {
+          "id": 134,
+          "title": "An MBA student can see the bullwhip effect",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7400057055,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7400057055",
+        "coverage": "129:9ed65bcb,130:554e29eb,131:5fe10c01,132:416cbac1,133:87fa17fb,134:97fc2229"
+      },
+      "comment_count": 7,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 101,
+      "title": "MBA students can analyse a firm's full financial performance",
+      "children": [
+        {
+          "id": 135,
+          "title": "An MBA student can read reconciled financial statements",
+          "state": "open"
+        },
+        {
+          "id": 136,
+          "title": "An MBA student can trace any figure to its events",
+          "state": "open"
+        },
+        {
+          "id": 137,
+          "title": "An MBA student can explain cost variances",
+          "state": "open"
+        },
+        {
+          "id": 138,
+          "title": "An MBA student can see activity-based contribution margins",
+          "state": "open"
+        },
+        {
+          "id": 139,
+          "title": "An MBA student can finance the firm under loan covenants",
+          "state": "open"
+        },
+        {
+          "id": 140,
+          "title": "An MBA student can export clean time series",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7404933092,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/101#issuecomment-7404933092",
+        "coverage": "135:1a14fa1a,136:5b9d34f6,137:7437a5cc,138:a5adeb3b,139:ad036de7,140:51a7d6f4"
+      },
+      "comment_count": 6,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 102,
+      "title": "Instructors can assess a cohort across a programme",
+      "children": [
+        {
+          "id": 141,
+          "title": "An instructor can give each learner a persistent record",
+          "state": "open"
+        },
+        {
+          "id": 142,
+          "title": "An instructor can score each run on the rubric",
+          "state": "open"
+        },
+        {
+          "id": 143,
+          "title": "An instructor can follow a cohort's scores over a programme",
+          "state": "open"
+        },
+        {
+          "id": 144,
+          "title": "An instructor can award a certificate at a pass level",
+          "state": "open"
+        },
+        {
+          "id": 145,
+          "title": "An instructor can launch cases from a learning platform",
+          "state": "open"
+        },
+        {
+          "id": 146,
+          "title": "An instructor can choose cases from level tracks",
+          "state": "open"
+        },
+        {
+          "id": 147,
+          "title": "An instructor can read teaching notes for each case",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7407780051,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/102#issuecomment-7407780051",
+        "coverage": "141:bbcdd9b3,142:d91e5db4,143:6229451d,144:e8984d0a,145:e976aebb,146:166a8b74,147:fcc24cfb"
+      },
+      "comment_count": 6,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 103,
+      "title": "Training providers can deliver the simulator to their own clients",
+      "children": [
+        {
+          "id": 150,
+          "title": "A training provider can brand the game",
+          "state": "open"
+        },
+        {
+          "id": 151,
+          "title": "A training provider can manage client seats",
+          "state": "open"
+        },
+        {
+          "id": 152,
+          "title": "A training provider can deliver sessions in a browser",
+          "state": "open"
+        },
+        {
+          "id": 153,
+          "title": "A training provider can keep client data private",
+          "state": "open"
+        },
+        {
+          "id": 154,
+          "title": "A training provider can offer the game in their learners' languages",
+          "state": "open"
+        },
+        {
+          "id": 230,
+          "title": "A training provider can keep each learner's saves centrally",
+          "state": "open"
+        },
+        {
+          "id": 231,
+          "title": "A training provider can offer the game to learners who use a screen reader",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443885712,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7443885712",
+        "coverage": "150:e3ae1345,151:d096eeb6,152:e5705970,153:7361d561,154:041fa34d,230:3b2fd39b,231:ecd1bc8b"
+      },
+      "comment_count": 12,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 104,
+      "title": "Players can run workshops in environments built for their sector",
+      "children": [
+        {
+          "id": 155,
+          "title": "A player can run a clean electronics assembly",
+          "state": "open"
+        },
+        {
+          "id": 156,
+          "title": "A player can run a heavy fabrication shop",
+          "state": "open"
+        },
+        {
+          "id": 157,
+          "title": "A player can run a food plant",
+          "state": "open"
+        },
+        {
+          "id": 158,
+          "title": "A player can run a plastics moulding shop",
+          "state": "open"
+        },
+        {
+          "id": 159,
+          "title": "A player can run a medical-device cleanroom",
+          "state": "open"
+        },
+        {
+          "id": 160,
+          "title": "A player can run a distribution warehouse",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7407782029,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/104#issuecomment-7407782029",
+        "coverage": "155:bef033a3,156:7fee0a4b,157:f08fbeae,158:a5e664e5,159:963d917e,160:033b1ee0"
+      },
+      "comment_count": 6,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 193,
+      "title": "Manufacturers can operate different production models",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 194,
+      "title": "Warehouse managers can operate a complete distribution business",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 195,
+      "title": "Supply-chain managers can coordinate an industrial network",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 196,
+      "title": "Commercial managers can develop profitable markets",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 197,
+      "title": "Project managers can deliver industrial change",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 198,
+      "title": "Quality managers can maintain a controlled production system",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 199,
+      "title": "Safety managers can reduce workplace risk",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 200,
+      "title": "Maintenance managers can manage industrial assets throughout their life",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 201,
+      "title": "Workforce managers can develop a sustainable organisation",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 202,
+      "title": "Executives can govern an industrial enterprise",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 203,
+      "title": "Managers can modernise industrial operations",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 204,
+      "title": "Managers can operate through role-specific workspaces",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 205,
+      "title": "Managers can coordinate through workplace communication",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 206,
+      "title": "Players can create a distinctive industrial company",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 207,
+      "title": "Players can create reusable industrial challenges",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 208,
+      "title": "Professionals can trust simulation evidence",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 209,
+      "title": "Players can operate a cooperative company",
+      "children": [],
+      "architecture_comment": null,
+      "status": "missing",
+      "basis": "previous increment direct comments read and baseline zero native child count",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 248,
+      "title": "Learners can understand the concepts they practise",
+      "children": [
+        {
+          "id": 64,
+          "title": "A learner can recognise the management concept each control practises",
+          "state": "open"
+        },
+        {
+          "id": 215,
+          "title": "A learner can look up the definition of a game term",
+          "state": "open"
+        },
+        {
+          "id": 216,
+          "title": "A learner can write a reflection when a shift ends",
+          "state": "open"
+        },
+        {
+          "id": 217,
+          "title": "A learner can practise a scenario built on a common wrong instinct",
+          "state": "open"
+        },
+        {
+          "id": 218,
+          "title": "A learner can see which scenarios practise each concept",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443886320,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/248#issuecomment-7443886320",
+        "coverage": "64:8ee6ea40,215:485b73da,216:a0fcdc26,217:fc68f2fb,218:7026b4b0"
+      },
+      "comment_count": 1,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 249,
+      "title": "Learners can solve problems with structured methods",
+      "children": [
+        {
+          "id": 30,
+          "title": "A learner can run a structured improvement project",
+          "state": "open"
+        },
+        {
+          "id": 32,
+          "title": "A learner can practise PDCA",
+          "state": "open"
+        },
+        {
+          "id": 233,
+          "title": "A learner can practise A3 problem solving",
+          "state": "open"
+        },
+        {
+          "id": 232,
+          "title": "A learner can practise DMAIC",
+          "state": "open"
+        },
+        {
+          "id": 234,
+          "title": "A learner can practise 8D problem solving",
+          "state": "open"
+        },
+        {
+          "id": 235,
+          "title": "A learner can practise a Kaizen event",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443887014,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/249#issuecomment-7443887014",
+        "coverage": "30:72e47022,32:fa52df4d,233:209b0030,232:e416173f,234:da372065,235:74e391f3"
+      },
+      "comment_count": 1,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 250,
+      "title": "Learners can improve flow with lean methods",
+      "children": [
+        {
+          "id": 236,
+          "title": "A learner can practise Theory of Constraints",
+          "state": "open"
+        },
+        {
+          "id": 237,
+          "title": "A learner can practise Value Stream Mapping",
+          "state": "open"
+        },
+        {
+          "id": 238,
+          "title": "A learner can practise SMED",
+          "state": "open"
+        },
+        {
+          "id": 242,
+          "title": "A learner can practise heijunka",
+          "state": "open"
+        },
+        {
+          "id": 246,
+          "title": "A learner can practise Kanban",
+          "state": "open"
+        },
+        {
+          "id": 247,
+          "title": "A learner can practise standard work",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443887544,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/250#issuecomment-7443887544",
+        "coverage": "236:36f34de6,237:49715e72,238:8ce84d17,242:806b49e8,246:0933f968,247:eaa88889"
+      },
+      "comment_count": 1,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 251,
+      "title": "Learners can sustain stable operations with lean methods",
+      "children": [
+        {
+          "id": 239,
+          "title": "A learner can practise TPM",
+          "state": "open"
+        },
+        {
+          "id": 240,
+          "title": "A learner can practise 5S",
+          "state": "open"
+        },
+        {
+          "id": 241,
+          "title": "A learner can practise poka-yoke",
+          "state": "open"
+        },
+        {
+          "id": 243,
+          "title": "A learner can practise a Gemba walk",
+          "state": "open"
+        },
+        {
+          "id": 244,
+          "title": "A learner can practise SPC",
+          "state": "open"
+        },
+        {
+          "id": 245,
+          "title": "A learner can practise Hoshin Kanri",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443888077,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/251#issuecomment-7443888077",
+        "coverage": "239:1caa5ebc,240:17c1328a,241:87b904a0,243:57da28af,244:d3c972cd,245:c0ac9d3c"
+      },
+      "comment_count": 1,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 252,
+      "title": "Players can test how a factory layout performs",
+      "children": [
+        {
+          "id": 19,
+          "title": "A player can diagnose a material route",
+          "state": "open"
+        },
+        {
+          "id": 229,
+          "title": "A player can compare material routes between two layouts",
+          "state": "open"
+        },
+        {
+          "id": 20,
+          "title": "A player can run a custom factory experiment",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443888548,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/252#issuecomment-7443888548",
+        "coverage": "19:66836eed,229:8b89509e,20:22bcc262"
+      },
+      "comment_count": 1,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 253,
+      "title": "Players can learn the game on their own",
+      "children": [
+        {
+          "id": 38,
+          "title": "A player can make an informed first decision",
+          "state": "open"
+        },
+        {
+          "id": 57,
+          "title": "A player can learn the controls one step at a time",
+          "state": "open"
+        },
+        {
+          "id": 220,
+          "title": "A player can stay in a simple guided mode",
+          "state": "open"
+        },
+        {
+          "id": 221,
+          "title": "A player can see each control's shortcut on hover",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443889089,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/253#issuecomment-7443889089",
+        "coverage": "38:feffb9fc,57:05900168,220:c3f637b4,221:93279895"
+      },
+      "comment_count": 1,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 254,
+      "title": "Players can understand the effect of their decisions",
+      "children": [
+        {
+          "id": 58,
+          "title": "A player can see how their shift went at a glance",
+          "state": "open"
+        },
+        {
+          "id": 69,
+          "title": "A player can see what each action changed",
+          "state": "open"
+        },
+        {
+          "id": 222,
+          "title": "A player can jump from a notification to its cause",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443889608,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/254#issuecomment-7443889608",
+        "coverage": "58:783e567b,69:fe458cc4,222:87f8ceb4"
+      },
+      "comment_count": 1,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    },
+    {
+      "epic": 255,
+      "title": "Training providers can model a client's own operation",
+      "children": [
+        {
+          "id": 148,
+          "title": "A training provider can build a case without editing files",
+          "state": "open"
+        },
+        {
+          "id": 149,
+          "title": "A training provider can calibrate a case to client data",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443890186,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/255#issuecomment-7443890186",
+        "coverage": "148:a396b4ea,149:1d47634c"
+      },
+      "comment_count": 1,
+      "status": "current",
+      "uncovered": [],
+      "renamed": []
+    }
+  ],
+  "feature_task_relationships": [
+    {
+      "feature": 14,
+      "title": "A player can preview a factory edit",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 80,
+          "title": "Pass UI panels the model and callbacks instead of the main scene",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 17,
+      "title": "A player can choose suitable equipment",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 81,
+          "title": "Define each station type in one table",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 21,
+      "title": "A factory manager can fulfil a revisioned customer order",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 82,
+          "title": "Replace order status strings with one shared status list",
+          "state": "closed",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 48,
+      "title": "A player can download the approved v1 release from GitHub",
+      "native_count": 2,
+      "children": [
+        {
+          "id": 78,
+          "title": "Reconcile the v1 release checklist with status, owners and evidence",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 84,
+          "title": "Record retired backlogs in the acceptance plan",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 56,
+      "title": "A player can try the game from its GitHub page",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 85,
+          "title": "Correct the stale known-gaps list",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 75,
+      "title": "A player can read every measurement in their own locale",
+      "native_count": 1,
+      "children": [
+        {
+          "id": 83,
+          "title": "Translate event lines from templates instead of reverse-parsing English",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 129,
+      "title": "An MBA student can compete against computer-run rival firms",
+      "native_count": 6,
+      "children": [
+        {
+          "id": 161,
+          "title": "Add a market that steps several firm models together",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 162,
+          "title": "Benchmark a 30-firm market for one quarter",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 163,
+          "title": "Add validated firm decisions for each round",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 164,
+          "title": "Split market demand between firms by price, quality and delivery",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 165,
+          "title": "Add computer-run rival firms",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 166,
+          "title": "Let a student run a firm in the market",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "feature": 135,
+      "title": "An MBA student can read reconciled financial statements",
+      "native_count": 6,
+      "children": [
+        {
+          "id": 167,
+          "title": "Add a double-entry ledger with a chart of accounts",
+          "state": "closed",
+          "kind": "task"
+        },
+        {
+          "id": 168,
+          "title": "Post material purchases and direct labour to inventory accounts",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 169,
+          "title": "Value inventory from the inventory ledger",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 170,
+          "title": "Check that the books balance after every simulated minute",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 171,
+          "title": "Migrate older saves to the ledger",
+          "state": "open",
+          "kind": "task"
+        },
+        {
+          "id": 172,
+          "title": "Show the three financial statements for each week",
+          "state": "open",
+          "kind": "task"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "epics": 43,
+    "current": 26,
+    "missing": 17,
+    "stale": 0,
+    "native_feature_links": 144,
+    "open_features_with_native_tasks": 8,
+    "task_links": 19
+  }
+}

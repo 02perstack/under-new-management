@@ -1,0 +1,3291 @@
+{
+  "schema": 1,
+  "source_commit": "923125d8a5ae0ca5d39887c912a56bb446650b8d",
+  "classification": "Proposed dependency/ownership contracts, not new approved architecture; exact files checked against tree and test registration config.",
+  "clusters": [
+    {
+      "id": "STATE",
+      "owner": [
+        3,
+        13,
+        53,
+        92
+      ],
+      "coordination": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        27,
+        28,
+        30,
+        31,
+        72,
+        129,
+        135,
+        148,
+        152
+      ],
+      "rule": "One validation/migration registration and save transaction; new systems must have caller, UI/consumer, suite and recovery proof. Serialize central registration edits.",
+      "existing_modules": [
+        "game/sim/simulation.gd",
+        "game/sim/save_validation.gd",
+        "game/sim/scenario_io.gd",
+        "game/sim/scenario_preflight.gd"
+      ],
+      "existing_tests": [
+        "tests/state_invariant_tests.gd",
+        "tests/save_format_tests.gd",
+        "tests/save_recovery_tests.gd",
+        "tests/portable_save_tests.gd",
+        "tests/scenario_preflight_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "UI",
+      "owner": [
+        80,
+        37,
+        68
+      ],
+      "coordination": [
+        14,
+        15,
+        16,
+        17,
+        20,
+        36,
+        38,
+        42,
+        43,
+        57,
+        58,
+        59,
+        62,
+        69,
+        70,
+        71,
+        112
+      ],
+      "rule": "One panel/focus/selection lifecycle, pass narrow model/callbacks; no UI direct state writes. Coordinate shell integration.",
+      "existing_modules": [
+        "game/main.gd",
+        "game/ui/shell.gd",
+        "game/ui/session_panels.gd",
+        "game/ui/hud_panels.gd",
+        "game/ui/floor_hud.gd",
+        "game/ui/ui_theme.gd"
+      ],
+      "existing_tests": [
+        "tests/shell_navigation_tests.gd",
+        "tests/session_panels_tests.gd",
+        "tests/keyboard_journey_tests.gd",
+        "tests/accessibility_combined_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "GEOMETRY",
+      "owner": [
+        14,
+        16,
+        17,
+        18,
+        81
+      ],
+      "coordination": [
+        15,
+        19,
+        20,
+        22,
+        43,
+        104,
+        155,
+        156,
+        160
+      ],
+      "rule": "Canonical geometry and stage table; preview uses actual validator, atomic edit and explicit tolerances.",
+      "existing_modules": [
+        "game/sim/site_placement.gd",
+        "game/sim/units.gd",
+        "game/sim/workplace_catalogue.gd",
+        "game/sim/equipment_profiles.gd",
+        "game/sim/partial_blueprints.gd",
+        "game/sim/planner_zones.gd"
+      ],
+      "existing_tests": [
+        "tests/measured_planner_tests.gd",
+        "tests/planner_preview_tests.gd",
+        "tests/partial_blueprint_ui_tests.gd",
+        "tests/workplace_catalogue_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "CUSTODY",
+      "owner": [
+        18,
+        21,
+        22,
+        25,
+        82
+      ],
+      "coordination": [
+        19,
+        24,
+        28,
+        34,
+        121,
+        127,
+        135,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        169
+      ],
+      "rule": "One physical stock and status authority; accepted reservation, issue, transfer, receipt and return conserve quantity; no second inventory system.",
+      "existing_modules": [
+        "game/sim/inventory_policy.gd",
+        "game/sim/item_inventory.gd",
+        "game/sim/item_master.gd",
+        "game/sim/route_model.gd",
+        "game/sim/receiving.gd",
+        "game/sim/shipping.gd",
+        "game/sim/returns.gd",
+        "game/sim/vehicles.gd",
+        "game/sim/warehouse.gd",
+        "game/sim/order_status.gd"
+      ],
+      "existing_tests": [
+        "tests/item_inventory_tests.gd",
+        "tests/material_lot_tests.gd",
+        "tests/route_model_tests.gd",
+        "tests/physical_freight_tests.gd",
+        "tests/vehicles_tests.gd",
+        "tests/returns_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "HOLDS",
+      "owner": [
+        23,
+        24,
+        25,
+        109
+      ],
+      "coordination": [
+        22,
+        27,
+        28,
+        31,
+        118,
+        126,
+        155,
+        156,
+        157,
+        159
+      ],
+      "rule": "Independent reason/source hold composition; evidence version and release authority; no expiry clears unrelated holds.",
+      "existing_modules": [
+        "game/sim/safety_incidents.gd",
+        "game/sim/maintenance.gd",
+        "game/sim/quality_gates.gd",
+        "game/sim/lot_corrective_action.gd"
+      ],
+      "existing_tests": [
+        "tests/maintenance_tests.gd",
+        "tests/quality_gates_tests.gd",
+        "tests/logic_regression_tests.gd",
+        "tests/material_lot_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "CREW_TIME",
+      "owner": [
+        27,
+        28,
+        107,
+        119
+      ],
+      "coordination": [
+        22,
+        29,
+        30,
+        106,
+        108,
+        109,
+        110,
+        111,
+        112,
+        116,
+        118,
+        120,
+        124,
+        125
+      ],
+      "rule": "One calendar, exclusive reservations, role authority and skill grant; teaching and meetings consume actual time.",
+      "existing_modules": [
+        "game/sim/people.gd",
+        "game/sim/crew_wellbeing.gd",
+        "game/sim/crew_profile.gd",
+        "game/sim/delegation.gd",
+        "game/sim/supervised_practice.gd",
+        "game/sim/daily_management.gd",
+        "game/sim/scheduling.gd"
+      ],
+      "existing_tests": [
+        "tests/people_tests.gd",
+        "tests/crew_wellbeing_tests.gd",
+        "tests/calendar_integration_tests.gd",
+        "tests/supervised_practice_tests.gd",
+        "tests/delegation_tests.gd",
+        "tests/operations_desk_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "EVENTS",
+      "owner": [
+        83,
+        69,
+        115
+      ],
+      "coordination": [
+        25,
+        30,
+        31,
+        63,
+        75,
+        106,
+        108,
+        109,
+        110,
+        113,
+        136,
+        142,
+        147
+      ],
+      "rule": "Structured stable event identity plus selected durable evidence; locale text is presentation. #115 later extends evidence, not another log.",
+      "existing_modules": [
+        "game/sim/event_text.gd",
+        "game/sim/shift_events.gd",
+        "game/ui/investigation.gd",
+        "game/ui/inspector_history.gd",
+        "game/ui/localization.gd",
+        "game/ui/localization_es.gd"
+      ],
+      "existing_tests": [
+        "tests/localization_coverage_tests.gd",
+        "tests/investigation_path_tests.gd",
+        "tests/inspector_history_tests.gd",
+        "tests/ghost_evidence_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "METRICS",
+      "owner": [
+        31,
+        32,
+        63,
+        113
+      ],
+      "coordination": [
+        20,
+        26,
+        30,
+        33,
+        58,
+        59,
+        64,
+        66,
+        70,
+        71,
+        72,
+        111,
+        114,
+        115,
+        116,
+        118,
+        120,
+        127,
+        128,
+        133,
+        134,
+        140,
+        149
+      ],
+      "rule": "One measure definition and evidence interface, actual matched elapsed time, provenance and missingness; no dashboard-local arithmetic.",
+      "existing_modules": [
+        "game/sim/experiment.gd",
+        "game/sim/experiment_report.gd",
+        "game/sim/flow_metrics.gd",
+        "game/sim/plan_adoption.gd",
+        "game/sim/daily_management.gd"
+      ],
+      "existing_tests": [
+        "tests/configured_experiment_tests.gd",
+        "tests/ghost_evidence_tests.gd",
+        "tests/ghost_methods_tests.gd",
+        "tests/flow_metrics_tests.gd",
+        "tests/experiment_evidence_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "MONEY",
+      "owner": [
+        34,
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "coordination": [
+        21,
+        25,
+        26,
+        30,
+        35,
+        72,
+        111,
+        117,
+        121,
+        122,
+        127,
+        128,
+        136,
+        137,
+        138,
+        139,
+        140
+      ],
+      "planned": [
+        "game/sim/ledger.gd"
+      ],
+      "rule": "Bounded V1 projection first; owner-approved later single journal in all business modes. Explicit WIP/expense policy before #169; one economic event, no double posting. Single integration owner.",
+      "existing_modules": [
+        "game/sim/simulation.gd",
+        "game/sim/cash_outlook.gd",
+        "game/sim/quote_model.gd",
+        "game/sim/inventory_policy.gd",
+        "game/sim/item_inventory.gd",
+        "game/sim/returns.gd",
+        "game/ui/finance_surface.gd",
+        "game/sim/save_validation.gd"
+      ],
+      "existing_tests": [
+        "tests/finance_tests.gd",
+        "tests/finance_surface_tests.gd",
+        "tests/bid_money_tests.gd",
+        "tests/quote_actual_tests.gd",
+        "tests/save_format_tests.gd",
+        "tests/state_invariant_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "CASE",
+      "owner": [
+        29,
+        33,
+        64,
+        70,
+        111,
+        142,
+        148
+      ],
+      "coordination": [
+        20,
+        32,
+        38,
+        57,
+        63,
+        65,
+        66,
+        77,
+        112,
+        141,
+        143,
+        144,
+        145,
+        146,
+        147,
+        149,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160
+      ],
+      "rule": "Versioned data-only case and one attempt/rubric identity; no duplicate case engine or mandatory cloud account.",
+      "existing_modules": [
+        "game/sim/scenario_io.gd",
+        "game/sim/scenario_preflight.gd",
+        "game/planner/scenario_planner.gd",
+        "game/sim/content_pack.gd",
+        "game/sim/workshop_guide_state.gd",
+        "game/ui/workshop_guide.gd",
+        "game/sim/leadership_cases.gd",
+        "game/ui/document_exchange.gd"
+      ],
+      "existing_tests": [
+        "tests/scenario_preflight_tests.gd",
+        "tests/content_pack_tests.gd",
+        "tests/case_pairs_tests.gd",
+        "tests/leadership_cases_tests.gd",
+        "tests/rush_assessment_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "ART_AUDIO",
+      "owner": [
+        40,
+        41,
+        60,
+        61,
+        73,
+        74
+      ],
+      "coordination": [
+        42,
+        62,
+        68,
+        72,
+        150,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160
+      ],
+      "rule": "One visual style pass (#61/#73 owner answer), same authoritative events and reduced motion/mute; visual quality requires human review.",
+      "existing_modules": [
+        "game/render/floor_painter.gd",
+        "game/render/machine_art.gd",
+        "game/render/motion_art.gd",
+        "game/render/screen_art.gd",
+        "game/render/sector_art.gd",
+        "game/render/crew_look.gd",
+        "game/audio/workshop_audio.gd",
+        "game/audio/equipment_audio.gd"
+      ],
+      "existing_tests": [
+        "tests/art_vocabulary_tests.gd",
+        "tests/floor_look_tests.gd",
+        "tests/proof_art_capture_tests.gd",
+        "tests/audio_event_tests.gd",
+        "tests/caption_soundscape_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "MARKET",
+      "owner": [
+        129,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        130,
+        131,
+        132
+      ],
+      "coordination": [
+        118,
+        120,
+        121,
+        123,
+        126,
+        128,
+        133,
+        134,
+        135
+      ],
+      "planned": [
+        "game/sim/market.gd",
+        "game/sim/rival_policy.gd"
+      ],
+      "rule": "One firm-model runner, stable round/command identities, 30-firm benchmark before aggregate choice; instructor LAN host before cloud.",
+      "existing_modules": [
+        "game/sim/simulation.gd",
+        "game/sim/scenario_timeline.gd",
+        "game/sim/scenario_io.gd",
+        "game/sim/experiment.gd"
+      ],
+      "existing_tests": [
+        "tests/performance_tests.gd",
+        "tests/calendar_integration_tests.gd",
+        "tests/state_invariant_tests.gd",
+        "tests/configured_experiment_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "ENTERPRISE",
+      "owner": [
+        153,
+        151,
+        152
+      ],
+      "coordination": [
+        103,
+        132,
+        141,
+        142,
+        143,
+        144,
+        145,
+        148,
+        149,
+        150,
+        154
+      ],
+      "rule": "Prospective hosted identity and server authorization; tenant isolation before protected exposure; save CAS; new deployment tests needed, local suites only foundations.",
+      "existing_modules": [
+        "game/sim/save_validation.gd",
+        "game/sim/content_pack.gd",
+        "game/ui/document_exchange.gd",
+        "export_presets.cfg"
+      ],
+      "existing_tests": [
+        "tests/save_integrity_tests.gd",
+        "tests/content_pack_tests.gd",
+        "tests/portable_save_tests.gd",
+        "tests/document_exchange_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    },
+    {
+      "id": "RELEASE",
+      "owner": [
+        44,
+        48,
+        78,
+        84,
+        85,
+        86
+      ],
+      "coordination": [
+        38,
+        39,
+        42,
+        43,
+        45,
+        46,
+        47,
+        56,
+        75,
+        76,
+        33
+      ],
+      "rule": "One integrator owns generated registers/harness config/packaging. Version-specific gates, exact artifact evidence, explicit human approval; no automatic publishing.",
+      "existing_modules": [
+        "harness/core.py",
+        "harness/scope.py",
+        "harness/acceptance.py",
+        "harness/config.json",
+        "harness/requirements.json",
+        "harness/release-gates.json",
+        "harness/artifacts.py",
+        "harness/release.py",
+        "docs/V1_RELEASE_CHECKLIST.md"
+      ],
+      "existing_tests": [
+        "tests/state_invariant_tests.gd",
+        "tests/performance_tests.gd",
+        "tests/proof_save_tests.gd"
+      ],
+      "unresolved_modules": [],
+      "unresolved_tests": []
+    }
+  ],
+  "overlap_review": "All 154 open issue bodies and 277 comments are indexed, with every issue assigned a group. Shared references and curated contracts identify likely overlap, not evidence of duplicate implementation. Do not close issues on this basis.",
+  "feature_prerequisite_edges": [
+    [
+      92,
+      13
+    ],
+    [
+      80,
+      14
+    ],
+    [
+      14,
+      15
+    ],
+    [
+      14,
+      16
+    ],
+    [
+      81,
+      17
+    ],
+    [
+      14,
+      18
+    ],
+    [
+      18,
+      19
+    ],
+    [
+      22,
+      19
+    ],
+    [
+      14,
+      20
+    ],
+    [
+      16,
+      20
+    ],
+    [
+      18,
+      20
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      82,
+      21
+    ],
+    [
+      17,
+      22
+    ],
+    [
+      18,
+      22
+    ],
+    [
+      21,
+      24
+    ],
+    [
+      21,
+      25
+    ],
+    [
+      21,
+      26
+    ],
+    [
+      22,
+      28
+    ],
+    [
+      23,
+      28
+    ],
+    [
+      27,
+      28
+    ],
+    [
+      27,
+      29
+    ],
+    [
+      31,
+      30
+    ],
+    [
+      13,
+      31
+    ],
+    [
+      31,
+      32
+    ],
+    [
+      30,
+      33
+    ],
+    [
+      32,
+      33
+    ],
+    [
+      21,
+      34
+    ],
+    [
+      34,
+      35
+    ],
+    [
+      21,
+      36
+    ],
+    [
+      31,
+      36
+    ],
+    [
+      80,
+      37
+    ],
+    [
+      36,
+      38
+    ],
+    [
+      57,
+      38
+    ],
+    [
+      37,
+      42
+    ],
+    [
+      62,
+      42
+    ],
+    [
+      68,
+      42
+    ],
+    [
+      14,
+      43
+    ],
+    [
+      15,
+      43
+    ],
+    [
+      44,
+      45
+    ],
+    [
+      13,
+      45
+    ],
+    [
+      44,
+      46
+    ],
+    [
+      13,
+      46
+    ],
+    [
+      44,
+      47
+    ],
+    [
+      44,
+      48
+    ],
+    [
+      45,
+      48
+    ],
+    [
+      46,
+      48
+    ],
+    [
+      47,
+      48
+    ],
+    [
+      78,
+      48
+    ],
+    [
+      44,
+      56
+    ],
+    [
+      46,
+      56
+    ],
+    [
+      85,
+      56
+    ],
+    [
+      37,
+      57
+    ],
+    [
+      36,
+      58
+    ],
+    [
+      31,
+      59
+    ],
+    [
+      21,
+      60
+    ],
+    [
+      40,
+      61
+    ],
+    [
+      31,
+      63
+    ],
+    [
+      32,
+      64
+    ],
+    [
+      63,
+      65
+    ],
+    [
+      63,
+      66
+    ],
+    [
+      37,
+      68
+    ],
+    [
+      83,
+      69
+    ],
+    [
+      32,
+      70
+    ],
+    [
+      64,
+      70
+    ],
+    [
+      69,
+      71
+    ],
+    [
+      40,
+      73
+    ],
+    [
+      41,
+      74
+    ],
+    [
+      60,
+      74
+    ],
+    [
+      83,
+      75
+    ],
+    [
+      13,
+      76
+    ],
+    [
+      63,
+      77
+    ],
+    [
+      27,
+      106
+    ],
+    [
+      27,
+      107
+    ],
+    [
+      27,
+      108
+    ],
+    [
+      23,
+      109
+    ],
+    [
+      28,
+      110
+    ],
+    [
+      108,
+      110
+    ],
+    [
+      106,
+      111
+    ],
+    [
+      107,
+      111
+    ],
+    [
+      108,
+      111
+    ],
+    [
+      109,
+      111
+    ],
+    [
+      110,
+      111
+    ],
+    [
+      111,
+      112
+    ],
+    [
+      57,
+      112
+    ],
+    [
+      63,
+      113
+    ],
+    [
+      83,
+      113
+    ],
+    [
+      113,
+      114
+    ],
+    [
+      30,
+      115
+    ],
+    [
+      113,
+      115
+    ],
+    [
+      21,
+      116
+    ],
+    [
+      135,
+      117
+    ],
+    [
+      28,
+      118
+    ],
+    [
+      113,
+      118
+    ],
+    [
+      27,
+      119
+    ],
+    [
+      119,
+      120
+    ],
+    [
+      130,
+      120
+    ],
+    [
+      129,
+      121
+    ],
+    [
+      135,
+      121
+    ],
+    [
+      24,
+      122
+    ],
+    [
+      135,
+      122
+    ],
+    [
+      129,
+      123
+    ],
+    [
+      28,
+      124
+    ],
+    [
+      106,
+      125
+    ],
+    [
+      131,
+      126
+    ],
+    [
+      26,
+      127
+    ],
+    [
+      121,
+      127
+    ],
+    [
+      113,
+      128
+    ],
+    [
+      122,
+      128
+    ],
+    [
+      127,
+      128
+    ],
+    [
+      135,
+      128
+    ],
+    [
+      28,
+      129
+    ],
+    [
+      129,
+      130
+    ],
+    [
+      130,
+      131
+    ],
+    [
+      130,
+      132
+    ],
+    [
+      131,
+      132
+    ],
+    [
+      113,
+      133
+    ],
+    [
+      129,
+      133
+    ],
+    [
+      130,
+      134
+    ],
+    [
+      135,
+      136
+    ],
+    [
+      83,
+      136
+    ],
+    [
+      135,
+      137
+    ],
+    [
+      136,
+      137
+    ],
+    [
+      135,
+      138
+    ],
+    [
+      136,
+      138
+    ],
+    [
+      137,
+      138
+    ],
+    [
+      135,
+      139
+    ],
+    [
+      135,
+      140
+    ],
+    [
+      136,
+      140
+    ],
+    [
+      142,
+      141
+    ],
+    [
+      33,
+      142
+    ],
+    [
+      141,
+      143
+    ],
+    [
+      142,
+      143
+    ],
+    [
+      143,
+      144
+    ],
+    [
+      141,
+      145
+    ],
+    [
+      142,
+      145
+    ],
+    [
+      32,
+      146
+    ],
+    [
+      146,
+      147
+    ],
+    [
+      29,
+      148
+    ],
+    [
+      148,
+      149
+    ],
+    [
+      31,
+      149
+    ],
+    [
+      61,
+      150
+    ],
+    [
+      153,
+      151
+    ],
+    [
+      46,
+      152
+    ],
+    [
+      13,
+      152
+    ],
+    [
+      151,
+      152
+    ],
+    [
+      75,
+      154
+    ],
+    [
+      152,
+      154
+    ],
+    [
+      21,
+      155
+    ],
+    [
+      24,
+      155
+    ],
+    [
+      25,
+      155
+    ],
+    [
+      155,
+      156
+    ],
+    [
+      22,
+      156
+    ],
+    [
+      155,
+      157
+    ],
+    [
+      155,
+      158
+    ],
+    [
+      155,
+      159
+    ],
+    [
+      155,
+      160
+    ],
+    [
+      22,
+      160
+    ]
+  ],
+  "feature_dependency_cycles": [],
+  "hotspots": [
+    {
+      "path": "game/sim/experiment_report.gd",
+      "feature_count": 19,
+      "features": [
+        26,
+        31,
+        33,
+        63,
+        66,
+        76,
+        77,
+        113,
+        117,
+        127,
+        128,
+        133,
+        136,
+        137,
+        138,
+        140,
+        142,
+        143,
+        149
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/document_exchange.gd",
+      "feature_count": 16,
+      "features": [
+        13,
+        33,
+        45,
+        46,
+        63,
+        66,
+        76,
+        77,
+        133,
+        140,
+        141,
+        143,
+        144,
+        145,
+        151,
+        152
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/flow_metrics.gd",
+      "feature_count": 14,
+      "features": [
+        19,
+        26,
+        32,
+        58,
+        63,
+        71,
+        72,
+        113,
+        114,
+        116,
+        118,
+        127,
+        133,
+        134
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/workshop_guide_state.gd",
+      "feature_count": 13,
+      "features": [
+        32,
+        33,
+        64,
+        65,
+        70,
+        77,
+        111,
+        141,
+        142,
+        143,
+        144,
+        145,
+        147
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/simulation.gd",
+      "feature_count": 11,
+      "features": [
+        13,
+        28,
+        35,
+        47,
+        110,
+        123,
+        129,
+        130,
+        132,
+        135,
+        139
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/inventory_policy.gd",
+      "feature_count": 10,
+      "features": [
+        18,
+        21,
+        25,
+        34,
+        121,
+        135,
+        157,
+        158,
+        159,
+        160
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/people.gd",
+      "feature_count": 10,
+      "features": [
+        27,
+        28,
+        106,
+        107,
+        110,
+        116,
+        119,
+        120,
+        124,
+        125
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/workshop_guide.gd",
+      "feature_count": 10,
+      "features": [
+        33,
+        36,
+        38,
+        57,
+        64,
+        65,
+        70,
+        112,
+        142,
+        147
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/save_validation.gd",
+      "feature_count": 9,
+      "features": [
+        13,
+        45,
+        76,
+        132,
+        135,
+        141,
+        151,
+        152,
+        153
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/scenario_io.gd",
+      "feature_count": 9,
+      "features": [
+        20,
+        29,
+        111,
+        129,
+        132,
+        146,
+        148,
+        149,
+        153
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/experiment.gd",
+      "feature_count": 9,
+      "features": [
+        20,
+        30,
+        31,
+        59,
+        118,
+        126,
+        129,
+        131,
+        149
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/route_model.gd",
+      "feature_count": 9,
+      "features": [
+        21,
+        24,
+        26,
+        32,
+        116,
+        127,
+        157,
+        158,
+        159
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/daily_management.gd",
+      "feature_count": 9,
+      "features": [
+        30,
+        32,
+        71,
+        108,
+        110,
+        113,
+        114,
+        120,
+        124
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/finance_surface.gd",
+      "feature_count": 9,
+      "features": [
+        34,
+        117,
+        122,
+        128,
+        135,
+        137,
+        138,
+        139,
+        140
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/quality_gates.gd",
+      "feature_count": 8,
+      "features": [
+        24,
+        25,
+        30,
+        32,
+        114,
+        155,
+        157,
+        159
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/shift_events.gd",
+      "feature_count": 8,
+      "features": [
+        41,
+        60,
+        69,
+        74,
+        108,
+        115,
+        131,
+        136
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/session_panels.gd",
+      "feature_count": 7,
+      "features": [
+        13,
+        36,
+        37,
+        42,
+        58,
+        65,
+        68
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/sector_art.gd",
+      "feature_count": 7,
+      "features": [
+        61,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/scenario_timeline.gd",
+      "feature_count": 6,
+      "features": [
+        23,
+        29,
+        126,
+        129,
+        130,
+        131
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/content_pack.gd",
+      "feature_count": 6,
+      "features": [
+        29,
+        146,
+        148,
+        150,
+        153,
+        155
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/shell.gd",
+      "feature_count": 6,
+      "features": [
+        36,
+        37,
+        38,
+        57,
+        72,
+        112
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/ui_theme.gd",
+      "feature_count": 6,
+      "features": [
+        42,
+        61,
+        62,
+        68,
+        150,
+        154
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/people_surface.gd",
+      "feature_count": 5,
+      "features": [
+        27,
+        39,
+        106,
+        107,
+        112
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/floor_hud.gd",
+      "feature_count": 5,
+      "features": [
+        38,
+        42,
+        57,
+        62,
+        68
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "harness/release.py",
+      "feature_count": 5,
+      "features": [
+        44,
+        45,
+        46,
+        48,
+        56
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/field_guide.gd",
+      "feature_count": 5,
+      "features": [
+        64,
+        70,
+        71,
+        146,
+        147
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/site_placement.gd",
+      "feature_count": 4,
+      "features": [
+        14,
+        15,
+        17,
+        19
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/planner/site_editor.gd",
+      "feature_count": 4,
+      "features": [
+        14,
+        15,
+        16,
+        43
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/maintenance.gd",
+      "feature_count": 4,
+      "features": [
+        23,
+        109,
+        118,
+        126
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/delegation.gd",
+      "feature_count": 4,
+      "features": [
+        28,
+        109,
+        110,
+        124
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/quote_model.gd",
+      "feature_count": 4,
+      "features": [
+        34,
+        123,
+        137,
+        138
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/investigation.gd",
+      "feature_count": 4,
+      "features": [
+        39,
+        69,
+        71,
+        115
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/floor_painter.gd",
+      "feature_count": 4,
+      "features": [
+        40,
+        47,
+        59,
+        73
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "export_presets.cfg",
+      "feature_count": 4,
+      "features": [
+        44,
+        46,
+        56,
+        152
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/placement_tool.gd",
+      "feature_count": 3,
+      "features": [
+        14,
+        39,
+        43
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/workplace_catalogue.gd",
+      "feature_count": 3,
+      "features": [
+        17,
+        26,
+        155
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/equipment_profiles.gd",
+      "feature_count": 3,
+      "features": [
+        17,
+        22,
+        156
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/item_inventory.gd",
+      "feature_count": 3,
+      "features": [
+        18,
+        25,
+        135
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/warehouse.gd",
+      "feature_count": 3,
+      "features": [
+        18,
+        22,
+        160
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/vehicles.gd",
+      "feature_count": 3,
+      "features": [
+        19,
+        22,
+        160
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/planner/scenario_planner.gd",
+      "feature_count": 3,
+      "features": [
+        20,
+        29,
+        148
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/shipping.gd",
+      "feature_count": 3,
+      "features": [
+        21,
+        28,
+        121
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/safety_incidents.gd",
+      "feature_count": 3,
+      "features": [
+        23,
+        109,
+        156
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/crew_wellbeing.gd",
+      "feature_count": 3,
+      "features": [
+        27,
+        106,
+        125
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/crew_profile.gd",
+      "feature_count": 3,
+      "features": [
+        27,
+        119,
+        125
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/plan_adoption.gd",
+      "feature_count": 3,
+      "features": [
+        30,
+        115,
+        122
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/cash_outlook.gd",
+      "feature_count": 3,
+      "features": [
+        34,
+        117,
+        139
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/campaign_progress_ui.gd",
+      "feature_count": 3,
+      "features": [
+        35,
+        72,
+        128
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/report_dialogs.gd",
+      "feature_count": 3,
+      "features": [
+        36,
+        58,
+        63
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/main.gd",
+      "feature_count": 3,
+      "features": [
+        37,
+        60,
+        69
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/audio/workshop_audio.gd",
+      "feature_count": 3,
+      "features": [
+        41,
+        60,
+        74
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/dialog_fit.gd",
+      "feature_count": 3,
+      "features": [
+        42,
+        43,
+        62
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "harness/artifacts.py",
+      "feature_count": 3,
+      "features": [
+        44,
+        45,
+        46
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/event_text.gd",
+      "feature_count": 3,
+      "features": [
+        75,
+        136,
+        154
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/scheduling.gd",
+      "feature_count": 3,
+      "features": [
+        119,
+        120,
+        134
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/units.gd",
+      "feature_count": 2,
+      "features": [
+        16,
+        75
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/scenario_preflight.gd",
+      "feature_count": 2,
+      "features": [
+        20,
+        148
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/item_master.gd",
+      "feature_count": 2,
+      "features": [
+        21,
+        158
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/production_parts.gd",
+      "feature_count": 2,
+      "features": [
+        21,
+        24
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/crane_zones.gd",
+      "feature_count": 2,
+      "features": [
+        22,
+        156
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/capital_plan.gd",
+      "feature_count": 2,
+      "features": [
+        24,
+        122
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/receiving.gd",
+      "feature_count": 2,
+      "features": [
+        28,
+        121
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/ghost_evidence_ui.gd",
+      "feature_count": 2,
+      "features": [
+        31,
+        59
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/campaign_chapters.gd",
+      "feature_count": 2,
+      "features": [
+        35,
+        130
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/industry_campaign.gd",
+      "feature_count": 2,
+      "features": [
+        35,
+        123
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/hud_panels.gd",
+      "feature_count": 2,
+      "features": [
+        37,
+        68
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/motion_art.gd",
+      "feature_count": 2,
+      "features": [
+        40,
+        73
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/audio/equipment_audio.gd",
+      "feature_count": 2,
+      "features": [
+        41,
+        74
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "harness/release-gates.json",
+      "feature_count": 2,
+      "features": [
+        44,
+        48
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/ghost_plan_compare.gd",
+      "feature_count": 2,
+      "features": [
+        59,
+        66
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/floor_callouts.gd",
+      "feature_count": 2,
+      "features": [
+        60,
+        62
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/screen_art.gd",
+      "feature_count": 2,
+      "features": [
+        61,
+        150
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/localization.gd",
+      "feature_count": 2,
+      "features": [
+        75,
+        154
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/localization_es.gd",
+      "feature_count": 2,
+      "features": [
+        75,
+        154
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/regional_network.gd",
+      "feature_count": 2,
+      "features": [
+        121,
+        134
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/planner/layout_tools.gd",
+      "feature_count": 1,
+      "features": [
+        14
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/partial_blueprints.gd",
+      "feature_count": 1,
+      "features": [
+        15
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/planner_terrain.gd",
+      "feature_count": 1,
+      "features": [
+        16
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/planner_structure.gd",
+      "feature_count": 1,
+      "features": [
+        16
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/planner_dxf.gd",
+      "feature_count": 1,
+      "features": [
+        16
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/build_catalogue_ui.gd",
+      "feature_count": 1,
+      "features": [
+        17
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/planner_zones.gd",
+      "feature_count": 1,
+      "features": [
+        18
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/planner_area_templates.gd",
+      "feature_count": 1,
+      "features": [
+        18
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/planner_traffic.gd",
+      "feature_count": 1,
+      "features": [
+        19
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/planner_vehicle_route.gd",
+      "feature_count": 1,
+      "features": [
+        19
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/sandbox_replay.gd",
+      "feature_count": 1,
+      "features": [
+        20
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/handling.gd",
+      "feature_count": 1,
+      "features": [
+        22
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/lot_corrective_action.gd",
+      "feature_count": 1,
+      "features": [
+        25
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/returns.gd",
+      "feature_count": 1,
+      "features": [
+        25
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/planner/scenario_roster_editor.gd",
+      "feature_count": 1,
+      "features": [
+        29
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/ghost_variants.gd",
+      "feature_count": 1,
+      "features": [
+        31
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/machine_art.gd",
+      "feature_count": 1,
+      "features": [
+        40
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/sprite_art.gd",
+      "feature_count": 1,
+      "features": [
+        40
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/crew_look.gd",
+      "feature_count": 1,
+      "features": [
+        40
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/floor_camera.gd",
+      "feature_count": 1,
+      "features": [
+        43
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "harness/perf_report.py",
+      "feature_count": 1,
+      "features": [
+        47
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "harness/core.py",
+      "feature_count": 1,
+      "features": [
+        48
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "docs/V1_RELEASE_CHECKLIST.md",
+      "feature_count": 1,
+      "features": [
+        48
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "README.md",
+      "feature_count": 1,
+      "features": [
+        56
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "docs/KNOWN_LIMITATIONS.md",
+      "feature_count": 1,
+      "features": [
+        56
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/floor_art.gd",
+      "feature_count": 1,
+      "features": [
+        61
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/inspector_history.gd",
+      "feature_count": 1,
+      "features": [
+        69
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/seeded_challenge.gd",
+      "feature_count": 1,
+      "features": [
+        72
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/vehicle_art.gd",
+      "feature_count": 1,
+      "features": [
+        73
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/render/dock_truck_art.gd",
+      "feature_count": 1,
+      "features": [
+        73
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/supervised_practice.gd",
+      "feature_count": 1,
+      "features": [
+        107
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/ui/operations_desk.gd",
+      "feature_count": 1,
+      "features": [
+        108
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    },
+    {
+      "path": "game/sim/leadership_cases.gd",
+      "feature_count": 1,
+      "features": [
+        111
+      ],
+      "meaning": "Shared candidate entry point; not proof of conflicting writes."
+    }
+  ],
+  "registered_test_to_feature_map": [
+    {
+      "path": "tests/document_exchange_tests.gd",
+      "features": [
+        44,
+        46,
+        56,
+        63,
+        66,
+        76,
+        77,
+        128,
+        140,
+        143,
+        144,
+        145,
+        151,
+        152
+      ]
+    },
+    {
+      "path": "tests/rush_assessment_tests.gd",
+      "features": [
+        33,
+        36,
+        65,
+        77,
+        111,
+        141,
+        142,
+        143,
+        144,
+        145
+      ]
+    },
+    {
+      "path": "tests/flow_metrics_tests.gd",
+      "features": [
+        26,
+        32,
+        63,
+        113,
+        114,
+        116,
+        127,
+        133,
+        134
+      ]
+    },
+    {
+      "path": "tests/workshop_guide_tests.gd",
+      "features": [
+        32,
+        33,
+        57,
+        64,
+        65,
+        70,
+        112,
+        142,
+        147
+      ]
+    },
+    {
+      "path": "tests/portable_save_tests.gd",
+      "features": [
+        13,
+        45,
+        46,
+        76,
+        132,
+        141,
+        151,
+        152
+      ]
+    },
+    {
+      "path": "tests/operations_desk_tests.gd",
+      "features": [
+        30,
+        58,
+        71,
+        108,
+        113,
+        120,
+        122
+      ]
+    },
+    {
+      "path": "tests/finance_tests.gd",
+      "features": [
+        34,
+        117,
+        122,
+        135,
+        137,
+        138,
+        139
+      ]
+    },
+    {
+      "path": "tests/experiment_evidence_tests.gd",
+      "features": [
+        63,
+        66,
+        113,
+        127,
+        133,
+        136,
+        140
+      ]
+    },
+    {
+      "path": "tests/configured_experiment_tests.gd",
+      "features": [
+        20,
+        31,
+        118,
+        129,
+        131,
+        149
+      ]
+    },
+    {
+      "path": "tests/quality_gates_tests.gd",
+      "features": [
+        24,
+        25,
+        114,
+        155,
+        157,
+        159
+      ]
+    },
+    {
+      "path": "tests/content_pack_tests.gd",
+      "features": [
+        29,
+        146,
+        148,
+        150,
+        153,
+        155
+      ]
+    },
+    {
+      "path": "tests/case_pairs_tests.gd",
+      "features": [
+        32,
+        33,
+        64,
+        70,
+        146,
+        147
+      ]
+    },
+    {
+      "path": "tests/state_invariant_tests.gd",
+      "features": [
+        23,
+        48,
+        129,
+        132,
+        135
+      ]
+    },
+    {
+      "path": "tests/ghost_evidence_tests.gd",
+      "features": [
+        30,
+        31,
+        115,
+        126,
+        149
+      ]
+    },
+    {
+      "path": "tests/industry_tests.gd",
+      "features": [
+        155,
+        156,
+        157,
+        158,
+        159
+      ]
+    },
+    {
+      "path": "tests/route_model_tests.gd",
+      "features": [
+        21,
+        24,
+        26,
+        116
+      ]
+    },
+    {
+      "path": "tests/maintenance_tests.gd",
+      "features": [
+        23,
+        109,
+        118,
+        126
+      ]
+    },
+    {
+      "path": "tests/scenario_timeline_tests.gd",
+      "features": [
+        23,
+        29,
+        126,
+        131
+      ]
+    },
+    {
+      "path": "tests/material_lot_tests.gd",
+      "features": [
+        25,
+        121,
+        157,
+        159
+      ]
+    },
+    {
+      "path": "tests/ghost_methods_tests.gd",
+      "features": [
+        26,
+        30,
+        31,
+        32
+      ]
+    },
+    {
+      "path": "tests/quote_actual_tests.gd",
+      "features": [
+        34,
+        122,
+        137,
+        138
+      ]
+    },
+    {
+      "path": "tests/finance_surface_tests.gd",
+      "features": [
+        34,
+        117,
+        128,
+        135
+      ]
+    },
+    {
+      "path": "tests/guided_shift_tests.gd",
+      "features": [
+        36,
+        38,
+        57,
+        112
+      ]
+    },
+    {
+      "path": "tests/investigation_path_tests.gd",
+      "features": [
+        39,
+        69,
+        71,
+        115
+      ]
+    },
+    {
+      "path": "tests/caption_soundscape_tests.gd",
+      "features": [
+        41,
+        42,
+        60,
+        74
+      ]
+    },
+    {
+      "path": "tests/save_recovery_tests.gd",
+      "features": [
+        13,
+        45,
+        152
+      ]
+    },
+    {
+      "path": "tests/planner_preview_tests.gd",
+      "features": [
+        14,
+        39,
+        43
+      ]
+    },
+    {
+      "path": "tests/physical_freight_tests.gd",
+      "features": [
+        19,
+        21,
+        22
+      ]
+    },
+    {
+      "path": "tests/scenario_preflight_tests.gd",
+      "features": [
+        20,
+        29,
+        148
+      ]
+    },
+    {
+      "path": "tests/crew_wellbeing_tests.gd",
+      "features": [
+        27,
+        106,
+        125
+      ]
+    },
+    {
+      "path": "tests/people_tests.gd",
+      "features": [
+        27,
+        119,
+        124
+      ]
+    },
+    {
+      "path": "tests/crew_development_tests.gd",
+      "features": [
+        27,
+        107,
+        125
+      ]
+    },
+    {
+      "path": "tests/calendar_integration_tests.gd",
+      "features": [
+        28,
+        110,
+        130
+      ]
+    },
+    {
+      "path": "tests/keyboard_journey_tests.gd",
+      "features": [
+        38,
+        42,
+        68
+      ]
+    },
+    {
+      "path": "tests/floor_look_tests.gd",
+      "features": [
+        40,
+        61,
+        73
+      ]
+    },
+    {
+      "path": "tests/proof_art_capture_tests.gd",
+      "features": [
+        40,
+        61,
+        73
+      ]
+    },
+    {
+      "path": "tests/audio_event_tests.gd",
+      "features": [
+        41,
+        60,
+        74
+      ]
+    },
+    {
+      "path": "tests/accessibility_combined_tests.gd",
+      "features": [
+        42,
+        62,
+        154
+      ]
+    },
+    {
+      "path": "tests/proof_save_tests.gd",
+      "features": [
+        44,
+        45,
+        48
+      ]
+    },
+    {
+      "path": "tests/performance_tests.gd",
+      "features": [
+        47,
+        129,
+        130
+      ]
+    },
+    {
+      "path": "tests/leadership_cases_tests.gd",
+      "features": [
+        106,
+        111,
+        112
+      ]
+    },
+    {
+      "path": "tests/delegation_tests.gd",
+      "features": [
+        109,
+        110,
+        124
+      ]
+    },
+    {
+      "path": "tests/scheduling_tests.gd",
+      "features": [
+        119,
+        120,
+        134
+      ]
+    },
+    {
+      "path": "tests/save_format_tests.gd",
+      "features": [
+        13,
+        135
+      ]
+    },
+    {
+      "path": "tests/proof_crowded_build_tests.gd",
+      "features": [
+        14,
+        43
+      ]
+    },
+    {
+      "path": "tests/partial_blueprint_ui_tests.gd",
+      "features": [
+        15,
+        43
+      ]
+    },
+    {
+      "path": "tests/warehouse_tests.gd",
+      "features": [
+        18,
+        160
+      ]
+    },
+    {
+      "path": "tests/item_inventory_tests.gd",
+      "features": [
+        18,
+        158
+      ]
+    },
+    {
+      "path": "tests/yard_contention_tests.gd",
+      "features": [
+        19,
+        160
+      ]
+    },
+    {
+      "path": "tests/vehicles_tests.gd",
+      "features": [
+        22,
+        160
+      ]
+    },
+    {
+      "path": "tests/equipment_dispatch_tests.gd",
+      "features": [
+        22,
+        156
+      ]
+    },
+    {
+      "path": "tests/calendar_acceptance_tests.gd",
+      "features": [
+        28,
+        110
+      ]
+    },
+    {
+      "path": "tests/scenario_roster_editor_tests.gd",
+      "features": [
+        29,
+        148
+      ]
+    },
+    {
+      "path": "tests/proof_ghost_tests.gd",
+      "features": [
+        31,
+        59
+      ]
+    },
+    {
+      "path": "tests/proof_campaign_tests.gd",
+      "features": [
+        36,
+        72
+      ]
+    },
+    {
+      "path": "tests/session_panels_tests.gd",
+      "features": [
+        37,
+        68
+      ]
+    },
+    {
+      "path": "tests/ux_faults_tests.gd",
+      "features": [
+        38,
+        69
+      ]
+    },
+    {
+      "path": "tests/people_surface_tests.gd",
+      "features": [
+        39,
+        119
+      ]
+    },
+    {
+      "path": "tests/art_vocabulary_tests.gd",
+      "features": [
+        40,
+        61
+      ]
+    },
+    {
+      "path": "tests/equipment_audio_tests.gd",
+      "features": [
+        41,
+        74
+      ]
+    },
+    {
+      "path": "tests/hud_review_tests.gd",
+      "features": [
+        58,
+        68
+      ]
+    },
+    {
+      "path": "tests/callout_text_tests.gd",
+      "features": [
+        60,
+        62
+      ]
+    },
+    {
+      "path": "tests/inspector_history_tests.gd",
+      "features": [
+        69,
+        136
+      ]
+    },
+    {
+      "path": "tests/localization_coverage_tests.gd",
+      "features": [
+        75,
+        154
+      ]
+    },
+    {
+      "path": "tests/shared_tool_tests.gd",
+      "features": [
+        116,
+        158
+      ]
+    },
+    {
+      "path": "tests/regional_network_tests.gd",
+      "features": [
+        121,
+        134
+      ]
+    },
+    {
+      "path": "tests/site_placement_tests.gd",
+      "features": [
+        14
+      ]
+    },
+    {
+      "path": "tests/partial_blueprint_tests.gd",
+      "features": [
+        15
+      ]
+    },
+    {
+      "path": "tests/measured_planner_tests.gd",
+      "features": [
+        16
+      ]
+    },
+    {
+      "path": "tests/measured_terrain_tests.gd",
+      "features": [
+        16
+      ]
+    },
+    {
+      "path": "tests/planner_terrain_ui_tests.gd",
+      "features": [
+        16
+      ]
+    },
+    {
+      "path": "tests/workplace_catalogue_tests.gd",
+      "features": [
+        17
+      ]
+    },
+    {
+      "path": "tests/planner_catalogue_tests.gd",
+      "features": [
+        17
+      ]
+    },
+    {
+      "path": "tests/reference_catalogue_tests.gd",
+      "features": [
+        17
+      ]
+    },
+    {
+      "path": "tests/new_stage_content_tests.gd",
+      "features": [
+        17
+      ]
+    },
+    {
+      "path": "tests/inventory_surface_tests.gd",
+      "features": [
+        18
+      ]
+    },
+    {
+      "path": "tests/physical_belt_tests.gd",
+      "features": [
+        19
+      ]
+    },
+    {
+      "path": "tests/aisle_rule_ui_tests.gd",
+      "features": [
+        19
+      ]
+    },
+    {
+      "path": "tests/proof_planner_tests.gd",
+      "features": [
+        20
+      ]
+    },
+    {
+      "path": "tests/production_parts_tests.gd",
+      "features": [
+        21
+      ]
+    },
+    {
+      "path": "tests/freight_surface_tests.gd",
+      "features": [
+        21
+      ]
+    },
+    {
+      "path": "tests/handling_tests.gd",
+      "features": [
+        22
+      ]
+    },
+    {
+      "path": "tests/production_surface_tests.gd",
+      "features": [
+        24
+      ]
+    },
+    {
+      "path": "tests/returns_tests.gd",
+      "features": [
+        25
+      ]
+    },
+    {
+      "path": "tests/calendar_tests.gd",
+      "features": [
+        28
+      ]
+    },
+    {
+      "path": "tests/business_calendar_ui_tests.gd",
+      "features": [
+        28
+      ]
+    },
+    {
+      "path": "tests/bid_money_tests.gd",
+      "features": [
+        34
+      ]
+    },
+    {
+      "path": "tests/campaign_end_to_end_tests.gd",
+      "features": [
+        35
+      ]
+    },
+    {
+      "path": "tests/campaign_chapters_tests.gd",
+      "features": [
+        35
+      ]
+    },
+    {
+      "path": "tests/strategy_policy_tests.gd",
+      "features": [
+        35
+      ]
+    },
+    {
+      "path": "tests/shell_navigation_tests.gd",
+      "features": [
+        37
+      ]
+    },
+    {
+      "path": "tests/campaign_map_tests.gd",
+      "features": [
+        37
+      ]
+    },
+    {
+      "path": "tests/speed_tests.gd",
+      "features": [
+        47
+      ]
+    },
+    {
+      "path": "tests/ghost_comparison_ui_tests.gd",
+      "features": [
+        59
+      ]
+    },
+    {
+      "path": "tests/polish_ui_tests.gd",
+      "features": [
+        62
+      ]
+    },
+    {
+      "path": "tests/seeded_challenge_tests.gd",
+      "features": [
+        72
+      ]
+    },
+    {
+      "path": "tests/casual_progress_tests.gd",
+      "features": [
+        72
+      ]
+    },
+    {
+      "path": "tests/dock_truck_art_tests.gd",
+      "features": [
+        73
+      ]
+    },
+    {
+      "path": "tests/localization_tests.gd",
+      "features": [
+        75
+      ]
+    },
+    {
+      "path": "tests/localization_money_tests.gd",
+      "features": [
+        75
+      ]
+    },
+    {
+      "path": "tests/supervised_practice_tests.gd",
+      "features": [
+        107
+      ]
+    },
+    {
+      "path": "tests/operations_effects_tests.gd",
+      "features": [
+        108
+      ]
+    },
+    {
+      "path": "tests/logic_regression_tests.gd",
+      "features": [
+        109
+      ]
+    },
+    {
+      "path": "tests/regional_relay_tests.gd",
+      "features": [
+        121
+      ]
+    },
+    {
+      "path": "tests/commercial_tests.gd",
+      "features": [
+        123
+      ]
+    },
+    {
+      "path": "tests/demand_tests.gd",
+      "features": [
+        123
+      ]
+    },
+    {
+      "path": "tests/campaign_tests.gd",
+      "features": [
+        123
+      ]
+    },
+    {
+      "path": "tests/campaign_cash_ui_tests.gd",
+      "features": [
+        139
+      ]
+    },
+    {
+      "path": "tests/ui_restyle_tests.gd",
+      "features": [
+        150
+      ]
+    },
+    {
+      "path": "tests/save_integrity_tests.gd",
+      "features": [
+        153
+      ]
+    },
+    {
+      "path": "tests/fabrication_tests.gd",
+      "features": [
+        156
+      ]
+    }
+  ],
+  "planned_files_not_present": [
+    "game/sim/market.gd",
+    "game/sim/rival_policy.gd",
+    "game/sim/ledger.gd"
+  ],
+  "parallel_policy": [
+    "One integrator writes simulation.gd central hooks, save_validation.gd, game/main.gd, harness/config.json and generated ledger/checklist files.",
+    "Assign one contract owner per overlapping mutation; consumer branches read the contract or submit a focused integration patch.",
+    "Disjoint leaf modules, tests and data packs can proceed in parallel after shared contracts freeze; any branch sharing a write target stacks or rebases.",
+    "No common live-save format migration, order status or stage schema change concurrently without integration owner; merge only with explicit human approval.",
+    "Check actual diff at PR time; listed hotspots are conservative candidates, not verified write sets."
+  ],
+  "validation_errors": [],
+  "validation_note": "No cycles among proposed feature-level prerequisites. Task/child containment is not a dependency edge; some child tasks may run before their feature completion prerequisites."
+}

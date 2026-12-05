@@ -1,0 +1,2793 @@
+{
+  "schema": 1,
+  "source_commit": "923125d8a5ae0ca5d39887c912a56bb446650b8d",
+  "method": "Exact declaration scan of pinned GDScript blobs. Selected anchors are source leads, not a semantic call graph. End is a conservative indented-body range; re-locate by name when stale.",
+  "modules": [
+    {
+      "path": "game/sim/simulation.gd",
+      "blob": "6efdca8de16d278bf8fe398bdbb8f325cb92fbb2",
+      "line_count": 3400,
+      "functions": [
+        {
+          "name": "_init",
+          "line": 121
+        },
+        {
+          "name": "new_order",
+          "line": 134
+        },
+        {
+          "name": "start_friday",
+          "line": 138
+        },
+        {
+          "name": "on_time",
+          "line": 149
+        },
+        {
+          "name": "format_money",
+          "line": 177
+        },
+        {
+          "name": "dollars",
+          "line": 187
+        },
+        {
+          "name": "start_business",
+          "line": 190
+        },
+        {
+          "name": "demand_level",
+          "line": 219
+        },
+        {
+          "name": "configure_contract",
+          "line": 230
+        },
+        {
+          "name": "customer_terms_label",
+          "line": 250
+        },
+        {
+          "name": "rotate_customer_terms",
+          "line": 254
+        },
+        {
+          "name": "campaign_bids_available",
+          "line": 259
+        },
+        {
+          "name": "quoted_bid",
+          "line": 262
+        },
+        {
+          "name": "bid_summary",
+          "line": 281
+        },
+        {
+          "name": "bid_projection",
+          "line": 301
+        },
+        {
+          "name": "book_bid",
+          "line": 334
+        },
+        {
+          "name": "revise_booked_bid",
+          "line": 343
+        },
+        {
+          "name": "customer_relationship_line",
+          "line": 353
+        },
+        {
+          "name": "customer_delivery_summary",
+          "line": 362
+        },
+        {
+          "name": "release_booked_bid",
+          "line": 371
+        },
+        {
+          "name": "set_product_plan",
+          "line": 384
+        },
+        {
+          "name": "product_plan_blockers",
+          "line": 400
+        },
+        {
+          "name": "configure_product",
+          "line": 411
+        },
+        {
+          "name": "advance_operation",
+          "line": 427
+        },
+        {
+          "name": "start_rework",
+          "line": 441
+        },
+        {
+          "name": "order_bill",
+          "line": 446
+        },
+        {
+          "name": "held_material_lots",
+          "line": 452
+        },
+        {
+          "name": "remake_held_batch",
+          "line": 464
+        },
+        {
+          "name": "set_material_lot_hold",
+          "line": 489
+        },
+        {
+          "name": "record_lot_sample",
+          "line": 507
+        },
+        {
+          "name": "supports_lot_follow_up",
+          "line": 526
+        },
+        {
+          "name": "record_lot_corrective_action",
+          "line": 529
+        },
+        {
+          "name": "assign_lot_corrective_action",
+          "line": 539
+        },
+        {
+          "name": "reopen_lot_corrective_action",
+          "line": 547
+        },
+        {
+          "name": "next_shift_start",
+          "line": 554
+        },
+        {
+          "name": "follow_up_lot",
+          "line": 558
+        },
+        {
+          "name": "trace_lot",
+          "line": 564
+        },
+        {
+          "name": "authored_commitment",
+          "line": 570
+        },
+        {
+          "name": "simulate_lot_sample",
+          "line": 577
+        },
+        {
+          "name": "valid_lot_sample",
+          "line": 595
+        },
+        {
+          "name": "scrap_held_stock",
+          "line": 605
+        },
+        {
+          "name": "supplier_return_quote",
+          "line": 619
+        },
+        {
+          "name": "prorated_supplier_credit",
+          "line": 626
+        },
+        {
+          "name": "return_held_stock",
+          "line": 629
+        },
+        {
+          "name": "material_shortage",
+          "line": 648
+        },
+        {
+          "name": "usable_stock",
+          "line": 656
+        },
+        {
+          "name": "lot_can_issue",
+          "line": 662
+        },
+        {
+          "name": "held_lot_ancestor",
+          "line": 667
+        },
+        {
+          "name": "warehouse_location_cell",
+          "line": 673
+        },
+        {
+          "name": "warehouse_location_name",
+          "line": 676
+        },
+        {
+          "name": "warehouse_capacity",
+          "line": 679
+        },
+        {
+          "name": "warehouse_load",
+          "line": 683
+        },
+        {
+          "name": "warehouse_free_space",
+          "line": 692
+        },
+        {
+          "name": "move_stock_lot",
+          "line": 697
+        },
+        {
+          "name": "advance_stock_transfer",
+          "line": 722
+        },
+        {
+          "name": "shift_start",
+          "line": 753
+        },
+        {
+          "name": "shift_limit",
+          "line": 756
+        },
+        {
+          "name": "calendar_snapshot",
+          "line": 759
+        },
+        {
+          "name": "open_orders",
+          "line": 766
+        },
+        {
+          "name": "begin_shift_finances",
+          "line": 772
+        },
+        {
+          "name": "shift_finances",
+          "line": 776
+        },
+        {
+          "name": "cash_outlook",
+          "line": 786
+        },
+        {
+          "name": "wage_per_minute",
+          "line": 789
+        },
+        {
+          "name": "finance_summary",
+          "line": 798
+        },
+        {
+          "name": "spend",
+          "line": 813
+        },
+        {
+          "name": "deliver_order",
+          "line": 819
+        },
+        {
+          "name": "accept_customer_return",
+          "line": 852
+        },
+        {
+          "name": "advance_logistics",
+          "line": 867
+        },
+        {
+          "name": "dispatch_order",
+          "line": 886
+        },
+        {
+          "name": "trace_order",
+          "line": 903
+        },
+        {
+          "name": "material_kind",
+          "line": 908
+        },
+        {
+          "name": "material_quote",
+          "line": 911
+        },
+        {
+          "name": "buy_material",
+          "line": 914
+        },
+        {
+          "name": "receive_material",
+          "line": 931
+        },
+        {
+          "name": "receive_stock",
+          "line": 953
+        },
+        {
+          "name": "check_in_delivery",
+          "line": 969
+        },
+        {
+          "name": "receipt_schedule_impact",
+          "line": 1010
+        },
+        {
+          "name": "change_purchase_limit",
+          "line": 1043
+        },
+        {
+          "name": "lead_replenish",
+          "line": 1050
+        },
+        {
+          "name": "delegation_available",
+          "line": 1088
+        },
+        {
+          "name": "set_purchasing_backup",
+          "line": 1091
+        },
+        {
+          "name": "material_ready",
+          "line": 1101
+        },
+        {
+          "name": "issue_material",
+          "line": 1105
+        },
+        {
+          "name": "ensure_material_lots",
+          "line": 1131
+        },
+        {
+          "name": "append_material_lot",
+          "line": 1139
+        },
+        {
+          "name": "allocate_material_lots",
+          "line": 1142
+        },
+        {
+          "name": "material_trace_summary",
+          "line": 1156
+        },
+        {
+          "name": "orders_for_material_lot",
+          "line": 1174
+        },
+        {
+          "name": "lot_descends_from",
+          "line": 1186
+        },
+        {
+          "name": "account_material_allocations",
+          "line": 1192
+        },
+        {
+          "name": "valid_material_lots",
+          "line": 1203
+        },
+        {
+          "name": "delivery_target",
+          "line": 1272
+        },
+        {
+          "name": "request_bridge_funding",
+          "line": 1275
+        },
+        {
+          "name": "campaign_cash_blocker",
+          "line": 1289
+        },
+        {
+          "name": "solvency",
+          "line": 1298
+        },
+        {
+          "name": "agree_recovery_plan",
+          "line": 1309
+        },
+        {
+          "name": "station_invested",
+          "line": 1326
+        },
+        {
+          "name": "machine_carrying_cost",
+          "line": 1330
+        },
+        {
+          "name": "site_item_carrying_cost",
+          "line": 1339
+        },
+        {
+          "name": "carrying_cost",
+          "line": 1347
+        },
+        {
+          "name": "carrying_charge",
+          "line": 1353
+        },
+        {
+          "name": "start_sandbox",
+          "line": 1360
+        },
+        {
+          "name": "next_business_shift",
+          "line": 1368
+        },
+        {
+          "name": "business_goal_met",
+          "line": 1442
+        },
+        {
+          "name": "commissioning_blocker",
+          "line": 1446
+        },
+        {
+          "name": "first_commissioning_blocker",
+          "line": 1449
+        },
+        {
+          "name": "commissioning_summary",
+          "line": 1454
+        },
+        {
+          "name": "commissioning_readiness",
+          "line": 1460
+        },
+        {
+          "name": "fund_expansion",
+          "line": 1479
+        },
+        {
+          "name": "expansion_review_summary",
+          "line": 1491
+        },
+        {
+          "name": "coach_setup",
+          "line": 1502
+        },
+        {
+          "name": "install_fixture",
+          "line": 1513
+        },
+        {
+          "name": "station_level",
+          "line": 1527
+        },
+        {
+          "name": "equipment_upgrade_quote",
+          "line": 1530
+        },
+        {
+          "name": "equipment_upgrade_cost",
+          "line": 1540
+        },
+        {
+          "name": "upgrade_equipment",
+          "line": 1546
+        },
+        {
+          "name": "station_processing_time",
+          "line": 1562
+        },
+        {
+          "name": "quality_metrics",
+          "line": 1569
+        },
+        {
+          "name": "record_inspection",
+          "line": 1572
+        },
+        {
+          "name": "fit_failure",
+          "line": 1578
+        },
+        {
+          "name": "fit_failure_cause",
+          "line": 1581
+        },
+        {
+          "name": "release_paused",
+          "line": 1588
+        },
+        {
+          "name": "quality_status",
+          "line": 1591
+        },
+        {
+          "name": "toggle_release_pause",
+          "line": 1599
+        },
+        {
+          "name": "toggle_quality_hold",
+          "line": 1606
+        },
+        {
+          "name": "toggle_lead_authority",
+          "line": 1614
+        },
+        {
+          "name": "escalate_fit_failures",
+          "line": 1619
+        },
+        {
+          "name": "review_quality_hold",
+          "line": 1628
+        },
+        {
+          "name": "service_station",
+          "line": 1638
+        },
+        {
+          "name": "start_preventive_service",
+          "line": 1659
+        },
+        {
+          "name": "service_deadline",
+          "line": 1667
+        },
+        {
+          "name": "schedule_station_service",
+          "line": 1670
+        },
+        {
+          "name": "cancel_station_service",
+          "line": 1684
+        },
+        {
+          "name": "advance_station_service",
+          "line": 1692
+        },
+        {
+          "name": "station_available",
+          "line": 1705
+        },
+        {
+          "name": "station_outage_active",
+          "line": 1710
+        },
+        {
+          "name": "active_safety_hold",
+          "line": 1713
+        },
+        {
+          "name": "close_safety_incident",
+          "line": 1721
+        },
+        {
+          "name": "set_station_stop_work",
+          "line": 1745
+        },
+        {
+          "name": "link_outage_active",
+          "line": 1762
+        },
+        {
+          "name": "has_service_endpoint",
+          "line": 1765
+        },
+        {
+          "name": "belt_error",
+          "line": 1771
+        },
+        {
+          "name": "belt_occupancy",
+          "line": 1796
+        },
+        {
+          "name": "clearance_summary",
+          "line": 1804
+        },
+        {
+          "name": "link_diagnostic",
+          "line": 1820
+        },
+        {
+          "name": "station_output_count",
+          "line": 1833
+        },
+        {
+          "name": "station_has_queued_repeat",
+          "line": 1840
+        },
+        {
+          "name": "station_buffer_summary",
+          "line": 1848
+        },
+        {
+          "name": "set_station_output_buffer",
+          "line": 1856
+        },
+        {
+          "name": "finish_station_batch",
+          "line": 1868
+        },
+        {
+          "name": "unload_blocked_batches",
+          "line": 1905
+        },
+        {
+          "name": "shared_tool_available",
+          "line": 1916
+        },
+        {
+          "name": "set_station_tool_pool",
+          "line": 1923
+        },
+        {
+          "name": "station_activity",
+          "line": 1934
+        },
+        {
+          "name": "window_active",
+          "line": 1944
+        },
+        {
+          "name": "belt_buffer_full",
+          "line": 1950
+        },
+        {
+          "name": "hand_to_outbound",
+          "line": 1961
+        },
+        {
+          "name": "advance_automated_transfers",
+          "line": 1977
+        },
+        {
+          "name": "station_name",
+          "line": 2013
+        },
+        {
+          "name": "buy_spare",
+          "line": 2016
+        },
+        {
+          "name": "shift_ended",
+          "line": 2025
+        },
+        {
+          "name": "rush_met",
+          "line": 2031
+        },
+        {
+          "name": "empty_crew_plan",
+          "line": 2035
+        },
+        {
+          "name": "workplace_stages",
+          "line": 2042
+        },
+        {
+          "name": "valid_workshop_layout",
+          "line": 2054
+        },
+        {
+          "name": "catalogue_stage_for_name",
+          "line": 2084
+        },
+        {
+          "name": "valid_station_record",
+          "line": 2089
+        },
+        {
+          "name": "migrate_state",
+          "line": 2110
+        },
+        {
+          "name": "derive_mode",
+          "line": 2140
+        },
+        {
+          "name": "mode",
+          "line": 2146
+        },
+        {
+          "name": "is_workplace",
+          "line": 2147
+        },
+        {
+          "name": "is_sandbox",
+          "line": 2148
+        },
+        {
+          "name": "is_campaign",
+          "line": 2149
+        },
+        {
+          "name": "is_business",
+          "line": 2151
+        },
+        {
+          "name": "copy_model",
+          "line": 2153
+        },
+        {
+          "name": "log_f",
+          "line": 2159
+        },
+        {
+          "name": "log_event",
+          "line": 2163
+        },
+        {
+          "name": "within_worker_calendar",
+          "line": 2171
+        },
+        {
+          "name": "calendar_break_active",
+          "line": 2175
+        },
+        {
+          "name": "unpaid_calendar_break_active",
+          "line": 2179
+        },
+        {
+          "name": "calendar_break_type",
+          "line": 2183
+        },
+        {
+          "name": "valid_roster_breaks",
+          "line": 2187
+        },
+        {
+          "name": "weekly_breaks_fit",
+          "line": 2197
+        },
+        {
+          "name": "apply_weekly_roster",
+          "line": 2203
+        },
+        {
+          "name": "roster_window_active",
+          "line": 2231
+        },
+        {
+          "name": "valid_weekly_availability",
+          "line": 2236
+        },
+        {
+          "name": "log_roster_break",
+          "line": 2245
+        },
+        {
+          "name": "worker_incident_active",
+          "line": 2250
+        },
+        {
+          "name": "available_for_assignment",
+          "line": 2253
+        },
+        {
+          "name": "handover_incident",
+          "line": 2257
+        },
+        {
+          "name": "preferred_worker",
+          "line": 2304
+        },
+        {
+          "name": "set_wip_cap",
+          "line": 2316
+        },
+        {
+          "name": "set_dispatch_policy",
+          "line": 2321
+        },
+        {
+          "name": "set_factory_finish",
+          "line": 2327
+        },
+        {
+          "name": "set_due_dates",
+          "line": 2333
+        },
+        {
+          "name": "cycle_contract",
+          "line": 2336
+        },
+        {
+          "name": "cycle_business_lead",
+          "line": 2340
+        },
+        {
+          "name": "record_tooling_trial",
+          "line": 2346
+        },
+        {
+          "name": "set_record",
+          "line": 2349
+        },
+        {
+          "name": "set_crew_plan",
+          "line": 2353
+        },
+        {
+          "name": "toggle_constraint_release",
+          "line": 2368
+        },
+        {
+          "name": "constraint_release_summary",
+          "line": 2375
+        },
+        {
+          "name": "remaining_operations",
+          "line": 2383
+        },
+        {
+          "name": "constraint_release_plan",
+          "line": 2387
+        },
+        {
+          "name": "active_count",
+          "line": 2421
+        },
+        {
+          "name": "cell_vec",
+          "line": 2424
+        },
+        {
+          "name": "site_width",
+          "line": 2427
+        },
+        {
+          "name": "site_height",
+          "line": 2430
+        },
+        {
+          "name": "receiving_cell",
+          "line": 2433
+        },
+        {
+          "name": "dispatch_cell",
+          "line": 2436
+        },
+        {
+          "name": "floor_has",
+          "line": 2439
+        },
+        {
+          "name": "footprint_size",
+          "line": 2444
+        },
+        {
+          "name": "station_cells",
+          "line": 2448
+        },
+        {
+          "name": "blocked",
+          "line": 2457
+        },
+        {
+          "name": "room_edges",
+          "line": 2468
+        },
+        {
+          "name": "walking_step_allowed",
+          "line": 2477
+        },
+        {
+          "name": "path_between",
+          "line": 2480
+        },
+        {
+          "name": "path_context",
+          "line": 2486
+        },
+        {
+          "name": "route_in",
+          "line": 2499
+        },
+        {
+          "name": "search_from",
+          "line": 2519
+        },
+        {
+          "name": "operational_path",
+          "line": 2545
+        },
+        {
+          "name": "service_cell",
+          "line": 2548
+        },
+        {
+          "name": "valid_layout",
+          "line": 2556
+        },
+        {
+          "name": "warehouse_layout_valid",
+          "line": 2588
+        },
+        {
+          "name": "place",
+          "line": 2597
+        },
+        {
+          "name": "place_catalogue_machine",
+          "line": 2633
+        },
+        {
+          "name": "dismantle_station",
+          "line": 2645
+        },
+        {
+          "name": "record_layout",
+          "line": 2666
+        },
+        {
+          "name": "layout_context",
+          "line": 2674
+        },
+        {
+          "name": "restore_layout_context",
+          "line": 2680
+        },
+        {
+          "name": "undo_layout",
+          "line": 2685
+        },
+        {
+          "name": "redo_layout",
+          "line": 2698
+        },
+        {
+          "name": "apply_layout_history",
+          "line": 2711
+        },
+        {
+          "name": "replan_travel",
+          "line": 2730
+        },
+        {
+          "name": "train",
+          "line": 2737
+        },
+        {
+          "name": "compare_development",
+          "line": 2756
+        },
+        {
+          "name": "plan_adoption_disclosure",
+          "line": 2760
+        },
+        {
+          "name": "mentor_worker",
+          "line": 2763
+        },
+        {
+          "name": "sign_off_worker",
+          "line": 2766
+        },
+        {
+          "name": "aisle_entry_delays",
+          "line": 2769
+        },
+        {
+          "name": "tick",
+          "line": 2792
+        },
+        {
+          "name": "advance_incidents",
+          "line": 2821
+        },
+        {
+          "name": "advance_supply_and_costs",
+          "line": 2837
+        },
+        {
+          "name": "advance_crew",
+          "line": 2867
+        },
+        {
+          "name": "release_work",
+          "line": 3006
+        },
+        {
+          "name": "assign_work",
+          "line": 3032
+        },
+        {
+          "name": "advance_site_systems",
+          "line": 3100
+        },
+        {
+          "name": "advance_inventory_ledger",
+          "line": 3108
+        },
+        {
+          "name": "collect_warehouse_stock",
+          "line": 3111
+        },
+        {
+          "name": "processing_time",
+          "line": 3125
+        },
+        {
+          "name": "improve_changeover",
+          "line": 3133
+        },
+        {
+          "name": "quick_setup_summary",
+          "line": 3151
+        },
+        {
+          "name": "apply_changeover",
+          "line": 3160
+        },
+        {
+          "name": "reason",
+          "line": 3182
+        },
+        {
+          "name": "systems",
+          "line": 3265
+        },
+        {
+          "name": "broken_system",
+          "line": 3302
+        },
+        {
+          "name": "valid_systems",
+          "line": 3307
+        },
+        {
+          "name": "valid_schedule_impact",
+          "line": 3311
+        },
+        {
+          "name": "validate_state",
+          "line": 3317
+        },
+        {
+          "name": "state_problem",
+          "line": 3321
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 28,
+          "symbol": "shift_ended",
+          "line": 2025,
+          "end": 2030,
+          "signature": "func shift_ended() -> bool:"
+        },
+        {
+          "issue": 28,
+          "symbol": "tick",
+          "line": 2792,
+          "end": 2820,
+          "signature": "func tick() -> void:"
+        },
+        {
+          "issue": 31,
+          "symbol": "shift_ended",
+          "line": 2025,
+          "end": 2030,
+          "signature": "func shift_ended() -> bool:"
+        },
+        {
+          "issue": 31,
+          "symbol": "tick",
+          "line": 2792,
+          "end": 2820,
+          "signature": "func tick() -> void:"
+        },
+        {
+          "issue": 31,
+          "symbol": "copy_model",
+          "line": 2153,
+          "end": 2158,
+          "signature": "func copy_model():"
+        },
+        {
+          "issue": 129,
+          "symbol": "tick",
+          "line": 2792,
+          "end": 2820,
+          "signature": "func tick() -> void:"
+        },
+        {
+          "issue": 129,
+          "symbol": "new_order",
+          "line": 134,
+          "end": 137,
+          "signature": "func new_order(id: int, slot: int) -> Dictionary:"
+        },
+        {
+          "issue": 129,
+          "symbol": "on_time",
+          "line": 149,
+          "end": 151,
+          "signature": "func on_time() -> int:"
+        },
+        {
+          "issue": 129,
+          "symbol": "copy_model",
+          "line": 2153,
+          "end": 2158,
+          "signature": "func copy_model():"
+        },
+        {
+          "issue": 135,
+          "symbol": "spend",
+          "line": 813,
+          "end": 818,
+          "signature": "func spend(amount: float, category: String=\"\") -> void:"
+        },
+        {
+          "issue": 135,
+          "symbol": "shift_finances",
+          "line": 776,
+          "end": 785,
+          "signature": "func shift_finances() -> Dictionary:"
+        },
+        {
+          "issue": 135,
+          "symbol": "migrate_state",
+          "line": 2110,
+          "end": 2139,
+          "signature": "static func migrate_state(state):"
+        },
+        {
+          "issue": 135,
+          "symbol": "wage_per_minute",
+          "line": 789,
+          "end": 797,
+          "signature": "func wage_per_minute(at_minute: int=-1) -> float:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/experiment.gd",
+      "blob": "dadcec981d699ee6b1330d6b983084abc3fae22d",
+      "line_count": 410,
+      "functions": [
+        {
+          "name": "run",
+          "line": 8
+        },
+        {
+          "name": "run_configured",
+          "line": 15
+        },
+        {
+          "name": "configured_cases",
+          "line": 18
+        },
+        {
+          "name": "run_cases",
+          "line": 35
+        },
+        {
+          "name": "begin_run",
+          "line": 45
+        },
+        {
+          "name": "prepare_pair",
+          "line": 54
+        },
+        {
+          "name": "append_trial",
+          "line": 73
+        },
+        {
+          "name": "finish_run",
+          "line": 78
+        },
+        {
+          "name": "preference_changes",
+          "line": 83
+        },
+        {
+          "name": "preferred_branch",
+          "line": 95
+        },
+        {
+          "name": "preference_name",
+          "line": 101
+        },
+        {
+          "name": "apply_outage",
+          "line": 106
+        },
+        {
+          "name": "compare_orders",
+          "line": 112
+        },
+        {
+          "name": "order_indicators",
+          "line": 127
+        },
+        {
+          "name": "order_outcome",
+          "line": 130
+        },
+        {
+          "name": "add_rush_orders",
+          "line": 137
+        },
+        {
+          "name": "apply_absence",
+          "line": 152
+        },
+        {
+          "name": "compare_inputs",
+          "line": 156
+        },
+        {
+          "name": "summarize",
+          "line": 238
+        },
+        {
+          "name": "apply_delay",
+          "line": 247
+        },
+        {
+          "name": "metrics",
+          "line": 251
+        },
+        {
+          "name": "group_value",
+          "line": 273
+        },
+        {
+          "name": "input_ledger",
+          "line": 286
+        },
+        {
+          "name": "calibration",
+          "line": 305
+        },
+        {
+          "name": "apply_time_study",
+          "line": 315
+        },
+        {
+          "name": "sweep_pair",
+          "line": 322
+        },
+        {
+          "name": "threshold_sweep",
+          "line": 336
+        },
+        {
+          "name": "begin_sweep",
+          "line": 350
+        },
+        {
+          "name": "append_sweep_trial",
+          "line": 359
+        },
+        {
+          "name": "finish_sweep",
+          "line": 366
+        },
+        {
+          "name": "rerun_sweep",
+          "line": 378
+        },
+        {
+          "name": "robustness",
+          "line": 386
+        },
+        {
+          "name": "robustness_result",
+          "line": 394
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 31,
+          "symbol": "run_cases",
+          "line": 35,
+          "end": 44,
+          "signature": "static func run_cases(current, baseline, title: String, hypothesis: String, minutes: int, cases: Array[Dictionary]) -> Dictionary:"
+        },
+        {
+          "issue": 31,
+          "symbol": "begin_run",
+          "line": 45,
+          "end": 53,
+          "signature": "static func begin_run(current, baseline, title: String, hypothesis: String, minutes: int, cases: Array[Dictionary]) -> Dictionary:"
+        },
+        {
+          "issue": 31,
+          "symbol": "prepare_pair",
+          "line": 54,
+          "end": 72,
+          "signature": "static func prepare_pair(current, baseline, case: Dictionary) -> Dictionary:"
+        },
+        {
+          "issue": 31,
+          "symbol": "append_trial",
+          "line": 73,
+          "end": 77,
+          "signature": "static func append_trial(result: Dictionary, case: Dictionary, pair: Dictionary) -> void:"
+        },
+        {
+          "issue": 31,
+          "symbol": "threshold_sweep",
+          "line": 336,
+          "end": 349,
+          "signature": "static func threshold_sweep(current, baseline, factor: String, values: Array, minutes: int, cancelled: Callable=Callable()) -> Dictionary:"
+        },
+        {
+          "issue": 31,
+          "symbol": "begin_sweep",
+          "line": 350,
+          "end": 358,
+          "signature": "static func begin_sweep(current, baseline, factor: String, values: Array, minutes: int) -> Dictionary:"
+        },
+        {
+          "issue": 31,
+          "symbol": "finish_sweep",
+          "line": 366,
+          "end": 377,
+          "signature": "static func finish_sweep(result: Dictionary) -> Dictionary:"
+        },
+        {
+          "issue": 149,
+          "symbol": "input_ledger",
+          "line": 286,
+          "end": 304,
+          "signature": "static func input_ledger(current, baseline, minutes: int) -> Dictionary:"
+        },
+        {
+          "issue": 149,
+          "symbol": "calibration",
+          "line": 305,
+          "end": 314,
+          "signature": "static func calibration(model) -> String:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/flow_metrics.gd",
+      "blob": "58a4fda40b0872b78e24c36d715081703f45d8c7",
+      "line_count": 179,
+      "functions": [
+        {
+          "name": "floor_counts",
+          "line": 6
+        },
+        {
+          "name": "observe",
+          "line": 17
+        },
+        {
+          "name": "capture",
+          "line": 34
+        },
+        {
+          "name": "describe",
+          "line": 81
+        },
+        {
+          "name": "valid_observation",
+          "line": 113
+        },
+        {
+          "name": "timed_flow",
+          "line": 134
+        },
+        {
+          "name": "batches_from_tasks",
+          "line": 164
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 32,
+          "symbol": "timed_flow",
+          "line": 134,
+          "end": 163,
+          "signature": "static func timed_flow(batches: Array, horizon: int) -> Dictionary:"
+        },
+        {
+          "issue": 32,
+          "symbol": "batches_from_tasks",
+          "line": 164,
+          "end": 179,
+          "signature": "static func batches_from_tasks(tasks: Array) -> Array:"
+        },
+        {
+          "issue": 113,
+          "symbol": "capture",
+          "line": 34,
+          "end": 80,
+          "signature": "static func capture(model) -> Dictionary:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/inventory_policy.gd",
+      "blob": "6e72c1d353f8e10bf2dfcc66590925bb57b4df23",
+      "line_count": 805,
+      "functions": [
+        {
+          "name": "empty_ledger",
+          "line": 44
+        },
+        {
+          "name": "valid_key",
+          "line": 47
+        },
+        {
+          "name": "item_id",
+          "line": 51
+        },
+        {
+          "name": "zone",
+          "line": 54
+        },
+        {
+          "name": "lot",
+          "line": 59
+        },
+        {
+          "name": "sources",
+          "line": 62
+        },
+        {
+          "name": "log_move",
+          "line": 66
+        },
+        {
+          "name": "new_lot",
+          "line": 70
+        },
+        {
+          "name": "split",
+          "line": 78
+        },
+        {
+          "name": "to_base",
+          "line": 94
+        },
+        {
+          "name": "in_packs",
+          "line": 100
+        },
+        {
+          "name": "fill_issue",
+          "line": 108
+        },
+        {
+          "name": "approve_substitution",
+          "line": 116
+        },
+        {
+          "name": "zone_used",
+          "line": 126
+        },
+        {
+          "name": "zone_accepts",
+          "line": 135
+        },
+        {
+          "name": "zone_status",
+          "line": 139
+        },
+        {
+          "name": "travel_minutes",
+          "line": 150
+        },
+        {
+          "name": "move",
+          "line": 159
+        },
+        {
+          "name": "advance",
+          "line": 179
+        },
+        {
+          "name": "pick_order",
+          "line": 204
+        },
+        {
+          "name": "reserve",
+          "line": 216
+        },
+        {
+          "name": "reserved_quantity",
+          "line": 236
+        },
+        {
+          "name": "mark_short",
+          "line": 242
+        },
+        {
+          "name": "issue",
+          "line": 248
+        },
+        {
+          "name": "line_side",
+          "line": 266
+        },
+        {
+          "name": "complete",
+          "line": 272
+        },
+        {
+          "name": "ship",
+          "line": 288
+        },
+        {
+          "name": "customer_return",
+          "line": 297
+        },
+        {
+          "name": "add_order",
+          "line": 311
+        },
+        {
+          "name": "order_spec_issue",
+          "line": 319
+        },
+        {
+          "name": "flag",
+          "line": 328
+        },
+        {
+          "name": "receive",
+          "line": 334
+        },
+        {
+          "name": "first_zone",
+          "line": 370
+        },
+        {
+          "name": "hold",
+          "line": 376
+        },
+        {
+          "name": "disposition",
+          "line": 388
+        },
+        {
+          "name": "return_to_supplier",
+          "line": 406
+        },
+        {
+          "name": "close_short",
+          "line": 423
+        },
+        {
+          "name": "has_id",
+          "line": 431
+        },
+        {
+          "name": "descendants",
+          "line": 437
+        },
+        {
+          "name": "order_status",
+          "line": 449
+        },
+        {
+          "name": "on_hand",
+          "line": 475
+        },
+        {
+          "name": "expected_receipts",
+          "line": 482
+        },
+        {
+          "name": "forecast",
+          "line": 493
+        },
+        {
+          "name": "shortage_options",
+          "line": 518
+        },
+        {
+          "name": "reorder_due",
+          "line": 538
+        },
+        {
+          "name": "cycle_count",
+          "line": 551
+        },
+        {
+          "name": "trace_forward",
+          "line": 582
+        },
+        {
+          "name": "trace_backward",
+          "line": 603
+        },
+        {
+          "name": "balances",
+          "line": 628
+        },
+        {
+          "name": "reconcile",
+          "line": 637
+        },
+        {
+          "name": "item_issue",
+          "line": 662
+        },
+        {
+          "name": "zone_issue",
+          "line": 678
+        },
+        {
+          "name": "ledger_issue",
+          "line": 686
+        },
+        {
+          "name": "lot_issue",
+          "line": 734
+        },
+        {
+          "name": "valid_state",
+          "line": 756
+        },
+        {
+          "name": "configure",
+          "line": 761
+        },
+        {
+          "name": "migrate",
+          "line": 795
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 18,
+          "symbol": "zone_used",
+          "line": 126,
+          "end": 134,
+          "signature": "static func zone_used(ledger: Dictionary, zone_id: String) -> int:"
+        },
+        {
+          "issue": 18,
+          "symbol": "move",
+          "line": 159,
+          "end": 178,
+          "signature": "static func move(ledger: Dictionary, lot_id: int, quantity: int, to: String, minute: int, kind: String=\"transfer\") -> Dictionary:"
+        },
+        {
+          "issue": 18,
+          "symbol": "disposition",
+          "line": 388,
+          "end": 405,
+          "signature": "static func disposition(ledger: Dictionary, lot_id: int, accepted: int, rejected: int, minute: int, accept_zone: String=\"\") -> Dictionary:"
+        },
+        {
+          "issue": 18,
+          "symbol": "reconcile",
+          "line": 637,
+          "end": 661,
+          "signature": "static func reconcile(ledger: Dictionary) -> Array:"
+        },
+        {
+          "issue": 21,
+          "symbol": "complete",
+          "line": 272,
+          "end": 287,
+          "signature": "static func complete(ledger: Dictionary, work_order: int, key: String, quantity: int, minute: int, route: String, zone_id: String) -> Dictionary:"
+        },
+        {
+          "issue": 21,
+          "symbol": "ship",
+          "line": 288,
+          "end": 296,
+          "signature": "static func ship(ledger: Dictionary, lot_id: int, quantity: int, shipment: String, minute: int) -> Dictionary:"
+        },
+        {
+          "issue": 25,
+          "symbol": "customer_return",
+          "line": 297,
+          "end": 310,
+          "signature": "static func customer_return(ledger: Dictionary, shipment: String, key: String, quantity: int, minute: int, zone_id: String) -> Dictionary:"
+        },
+        {
+          "issue": 25,
+          "symbol": "trace_forward",
+          "line": 582,
+          "end": 602,
+          "signature": "static func trace_forward(ledger: Dictionary, lot_id: int) -> Dictionary:"
+        },
+        {
+          "issue": 25,
+          "symbol": "reconcile",
+          "line": 637,
+          "end": 661,
+          "signature": "static func reconcile(ledger: Dictionary) -> Array:"
+        },
+        {
+          "issue": 25,
+          "symbol": "ship",
+          "line": 288,
+          "end": 296,
+          "signature": "static func ship(ledger: Dictionary, lot_id: int, quantity: int, shipment: String, minute: int) -> Dictionary:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/people.gd",
+      "blob": "cea358a25bd30f12064fa00f610211aeca58780a",
+      "line_count": 600,
+      "functions": [
+        {
+          "name": "hire",
+          "line": 24
+        },
+        {
+          "name": "start_break",
+          "line": 57
+        },
+        {
+          "name": "status",
+          "line": 68
+        },
+        {
+          "name": "qualified_coverage",
+          "line": 78
+        },
+        {
+          "name": "expected_for_shift",
+          "line": 91
+        },
+        {
+          "name": "hourly_wages",
+          "line": 96
+        },
+        {
+          "name": "start_development_goal",
+          "line": 99
+        },
+        {
+          "name": "record_development_operation",
+          "line": 115
+        },
+        {
+          "name": "review_development_goal",
+          "line": 124
+        },
+        {
+          "name": "development_summary",
+          "line": 139
+        },
+        {
+          "name": "valid_development",
+          "line": 148
+        },
+        {
+          "name": "observations",
+          "line": 170
+        },
+        {
+          "name": "evidence_orders",
+          "line": 189
+        },
+        {
+          "name": "current_shift",
+          "line": 214
+        },
+        {
+          "name": "overtime_minutes",
+          "line": 217
+        },
+        {
+          "name": "overtime_streak",
+          "line": 224
+        },
+        {
+          "name": "restriction_active",
+          "line": 229
+        },
+        {
+          "name": "restricted",
+          "line": 233
+        },
+        {
+          "name": "onboarding",
+          "line": 236
+        },
+        {
+          "name": "approve_overtime",
+          "line": 239
+        },
+        {
+          "name": "set_restricted",
+          "line": 255
+        },
+        {
+          "name": "reserve_work",
+          "line": 265
+        },
+        {
+          "name": "reserved_at",
+          "line": 275
+        },
+        {
+          "name": "assessing_at",
+          "line": 283
+        },
+        {
+          "name": "absence_reason",
+          "line": 291
+        },
+        {
+          "name": "next_shift_window",
+          "line": 304
+        },
+        {
+          "name": "covers",
+          "line": 308
+        },
+        {
+          "name": "available_minutes",
+          "line": 323
+        },
+        {
+          "name": "labour_plan",
+          "line": 331
+        },
+        {
+          "name": "apply_labour_plan",
+          "line": 392
+        },
+        {
+          "name": "open_shift_overtime",
+          "line": 402
+        },
+        {
+          "name": "next_shift_coverage",
+          "line": 416
+        },
+        {
+          "name": "gap_record",
+          "line": 437
+        },
+        {
+          "name": "coverage_lines",
+          "line": 454
+        },
+        {
+          "name": "floor_walk",
+          "line": 465
+        },
+        {
+          "name": "valid_labour",
+          "line": 515
+        },
+        {
+          "name": "valid_walks",
+          "line": 535
+        },
+        {
+          "name": "assign_walk_follow_up",
+          "line": 555
+        },
+        {
+          "name": "review_walk_follow_up",
+          "line": 566
+        },
+        {
+          "name": "valid_walk_follow_up",
+          "line": 580
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 119,
+          "symbol": "labour_plan",
+          "line": 331,
+          "end": 391,
+          "signature": "static func labour_plan(model, demand: Dictionary) -> Dictionary:"
+        },
+        {
+          "issue": 119,
+          "symbol": "apply_labour_plan",
+          "line": 392,
+          "end": 401,
+          "signature": "static func apply_labour_plan(model, plan: Dictionary) -> String:"
+        },
+        {
+          "issue": 119,
+          "symbol": "approve_overtime",
+          "line": 239,
+          "end": 254,
+          "signature": "static func approve_overtime(model, index: int, minutes: int, for_shift: int=-1) -> String:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/crew_wellbeing.gd",
+      "blob": "f5c3b05f4e5df7ee05771b8d3eefc30baa6cc7cb",
+      "line_count": 499,
+      "functions": [
+        {
+          "name": "enabled",
+          "line": 34
+        },
+        {
+          "name": "ensure",
+          "line": 37
+        },
+        {
+          "name": "default_record",
+          "line": 44
+        },
+        {
+          "name": "departed",
+          "line": 47
+        },
+        {
+          "name": "active_count",
+          "line": 50
+        },
+        {
+          "name": "ambition_text",
+          "line": 53
+        },
+        {
+          "name": "fatigue_label",
+          "line": 62
+        },
+        {
+          "name": "fatigue_penalty_percent",
+          "line": 68
+        },
+        {
+          "name": "driving_fatigue",
+          "line": 78
+        },
+        {
+          "name": "advance",
+          "line": 86
+        },
+        {
+          "name": "processing_adjustment",
+          "line": 126
+        },
+        {
+          "name": "pair_key",
+          "line": 143
+        },
+        {
+          "name": "rapport",
+          "line": 146
+        },
+        {
+          "name": "record_operation",
+          "line": 150
+        },
+        {
+          "name": "ambition_served_at_close",
+          "line": 162
+        },
+        {
+          "name": "strongest_rapport",
+          "line": 175
+        },
+        {
+          "name": "close_shift",
+          "line": 182
+        },
+        {
+          "name": "open_shift",
+          "line": 241
+        },
+        {
+          "name": "depart",
+          "line": 260
+        },
+        {
+          "name": "retention_talk",
+          "line": 275
+        },
+        {
+          "name": "summary",
+          "line": 299
+        },
+        {
+          "name": "badge",
+          "line": 324
+        },
+        {
+          "name": "observations",
+          "line": 334
+        },
+        {
+          "name": "valid_ambition",
+          "line": 355
+        },
+        {
+          "name": "valid_customer_delivery",
+          "line": 362
+        },
+        {
+          "name": "valid",
+          "line": 375
+        },
+        {
+          "name": "customer_standing",
+          "line": 422
+        },
+        {
+          "name": "raise_requests",
+          "line": 454
+        },
+        {
+          "name": "respond_request",
+          "line": 465
+        },
+        {
+          "name": "close_requests",
+          "line": 485
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 27,
+          "symbol": "default_record",
+          "line": 44,
+          "end": 46,
+          "signature": "static func default_record(name: String) -> Dictionary:"
+        },
+        {
+          "issue": 27,
+          "symbol": "close_shift",
+          "line": 182,
+          "end": 240,
+          "signature": "static func close_shift(model) -> void:"
+        },
+        {
+          "issue": 27,
+          "symbol": "depart",
+          "line": 260,
+          "end": 274,
+          "signature": "static func depart(model, index: int) -> void:"
+        },
+        {
+          "issue": 27,
+          "symbol": "respond_request",
+          "line": 465,
+          "end": 484,
+          "signature": "static func respond_request(model, index: int, approve: bool) -> String:"
+        },
+        {
+          "issue": 27,
+          "symbol": "close_requests",
+          "line": 485,
+          "end": 499,
+          "signature": "static func close_requests(model, worker: Dictionary, reasons: Array[String]) -> int:"
+        },
+        {
+          "issue": 106,
+          "symbol": "respond_request",
+          "line": 465,
+          "end": 484,
+          "signature": "static func respond_request(model, index: int, approve: bool) -> String:"
+        },
+        {
+          "issue": 106,
+          "symbol": "close_requests",
+          "line": 485,
+          "end": 499,
+          "signature": "static func close_requests(model, worker: Dictionary, reasons: Array[String]) -> int:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/maintenance.gd",
+      "blob": "27ce6547e075c2afdc472518713028172617a169",
+      "line_count": 439,
+      "functions": [
+        {
+          "name": "configure",
+          "line": 36
+        },
+        {
+          "name": "open_order",
+          "line": 51
+        },
+        {
+          "name": "plan",
+          "line": 69
+        },
+        {
+          "name": "find",
+          "line": 77
+        },
+        {
+          "name": "technician_free",
+          "line": 82
+        },
+        {
+          "name": "note_wait",
+          "line": 87
+        },
+        {
+          "name": "advance",
+          "line": 93
+        },
+        {
+          "name": "qualified",
+          "line": 149
+        },
+        {
+          "name": "record_check",
+          "line": 154
+        },
+        {
+          "name": "restart",
+          "line": 164
+        },
+        {
+          "name": "order_lines",
+          "line": 178
+        },
+        {
+          "name": "crew_restart",
+          "line": 183
+        },
+        {
+          "name": "compare_policies",
+          "line": 192
+        },
+        {
+          "name": "disrupt",
+          "line": 222
+        },
+        {
+          "name": "active",
+          "line": 237
+        },
+        {
+          "name": "release_blocked",
+          "line": 243
+        },
+        {
+          "name": "dispatch_blocked",
+          "line": 251
+        },
+        {
+          "name": "snapshot",
+          "line": 257
+        },
+        {
+          "name": "start_event",
+          "line": 271
+        },
+        {
+          "name": "end_event",
+          "line": 284
+        },
+        {
+          "name": "advance_continuity",
+          "line": 292
+        },
+        {
+          "name": "integrity",
+          "line": 311
+        },
+        {
+          "name": "recover",
+          "line": 335
+        },
+        {
+          "name": "compare_responses",
+          "line": 351
+        },
+        {
+          "name": "valid_state",
+          "line": 372
+        },
+        {
+          "name": "valid_maintenance",
+          "line": 375
+        },
+        {
+          "name": "find_state",
+          "line": 411
+        },
+        {
+          "name": "valid_continuity",
+          "line": 416
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 23,
+          "symbol": "disrupt",
+          "line": 222,
+          "end": 236,
+          "signature": "static func disrupt(model, kind: String, start: int, duration: int, response: String, stations: Array=[], supplier: String=\"\") -> String:"
+        },
+        {
+          "issue": 23,
+          "symbol": "start_event",
+          "line": 271,
+          "end": 283,
+          "signature": "static func start_event(model, event: Dictionary) -> void:"
+        },
+        {
+          "issue": 23,
+          "symbol": "end_event",
+          "line": 284,
+          "end": 291,
+          "signature": "static func end_event(model, event: Dictionary) -> void:"
+        },
+        {
+          "issue": 23,
+          "symbol": "advance_continuity",
+          "line": 292,
+          "end": 310,
+          "signature": "static func advance_continuity(model) -> void:"
+        },
+        {
+          "issue": 118,
+          "symbol": "compare_policies",
+          "line": 192,
+          "end": 221,
+          "signature": "static func compare_policies(model, minutes: int) -> Dictionary:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/safety_incidents.gd",
+      "blob": "956fe47be8a464c83de0f0c3a573128fdafb4720",
+      "line_count": 361,
+      "functions": [
+        {
+          "name": "valid_zone",
+          "line": 8
+        },
+        {
+          "name": "valid_incident",
+          "line": 17
+        },
+        {
+          "name": "configure",
+          "line": 22
+        },
+        {
+          "name": "valid_state",
+          "line": 53
+        },
+        {
+          "name": "advance_recovery",
+          "line": 73
+        },
+        {
+          "name": "restricted_tiles",
+          "line": 81
+        },
+        {
+          "name": "note_ok",
+          "line": 112
+        },
+        {
+          "name": "reports",
+          "line": 115
+        },
+        {
+          "name": "find_report",
+          "line": 118
+        },
+        {
+          "name": "hold",
+          "line": 124
+        },
+        {
+          "name": "release",
+          "line": 129
+        },
+        {
+          "name": "refresh_hold",
+          "line": 135
+        },
+        {
+          "name": "valid_holds",
+          "line": 142
+        },
+        {
+          "name": "present",
+          "line": 155
+        },
+        {
+          "name": "report",
+          "line": 159
+        },
+        {
+          "name": "escalation_owner",
+          "line": 183
+        },
+        {
+          "name": "advance_reports",
+          "line": 190
+        },
+        {
+          "name": "has_authority",
+          "line": 201
+        },
+        {
+          "name": "investigate",
+          "line": 211
+        },
+        {
+          "name": "correct",
+          "line": 222
+        },
+        {
+          "name": "record_evidence",
+          "line": 231
+        },
+        {
+          "name": "restart_blockers",
+          "line": 243
+        },
+        {
+          "name": "authorise_restart",
+          "line": 250
+        },
+        {
+          "name": "verify_report",
+          "line": 267
+        },
+        {
+          "name": "report_status",
+          "line": 287
+        },
+        {
+          "name": "report_lines",
+          "line": 295
+        },
+        {
+          "name": "report_tiles",
+          "line": 302
+        },
+        {
+          "name": "valid_step",
+          "line": 316
+        },
+        {
+          "name": "valid_reports",
+          "line": 326
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 23,
+          "symbol": "hold",
+          "line": 124,
+          "end": 128,
+          "signature": "static func hold(station: Dictionary, key: String, value) -> void:"
+        },
+        {
+          "issue": 23,
+          "symbol": "release",
+          "line": 129,
+          "end": 134,
+          "signature": "static func release(station: Dictionary, key: String) -> void:"
+        },
+        {
+          "issue": 23,
+          "symbol": "refresh_hold",
+          "line": 135,
+          "end": 141,
+          "signature": "static func refresh_hold(model, station: int) -> void:"
+        },
+        {
+          "issue": 109,
+          "symbol": "correct",
+          "line": 222,
+          "end": 230,
+          "signature": "static func correct(model, id: int, action: String) -> String:"
+        },
+        {
+          "issue": 109,
+          "symbol": "investigate",
+          "line": 211,
+          "end": 221,
+          "signature": "static func investigate(model, id: int, owner: int, check: String) -> String:"
+        },
+        {
+          "issue": 109,
+          "symbol": "restart_blockers",
+          "line": 243,
+          "end": 249,
+          "signature": "static func restart_blockers(record: Dictionary) -> Array:"
+        },
+        {
+          "issue": 109,
+          "symbol": "hold",
+          "line": 124,
+          "end": 128,
+          "signature": "static func hold(station: Dictionary, key: String, value) -> void:"
+        },
+        {
+          "issue": 109,
+          "symbol": "release",
+          "line": 129,
+          "end": 134,
+          "signature": "static func release(station: Dictionary, key: String) -> void:"
+        },
+        {
+          "issue": 109,
+          "symbol": "refresh_hold",
+          "line": 135,
+          "end": 141,
+          "signature": "static func refresh_hold(model, station: int) -> void:"
+        },
+        {
+          "issue": 109,
+          "symbol": "report",
+          "line": 159,
+          "end": 182,
+          "signature": "static func report(model, worker: int, station: int, hazard: String, note: String, kind: String=\"concern\", stop: bool=true, zone: Array=[]) -> String:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/route_model.gd",
+      "blob": "7c8129f9b3e98ac10a95420086996c93657fc719",
+      "line_count": 597,
+      "functions": [
+        {
+          "name": "op_index",
+          "line": 38
+        },
+        {
+          "name": "time_issue",
+          "line": 43
+        },
+        {
+          "name": "route_issue",
+          "line": 57
+        },
+        {
+          "name": "order",
+          "line": 107
+        },
+        {
+          "name": "ancestors",
+          "line": 121
+        },
+        {
+          "name": "ready_ops",
+          "line": 134
+        },
+        {
+          "name": "complete",
+          "line": 142
+        },
+        {
+          "name": "route_complete",
+          "line": 145
+        },
+        {
+          "name": "skip_optional",
+          "line": 149
+        },
+        {
+          "name": "record_check",
+          "line": 158
+        },
+        {
+          "name": "machine_issue",
+          "line": 174
+        },
+        {
+          "name": "fit_issue",
+          "line": 191
+        },
+        {
+          "name": "eligible",
+          "line": 212
+        },
+        {
+          "name": "resolve_time",
+          "line": 249
+        },
+        {
+          "name": "occupancy",
+          "line": 273
+        },
+        {
+          "name": "sequence",
+          "line": 293
+        },
+        {
+          "name": "release_work_order",
+          "line": 313
+        },
+        {
+          "name": "find_route",
+          "line": 328
+        },
+        {
+          "name": "complete_operation",
+          "line": 336
+        },
+        {
+          "name": "skip_operation",
+          "line": 351
+        },
+        {
+          "name": "close_if_complete",
+          "line": 358
+        },
+        {
+          "name": "shortages",
+          "line": 365
+        },
+        {
+          "name": "reserve_task",
+          "line": 389
+        },
+        {
+          "name": "start_task",
+          "line": 424
+        },
+        {
+          "name": "pause_task",
+          "line": 432
+        },
+        {
+          "name": "resume_task",
+          "line": 438
+        },
+        {
+          "name": "finish_task",
+          "line": 444
+        },
+        {
+          "name": "paused_minutes",
+          "line": 459
+        },
+        {
+          "name": "send_outside",
+          "line": 465
+        },
+        {
+          "name": "receive_outside",
+          "line": 472
+        },
+        {
+          "name": "definition_issue",
+          "line": 482
+        },
+        {
+          "name": "valid_state",
+          "line": 564
+        },
+        {
+          "name": "configure",
+          "line": 569
+        },
+        {
+          "name": "migrate",
+          "line": 587
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 21,
+          "symbol": "release_work_order",
+          "line": 313,
+          "end": 327,
+          "signature": "static func release_work_order(definition: Dictionary, item_id: String, quantity: int, parent: int=-1) -> Dictionary:"
+        },
+        {
+          "issue": 24,
+          "symbol": "release_work_order",
+          "line": 313,
+          "end": 327,
+          "signature": "static func release_work_order(definition: Dictionary, item_id: String, quantity: int, parent: int=-1) -> Dictionary:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/daily_management.gd",
+      "blob": "355423315f6e41a2e6d164dd6a2ac031a2537780",
+      "line_count": 293,
+      "functions": [
+        {
+          "name": "present",
+          "line": 33
+        },
+        {
+          "name": "estimate",
+          "line": 43
+        },
+        {
+          "name": "late_ids",
+          "line": 62
+        },
+        {
+          "name": "plan",
+          "line": 65
+        },
+        {
+          "name": "owner_for",
+          "line": 115
+        },
+        {
+          "name": "limit",
+          "line": 125
+        },
+        {
+          "name": "set_limit",
+          "line": 128
+        },
+        {
+          "name": "meeting",
+          "line": 133
+        },
+        {
+          "name": "hold_meeting",
+          "line": 174
+        },
+        {
+          "name": "condition_holds",
+          "line": 189
+        },
+        {
+          "name": "review_actions",
+          "line": 213
+        },
+        {
+          "name": "valid_actions",
+          "line": 230
+        },
+        {
+          "name": "scorecard",
+          "line": 245
+        },
+        {
+          "name": "compare",
+          "line": 285
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 108,
+          "symbol": "meeting",
+          "line": 133,
+          "end": 173,
+          "signature": "static func meeting(model) -> Dictionary:"
+        },
+        {
+          "issue": 108,
+          "symbol": "hold_meeting",
+          "line": 174,
+          "end": 188,
+          "signature": "static func hold_meeting(model) -> Dictionary:"
+        },
+        {
+          "issue": 108,
+          "symbol": "condition_holds",
+          "line": 189,
+          "end": 212,
+          "signature": "static func condition_holds(model, action: Dictionary) -> bool:"
+        },
+        {
+          "issue": 108,
+          "symbol": "review_actions",
+          "line": 213,
+          "end": 229,
+          "signature": "static func review_actions(model) -> Array:"
+        },
+        {
+          "issue": 108,
+          "symbol": "valid_actions",
+          "line": 230,
+          "end": 244,
+          "signature": "static func valid_actions(state: Dictionary) -> bool:"
+        },
+        {
+          "issue": 113,
+          "symbol": "scorecard",
+          "line": 245,
+          "end": 284,
+          "signature": "static func scorecard(model) -> Dictionary:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/plan_adoption.gd",
+      "blob": "49e3e471a780435b1c36c21ce3a38586d6e3ad32",
+      "line_count": 71,
+      "functions": [
+        {
+          "name": "disclose",
+          "line": 14
+        },
+        {
+          "name": "record",
+          "line": 59
+        },
+        {
+          "name": "valid_extension",
+          "line": 65
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 30,
+          "symbol": "disclose",
+          "line": 14,
+          "end": 58,
+          "signature": "static func disclose(live: Dictionary, plan: Dictionary) -> Dictionary:"
+        },
+        {
+          "issue": 30,
+          "symbol": "record",
+          "line": 59,
+          "end": 64,
+          "signature": "static func record(name: String, minute: int, review_after: int, metrics: Dictionary, baseline: Dictionary, disclosure: Dictionary) -> Dictionary:"
+        },
+        {
+          "issue": 30,
+          "symbol": "valid_extension",
+          "line": 65,
+          "end": 71,
+          "signature": "static func valid_extension(entry: Dictionary) -> bool:"
+        }
+      ],
+      "unmatched": []
+    },
+    {
+      "path": "game/sim/shift_events.gd",
+      "blob": "88c15210deb4fec0540f09522d8ccd79f740b665",
+      "line_count": 30,
+      "functions": [
+        {
+          "name": "append",
+          "line": 7
+        },
+        {
+          "name": "valid_state",
+          "line": 14
+        }
+      ],
+      "anchors": [
+        {
+          "issue": 69,
+          "symbol": "append",
+          "line": 7,
+          "end": 13,
+          "signature": "static func append(state: Dictionary,text: String,order: int=-1) -> void:"
+        },
+        {
+          "issue": 83,
+          "symbol": "append",
+          "line": 7,
+          "end": 13,
+          "signature": "static func append(state: Dictionary,text: String,order: int=-1) -> void:"
+        },
+        {
+          "issue": 115,
+          "symbol": "append",
+          "line": 7,
+          "end": 13,
+          "signature": "static func append(state: Dictionary,text: String,order: int=-1) -> void:"
+        }
+      ],
+      "unmatched": []
+    }
+  ]
+}
