@@ -4765,10 +4765,12 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "All eight planning proposal decisions now have qualified PLANNING-20261204 identities; three decision-gated candidate references resolve. Research decision namespace and supersession links still require reconciliation. No change to owner decisions.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
