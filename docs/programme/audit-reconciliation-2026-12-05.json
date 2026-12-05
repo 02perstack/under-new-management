@@ -173,10 +173,9 @@
         209
       ],
       "disposition": "confirmed_finding",
-      "current_condition": "All 17 epics #193–209 have zero native children in live listing.",
+      "current_condition": "43 open epics: 26 current title coverage, 17 missing native feature children and keyed architecture; 134 of 142 open features have no native technical task children. Task granularity still requires review.",
       "evidence": [
-        "https://github.com/02perstack/work-in-motion-/issues/193",
-        "https://github.com/02perstack/work-in-motion-/issues/209"
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/cairn-coverage-2026-12-05.json"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
@@ -190,11 +189,9 @@
       "classification": null,
       "issues": [],
       "disposition": "confirmed_finding",
-      "current_condition": "No comments on any of #193–209; Cairn architecture.js uses a keyed comment as the registered record. Registration still pending.",
+      "current_condition": "43 open epics: 26 current title coverage, 17 missing native feature children and keyed architecture; 134 of 142 open features have no native technical task children. Task granularity still requires review.",
       "evidence": [
-        "https://github.com/02perstack/work-in-motion-/issues/193",
-        "https://github.com/02perstack/work-in-motion-/issues/209",
-        "https://github.com/maxfelker/cairn/blob/main/skills/cairn/architecture.js"
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/cairn-coverage-2026-12-05.json"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
@@ -207,10 +204,12 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "confirmed_finding",
+      "current_condition": "All 109 proposed amendments target open issues; all 301 candidate identifiers unique, every existing issue owner resolves, all 112 draft parents resolve; no exact-title draft matches. Semantic overlap, scope approval and release allocation still require review.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -221,10 +220,12 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "confirmed_finding",
+      "current_condition": "All 109 proposed amendments target open issues; all 301 candidate identifiers unique, every existing issue owner resolves, all 112 draft parents resolve; no exact-title draft matches. Semantic overlap, scope approval and release allocation still require review.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -236,10 +237,9 @@
       "classification": null,
       "issues": [],
       "disposition": "confirmed_finding",
-      "current_condition": "134 of 142 open features have zero native children; decomposition requires per-feature review.",
+      "current_condition": "43 open epics: 26 current title coverage, 17 missing native feature children and keyed architecture; 134 of 142 open features have no native technical task children. Task granularity still requires review.",
       "evidence": [
-        "https://github.com/02perstack/work-in-motion-/issues",
-        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/baseline-2026-12-05.json"
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/cairn-coverage-2026-12-05.json"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
@@ -252,10 +252,12 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Current coverage independently compared with Cairn's title-hash contract: 26 current, 17 missing, zero stale. Architecture registration and implementation readiness explicitly separate; ongoing automated checking still required.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/cairn-coverage-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -266,10 +268,12 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Current coverage independently compared with Cairn's title-hash contract: 26 current, 17 missing, zero stale. Architecture registration and implementation readiness explicitly separate; ongoing automated checking still required.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/cairn-coverage-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -280,10 +284,12 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "confirmed_finding",
+      "current_condition": "Five historical snapshot issues retitled, 91 issue bodies changed, 58 new open issues outside snapshot. Current parent links separately reviewed; historical packets need targeted refresh.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -294,10 +300,13 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial 17-feature methodology registry distinguishes fifteen named methods and two additional teaching mechanisms; actual issue acceptance captured, existing SMED/SPC evidence and professional consumers linked. Remaining per-method source, scenario and assessment verification outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/methodology-registry.json",
+        "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -322,10 +331,13 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Research PR #176 preserved as historical source with updated warning and comparison links; planning proposals remain unapproved; governance comparison is a revision-bound overlay, not a second implementation authority.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/176",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -678,11 +690,15 @@
         30,
         249
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Structured improvement project record and interventions; PDCA and other methods remain distinct assessment consumers. Existing issue scope confirms relevant ownership; underlying completion remains open. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": 30,
+      "proposed_coordination_lead": 30
     },
     {
       "id": 47,
@@ -695,11 +711,17 @@
         116,
         238
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Reuse changeover/preparer mechanism and case. Finish professional UI and workshop reachability rather than a second setup model. Existing issue scope confirms relevant ownership; underlying completion remains open. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/190",
+        "https://github.com/02perstack/work-in-motion-/pull/192"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": 238,
+      "proposed_coordination_lead": 238
     },
     {
       "id": 48,
@@ -712,11 +734,17 @@
         114,
         244
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Reuse p_chart and alarm/gate sampling; separate chart UI and learning case acceptance. Do not assume all SPC rules are implemented. Existing issue scope confirms relevant ownership; underlying completion remains open. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/191",
+        "https://github.com/02perstack/work-in-motion-/pull/210"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": 244,
+      "proposed_coordination_lead": 244
     },
     {
       "id": 49,
@@ -729,11 +757,15 @@
         113,
         70
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Single versioned definitions, denominators, units, missingness and educational explanations. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 113
     },
     {
       "id": 50,
@@ -747,11 +779,15 @@
         222,
         69
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Stable event identity and evidence; notification navigation and RCA use the same event. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 69
     },
     {
       "id": 51,
@@ -765,11 +801,16 @@
         194,
         160
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Shared custody, zone capacity and stock rules; distribution sector extends rather than duplicates. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/211"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 18
     },
     {
       "id": 52,
@@ -783,11 +824,17 @@
         193,
         195
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One order/revision/fulfilment and invoice identity; vary policy and production model, not transactional core. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/189",
+        "https://github.com/02perstack/work-in-motion-/pull/214"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 21
     },
     {
       "id": 53,
@@ -801,11 +848,15 @@
         194,
         195
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Exclusive handling reservations, capacity and route execution shared across factories and distribution. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 22
     },
     {
       "id": 54,
@@ -818,11 +869,16 @@
         25,
         198
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Shared quality, NCR, genealogy and disposition controls; independent reason holds. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/210"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 25
     },
     {
       "id": 55,
@@ -837,11 +893,15 @@
         125,
         201
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Authoritative crew records, wellbeing and time; distinct supervisor conversation and executive culture outcomes. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 27
     },
     {
       "id": 56,
@@ -855,11 +915,15 @@
         110,
         205
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One structured handover/communication and role authority with durable evidence. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 28
     },
     {
       "id": 57,
@@ -872,11 +936,16 @@
         109,
         199
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One intervention and restart authority; no unrelated hold clearing. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/210"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 109
     },
     {
       "id": 58,
@@ -890,11 +959,16 @@
         239,
         200
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Reuse asset state and maintenance effects; TPM learning and asset lifecycle extend scope. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/210"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 118
     },
     {
       "id": 59,
@@ -908,11 +982,15 @@
         127,
         203
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Resource consumption and environmental evidence share operational flows and costing. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 26
     },
     {
       "id": 60,
@@ -924,13 +1002,23 @@
       "issues": [
         34,
         135,
-        167
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One ledger and physical/financial reconciliation; #167 closed, #168–172 extend it. No duplicate MBA accounting. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/214"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 135
     },
     {
       "id": 61,
@@ -944,11 +1032,15 @@
         197,
         202
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One capital decision, cost and project state; project/governance layers consume it. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 122
     },
     {
       "id": 62,
@@ -963,11 +1055,15 @@
         224,
         225
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Shared progression/reward evidence and challenge identity; preserve distinct awards and personal-best goals. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 72
     },
     {
       "id": 63,
@@ -982,11 +1078,15 @@
         220,
         112
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One guidance/navigation policy and onboarding state; distinguish explanations from training assessment. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 57
     },
     {
       "id": 64,
@@ -1001,11 +1101,16 @@
         227,
         228
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One placement validator, atomic edit and selection lifecycle. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/212"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 14
     },
     {
       "id": 65,
@@ -1020,11 +1125,15 @@
         229,
         252
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One route simulation and comparable layout evidence; no separate comparison engine. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 19
     },
     {
       "id": 66,
@@ -1038,11 +1147,16 @@
         68,
         204
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One workspace, focus and navigation shell; role workspaces add permitted views. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json",
+        "https://github.com/02perstack/work-in-motion-/pull/212"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 37
     },
     {
       "id": 67,
@@ -1057,11 +1171,15 @@
         74,
         226
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Use authoritative events for feedback, motion and audio; separate human presentation acceptance. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 60
     },
     {
       "id": 68,
@@ -1076,11 +1194,15 @@
         207,
         255
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One versioned scenario and content-pack schema; calibrated/client cases use same validation. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 148
     },
     {
       "id": 69,
@@ -1093,11 +1215,15 @@
         152,
         230
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Shared save schema and central persistence boundaries; server policy not implemented by local saves. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 152
     },
     {
       "id": 70,
@@ -1111,11 +1237,15 @@
         154,
         231
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One accessibility and localisation foundation; separate keyboard, language and screen-reader acceptance. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 42
     },
     {
       "id": 71,
@@ -1129,11 +1259,15 @@
         132,
         209
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "Separate market competition and cooperative shared-state authority, reuse command identity and transport where proven; no single engine decision yet. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 129
     },
     {
       "id": 72,
@@ -1147,11 +1281,15 @@
         142,
         208
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One versioned attempt/evidence record and rubric trace; separate competency and simulator-trust acceptance. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 33
     },
     {
       "id": 73,
@@ -1166,11 +1304,15 @@
         217,
         218
       ],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "partially_reviewed",
+      "current_condition": "One concept/case registry with stable IDs, prerequisites and content versions. Candidate lead only; architectural ownership not yet approved. Current issue IDs verified, source/test leads resolve; assertion and runtime review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "canonical_owner": null,
+      "proposed_coordination_lead": 64
     },
     {
       "id": 74,
@@ -1180,10 +1322,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "158 historical proposed edges checked against current issue states; 148 open-to-open edges, eight closed-source edges, no missing endpoints or cycles in filtered historical graph. New dependencies and semantics remain unapproved; shared source review leads are not write sets or functional prerequisites.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1194,10 +1339,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Research PR #176 preserved as historical source with updated warning and comparison links; planning proposals remain unapproved; governance comparison is a revision-bound overlay, not a second implementation authority.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/176",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1208,10 +1356,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "158 historical proposed edges checked against current issue states; 148 open-to-open edges, eight closed-source edges, no missing endpoints or cycles in filtered historical graph. New dependencies and semantics remain unapproved; shared source review leads are not write sets or functional prerequisites.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1222,10 +1373,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "158 historical proposed edges checked against current issue states; 148 open-to-open edges, eight closed-source edges, no missing endpoints or cycles in filtered historical graph. New dependencies and semantics remain unapproved; shared source review leads are not write sets or functional prerequisites.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1390,10 +1544,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "158 historical proposed edges checked against current issue states; 148 open-to-open edges, eight closed-source edges, no missing endpoints or cycles in filtered historical graph. New dependencies and semantics remain unapproved; shared source review leads are not write sets or functional prerequisites.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -3108,10 +3265,13 @@
       "work_package": 11,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial 17-feature methodology registry distinguishes fifteen named methods and two additional teaching mechanisms; actual issue acceptance captured, existing SMED/SPC evidence and professional consumers linked. Remaining per-method source, scenario and assessment verification outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/methodology-registry.json",
+        "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -3122,10 +3282,13 @@
       "work_package": 11,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial 17-feature methodology registry distinguishes fifteen named methods and two additional teaching mechanisms; actual issue acceptance captured, existing SMED/SPC evidence and professional consumers linked. Remaining per-method source, scenario and assessment verification outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/methodology-registry.json",
+        "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -3136,10 +3299,13 @@
       "work_package": 11,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial 17-feature methodology registry distinguishes fifteen named methods and two additional teaching mechanisms; actual issue acceptance captured, existing SMED/SPC evidence and professional consumers linked. Remaining per-method source, scenario and assessment verification outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/methodology-registry.json",
+        "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -3178,10 +3344,13 @@
       "work_package": 11,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial 17-feature methodology registry distinguishes fifteen named methods and two additional teaching mechanisms; actual issue acceptance captured, existing SMED/SPC evidence and professional consumers linked. Remaining per-method source, scenario and assessment verification outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/methodology-registry.json",
+        "https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4429,10 +4598,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Current revision-bound drift overlay captured all historical snapshot records and 112 packets: 58 new open issues, nine now closed, five retitled, 91 bodies changed, 116 source-lead occurrences changed, no missing named source or unregistered test leads. PR #176 description updated to prevent snapshot-only implementation. Complete packet content refresh and repeatable automation outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
+        "https://github.com/02perstack/work-in-motion-/pull/176"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4443,10 +4615,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Current revision-bound drift overlay captured all historical snapshot records and 112 packets: 58 new open issues, nine now closed, five retitled, 91 bodies changed, 116 source-lead occurrences changed, no missing named source or unregistered test leads. PR #176 description updated to prevent snapshot-only implementation. Complete packet content refresh and repeatable automation outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
+        "https://github.com/02perstack/work-in-motion-/pull/176"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4457,10 +4632,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "17 current methodology features mapped with owner scope and acceptance; current architecture coverage verified; no full refreshed context packet for each.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/methodology-registry.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/cairn-coverage-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4471,10 +4649,12 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "All 43 open epics inventoried, including new specialised epics; 17 unregistered epics remain not ready. Eight open features with native children have 19 native task links retrieved. Closed parent and full implementation ownership review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/cairn-coverage-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4485,10 +4665,12 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "All 43 open epics inventoried, including new specialised epics; 17 unregistered epics remain not ready. Eight open features with native children have 19 native task links retrieved. Closed parent and full implementation ownership review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/cairn-coverage-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4499,10 +4681,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Current revision-bound drift overlay captured all historical snapshot records and 112 packets: 58 new open issues, nine now closed, five retitled, 91 bodies changed, 116 source-lead occurrences changed, no missing named source or unregistered test leads. PR #176 description updated to prevent snapshot-only implementation. Complete packet content refresh and repeatable automation outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
+        "https://github.com/02perstack/work-in-motion-/pull/176"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4513,10 +4698,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Financial handover updated against merged #214 and current #168–172; source paths checked for all historical packets but exact non-financial function anchors still need refresh.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4527,10 +4715,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Financial handover updated against merged #214 and current #168–172; source paths checked for all historical packets but exact non-financial function anchors still need refresh.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4541,10 +4732,12 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "All 43 open epics inventoried, including new specialised epics; 17 unregistered epics remain not ready. Eight open features with native children have 19 native task links retrieved. Closed parent and full implementation ownership review outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/cairn-coverage-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4555,10 +4748,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "158 historical proposed edges checked against current issue states; 148 open-to-open edges, eight closed-source edges, no missing endpoints or cycles in filtered historical graph. New dependencies and semantics remain unapproved; shared source review leads are not write sets or functional prerequisites.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4583,10 +4779,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Current revision-bound drift overlay captured all historical snapshot records and 112 packets: 58 new open issues, nine now closed, five retitled, 91 bodies changed, 116 source-lead occurrences changed, no missing named source or unregistered test leads. PR #176 description updated to prevent snapshot-only implementation. Complete packet content refresh and repeatable automation outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
+        "https://github.com/02perstack/work-in-motion-/pull/176"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4625,10 +4824,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Research PR #176 preserved as historical source with updated warning and comparison links; planning proposals remain unapproved; governance comparison is a revision-bound overlay, not a second implementation authority.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/176",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4653,10 +4855,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Merged SMED/SPC evidence from PRs #190–192 linked to current owners and registered suite leads; no independent test execution or full regression candidate reconciliation.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/methodology-registry.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/shared-system-review.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4681,10 +4886,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Targeted financial handover exists, current research drift overlay and shared system map support selective context retrieval; individual refreshed packets still needed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4738,10 +4946,10 @@
       "classification": null,
       "issues": [],
       "disposition": "partially_reviewed",
-      "current_condition": "Research PR #176 open and planning branch contains distinct material; preserve both, review against current main before integration.",
+      "current_condition": "Research PR #176 preserved as historical source with updated warning and comparison links; planning proposals remain unapproved; governance comparison is a revision-bound overlay, not a second implementation authority.",
       "evidence": [
         "https://github.com/02perstack/work-in-motion-/pull/176",
-        "https://github.com/02perstack/work-in-motion-/tree/planning/consolidated-product-scope-2026-12-04"
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
@@ -4754,10 +4962,13 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Research PR #176 preserved as historical source with updated warning and comparison links; planning proposals remain unapproved; governance comparison is a revision-bound overlay, not a second implementation authority.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/176",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     }
   ]
