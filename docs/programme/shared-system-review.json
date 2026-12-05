@@ -1,0 +1,3791 @@
+{
+  "schema": 1,
+  "revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+  "notice": "Initial shared-system review of all 28 audit groups. Candidate coordination leads are proposals, not approved architecture or task assignments; modules are historical cluster leads verified for existence only. PR descriptions are evidence leads, not independent runtime results.",
+  "counts": {
+    "groups": 28,
+    "distinct_issues": 89,
+    "unresolved_issues": 0,
+    "unique_source_leads": 68,
+    "unique_test_leads": 53,
+    "missing_source_leads": [],
+    "unregistered_test_leads": []
+  },
+  "groups": [
+    {
+      "id": "IMPROVEMENT",
+      "issues": [
+        {
+          "issue": 32,
+          "title": "A learner can practise PDCA",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 30,
+          "title": "A learner can run a structured improvement project",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 249,
+          "title": "Learners can solve problems with structured methods",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 6
+        }
+      ],
+      "candidate_coordination_lead": 30,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "METRICS",
+        "CASE"
+      ],
+      "shared_rule": "Structured improvement project record and interventions; PDCA and other methods remain distinct assessment consumers.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_preflight.gd",
+          "exists": true
+        },
+        {
+          "path": "game/planner/scenario_planner.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/leadership_cases.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/scenario_preflight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/leadership_cases_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/rush_assessment_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "SMED",
+      "issues": [
+        {
+          "issue": 116,
+          "title": "A plant manager can shorten a changeover",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 238,
+          "title": "A learner can practise SMED",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 116,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "METRICS",
+        "CASE"
+      ],
+      "shared_rule": "Reuse changeover/preparer mechanism and case. Finish professional UI and workshop reachability rather than a second setup model.",
+      "merged_pr_leads": [
+        190,
+        192
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_preflight.gd",
+          "exists": true
+        },
+        {
+          "path": "game/planner/scenario_planner.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/leadership_cases.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/route_model.gd",
+          "exists": true
+        },
+        {
+          "path": "Training/cases/learning-cases.json",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/scenario_preflight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/leadership_cases_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/rush_assessment_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "SPC",
+      "issues": [
+        {
+          "issue": 114,
+          "title": "A plant manager can watch control charts on live plant measures",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 244,
+          "title": "A learner can practise SPC",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 114,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "HOLDS",
+        "METRICS"
+      ],
+      "shared_rule": "Reuse p_chart and alarm/gate sampling; separate chart UI and learning case acceptance. Do not assume all SPC rules are implemented.",
+      "merged_pr_leads": [
+        191,
+        210
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/sim/safety_incidents.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/maintenance.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/quality_gates.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/lot_corrective_action.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/maintenance_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/quality_gates_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/logic_regression_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/material_lot_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "METRIC_DEFINITIONS",
+      "issues": [
+        {
+          "issue": 113,
+          "title": "A plant manager can follow core performance measures over time",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 70,
+          "title": "A learner can see how each report statistic is calculated",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 113,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "METRICS",
+        "CASE"
+      ],
+      "shared_rule": "Single versioned definitions, denominators, units, missingness and educational explanations.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_preflight.gd",
+          "exists": true
+        },
+        {
+          "path": "game/planner/scenario_planner.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/leadership_cases.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/scenario_preflight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/leadership_cases_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/rush_assessment_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "EVENT_TRACE",
+      "issues": [
+        {
+          "issue": 115,
+          "title": "A plant manager can trace a problem to its root cause",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 222,
+          "title": "A player can jump from a notification to its cause",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 69,
+          "title": "A player can see what each action changed",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 69,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "EVENTS"
+      ],
+      "shared_rule": "Stable event identity and evidence; notification navigation and RCA use the same event.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/event_text.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/shift_events.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/investigation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/inspector_history.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/localization.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/localization_es.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/localization_coverage_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/investigation_path_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/inspector_history_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "STORAGE",
+      "issues": [
+        {
+          "issue": 18,
+          "title": "A player can assign functional storage areas",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 194,
+          "title": "Warehouse managers can operate a complete distribution business",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        },
+        {
+          "issue": 160,
+          "title": "A player can run a distribution warehouse",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 18,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "CUSTODY",
+        "GEOMETRY"
+      ],
+      "shared_rule": "Shared custody, zone capacity and stock rules; distribution sector extends rather than duplicates.",
+      "merged_pr_leads": [
+        211
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/sim/site_placement.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/units.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workplace_catalogue.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/equipment_profiles.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/partial_blueprints.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/planner_zones.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/inventory_policy.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_inventory.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_master.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/route_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/receiving.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/shipping.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/returns.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/vehicles.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/warehouse.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/order_status.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/measured_planner_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/planner_preview_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/partial_blueprint_ui_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/workplace_catalogue_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/item_inventory_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/material_lot_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/route_model_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/physical_freight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/vehicles_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/returns_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "FULFILMENT",
+      "issues": [
+        {
+          "issue": 21,
+          "title": "A factory manager can fulfil a revisioned customer order",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 1
+        },
+        {
+          "issue": 193,
+          "title": "Manufacturers can operate different production models",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        },
+        {
+          "issue": 195,
+          "title": "Supply-chain managers can coordinate an industrial network",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 21,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "CUSTODY",
+        "MONEY"
+      ],
+      "shared_rule": "One order/revision/fulfilment and invoice identity; vary policy and production model, not transactional core.",
+      "merged_pr_leads": [
+        189,
+        214
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/sim/inventory_policy.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_inventory.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_master.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/route_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/receiving.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/shipping.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/returns.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/vehicles.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/warehouse.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/order_status.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/simulation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/cash_outlook.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/quote_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/finance_surface.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/save_validation.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/item_inventory_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/material_lot_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/route_model_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/physical_freight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/vehicles_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/returns_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/finance_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/finance_surface_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/bid_money_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/quote_actual_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/save_format_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/state_invariant_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "HANDLING",
+      "issues": [
+        {
+          "issue": 22,
+          "title": "A factory manager can allocate a shared handling fleet",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 194,
+          "title": "Warehouse managers can operate a complete distribution business",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        },
+        {
+          "issue": 195,
+          "title": "Supply-chain managers can coordinate an industrial network",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 22,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "CUSTODY",
+        "GEOMETRY"
+      ],
+      "shared_rule": "Exclusive handling reservations, capacity and route execution shared across factories and distribution.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/site_placement.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/units.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workplace_catalogue.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/equipment_profiles.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/partial_blueprints.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/planner_zones.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/inventory_policy.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_inventory.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_master.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/route_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/receiving.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/shipping.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/returns.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/vehicles.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/warehouse.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/order_status.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/measured_planner_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/planner_preview_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/partial_blueprint_ui_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/workplace_catalogue_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/item_inventory_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/material_lot_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/route_model_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/physical_freight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/vehicles_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/returns_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "QUALITY",
+      "issues": [
+        {
+          "issue": 25,
+          "title": "A factory manager can contain a supplier quality failure",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 198,
+          "title": "Quality managers can maintain a controlled production system",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 25,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "HOLDS",
+        "CUSTODY"
+      ],
+      "shared_rule": "Shared quality, NCR, genealogy and disposition controls; independent reason holds.",
+      "merged_pr_leads": [
+        210
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/sim/inventory_policy.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_inventory.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_master.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/route_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/receiving.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/shipping.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/returns.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/vehicles.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/warehouse.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/order_status.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/safety_incidents.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/maintenance.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/quality_gates.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/lot_corrective_action.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/item_inventory_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/material_lot_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/route_model_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/physical_freight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/vehicles_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/returns_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/maintenance_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/quality_gates_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/logic_regression_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "WORKFORCE",
+      "issues": [
+        {
+          "issue": 27,
+          "title": "A manager can respond to employee needs",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 106,
+          "title": "A supervisor can hold a difficult conversation with a crew member",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 125,
+          "title": "An executive can follow culture measures",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 201,
+          "title": "Workforce managers can develop a sustainable organisation",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 27,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "CREW_TIME"
+      ],
+      "shared_rule": "Authoritative crew records, wellbeing and time; distinct supervisor conversation and executive culture outcomes.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/people.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/crew_wellbeing.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/crew_profile.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/delegation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/supervised_practice.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scheduling.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/people_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/crew_wellbeing_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/calendar_integration_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/supervised_practice_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/delegation_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/operations_desk_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "HANDOVER",
+      "issues": [
+        {
+          "issue": 28,
+          "title": "A manager can delegate a continuous overnight shift",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 110,
+          "title": "A supervisor can hand over a shift with a checklist",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 205,
+          "title": "Managers can coordinate through workplace communication",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 28,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "CREW_TIME",
+        "EVENTS"
+      ],
+      "shared_rule": "One structured handover/communication and role authority with durable evidence.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/people.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/crew_wellbeing.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/crew_profile.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/delegation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/supervised_practice.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scheduling.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/event_text.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/shift_events.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/investigation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/inspector_history.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/localization.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/localization_es.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/people_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/crew_wellbeing_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/calendar_integration_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/supervised_practice_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/delegation_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/operations_desk_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/localization_coverage_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/investigation_path_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/inspector_history_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "SAFETY",
+      "issues": [
+        {
+          "issue": 109,
+          "title": "A supervisor can stop work for a safety concern",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 199,
+          "title": "Safety managers can reduce workplace risk",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 109,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "HOLDS",
+        "CREW_TIME"
+      ],
+      "shared_rule": "One intervention and restart authority; no unrelated hold clearing.",
+      "merged_pr_leads": [
+        210
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/sim/safety_incidents.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/maintenance.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/quality_gates.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/lot_corrective_action.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/people.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/crew_wellbeing.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/crew_profile.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/delegation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/supervised_practice.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scheduling.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/maintenance_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/quality_gates_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/logic_regression_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/material_lot_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/people_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/crew_wellbeing_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/calendar_integration_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/supervised_practice_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/delegation_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/operations_desk_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "MAINTENANCE",
+      "issues": [
+        {
+          "issue": 118,
+          "title": "A plant manager can compare maintenance strategies",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 239,
+          "title": "A learner can practise TPM",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 200,
+          "title": "Maintenance managers can manage industrial assets throughout their life",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 118,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "HOLDS",
+        "METRICS"
+      ],
+      "shared_rule": "Reuse asset state and maintenance effects; TPM learning and asset lifecycle extend scope.",
+      "merged_pr_leads": [
+        210
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/sim/safety_incidents.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/maintenance.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/quality_gates.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/lot_corrective_action.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/maintenance_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/quality_gates_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/logic_regression_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/material_lot_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "ENVIRONMENT",
+      "issues": [
+        {
+          "issue": 26,
+          "title": "A factory manager can compare environmental process trade-offs",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 127,
+          "title": "An executive can weigh environmental impact against cost",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 203,
+          "title": "Managers can modernise industrial operations",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 26,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "METRICS",
+        "MONEY"
+      ],
+      "shared_rule": "Resource consumption and environmental evidence share operational flows and costing.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/simulation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/cash_outlook.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/quote_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/inventory_policy.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_inventory.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/returns.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/finance_surface.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/save_validation.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/finance_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/finance_surface_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/bid_money_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/quote_actual_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/save_format_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/state_invariant_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "FINANCE",
+      "issues": [
+        {
+          "issue": 34,
+          "title": "An owner can make a financially viable commitment",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 135,
+          "title": "An MBA student can read reconciled financial statements",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 6
+        },
+        {
+          "issue": 167,
+          "title": "Add a double-entry ledger with a chart of accounts",
+          "state": "closed",
+          "kind": "task",
+          "native_children": 0
+        },
+        {
+          "issue": 168,
+          "title": "Post material purchases and direct labour to inventory accounts",
+          "state": "open",
+          "kind": "task",
+          "native_children": 0
+        },
+        {
+          "issue": 169,
+          "title": "Value inventory from the inventory ledger",
+          "state": "open",
+          "kind": "task",
+          "native_children": 0
+        },
+        {
+          "issue": 170,
+          "title": "Check that the books balance after every simulated minute",
+          "state": "open",
+          "kind": "task",
+          "native_children": 0
+        },
+        {
+          "issue": 171,
+          "title": "Migrate older saves to the ledger",
+          "state": "open",
+          "kind": "task",
+          "native_children": 0
+        },
+        {
+          "issue": 172,
+          "title": "Show the three financial statements for each week",
+          "state": "open",
+          "kind": "task",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 135,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "MONEY"
+      ],
+      "shared_rule": "One ledger and physical/financial reconciliation; #167 closed, #168–172 extend it. No duplicate MBA accounting.",
+      "merged_pr_leads": [
+        214
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/sim/simulation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/cash_outlook.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/quote_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/inventory_policy.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_inventory.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/returns.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/finance_surface.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/save_validation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/ledger.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/finance_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/finance_surface_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/bid_money_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/quote_actual_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/save_format_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/state_invariant_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ledger_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "CAPITAL",
+      "issues": [
+        {
+          "issue": 122,
+          "title": "An executive can approve an investment on its expected return",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 197,
+          "title": "Project managers can deliver industrial change",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        },
+        {
+          "issue": 202,
+          "title": "Executives can govern an industrial enterprise",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 122,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "MONEY",
+        "METRICS"
+      ],
+      "shared_rule": "One capital decision, cost and project state; project/governance layers consume it.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/simulation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/cash_outlook.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/quote_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/inventory_policy.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_inventory.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/returns.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/finance_surface.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/save_validation.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/finance_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/finance_surface_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/bid_money_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/quote_actual_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/save_format_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/state_invariant_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "PROGRESSION",
+      "issues": [
+        {
+          "issue": 72,
+          "title": "A player can chase goals within each shift",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 223,
+          "title": "A player can earn stars for a scenario",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 224,
+          "title": "A player can play a dated challenge from the title screen",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 225,
+          "title": "A player can see their personal best on each scenario card",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 72,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "CASE",
+        "METRICS"
+      ],
+      "shared_rule": "Shared progression/reward evidence and challenge identity; preserve distinct awards and personal-best goals.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_preflight.gd",
+          "exists": true
+        },
+        {
+          "path": "game/planner/scenario_planner.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/leadership_cases.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/scenario_preflight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/leadership_cases_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/rush_assessment_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "GUIDANCE",
+      "issues": [
+        {
+          "issue": 38,
+          "title": "A player can make an informed first decision",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 57,
+          "title": "A player can learn the controls one step at a time",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 220,
+          "title": "A player can stay in a simple guided mode",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 112,
+          "title": "A supervisor can start in a guided simple mode",
+          "state": "closed",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 57,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "UI",
+        "CASE"
+      ],
+      "shared_rule": "One guidance/navigation policy and onboarding state; distinguish explanations from training assessment.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/main.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/shell.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/session_panels.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/hud_panels.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/floor_hud.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/ui_theme.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_preflight.gd",
+          "exists": true
+        },
+        {
+          "path": "game/planner/scenario_planner.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/leadership_cases.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/shell_navigation_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/session_panels_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/keyboard_journey_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/accessibility_combined_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/scenario_preflight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/leadership_cases_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/rush_assessment_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "EDITOR",
+      "issues": [
+        {
+          "issue": 14,
+          "title": "A player can preview a factory edit",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 1
+        },
+        {
+          "issue": 15,
+          "title": "A player can duplicate a reusable production cell",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 227,
+          "title": "A player can build by dragging with the mouse",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 228,
+          "title": "A player can cycle through overlapping objects to select one",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 14,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "GEOMETRY",
+        "UI"
+      ],
+      "shared_rule": "One placement validator, atomic edit and selection lifecycle.",
+      "merged_pr_leads": [
+        212
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/main.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/shell.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/session_panels.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/hud_panels.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/floor_hud.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/ui_theme.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/site_placement.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/units.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workplace_catalogue.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/equipment_profiles.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/partial_blueprints.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/planner_zones.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/shell_navigation_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/session_panels_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/keyboard_journey_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/accessibility_combined_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/measured_planner_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/planner_preview_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/partial_blueprint_ui_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/workplace_catalogue_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "LAYOUT_FLOW",
+      "issues": [
+        {
+          "issue": 19,
+          "title": "A player can diagnose a material route",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 20,
+          "title": "A player can run a custom factory experiment",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 229,
+          "title": "A player can compare material routes between two layouts",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 252,
+          "title": "Players can test how a factory layout performs",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 3
+        }
+      ],
+      "candidate_coordination_lead": 19,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "GEOMETRY",
+        "CUSTODY",
+        "METRICS"
+      ],
+      "shared_rule": "One route simulation and comparable layout evidence; no separate comparison engine.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/site_placement.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/units.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workplace_catalogue.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/equipment_profiles.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/partial_blueprints.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/planner_zones.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/inventory_policy.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_inventory.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/item_master.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/route_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/receiving.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/shipping.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/returns.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/vehicles.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/warehouse.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/order_status.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/measured_planner_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/planner_preview_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/partial_blueprint_ui_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/workplace_catalogue_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/item_inventory_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/material_lot_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/route_model_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/physical_freight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/vehicles_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/returns_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "NAVIGATION",
+      "issues": [
+        {
+          "issue": 37,
+          "title": "A player can switch between operating workspaces",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 68,
+          "title": "A player can find every action in a calmer HUD",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 204,
+          "title": "Managers can operate through role-specific workspaces",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 37,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "UI"
+      ],
+      "shared_rule": "One workspace, focus and navigation shell; role workspaces add permitted views.",
+      "merged_pr_leads": [
+        212
+      ],
+      "source_review_leads": [
+        {
+          "path": "game/main.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/shell.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/session_panels.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/hud_panels.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/floor_hud.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/ui_theme.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/shell_navigation_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/session_panels_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/keyboard_journey_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/accessibility_combined_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "PRESENTATION",
+      "issues": [
+        {
+          "issue": 60,
+          "title": "A player can feel each order's outcome as it happens",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 73,
+          "title": "A player can watch a living factory floor",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 74,
+          "title": "A player can hear a factory that responds to its work",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 226,
+          "title": "A player can hear consistent interface sounds",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 60,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "ART_AUDIO",
+        "EVENTS"
+      ],
+      "shared_rule": "Use authoritative events for feedback, motion and audio; separate human presentation acceptance.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/event_text.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/shift_events.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/investigation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/inspector_history.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/localization.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/localization_es.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/floor_painter.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/machine_art.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/motion_art.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/screen_art.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/sector_art.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/crew_look.gd",
+          "exists": true
+        },
+        {
+          "path": "game/audio/workshop_audio.gd",
+          "exists": true
+        },
+        {
+          "path": "game/audio/equipment_audio.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/localization_coverage_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/investigation_path_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/inspector_history_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/art_vocabulary_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/floor_look_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/proof_art_capture_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/audio_event_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/caption_soundscape_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "SCENARIOS",
+      "issues": [
+        {
+          "issue": 148,
+          "title": "A training provider can build a case without editing files",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 149,
+          "title": "A training provider can calibrate a case to client data",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 207,
+          "title": "Players can create reusable industrial challenges",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        },
+        {
+          "issue": 255,
+          "title": "Training providers can model a client's own operation",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 2
+        }
+      ],
+      "candidate_coordination_lead": 148,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "CASE"
+      ],
+      "shared_rule": "One versioned scenario and content-pack schema; calibrated/client cases use same validation.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_preflight.gd",
+          "exists": true
+        },
+        {
+          "path": "game/planner/scenario_planner.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/leadership_cases.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/scenario_preflight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/leadership_cases_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/rush_assessment_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "PERSISTENCE",
+      "issues": [
+        {
+          "issue": 152,
+          "title": "A training provider can deliver sessions in a browser",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 230,
+          "title": "A training provider can keep each learner's saves centrally",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 152,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "STATE",
+        "ENTERPRISE"
+      ],
+      "shared_rule": "Shared save schema and central persistence boundaries; server policy not implemented by local saves.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/simulation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/save_validation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_preflight.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        },
+        {
+          "path": "export_presets.cfg",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/state_invariant_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/save_format_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/save_recovery_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/portable_save_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/scenario_preflight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/save_integrity_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/document_exchange_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "ACCESSIBILITY",
+      "issues": [
+        {
+          "issue": 42,
+          "title": "A player can play the whole game by keyboard with sound muted",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 154,
+          "title": "A training provider can offer the game in their learners' languages",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 231,
+          "title": "A training provider can offer the game to learners who use a screen reader",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 42,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "UI",
+        "ART_AUDIO"
+      ],
+      "shared_rule": "One accessibility and localisation foundation; separate keyboard, language and screen-reader acceptance.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/main.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/shell.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/session_panels.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/hud_panels.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/floor_hud.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/ui_theme.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/floor_painter.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/machine_art.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/motion_art.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/screen_art.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/sector_art.gd",
+          "exists": true
+        },
+        {
+          "path": "game/render/crew_look.gd",
+          "exists": true
+        },
+        {
+          "path": "game/audio/workshop_audio.gd",
+          "exists": true
+        },
+        {
+          "path": "game/audio/equipment_audio.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/shell_navigation_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/session_panels_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/keyboard_journey_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/accessibility_combined_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/art_vocabulary_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/floor_look_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/proof_art_capture_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/audio_event_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/caption_soundscape_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "MULTIPLAYER",
+      "issues": [
+        {
+          "issue": 129,
+          "title": "An MBA student can compete against computer-run rival firms",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 6
+        },
+        {
+          "issue": 132,
+          "title": "An MBA student can play in a team against other student teams",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 209,
+          "title": "Players can operate a cooperative company",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 129,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "MARKET",
+        "ENTERPRISE"
+      ],
+      "shared_rule": "Separate market competition and cooperative shared-state authority, reuse command identity and transport where proven; no single engine decision yet.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/simulation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_timeline.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/save_validation.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        },
+        {
+          "path": "export_presets.cfg",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/performance_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/calendar_integration_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/state_invariant_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/save_integrity_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/portable_save_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/document_exchange_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "LEARNING_EVIDENCE",
+      "issues": [
+        {
+          "issue": 33,
+          "title": "A learner can demonstrate transferable management learning",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 142,
+          "title": "An instructor can score each run on the rubric",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 208,
+          "title": "Professionals can trust simulation evidence",
+          "state": "open",
+          "kind": "epic",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 33,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "CASE",
+        "METRICS"
+      ],
+      "shared_rule": "One versioned attempt/evidence record and rubric trace; separate competency and simulator-trust acceptance.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/experiment.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/experiment_report.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/flow_metrics.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/plan_adoption.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/daily_management.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_preflight.gd",
+          "exists": true
+        },
+        {
+          "path": "game/planner/scenario_planner.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/leadership_cases.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/configured_experiment_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/ghost_methods_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/flow_metrics_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/experiment_evidence_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/scenario_preflight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/leadership_cases_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/rush_assessment_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    },
+    {
+      "id": "CONTENT_REGISTRY",
+      "issues": [
+        {
+          "issue": 64,
+          "title": "A learner can recognise the management concept each control practises",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 215,
+          "title": "A learner can look up the definition of a game term",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 217,
+          "title": "A learner can practise a scenario built on a common wrong instinct",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        },
+        {
+          "issue": 218,
+          "title": "A learner can see which scenarios practise each concept",
+          "state": "open",
+          "kind": "feature",
+          "native_children": 0
+        }
+      ],
+      "candidate_coordination_lead": 64,
+      "lead_status": "proposed_not_assignment",
+      "historical_contract_ids": [
+        "CASE"
+      ],
+      "shared_rule": "One concept/case registry with stable IDs, prerequisites and content versions.",
+      "merged_pr_leads": [],
+      "source_review_leads": [
+        {
+          "path": "game/sim/scenario_io.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/scenario_preflight.gd",
+          "exists": true
+        },
+        {
+          "path": "game/planner/scenario_planner.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/content_pack.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/leadership_cases.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        }
+      ],
+      "test_review_leads": [
+        {
+          "path": "tests/scenario_preflight_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/content_pack_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/leadership_cases_tests.gd",
+          "exists": true,
+          "registered": true
+        },
+        {
+          "path": "tests/rush_assessment_tests.gd",
+          "exists": true,
+          "registered": true
+        }
+      ],
+      "verification_status": "path_and_registration_checked_not_assertion_or_runtime_coverage",
+      "write_set_status": "unapproved_read_leads_only",
+      "next_action": "Read current issue and Cairn architecture, verify actual functions/test assertions, agree canonical mechanism owner and bounded write set. Preserve distinct acceptance."
+    }
+  ]
+}
