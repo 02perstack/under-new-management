@@ -874,6 +874,305 @@
       },
       "comment_count": 12,
       "status": "fingerprint_pending"
+    },
+    {
+      "epic": 104,
+      "title": "Players can run workshops in environments built for their sector",
+      "children": [
+        {
+          "id": 155,
+          "title": "A player can run a clean electronics assembly",
+          "state": "open"
+        },
+        {
+          "id": 156,
+          "title": "A player can run a heavy fabrication shop",
+          "state": "open"
+        },
+        {
+          "id": 157,
+          "title": "A player can run a food plant",
+          "state": "open"
+        },
+        {
+          "id": 158,
+          "title": "A player can run a plastics moulding shop",
+          "state": "open"
+        },
+        {
+          "id": 159,
+          "title": "A player can run a medical-device cleanroom",
+          "state": "open"
+        },
+        {
+          "id": 160,
+          "title": "A player can run a distribution warehouse",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7407782029,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/104#issuecomment-7407782029",
+        "coverage": "155:bef033a3,156:7fee0a4b,157:f08fbeae,158:a5e664e5,159:963d917e,160:033b1ee0"
+      },
+      "comment_count": 6,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 248,
+      "title": "Learners can understand the concepts they practise",
+      "children": [
+        {
+          "id": 64,
+          "title": "A learner can recognise the management concept each control practises",
+          "state": "open"
+        },
+        {
+          "id": 215,
+          "title": "A learner can look up the definition of a game term",
+          "state": "open"
+        },
+        {
+          "id": 216,
+          "title": "A learner can write a reflection when a shift ends",
+          "state": "open"
+        },
+        {
+          "id": 217,
+          "title": "A learner can practise a scenario built on a common wrong instinct",
+          "state": "open"
+        },
+        {
+          "id": 218,
+          "title": "A learner can see which scenarios practise each concept",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443886320,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/248#issuecomment-7443886320",
+        "coverage": "64:8ee6ea40,215:485b73da,216:a0fcdc26,217:fc68f2fb,218:7026b4b0"
+      },
+      "comment_count": 1,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 249,
+      "title": "Learners can solve problems with structured methods",
+      "children": [
+        {
+          "id": 30,
+          "title": "A learner can run a structured improvement project",
+          "state": "open"
+        },
+        {
+          "id": 32,
+          "title": "A learner can practise PDCA",
+          "state": "open"
+        },
+        {
+          "id": 233,
+          "title": "A learner can practise A3 problem solving",
+          "state": "open"
+        },
+        {
+          "id": 232,
+          "title": "A learner can practise DMAIC",
+          "state": "open"
+        },
+        {
+          "id": 234,
+          "title": "A learner can practise 8D problem solving",
+          "state": "open"
+        },
+        {
+          "id": 235,
+          "title": "A learner can practise a Kaizen event",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443887014,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/249#issuecomment-7443887014",
+        "coverage": "30:72e47022,32:fa52df4d,233:209b0030,232:e416173f,234:da372065,235:74e391f3"
+      },
+      "comment_count": 1,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 250,
+      "title": "Learners can improve flow with lean methods",
+      "children": [
+        {
+          "id": 236,
+          "title": "A learner can practise Theory of Constraints",
+          "state": "open"
+        },
+        {
+          "id": 237,
+          "title": "A learner can practise Value Stream Mapping",
+          "state": "open"
+        },
+        {
+          "id": 238,
+          "title": "A learner can practise SMED",
+          "state": "open"
+        },
+        {
+          "id": 242,
+          "title": "A learner can practise heijunka",
+          "state": "open"
+        },
+        {
+          "id": 246,
+          "title": "A learner can practise Kanban",
+          "state": "open"
+        },
+        {
+          "id": 247,
+          "title": "A learner can practise standard work",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443887544,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/250#issuecomment-7443887544",
+        "coverage": "236:36f34de6,237:49715e72,238:8ce84d17,242:806b49e8,246:0933f968,247:eaa88889"
+      },
+      "comment_count": 1,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 251,
+      "title": "Learners can sustain stable operations with lean methods",
+      "children": [
+        {
+          "id": 239,
+          "title": "A learner can practise TPM",
+          "state": "open"
+        },
+        {
+          "id": 240,
+          "title": "A learner can practise 5S",
+          "state": "open"
+        },
+        {
+          "id": 241,
+          "title": "A learner can practise poka-yoke",
+          "state": "open"
+        },
+        {
+          "id": 243,
+          "title": "A learner can practise a Gemba walk",
+          "state": "open"
+        },
+        {
+          "id": 244,
+          "title": "A learner can practise SPC",
+          "state": "open"
+        },
+        {
+          "id": 245,
+          "title": "A learner can practise Hoshin Kanri",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443888077,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/251#issuecomment-7443888077",
+        "coverage": "239:1caa5ebc,240:17c1328a,241:87b904a0,243:57da28af,244:d3c972cd,245:c0ac9d3c"
+      },
+      "comment_count": 1,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 252,
+      "title": "Players can test how a factory layout performs",
+      "children": [
+        {
+          "id": 19,
+          "title": "A player can diagnose a material route",
+          "state": "open"
+        },
+        {
+          "id": 229,
+          "title": "A player can compare material routes between two layouts",
+          "state": "open"
+        },
+        {
+          "id": 20,
+          "title": "A player can run a custom factory experiment",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443888548,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/252#issuecomment-7443888548",
+        "coverage": "19:66836eed,229:8b89509e,20:22bcc262"
+      },
+      "comment_count": 1,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 253,
+      "title": "Players can learn the game on their own",
+      "children": [
+        {
+          "id": 38,
+          "title": "A player can make an informed first decision",
+          "state": "open"
+        },
+        {
+          "id": 57,
+          "title": "A player can learn the controls one step at a time",
+          "state": "open"
+        },
+        {
+          "id": 220,
+          "title": "A player can stay in a simple guided mode",
+          "state": "open"
+        },
+        {
+          "id": 221,
+          "title": "A player can see each control's shortcut on hover",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443889089,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/253#issuecomment-7443889089",
+        "coverage": "38:feffb9fc,57:05900168,220:c3f637b4,221:93279895"
+      },
+      "comment_count": 1,
+      "status": "fingerprint_pending"
+    },
+    {
+      "epic": 254,
+      "title": "Players can understand the effect of their decisions",
+      "children": [
+        {
+          "id": 58,
+          "title": "A player can see how their shift went at a glance",
+          "state": "open"
+        },
+        {
+          "id": 69,
+          "title": "A player can see what each action changed",
+          "state": "open"
+        },
+        {
+          "id": 222,
+          "title": "A player can jump from a notification to its cause",
+          "state": "open"
+        }
+      ],
+      "architecture_comment": {
+        "id": 7443889608,
+        "url": "https://github.com/02perstack/work-in-motion-/issues/254#issuecomment-7443889608",
+        "coverage": "58:783e567b,69:fe458cc4,222:87f8ceb4"
+      },
+      "comment_count": 1,
+      "status": "fingerprint_pending"
     }
   ],
   "feature_task_relationships": []
