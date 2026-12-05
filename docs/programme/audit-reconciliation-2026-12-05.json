@@ -12,10 +12,12 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Scope overlay covers 203 open issues and 475 requirements; explicit bounded decisions distinguished from candidate or unresolved allocations. No expanded-product completion percentage or delivery forecast claimed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -26,10 +28,12 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Scope overlay covers 203 open issues and 475 requirements; explicit bounded decisions distinguished from candidate or unresolved allocations. No expanded-product completion percentage or delivery forecast claimed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -56,10 +60,14 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 financial feature #34 explicitly depends on shared ledger #135 and inventory valuation #169. Shared implementation does not imply expanded MBA acceptance enters V1; release allocation and sequencing remain unresolved.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/34",
+        "https://github.com/02perstack/work-in-motion-/issues/8#issuecomment-7420170529",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -70,10 +78,14 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "confirmed_finding",
+      "current_condition": "Scope selectors still exclude 35 distinct V1 targets; restored product capabilities affect 24 distinct targets, with 11 other exclusions. Product restoration is explicit, V1 allocation not. Preserve machine-readable selectors until valid supersession and release policy.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7398208463",
+        "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7398209011",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -84,11 +96,18 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "proposed_correction_branch",
+      "current_condition": "Backlog and V1 checklist now distinguish recorded answers from open acceptance gates on the governance branch; no checkboxes ticked.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/BACKLOG.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "resulting_github_changes": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/BACKLOG.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md"
+      ]
     },
     {
       "id": 7,
@@ -98,10 +117,14 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 financial feature #34 explicitly depends on shared ledger #135 and inventory valuation #169. Shared implementation does not imply expanded MBA acceptance enters V1; release allocation and sequencing remain unresolved.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/34",
+        "https://github.com/02perstack/work-in-motion-/issues/8#issuecomment-7420170529",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -112,10 +135,12 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Scope overlay covers 203 open issues and 475 requirements; explicit bounded decisions distinguished from candidate or unresolved allocations. No expanded-product completion percentage or delivery forecast claimed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -126,10 +151,13 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 checklist reviewed; separate source, exact artifact, human/device and owner publishing evidence retained. Bounded keyboard/mouse claim and distinct professional/hosted acceptance decisions linked. No human or release gate passed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -140,10 +168,12 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Scope overlay covers 203 open issues and 475 requirements; explicit bounded decisions distinguished from candidate or unresolved allocations. No expanded-product completion percentage or delivery forecast claimed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1390,10 +1420,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1404,10 +1437,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1418,10 +1454,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1432,10 +1471,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1446,10 +1488,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1474,10 +1519,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1488,10 +1536,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1502,10 +1553,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1516,10 +1570,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1530,10 +1587,13 @@
       "work_package": 5,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Initial targeted queue distinguishes governance, empirical/pilot dependencies and bounded candidate implementation slices. Scope and local ownership gates remain; not a certified critical path or approved write set.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1603,10 +1663,12 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Scope overlay covers 203 open issues and 475 requirements; explicit bounded decisions distinguished from candidate or unresolved allocations. No expanded-product completion percentage or delivery forecast claimed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1617,10 +1679,13 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 checklist reviewed; separate source, exact artifact, human/device and owner publishing evidence retained. Bounded keyboard/mouse claim and distinct professional/hosted acceptance decisions linked. No human or release gate passed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1631,13 +1696,16 @@
       "work_package": 6,
       "classification": null,
       "issues": [
-        13
+        13,
+        41,
+        74
       ],
-      "disposition": "confirmed_finding",
-      "current_condition": "#13 is closed and all four native children closed; PX-019 is open. Existing independent review notes outstanding wording/recommended slot and platform acceptance. Do not reopen children without evidence.",
+      "disposition": "partially_reviewed",
+      "current_condition": "Literal issue requirement scan found three open IDs referenced only by closed issues. #74 replacement scope now explicitly references PX-089/PX-090; 93/94 open requirements now have direct open issue references. PX-019 remains open with #13 closed, prior review preserved. No requirement status changed.",
       "evidence": [
-        "https://github.com/02perstack/work-in-motion-/issues/13",
-        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/harness/requirements.json"
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json",
+        "https://github.com/02perstack/work-in-motion-/issues/74",
+        "https://github.com/02perstack/work-in-motion-/issues/13"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": [],
@@ -1699,10 +1767,10 @@
       "classification": null,
       "issues": [],
       "disposition": "partially_reviewed",
-      "current_condition": "154 registered suites; baseline CI successful. Assertion-level and human evidence not verified.",
+      "current_condition": "V1 checklist reviewed; separate source, exact artifact, human/device and owner publishing evidence retained. Bounded keyboard/mouse claim and distinct professional/hosted acceptance decisions linked. No human or release gate passed.",
       "evidence": [
-        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/harness/config.json",
-        "https://github.com/02perstack/work-in-motion-/actions/runs/47442030938"
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
@@ -1715,10 +1783,14 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Historical owner/split decisions preserved; #74, #141 and #145 bodies amended by appending traceability or superseding decision notes without deleting original acceptance or changing status. Formal criteria version control still outstanding.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/74",
+        "https://github.com/02perstack/work-in-motion-/issues/141",
+        "https://github.com/02perstack/work-in-motion-/issues/145"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1729,10 +1801,13 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Eight research decision IDs qualified separately from eight unrelated planning decision IDs; twelve bounded decision records indexed with source comments. Later answers for local records, LMS, course attempts and hosted pilot recorded, remaining questions explicit. No mutation to canonical scope decisions.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1743,10 +1818,13 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Eight research decision IDs qualified separately from eight unrelated planning decision IDs; twelve bounded decision records indexed with source comments. Later answers for local records, LMS, course attempts and hosted pilot recorded, remaining questions explicit. No mutation to canonical scope decisions.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1757,10 +1835,14 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "confirmed_finding",
+      "current_condition": "Scope selectors still exclude 35 distinct V1 targets; restored product capabilities affect 24 distinct targets, with 11 other exclusions. Product restoration is explicit, V1 allocation not. Preserve machine-readable selectors until valid supersession and release policy.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7398208463",
+        "https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7398209011",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1807,13 +1889,16 @@
       "work_package": 6,
       "classification": null,
       "issues": [
-        13
+        13,
+        41,
+        74
       ],
-      "disposition": "confirmed_finding",
-      "current_condition": "#13 is closed and all four native children closed; PX-019 is open. Existing independent review notes outstanding wording/recommended slot and platform acceptance. Do not reopen children without evidence.",
+      "disposition": "partially_reviewed",
+      "current_condition": "Literal issue requirement scan found three open IDs referenced only by closed issues. #74 replacement scope now explicitly references PX-089/PX-090; 93/94 open requirements now have direct open issue references. PX-019 remains open with #13 closed, prior review preserved. No requirement status changed.",
       "evidence": [
-        "https://github.com/02perstack/work-in-motion-/issues/13",
-        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/harness/requirements.json"
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json",
+        "https://github.com/02perstack/work-in-motion-/issues/74",
+        "https://github.com/02perstack/work-in-motion-/issues/13"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": [],
@@ -1829,10 +1914,12 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Scope overlay covers 203 open issues and 475 requirements; explicit bounded decisions distinguished from candidate or unresolved allocations. No expanded-product completion percentage or delivery forecast claimed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1843,10 +1930,13 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 checklist reviewed; separate source, exact artifact, human/device and owner publishing evidence retained. Bounded keyboard/mouse claim and distinct professional/hosted acceptance decisions linked. No human or release gate passed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -3949,10 +4039,13 @@
       "work_package": 13,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 checklist reviewed; separate source, exact artifact, human/device and owner publishing evidence retained. Bounded keyboard/mouse claim and distinct professional/hosted acceptance decisions linked. No human or release gate passed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -3963,11 +4056,18 @@
       "work_package": 13,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "proposed_correction_branch",
+      "current_condition": "Backlog and V1 checklist now distinguish recorded answers from open acceptance gates on the governance branch; no checkboxes ticked.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/BACKLOG.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "resulting_github_changes": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/BACKLOG.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md"
+      ]
     },
     {
       "id": 251,
@@ -3977,10 +4077,13 @@
       "work_package": 13,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "confirmed_finding",
+      "current_condition": "Current harness/core.py release_status uses all nonverified gates as blockers, including V2/V3 freeze dependencies; source-reviewed version-specific gate test oracle in #78. No implementation or weakened gate.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/harness/core.py",
+        "https://github.com/02perstack/work-in-motion-/issues/78#issuecomment-7405779051"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4075,10 +4178,13 @@
       "work_package": 13,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 checklist reviewed; separate source, exact artifact, human/device and owner publishing evidence retained. Bounded keyboard/mouse claim and distinct professional/hosted acceptance decisions linked. No human or release gate passed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4089,10 +4195,13 @@
       "work_package": 13,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 checklist reviewed; separate source, exact artifact, human/device and owner publishing evidence retained. Bounded keyboard/mouse claim and distinct professional/hosted acceptance decisions linked. No human or release gate passed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4103,10 +4212,13 @@
       "work_package": 13,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 checklist reviewed; separate source, exact artifact, human/device and owner publishing evidence retained. Bounded keyboard/mouse claim and distinct professional/hosted acceptance decisions linked. No human or release gate passed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4158,12 +4270,20 @@
       "original_priority": null,
       "work_package": 13,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "issues": [
+        85
+      ],
+      "disposition": "proposed_correction_branch",
+      "current_condition": "Known limitations revised against eight implemented ledger rows and named test source leads per #85; human acceptance and open gaps retained. Not merged or runtime tested.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/KNOWN_LIMITATIONS.md",
+        "https://github.com/02perstack/work-in-motion-/issues/85"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "resulting_github_changes": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/KNOWN_LIMITATIONS.md"
+      ]
     },
     {
       "id": 265,
@@ -4271,10 +4391,13 @@
       "work_package": 13,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "V1 checklist reviewed; separate source, exact artifact, human/device and owner publishing evidence retained. Bounded keyboard/mouse claim and distinct professional/hosted acceptance decisions linked. No human or release gate passed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/V1_RELEASE_CHECKLIST.md",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4616,10 +4739,10 @@
       "classification": null,
       "issues": [],
       "disposition": "partially_reviewed",
-      "current_condition": "Current revision-bound drift overlay captured all historical snapshot records and 112 packets: 58 new open issues, nine now closed, five retitled, 91 bodies changed, 116 source-lead occurrences changed, no missing named source or unregistered test leads. PR #176 description updated to prevent snapshot-only implementation. Complete packet content refresh and repeatable automation outstanding.",
+      "current_condition": "Nine bounded priority context packets added with current issue, decision, path and acceptance leads; all named paths exist. Existing financial handover retained. Actual write sets/ownership, new source tests and remaining packet refresh are not complete.",
       "evidence": [
-        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json",
-        "https://github.com/02perstack/work-in-motion-/pull/176"
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
@@ -4766,8 +4889,9 @@
       "classification": null,
       "issues": [],
       "disposition": "partially_reviewed",
-      "current_condition": "All eight planning proposal decisions now have qualified PLANNING-20261204 identities; three decision-gated candidate references resolve. Research decision namespace and supersession links still require reconciliation. No change to owner decisions.",
+      "current_condition": "Eight research decision IDs qualified separately from eight unrelated planning decision IDs; twelve bounded decision records indexed with source comments. Later answers for local records, LMS, course attempts and hosted pilot recorded, remaining questions explicit. No mutation to canonical scope decisions.",
       "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/decision-reconciliation.json",
         "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
@@ -4797,11 +4921,19 @@
       "original_priority": null,
       "work_package": 16,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        13,
+        41,
+        74
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Literal issue requirement scan found three open IDs referenced only by closed issues. #74 replacement scope now explicitly references PX-089/PX-090; 93/94 open requirements now have direct open issue references. PX-019 remains open with #13 closed, prior review preserved. No requirement status changed.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/release-scope-crosswalk.json",
+        "https://github.com/02perstack/work-in-motion-/issues/74",
+        "https://github.com/02perstack/work-in-motion-/issues/13"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4889,10 +5021,10 @@
       "classification": null,
       "issues": [],
       "disposition": "partially_reviewed",
-      "current_condition": "Targeted financial handover exists, current research drift overlay and shared system map support selective context retrieval; individual refreshed packets still needed.",
+      "current_condition": "Nine bounded priority context packets added with current issue, decision, path and acceptance leads; all named paths exist. Existing financial handover retained. Actual write sets/ownership, new source tests and remaining packet refresh are not complete.",
       "evidence": [
-        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md",
-        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/research-scope-drift-2026-12-05.json"
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/priority-context-packets.json",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
