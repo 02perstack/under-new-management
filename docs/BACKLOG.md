@@ -55,24 +55,26 @@ Automatable parts of release. The person-run checks are in the V1 checklist.
 
 | # | Task |
 |---|---|
-| H2 | Record each archived backlog's retirement in `harness/acceptance-plan.json` `source_files` when that plan is next regenerated. |
+| H2 | Record archived backlog retirement/provenance through the actual acceptance-plan generator and schema ([#84](https://github.com/02perstack/work-in-motion-/issues/84)); the historical `source_files` reference is obsolete. Do not hand-edit generated output. |
 
-## Needs an owner decision before it becomes a task
+## Recorded scope decisions and remaining work (5 December 2026)
 
-These were removed or never built. Each needs a v1 or v2 decision before work starts. If it stays in v1, build it with a screen and a test.
+The removed/unwired modules below are not a second backlog. Follow the existing native features, current requirements and recorded scope. A decision settles scope, not implementation or acceptance. Do not ask the owner to repeat answered questions.
 
-| ID | Feature |
+| ID | Existing feature / bounded scope |
 |---|---|
-| HC-04 | Crew preferences, relationships, trust and life events (`crew_life.gd` was cut) |
-| HC-19, HF-18 | Day/night view and a continuous overnight run (`day_night.gd` was cut) |
-| HC-21 | Customisable situation trainer, building on MF-027 |
-| HF-22 | Area templates with rules, capacity and a location hierarchy (`area_rules.gd` was cut) |
-| HF-30, MF-042 | Improvement projects on the shared clock (`improvement_project.gd` was cut) |
-| MF-029 | Utilities and waste routes (`utility_network.gd` was cut) |
-| MF-035 | Engineering change control (`change_control.gd` was cut) |
-| MF-039 | Recall drill and supplier qualification (`recall_drill.gd` was cut; the roadmap suggests v2) |
-| MF-041 | Resource and environmental trade-offs (`resource_tradeoff.gd` was cut; the roadmap suggests v2) |
-| HC-33, HC-36 | Which roles and management methods (Lean/TPS, Kaizen, DMAIC, project management) v1 claims. None exists as a system today, so their "exercise each supported role and management method" clause cannot be tested. The rest of their acceptance is proved by `ghost_methods_tests.gd`. |
+| HC-04 | [#27](https://github.com/02perstack/work-in-motion-/issues/27): full life events and fair consequences, approved in [#6](https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7394548960). |
+| HC-19, HF-18 | [#28](https://github.com/02perstack/work-in-motion-/issues/28): unattended overnight run and morning report, with continuous custody and assignments. [Decision](https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7395879187). |
+| HC-21 | [#29](https://github.com/02perstack/work-in-motion-/issues/29): configure built-in, author in-game and import trainer cases; shared validation. [Decision](https://github.com/02perstack/work-in-motion-/issues/6#issuecomment-7395879187). |
+| HF-22 | [#18](https://github.com/02perstack/work-in-motion-/issues/18): hard zone/location/capacity limits; review exact area-template acceptance rather than inferring broader scope. [Decision](https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7394547538). |
+| HF-30, MF-042 | [#30](https://github.com/02perstack/work-in-motion-/issues/30): structured improvement project lifecycle; method-specific mechanisms and assessment belong to their split features. [Decision](https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7443813749). Shared-clock acceptance still requires evidence. |
+| MF-029 | [#23](https://github.com/02perstack/work-in-motion-/issues/23): V1 power-only outages. Compressed air, water and waste routes are outside the bounded V1 answer; reconcile the original requirement under [#78](https://github.com/02perstack/work-in-motion-/issues/78), without deleting it. [Decision](https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541). |
+| MF-035 | [#24](https://github.com/02perstack/work-in-motion-/issues/24): tooling, skills and material readiness; dated review and traceable old stock. [Decision](https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7394548273). |
+| MF-039 | [#25](https://github.com/02perstack/work-in-motion-/issues/25): scripted and supplier-triggered recall in V1; quantity conservation and evidence. [Decision](https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541). |
+| MF-041 | [#26](https://github.com/02perstack/work-in-motion-/issues/26): waste, energy and labelled emissions assumptions in V1. [Decision](https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541). |
+| HC-33, HC-36 | [#7](https://github.com/02perstack/work-in-motion-/issues/7), [#249](https://github.com/02perstack/work-in-motion-/issues/249), [#250](https://github.com/02perstack/work-in-motion-/issues/250), [#251](https://github.com/02perstack/work-in-motion-/issues/251): 15 named methods plus Kanban and standard work, with actual mechanism, scenario and assessment. [Owner scope](https://github.com/02perstack/work-in-motion-/issues/7#issuecomment-7395879873). Role-specific and human transfer evidence remains open. |
+
+Product-level restoration of networking, rivals and hosted saves is not blanket V1 approval. Exact release allocation and the historical machine-readable scope selectors still need reconciliation in #78. Preserve all unresolved requirements.
 
 ## Not in this backlog
 
