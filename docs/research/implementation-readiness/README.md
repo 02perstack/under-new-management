@@ -2,7 +2,11 @@
 
 **Original snapshot (historical):** 4 December 2026; source commit `923125d8a5ae0ca5d39887c912a56bb446650b8d` (main at start). Research-only branch. No production code, production tests, requirement status, issue closure, release or Cairn registration changed by this package. The approved #169 issue wording was corrected separately.
 
-## Current independent review — 4 December 2026
+## Read before using this historical package
+
+Use [the consolidated development entry point](../../../CLAUDE.md), [current programme drift](../../programme/research-scope-drift-2026-12-05.json), [decision reconciliation](../../programme/decision-reconciliation.json) and [targeted priority packets](../../programme/priority-context-packets.json). The 4 December snapshots below are immutable historical leads; #32 is PDCA only, #168 is accrual routing, and #167 is closed. Do not treat the 19-epic snapshot as current. The helpers default to committed `HEAD` after consolidation. Use the selected live issue and current Cairn architecture; strict drift failure requires review, not bypass.
+
+## Historical independent review — 4 December 2026
 
 Reviewed main `da2bf3dc65cb887b5e354fb7f57de18da4d0ba30`. The current delta supersedes stale status assertions below: 150 open issues; all 19 architectures registered and 112 open-feature coverage hashes matched; 153 registered Godot suites; GitHub source verification succeeded. Four additional tasks closed since original snapshot. No independent Godot or Cairn adapter run. Read the delta and selected issue rather than rerunning the original broad audit.
 
@@ -39,11 +43,10 @@ Use the issue number to retrieve **one** feature packet, not all research files.
 
 ## Minimal context procedure (Claude / Copilot)
 
-From a repository checkout, fetch the research branch without merging:
+From the consolidated repository checkout, retrieve one historical packet:
 
 ```powershell
-git fetch origin research/implementation-readiness-2026-12-04
-$ref = "origin/research/implementation-readiness-2026-12-04"
+$ref = "HEAD"
 $path = "docs/research/implementation-readiness"
 $issue = 21
 git show "${ref}:$path/feature-packets.jsonl" | python -c "import sys,json; n=int(sys.argv[1]); print(json.dumps(next(x for x in map(json.loads,sys.stdin) if x['issue']==n),indent=2))" $issue

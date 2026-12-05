@@ -4,17 +4,16 @@ Start with [CLAUDE-QUICKSTART.md](CLAUDE-QUICKSTART.md) and CONTRIBUTING.md in t
 
 ## Current drift since the research baseline
 
-**Current authority:** [current-delta.json](current-delta.json) and the [README](README.md) supersede the historical snapshot below. D02 is owner-resolved, the 19 architecture records are current at the delta, and the original four regression candidates have corresponding merged fixes. Use [regression-delta-001.md](regression-delta-001.md) and [regression-delta-002.md](regression-delta-002.md) for remaining source-derived gaps.
+**Current authority:** live native issues and current source; start with [the development entry point](../../../CLAUDE.md) and [programme drift overlay](../../programme/research-scope-drift-2026-12-05.json). The 4 December delta is itself historical. D02 is owner-resolved, the 19 architecture records are current at the delta, and the original four regression candidates have corresponding merged fixes. Use [regression-delta-001.md](regression-delta-001.md) and [regression-delta-002.md](regression-delta-002.md) for remaining source-derived gaps.
 
 Main observed at `14b939b24fdc465683a391c6c724000a8c2938f0`, two commits ahead of `923125d8a5ae0ca5d39887c912a56bb446650b8d`. The comparison retrieved on 4 December 2026 shows the harness config change and rename to `tests/core_model_tests.gd` (including UID). #86 was observed closed. Current config has 153 registered Godot suites, up from 152 at the snapshot. No game-model changes in that comparison. Do not start #86 again. Existing research counts remain historical; refresh selected issue and source before coding. A strict context preflight may flag the changed config even when selected game modules are unchanged: inspect the actual diff and record disposition rather than bypassing it. The focused runner reads current config, not the old inventory.
 
 ## Quick start
 
-Use the real project checkout and review the scripts first. The research branch need not be merged. Node and Python 3.11+ are sufficient for the support utilities; actual focused checks additionally need the configured Godot console engine. Use a dedicated worktree per task. Do not run two verifiers concurrently in the same worktree; the import cache is shared. Keep credentials, personal saves and real client data out of logs/commits.
+Use the real project checkout and review the scripts first. Use the consolidated checkout and committed HEAD. Node and Python 3.11+ are sufficient for the support utilities; actual focused checks additionally need the configured Godot console engine. Use a dedicated worktree per task. Do not run two verifiers concurrently in the same worktree; the import cache is shared. Keep credentials, personal saves and real client data out of logs/commits.
 
 ```powershell
-git fetch origin research/implementation-readiness-2026-12-04
-$ref = "origin/research/implementation-readiness-2026-12-04"
+$ref = "HEAD"
 $dir = "docs/research/implementation-readiness"
 git show "${ref}:$dir/context.mjs" | node --input-type=module - 32 --live
 git show "${ref}:$dir/reference-check.mjs" | node --input-type=module -

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "main_base": "a85258381cfdb574a3cfe7f41915771c11890d26",
+  "integration_initial": "bf8c9d78a8a59ac051e6a6e805fc6fbc502a079e",
+  "original_heads": {
+    "governance": "86f29456890b2b63a1e93620da1d286129dc56c8",
+    "research": "8462874d06ea47b2aff90f4ad3877d250878ec8e",
+    "planning": "32989394aa2787d43c70a9778c177106dcbf8176"
+  },
+  "preserved_original_branch_changes": 49,
+  "initial_tree_verified_blobs": 1799,
+  "original_prs": [
+    176,
+    256
+  ],
+  "scope": "Documentation, research and support tooling only; no production code, acceptance status or release gates changed",
+  "cleanup_gate": "Do not close source PRs or delete source branches until exact integration head has passed independent review, relevant CI and explicit merge approval; confirm unpushed work and retained provenance.",
+  "verification": "Initial combined tree checked all blob SHAs and modes. Further reconciliation requires final tree diff and support-tool validation."
+}

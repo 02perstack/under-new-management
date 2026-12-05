@@ -1,7 +1,6 @@
 # Work in Motion development contract
 
-Read `harness/README.md`,
-`harness/requirements.json` and the latest ledger/evidence before changing code.
+Start with [CLAUDE.md](CLAUDE.md) for the source-of-authority map and selected-task workflow. Read the applicable requirement rows in `harness/requirements.json`, current native issue and Cairn architecture, and relevant evidence before changing code. [Harness instructions](harness/README.md) govern verification. Preserve historical decisions; never interpret an old packet as a ready task.
 The roadmap and specifications in `harness/recovered/` preserve historical scope
 and evidence as reference records.
 

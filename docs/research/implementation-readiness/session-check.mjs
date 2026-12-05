@@ -10,7 +10,7 @@ function parsePaths(s){return s.split("\0").filter(Boolean)}
 function main(){
  const args=process.argv.slice(2);
  if(args.includes("--self-test")){let a=reconcile(["game/sim/simulation.gd","old.gd"],["new.gd","old.gd"],["game/sim/simulation.gd","new.gd"],["game/sim/simulation.gd"]);let b=reconcile([],[],["new.gd"],[]);let tests={union:a.changed.length===3,unexpected:a.undeclared.join()==="old.gd",central:a.central_touched.join()==="game/sim/simulation.gd",clean:b.changed.length===0&&b.allowed_not_touched.length===1};console.log(JSON.stringify(tests));if(!Object.values(tests).every(Boolean))process.exitCode=1;return;}
- let issue=null,base=null,allowed=[],ref="origin/research/implementation-readiness-2026-12-04",next="",blocker="",evidence="",strict=false;
+ let issue=null,base=null,allowed=[],ref="HEAD",next="",blocker="",evidence="",strict=false;
  for(let j=0;j<args.length;j++){let a=args[j];if(a==="--base")base=args[++j];else if(a==="--allow")allowed.push(args[++j]);else if(a==="--ref")ref=args[++j];else if(a==="--next")next=args[++j];else if(a==="--blocker")blocker=args[++j];else if(a==="--evidence")evidence=args[++j];else if(a==="--strict")strict=true;else if(/^\d+$/.test(a)&&issue===null)issue=Number(a);else throw Error("Unknown argument "+a)}
  if(!issue||!base||!allowed.length)throw Error("Usage: session-check.mjs ISSUE --base START_COMMIT --allow EXACT_PATH [--allow EXACT_PATH] [--next TEXT] [--blocker TEXT] [--evidence REPORT_PATH] [--strict]");
  if(!/^[a-f0-9]{40}$/.test(base))throw Error("Use the full starting commit SHA.");

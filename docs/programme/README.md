@@ -6,8 +6,8 @@
 - Current source: main, or the exact implementation revision under review.
 - Requirements: `harness/requirements.json`; original scope: `harness/scope-reconciliation.json`; owner scope decisions: `harness/scope-decisions.json`.
 - Acceptance: `harness/review-targets.json`, `harness/acceptance.py` and revision-bound evidence. The generated acceptance plan is a historical planning snapshot, not current certification.
-- Delivery: native GitHub issues and Cairn epic/feature/task relationships. `docs/BACKLOG.md` remains a development reference until its authority is explicitly reconciled; human and release gates: `docs/V1_RELEASE_CHECKLIST.md`, `harness/release-gates.json`.
-- Research: [PR #176](https://github.com/02perstack/work-in-motion-/pull/176) is an unmerged support package; do not assume its context is current. [Planning branch](https://github.com/02perstack/work-in-motion-/tree/planning/consolidated-product-scope-2026-12-04) is proposed scope, not approval.
+- Delivery: native GitHub issues and Cairn epic/feature/task relationships. `docs/BACKLOG.md` is a historical development reference; native issues govern active delivery; human and release gates: `docs/V1_RELEASE_CHECKLIST.md`, `harness/release-gates.json`.
+- Research: [local handover](../research/implementation-readiness/README.md) retains the historical package from PR #176. [Local planning](../planning/cairn-expansion/README.md) retains proposed scope, not approval. Both histories are integrated on the consolidation branch; source PRs remain historical review references until the integration is approved.
 - [Audit register](audit-reconciliation-2026-12-05.json) and [pre-change baseline](baseline-2026-12-05.json) are reconciliation inputs. Pending rows are not closed or verified.
 - [Financial handover delta](financial-handover.md) is a bounded read-only source and issue review, not an instruction to start conflicting work.
 
@@ -20,7 +20,7 @@
 6. Next: review the research PR for drift and integration conflicts; reconcile master scope and owner decisions, then use the actual Cairn workflow to register approved children and current architecture. Refresh targeted financial packets for #168–172 after checking active ownership. Keep source verification, human acceptance and commercial release gates separate.
 
 ## Verification
-The audit JSON was parsed and round-tripped using the GitHub connector. The baseline is derived from three pages of live open issues, excluding pull requests. No Godot or Python harness execution occurred in this engagement. No claims of new passing CI or commercial readiness.
+The audit JSON was parsed and round-tripped using the GitHub connector. The baseline is derived from three pages of live open issues, excluding pull requests. No Godot or Python harness execution occurred in this engagement. No claims of commercial readiness. [Release evidence review](release-evidence-review.json) records main CI metadata and evidence-retention limitations. See [integration manifest](consolidation-manifest.json) for preserved branch revisions.
 
 This checkpoint is deliberately bounded. It does not replace the existing harness, Cairn or any authorised product scope.
 

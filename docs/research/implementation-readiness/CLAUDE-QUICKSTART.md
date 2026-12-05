@@ -1,14 +1,13 @@
 # Claude Code — lean development workflow
 
-This is an optional research-branch entry point, not a second build system or a replacement for Cairn, CONTRIBUTING.md or the existing harness. Use the smallest relevant context. No production files, root agent settings, permissions or release gates are changed.
+This is an optional historical research support entry point, not a second build system or a replacement for Cairn, CONTRIBUTING.md or the existing harness. Use the smallest relevant context. No production files, root agent settings, permissions or release gates are changed.
 
 ## One-time setup in the actual project checkout
 
-Review PR #176 and [current-delta.json](current-delta.json) first. The current source review identifies all 19 architectures as registered, the four additional closed tasks, and active production PRs; keep the historical snapshot only for provenance. The helper is standard-library Node JavaScript and does not install dependencies or write files. It invokes Git and optionally authenticated gh for reads only. The research branch need not be merged.
+Start with [CLAUDE.md](../../../CLAUDE.md) and the [programme drift overlay](../../programme/research-scope-drift-2026-12-05.json). Historical 4 December delta is retained for provenance only. Current issue and Cairn decisions supersede it. Use committed HEAD in the consolidated checkout; the standard-library helper invokes Git and optionally authenticated gh for reads only.
 
 ```powershell
-git fetch origin research/implementation-readiness-2026-12-04
-$ref = "origin/research/implementation-readiness-2026-12-04"
+$ref = "HEAD"
 $tool = "docs/research/implementation-readiness/context.mjs"
 git show "${ref}:$tool" | node --input-type=module - --self-test
 git show "${ref}:$tool" | node --input-type=module - 21 --strict
@@ -23,7 +22,7 @@ git show "${ref}:$tool" | node --input-type=module - 169 --live
 git show "${ref}:$tool" | node --input-type=module - --fixture WIM-RECALL-REF-002
 ```
 
-The issue output includes the exact acceptance criteria, native task technical notes where applicable, recorded owner answers, decision-register IDs, source entry points, selected symbol anchors, regression leads, fixture references, and freshness report. Read a fixture only when it is relevant. Default output is compact JSON; add --pretty for human reading. The original issue/architecture comments remain authoritative. For related prerequisites check their live status and actual write sets; a green context preflight does not mean the feature is authorized or complete. Only if a fresh live check finds missing/stale architecture, follow the actual Cairn registration and task-decomposition workflow first; do not re-register the 19 current architectures based on the historical audit. For #169, apply the owner-approved raw → WIP → FG → COGS policy at the declared sale/delivery boundary. Do not reopen the resolved recognition decision. Use [accounting-implementation-delta.md](accounting-implementation-delta.md) and fixture WIM-FIN-WEEK-002 for #167–172. Check the [order/return regression leads](regression-delta-001.md) for #18/#21/#25/#169 and the [workforce/Ghost regression leads](regression-delta-002.md) for #119/#31; retrieve only the relevant section.
+The issue output includes the exact acceptance criteria, native task technical notes where applicable, recorded owner answers, decision-register IDs, source entry points, selected symbol anchors, regression leads, fixture references, and freshness report. Read a fixture only when it is relevant. Default output is compact JSON; add --pretty for human reading. The original issue/architecture comments remain authoritative. For related prerequisites check their live status and actual write sets; a green context preflight does not mean the feature is authorized or complete. Only if a fresh live check finds missing/stale architecture, follow the actual Cairn registration and task-decomposition workflow first; do not re-register architectures based on the historical audit. For #169, apply the owner-approved raw → WIP → FG → COGS policy at the declared sale/delivery boundary. Do not reopen the resolved recognition decision. Use the [updated financial handover](../../programme/financial-handover.md), historical accounting delta only as needed, and fixture WIM-FIN-WEEK-002 for #167–172. Check the [order/return regression leads](regression-delta-001.md) for #18/#21/#25/#169 and the [workforce/Ghost regression leads](regression-delta-002.md) for #119/#31; retrieve only the relevant section.
 
 ### Suggested single-task prompt
 
@@ -39,7 +38,7 @@ Implement native task #N (or feature #N if it is small enough for one focused ch
 
 ## Benchmark instead of guessing token savings
 
-Use three currently open representative tasks with actual scope and prerequisites agreed; exclude closed #82 and any active Claude implementation or superseded research slice. Recheck current-delta.json and live issues before selecting each pilot. Start each comparison from the same baseline in isolated worktrees, same model/version/effort, same acceptance and verification, similar cache conditions; compare the old selective handover workflow against the new helper. Keep both changes as experiments, not two competing production PRs. Record actual Claude usage from /usage where supported, including input, output, cache read/write, wall time, number of tool calls, source files read, correction cycles, test results, diff scope and independent reviewer acceptance. On subscription plans record available plan-usage attribution rather than claiming API billing. Never paste sensitive account data. Do not equate context-character reduction with total tokens or dollars.
+Use three currently open representative tasks with actual scope and prerequisites agreed; exclude closed #82 and any active Claude implementation or superseded research slice. Recheck the programme drift overlay and live issues before selecting each pilot. Start each comparison from the same baseline in isolated worktrees, same model/version/effort, same acceptance and verification, similar cache conditions; compare the old selective handover workflow against the new helper. Keep both changes as experiments, not two competing production PRs. Record actual Claude usage from /usage where supported, including input, output, cache read/write, wall time, number of tool calls, source files read, correction cycles, test results, diff scope and independent reviewer acceptance. On subscription plans record available plan-usage attribution rather than claiming API billing. Never paste sensitive account data. Do not equate context-character reduction with total tokens or dollars.
 
 Primary measure: total measured usage per independently accepted slice. Secondary: elapsed time, failed retries, regressions, false approvals and context retrieval characters. A cheaper run that fails acceptance loses. Repeat representative pairs before drawing a conclusion; report median/range and limitations, not invented percentage savings. Prefer a single bounded pilot before changing the whole workflow.
 

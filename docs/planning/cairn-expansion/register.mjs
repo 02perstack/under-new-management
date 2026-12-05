@@ -41,7 +41,8 @@ for(const n of [...new Set(amendments.extraFeatures.map(f=>f.parent))]){
 const chosen=parentFilter?groups.filter(g=>String(g.parent)===parentFilter):groups;
 if(!root)fatal("Pass --cairn-root <absolute path to installed skills/cairn>.");
 if(!fs.existsSync(path.join(root,"providers","github.js"))||!fs.existsSync(path.join(root,"structure.js")))fatal("Cairn root is not the installed skills/cairn directory.");
-if(apply&&!all&&!parentFilter&&!amendmentsOnly)fatal("Specify --all or --parent N with --apply. Dry run is default.");
+if(apply&&(!parentFilter||all))fatal("Apply requires exactly one --parent N; bulk writes disabled during consolidation. Dry run is default.");
+if(apply&&!/^https:\/\/github\.com\/02perstack\/work-in-motion-\/issues\/\d+#issuecomment-\d+$/.test(opt("--approval-reference")||""))fatal("Apply requires --approval-reference pointing to the recorded owner approval. The operator must verify its exact scope; a URL is not itself approval.");
 if(parentFilter&&!chosen.length&&!amendmentsOnly)fatal("Unknown parent");
 const target=adapter(["target"]);
 if(normalize(String(target.target||""))!==repo)fatal("Wrong GitHub checkout: "+JSON.stringify(target));
@@ -107,6 +108,7 @@ if(!amendmentsOnly){
     const newIds=[];
     for(const x of resolved){
       let id=x.existing?.id;
+      if(x.existing&&!x.existing.linked)fatal("Existing orphan requires manual Cairn link/reconciliation before registration: "+x.f.id);
       if(!x.existing?.linked){
         const saved=adapter(["save-item","--kind","feature","--parent",String(g.parent),"--file","-"],x.f.draft);
         id=String(saved.item.id);
@@ -137,7 +139,7 @@ if(amendmentsOnly){
   for(const a of selected){
     const old=allItems.find(i=>i.number===a.issue);
     if(!old||old.state!=="open"||!old.labels.some(l=>l.name==="feature"))fatal("Amendment target not an open feature #"+a.issue);
-    const note="**Decision:** Preserve this feature as the owner of the proposed expansion.\n\nThe consolidated product plan assigns an additional outcome to this issue. Keep its existing title, requirements, tasks, owner decisions and evidence. Architecture review is required before adding implementation tasks. Previously excluded scope remains gated.\n\nSee the canonical amendment for #"+a.issue+" at https://github.com/"+repo+"/blob/planning/consolidated-product-scope-2026-12-04/docs/planning/cairn-expansion/existing-issue-amendments.json.";
+    const note="**Decision:** Preserve this feature as the owner of the proposed expansion.\n\nThe consolidated product plan assigns an additional outcome to this issue. Keep its existing title, requirements, tasks, owner decisions and evidence. Architecture review is required before adding implementation tasks. Previously excluded scope remains gated.\n\nSee the canonical amendment for #"+a.issue+" at https://github.com/"+repo+"/blob/32989394aa2787d43c70a9778c177106dcbf8176/docs/planning/cairn-expansion/existing-issue-amendments.json.";
     validate("comment",note);
     if(apply){const v=adapter(["comment","--on",String(a.issue),"--key","product-expansion-20261204","--file","-"],note);result.push({issue:a.issue,comment:v.comment.url,created:v.created})}
     else result.push({issue:a.issue,action:"record scoped design comment"});

@@ -21,7 +21,7 @@ It plays as a game, and it works as a discussion exercise for managers and super
 - **Materials, quality and cash.** Buy stock and kits with real lead times. Contain quality failures. Follow every order from dispatch through transit to an unpaid invoice.
 - **Site designer.** Recreate a real workplace in the site designer: floor shape, entries, routes, roster, process times and disruptions. Save it as JSON and share it.
 - **Experiments and reports.** Run paired stress trials and export readable HTML, CSV and JSON comparisons.
-- **Accessible by default.** It is fully playable by keyboard and gamepad, and you can remap the floor keys. It has large text, reduced motion, captions, and an English and a pilot Spanish interface.
+- **Accessible by default.** Keyboard and mouse are the approved V1 input scope; floor keys can be remapped. Gamepad support is experimental pending physical-device acceptance. It has large text, reduced motion, captions, and an English and a pilot Spanish interface.
 
 Four showcase workplaces ship with the game (**New game → Workshop scenarios**):
 
@@ -92,7 +92,7 @@ The harness runs each suite in an isolated profile, so your own saves are never 
 
 ## Limitations
 
-The model is deterministic, and its costs and timings are illustrative. It is good for comparing decisions. It is not a forecast until you calibrate it against your own operation. Balance has been checked by scripted runs, not yet by human playtests. [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) has the full list. The plan is in [BACKLOG.md](docs/BACKLOG.md) and [V1_RELEASE_CHECKLIST.md](docs/V1_RELEASE_CHECKLIST.md).
+The model is deterministic, and its costs and timings are illustrative. It is good for comparing decisions. It is not a forecast until you calibrate it against your own operation. Balance has been checked by scripted runs, not yet by human playtests. [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) has the full list. Development is tracked in [native GitHub issues](https://github.com/02perstack/work-in-motion-/issues), with [repository development entry point](CLAUDE.md), [backlog reference](docs/BACKLOG.md) and [V1 release checklist](docs/V1_RELEASE_CHECKLIST.md).
 
 ## Licence
 

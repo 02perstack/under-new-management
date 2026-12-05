@@ -62,9 +62,7 @@ simulates file vs symbol staleness without writing records.
 
 ## Scope and references
 
-- `requirements.json`: 230 imported original IDs plus seven harness requirements.
-  Product release assignments awaiting exact reconciliation are explicitly
-  `see-roadmap`; no imported requirement is marked verified.
+- `requirements.json`: authoritative implementation-status ledger. The 5 December 2026 reviewed source baseline contains 475 rows, including 230 original IDs; 381 marked implemented and 94 open. Counts are historical; derive current status from the ledger. Implementation is distinct from independently reviewed acceptance. See [programme scope crosswalk](../docs/programme/release-scope-crosswalk.json) for the dated traceability review; unresolved expansion allocation is not an approval.
 - `recovered/`: roadmap, scope audit, manufacturing spec, review framework,
   full coverage CSV and original-ID evidence leads, preserved rather than rewritten.
 - `release-gates.json`: product, artifact and platform blockers.

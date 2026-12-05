@@ -14,7 +14,7 @@ function command(bin,args){const r=spawnSync(bin,args,{encoding:"utf8",maxBuffer
 function main(){
  const argv=process.argv.slice(2);
  if(argv.includes("--help")||argv.length===0){console.log("context.mjs ISSUE [--live] [--strict] [--pretty] [--ref REF] | --fixture ID | --self-test. Run from repository checkout; reads Git/gh only.");return;}
- let ref="origin/research/implementation-readiness-2026-12-04",pretty=false,live=false,strict=false,mode="issue",id=null;
+ let ref="HEAD",pretty=false,live=false,strict=false,mode="issue",id=null;
  for(let i=0;i<argv.length;i++){const a=argv[i];if(a==="--ref")ref=argv[++i];else if(a==="--pretty")pretty=true;else if(a==="--live")live=true;else if(a==="--strict"){strict=true;live=true;}else if(a==="--fixture"){mode="fixture";id=argv[++i];}else if(a==="--self-test")mode="self";else if(/^\d+$/.test(a)&&id===null)id=Number(a);else throw Error("Unknown argument: "+a);}
  if(!ref||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(ref)||ref.includes(".."))throw Error("Invalid research ref.");
  const raw=Object.fromEntries(FILES.map(n=>[n,command("git",["show",ref+":"+DIR+"/"+n])])),d=loadData(raw);

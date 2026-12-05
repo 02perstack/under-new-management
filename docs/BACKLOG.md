@@ -1,10 +1,10 @@
 # Work in Motion development backlog
 
-This is the only backlog. It lists **development work only**: code, tests, automation and repo housekeeping. Checks that need a person, such as playtests, owner art review, clean-machine runs, native-speaker review and publishing approval, are tracked in [V1_RELEASE_CHECKLIST.md](V1_RELEASE_CHECKLIST.md). They are not backlog items.
+This is a historical development-work reference, reconciled where noted. Native GitHub issues and Cairn relationships are the operational backlog. Do not create duplicate tasks from this file. Checks that need a person, such as playtests, owner art review, clean-machine runs, native-speaker review and publishing approval, are tracked in [V1_RELEASE_CHECKLIST.md](V1_RELEASE_CHECKLIST.md). They are not backlog items.
 
 - **Traceability:** IDs (PX, MF, HC, HF, AUD) point to rows in [`harness/requirements.json`](../harness/requirements.json), which stays the status ledger. Close a task by setting its row to `implemented` and naming the test.
 - **Definition of done:** the behaviour works in the game, and one Godot suite covers it and passes under `python -m harness verify`.
-- **History:** the earlier design, implementation, play-experience and manufacturing backlogs are in [archive/](archive/). Use them for background only. Where they disagree with this file, this file wins.
+- **History:** the earlier design, implementation, play-experience and manufacturing backlogs are in [archive/](archive/). Use them for background only. Current issue scope, recorded owner decisions, source and requirement/evidence ledgers take precedence. See [development entry point](../CLAUDE.md).
 
 Tasks are listed in priority order within each section. Do section 1 first: the rest build on it.
 

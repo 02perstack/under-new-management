@@ -33,3 +33,7 @@ finds it in these folders, so script names must stay unique.
 - **No work per frame that only changes per tick:** `main.gd` takes alert and sound snapshots only when a tick is due
   and rebuilds its music and soundscape readings only when the clock or camera changes.
 - **Named colours:** theme colours come from `game/ui/ui_theme.gd`; colours a drawing file repeats are named at its top.
+
+# Development information
+
+[Development entry point](../CLAUDE.md) defines authority and selective retrieval. [Programme reconciliation](programme/README.md) is a dated audit overlay; [research handover](research/implementation-readiness/README.md) preserves historical snapshots and support tools; [planning proposals](planning/cairn-expansion/README.md) are not approved release scope. Do not rename runtime paths without checking Godot and harness dependencies.
