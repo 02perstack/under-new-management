@@ -1,0 +1,735 @@
+{
+  "schema": 1,
+  "source": "U01–U53 expansion plus detailed entertainment, professional and UI design",
+  "policy": "Existing open feature titles, requirement IDs, native child links, comments and acceptance evidence remain intact. Add expansion success text after architecture review; never replace task references. Closed work is preserved. New child drafts need native Cairn linking. Previously excluded scope stays decision-gated.",
+  "amendments": [
+    {
+      "issue": 14,
+      "subject": "Construction preview",
+      "success": "Multi-object drag and group edits; plan-only ghosts; cost, access, connectivity and operational effects; atomic undo/redo; compatible bulk settings; refuse partial commits.",
+      "source": "G02.01 G02.02 G02.05 G02.06; E22.01"
+    },
+    {
+      "issue": 15,
+      "subject": "Reusable cells",
+      "success": "Named, searchable blueprint library; copy compatible equipment configurations without copying active stock, orders or reservations; validate rotated connections and atomic paste.",
+      "source": "G02.03 G02.04; E38.01"
+    },
+    {
+      "issue": 16,
+      "subject": "Measured workplace",
+      "success": "Preserve measured geometry, underlay, visual layers and site dimensions; multi-building expansion and multi-storey/mezzanine are decision-gated beyond approved geometry.",
+      "source": "E22.02 E22.08"
+    },
+    {
+      "issue": 17,
+      "subject": "Equipment selection",
+      "success": "Compare capability, footprint, access, lifecycle and actual throughput; compatible replacements preview cost/downtime and preserve valid connections; no arbitrary upgrade bonus.",
+      "source": "G02.05 G03.02"
+    },
+    {
+      "issue": 18,
+      "subject": "Functional storage",
+      "success": "Expose location hierarchy, storage compatibility, capacity, occupancy and zone intent; use stock ledger as authority.",
+      "source": "E24.02 E24.03"
+    },
+    {
+      "issue": 19,
+      "subject": "Material route diagnosis",
+      "success": "Visual route, congestion, travel and wait overlays; click the actual bottleneck and affected order; distinguish measured waits from hypothetical heatmaps.",
+      "source": "E22.05 G01.02"
+    },
+    {
+      "issue": 20,
+      "subject": "Custom experiments",
+      "success": "Shared validated scenario schema, explicit assumptions, reproducible goals, safe import/export; creative or unsupported comparisons visibly marked; reuse in #207.",
+      "source": "E38.02 E39.10 G16.01"
+    },
+    {
+      "issue": 21,
+      "subject": "Revisioned order fulfilment",
+      "success": "Extend the existing release/packing/loading/split-shipment chain to supported alternate routing and scheduling; no duplicated engineering or shipment models; reconcile amounts through #135.",
+      "source": "E23.04 E25.05"
+    },
+    {
+      "issue": 22,
+      "subject": "Shared handling fleet",
+      "success": "Reserve handling resources, qualified operators and compatible loads exclusively across warehouse, production and automated operations; physical custody remains authoritative.",
+      "source": "E24.10 G11.05"
+    },
+    {
+      "issue": 23,
+      "subject": "Utility recovery",
+      "success": "Expose affected circuits, eligible restart, holds and event cause on the floor; power-only scope retained; other utility networks require decision.",
+      "source": "E29.07 G05.03"
+    },
+    {
+      "issue": 24,
+      "subject": "Process commissioning",
+      "success": "Connect project installation, tooling, skills, materials, testing, planned downtime and safe transition to the existing readiness workflow; N05.06 retired here.",
+      "source": "E27.07 G02.05"
+    },
+    {
+      "issue": 25,
+      "subject": "Supplier quality failure",
+      "success": "Use one lot genealogy and containment model for recall, affected/unaffected quantities, supplier returns and customer returns; retain existing credit/refund obligations; support #194 disposition without duplicating returns.",
+      "source": "E24.08 E28.09"
+    },
+    {
+      "issue": 26,
+      "subject": "Environmental process trade-offs",
+      "success": "Expose resource/waste/energy/emissions assumptions and physical cost; water, broader environmental flows beyond approved scope require decision; use #127 rollups.",
+      "source": "E29.08 E29.09"
+    },
+    {
+      "issue": 27,
+      "subject": "Employee needs",
+      "success": "Persistent identity, preferences, fatigue, time off, relationships and behaviour-based consequences; avoid stereotypes; visible crew states and appropriate personal information; use #201 career development.",
+      "source": "E20.05 E31.07 E35.09 G06.01 G06.02 G06.04 G06.06"
+    },
+    {
+      "issue": 28,
+      "subject": "Overnight delegation",
+      "success": "Continuous midnight operation, morning report, day/night state, safe limits and owner override; use existing shift handover rather than duplicate.",
+      "source": "G09.01"
+    },
+    {
+      "issue": 29,
+      "subject": "Workforce disruption",
+      "success": "Configurable workforce disruptions and authored chains with causes, responses and recovery; non-workforce enterprise risk remains #126.",
+      "source": "E21.03 G05.01 G05.02 G05.03 G05.05 G05.06"
+    },
+    {
+      "issue": 30,
+      "subject": "Structured improvement",
+      "success": "Shared-clock PDCA/DMAIC and approved project methods with baseline, cost, evidence, owner, review and sustained benefits; capital/R&D projects use #197.",
+      "source": "E27.10 E28.08"
+    },
+    {
+      "issue": 31,
+      "subject": "Comparable Ghost decisions",
+      "success": "Paired equal horizons, aligned external random streams, isolated branches, comparable multitrial/sensitivity analysis, divergence provenance, safe branch adoption and replay export. N16.03/N16.06 retired here; #131 owns shared external seeds.",
+      "source": "E39.04 E39.05 E39.08 E39.10 G08.01 G08.02 G08.04 G08.05 G08.06"
+    },
+    {
+      "issue": 32,
+      "subject": "Methodology practice",
+      "success": "Retain approved fifteen methods plus Kanban/standard work; every advertised concept needs a mechanism, case, evidence, assessment and debrief. Expanded concept library requires explicit approval, not a second method engine.",
+      "source": "E35; expanded methodology library"
+    },
+    {
+      "issue": 33,
+      "subject": "Learning transfer",
+      "success": "Retain independent facilitator observation; diagnostic, guided and unassisted unfamiliar case; distinguish outcome from reasoning and record hint use; no automatic accreditation.",
+      "source": "E36.01 E36.03 E36.05 E36.06 E36.09"
+    },
+    {
+      "issue": 34,
+      "subject": "Financially viable commitment",
+      "success": "Quote cost, capacity, margin, risk and working capital; explain apparently profitable but cash-infeasible choices; use #135 authoritative accounting and #196 contract lifecycle.",
+      "source": "E26.02 E26.03 G07.01"
+    },
+    {
+      "issue": 35,
+      "subject": "Distinct campaign history",
+      "success": "Origins, business maturity, recoverable setbacks, branching chapters, alternative growth pathways, recurring actors and opportunities, distinct finales and post-finale continuation; keep current unlock mechanism, not separate XP.",
+      "source": "E20.02 E20.06 E20.07 E21.01 E21.02 E21.04 E21.05 E21.07 G03.01 G03.02 G03.03 G03.04 G03.05 G03.06 G04.01 G04.02 G04.03 G04.04 G04.05 G04.06"
+    },
+    {
+      "issue": 36,
+      "subject": "Rush showcase",
+      "success": "Preserve complete brief–floor–result–replay journey, both commitments, tracked batch and clear first win; test voluntary replay with humans.",
+      "source": "G01.02 G18.01"
+    },
+    {
+      "issue": 37,
+      "subject": "Workspaces",
+      "success": "Preserve selection, camera, filters, return path and time across Live/Build/Review and deeper desks; role authority is #204. Common navigation contract, not another shell.",
+      "source": "G01.06 G08.03 G13.04 G13.06"
+    },
+    {
+      "issue": 38,
+      "subject": "First decision",
+      "success": "Blind first sessions, time to meaningful decision, independent understanding, voluntary replay, long-session pacing and returning-player recall; human evidence only.",
+      "source": "G14.01 G18.01 G18.02 G18.03 G18.04 G18.05"
+    },
+    {
+      "issue": 39,
+      "subject": "Benchmark interactions",
+      "success": "Existing approved benchmarks Factorio, Two Point Hospital, Production Line. Additional 22 games are design references pending approval for expanded formal acceptance; compare equivalent tasks, not copied assets.",
+      "source": "25-game review"
+    },
+    {
+      "issue": 40,
+      "subject": "Readable industrial work",
+      "success": "Readable machines, workers and material in every state, zoom, pause and reduced motion; state overlays from actual model, including quality, flow, safety and capacity; visual traces to actual events.",
+      "source": "E22.05 G09.02 G09.03 G09.05"
+    },
+    {
+      "issue": 42,
+      "subject": "Accessible play",
+      "success": "Keyboard/mouse, scalable text, contrast, reduced motion, muted cues and equivalent plain presentation for in-world artefacts. N12.08 retired here; no claims for controller, touch or screen reader until tested.",
+      "source": "G14.05"
+    },
+    {
+      "issue": 43,
+      "subject": "Crowded build",
+      "success": "Responsive and dense factory layout, discoverable construction actions, context menu, safe multi-selection and accessible sizing; preserve #14 placement semantics.",
+      "source": "G02 G13"
+    },
+    {
+      "issue": 44,
+      "subject": "Consistent release",
+      "success": "One versioned source/Windows/Web candidate, manifest, checksums, notices and support, no credentials or private data.",
+      "source": "G17.06"
+    },
+    {
+      "issue": 45,
+      "subject": "Installed recovery",
+      "success": "Packaged Windows save/load, Unicode path, suspend/resume and real controls; reuse #13 recovery without reopening absent a regression.",
+      "source": "G17.05 G17.06"
+    },
+    {
+      "issue": 46,
+      "subject": "Hosted browser",
+      "success": "Hosted subpath boot, save/reload, portable import/export, browser parity and verified device claims.",
+      "source": "G17.05 G17.06"
+    },
+    {
+      "issue": 47,
+      "subject": "Responsive large factory",
+      "success": "Measured frame/tick and 60x budgets, time-equivalent outcomes, bounded/yielding experiments, render quality controls that do not alter simulation; representative dense-site benchmarks.",
+      "source": "G17.01 G17.02 G17.03 G17.04"
+    },
+    {
+      "issue": 48,
+      "subject": "Approved release",
+      "success": "Human playtest, accessibility, performance, art, sound and exact artifact sign-off; never claim enjoyment from scripts.",
+      "source": "G18"
+    },
+    {
+      "issue": 56,
+      "subject": "Discovery",
+      "success": "Actual captures and verified playable browser link; truthful claims for game features and platform support.",
+      "source": "Commercial review"
+    },
+    {
+      "issue": 57,
+      "subject": "Guided play",
+      "success": "Skippable onboarding, plain language, optional progressive disclosure, contextual help; expert bypass; assessed scenarios retain approved parameters; #112 is superseded, never reopen as duplicate.",
+      "source": "G14.01 G14.02 G14.04 G14.06"
+    },
+    {
+      "issue": 58,
+      "subject": "Shift results",
+      "success": "Headline outcome and next decisions; visual trend, cause and linked evidence; same result figures across report skins; avoid mandatory reflection in casual play.",
+      "source": "G01.01 G04.06"
+    },
+    {
+      "issue": 59,
+      "subject": "Visible Ghost comparison",
+      "success": "Synchronised camera/selection, live-vs-Ghost readable overlays and compatible reference result; #31 owns experiment data and replay.",
+      "source": "G08.01 G08.03 G08.06"
+    },
+    {
+      "issue": 60,
+      "subject": "Outcome feedback",
+      "success": "Once-per-event meaningful visual and audio cues for delivery, resolution, milestones and recovery; reduced motion and volume; avoid repeated rewards.",
+      "source": "G01.02 G03.05"
+    },
+    {
+      "issue": 61,
+      "subject": "Coherent art",
+      "success": "One visual language across shell, floor, clipboard, paper, terminal, meeting and executive surfaces. Role skins consume shared components; #204/#205 own new interaction outcomes.",
+      "source": "E22.01 G09 G10"
+    },
+    {
+      "issue": 62,
+      "subject": "Readable labels",
+      "success": "Typography, responsive grids/tables, non-colour-only status, localisation, text zoom, no clipping and accessible report alternatives.",
+      "source": "G13 G14.05"
+    },
+    {
+      "issue": 63,
+      "subject": "Workshop debrief",
+      "success": "One-page evidence pack with decision, prediction, result, trade-off, follow-up and source links; accessible print and export.",
+      "source": "E36.06"
+    },
+    {
+      "issue": 64,
+      "subject": "Concept labelling",
+      "success": "Optional glossary and model-backed explanations; do not interrupt normal play.",
+      "source": "E36.04"
+    },
+    {
+      "issue": 65,
+      "subject": "Timed workshop",
+      "success": "Facilitator controls session and timing; role-specific information, optional prompts, intervention and pause, shared session rules.",
+      "source": "E37.06 G15"
+    },
+    {
+      "issue": 66,
+      "subject": "Team comparison",
+      "success": "Comparable team results and individual reasoning; preserve distinction between performance and assessment.",
+      "source": "E36.10 E37.07"
+    },
+    {
+      "issue": 68,
+      "subject": "Calm HUD",
+      "success": "Own contextual live HUD (N12.02 retired): compact persistent clock/run/speed, objective, critical alerts, selected object and role; docked panels, user-defined quick actions, optional overlays and no giant button wall; deeper desks through role context.",
+      "source": "G01.01 G01.06 G13.01 G13.02 G13.03 G13.04"
+    },
+    {
+      "issue": 69,
+      "subject": "Action feedback",
+      "success": "Own transient alerts, clear refusals, previews and cost/time consequences; meaningful undo where valid, jump-to-cause, deduplicated notifications, severity and critical alert rules; #205 correspondence is distinct.",
+      "source": "G13.05 G01.02"
+    },
+    {
+      "issue": 70,
+      "subject": "Teaching support",
+      "success": "Optional misconception cases, arithmetic and feedback; guided then unassisted; assessment does not silently affect entertainment.",
+      "source": "E36.03 E36.04 E36.07"
+    },
+    {
+      "issue": 71,
+      "subject": "Live explanation",
+      "success": "Explain current state in plain language with direct entity links, cause, next plausible actions and assumptions; no invented causal claims.",
+      "source": "G01.01 G14.04"
+    },
+    {
+      "issue": 72,
+      "subject": "Shift goals",
+      "success": "Retain three-star criteria, seeded challenges and personal bests; fair comparable runs, no pressure/streaks, workshops hide entertainment ratings. Achievement collections are distinct pending new #67 child.",
+      "source": "G03.05 G12.03 G12.05"
+    },
+    {
+      "issue": 73,
+      "subject": "Living floor",
+      "success": "Own all worker/machine motion, product transformations, industrial yards, active office/maintenance/receiving and distinctive sector activity; #206 creative decoration consumes this render system.",
+      "source": "G09.01 G09.02 G09.03 G09.04 G09.05"
+    },
+    {
+      "issue": 74,
+      "subject": "Audio",
+      "success": "Own adaptive music, ambience, meaningful machinery/alert audio, configurable mix and human audible QA; closed #41 is history, not duplicate.",
+      "source": "G09.06"
+    },
+    {
+      "issue": 75,
+      "subject": "Locale",
+      "success": "Shared units, money and locale formatting without changing model values; verify translated labels, no unsupported language claim.",
+      "source": "UI review"
+    },
+    {
+      "issue": 76,
+      "subject": "Problem reports",
+      "success": "Reproducible issue reports with user-approved redacted context and version; include confusing actions, balance and frustration cases.",
+      "source": "G18.06"
+    },
+    {
+      "issue": 77,
+      "subject": "Completion record",
+      "success": "Distinguish printable participation or assessed completion from external accreditation; link appropriate evidence.",
+      "source": "E36"
+    },
+    {
+      "issue": 106,
+      "subject": "Difficult conversation",
+      "success": "Context-sensitive dialogue, conflict, feedback, coaching and urgency; outcomes derive from actual actions and capability, not demographic stereotypes or universal styles.",
+      "source": "E35.01 E35.02 E35.03 E35.06 E35.07 E35.08 E35.09 G06.04"
+    },
+    {
+      "issue": 107,
+      "subject": "Teach a job",
+      "success": "Instruction, mentoring, supervised practice and competency sign-off with evidence; #201 owns career pathways.",
+      "source": "E35.03 G06.03 G06.05"
+    },
+    {
+      "issue": 108,
+      "subject": "Shift huddle",
+      "success": "Visible physical meeting/whiteboard, priorities, hazard reminders, owner and follow-up; reuse #205 communication surfaces.",
+      "source": "E37.02"
+    },
+    {
+      "issue": 109,
+      "subject": "Stop work",
+      "success": "Immediate discoverable stop-work authority, reason, review and safe restoration; never reward concealment.",
+      "source": "E29.03 E29.04"
+    },
+    {
+      "issue": 110,
+      "subject": "Shift handover",
+      "success": "Own handover (N13.07 retired): clipboard/checklist, custody, open decisions, exceptions, acknowledgement and continuity.",
+      "source": "E37.04"
+    },
+    {
+      "issue": 111,
+      "subject": "Short leadership case",
+      "success": "Short focused cases, safe time control, voluntary replay and optional hints; no required academic terminology.",
+      "source": "G14.01"
+    },
+    {
+      "issue": 113,
+      "subject": "Performance dashboard",
+      "success": "Site-level KPI and trend views, definitions, drill-down, OEE/yield/service and cause links; no disconnected data.",
+      "source": "E34.01 E34.11"
+    },
+    {
+      "issue": 114,
+      "subject": "Statistical variation",
+      "success": "SPC baseline/subgroup provenance, valid sampling and explainable alarms; process capability/measurement reliability use #198 where approved.",
+      "source": "E28.05"
+    },
+    {
+      "issue": 115,
+      "subject": "Root cause",
+      "success": "Evidence-linked root cause, corrective actions and sustained review; quality and safety investigations reuse evidence contract.",
+      "source": "E28.08 E29.05"
+    },
+    {
+      "issue": 116,
+      "subject": "Changeover",
+      "success": "SMED external prep, qualified people, exclusive capacity and measurable time/cost trade-offs; scenario and assessment.",
+      "source": "E27.07"
+    },
+    {
+      "issue": 117,
+      "subject": "Budget variance",
+      "success": "Explain time-period budget versus actual and rolling forecast; reconciled categories and ledger source.",
+      "source": "E34.10"
+    },
+    {
+      "issue": 118,
+      "subject": "Maintenance strategy",
+      "success": "Compare strategies with asset reliability, costs, spares and downtime; #200 owns lifecycle extensions.",
+      "source": "E30.05"
+    },
+    {
+      "issue": 119,
+      "subject": "Skills planning",
+      "success": "Forecast cover and labour around demand peaks; qualifications, availability, overtime cap, idempotent commitment and no double booking.",
+      "source": "E24.09 E31.01"
+    },
+    {
+      "issue": 120,
+      "subject": "S&OP",
+      "success": "Monthly plan with demand forecast/error, capacity, stock, finite detailed schedule and actual outcomes; use #195 MRP, #193 production models and #205 meeting artefact.",
+      "source": "E25.05 E34.02"
+    },
+    {
+      "issue": 121,
+      "subject": "Multi-site",
+      "success": "One order book and stock model across plants and warehouses; internal transfer is not external revenue; network navigation and capacity allocation.",
+      "source": "E25.06 E34.11"
+    },
+    {
+      "issue": 122,
+      "subject": "Investment approval",
+      "success": "Capital proposal, cashflow, DCF, sensitivity, expected versus realised benefits; #197 projects and #202 portfolio decisions reuse it.",
+      "source": "E27.09 E30.08"
+    },
+    {
+      "issue": 123,
+      "subject": "Markets",
+      "success": "Segment/product/price/customer strategy through #129 market, #196 customer lifecycle; differentiate low-cost, premium, responsiveness and customisation without bonuses.",
+      "source": "E26.04 E26.09 G07.01 G07.02 G07.03 G07.04 G07.06"
+    },
+    {
+      "issue": 124,
+      "subject": "Organisation structure",
+      "success": "Reporting lines, spans, delegated authority and decision delays; #202 governance and #204 roles share permissions.",
+      "source": "E32.05 E35.04 E37.03"
+    },
+    {
+      "issue": 125,
+      "subject": "Culture",
+      "success": "Culture measures from actual crew actions, employee voice, engagement, leadership and development; no arbitrary personality score.",
+      "source": "E31.07 E35.10 G07.05"
+    },
+    {
+      "issue": 126,
+      "subject": "Risk",
+      "success": "Enterprise risk register, supplier/key person/outage and curated event chains with mitigation and fair warning; #29 owns workforce exercises.",
+      "source": "G05.01 G05.02 G05.03 G05.06"
+    },
+    {
+      "issue": 127,
+      "subject": "Enterprise sustainability",
+      "success": "Reconcile site energy/waste/carbon to enterprise totals, cost and service; clear emission-factor provenance.",
+      "source": "E29.10"
+    },
+    {
+      "issue": 128,
+      "subject": "Board pack",
+      "success": "Quarterly commitments, results, risks, decisions and drill-down from ledger; present in executive boardroom/report style; #205 owns cross-role artefact layer.",
+      "source": "E32.10"
+    },
+    {
+      "issue": 129,
+      "subject": "Rival firms",
+      "success": "Market price/quality/delivery, customer segments, differentiated rival strategies and opportunity/competition effects; shared market engine.",
+      "source": "E26.09 G07"
+    },
+    {
+      "issue": 130,
+      "subject": "Round-based play",
+      "success": "Reproducible quarter/year decisions and configurable cadence; time controls preserve simulation truth.",
+      "source": "E37"
+    },
+    {
+      "issue": 131,
+      "subject": "Shared uncertainty",
+      "success": "External random streams separate from player decisions; fair shared scenarios; #31 uses aligned conditions.",
+      "source": "E39.04"
+    },
+    {
+      "issue": 132,
+      "subject": "MBA team session",
+      "success": "Authoritative shared firm with team permissions, reconnect and comparable class state. #209 adds ordinary cooperative play, not another networking stack.",
+      "source": "E37.01 G15.01 G15.02 G15.06"
+    },
+    {
+      "issue": 133,
+      "subject": "Standings",
+      "success": "Course rankings use disclosed common rules; private compatible entertainment competition reuses same evaluator; no public leaderboard without approval.",
+      "source": "G15.03"
+    },
+    {
+      "issue": 134,
+      "subject": "Bullwhip",
+      "success": "Multi-stage chain, order delays, demand curves and independently checked variance; #195 supply policies reuse the chain.",
+      "source": "E25.04"
+    },
+    {
+      "issue": 135,
+      "subject": "Financial statements",
+      "success": "Accrual ledger, inventory valuation, P&L/balance sheet/cashflow, period close; whole-cent reconciliation and working capital.",
+      "source": "E26.08 E34.10"
+    },
+    {
+      "issue": 136,
+      "subject": "Trace figures",
+      "success": "Every executive and role artefact drills to authoritative event and version; no separate dashboard calculation.",
+      "source": "E39.08"
+    },
+    {
+      "issue": 137,
+      "subject": "Cost variance",
+      "success": "Budget/actual, standard versus actual, allocation and variance explanation using common event ledger.",
+      "source": "E34.10"
+    },
+    {
+      "issue": 138,
+      "subject": "Activity contribution",
+      "success": "Product and customer contribution, activity-based costing, break-even and transparent allocation.",
+      "source": "E26.08"
+    },
+    {
+      "issue": 139,
+      "subject": "Financing",
+      "success": "Loan covenants, cash forecasts, borrowing and capital structure; approved bounded accounting only; real tax excluded.",
+      "source": "E32"
+    },
+    {
+      "issue": 140,
+      "subject": "Analysis export",
+      "success": "Clean time series, data dictionary, units, version and provenance; privacy controls.",
+      "source": "E39.10"
+    },
+    {
+      "issue": 141,
+      "subject": "Learner record",
+      "success": "Longitudinal portfolio, diagnostic, guidance and independent competency evidence; no personal gaming profiles by stealth.",
+      "source": "E36.01 E36.07"
+    },
+    {
+      "issue": 142,
+      "subject": "Rubric assessment",
+      "success": "Separate outcome, reasoning, individual/team contribution, hint use, calibration of assessors and alternative legitimate strategies.",
+      "source": "E36.06 E36.09 E36.10 E36.11"
+    },
+    {
+      "issue": 143,
+      "subject": "Cohort progress",
+      "success": "Track development across cases with moderation, baseline and independent transfer; appropriate privacy and data retention.",
+      "source": "E36.11 E36.12"
+    },
+    {
+      "issue": 144,
+      "subject": "Certification",
+      "success": "Pass-level completion based on evidence; no external accreditation claim.",
+      "source": "E36"
+    },
+    {
+      "issue": 145,
+      "subject": "Learning platform",
+      "success": "Use approved LMS interoperability and secure launch; provider isolation.",
+      "source": "E36"
+    },
+    {
+      "issue": 146,
+      "subject": "Learning tracks",
+      "success": "Frontline, department, plant, executive and MBA pathways, prerequisite guidance, diagnostic, capstone, cross-sector transfer and client competency mapping.",
+      "source": "E36.02 E36.07 E36.08 E36.12"
+    },
+    {
+      "issue": 147,
+      "subject": "Teaching notes",
+      "success": "Explicit objectives, assumptions, mechanism, case, multiple decisions, assessment/debrief and specialist review status.",
+      "source": "E36 E39.09"
+    },
+    {
+      "issue": 148,
+      "subject": "No-code cases",
+      "success": "Own reusable editor for providers and entertainment players (N15.01 retired); shared schema, validated events, objective rules and constraints; #207 owns exchange/campaign content.",
+      "source": "E38.02 G16.01"
+    },
+    {
+      "issue": 149,
+      "subject": "Calibration",
+      "success": "Own measured inputs, fit/error, assumptions and held-out comparison where available (N16.04 retired); no forecast claim without validation.",
+      "source": "E39.03 E39.06"
+    },
+    {
+      "issue": 150,
+      "subject": "Provider branding",
+      "success": "Provider logo/name and isolation; ordinary company branding is #206, not a second brand pack.",
+      "source": "E20.01 G10.01"
+    },
+    {
+      "issue": 151,
+      "subject": "Seats",
+      "success": "Role-bound client seat lifecycle, organisation isolation and clear entitlement; no pay-to-win.",
+      "source": "Commercial review"
+    },
+    {
+      "issue": 152,
+      "subject": "Browser provider delivery",
+      "success": "Locked-down laptop usability, secure session and authorised save/recovery; reuse hosted game.",
+      "source": "G17"
+    },
+    {
+      "issue": 153,
+      "subject": "Client privacy",
+      "success": "Separate tenant data, role access, retention, export redaction, multiplayer privacy and authorised spectators.",
+      "source": "G15.04"
+    },
+    {
+      "issue": 154,
+      "subject": "Language support",
+      "success": "Provider language choice reuses #75 locale and accessibility standards; human translation verification.",
+      "source": "UI review"
+    },
+    {
+      "issue": 155,
+      "subject": "Electronics",
+      "success": "Sector-specific assembly, ESD/contamination, equipment, tools and presentation; use shared production policies.",
+      "source": "E23 G09.05"
+    },
+    {
+      "issue": 156,
+      "subject": "Fabrication",
+      "success": "Lifting, hot work, dust, PPE, job-shop process and visuals; use shared fleet and hazard rules.",
+      "source": "E23 G09.05"
+    },
+    {
+      "issue": 157,
+      "subject": "Food",
+      "success": "Hygiene, allergen changeover, washdown and batch/expiry rules; use N01 batch model.",
+      "source": "E23 G09.05"
+    },
+    {
+      "issue": 158,
+      "subject": "Plastics",
+      "success": "Mould tooling, drying, regrind, batch and material behaviour; reusable process primitives.",
+      "source": "E23 G09.05"
+    },
+    {
+      "issue": 159,
+      "subject": "Medical devices",
+      "success": "Batch records, line clearance, cleanroom rules and controlled documents; no regulatory certification claims.",
+      "source": "E23 G09.05"
+    },
+    {
+      "issue": 160,
+      "subject": "Distribution warehouse",
+      "success": "Picking, racking, vehicle traffic and sector visual pack; use #194 warehouse strategies, not duplicate warehouse engine.",
+      "source": "E24 G09.05"
+    }
+  ],
+  "extraFeatures": [
+    {
+      "parent": 67,
+      "id": "X01",
+      "title": "A player can advance to the next meaningful decision",
+      "success": "Skip only uneventful simulated periods. Stop at a critical alert, due decision, scheduled event or end condition; surface why time stopped.",
+      "criteria": [
+        "Extend existing advance-to-scheduled-order command with bounded stop conditions.",
+        "Expose time advance preview and interruption rules in Live view.",
+        "Verify identical outcomes at normal speed and skipped intervals, including safety, order deadlines and replay."
+      ],
+      "draft": "# A player can advance to the next meaningful decision\n\n## What success looks like\n\nSkip only uneventful simulated periods. Stop at a critical alert, due decision, scheduled event or end condition; surface why time stopped.\n\n## Acceptance Criteria\n\n1. Extend existing advance-to-scheduled-order command with bounded stop conditions.\n2. Expose time advance preview and interruption rules in Live view.\n3. Verify identical outcomes at normal speed and skipped intervals, including safety, order deadlines and replay.\n"
+    },
+    {
+      "parent": 67,
+      "id": "X02",
+      "title": "A player can pursue a mastery achievement",
+      "success": "Optional achievements recognise real operating milestones distinct from #72 stars and personal records. No login streaks, XP, paid bonuses or accreditation.",
+      "criteria": [
+        "Define achievement conditions from authoritative operating events.",
+        "Evaluate once per eligible run and show evidence in company collection.",
+        "Verify repeated completion, save/reload, creative/workshop separation and comparable conditions."
+      ],
+      "draft": "# A player can pursue a mastery achievement\n\n## What success looks like\n\nOptional achievements recognise real operating milestones distinct from #72 stars and personal records. No login streaks, XP, paid bonuses or accreditation.\n\n## Acceptance Criteria\n\n1. Define achievement conditions from authoritative operating events.\n2. Evaluate once per eligible run and show evidence in company collection.\n3. Verify repeated completion, save/reload, creative/workshop separation and comparable conditions.\n"
+    },
+    {
+      "parent": 67,
+      "id": "X03",
+      "title": "A player can encounter a developing business situation",
+      "success": "Curated event chains connect actual workforce, customer, asset and supplier conditions to new opportunities or recoverable setbacks; use #29/#126 event sources.",
+      "criteria": [
+        "Define causal conditions and state-dependent event transitions with stable IDs.",
+        "Expose warning signs, options and consequence feedback.",
+        "Verify seeded reproducibility, no unfair hidden escalation and viable recovery when economically possible."
+      ],
+      "draft": "# A player can encounter a developing business situation\n\n## What success looks like\n\nCurated event chains connect actual workforce, customer, asset and supplier conditions to new opportunities or recoverable setbacks; use #29/#126 event sources.\n\n## Acceptance Criteria\n\n1. Define causal conditions and state-dependent event transitions with stable IDs.\n2. Expose warning signs, options and consequence feedback.\n3. Verify seeded reproducibility, no unfair hidden escalation and viable recovery when economically possible.\n"
+    },
+    {
+      "parent": 67,
+      "id": "X04",
+      "title": "A player can configure challenge conditions",
+      "success": "Configure financial pressure, disruption intensity, complexity and competitive settings independently of guidance and accessibility. Assessed runs lock approved parameters.",
+      "criteria": [
+        "Define versioned parameter presets and comparison compatibility.",
+        "Expose disclosed settings; reuse #57 guidance and #35 difficulty.",
+        "Verify changes preserve valid saves, fair scoring and assessment separation."
+      ],
+      "draft": "# A player can configure challenge conditions\n\n## What success looks like\n\nConfigure financial pressure, disruption intensity, complexity and competitive settings independently of guidance and accessibility. Assessed runs lock approved parameters.\n\n## Acceptance Criteria\n\n1. Define versioned parameter presets and comparison compatibility.\n2. Expose disclosed settings; reuse #57 guidance and #35 difficulty.\n3. Verify changes preserve valid saves, fair scoring and assessment separation.\n"
+    },
+    {
+      "parent": 97,
+      "id": "X05",
+      "title": "A supervisor can compare leadership approaches",
+      "success": "Contextual cases compare directive, participative, coaching, delegation, transactional incentives, empowerment and objectives under different competence, urgency and trust conditions. No universal style bonus.",
+      "criteria": [
+        "Reuse #106–110 interactions and #27 employee state.",
+        "Design at least two defensible choices with context-sensitive consequences and optional Ghost comparison.",
+        "Verify case evidence and facilitator debrief; avoid stereotype-based outcomes."
+      ],
+      "draft": "# A supervisor can compare leadership approaches\n\n## What success looks like\n\nContextual cases compare directive, participative, coaching, delegation, transactional incentives, empowerment and objectives under different competence, urgency and trust conditions. No universal style bonus.\n\n## Acceptance Criteria\n\n1. Reuse #106–110 interactions and #27 employee state.\n2. Design at least two defensible choices with context-sensitive consequences and optional Ghost comparison.\n3. Verify case evidence and facilitator debrief; avoid stereotype-based outcomes.\n"
+    },
+    {
+      "parent": 102,
+      "id": "X06",
+      "title": "An instructor can evaluate a cross-functional capstone",
+      "success": "A role-aware multi-period case links supervisor, warehouse, procurement, commercial, plant, finance and executive decisions to shared business outcomes and individual competency evidence.",
+      "criteria": [
+        "Use #146 tracks and #142 rubric; define individual/team objectives and comparable constraints.",
+        "Create integrated case with persistent evidence and multiple viable strategies.",
+        "Verify cross-role event, ledger and assessment traceability; obtain independent specialist/facilitator review."
+      ],
+      "draft": "# An instructor can evaluate a cross-functional capstone\n\n## What success looks like\n\nA role-aware multi-period case links supervisor, warehouse, procurement, commercial, plant, finance and executive decisions to shared business outcomes and individual competency evidence.\n\n## Acceptance Criteria\n\n1. Use #146 tracks and #142 rubric; define individual/team objectives and comparable constraints.\n2. Create integrated case with persistent evidence and multiple viable strategies.\n3. Verify cross-role event, ledger and assessment traceability; obtain independent specialist/facilitator review.\n"
+    }
+  ]
+}

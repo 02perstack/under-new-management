@@ -1,0 +1,2311 @@
+{
+  "schema": 1,
+  "source_commit": "923125d8a5ae0ca5d39887c912a56bb446650b8d",
+  "note": "Verbatim structured fixture payloads extracted from existing issue comments. Proposed arithmetic, not actual Godot schema or passed tests. Refer to source for assumptions. Prose references separately normalized in supplementary fixture catalog.",
+  "fixtures": [
+    {
+      "id": "WIM-EQ-REF-001",
+      "issue": 22,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/22#issuecomment-7400925420",
+      "data": {
+        "fixture_id": "WIM-EQ-REF-001",
+        "version": 1,
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "status": "proposed_regression_not_executed",
+        "profile_id": "reach_1t6",
+        "base_load": {
+          "kg": 1200,
+          "length_mm": 1200,
+          "width_mm": 800,
+          "load_centre_mm": 600,
+          "entry": "ends"
+        },
+        "base_bay": {
+          "lift_m": 6,
+          "aisle_mm": 3000,
+          "approach": "end"
+        },
+        "cases": [
+          {
+            "id": "boundary-pass",
+            "load_patch": {},
+            "bay_patch": {},
+            "expected": {
+              "capacity_kg": 1600,
+              "aisle_mm": 3000,
+              "ok": true,
+              "failed": []
+            }
+          },
+          {
+            "id": "long-load-centre",
+            "load_patch": {
+              "load_centre_mm": 800,
+              "kg": 1201
+            },
+            "bay_patch": {},
+            "expected": {
+              "capacity_kg": 1200,
+              "aisle_mm": 3000,
+              "ok": false,
+              "failed": [
+                "load_centre"
+              ]
+            }
+          },
+          {
+            "id": "high-lift",
+            "load_patch": {},
+            "bay_patch": {
+              "lift_m": 9
+            },
+            "expected": {
+              "capacity_kg": 1120,
+              "aisle_mm": 3000,
+              "ok": false,
+              "failed": [
+                "load_centre"
+              ]
+            }
+          },
+          {
+            "id": "aisle-short-by-one",
+            "load_patch": {},
+            "bay_patch": {
+              "aisle_mm": 2999
+            },
+            "expected": {
+              "capacity_kg": 1600,
+              "aisle_mm": 3000,
+              "ok": false,
+              "failed": [
+                "turn"
+              ]
+            }
+          },
+          {
+            "id": "side-entry",
+            "load_patch": {},
+            "bay_patch": {
+              "approach": "side"
+            },
+            "expected": {
+              "capacity_kg": 1600,
+              "aisle_mm": 3000,
+              "ok": false,
+              "failed": [
+                "fork_entry"
+              ]
+            }
+          },
+          {
+            "id": "above-lift-limit",
+            "load_patch": {},
+            "bay_patch": {
+              "lift_m": 9.1
+            },
+            "expected": {
+              "capacity_kg": 0,
+              "aisle_mm": 3000,
+              "ok": false,
+              "failed": [
+                "load_centre",
+                "lift_height"
+              ]
+            }
+          },
+          {
+            "id": "rated-limit",
+            "load_patch": {
+              "kg": 1601
+            },
+            "bay_patch": {},
+            "expected": {
+              "capacity_kg": 1600,
+              "aisle_mm": 3000,
+              "ok": false,
+              "failed": [
+                "capacity",
+                "load_centre"
+              ]
+            }
+          }
+        ],
+        "manufacturer_reference": {
+          "model": "Jungheinrich ETV 216",
+          "configuration": "2018 refurbished truck; serial 91124238",
+          "source_url": "https://www.shop.jungheinrich.co.uk/en/etv-216---91124238",
+          "retrieved": "2026-12-03",
+          "nominal_capacity_kg": 1600,
+          "nominal_load_centre_mm": 600,
+          "listed_lift_height_mm": 8300,
+          "fork_length_mm": 1150,
+          "source_kind": "manufacturer listing",
+          "residual_capacity_at_listed_lift_kg": null
+        }
+      }
+    },
+    {
+      "id": "WIM-FIN-REF-001",
+      "issue": 135,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/135#issuecomment-7400939238",
+      "data": {
+        "fixture_id": "WIM-FIN-REF-001",
+        "version": 1,
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "status": "proposed_reference_not_executed_in_game",
+        "currency": "fictional dollars; 100 minor units per dollar",
+        "opening": "all zero",
+        "convention": "positive debit, negative credit; signed balances",
+        "accounts_in_snapshot_order": [
+          "cash",
+          "receivables",
+          "raw_inventory",
+          "wip",
+          "finished_goods",
+          "payables",
+          "owner_equity",
+          "revenue",
+          "cost_of_sales"
+        ],
+        "transactions": [
+          {
+            "id": "capital",
+            "lines": [
+              [
+                "cash",
+                1000000
+              ],
+              [
+                "owner_equity",
+                -1000000
+              ]
+            ]
+          },
+          {
+            "id": "purchase_on_credit",
+            "lines": [
+              [
+                "raw_inventory",
+                200000
+              ],
+              [
+                "payables",
+                -200000
+              ]
+            ]
+          },
+          {
+            "id": "issue_material",
+            "lines": [
+              [
+                "wip",
+                120000
+              ],
+              [
+                "raw_inventory",
+                -120000
+              ]
+            ]
+          },
+          {
+            "id": "pay_direct_labour",
+            "lines": [
+              [
+                "wip",
+                80000
+              ],
+              [
+                "cash",
+                -80000
+              ]
+            ]
+          },
+          {
+            "id": "complete_production",
+            "lines": [
+              [
+                "finished_goods",
+                200000
+              ],
+              [
+                "wip",
+                -200000
+              ]
+            ]
+          },
+          {
+            "id": "deliver_on_credit",
+            "lines": [
+              [
+                "receivables",
+                350000
+              ],
+              [
+                "revenue",
+                -350000
+              ],
+              [
+                "cost_of_sales",
+                200000
+              ],
+              [
+                "finished_goods",
+                -200000
+              ]
+            ]
+          },
+          {
+            "id": "collect_invoice",
+            "lines": [
+              [
+                "cash",
+                350000
+              ],
+              [
+                "receivables",
+                -350000
+              ]
+            ]
+          },
+          {
+            "id": "pay_supplier",
+            "lines": [
+              [
+                "payables",
+                200000
+              ],
+              [
+                "cash",
+                -200000
+              ]
+            ]
+          }
+        ],
+        "expected_after_each_event": [
+          {
+            "id": "capital",
+            "balances": [
+              1000000,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1000000,
+              0,
+              0
+            ],
+            "assets": 1000000,
+            "liabilities": 0,
+            "profit": 0,
+            "equity": 1000000
+          },
+          {
+            "id": "purchase_on_credit",
+            "balances": [
+              1000000,
+              0,
+              200000,
+              0,
+              0,
+              -200000,
+              -1000000,
+              0,
+              0
+            ],
+            "assets": 1200000,
+            "liabilities": 200000,
+            "profit": 0,
+            "equity": 1000000
+          },
+          {
+            "id": "issue_material",
+            "balances": [
+              1000000,
+              0,
+              80000,
+              120000,
+              0,
+              -200000,
+              -1000000,
+              0,
+              0
+            ],
+            "assets": 1200000,
+            "liabilities": 200000,
+            "profit": 0,
+            "equity": 1000000
+          },
+          {
+            "id": "pay_direct_labour",
+            "balances": [
+              920000,
+              0,
+              80000,
+              200000,
+              0,
+              -200000,
+              -1000000,
+              0,
+              0
+            ],
+            "assets": 1200000,
+            "liabilities": 200000,
+            "profit": 0,
+            "equity": 1000000
+          },
+          {
+            "id": "complete_production",
+            "balances": [
+              920000,
+              0,
+              80000,
+              0,
+              200000,
+              -200000,
+              -1000000,
+              0,
+              0
+            ],
+            "assets": 1200000,
+            "liabilities": 200000,
+            "profit": 0,
+            "equity": 1000000
+          },
+          {
+            "id": "deliver_on_credit",
+            "balances": [
+              920000,
+              350000,
+              80000,
+              0,
+              0,
+              -200000,
+              -1000000,
+              -350000,
+              200000
+            ],
+            "assets": 1350000,
+            "liabilities": 200000,
+            "profit": 150000,
+            "equity": 1150000
+          },
+          {
+            "id": "collect_invoice",
+            "balances": [
+              1270000,
+              0,
+              80000,
+              0,
+              0,
+              -200000,
+              -1000000,
+              -350000,
+              200000
+            ],
+            "assets": 1350000,
+            "liabilities": 200000,
+            "profit": 150000,
+            "equity": 1150000
+          },
+          {
+            "id": "pay_supplier",
+            "balances": [
+              1070000,
+              0,
+              80000,
+              0,
+              0,
+              0,
+              -1000000,
+              -350000,
+              200000
+            ],
+            "assets": 1150000,
+            "liabilities": 0,
+            "profit": 150000,
+            "equity": 1150000
+          }
+        ],
+        "expected_cash_flow": {
+          "operating": 70000,
+          "investing": 0,
+          "financing": 1000000,
+          "net_change": 1070000
+        },
+        "negative_cases": [
+          {
+            "id": "duplicate_collection",
+            "repeat": "collect_invoice",
+            "expected": "no further posting or cash movement"
+          },
+          {
+            "id": "unbalanced",
+            "lines": [
+              [
+                "cash",
+                100
+              ],
+              [
+                "revenue",
+                -99
+              ]
+            ],
+            "expected": "reject atomically; unchanged journal and balances"
+          }
+        ],
+        "assumptions": [
+          "one currency",
+          "no tax, overhead, depreciation or interest",
+          "revenue recognized at delivery",
+          "direct labour paid immediately",
+          "all costs attributable to delivered output"
+        ]
+      }
+    },
+    {
+      "id": "WIM-SPC-REF-001",
+      "issue": 114,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/114#issuecomment-7400964191",
+      "data": {
+        "fixture_id": "WIM-SPC-REF-001",
+        "version": 1,
+        "status": "proposed_reference_not_run_in_game",
+        "baseline": {
+          "proportion": 0.05,
+          "kind": "fixed illustrative stable baseline",
+          "sigma_multiplier": 3
+        },
+        "cases": [
+          {
+            "id": "n200-at-baseline",
+            "n": 200,
+            "defects": 10,
+            "expected": {
+              "valid": true,
+              "proportion": 0.05,
+              "lower": 0.0037668949777326793,
+              "upper": 0.09623310502226733,
+              "signal": "none"
+            }
+          },
+          {
+            "id": "n200-low",
+            "n": 200,
+            "defects": 0,
+            "expected": {
+              "valid": true,
+              "proportion": 0,
+              "lower": 0.0037668949777326793,
+              "upper": 0.09623310502226733,
+              "signal": "below"
+            }
+          },
+          {
+            "id": "n200-high",
+            "n": 200,
+            "defects": 24,
+            "expected": {
+              "valid": true,
+              "proportion": 0.12,
+              "lower": 0.0037668949777326793,
+              "upper": 0.09623310502226733,
+              "signal": "above"
+            }
+          },
+          {
+            "id": "n100-clipped-lower",
+            "n": 100,
+            "defects": 0,
+            "expected": {
+              "valid": true,
+              "proportion": 0,
+              "lower": 0,
+              "upper": 0.1153834841531101,
+              "signal": "none"
+            }
+          },
+          {
+            "id": "n100-upper",
+            "n": 100,
+            "defects": 12,
+            "expected": {
+              "valid": true,
+              "proportion": 0.12,
+              "lower": 0,
+              "upper": 0.1153834841531101,
+              "signal": "above"
+            }
+          },
+          {
+            "id": "n400-high",
+            "n": 400,
+            "defects": 34,
+            "expected": {
+              "valid": true,
+              "proportion": 0.085,
+              "lower": 0.017308257923444953,
+              "upper": 0.08269174207655505,
+              "signal": "above"
+            }
+          },
+          {
+            "id": "invalid-empty",
+            "n": 0,
+            "defects": 0,
+            "expected": {
+              "valid": false
+            }
+          },
+          {
+            "id": "invalid-count",
+            "n": 200,
+            "defects": 201,
+            "expected": {
+              "valid": false
+            }
+          },
+          {
+            "id": "invalid-fraction",
+            "n": 200,
+            "defects": 2.5,
+            "expected": {
+              "valid": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "WIM-CAL-REF-001",
+      "issue": 149,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/149#issuecomment-7400965262",
+      "data": {
+        "fixture_id": "WIM-CAL-REF-001",
+        "version": 1,
+        "status": "synthetic reference only",
+        "metric": "accepted_units_per_equal_480_minute_observation_window",
+        "observations": [
+          {
+            "id": "fit-1",
+            "split": "fit",
+            "observed": 100,
+            "simulated": 90
+          },
+          {
+            "id": "fit-2",
+            "split": "fit",
+            "observed": 120,
+            "simulated": 130
+          },
+          {
+            "id": "fit-3",
+            "split": "fit",
+            "observed": 80,
+            "simulated": 80
+          },
+          {
+            "id": "holdout-1",
+            "split": "holdout",
+            "observed": 100,
+            "simulated": 80
+          },
+          {
+            "id": "holdout-2",
+            "split": "holdout",
+            "observed": 120,
+            "simulated": 100
+          },
+          {
+            "id": "holdout-3",
+            "split": "holdout",
+            "observed": 80,
+            "simulated": 100
+          }
+        ],
+        "expected": {
+          "fit": {
+            "n": 3,
+            "mae": 6.666666666666667,
+            "bias": 0,
+            "rmse": 8.16496580927726
+          },
+          "holdout": {
+            "n": 3,
+            "mae": 20,
+            "bias": -6.666666666666667,
+            "rmse": 20
+          }
+        },
+        "error_convention": "simulation minus observation",
+        "negative_cases": [
+          {
+            "case": "missing observation",
+            "expected": "exclude from paired metric; report missing count; no zero fill"
+          },
+          {
+            "case": "different period",
+            "expected": "reject incompatible comparison"
+          },
+          {
+            "case": "fit row reused as holdout",
+            "expected": "flag overlap; do not label independent validation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "WIM-BOM-REF-001",
+      "issue": 21,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/21#issuecomment-7403036042",
+      "data": {
+        "fixture_id": "WIM-BOM-REF-001",
+        "version": 1,
+        "status": "proposed arithmetic oracle, not an importable scenario",
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "product": "Fictional modular guard assembly",
+        "parts": [
+          {
+            "id": "guard-panel",
+            "unit": "ea",
+            "mass_kg": 4,
+            "cost": 20,
+            "dims_cm": [
+              60,
+              40,
+              2
+            ]
+          },
+          {
+            "id": "guard-rail",
+            "unit": "ea",
+            "mass_kg": 2,
+            "cost": 8,
+            "dims_cm": [
+              60,
+              4,
+              4
+            ]
+          }
+        ],
+        "orders": [
+          {
+            "revision": 1,
+            "panel": 1,
+            "rail": 2,
+            "price": 100,
+            "qty": 4,
+            "net_kg_per_unit": 8,
+            "material_cost_per_unit": 36
+          },
+          {
+            "revision": 2,
+            "panel": 1,
+            "rail": 3,
+            "price": 120,
+            "qty": 6,
+            "net_kg_per_unit": 10,
+            "material_cost_per_unit": 44
+          }
+        ],
+        "opening_parts": {
+          "panel": 12,
+          "rail": 30
+        },
+        "consumed_parts": {
+          "panel": 10,
+          "rail": 26
+        },
+        "closing_parts": {
+          "panel": 2,
+          "rail": 4
+        },
+        "package_tare_kg_per_unit": 2,
+        "shipments": [
+          {
+            "id": "A1",
+            "revision": 1,
+            "qty": 1,
+            "dispatch": 20,
+            "deliver": 30,
+            "net_kg": 8,
+            "gross_kg": 10,
+            "invoice": 100,
+            "collect": 60
+          },
+          {
+            "id": "A2",
+            "revision": 1,
+            "qty": 3,
+            "dispatch": 50,
+            "deliver": 60,
+            "net_kg": 24,
+            "gross_kg": 30,
+            "invoice": 300,
+            "collect": 90
+          },
+          {
+            "id": "B1",
+            "revision": 2,
+            "qty": 2,
+            "dispatch": 70,
+            "deliver": 80,
+            "net_kg": 20,
+            "gross_kg": 24,
+            "invoice": 240,
+            "collect": 110
+          },
+          {
+            "id": "B2",
+            "revision": 2,
+            "qty": 4,
+            "dispatch": 90,
+            "deliver": 100,
+            "net_kg": 40,
+            "gross_kg": 48,
+            "invoice": 480,
+            "collect": 130
+          }
+        ],
+        "expected_delivery_collection_events": [
+          {
+            "minute": 30,
+            "id": "A1",
+            "event": "delivery",
+            "amount": 100,
+            "qty": 1,
+            "expected_AR": 100,
+            "expected_receipts": 0,
+            "expected_delivered": 1
+          },
+          {
+            "minute": 60,
+            "id": "A2",
+            "event": "delivery",
+            "amount": 300,
+            "qty": 3,
+            "expected_AR": 400,
+            "expected_receipts": 0,
+            "expected_delivered": 4
+          },
+          {
+            "minute": 60,
+            "id": "A1",
+            "event": "collection",
+            "amount": 100,
+            "qty": 0,
+            "expected_AR": 300,
+            "expected_receipts": 100,
+            "expected_delivered": 4
+          },
+          {
+            "minute": 80,
+            "id": "B1",
+            "event": "delivery",
+            "amount": 240,
+            "qty": 2,
+            "expected_AR": 540,
+            "expected_receipts": 100,
+            "expected_delivered": 6
+          },
+          {
+            "minute": 90,
+            "id": "A2",
+            "event": "collection",
+            "amount": 300,
+            "qty": 0,
+            "expected_AR": 240,
+            "expected_receipts": 400,
+            "expected_delivered": 6
+          },
+          {
+            "minute": 100,
+            "id": "B2",
+            "event": "delivery",
+            "amount": 480,
+            "qty": 4,
+            "expected_AR": 720,
+            "expected_receipts": 400,
+            "expected_delivered": 10
+          },
+          {
+            "minute": 110,
+            "id": "B1",
+            "event": "collection",
+            "amount": 240,
+            "qty": 0,
+            "expected_AR": 480,
+            "expected_receipts": 640,
+            "expected_delivered": 10
+          },
+          {
+            "minute": 130,
+            "id": "B2",
+            "event": "collection",
+            "amount": 480,
+            "qty": 0,
+            "expected_AR": 0,
+            "expected_receipts": 1120,
+            "expected_delivered": 10
+          }
+        ],
+        "expected": {
+          "material_cost": 408,
+          "net_product_kg": 92,
+          "gross_shipped_kg": 112,
+          "contract_value": 1120,
+          "AR": 0,
+          "opening_material_kg": 108,
+          "closing_material_kg": 16
+        }
+      }
+    },
+    {
+      "id": "WIM-SMED-REF-001",
+      "issue": 116,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/116#issuecomment-7403049445",
+      "data": {
+        "fixture_id": "WIM-SMED-REF-001",
+        "version": 1,
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "status": "proposed independent schedule oracle",
+        "assumptions": {
+          "initial_setup_minutes": 15,
+          "subsequent_internal_minutes": 6,
+          "subsequent_external_minutes": 9,
+          "baseline_setup_minutes": 15,
+          "initial_preparation": "none",
+          "cycle": "fully attended",
+          "secondary_worker": "qualified and free during specified external preparation",
+          "excluded": "travel, wages during idle time, breaks, scrap, downtime and stock constraints"
+        },
+        "batches": [
+          {
+            "name": "long-a",
+            "family": "thick",
+            "quantity": 10,
+            "cycle": 3,
+            "due": 200
+          },
+          {
+            "name": "urgent",
+            "family": "thin",
+            "quantity": 5,
+            "cycle": 2,
+            "due": 75
+          },
+          {
+            "name": "long-b",
+            "family": "thick",
+            "quantity": 10,
+            "cycle": 3,
+            "due": 200
+          },
+          {
+            "name": "long",
+            "family": "thick",
+            "quantity": 20,
+            "cycle": 3,
+            "due": 200
+          }
+        ],
+        "cases": [
+          {
+            "id": "large_baseline",
+            "sequence": [
+              "long",
+              "urgent"
+            ],
+            "mode": "baseline",
+            "expected": {
+              "rows": [
+                {
+                  "name": "long",
+                  "start": 0,
+                  "run_start": 15,
+                  "finish": 75,
+                  "internal_setup": 15,
+                  "external_setup": 0,
+                  "external_preparation": null,
+                  "late": false
+                },
+                {
+                  "name": "urgent",
+                  "start": 75,
+                  "run_start": 90,
+                  "finish": 100,
+                  "internal_setup": 15,
+                  "external_setup": 0,
+                  "external_preparation": null,
+                  "late": true
+                }
+              ],
+              "occupied_minutes": 100,
+              "internal_setup_minutes": 30,
+              "external_person_minutes": 0,
+              "person_minutes": 100,
+              "urgent_finish": 100,
+              "urgent_on_time": false
+            }
+          },
+          {
+            "id": "split_baseline",
+            "sequence": [
+              "long-a",
+              "urgent",
+              "long-b"
+            ],
+            "mode": "baseline",
+            "expected": {
+              "rows": [
+                {
+                  "name": "long-a",
+                  "start": 0,
+                  "run_start": 15,
+                  "finish": 45,
+                  "internal_setup": 15,
+                  "external_setup": 0,
+                  "external_preparation": null,
+                  "late": false
+                },
+                {
+                  "name": "urgent",
+                  "start": 45,
+                  "run_start": 60,
+                  "finish": 70,
+                  "internal_setup": 15,
+                  "external_setup": 0,
+                  "external_preparation": null,
+                  "late": false
+                },
+                {
+                  "name": "long-b",
+                  "start": 70,
+                  "run_start": 85,
+                  "finish": 115,
+                  "internal_setup": 15,
+                  "external_setup": 0,
+                  "external_preparation": null,
+                  "late": false
+                }
+              ],
+              "occupied_minutes": 115,
+              "internal_setup_minutes": 45,
+              "external_person_minutes": 0,
+              "person_minutes": 115,
+              "urgent_finish": 70,
+              "urgent_on_time": true
+            }
+          },
+          {
+            "id": "large_prepared",
+            "sequence": [
+              "long",
+              "urgent"
+            ],
+            "mode": "improved",
+            "expected": {
+              "rows": [
+                {
+                  "name": "long",
+                  "start": 0,
+                  "run_start": 15,
+                  "finish": 75,
+                  "internal_setup": 15,
+                  "external_setup": 0,
+                  "external_preparation": null,
+                  "late": false
+                },
+                {
+                  "name": "urgent",
+                  "start": 75,
+                  "run_start": 81,
+                  "finish": 91,
+                  "internal_setup": 6,
+                  "external_setup": 9,
+                  "external_preparation": {
+                    "start": 66,
+                    "finish": 75
+                  },
+                  "late": true
+                }
+              ],
+              "occupied_minutes": 91,
+              "internal_setup_minutes": 21,
+              "external_person_minutes": 9,
+              "person_minutes": 100,
+              "urgent_finish": 91,
+              "urgent_on_time": false
+            }
+          },
+          {
+            "id": "split_prepared",
+            "sequence": [
+              "long-a",
+              "urgent",
+              "long-b"
+            ],
+            "mode": "improved",
+            "expected": {
+              "rows": [
+                {
+                  "name": "long-a",
+                  "start": 0,
+                  "run_start": 15,
+                  "finish": 45,
+                  "internal_setup": 15,
+                  "external_setup": 0,
+                  "external_preparation": null,
+                  "late": false
+                },
+                {
+                  "name": "urgent",
+                  "start": 45,
+                  "run_start": 51,
+                  "finish": 61,
+                  "internal_setup": 6,
+                  "external_setup": 9,
+                  "external_preparation": {
+                    "start": 36,
+                    "finish": 45
+                  },
+                  "late": false
+                },
+                {
+                  "name": "long-b",
+                  "start": 61,
+                  "run_start": 67,
+                  "finish": 97,
+                  "internal_setup": 6,
+                  "external_setup": 9,
+                  "external_preparation": {
+                    "start": 52,
+                    "finish": 61
+                  },
+                  "late": false
+                }
+              ],
+              "occupied_minutes": 97,
+              "internal_setup_minutes": 27,
+              "external_person_minutes": 18,
+              "person_minutes": 115,
+              "urgent_finish": 61,
+              "urgent_on_time": true
+            }
+          }
+        ],
+        "negative_cases": [
+          {
+            "id": "preparer_unavailable",
+            "expected": "retain 15 minute stopped setup, or explicitly schedule the uncompleted external work; no automatic saving"
+          },
+          {
+            "id": "wrong_family_tools",
+            "expected": "readiness fails until correct preparation completes"
+          },
+          {
+            "id": "resource_conflict",
+            "expected": "a person cannot perform attended production and concurrent external setup"
+          }
+        ]
+      }
+    },
+    {
+      "id": "WIM-PLASTICS-REF-001",
+      "issue": 158,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/158#issuecomment-7403095335",
+      "data": {
+        "fixture_id": "WIM-PLASTICS-REF-001",
+        "version": 1,
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "status": "proposed fictional acceptance reference",
+        "units": "kg dry polymer solids; moisture ppm is separate measured input",
+        "recipe": {
+          "id": "fictional-P1",
+          "max_regrind_fraction": 0.1,
+          "max_moisture_ppm": 500,
+          "require_approved_clean_same_recipe_regrind": true
+        },
+        "release_cases": [
+          {
+            "id": "qualified-boundary",
+            "virgin": 90,
+            "regrind": 10,
+            "moisture_ppm": 400,
+            "eligible": true,
+            "expected_release": true
+          },
+          {
+            "id": "too_much_regrind",
+            "virgin": 85,
+            "regrind": 15,
+            "moisture_ppm": 400,
+            "eligible": true,
+            "expected_release": false
+          },
+          {
+            "id": "wet_after_dryer",
+            "virgin": 90,
+            "regrind": 10,
+            "moisture_ppm": 600,
+            "eligible": true,
+            "expected_release": false
+          },
+          {
+            "id": "held_regrind",
+            "virgin": 90,
+            "regrind": 10,
+            "moisture_ppm": 400,
+            "eligible": false,
+            "expected_release": false
+          }
+        ],
+        "per_batch_output": {
+          "accepted_kg": 80,
+          "recoverable_held_sprue_kg": 12,
+          "rejected_disposed_kg": 5,
+          "purge_waste_kg": 3
+        },
+        "expected_states": [
+          {
+            "phase": "opening",
+            "virgin": 180,
+            "regrind_available": 10,
+            "regrind_held": 0,
+            "wip": 0,
+            "accepted": 0,
+            "waste": 0
+          },
+          {
+            "phase": "issue_batch_1",
+            "virgin": 90,
+            "regrind_available": 0,
+            "regrind_held": 0,
+            "wip": 100,
+            "accepted": 0,
+            "waste": 0
+          },
+          {
+            "phase": "finish_batch_1",
+            "virgin": 90,
+            "regrind_available": 0,
+            "regrind_held": 12,
+            "wip": 0,
+            "accepted": 80,
+            "waste": 8
+          },
+          {
+            "phase": "inspect_and_release",
+            "virgin": 90,
+            "regrind_available": 12,
+            "regrind_held": 0,
+            "wip": 0,
+            "accepted": 80,
+            "waste": 8
+          },
+          {
+            "phase": "issue_batch_2",
+            "virgin": 0,
+            "regrind_available": 2,
+            "regrind_held": 0,
+            "wip": 100,
+            "accepted": 80,
+            "waste": 8
+          },
+          {
+            "phase": "finish_batch_2",
+            "virgin": 0,
+            "regrind_available": 2,
+            "regrind_held": 12,
+            "wip": 0,
+            "accepted": 160,
+            "waste": 16
+          }
+        ],
+        "negative_cases": [
+          "reject repeated issue or release without mutation",
+          "do not blend a held or incompatible lot",
+          "do not count recovered sprue as both disposed waste and available inventory",
+          "missing moisture result is not dry material",
+          "capacity refusal preserves custody and quantity"
+        ]
+      }
+    },
+    {
+      "id": "WIM-FOOD-REF-001",
+      "issue": 157,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/157#issuecomment-7404327050",
+      "data": {
+        "fixture_id": "WIM-FOOD-REF-001",
+        "version": 1,
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "status": "proposed fictional arithmetic oracle",
+        "batches": [
+          {
+            "id": "N1",
+            "family": "plain",
+            "qty": 40,
+            "duration": 12,
+            "due": 50
+          },
+          {
+            "id": "N2",
+            "family": "plain",
+            "qty": 40,
+            "duration": 12,
+            "due": 90
+          },
+          {
+            "id": "A1",
+            "family": "milk",
+            "qty": 40,
+            "duration": 12,
+            "due": 25
+          },
+          {
+            "id": "A2",
+            "family": "milk",
+            "qty": 40,
+            "duration": 12,
+            "due": 90
+          }
+        ],
+        "assumptions": {
+          "initial": "verified clean, correct label for first batch",
+          "milk_to_plain_clean_min": 20,
+          "any_family_label_change_min": 4,
+          "activities": "serial on one line; no extra transport or packing; due dates refer to line completion not delivery"
+        },
+        "cases": [
+          {
+            "id": "due-first",
+            "sequence": [
+              "A1",
+              "N1",
+              "N2",
+              "A2"
+            ],
+            "expected": {
+              "rows": [
+                {
+                  "id": "A1",
+                  "start": 0,
+                  "finish": 12,
+                  "clean_before": 0,
+                  "label_change_before": 0,
+                  "on_time": true
+                },
+                {
+                  "id": "N1",
+                  "start": 36,
+                  "finish": 48,
+                  "clean_before": 20,
+                  "label_change_before": 4,
+                  "on_time": true
+                },
+                {
+                  "id": "N2",
+                  "start": 48,
+                  "finish": 60,
+                  "clean_before": 0,
+                  "label_change_before": 0,
+                  "on_time": true
+                },
+                {
+                  "id": "A2",
+                  "start": 64,
+                  "finish": 76,
+                  "clean_before": 0,
+                  "label_change_before": 4,
+                  "on_time": true
+                }
+              ],
+              "elapsed": 76,
+              "cleaning_minutes": 20,
+              "label_minutes": 8,
+              "on_time": 4,
+              "units": 160
+            }
+          },
+          {
+            "id": "group-plain-first",
+            "sequence": [
+              "N1",
+              "N2",
+              "A1",
+              "A2"
+            ],
+            "expected": {
+              "rows": [
+                {
+                  "id": "N1",
+                  "start": 0,
+                  "finish": 12,
+                  "clean_before": 0,
+                  "label_change_before": 0,
+                  "on_time": true
+                },
+                {
+                  "id": "N2",
+                  "start": 12,
+                  "finish": 24,
+                  "clean_before": 0,
+                  "label_change_before": 0,
+                  "on_time": true
+                },
+                {
+                  "id": "A1",
+                  "start": 28,
+                  "finish": 40,
+                  "clean_before": 0,
+                  "label_change_before": 4,
+                  "on_time": false
+                },
+                {
+                  "id": "A2",
+                  "start": 40,
+                  "finish": 52,
+                  "clean_before": 0,
+                  "label_change_before": 0,
+                  "on_time": true
+                }
+              ],
+              "elapsed": 52,
+              "cleaning_minutes": 0,
+              "label_minutes": 4,
+              "on_time": 3,
+              "units": 160
+            }
+          }
+        ],
+        "missing_clearance": {
+          "sequence": [
+            "A1",
+            "N1"
+          ],
+          "at_minute": 16,
+          "normal_expected": "refuse N1; 40 units remain unprocessed",
+          "historical_fault_variant": "author records failed residue check after 40 N1 units made under historical missed clearance",
+          "held_units": 40,
+          "shippable_N1": 0,
+          "unaffected": [
+            "A1"
+          ]
+        },
+        "negative_cases": [
+          "failed verification does not clear hold",
+          "wrong label independent of cleaning",
+          "old clearance cannot release later batch",
+          "reload preserves hold and scope",
+          "no retroactive clearance after failure"
+        ]
+      }
+    },
+    {
+      "id": "WIM-ESD-REF-001",
+      "issue": 155,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/155#issuecomment-7404328175",
+      "data": {
+        "fixture_id": "WIM-ESD-REF-001",
+        "version": 1,
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "status": "proposed fictional arithmetic oracle",
+        "product": "control-board subassembly (new exercise, not existing scenario BOM)",
+        "bom_per_unit": {
+          "board": 1,
+          "controller": 1,
+          "connector": 2
+        },
+        "opening": {
+          "board": 60,
+          "controller": 60,
+          "connector": 120
+        },
+        "batches": [
+          {
+            "id": "B1",
+            "qty": 20,
+            "station": "ESD-1",
+            "interval": [
+              0,
+              20
+            ],
+            "test_pass": 20,
+            "test_fail": 0
+          },
+          {
+            "id": "B2",
+            "qty": 20,
+            "station": "ESD-1",
+            "interval": [
+              20,
+              40
+            ],
+            "excursion": {
+              "minute": 25,
+              "scope": "B2 open batch",
+              "evidence": "monitor alarm"
+            },
+            "test_pass": 18,
+            "test_fail": 2
+          },
+          {
+            "id": "B3",
+            "qty": 20,
+            "station": "ESD-2",
+            "interval": [
+              20,
+              40
+            ],
+            "test_pass": 20,
+            "test_fail": 0
+          }
+        ],
+        "expected": {
+          "first_pass_good": 58,
+          "first_pass_yield": 0.9666666666666667,
+          "immediate_release": 40,
+          "held_for_investigation": 20,
+          "defect_observations": 2,
+          "remaining_components": {
+            "board": 0,
+            "controller": 0,
+            "connector": 0
+          },
+          "unaffected": [
+            "B1",
+            "B3"
+          ]
+        },
+        "negative_cases": [
+          "unqualified operator or invalid readiness prevents start",
+          "alarm invalidates station approval",
+          "passing test alone does not release 18 suspect passing units",
+          "shared input lot alone does not prove station exposure",
+          "missing evidence is not pass",
+          "retry cannot consume components twice"
+        ]
+      }
+    },
+    {
+      "id": "WIM-MED-REF-001",
+      "issue": 159,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/159#issuecomment-7404329232",
+      "data": {
+        "fixture_id": "WIM-MED-REF-001",
+        "version": 1,
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "status": "proposed fictional training reference",
+        "product": "nonclinical telemetry trainer assembly",
+        "opening": {
+          "housings": 60,
+          "sensor_modules": 60,
+          "label_r1": 30,
+          "label_r2": 30
+        },
+        "batches": [
+          {
+            "id": "M1",
+            "qty": 30,
+            "revision": 1,
+            "label": "label_r1",
+            "test_pass": 30,
+            "release": 30
+          },
+          {
+            "id": "M2",
+            "qty": 30,
+            "revision": 2,
+            "label": "label_r2",
+            "test_pass": 29,
+            "test_fail": 1,
+            "initial_release": 0
+          }
+        ],
+        "clearance": {
+          "prior_revision_label_found": true,
+          "normal": "refuse start before consumption",
+          "historical_fault_variant": "author records failed clearance after production; hold all 30 M2 units; prior revision label found at station, not assumed applied to any unit"
+        },
+        "disposition": {
+          "after_verified_correction": "inspect all labels and records; separate 29 eligible units from one failed unit; authorised release after full record review",
+          "release_M2": 29,
+          "scrap_M2": 1
+        },
+        "expected": {
+          "first_pass_yield": 0.9833333333333333,
+          "accepted_total": 59,
+          "scrap": 1,
+          "closing_components": {
+            "housings": 0,
+            "sensor_modules": 0,
+            "label_r1": 0,
+            "label_r2": 0
+          }
+        },
+        "negative_cases": [
+          "approver without authority refused",
+          "expired calibration refused",
+          "missing genealogy blocks release",
+          "wrong revision label cannot be accepted",
+          "retest preserves original failure",
+          "duplicate release does not create stock",
+          "save after hold and resume"
+        ]
+      }
+    },
+    {
+      "id": "WIM-FAB-REF-001",
+      "issue": 156,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/156#issuecomment-7404363163",
+      "data": {
+        "fixture_id": "WIM-FAB-REF-001",
+        "version": 1,
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "status": "proposed fictional reservation oracle",
+        "resource": {
+          "crane": "C1",
+          "rated_kg": 1000,
+          "operator": "O1",
+          "operator_qualified": true
+        },
+        "jobs": [
+          {
+            "id": "F1",
+            "load_kg": 600,
+            "minutes": 12,
+            "due": 15
+          },
+          {
+            "id": "F2",
+            "load_kg": 450,
+            "minutes": 8,
+            "due": 25
+          }
+        ],
+        "assumptions": "Both jobs available at minute zero; fixed order; loads and paths already checked against fictional geometry; durations include all travel and handling; no overlapping reservations.",
+        "expected": [
+          {
+            "id": "F1",
+            "start": 0,
+            "finish": 12,
+            "wait": 0,
+            "on_time": true
+          },
+          {
+            "id": "F2",
+            "start": 12,
+            "finish": 20,
+            "wait": 12,
+            "on_time": true
+          }
+        ],
+        "disruption": {
+          "id": "ventilation_hold",
+          "station": "weld_A",
+          "interval": [
+            10,
+            30
+          ],
+          "expected": "no hot work at affected station during hold; independent station may work; expiry alone is not authorisation to restart",
+          "restart_requires": [
+            "investigation",
+            "verified correction",
+            "authorised restart"
+          ],
+          "unrelated_safety_hold": "preserve"
+        },
+        "negative_cases": [
+          "second crane request cannot claim O1 while busy",
+          "absent qualified operator refuses reservation",
+          "overload 1001 kg refused before pickup",
+          "out-of-reach destination refused",
+          "save at minute 6 retains F1 custody and O1 claim",
+          "cancel in-flight job cannot teleport load or free operator before safe handoff"
+        ]
+      }
+    },
+    {
+      "id": "WIM-DIST-REF-001",
+      "issue": 160,
+      "source": "https://github.com/02perstack/work-in-motion-/issues/160#issuecomment-7404364284",
+      "data": {
+        "fixture_id": "WIM-DIST-REF-001",
+        "version": 1,
+        "basis_commit": "d7e896b90c792a4e1e190b9de5d64fa599b60369",
+        "status": "proposed fictional arithmetic oracle",
+        "opening": {
+          "pick_face": 8,
+          "reserve": 8,
+          "staged": 0,
+          "in_transit": 0
+        },
+        "pick_face_capacity": 12,
+        "orders": [
+          {
+            "id": "P1",
+            "qty": 6
+          },
+          {
+            "id": "P2",
+            "qty": 6
+          }
+        ],
+        "replenishment_qty": 4,
+        "assumptions": "One picker and one vehicle operator. Replenishment departs minute zero, base duration 12 minutes, shared crossing adds six scripted minutes of safe waiting. Complete-order units counted only when six-unit pick is finished. P2 waits until six units physically available at pick face. No loading or customer delivery claimed.",
+        "common_checkpoints": [
+          {
+            "at": "after replenish departure",
+            "pick_face": 8,
+            "reserve": 4,
+            "staged": 0,
+            "in_transit": 4
+          },
+          {
+            "at": "after P1 pick",
+            "pick_face": 2,
+            "reserve": 4,
+            "staged": 6,
+            "in_transit": 4
+          },
+          {
+            "at": "after replenish receipt",
+            "pick_face": 6,
+            "reserve": 4,
+            "staged": 6,
+            "in_transit": 0
+          },
+          {
+            "at": "after P2 pick",
+            "pick_face": 0,
+            "reserve": 4,
+            "staged": 12,
+            "in_transit": 0
+          }
+        ],
+        "cases": [
+          {
+            "id": "shared_crossing",
+            "replenish": 18,
+            "expected": {
+              "first_pick": [
+                0,
+                6
+              ],
+              "second_pick": [
+                18,
+                24
+              ],
+              "completed_order_units_at_minute_20": 6,
+              "units_per_elapsed_hour": 30,
+              "picker_wait_minutes": 12,
+              "closing": {
+                "pick_face": 0,
+                "reserve": 4,
+                "staged": 12,
+                "in_transit": 0
+              }
+            }
+          },
+          {
+            "id": "segregated_route",
+            "replenish": 12,
+            "expected": {
+              "first_pick": [
+                0,
+                6
+              ],
+              "second_pick": [
+                12,
+                18
+              ],
+              "completed_order_units_at_minute_20": 12,
+              "units_per_elapsed_hour": 40,
+              "picker_wait_minutes": 6,
+              "closing": {
+                "pick_face": 0,
+                "reserve": 4,
+                "staged": 12,
+                "in_transit": 0
+              }
+            }
+          }
+        ],
+        "negative_cases": [
+          "P2 pick-face reservation of six before receipt refused; two remaining units unchanged",
+          "second transfer of five to pick face at opening refused or queued because four incoming units reserve remaining capacity",
+          "held stock cannot fill order",
+          "duplicate replenishment receipt does not create stock",
+          "save in transit preserves four-unit custody"
+        ]
+      }
+    }
+  ],
+  "parse_errors": [],
+  "prose_reference_index": [
+    {
+      "issue": 21,
+      "ids": [
+        "WIM-BOM-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/21#issuecomment-7403036042",
+          "ids": [
+            "WIM-BOM-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 22,
+      "ids": [
+        "WIM-EQ-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/22#issuecomment-7400925420",
+          "ids": [
+            "WIM-EQ-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 23,
+      "ids": [
+        "WIM-POWER-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/23#issuecomment-7405234347",
+          "ids": [
+            "WIM-POWER-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 24,
+      "ids": [
+        "WIM-CHANGE-REF-002",
+        "WIM-BOM-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/24#issuecomment-7405236189",
+          "ids": [
+            "WIM-CHANGE-REF-002",
+            "WIM-BOM-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 25,
+      "ids": [
+        "WIM-RECALL-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/25#issuecomment-7405235309",
+          "ids": [
+            "WIM-RECALL-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 30,
+      "ids": [
+        "WIM-IMPROVE-REF-003"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/30#issuecomment-7405396721",
+          "ids": [
+            "WIM-IMPROVE-REF-003"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 31,
+      "ids": [
+        "WIM-GHOST-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/31#issuecomment-7405305439",
+          "ids": [
+            "WIM-GHOST-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 32,
+      "ids": [
+        "WIM-VSM-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7405306186",
+          "ids": [
+            "WIM-VSM-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 42,
+      "ids": [
+        "WIM-ACCESS-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/42#issuecomment-7405692194",
+          "ids": [
+            "WIM-ACCESS-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 72,
+      "ids": [
+        "WIM-PLAY-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/72#issuecomment-7405691371",
+          "ids": [
+            "WIM-PLAY-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 78,
+      "ids": [
+        "WIM-SCOPE-GATE-REF-003"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/78#issuecomment-7405779051",
+          "ids": [
+            "WIM-SCOPE-GATE-REF-003"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 84,
+      "ids": [
+        "WIM-PLAN-PROVENANCE-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/84#issuecomment-7405779851",
+          "ids": [
+            "WIM-PLAN-PROVENANCE-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 106,
+      "ids": [
+        "WIM-LEAD-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/106#issuecomment-7405397709",
+          "ids": [
+            "WIM-LEAD-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 107,
+      "ids": [
+        "WIM-TEACH-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/107#issuecomment-7405398668",
+          "ids": [
+            "WIM-TEACH-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 108,
+      "ids": [
+        "WIM-HUDDLE-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/108#issuecomment-7405399796",
+          "ids": [
+            "WIM-HUDDLE-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 109,
+      "ids": [
+        "WIM-SAFETY-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/109#issuecomment-7405488477",
+          "ids": [
+            "WIM-SAFETY-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 110,
+      "ids": [
+        "WIM-HANDOVER-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/110#issuecomment-7405489754",
+          "ids": [
+            "WIM-HANDOVER-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 111,
+      "ids": [
+        "WIM-LEAD-CASE-REF-003"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/111#issuecomment-7405490883",
+          "ids": [
+            "WIM-LEAD-CASE-REF-003"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 114,
+      "ids": [
+        "WIM-SPC-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/114#issuecomment-7400964191",
+          "ids": [
+            "WIM-SPC-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 115,
+      "ids": [
+        "WIM-RCA-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/115#issuecomment-7405307065",
+          "ids": [
+            "WIM-RCA-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 116,
+      "ids": [
+        "WIM-SMED-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/116#issuecomment-7403049445",
+          "ids": [
+            "WIM-SMED-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 119,
+      "ids": [
+        "WIM-LABOUR-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/119#issuecomment-7405253904",
+          "ids": [
+            "WIM-LABOUR-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 121,
+      "ids": [
+        "WIM-NETWORK-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/121#issuecomment-7405605379",
+          "ids": [
+            "WIM-NETWORK-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 122,
+      "ids": [
+        "WIM-CAPEX-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/122#issuecomment-7405606289",
+          "ids": [
+            "WIM-CAPEX-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 132,
+      "ids": [
+        "WIM-MARKET-HOST-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/132#issuecomment-7405609010",
+          "ids": [
+            "WIM-MARKET-HOST-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 135,
+      "ids": [
+        "WIM-FIN-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/135#issuecomment-7400939238",
+          "ids": [
+            "WIM-FIN-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 142,
+      "ids": [
+        "WIM-ASSESS-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/142#issuecomment-7405491549",
+          "ids": [
+            "WIM-ASSESS-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 149,
+      "ids": [
+        "WIM-CAL-REF-001",
+        "WIM-CAL-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/149#issuecomment-7400965262",
+          "ids": [
+            "WIM-CAL-REF-001"
+          ]
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/149#issuecomment-7405307728",
+          "ids": [
+            "WIM-CAL-REF-002",
+            "WIM-CAL-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 152,
+      "ids": [
+        "WIM-CLOUD-SAVE-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/152#issuecomment-7405690551",
+          "ids": [
+            "WIM-CLOUD-SAVE-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 153,
+      "ids": [
+        "WIM-TENANT-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/153#issuecomment-7405689688",
+          "ids": [
+            "WIM-TENANT-REF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 155,
+      "ids": [
+        "WIM-ESD-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/155#issuecomment-7404328175",
+          "ids": [
+            "WIM-ESD-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 156,
+      "ids": [
+        "WIM-FAB-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/156#issuecomment-7404363163",
+          "ids": [
+            "WIM-FAB-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 157,
+      "ids": [
+        "WIM-FOOD-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/157#issuecomment-7404327050",
+          "ids": [
+            "WIM-FOOD-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 158,
+      "ids": [
+        "WIM-PLASTICS-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/158#issuecomment-7403095335",
+          "ids": [
+            "WIM-PLASTICS-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 159,
+      "ids": [
+        "WIM-MED-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/159#issuecomment-7404329232",
+          "ids": [
+            "WIM-MED-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 160,
+      "ids": [
+        "WIM-DIST-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/160#issuecomment-7404364284",
+          "ids": [
+            "WIM-DIST-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 167,
+      "ids": [
+        "WIM-FIN-REF-001"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/167#issuecomment-7405041951",
+          "ids": [
+            "WIM-FIN-REF-001"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 168,
+      "ids": [
+        "WIM-LEDGER-REF-003"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/168#issuecomment-7405607208",
+          "ids": [
+            "WIM-LEDGER-REF-003"
+          ]
+        }
+      ]
+    },
+    {
+      "issue": 169,
+      "ids": [
+        "WIM-FIN-REF-001",
+        "WIM-INV-COST-REF-002"
+      ],
+      "comments": [
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/169#issuecomment-7405049686",
+          "ids": [
+            "WIM-FIN-REF-001"
+          ]
+        },
+        {
+          "url": "https://github.com/02perstack/work-in-motion-/issues/169#issuecomment-7405608178",
+          "ids": [
+            "WIM-INV-COST-REF-002"
+          ]
+        }
+      ]
+    }
+  ]
+}

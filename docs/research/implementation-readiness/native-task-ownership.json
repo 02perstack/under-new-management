@@ -1,0 +1,428 @@
+{
+  "schema": 1,
+  "observed_main": "14b939b24fdc465683a391c6c724000a8c2938f0",
+  "scope": "22 tasks in original snapshot; #86 confirmed closed on current main, other states must be refreshed.",
+  "central_serial_paths": [
+    "game/sim/simulation.gd",
+    "game/sim/scenario_io.gd",
+    "game/sim/save_validation.gd",
+    "game/main.gd",
+    "harness/config.json",
+    "harness/requirements.json",
+    "harness/release-gates.json"
+  ],
+  "tasks": [
+    {
+      "issue": 53,
+      "title": "Turn on the per-minute state check in suites that edit state directly",
+      "parent": null,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "harness/config.json",
+        "tests/finance_surface_tests.gd",
+        "tests/proof_people_tests.gd",
+        "tests/quote_actual_tests.gd",
+        "tests/sweep_proof_tests.gd",
+        "tests/room_abilities_tests.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "STATE",
+        "RELEASE"
+      ],
+      "note": "Identify sixth suite from actual failures; do not enable listed excluded long suites.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 78,
+      "title": "Reconcile the v1 release checklist with status, owners and evidence",
+      "parent": 48,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "harness/requirements.json",
+        "harness/core.py",
+        "harness/release-gates.json",
+        "docs/V1_RELEASE_CHECKLIST.md",
+        "harness/scope.py"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "RELEASE"
+      ],
+      "note": "D01 scope decisions; no auto-verification or release.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 80,
+      "title": "Pass UI panels the model and callbacks instead of the main scene",
+      "parent": 14,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/ui/placement_tool.gd",
+        "game/main.gd",
+        "harness/tests/test_layout.py"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "UI"
+      ],
+      "note": "Start with placement; do not blanket refactor all panels.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 81,
+      "title": "Define each station type in one table",
+      "parent": 17,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/sim/workplace_catalogue.gd",
+        "game/sim/simulation.gd",
+        "game/render/floor_painter.gd",
+        "game/render/motion_art.gd",
+        "game/render/machine_art.gd",
+        "game/audio/equipment_audio.gd",
+        "game/main.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "GEOMETRY",
+        "ART_AUDIO",
+        "STATE",
+        "UI"
+      ],
+      "note": "One catalogue owner; retain balance.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 82,
+      "title": "Replace order status strings with one shared status list",
+      "parent": 21,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/sim/order_status.gd",
+        "game/sim/simulation.gd",
+        "game/sim/quote_model.gd",
+        "game/sim/site_placement.gd",
+        "game/sim/save_validation.gd",
+        "game/sim/workshop_upgrade_trial.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "CUSTODY",
+        "STATE"
+      ],
+      "note": "Keep saved strings unchanged; extend existing status list.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 83,
+      "title": "Translate event lines from templates instead of reverse-parsing English",
+      "parent": 75,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/ui/localization.gd",
+        "game/ui/localization_es.gd",
+        "game/sim/shift_events.gd",
+        "game/sim/simulation.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "EVENTS",
+        "STATE"
+      ],
+      "note": "Use existing log_f; migrate touched events without another log.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 84,
+      "title": "Record retired backlogs in the acceptance plan",
+      "parent": 48,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "harness/acceptance.py",
+        "harness/acceptance-plan.json",
+        "harness/tests/test_acceptance.py"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "RELEASE"
+      ],
+      "note": "Inspect generator before changing schema; no hand-edited generated plan.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 85,
+      "title": "Correct the stale known-gaps list",
+      "parent": 56,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "docs/KNOWN_LIMITATIONS.md"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "RELEASE"
+      ],
+      "note": "Reconcile actual status and evidence, not unsupported claims.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 86,
+      "title": "Retire or repair the unregistered tests.gd suite",
+      "parent": null,
+      "state": "closed_observed_on_main",
+      "candidate_existing_paths": [
+        "tests/core_model_tests.gd",
+        "harness/config.json",
+        "README.md"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "RELEASE"
+      ],
+      "note": "Closed on current main; historical entry, DO NOT start.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 92,
+      "title": "Prove recovery keeps the last valid save in every mode",
+      "parent": 13,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "tests/save_recovery_tests.gd",
+        "tests/portable_save_tests.gd",
+        "game/sim/save_validation.gd",
+        "game/main.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [],
+      "contracts": [
+        "STATE",
+        "UI"
+      ],
+      "note": "Four modes; shared recovery path, no live profile.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 161,
+      "title": "Add a market that steps several firm models together",
+      "parent": 129,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "harness/config.json"
+      ],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/market.gd",
+        "tests/market_tests.gd"
+      ],
+      "contracts": [
+        "MARKET",
+        "RELEASE"
+      ],
+      "note": "New runner only; no premature network or aggregate.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 162,
+      "title": "Benchmark a 30-firm market for one quarter",
+      "parent": 129,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "harness/config.json"
+      ],
+      "candidate_new_or_unresolved_paths": [
+        "tests/market_performance_tests.gd"
+      ],
+      "contracts": [
+        "MARKET",
+        "RELEASE"
+      ],
+      "note": "Benchmark only after real advancement; D03 evidence gate.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 163,
+      "title": "Add validated firm decisions for each round",
+      "parent": 129,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/market.gd",
+        "tests/market_tests.gd"
+      ],
+      "contracts": [
+        "MARKET"
+      ],
+      "note": "Existing commands; atomic validated decisions.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 164,
+      "title": "Split market demand between firms by price, quality and delivery",
+      "parent": 129,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/market.gd",
+        "tests/market_tests.gd"
+      ],
+      "contracts": [
+        "MARKET"
+      ],
+      "note": "Same demand; no second order book.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 165,
+      "title": "Add computer-run rival firms",
+      "parent": 129,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/rival_policy.gd",
+        "game/sim/market.gd",
+        "tests/market_tests.gd"
+      ],
+      "contracts": [
+        "MARKET"
+      ],
+      "note": "Own firm/public info only; same commands.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 166,
+      "title": "Let a student run a firm in the market",
+      "parent": 129,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/main.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/market.gd",
+        "game/ui/market_panel.gd",
+        "tests/market_tests.gd"
+      ],
+      "contracts": [
+        "UI",
+        "MARKET"
+      ],
+      "note": "Proposed new panel name; offline only.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 167,
+      "title": "Add a double-entry ledger with a chart of accounts",
+      "parent": 135,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "harness/config.json"
+      ],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/ledger.gd",
+        "tests/ledger_tests.gd"
+      ],
+      "contracts": [
+        "MONEY",
+        "RELEASE"
+      ],
+      "note": "New chart/journal; no competing money model.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 168,
+      "title": "Post every cash change in the simulation to the ledger",
+      "parent": 135,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/sim/simulation.gd",
+        "game/sim/scenario_io.gd",
+        "game/sim/industry_campaign.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/ledger.gd",
+        "tests/ledger_tests.gd"
+      ],
+      "contracts": [
+        "MONEY",
+        "STATE"
+      ],
+      "note": "Whole cents and cumulative wage rounding; audit every live cash writer.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 169,
+      "title": "Value inventory from the inventory ledger",
+      "parent": 135,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/sim/inventory_policy.gd",
+        "game/sim/item_inventory.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/ledger.gd",
+        "tests/ledger_tests.gd"
+      ],
+      "contracts": [
+        "MONEY",
+        "CUSTODY"
+      ],
+      "note": "D02 unresolved; do not implement expense/WIP choice without reconciliation.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 170,
+      "title": "Check that the books balance after every simulated minute",
+      "parent": 135,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/sim/simulation.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/ledger.gd",
+        "tests/ledger_tests.gd"
+      ],
+      "contracts": [
+        "STATE",
+        "MONEY"
+      ],
+      "note": "Use existing per-minute hook; remove scratch fault before commit.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 171,
+      "title": "Migrate older saves to the ledger",
+      "parent": 135,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/sim/simulation.gd",
+        "game/sim/save_validation.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/ledger.gd",
+        "tests/ledger_tests.gd"
+      ],
+      "contracts": [
+        "STATE",
+        "MONEY"
+      ],
+      "note": "One format migration, idempotent, all modes.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    },
+    {
+      "issue": 172,
+      "title": "Show the three financial statements for each week",
+      "parent": 135,
+      "state": "refresh_live_before_start",
+      "candidate_existing_paths": [
+        "game/ui/finance_surface.gd"
+      ],
+      "candidate_new_or_unresolved_paths": [
+        "game/sim/ledger.gd",
+        "tests/ledger_tests.gd"
+      ],
+      "contracts": [
+        "MONEY"
+      ],
+      "note": "One week; statements read ledger; no local arithmetic.",
+      "approval": "Proposed starting write set only. Agent must declare actual exact paths and obtain shared-owner coordination before editing. No authorization implied."
+    }
+  ]
+}

@@ -1,0 +1,1422 @@
+{
+  "schema": 1,
+  "snapshot": "210b388c5b4e3f6dc1d7455788124d9959d52b07",
+  "status": "Proposal drafts; do not implement without architecture review. Existing exclusions remain decision-gated. No release/acceptance claim.",
+  "epics": [
+    {
+      "id": "N01",
+      "title": "Manufacturers can operate different production models",
+      "persona": "manufacturing manager",
+      "reuse": "E23; #5 #21 #24 #104",
+      "problem": "Production models differ in flow, release, cost and capacity; changing art is insufficient.",
+      "success": "Select a production model with meaningful scheduling, inventory and commercial effects.",
+      "nonGoals": "Separate engines; unsupported physical or chemical fidelity.",
+      "features": [
+        {
+          "id": "N01.01",
+          "title": "A manufacturing manager can choose a fulfilment policy",
+          "success": "Make-to-stock, make-to-order, assemble-to-order and hybrid product-family policies govern demand, inventory, release and promises.",
+          "criteria": [
+            "Deliver the capability: Make-to-stock, make-to-order, assemble-to-order and hybrid product-family policies govern demand, inventory, release and promises.",
+            "Verify the result: Compare identical demand across policies; reconcile stock and commitments.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manufacturing manager can choose a fulfilment policy\n\n## What success looks like\n\nMake-to-stock, make-to-order, assemble-to-order and hybrid product-family policies govern demand, inventory, release and promises.\n\nReuse: E23; #5 #21 #24 #104. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Make-to-stock, make-to-order, assemble-to-order and hybrid product-family policies govern demand, inventory, release and promises.\n2. Verify the result: Compare identical demand across policies; reconcile stock and commitments.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N01.02",
+          "title": "A manufacturing manager can manage customer-specific engineering release",
+          "success": "Manage customer-specific design definition, engineering capacity and design approval before the frozen revision enters #21; production and commissioning remain #21/#24.",
+          "criteria": [
+            "Deliver the capability: Manage customer-specific design definition, engineering capacity and design approval before the frozen revision enters #21; production and commissioning remain #21/#24.",
+            "Verify the result: Verify engineering work consumes resources and blocks unready design; reuse the existing frozen revision release.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A manufacturing manager can manage customer-specific engineering release\n\n## What success looks like\n\nManage customer-specific design definition, engineering capacity and design approval before the frozen revision enters #21; production and commissioning remain #21/#24.\n\nReuse: E23; #5 #21 #24 #104. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Manage customer-specific design definition, engineering capacity and design approval before the frozen revision enters #21; production and commissioning remain #21/#24.\n2. Verify the result: Verify engineering work consumes resources and blocks unready design; reuse the existing frozen revision release.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N01.03",
+          "title": "A manufacturing manager can operate a job shop",
+          "success": "High-mix orders share finite resources, alternate routes, setups and due dates.",
+          "criteria": [
+            "Deliver the capability: High-mix orders share finite resources, alternate routes, setups and due dates.",
+            "Verify the result: Verify contention, route substitution and feasible schedules.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manufacturing manager can operate a job shop\n\n## What success looks like\n\nHigh-mix orders share finite resources, alternate routes, setups and due dates.\n\nReuse: E23; #5 #21 #24 #104. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: High-mix orders share finite resources, alternate routes, setups and due dates.\n2. Verify the result: Verify contention, route substitution and feasible schedules.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N01.04",
+          "title": "A manufacturing manager can operate a paced production line",
+          "success": "Takt, line balance, starvation and blocking govern throughput.",
+          "criteria": [
+            "Deliver the capability: Takt, line balance, starvation and blocking govern throughput.",
+            "Verify the result: Compare balanced and unbalanced reference lines.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manufacturing manager can operate a paced production line\n\n## What success looks like\n\nTakt, line balance, starvation and blocking govern throughput.\n\nReuse: E23; #5 #21 #24 #104. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Takt, line balance, starvation and blocking govern throughput.\n2. Verify the result: Compare balanced and unbalanced reference lines.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N01.05",
+          "title": "A manufacturing manager can operate batch production",
+          "success": "Recipes, lot size, yield, cleaning and expiry govern releases.",
+          "criteria": [
+            "Deliver the capability: Recipes, lot size, yield, cleaning and expiry govern releases.",
+            "Verify the result: Reconcile genealogy, quantities and losses.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manufacturing manager can operate batch production\n\n## What success looks like\n\nRecipes, lot size, yield, cleaning and expiry govern releases.\n\nReuse: E23; #5 #21 #24 #104. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Recipes, lot size, yield, cleaning and expiry govern releases.\n2. Verify the result: Reconcile genealogy, quantities and losses.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N01.06",
+          "title": "A manufacturing manager can operate continuous production",
+          "success": "Flow rates, buffers, startup and shutdown govern work.",
+          "criteria": [
+            "Deliver the capability: Flow rates, buffers, startup and shutdown govern work.",
+            "Verify the result: Verify rate integration and material conservation; confirm model envelope first.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manufacturing manager can operate continuous production\n\n## What success looks like\n\nFlow rates, buffers, startup and shutdown govern work.\n\nReuse: E23; #5 #21 #24 #104. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Flow rates, buffers, startup and shutdown govern work.\n2. Verify the result: Verify rate integration and material conservation; confirm model envelope first.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N01.07",
+          "title": "A manufacturing manager can operate a remanufacturing process",
+          "success": "Grade, repair, recover or reject used products.",
+          "criteria": [
+            "Deliver the capability: Grade, repair, recover or reject used products.",
+            "Verify the result: Reconcile parts, recovered value and waste.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manufacturing manager can operate a remanufacturing process\n\n## What success looks like\n\nGrade, repair, recover or reject used products.\n\nReuse: E23; #5 #21 #24 #104. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Grade, repair, recover or reject used products.\n2. Verify the result: Reconcile parts, recovered value and waste.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Manufacturers can operate different production models\n\n## Understanding the problem\n\nProduction models differ in flow, release, cost and capacity; changing art is insufficient.\n\n## What success looks like\n\nSelect a production model with meaningful scheduling, inventory and commercial effects.\n\nReuse and dependencies: E23; #5 #21 #24 #104.\n\n## Persona\n\nThe manufacturing manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A manufacturing manager can choose a fulfilment policy\n2. A manufacturing manager can manage customer-specific engineering release\n3. A manufacturing manager can operate a job shop\n4. A manufacturing manager can operate a paced production line\n5. A manufacturing manager can operate batch production\n6. A manufacturing manager can operate continuous production\n7. A manufacturing manager can operate a remanufacturing process\n\n## Out of scope\n\nSeparate engines; unsupported physical or chemical fidelity.\n",
+      "issue": 193
+    },
+    {
+      "id": "N02",
+      "title": "Warehouse managers can operate a complete distribution business",
+      "persona": "warehouse manager",
+      "reuse": "E24; #18 #22 #25 #119 #160",
+      "problem": "Racking and transport alone do not model complete distribution operations.",
+      "success": "Manage fulfilment, accuracy, reverse logistics and client service through shared inventory.",
+      "nonGoals": "Second stock or fleet engine; live freight booking.",
+      "features": [
+        {
+          "id": "N02.01",
+          "title": "A warehouse manager can optimise storage assignment",
+          "success": "Fixed, random and dynamic slotting reflect velocity, size and compatibility.",
+          "criteria": [
+            "Deliver the capability: Fixed, random and dynamic slotting reflect velocity, size and compatibility.",
+            "Verify the result: Compare travel and occupancy; refuse incompatible storage.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A warehouse manager can optimise storage assignment\n\n## What success looks like\n\nFixed, random and dynamic slotting reflect velocity, size and compatibility.\n\nReuse: E24; #18 #22 #25 #119 #160. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Fixed, random and dynamic slotting reflect velocity, size and compatibility.\n2. Verify the result: Compare travel and occupancy; refuse incompatible storage.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N02.02",
+          "title": "A warehouse manager can maintain pick-face availability",
+          "success": "Replenishment responds to demand, labour and reservations.",
+          "criteria": [
+            "Deliver the capability: Replenishment responds to demand, labour and reservations.",
+            "Verify the result: Verify competing picking and replenishment without double booking.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A warehouse manager can maintain pick-face availability\n\n## What success looks like\n\nReplenishment responds to demand, labour and reservations.\n\nReuse: E24; #18 #22 #25 #119 #160. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Replenishment responds to demand, labour and reservations.\n2. Verify the result: Verify competing picking and replenishment without double booking.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N02.03",
+          "title": "A warehouse manager can choose a picking strategy",
+          "success": "Discrete, batch, zone and wave picking alter journeys and release windows.",
+          "criteria": [
+            "Deliver the capability: Discrete, batch, zone and wave picking alter journeys and release windows.",
+            "Verify the result: Reconcile orders, quantities, accuracy, travel and service.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A warehouse manager can choose a picking strategy\n\n## What success looks like\n\nDiscrete, batch, zone and wave picking alter journeys and release windows.\n\nReuse: E24; #18 #22 #25 #119 #160. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Discrete, batch, zone and wave picking alter journeys and release windows.\n2. Verify the result: Reconcile orders, quantities, accuracy, travel and service.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N02.04",
+          "title": "A warehouse manager can consolidate outbound freight",
+          "success": "Cross-dock and consolidation preserve custody and reserve capacity.",
+          "criteria": [
+            "Deliver the capability: Cross-dock and consolidation preserve custody and reserve capacity.",
+            "Verify the result: Compare loads; prevent duplicate dispatch.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A warehouse manager can consolidate outbound freight\n\n## What success looks like\n\nCross-dock and consolidation preserve custody and reserve capacity.\n\nReuse: E24; #18 #22 #25 #119 #160. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Cross-dock and consolidation preserve custody and reserve capacity.\n2. Verify the result: Compare loads; prevent duplicate dispatch.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N02.05",
+          "title": "A warehouse manager can investigate inventory discrepancies",
+          "success": "Use the existing cycle-count command and stock ledger to investigate differences, document cause and approve adjustments; do not rebuild counting.",
+          "criteria": [
+            "Deliver the capability: Use the existing cycle-count command and stock ledger to investigate differences, document cause and approve adjustments; do not rebuild counting.",
+            "Verify the result: Reconcile physical and book quantities and valuation; preserve discrepancy and approval provenance.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A warehouse manager can investigate inventory discrepancies\n\n## What success looks like\n\nUse the existing cycle-count command and stock ledger to investigate differences, document cause and approve adjustments; do not rebuild counting.\n\nReuse: E24; #18 #22 #25 #119 #160. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Use the existing cycle-count command and stock ledger to investigate differences, document cause and approve adjustments; do not rebuild counting.\n2. Verify the result: Reconcile physical and book quantities and valuation; preserve discrepancy and approval provenance.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N02.06",
+          "title": "A warehouse manager can determine the disposition of a returned product",
+          "success": "Use #25/#21 return and credit transactions; add warehouse inspection, grading, restocking, repair or disposal decisions.",
+          "criteria": [
+            "Deliver the capability: Use #25/#21 return and credit transactions; add warehouse inspection, grading, restocking, repair or disposal decisions.",
+            "Verify the result: Reconcile returned quantities and value across dispositions; prove no duplicate return/refund.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A warehouse manager can determine the disposition of a returned product\n\n## What success looks like\n\nUse #25/#21 return and credit transactions; add warehouse inspection, grading, restocking, repair or disposal decisions.\n\nReuse: E24; #18 #22 #25 #119 #160. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Use #25/#21 return and credit transactions; add warehouse inspection, grading, restocking, repair or disposal decisions.\n2. Verify the result: Reconcile returned quantities and value across dispositions; prove no duplicate return/refund.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N02.07",
+          "title": "A warehouse manager can manage multiple client accounts",
+          "success": "3PL clients have distinct stock ownership, SLA and activity charging.",
+          "criteria": [
+            "Deliver the capability: 3PL clients have distinct stock ownership, SLA and activity charging.",
+            "Verify the result: Prove account isolation and reconciled charges.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A warehouse manager can manage multiple client accounts\n\n## What success looks like\n\n3PL clients have distinct stock ownership, SLA and activity charging.\n\nReuse: E24; #18 #22 #25 #119 #160. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: 3PL clients have distinct stock ownership, SLA and activity charging.\n2. Verify the result: Prove account isolation and reconciled charges.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Warehouse managers can operate a complete distribution business\n\n## Understanding the problem\n\nRacking and transport alone do not model complete distribution operations.\n\n## What success looks like\n\nManage fulfilment, accuracy, reverse logistics and client service through shared inventory.\n\nReuse and dependencies: E24; #18 #22 #25 #119 #160.\n\n## Persona\n\nThe warehouse manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A warehouse manager can optimise storage assignment\n2. A warehouse manager can maintain pick-face availability\n3. A warehouse manager can choose a picking strategy\n4. A warehouse manager can consolidate outbound freight\n5. A warehouse manager can investigate inventory discrepancies\n6. A warehouse manager can determine the disposition of a returned product\n7. A warehouse manager can manage multiple client accounts\n\n## Out of scope\n\nSecond stock or fleet engine; live freight booking.\n",
+      "issue": 194
+    },
+    {
+      "id": "N03",
+      "title": "Supply-chain managers can coordinate an industrial network",
+      "persona": "supply-chain manager",
+      "reuse": "E25; #21 #22 #25 #120 #121 #126 #134",
+      "problem": "Supplier and network decisions have delayed effects on service and cash.",
+      "success": "Design sourcing, replenishment, subcontracting and transport policies with traceable consequences.",
+      "nonGoals": "Real booking or purchasing integration; duplicate multi-site ledger.",
+      "features": [
+        {
+          "id": "N03.01",
+          "title": "A supply-chain manager can negotiate a supplier agreement",
+          "success": "Compare price, quality, volume, terms and lead time.",
+          "criteria": [
+            "Deliver the capability: Compare price, quality, volume, terms and lead time.",
+            "Verify the result: Apply terms to purchase orders and reconcile costs.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A supply-chain manager can negotiate a supplier agreement\n\n## What success looks like\n\nCompare price, quality, volume, terms and lead time.\n\nReuse: E25; #21 #22 #25 #120 #121 #126 #134. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Compare price, quality, volume, terms and lead time.\n2. Verify the result: Apply terms to purchase orders and reconcile costs.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N03.02",
+          "title": "A supply-chain manager can design a sourcing strategy",
+          "success": "Single/multiple sources and allocation policies respond to disruption.",
+          "criteria": [
+            "Deliver the capability: Single/multiple sources and allocation policies respond to disruption.",
+            "Verify the result: Compare matched cost, service and resilience.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A supply-chain manager can design a sourcing strategy\n\n## What success looks like\n\nSingle/multiple sources and allocation policies respond to disruption.\n\nReuse: E25; #21 #22 #25 #120 #121 #126 #134. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Single/multiple sources and allocation policies respond to disruption.\n2. Verify the result: Compare matched cost, service and resilience.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N03.03",
+          "title": "A supply-chain manager can establish a replenishment policy",
+          "success": "Safety stock, reorder points and service targets influence availability.",
+          "criteria": [
+            "Deliver the capability: Safety stock, reorder points and service targets influence availability.",
+            "Verify the result: Verify reorder reference fixtures and carrying costs.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A supply-chain manager can establish a replenishment policy\n\n## What success looks like\n\nSafety stock, reorder points and service targets influence availability.\n\nReuse: E25; #21 #22 #25 #120 #121 #126 #134. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Safety stock, reorder points and service targets influence availability.\n2. Verify the result: Verify reorder reference fixtures and carrying costs.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N03.04",
+          "title": "A supply-chain manager can plan material requirements",
+          "success": "Time-phase BOM requirements against usable stock and lead times.",
+          "criteria": [
+            "Deliver the capability: Time-phase BOM requirements against usable stock and lead times.",
+            "Verify the result: Prove net requirements and planned orders with frozen revisions.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A supply-chain manager can plan material requirements\n\n## What success looks like\n\nTime-phase BOM requirements against usable stock and lead times.\n\nReuse: E25; #21 #22 #25 #120 #121 #126 #134. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Time-phase BOM requirements against usable stock and lead times.\n2. Verify the result: Prove net requirements and planned orders with frozen revisions.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N03.05",
+          "title": "A supply-chain manager can outsource a production operation",
+          "success": "Make-or-buy trades capacity, quality, custody and cost.",
+          "criteria": [
+            "Deliver the capability: Make-or-buy trades capacity, quality, custody and cost.",
+            "Verify the result: Reconcile external work, receipts and commitments.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A supply-chain manager can outsource a production operation\n\n## What success looks like\n\nMake-or-buy trades capacity, quality, custody and cost.\n\nReuse: E25; #21 #22 #25 #120 #121 #126 #134. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Make-or-buy trades capacity, quality, custody and cost.\n2. Verify the result: Reconcile external work, receipts and commitments.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N03.06",
+          "title": "A supply-chain manager can select a transport strategy",
+          "success": "Compare road, rail, sea and air service assumptions.",
+          "criteria": [
+            "Deliver the capability: Compare road, rail, sea and air service assumptions.",
+            "Verify the result: Verify cost, timing, capacity and missed connections.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A supply-chain manager can select a transport strategy\n\n## What success looks like\n\nCompare road, rail, sea and air service assumptions.\n\nReuse: E25; #21 #22 #25 #120 #121 #126 #134. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Compare road, rail, sea and air service assumptions.\n2. Verify the result: Verify cost, timing, capacity and missed connections.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N03.07",
+          "title": "A supply-chain manager can design a distribution network",
+          "success": "Allocate locations, capacity and stock across sites.",
+          "criteria": [
+            "Deliver the capability: Allocate locations, capacity and stock across sites.",
+            "Verify the result: Compare cost and service; no internal transfer revenue.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A supply-chain manager can design a distribution network\n\n## What success looks like\n\nAllocate locations, capacity and stock across sites.\n\nReuse: E25; #21 #22 #25 #120 #121 #126 #134. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Allocate locations, capacity and stock across sites.\n2. Verify the result: Compare cost and service; no internal transfer revenue.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N03.08",
+          "title": "A supply-chain manager can collaborate with a supplier",
+          "success": "Forecast sharing, qualification and development affect future performance.",
+          "criteria": [
+            "Deliver the capability: Forecast sharing, qualification and development affect future performance.",
+            "Verify the result: Trace agreed actions to lead time, quality and reliability.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A supply-chain manager can collaborate with a supplier\n\n## What success looks like\n\nForecast sharing, qualification and development affect future performance.\n\nReuse: E25; #21 #22 #25 #120 #121 #126 #134. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Forecast sharing, qualification and development affect future performance.\n2. Verify the result: Trace agreed actions to lead time, quality and reliability.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Supply-chain managers can coordinate an industrial network\n\n## Understanding the problem\n\nSupplier and network decisions have delayed effects on service and cash.\n\n## What success looks like\n\nDesign sourcing, replenishment, subcontracting and transport policies with traceable consequences.\n\nReuse and dependencies: E25; #21 #22 #25 #120 #121 #126 #134.\n\n## Persona\n\nThe supply-chain manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A supply-chain manager can negotiate a supplier agreement\n2. A supply-chain manager can design a sourcing strategy\n3. A supply-chain manager can establish a replenishment policy\n4. A supply-chain manager can plan material requirements\n5. A supply-chain manager can outsource a production operation\n6. A supply-chain manager can select a transport strategy\n7. A supply-chain manager can design a distribution network\n8. A supply-chain manager can collaborate with a supplier\n\n## Out of scope\n\nReal booking or purchasing integration; duplicate multi-site ledger.\n",
+      "issue": 195
+    },
+    {
+      "id": "N04",
+      "title": "Commercial managers can develop profitable markets",
+      "persona": "commercial manager",
+      "reuse": "E26; #34 #123 #129 #135 #138",
+      "problem": "Orders alone omit acquisition, negotiation and product lifecycle.",
+      "success": "Connect commercial choices to capacity, cash, customers and demand.",
+      "nonGoals": "A competing market engine; real marketing integration.",
+      "features": [
+        {
+          "id": "N04.01",
+          "title": "A commercial manager can develop a sales pipeline",
+          "success": "Track opportunities, stages, likelihood and expected demand.",
+          "criteria": [
+            "Deliver the capability: Track opportunities, stages, likelihood and expected demand.",
+            "Verify the result: Convert won work into commitments; compare forecast with actual.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A commercial manager can develop a sales pipeline\n\n## What success looks like\n\nTrack opportunities, stages, likelihood and expected demand.\n\nReuse: E26; #34 #123 #129 #135 #138. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Track opportunities, stages, likelihood and expected demand.\n2. Verify the result: Convert won work into commitments; compare forecast with actual.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N04.02",
+          "title": "A commercial manager can negotiate a customer service agreement",
+          "success": "Add persistent customer-specific contractual service obligations beyond individual quote viability in #34; use existing bids and terms.",
+          "criteria": [
+            "Deliver the capability: Add persistent customer-specific contractual service obligations beyond individual quote viability in #34; use existing bids and terms.",
+            "Verify the result: Verify agreement affects subsequent orders, delivery promises, payment and margin.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A commercial manager can negotiate a customer service agreement\n\n## What success looks like\n\nAdd persistent customer-specific contractual service obligations beyond individual quote viability in #34; use existing bids and terms.\n\nReuse: E26; #34 #123 #129 #135 #138. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Add persistent customer-specific contractual service obligations beyond individual quote viability in #34; use existing bids and terms.\n2. Verify the result: Verify agreement affects subsequent orders, delivery promises, payment and margin.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N04.03",
+          "title": "A commercial manager can segment customers",
+          "success": "Segments value price, quality, customisation, delivery and reliability differently.",
+          "criteria": [
+            "Deliver the capability: Segments value price, quality, customisation, delivery and reliability differently.",
+            "Verify the result: Verify differentiated demand through #129.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A commercial manager can segment customers\n\n## What success looks like\n\nSegments value price, quality, customisation, delivery and reliability differently.\n\nReuse: E26; #34 #123 #129 #135 #138. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Segments value price, quality, customisation, delivery and reliability differently.\n2. Verify the result: Verify differentiated demand through #129.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N04.04",
+          "title": "A commercial manager can allocate marketing investment",
+          "success": "Marketing channels affect acquisition with cost, delay and diminishing returns.",
+          "criteria": [
+            "Deliver the capability: Marketing channels affect acquisition with cost, delay and diminishing returns.",
+            "Verify the result: Post costs and compare matched demand.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A commercial manager can allocate marketing investment\n\n## What success looks like\n\nMarketing channels affect acquisition with cost, delay and diminishing returns.\n\nReuse: E26; #34 #123 #129 #135 #138. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Marketing channels affect acquisition with cost, delay and diminishing returns.\n2. Verify the result: Post costs and compare matched demand.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N04.05",
+          "title": "A commercial manager can launch a new product",
+          "success": "Design readiness, capacity and positioning affect launch.",
+          "criteria": [
+            "Deliver the capability: Design readiness, capacity and positioning affect launch.",
+            "Verify the result: Refuse unready release; trace first orders and costs.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A commercial manager can launch a new product\n\n## What success looks like\n\nDesign readiness, capacity and positioning affect launch.\n\nReuse: E26; #34 #123 #129 #135 #138. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Design readiness, capacity and positioning affect launch.\n2. Verify the result: Refuse unready release; trace first orders and costs.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N04.06",
+          "title": "A commercial manager can manage a product lifecycle",
+          "success": "Introduction, maturity and retirement affect demand and obsolete inventory.",
+          "criteria": [
+            "Deliver the capability: Introduction, maturity and retirement affect demand and obsolete inventory.",
+            "Verify the result: Verify phase changes and replacement demand.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A commercial manager can manage a product lifecycle\n\n## What success looks like\n\nIntroduction, maturity and retirement affect demand and obsolete inventory.\n\nReuse: E26; #34 #123 #129 #135 #138. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Introduction, maturity and retirement affect demand and obsolete inventory.\n2. Verify the result: Verify phase changes and replacement demand.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N04.07",
+          "title": "A commercial manager can evaluate customer relationships",
+          "success": "Retention, concentration, churn, complaints and contribution emerge from history.",
+          "criteria": [
+            "Deliver the capability: Retention, concentration, churn, complaints and contribution emerge from history.",
+            "Verify the result: Link outcomes to actual service, quality and profitability.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A commercial manager can evaluate customer relationships\n\n## What success looks like\n\nRetention, concentration, churn, complaints and contribution emerge from history.\n\nReuse: E26; #34 #123 #129 #135 #138. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Retention, concentration, churn, complaints and contribution emerge from history.\n2. Verify the result: Link outcomes to actual service, quality and profitability.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N04.08",
+          "title": "A commercial manager can manage after-sales obligations",
+          "success": "Warranty and service consume capacity and influence retention.",
+          "criteria": [
+            "Deliver the capability: Warranty and service consume capacity and influence retention.",
+            "Verify the result: Reconcile service and returns without duplicate claims.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A commercial manager can manage after-sales obligations\n\n## What success looks like\n\nWarranty and service consume capacity and influence retention.\n\nReuse: E26; #34 #123 #129 #135 #138. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Warranty and service consume capacity and influence retention.\n2. Verify the result: Reconcile service and returns without duplicate claims.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Commercial managers can develop profitable markets\n\n## Understanding the problem\n\nOrders alone omit acquisition, negotiation and product lifecycle.\n\n## What success looks like\n\nConnect commercial choices to capacity, cash, customers and demand.\n\nReuse and dependencies: E26; #34 #123 #129 #135 #138.\n\n## Persona\n\nThe commercial manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A commercial manager can develop a sales pipeline\n2. A commercial manager can negotiate a customer service agreement\n3. A commercial manager can segment customers\n4. A commercial manager can allocate marketing investment\n5. A commercial manager can launch a new product\n6. A commercial manager can manage a product lifecycle\n7. A commercial manager can evaluate customer relationships\n8. A commercial manager can manage after-sales obligations\n\n## Out of scope\n\nA competing market engine; real marketing integration.\n",
+      "issue": 196
+    },
+    {
+      "id": "N05",
+      "title": "Project managers can deliver industrial change",
+      "persona": "project manager",
+      "reuse": "E27; #24 #30 #122",
+      "problem": "Industrial projects compete with live production for money, labour and equipment.",
+      "success": "Plan, deliver and assess industrial expansion, R&D and improvement.",
+      "nonGoals": "Accreditation; duplicate resources, improvement or accounting engines.",
+      "features": [
+        {
+          "id": "N05.01",
+          "title": "A project manager can establish a project baseline",
+          "success": "Preserve WBS, scope, budget, milestones, risks and acceptance.",
+          "criteria": [
+            "Deliver the capability: Preserve WBS, scope, budget, milestones, risks and acceptance.",
+            "Verify the result: Retain original baseline through approved changes.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A project manager can establish a project baseline\n\n## What success looks like\n\nPreserve WBS, scope, budget, milestones, risks and acceptance.\n\nReuse: E27; #24 #30 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Preserve WBS, scope, budget, milestones, risks and acceptance.\n2. Verify the result: Retain original baseline through approved changes.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N05.02",
+          "title": "A project manager can schedule dependent activities",
+          "success": "Dependencies, critical paths and resources determine completion.",
+          "criteria": [
+            "Deliver the capability: Dependencies, critical paths and resources determine completion.",
+            "Verify the result: Verify critical-path and resource contention fixtures.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A project manager can schedule dependent activities\n\n## What success looks like\n\nDependencies, critical paths and resources determine completion.\n\nReuse: E27; #24 #30 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Dependencies, critical paths and resources determine completion.\n2. Verify the result: Verify critical-path and resource contention fixtures.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N05.03",
+          "title": "A project manager can allocate project resources",
+          "success": "Staff, contractors, tools and assets compete with production.",
+          "criteria": [
+            "Deliver the capability: Staff, contractors, tools and assets compete with production.",
+            "Verify the result: Verify exclusive reservations and capacity.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A project manager can allocate project resources\n\n## What success looks like\n\nStaff, contractors, tools and assets compete with production.\n\nReuse: E27; #24 #30 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Staff, contractors, tools and assets compete with production.\n2. Verify the result: Verify exclusive reservations and capacity.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N05.04",
+          "title": "A project manager can manage a project variation",
+          "success": "Scope changes affect forecast, contingency and approval.",
+          "criteria": [
+            "Deliver the capability: Scope changes affect forecast, contingency and approval.",
+            "Verify the result: Reject unapproved changes; retain audit history.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A project manager can manage a project variation\n\n## What success looks like\n\nScope changes affect forecast, contingency and approval.\n\nReuse: E27; #24 #30 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Scope changes affect forecast, contingency and approval.\n2. Verify the result: Reject unapproved changes; retain audit history.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N05.05",
+          "title": "A project manager can evaluate project performance",
+          "success": "Progress, cost and earned value derive from actual work.",
+          "criteria": [
+            "Deliver the capability: Progress, cost and earned value derive from actual work.",
+            "Verify the result: Verify reference arithmetic and incomplete-project handling.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A project manager can evaluate project performance\n\n## What success looks like\n\nProgress, cost and earned value derive from actual work.\n\nReuse: E27; #24 #30 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Progress, cost and earned value derive from actual work.\n2. Verify the result: Verify reference arithmetic and incomplete-project handling.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N05.07",
+          "title": "A project manager can demonstrate realised capital-project benefits",
+          "success": "Review completed industrial capital and R&D projects against promised benefits; #30 remains the improvement-project owner.",
+          "criteria": [
+            "Deliver the capability: Review completed industrial capital and R&D projects against promised benefits; #30 remains the improvement-project owner.",
+            "Verify the result: Record dated actual gains, failed assumptions and follow-up using the common project evidence.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A project manager can demonstrate realised capital-project benefits\n\n## What success looks like\n\nReview completed industrial capital and R&D projects against promised benefits; #30 remains the improvement-project owner.\n\nReuse: E27; #24 #30 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Review completed industrial capital and R&D projects against promised benefits; #30 remains the improvement-project owner.\n2. Verify the result: Record dated actual gains, failed assumptions and follow-up using the common project evidence.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Project managers can deliver industrial change\n\n## Understanding the problem\n\nIndustrial projects compete with live production for money, labour and equipment.\n\n## What success looks like\n\nPlan, deliver and assess industrial expansion, R&D and improvement.\n\nReuse and dependencies: E27; #24 #30 #122.\n\n## Persona\n\nThe project manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A project manager can establish a project baseline\n2. A project manager can schedule dependent activities\n3. A project manager can allocate project resources\n4. A project manager can manage a project variation\n5. A project manager can evaluate project performance\n6. A project manager can demonstrate realised capital-project benefits\n\n## Out of scope\n\nAccreditation; duplicate resources, improvement or accounting engines.\n",
+      "issue": 197
+    },
+    {
+      "id": "N06",
+      "title": "Quality managers can maintain a controlled production system",
+      "persona": "quality manager",
+      "reuse": "E28; #25 #32 #114 #115",
+      "problem": "Inspection alone cannot establish prevention or controlled work.",
+      "success": "Connect control plans, measurement, audits, quality costs and process risk.",
+      "nonGoals": "Real certification; measurement-system analysis remains decision-gated.",
+      "features": [
+        {
+          "id": "N06.01",
+          "title": "A quality manager can establish a control plan",
+          "success": "Controls follow actual product, process and revision.",
+          "criteria": [
+            "Deliver the capability: Controls follow actual product, process and revision.",
+            "Verify the result: Verify application at release and quality provenance.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A quality manager can establish a control plan\n\n## What success looks like\n\nControls follow actual product, process and revision.\n\nReuse: E28; #25 #32 #114 #115. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Controls follow actual product, process and revision.\n2. Verify the result: Verify application at release and quality provenance.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N06.03",
+          "title": "A quality manager can evaluate process capability",
+          "success": "Use appropriate observations and disclosed assumptions.",
+          "criteria": [
+            "Deliver the capability: Use appropriate observations and disclosed assumptions.",
+            "Verify the result: Verify calculations; refuse inadequate or unstable inputs.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A quality manager can evaluate process capability\n\n## What success looks like\n\nUse appropriate observations and disclosed assumptions.\n\nReuse: E28; #25 #32 #114 #115. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Use appropriate observations and disclosed assumptions.\n2. Verify the result: Verify calculations; refuse inadequate or unstable inputs.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N06.04",
+          "title": "A quality manager can evaluate quality costs",
+          "success": "Prevention, appraisal, scrap, rework and warranty trace to events.",
+          "criteria": [
+            "Deliver the capability: Prevention, appraisal, scrap, rework and warranty trace to events.",
+            "Verify the result: Reconcile against ledger.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A quality manager can evaluate quality costs\n\n## What success looks like\n\nPrevention, appraisal, scrap, rework and warranty trace to events.\n\nReuse: E28; #25 #32 #114 #115. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Prevention, appraisal, scrap, rework and warranty trace to events.\n2. Verify the result: Reconcile against ledger.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N06.05",
+          "title": "A quality manager can conduct a process audit",
+          "success": "Findings link to evidence, owner, action and follow-up.",
+          "criteria": [
+            "Deliver the capability: Findings link to evidence, owner, action and follow-up.",
+            "Verify the result: Reuse existing corrective-action workflows.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A quality manager can conduct a process audit\n\n## What success looks like\n\nFindings link to evidence, owner, action and follow-up.\n\nReuse: E28; #25 #32 #114 #115. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Findings link to evidence, owner, action and follow-up.\n2. Verify the result: Reuse existing corrective-action workflows.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N06.06",
+          "title": "A quality manager can anticipate process failure modes",
+          "success": "FMEA links plausible failure modes to mitigations.",
+          "criteria": [
+            "Deliver the capability: FMEA links plausible failure modes to mitigations.",
+            "Verify the result: Compare controls using transparent assumptions.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A quality manager can anticipate process failure modes\n\n## What success looks like\n\nFMEA links plausible failure modes to mitigations.\n\nReuse: E28; #25 #32 #114 #115. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: FMEA links plausible failure modes to mitigations.\n2. Verify the result: Compare controls using transparent assumptions.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N06.07",
+          "title": "A quality manager can maintain controlled work instructions",
+          "success": "Approved document revisions authorise work.",
+          "criteria": [
+            "Deliver the capability: Approved document revisions authorise work.",
+            "Verify the result: Refuse obsolete release; retain valid history.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A quality manager can maintain controlled work instructions\n\n## What success looks like\n\nApproved document revisions authorise work.\n\nReuse: E28; #25 #32 #114 #115. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Approved document revisions authorise work.\n2. Verify the result: Refuse obsolete release; retain valid history.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Quality managers can maintain a controlled production system\n\n## Understanding the problem\n\nInspection alone cannot establish prevention or controlled work.\n\n## What success looks like\n\nConnect control plans, measurement, audits, quality costs and process risk.\n\nReuse and dependencies: E28; #25 #32 #114 #115.\n\n## Persona\n\nThe quality manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A quality manager can establish a control plan\n2. A quality manager can evaluate process capability\n3. A quality manager can evaluate quality costs\n4. A quality manager can conduct a process audit\n5. A quality manager can anticipate process failure modes\n6. A quality manager can maintain controlled work instructions\n\n## Out of scope\n\nReal certification; measurement-system analysis remains decision-gated.\n",
+      "issue": 198
+    },
+    {
+      "id": "N07",
+      "title": "Safety managers can reduce workplace risk",
+      "persona": "safety manager",
+      "reuse": "E29; #23 #26 #109 #126 #127",
+      "problem": "Hazards must arise from work and exposure rather than random punishment.",
+      "success": "Identify, reduce and investigate risk while protecting workers.",
+      "nonGoals": "Real hazardous-work instruction or legal certification.",
+      "features": [
+        {
+          "id": "N07.01",
+          "title": "A safety manager can assess workplace hazards",
+          "success": "Inspect equipment, routes, tasks and exposure.",
+          "criteria": [
+            "Deliver the capability: Inspect equipment, routes, tasks and exposure.",
+            "Verify the result: Trace hazard changes to actual operating conditions.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A safety manager can assess workplace hazards\n\n## What success looks like\n\nInspect equipment, routes, tasks and exposure.\n\nReuse: E29; #23 #26 #109 #126 #127. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Inspect equipment, routes, tasks and exposure.\n2. Verify the result: Trace hazard changes to actual operating conditions.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N07.02",
+          "title": "A safety manager can select a risk control",
+          "success": "Compare elimination, substitution, engineering and administrative controls.",
+          "criteria": [
+            "Deliver the capability: Compare elimination, substitution, engineering and administrative controls.",
+            "Verify the result: Verify residual risk, cost and production effects.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A safety manager can select a risk control\n\n## What success looks like\n\nCompare elimination, substitution, engineering and administrative controls.\n\nReuse: E29; #23 #26 #109 #126 #127. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Compare elimination, substitution, engineering and administrative controls.\n2. Verify the result: Verify residual risk, cost and production effects.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N07.03",
+          "title": "A safety manager can manage authorised work",
+          "success": "Fictional permits and isolation constrain incompatible actions.",
+          "criteria": [
+            "Deliver the capability: Fictional permits and isolation constrain incompatible actions.",
+            "Verify the result: Prove stop, approval and safe simulated restoration.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A safety manager can manage authorised work\n\n## What success looks like\n\nFictional permits and isolation constrain incompatible actions.\n\nReuse: E29; #23 #26 #109 #126 #127. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Fictional permits and isolation constrain incompatible actions.\n2. Verify the result: Prove stop, approval and safe simulated restoration.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N07.04",
+          "title": "A safety manager can investigate an incident",
+          "success": "Near misses and incidents retain evidence and actions.",
+          "criteria": [
+            "Deliver the capability: Near misses and incidents retain evidence and actions.",
+            "Verify the result: Do not reward concealment; verify follow-up.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A safety manager can investigate an incident\n\n## What success looks like\n\nNear misses and incidents retain evidence and actions.\n\nReuse: E29; #23 #26 #109 #126 #127. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Near misses and incidents retain evidence and actions.\n2. Verify the result: Do not reward concealment; verify follow-up.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N07.05",
+          "title": "A safety manager can improve ergonomic conditions",
+          "success": "Work design influences supported manual handling and repetitive-task risks.",
+          "criteria": [
+            "Deliver the capability: Work design influences supported manual handling and repetitive-task risks.",
+            "Verify the result: Compare exposure and productivity.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A safety manager can improve ergonomic conditions\n\n## What success looks like\n\nWork design influences supported manual handling and repetitive-task risks.\n\nReuse: E29; #23 #26 #109 #126 #127. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Work design influences supported manual handling and repetitive-task risks.\n2. Verify the result: Compare exposure and productivity.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N07.06",
+          "title": "A safety manager can rehearse an emergency response",
+          "success": "Fictional emergencies test coordination and recovery.",
+          "criteria": [
+            "Deliver the capability: Fictional emergencies test coordination and recovery.",
+            "Verify the result: Verify safe state, response and debrief.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A safety manager can rehearse an emergency response\n\n## What success looks like\n\nFictional emergencies test coordination and recovery.\n\nReuse: E29; #23 #26 #109 #126 #127. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Fictional emergencies test coordination and recovery.\n2. Verify the result: Verify safe state, response and debrief.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N07.07",
+          "title": "A safety manager can develop a resource-recovery strategy",
+          "success": "Reuse and recycling reduce waste where viable.",
+          "criteria": [
+            "Deliver the capability: Reuse and recycling reduce waste where viable.",
+            "Verify the result: Reconcile recovered materials and costs through #26/#127.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A safety manager can develop a resource-recovery strategy\n\n## What success looks like\n\nReuse and recycling reduce waste where viable.\n\nReuse: E29; #23 #26 #109 #126 #127. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Reuse and recycling reduce waste where viable.\n2. Verify the result: Reconcile recovered materials and costs through #26/#127.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Safety managers can reduce workplace risk\n\n## Understanding the problem\n\nHazards must arise from work and exposure rather than random punishment.\n\n## What success looks like\n\nIdentify, reduce and investigate risk while protecting workers.\n\nReuse and dependencies: E29; #23 #26 #109 #126 #127.\n\n## Persona\n\nThe safety manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A safety manager can assess workplace hazards\n2. A safety manager can select a risk control\n3. A safety manager can manage authorised work\n4. A safety manager can investigate an incident\n5. A safety manager can improve ergonomic conditions\n6. A safety manager can rehearse an emergency response\n7. A safety manager can develop a resource-recovery strategy\n\n## Out of scope\n\nReal hazardous-work instruction or legal certification.\n",
+      "issue": 199
+    },
+    {
+      "id": "N08",
+      "title": "Maintenance managers can manage industrial assets throughout their life",
+      "persona": "maintenance manager",
+      "reuse": "E30; #17 #24 #118 #122",
+      "problem": "Preventive/reactive decisions alone omit work backlogs, reliability and lifecycle.",
+      "success": "Manage asset condition, history, service capacity and investment.",
+      "nonGoals": "Separate equipment condition or maintenance clock.",
+      "features": [
+        {
+          "id": "N08.01",
+          "title": "A maintenance manager can assess asset criticality",
+          "success": "Criticality reflects dependencies, safety and redundancy.",
+          "criteria": [
+            "Deliver the capability: Criticality reflects dependencies, safety and redundancy.",
+            "Verify the result: Verify changes with process and capacity.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A maintenance manager can assess asset criticality\n\n## What success looks like\n\nCriticality reflects dependencies, safety and redundancy.\n\nReuse: E30; #17 #24 #118 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Criticality reflects dependencies, safety and redundancy.\n2. Verify the result: Verify changes with process and capacity.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N08.02",
+          "title": "A maintenance manager can manage a maintenance backlog",
+          "success": "Work orders compete for labour, access and spares.",
+          "criteria": [
+            "Deliver the capability: Work orders compete for labour, access and spares.",
+            "Verify the result: Reserve resources; reconcile service history.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A maintenance manager can manage a maintenance backlog\n\n## What success looks like\n\nWork orders compete for labour, access and spares.\n\nReuse: E30; #17 #24 #118 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Work orders compete for labour, access and spares.\n2. Verify the result: Reserve resources; reconcile service history.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N08.03",
+          "title": "A maintenance manager can investigate a recurring failure",
+          "success": "Failure history supports root-cause and reliability analysis.",
+          "criteria": [
+            "Deliver the capability: Failure history supports root-cause and reliability analysis.",
+            "Verify the result: Compare matched interventions.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A maintenance manager can investigate a recurring failure\n\n## What success looks like\n\nFailure history supports root-cause and reliability analysis.\n\nReuse: E30; #17 #24 #118 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Failure history supports root-cause and reliability analysis.\n2. Verify the result: Compare matched interventions.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N08.04",
+          "title": "A maintenance manager can evaluate condition monitoring",
+          "success": "Observations and uncertainty support condition-based maintenance.",
+          "criteria": [
+            "Deliver the capability: Observations and uncertainty support condition-based maintenance.",
+            "Verify the result: Verify observation quality and intervention effects.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A maintenance manager can evaluate condition monitoring\n\n## What success looks like\n\nObservations and uncertainty support condition-based maintenance.\n\nReuse: E30; #17 #24 #118 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Observations and uncertainty support condition-based maintenance.\n2. Verify the result: Verify observation quality and intervention effects.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N08.05",
+          "title": "A maintenance manager can plan a major shutdown",
+          "success": "Schedule overhaul around production and safe restart.",
+          "criteria": [
+            "Deliver the capability: Schedule overhaul around production and safe restart.",
+            "Verify the result: Verify downtime, resources and readiness.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A maintenance manager can plan a major shutdown\n\n## What success looks like\n\nSchedule overhaul around production and safe restart.\n\nReuse: E30; #17 #24 #118 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Schedule overhaul around production and safe restart.\n2. Verify the result: Verify downtime, resources and readiness.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N08.06",
+          "title": "A maintenance manager can evaluate asset replacement",
+          "success": "Compare repair, overhaul, replacement and redundancy.",
+          "criteria": [
+            "Deliver the capability: Compare repair, overhaul, replacement and redundancy.",
+            "Verify the result: Trace lifecycle costs using capital and ledger.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A maintenance manager can evaluate asset replacement\n\n## What success looks like\n\nCompare repair, overhaul, replacement and redundancy.\n\nReuse: E30; #17 #24 #118 #122. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Compare repair, overhaul, replacement and redundancy.\n2. Verify the result: Trace lifecycle costs using capital and ledger.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Maintenance managers can manage industrial assets throughout their life\n\n## Understanding the problem\n\nPreventive/reactive decisions alone omit work backlogs, reliability and lifecycle.\n\n## What success looks like\n\nManage asset condition, history, service capacity and investment.\n\nReuse and dependencies: E30; #17 #24 #118 #122.\n\n## Persona\n\nThe maintenance manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A maintenance manager can assess asset criticality\n2. A maintenance manager can manage a maintenance backlog\n3. A maintenance manager can investigate a recurring failure\n4. A maintenance manager can evaluate condition monitoring\n5. A maintenance manager can plan a major shutdown\n6. A maintenance manager can evaluate asset replacement\n\n## Out of scope\n\nSeparate equipment condition or maintenance clock.\n",
+      "issue": 200
+    },
+    {
+      "id": "N09",
+      "title": "Workforce managers can develop a sustainable organisation",
+      "persona": "workforce manager",
+      "reuse": "E31 G06; #27 #106 #107 #119 #124 #125",
+      "problem": "Individual hiring and training do not establish long-term organisational capability.",
+      "success": "Develop skills, recruitment, succession and sustainable change.",
+      "nonGoals": "Real employment law, clinical assessments or demographic stereotypes.",
+      "features": [
+        {
+          "id": "N09.01",
+          "title": "A workforce manager can forecast staffing requirements",
+          "success": "Connect workload forecasts to role and skill requirements.",
+          "criteria": [
+            "Deliver the capability: Connect workload forecasts to role and skill requirements.",
+            "Verify the result: Compare staffing and development with actual demand.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A workforce manager can forecast staffing requirements\n\n## What success looks like\n\nConnect workload forecasts to role and skill requirements.\n\nReuse: E31 G06; #27 #106 #107 #119 #124 #125. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Connect workload forecasts to role and skill requirements.\n2. Verify the result: Compare staffing and development with actual demand.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N09.02",
+          "title": "A workforce manager can establish a recruitment strategy",
+          "success": "Recruitment and compensation differ in costs, timing and capability.",
+          "criteria": [
+            "Deliver the capability: Recruitment and compensation differ in costs, timing and capability.",
+            "Verify the result: Verify hiring commitments and explicit role fit.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A workforce manager can establish a recruitment strategy\n\n## What success looks like\n\nRecruitment and compensation differ in costs, timing and capability.\n\nReuse: E31 G06; #27 #106 #107 #119 #124 #125. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Recruitment and compensation differ in costs, timing and capability.\n2. Verify the result: Verify hiring commitments and explicit role fit.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N09.03",
+          "title": "A workforce manager can develop a career pathway",
+          "success": "Qualifications and experience allow advancement to leadership.",
+          "criteria": [
+            "Deliver the capability: Qualifications and experience allow advancement to leadership.",
+            "Verify the result: Verify eligibility and persistent history.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A workforce manager can develop a career pathway\n\n## What success looks like\n\nQualifications and experience allow advancement to leadership.\n\nReuse: E31 G06; #27 #106 #107 #119 #124 #125. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Qualifications and experience allow advancement to leadership.\n2. Verify the result: Verify eligibility and persistent history.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N09.04",
+          "title": "A workforce manager can establish a succession plan",
+          "success": "Identify critical-role dependencies and successors.",
+          "criteria": [
+            "Deliver the capability: Identify critical-role dependencies and successors.",
+            "Verify the result: Test continuity during departure or absence.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A workforce manager can establish a succession plan\n\n## What success looks like\n\nIdentify critical-role dependencies and successors.\n\nReuse: E31 G06; #27 #106 #107 #119 #124 #125. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Identify critical-role dependencies and successors.\n2. Verify the result: Test continuity during departure or absence.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N09.05",
+          "title": "A workforce manager can conduct a development review",
+          "success": "Objectives, feedback and agreed actions influence development.",
+          "criteria": [
+            "Deliver the capability: Objectives, feedback and agreed actions influence development.",
+            "Verify the result: Track review and progress without arbitrary bonuses.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A workforce manager can conduct a development review\n\n## What success looks like\n\nObjectives, feedback and agreed actions influence development.\n\nReuse: E31 G06; #27 #106 #107 #119 #124 #125. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Objectives, feedback and agreed actions influence development.\n2. Verify the result: Track review and progress without arbitrary bonuses.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N09.06",
+          "title": "A workforce manager can lead organisational change",
+          "success": "Readiness, communication and training influence adoption.",
+          "criteria": [
+            "Deliver the capability: Readiness, communication and training influence adoption.",
+            "Verify the result: Compare sustained adoption and operating outcomes.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A workforce manager can lead organisational change\n\n## What success looks like\n\nReadiness, communication and training influence adoption.\n\nReuse: E31 G06; #27 #106 #107 #119 #124 #125. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Readiness, communication and training influence adoption.\n2. Verify the result: Compare sustained adoption and operating outcomes.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N09.07",
+          "title": "A workforce manager can choose a labour model",
+          "success": "Permanent, temporary and contracted capacity differ in costs and constraints.",
+          "criteria": [
+            "Deliver the capability: Permanent, temporary and contracted capacity differ in costs and constraints.",
+            "Verify the result: Verify resource commitments and costs.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A workforce manager can choose a labour model\n\n## What success looks like\n\nPermanent, temporary and contracted capacity differ in costs and constraints.\n\nReuse: E31 G06; #27 #106 #107 #119 #124 #125. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Permanent, temporary and contracted capacity differ in costs and constraints.\n2. Verify the result: Verify resource commitments and costs.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Workforce managers can develop a sustainable organisation\n\n## Understanding the problem\n\nIndividual hiring and training do not establish long-term organisational capability.\n\n## What success looks like\n\nDevelop skills, recruitment, succession and sustainable change.\n\nReuse and dependencies: E31 G06; #27 #106 #107 #119 #124 #125.\n\n## Persona\n\nThe workforce manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A workforce manager can forecast staffing requirements\n2. A workforce manager can establish a recruitment strategy\n3. A workforce manager can develop a career pathway\n4. A workforce manager can establish a succession plan\n5. A workforce manager can conduct a development review\n6. A workforce manager can lead organisational change\n7. A workforce manager can choose a labour model\n\n## Out of scope\n\nReal employment law, clinical assessments or demographic stereotypes.\n",
+      "issue": 201
+    },
+    {
+      "id": "N10",
+      "title": "Executives can govern an industrial enterprise",
+      "persona": "executive",
+      "reuse": "E32 G07; #99 #121–128 #135–139",
+      "problem": "Governance, accountability and incentives must reach operations.",
+      "success": "Link board-level commitments and strategic choices to operating evidence.",
+      "nonGoals": "M&A, securities trading, jurisdiction-specific legal advice.",
+      "features": [
+        {
+          "id": "N10.01",
+          "title": "An executive can establish corporate objectives",
+          "success": "Strategic commitments translate into measures and initiatives.",
+          "criteria": [
+            "Deliver the capability: Strategic commitments translate into measures and initiatives.",
+            "Verify the result: Trace objectives to department results and quarterly review.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# An executive can establish corporate objectives\n\n## What success looks like\n\nStrategic commitments translate into measures and initiatives.\n\nReuse: E32 G07; #99 #121–128 #135–139. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Strategic commitments translate into measures and initiatives.\n2. Verify the result: Trace objectives to department results and quarterly review.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N10.02",
+          "title": "An executive can align departmental incentives",
+          "success": "Local targets can conflict with company performance.",
+          "criteria": [
+            "Deliver the capability: Local targets can conflict with company performance.",
+            "Verify the result: Compare unintended behaviour using evidence.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# An executive can align departmental incentives\n\n## What success looks like\n\nLocal targets can conflict with company performance.\n\nReuse: E32 G07; #99 #121–128 #135–139. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Local targets can conflict with company performance.\n2. Verify the result: Compare unintended behaviour using evidence.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N10.03",
+          "title": "An executive can govern delegated authority",
+          "success": "Spending and operating limits determine approval and escalation.",
+          "criteria": [
+            "Deliver the capability: Spending and operating limits determine approval and escalation.",
+            "Verify the result: Verify permission checks and audited decisions.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# An executive can govern delegated authority\n\n## What success looks like\n\nSpending and operating limits determine approval and escalation.\n\nReuse: E32 G07; #99 #121–128 #135–139. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Spending and operating limits determine approval and escalation.\n2. Verify the result: Verify permission checks and audited decisions.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N10.04",
+          "title": "An executive can prioritise an investment portfolio",
+          "success": "Competing projects share finite capital and resources.",
+          "criteria": [
+            "Deliver the capability: Competing projects share finite capital and resources.",
+            "Verify the result: Compare alternatives using #122 and N05.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# An executive can prioritise an investment portfolio\n\n## What success looks like\n\nCompeting projects share finite capital and resources.\n\nReuse: E32 G07; #99 #121–128 #135–139. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Competing projects share finite capital and resources.\n2. Verify the result: Compare alternatives using #122 and N05.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N10.05",
+          "title": "An executive can lead a business turnaround",
+          "success": "Recovery integrates operational, commercial and financial decisions.",
+          "criteria": [
+            "Deliver the capability: Recovery integrates operational, commercial and financial decisions.",
+            "Verify the result: Trace viability and stakeholder effects without artificial bailouts.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# An executive can lead a business turnaround\n\n## What success looks like\n\nRecovery integrates operational, commercial and financial decisions.\n\nReuse: E32 G07; #99 #121–128 #135–139. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Recovery integrates operational, commercial and financial decisions.\n2. Verify the result: Trace viability and stakeholder effects without artificial bailouts.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N10.06",
+          "title": "An executive can resolve a governance dilemma",
+          "success": "Ethical and stakeholder choices have transparent consequences.",
+          "criteria": [
+            "Deliver the capability: Ethical and stakeholder choices have transparent consequences.",
+            "Verify the result: Record reasoning; permit defensible alternatives.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# An executive can resolve a governance dilemma\n\n## What success looks like\n\nEthical and stakeholder choices have transparent consequences.\n\nReuse: E32 G07; #99 #121–128 #135–139. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Ethical and stakeholder choices have transparent consequences.\n2. Verify the result: Record reasoning; permit defensible alternatives.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Executives can govern an industrial enterprise\n\n## Understanding the problem\n\nGovernance, accountability and incentives must reach operations.\n\n## What success looks like\n\nLink board-level commitments and strategic choices to operating evidence.\n\nReuse and dependencies: E32 G07; #99 #121–128 #135–139.\n\n## Persona\n\nThe executive uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. An executive can establish corporate objectives\n2. An executive can align departmental incentives\n3. An executive can govern delegated authority\n4. An executive can prioritise an investment portfolio\n5. An executive can lead a business turnaround\n6. An executive can resolve a governance dilemma\n\n## Out of scope\n\nM&A, securities trading, jurisdiction-specific legal advice.\n",
+      "issue": 202
+    },
+    {
+      "id": "N11",
+      "title": "Managers can modernise industrial operations",
+      "persona": "modernisation manager",
+      "reuse": "E33 G01 G11; #4 #5 #17 #22 #24 #118",
+      "problem": "Technology must change work and information flows rather than grant bonuses.",
+      "success": "Develop increasingly automated and digital operations through investment and adoption.",
+      "nonGoals": "Production-ready PLC coding; real ERP integrations; duplicate data engines.",
+      "features": [
+        {
+          "id": "N11.01",
+          "title": "A modernisation manager can introduce digital stock tracking",
+          "success": "Barcode-based identification reduces supported transaction errors.",
+          "criteria": [
+            "Deliver the capability: Barcode-based identification reduces supported transaction errors.",
+            "Verify the result: Verify stock and data quality.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A modernisation manager can introduce digital stock tracking\n\n## What success looks like\n\nBarcode-based identification reduces supported transaction errors.\n\nReuse: E33 G01 G11; #4 #5 #17 #22 #24 #118. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Barcode-based identification reduces supported transaction errors.\n2. Verify the result: Verify stock and data quality.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N11.02",
+          "title": "A modernisation manager can introduce warehouse management capabilities",
+          "success": "Digital allocation and fulfilment use N02 mechanisms.",
+          "criteria": [
+            "Deliver the capability: Digital allocation and fulfilment use N02 mechanisms.",
+            "Verify the result: Compare manual and digital workflows without duplicate stock.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A modernisation manager can introduce warehouse management capabilities\n\n## What success looks like\n\nDigital allocation and fulfilment use N02 mechanisms.\n\nReuse: E33 G01 G11; #4 #5 #17 #22 #24 #118. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Digital allocation and fulfilment use N02 mechanisms.\n2. Verify the result: Compare manual and digital workflows without duplicate stock.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N11.03",
+          "title": "A modernisation manager can introduce production information systems",
+          "success": "MES-style status and work instructions connect to actual records.",
+          "criteria": [
+            "Deliver the capability: MES-style status and work instructions connect to actual records.",
+            "Verify the result: Verify data provenance and operational visibility.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A modernisation manager can introduce production information systems\n\n## What success looks like\n\nMES-style status and work instructions connect to actual records.\n\nReuse: E33 G01 G11; #4 #5 #17 #22 #24 #118. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: MES-style status and work instructions connect to actual records.\n2. Verify the result: Verify data provenance and operational visibility.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N11.04",
+          "title": "A modernisation manager can configure automated material flow",
+          "success": "Conveyors, sorters, robots and vehicles use valid routing and custody.",
+          "criteria": [
+            "Deliver the capability: Conveyors, sorters, robots and vehicles use valid routing and custody.",
+            "Verify the result: Verify capacity, deadlock, transfer and compatibility.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A modernisation manager can configure automated material flow\n\n## What success looks like\n\nConveyors, sorters, robots and vehicles use valid routing and custody.\n\nReuse: E33 G01 G11; #4 #5 #17 #22 #24 #118. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Conveyors, sorters, robots and vehicles use valid routing and custody.\n2. Verify the result: Verify capacity, deadlock, transfer and compatibility.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N11.05",
+          "title": "A modernisation manager can establish conditional operating rules",
+          "success": "Automated release, replenishment and delegation respect limits.",
+          "criteria": [
+            "Deliver the capability: Automated release, replenishment and delegation respect limits.",
+            "Verify the result: Verify rule evaluation, escalation, replay and recovery.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A modernisation manager can establish conditional operating rules\n\n## What success looks like\n\nAutomated release, replenishment and delegation respect limits.\n\nReuse: E33 G01 G11; #4 #5 #17 #22 #24 #118. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Automated release, replenishment and delegation respect limits.\n2. Verify the result: Verify rule evaluation, escalation, replay and recovery.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N11.06",
+          "title": "A modernisation manager can introduce automated inspection",
+          "success": "Manual and automated inspections differ in capacity, quality and costs.",
+          "criteria": [
+            "Deliver the capability: Manual and automated inspections differ in capacity, quality and costs.",
+            "Verify the result: Compare using shared quality controls.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A modernisation manager can introduce automated inspection\n\n## What success looks like\n\nManual and automated inspections differ in capacity, quality and costs.\n\nReuse: E33 G01 G11; #4 #5 #17 #22 #24 #118. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Manual and automated inspections differ in capacity, quality and costs.\n2. Verify the result: Compare using shared quality controls.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N11.07",
+          "title": "A modernisation manager can evaluate technology adoption",
+          "success": "Implementation, training, downtime and data failures affect value.",
+          "criteria": [
+            "Deliver the capability: Implementation, training, downtime and data failures affect value.",
+            "Verify the result: Trace adoption and ROI through project and ledger evidence.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A modernisation manager can evaluate technology adoption\n\n## What success looks like\n\nImplementation, training, downtime and data failures affect value.\n\nReuse: E33 G01 G11; #4 #5 #17 #22 #24 #118. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Implementation, training, downtime and data failures affect value.\n2. Verify the result: Trace adoption and ROI through project and ledger evidence.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Managers can modernise industrial operations\n\n## Understanding the problem\n\nTechnology must change work and information flows rather than grant bonuses.\n\n## What success looks like\n\nDevelop increasingly automated and digital operations through investment and adoption.\n\nReuse and dependencies: E33 G01 G11; #4 #5 #17 #22 #24 #118.\n\n## Persona\n\nThe modernisation manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A modernisation manager can introduce digital stock tracking\n2. A modernisation manager can introduce warehouse management capabilities\n3. A modernisation manager can introduce production information systems\n4. A modernisation manager can configure automated material flow\n5. A modernisation manager can establish conditional operating rules\n6. A modernisation manager can introduce automated inspection\n7. A modernisation manager can evaluate technology adoption\n\n## Out of scope\n\nProduction-ready PLC coding; real ERP integrations; duplicate data engines.\n",
+      "issue": 203
+    },
+    {
+      "id": "N12",
+      "title": "Managers can operate through role-specific workspaces",
+      "persona": "manager",
+      "reuse": "E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review",
+      "problem": "Generic menus obscure responsibilities and turn play into software administration.",
+      "success": "One company is accessible through role-aware, contextual workspaces.",
+      "nonGoals": "Separate simulations; duplicate domain commands; mandatory decorative travel.",
+      "features": [
+        {
+          "id": "N12.01",
+          "title": "A manager can switch responsibility within a company",
+          "success": "Role changes authority, attention and information while preserving state.",
+          "criteria": [
+            "Deliver the capability: Role changes authority, attention and information while preserving state.",
+            "Verify the result: Verify permissions, time, selection and Ghost.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manager can switch responsibility within a company\n\n## What success looks like\n\nRole changes authority, attention and information while preserving state.\n\nReuse: E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Role changes authority, attention and information while preserving state.\n2. Verify the result: Verify permissions, time, selection and Ghost.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N12.03",
+          "title": "A manager can inspect work through its physical context",
+          "success": "Provide one cross-domain world-to-record navigation contract across machines, people, lots, vehicles and areas; reuse existing machine and order inspectors rather than duplicate them.",
+          "criteria": [
+            "Deliver the capability: Provide one cross-domain world-to-record navigation contract across machines, people, lots, vehicles and areas; reuse existing machine and order inspectors rather than duplicate them.",
+            "Verify the result: Verify stable entity links and keyboard alternatives across representative domains.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A manager can inspect work through its physical context\n\n## What success looks like\n\nProvide one cross-domain world-to-record navigation contract across machines, people, lots, vehicles and areas; reuse existing machine and order inspectors rather than duplicate them.\n\nReuse: E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Provide one cross-domain world-to-record navigation contract across machines, people, lots, vehicles and areas; reuse existing machine and order inspectors rather than duplicate them.\n2. Verify the result: Verify stable entity links and keyboard alternatives across representative domains.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N12.04",
+          "title": "A manager can use a specialist operating workspace",
+          "success": "Supervisor clipboard, planning board, warehouse terminal, maintenance bench, quality file, HR desk, procurement screen, CRM, finance ledger and executive dashboard use shared records.",
+          "criteria": [
+            "Deliver the capability: Supervisor clipboard, planning board, warehouse terminal, maintenance bench, quality file, HR desk, procurement screen, CRM, finance ledger and executive dashboard use shared records.",
+            "Verify the result: Complete representative action in every role; no duplicate state.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manager can use a specialist operating workspace\n\n## What success looks like\n\nSupervisor clipboard, planning board, warehouse terminal, maintenance bench, quality file, HR desk, procurement screen, CRM, finance ledger and executive dashboard use shared records.\n\nReuse: E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Supervisor clipboard, planning board, warehouse terminal, maintenance bench, quality file, HR desk, procurement screen, CRM, finance ledger and executive dashboard use shared records.\n2. Verify the result: Complete representative action in every role; no duplicate state.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N12.05",
+          "title": "A manager can navigate across operating scales",
+          "success": "Move from asset to cell, department, site, network and company.",
+          "criteria": [
+            "Deliver the capability: Move from asset to cell, department, site, network and company.",
+            "Verify the result: Preserve context; drill totals to actual events.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manager can navigate across operating scales\n\n## What success looks like\n\nMove from asset to cell, department, site, network and company.\n\nReuse: E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Move from asset to cell, department, site, network and company.\n2. Verify the result: Preserve context; drill totals to actual events.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N12.06",
+          "title": "A manager can find a business action quickly",
+          "success": "Search commands and records, shortcuts, favourites, context menus and filters.",
+          "criteria": [
+            "Deliver the capability: Search commands and records, shortcuts, favourites, context menus and filters.",
+            "Verify the result: Verify routing to authorised commands.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manager can find a business action quickly\n\n## What success looks like\n\nSearch commands and records, shortcuts, favourites, context menus and filters.\n\nReuse: E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Search commands and records, shortcuts, favourites, context menus and filters.\n2. Verify the result: Verify routing to authorised commands.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N12.07",
+          "title": "A manager can resume an interrupted planning activity",
+          "success": "Recover drafts, filters, camera views and selections without committing.",
+          "criteria": [
+            "Deliver the capability: Recover drafts, filters, camera views and selections without committing.",
+            "Verify the result: Test cancel, interruption, reload and return.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manager can resume an interrupted planning activity\n\n## What success looks like\n\nRecover drafts, filters, camera views and selections without committing.\n\nReuse: E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Recover drafts, filters, camera views and selections without committing.\n2. Verify the result: Test cancel, interruption, reload and return.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Managers can operate through role-specific workspaces\n\n## Understanding the problem\n\nGeneric menus obscure responsibilities and turn play into software administration.\n\n## What success looks like\n\nOne company is accessible through role-aware, contextual workspaces.\n\nReuse and dependencies: E34 G13 G14; #37 #40 #61 #62 #68 #69 #71 #80; UI review.\n\n## Persona\n\nThe manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A manager can switch responsibility within a company\n2. A manager can inspect work through its physical context\n3. A manager can use a specialist operating workspace\n4. A manager can navigate across operating scales\n5. A manager can find a business action quickly\n6. A manager can resume an interrupted planning activity\n\n## Out of scope\n\nSeparate simulations; duplicate domain commands; mandatory decorative travel.\n",
+      "issue": 204
+    },
+    {
+      "id": "N13",
+      "title": "Managers can coordinate through workplace communication",
+      "persona": "manager",
+      "reuse": "E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review",
+      "problem": "Real businesses communicate through notes, emails, meetings and approvals, not button lists.",
+      "success": "Messages and artefacts lead to decisions, action and follow-up without busywork.",
+      "nonGoals": "Real email delivery, voice acting, mandatory typing or duplicate action systems.",
+      "features": [
+        {
+          "id": "N13.01",
+          "title": "A manager can receive a prioritised business correspondence inbox",
+          "success": "Crew notes, supplier notices, emails, briefings and approvals form a role-aware correspondence queue. #69 remains owner of transient alerts and feedback; link to it for critical alerts.",
+          "criteria": [
+            "Deliver the capability: Crew notes, supplier notices, emails, briefings and approvals form a role-aware correspondence queue. #69 remains owner of transient alerts and feedback; link to it for critical alerts.",
+            "Verify the result: Deduplicate by event, escalate and link to existing alert/action records; never suppress safety.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A manager can receive a prioritised business correspondence inbox\n\n## What success looks like\n\nCrew notes, supplier notices, emails, briefings and approvals form a role-aware correspondence queue. #69 remains owner of transient alerts and feedback; link to it for critical alerts.\n\nReuse: E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Crew notes, supplier notices, emails, briefings and approvals form a role-aware correspondence queue. #69 remains owner of transient alerts and feedback; link to it for critical alerts.\n2. Verify the result: Deduplicate by event, escalate and link to existing alert/action records; never suppress safety.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N13.02",
+          "title": "A manager can record a workplace observation",
+          "success": "Clipboard notes, checklists and annotations refer to live evidence.",
+          "criteria": [
+            "Deliver the capability: Clipboard notes, checklists and annotations refer to live evidence.",
+            "Verify the result: Preserve authorship, date, ownership and references.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manager can record a workplace observation\n\n## What success looks like\n\nClipboard notes, checklists and annotations refer to live evidence.\n\nReuse: E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Clipboard notes, checklists and annotations refer to live evidence.\n2. Verify the result: Preserve authorship, date, ownership and references.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N13.03",
+          "title": "A manager can hold a cross-department decision meeting",
+          "success": "Bring separate role perspectives into one decision meeting with agenda, evidence, options and actions. #108 owns huddles, #120 S&OP and #128 board reviews; use their existing commands and records.",
+          "criteria": [
+            "Deliver the capability: Bring separate role perspectives into one decision meeting with agenda, evidence, options and actions. #108 owns huddles, #120 S&OP and #128 board reviews; use their existing commands and records.",
+            "Verify the result: Prove a cross-functional meeting produces one authorised decision and action trail without reimplementing existing meeting types.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A manager can hold a cross-department decision meeting\n\n## What success looks like\n\nBring separate role perspectives into one decision meeting with agenda, evidence, options and actions. #108 owns huddles, #120 S&OP and #128 board reviews; use their existing commands and records.\n\nReuse: E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Bring separate role perspectives into one decision meeting with agenda, evidence, options and actions. #108 owns huddles, #120 S&OP and #128 board reviews; use their existing commands and records.\n2. Verify the result: Prove a cross-functional meeting produces one authorised decision and action trail without reimplementing existing meeting types.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N13.04",
+          "title": "A manager can request an authorised decision",
+          "success": "Requests reach the appropriate authority with alternatives, cost and impact.",
+          "criteria": [
+            "Deliver the capability: Requests reach the appropriate authority with alternatives, cost and impact.",
+            "Verify the result: Verify approve, refuse, amend and escalation without double execution.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manager can request an authorised decision\n\n## What success looks like\n\nRequests reach the appropriate authority with alternatives, cost and impact.\n\nReuse: E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Requests reach the appropriate authority with alternatives, cost and impact.\n2. Verify the result: Verify approve, refuse, amend and escalation without double execution.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N13.05",
+          "title": "A manager can follow a business commitment",
+          "success": "Action items from reports and meetings have owner, due date and evidence.",
+          "criteria": [
+            "Deliver the capability: Action items from reports and meetings have owner, due date and evidence.",
+            "Verify the result: Verify one action record across follow-up and handover.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A manager can follow a business commitment\n\n## What success looks like\n\nAction items from reports and meetings have owner, due date and evidence.\n\nReuse: E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Action items from reports and meetings have owner, due date and evidence.\n2. Verify the result: Verify one action record across follow-up and handover.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N13.06",
+          "title": "A manager can read an appropriate workplace artefact",
+          "success": "Render a single authorised record as a contextual clipboard, paper report, terminal or executive summary; #58/#128/#135 continue to own shift, board and accounting content.",
+          "criteria": [
+            "Deliver the capability: Render a single authorised record as a contextual clipboard, paper report, terminal or executive summary; #58/#128/#135 continue to own shift, board and accounting content.",
+            "Verify the result: Verify totals and commands are identical across artefact, accessible plain view and drill-down; do not create parallel report engines.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A manager can read an appropriate workplace artefact\n\n## What success looks like\n\nRender a single authorised record as a contextual clipboard, paper report, terminal or executive summary; #58/#128/#135 continue to own shift, board and accounting content.\n\nReuse: E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Render a single authorised record as a contextual clipboard, paper report, terminal or executive summary; #58/#128/#135 continue to own shift, board and accounting content.\n2. Verify the result: Verify totals and commands are identical across artefact, accessible plain view and drill-down; do not create parallel report engines.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Managers can coordinate through workplace communication\n\n## Understanding the problem\n\nReal businesses communicate through notes, emails, meetings and approvals, not button lists.\n\n## What success looks like\n\nMessages and artefacts lead to decisions, action and follow-up without busywork.\n\nReuse and dependencies: E34 E35 G04 G13 G15; #27 #28 #65 #69 #106–110 #124 #128 #132; UI review.\n\n## Persona\n\nThe manager uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A manager can receive a prioritised business correspondence inbox\n2. A manager can record a workplace observation\n3. A manager can hold a cross-department decision meeting\n4. A manager can request an authorised decision\n5. A manager can follow a business commitment\n6. A manager can read an appropriate workplace artefact\n\n## Out of scope\n\nReal email delivery, voice acting, mandatory typing or duplicate action systems.\n",
+      "issue": 205
+    },
+    {
+      "id": "N14",
+      "title": "Players can create a distinctive industrial company",
+      "persona": "player",
+      "reuse": "E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150",
+      "problem": "Players need ownership, attachment and creative expression beyond order completion.",
+      "success": "Create recognisable facilities and company histories shaped by decisions.",
+      "nonGoals": "Provider branding stays #150; no arbitrary XP or cosmetic scoring.",
+      "features": [
+        {
+          "id": "N14.01",
+          "title": "A player can personalise a company identity",
+          "success": "Name, logo, colour, signs, uniforms and liveries persist across sites.",
+          "criteria": [
+            "Deliver the capability: Name, logo, colour, signs, uniforms and liveries persist across sites.",
+            "Verify the result: Verify presentation-only changes do not change simulation.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can personalise a company identity\n\n## What success looks like\n\nName, logo, colour, signs, uniforms and liveries persist across sites.\n\nReuse: E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Name, logo, colour, signs, uniforms and liveries persist across sites.\n2. Verify the result: Verify presentation-only changes do not change simulation.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N14.02",
+          "title": "A player can design a distinctive industrial facility",
+          "success": "Architecture, floors, partitions, facilities, decoration and grounds support creativity.",
+          "criteria": [
+            "Deliver the capability: Architecture, floors, partitions, facilities, decoration and grounds support creativity.",
+            "Verify the result: Respect placement, access and visibility.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can design a distinctive industrial facility\n\n## What success looks like\n\nArchitecture, floors, partitions, facilities, decoration and grounds support creativity.\n\nReuse: E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Architecture, floors, partitions, facilities, decoration and grounds support creativity.\n2. Verify the result: Respect placement, access and visibility.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N14.03",
+          "title": "A player can explore a factory in detail",
+          "success": "Follow workers, products and vehicles using camera views and cutaways.",
+          "criteria": [
+            "Deliver the capability: Follow workers, products and vehicles using camera views and cutaways.",
+            "Verify the result: Verify live state, selection and reduced motion.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can explore a factory in detail\n\n## What success looks like\n\nFollow workers, products and vehicles using camera views and cutaways.\n\nReuse: E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Follow workers, products and vehicles using camera views and cutaways.\n2. Verify the result: Verify live state, selection and reduced motion.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N14.04",
+          "title": "A player can capture a factory showcase",
+          "success": "Photo mode, screenshots, viewpoints and bounded time-lapse present player work.",
+          "criteria": [
+            "Deliver the capability: Photo mode, screenshots, viewpoints and bounded time-lapse present player work.",
+            "Verify the result: Capture does not change model or privacy.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can capture a factory showcase\n\n## What success looks like\n\nPhoto mode, screenshots, viewpoints and bounded time-lapse present player work.\n\nReuse: E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Photo mode, screenshots, viewpoints and bounded time-lapse present player work.\n2. Verify the result: Capture does not change model or privacy.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N14.05",
+          "title": "A player can review a company history",
+          "success": "Milestones, employee growth, customers and expansion form a timeline.",
+          "criteria": [
+            "Deliver the capability: Milestones, employee growth, customers and expansion form a timeline.",
+            "Verify the result: Derive events once; retain history on reload.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can review a company history\n\n## What success looks like\n\nMilestones, employee growth, customers and expansion form a timeline.\n\nReuse: E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Milestones, employee growth, customers and expansion form a timeline.\n2. Verify the result: Derive events once; retain history on reload.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N14.06",
+          "title": "A player can build in a creative sandbox",
+          "success": "Configurable construction exemptions support unrestricted creativity.",
+          "criteria": [
+            "Deliver the capability: Configurable construction exemptions support unrestricted creativity.",
+            "Verify the result: Keep creative runs separate from assessed and ranked runs.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can build in a creative sandbox\n\n## What success looks like\n\nConfigurable construction exemptions support unrestricted creativity.\n\nReuse: E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Configurable construction exemptions support unrestricted creativity.\n2. Verify the result: Keep creative runs separate from assessed and ranked runs.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Players can create a distinctive industrial company\n\n## Understanding the problem\n\nPlayers need ownership, attachment and creative expression beyond order completion.\n\n## What success looks like\n\nCreate recognisable facilities and company histories shaped by decisions.\n\nReuse and dependencies: E20 E22 G03 G04 G06 G09 G10; #35 #61 #72 #73 #125 #150.\n\n## Persona\n\nThe player uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A player can personalise a company identity\n2. A player can design a distinctive industrial facility\n3. A player can explore a factory in detail\n4. A player can capture a factory showcase\n5. A player can review a company history\n6. A player can build in a creative sandbox\n\n## Out of scope\n\nProvider branding stays #150; no arbitrary XP or cosmetic scoring.\n",
+      "issue": 206
+    },
+    {
+      "id": "N15",
+      "title": "Players can create reusable industrial challenges",
+      "persona": "player",
+      "reuse": "E38 G16; #15 #20 #148",
+      "problem": "Provider authoring does not cover creative sharing for ordinary players.",
+      "success": "Create and exchange safe versioned data-only content.",
+      "nonGoals": "Public executable mod SDK, hosted discovery and moderation require approval.",
+      "features": [
+        {
+          "id": "N15.02",
+          "title": "A player can configure a custom product",
+          "success": "Supported schema defines process, equipment and product variants.",
+          "criteria": [
+            "Deliver the capability: Supported schema defines process, equipment and product variants.",
+            "Verify the result: Validate compatibility and process references.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can configure a custom product\n\n## What success looks like\n\nSupported schema defines process, equipment and product variants.\n\nReuse: E38 G16; #15 #20 #148. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Supported schema defines process, equipment and product variants.\n2. Verify the result: Validate compatibility and process references.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N15.03",
+          "title": "A player can assemble a custom campaign",
+          "success": "Link scenarios and progression using existing campaign state.",
+          "criteria": [
+            "Deliver the capability: Link scenarios and progression using existing campaign state.",
+            "Verify the result: Verify transitions, branching and persistence.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can assemble a custom campaign\n\n## What success looks like\n\nLink scenarios and progression using existing campaign state.\n\nReuse: E38 G16; #15 #20 #148. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Link scenarios and progression using existing campaign state.\n2. Verify the result: Verify transitions, branching and persistence.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N15.04",
+          "title": "A player can exchange a content package",
+          "success": "Share layouts, challenges and dependencies offline.",
+          "criteria": [
+            "Deliver the capability: Share layouts, challenges and dependencies offline.",
+            "Verify the result: Verify round-trip, version and data-only import.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can exchange a content package\n\n## What success looks like\n\nShare layouts, challenges and dependencies offline.\n\nReuse: E38 G16; #15 #20 #148. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Share layouts, challenges and dependencies offline.\n2. Verify the result: Verify round-trip, version and data-only import.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N15.05",
+          "title": "A player can maintain installed content",
+          "success": "Update or remove packages with save dependency checks.",
+          "criteria": [
+            "Deliver the capability: Update or remove packages with save dependency checks.",
+            "Verify the result: Refuse corruption; preserve valid saves.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can maintain installed content\n\n## What success looks like\n\nUpdate or remove packages with save dependency checks.\n\nReuse: E38 G16; #15 #20 #148. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Update or remove packages with save dependency checks.\n2. Verify the result: Refuse corruption; preserve valid saves.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Players can create reusable industrial challenges\n\n## Understanding the problem\n\nProvider authoring does not cover creative sharing for ordinary players.\n\n## What success looks like\n\nCreate and exchange safe versioned data-only content.\n\nReuse and dependencies: E38 G16; #15 #20 #148.\n\n## Persona\n\nThe player uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A player can configure a custom product\n2. A player can assemble a custom campaign\n3. A player can exchange a content package\n4. A player can maintain installed content\n\n## Out of scope\n\nPublic executable mod SDK, hosted discovery and moderation require approval.\n",
+      "issue": 207
+    },
+    {
+      "id": "N16",
+      "title": "Professionals can trust simulation evidence",
+      "persona": "professional",
+      "reuse": "E39 G08 G18; #20 #31 #33 #131 #149",
+      "problem": "Software tests alone cannot establish workplace realism.",
+      "success": "Expose assumptions, uncertainty, reference cases, calibration and independent evidence.",
+      "nonGoals": "Guaranteed predictions or certification; duplicate experiment engine.",
+      "features": [
+        {
+          "id": "N16.01",
+          "title": "A professional can inspect a model assumption",
+          "success": "Label measured, estimated, assumed and fictional inputs with units and provenance.",
+          "criteria": [
+            "Deliver the capability: Label measured, estimated, assumed and fictional inputs with units and provenance.",
+            "Verify the result: Verify labels persist across save, replay and export.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A professional can inspect a model assumption\n\n## What success looks like\n\nLabel measured, estimated, assumed and fictional inputs with units and provenance.\n\nReuse: E39 G08 G18; #20 #31 #33 #131 #149. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Label measured, estimated, assumed and fictional inputs with units and provenance.\n2. Verify the result: Verify labels persist across save, replay and export.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N16.02",
+          "title": "A professional can compare a model with an independent reference case",
+          "success": "A professional can inspect supported analytical and observed reference cases with expected outputs and tolerances; #149 owns client calibration and #31 owns experiment execution.",
+          "criteria": [
+            "Deliver the capability: A professional can inspect supported analytical and observed reference cases with expected outputs and tolerances; #149 owns client calibration and #31 owns experiment execution.",
+            "Verify the result: Record expected values, provenance, tolerance, error and limits; distinguish model validity from source-test success.",
+            "Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately."
+          ],
+          "draft": "# A professional can compare a model with an independent reference case\n\n## What success looks like\n\nA professional can inspect supported analytical and observed reference cases with expected outputs and tolerances; #149 owns client calibration and #31 owns experiment execution.\n\nReuse: E39 G08 G18; #20 #31 #33 #131 #149. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: A professional can inspect supported analytical and observed reference cases with expected outputs and tolerances; #149 owns client calibration and #31 owns experiment execution.\n2. Verify the result: Record expected values, provenance, tolerance, error and limits; distinguish model validity from source-test success.\n3. Prove end-to-end use, persistence and applicable comparable replay; collect human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N16.05",
+          "title": "A professional can recognise unsupported model conditions",
+          "success": "Expose model envelope and invalid assumptions.",
+          "criteria": [
+            "Deliver the capability: Expose model envelope and invalid assumptions.",
+            "Verify the result: Refuse misleading analysis; explain limits.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A professional can recognise unsupported model conditions\n\n## What success looks like\n\nExpose model envelope and invalid assumptions.\n\nReuse: E39 G08 G18; #20 #31 #33 #131 #149. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Expose model envelope and invalid assumptions.\n2. Verify the result: Refuse misleading analysis; explain limits.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N16.07",
+          "title": "A professional can select a reviewed training case",
+          "success": "Identify reviewed version, specialist evidence and limitations.",
+          "criteria": [
+            "Deliver the capability: Identify reviewed version, specialist evidence and limitations.",
+            "Verify the result: Separate verification from domain and human acceptance.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A professional can select a reviewed training case\n\n## What success looks like\n\nIdentify reviewed version, specialist evidence and limitations.\n\nReuse: E39 G08 G18; #20 #31 #33 #131 #149. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Identify reviewed version, specialist evidence and limitations.\n2. Verify the result: Separate verification from domain and human acceptance.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Professionals can trust simulation evidence\n\n## Understanding the problem\n\nSoftware tests alone cannot establish workplace realism.\n\n## What success looks like\n\nExpose assumptions, uncertainty, reference cases, calibration and independent evidence.\n\nReuse and dependencies: E39 G08 G18; #20 #31 #33 #131 #149.\n\n## Persona\n\nThe professional uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A professional can inspect a model assumption\n2. A professional can compare a model with an independent reference case\n3. A professional can recognise unsupported model conditions\n4. A professional can select a reviewed training case\n\n## Out of scope\n\nGuaranteed predictions or certification; duplicate experiment engine.\n",
+      "issue": 208
+    },
+    {
+      "id": "N17",
+      "title": "Players can operate a cooperative company",
+      "persona": "player",
+      "reuse": "E37 G15; #100 #132 #133 #153",
+      "problem": "Competitive MBA sessions do not cover collaborative factory play with friends.",
+      "success": "Share an authoritative company with duties, coordination and recovery.",
+      "nonGoals": "Public matchmaking, public rankings and paid advantages.",
+      "features": [
+        {
+          "id": "N17.01",
+          "title": "A player can build a shared factory",
+          "success": "Compatible construction actions affect one authoritative site.",
+          "criteria": [
+            "Deliver the capability: Compatible construction actions affect one authoritative site.",
+            "Verify the result: Reject conflicts atomically; reconcile costs.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can build a shared factory\n\n## What success looks like\n\nCompatible construction actions affect one authoritative site.\n\nReuse: E37 G15; #100 #132 #133 #153. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Compatible construction actions affect one authoritative site.\n2. Verify the result: Reject conflicts atomically; reconcile costs.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N17.02",
+          "title": "A player can specialise in company responsibilities",
+          "success": "Department duties use configurable shared authority.",
+          "criteria": [
+            "Deliver the capability: Department duties use configurable shared authority.",
+            "Verify the result: Verify permission and transitions.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can specialise in company responsibilities\n\n## What success looks like\n\nDepartment duties use configurable shared authority.\n\nReuse: E37 G15; #100 #132 #133 #153. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Department duties use configurable shared authority.\n2. Verify the result: Verify permission and transitions.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N17.03",
+          "title": "A player can coordinate a shared decision",
+          "success": "Pings, annotations and approvals reference common objects.",
+          "criteria": [
+            "Deliver the capability: Pings, annotations and approvals reference common objects.",
+            "Verify the result: Verify acknowledgement, escalation and history.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can coordinate a shared decision\n\n## What success looks like\n\nPings, annotations and approvals reference common objects.\n\nReuse: E37 G15; #100 #132 #133 #153. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Pings, annotations and approvals reference common objects.\n2. Verify the result: Verify acknowledgement, escalation and history.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N17.04",
+          "title": "A player can observe a shared company",
+          "success": "Invited spectators inspect allowed state without mutation.",
+          "criteria": [
+            "Deliver the capability: Invited spectators inspect allowed state without mutation.",
+            "Verify the result: Verify permissions and privacy.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can observe a shared company\n\n## What success looks like\n\nInvited spectators inspect allowed state without mutation.\n\nReuse: E37 G15; #100 #132 #133 #153. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Invited spectators inspect allowed state without mutation.\n2. Verify the result: Verify permissions and privacy.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        },
+        {
+          "id": "N17.05",
+          "title": "A player can resume a cooperative company",
+          "success": "Pause, disconnect and reconnect preserve business state.",
+          "criteria": [
+            "Deliver the capability: Pause, disconnect and reconnect preserve business state.",
+            "Verify the result: Verify duplicate/conflicting commands and session recovery.",
+            "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+          ],
+          "draft": "# A player can resume a cooperative company\n\n## What success looks like\n\nPause, disconnect and reconnect preserve business state.\n\nReuse: E37 G15; #100 #132 #133 #153. The parent architecture establishes shared contracts once; do not create a second implementation for an existing capability.\n\n## Acceptance Criteria\n\n1. Deliver the capability: Pause, disconnect and reconnect preserve business state.\n2. Verify the result: Verify duplicate/conflicting commands and session recovery.\n3. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n"
+        }
+      ],
+      "draft": "# Players can operate a cooperative company\n\n## Understanding the problem\n\nCompetitive MBA sessions do not cover collaborative factory play with friends.\n\n## What success looks like\n\nShare an authoritative company with duties, coordination and recovery.\n\nReuse and dependencies: E37 G15; #100 #132 #133 #153.\n\n## Persona\n\nThe player uses this capability.\n\n- Make appropriate decisions\n- Inspect consequences\n- Maintain a coherent company\n\n## Acceptance Criteria\n\n1. A player can build a shared factory\n2. A player can specialise in company responsibilities\n3. A player can coordinate a shared decision\n4. A player can observe a shared company\n5. A player can resume a cooperative company\n\n## Out of scope\n\nPublic matchmaking, public rankings and paid advantages.\n",
+      "issue": 209
+    }
+  ],
+  "retiredFeatureDrafts": {
+    "N05.06": "#24: extend commissioning acceptance to live project transition; no separate commissioning feature.",
+    "N12.02": "#68: minimal contextual live HUD; #57 owns guidance.",
+    "N12.08": "#42/#62: accessibility and responsive presentation.",
+    "N13.07": "#110/#28: handover; N13.05 provides references to outstanding commitments.",
+    "N15.01": "#148: reuse the no-code editor for entertainment and #20 for experiment/scenario round-trip.",
+    "N16.03": "#31: align Ghost uncertainty and sensitivity; #131 owns external random streams.",
+    "N16.04": "#149: calibration including fit and held-out data.",
+    "N16.06": "#31/#20: evidence export and replay; N16.01 adds provenance.",
+    "N06.02": "D01: preserve measurement-system analysis as deferred until owner explicitly approves scope."
+  },
+  "registrationStatus": "17 top-level epic issues created, native feature registration pending; no feature issues created yet. Draft IDs remain stable even when retired to existing owners.",
+  "deferredFeatures": [
+    {
+      "id": "N06.02",
+      "title": "A quality manager can evaluate measurement reliability",
+      "success": "Distinguish measurement from process variation; scope approval needed.",
+      "criteria": [
+        "Inspect existing implementation and confirm remaining gap using E28; #25 #32 #114 #115.",
+        "Deliver the capability: Distinguish measurement from process variation; scope approval needed.",
+        "Verify the result: Verify reference fixtures; refuse unsupported claims.",
+        "Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately."
+      ],
+      "draft": "# A quality manager can evaluate measurement reliability\n\n## What success looks like\n\nDistinguish measurement from process variation; scope approval needed.\n\n## Acceptance Criteria\n\n1. Inspect existing implementation and confirm remaining gap using E28; #25 #32 #114 #115.\n2. Deliver the capability: Distinguish measurement from process variation; scope approval needed.\n3. Verify the result: Verify reference fixtures; refuse unsupported claims.\n4. Prove end-to-end use, save/reload and applicable comparable replay; record human or specialist evidence separately.\n",
+      "decision": "D01",
+      "reason": "Explicitly deferred in #98; do not create or link as an active capability without approval."
+    }
+  ]
+}

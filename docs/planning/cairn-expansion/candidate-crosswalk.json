@@ -1,0 +1,1571 @@
+{
+  "schema": 1,
+  "counts": {
+    "total": 301,
+    "industrial": 193,
+    "entertainment": 108,
+    "byDisposition": {
+      "consolidate-feature-draft": 186,
+      "reuse-or-amend-existing": 112,
+      "decision-gated": 3
+    }
+  },
+  "note": "Primary ownership mapping, not a claim of code completeness. Additional supporting owners appear in individual drafts and amendments. Every original E20–E39 and G01–G18 statement maps exactly once. D identifiers are not implementable issues.",
+  "rows": [
+    {
+      "candidate": "E20.01",
+      "owner": "N14.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E20.02",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E20.03",
+      "owner": "N14.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E20.04",
+      "owner": "N14.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E20.05",
+      "owner": "#27",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E20.06",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E20.07",
+      "owner": "#60",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E21.01",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E21.02",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E21.03",
+      "owner": "X03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E21.04",
+      "owner": "N01.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E21.05",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E21.06",
+      "owner": "X04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E21.07",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E21.08",
+      "owner": "X03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E22.01",
+      "owner": "N14.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E22.02",
+      "owner": "N14.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E22.03",
+      "owner": "N14.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E22.04",
+      "owner": "N14.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E22.05",
+      "owner": "#40",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E22.06",
+      "owner": "N11.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E22.07",
+      "owner": "N14.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E22.08",
+      "owner": "#73",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E23.01",
+      "owner": "N01.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E23.02",
+      "owner": "N01.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E23.03",
+      "owner": "N01.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E23.04",
+      "owner": "N01.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E23.05",
+      "owner": "N01.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E23.06",
+      "owner": "N01.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E23.07",
+      "owner": "N01.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E23.08",
+      "owner": "N01.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E23.09",
+      "owner": "N01.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E23.10",
+      "owner": "N01.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.01",
+      "owner": "#160",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E24.02",
+      "owner": "N02.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.03",
+      "owner": "N02.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.04",
+      "owner": "N02.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.05",
+      "owner": "N02.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.06",
+      "owner": "N02.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.07",
+      "owner": "N02.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.08",
+      "owner": "N02.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.09",
+      "owner": "#119",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E24.10",
+      "owner": "N11.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.11",
+      "owner": "N02.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E24.12",
+      "owner": "N03.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E25.01",
+      "owner": "N03.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E25.02",
+      "owner": "N03.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E25.03",
+      "owner": "N03.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E25.04",
+      "owner": "N03.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E25.05",
+      "owner": "N03.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E25.06",
+      "owner": "#121",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E25.07",
+      "owner": "N03.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E25.08",
+      "owner": "N03.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E25.09",
+      "owner": "N03.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E25.10",
+      "owner": "N03.08",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E26.01",
+      "owner": "N04.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E26.02",
+      "owner": "#34",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E26.03",
+      "owner": "N04.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E26.04",
+      "owner": "N04.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E26.05",
+      "owner": "N04.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E26.06",
+      "owner": "N04.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E26.07",
+      "owner": "N04.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E26.08",
+      "owner": "N04.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E26.09",
+      "owner": "#129",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E26.10",
+      "owner": "N04.08",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E27.01",
+      "owner": "N05.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E27.02",
+      "owner": "N05.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E27.03",
+      "owner": "N05.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E27.04",
+      "owner": "N05.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E27.05",
+      "owner": "N05.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E27.06",
+      "owner": "N05.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E27.07",
+      "owner": "#24",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E27.08",
+      "owner": "N04.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E27.09",
+      "owner": "N10.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E27.10",
+      "owner": "N05.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E28.01",
+      "owner": "N06.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E28.02",
+      "owner": "D01",
+      "disposition": "decision-gated"
+    },
+    {
+      "candidate": "E28.03",
+      "owner": "N06.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E28.04",
+      "owner": "N06.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E28.05",
+      "owner": "N06.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E28.06",
+      "owner": "N06.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E28.07",
+      "owner": "N06.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E28.08",
+      "owner": "#115",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E28.09",
+      "owner": "N03.08",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E28.10",
+      "owner": "N06.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E29.01",
+      "owner": "N07.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E29.02",
+      "owner": "N07.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E29.03",
+      "owner": "N07.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E29.04",
+      "owner": "N07.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E29.05",
+      "owner": "N07.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E29.06",
+      "owner": "N07.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E29.07",
+      "owner": "N07.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E29.08",
+      "owner": "#26",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E29.09",
+      "owner": "N07.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E29.10",
+      "owner": "#127",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E30.01",
+      "owner": "N08.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E30.02",
+      "owner": "N08.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E30.03",
+      "owner": "N08.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E30.04",
+      "owner": "N08.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E30.05",
+      "owner": "N08.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E30.06",
+      "owner": "N08.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E30.07",
+      "owner": "N08.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E30.08",
+      "owner": "N08.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E31.01",
+      "owner": "N09.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E31.02",
+      "owner": "N09.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E31.03",
+      "owner": "N09.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E31.04",
+      "owner": "N09.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E31.05",
+      "owner": "N09.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E31.06",
+      "owner": "#106",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E31.07",
+      "owner": "#125",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E31.08",
+      "owner": "N09.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E31.09",
+      "owner": "N09.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E31.10",
+      "owner": "N09.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.01",
+      "owner": "N10.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.02",
+      "owner": "N10.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.03",
+      "owner": "N10.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.04",
+      "owner": "N10.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.05",
+      "owner": "N10.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.06",
+      "owner": "N10.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.07",
+      "owner": "N10.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.08",
+      "owner": "N10.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.09",
+      "owner": "N10.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E32.10",
+      "owner": "#128",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E33.01",
+      "owner": "N11.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E33.02",
+      "owner": "N11.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E33.03",
+      "owner": "N11.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E33.04",
+      "owner": "N11.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E33.05",
+      "owner": "N11.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E33.06",
+      "owner": "N11.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E33.07",
+      "owner": "N11.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E33.08",
+      "owner": "N08.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E33.09",
+      "owner": "N11.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E33.10",
+      "owner": "N11.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.01",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.02",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.03",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.04",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.05",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.06",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.07",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.08",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.09",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.10",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.11",
+      "owner": "N12.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E34.12",
+      "owner": "N12.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E35.01",
+      "owner": "X05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E35.02",
+      "owner": "X05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E35.03",
+      "owner": "#107",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E35.04",
+      "owner": "X05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E35.05",
+      "owner": "N10.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E35.06",
+      "owner": "X05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E35.07",
+      "owner": "X05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E35.08",
+      "owner": "N13.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E35.09",
+      "owner": "X05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E35.10",
+      "owner": "#125",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.01",
+      "owner": "#141",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.02",
+      "owner": "#146",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.03",
+      "owner": "#70",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.04",
+      "owner": "#70",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.05",
+      "owner": "#33",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.06",
+      "owner": "#142",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.07",
+      "owner": "#146",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.08",
+      "owner": "X06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E36.09",
+      "owner": "#142",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.10",
+      "owner": "#142",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.11",
+      "owner": "#142",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E36.12",
+      "owner": "#146",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E37.01",
+      "owner": "#132",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E37.02",
+      "owner": "N13.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E37.03",
+      "owner": "N13.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E37.04",
+      "owner": "#110",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E37.05",
+      "owner": "#132",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E37.06",
+      "owner": "#65",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E37.07",
+      "owner": "#66",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E37.08",
+      "owner": "N17.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E38.01",
+      "owner": "#15",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E38.02",
+      "owner": "#148",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E38.03",
+      "owner": "N15.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E38.04",
+      "owner": "N15.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E38.05",
+      "owner": "D06",
+      "disposition": "decision-gated"
+    },
+    {
+      "candidate": "E38.06",
+      "owner": "#72",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E38.07",
+      "owner": "#153",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E38.08",
+      "owner": "N15.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E39.01",
+      "owner": "N16.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E39.02",
+      "owner": "N16.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E39.03",
+      "owner": "N16.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E39.04",
+      "owner": "#31",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E39.05",
+      "owner": "#31",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E39.06",
+      "owner": "#149",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E39.07",
+      "owner": "N16.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E39.08",
+      "owner": "#31",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "E39.09",
+      "owner": "N16.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "E39.10",
+      "owner": "#31",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G01.01",
+      "owner": "#71",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G01.02",
+      "owner": "#69",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G01.03",
+      "owner": "#14",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G01.04",
+      "owner": "X01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G01.05",
+      "owner": "N11.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G01.06",
+      "owner": "#37",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G02.01",
+      "owner": "#14",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G02.02",
+      "owner": "#14",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G02.03",
+      "owner": "#15",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G02.04",
+      "owner": "#15",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G02.05",
+      "owner": "#17",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G02.06",
+      "owner": "#14",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G03.01",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G03.02",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G03.03",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G03.04",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G03.05",
+      "owner": "N14.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G03.06",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G04.01",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G04.02",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G04.03",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G04.04",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G04.05",
+      "owner": "#35",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G04.06",
+      "owner": "N14.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G05.01",
+      "owner": "X03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G05.02",
+      "owner": "X03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G05.03",
+      "owner": "X03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G05.04",
+      "owner": "N04.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G05.05",
+      "owner": "X03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G05.06",
+      "owner": "X04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G06.01",
+      "owner": "#27",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G06.02",
+      "owner": "#27",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G06.03",
+      "owner": "N09.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G06.04",
+      "owner": "#27",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G06.05",
+      "owner": "N14.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G06.06",
+      "owner": "N14.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G07.01",
+      "owner": "#123",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G07.02",
+      "owner": "#123",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G07.03",
+      "owner": "#123",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G07.04",
+      "owner": "#123",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G07.05",
+      "owner": "#125",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G07.06",
+      "owner": "#123",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G08.01",
+      "owner": "#59",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G08.02",
+      "owner": "#31",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G08.03",
+      "owner": "#59",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G08.04",
+      "owner": "#31",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G08.05",
+      "owner": "#31",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G08.06",
+      "owner": "#72",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G09.01",
+      "owner": "#28",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G09.02",
+      "owner": "#40",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G09.03",
+      "owner": "#73",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G09.04",
+      "owner": "#73",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G09.05",
+      "owner": "#104",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G09.06",
+      "owner": "#74",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G10.01",
+      "owner": "N14.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G10.02",
+      "owner": "N14.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G10.03",
+      "owner": "N14.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G10.04",
+      "owner": "N14.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G10.05",
+      "owner": "N14.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G10.06",
+      "owner": "N14.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G11.01",
+      "owner": "N11.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G11.02",
+      "owner": "N11.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G11.03",
+      "owner": "N11.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G11.04",
+      "owner": "N11.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G11.05",
+      "owner": "N11.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G11.06",
+      "owner": "N11.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G12.01",
+      "owner": "X02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G12.02",
+      "owner": "X02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G12.03",
+      "owner": "#72",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G12.04",
+      "owner": "X02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G12.05",
+      "owner": "X04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G12.06",
+      "owner": "X02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G13.01",
+      "owner": "N12.06",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G13.02",
+      "owner": "N12.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G13.03",
+      "owner": "#68",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G13.04",
+      "owner": "N12.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G13.05",
+      "owner": "#69",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G13.06",
+      "owner": "N12.07",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G14.01",
+      "owner": "#57",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G14.02",
+      "owner": "#57",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G14.03",
+      "owner": "X04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G14.04",
+      "owner": "#71",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G14.05",
+      "owner": "#42",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G14.06",
+      "owner": "#57",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G15.01",
+      "owner": "N17.01",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G15.02",
+      "owner": "N17.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G15.03",
+      "owner": "#133",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G15.04",
+      "owner": "N17.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G15.05",
+      "owner": "N17.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G15.06",
+      "owner": "N17.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G16.01",
+      "owner": "#148",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G16.02",
+      "owner": "N15.02",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G16.03",
+      "owner": "N15.03",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G16.04",
+      "owner": "N15.04",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G16.05",
+      "owner": "D06",
+      "disposition": "decision-gated"
+    },
+    {
+      "candidate": "G16.06",
+      "owner": "N15.05",
+      "disposition": "consolidate-feature-draft"
+    },
+    {
+      "candidate": "G17.01",
+      "owner": "#47",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G17.02",
+      "owner": "#47",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G17.03",
+      "owner": "#47",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G17.04",
+      "owner": "#47",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G17.05",
+      "owner": "#45",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G17.06",
+      "owner": "#48",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G18.01",
+      "owner": "#38",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G18.02",
+      "owner": "#38",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G18.03",
+      "owner": "#39",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G18.04",
+      "owner": "#38",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G18.05",
+      "owner": "#38",
+      "disposition": "reuse-or-amend-existing"
+    },
+    {
+      "candidate": "G18.06",
+      "owner": "#76",
+      "disposition": "reuse-or-amend-existing"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D01",
+      "scope": "Expand beyond approved fifteen methodologies plus Kanban/standard work; measurement-system analysis; additional frameworks, analytical tools and leadership philosophies.",
+      "owner": "#32 #198 #97",
+      "default": "Keep current approved claims. Additional concepts require mechanism, scenario, assessment and evidence before advertising."
+    },
+    {
+      "id": "D02",
+      "scope": "Multi-storey floors, mezzanines, larger/multi-building geometry and utilities beyond power.",
+      "owner": "#16 #23 #26",
+      "default": "Retain approved geometry/power scope; assess engine, safety and resource contracts before expanding."
+    },
+    {
+      "id": "D03",
+      "scope": "New industrial sector packs including automotive, process/chemical, pharmaceutical and additional logistics variants.",
+      "owner": "#104 #193 #194",
+      "default": "Six current sector packs first; new packs only after reusable primitives and envelope review."
+    },
+    {
+      "id": "D04",
+      "scope": "Full procedural generation, separate player XP, separate research tree, live ops, voice acting and spatial audio.",
+      "owner": "#35 #67 #74",
+      "default": "Prior exclusions stand. Curated seeded event chains, functional progress and existing music are in scope."
+    },
+    {
+      "id": "D05",
+      "scope": "Mergers/acquisitions, international tax/regulation and real securities-market models.",
+      "owner": "#99 #101 #202",
+      "default": "Defer unless explicitly approved; keep bounded fictional financial and regulatory assumptions."
+    },
+    {
+      "id": "D06",
+      "scope": "Public content discovery, marketplace, Steam Workshop, public rankings/matchmaking and executable modding.",
+      "owner": "#207 #209 #153",
+      "default": "Offline data-only exchange and private/cohort play first; separate approval for hosted infrastructure, moderation, privacy and compatibility."
+    },
+    {
+      "id": "D07",
+      "scope": "AI conversation/coach, real ERP/WMS/MES integration, 3D walkthrough, console/mobile, controller/screen-reader/touch claims, personal gaming profiles.",
+      "owner": "#204 #205 #46 #42 #103",
+      "default": "No implied implementation or platform/accessibility claim; review separately. Keep accessibility alternatives and input verification."
+    },
+    {
+      "id": "D08",
+      "scope": "Formal benchmark scope expansion from three approved games to the curated 25; independent assessment and external certification claims.",
+      "owner": "#39 #33 #48",
+      "default": "Use all 25 as design references, not certified or approved acceptance benchmarks; human evidence remains required."
+    }
+  ]
+}
