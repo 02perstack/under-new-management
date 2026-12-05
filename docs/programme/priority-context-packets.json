@@ -1,0 +1,516 @@
+{
+  "schema": 1,
+  "revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+  "notice": "Selective context packets for nine existing issues, not an authorised ready queue. Source paths are read leads, not write permissions. Check live issue, owner decisions, architecture and worktree conflicts. Existing financial packets #168–172 in financial-handover.md. No production work started.",
+  "packets": [
+    {
+      "issue": 78,
+      "title": "Reconcile the v1 release checklist with status, owners and evidence",
+      "issue_url": "https://github.com/02perstack/work-in-motion-/issues/78",
+      "issue_updated_at": "2026-12-04T09:07:10Z",
+      "work": "release governance",
+      "status": "review_required",
+      "release_classification": "v1_requirement_reference_needs_bounded_acceptance_review",
+      "parent": 48,
+      "architecture_status": "current",
+      "scope_bound": "Owner allocation for 24 generic targets is unresolved. Separate a version-specific gate proposal from changing scope selectors; do not relax evidence.",
+      "requirements": [
+        "HC-43",
+        "HC-42"
+      ],
+      "first_read_paths": [
+        {
+          "path": "harness/core.py",
+          "exists": true
+        },
+        {
+          "path": "harness/__main__.py",
+          "exists": true
+        },
+        {
+          "path": "harness/scope.py",
+          "exists": true
+        },
+        {
+          "path": "harness/acceptance.py",
+          "exists": true
+        },
+        {
+          "path": "harness/release-gates.json",
+          "exists": true
+        },
+        {
+          "path": "harness/scope-decisions.json",
+          "exists": true
+        },
+        {
+          "path": "harness/tests/test_acceptance.py",
+          "exists": true
+        },
+        {
+          "path": "docs/V1_RELEASE_CHECKLIST.md",
+          "exists": true
+        }
+      ],
+      "symbol_leads": [
+        "release_status",
+        "scope.matches",
+        "scope.validate",
+        "scope.assign"
+      ],
+      "acceptance_review_candidates": [
+        "V1 four gates passed and V2/V3 blocked => eligibility only",
+        "V2 without frozen V1 blocked",
+        "missing/stale/failed evidence blocked",
+        "unknown version rejected",
+        "overlap and supersession preserve original target identity"
+      ],
+      "coordination_issues": [
+        84,
+        48
+      ],
+      "decision_refs": [
+        "RESEARCH-20261204:D01"
+      ],
+      "write_set": "not approved; exact paths and active local worktree ownership must be agreed before editing",
+      "verification": "Check actual issue/architecture/source then focused isolated suite, trace, full harness verify, and applicable separate human/platform acceptance; record evidence."
+    },
+    {
+      "issue": 84,
+      "title": "Record retired backlogs in the acceptance plan",
+      "issue_url": "https://github.com/02perstack/work-in-motion-/issues/84",
+      "issue_updated_at": "2026-12-05T19:36:47Z",
+      "work": "generated acceptance provenance",
+      "status": "generator_identification_required",
+      "release_classification": "v1_requirement_reference_needs_bounded_acceptance_review",
+      "parent": 48,
+      "architecture_status": "current",
+      "scope_bound": "Locate actual generator/schema first; no top-level source_files field. Coordinate #78; do not hand-edit generated plan.",
+      "requirements": [
+        "HC-42"
+      ],
+      "first_read_paths": [
+        {
+          "path": "harness/acceptance-plan.json",
+          "exists": true
+        },
+        {
+          "path": "harness/acceptance.py",
+          "exists": true
+        },
+        {
+          "path": "harness/review-targets.json",
+          "exists": true
+        },
+        {
+          "path": "harness/tests/test_acceptance.py",
+          "exists": true
+        },
+        {
+          "path": "docs/BACKLOG.md",
+          "exists": true
+        }
+      ],
+      "symbol_leads": [
+        "acceptance.evaluate",
+        "acceptance.validate_record"
+      ],
+      "acceptance_review_candidates": [
+        "deterministic regeneration",
+        "unchanged original target IDs and statuses",
+        "active versus retired provenance distinguishable",
+        "trace/release check honest"
+      ],
+      "coordination_issues": [
+        78
+      ],
+      "decision_refs": [],
+      "write_set": "not approved; exact paths and active local worktree ownership must be agreed before editing",
+      "verification": "Check actual issue/architecture/source then focused isolated suite, trace, full harness verify, and applicable separate human/platform acceptance; record evidence."
+    },
+    {
+      "issue": 85,
+      "title": "Correct the stale known-gaps list",
+      "issue_url": "https://github.com/02perstack/work-in-motion-/issues/85",
+      "issue_updated_at": "2026-12-04T08:19:06Z",
+      "work": "documentation",
+      "status": "correction_prepared_in_pr_256",
+      "release_classification": "v1_requirement_reference_needs_bounded_acceptance_review",
+      "parent": 56,
+      "architecture_status": "current",
+      "scope_bound": "Known-gap correction already on governance branch; avoid competing source edits. Review branch diff and source evidence, then integrate only with approval.",
+      "requirements": [
+        "HC-20",
+        "PX-076",
+        "PX-011",
+        "PX-027",
+        "PX-023",
+        "PX-069",
+        "HF-19",
+        "AUD-05",
+        "HC-03"
+      ],
+      "first_read_paths": [
+        {
+          "path": "docs/KNOWN_LIMITATIONS.md",
+          "exists": true
+        },
+        {
+          "path": "harness/requirements.json",
+          "exists": true
+        },
+        {
+          "path": "tests/proof_people_tests.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/operations_desk_tests.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/sweep_proof_tests.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/floor_look_tests.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/measured_planner_tests.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/shell_navigation_tests.gd",
+          "exists": true
+        }
+      ],
+      "symbol_leads": [],
+      "acceptance_review_candidates": [
+        "all eight stale claims distinguished from human evidence",
+        "retain unimplemented gaps",
+        "review exact candidate before publication"
+      ],
+      "coordination_issues": [],
+      "decision_refs": [
+        "WIM-SCOPE:CATALOGUE"
+      ],
+      "write_set": "not approved; exact paths and active local worktree ownership must be agreed before editing",
+      "verification": "Check actual issue/architecture/source then focused isolated suite, trace, full harness verify, and applicable separate human/platform acceptance; record evidence."
+    },
+    {
+      "issue": 74,
+      "title": "A player can hear a factory that responds to its work",
+      "issue_url": "https://github.com/02perstack/work-in-motion-/issues/74",
+      "issue_updated_at": "2026-12-05T19:57:10Z",
+      "work": "audio",
+      "status": "bounded_candidate_needs_live_preflight",
+      "release_classification": "v1_requirement_reference_needs_bounded_acceptance_review",
+      "parent": 67,
+      "architecture_status": "current",
+      "scope_bound": "Reuse adaptive music and ambient bed; no interface-cue duplication (#226). PX-089/090 restored on issue. Human audible QA not automated.",
+      "requirements": [
+        "PX-089",
+        "PX-090"
+      ],
+      "first_read_paths": [
+        {
+          "path": "game/audio/workshop_audio.gd",
+          "exists": true
+        },
+        {
+          "path": "game/main.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/audio_event_tests.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/equipment_audio_tests.gd",
+          "exists": true
+        }
+      ],
+      "symbol_leads": [
+        "choose_context",
+        "set_music_context",
+        "set_soundscape"
+      ],
+      "acceptance_review_candidates": [
+        "title/plan/run/risk/results transition",
+        "volume settings",
+        "long run no short repeat",
+        "exact Windows and Web audible acceptance separately"
+      ],
+      "coordination_issues": [
+        226
+      ],
+      "decision_refs": [],
+      "write_set": "not approved; exact paths and active local worktree ownership must be agreed before editing",
+      "verification": "Check actual issue/architecture/source then focused isolated suite, trace, full harness verify, and applicable separate human/platform acceptance; record evidence."
+    },
+    {
+      "issue": 141,
+      "title": "An instructor can give each learner a persistent record",
+      "issue_url": "https://github.com/02perstack/work-in-motion-/issues/141",
+      "issue_updated_at": "2026-12-05T19:57:13Z",
+      "work": "local learner record",
+      "status": "bounded_candidate_needs_live_preflight",
+      "release_classification": "bounded_v1_scope_recorded",
+      "parent": 102,
+      "architecture_status": "current",
+      "scope_bound": "Owner approved private local V1 record, not V2 profile or hosted save. Use versioned attempts and duplicate-safe import; no identity by display name.",
+      "requirements": [],
+      "first_read_paths": [
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/document_exchange_tests.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/workshop_guide_tests.gd",
+          "exists": true
+        }
+      ],
+      "symbol_leads": [
+        "DocumentExchange.save_json",
+        "DocumentExchange.open_json",
+        "GuideState.load_learning"
+      ],
+      "acceptance_review_candidates": [
+        "restart retains attempts",
+        "duplicate import does not double count",
+        "missing distinct from zero",
+        "no network/account",
+        "cleared browser storage limitation disclosed"
+      ],
+      "coordination_issues": [
+        77,
+        143
+      ],
+      "decision_refs": [
+        "RESEARCH-20261204:D01"
+      ],
+      "write_set": "not approved; exact paths and active local worktree ownership must be agreed before editing",
+      "verification": "Check actual issue/architecture/source then focused isolated suite, trace, full harness verify, and applicable separate human/platform acceptance; record evidence."
+    },
+    {
+      "issue": 145,
+      "title": "An instructor can launch cases from a learning platform",
+      "issue_url": "https://github.com/02perstack/work-in-motion-/issues/145",
+      "issue_updated_at": "2026-12-05T19:57:15Z",
+      "work": "LMS package",
+      "status": "pilot_dependency_open",
+      "release_classification": "unallocated_requires_owner_or_existing_scope_evidence",
+      "parent": 102,
+      "architecture_status": "current",
+      "scope_bound": "SCORM 1.2 first per recorded decision; LTI later. Actual pilot LMS unresolved; no speculative adapters or claim of interoperability.",
+      "requirements": [],
+      "first_read_paths": [
+        {
+          "path": "game/ui/document_exchange.gd",
+          "exists": true
+        },
+        {
+          "path": "export_presets.cfg",
+          "exists": true
+        },
+        {
+          "path": "harness/release.py",
+          "exists": true
+        },
+        {
+          "path": "tests/document_exchange_tests.gd",
+          "exists": true
+        }
+      ],
+      "symbol_leads": [
+        "DocumentExchange.save_json"
+      ],
+      "acceptance_review_candidates": [
+        "launch in real LMS frame",
+        "completion, pass/fail, score round trip",
+        "missing assessment not zero",
+        "Web export parity"
+      ],
+      "coordination_issues": [
+        77,
+        103
+      ],
+      "decision_refs": [
+        "RESEARCH-20261204:D04"
+      ],
+      "write_set": "not approved; exact paths and active local worktree ownership must be agreed before editing",
+      "verification": "Check actual issue/architecture/source then focused isolated suite, trace, full harness verify, and applicable separate human/platform acceptance; record evidence."
+    },
+    {
+      "issue": 162,
+      "title": "Benchmark a 30-firm market for one quarter",
+      "issue_url": "https://github.com/02perstack/work-in-motion-/issues/162",
+      "issue_updated_at": "2026-12-04T07:45:08Z",
+      "work": "market benchmark",
+      "status": "empirical_gate",
+      "release_classification": "product_scope_restored_release_unallocated",
+      "parent": 129,
+      "architecture_status": "current",
+      "scope_bound": "Measure full model 10/20/30 firms per quarter on recorded hardware before choosing aggregate. No assumed release allocation.",
+      "requirements": [],
+      "first_read_paths": [
+        {
+          "path": "game/sim/simulation.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/performance_tests.gd",
+          "exists": true
+        },
+        {
+          "path": "harness/config.json",
+          "exists": true
+        }
+      ],
+      "symbol_leads": [],
+      "acceptance_review_candidates": [
+        "wall time/mean tick/peak memory per workload",
+        "same exogenous seed and outcomes",
+        "compare full vs aggregate only if evidence warrants",
+        "record actual environment"
+      ],
+      "coordination_issues": [
+        161,
+        129
+      ],
+      "decision_refs": [
+        "RESEARCH-20261204:D03"
+      ],
+      "write_set": "not approved; exact paths and active local worktree ownership must be agreed before editing",
+      "verification": "Check actual issue/architecture/source then focused isolated suite, trace, full harness verify, and applicable separate human/platform acceptance; record evidence."
+    },
+    {
+      "issue": 238,
+      "title": "A learner can practise SMED",
+      "issue_url": "https://github.com/02perstack/work-in-motion-/issues/238",
+      "issue_updated_at": "2026-12-05T19:12:10Z",
+      "work": "SMED learning",
+      "status": "bounded_candidate_needs_live_preflight",
+      "release_classification": "bounded_v1_scope_recorded",
+      "parent": 250,
+      "architecture_status": "current",
+      "scope_bound": "Mechanism and case exist in merged #190/#192. Finish reachable learning journey and assessment; #116 consumes mechanism.",
+      "requirements": [
+        "HC-34",
+        "HC-37"
+      ],
+      "first_read_paths": [
+        {
+          "path": "game/sim/route_model.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "Training/cases/learning-cases.json",
+          "exists": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true
+        }
+      ],
+      "symbol_leads": [
+        "GuideState.smed_assessment"
+      ],
+      "acceptance_review_candidates": [
+        "qualified preparer exclusive time",
+        "internal/external work and lead time",
+        "unassessed distinct from failure",
+        "reachable case and valid scored result"
+      ],
+      "coordination_issues": [
+        116
+      ],
+      "decision_refs": [
+        "WIM-SCOPE:METHODS"
+      ],
+      "write_set": "not approved; exact paths and active local worktree ownership must be agreed before editing",
+      "verification": "Check actual issue/architecture/source then focused isolated suite, trace, full harness verify, and applicable separate human/platform acceptance; record evidence."
+    },
+    {
+      "issue": 244,
+      "title": "A learner can practise SPC",
+      "issue_url": "https://github.com/02perstack/work-in-motion-/issues/244",
+      "issue_updated_at": "2026-12-05T19:12:57Z",
+      "work": "SPC learning",
+      "status": "bounded_candidate_needs_live_preflight",
+      "release_classification": "bounded_v1_scope_recorded",
+      "parent": 251,
+      "architecture_status": "current",
+      "scope_bound": "Reuse merged p_chart, review_chart, clear_alarm; scenario and assessment outstanding. #114 consumes same mechanism.",
+      "requirements": [
+        "HC-34",
+        "HC-37"
+      ],
+      "first_read_paths": [
+        {
+          "path": "game/sim/quality_gates.gd",
+          "exists": true
+        },
+        {
+          "path": "game/sim/workshop_guide_state.gd",
+          "exists": true
+        },
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "exists": true
+        },
+        {
+          "path": "Training/cases/learning-cases.json",
+          "exists": true
+        },
+        {
+          "path": "tests/quality_gates_tests.gd",
+          "exists": true
+        },
+        {
+          "path": "tests/case_pairs_tests.gd",
+          "exists": true
+        }
+      ],
+      "symbol_leads": [
+        "p_chart",
+        "review_chart",
+        "clear_alarm"
+      ],
+      "acceptance_review_candidates": [
+        "stable vs injected shift",
+        "calibrated gauge evidence only",
+        "alarm tightens sample without clearing unrelated holds",
+        "case and assessment pass before naming"
+      ],
+      "coordination_issues": [
+        114
+      ],
+      "decision_refs": [
+        "WIM-SCOPE:METHODS"
+      ],
+      "write_set": "not approved; exact paths and active local worktree ownership must be agreed before editing",
+      "verification": "Check actual issue/architecture/source then focused isolated suite, trace, full harness verify, and applicable separate human/platform acceptance; record evidence."
+    }
+  ]
+}
