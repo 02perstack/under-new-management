@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "Work in Motion — Independent project management and development audit, 2026-12-05 (original numbered register)",
   "baseline_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
-  "notes": "Null priority denotes no priority column in the original audit. Work packages 8, 12, 15 are cross-cutting; initial primary range assignment only. Pending review is not a disposition of completed work. Original findings are historical, not verified defects.",
+  "notes": "Null priority denotes no priority column in the original audit. Work packages 8, 12, 15 are cross-cutting; initial primary range assignment only. Pending review is not a disposition of completed work. Original findings are historical, not verified defects. Dispositions confirmed_finding and partially_reviewed do not imply corrective implementation. proposed_correction_branch means a verified branch-only change; independent review and integration pending.",
   "items": [
     {
       "id": 1,
@@ -40,12 +40,10 @@
       "work_package": 1,
       "classification": null,
       "issues": [],
-      "disposition": "confirmed_discrepancy",
-      "current_condition": "Open issue listing: 203 issues (excluding PR #176); historical comparison 150 is from the audit.",
+      "disposition": "confirmed_finding",
+      "current_condition": "203 open issues excluding PR #176, 43 epics, 142 features, 18 tasks; prior count 150 is historical. Scope control remains pending.",
       "evidence": [
-        "https://api.github.com/repos/02perstack/work-in-motion-/issues?state=open&per_page=100&page=1",
-        "https://api.github.com/repos/02perstack/work-in-motion-/issues?state=open&per_page=100&page=2",
-        "https://api.github.com/repos/02perstack/work-in-motion-/issues?state=open&per_page=100&page=3"
+        "https://github.com/02perstack/work-in-motion-/issues"
       ],
       "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
@@ -155,11 +153,32 @@
       "original_priority": "High",
       "work_package": 2,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209
+      ],
+      "disposition": "confirmed_finding",
+      "current_condition": "All 17 epics #193–209 have zero native children in live listing.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/193",
+        "https://github.com/02perstack/work-in-motion-/issues/209"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -170,10 +189,14 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "confirmed_finding",
+      "current_condition": "No comments on any of #193–209; Cairn architecture.js uses a keyed comment as the registered record. Registration still pending.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/193",
+        "https://github.com/02perstack/work-in-motion-/issues/209",
+        "https://github.com/maxfelker/cairn/blob/main/skills/cairn/architecture.js"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -212,10 +235,13 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "confirmed_finding",
+      "current_condition": "134 of 142 open features have zero native children; decomposition requires per-feature review.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/baseline-2026-12-05.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -310,10 +336,12 @@
       "work_package": 2,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "Registration script read; preflights parent criteria, titles, orphans, duplicate drafts and readback, but actual recovery/partial failure/concurrency tests remain unexecuted.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/planning/consolidated-product-scope-2026-12-04/docs/planning/cairn-expansion/register.mjs"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1445,12 +1473,20 @@
       "original_priority": null,
       "work_package": 6,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "issues": [
+        13
+      ],
+      "disposition": "confirmed_finding",
+      "current_condition": "#13 is closed and all four native children closed; PX-019 is open. Existing independent review notes outstanding wording/recommended slot and platform acceptance. Do not reopen children without evidence.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/13",
+        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/harness/requirements.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "requirements": [
+        "PX-019"
+      ]
     },
     {
       "id": 96,
@@ -1474,10 +1510,13 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "154 registered suites; baseline CI successful. Assertion-level and human evidence not verified.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/harness/config.json",
+        "https://github.com/02perstack/work-in-motion-/actions/runs/47442030938"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1502,10 +1541,13 @@
       "work_package": 6,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "154 registered suites; baseline CI successful. Assertion-level and human evidence not verified.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/harness/config.json",
+        "https://github.com/02perstack/work-in-motion-/actions/runs/47442030938"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1571,12 +1613,20 @@
       "original_priority": null,
       "work_package": 6,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "issues": [
+        84
+      ],
+      "disposition": "existing_issue_updated",
+      "current_condition": "Actual acceptance-plan schema has no top-level source_files. #84 body updated to clarify superseded field reference and generator investigation; task remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/84",
+        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/harness/acceptance-plan.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "resulting_github_changes": [
+        "https://github.com/02perstack/work-in-motion-/issues/84"
+      ]
     },
     {
       "id": 105,
@@ -1599,12 +1649,20 @@
       "original_priority": null,
       "work_package": 6,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "issues": [
+        13
+      ],
+      "disposition": "confirmed_finding",
+      "current_condition": "#13 is closed and all four native children closed; PX-019 is open. Existing independent review notes outstanding wording/recommended slot and platform acceptance. Do not reopen children without evidence.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/issues/13",
+        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/harness/requirements.json"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "requirements": [
+        "PX-019"
+      ]
     },
     {
       "id": 107,
@@ -1949,11 +2007,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1963,11 +2033,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1977,11 +2059,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -1991,11 +2085,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -2033,11 +2139,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -2075,11 +2193,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -2159,11 +2289,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -2173,11 +2315,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -2215,11 +2369,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -2243,11 +2409,23 @@
       "original_priority": null,
       "work_package": 7,
       "classification": null,
-      "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "issues": [
+        135,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172
+      ],
+      "disposition": "partially_reviewed",
+      "current_condition": "Bounded financial issue and source-anchor review prepared; actual economic and regression verification remains open.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/pull/214",
+        "https://github.com/02perstack/work-in-motion-/issues/135",
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/docs/programme/financial-handover.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -3938,10 +4116,12 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "unable_to_verify",
+      "current_condition": "Rulesets list empty, branch listing main protected=false; admin protection endpoint returned HTTP 403. Exact settings/required checks not established.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/branches"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -3952,10 +4132,12 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "unable_to_verify",
+      "current_condition": "Rulesets list empty, branch listing main protected=false; admin protection endpoint returned HTTP 403. Exact settings/required checks not established.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/branches"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -3980,10 +4162,12 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "unable_to_verify",
+      "current_condition": "Rulesets list empty, branch listing main protected=false; admin protection endpoint returned HTTP 403. Exact settings/required checks not established.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/branches"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4008,10 +4192,12 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
+      "disposition": "partially_reviewed",
+      "current_condition": "CONTRIBUTING.md already assigns integration ownership of simulation, scenario/save and main/navigation shared files; actual local coordination not verified.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/a85258381cfdb574a3cfe7f41915771c11890d26/CONTRIBUTING.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
       "blockers": []
     },
     {
@@ -4036,11 +4222,16 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "proposed_correction_branch",
+      "current_condition": "PR template revised on isolated branch, readback verified; not merged or enforced.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "resulting_github_changes": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ]
     },
     {
       "id": 281,
@@ -4050,11 +4241,16 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "proposed_correction_branch",
+      "current_condition": "PR template revised on isolated branch, readback verified; not merged or enforced.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "resulting_github_changes": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ]
     },
     {
       "id": 282,
@@ -4064,11 +4260,16 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "proposed_correction_branch",
+      "current_condition": "PR template revised on isolated branch, readback verified; not merged or enforced.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "resulting_github_changes": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ]
     },
     {
       "id": 283,
@@ -4078,11 +4279,16 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "proposed_correction_branch",
+      "current_condition": "PR template revised on isolated branch, readback verified; not merged or enforced.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "resulting_github_changes": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ]
     },
     {
       "id": 284,
@@ -4092,11 +4298,16 @@
       "work_package": 16,
       "classification": null,
       "issues": [],
-      "disposition": "pending_review",
-      "current_condition": null,
-      "evidence": [],
-      "last_verified_source_revision": null,
-      "blockers": []
+      "disposition": "proposed_correction_branch",
+      "current_condition": "PR template revised on isolated branch, readback verified; not merged or enforced.",
+      "evidence": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ],
+      "last_verified_source_revision": "a85258381cfdb574a3cfe7f41915771c11890d26",
+      "blockers": [],
+      "resulting_github_changes": [
+        "https://github.com/02perstack/work-in-motion-/blob/governance/programme-reconciliation-2026-12-05/.github/pull_request_template.md"
+      ]
     },
     {
       "id": 285,
@@ -4527,7 +4738,7 @@
       "classification": null,
       "issues": [],
       "disposition": "partially_reviewed",
-      "current_condition": "Research PR #176 remains open; planning branch contains unique proposed scope files. Preserve both until reconciliation and human approval.",
+      "current_condition": "Research PR #176 open and planning branch contains distinct material; preserve both, review against current main before integration.",
       "evidence": [
         "https://github.com/02perstack/work-in-motion-/pull/176",
         "https://github.com/02perstack/work-in-motion-/tree/planning/consolidated-product-scope-2026-12-04"
