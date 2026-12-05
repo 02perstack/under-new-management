@@ -41,7 +41,7 @@ for(const n of [...new Set(amendments.extraFeatures.map(f=>f.parent))]){
 const chosen=parentFilter?groups.filter(g=>String(g.parent)===parentFilter):groups;
 if(!root)fatal("Pass --cairn-root <absolute path to installed skills/cairn>.");
 if(!fs.existsSync(path.join(root,"providers","github.js"))||!fs.existsSync(path.join(root,"structure.js")))fatal("Cairn root is not the installed skills/cairn directory.");
-if(apply&&(!parentFilter||all))fatal("Apply requires exactly one --parent N; bulk writes disabled during consolidation. Dry run is default.");
+if(apply&&(!/^\d+$/.test(parentFilter||"")||all))fatal("Apply requires exactly one --parent N; bulk writes disabled during consolidation. Dry run is default.");
 if(apply&&!/^https:\/\/github\.com\/02perstack\/work-in-motion-\/issues\/\d+#issuecomment-\d+$/.test(opt("--approval-reference")||""))fatal("Apply requires --approval-reference pointing to the recorded owner approval. The operator must verify its exact scope; a URL is not itself approval.");
 if(parentFilter&&!chosen.length&&!amendmentsOnly)fatal("Unknown parent");
 const target=adapter(["target"]);
@@ -100,6 +100,7 @@ if(!amendmentsOnly){
     }
     if(g.newEpic&&children.some(c=>!permitted.has(normalize(c.title))))fatal("Unexpected child on new epic #"+g.parent+"; reconcile manually");
     const resolved=g.features.map(f=>({f,existing:existingFor(f,g,children)}));
+    if(apply&&resolved.some(x=>x.existing&&!x.existing.linked))fatal("Existing orphan requires manual Cairn link/reconciliation before any write on #"+g.parent);
     return {g,state,old,resolved};
   });
   for(const p of plans){

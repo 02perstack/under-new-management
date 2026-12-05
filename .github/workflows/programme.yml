@@ -1,0 +1,46 @@
+name: Programme support integrity
+on:
+  pull_request:
+    paths:
+      - 'CLAUDE.md'
+      - 'docs/programme/**'
+      - 'docs/research/**'
+      - 'docs/planning/**'
+      - '.github/workflows/programme.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'CLAUDE.md'
+      - 'docs/programme/**'
+      - 'docs/research/**'
+      - 'docs/planning/**'
+      - '.github/workflows/programme.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  support-integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Runtime versions
+        run: |
+          node --version
+          python --version
+      - name: Validate pinned programme snapshots
+        run: node docs/programme/validate.mjs
+      - name: Verify research context and reference arithmetic
+        run: |
+          node docs/research/implementation-readiness/context.mjs --self-test
+          node docs/research/implementation-readiness/reference-check.mjs
+          node docs/research/implementation-readiness/session-check.mjs --self-test
+      - name: Check planning script without registration
+        run: node --check docs/planning/cairn-expansion/register.mjs
+      - name: Test partial verifier with isolated fixtures
+        run: python -m unittest discover -s docs/research/implementation-readiness -p test_focused_verify.py -v
