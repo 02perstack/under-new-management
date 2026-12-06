@@ -29,7 +29,11 @@ jobs:
           chmod +x godot
           echo "$RUNNER_TEMP/wim-godot" >> "$GITHUB_PATH"
       - name: Execute source gates
+        id: source_gates
         run: python -m harness verify
+      - name: Present source gate failure diagnostics
+        if: ${{ failure() && steps.source_gates.outcome == 'failure' }}
+        run: python docs/research/implementation-readiness/focused_verify.py --ci-failure
       - name: Preserve all evidence
         if: always()
         uses: actions/upload-artifact@v7
