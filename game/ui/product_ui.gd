@@ -1,4 +1,5 @@
 extends PanelContainer
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 const Catalog=preload("res://game/sim/product_catalog.gd")
 var game
@@ -10,7 +11,7 @@ func setup(owner_game) -> void:
 	game=owner_game
 	position=Vector2(411,298)
 	custom_minimum_size=Vector2(615,230)
-	add_theme_stylebox_override("panel",game.box_style(Color("142b32"),Color("68c8bb")))
+	add_theme_stylebox_override("panel",game.box_style(UiTheme.PANEL_DARK,Color("68c8bb")))
 	var body=VBoxContainer.new()
 	add_child(body)
 	detail=Label.new()

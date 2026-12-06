@@ -13,9 +13,9 @@ const INK = UiTheme.INK
 const MUTED = UiTheme.MUTED
 const GOLD = UiTheme.TANGERINE_DARK
 const TEAL = UiTheme.TEAL_DARK
-const FLOOR_INK = Color("e6eee9")
-const FLOOR_GOLD = Color("f7c979")
-const FLOOR_TEAL = Color("69d4bd")
+const FLOOR_INK = UiTheme.FLOOR_INK
+const FLOOR_GOLD = UiTheme.FLOOR_GOLD
+const FLOOR_TEAL = UiTheme.FLOOR_TEAL
 var model = Model.new()
 var ghost = null
 var running = false
@@ -144,7 +144,7 @@ const SaveValidation=preload("res://game/sim/save_validation.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
-const PANEL_DARK=Color("142b32")
+const PANEL_DARK=UiTheme.PANEL_DARK
 var alerts_button: Button
 var station_investigate_button: Button
 var people_panel: PanelContainer

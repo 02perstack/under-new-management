@@ -26,6 +26,14 @@ const STONE=Color("d5dadd")
 const GROUND=Color("dce8cf")
 const FOCUS=Color("1f6e67")
 
+## Shared floor presentation colours.
+const FLOOR_INK=Color("e6eee9")
+const FLOOR_GOLD=Color("f7c979")
+const FLOOR_TEAL=Color("69d4bd")
+
+## Legacy panel fill; surface() maps it to the current theme.
+const PANEL_DARK=Color("142b32")
+
 const OUTLINE=3
 const SHADOW=4
 const TARGET=44

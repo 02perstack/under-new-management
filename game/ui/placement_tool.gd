@@ -1,4 +1,5 @@
 extends RefCounted
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 ## Build and placement mode: machine build/move/dismantle, the catalogue and site placement tools,
 ## blueprint templates and layout history steps.
@@ -346,11 +347,11 @@ func draw_area(area: Rect2i, color: Color) -> void:
 
 func draw_blueprint_overlay() -> void:
 	if selecting_region and main.model.floor_has(main.hover):
-		draw_area(region_area(),Color("f7c979"))
+		draw_area(region_area(),UiTheme.FLOOR_GOLD)
 		return
 	if main.pending_paste.is_empty(): return
 	var blueprint: Dictionary=main.pending_paste
-	var color=Color("69d4bd") if main.placement_error.is_empty() else Color("f28b82")
+	var color=UiTheme.FLOOR_TEAL if main.placement_error.is_empty() else Color("f28b82")
 	if blueprint.has("size"): draw_area(Rect2i(main.hover,Vector2i(int(blueprint.size[0]),int(blueprint.size[1]))),color)
 	for station in blueprint.stations:
 		var positioned=station.duplicate(true)
