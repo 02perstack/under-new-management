@@ -24,6 +24,7 @@ extends "res://tests/test_case.gd"
 ##                       cover HUD controls, neighbouring machines or each other.
 
 const Model=preload("res://game/sim/simulation.gd")
+const Save=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Routes=preload("res://game/sim/route_model.gd")
 const Items=preload("res://game/sim/item_master.gd")
@@ -52,6 +53,8 @@ func run() -> void:
 	var surface=game.production_surface
 	check(surface.has_definition(),"the scenario's production block reaches the game state")
 	surface.definition().staging={"tube":100}
+	routed_clock_and_ownership(game,surface)
+	game.model.s.release_paused=true
 	await revisions(game,surface)
 	await capability(game,surface)
 	routes_and_checks(game,surface)
@@ -132,6 +135,7 @@ func production() -> Dictionary:
 func scenario() -> Dictionary:
 	var data: Dictionary=JSON.parse_string(Scenario.template())
 	data.name="Production routing"
+	data.run_minutes=2400
 	data.stations=[{"kind":0,"x":2,"y":2,"name":"Small cutter"},{"kind":0,"x":5,"y":2,"name":"Long bar saw"},
 		{"kind":3,"x":8,"y":2,"name":"Press brake 1"},{"kind":3,"x":5,"y":5,"name":"Press brake 2"},
 		{"kind":1,"x":8,"y":5,"name":"Assembly bench"},{"kind":2,"x":8,"y":7,"name":"QC station"}]
@@ -144,14 +148,154 @@ func station(game, name: String) -> int:
 	return -1
 
 ## Runs one operation of a work order through the surface: reserve, start, finish (or pass/fail).
+## #270: actual simulation ticks and shared ownership, independent of UI refresh.
+func routed_clock_and_ownership(game, surface) -> void:
+	var model=Model.new()
+	model.s=game.model.s.duplicate(true)
+	var definition: Dictionary=model.s[Routes.KEY]
+	var pool: Dictionary=surface.resource_pool()
+	var clock_order: Dictionary=Routes.release_work_order(definition,"frame",1)
+	check(not clock_order.has("error"),"clock fixture releases a genuine work order")
+	if clock_order.has("error"): return
+	var request: Dictionary={"work_order":int(clock_order.id),"op":"cut","machine":"saw-l","qualification":"","materials":{},"destination":"saw-l out","required_minutes":2}
+	var result: Dictionary=Routes.reserve_task(definition,pool,request)
+	check(result.has("task"),"live clock fixture reserves a worker and machine")
+	if not result.has("task"): return
+	var record: Dictionary=result.task
+	var worker: Dictionary={}
+	for candidate in model.s.workers:
+		if str(candidate.name)==record.person: worker=candidate
+	var index: int=model.routed_station_index(record.machine)
+	check(not worker.is_empty() and index>=0,"reservation resolves actual workforce and station")
+	if worker.is_empty() or index<0: return
+	var station_record: Dictionary=model.s.stations[index]
+	var shared_station: Dictionary=model.s.stations[0]
+	station_record.tool_pool=1
+	shared_station.tool_pool=1
+	check(not model.shared_tool_available(shared_station),"routed reservation holds the legacy shared tool")
+	check(model.shared_tool_available(station_record,true),"active routed task can use its own tool")
+	check(model.set_station_tool_pool(index,2)=="Wait until the machine is clear.","reserved station cannot change its shared tool")
+	check(model.routed_worker_reserved(worker),"model sees routed worker ownership")
+	check(not model.available_for_assignment(worker,int(worker.skills[0])),"legacy assignment refuses reserved worker")
+	check(not model.station_available(station_record),"legacy assignment refuses reserved machine")
+	check(not game.model.routed_worker_reserved(worker),"independent state does not reserve original roster")
+	check(Routes.start_task(record,int(model.s.minute)).is_empty(),"routed task starts on factory clock")
+	check(not Routes.finish_task(pool,record,int(model.s.minute),1).is_empty(),"immediate completion refused")
+	model.tick()
+	check(record.worked_minutes==1,"actual factory tick credits one minute")
+	var restored_state: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+	check(Save.check_state(restored_state),"active timed production survives save validation")
+	check(Model.routed_state_valid(restored_state),"restored ownership passes cross-record validation")
+	var restored=Model.new()
+	restored.s=Model.migrate_state(Save.normalize(restored_state))
+	var restored_problem: String=restored.state_problem()
+	check(restored.validate_state(),"restored factory passes model validation: "+restored_problem)
+	restored.tick()
+	check(int(restored.s[Routes.KEY].tasks[0].worked_minutes)==2,"restored simulation continues active production")
+	check(restored.validate_state(),"restored factory remains valid after ticking: "+restored.state_problem())
+	check(int(record.worked_minutes)==1,"restored simulation cannot progress original task")
+	check(int(restored.s.minute)==int(model.s.minute)+1,"restored clock advances independently")
+
+	var corrupt: Dictionary=model.s.duplicate(true)
+	corrupt[Routes.KEY].tasks[0].person="missing-worker"
+	check(not Model.routed_state_valid(corrupt) and not Save.check_state(corrupt),"unknown active worker is rejected")
+
+	corrupt=model.s.duplicate(true)
+	corrupt[Routes.KEY].tasks[0].machine="missing-machine"
+	check(not Model.routed_state_valid(corrupt) and not Save.check_state(corrupt),"unknown active machine is rejected")
+
+	corrupt=model.s.duplicate(true)
+	corrupt[Routes.KEY].tasks[0].last_progress_minute=int(model.s.minute)+1
+	check(not Model.routed_state_valid(corrupt) and not Save.check_state(corrupt),"future production progress is rejected")
+
+	corrupt=model.s.duplicate(true)
+	var duplicate_task: Dictionary=corrupt[Routes.KEY].tasks[0].duplicate(true)
+	duplicate_task.id=corrupt[Routes.KEY].tasks.size()
+	corrupt[Routes.KEY].tasks.append(duplicate_task)
+	check(not Model.routed_state_valid(corrupt) and not Save.check_state(corrupt),"duplicate active resource ownership is rejected")
+
+	corrupt=model.s.duplicate(true)
+	corrupt.stations[0].name=model.station_name(station_record)
+	check(not Model.routed_state_valid(corrupt) and not Save.check_state(corrupt),"ambiguous physical machine identity is rejected")
+
+	corrupt=model.s.duplicate(true)
+	for saved_worker in corrupt.workers:
+		if saved_worker.name==record.person: saved_worker.job=0
+	check(not Model.routed_state_valid(corrupt),"legacy job cannot coexist with timed worker ownership")
+
+	var reserved_minute: int=int(model.s.minute)+1
+	worker.reserved_work=[{"start":reserved_minute,"end":reserved_minute+1,"reason":"Booked assessment"}]
+	model.tick()
+	check(int(record.worked_minutes)==1,"booked workforce commitment interrupts production")
+	worker.erase("reserved_work")
+	check(worker.job<0 and station_record.busy<0,"legacy scheduler does not double-book routed resources")
+	station_record.stop_work=true
+	model.tick()
+	check(record.worked_minutes==1,"machine stop-work interrupts credited production")
+	station_record.erase("stop_work")
+	model.tick()
+	check(record.worked_minutes==2,"available production resumes on actual clock")
+	check(Routes.finish_task(pool,record,int(model.s.minute),1).is_empty(),"measured production completes after credited work")
+	check(not model.routed_worker_reserved(worker),"finished task releases workforce reservation")
+	check(not model.routed_station_reserved(station_record),"finished task releases machine reservation")
+	check(model.shared_tool_available(shared_station),"finished task releases shared tooling")
+	check(Save.check_state(model.s),"completed timed production remains save-valid")
+	check(game.model.s.minute<model.s.minute,"independent simulation does not advance original clock")
+	proved.append("shared routed reservations and live clock")
+
 func run_op(surface, order_id: int, op_id: String, verb: String="finish") -> String:
 	var result: Dictionary=surface.reserve(order_id,op_id)
 	if not result.has("task"): return str(result.get("reason",result.get("error","")))
-	var id: int=int(result.task.id)
+	var record: Dictionary=result.task
+	var id: int=int(record.id)
+	var model=surface.main.model
+	var order: Dictionary=surface.orders()[order_id]
+	var timing: Dictionary=Routes.occupancy(surface.op_record(order,op_id),surface.machine(record.machine),int(order.quantity))
+	check(record.has("required_minutes"),"production reservation carries a required duration")
+	if not record.has("required_minutes"): return "Production reservation has no required duration."
+	check(int(record.required_minutes)==int(timing.machine_minutes),"reserved duration matches the resolved machine time profile")
+	var duration: int=int(record.required_minutes)
+	var prove_guards: bool=order_id==0 and op_id=="cut"
+	var station_index: int=model.routed_station_index(record.machine)
+	if prove_guards and station_index>=0:
+		var station_record: Dictionary=model.s.stations[station_index]
+		station_record.stop_work=true
+		var before_start: Dictionary=surface.definition().duplicate(true)
+		check(not surface.act(id,"start").is_empty(),"a stopped machine refuses task start")
+		check(surface.definition()==before_start,"refused start changes no production state")
+		station_record.erase("stop_work")
 	var issue: String=surface.act(id,"start")
 	if not issue.is_empty(): return issue
-	surface.main.model.s.minute+=5
-	return surface.act(id,verb)
+	if duration>0:
+		var before_finish: Dictionary=surface.definition().duplicate(true)
+		check(not surface.act(id,verb).is_empty(),"operation cannot finish before actual work")
+		check(surface.definition()==before_finish,"premature finish changes no production state")
+	if prove_guards:
+		check(surface.act(id,"pause","Waiting for tooling").is_empty(),"live operation pauses")
+		var before_paused_finish: Dictionary=surface.definition().duplicate(true)
+		check(not surface.act(id,verb).is_empty(),"paused operation cannot finish")
+		check(surface.definition()==before_paused_finish,"refused finish does not resume paused work")
+		model.tick()
+		check(int(record.worked_minutes)==0,"paused operation earns no factory-clock work")
+		if station_index>=0:
+			var station_record: Dictionary=model.s.stations[station_index]
+			station_record.stop_work=true
+			var before_resume: Dictionary=surface.definition().duplicate(true)
+			check(not surface.act(id,"resume").is_empty(),"stop-work prevents task resume")
+			check(surface.definition()==before_resume,"refused resume changes no production state")
+			station_record.erase("stop_work")
+		issue=surface.act(id,"resume")
+		if not issue.is_empty(): return issue
+	var opening_minute: int=int(model.s.minute)
+	for step in range(duration):
+		model.tick()
+	check(int(model.s.minute)==opening_minute+duration,"operation uses actual simulation ticks")
+	check(int(record.worked_minutes)==duration,"operation earns its full required working duration")
+	issue=surface.act(id,verb)
+	if issue.is_empty():
+		check(record.status=="finished" and int(record.actual_finish)==int(model.s.minute),"operation records actual measured completion")
+		check(not model.routed_tasks().has(record),"completed operation releases its active reservation")
+	return issue
 
 func page(game) -> String:
 	return game.report_text.text
@@ -321,6 +465,12 @@ func merge_and_timeline(game, surface) -> void:
 	game.model.s.stations[qc].blocked_job=0
 	var downstream: Dictionary=surface.reserve(wo2,"check")
 	check(downstream.get("wait","")=="downstream" and downstream.reason.contains("qc out is full"),"a full QC output: waiting because the downstream buffer is full: "+str(downstream))
+	var before_blocked: Dictionary=surface.definition().duplicate(true)
+	game.model.s.stations[qc].output_buffer=2
+	var blocked_output: Dictionary=surface.reserve(wo2,"check")
+	check(blocked_output.get("wait","")=="downstream","blocked output remains a downstream wait even below nominal capacity")
+	check(surface.definition()==before_blocked,"downstream refusal does not reserve resources or change production state")
+	game.model.s.stations[qc].output_buffer=1
 	game.model.s.stations[qc].erase("blocked_job")
 	# The merge: frames staged (WO 1, 10 pcs) but no controls yet? Controls are staged (2); bolts are not.
 	var material: Dictionary=surface.reserve(unit_id,"join")

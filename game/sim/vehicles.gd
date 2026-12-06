@@ -102,7 +102,7 @@ static func valid_licences(workers: Array) -> bool:
 	return true
 
 static func operator_free(model, worker: Dictionary) -> bool:
-	return (worker.job<0 and worker.task=="Available" and worker.training==0 and model.within_worker_calendar(worker)
+	return (not model.routed_worker_reserved(worker) and worker.job<0 and worker.task=="Available" and worker.training==0 and model.within_worker_calendar(worker)
 		and not model.calendar_break_active(worker) and worker.get("break_until",0)<=model.s.minute
 		and worker.get("trial_absence_until",0)<=model.s.minute and worker.get("practice_learner",-1)<0
 		and not model.Practice.is_active(worker) and not model.worker_incident_active(worker))

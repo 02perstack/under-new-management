@@ -1148,7 +1148,7 @@ func lead_replenish() -> void:
 			available[kind]-=bill[kind]
 
 func delegation_available(worker: Dictionary) -> bool:
-	return worker.task not in ["Dock duty","Inbound dock duty","Equipment duty"] and worker.training==0 and worker.get("break_until",0)<=s.minute and worker.get("trial_absence_until",0)<=s.minute and within_worker_calendar(worker)
+	return not routed_worker_reserved(worker) and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty"] and worker.training==0 and worker.get("break_until",0)<=s.minute and worker.get("trial_absence_until",0)<=s.minute and within_worker_calendar(worker)
 
 func set_purchasing_backup(index: int) -> String:
 	var business: Dictionary=s.get("business",{})
@@ -1567,7 +1567,7 @@ func expansion_review_summary() -> String:
 func coach_setup() -> String:
 	if shift_ended(): return "Coaching is available during a shift."
 	for worker in s.workers:
-		if worker.job==-1 and worker.training==0 and worker.get("break_until",0)<=s.minute and 1 in worker.skills:
+		if not routed_worker_reserved(worker) and worker.job==-1 and worker.training==0 and worker.get("break_until",0)<=s.minute and 1 in worker.skills:
 			worker.task="Coaching"
 			worker.training=18
 			worker.train_kind=-1
@@ -1768,9 +1768,12 @@ func advance_station_service(station: Dictionary) -> void:
 		start_preventive_service(station)
 
 func station_available(station: Dictionary) -> bool:
+	return not routed_station_reserved(station) and station_open_for_work(station)
+
+func station_open_for_work(station: Dictionary, ignore_output_block: bool=false) -> bool:
 	if station_outage_active(station): return false
 	if station.get("trial_outage_until",0)>s.minute: return false
-	return not station.get("broken",false) and station.busy<0 and not station.has("blocked_job") and station.get("service_left",0)==0 and station.get("fixture_ready",0)<=s.minute and station.get("control_until",0)<=s.minute
+	return not station.get("broken",false) and station.busy<0 and (ignore_output_block or not station.has("blocked_job")) and station.get("service_left",0)==0 and station.get("fixture_ready",0)<=s.minute and station.get("control_until",0)<=s.minute
 
 func station_outage_active(station: Dictionary) -> bool:
 	return station.has("holds") or station.get("stop_work",false) or link_outage_active(station) or not active_safety_hold(station).is_empty()
@@ -1978,18 +1981,21 @@ func unload_blocked_batches() -> void:
 		trace_order(job,"Space opened in the station output buffer.")
 		finish_station_batch(index,job)
 
-func shared_tool_available(station: Dictionary) -> bool:
+func shared_tool_available(station: Dictionary, ignore_routed_self: bool=false) -> bool:
 	var tool: int=station.get("tool_pool",0)
 	if tool==0: return true
 	for other in s.stations:
-		if other.get("tool_pool",0)==tool and other.busy>=0: return false
+		if other.get("tool_pool",0)!=tool: continue
+		if other.busy>=0: return false
+		if ignore_routed_self and other==station: continue
+		if routed_station_reserved(other): return false
 	return true
 
 func set_station_tool_pool(index: int, tool: int) -> String:
 	if index<0 or index>=s.stations.size(): return "Select a machine."
 	if tool<0 or tool>8: return "Choose tool pool 0–8."
 	var station: Dictionary=s.stations[index]
-	if station.busy>=0 or station.has("blocked_job"): return "Wait until the machine is clear."
+	if routed_station_reserved(station) or station.busy>=0 or station.has("blocked_job"): return "Wait until the machine is clear."
 	if tool==0: station.erase("tool_pool")
 	else: station.tool_pool=tool
 	var label="dedicated tools" if tool==0 else "shared tool %d" % tool
@@ -2315,8 +2321,98 @@ func log_roster_break(worker: Dictionary, action: String, payment: String) -> vo
 func worker_incident_active(worker: Dictionary) -> bool:
 	return window_active(worker.get("incident_absences",[]))
 
+## Routed reservations share the existing roster and factory floor.
+## ponytail: derive ownership from tasks; no second reservation ledger.
+func routed_tasks() -> Array:
+	return s.get(RouteModel.KEY,{}).get("tasks",[]).filter(func(entry): return entry.status!="finished")
+
+func routed_worker_reserved(worker: Dictionary) -> bool:
+	for entry in routed_tasks():
+		if entry.person==str(worker.name): return true
+	return false
+
+## Match the existing authored machine overlay before considering derived IDs.
+static func routed_station_matches(state: Dictionary, machine_id: String) -> Array[int]:
+	var matches: Array[int]=[]
+	var records: Array=state.get(RouteModel.KEY,{}).get("machines",[])
+	for record in records:
+		if record.id!=machine_id: continue
+		for index in state.stations.size():
+			var station: Dictionary=state.stations[index]
+			if str(station.get("name",TYPES[int(station.kind)]))==str(record.get("name","")):
+				matches.append(index)
+		return matches
+	for index in state.stations.size():
+		if machine_id=="station-%d" % (index+1):
+			matches.append(index)
+	return matches
+
+func routed_station_index(machine_id: String) -> int:
+	var matches: Array[int]=routed_station_matches(s,machine_id)
+	return matches[0] if not matches.is_empty() else -1
+
+func routed_layout_addition_conflict(name: String) -> bool:
+	for entry in routed_tasks():
+		for record in s.get(RouteModel.KEY,{}).get("machines",[]):
+			if record.id==entry.machine and str(record.get("name",""))==name:
+				return true
+	return false
+
+func routed_station_reserved(station: Dictionary) -> bool:
+	var index: int=s.stations.find(station)
+	if index<0: return false
+	for entry in routed_tasks():
+		if routed_station_index(str(entry.machine))==index: return true
+	return false
+
+## Base availability excludes other work, but not this task's own reservation.
+func routed_worker_free(worker: Dictionary) -> bool:
+	if s.workers.filter(func(candidate): return str(candidate.name)==str(worker.name)).size()!=1:
+		return false
+	if not Crew.reserved_at(worker,int(s.minute)).is_empty() or Crew.assessing_at(self,worker,int(s.minute)):
+		return false
+	return worker.job<0 and worker.task=="Available" and worker.training==0 and worker.get("role","") not in SUPPORT_ROLES and not Practice.is_active(worker) and worker.get("break_until",0)<=s.minute and worker.get("trial_absence_until",0)<=s.minute and within_worker_calendar(worker)
+
+func routed_task_available(entry: Dictionary) -> bool:
+	var worker_found: bool=false
+	for worker in s.workers:
+		if str(worker.name)!=entry.person: continue
+		if worker_found or not routed_worker_free(worker): return false
+		var orders: Array=s.get(RouteModel.KEY,{}).get("work_orders",[])
+		var order_id: int=int(entry.get("work_order",-1))
+		if order_id>=0:
+			if order_id>=orders.size(): return false
+			var op: Dictionary=RouteModel.op_index(orders[order_id].definition.route).get(entry.op,{})
+			if op.is_empty(): return false
+			var qualification: String=str(op.get("qualification",""))
+			if not qualification.is_empty():
+				var qualified: bool=qualification in worker.get("qualifications",[])
+				for skill in worker.skills:
+					if int(skill)>=0 and int(skill)<TYPES.size() and TYPES[int(skill)].to_lower()==qualification:
+						qualified=true
+				if not qualified: return false
+		worker_found=true
+	if not worker_found: return false
+	if routed_station_matches(s,str(entry.machine)).size()>1: return false
+	var index: int=routed_station_index(str(entry.machine))
+	var authored_machine: bool=false
+	for record in s.get(RouteModel.KEY,{}).get("machines",[]):
+		if record.id!=entry.machine: continue
+		if not record.get("available",true) or record.get("busy",false): return false
+		authored_machine=true
+	if index<0: return authored_machine
+	var station: Dictionary=s.stations[index]
+	if not station_open_for_work(station) or not shared_tool_available(station,true): return false
+	if station.kind==ASSEMBLY and s.get("quality_hold",false): return false
+	return not SafetyIncidents.restricted_tiles(s).has(service_cell(index))
+
+func advance_routed_tasks() -> void:
+	for entry in routed_tasks():
+		if entry.has("required_minutes") and entry.status=="running":
+			RouteModel.advance_timed_task(entry,int(s.minute),routed_task_available(entry))
+
 func available_for_assignment(worker: Dictionary, kind: int) -> bool:
-	return worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
+	return not routed_worker_reserved(worker) and worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
 		and worker.get("trial_absence_until",0)<=s.minute and kind in worker.skills and within_worker_calendar(worker)
 
 func handover_incident(station_index: int) -> String:
@@ -2661,6 +2757,8 @@ func warehouse_layout_valid() -> bool:
 
 func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, preview: bool = false, dimensions: Vector2i=Vector2i.ONE, price: int = -1) -> String:
 	if shift_ended(): return "Restart the shift to change the layout."
+	if move_index<0 and routed_layout_addition_conflict(str(TYPES[kind])):
+		return "Wait for the station's current work to finish."
 	if dimensions.x<1 or dimensions.y<1 or dimensions.x>6 or dimensions.y>6: return "Choose a machine footprint from 1 to 6 tiles per side."
 	var candidate={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dimensions.x,dimensions.y]}
 	if move_index>=0: candidate.footprint=s.stations[move_index].get("footprint",[1,1])
@@ -2697,6 +2795,8 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 ## workpiece limits and output buffer, exactly as the build catalogue does.
 func place_catalogue_machine(machine: Dictionary, cell: Vector2i, rotation: int=0) -> String:
 	if not machine.has("stage") or not machine.has("footprint"): return "Choose a catalogue machine."
+	if routed_layout_addition_conflict(str(machine.name)):
+		return "Wait for the station's current work to finish."
 	var footprint=Vector2i(int(machine.footprint[0]),int(machine.footprint[1]))
 	var message: String=place(int(machine.stage),cell,-1,rotation,false,footprint,WorkplaceCatalogue.game_price(machine))
 	if not message.begins_with("Layout updated"): return message
@@ -2709,6 +2809,9 @@ func place_catalogue_machine(machine: Dictionary, cell: Vector2i, rotation: int=
 
 func dismantle_station(index: int) -> String:
 	if shift_ended(): return "Start a new shift to change the layout."
+	for entry in routed_tasks():
+		if routed_station_index(str(entry.machine))>=index and index>=0:
+			return "Wait for the station's current work to finish."
 	if index<0 or index>=s.stations.size(): return "Select a station first."
 	var station: Dictionary=s.stations[index]
 	if not s.get("safety_incidents",[]).is_empty(): return "This exercise uses fixed machine IDs for incident records. Relocate machines instead."
@@ -2774,6 +2877,8 @@ func redo_layout() -> String:
 	return "Layout change redone."
 
 func apply_layout_history(edit: Dictionary, forward: bool) -> String:
+	if not routed_tasks().is_empty():
+		return "Wait for the station's current work to finish."
 	var previous: Array=s.stations
 	var previous_context=layout_context()
 	if edit.has("context_before"): restore_layout_context(edit.context_after if forward else edit.context_before)
@@ -2804,7 +2909,7 @@ func train(index: int) -> String:
 	var w = s.workers[index]
 	if w.has("departed"): return "%s has left the company." % w.name
 	if Practice.ready(w): return "Sign off supervised practice before starting a course."
-	if w.job!=-1 or w.task in ["Dock duty","Inbound dock duty","Equipment duty"] or w.training>0 or w.get("break_until",0)>s.minute: return "Training requires an available worker."
+	if routed_worker_reserved(w) or w.job!=-1 or w.task in ["Dock duty","Inbound dock duty","Equipment duty"] or w.training>0 or w.get("break_until",0)>s.minute: return "Training requires an available worker."
 	var open: Array=workplace_stages().filter(func(kind): return kind not in w.skills)
 	if open.is_empty(): return "Already qualified for every process in this workplace."
 	if s.cash<300: return "Training requires $300."
@@ -2875,6 +2980,7 @@ func tick() -> void:
 	advance_incidents()
 	advance_supply_and_costs()
 	var floor_rules: Dictionary=advance_crew()
+	advance_routed_tasks()
 	release_work()
 	assign_work(floor_rules.restrictions,floor_rules.room_tiles)
 	advance_site_systems()
@@ -3327,6 +3433,59 @@ static var registered: Array[Dictionary]=[]
 ## optional save migration and per-minute step. state_problem() and SaveValidation.problem() run the checks in this
 ## order, migrate_state() the migrations and advance_site_systems() the steps. Steps that must run between core tick
 ## stages stay in tick(). SitePlacement reads the site, fleet and racks: keep it last.
+## Timed routed tasks must agree with the saved factory state.
+## Historical untimed records retain their existing validation.
+static func routed_state_valid(state: Dictionary) -> bool:
+	if not RouteModel.valid_state(state): return false
+	var definition: Dictionary=state.get(RouteModel.KEY,{})
+	var tasks: Array=definition.get("tasks",[])
+	if not tasks.any(func(entry): return entry.has("required_minutes")): return true
+	var active: Array=tasks.filter(func(entry): return entry.status!="finished")
+	var minute: int=int(state.minute)
+	for entry in tasks:
+		if not entry.has("required_minutes"): continue
+		for field in ["actual_start","actual_finish","last_progress_minute"]:
+			if int(entry[field])>minute: return false
+		if entry.has("reserved_at") and not Units.whole(entry.reserved_at,0,minute): return false
+		for pause in entry.pauses:
+			if int(pause.from)>minute or int(pause.to)>minute: return false
+		var order_id: int=int(entry.work_order)
+		var orders: Array=definition.get("work_orders",[])
+		if order_id<0 or order_id>=orders.size(): return false
+		var order: Dictionary=orders[order_id]
+		if not RouteModel.op_index(order.definition.route).has(entry.op): return false
+		if entry.status=="finished": continue
+		if order.status!="released" or entry.op not in RouteModel.ready_ops(order.definition.route,order.done): return false
+		var workers: Array=state.workers.filter(func(worker): return str(worker.name)==entry.person)
+		if workers.size()!=1: return false
+		var worker: Dictionary=workers[0]
+		if worker.has("departed") or int(worker.job)>=0 or int(worker.training)>0 or Practice.is_active(worker): return false
+		if worker.task not in ["Available","To break room","Break room"]: return false
+		var matches: Array[int]=routed_station_matches(state,str(entry.machine))
+		if matches.size()>1: return false
+		var index: int=matches[0] if not matches.is_empty() else -1
+		var tool: int=0
+		if index>=0:
+			var station: Dictionary=state.stations[index]
+			if int(station.busy)>=0 or station.has("blocked_job"): return false
+			tool=int(station.get("tool_pool",0))
+		elif not definition.get("machines",[]).any(func(record): return record.id==entry.machine):
+			return false
+		if tool>0:
+			for station in state.stations:
+				if int(station.get("tool_pool",0))==tool and int(station.busy)>=0:
+					return false
+		for other in active:
+			if int(other.id)==int(entry.id): continue
+			if other.person==entry.person or other.machine==entry.machine: return false
+			if int(other.work_order)==order_id and other.op==entry.op: return false
+			var other_matches: Array[int]=routed_station_matches(state,str(other.machine))
+			if index>=0 and index in other_matches: return false
+			if tool>0:
+				for other_index in other_matches:
+					if int(state.stations[other_index].get("tool_pool",0))==tool: return false
+	return true
+
 static func systems() -> Array[Dictionary]:
 	if not registered.is_empty(): return registered
 	registered.assign([
@@ -3339,7 +3498,7 @@ static func systems() -> Array[Dictionary]:
 		{name="shipping",valid=func(st): return Shipping.valid_state(st,SHIFT_LENGTH)},
 		{name="safety incident",valid=func(st): return SafetyIncidents.valid_state(st,SHIFT_LENGTH,MAX_SITE_SIZE)},
 		{name="spare parts",valid=func(st): return Parts.valid_state(st)},
-		{name="route",valid=func(st): return RouteModel.valid_state(st),migrate=func(st): RouteModel.migrate(st)},
+		{name="route",valid=func(st): return routed_state_valid(st),migrate=func(st): RouteModel.migrate(st)},
 		{name="inventory policy",valid=func(st): return InventoryPolicy.valid_state(st),migrate=func(st): InventoryPolicy.migrate(st)},
 		# Ledger validity runs in state_problem after the finance rules; this entry only migrates.
 		{name="ledger",valid=func(_st): return true,migrate=func(st): Ledger.migrate(st)},

@@ -109,7 +109,7 @@ static func is_active(worker: Dictionary) -> bool:
 	return worker.has("practice_learner") or (worker.has("practice") and worker.practice.remaining>0)
 
 static func available(model, worker: Dictionary) -> bool:
-	return worker.job<0 and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty"] and worker.training==0 and worker.get("break_until",0)<=model.s.minute and present(model,worker)
+	return not model.routed_worker_reserved(worker) and worker.job<0 and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty"] and worker.training==0 and worker.get("break_until",0)<=model.s.minute and present(model,worker)
 
 static func present(model, worker: Dictionary) -> bool:
 	return model.within_worker_calendar(worker) and worker.get("trial_absence_until",0)<=model.s.minute
