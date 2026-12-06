@@ -28,6 +28,52 @@ function financeBoundaryResults(i){
  if(!safe(results))throw Error("Unsafe integer in financial boundary result");
  return results;
 }
+function oeeBoundaries(i){
+ const sum=a=>a.reduce((s,x)=>s+x,0);
+ const rows=i.assets.map(a=>{
+  // Integer-minute, half-open teaching windows only.
+  const exposure=sum(a.intervals.map(([s,e])=>e-s));
+  const downtime=Array.from({length:a.planned},(_,m)=>m).filter(m=>a.intervals.some(([s,e])=>s<=m&&m<e)).length;
+  const run=a.planned-downtime;
+  const availability=a.planned?run/a.planned:null;
+  const performance=run?a.cycle*a.total/run:null;
+  const quality=a.total?a.good/a.total:null;
+  const productive=a.cycle*a.good;
+  return {id:a.id,exposure,downtime,run,availability,performance,quality,OEE:availability===null||performance===null||quality===null||performance>1?null:availability*performance*quality,direct_ratio:a.planned?productive/a.planned:null,performance_invalid:performance!==null&&performance>1};
+ });
+ const compatible=rows.filter(a=>i.aggregate.includes(a.id));
+ const selected=i.assets.filter(a=>i.aggregate.includes(a.id));
+ return {assets:rows,weighted:sum(selected.map(a=>a.cycle*a.good))/sum(selected.map(a=>a.planned)),unweighted:sum(compatible.map(a=>a.OEE))/compatible.length};
+}
+function labourBoundaries(i){
+ const sum=a=>a.reduce((s,x)=>s+x,0);
+ const perms=a=>a.length?a.flatMap((x,j)=>perms(a.filter((_,k)=>k!==j)).map(p=>[x,...p])):[[]];
+ const roles=Object.keys(i.demand);
+ function optimum(workers,order){
+  let best=-1,count=0;const left=workers.map(w=>w.minutes);
+  function visit(j,covered){
+   if(j===order.length){if(covered>best){best=covered;count=1}else if(covered===best)count++;return;}
+   const role=order[j],need=i.demand[role];
+   visit(j+1,covered);
+   for(let k=0;k<workers.length;k++)if(workers[k].skills.includes(role)&&left[k]>=need){left[k]-=need;visit(j+1,covered+need);left[k]+=need;}
+  }
+  visit(0,0);return {covered:best,optimal_assignments:count,short:sum(Object.values(i.demand))-best};
+ }
+ const outcomes=perms(i.workers).flatMap(w=>perms(roles).map(q=>optimum(w,q)));
+ const left=i.workers.map(w=>w.minutes);let greedy=0;
+ for(const role of roles){const need=i.demand[role],j=i.workers.findIndex((w,k)=>w.skills.includes(role)&&left[k]>=need);if(j>=0){left[j]-=need;greedy+=need;}}
+ const absent=optimum(i.workers.filter(w=>w.id!==i.boundaries.absent),roles);
+ return {permutations:outcomes.length,min_covered:Math.min(...outcomes.map(x=>x.covered)),max_covered:Math.max(...outcomes.map(x=>x.covered)),min_optimal_assignments:Math.min(...outcomes.map(x=>x.optimal_assignments)),max_optimal_assignments:Math.max(...outcomes.map(x=>x.optimal_assignments)),greedy_covered:greedy,greedy_short:sum(Object.values(i.demand))-greedy,absent:{covered:absent.covered,short:absent.short}};
+}
+function capexBoundaries(i){
+ const b=i.boundaries,npv=flows=>flows.reduce((s,v,t)=>s+v/(1+i.discount)**t,0);
+ const original=npv(i.cash_flows),delayed=npv([i.cash_flows[0],...Array(b.delay_years).fill(0),...i.cash_flows.slice(1)]);
+ return {delayed_npv:delayed,value_lost:original-delayed,capacity:b.cases.map(x=>{
+  const cycle=Math.ceil(x.base_cycle*(1-.15));
+  const original=Math.floor(b.horizon/x.base_cycle),upgraded=Math.floor((b.horizon-b.commissioning)/cycle);
+  return {id:x.id,cycle,original,upgraded,incremental_sales:Math.min(x.demand,upgraded)-Math.min(x.demand,original)};
+ })};
+}
 function evaluate(catalog,original,selected=null){
  const rows=[...catalog.normalized_fixtures.map(x=>({id:x.fixture_id,d:x,kind:"normalized"})),...original.fixtures.map(x=>({id:x.id,d:x.data,kind:"verbatim",source:x.source}))];
  if(new Set(rows.map(x=>x.id)).size!==rows.length)throw Error("Duplicate fixture ID");
@@ -52,7 +98,7 @@ function evaluate(catalog,original,selected=null){
  case "WIM-SAFETY-REF-002":check("baseline",i.machines*i.window*i.rate,e.baseline_possible_units);check("protected output",(i.machines*i.window-i.stop_one_for)*i.rate,e.protected_possible_units);break;
  case "WIM-HANDOVER-REF-002":check("finish",i.inspection_complete_branch+i.processing,e.complete_finish);check("delayed finish",i.inspection_delayed_branch+i.processing,e.delayed_finish);check("late",Math.max(0,i.inspection_delayed_branch+i.processing-i.due),e.late_delayed);check("authority",i.role_limit-i.already_spent,e.remaining_authority);break;
  case "WIM-LEAD-CASE-REF-003":check("closing cash",i.opening_cash-i.final_tick_spend,e.closing_cash);check("horizon cap",Math.min(i.requested_horizon,i.max_ticks),e.actual_advance_if_no_other_limit);check("session minutes",sum(i.target_real_minutes),e.target_session_minutes);break;
- case "WIM-LABOUR-REF-002":{let workers=Object.fromEntries(i.workers.map(w=>[w.id,w])),used={},cover=0;for(let [role,need] of Object.entries(i.demand)){let worker=workers[e.feasible[role]];if(!worker||!worker.skills.includes(role)){check("qualified "+role,false,true);continue}used[worker.id]=(used[worker.id]||0)+need;cover+=need}check("no double book",Object.entries(used).every(([id,m])=>m<=workers[id].minutes),true);check("coverage",cover,e.feasible.covered);check("shortfall",sum(Object.values(i.demand))-cover,e.feasible.short);break}
+ case "WIM-LABOUR-REF-002":{let workers=Object.fromEntries(i.workers.map(w=>[w.id,w])),used={},cover=0;for(let [role,need] of Object.entries(i.demand)){let worker=workers[e.feasible[role]];if(!worker||!worker.skills.includes(role)){check("qualified "+role,false,true);continue}used[worker.id]=(used[worker.id]||0)+need;cover+=need}check("no double book",Object.entries(used).every(([id,m])=>m<=workers[id].minutes),true);check("coverage",cover,e.feasible.covered);check("shortfall",sum(Object.values(i.demand))-cover,e.feasible.short);if(d.version>=2){const b=labourBoundaries(i);for(const k of Object.keys(b))check("boundary "+k,b[k],e.boundaries[k]);}break}
  case "WIM-NETWORK-REF-002":{let qty=i.siteA+i.siteB,price=i.unit_cost;check("opening value",qty*price,e.opening_value);check("transit",{A:i.siteA-i.transfer,transit:i.transfer,B:i.siteB,value:qty*price},e.transit);let sale=i.external_sale_qty*i.external_price_per_unit,cost=i.external_sale_qty*price;check("sale",{B:i.siteB+i.transfer-i.external_sale_qty,group_qty:qty-i.external_sale_qty,inventory_value:(qty-i.external_sale_qty)*price,AR:sale,COGS:cost,gross_profit:sale-cost},e.after_sale);break}
  case "WIM-CAPEX-REF-002":for(let r of e.multiple_irr)check("NPV root "+r,npv(i.cash_flow_cases[0],r),0);check("third NPV",npv(i.cash_flow_cases[2],i.discount_rate),e.third_npv);check("zero rate",npv(i.cash_flow_cases[2],i.zero_rate),e.third_zero_discount_npv);break;
  case "WIM-ASSESS-REF-002":{let a=i.assessor_A,b=i.assessor_B,scored=i.cohort_totals.filter(x=>x!==null);check("scores",[sum(a),sum(b)],[e.A_total,e.B_total]);check("agreement",a.filter((v,j)=>v===b[j]).length/a.length,e.criterion_agreement);check("mean absolute difference",sum(a.map((v,j)=>Math.abs(v-b[j])))/a.length,e.mean_abs_criterion_difference);check("cohort mean",sum(scored)/scored.length,e.assessed_mean);check("coverage",scored.length/i.cohort_totals.length,e.coverage);break}
@@ -62,10 +108,10 @@ function evaluate(catalog,original,selected=null){
  case "WIM-SCALE-ORACLE-001":check("scale",i.known_mm/i.pixels,e.mm_per_pixel);check("grid",i.floor_mm.map(x=>x/i.tile_mm),e.grid);break;
  case "WIM-ZONE-ORACLE-001":check("custody",{quarantine:Math.min(i.held_receipt,i.quarantine_capacity),held_waiting:Math.max(0,i.held_receipt-i.quarantine_capacity),released:Math.min(i.released_receipt,i.ordinary_capacity),total:i.held_receipt+i.released_receipt},subset(e,["quarantine","held_waiting","released","total"]));check("overflow",i.destination_existing+i.release_request>i.capacity,true);break;
  case "WIM-RESOURCE-ORACLE-001":{let r=i.rates;for(let k of ["A","B"]){let x=i[k];check(k,{cost:x.input_kg*r.material+x.scrap_kg*r.disposal+x.kWh*r.electricity+x.min/60*r.labour_hour,kgCO2e:x.kWh*r.emissions,intensity:x.kWh*r.emissions/i.good_units},e[k])}break}
- case "WIM-OEE-ORACLE-001":{let a=(i.planned_minutes-i.downtime)/i.planned_minutes,p=i.ideal_cycle*i.total_parts/(i.planned_minutes-i.downtime),q=i.first_pass_good/i.total_parts;check("OEE",{availability:a,performance:p,quality:q,OEE:a*p*q},e);break}
+ case "WIM-OEE-ORACLE-001":{let a=(i.planned_minutes-i.downtime)/i.planned_minutes,p=i.ideal_cycle*i.total_parts/(i.planned_minutes-i.downtime),q=i.first_pass_good/i.total_parts;check("OEE",{availability:a,performance:p,quality:q,OEE:a*p*q},e);if(d.version>=2){const b=oeeBoundaries(i.boundaries);for(const [j,a] of b.assets.entries())check("boundary "+a.id,a,e.boundaries.assets[j]);check("planned-minute weighted",b.weighted,e.boundaries.weighted);check("unweighted comparison",b.unweighted,e.boundaries.unweighted);}break}
  case "WIM-BUDGET-ORACLE-001":{let m=i.actual.material-i.budget.material,l=i.actual.labour-i.budget.labour;check("variance",{material_variance:m,labour_variance:l,total_adverse:m+l},e);break}
  case "WIM-SOP-ORACLE-001":{let backlog=0,errors=[];for(let j=0;j<i.months.length;j++){let m=i.months[j],available=m.opening+m.capacity,demand=m.actual_new+backlog,fulfilled=Math.min(demand,available);backlog=demand-fulfilled;let error=m.actual_new-m.forecast;errors.push(error);check("month "+(j+1),{fulfilled,backlog,forecast_error:error,planned_short:Math.max(0,m.forecast-available),closing_stock:available-fulfilled},e["month"+(j+1)])}check("MAE",sum(errors.map(Math.abs))/errors.length,e.MAE);check("bias",sum(errors)/errors.length,e.bias);break}
- case "WIM-CAPEX-ORACLE-001":check("NPV",npv(i.cash_flows,i.discount),e.NPV);check("IRR residual",npv(i.cash_flows,e.IRR),0);check("uniform payback",-i.cash_flows[0]/i.cash_flows[1],e.simple_uniform_payback);break;
+ case "WIM-CAPEX-ORACLE-001":check("NPV",npv(i.cash_flows,i.discount),e.NPV);check("IRR residual",npv(i.cash_flows,e.IRR),0);check("uniform payback",-i.cash_flows[0]/i.cash_flows[1],e.simple_uniform_payback);if(d.version>=2){const b=capexBoundaries(i);check("commissioning delay NPV",b.delayed_npv,e.boundaries.delayed_npv);check("delay value lost",b.value_lost,e.boundaries.value_lost);for(const [j,c] of b.capacity.entries())check("capacity "+c.id,c,e.boundaries.capacity[j]);}break;
  case "WIM-SITE-ENERGY-ORACLE-001":{let u=i.A.units+i.B.units,k=i.A.kWh+i.B.kWh;check("weighted",{total_units:u,total_kWh:k,intensity:k/u,emissions:k*i.factor},e);break}
  case "WIM-BULLWHIP-ORACLE-001":{let a=variance(i.demand),b=variance(i.upstream),z=variance(i.constant_demand);check("variance ratio",{demand_population_variance:a,upstream_population_variance:b,ratio:b/a,constant_demand_ratio:z===0?null:b/z},e);break}
  case "WIM-VARIANCE-ORACLE-001":{let m=i.material,l=i.labour,a=m.AQ*(m.AP-m.SP),b=(m.AQ-m.SQ)*m.SP,c=l.AH*(l.AR-l.SR),z=(l.AH-l.SH)*l.SR;check("cost variances",{material_price:a,material_usage:b,labour_rate:c,labour_efficiency:z,total_standard:m.SQ*m.SP+l.SH*l.SR,total_actual:m.AQ*m.AP+l.AH*l.AR,total_adverse:a+b+c+z},e);break}

@@ -654,10 +654,11 @@
     },
     {
       "fixture_id": "WIM-LABOUR-REF-002",
-      "version": 1,
+      "version": 2,
       "issue": 119,
       "sources": [
-        "https://github.com/02perstack/work-in-motion-/issues/119#issuecomment-7405253904"
+        "https://github.com/02perstack/work-in-motion-/issues/119#issuecomment-7405253904",
+        "https://github.com/02perstack/work-in-motion-/issues/119#issuecomment-7449986646"
       ],
       "status": "proposed_reference_not_executed_in_godot",
       "assumptions": "Exclusive regular minutes; no additional constraints.",
@@ -696,7 +697,10 @@
         "stale_overtime": [
           30,
           30
-        ]
+        ],
+        "boundaries": {
+          "absent": "B"
+        }
       },
       "expected": {
         "bad_greedy_covered": 120,
@@ -708,13 +712,35 @@
           "covered": 180,
           "short": 0
         },
-        "stale": "atomic refusal"
+        "stale": "atomic refusal",
+        "boundaries": {
+          "permutations": 36,
+          "min_covered": 180,
+          "max_covered": 180,
+          "min_optimal_assignments": 2,
+          "max_optimal_assignments": 2,
+          "greedy_covered": 120,
+          "greedy_short": 60,
+          "absent": {
+            "covered": 120,
+            "short": 60
+          }
+        }
       },
       "negative_cases": [
         "Permute worker/role order",
         "No repeated plan apply",
         "Departed worker or cap change invalidates plan"
-      ]
+      ],
+      "boundary_provenance": {
+        "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+        "source": "https://github.com/02perstack/work-in-motion-/issues/119#issuecomment-7449986646",
+        "assumptions": [
+          "Equal 60-minute unsplittable teaching slots only; exclusive qualified workers.",
+          "Exhaustive search is a reference, not a replacement production allocator."
+        ],
+        "scope": "Independent arithmetic reference only; original inputs and expected fields retained. No Godot execution or policy approval."
+      }
     },
     {
       "fixture_id": "WIM-NETWORK-REF-002",
@@ -1144,11 +1170,12 @@
     },
     {
       "fixture_id": "WIM-OEE-ORACLE-001",
-      "version": 1,
+      "version": 2,
       "issue": 113,
       "sources": [
         "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7399440279",
-        "https://github.com/02perstack/work-in-motion-/issues/113#issuecomment-7400245123"
+        "https://github.com/02perstack/work-in-motion-/issues/113#issuecomment-7400245123",
+        "https://github.com/02perstack/work-in-motion-/issues/113#issuecomment-7450032809"
       ],
       "status": "proposed_reference_not_executed_in_godot",
       "assumptions": "One asset and compatible product cycle; denominator must be valid.",
@@ -1157,18 +1184,165 @@
         "downtime": 60,
         "ideal_cycle": 2,
         "total_parts": 180,
-        "first_pass_good": 171
+        "first_pass_good": 171,
+        "boundaries": {
+          "assets": [
+            {
+              "id": "A",
+              "planned": 480,
+              "intervals": [
+                [
+                  20,
+                  40
+                ],
+                [
+                  100,
+                  125
+                ],
+                [
+                  115,
+                  140
+                ]
+              ],
+              "cycle": 2,
+              "total": 180,
+              "good": 171
+            },
+            {
+              "id": "B",
+              "planned": 120,
+              "intervals": [],
+              "cycle": 2,
+              "total": 60,
+              "good": 60
+            },
+            {
+              "id": "full_stop",
+              "planned": 480,
+              "intervals": [
+                [
+                  0,
+                  480
+                ]
+              ],
+              "cycle": 2,
+              "total": 0,
+              "good": 0
+            },
+            {
+              "id": "invalid_performance",
+              "planned": 480,
+              "intervals": [
+                [
+                  0,
+                  60
+                ]
+              ],
+              "cycle": 2,
+              "total": 220,
+              "good": 220
+            },
+            {
+              "id": "no_planned",
+              "planned": 0,
+              "intervals": [],
+              "cycle": 2,
+              "total": 0,
+              "good": 0
+            }
+          ],
+          "aggregate": [
+            "A",
+            "B"
+          ]
+        }
       },
       "expected": {
         "availability": 0.875,
         "performance": 0.8571428571428571,
         "quality": 0.95,
-        "OEE": 0.7125
+        "OEE": 0.7125,
+        "boundaries": {
+          "assets": [
+            {
+              "id": "A",
+              "exposure": 70,
+              "downtime": 60,
+              "run": 420,
+              "availability": 0.875,
+              "performance": 0.8571428571428571,
+              "quality": 0.95,
+              "OEE": 0.7125,
+              "direct_ratio": 0.7125,
+              "performance_invalid": false
+            },
+            {
+              "id": "B",
+              "exposure": 0,
+              "downtime": 0,
+              "run": 120,
+              "availability": 1,
+              "performance": 1,
+              "quality": 1,
+              "OEE": 1,
+              "direct_ratio": 1,
+              "performance_invalid": false
+            },
+            {
+              "id": "full_stop",
+              "exposure": 480,
+              "downtime": 480,
+              "run": 0,
+              "availability": 0,
+              "performance": null,
+              "quality": null,
+              "OEE": null,
+              "direct_ratio": 0,
+              "performance_invalid": false
+            },
+            {
+              "id": "invalid_performance",
+              "exposure": 60,
+              "downtime": 60,
+              "run": 420,
+              "availability": 0.875,
+              "performance": 1.0476190476190477,
+              "quality": 1,
+              "OEE": null,
+              "direct_ratio": 0.9166666666666666,
+              "performance_invalid": true
+            },
+            {
+              "id": "no_planned",
+              "exposure": 0,
+              "downtime": 0,
+              "run": 0,
+              "availability": null,
+              "performance": null,
+              "quality": null,
+              "OEE": null,
+              "direct_ratio": null,
+              "performance_invalid": false
+            }
+          ],
+          "weighted": 0.77,
+          "unweighted": 0.85625
+        }
       },
       "negative_cases": [
         "Empty denominator unavailable",
         "Do not silently cap >100%"
-      ]
+      ],
+      "boundary_provenance": {
+        "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+        "source": "https://github.com/02perstack/work-in-motion-/issues/113#issuecomment-7450032809",
+        "assumptions": [
+          "Integer half-open planned windows; downtime union counts each minute once.",
+          "Aggregate only compatible assets A and B; no inference for mixed-product cycles.",
+          "Undefined factors and invalid performance do not produce a valid multiplicative OEE."
+        ],
+        "scope": "Independent arithmetic reference only; original inputs and expected fields retained. No Godot execution or policy approval."
+      }
     },
     {
       "fixture_id": "WIM-BUDGET-ORACLE-001",
@@ -1246,10 +1420,11 @@
     },
     {
       "fixture_id": "WIM-CAPEX-ORACLE-001",
-      "version": 1,
+      "version": 2,
       "issue": 122,
       "sources": [
-        "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7399441191"
+        "https://github.com/02perstack/work-in-motion-/issues/99#issuecomment-7399441191",
+        "https://github.com/02perstack/work-in-motion-/issues/122#issuecomment-7451343480"
       ],
       "status": "proposed_reference_not_executed_in_godot",
       "assumptions": "Source rounded NPV $1190.83 and IRR 16.6487%; no tax/salvage.",
@@ -1260,17 +1435,76 @@
           4500,
           4500
         ],
-        "discount": 0.1
+        "discount": 0.1,
+        "boundaries": {
+          "delay_years": 1,
+          "horizon": 220,
+          "commissioning": 15,
+          "cases": [
+            {
+              "id": "rounded_cycle",
+              "base_cycle": 5,
+              "demand": 44
+            },
+            {
+              "id": "capacity_gain",
+              "base_cycle": 20,
+              "demand": 20
+            },
+            {
+              "id": "demand_limited",
+              "base_cycle": 20,
+              "demand": 8
+            }
+          ]
+        }
       },
       "expected": {
         "NPV": 1190.8339594289982,
         "IRR": 0.16648741726482197,
         "simple_uniform_payback": 2.2222222222222223,
-        "discrete_payback_year": 3
+        "discrete_payback_year": 3,
+        "boundaries": {
+          "delayed_npv": 173.48541766272416,
+          "value_lost": 1017.348541766274,
+          "capacity": [
+            {
+              "id": "rounded_cycle",
+              "cycle": 5,
+              "original": 44,
+              "upgraded": 41,
+              "incremental_sales": -3
+            },
+            {
+              "id": "capacity_gain",
+              "cycle": 17,
+              "original": 11,
+              "upgraded": 12,
+              "incremental_sales": 1
+            },
+            {
+              "id": "demand_limited",
+              "cycle": 17,
+              "original": 11,
+              "upgraded": 12,
+              "incremental_sales": 0
+            }
+          ]
+        }
       },
       "negative_cases": [
         "Forecast not actual"
-      ]
+      ],
+      "boundary_provenance": {
+        "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+        "source": "https://github.com/02perstack/work-in-motion-/issues/122#issuecomment-7451343480",
+        "assumptions": [
+          "Annual end-period cash flows, one-year delay, no extra delay costs, taxes or salvage.",
+          "Separate capacity examples: single Mk1→Mk2 machine, no carry-in, adequate resources and no other losses.",
+          "Illustrative theoretical sales bound, not actual revenue or realized return."
+        ],
+        "scope": "Independent arithmetic reference only; original inputs and expected fields retained. No Godot execution or policy approval."
+      }
     },
     {
       "fixture_id": "WIM-SITE-ENERGY-ORACLE-001",
