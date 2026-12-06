@@ -56,16 +56,16 @@ Three half-wired sweep modules were cut. Their requirements stay open.
 
 This list distinguishes implementation records from unexecuted product acceptance. Source baseline: `a85258381cfdb574a3cfe7f41915771c11890d26`. The current requirement register and native issues remain authoritative for changes after this revision.
 
-- Owner avatar and continuous overnight continuity need acceptance under [#28](https://github.com/02perstack/work-in-motion-/issues/28) (HC-03, HC-05, HC-19, HF-18). Full life events and fair consequences remain under [#27](https://github.com/02perstack/work-in-motion-/issues/27) (HC-04).
-- Live floor handling and truck/crane integration remain under [#22](https://github.com/02perstack/work-in-motion-/issues/22) (HC-16).
-- Ramps and yard areas (HF-20), atomic partial blueprints (PX-033) and the remaining placement/build journeys need specific acceptance; see [#16](https://github.com/02perstack/work-in-motion-/issues/16), [#15](https://github.com/02perstack/work-in-motion-/issues/15) and [#14](https://github.com/02perstack/work-in-motion-/issues/14).
-- Catalogue balance is a recorded design decision, not an unresolved question: retain balance, explain bottleneck benefit, and verify the remaining catalogue experience under [#17](https://github.com/02perstack/work-in-motion-/issues/17). [Decision](https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7396009067).
-- Save recovery has a closed feature [#13](https://github.com/02perstack/work-in-motion-/issues/13), but PX-019 is still open in the requirements register; reconcile the parent acceptance and exact candidate evidence before claiming complete recovery.
+- Owner avatar and continuous overnight continuity need acceptance under [#28](https://github.com/02perstack/under-new-management/issues/28) (HC-03, HC-05, HC-19, HF-18). Full life events and fair consequences remain under [#27](https://github.com/02perstack/under-new-management/issues/27) (HC-04).
+- Live floor handling and truck/crane integration remain under [#22](https://github.com/02perstack/under-new-management/issues/22) (HC-16).
+- Ramps and yard areas (HF-20), atomic partial blueprints (PX-033) and the remaining placement/build journeys need specific acceptance; see [#16](https://github.com/02perstack/under-new-management/issues/16), [#15](https://github.com/02perstack/under-new-management/issues/15) and [#14](https://github.com/02perstack/under-new-management/issues/14).
+- Catalogue balance is a recorded design decision, not an unresolved question: retain balance, explain bottleneck benefit, and verify the remaining catalogue experience under [#17](https://github.com/02perstack/under-new-management/issues/17). [Decision](https://github.com/02perstack/under-new-management/issues/4#issuecomment-7396009067).
+- Save recovery has a closed feature [#13](https://github.com/02perstack/under-new-management/issues/13), but PX-019 is still open in the requirements register; reconcile the parent acceptance and exact candidate evidence before claiming complete recovery.
 - Screen reader, native-speaker Spanish quality, physical devices and human usability remain separate claims; see the V1 release checklist. Historic B8 observations are not a current measured defect count.
 
 ### Implemented according to the requirement ledger — acceptance remains distinct
 
-The eight stale gap entries identified by [#85](https://github.com/02perstack/work-in-motion-/issues/85) are no longer listed as missing implementations. Their current requirement rows are marked implemented, with the following source-reviewed test leads. This review did not run those suites or certify the product.
+The eight stale gap entries identified by [#85](https://github.com/02perstack/under-new-management/issues/85) are no longer listed as missing implementations. Their current requirement rows are marked implemented, with the following source-reviewed test leads. This review did not run those suites or certify the product.
 
 | Requirement | Recorded implementation | Source/test lead |
 |---|---|---|

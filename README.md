@@ -4,7 +4,7 @@
 
 An open-source industrial management game and practical training simulator. Build a factory, develop its people and discover the consequences of your decisions.
 
-[![Source verification](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml/badge.svg?branch=main)](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml)
+[![Source verification](https://github.com/02perstack/under-new-management/actions/workflows/harness.yml/badge.svg?branch=main)](https://github.com/02perstack/under-new-management/actions/workflows/harness.yml)
 [![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/download/archive/4.7.2-stable/)
 [![Licence: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 [![Status: in development](https://img.shields.io/badge/status-in%20development-lightgrey)](docs/KNOWN_LIMITATIONS.md)
@@ -74,7 +74,7 @@ The current source preview connects operating decisions that are often taught se
 
 The project is developing distinct, practical exercises around recognised management approaches, with the intention that each method teaches its actual decision-making mechanisms rather than awarding generic productivity bonuses.
 
-The newly merged [changeover practice](https://github.com/02perstack/work-in-motion-/pull/269) lets learners compare authored preparation choices, modelled setup and finish times, machine occupancy and external-person minutes, then reflect on their decision. It is an initial workshop exercise, **not** the completed live-production SMED implementation or validated learning assessment.
+The newly merged [changeover practice](https://github.com/02perstack/under-new-management/pull/269) lets learners compare authored preparation choices, modelled setup and finish times, machine occupancy and external-person minutes, then reflect on their decision. It is an initial workshop exercise, **not** the completed live-production SMED implementation or validated learning assessment.
 
 | Development area | Methods and capabilities in the active roadmap |
 | --- | --- |
@@ -83,7 +83,7 @@ The newly merged [changeover practice](https://github.com/02perstack/work-in-mot
 | Stable, reliable operations | 5S, Poka-yoke, TPM, SPC, standard work |
 | Management and strategy | Gemba, Hoshin Kanri, supervisory leadership, executive decisions and industrial risk management |
 
-See [method learning and concept navigation](https://github.com/02perstack/work-in-motion-/issues/248), [structured problem solving](https://github.com/02perstack/work-in-motion-/issues/249), [flow improvement](https://github.com/02perstack/work-in-motion-/issues/250) and [stable operations](https://github.com/02perstack/work-in-motion-/issues/251). The wider roadmap includes professional role-based management, multi-site operations, market competition, training-provider capabilities and additional manufacturing sectors. These are tracked development objectives, not a promise of first-release availability.
+See [method learning and concept navigation](https://github.com/02perstack/under-new-management/issues/248), [structured problem solving](https://github.com/02perstack/under-new-management/issues/249), [flow improvement](https://github.com/02perstack/under-new-management/issues/250) and [stable operations](https://github.com/02perstack/under-new-management/issues/251). The wider roadmap includes professional role-based management, multi-site operations, market competition, training-provider capabilities and additional manufacturing sectors. These are tracked development objectives, not a promise of first-release availability.
 
 ## Practical education should be accessible
 
@@ -106,22 +106,22 @@ The [workshop pack](Training/Workshop.md) provides a 35-minute facilitated learn
 
 Custom scenarios can be imported through **Business → Workplace scenario import**. Use fictional or authorised, sanitised inputs. Do not publish confidential workplace information or learner records.
 
-This is intended as a learning and discussion aid, not accredited instruction, safety certification, a substitute for workplace risk assessment or a validated forecast of a real business. Independent [learning-transfer assessment](https://github.com/02perstack/work-in-motion-/issues/33), [professional simulation evidence](https://github.com/02perstack/work-in-motion-/issues/208) and [safety-management development](https://github.com/02perstack/work-in-motion-/issues/199) remain separate work.
+This is intended as a learning and discussion aid, not accredited instruction, safety certification, a substitute for workplace risk assessment or a validated forecast of a real business. Independent [learning-transfer assessment](https://github.com/02perstack/under-new-management/issues/33), [professional simulation evidence](https://github.com/02perstack/under-new-management/issues/208) and [safety-management development](https://github.com/02perstack/under-new-management/issues/199) remain separate work.
 
 ## Play from source
 
 1. Install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/).
-2. Clone the existing repository (its URL retains the historical project identifier):
+2. Clone the repository:
 
    ```bash
-   git clone https://github.com/02perstack/work-in-motion-.git
-   cd work-in-motion-
+   git clone https://github.com/02perstack/under-new-management.git
+   cd under-new-management
    ```
 
 3. Import `project.godot` in Godot and press **F5**.
 4. Start with **New game → Guided First Shift** or try the experiment below.
 
-See the [build and deployment guide](docs/DEPLOY.md) for local Windows and browser exports, and [GitHub Releases](https://github.com/02perstack/work-in-motion-/releases) for future approved packages.
+See the [build and deployment guide](docs/DEPLOY.md) for local Windows and browser exports, and [GitHub Releases](https://github.com/02perstack/under-new-management/releases) for future approved packages.
 
 ### Your first experiment: Two Loads, One Dock
 
@@ -164,10 +164,10 @@ Built with Godot/GDScript and a Python verification harness. The project uses AI
 | Resource | Purpose |
 | --- | --- |
 | [Project brief](docs/PROJECT_BRIEF.md) | Product intent and design principles |
-| [Native GitHub issues](https://github.com/02perstack/work-in-motion-/issues) | Current scope, decisions and delivery work |
+| [Native GitHub issues](https://github.com/02perstack/under-new-management/issues) | Current scope, decisions and delivery work |
 | [Repository guide](docs/README.md) | Architecture and navigation |
 | [Contribution guide](CONTRIBUTING.md) · [Agent entry point](CLAUDE.md) | Development authority and bounded work |
-| [Harness](harness/README.md) · [CI](https://github.com/02perstack/work-in-motion-/actions) | Reproducible source verification |
+| [Harness](harness/README.md) · [CI](https://github.com/02perstack/under-new-management/actions) | Reproducible source verification |
 | [Release checklist](docs/V1_RELEASE_CHECKLIST.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) | Outstanding product and human acceptance |
 
 With Python 3.11+ and Godot 4.7.2 on PATH (or `GODOT_BIN` configured):
@@ -177,13 +177,13 @@ python -m harness trace
 python -m harness verify
 ```
 
-The harness uses isolated profiles. Recent development added live Cairn context retrieval support, requirement-based focused test selection and machine-readable financial, supply-chain and methodology references ([PR #268](https://github.com/02perstack/work-in-motion-/pull/268)). Reference arithmetic, automated source verification, exact-package acceptance and human learning evidence are distinct.
+The harness uses isolated profiles. Recent development added live Cairn context retrieval support, requirement-based focused test selection and machine-readable financial, supply-chain and methodology references ([PR #268](https://github.com/02perstack/under-new-management/pull/268)). Reference arithmetic, automated source verification, exact-package acceptance and human learning evidence are distinct.
 
 ## Contribute
 
 Players, manufacturing professionals, educators, safety specialists, translators and developers are welcome. In particular, we want to hear from people who teach or work where practical management training is hard to access: what would be useful, what assumptions do not fit your workplace, and what barriers would prevent you from using the simulator?
 
-Read the [contribution guide](CONTRIBUTING.md), search [existing issues](https://github.com/02perstack/work-in-motion-/issues), and report reproducible problems using the [bug form](https://github.com/02perstack/work-in-motion-/issues/new/choose). Review attachments for personal and confidential information before sharing.
+Read the [contribution guide](CONTRIBUTING.md), search [existing issues](https://github.com/02perstack/under-new-management/issues), and report reproducible problems using the [bug form](https://github.com/02perstack/under-new-management/issues/new/choose). Review attachments for personal and confidential information before sharing.
 
 ## Licence
 

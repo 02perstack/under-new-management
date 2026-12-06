@@ -31,12 +31,12 @@ Development work is in [BACKLOG.md](BACKLOG.md); this checklist holds only perso
 ## 4. Owner decisions and scope reconciliation
 
 Recorded answers (not acceptance checkmarks):
-- Utility loss: power only in V1, per [#5](https://github.com/02perstack/work-in-motion-/issues/5#issuecomment-7395878541); reconcile MF-029's broader historical wording in #78.
-- Empty-workshop catalogue economics: retain balance and explain when each machine pays off, per [#4](https://github.com/02perstack/work-in-motion-/issues/4#issuecomment-7396009067); verify the actual catalogue experience.
+- Utility loss: power only in V1, per [#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541); reconcile MF-029's broader historical wording in #78.
+- Empty-workshop catalogue economics: retain balance and explain when each machine pays off, per [#4](https://github.com/02perstack/under-new-management/issues/4#issuecomment-7396009067); verify the actual catalogue experience.
 - AUD-05 title-origin cancellation is marked implemented in the requirement ledger; exact candidate navigation still needs acceptance.
 - The removed-module decisions and approved methods are linked in [BACKLOG.md](BACKLOG.md) and [decision reconciliation](programme/decision-reconciliation.json). These are recorded scope, not new approval.
-- Multiplayer, online/cloud saves and rival AI are restored at product level, per [#100](https://github.com/02perstack/work-in-motion-/issues/100#issuecomment-7398208463) and [#103](https://github.com/02perstack/work-in-motion-/issues/103#issuecomment-7398209011). Do not infer V1 allocation of all affected variants. V2 player profiles remain deferred; the local learner record in [#141](https://github.com/02perstack/work-in-motion-/issues/141#issuecomment-7443761986) is separate.
-- The V1 input claim is keyboard and mouse, per [#10](https://github.com/02perstack/work-in-motion-/issues/10#issuecomment-7395881962). Screen reader, physical controller and touch remain separate verification/claim gates; no unsupported claim may be published.
+- Multiplayer, online/cloud saves and rival AI are restored at product level, per [#100](https://github.com/02perstack/under-new-management/issues/100#issuecomment-7398208463) and [#103](https://github.com/02perstack/under-new-management/issues/103#issuecomment-7398209011). Do not infer V1 allocation of all affected variants. V2 player profiles remain deferred; the local learner record in [#141](https://github.com/02perstack/under-new-management/issues/141#issuecomment-7443761986) is separate.
+- The V1 input claim is keyboard and mouse, per [#10](https://github.com/02perstack/under-new-management/issues/10#issuecomment-7395881962). Screen reader, physical controller and touch remain separate verification/claim gates; no unsupported claim may be published.
 
 Outstanding gates (leave unchecked until actual evidence/approval):
 - [ ] Reconcile original requirement wording, bounded V1 scope, expanded capabilities and 24 affected generic checklist targets in #78; preserve original decisions and explicit release allocation.
