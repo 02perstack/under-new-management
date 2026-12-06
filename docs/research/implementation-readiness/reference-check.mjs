@@ -1,4 +1,69 @@
 import {spawnSync} from "node:child_process";
+function materialPlan(i){
+ const items=i.items, index=new Map(items.map((x,j)=>[x.id,j]));
+ if(index.size!==items.length)throw Error("Duplicate item");
+ const integer=(x,min=0)=>{if(!Number.isSafeInteger(x)||x<min)throw Error("Invalid reference quantity or time");return x};
+ integer(i.now);
+ const gross=new Map(items.map(x=>[x.id,new Map()]));
+ function demand(id,time,qty){
+  if(!gross.has(id))throw Error("Unknown item");
+  integer(qty,1);
+  const buckets=gross.get(id),total=(buckets.get(time)||0)+qty;
+  if(!Number.isSafeInteger(total))throw Error("Invalid reference quantity or time");
+  buckets.set(time,total);
+ }
+ for(const [id,time,qty] of i.demand){integer(time);demand(id,time,qty)}
+ const plans=[],past_due=[];
+ for(const [j,item] of items.entries()){
+  let stock=integer(item.opening),lead=integer(item.lead),receiptIndex=0;
+  const receipts=item.receipts.map(([time,qty])=>[integer(time),integer(qty,1)]).sort((a,b)=>a[0]-b[0]);
+  // Input is explicitly ordered parent before child. Backward/self edges cannot be exploded.
+  for(const [child,qty] of item.bom){
+   integer(qty,1);
+   if(!index.has(child)||index.get(child)<=j)throw Error("BOM must be acyclic and parent-first");
+  }
+  for(const [time,required] of [...gross.get(item.id)].sort((a,b)=>a[0]-b[0])){
+   while(receiptIndex<receipts.length&&receipts[receiptIndex][0]<=time)stock+=receipts[receiptIndex++][1];
+   const net=Math.max(0,required-stock);
+   stock=Math.max(0,stock-required);
+   if(net){
+    const release=time-lead,row={item:item.id,gross:required,quantity:net,release,receipt:time};
+    plans.push(row);
+    if(release<i.now)past_due.push({item:item.id,release,quantity:net});
+    for(const [child,qty] of item.bom)demand(child,release,net*qty);
+   }
+  }
+ }
+ return {plans,past_due};
+}
+function bullwhipReference(i,demand,adaptive){
+ const sum=a=>a.reduce((s,v)=>s+v,0);
+ const valid=x=>Number.isSafeInteger(x)&&x>=0;
+ if(![i.initial_stock,i.initial_inbound,i.initial_order,i.base_target,i.fixed_target].every(valid)||
+    !demand.length||!demand.every(valid)||!Number.isInteger(i.window)||i.window<2||i.window>demand.length)throw Error("Invalid bullwhip inputs");
+ const stock=Array(4).fill(i.initial_stock),backlog=Array(4).fill(0),orders=Array.from({length:4},()=>[]);
+ let previous=Array(4).fill(i.initial_order),receipts=Array(4).fill(i.initial_inbound),conserved=true,max_backlog=0;
+ for(const d of demand){
+  const incoming=[d,...previous.slice(0,3)],shipped=[],placed=[],opening=sum(stock)+sum(receipts.slice(0,3));
+  for(let k=0;k<4;k++){
+   stock[k]+=receipts[k];const due=backlog[k]+incoming[k];
+   shipped[k]=Math.min(stock[k],due);stock[k]-=shipped[k];backlog[k]=due-shipped[k];
+  }
+  for(let k=0;k<4;k++){
+   const outstanding=k===3?previous[k]:shipped[k+1]+backlog[k+1];
+   const position=stock[k]+outstanding-backlog[k];
+   placed[k]=Math.max(0,(adaptive?i.base_target+incoming[k]:i.fixed_target)-position);
+   orders[k].push(placed[k]);
+  }
+  const next=[...shipped.slice(1),previous[3]];
+  conserved=conserved&&sum(stock)+sum(next.slice(0,3))===opening+receipts[3]-shipped[0];
+  max_backlog=Math.max(max_backlog,sum(backlog));
+  previous=placed;receipts=next;
+ }
+ const variance=a=>{const m=sum(a)/a.length;return sum(a.map(x=>(x-m)**2))/a.length};
+ const v=orders.map(a=>variance(a.slice(-i.window))),customer=variance(demand.slice(-i.window));
+ return {orders,variance:v,customer_variance:customer,ratios:v.map(x=>customer===0?null:x/customer),conserved,max_backlog};
+}
 function evaluate(catalog,original,selected=null){
  const rows=[...catalog.normalized_fixtures.map(x=>({id:x.fixture_id,d:x,kind:"normalized"})),...original.fixtures.map(x=>({id:x.id,d:x.data,kind:"verbatim",source:x.source}))];
  if(new Set(rows.map(x=>x.id)).size!==rows.length)throw Error("Duplicate fixture ID");
@@ -38,7 +103,8 @@ function evaluate(catalog,original,selected=null){
  case "WIM-SOP-ORACLE-001":{let backlog=0,errors=[];for(let j=0;j<i.months.length;j++){let m=i.months[j],available=m.opening+m.capacity,demand=m.actual_new+backlog,fulfilled=Math.min(demand,available);backlog=demand-fulfilled;let error=m.actual_new-m.forecast;errors.push(error);check("month "+(j+1),{fulfilled,backlog,forecast_error:error,planned_short:Math.max(0,m.forecast-available),closing_stock:available-fulfilled},e["month"+(j+1)])}check("MAE",sum(errors.map(Math.abs))/errors.length,e.MAE);check("bias",sum(errors)/errors.length,e.bias);break}
  case "WIM-CAPEX-ORACLE-001":check("NPV",npv(i.cash_flows,i.discount),e.NPV);check("IRR residual",npv(i.cash_flows,e.IRR),0);check("uniform payback",-i.cash_flows[0]/i.cash_flows[1],e.simple_uniform_payback);break;
  case "WIM-SITE-ENERGY-ORACLE-001":{let u=i.A.units+i.B.units,k=i.A.kWh+i.B.kWh;check("weighted",{total_units:u,total_kWh:k,intensity:k/u,emissions:k*i.factor},e);break}
- case "WIM-BULLWHIP-ORACLE-001":{let a=variance(i.demand),b=variance(i.upstream),z=variance(i.constant_demand);check("variance ratio",{demand_population_variance:a,upstream_population_variance:b,ratio:b/a,constant_demand_ratio:z===0?null:b/z},e);break}
+ case "WIM-BULLWHIP-ORACLE-001":{let a=variance(i.demand),b=variance(i.upstream),z=variance(i.constant_demand);check("variance ratio",{demand_population_variance:a,upstream_population_variance:b,ratio:b/a,constant_demand_ratio:z===0?null:b/z},subset(e,["demand_population_variance","upstream_population_variance","ratio","constant_demand_ratio"]));if(d.version>=2){const p=i.dynamic;check("adaptive policy",bullwhipReference(p,p.demand,true),e.dynamic.adaptive);check("fixed policy",bullwhipReference(p,p.demand,false),e.dynamic.fixed);check("constant demand",bullwhipReference(p,p.constant_demand,true),e.dynamic.constant);}break}
+ case "WIM-MRP-NETTING-007":{const r=materialPlan(i);check("time-phased netting",r.plans,e.plans);check("no late release",r.past_due,e.past_due);check("past release flagged",materialPlan({...i,now:56}).past_due,e.past_due_at56);for(const [label,child] of [["cycle","P"],["unknown child","UNKNOWN"]]){const bad=JSON.parse(JSON.stringify(i));bad.items.at(-1).bom=[[child,1]];let refused=false;try{materialPlan(bad)}catch(err){refused=err.message==="BOM must be acyclic and parent-first"}check(label+" refused",refused,true)}break}
  case "WIM-VARIANCE-ORACLE-001":{let m=i.material,l=i.labour,a=m.AQ*(m.AP-m.SP),b=(m.AQ-m.SQ)*m.SP,c=l.AH*(l.AR-l.SR),z=(l.AH-l.SH)*l.SR;check("cost variances",{material_price:a,material_usage:b,labour_rate:c,labour_efficiency:z,total_standard:m.SQ*m.SP+l.SH*l.SR,total_actual:m.AQ*m.AP+l.AH*l.AR,total_adverse:a+b+c+z},e);break}
  case "WIM-ABC-ORACLE-001":{let s=i.pools.setup.cost/i.pools.setup.drivers,t=i.pools.inspection.cost/i.pools.inspection.drivers,alloc={},con={},after={};for(let k of ["A","B"]){let x=i[k];alloc[k]=x.setups*s+x.checks*t;con[k]=x.qty*(x.price-x.variable);after[k]=con[k]-alloc[k]}alloc.total=alloc.A+alloc.B;after.total=after.A+after.B;check("ABC",{rates:{setup:s,inspection:t},allocated:alloc,contribution:con,after_allocation:after},e);break}
  case "WIM-DEBT-ORACLE-001":{let ratios=i.asset_cases.map(x=>x/i.current_liabilities);check("debt",{closing_debt:i.loan-i.principal,cash_change:i.loan-i.principal-i.interest,interest_expense:i.interest,ratios,passes:ratios.map(x=>x>=i.current_ratio_min)},e);break}
