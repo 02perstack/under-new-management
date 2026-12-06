@@ -17,6 +17,19 @@ func commit_draft(draft: Dictionary, fallback: String="") -> void:
 	editor.write_draft(draft)
 	close()
 
+## Shared scrolling column for scenario editor pages.
+func page(parent: Control, page_name: String="", min_size: Vector2=Vector2.ZERO) -> VBoxContainer:
+	var scroll=ScrollContainer.new()
+	if not page_name.is_empty(): scroll.name=page_name
+	scroll.custom_minimum_size=min_size
+	scroll.follow_focus=true
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	parent.add_child(scroll)
+	var column=VBoxContainer.new()
+	column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(column)
+	return column
+
 func close() -> void:
 	hide()
 	queue_free()

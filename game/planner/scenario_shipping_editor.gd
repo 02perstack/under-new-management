@@ -126,17 +126,6 @@ func setup(host, scenario: Dictionary, button: Control) -> void:
 	refresh_pickups()
 	refresh_enabled(enabled.button_pressed)
 
-func page(parent: TabContainer, page_name: String) -> VBoxContainer:
-	var scroll=ScrollContainer.new()
-	scroll.name=page_name
-	scroll.follow_focus=true
-	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	parent.add_child(scroll)
-	var body=VBoxContainer.new()
-	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	scroll.add_child(body)
-	return body
-
 func build_capacity(parent: TabContainer) -> void:
 	var body=page(parent,"Capacity")
 	var config: Dictionary=draft.get("shipping",DEFAULT_CONFIG)

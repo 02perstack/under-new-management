@@ -68,14 +68,7 @@ func setup(host, scenario: Dictionary, floor_plan, button: Control) -> void:
 	description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	description.text="An incident stops the selected machine. Control time is the minimum wait before a crew member can verify and clear the hold."
 	body.add_child(description)
-	var scroll=ScrollContainer.new()
-	scroll.custom_minimum_size=Vector2(455,265)
-	scroll.follow_focus=true
-	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroll)
-	var content=VBoxContainer.new()
-	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	scroll.add_child(content)
+	var content=page(body,"",Vector2(455,265))
 	schedule=ItemList.new()
 	schedule.name="SafetySchedule"
 	schedule.custom_minimum_size.y=100
