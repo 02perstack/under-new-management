@@ -165,10 +165,11 @@
     },
     {
       "fixture_id": "WIM-IMPROVE-REF-003",
-      "version": 1,
+      "version": 2,
       "issue": 30,
       "sources": [
-        "https://github.com/02perstack/work-in-motion-/issues/30#issuecomment-7405396721"
+        "https://github.com/02perstack/work-in-motion-/issues/30#issuecomment-7405396721",
+        "https://github.com/02perstack/work-in-motion-/issues/232#issuecomment-7450383055"
       ],
       "status": "proposed_reference_not_executed_in_godot",
       "assumptions": "Spend before receipt; illustrative disposal only if supported. Independent equipment and qualified installers; fixture follows A relocation.",
@@ -203,6 +204,28 @@
             200
           ],
           "target": 0.05
+        },
+        "mix": {
+          "baseline": [
+            [
+              100,
+              0
+            ],
+            [
+              100,
+              20
+            ]
+          ],
+          "trial": [
+            [
+              160,
+              0
+            ],
+            [
+              40,
+              8
+            ]
+          ]
         }
       },
       "expected": {
@@ -225,13 +248,35 @@
           0.04,
           0.06
         ],
-        "sustained_pass": false
+        "sustained_pass": false,
+        "mix": {
+          "baseline_aggregate": 0.1,
+          "trial_aggregate": 0.04,
+          "baseline_strata": [
+            0,
+            0.2
+          ],
+          "trial_strata": [
+            0,
+            0.2
+          ],
+          "baseline_equal_mix": 0.1,
+          "trial_equal_mix": 0.1
+        }
       },
       "negative_cases": [
         "Repeated adoption no duplicate spend",
         "Do not use operating receipts as project savings",
         "Forecast != actual"
-      ]
+      ],
+      "related_issues": [
+        232
+      ],
+      "mix_provenance": {
+        "source": "https://github.com/02perstack/work-in-motion-/issues/232#issuecomment-7450383055",
+        "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+        "scope": "Authored independent arithmetic; original assumptions and expected values preserved; no Godot execution or policy approval."
+      }
     },
     {
       "fixture_id": "WIM-GHOST-REF-002",
@@ -276,10 +321,11 @@
     },
     {
       "fixture_id": "WIM-VSM-REF-002",
-      "version": 1,
+      "version": 2,
       "issue": 32,
       "sources": [
-        "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7405306186"
+        "https://github.com/02perstack/work-in-motion-/issues/32#issuecomment-7405306186",
+        "https://github.com/02perstack/work-in-motion-/issues/237#issuecomment-7450771193"
       ],
       "status": "proposed_reference_not_executed_in_godot",
       "assumptions": "Exclusive batch elapsed-time intervals, not parallel labour usage. Boundary choice must be explicit.",
@@ -330,6 +376,18 @@
             19
           ],
           "finish": 25
+        },
+        "future_state": {
+          "current": {
+            "processing": 17,
+            "queue": 21,
+            "handling": 4
+          },
+          "future": {
+            "processing": 17,
+            "queue": 11,
+            "handling": 4
+          }
         }
       },
       "expected": {
@@ -361,13 +419,28 @@
           "queue": 9,
           "processing": 4,
           "elapsed": 13
+        },
+        "future_state": {
+          "current_elapsed": 42,
+          "future_elapsed": 32,
+          "reduction": 0.23809523809523808,
+          "current_processing_share": 0.40476190476190477,
+          "future_processing_share": 0.53125
         }
       },
       "negative_cases": [
         "Reversed intervals rejected",
         "Adjacent endpoints valid",
         "Processing not automatically value-added"
-      ]
+      ],
+      "related_issues": [
+        237
+      ],
+      "future_state_provenance": {
+        "source": "https://github.com/02perstack/work-in-motion-/issues/237#issuecomment-7450771193",
+        "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+        "scope": "Authored independent arithmetic; original assumptions and expected values preserved; no Godot execution or policy approval."
+      }
     },
     {
       "fixture_id": "WIM-PLAY-REF-002",
@@ -1170,12 +1243,13 @@
     },
     {
       "fixture_id": "WIM-OEE-ORACLE-001",
-      "version": 2,
+      "version": 3,
       "issue": 113,
       "sources": [
         "https://github.com/02perstack/work-in-motion-/issues/98#issuecomment-7399440279",
         "https://github.com/02perstack/work-in-motion-/issues/113#issuecomment-7400245123",
-        "https://github.com/02perstack/work-in-motion-/issues/113#issuecomment-7450032809"
+        "https://github.com/02perstack/work-in-motion-/issues/113#issuecomment-7450032809",
+        "https://github.com/02perstack/work-in-motion-/issues/239#issuecomment-7451123800"
       ],
       "status": "proposed_reference_not_executed_in_godot",
       "assumptions": "One asset and compatible product cycle; denominator must be valid.",
@@ -1255,6 +1329,22 @@
             "A",
             "B"
           ]
+        },
+        "tpm_tradeoff": {
+          "planned": 480,
+          "ideal": 2,
+          "cases": [
+            {
+              "down": 60,
+              "total": 180,
+              "good": 171
+            },
+            {
+              "down": 40,
+              "total": 190,
+              "good": 171
+            }
+          ]
         }
       },
       "expected": {
@@ -1327,6 +1417,23 @@
           ],
           "weighted": 0.77,
           "unweighted": 0.85625
+        },
+        "tpm_tradeoff": {
+          "cases": [
+            {
+              "availability": 0.875,
+              "performance": 0.8571428571428571,
+              "quality": 0.95,
+              "OEE": 0.7125
+            },
+            {
+              "availability": 0.9166666666666666,
+              "performance": 0.8636363636363636,
+              "quality": 0.9,
+              "OEE": 0.7125
+            }
+          ],
+          "equal_OEE": true
         }
       },
       "negative_cases": [
@@ -1342,6 +1449,14 @@
           "Undefined factors and invalid performance do not produce a valid multiplicative OEE."
         ],
         "scope": "Independent arithmetic reference only; original inputs and expected fields retained. No Godot execution or policy approval."
+      },
+      "related_issues": [
+        239
+      ],
+      "tpm_tradeoff_provenance": {
+        "source": "https://github.com/02perstack/work-in-motion-/issues/239#issuecomment-7451123800",
+        "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+        "scope": "Authored independent arithmetic; original assumptions and expected values preserved; no Godot execution or policy approval."
       }
     },
     {
@@ -2926,6 +3041,425 @@
         "Actual breakdown transition may reuse planned order ID; do not use novelty as breakdown count.",
         "Preserve bounded history and compare actual elapsed horizons and unchanged opening state.",
         "Godot must reproduce recycling, independent event accumulation and save/replay."
+      ]
+    },
+    {
+      "fixture_id": "WIM-HEIJUNKA-CASE-001",
+      "version": 1,
+      "issue": 242,
+      "related_issues": [
+        238,
+        120
+      ],
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/242#issuecomment-7450771775"
+      ],
+      "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Integer-minute sequence reference; first B means first completed B, not all B deliveries. No other losses.",
+      "inputs": {
+        "initial": "A",
+        "cycle": 4,
+        "window": 54,
+        "first_B_due": 20,
+        "cases": [
+          {
+            "id": "batch",
+            "sequence": "AAAAAABBBBBB",
+            "setup": 2
+          },
+          {
+            "id": "level",
+            "sequence": "AABBAABBAABB",
+            "setup": 2
+          },
+          {
+            "id": "improved",
+            "sequence": "AABBAABBAABB",
+            "setup": 1
+          }
+        ]
+      },
+      "expected": {
+        "cases": [
+          {
+            "id": "batch",
+            "finish": 50,
+            "first_B": 30,
+            "changes": 1,
+            "window_met": true,
+            "first_B_met": false
+          },
+          {
+            "id": "level",
+            "finish": 58,
+            "first_B": 14,
+            "changes": 5,
+            "window_met": false,
+            "first_B_met": true
+          },
+          {
+            "id": "improved",
+            "finish": 53,
+            "first_B": 13,
+            "changes": 5,
+            "window_met": true,
+            "first_B_met": true
+          }
+        ],
+        "max_level_setup": 1.2
+      },
+      "negative_cases": [
+        "No claim of actual fixed-pitch scheduling or customer delivery; respect setup and qualified resources."
+      ]
+    },
+    {
+      "fixture_id": "WIM-KANBAN-CASE-001",
+      "version": 1,
+      "issue": 246,
+      "related_issues": [
+        64,
+        195
+      ],
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/246#issuecomment-7450772067"
+      ],
+      "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Single-loop reference, each card initially full; actual withdrawal starts independent replenishment, arrivals before equal-minute demand, FIFO, no holds or scrap.",
+      "inputs": {
+        "container": 5,
+        "demand": [
+          0,
+          10,
+          20,
+          30,
+          40
+        ],
+        "cases": [
+          {
+            "id": "two_short",
+            "cards": 2,
+            "lead": 12
+          },
+          {
+            "id": "two_long",
+            "cards": 2,
+            "lead": 25
+          },
+          {
+            "id": "three_long",
+            "cards": 3,
+            "lead": 25
+          }
+        ]
+      },
+      "expected": {
+        "cases": [
+          {
+            "id": "two_short",
+            "withdrawals": [
+              0,
+              10,
+              20,
+              30,
+              40
+            ],
+            "late": 0,
+            "total_delay": 0,
+            "opening_units": 10
+          },
+          {
+            "id": "two_long",
+            "withdrawals": [
+              0,
+              10,
+              25,
+              35,
+              50
+            ],
+            "late": 3,
+            "total_delay": 20,
+            "opening_units": 10
+          },
+          {
+            "id": "three_long",
+            "withdrawals": [
+              0,
+              10,
+              20,
+              30,
+              40
+            ],
+            "late": 0,
+            "total_delay": 0,
+            "opening_units": 15
+          }
+        ]
+      },
+      "negative_cases": [
+        "Actual runtime must prove signal identity, conservation, held-stock exclusion and save/reload."
+      ]
+    },
+    {
+      "fixture_id": "WIM-STANDARD-WORK-CASE-001",
+      "version": 1,
+      "issue": 247,
+      "related_issues": [
+        119,
+        120
+      ],
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/247#issuecomment-7450772467"
+      ],
+      "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Steady state, one worker and safely unattended machine; illustrative stock observations, no warm-up/drain or guaranteed delivery.",
+      "inputs": {
+        "period": 6,
+        "net_available": 420,
+        "demand": 70,
+        "elements": [
+          {
+            "kind": "unload",
+            "resource": "worker",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "kind": "load",
+            "resource": "worker",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "kind": "auto",
+            "resource": "machine",
+            "start": 2,
+            "end": 6
+          },
+          {
+            "kind": "inspect",
+            "resource": "worker",
+            "start": 2,
+            "end": 4
+          },
+          {
+            "kind": "walk",
+            "resource": "worker",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "kind": "wait",
+            "resource": "worker",
+            "start": 5,
+            "end": 6
+          }
+        ],
+        "stock": [
+          {
+            "minute": 0,
+            "units": 1
+          },
+          {
+            "minute": 2,
+            "units": 2
+          },
+          {
+            "minute": 4,
+            "units": 1
+          }
+        ]
+      },
+      "expected": {
+        "takt": 6,
+        "overlap_cycle": 6,
+        "serial_cycle": 9,
+        "manual_minutes": 5,
+        "max_worker_overlap": 1,
+        "attended_conflict": true,
+        "standard_stock": 2,
+        "overlap_meets_takt": true,
+        "serial_meets_takt": false
+      },
+      "negative_cases": [
+        "If attended or unqualified, reject overlap; verify actual WIP and safety."
+      ]
+    },
+    {
+      "fixture_id": "WIM-SUSTAIN-CASE-001",
+      "version": 1,
+      "issue": 235,
+      "related_issues": [
+        240,
+        30
+      ],
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/235#issuecomment-7450384045",
+        "https://github.com/02perstack/work-in-motion-/issues/240#issuecomment-7451124218"
+      ],
+      "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Two distinct teaching examples sharing retrieval saving assumptions; allocated labour value is not necessarily incremental cash; no actual tool mechanism claimed.",
+      "inputs": {
+        "kaizen": {
+          "workers": 2,
+          "event_minutes": 20,
+          "hourly": 30,
+          "retrievals": 10,
+          "old_minutes": 2,
+          "new_minutes": 1
+        },
+        "five_s": {
+          "organize_minutes": 25,
+          "full_shifts": 3,
+          "last_shift_improved": 6
+        }
+      },
+      "expected": {
+        "kaizen": {
+          "person_minutes": 40,
+          "allocated_labour_value": 20,
+          "per_shift_saving": 10,
+          "break_even_shifts": 4
+        },
+        "five_s": {
+          "full_saving": 5,
+          "drift_saving": 1,
+          "continuous_break_even": 2.5,
+          "whole_shift_break_even": 3
+        }
+      },
+      "negative_cases": [
+        "Do not convert saved minutes into revenue or claim unsafe organization as improvement."
+      ]
+    },
+    {
+      "fixture_id": "WIM-POKA-YOKE-CASE-001",
+      "version": 1,
+      "issue": 241,
+      "related_issues": [
+        25,
+        114
+      ],
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/241#issuecomment-7451124539"
+      ],
+      "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Finite labelled challenge trials; no population error-rate inference.",
+      "inputs": {
+        "valid": 12,
+        "wrong": 8,
+        "cases": [
+          {
+            "id": "X",
+            "wrong_blocked": 8,
+            "valid_blocked": 2
+          },
+          {
+            "id": "Y",
+            "wrong_blocked": 8,
+            "valid_blocked": 0
+          }
+        ]
+      },
+      "expected": {
+        "cases": [
+          {
+            "id": "X",
+            "false_accept": 0,
+            "false_reject": 0.16666666666666666,
+            "wrong_passed": 0,
+            "valid_passed": 10
+          },
+          {
+            "id": "Y",
+            "false_accept": 0,
+            "false_reject": 0,
+            "wrong_passed": 0,
+            "valid_passed": 12
+          }
+        ]
+      },
+      "negative_cases": [
+        "Demonstrate actual targeted control and unaffected modes; no inferred physical orientation prevention."
+      ]
+    },
+    {
+      "fixture_id": "WIM-HOSHIN-CASE-001",
+      "version": 1,
+      "issue": 245,
+      "related_issues": [
+        35,
+        202,
+        128
+      ],
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/245#issuecomment-7451125342"
+      ],
+      "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Illustrative original commitment cohort and shared qualified hours; guardrail example, no approved score threshold.",
+      "inputs": {
+        "requests": [
+          40,
+          30
+        ],
+        "available_hours": 60,
+        "promises": {
+          "original_due": 100,
+          "baseline_on_time": 70,
+          "trial_on_time": 72,
+          "trial_reported": 80
+        },
+        "quality": {
+          "baseline_good": 95,
+          "baseline_total": 100,
+          "trial_good": 90,
+          "trial_total": 100
+        }
+      },
+      "expected": {
+        "requested_hours": 70,
+        "short_hours": 10,
+        "reported_service": 0.9,
+        "original_cohort_service": 0.72,
+        "baseline_service": 0.7,
+        "omitted": 20,
+        "quality_change_pp": -5
+      },
+      "negative_cases": [
+        "No success from changed denominator, unsupported capacity or hidden quality/safety breach."
+      ]
+    },
+    {
+      "fixture_id": "WIM-TOC-CASE-001",
+      "version": 1,
+      "issue": 236,
+      "related_issues": [
+        120,
+        113
+      ],
+      "sources": [
+        "https://github.com/02perstack/work-in-motion-/issues/236#issuecomment-7450770871"
+      ],
+      "basis_commit": "4c98143e2296330a1a732e40ac08fbd758ac71ad",
+      "status": "proposed_reference_not_executed_in_godot",
+      "assumptions": "Capacity upper bound only; sufficient qualified staff and demand, no other losses or partial carry-in.",
+      "inputs": {
+        "window": 420,
+        "cycle": 8,
+        "starved": 24
+      },
+      "expected": {
+        "protected_capacity": 52,
+        "starved_capacity": 49,
+        "recovered_capacity": 3
+      },
+      "negative_cases": [
+        "Re-identify constraint after intervention; no actual throughput or DBR implementation claim."
       ]
     }
   ],

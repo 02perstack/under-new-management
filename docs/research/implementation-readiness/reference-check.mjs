@@ -163,6 +163,52 @@ function maintenanceEvidence(i){
  const full=sum(i.closing_before_eviction),retained=sum(i.closing_before_eviction.filter(x=>!i.evicted.includes(x.id)));
  return {true_window_minutes:full,retained_only_minutes:retained,missing_minutes:full-retained,new_order_ids:i.closing_before_eviction.filter(x=>!start.has(x.id)).map(x=>x.id)};
 }
+function mixEvidence(i){
+ const rates=rows=>rows.map(([n,f])=>f/n),aggregate=rows=>rows.reduce((s,[n,f])=>s+f,0)/rows.reduce((s,[n])=>s+n,0);
+ const a=rates(i.baseline),b=rates(i.trial);
+ return {baseline_aggregate:aggregate(i.baseline),trial_aggregate:aggregate(i.trial),baseline_strata:a,trial_strata:b,baseline_equal_mix:a.reduce((s,x)=>s+x,0)/a.length,trial_equal_mix:b.reduce((s,x)=>s+x,0)/b.length};
+}
+function flowImprovement(i){
+ const elapsed=x=>x.processing+x.queue+x.handling;
+ const a=elapsed(i.current),b=elapsed(i.future);
+ return {current_elapsed:a,future_elapsed:b,reduction:(a-b)/a,current_processing_share:i.current.processing/a,future_processing_share:i.future.processing/b};
+}
+function tpmTradeoff(i){
+ const a=i.cases.map(x=>({availability:(i.planned-x.down)/i.planned,performance:i.ideal*x.total/(i.planned-x.down),quality:x.good/x.total,OEE:i.ideal*x.good/i.planned}));
+ return {cases:a,equal_OEE:Math.abs(a[0].OEE-a[1].OEE)<1e-12};
+}
+function levelSequence(i){
+ const rows=i.cases.map(x=>{let t=0,prev=i.initial,changes=0,firstB=null;for(const product of x.sequence){if(product!==prev){t+=x.setup;changes++;}t+=i.cycle;if(product==="B"&&firstB===null)firstB=t;prev=product;}return {id:x.id,finish:t,first_B:firstB,changes,window_met:t<=i.window,first_B_met:firstB!==null&&firstB<=i.first_B_due};});
+ return {cases:rows,max_level_setup:(i.window-i.cases[1].sequence.length*i.cycle)/rows[1].changes};
+}
+function kanbanEvidence(i){
+ const results=i.cases.map(x=>{const available=Array(x.cards).fill(0),withdrawals=[],delays=[];for(const due of i.demand){const j=available.indexOf(Math.min(...available)),t=Math.max(due,available[j],withdrawals.at(-1)??0);withdrawals.push(t);delays.push(t-due);available[j]=t+x.lead;}return {id:x.id,withdrawals,late:delays.filter(t=>t>0).length,total_delay:delays.reduce((s,t)=>s+t,0),opening_units:x.cards*i.container};});
+ return {cases:results};
+}
+function standardWork(i){
+ const occupied=Array.from({length:i.period},(_,t)=>i.elements.filter(x=>x.resource==="worker"&&x.start<=t&&t<x.end).length);
+ const durations=i.elements.filter(x=>x.kind!=="wait").reduce((s,x)=>s+x.end-x.start,0);
+ const manual=i.elements.filter(x=>x.resource==="worker"&&x.kind!=="wait").reduce((s,x)=>s+x.end-x.start,0);
+ const auto=i.elements.find(x=>x.resource==="machine");
+ const attendedConflict=i.elements.some(x=>x.resource==="worker"&&x.kind!=="wait"&&Math.max(x.start,auto.start)<Math.min(x.end,auto.end));
+ const stockPeak=Math.max(...i.stock.map(x=>x.units));
+ return {takt:i.net_available/i.demand,overlap_cycle:i.period,serial_cycle:durations,manual_minutes:manual,max_worker_overlap:Math.max(...occupied),attended_conflict:attendedConflict,standard_stock:stockPeak,overlap_meets_takt:i.period<=i.net_available/i.demand,serial_meets_takt:durations<=i.net_available/i.demand};
+}
+function sustainEvidence(i){
+ const k=i.kaizen,s=i.five_s,gain=k.retrievals*(k.old_minutes-k.new_minutes),team=k.workers*k.event_minutes;
+ return {kaizen:{person_minutes:team,allocated_labour_value:team*k.hourly/60,per_shift_saving:gain,break_even_shifts:team/gain},five_s:{full_saving:s.full_shifts*gain-s.organize_minutes,drift_saving:(s.full_shifts-1)*gain+s.last_shift_improved*(k.old_minutes-k.new_minutes)-s.organize_minutes,continuous_break_even:s.organize_minutes/gain,whole_shift_break_even:Math.ceil(s.organize_minutes/gain)}};
+}
+function mistakeEvidence(i){
+ return {cases:i.cases.map(x=>({id:x.id,false_accept:(i.wrong-x.wrong_blocked)/i.wrong,false_reject:x.valid_blocked/i.valid,wrong_passed:i.wrong-x.wrong_blocked,valid_passed:i.valid-x.valid_blocked}))};
+}
+function strategyEvidence(i){
+ const total=i.requests.reduce((s,x)=>s+x,0),p=i.promises,q=i.quality;
+ return {requested_hours:total,short_hours:Math.max(0,total-i.available_hours),reported_service:p.trial_on_time/p.trial_reported,original_cohort_service:p.trial_on_time/p.original_due,baseline_service:p.baseline_on_time/p.original_due,omitted:p.original_due-p.trial_reported,quality_change_pp:100*(q.trial_good/q.trial_total-q.baseline_good/q.baseline_total)};
+}
+function constraintEvidence(i){
+ const a=Math.floor(i.window/i.cycle),b=Math.floor((i.window-i.starved)/i.cycle);
+ return {protected_capacity:a,starved_capacity:b,recovered_capacity:a-b};
+}
 function evaluate(catalog,original,selected=null){
  const rows=[...catalog.normalized_fixtures.map(x=>({id:x.fixture_id,d:x,kind:"normalized"})),...original.fixtures.map(x=>({id:x.id,d:x.data,kind:"verbatim",source:x.source}))];
  if(new Set(rows.map(x=>x.id)).size!==rows.length)throw Error("Duplicate fixture ID");
@@ -179,10 +225,17 @@ function evaluate(catalog,original,selected=null){
  case "WIM-RECEIPT-OBSERVATION-011":{const a=receiptEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
  case "WIM-QUALITY-RETENTION-001":{const a=qualityEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
  case "WIM-MAINT-RETENTION-001":{const a=maintenanceEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
+ case "WIM-HEIJUNKA-CASE-001":{const a=levelSequence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
+ case "WIM-KANBAN-CASE-001":{const a=kanbanEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
+ case "WIM-STANDARD-WORK-CASE-001":{const a=standardWork(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
+ case "WIM-SUSTAIN-CASE-001":{const a=sustainEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
+ case "WIM-POKA-YOKE-CASE-001":{const a=mistakeEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
+ case "WIM-HOSHIN-CASE-001":{const a=strategyEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
+ case "WIM-TOC-CASE-001":{const a=constraintEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
  case "WIM-RECALL-REF-002":{let c={raw:i.raw,wip:i.wip,finished:i.finished_assemblies*i.components_per_assembly,returned:i.return_assemblies*i.components_per_assembly,external:(i.shipped_assemblies-i.return_assemblies)*i.components_per_assembly};c.total=sum(Object.values(c));check("net custody",c,e.net_custody_components);check("conservation",c.total,i.affected_components);check("external units",i.shipped_assemblies-i.return_assemblies,e.net_external_assemblies);break}
- case "WIM-IMPROVE-REF-003":{let f=i.finance,s=i.schedule,q=i.quality,rates=[q.baseline,q.trial,q.review].map(([a,b])=>a/b);check("gross/net/floor",{gross_outlay:f.equipment_spend,net_outflow:f.equipment_spend-f.disposal_receipt,cash_floor:f.opening-f.equipment_spend,closing_cash:f.opening-f.equipment_spend+f.disposal_receipt},subset(e,["gross_outlay","net_outflow","cash_floor","closing_cash"]));for(let extra of [0,s.fixture_after_A]){let m=[s.relocations[0]+extra,s.relocations[1]];check("schedule "+extra,{one_installer_elapsed:sum(m),two_installers_elapsed:Math.max(...m),station_minutes:sum(m)},extra?e.with_fixture:e.relocation_only)}check("rates",rates,e.quality_rates);check("sustained target",rates[2]<=q.target,e.sustained_pass);break}
+ case "WIM-IMPROVE-REF-003":{let f=i.finance,s=i.schedule,q=i.quality,rates=[q.baseline,q.trial,q.review].map(([a,b])=>a/b);check("gross/net/floor",{gross_outlay:f.equipment_spend,net_outflow:f.equipment_spend-f.disposal_receipt,cash_floor:f.opening-f.equipment_spend,closing_cash:f.opening-f.equipment_spend+f.disposal_receipt},subset(e,["gross_outlay","net_outflow","cash_floor","closing_cash"]));for(let extra of [0,s.fixture_after_A]){let m=[s.relocations[0]+extra,s.relocations[1]];check("schedule "+extra,{one_installer_elapsed:sum(m),two_installers_elapsed:Math.max(...m),station_minutes:sum(m)},extra?e.with_fixture:e.relocation_only)}check("rates",rates,e.quality_rates);check("sustained target",rates[2]<=q.target,e.sustained_pass);if(i.mix){const a=mixEvidence(i.mix);for(const k of Object.keys(e.mix))check("mix "+k,a[k],e.mix[k]);}break}
  case "WIM-GHOST-REF-002":check("achievable horizon",Math.min(i.requested_minutes,i.remaining_in_shift),e.actual_plan_minutes);check("matched duration",e.actual_plan_minutes,e.actual_baseline_minutes);break;
- case "WIM-VSM-REF-002":{let total=i.window[1]-i.window[0],m={processing:0,queue:0,handling:0};for(let [k,a,b] of i.valid_intervals)m[k]+=b-a;m.other=total-sum(Object.values(m));m.elapsed=total;m.processing_share=m.processing/total;check("exclusive elapsed",m,e.valid);let t=i.task;for(let [label,start,end] of [["reservation_to_finish",t.reserved,t.finish],["start_to_finish",t.start,t.finish],["horizon10",t.reserved,10],["horizon18",t.reserved,18]]){let overlap=(a,b)=>Math.max(0,Math.min(b,end)-Math.max(a,start));let processing=overlap(t.start,t.pause[0])+overlap(t.pause[1],t.finish);check(label,{processing,queue:end-start-processing,elapsed:end-start},e[label])}break}
+ case "WIM-VSM-REF-002":{let total=i.window[1]-i.window[0],m={processing:0,queue:0,handling:0};for(let [k,a,b] of i.valid_intervals)m[k]+=b-a;m.other=total-sum(Object.values(m));m.elapsed=total;m.processing_share=m.processing/total;check("exclusive elapsed",m,e.valid);let t=i.task;for(let [label,start,end] of [["reservation_to_finish",t.reserved,t.finish],["start_to_finish",t.start,t.finish],["horizon10",t.reserved,10],["horizon18",t.reserved,18]]){let overlap=(a,b)=>Math.max(0,Math.min(b,end)-Math.max(a,start));let processing=overlap(t.start,t.pause[0])+overlap(t.pause[1],t.finish);check(label,{processing,queue:end-start-processing,elapsed:end-start},e[label])}if(i.future_state){const a=flowImprovement(i.future_state);for(const k of Object.keys(e.future_state))check("future_state "+k,a[k],e.future_state[k]);}break}
  case "WIM-PLAY-REF-002":check("stars",i.cases.map(([o,c,w])=>Number(o>=i.thresholds.on_time_orders)+Number(c>=i.thresholds.cash_min)+Number(w<=i.thresholds.waste_kg_max)),e.stars);break;
  case "WIM-LEAD-REF-002":{let start=Math.max(i.requested_leave[0],i.approve_at),covered=Math.min(i.demand,i.cover_minutes*i.units_per_minute);check("leave",[start,i.requested_leave[1]],e.authorized_leave);check("duration",i.requested_leave[1]-start,e.duration);check("coverage",covered,e.covered);check("shortage",i.demand-covered,e.outstanding);check("morale approval",i.starting_morale+i.approval_delta+i.close_approval_delta,e.close_component_only_approval);check("morale decline",i.starting_morale+i.decline_delta+i.close_decline_delta,e.close_component_only_decline);break}
  case "WIM-TEACH-REF-002":{let delivered=sum(i.presence_intervals.map(([a,b])=>(b-a)*i.rate));check("practice",delivered,e.delivered_pair_minutes);check("person-minutes",delivered*i.people,e.delivered_person_minutes);check("remaining",Math.max(0,i.practice_required-delivered),e.remaining_at25);break}
@@ -200,7 +253,7 @@ function evaluate(catalog,original,selected=null){
  case "WIM-SCALE-ORACLE-001":check("scale",i.known_mm/i.pixels,e.mm_per_pixel);check("grid",i.floor_mm.map(x=>x/i.tile_mm),e.grid);break;
  case "WIM-ZONE-ORACLE-001":check("custody",{quarantine:Math.min(i.held_receipt,i.quarantine_capacity),held_waiting:Math.max(0,i.held_receipt-i.quarantine_capacity),released:Math.min(i.released_receipt,i.ordinary_capacity),total:i.held_receipt+i.released_receipt},subset(e,["quarantine","held_waiting","released","total"]));check("overflow",i.destination_existing+i.release_request>i.capacity,true);break;
  case "WIM-RESOURCE-ORACLE-001":{let r=i.rates;for(let k of ["A","B"]){let x=i[k];check(k,{cost:x.input_kg*r.material+x.scrap_kg*r.disposal+x.kWh*r.electricity+x.min/60*r.labour_hour,kgCO2e:x.kWh*r.emissions,intensity:x.kWh*r.emissions/i.good_units},e[k])}break}
- case "WIM-OEE-ORACLE-001":{let a=(i.planned_minutes-i.downtime)/i.planned_minutes,p=i.ideal_cycle*i.total_parts/(i.planned_minutes-i.downtime),q=i.first_pass_good/i.total_parts;check("OEE",{availability:a,performance:p,quality:q,OEE:a*p*q},subset(e,["availability","performance","quality","OEE"]));if(d.version>=2){const b=oeeBoundaries(i.boundaries);for(const [j,a] of b.assets.entries())check("boundary "+a.id,a,e.boundaries.assets[j]);check("planned-minute weighted",b.weighted,e.boundaries.weighted);check("unweighted comparison",b.unweighted,e.boundaries.unweighted);}break}
+ case "WIM-OEE-ORACLE-001":{let a=(i.planned_minutes-i.downtime)/i.planned_minutes,p=i.ideal_cycle*i.total_parts/(i.planned_minutes-i.downtime),q=i.first_pass_good/i.total_parts;check("OEE",{availability:a,performance:p,quality:q,OEE:a*p*q},subset(e,["availability","performance","quality","OEE"]));if(d.version>=2){const b=oeeBoundaries(i.boundaries);for(const [j,a] of b.assets.entries())check("boundary "+a.id,a,e.boundaries.assets[j]);check("planned-minute weighted",b.weighted,e.boundaries.weighted);check("unweighted comparison",b.unweighted,e.boundaries.unweighted);}if(i.tpm_tradeoff){const a=tpmTradeoff(i.tpm_tradeoff);for(const k of Object.keys(e.tpm_tradeoff))check("tpm_tradeoff "+k,a[k],e.tpm_tradeoff[k]);}break}
  case "WIM-BUDGET-ORACLE-001":{let m=i.actual.material-i.budget.material,l=i.actual.labour-i.budget.labour;check("variance",{material_variance:m,labour_variance:l,total_adverse:m+l},e);break}
  case "WIM-SOP-ORACLE-001":{let backlog=0,errors=[];for(let j=0;j<i.months.length;j++){let m=i.months[j],available=m.opening+m.capacity,demand=m.actual_new+backlog,fulfilled=Math.min(demand,available);backlog=demand-fulfilled;let error=m.actual_new-m.forecast;errors.push(error);check("month "+(j+1),{fulfilled,backlog,forecast_error:error,planned_short:Math.max(0,m.forecast-available),closing_stock:available-fulfilled},e["month"+(j+1)])}check("MAE",sum(errors.map(Math.abs))/errors.length,e.MAE);check("bias",sum(errors)/errors.length,e.bias);break}
  case "WIM-CAPEX-ORACLE-001":check("NPV",npv(i.cash_flows,i.discount),e.NPV);check("IRR residual",npv(i.cash_flows,e.IRR),0);check("uniform payback",-i.cash_flows[0]/i.cash_flows[1],e.simple_uniform_payback);if(d.version>=2){const b=capexBoundaries(i);check("commissioning delay NPV",b.delayed_npv,e.boundaries.delayed_npv);check("delay value lost",b.value_lost,e.boundaries.value_lost);for(const [j,c] of b.capacity.entries())check("capacity "+c.id,c,e.boundaries.capacity[j]);}break;
