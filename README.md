@@ -1,62 +1,143 @@
-# Work in Motion
+# Under New Management: A Matter of Process
 
-**An isometric factory game and management training simulator.**
+**Experience is expensive. This isn't.**
 
-[![Verification](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml/badge.svg?branch=main)](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml)
-[![Godot 4.7](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/download/archive/4.7.2-stable/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+An open-source industrial management game and practical training simulator. Build a factory, develop its people and discover the consequences of your decisions.
 
-![Heavy fabrication hall up close: crew and forklifts move steel between a plasma table, tube laser, press brake, roll former, weld booths and a powder-coat booth under an overhead crane](docs/media/heavy-fabrication.gif)
+[![Source verification](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml/badge.svg?branch=main)](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml)
+[![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/download/archive/4.7.2-stable/)
+[![Licence: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![Status: in development](https://img.shields.io/badge/status-in%20development-lightgrey)](docs/KNOWN_LIMITATIONS.md)
 
-Build a workshop, lead a crew and fulfil orders. Then test a decision the honest way: copy your factory as a **Ghost** baseline, change one thing, and watch both timelines run the same shift side by side.
+![Actual gameplay: heavy fabrication workshop with crew, machines and material handling](docs/media/heavy-fabrication.gif)
 
-It plays as a game, and it works as a discussion exercise for managers and supervisors. The [workshop pack](Training/Workshop.md) has ready-made cases and facilitation notes.
+[Play from source](#play-from-source) · [What you can learn](#what-you-can-learn) · [Workplaces](#explore-the-workplaces) · [Educators](#for-educators) · [Development](#development-and-evidence) · [Contribute](#contribute)
 
-## Features
+> **Development preview — formerly Work in Motion.** The source is open under the MIT licence. The game is intended to be free to access when released. No packaged public release has been published yet; independent educational, platform and release acceptance remain outstanding.
 
-- **Isometric factory floor.** Place, move and service machines, and draw belts and marked aisles. Crew find their own routes around obstacles.
-- **Ghost comparison.** Fork the factory before a change, then compare deliveries, lateness, travel and cash against the untouched plan.
-- **Campaign.** Choose a starting factory and difficulty, meet each chapter's commitment, and fund expansions with the cash and trust you earn.
-- **People.** Named workers have their own qualifications. You hire, train, cross-train, coach and schedule breaks.
-- **Materials, quality and cash.** Buy stock and kits with real lead times. Contain quality failures. Follow every order from dispatch through transit to an unpaid invoice.
-- **Site designer.** Recreate a real workplace in the site designer: floor shape, entries, routes, roster, process times and disruptions. Save it as JSON and share it.
-- **Experiments and reports.** Run paired stress trials and export readable HTML, CSV and JSON comparisons.
-- **Accessible by default.** Keyboard and mouse are the approved V1 input scope; floor keys can be remapped. Gamepad support is experimental pending physical-device acceptance. It has large text, reduced motion, captions, and an English and a pilot Spanish interface.
+## Why this exists
 
-Four showcase workplaces ship with the game (**New game → Workshop scenarios**):
+Management is an expensive thing to learn by getting it wrong. Unfortunately, the people who pay for those mistakes are not always the people making the decisions.
 
-| | |
-|---|---|
-| ![Electronics Assembly: pick-and-place, reflow and soldering stations on a blue ESD cleanroom floor, with a white QC lab beyond](docs/media/electronics-assembly.gif) | ![Food Packaging Plant: a paced packing line, parts washer, drying rack and leak test rig, with a receiving check area and QC lab](docs/media/food-packaging.gif) |
-| **Electronics Assembly:** ESD cleanroom, kitting and QC lab | **Food Packaging Plant:** packing line, wash, dry and leak test |
-| ![Distribution Centre: two inbound dock doors, forklifts, a reach truck, an order picker and a tugger train beside pallet racking](docs/media/distribution-centre.gif) | ![Heavy Fabrication overview: an L-shaped hall with a steel yard, weld bay crane, maintenance bay and tool crib](docs/media/heavy-fabrication-overview.png) |
-| **Distribution Centre:** dock doors, racking and a mixed fleet | **Heavy Fabrication:** L-shaped hall, weld bay crane and steel yard |
+- Would buying another machine actually increase production, or just move the bottleneck?
+- Could a different factory layout improve flow and reduce unnecessary movement?
+- What happens when your most experienced employee spends time training someone instead of producing?
+- Can a profitable order still leave the business short of cash?
 
-## Play
+**Under New Management** gives players somewhere to explore these questions without putting a real business, its resources or its people at risk.
 
-There is no packaged release yet. To play from source:
+The project grew from practical experience in trades, Defence shipbuilding, construction, manufacturing and business management. Its aim is to make the relationships between people, processes, equipment, quality, safety, delivery and money visible, understandable and open to challenge.
+
+A game for people who enjoy building businesses, and a learning environment for people who want to understand how businesses work.
+
+## A different way to experiment
+
+The **Ghost** comparison is at the heart of the game. Make a copy of your factory, change a decision, and compare both timelines over the same simulated shift.
+
+| Observe | Predict and intervene | Compare and explain |
+| --- | --- | --- |
+| Inspect queues, orders, resource availability and commitments. | Change a layout, allocation, operating rule or priority. | Compare delivery, lateness, travel and cash with the untouched baseline. |
+
+A manager can appear to improve one metric while making the wider operation worse. Ghost makes those trade-offs inspectable. It supports repeatable, deterministic comparisons within the model; it does not prove real-world causation or predict a particular workplace without calibration and validation.
+
+## Explore the workplaces
+
+These captures show actual game environments, not promotional renderings. Four showcase workplaces are included in **New game → Workshop scenarios**.
+
+| Heavy fabrication | Electronics assembly |
+| --- | --- |
+| ![Heavy fabrication hall with steel yard, weld bay crane and tool crib](docs/media/heavy-fabrication-overview.png) | ![Electronics assembly floor with kitting, pick-and-place and quality control stations](docs/media/electronics-assembly.gif) |
+| Fabrication equipment, material handling, maintenance and yard operations. | ESD cleanroom, component kitting and quality control. |
+
+| Food packaging | Distribution centre |
+| --- | --- |
+| ![Food packaging line with washer, drying rack and leak-test station](docs/media/food-packaging.gif) | ![Distribution centre with inbound docks, racks and handling vehicles](docs/media/distribution-centre.gif) |
+| Paced packaging, washing, drying and leak testing. | Receiving, storage, picking and dispatch. |
+
+## What you can learn
+
+The current source preview connects operating decisions that are often taught separately. It includes the following systems and learning opportunities; individual requirements still have different verification and acceptance status.
+
+| Discipline | Explore in the simulator |
+| --- | --- |
+| Factory design and industrial engineering | Place and relocate equipment, configure a workplace, examine routes, access and movement. |
+| Production and operations | Manage orders, queues, capacity, priorities and work in progress. |
+| Supply chain and logistics | Receive stock, manage material availability and lead times, allocate handling resources and follow shipments. |
+| People and leadership | Hire, train, cross-train, coach, delegate and manage qualifications, breaks and competing workforce demands. |
+| Commercial and financial management | Evaluate quotes, cash commitments, unpaid invoices, expansion and capital choices. A double-entry ledger foundation is implemented; further accrual, inventory valuation and financial-statement work remains open. |
+| Quality, maintenance and safety | Explore inspection, containment, equipment servicing and simulated operating hazards or safety holds. |
+| Continuous improvement | Predict, run and compare an intervention; investigate causes rather than chase isolated utilisation metrics. |
+| Business progression | Choose starting conditions, work through campaign commitments and fund growth. |
+| Simulation and analysis | Design custom JSON scenarios, run paired stress trials and export HTML, CSV and JSON evidence. |
+
+### Management methodologies and professional learning
+
+The project is developing distinct, practical exercises around recognised management approaches, with the intention that each method teaches its actual decision-making mechanisms rather than awarding generic productivity bonuses.
+
+The newly merged [changeover practice](https://github.com/02perstack/work-in-motion-/pull/269) lets learners compare authored preparation choices, modelled setup and finish times, machine occupancy and external-person minutes, then reflect on their decision. It is an initial workshop exercise, **not** the completed live-production SMED implementation or validated learning assessment.
+
+| Development area | Methods and capabilities in the active roadmap |
+| --- | --- |
+| Structured problem solving | DMAIC, A3, 8D, Kaizen, PDCA |
+| Flow and production systems | Theory of Constraints, Value Stream Mapping, SMED, Heijunka, Kanban |
+| Stable, reliable operations | 5S, Poka-yoke, TPM, SPC, standard work |
+| Management and strategy | Gemba, Hoshin Kanri, supervisory leadership, executive decisions and industrial risk management |
+
+See [method learning and concept navigation](https://github.com/02perstack/work-in-motion-/issues/248), [structured problem solving](https://github.com/02perstack/work-in-motion-/issues/249), [flow improvement](https://github.com/02perstack/work-in-motion-/issues/250) and [stable operations](https://github.com/02perstack/work-in-motion-/issues/251). The wider roadmap includes professional role-based management, multi-site operations, market competition, training-provider capabilities and additional manufacturing sectors. These are tracked development objectives, not a promise of first-release availability.
+
+## Practical education should be accessible
+
+A first-time supervisor, small manufacturer, vocational student or educator should be able to explore good management principles without first paying for an expensive course or commercial simulation package.
+
+The intention is to make practical learning available across languages, industries and countries, particularly where formal management training and relevant workplace improvement resources are difficult to access.
+
+- **Free access:** the game is intended to be free to use; its source is already openly available.
+- **Local relevance:** educators and practitioners can help shape examples around the industries, working conditions and resources familiar to their learners.
+- **Language access:** English and a pilot Spanish interface are present; broader translation coverage and competent native-language review are development goals.
+- **Practical distribution:** browser and Windows build paths exist; affordable hardware, bandwidth and offline-access requirements need further testing and development.
+
+No country, industry or generation of workers has all the answers. Learning should go both ways.
+
+**Better decisions. Safer workplaces. Shared knowledge.**
+
+## For educators
+
+The [workshop pack](Training/Workshop.md) provides a 35-minute facilitated learning structure: brief, predict, run, debrief and transfer, with more than a dozen ready-made cases. Explore [industry workshops](Training/Industry-Workshops.md), [leadership cases](Training/Leadership-Cases.md) and [paired comparisons](Training/Case-Pairs.md).
+
+Custom scenarios can be imported through **Business → Workplace scenario import**. Use fictional or authorised, sanitised inputs. Do not publish confidential workplace information or learner records.
+
+This is intended as a learning and discussion aid, not accredited instruction, safety certification, a substitute for workplace risk assessment or a validated forecast of a real business. Independent [learning-transfer assessment](https://github.com/02perstack/work-in-motion-/issues/33), [professional simulation evidence](https://github.com/02perstack/work-in-motion-/issues/208) and [safety-management development](https://github.com/02perstack/work-in-motion-/issues/199) remain separate work.
+
+## Play from source
 
 1. Install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/).
-2. Clone this repository, import `project.godot` in Godot and press **F5**.
+2. Clone the existing repository (its URL retains the historical project identifier):
 
-To build the Windows game or the browser version yourself, see [DEPLOY.md](docs/DEPLOY.md).
+   ```bash
+   git clone https://github.com/02perstack/work-in-motion-.git
+   cd work-in-motion-
+   ```
 
-## Quick start: your first experiment
+3. Import `project.godot` in Godot and press **F5**.
+4. Start with **New game → Guided First Shift** or try the experiment below.
 
-From the title screen, choose **New game → Workshop scenarios → Two Loads, One Dock**.
+See the [build and deployment guide](docs/DEPLOY.md) for local Windows and browser exports, and [GitHub Releases](https://github.com/02perstack/work-in-motion-/releases) for future approved packages.
 
-1. While the shift is paused, click **Fork baseline**.
-2. Click the teal assembly station and choose **Relocate**. Then pick a clear tile closer to receiving and cutting. Relocation costs $100, and the station's front service tile must stay reachable.
-3. Press **Run**, and try 4× or 12× speed.
-4. Click any order to see why it is where it is. Compare deliveries, late deliveries, travel and cash with the baseline.
-5. Restart and try something else: a second assembly station, a different WIP limit, dispatch priorities or cross-training.
+### Your first experiment: Two Loads, One Dock
 
-New players can also start with **New game → Guided First Shift**.
+1. Choose **New game → Workshop scenarios → Two Loads, One Dock**.
+2. While paused, choose **Fork baseline**.
+3. Select the teal assembly station and **Relocate** it closer to receiving and cutting. Relocation costs $100; keep the front service tile accessible.
+4. Run at 4× or 12× speed. Compare deliveries, late deliveries, travel and cash with the baseline.
+5. Restart from the same conditions and test a different intervention: another assembly station, a work-in-progress limit, dispatch priorities or cross-training.
 
-## Controls
+Before running, predict what will change and why. Afterward, explain the outcome, the trade-offs and what evidence would change your mind.
+
+<details>
+<summary>Keyboard and mouse controls</summary>
 
 | Key | Action |
-|---|---|
+| --- | --- |
 | Space | Run or pause |
 | Arrow keys / mouse wheel | Pan / zoom |
 | Home | Reset the view |
@@ -66,34 +147,44 @@ New players can also start with **New game → Guided First Shift**.
 | R | Rotate the item being placed |
 | Esc | Cancel placement |
 
-You can remap the floor keys in **Settings → Controls**. The in-game **Field guide** explains the operating assumptions.
+Floor keys can be remapped under **Settings → Controls**. The **Field guide** explains operating assumptions.
 
-## For trainers
+</details>
 
-[Training/Workshop.md](Training/Workshop.md) gives a 35-minute session plan (brief, predict, run, debrief, transfer) and more than a dozen ready-made cases. You can also open your own scenario JSON from **Business → Workplace scenario import**.
+## Accessibility and support
 
-## Development
+The preview includes remapping, large text, reduced motion, captions and pilot Spanish localisation. Keyboard and mouse are the current approved V1 input scope. Gamepad support is experimental; physical-device, screen-reader, native-language and minimum-hardware acceptance remain outstanding.
 
-The game is plain GDScript. `game/sim` holds the rules and never touches the screen. [docs/README.md](docs/README.md) explains the layout and code conventions, and [CONTRIBUTING.md](CONTRIBUTING.md) explains the workflow.
+See the [launch guide](docs/LAUNCH_GUIDE.md), [support guide](docs/SUPPORT_GUIDE.md) and [known limitations](docs/KNOWN_LIMITATIONS.md). Back up saves before testing development revisions. The existing custom Windows save directory and technical package identifiers are retained for compatibility.
 
-Run every check the way CI does. You need Python 3.11+ and Godot 4.7.2 on `PATH`, or set `GODOT_BIN`:
+## Development and evidence
 
-```
+Built with Godot/GDScript and a Python verification harness. The project uses AI-assisted development, [Cairn](https://github.com/maxfelker/cairn) for shared issue-based delivery and [Ponytail](https://github.com/maxfelker/ponytail) for proportionate implementation. The goal is a maintainable product, not simply a large codebase.
+
+| Resource | Purpose |
+| --- | --- |
+| [Project brief](docs/PROJECT_BRIEF.md) | Product intent and design principles |
+| [Native GitHub issues](https://github.com/02perstack/work-in-motion-/issues) | Current scope, decisions and delivery work |
+| [Repository guide](docs/README.md) | Architecture and navigation |
+| [Contribution guide](CONTRIBUTING.md) · [Agent entry point](CLAUDE.md) | Development authority and bounded work |
+| [Harness](harness/README.md) · [CI](https://github.com/02perstack/work-in-motion-/actions) | Reproducible source verification |
+| [Release checklist](docs/V1_RELEASE_CHECKLIST.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) | Outstanding product and human acceptance |
+
+With Python 3.11+ and Godot 4.7.2 on PATH (or `GODOT_BIN` configured):
+
+```bash
+python -m harness trace
 python -m harness verify
 ```
 
-The harness runs each suite in an isolated profile, so your own saves are never touched.
+The harness uses isolated profiles. Recent development added live Cairn context retrieval support, requirement-based focused test selection and machine-readable financial, supply-chain and methodology references ([PR #268](https://github.com/02perstack/work-in-motion-/pull/268)). Reference arithmetic, automated source verification, exact-package acceptance and human learning evidence are distinct.
 
-## Saves and support
+## Contribute
 
-- Windows saves live in `%APPDATA%\Godot\app_userdata\Factory - Fork — First Shift`. The folder keeps the project's old name, so older saves still load.
-- Browser saves stay in that browser's storage. **Menu → Save → Export portable save…** moves a save between machines.
-- See [LAUNCH_GUIDE.md](docs/LAUNCH_GUIDE.md) and [SUPPORT_GUIDE.md](docs/SUPPORT_GUIDE.md). Please report bugs as [issues](https://github.com/02perstack/work-in-motion-/issues/new/choose).
+Players, manufacturing professionals, educators, safety specialists, translators and developers are welcome. In particular, we want to hear from people who teach or work where practical management training is hard to access: what would be useful, what assumptions do not fit your workplace, and what barriers would prevent you from using the simulator?
 
-## Limitations
-
-The model is deterministic, and its costs and timings are illustrative. It is good for comparing decisions. It is not a forecast until you calibrate it against your own operation. Balance has been checked by scripted runs, not yet by human playtests. [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) has the full list. Development is tracked in [native GitHub issues](https://github.com/02perstack/work-in-motion-/issues), with [repository development entry point](CLAUDE.md), [backlog reference](docs/BACKLOG.md) and [V1 release checklist](docs/V1_RELEASE_CHECKLIST.md).
+Read the [contribution guide](CONTRIBUTING.md), search [existing issues](https://github.com/02perstack/work-in-motion-/issues), and report reproducible problems using the [bug form](https://github.com/02perstack/work-in-motion-/issues/new/choose). Review attachments for personal and confidential information before sharing.
 
 ## Licence
 
-Work in Motion is released under the [MIT License](LICENSE). It is built with the [Godot Engine](https://godotengine.org) (MIT) and uses the Baloo 2 and Nunito fonts (SIL OFL 1.1). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The source is available under the [MIT licence](LICENSE). Godot and bundled third-party assets retain their applicable licences; see [third-party notices](THIRD_PARTY_NOTICES.md). No professional accreditation, endorsement or proven educational outcome is implied.

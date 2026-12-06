@@ -52,21 +52,22 @@ func run() -> void:
 		print("PASS: landing and menus, clear floor with drawer alerts, three distinct starts, Rush journey with one commitment, cancel/return with save intact, restart in every mode, tutorial Ghost gate and three sector cases.")
 	quit(1 if not failures.is_empty() else 0)
 
-## HC-27: original logo on a landing screen before the menu, illustrated background, distinct buttons,
+## HC-27: owner-approved product wordmark on the landing screen before the menu, illustrated background, distinct buttons,
 ## settings grouped by purpose.
 func landing_and_menus() -> void:
 	var shell=game.shell
 	shell.open_landing()
 	await settle()
 	check(shell.screen=="landing" and shell.landing.visible,"landing screen opens first")
-	var logo: Texture2D=shell.landing_logo.texture
-	check(logo!=null and logo.get_width()>=600 and logo.get_height()>=200,"landing shows the logo image")
-	check(FileAccess.file_exists("res://Art/Menu/work-in-motion.png") and shell.menu_art.texture!=null and shell.menu_art.texture.get_width()>=1000,"illustrated background image is present")
+	var brand: String="Under New Management:\nA Matter of Process"
+	check(shell.landing_logo is Label and shell.landing_logo.is_visible_in_tree() and shell.landing_logo.text==brand,"landing displays the approved full product title")
+	check(shell.landing_logo.get_global_rect().size.x>0 and shell.landing_logo.get_global_rect().size.y>0,"landing wordmark has a visible layout")
+	check(shell.menu_art.texture!=null and shell.menu_art.texture.get_width()>=1000,"illustrated background image is present")
 	check(shell.landing_button.text=="Enter workshop","landing offers one entry button")
 	shell.landing_button.pressed.emit()
 	await settle()
 	check(shell.screen=="title","entering the workshop leads to the main menu")
-	check(shell.menu_logo.texture==logo,"main menu keeps the same logo")
+	check(shell.menu_logo is Label and shell.menu_logo.is_visible_in_tree() and shell.menu_logo.text==brand,"main menu displays the same approved product wordmark")
 	var title_labels: Array[String]=labels()
 	var unique: Dictionary={}
 	for label in title_labels: unique[label]=true

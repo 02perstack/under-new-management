@@ -548,8 +548,9 @@ func make_floor_controls() -> void:
 ## Top bar, game menu, saved view options and the report buttons.
 func make_toolbar() -> void:
 	top_panel=panel(Rect2(18,16,1404,76))
-	floor_brand=label_at("WORK IN MOTION",Vector2(36,32),Vector2(204,42),19)
+	floor_brand=label_at("UNDER NEW\nMANAGEMENT",Vector2(36,32),Vector2(204,42),16)
 	floor_brand.autowrap_mode=TextServer.AUTOWRAP_OFF
+	floor_brand.tooltip_text="Under New Management: A Matter of Process"
 	floor_brand.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	mode_button=button_at("Enter Build",Rect2(250,32,108,42),func(): placement_tool.set_build_mode(not build_mode))
 	play_button=button_at("Run  [Space]",Rect2(368,32,134,42),toggle_run,true)

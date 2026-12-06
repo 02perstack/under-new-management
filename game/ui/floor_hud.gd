@@ -210,7 +210,6 @@ func setup(game) -> void:
 	game.add_child(self)
 	brand_chip=make_chip("ChipPanel")
 	host.floor_brand.reparent(brand_chip)
-	host.floor_brand.text="Work in Motion"
 	host.floor_brand.add_theme_font_override("font",UiTheme.heading_font())
 	host.floor_brand.add_theme_color_override("font_color",UiTheme.TANGERINE_DARK)
 	var clock=make_value_chip("ChipPanel")
@@ -527,7 +526,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var row_height: float=60.0 if compact else 50.0
 	var top: float=14.0
 	brand_chip.visible=not compact
-	host.floor_brand.add_theme_font_size_override("font_size",value+2)
+	host.floor_brand.add_theme_font_size_override("font_size",14+extra)
 	for label in [clock_caption,ontime_caption,cash_value.get_parent().get_child(0)]: label.add_theme_font_size_override("font_size",caption)
 	for label in [clock_value,cash_value,ontime_value]: label.add_theme_font_size_override("font_size",value)
 	var x: float=20.0

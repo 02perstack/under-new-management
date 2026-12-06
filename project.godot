@@ -1,9 +1,9 @@
 config_version=5
 
 [application]
-config/name="Work in Motion"
+config/name="Under New Management: A Matter of Process"
 config/version="build20-dev"
-config/description="Factory game & management training simulator"
+config/description="Open-source industrial management game and practical learning simulator"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Factory - Fork — First Shift"
 run/main_scene="res://main.tscn"

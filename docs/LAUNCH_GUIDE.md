@@ -1,4 +1,6 @@
-# Launch guide
+# Under New Management: A Matter of Process — launch guide
+
+The game was formerly called Work in Motion. Existing executable/PCK filenames, repository paths and the custom save directory retain their historical identifiers for compatibility.
 
 ## Windows build
 1. Extract the whole ZIP to a folder (spaces in the path are fine).
