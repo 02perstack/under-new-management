@@ -2,6 +2,10 @@
 
 Status: accepted direction plus explicitly labelled implementation proposals. The user authorised moving from planning into building on 13 November 2026 and chose Work in Motion as the name. Earlier builds and audits use Factory / Fork.
 
+## Public-access mission — 5 December 2026
+
+The owner intends to distribute the game free of charge and make practical management education accessible across languages, industries and countries, particularly where relevant learning resources are difficult to access. Respect for workers, shared knowledge and safer, more effective workplaces guide that ambition. Broader language coverage, accessible distribution and local practitioner review require scoped delivery and validation through Cairn. This mission is not an approval of additional V1 features, an accreditation claim or evidence of learning or safety outcomes. Existing scope and release decisions remain authoritative.
+
 ## 1. Product intent
 
 Create a highly enjoyable, usable isometric manufacturing-management game. Its operating behaviour should demonstrate thoughtful management and improvement principles. The player builds an organisation capable of keeping commitments, not simply a collection of productive machines. The first audience is factory/management-game players; experienced operations managers should recognise the trade-offs.
