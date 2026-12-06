@@ -139,6 +139,30 @@ function capexBoundaries(i){
   return {id:x.id,cycle,original,upgraded,incremental_sales:Math.min(x.demand,upgraded)-Math.min(x.demand,original)};
  })};
 }
+function receiptEvidence(i){
+ let physical=0,count=0;const after=[];
+ for(const outcome of i.retry.outcomes){if(outcome==="accepted"){physical+=i.retry.physical;count++;}after.push(physical);}
+ const q=i.quantity,available=q.physical-q.held-q.rejected,final=available+q.later_held_pass,legacyGood=available-q.rejected;
+ const ratio=(c,n)=>n>0?c/n:null;
+ const ids=Array.from({length:i.retention.later_placements+1},(_,n)=>n+i.retention.outstanding_id);
+ return {retry:{physical_after_each:after,observation_count:count},quantity:{available,physical_shortage:q.ordered-q.physical,accepted_cost_cents:ratio(q.cost_cents,available),final_accepted:final,final_cost_cents:ratio(q.cost_cents,final),legacy:{received:available,shortage:q.ordered-available,good:legacyGood,cost_per_good_cents:ratio(q.cost_cents,legacyGood)}},retention:{total_placements:ids.length,outstanding_retained_by_fifo:ids.slice(-i.retention.limit).includes(i.retention.outstanding_id)}};
+}
+function qualityEvidence(i){
+ const records=(first,count,failures)=>Array.from({length:count},(_,j)=>({id:first+j,passed:j>=failures}));
+ const failures=a=>a.filter(x=>!x.passed).length;
+ const baseline=records(i.spc.baseline.first_id,i.spc.baseline.count,i.spc.baseline.first_failures),sample=records(i.spc.subgroup.first_id,i.spc.subgroup.count,i.spc.subgroup.first_failures),retained=[...baseline,...sample].slice(-i.cap);
+ function chart(a,b){const centre=failures(a)/a.length,proportion=failures(b)/b.length,z=i.spc.sigma*Math.sqrt(centre*(1-centre)/b.length),upper=Math.min(1,centre+z),lower=Math.max(0,centre-z);return {centre,proportion,upper,signal:proportion<lower?"below":proportion>upper?"above":"none"};}
+ const frozen=chart(baseline,sample),resliced=chart(retained.slice(0,i.spc.legacy_slice),retained.slice(i.spc.legacy_slice));
+ const p=i.prevention,cumulative=p.tests.filter(x=>x.minute>=p.changed_at&&x.minute<=p.review_at),later=p.tests.filter(x=>x.minute>=p.review_from&&x.minute<=p.review_at);
+ const all=records(1,i.rollover.count,i.rollover.first_failures),tail=all.slice(-i.cap);
+ return {spc:{retained_first:retained[0].id,retained_last:retained.at(-1).id,baseline_count:retained.filter(x=>x.id<=baseline.at(-1).id).length,legacy_full_baseline_available:retained.length>baseline.length,frozen,resliced:{centre:resliced.centre,proportion:resliced.proportion,signal:resliced.signal}},prevention:{cumulative_count:cumulative.length,cumulative_failures:failures(cumulative),later_count:later.length,later_status:later.length?"available":"unavailable"},rollover:{actual_count:all.length,actual_failures:failures(all),retained_count:tail.length,retained_failures:failures(tail)}};
+}
+function maintenanceEvidence(i){
+ const start=new Map(i.opening.map(x=>[x.id,x.downtime]));
+ const sum=rows=>rows.reduce((s,x)=>s+x.downtime-(start.get(x.id)??0),0);
+ const full=sum(i.closing_before_eviction),retained=sum(i.closing_before_eviction.filter(x=>!i.evicted.includes(x.id)));
+ return {true_window_minutes:full,retained_only_minutes:retained,missing_minutes:full-retained,new_order_ids:i.closing_before_eviction.filter(x=>!start.has(x.id)).map(x=>x.id)};
+}
 function evaluate(catalog,original,selected=null){
  const rows=[...catalog.normalized_fixtures.map(x=>({id:x.fixture_id,d:x,kind:"normalized"})),...original.fixtures.map(x=>({id:x.id,d:x.data,kind:"verbatim",source:x.source}))];
  if(new Set(rows.map(x=>x.id)).size!==rows.length)throw Error("Duplicate fixture ID");
@@ -152,6 +176,9 @@ function evaluate(catalog,original,selected=null){
  switch(id){
  case "WIM-POWER-REF-002":{let out={},fallback={};for(const s of i.stations){out[s]=0;fallback[s]=0;for(let t=0;t<i.horizon;t++){let holds=i.events.filter(x=>x.stations.includes(s)&&x.start<=t&&t<x.end);if(!holds.length)out[s]+=i.units_per_minute;if(!holds.some(x=>x.id!=="E2")&&(!holds.length||t%2===0))fallback[s]+=i.units_per_minute}}out.total=sum(Object.values(out));fallback.total=sum(Object.values(fallback));let event=i.events.find(x=>x.id==="E2");fallback.fallback_cost=(event.end-event.start)*6;check("ordinary output",out,e.normal);check("fallback output",fallback,e.fallback_E2);break}
  case "WIM-CHANGE-REF-002":check("all readiness gates",i.flag_combinations.filter(s=>s.split("").every(v=>v==="1")),e.eligible_flags);check("components",i.units*i.components_per_unit,e.component_need);break;
+ case "WIM-RECEIPT-OBSERVATION-011":{const a=receiptEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
+ case "WIM-QUALITY-RETENTION-001":{const a=qualityEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
+ case "WIM-MAINT-RETENTION-001":{const a=maintenanceEvidence(i);for(const k of Object.keys(e))check(k,a[k],e[k]);break}
  case "WIM-RECALL-REF-002":{let c={raw:i.raw,wip:i.wip,finished:i.finished_assemblies*i.components_per_assembly,returned:i.return_assemblies*i.components_per_assembly,external:(i.shipped_assemblies-i.return_assemblies)*i.components_per_assembly};c.total=sum(Object.values(c));check("net custody",c,e.net_custody_components);check("conservation",c.total,i.affected_components);check("external units",i.shipped_assemblies-i.return_assemblies,e.net_external_assemblies);break}
  case "WIM-IMPROVE-REF-003":{let f=i.finance,s=i.schedule,q=i.quality,rates=[q.baseline,q.trial,q.review].map(([a,b])=>a/b);check("gross/net/floor",{gross_outlay:f.equipment_spend,net_outflow:f.equipment_spend-f.disposal_receipt,cash_floor:f.opening-f.equipment_spend,closing_cash:f.opening-f.equipment_spend+f.disposal_receipt},subset(e,["gross_outlay","net_outflow","cash_floor","closing_cash"]));for(let extra of [0,s.fixture_after_A]){let m=[s.relocations[0]+extra,s.relocations[1]];check("schedule "+extra,{one_installer_elapsed:sum(m),two_installers_elapsed:Math.max(...m),station_minutes:sum(m)},extra?e.with_fixture:e.relocation_only)}check("rates",rates,e.quality_rates);check("sustained target",rates[2]<=q.target,e.sustained_pass);break}
  case "WIM-GHOST-REF-002":check("achievable horizon",Math.min(i.requested_minutes,i.remaining_in_shift),e.actual_plan_minutes);check("matched duration",e.actual_plan_minutes,e.actual_baseline_minutes);break;
