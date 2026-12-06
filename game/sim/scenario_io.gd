@@ -135,59 +135,15 @@ static func parse(text: String) -> Dictionary:
 	model.s.stations.clear()
 	var kinds: Dictionary={}
 	for station in stations:
-		if not station is Dictionary or not Units.whole(station.get("kind"),0,Model.TYPES.size()-1) \
-			or not Units.whole(station.get("x"),0,model.site_width()-1) or not Units.whole(station.get("y"),0,model.site_height()-1) \
-			or not Units.whole(station.get("rotation",0),0,3):
-			return {"error":"Check station %d. Use valid kind (0–%d), grid coordinates and rotation (0–3)." % [model.s.stations.size()+1,Model.TYPES.size()-1]}
-		var cell=Vector2i(int(station.x),int(station.y))
-		if model.blocked(cell) or cell==model.receiving_cell() or cell==model.dispatch_cell() or model.s.workers.any(func(worker): return model.cell_vec(worker.cell)==cell):
-			return {"error":"Station %d overlaps a machine, worker, receiving, dispatch, or a missing floor tile." % (model.s.stations.size()+1)}
-		var kind=int(station.kind)
-		var machine={"kind":kind,"cell":[cell.x,cell.y],"rotation":int(station.get("rotation",0)),"busy":-1,"worked":0}
-		if station.has("footprint"):
-			var footprint=station.footprint
-			if not footprint is Array or footprint.size()!=2 or not Units.whole(footprint[0],1,6) or not Units.whole(footprint[1],1,6):
-				return {"error":"Machine footprint must contain width and height from 1 to 6."}
-			machine.footprint=[int(footprint[0]),int(footprint[1])]
-		if station.has("name"):
-			if not valid_name(station.name): return {"error":"Each machine name must be 1–60 characters."}
-			machine.name=station.name.strip_edges()
-			var catalogue_stage: int=Model.catalogue_stage_for_name(machine.name)
-			if catalogue_stage>=0 and catalogue_stage!=kind:
-				return {"error":"Station %d is named %s, a catalogue %s machine, but is placed as %s. Use kind %d or another name." % [model.s.stations.size()+1,machine.name,Model.TYPES[catalogue_stage],Model.TYPES[kind],catalogue_stage]}
-		if station.has("process_minutes"):
-			if not Units.whole(station.process_minutes,1,220): return {"error":"Machine processing time must be 1–220 minutes."}
-			machine.process_minutes=int(station.process_minutes)
-		if station.has("max_workpiece"):
-			if not Model.Parts.valid_size(station.max_workpiece): return {"error":"Machine workpiece limits need kg (1–10,000) and cm (1–2,000)."}
-			machine.max_workpiece={"kg":int(station.max_workpiece.kg),"cm":int(station.max_workpiece.cm)}
-		if station.has("tool_pool"):
-			if not Units.whole(station.tool_pool,0,8): return {"error":"Shared tool pool must be 0–8."}
-			machine.tool_pool=int(station.tool_pool)
-		if station.has("output_buffer"):
-			if not Units.whole(station.output_buffer,0,8): return {"error":"Station output buffer must hold 0–8 batches."}
-			machine.output_buffer=int(station.output_buffer)
-		if station.has("outages"):
-			var parsed=parse_windows(station.outages,"Machine outages")
-			if parsed.has("error"): return parsed
-			machine.outages=parsed.windows
-		model.s.stations.append(machine)
-		kinds[kind]=true
+		var station_result: Dictionary=add_station(model,station)
+		if station_result.has("error"): return station_result
+		kinds[int(station.kind)]=true
 	if data.has("links"):
 		var link_error=apply_links(model,data.links)
 		if not link_error.is_empty(): return {"error":link_error}
 	if data.has("overhead_cranes"):
-		var cranes=data.overhead_cranes
-		if not cranes is Array or cranes.is_empty() or cranes.size()>Model.MAX_CRANE_ZONES: return {"error":"Provide one to %d overhead crane zones." % Model.MAX_CRANE_ZONES}
-		var zones: Array=[]
-		for crane in cranes:
-			if not crane is Dictionary or not valid_name(crane.get("name")) or not Units.whole(crane.get("capacity_kg"),100,100000) or not Units.whole(crane.get("hook_cm"),200,2000):
-				return {"error":"Each crane zone needs a name, capacity_kg (100–100,000) and hook_cm (200–2,000)."}
-			var bounds=crane.get("bounds")
-			if not bounds is Array or bounds.size()!=4 or not Units.whole(bounds[0],0,model.site_width()-1) or not Units.whole(bounds[1],0,model.site_height()-1) 				or not Units.whole(bounds[2],1,model.site_width()-int(bounds[0])) or not Units.whole(bounds[3],1,model.site_height()-int(bounds[1])):
-				return {"error":"Crane zone bounds must be [x, y, width, height] inside the site."}
-			zones.append({"name":crane.name.strip_edges(),"bounds":bounds.map(func(v): return int(v)),"capacity_kg":int(crane.capacity_kg),"hook_cm":int(crane.hook_cm)})
-		model.s.workplace.overhead_cranes=zones
+		var crane_result: Dictionary=apply_cranes(model,data.overhead_cranes)
+		if crane_result.has("error"): return crane_result
 	if data.has("fleet"):
 		var fleet_error: String=Model.Vehicles.configure(model,data.fleet)
 		if not fleet_error.is_empty(): return {"error":"Fleet: "+fleet_error}
@@ -217,6 +173,63 @@ static func parse(text: String) -> Dictionary:
 	model.s.events.clear()
 	model.log_event("Workplace scenario loaded: "+data.name)
 	return {"model":model}
+
+## Validate and register one scenario machine.
+static func add_station(model, station) -> Dictionary:
+	if not station is Dictionary or not Units.whole(station.get("kind"),0,Model.TYPES.size()-1) \
+		or not Units.whole(station.get("x"),0,model.site_width()-1) or not Units.whole(station.get("y"),0,model.site_height()-1) \
+		or not Units.whole(station.get("rotation",0),0,3):
+		return {"error":"Check station %d. Use valid kind (0–%d), grid coordinates and rotation (0–3)." % [model.s.stations.size()+1,Model.TYPES.size()-1]}
+	var cell=Vector2i(int(station.x),int(station.y))
+	if model.blocked(cell) or cell==model.receiving_cell() or cell==model.dispatch_cell() or model.s.workers.any(func(worker): return model.cell_vec(worker.cell)==cell):
+		return {"error":"Station %d overlaps a machine, worker, receiving, dispatch, or a missing floor tile." % (model.s.stations.size()+1)}
+	var kind=int(station.kind)
+	var machine={"kind":kind,"cell":[cell.x,cell.y],"rotation":int(station.get("rotation",0)),"busy":-1,"worked":0}
+	if station.has("footprint"):
+		var footprint=station.footprint
+		if not footprint is Array or footprint.size()!=2 or not Units.whole(footprint[0],1,6) or not Units.whole(footprint[1],1,6):
+			return {"error":"Machine footprint must contain width and height from 1 to 6."}
+		machine.footprint=[int(footprint[0]),int(footprint[1])]
+	if station.has("name"):
+		if not valid_name(station.name): return {"error":"Each machine name must be 1–60 characters."}
+		machine.name=station.name.strip_edges()
+		var catalogue_stage: int=Model.catalogue_stage_for_name(machine.name)
+		if catalogue_stage>=0 and catalogue_stage!=kind:
+			return {"error":"Station %d is named %s, a catalogue %s machine, but is placed as %s. Use kind %d or another name." % [model.s.stations.size()+1,machine.name,Model.TYPES[catalogue_stage],Model.TYPES[kind],catalogue_stage]}
+	if station.has("process_minutes"):
+		if not Units.whole(station.process_minutes,1,220): return {"error":"Machine processing time must be 1–220 minutes."}
+		machine.process_minutes=int(station.process_minutes)
+	if station.has("max_workpiece"):
+		if not Model.Parts.valid_size(station.max_workpiece): return {"error":"Machine workpiece limits need kg (1–10,000) and cm (1–2,000)."}
+		machine.max_workpiece={"kg":int(station.max_workpiece.kg),"cm":int(station.max_workpiece.cm)}
+	if station.has("tool_pool"):
+		if not Units.whole(station.tool_pool,0,8): return {"error":"Shared tool pool must be 0–8."}
+		machine.tool_pool=int(station.tool_pool)
+	if station.has("output_buffer"):
+		if not Units.whole(station.output_buffer,0,8): return {"error":"Station output buffer must hold 0–8 batches."}
+		machine.output_buffer=int(station.output_buffer)
+	if station.has("outages"):
+		var parsed=parse_windows(station.outages,"Machine outages")
+		if parsed.has("error"): return parsed
+		machine.outages=parsed.windows
+	model.s.stations.append(machine)
+	return {}
+
+
+## Validate and register scenario overhead crane zones.
+static func apply_cranes(model, cranes) -> Dictionary:
+	if not cranes is Array or cranes.is_empty() or cranes.size()>Model.MAX_CRANE_ZONES: return {"error":"Provide one to %d overhead crane zones." % Model.MAX_CRANE_ZONES}
+	var zones: Array=[]
+	for crane in cranes:
+		if not crane is Dictionary or not valid_name(crane.get("name")) or not Units.whole(crane.get("capacity_kg"),100,100000) or not Units.whole(crane.get("hook_cm"),200,2000):
+			return {"error":"Each crane zone needs a name, capacity_kg (100–100,000) and hook_cm (200–2,000)."}
+		var bounds=crane.get("bounds")
+		if not bounds is Array or bounds.size()!=4 or not Units.whole(bounds[0],0,model.site_width()-1) or not Units.whole(bounds[1],0,model.site_height()-1) 				or not Units.whole(bounds[2],1,model.site_width()-int(bounds[0])) or not Units.whole(bounds[3],1,model.site_height()-int(bounds[1])):
+			return {"error":"Crane zone bounds must be [x, y, width, height] inside the site."}
+		zones.append({"name":crane.name.strip_edges(),"bounds":bounds.map(func(v): return int(v)),"capacity_kg":int(crane.capacity_kg),"hook_cm":int(crane.hook_cm)})
+	model.s.workplace.overhead_cranes=zones
+	return {}
+
 
 static func add_order(model, order, arrival: int=0, parent_id: int=-1, latest_due: int=Model.SHIFT_LENGTH) -> String:
 	var id: int=model.s.jobs.size()
