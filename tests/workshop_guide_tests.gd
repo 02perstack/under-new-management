@@ -15,6 +15,7 @@ func verify() -> void:
 	await verify_first_shift(game)
 	await verify_prediction_integrity(game)
 	await verify_upgrade_trial(game)
+	await verify_changeover_practice(game)
 	var opening=FileAccess.get_file_as_string(AWAY)
 	assert(game.start_workplace_case(opening).is_empty())
 	var guide=game.workshop_guide
@@ -217,4 +218,36 @@ func verify_upgrade_trial(game) -> void:
 		var exported=JSON.parse_string(FileAccess.get_file_as_string(path))
 		assert(exported.rows.size()==4 and exported.minutes==240 and exported.case=="The wrong bottleneck")
 	dialog.confirmed.emit()
+	await process_frame
+
+func verify_changeover_practice(game) -> void:
+	var before: Dictionary=game.model.s.duplicate(true)
+	var ghost_before: Dictionary=game.ghost.s.duplicate(true)
+	game.open_workshop_library()
+	await process_frame
+	var library=find_dialog(game,"Workshop scenario library")
+	assert(library!=null)
+	var launch=find_button(library.get_child(0),"Changeover preparation practice…")
+	assert(launch!=null,"authored case is reachable in the workshop library")
+	launch.pressed.emit()
+	await process_frame
+	var dialog: AcceptDialog=null
+	for child in library.get_children():
+		if child is AcceptDialog and child.title=="Changeover preparation practice": dialog=child
+	assert(dialog!=null)
+	var body=dialog.get_node("Practice/Body")
+	var result=body.get_node("Results")
+	assert(result.text.contains("Unassessed"))
+	var baseline=find_button(body,"Keep setups with the machine stopped")
+	var prepared=find_button(body,"Assign a preparer and move setup external")
+	assert(baseline!=null and prepared!=null and baseline.has_focus())
+	baseline.pressed.emit()
+	assert(result.text.contains("not met") and result.text.contains("minute 70") and result.text.contains("Machine occupied: 115 min"))
+	prepared.pressed.emit()
+	assert(result.text.contains("minute 61") and result.text.contains("Machine occupied: 97 min") and result.text.contains("Person-minutes: 115"))
+	assert(result.text.contains("minute 36 to 45") and result.text.contains("minute 52 to 61"))
+	assert(game.model.s==before and game.ghost.s==ghost_before,"practice does not mutate live or Ghost factory")
+	dialog.confirmed.emit()
+	await process_frame
+	library.canceled.emit()
 	await process_frame

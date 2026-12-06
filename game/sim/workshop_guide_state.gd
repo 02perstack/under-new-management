@@ -157,7 +157,9 @@ static func smed_assessment(spec: Dictionary, choice: int, questions: bool=false
 	var urgent: Dictionary=run.rows.filter(func(r): return r.name=="urgent")[0]
 	var evidence: Dictionary={"urgent_finish":int(urgent.finish),"urgent_due":int(spec.batches.filter(func(b): return b.name=="urgent")[0].due),
 		"urgent_late":urgent.late,"machine_minutes":int(run.occupied_minutes),"baseline_machine_minutes":int(base.occupied_minutes),
-		"person_minutes":int(run.person_minutes),"baseline_person_minutes":int(base.person_minutes)}
+		"person_minutes":int(run.person_minutes),"baseline_person_minutes":int(base.person_minutes),
+		"baseline_urgent_finish":int(base.finish.urgent),"setup_minutes":int(run.setup_minutes),
+		"external_person_minutes":int(run.external_person_minutes),"rows":run.rows.duplicate(true)}
 	var met: bool=not urgent.late and evidence.machine_minutes<evidence.baseline_machine_minutes
 	var result: Dictionary={"status":"met" if met else "not met","option":spec.options[choice].label,"evidence":evidence}
 	if questions: result.question=spec.question
