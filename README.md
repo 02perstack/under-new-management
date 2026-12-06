@@ -2,6 +2,8 @@
 
 **An open-source industrial management game and practical learning simulator.**
 
+**Experience is expensive. This isn't.**
+
 Build a factory. Develop its people. Test your decisions.
 
 [![Source verification](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml/badge.svg?branch=main)](https://github.com/02perstack/work-in-motion-/actions/workflows/harness.yml)
@@ -15,15 +17,27 @@ Build a factory. Develop its people. Test your decisions.
 
 > **Development preview.** The source is available under the MIT licence. No packaged public release has been published yet. Automated verification does not establish release readiness, industrial accuracy or educational effectiveness.
 
-## About the project
+## Why this exists
 
-Running a business means balancing people, safety, quality, delivery, cash and limited resources. Improving one part of an operation can create problems somewhere else.
+Management is an expensive thing to learn by getting it wrong. Unfortunately, the people who pay for those mistakes are not always the people making the decisions.
 
-Work in Motion puts those relationships into a playable isometric factory simulation. Players build and operate a workshop, lead a crew, fulfil orders and investigate the consequences of management decisions.
+Would buying another machine actually increase production? Could a better layout improve both safety and efficiency? What happens when your most experienced employee spends time training someone instead of producing?
 
-The project's mission is to make practical management learning freely accessible across industries, languages and countries, particularly where access to relevant education and workplace improvement resources is limited. We aim to learn with local communities and practitioners, rather than assume one management approach fits every workplace.
+Work in Motion creates a place to explore those questions without putting a real business, its resources or its people at risk. Build and operate a workshop, lead a crew, fulfil orders and investigate the consequences of the decisions you make.
 
-The game is being developed for enjoyment as well as learning. Its educational ambition is not a claim of proven learning outcomes or professional accreditation.
+The project grew out of practical experience across trades, Defence shipbuilding, construction, manufacturing and business management. Its purpose is to make management concepts tangible, connected and open to challenge, whether you are a factory-game enthusiast or learning to lead your first team.
+
+## Practical education should be accessible
+
+The aim is a free, open-source game that people can use to explore management and workplace improvement regardless of their ability to pay for formal courses or commercial simulation software.
+
+For a first-time supervisor, a small manufacturer, a vocational student or an educator with limited resources, a repeatable simulation could provide a useful starting point for discussion and practical experimentation. It can make abstract concepts visible: a growing queue, a missed commitment, an unavailable worker, an inventory shortage or an unexpected cash constraint.
+
+The ambition is to support more languages, locally relevant scenarios and accessible distribution, including practical use on affordable hardware. Those are development goals, not promises that every region, device or language is already supported.
+
+No country, industry or generation of workers has all the answers. The project welcomes knowledge from local practitioners, trainers and communities. Better workplaces are a shared objective, and learning should go both ways.
+
+**Better decisions. Safer workplaces. Shared knowledge.**
 
 ## A different way to experiment
 
@@ -49,6 +63,30 @@ The model is deterministic and its assumptions are illustrative. A comparison ca
 | Workplace modelling | Configure a site layout, entries, routes, roster, process times and disruptions; exchange JSON scenarios. |
 
 These are source-preview capabilities, not a declaration that every associated requirement has passed acceptance. For planned capabilities and their current scope, see [GitHub issues](https://github.com/02perstack/work-in-motion-/issues) and the [project brief](docs/PROJECT_BRIEF.md).
+
+## What makes the project distinctive
+
+The ambition extends beyond placing machines or maximising output. The factory, its people, its commercial commitments and its physical constraints form an interconnected system.
+
+- **Compare decisions rather than guess.** Ghost experiments let players test an intervention against the same starting conditions.
+- **Understand trade-offs.** Training takes time, stock ties up cash, machine placement changes travel, and output is not the same as customer delivery.
+- **Learn through operating mechanisms.** Improvement methods are intended to work through their underlying causes, not through arbitrary productivity bonuses.
+- **Adapt the learning environment.** Custom scenarios, paired experiments and exported reports support repeatable discussion and locally relevant examples.
+- **Make the evidence inspectable.** Open source, revision-linked CI, requirements and reference checks make the development process available for review.
+
+### What you can explore
+
+| Management challenge | Example in the simulator |
+| --- | --- |
+| Production flow and bottlenecks | Compare a relocated station, another machine or a changed work-in-progress limit. |
+| Workforce capability | Explore cross-training, mentoring-related capacity choices and qualification requirements. |
+| Resource and inventory management | Examine material shortages, lead times and handling constraints. |
+| Commercial decision-making | Discuss cash commitments, delivery obligations and the cost of expansion. |
+| Quality and maintenance | Investigate containment of quality failures and equipment servicing. |
+| Layout and workplace risk | Discuss movement, access and layout trade-offs using simulated workplaces; real safety decisions require competent local assessment. |
+| Evidence-based improvement | Predict, compare, explain results and reflect on how a lesson might transfer to another operation. |
+
+Further structured management-method exercises, safety-management capabilities, professional simulation validation and wider training-provider features are tracked in the existing [methodology issues](https://github.com/02perstack/work-in-motion-/issues/248), [safety-management epic](https://github.com/02perstack/work-in-motion-/issues/199) and [simulation-evidence epic](https://github.com/02perstack/work-in-motion-/issues/208). They are development scope, not a claim that all these exercises have been implemented or independently validated.
 
 ## Explore the workplaces
 
@@ -151,7 +189,7 @@ Tests run in isolated profiles. Passing reference arithmetic and automated sourc
 
 ## Contribute
 
-Feedback is welcome from players, operations professionals, educators, safety specialists, translators and developers.
+Feedback is welcome from players, operations professionals, educators, safety specialists, translators and developers. In particular, we would like to hear from people who teach or work in environments where practical management training is difficult to access: which examples would be useful, which assumptions do not fit your workplace, and what barriers would prevent you from using the game?
 
 Start with the [contribution guide](CONTRIBUTING.md) and search [existing issues](https://github.com/02perstack/work-in-motion-/issues) before proposing work. For a bug, use the [issue form](https://github.com/02perstack/work-in-motion-/issues/new/choose) and include a build label, platform and reproducible steps. Review attachments for confidential or personal information before sharing.
 
