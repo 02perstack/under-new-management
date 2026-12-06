@@ -3,7 +3,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from focused_verify import run, select, summarize, plan_requirements
+from focused_verify import (
+    run, select, summarize, plan_requirements,
+    ci_failure, workflow_escape
+)
 
 class FakeCore:
     def __init__(self):
@@ -123,5 +126,93 @@ class PartialTests(unittest.TestCase):
         data["gates"][0].update(passed=False, log="../../outside.log")
         p.write_text(json.dumps(data))
         self.assertEqual(summarize(p, self.root)["failures"][0]["log_status"], "missing_or_outside_report_directory")
+
+
+    def ci_fixture(self):
+        self.core.fail.add("a_tests.gd")
+        path = run(self.root, ["a_tests.gd"], 60, self.core)
+
+        evidence = self.root / "harness/evidence"
+        evidence.mkdir(parents=True)
+
+        destination = evidence / "test-run"
+        path.parent.rename(destination)
+
+        config = self.root / "harness/config.json"
+        config.write_text(json.dumps(self.core.config), encoding="utf-8")
+
+        return destination / "report.json"
+
+    def test_ci_failure_summary_and_location(self):
+        path = self.ci_fixture()
+        source = self.root / "game/sample.gd"
+        source.parent.mkdir()
+        source.write_text("extends RefCounted\n", encoding="utf-8")
+
+        report = json.loads(path.read_text())
+        failure = next(g for g in report["gates"] if not g["passed"])
+        log = path.parent / failure["log"]
+        log.write_text(
+            "SCRIPT ERROR: sample\n"
+            "at: sample (res://game/sample.gd:1)\n",
+            encoding="utf-8"
+        )
+        failure["log_sha256"] = self.core.digest(log.read_bytes())
+        path.write_text(json.dumps(report), encoding="utf-8")
+
+        before = path.read_bytes()
+        summary, annotations = ci_failure(self.root)
+
+        self.assertIn("a_tests.gd", summary)
+        self.assertIn("focused_verify.py a_tests.gd", summary)
+        self.assertIn("game/sample.gd,line=1", annotations[0])
+        self.assertEqual(before, path.read_bytes())
+
+        # Modified evidence must not produce a source annotation.
+        log.write_text("unverified replacement", encoding="utf-8")
+        summary, annotations = ci_failure(self.root)
+        self.assertIn("hash_missing_or_mismatch", summary)
+        self.assertNotIn("file=", annotations[0])
+
+    def test_ci_missing_ambiguous_and_invalid_evidence(self):
+        summary, annotations = ci_failure(self.root)
+        self.assertIn("found 0", summary)
+        self.assertTrue(annotations[0].startswith("::warning::"))
+
+        path = self.ci_fixture()
+        other = path.parent.parent / "other-run"
+        other.mkdir()
+        (other / "report.json").write_text("{}")
+        self.assertIn("found 2", ci_failure(self.root)[0])
+
+        (other / "report.json").unlink()
+        path.write_text("invalid json")
+        self.assertIn("Invalid evidence", ci_failure(self.root)[0])
+
+    def test_ci_source_integrity_failure(self):
+        path = self.ci_fixture()
+        report = json.loads(path.read_text())
+        report["source_unchanged"] = False
+
+        for gate in report["gates"]:
+            gate["passed"] = True
+
+        path.write_text(json.dumps(report))
+        _, annotations = ci_failure(self.root)
+        self.assertIn(
+            "::error::Source integrity changed during verification",
+            annotations
+        )
+
+    def test_ci_workflow_command_escaping(self):
+        self.assertEqual(
+            workflow_escape("a%\r\nb"),
+            "a%25%0D%0Ab"
+        )
+        self.assertEqual(
+            workflow_escape("a:b,c", True),
+            "a%3Ab%2Cc"
+        )
+
 
 if __name__ == "__main__": unittest.main()

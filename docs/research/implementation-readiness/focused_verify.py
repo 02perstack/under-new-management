@@ -152,6 +152,118 @@ def run(root, names, budget, core):
             break
     return finish()
 
+
+def workflow_escape(value, property_value=False):
+    """Escape GitHub workflow-command data."""
+    value = str(value).replace("%", "%25")
+    value = value.replace("\r", "%0D").replace("\n", "%0A")
+    if property_value:
+        value = value.replace(":", "%3A").replace(",", "%2C")
+    return value
+
+
+def ci_failure(project):
+    """Present existing source-gate evidence without altering it."""
+    project = Path(project).resolve()
+    reports = sorted((project / "harness/evidence").glob("*/report.json"))
+    annotations = []
+
+    def unavailable(reason):
+        return (
+            "## Source verification diagnostics\n\n"
+            "Diagnostics unavailable: " + reason + ".\n\n"
+            "Inspect the verification step and preserved evidence.\n",
+            ["::warning::" + workflow_escape(reason)]
+        )
+
+    # Do not guess which run produced a failure.
+    if len(reports) != 1:
+        return unavailable(
+            f"Expected one current CI report, found {len(reports)}"
+        )
+
+    try:
+        result = summarize(reports[0], project)
+        config = json.loads(
+            (project / "harness/config.json").read_text(encoding="utf-8")
+        )
+        suites = set(config["godot_suites"])
+
+        for failure in result["failures"]:
+            name = str(failure.get("name", "unknown gate"))
+            message = (
+                name
+                + " | exit=" + str(failure.get("exit_code", "unknown"))
+                + " | timeout=" + str(failure.get("timeout", False))
+            )
+
+            if failure.get("reason"):
+                message += " | " + str(failure["reason"])
+
+            # Only recommend the existing registered focused verifier.
+            if name in suites and re.fullmatch(r"[A-Za-z0-9_.-]+\.gd", name):
+                failure["reproduce"] = (
+                    "python docs/research/implementation-readiness/"
+                    "focused_verify.py " + name
+                )
+            elif name == "trace":
+                failure["reproduce"] = "python -m harness trace"
+
+            # Attach only an explicit, existing repository source location.
+            location = ""
+            for line in failure.get("excerpt", []):
+                match = re.search(
+                    r"res://((?:game|tests)/[A-Za-z0-9_./-]+\.gd):([1-9]\d*)",
+                    line
+                )
+                if not match:
+                    continue
+
+                source = (project / match.group(1)).resolve()
+                if source.is_relative_to(project) and source.is_file():
+                    relative = source.relative_to(project).as_posix()
+                    location = (
+                        " file=" + workflow_escape(relative, True)
+                        + ",line=" + match.group(2)
+                    )
+                    break
+
+            annotations.append(
+                "::error" + location + "::" + workflow_escape(message)
+            )
+
+        if result["source_unchanged"] is False:
+            annotations.append(
+                "::error::Source integrity changed during verification"
+            )
+
+        if not result["passed"] and not annotations:
+            annotations.append(
+                "::error::Verification failed without a recorded failed gate"
+            )
+
+        if result["passed"]:
+            annotations.append(
+                "::warning::Harness command failed but its report indicates pass"
+            )
+
+        # Keep the existing bounded summary and prevent Markdown fence injection.
+        payload = json.dumps(result, indent=2, ensure_ascii=True)
+        payload = payload.replace("`", r"\u0060")
+
+        summary = (
+            "## Source verification diagnostics\n\n"
+            "Diagnostic evidence only; not release certification.\n\n"
+            "```json\n" + payload + "\n```\n\n"
+            "Complete logs remain in the harness evidence artifact.\n"
+        )
+
+        return summary, annotations
+
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return unavailable("Invalid evidence: " + type(exc).__name__)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="*")
@@ -159,6 +271,7 @@ def main():
     parser.add_argument("--plan-requirement", action="append", metavar="ID", default=[],
                         help="List direct registered test leads for a requirement; repeat for more IDs")
     parser.add_argument("--summary", type=Path)
+    parser.add_argument("--ci-failure", action="store_true")
     parser.add_argument("--budget", type=int, default=600)
     parser.add_argument("--max-lines", type=int, default=10, choices=range(1, 31))
     args = parser.parse_args()
@@ -167,8 +280,20 @@ def main():
         raise ValueError("Run from the actual project root")
     if args.budget < 1 or args.budget > 3600:
         raise ValueError("Budget must be 1–3600 seconds")
-    if sum([bool(args.suites), args.list, args.summary is not None, bool(args.plan_requirement)]) != 1:
-        raise ValueError("Select suites, --list, --summary, or --plan-requirement")
+    if sum([bool(args.suites), args.list, args.summary is not None,
+            bool(args.plan_requirement), args.ci_failure]) != 1:
+        raise ValueError("Select suites, --list, --summary, --ci-failure, or --plan-requirement")
+    if args.ci_failure:
+        summary, annotations = ci_failure(root)
+        for annotation in annotations:
+            print(annotation)
+        destination = os.environ.get("GITHUB_STEP_SUMMARY")
+        if destination:
+            with open(destination, "a", encoding="utf-8") as output:
+                output.write(summary)
+        else:
+            print(summary)
+        return 0
     if args.summary:
         out = summarize(args.summary, root, args.max_lines)
     else:
