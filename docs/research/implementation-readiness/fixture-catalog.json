@@ -1613,7 +1613,7 @@
     },
     {
       "fixture_id": "WIM-FIN-WEEK-002",
-      "version": 1,
+      "version": 2,
       "issue": 135,
       "related_issues": [
         167,
@@ -1902,7 +1902,45 @@
             ],
             "reason": "unknown_account"
           }
-        ]
+        ],
+        "boundaries": {
+          "labour": {
+            "workers": [
+              {
+                "id": "A",
+                "paid_minutes": 10,
+                "direct_minutes": 10,
+                "cents_per_minute": 50
+              },
+              {
+                "id": "B",
+                "paid_minutes": 10,
+                "direct_minutes": 0,
+                "cents_per_minute": 50
+              }
+            ]
+          },
+          "partial_output": {
+            "components": 10,
+            "component_cost_cents": 1000,
+            "direct_labour_cents": 5000,
+            "started_units": 5,
+            "completed_units": 2,
+            "shipped_units": 1,
+            "sale_unit_cents": 5000
+          },
+          "week_cutoff": {
+            "start_minute": 9900,
+            "end_minute": 10120,
+            "week_minutes": 10080,
+            "cents_per_minute": 100
+          },
+          "opening": {
+            "opening_cash_cents": 900000,
+            "quantity": 16,
+            "unit_cost_cents": 500
+          }
+        }
       },
       "expected": {
         "weeks": [
@@ -1973,14 +2011,66 @@
             "owner_equity": -1150000
           }
         ],
-        "refusals_unchanged": true
+        "refusals_unchanged": true,
+        "boundaries": {
+          "labour": {
+            "cash_change": -1000,
+            "wip": 500,
+            "indirect_expense": 500
+          },
+          "partial_output": {
+            "initial_wip": 15000,
+            "unit_cost": 3000,
+            "after_completion": {
+              "wip": 9000,
+              "finished_goods": 6000
+            },
+            "after_delivery": {
+              "wip": 9000,
+              "finished_goods": 3000,
+              "COGS": 3000,
+              "AR": 5000,
+              "revenue": 5000,
+              "gross_profit": 2000
+            }
+          },
+          "week_cutoff": {
+            "week0": 18000,
+            "week1": 4000,
+            "total": 22000
+          },
+          "opening": {
+            "cash": 900000,
+            "raw_inventory": 8000,
+            "assets": 908000,
+            "opening_equity": 908000,
+            "revenue": 0,
+            "expense": 0
+          }
+        }
       },
       "negative_cases": [
         "Post every event once; repeat collection or migrate same save twice: no extra journal entries, cash or receivables movement.",
         "Unknown account, fractional cents, unbalanced entry: refuse atomically.",
         "For migration do not recognize historic profit as new revenue; reconstruct known opening assets/liabilities/equity. Missing historic costs require explicit migration policy/diagnostic, never silent zero.",
         "Week 0 statements remain identical after week 1 posts; collection at boundary recognizes cash, not revenue."
-      ]
+      ],
+      "boundary_provenance": {
+        "basis_commit": "b926196e83d643ea760fa08222310cb92e928f42",
+        "scope": "Additional fictional arithmetic only; original v1 events, assumptions and historical check metadata unchanged. No Godot verification or new policy approval.",
+        "sources": {
+          "labour": "https://github.com/02perstack/work-in-motion-/issues/168#issuecomment-7447482134",
+          "partial_output": "https://github.com/02perstack/work-in-motion-/issues/169#issuecomment-7446596572",
+          "week_cutoff": "https://github.com/02perstack/work-in-motion-/issues/172#issuecomment-7447704800",
+          "opening": "https://github.com/02perstack/work-in-motion-/issues/171#issuecomment-7447704346"
+        },
+        "assumptions": [
+          "Direct time is a subset of paid time for each worker; constant integer cents/minute.",
+          "Partial completion allocates equal costs across five started units; no additional costs, losses or rounding. Sale price uses the existing WIM-INV-COST-REF-002 fixture.",
+          "Relative accounting week origin zero; half-open minute intervals; unchanged rate.",
+          "Opening inventory has a known documented value. Opening cash is illustrative; no purchase or revenue. Unknown historical value is not zero."
+        ]
+      }
     }
   ],
   "protocol_references": [
