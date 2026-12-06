@@ -1,4 +1,4 @@
-# Repository guide
+# Under New Management: A Matter of Process — repository guide
 
 Start with the [main README](../README.md) for the project, source preview and first experiment.
 
