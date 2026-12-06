@@ -1,4 +1,5 @@
 extends RefCounted
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 var entries: Array[Dictionary]=[]
 var restoring: bool=false
@@ -72,6 +73,4 @@ func finish_back(host_ref: WeakRef, focus_ref: WeakRef, scroll: int, restored_re
 	if focusable(focus): focus.grab_focus()
 
 func focusable(control) -> bool:
-	return is_instance_valid(control) and control is Control and control.is_visible_in_tree() \
-		and not control.is_queued_for_deletion() and control.focus_mode!=Control.FOCUS_NONE \
-		and not (control is BaseButton and control.disabled)
+	return UiTheme.focusable(control)

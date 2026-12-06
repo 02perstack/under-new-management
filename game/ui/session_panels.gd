@@ -244,9 +244,7 @@ func is_panel_control(control: Control) -> bool:
 	return panels().any(func(panel): return panel.is_ancestor_of(control))
 
 func focusable(control) -> bool:
-	return is_instance_valid(control) and control is Control and control.is_visible_in_tree() \
-		and not control.is_queued_for_deletion() and control.focus_mode!=Control.FOCUS_NONE \
-		and not (control is BaseButton and control.disabled)
+	return UiTheme.focusable(control)
 
 func collect_focus(parent: Node, controls: Array[Control]) -> void:
 	for child in parent.get_children():
