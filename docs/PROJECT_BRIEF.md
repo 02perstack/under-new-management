@@ -1,6 +1,6 @@
-# Work in Motion — master project brief
+# Under New Management: A Matter of Process — master project brief
 
-Status: accepted direction plus explicitly labelled implementation proposals. The user authorised moving from planning into building on 13 November 2026 and chose Work in Motion as the name. Earlier builds and audits use Factory / Fork.
+Status: accepted direction plus explicitly labelled implementation proposals. The user authorised moving from planning into building on 13 November 2026 and chose Work in Motion as the name. Earlier builds and audits use Factory / Fork. On 5 December 2026 the owner selected Under New Management: A Matter of Process as the new public product name. Preserve historical names and identifiers where necessary for source provenance, links, packages and save compatibility. The naming decision is not a trademark clearance opinion.
 
 ## Public-access mission — 5 December 2026
 
