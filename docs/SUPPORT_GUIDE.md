@@ -20,4 +20,4 @@ Include:
 - the exported save, if the bug depends on game state;
 - a screenshot for display problems.
 
-Search [existing issues](https://github.com/02perstack/work-in-motion-/issues) first, then use the [bug report form](https://github.com/02perstack/work-in-motion-/issues/new/choose). Include the relevant commit SHA if running from source. See also [Training/Playtest-feedback.md](../Training/Playtest-feedback.md).
+Search [existing issues](https://github.com/02perstack/under-new-management/issues) first, then use the [bug report form](https://github.com/02perstack/under-new-management/issues/new/choose). Include the relevant commit SHA if running from source. See also [Training/Playtest-feedback.md](../Training/Playtest-feedback.md).

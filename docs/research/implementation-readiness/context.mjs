@@ -1,6 +1,6 @@
 import {spawnSync} from "node:child_process";
 import {isAbsolute} from "node:path";
-const REPO = "02perstack/work-in-motion-";
+const REPO = "02perstack/under-new-management";
 const DIR = "docs/research/implementation-readiness";
 const FILES = ["feature-packets.jsonl","issue-context-index.json","live-context-snapshot.json","symbol-index.json","fixture-catalog.json","source-fixtures.json","cairn-audit.json","current-delta.json"];
 function loadData(raw){const get=n=>JSON.parse(raw[n]);return {packets:raw["feature-packets.jsonl"].trim().split("\n").map(JSON.parse),index:get("issue-context-index.json"),live:get("live-context-snapshot.json"),symbols:get("symbol-index.json"),catalog:get("fixture-catalog.json"),original:get("source-fixtures.json"),cairn:get("cairn-audit.json"),delta:get("current-delta.json")}}

@@ -8,9 +8,9 @@ Start with the [main README](../README.md) for the project, source preview and f
 | --- | --- |
 | Players | [Launch guide](LAUNCH_GUIDE.md), [support guide](SUPPORT_GUIDE.md) |
 | Educators | [Workshop pack](../Training/Workshop.md), [industry workshops](../Training/Industry-Workshops.md) |
-| Contributors | [Contribution guide](../CONTRIBUTING.md), [live issues](https://github.com/02perstack/work-in-motion-/issues) |
+| Contributors | [Contribution guide](../CONTRIBUTING.md), [live issues](https://github.com/02perstack/under-new-management/issues) |
 | Developers and agents | [Development entry point](../CLAUDE.md), [harness](../harness/README.md) |
-| Reviewers | [Project brief](PROJECT_BRIEF.md), [CI](https://github.com/02perstack/work-in-motion-/actions), [release checklist](V1_RELEASE_CHECKLIST.md), [known limitations](KNOWN_LIMITATIONS.md) |
+| Reviewers | [Project brief](PROJECT_BRIEF.md), [CI](https://github.com/02perstack/under-new-management/actions), [release checklist](V1_RELEASE_CHECKLIST.md), [known limitations](KNOWN_LIMITATIONS.md) |
 
 ## Where things are
 
