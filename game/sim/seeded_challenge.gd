@@ -6,6 +6,8 @@ const RULES="seeded-fabrication-v1"
 const STORE="user://seeded-challenge-rankings-v1.json"
 const MAX_SEED=2147483646
 const LIMIT=10
+## Most recently played seeds kept: at LIMIT rows each this stays far below load_store()'s 1,000,000-character read limit.
+const MAX_SEEDS=200
 
 static func valid_seed(value) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value>=0 and value<=MAX_SEED and floor(float(value))==value
@@ -74,7 +76,8 @@ static func persist(store: Dictionary,path: String=STORE) -> String:
 	var previous=destination+".previous"
 	var file=FileAccess.open(pending,FileAccess.WRITE)
 	if file==null: return "Local challenge rankings could not be staged."
-	file.store_string(JSON.stringify(store))
+	# Unsorted keys keep play order across a reload, which the MAX_SEEDS trim in record() relies on.
+	file.store_string(JSON.stringify(store,"",false))
 	file.flush()
 	var error=file.get_error()
 	file.close()
@@ -139,7 +142,10 @@ static func record(model) -> Dictionary:
 	rows.sort_custom(better)
 	rows=rows.slice(0,LIMIT)
 	var store=load_store()
+	# Re-insert so a replayed seed counts as recent; the oldest seeds go first.
+	store.erase(key(metadata.seed))
 	store[key(metadata.seed)]=rows
+	while store.size()>MAX_SEEDS: store.erase(store.keys()[0])
 	var error=persist(store)
 	if not error.is_empty(): return {"error":error}
 	return {"result":row,"rankings":rows,"seed":metadata.seed,"rules":RULES,"local_only":true}
