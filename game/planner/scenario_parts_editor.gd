@@ -133,17 +133,6 @@ func build_catalogue(body: VBoxContainer) -> void:
 		feedback.text=L.f("Added %s. Check its route and outbound package against this site's limits.",order.name)
 	)
 
-func page(tabs: TabContainer, page_name: String) -> VBoxContainer:
-	var scroll=ScrollContainer.new()
-	scroll.name=page_name
-	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus=true
-	tabs.add_child(scroll)
-	var body=VBoxContainer.new()
-	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	scroll.add_child(body)
-	return body
-
 func build_details(body: VBoxContainer) -> void:
 	var form=GridContainer.new()
 	form.columns=2
