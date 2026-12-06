@@ -23,7 +23,18 @@ Resolve the installed Cairn skill root using Cairn's own instructions. Pass the 
 node docs/research/implementation-readiness/context.mjs 169 --current --cairn-provider "$cairnProvider" --pretty
 ```
 
-This invokes the installed adapter's read-only `get-item` for the selected issue and its native ancestors, including their comments, children and closing changes. It works for issues absent from the historical snapshot. It does not load any snapshot files, rewrite issue data or register architecture. The result preserves comment text rather than trying to decide which owner decisions matter. Inspect only the relevant records. Closed selected issues return exit 3; incomplete reads and inconsistent ancestry fail with exit 2. Run actual Cairn architecture/structure checks and review source, dependencies and local worktrees separately. Use the original historical mode below only when a fixture or source lead is useful.
+This invokes the installed adapter's read-only `get-item` for the selected issue and its native ancestors, including their comments, children and closing changes. It works for issues absent from the historical snapshot. It does not load any snapshot files, rewrite issue data or register architecture. The result preserves comment text rather than trying to decide which owner decisions matter. Inspect only the relevant records. Closed selected issues return exit 3; incomplete reads and inconsistent ancestry fail with exit 2. Run actual Cairn architecture/structure checks and review source, dependencies and local worktrees separately. Use the independent reference lookup below for fixture IDs, or historical issue mode for source leads.
+
+## Select relevant reference fixtures
+
+After reading the live issue and its native feature, use the actual issue number to list explicit direct and related fixture links, including issues absent from the historical snapshot.
+
+```powershell
+node docs/research/implementation-readiness/context.mjs --fixtures-for 245
+node docs/research/implementation-readiness/context.mjs --fixture WIM-HOSHIN-CASE-001
+```
+
+Both commands read only the two committed reference catalogue files at HEAD (or an explicit `--ref`); they do not load the six other historical context files. Results are reference data, not approval or current acceptance. An empty list is not evidence that the feature has no research. Use live Cairn records to resolve task ancestry; do not infer dependencies from related links.
 
 ## Select one historical issue
 
