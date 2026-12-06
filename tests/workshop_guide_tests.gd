@@ -1,6 +1,7 @@
 extends SceneTree
 
 const GuideState=preload("res://game/sim/workshop_guide_state.gd")
+const L=preload("res://game/ui/localization.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const AWAY="res://Training/first-shift-away.json"
@@ -223,31 +224,51 @@ func verify_upgrade_trial(game) -> void:
 func verify_changeover_practice(game) -> void:
 	var before: Dictionary=game.model.s.duplicate(true)
 	var ghost_before: Dictionary=game.ghost.s.duplicate(true)
-	game.open_workshop_library()
-	await process_frame
-	var library=find_dialog(game,"Workshop scenario library")
-	assert(library!=null)
-	var launch=find_button(library.get_child(0),"Changeover preparation practice…")
-	assert(launch!=null,"authored case is reachable in the workshop library")
-	launch.pressed.emit()
-	await process_frame
-	var dialog: AcceptDialog=null
-	for child in library.get_children():
-		if child is AcceptDialog and child.title=="Changeover preparation practice": dialog=child
-	assert(dialog!=null)
-	var body=dialog.get_node("Practice/Body")
-	var result=body.get_node("Results")
-	assert(result.text.contains("Unassessed"))
-	var baseline=find_button(body,"Keep setups with the machine stopped")
-	var prepared=find_button(body,"Assign a preparer and move setup external")
-	assert(baseline!=null and prepared!=null and baseline.has_focus())
-	baseline.pressed.emit()
-	assert(result.text.contains("not met") and result.text.contains("minute 70") and result.text.contains("Machine occupied: 115 min"))
-	prepared.pressed.emit()
-	assert(result.text.contains("minute 61") and result.text.contains("Machine occupied: 97 min") and result.text.contains("Person-minutes: 115"))
-	assert(result.text.contains("minute 36 to 45") and result.text.contains("minute 52 to 61"))
-	assert(game.model.s==before and game.ghost.s==ghost_before,"practice does not mutate live or Ghost factory")
-	dialog.confirmed.emit()
-	await process_frame
-	library.canceled.emit()
-	await process_frame
+	var spec: Dictionary=GuideState.load_learning().smed_preparer
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		game.open_workshop_library()
+		await process_frame
+		var library=find_dialog(game,"Workshop scenario library")
+		assert(library!=null)
+		var launch=find_button(library.get_child(0),L.t("Changeover preparation practice…"))
+		assert(launch!=null,"authored case is reachable in both locales")
+		launch.pressed.emit()
+		await process_frame
+		var dialog: AcceptDialog=null
+		for child in library.get_children():
+			if child is AcceptDialog and child.title==L.t("Changeover preparation practice"): dialog=child
+		assert(dialog!=null)
+		var body=dialog.get_node("Practice/Body")
+		var result=body.get_node("Results")
+		assert(result.text==L.t("Unassessed — choose a preparation policy."))
+		var baseline=find_button(body,L.t("Stopped-machine setup"))
+		var prepared=find_button(body,L.t("Prepare during production"))
+		assert(baseline!=null and prepared!=null and baseline.has_focus())
+		assert(baseline.tooltip_text==L.t(spec.options[0].label) and prepared.tooltip_text==L.t(spec.options[1].label))
+		baseline.pressed.emit()
+		assert(result.text.contains(L.t("Objective not met")))
+		assert(result.text.contains(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[70,65,70])))
+		assert(result.text.contains(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[115,115,115,115])))
+		prepared.pressed.emit()
+		assert(result.text.contains(L.t("Objective met")))
+		assert(result.text.contains(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[61,65,70])))
+		assert(result.text.contains(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[97,115,115,115])))
+		assert(result.text.contains(L.f("Stopped setup: %d min. External preparation: %d person-minutes.",[27,18])))
+		assert(result.text.contains(L.f("External preparation: minute %d to %d.",[36,45])) and result.text.contains(L.f("External preparation: minute %d to %d.",[52,61])))
+		assert(not result.text.contains(L.t(spec.question)))
+		var reflection=body.get_children().filter(func(node): return node is CheckButton)[0]
+		reflection.button_pressed=true
+		assert(result.text.contains(L.t(spec.question)))
+		reflection.button_pressed=false
+		assert(not result.text.contains(L.t(spec.question)))
+		if locale=="es":
+			assert(result.text.contains("Evaluación de la secuencia: Objetivo alcanzado") and result.text.contains("Ocupación de la máquina: 97 min") and result.text.contains("Minutos-persona: 115"))
+			assert(result.text.contains("Primer lote de chapa gruesa") and result.text.contains("Lote urgente de chapa fina") and result.text.contains("Segundo lote de chapa gruesa"))
+			assert(not result.text.contains("Machine occupied") and not result.text.contains("long-a") and not result.text.contains("long-b"))
+		assert(game.model.s==before and game.ghost.s==ghost_before,"practice does not mutate live or Ghost factory")
+		dialog.confirmed.emit()
+		await process_frame
+		library.canceled.emit()
+		await process_frame
+	L.select_locale("en")

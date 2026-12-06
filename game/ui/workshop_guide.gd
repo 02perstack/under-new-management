@@ -467,12 +467,14 @@ func open_changeover_practice(parent: Node) -> void:
 			result.text=L.t("Unassessed — choose a preparation policy.")
 			return
 		var e: Dictionary=assessment.evidence
-		var lines: Array[String]=[L.t("Schedule assessment: ")+L.t(assessment.status),L.t(assessment.option)]
+		var outcome: String=L.t("Objective met") if assessment.status=="met" else L.t("Objective not met")
+		var lines: Array[String]=[L.f("Schedule assessment: %s",outcome),L.t(assessment.option)]
+		var batch_names: Dictionary={"long-a":L.t("First thick-sheet batch"),"urgent":L.t("Urgent thin-sheet batch"),"long-b":L.t("Second thick-sheet batch")}
 		lines.append(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[e.urgent_finish,e.urgent_due,e.baseline_urgent_finish]))
 		lines.append(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[e.machine_minutes,e.baseline_machine_minutes,e.person_minutes,e.baseline_person_minutes]))
 		lines.append(L.f("Stopped setup: %d min. External preparation: %d person-minutes.",[e.setup_minutes,e.external_person_minutes]))
 		for row in e.rows:
-			lines.append(L.f("%s: start %d, run %d, finish %d; stopped setup %d min.",[str(row.name),row.start,row.run_start,row.finish,row.internal_setup]))
+			lines.append(L.f("%s: start %d, run %d, finish %d; stopped setup %d min.",[str(batch_names.get(row.name,row.name)),row.start,row.run_start,row.finish,row.internal_setup]))
 			if row.external_preparation!=null:
 				lines.append(L.f("External preparation: minute %d to %d.",[row.external_preparation.start,row.external_preparation.finish]))
 		lines.append(L.t("Person-time is moved, not removed. If qualified preparation cannot be completed, this saving is not guaranteed."))
@@ -481,9 +483,8 @@ func open_changeover_practice(parent: Node) -> void:
 	var first: Button=null
 	for i in spec.options.size():
 		var option=Button.new()
-		option.text=L.t(spec.options[i].label)
-		option.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-		option.tooltip_text=option.text
+		option.text=L.t("Stopped-machine setup") if not spec.options[i].preparer else L.t("Prepare during production")
+		option.tooltip_text=L.t(spec.options[i].label)
 		option.pressed.connect(func(): selected[0]=i; render.call())
 		body.add_child(option)
 		if first==null: first=option
