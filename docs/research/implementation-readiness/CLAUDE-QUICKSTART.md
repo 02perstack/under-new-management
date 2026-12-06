@@ -15,7 +15,17 @@ git show "${ref}:$tool" | node --input-type=module - 21 --strict
 
 Use the actual Git checkout and existing authenticated gh client. Review helper source before executing. No login, install or permission changes are performed by the helper. If git/gh fails, do not infer freshness; review current source and GitHub manually. `--strict` is a preflight signal, not authorization: exit 3 means selected paths changed, selected live issue/children changed, an unavailable check, or missing/stale architecture. Expected source edits after implementation will cause drift; inspect changes and refresh relevant research before starting the next slice, not repeatedly after each edit. Exit 2 means input/tool failure. Live checks only compare the selected issue, its parent feature/epic, comments, and native children/order against the snapshot. They do not verify all dependencies, Cairn's adapter, policy or runtime.
 
-## Select one issue
+## Select one live issue
+
+Resolve the installed Cairn skill root using Cairn's own instructions. Pass the absolute path to its `providers/github.js` (not a downloaded or untrusted script):
+
+```powershell
+node docs/research/implementation-readiness/context.mjs 169 --current --cairn-provider "$cairnProvider" --pretty
+```
+
+This invokes the installed adapter's read-only `get-item` for the selected issue and its native ancestors, including their comments, children and closing changes. It works for issues absent from the historical snapshot. It does not load any snapshot files, rewrite issue data or register architecture. The result preserves comment text rather than trying to decide which owner decisions matter. Inspect only the relevant records. Closed selected issues return exit 3; incomplete reads and inconsistent ancestry fail with exit 2. Run actual Cairn architecture/structure checks and review source, dependencies and local worktrees separately. Use the original historical mode below only when a fixture or source lead is useful.
+
+## Select one historical issue
 
 ```powershell
 git show "${ref}:$tool" | node --input-type=module - 169 --live
