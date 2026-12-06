@@ -1,4 +1,4 @@
-# Support guide
+# Under New Management: A Matter of Process — support guide
 
 This guide applies to the development source preview and locally built packages. See the [project README](../README.md) for current distribution status. Do not assume a local preview is an approved release.
 
