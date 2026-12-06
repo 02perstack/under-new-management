@@ -1,6 +1,6 @@
-# Build and publish Work in Motion
+# Build and publish Under New Management: A Matter of Process
 
-The repository is [`02perstack/work-in-motion-`](https://github.com/02perstack/work-in-motion-). Keep build outputs and local saves outside the source tree, and review staged files for credentials, private workplace data and generated assets before pushing.
+The repository is [`02perstack/work-in-motion-`](https://github.com/02perstack/work-in-motion-). The public product name has changed; retain the existing repository URL, workflow names, export paths and executable/PCK pair until a reviewed migration verifies their dependencies. Keep build outputs and local saves outside the source tree, and review staged files for credentials, private workplace data and generated assets before pushing.
 
 ## Local browser build
 
