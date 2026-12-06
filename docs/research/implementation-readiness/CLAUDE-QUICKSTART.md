@@ -15,7 +15,28 @@ git show "${ref}:$tool" | node --input-type=module - 21 --strict
 
 Use the actual Git checkout and existing authenticated gh client. Review helper source before executing. No login, install or permission changes are performed by the helper. If git/gh fails, do not infer freshness; review current source and GitHub manually. `--strict` is a preflight signal, not authorization: exit 3 means selected paths changed, selected live issue/children changed, an unavailable check, or missing/stale architecture. Expected source edits after implementation will cause drift; inspect changes and refresh relevant research before starting the next slice, not repeatedly after each edit. Exit 2 means input/tool failure. Live checks only compare the selected issue, its parent feature/epic, comments, and native children/order against the snapshot. They do not verify all dependencies, Cairn's adapter, policy or runtime.
 
-## Select one issue
+## Select one live issue
+
+Resolve the installed Cairn skill root using Cairn's own instructions. Pass the absolute path to its `providers/github.js` (not a downloaded or untrusted script):
+
+```powershell
+node docs/research/implementation-readiness/context.mjs 169 --current --cairn-provider "$cairnProvider" --pretty
+```
+
+This invokes the installed adapter's read-only `get-item` for the selected issue and its native ancestors, including their comments, children and closing changes. It works for issues absent from the historical snapshot. It does not load any snapshot files, rewrite issue data or register architecture. The result preserves comment text rather than trying to decide which owner decisions matter. Inspect only the relevant records. Closed selected issues return exit 3; incomplete reads and inconsistent ancestry fail with exit 2. Run actual Cairn architecture/structure checks and review source, dependencies and local worktrees separately. Use the independent reference lookup below for fixture IDs, or historical issue mode for source leads.
+
+## Select relevant reference fixtures
+
+After reading the live issue and its native feature, use the actual issue number to list explicit direct and related fixture links, including issues absent from the historical snapshot.
+
+```powershell
+node docs/research/implementation-readiness/context.mjs --fixtures-for 245
+node docs/research/implementation-readiness/context.mjs --fixture WIM-HOSHIN-CASE-001
+```
+
+Both commands read only the two committed reference catalogue files at HEAD (or an explicit `--ref`); they do not load the six other historical context files. Results are reference data, not approval or current acceptance. An empty list is not evidence that the feature has no research. Use live Cairn records to resolve task ancestry; do not infer dependencies from related links.
+
+## Select one historical issue
 
 ```powershell
 git show "${ref}:$tool" | node --input-type=module - 169 --live
@@ -31,7 +52,7 @@ Implement native task #N (or feature #N if it is small enough for one focused ch
 ## Prioritize work that removes repeated reasoning
 
 - Source navigation: use the pinned symbol index where available, then search current symbols by name. The twelve-module scan lists 537 declarations and 74 verified feature anchors; it is deliberately not a full call graph. The existing harness/symbols.py already supports symbol-bound review staleness. Reuse it rather than developing another semantic index.
-- Test selection: the existing harness CLI currently runs every configured suite; it has no --suite option. For a future focused runner, reuse core.gate_commands, suite_env, execute, completion markers, per-suite timeouts and isolated import; do not invoke raw Godot against normal saves. Keep full verify as required by CONTRIBUTING.md. Focused checks must be labelled partial, never manufacture full evidence. Implement a narrowly scoped candidate in a separate reviewed task if measured test time warrants it.
+- Test selection: use the existing `python docs/research/implementation-readiness/focused_verify.py --plan-requirement HF-28` (repeat `--plan-requirement ID` for other confirmed requirement IDs) to list direct registered suite leads and unresolved references. Review live issue/architecture and add needed suites manually; the plan does not expand dependencies or prove coverage. Run `python docs/research/implementation-readiness/focused_verify.py ledger_tests.gd finance_tests.gd --budget 600` for an explicitly selected partial run. The helper reuses trace, engine checks, isolated import, completion markers, timeouts and bounded failure summaries. Run from the repository root; do not overlap another verifier in this worktree. Full `python -m harness verify` remains mandatory for integrated automated-source evidence.
 - Log filtering: store complete logs and report.json; send the model only gate name, exit status, timeout, completion failure, and a bounded excerpt near the first relevant error. Inspect full log on demand. Never suppress failures or count zero exit alone as pass.
 - Do not add a new orchestration platform, embeddings, RAG server or auto-generated giant CLAUDE.md. The repo already has a harness and Cairn. If persistent agent rules are later installed, keep them short and link to CONTRIBUTING.md; keep this workflow in an opt-in skill or explicit prompt. Do not add an always-running hook or auto-approve commands without explicit review.
 - Use a fresh session for unrelated slices; preserve concise checkpoint (task ID, source revision, changes, tests, blockers, next action). For a long coherent slice compact only after saving the checkpoint. Keep independent subagents for genuinely disjoint work; their context and usage still count. Choose routine coding model/effort appropriate to task; reserve higher reasoning for architecture, migrations, difficult regressions and cross-system integrity. Do not optimize away review or tests.

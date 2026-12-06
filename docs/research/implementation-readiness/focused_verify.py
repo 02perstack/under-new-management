@@ -18,6 +18,51 @@ def select(config, names):
         raise ValueError("Specify registered suite names; unknown: " + ", ".join(unknown))
     return [n for n in config["godot_suites"] if n in requested]
 
+def plan_requirements(root, config, requirements, ids, locate):
+    """Return direct registered test leads, not a coverage or execution claim."""
+    by_id = {}
+    for row in requirements:
+        if row["id"] in by_id:
+            raise ValueError("Duplicate requirement: " + row["id"])
+        by_id[row["id"]] = row
+    requested = list(dict.fromkeys(ids))
+    unknown = sorted(set(requested) - set(by_id))
+    if unknown or not requested:
+        raise ValueError("Specify known requirement IDs; unknown: " + ", ".join(unknown))
+    root = Path(root).resolve()
+    registered = {}
+    for name in config["godot_suites"]:
+        path = locate(root, name).resolve()
+        if not path.is_file() or not path.is_relative_to(root):
+            raise ValueError("Invalid registered suite: " + name)
+        if path in registered:
+            raise ValueError("Ambiguous registered suite: " + name)
+        registered[path] = name
+    rows, chosen = [], set()
+    for rid in requested:
+        row = by_id[rid]
+        matches, other = [], []
+        for ref in dict.fromkeys(row.get("tests", [])):
+            path = locate(root, ref).resolve()
+            if path in registered:
+                matches.append(registered[path])
+                chosen.add(registered[path])
+            else:
+                other.append({"ref": ref, "status": "not_registered_godot_suite" if path.is_file()
+                              else "missing"})
+        rows.append({"id": rid, "implementation_status": row.get("status"),
+                     "registered_suites": matches, "other_test_refs": other,
+                     "dependencies_not_expanded": row.get("dependencies", []),
+                     "no_direct_suite": not matches})
+    suites = [name for name in config["godot_suites"] if name in chosen]
+    return {"scope": "direct-test-leads-only", "requirements": rows,
+            "selected": suites,
+            "command_args": [sys.executable, "docs/research/implementation-readiness/focused_verify.py",
+                             *suites] if suites else None,
+            "notice": "Review live Cairn, source, dependencies and unregistered leads. "
+                      "This is not coverage, test execution, or approval. Full harness verification remains required."}
+
+
 def summarize(report_path, project, max_lines=10):
     project = Path(project).resolve()
     path = Path(report_path).resolve()
@@ -111,6 +156,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="*")
     parser.add_argument("--list", action="store_true")
+    parser.add_argument("--plan-requirement", action="append", metavar="ID", default=[],
+                        help="List direct registered test leads for a requirement; repeat for more IDs")
     parser.add_argument("--summary", type=Path)
     parser.add_argument("--budget", type=int, default=600)
     parser.add_argument("--max-lines", type=int, default=10, choices=range(1, 31))
@@ -120,13 +167,19 @@ def main():
         raise ValueError("Run from the actual project root")
     if args.budget < 1 or args.budget > 3600:
         raise ValueError("Budget must be 1–3600 seconds")
-    if sum([bool(args.suites), args.list, args.summary is not None]) != 1:
-        raise ValueError("Select suites, --list, or --summary")
+    if sum([bool(args.suites), args.list, args.summary is not None, bool(args.plan_requirement)]) != 1:
+        raise ValueError("Select suites, --list, --summary, or --plan-requirement")
     if args.summary:
         out = summarize(args.summary, root, args.max_lines)
     else:
         sys.path.insert(0, str(root))
         from harness import core
+        if args.plan_requirement:
+            plan = plan_requirements(root, core.read_json(root / "harness/config.json"),
+                                     core.read_json(root / "harness/requirements.json"),
+                                     args.plan_requirement, core.locate)
+            print(json.dumps(plan, ensure_ascii=True))
+            return 0
         if args.list:
             print(json.dumps(core.read_json(root / "harness/config.json")["godot_suites"]))
             return 0
