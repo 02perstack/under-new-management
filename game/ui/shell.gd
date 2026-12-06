@@ -78,10 +78,10 @@ var heading: Label
 var message: Label
 var background: ColorRect
 var menu_art: TextureRect
-var menu_logo: TextureRect
+var menu_logo: Label
 var landing_button: Button
 var landing: CenterContainer
-var landing_logo: TextureRect
+var landing_logo: Label
 var page_center: CenterContainer
 var shell_panel: PanelContainer
 var settings: ConfigFile=ConfigFile.new()
@@ -153,11 +153,16 @@ func setup(host) -> void:
 	apply_window_size()
 	hide()
 
-func make_logo(minimum: Vector2) -> TextureRect:
-	var logo=TextureRect.new()
-	logo.texture=load("res://Art/Menu/work-in-motion.png")
-	logo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+func make_logo(minimum: Vector2) -> Label:
+	# Use the existing game typography rather than an obsolete branded image.
+	var logo=Label.new()
+	logo.text="Under New Management:\nA Matter of Process"
+	logo.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	logo.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	logo.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	logo.add_theme_font_override("font",UiTheme.heading_font())
+	logo.add_theme_font_size_override("font_size",42 if minimum.x>400 else 26)
+	logo.add_theme_color_override("font_color",UiTheme.CREAM)
 	logo.custom_minimum_size=minimum
 	logo.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	return logo
@@ -184,7 +189,7 @@ func make_landing() -> void:
 
 func open_landing() -> void:
 	session_open=false
-	show_page(LANDING,"Work in Motion")
+	show_page(LANDING,"Under New Management: A Matter of Process")
 	landing_button.grab_focus.call_deferred()
 
 func is_open() -> bool:
@@ -193,7 +198,7 @@ func is_open() -> bool:
 func open_title() -> void:
 	stop_guide()
 	session_open=false
-	show_page(TITLE,"WORK IN MOTION",str(ProjectSettings.get_setting("application/config/version")))
+	show_page(TITLE,"Under New Management: A Matter of Process",str(ProjectSettings.get_setting("application/config/version")))
 	var slot=latest_slot()
 	if slot>=0:
 		var data: Dictionary=game.read_slot(slot)
@@ -316,7 +321,7 @@ func open_pause() -> void:
 		confirm_discard("Restart from the beginning of this shift?",func(): close_menu(); game.restart())
 	)
 	add_action("Return to main menu",func(): confirm_discard("Return to the main menu?",open_title))
-	add_action("Quit",func(): confirm_discard("Quit Work in Motion?",func(): get_tree().quit()))
+	add_action("Quit",func(): confirm_discard("Quit Under New Management?",func(): get_tree().quit()))
 
 func close_menu() -> void:
 	match screen:
@@ -1042,7 +1047,7 @@ func menu_text_size() -> int:
 	return box_size if box_size in MENU_TEXT_SIZES else MENU_TEXT_SIZES[0]
 
 func open_credits() -> void:
-	show_page("credits","Credits","Work in Motion\nBuilt with Godot Engine. See the accompanying licence and third-party notices.")
+	show_page("credits","Credits","Under New Management: A Matter of Process\nBuilt with Godot Engine. See the accompanying licence and third-party notices.")
 	add_action("Back",open_title)
 
 

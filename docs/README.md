@@ -1,4 +1,18 @@
-# Where things are
+# Under New Management: A Matter of Process — repository guide
+
+Start with the [main README](../README.md) for the project, source preview and first experiment.
+
+## Find the right information
+
+| Audience | Starting point |
+| --- | --- |
+| Players | [Launch guide](LAUNCH_GUIDE.md), [support guide](SUPPORT_GUIDE.md) |
+| Educators | [Workshop pack](../Training/Workshop.md), [industry workshops](../Training/Industry-Workshops.md) |
+| Contributors | [Contribution guide](../CONTRIBUTING.md), [live issues](https://github.com/02perstack/work-in-motion-/issues) |
+| Developers and agents | [Development entry point](../CLAUDE.md), [harness](../harness/README.md) |
+| Reviewers | [Project brief](PROJECT_BRIEF.md), [CI](https://github.com/02perstack/work-in-motion-/actions), [release checklist](V1_RELEASE_CHECKLIST.md), [known limitations](KNOWN_LIMITATIONS.md) |
+
+## Where things are
 
 | Folder | Holds |
 |---|---|
@@ -10,13 +24,14 @@
 | `game/audio` | Sound and music. |
 | `tests` | Godot test suites, one per file. |
 | `harness` | Verification, evidence and release tools. |
-| `Art`, `Audio`, `Catalogue`, `Training` | Assets and data. |
-| `docs` | Current guides and plans. `docs/archive` keeps past release notes and status files. |
+| `Art`, `Audio`, `Catalogue` | Visual/audio assets and equipment data. |
+| `Training` | Workshop materials, learning cases and scenarios. |
+| `docs` | Public guides, dated programme reconciliation, research and planning proposals. `docs/archive` keeps historical release notes and status files. |
 
 Requirements, acceptance plans and review records may name a file alone, such as `simulation.gd`. The harness
 finds it in these folders, so script names must stay unique.
 
-# Code conventions
+## Code conventions
 
 - **No warnings.** Every script loads without a warning under Godot's default warning settings. Integer division is
   intended throughout (minutes, tiles, counts), so that one warning is switched off in `project.godot`.
@@ -34,6 +49,6 @@ finds it in these folders, so script names must stay unique.
   and rebuilds its music and soundscape readings only when the clock or camera changes.
 - **Named colours:** theme colours come from `game/ui/ui_theme.gd`; colours a drawing file repeats are named at its top.
 
-# Development information
+## Development information
 
 [Development entry point](../CLAUDE.md) defines authority and selective retrieval. [Programme reconciliation](programme/README.md) is a dated audit overlay; [research handover](research/implementation-readiness/README.md) preserves historical snapshots and support tools; [planning proposals](planning/cairn-expansion/README.md) are not approved release scope. Do not rename runtime paths without checking Godot and harness dependencies.

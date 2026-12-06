@@ -359,7 +359,7 @@ const REVIEWED=["Live floor","Talk","Crew file","Close","Mini-map","Click to cen
 ##  - SAME_IN_SPANISH: Spanish words identical to their English source ("Cursor", "Normal", "Audio").
 ## Worker names, product and customer names come from the live model and are removed before checking;
 ## single capital letters and Ctrl+letter are keyboard keys; digits, times, money and symbols are numbers.
-const BRAND=["Work in Motion","WORK IN MOTION"]
+const BRAND=["Under New Management: A Matter of Process","Under New Management:\nA Matter of Process","Under New Management","A Matter of Process","UNDER NEW\nMANAGEMENT","UNDER NEW","MANAGEMENT"]
 const SAME_IN_SPANISH=["Cursor","Normal","Audio"]
 
 func reviewed_strings() -> void:

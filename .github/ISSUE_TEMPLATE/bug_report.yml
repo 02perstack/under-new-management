@@ -1,12 +1,16 @@
 name: Bug report
-description: Something in the game doesn't work as expected
+description: Report a reproducible problem in the game or development preview
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is public. Search existing issues before reporting. Do not attach personal, confidential, client or credential data. Use fictional or sanitised examples.
   - type: input
     id: build
     attributes:
       label: Build
-      description: The build label shown on the title menu.
+      description: The build label shown on the title menu; include the commit SHA if running from source.
     validations:
       required: true
   - type: dropdown
@@ -31,4 +35,4 @@ body:
     id: attachments
     attributes:
       label: Save or screenshot
-      description: Attach an exported portable save (Menu → Save → Export portable save…) if the bug depends on game state, or a screenshot for display problems. Saves can contain names you typed, so review before sharing.
+      description: Attach a fictional or sanitised portable save (Menu → Save → Export portable save…) if needed, or a screenshot for display problems. Remove sensitive information before uploading. Public attachments are visible to others.

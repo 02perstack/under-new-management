@@ -1,4 +1,4 @@
-# Work in Motion — development entry point
+# Under New Management: A Matter of Process — development entry point
 
 Keep this file short. Read only the selected issue, relevant architecture and source/test leads. This is a navigation and safety contract, not a second backlog or release authority.
 

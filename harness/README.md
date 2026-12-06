@@ -1,4 +1,4 @@
-# Work in Motion harness
+# Under New Management: A Matter of Process harness
 
 A local verification and continuity harness for the game. It traces requirements to
 tests, runs every Godot suite in isolated profiles and records hash-checked evidence.

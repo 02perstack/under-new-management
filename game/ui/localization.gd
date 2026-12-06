@@ -7,6 +7,8 @@ const Es=preload("res://game/ui/localization_es.gd")
 const PILOT={
 	"Continue":"Continuar","New game":"Nueva partida","Load game":"Cargar partida",
 	"Settings":"Ajustes","Credits":"Créditos","Quit":"Salir","Back":"Volver",
+	"Quit Under New Management?":"¿Salir de Under New Management?",
+	"Under New Management: A Matter of Process\nBuilt with Godot Engine. See the accompanying licence and third-party notices.":"Under New Management: A Matter of Process\nCreado con Godot Engine. Consulta la licencia y los avisos de terceros adjuntos.",
 	"Casual Factory":"Fábrica casual","Workshop":"Taller","Sandbox":"Modo libre",
 	"Display and accessibility":"Pantalla y accesibilidad","Audio":"Audio",
 	"Controls and shortcuts":"Controles y atajos",
