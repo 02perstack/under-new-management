@@ -28,7 +28,7 @@ func make_experiment_panel() -> void:
 	main.experiment_panel=PanelContainer.new()
 	main.experiment_panel.position=Vector2(365,255)
 	main.experiment_panel.custom_minimum_size=Vector2(710,235)
-	main.experiment_panel.add_theme_stylebox_override("panel",main.box_style(Color("142b32"),TEAL))
+	main.experiment_panel.add_theme_stylebox_override("panel",main.box_style(UiTheme.PANEL_DARK,TEAL))
 	main.ui.add_child(main.experiment_panel)
 	main.experiment_panel.position=Vector2(365,160)
 	var scroll=ScrollContainer.new()

@@ -40,7 +40,7 @@ func make_people_panel() -> void:
 	main.people_panel=PanelContainer.new()
 	main.people_panel.position=Vector2(390,250)
 	main.people_panel.custom_minimum_size=Vector2(650,285)
-	main.people_panel.add_theme_stylebox_override("panel",main.box_style(Color("142b32"),TEAL))
+	main.people_panel.add_theme_stylebox_override("panel",main.box_style(UiTheme.PANEL_DARK,TEAL))
 	main.ui.add_child(main.people_panel)
 	var content=VBoxContainer.new()
 	main.people_panel.add_child(content)

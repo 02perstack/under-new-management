@@ -1,4 +1,5 @@
 extends RefCounted
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## Build 14B: build 13A's inventory ledger, dock plan, scheduling rules and timed flow in the game.
 ## A main.gd module (like production_surface.gd). It reads state.inventory_ledger and
 ## state.scheduling_rules (authored by a scenario's "inventory_ledger" and "scheduling" blocks) and
@@ -285,12 +286,12 @@ func draw_floor() -> void:
 		var point: Vector2=main.floor_camera.iso(Vector2(int(mark.cell[0]),int(mark.cell[1])))
 		match mark.kind:
 			"zone":
-				var edge: Color=HIGHLIGHT_CORAL if mark.highlight else Color("69d4bd")
+				var edge: Color=HIGHLIGHT_CORAL if mark.highlight else UiTheme.FLOOR_TEAL
 				main.floor_painter.diamond(point,Color(edge,0.28),edge)
 				main.floor_painter.floor_tag(point+Vector2(8,-26)*main.zoom,mark.text)
 			"transit":
 				var finish: Vector2=main.floor_camera.iso(Vector2(int(mark.to[0]),int(mark.to[1])))
-				main.draw_dashed_line(point,finish,Color("f7c979"),2,6)
+				main.draw_dashed_line(point,finish,UiTheme.FLOOR_GOLD,2,6)
 				main.floor_painter.floor_tag(point.lerp(finish,0.5),mark.text)
 			"constraint":
 				main.draw_arc(point,30.0*main.zoom,0.0,TAU,32,HIGHLIGHT_CORAL,3.0,true)
