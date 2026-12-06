@@ -110,6 +110,10 @@ func open_workshop_library():
 			confirm.close_requested.connect(confirm.queue_free)
 			confirm.popup_centered(Vector2i(500,170))))
 	body.add_child(import_pack)
+	var preparation=Button.new()
+	preparation.text=L.t("Changeover preparation practice…")
+	preparation.pressed.connect(func(): main.workshop_guide.open_changeover_practice(dialog))
+	body.add_child(preparation)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():

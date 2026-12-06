@@ -427,3 +427,70 @@ func open_upgrade_comparison() -> void:
 	game.add_child(dialog)
 	dialog.popup_centered(Vector2i(520,360))
 	export_button.grab_focus()
+
+## Authored route-timing exercise, not an intervention in the active factory.
+## Reuse the same assessment used by case_pairs_tests; all numbers are model outputs.
+func open_changeover_practice(parent: Node) -> void:
+	var spec: Dictionary=GuideState.load_learning().get("smed_preparer",{})
+	if spec.is_empty():
+		game.set_status(L.t("The changeover practice case is unavailable."))
+		return
+	var dialog=AcceptDialog.new()
+	dialog.title=L.t("Changeover preparation practice")
+	dialog.ok_button_text=L.t("Close")
+	var scroll=ScrollContainer.new()
+	scroll.name="Practice"
+	scroll.follow_focus=true
+	scroll.custom_minimum_size=Vector2(440,300)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	dialog.add_child(scroll)
+	var body=VBoxContainer.new()
+	body.name="Body"
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+	var briefing=Label.new()
+	briefing.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	briefing.custom_minimum_size.x=400
+	briefing.text=L.t(spec.story)+"\n\n"+L.t(spec.decision)+"\n\n"+L.t("Authored schedule exercise. Your active factory is not changed. The preparer option assumes a qualified second worker is free throughout preparation.")
+	body.add_child(briefing)
+	var result=Label.new()
+	result.name="Results"
+	result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	result.custom_minimum_size.x=400
+	result.text=L.t("Unassessed — choose a preparation policy.")
+	var reflection=CheckButton.new()
+	reflection.text=L.t("Show reflection prompt")
+	var selected: Array[int]=[-1]
+	var render=func():
+		var assessment: Dictionary=GuideState.smed_assessment(spec,selected[0],reflection.button_pressed)
+		if assessment.status=="unassessed":
+			result.text=L.t("Unassessed — choose a preparation policy.")
+			return
+		var e: Dictionary=assessment.evidence
+		var outcome: String=L.t("Objective met") if assessment.status=="met" else L.t("Objective not met")
+		var lines: Array[String]=[L.f("Schedule assessment: %s",outcome),L.t(assessment.option)]
+		var batch_names: Dictionary={"long-a":L.t("First thick-sheet batch"),"urgent":L.t("Urgent thin-sheet batch"),"long-b":L.t("Second thick-sheet batch")}
+		lines.append(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[e.urgent_finish,e.urgent_due,e.baseline_urgent_finish]))
+		lines.append(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[e.machine_minutes,e.baseline_machine_minutes,e.person_minutes,e.baseline_person_minutes]))
+		lines.append(L.f("Stopped setup: %d min. External preparation: %d person-minutes.",[e.setup_minutes,e.external_person_minutes]))
+		for row in e.rows:
+			lines.append(L.f("%s: start %d, run %d, finish %d; stopped setup %d min.",[str(batch_names.get(row.name,row.name)),row.start,row.run_start,row.finish,row.internal_setup]))
+			if row.external_preparation!=null:
+				lines.append(L.f("External preparation: minute %d to %d.",[row.external_preparation.start,row.external_preparation.finish]))
+		lines.append(L.t("Person-time is moved, not removed. If qualified preparation cannot be completed, this saving is not guaranteed."))
+		if assessment.has("question"): lines.append(L.t(assessment.question))
+		result.text="\n\n".join(lines)
+	var first: Button=null
+	for i in spec.options.size():
+		var option=Button.new()
+		option.text=L.t("Stopped-machine setup") if not spec.options[i].preparer else L.t("Prepare during production")
+		option.tooltip_text=L.t(spec.options[i].label)
+		option.pressed.connect(func(): selected[0]=i; render.call())
+		body.add_child(option)
+		if first==null: first=option
+	body.add_child(reflection)
+	reflection.toggled.connect(func(_enabled: bool): render.call())
+	body.add_child(result)
+	dialog.confirmed.connect(dialog.queue_free)
+	Dialogs.present(parent,dialog,Vector2i(480,380))
+	if first!=null: first.grab_focus()

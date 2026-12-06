@@ -6,6 +6,32 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	# Authored changeover practice (#238); preserve the order of format arguments.
+	"The changeover practice case is unavailable.":"El ejercicio de preparación de cambios no está disponible.",
+	"Changeover preparation practice":"Práctica de preparación de cambios",
+	"Changeover preparation practice…":"Práctica de preparación de cambios…",
+	"Authored schedule exercise. Your active factory is not changed. The preparer option assumes a qualified second worker is free throughout preparation.":"Ejercicio con una secuencia de producción predefinida. No modifica tu fábrica activa. La opción con preparador supone que una segunda persona cualificada está disponible durante toda la preparación.",
+	"Unassessed — choose a preparation policy.":"Sin evaluar: elige una política de preparación.",
+	"Show reflection prompt":"Mostrar pregunta de reflexión",
+	"Schedule assessment: %s":"Evaluación de la secuencia: %s",
+	"Objective met":"Objetivo alcanzado",
+	"Objective not met":"Objetivo no alcanzado",
+	"Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).":"Lote urgente: termina en el minuto %d (plazo %d; referencia con máquina parada %d).",
+	"Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).":"Ocupación de la máquina: %d min (referencia %d). Minutos-persona: %d (referencia %d).",
+	"Stopped setup: %d min. External preparation: %d person-minutes.":"Preparación con máquina parada: %d min. Preparación externa: %d minutos-persona.",
+	"%s: start %d, run %d, finish %d; stopped setup %d min.":"%s: inicio %d, producción %d, fin %d; preparación con máquina parada %d min.",
+	"External preparation: minute %d to %d.":"Preparación externa: del minuto %d al %d.",
+	"Person-time is moved, not removed. If qualified preparation cannot be completed, this saving is not guaranteed.":"El tiempo de trabajo de las personas se desplaza, no se elimina. Si no se completa la preparación con personal cualificado, este ahorro no está garantizado.",
+	"Press brake 2 stops for every 15-minute changeover. The urgent thin-sheet order, promised for minute 65, finishes late between two thick-sheet batches.":"La plegadora 2 se detiene durante 15 minutos en cada cambio de utillaje. El pedido urgente de chapa fina, prometido para el minuto 65, termina tarde entre dos lotes de chapa gruesa.",
+	"Assign a qualified preparer so 9 minutes of each later changeover (tools fetched and pre-set) happen while the previous batch runs, or keep every setup with the machine stopped.":"Asigna a una persona cualificada para realizar 9 minutos de cada cambio posterior (recoger y preajustar el utillaje) mientras se fabrica el lote anterior, o realiza toda la preparación con la máquina parada.",
+	"Machine time fell but person time did not. Where did the changeover work go, and what would happen if the preparer were busy?":"El tiempo de máquina disminuyó, pero el tiempo de trabajo de las personas no. ¿Cuándo se realiza ahora la preparación y qué ocurriría si la persona encargada estuviera ocupada?",
+	"Keep setups with the machine stopped":"Realizar toda la preparación con la máquina parada",
+	"Assign a preparer and move setup external":"Asignar a un preparador y trasladar tareas a la preparación externa",
+	"Stopped-machine setup":"Preparación con máquina parada",
+	"Prepare during production":"Preparar durante la producción",
+	"First thick-sheet batch":"Primer lote de chapa gruesa",
+	"Urgent thin-sheet batch":"Lote urgente de chapa fina",
+	"Second thick-sheet batch":"Segundo lote de chapa gruesa",
 	# Owner follow-up and measured planner terrain. Native review remains open.
 	"Observe from this desk or visit on the floor. Walking is optional and does not increase production.":"Observa desde esta mesa o visita la planta. Caminar es opcional y no aumenta la producción.",
 	"Return to walk starting point":"Volver al punto de inicio del recorrido",

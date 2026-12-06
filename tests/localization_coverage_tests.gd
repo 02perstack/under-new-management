@@ -14,6 +14,7 @@ const WallView=preload("res://game/ui/wall_view.gd")
 const L=preload("res://game/ui/localization.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const Products=preload("res://game/sim/product_catalog.gd")
+const GuideState=preload("res://game/sim/workshop_guide_state.gd")
 
 ## Catalogue fields: shown text keyed by id, code values shown through a keyed word, or not shown.
 const SHOWN_TEXT=["name","long","capability","note","format"]
@@ -32,6 +33,7 @@ func run() -> void:
 	L.install()
 	catalogue_keys()
 	source_routing()
+	changeover_routing()
 	planner_routing()
 	event_templates()
 	wall_and_fallback()
@@ -104,6 +106,33 @@ func source_routing() -> void:
 		check(L.has_spanish(marker),"floor marker without Spanish: %s" % marker)
 		total+=1
 	counts.literals=total
+
+
+## #238: cover all literal translation keys of the new practice (legacy workshop guide
+## strings retain their existing coverage) and the authored case's displayed data.
+func changeover_routing() -> void:
+	var source: String=FileAccess.get_file_as_string("res://game/ui/workshop_guide.gd")
+	var marker: int=source.find("func open_changeover_practice(")
+	check(marker>=0,"changeover practice source exists")
+	if marker<0: return
+	var literal=RegEx.create_from_string('L\\.(?:t|f)\\("((?:[^"\\\\]|\\\\.)*)"')
+	var keys: Array[String]=[]
+	for found in literal.search_all(source.substr(marker)):
+		keys.append(found.get_string(1))
+	var spec: Dictionary=GuideState.load_learning().get("smed_preparer",{})
+	check(not spec.is_empty(),"authored changeover case exists")
+	if spec.is_empty(): return
+	for key in ["story","decision","question"]: keys.append(str(spec[key]))
+	for option in spec.options: keys.append(str(option.label))
+	check(keys.size()>=20,"the practice scan finds its player-facing strings")
+	var placeholders=RegEx.create_from_string("%[sdf]")
+	for key in keys:
+		var translated: String=L.spanish_entry(key)
+		check(not translated.is_empty() and translated!=key,"changeover practice: missing Spanish for "+key)
+		var original_fields: Array=placeholders.search_all(key).map(func(match_result): return match_result.get_string())
+		var translated_fields: Array=placeholders.search_all(translated).map(func(match_result): return match_result.get_string())
+		check(original_fields==translated_fields,"changeover practice: placeholder mismatch for "+key)
+	counts.literals=counts.get("literals",0)+keys.size()
 
 ## R5: every planner label, tooltip, title, picker item and localised literal has Spanish, so a new planner
 ## string without a translation fails here.

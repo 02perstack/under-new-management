@@ -225,5 +225,7 @@ func smed_preparer_is_assessed_from_the_model() -> void:
 	var e: Dictionary=prepared.evidence
 	check(prepared.status=="met" and e.urgent_finish==61 and not e.urgent_late and e.urgent_due==65,"preparer: urgent on time at 61: "+str(prepared))
 	check(e.machine_minutes==97 and e.baseline_machine_minutes==115 and e.person_minutes==e.baseline_person_minutes,"machine time saved, person time moved not removed")
+	check(e.baseline_urgent_finish==70 and e.setup_minutes==27 and e.external_person_minutes==18,"assessment exposes consistent setup and labour evidence")
+	check(e.rows.size()==3 and e.rows[1].external_preparation=={"start":36,"finish":45} and e.rows[2].external_preparation=={"start":52,"finish":61},"assessment exposes exact modeled preparation intervals")
 	check(not prepared.has("question") and GuideState.smed_assessment(spec,1,true).question==spec.question,"learning question only when the trainer turns it on")
 	check(GuideState.smed_assessment(spec,7).status=="unassessed","an unknown choice is not scored")
