@@ -119,7 +119,7 @@ static func advance(model) -> void:
 		elif ambition=="broaden" and worker.task=="Training": state.served=true
 		elif ambition.begins_with("process:") and worker.task=="Processing" and worker.station>=0 \
 				and int(s.stations[worker.station].kind)==int(ambition.split(":")[1]): state.served=true
-		if state.has("leaving") and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
+		if state.has("leaving") and not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
 			depart(model,index)
 
 ## Extra processing minutes caused by fatigue, minus a familiar-handover saving. Traced on the order.
@@ -250,7 +250,7 @@ static func open_shift(model) -> void:
 		state.fatigue=maxi(0,int(state.fatigue)-OVERNIGHT_RECOVERY)
 		if state.has("notice") and shift>=int(state.notice.leave_shift):
 			state.leaving=true
-			if worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
+			if not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
 				depart(model,index)
 			else:
 				model.log_f("%s will leave after finishing their current assignment.",[worker.name])

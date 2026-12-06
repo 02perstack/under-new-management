@@ -38,6 +38,7 @@ func _initialize() -> void:
 	subassembly_merge()
 	revisions_saves_and_migration()
 	task_reservation()
+	timed_task_reservation()
 	revisioned_order_to_split_shipment()
 	print("Production definition: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
@@ -471,6 +472,45 @@ func task_reservation() -> void:
 
 ## #21 slice (WIM-BOM-REF-001): a released revision's finished output enters stock under that revision
 ## and leaves on split shipments; refusals change nothing; the journey survives a save round trip.
+func timed_task_reservation() -> void:
+	var definition: Dictionary=sample_definition()
+	var pool: Dictionary=task_pool()
+	var request: Dictionary={"work_order":-1,"op":"bend","machine":"brake-1","destination":"dock","qualification":"brake-setter","materials":{"tube":1},"fixture":"frame-jig","required_minutes":3}
+	var opening: Dictionary=pool.duplicate(true)
+	var invalid: Dictionary=request.merged({"required_minutes":-1},true)
+	check(Routes.reserve_task(definition,pool,invalid).get("wait")=="duration","invalid duration is refused")
+	check(pool==opening and definition.tasks.is_empty(),"invalid duration reserves nothing")
+	var reservation: Dictionary=Routes.reserve_task(definition,pool,request)
+	check(reservation.has("task"),"timed reservation succeeds")
+	if not reservation.has("task"): return
+	var task: Dictionary=reservation.task
+	check(Routes.start_task(task,30).is_empty(),"timed task starts")
+	var held: Dictionary=pool.duplicate(true)
+	var before: Dictionary=task.duplicate(true)
+	check(not Routes.finish_task(pool,task,30,1).is_empty(),"immediate completion is refused")
+	check(task==before and pool==held,"premature completion changes nothing")
+	Routes.advance_timed_task(task,31,true)
+	Routes.advance_timed_task(task,31,true)
+	check(task.worked_minutes==1,"duplicate ticks earn no extra work")
+	Routes.advance_timed_task(task,32,false)
+	Routes.advance_timed_task(task,34,true)
+	check(task.worked_minutes==1,"unavailable and skipped minutes earn no work")
+	Routes.advance_timed_task(task,35,true)
+	check(task.worked_minutes==2,"eligible time advances production")
+	check(Routes.pause_task(task,36,"Waiting for tooling").is_empty(),"timed task pauses")
+	Routes.advance_timed_task(task,37,true)
+	check(task.worked_minutes==2,"paused work does not advance")
+	check(Routes.resume_task(task,40).is_empty(),"timed task resumes")
+	Routes.advance_timed_task(task,41,true)
+	check(task.worked_minutes==3,"required working duration completed")
+	check(Routes.finish_task(pool,task,41,1).is_empty(),"completed timed task can finish")
+	check(task.actual_finish==41 and task.good==1,"actual completion recorded")
+	check(not pool.people[1].busy and int(pool.fixtures["frame-jig"])==1,"completion releases resources")
+	var restored: Dictionary=JSON.parse_string(JSON.stringify(definition))
+	check(Routes.definition_issue(restored).is_empty(),"timed task survives JSON round trip")
+	restored.tasks[0].worked_minutes=4
+	check(not Routes.definition_issue(restored).is_empty(),"corrupt working duration is rejected")
+
 func revisioned_order_to_split_shipment() -> void:
 	var definition: Dictionary={"items":[item("guard-panel","purchased"),item("guard-rail","purchased"),
 		item("guard","manufactured","guard-r1",[{"item":"guard-panel","qty":1,"issue_op":"assemble"},{"item":"guard-rail","qty":2,"issue_op":"assemble"}])],

@@ -6,6 +6,10 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	"Task resources are unavailable.":"Los recursos de la tarea no están disponibles.",
+	"%d of %d working minutes":"%d de %d minutos de trabajo",
+	"Task duration is invalid.":"La duración de la tarea no es válida.",
+	"Task needs more working time.":"La tarea requiere más tiempo de trabajo.",
 	# Authored changeover practice (#238); preserve the order of format arguments.
 	"The changeover practice case is unavailable.":"El ejercicio de preparación de cambios no está disponible.",
 	"Changeover preparation practice":"Práctica de preparación de cambios",

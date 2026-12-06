@@ -662,7 +662,7 @@ static func prepare_departure(model, queue: Array) -> void:
 	release_dock_handler(model)
 
 static func dock_handler_available(model, worker: Dictionary) -> bool:
-	return (worker.job==-1 and worker.training==0 and model.within_worker_calendar(worker)
+	return (not model.routed_worker_reserved(worker) and worker.job==-1 and worker.training==0 and model.within_worker_calendar(worker)
 		and not model.calendar_break_active(worker) and worker.get("break_until",0)<=model.s.minute
 		and worker.get("trial_absence_until",0)<=model.s.minute)
 

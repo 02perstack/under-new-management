@@ -79,12 +79,15 @@ func live_unavailable(index: int) -> String:
 func overlay(record: Dictionary, index: int) -> Dictionary:
 	var machine_entry: Dictionary=record.duplicate(true)
 	machine_entry.station=index
-	if index<0: return machine_entry
+	if index<0:
+		machine_entry.busy=record.get("busy",false) or active_tasks().any(func(entry): return entry.machine==machine_entry.id)
+		return machine_entry
 	var reason: String=live_unavailable(index)
 	if not reason.is_empty():
 		machine_entry.available=false
 		machine_entry.unavailable_reason=reason
-	machine_entry.busy=int(main.model.s.stations[index].busy)>=0 or active_tasks().any(func(task_entry): return task_entry.machine==machine_entry.id)
+	var station: Dictionary=main.model.s.stations[index]
+	machine_entry.busy=main.model.routed_station_reserved(station) or not main.model.station_open_for_work(station,true) or not main.model.shared_tool_available(station)
 	return machine_entry
 
 ## A placed machine with no authored record: its stage capability and its workpiece limits.
@@ -469,7 +472,7 @@ func resource_pool() -> Dictionary:
 	var people: Array=[]
 	for worker in main.model.s.workers:
 		if worker.has("departed"): continue
-		people.append({"id":str(worker.name),"qualifications":qualifications(worker),"busy":int(worker.get("job",-1))>=0 or held.any(func(task_entry): return task_entry.person==str(worker.name))})
+		people.append({"id":str(worker.name),"qualifications":qualifications(worker),"busy":not main.model.routed_worker_free(worker) or main.model.routed_worker_reserved(worker)})
 	var fixtures: Dictionary={}
 	var destinations: Dictionary={}
 	var pool_machines: Array=machines()
@@ -483,7 +486,8 @@ func resource_pool() -> Dictionary:
 			if int(station.get("output_buffer",0))>0: capacity=int(station.output_buffer)
 			if station.has("blocked_job"): used+=1
 		used+=held.filter(func(task_entry): return task_entry.destination==destination_for(record.id)).size()
-		destinations[destination_for(record.id)]={"capacity":capacity,"used":used}
+		var output_blocked: bool=index>=0 and main.model.s.stations[index].has("blocked_job")
+		destinations[destination_for(record.id)]={"capacity":capacity,"used":used,"blocked":output_blocked}
 	for task_entry in held:
 		if not str(task_entry.fixture).is_empty(): fixtures[task_entry.fixture]=int(fixtures.get(task_entry.fixture,0))-1
 	return {"people":people,"machines":pool_machines,"materials":definition().get("staging",{}).duplicate(),"fixtures":fixtures,"destinations":destinations}
@@ -531,7 +535,12 @@ func reserve(order_id: int, op_id: String) -> Dictionary:
 			var text: String=L.dynamic(str(picked.get("reason",L.t("No machine can run it."))))
 			record_wait(order,op_id,"machine",text)
 			return {"wait":"machine","reason":text}
+		if main.model.routed_station_matches(main.model.s,str(picked.machine)).size()>1:
+			var text: String=L.t("Task resources are unavailable.")
+			record_wait(order,op_id,"machine",text)
+			return {"wait":"machine","reason":text}
 		request.machine=picked.machine
+		request.required_minutes=int(picked.options[0].minutes)
 	request.destination=destination_for(request.machine)
 	var result: Dictionary=Routes.reserve_task(definition(),pool,request)
 	if result.has("wait"):
@@ -551,6 +560,9 @@ func task(id: int) -> Dictionary:
 func act(task_id: int, action: String, detail: String="") -> String:
 	var record: Dictionary=task(task_id)
 	if record.is_empty(): return L.t("Unknown task.")
+	if record.has("required_minutes") and action in ["start","resume"]:
+		if not main.model.routed_task_available(record):
+			return L.t("Task resources are unavailable.")
 	var order: Dictionary=orders()[int(record.work_order)]
 	var issue: String=""
 	match action:
@@ -569,6 +581,16 @@ func act(task_id: int, action: String, detail: String="") -> String:
 
 func finish(record: Dictionary, order: Dictionary, passed: bool) -> String:
 	var op: Dictionary=op_record(order,record.op)
+	if record.has("required_minutes"):
+		if record.status!="running": return "Only a running task can finish."
+		if int(record.worked_minutes)<int(record.required_minutes): return "Task needs more working time."
+		if not main.model.routed_task_available(record): return "Task resources are unavailable."
+		if order.status!="released" or record.op not in Routes.ready_ops(order_route(order),order.done):
+			return "%s is not ready on work order %d." % [record.op,int(order.id)+1]
+		if passed or not op.get("check",false):
+			var short: Array=Routes.shortages(definition(),op,int(order.quantity))
+			if not short.is_empty():
+				return "Waiting for components: "+"; ".join(short.map(func(entry): return entry.text))+"."
 	var good: int=Items.expected_good(order.definition.item,int(order.quantity)) if passed else 0
 	if record.status=="running" or record.status=="paused":
 		if record.status=="paused": Routes.resume_task(record,minute())
@@ -615,6 +637,8 @@ func timeline(order_id: int) -> Array[Dictionary]:
 		var where: String=str(op_record(order,record.op).get("outside",{}).get("supplier","")) if record.machine=="outside" else str(machine(record.machine).get("name",record.machine))
 		var who: String=L.f("%s on %s with %s",[op_name,where,record.person])
 		var text: String=L.f("%s · %s",[who,task_state(record)])
+		if record.has("required_minutes"):
+			text+=" · "+L.f("%d of %d working minutes",[int(record.worked_minutes),int(record.required_minutes)])
 		if record.has("outside"): text+=" · "+outside_text(record)
 		if record.has("reopened"): text+=" · "+L.f("check failed; reopened %s",", ".join(record.reopened.map(func(id): return op_record(order,id).get("name",id))))
 		entries.append({"minute":at,"phase":"Production","kind":kind,"text":text})

@@ -403,6 +403,8 @@ static func shortages(definition: Dictionary, op: Dictionary, quantity: int) -> 
 ## "materials":{item: quantity}, "fixtures":{id: free count}, "destinations":{id: {capacity, used}}}.
 ## A refusal names the specific wait: material, qualified operator, machine, fixture or full buffer.
 static func reserve_task(definition: Dictionary, pool: Dictionary, request: Dictionary) -> Dictionary:
+	if request.has("required_minutes") and (request.has("outside") or not Units.whole(request.required_minutes,0,2147483647)):
+		return {"wait":"duration","reason":"Task duration is invalid."}
 	for item in request.get("materials",{}):
 		var have: int=int(pool.materials.get(item,0))
 		if have<int(request.materials[item]):
@@ -421,7 +423,7 @@ static func reserve_task(definition: Dictionary, pool: Dictionary, request: Dict
 	var fixture: String=request.get("fixture","")
 	if not fixture.is_empty() and int(pool.fixtures.get(fixture,0))<1: return {"wait":"fixture","reason":"Waiting for the %s fixture." % fixture}
 	var destination: Dictionary=pool.destinations.get(request.destination,{})
-	if destination.is_empty() or int(destination.used)>=int(destination.capacity):
+	if destination.is_empty() or destination.get("blocked",false) or int(destination.used)>=int(destination.capacity):
 		return {"wait":"downstream","reason":"Waiting: downstream buffer %s is full." % request.destination}
 	if definition.tasks.size()>=MAX_TASKS: return {"wait":"capacity","reason":"The task list is full."}
 	for item in request.get("materials",{}): pool.materials[item]=int(pool.materials[item])-int(request.materials[item])
@@ -434,6 +436,10 @@ static func reserve_task(definition: Dictionary, pool: Dictionary, request: Dict
 		"destination":request.destination,"status":"reserved","location":request.get("source","store"),
 		"actual_start":-1,"actual_finish":-1,"pauses":[],"good":0,"scrap":0}
 	if request.has("outside"): task.outside={"status":"not sent","lead_minutes":int(request.outside.lead_minutes),"return_due":-1}
+	if request.has("required_minutes"):
+		task.required_minutes=int(request.required_minutes)
+		task.worked_minutes=0
+		task.last_progress_minute=-1
 	definition.tasks.append(task)
 	return {"task":task}
 
@@ -441,6 +447,7 @@ static func start_task(task: Dictionary, minute: int) -> String:
 	if task.status!="reserved": return "Only a reserved task can start."
 	task.status="running"
 	task.actual_start=minute
+	if task.has("required_minutes"): task.last_progress_minute=minute
 	task.location=task.machine
 	return ""
 
@@ -455,10 +462,24 @@ static func resume_task(task: Dictionary, minute: int) -> String:
 	if task.status!="paused": return "Only a paused task can resume."
 	task.status="running"
 	task.pauses.back().to=minute
+	if task.has("required_minutes"): task.last_progress_minute=minute
 	return ""
+
+## Credit at most one eligible minute from the shared simulation clock.
+## Missing ticks, duplicate ticks and unavailable resources earn no work.
+static func advance_timed_task(task: Dictionary, minute: int, available: bool) -> void:
+	if not task.has("required_minutes") or task.status!="running": return
+	var previous: int=int(task.last_progress_minute)
+	if minute<=previous: return
+	task.last_progress_minute=minute
+	if not available or minute!=previous+1: return
+	task.worked_minutes=mini(int(task.required_minutes),int(task.worked_minutes)+1)
 
 static func finish_task(pool: Dictionary, task: Dictionary, minute: int, good: int, scrap: int=0) -> String:
 	if task.status!="running": return "Only a running task can finish."
+	if task.has("required_minutes"):
+		if int(task.worked_minutes)<int(task.required_minutes) or minute<int(task.last_progress_minute):
+			return "Task needs more working time."
 	task.status="finished"
 	task.actual_finish=minute
 	task.good=good
@@ -570,6 +591,22 @@ static func definition_issue(definition) -> String:
 			var open: bool=int(pause.to)<0
 			if open!=(task.status=="paused" and pause_index==pauses.size()-1) or (not open and int(pause.to)<int(pause.from)): return "Task %d pause %d does not match its status." % [index+1,pause_index+1]
 			last=int(pause.to) if not open else int(pause.from)
+		if task.has("required_minutes") or task.has("worked_minutes") or task.has("last_progress_minute"):
+			if task.has("outside") or not Units.whole(task.get("required_minutes"),0,2147483647):
+				return "Task %d required duration is invalid." % (index+1)
+			if not Units.whole(task.get("worked_minutes"),0,int(task.required_minutes)):
+				return "Task %d working duration is invalid." % (index+1)
+			var latest=task.get("last_progress_minute")
+			if not Units.whole(latest,-1,2147483647):
+				return "Task %d progress time is invalid." % (index+1)
+			if task.status=="reserved":
+				if int(latest)!=-1 or int(task.worked_minutes)!=0:
+					return "Task %d has progress before starting." % (index+1)
+			else:
+				if int(latest)<int(task.actual_start) or int(task.worked_minutes)>int(latest)-int(task.actual_start):
+					return "Task %d working time exceeds elapsed time." % (index+1)
+			if task.status=="finished" and (int(task.worked_minutes)!=int(task.required_minutes) or int(latest)>int(task.actual_finish)):
+				return "Task %d finished without its required work." % (index+1)
 		if task.has("outside"):
 			var outside=task.outside
 			if not outside is Dictionary or outside.get("status") not in OUTSIDE_STATES or not Units.whole(outside.get("lead_minutes"),1,10080) or not Units.whole(outside.get("return_due"),-1,2147483647):
