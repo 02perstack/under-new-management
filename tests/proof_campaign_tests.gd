@@ -72,7 +72,7 @@ func landing_and_menus() -> void:
 	var unique: Dictionary={}
 	for label in title_labels: unique[label]=true
 	check(title_labels.size()>=7 and unique.size()==title_labels.size(),"menu buttons are distinct: "+", ".join(title_labels))
-	for label in ["New game","Casual Factory","Load game","Settings","Credits"]: check(label in title_labels,"menu offers "+label)
+	for label in ["New game","Casual Factory","Today's challenge","Load game","Settings","Credits"]: check(label in title_labels,"menu offers "+label)
 	var accents: Dictionary={}
 	for label in shell.MENU_ACCENTS: accents[shell.MENU_ACCENTS[label]]=true
 	check(accents.size()==shell.MENU_ACCENTS.size(),"icon accents differ between the main buttons")

@@ -12,6 +12,10 @@ const MAX_SEEDS=200
 static func valid_seed(value) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value>=0 and value<=MAX_SEED and floor(float(value))==value
 
+## #224: the dated challenge's seed comes from the date alone, so everyone playing on that date shares it (6 Dec 2026 -> 20261206).
+static func daily_seed(date: Dictionary) -> int:
+	return int(date.year)*10000+int(date.month)*100+int(date.day)
+
 static func draw(state: Array, bound: int) -> int:
 	state[0]=(int(state[0])*48271)%2147483647
 	return int(state[0])%bound
