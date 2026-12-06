@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from focused_verify import run, select, summarize
+from focused_verify import run, select, summarize, plan_requirements
 
 class FakeCore:
     def __init__(self):
@@ -45,6 +45,37 @@ class PartialTests(unittest.TestCase):
         self.assertEqual(select(self.core.config, ["b_tests.gd", "a_tests.gd", "b_tests.gd"]), ["a_tests.gd", "b_tests.gd"])
         for values in [[], ["../a_tests.gd"], ["unknown"]]:
             with self.assertRaises(ValueError): select(self.core.config, values)
+    def test_requirement_plan(self):
+        # Direct registry references only. No engine or filesystem writes by the planner.
+        (self.root / "tests").mkdir()
+        for name in ["a_tests.gd", "b_tests.gd", "manual.md"]:
+            (self.root / "tests" / name).write_text("", encoding="utf-8")
+        def locate(root, ref):
+            return root / ("tests/" + ref if "/" not in ref else ref)
+        rows = [
+            {"id": "R1", "status": "open", "tests": ["b_tests.gd", "tests/a_tests.gd", "manual.md", "missing.gd"], "dependencies": ["R2"]},
+            {"id": "R2", "status": "implemented", "tests": ["b_tests.gd"]},
+            {"id": "R3", "status": "open", "tests": []}
+        ]
+        result = plan_requirements(self.root, self.core.config, rows, ["R1", "R2", "R1", "R3"], locate)
+        self.assertEqual(result["selected"], ["a_tests.gd", "b_tests.gd"])
+        self.assertEqual([r["id"] for r in result["requirements"]], ["R1", "R2", "R3"])
+        self.assertEqual(result["requirements"][0]["other_test_refs"], [
+            {"ref": "manual.md", "status": "not_registered_godot_suite"},
+            {"ref": "missing.gd", "status": "missing"}])
+        self.assertEqual(result["requirements"][0]["dependencies_not_expanded"], ["R2"])
+        self.assertTrue(result["requirements"][2]["no_direct_suite"])
+        self.assertEqual(result["command_args"][-2:], result["selected"])
+        self.assertEqual(self.core.calls, [])
+        self.assertIsNone(plan_requirements(self.root, self.core.config, rows, ["R3"], locate)["command_args"])
+        with self.assertRaises(ValueError):
+            plan_requirements(self.root, self.core.config, rows, ["UNKNOWN"], locate)
+        with self.assertRaises(ValueError):
+            plan_requirements(self.root, self.core.config, rows + [rows[0]], ["R1"], locate)
+        (self.root / "tests/a_tests.gd").unlink()
+        with self.assertRaises(ValueError):
+            plan_requirements(self.root, self.core.config, rows, ["R1"], locate)
+
     def test_success_is_partial_and_isolated(self):
         path = run(self.root, ["b_tests.gd"], 60, self.core)
         report = json.loads(path.read_text())
