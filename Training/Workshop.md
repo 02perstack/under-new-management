@@ -1,4 +1,4 @@
-# Work in Motion workshop pack
+# Under New Management: A Matter of Process workshop pack
 
 Use these single-shift cases with managers, supervisors, and executives. Allow 30–45 minutes per case. On Windows, extract the ZIP and open **WorkInMotion.exe** with its PCK beside it. From the title choose **New game → Workshop scenarios**, select the case, then choose **Start selected case**. For a custom case, use **Business → Workplace scenario import → Open scenario JSON…**, select the file, then choose **Start scenario**. Both routes capture a Ghost baseline at the opening minute. The cases use illustrative costs and timings. Some define their own roster.
 
