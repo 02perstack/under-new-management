@@ -381,6 +381,13 @@ static func draw_state(canvas: CanvasItem, centre: Vector2, radius: float, state
 			canvas.draw_arc(centre,radius*0.45,0,TAU,12,MUTED,2.0,true)
 
 
+## Whether a live control can receive programmatic focus.
+static func focusable(control) -> bool:
+	return is_instance_valid(control) and control is Control and control.is_visible_in_tree() \
+		and not control.is_queued_for_deletion() and control.focus_mode!=Control.FOCUS_NONE \
+		and not (control is BaseButton and control.disabled)
+
+
 static func set_accessible(control: Control, name: String, description: String="") -> void:
 	# B5: a tooltip never repeats the caption already on the control; it adds the description, if any.
 	var caption: String=str(control.get("text")).strip_edges() if "text" in control else ""
