@@ -6,7 +6,7 @@ const Experiment=preload("res://game/sim/experiment.gd")
 static func capture(plan, baseline, experiment: Dictionary) -> Dictionary:
 	var study=experiment.duplicate(true)
 	return {
-		"title":study.get("title","Work in Motion Ghost comparison"),
+		"title":study.get("title","Under New Management: A Matter of Process Ghost comparison"),
 		"minute":study.get("start",plan.s.minute),
 		"hypothesis":study.get("hypothesis",""),
 		"decision":study.get("decision",""),
@@ -54,7 +54,7 @@ static func html(report: Dictionary) -> String:
 		"<title>"+title+"</title>",
 		'<style>body{max-width:62rem;margin:3rem auto;padding:0 1.25rem;font:16px/1.55 system-ui,sans-serif;color:#16282d;background:#f5f8f7}h1,h2{line-height:1.2}table{border-collapse:collapse;width:100%;background:white}th,td{padding:.55rem .7rem;border:1px solid #c4d3d0;text-align:left}thead{background:#e4f1ed}section{margin-block:2rem}.scroll{overflow-x:auto}</style>',
 		"<main><h1>"+title+"</h1>",
-		"<p>Work in Motion · Ghost comparison · Minute %d</p>" % report.minute
+		"<p>Under New Management: A Matter of Process · Ghost comparison · Minute %d</p>" % report.minute
 	]
 	if not report.hypothesis.is_empty():
 		parts.append("<p><strong>Prediction</strong> "+escape(report.hypothesis)+"</p>")
