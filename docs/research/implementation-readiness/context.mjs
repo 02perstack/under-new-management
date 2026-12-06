@@ -12,6 +12,15 @@ function compareLive(snapshot,actual,comments){let a=(snapshot.comments??[]).map
 function compareChildren(d,n,actual){const expected=d.live.issues.filter(x=>x.parent===n&&!d.delta.closed_known_tasks.includes(x.issue)).map(x=>[x.issue,x.title]).sort((a,b)=>a[0]-b[0]);const open=actual.filter(x=>x.state==="open").map(x=>[x.number,x.title]).sort((a,b)=>a[0]-b[0]);const order=d.cairn.task_breakdown.find(x=>x.feature===n)?.native_order;return {changed:JSON.stringify(expected)!==JSON.stringify(open)||(!!order?.length&&JSON.stringify(order)!==JSON.stringify(actual.map(x=>x.number))),expected_open:expected.length,actual_open:open.length,order_checked:!!order?.length};}
 function selfCheck(d){const issues=d.live.issues,fi=fixtureList(d),unique=new Set(fi.map(x=>x.id)),contexts=issues.filter(x=>["feature","task"].includes(x.kind)).map(x=>buildContext(d,x.issue));const checks={issues:issues.length===154,features:contexts.filter(x=>x.kind==="feature").length===112,tasks:contexts.filter(x=>x.kind==="task").length===22,acceptance:contexts.filter(x=>x.kind==="feature").every(x=>!!x.acceptance),task_notes:contexts.filter(x=>x.kind==="task").every(x=>!!x.technical_notes),fixtures:fi.length===52&&unique.size===52&&contexts.every(x=>[...x.fixtures.direct.map(y=>y.id),...x.fixtures.related].every(id=>unique.has(id))),source_baseline:d.live.source_commit===d.symbols.source_commit,owner_answer_169:contexts.find(x=>x.issue===169).decision_register_ids.includes("D02"),native_task_162:contexts.find(x=>x.issue===162).feature===129,registered_architecture:contexts.find(x=>x.issue===153).architecture.status==="current",closed_tasks:contexts.filter(x=>x.state==="closed").length===4&&contexts.find(x=>x.issue===13).native_task_order.length===0,live_compare_equal:!compareLive(issues[0],issues[0],issues[0].comments).changed,live_compare_edited:compareLive(issues[0],{...issues[0],body:issues[0].body+"changed"},issues[0].comments).changed,live_compare_comment:compareLive(issues[0],issues[0],[...issues[0].comments,{id:999,updated_at:"now"}]).changed,child_match:!compareChildren(d,100,issues.filter(x=>x.parent===100).map(x=>({number:x.issue,title:x.title,state:x.state}))).changed,child_added:compareChildren(d,100,[...issues.filter(x=>x.parent===100).map(x=>({number:x.issue,title:x.title,state:x.state})),{number:999,title:"new",state:"open"}]).changed,protocol_selection:contexts.find(x=>x.issue===153).fixtures.protocols.length>0};let sizes=contexts.map(x=>JSON.stringify(x).length).sort((a,b)=>a-b);return {checks,passed:Object.values(checks).every(Boolean),contexts:contexts.length,brief_characters:{min:sizes[0],median:sizes[Math.floor(sizes.length/2)],max:sizes.at(-1)}}}
 function command(bin,args){const r=spawnSync(bin,args,{encoding:"utf8",maxBuffer:16*1024*1024,timeout:30000,windowsHide:true});if(r.error||r.status!==0)throw Error(bin+" failed ("+(r.error?.code??r.status)+"); verify checkout/authentication and rerun.");return r.stdout;}
+function providerResult(r){
+  if(r.error||![0,1].includes(r.status))throw Error("Cairn provider failed ("+(r.error?.code??r.status)+"); run the installed Cairn setup checks.");
+  let result;
+  try{result=JSON.parse(r.stdout)}catch{throw Error("Cairn provider did not return valid JSON.")}
+  if(r.status===1&&result?.ok===false&&typeof result.message==="string"&&typeof result.fix==="string")
+    throw Error(result.message+"\n"+result.fix);
+  if(r.status!==0||result?.ok!==true)throw Error("Unexpected Cairn provider response.");
+  return result;
+}
 function currentContext(id, readItem) {
   const records=[], seen=new Set();
   let next=String(id);
@@ -40,7 +49,16 @@ function currentSelfCheck(){
   const calls=[],read=n=>{calls.push(n);return rows[n]};
   const out=currentContext(169,read);
   const rejects=(id,reader)=>{try{currentContext(id,reader);return false}catch{return true}};
+  const failure={"ok":false,"code":"NOT_LOGGED_IN","message":"gh is not logged in to github.com.","fix":"Run gh auth login in your host shell, then ask again."};
+  const providerError=r=>{try{providerResult(r);return null}catch(e){return e.message}};
   const checks={
+    provider_success:providerResult({status:0,stdout:'{"ok":true}'}).ok===true,
+    provider_contract_failure:providerError({status:1,stdout:JSON.stringify(failure)})===failure.message+"\n"+failure.fix,
+    provider_malformed:providerError({status:0,stdout:"not JSON"})==="Cairn provider did not return valid JSON.",
+    provider_unexpected_success:providerError({status:1,stdout:'{"ok":true}'})==="Unexpected Cairn provider response.",
+    provider_unexpected_failure:providerError({status:0,stdout:JSON.stringify(failure)})==="Unexpected Cairn provider response.",
+    provider_timeout:providerError({status:null,error:{code:"ETIMEDOUT"},stdout:JSON.stringify(failure)}).includes("ETIMEDOUT"),
+    provider_incomplete_failure:providerError({status:1,stdout:'{"ok":false}'})==="Unexpected Cairn provider response.",
     ancestry:calls.join(",")==="169,135,101"&&out.records.length===3,
     live_comment:out.records[0].comments[0].body==="Latest decision",
     native_children:out.records[1].children[0].id==="169",
@@ -64,7 +82,7 @@ function main(){
  if(!ref||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(ref)||ref.includes(".."))throw Error("Invalid research ref.");
  if(current){
   if(mode!=="issue"||!Number.isSafeInteger(id)||id<1||live||strict||argv.includes("--ref")||!provider||!isAbsolute(provider))throw Error("Use ISSUE --current --cairn-provider ABSOLUTE_PATH [--pretty].");
-  const out=currentContext(id,n=>JSON.parse(command(process.execPath,[provider,"get-item","--id",n])));
+  const out=currentContext(id,n=>providerResult(spawnSync(process.execPath,[provider,"get-item","--id",n],{encoding:"utf8",maxBuffer:16*1024*1024,timeout:30000,windowsHide:true})));
   console.log(JSON.stringify(out,null,pretty?2:0));
   if(out.state==="closed")process.exitCode=3;
   return;
