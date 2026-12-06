@@ -37,6 +37,15 @@ func _initialize() -> void:
 	while not other.shift_ended(): other.tick()
 	assert(Challenge.record(other).has("result"))
 	assert(Challenge.rankings(43).size()==1 and Challenge.rankings(42).size()==1)
+	var full: Dictionary={}
+	for index in Challenge.MAX_SEEDS: full["zz-placeholder:%d" % index]=[]
+	assert(Challenge.persist(full).is_empty())
+	assert(Challenge.record(restored).has("result"))
+	var capped: Dictionary=Challenge.load_store()
+	assert(capped.size()==Challenge.MAX_SEEDS and capped.has(Challenge.key(42)) and not capped.has("zz-placeholder:0") and capped.has("zz-placeholder:1"),"Rankings keep the most recent seeds and drop the oldest")
+	assert(Challenge.record(other).has("result"))
+	capped=Challenge.load_store()
+	assert(capped.size()==Challenge.MAX_SEEDS and capped.has(Challenge.key(42)) and capped.has(Challenge.key(43)) and not capped.has("zz-placeholder:1"),"Play order survives a reload, so a recent seed is not dropped")
 	var changed=restored.copy_model()
 	changed.s.workplace.seeded_challenge.rules="other"
 	assert(Challenge.record(changed).has("error"))
