@@ -53,15 +53,8 @@ func setup(game) -> void:
 	report_body.move_child(report_totals,0)
 	var illustration=ScreenArt.attach(report_body,"review")
 	report_body.move_child(illustration,0)
-	for caption in ["On time","Late","Open"]:
-		var tile=Label.new()
-		tile.set_meta("caption",caption)
-		tile.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		tile.add_theme_color_override("font_color",UiTheme.INK)
-		tile.add_theme_font_override("font",UiTheme.heading_font())
-		tile.add_theme_font_size_override("font_size",20)
-		report_totals.add_child(tile)
+	report_totals.name="KeyFigures"
+	report_totals.add_theme_constant_override("separation",8)
 	host.report_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	var inventory_content: Control=host.inventory_panel.get_child(0)
 	apply_surface(host.inventory_panel,"18353a","5f9f98")
@@ -176,10 +169,15 @@ func format_work_dialog(dialog: ConfirmationDialog, body: VBoxContainer, feedbac
 	body.custom_minimum_size.x=width
 	feedback.custom_minimum_size=Vector2(width,font_size*2.5)
 func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
-	var values=[on_time,late,open_orders]
-	for index in values.size():
-		var tile: Label=report_totals.get_child(index)
-		tile.text="%d\n%s" % [values[index],L.t(tile.get_meta("caption"))]
+	# #327: the shift report's key figures; with a Ghost baseline running they carry the comparison.
+	var ghost=host.ghost
+	var s: Dictionary=host.model.s
+	var pairs: Array=[[str(on_time),L.t("On time")],[str(late),L.t("Late") if ghost==null else L.f("Late · Ghost %d",ghost.s.late)],[str(open_orders),L.t("Open")]]
+	if ghost!=null:
+		pairs.append([str(s.completed),L.f("Shipped · Ghost %d",ghost.s.completed)])
+		pairs.append([L.signed_money(int(s.cash-ghost.s.cash)),L.t("Cash vs Ghost")])
+	host.hud.set_figures(report_totals,pairs)
+
 
 func open_report() -> void:
 	host.report_panel.show()

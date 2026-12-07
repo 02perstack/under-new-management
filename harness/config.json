@@ -37,6 +37,7 @@
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
     "commercial_tests.gd",
+    "compact_layout_tests.gd",
     "configured_experiment_tests.gd",
     "constraint_release_tests.gd",
     "content_pack_tests.gd",
@@ -100,6 +101,7 @@
     "operations_effects_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
+    "panel_figures_tests.gd",
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
     "people_surface_tests.gd",
@@ -263,6 +265,10 @@
     },
     "catalogue_money_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "compact_layout_tests.gd": {
+      "pattern": "PASS: a small window keeps 44-pixel targets",
       "count": 1
     },
     "commercial_tests.gd": {
@@ -511,6 +517,10 @@
     },
     "owner_observation_tests.gd": {
       "pattern": "PASS:\\ owner\\ observation\\ journey",
+      "count": 1
+    },
+    "panel_figures_tests.gd": {
+      "pattern": "PASS: each management panel opens with large key figures",
       "count": 1
     },
     "packaging_tests.gd": {
