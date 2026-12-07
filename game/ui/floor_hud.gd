@@ -191,6 +191,9 @@ var avatars: Array[Avatar]=[]
 var worker_card: PanelContainer
 var worker_name: Label
 var worker_role: Label
+## #297: wage and licences under the role, and the worker's statuses with what would help.
+var worker_profile: Label
+var worker_statuses: Label
 var worker_energy: Label
 var worker_energy_bar: ProgressBar
 var worker_mood: Label
@@ -587,6 +590,10 @@ func make_worker_card() -> void:
 	worker_role.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	worker_role.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
 	stack.add_child(worker_role)
+	worker_profile=Label.new()
+	worker_profile.name="WorkerProfile"
+	worker_profile.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(worker_profile)
 	worker_energy=Label.new()
 	stack.add_child(worker_energy)
 	worker_energy_bar=ProgressBar.new()
@@ -605,6 +612,11 @@ func make_worker_card() -> void:
 	worker_now=Label.new()
 	worker_now.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	now_box.add_child(worker_now)
+	worker_statuses=Label.new()
+	worker_statuses.name="WorkerStatuses"
+	worker_statuses.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	worker_statuses.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+	stack.add_child(worker_statuses)
 	worker_notice_box=PanelContainer.new()
 	worker_notice_box.theme_type_variation="WarnTint"
 	stack.add_child(worker_notice_box)
@@ -926,7 +938,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	place(worker_card,Rect2(1138,overlay_top,284,0))
 	worker_card.custom_minimum_size.x=(360 if compact else 284)
 	if compact: worker_card.position.x=1420-360
-	for label in [worker_role,worker_energy,worker_mood,worker_now,worker_notice]: label.add_theme_font_size_override("font_size",body-1)
+	for label in [worker_role,worker_profile,worker_energy,worker_mood,worker_now,worker_statuses,worker_notice]: label.add_theme_font_size_override("font_size",body-1)
 	worker_name.add_theme_font_size_override("font_size",value+3)
 	for button in worker_buttons: button.add_theme_font_size_override("font_size",body)
 	if host.shell!=null and host.shell.guide_card!=null: host.shell.guide_card.position=Vector2(100,overlay_top)
@@ -1046,6 +1058,8 @@ func sync_worker_card() -> void:
 	card_kind="worker" if show_worker else ("" if not show_machine else ("machine" if host.selected_station>=0 and host.selected_station<host.model.s.stations.size() else "empty"))
 	worker_card.visible=not card_kind.is_empty()
 	for node in worker_section: node.visible=card_kind=="worker" or card_kind=="machine"
+	worker_profile.visible=card_kind=="worker"
+	worker_statuses.visible=false
 	worker_buttons[0].get_parent().visible=card_kind=="worker"
 	machine_actions.visible=card_kind=="machine" or card_kind=="empty"
 	# #299: the card's own readouts replace the drawer readout, which stays on hover over the cause line.
@@ -1074,6 +1088,36 @@ func sync_worker_card() -> void:
 	worker_now.text=L.f("Now: %s\nState: %s",[L.dynamic(worker_activity(worker)),L.t(UiTheme.STATES[state].word)])
 	worker_notice_box.visible=wellbeing.has("notice") or state=="stopped"
 	worker_notice.text=L.t("Notice given · talk to them before they leave." if wellbeing.has("notice") else "Stopped · an incident has interrupted their work.")
+	var licences: Array=worker.get("licences",[]).map(func(licence): return L.t(str(licence)))
+	var default_wage: float=0.0 if host.model.s.get("workplace",{}).get("custom_roster",false) else 0.5
+	worker_profile.text=L.f("Wage %s/h · %s",[host.model.dollars(roundi(60.0*float(worker.get("wage",default_wage)))),
+		L.f("Licences: %s",", ".join(licences)) if not licences.is_empty() else L.t("No licences")])
+	var statuses: PackedStringArray=worker_status_lines(worker)
+	worker_statuses.text="
+".join(statuses)
+	worker_statuses.visible=not statuses.is_empty()
+	UiTheme.set_accessible(worker_energy_bar,worker_energy.text)
+	UiTheme.set_accessible(worker_mood_bar,worker_mood.text)
+
+
+## #297: each non-urgent status, what it means and what would help. Notice and incidents use the issue line.
+func worker_status_lines(worker: Dictionary) -> PackedStringArray:
+	var model=host.model
+	var lines: PackedStringArray=[]
+	var wellbeing: Dictionary=worker.get("wellbeing",{})
+	var fatigue: int=int(wellbeing.get("fatigue",0))
+	if fatigue>=Wellbeing.EXHAUSTED: lines.append(L.t("Exhausted · works 30% slower. Send them on a break."))
+	elif fatigue>=Wellbeing.TIRED: lines.append(L.t("Tired · works 15% slower. A break restores energy."))
+	var break_left: int=int(worker.get("break_until",0))-int(model.s.minute)
+	if break_left>0: lines.append(L.f("On break · back in %dm.",break_left))
+	if int(worker.get("training",0))>0: lines.append(L.f("Training · %dm left before they can work.",int(worker.training)))
+	if worker.has("aisle_wait_tile"): lines.append(L.t("Waiting in an aisle · clear the route so they can pass."))
+	var morale: int=int(wellbeing.get("morale",Wellbeing.MORALE_START))
+	if wellbeing.has("ambition"):
+		var wish: String=L.dynamic(Wellbeing.ambition_text(model,str(wellbeing.ambition)))
+		if morale<40 and not wellbeing.has("notice"): lines.append(L.f("Low morale · %s. Supporting that lifts their mood.",wish))
+		else: lines.append(L.f("Ambition · %s.",wish))
+	return lines
 
 
 ## #325: a machine fills the same card as a worker: its name, its state, the readout and one issue line.
@@ -1460,6 +1504,10 @@ func localise() -> void:
 	UiTheme.set_accessible(crew_next,L.t("Show more crew"))
 	for index in worker_buttons.size():
 		worker_buttons[index].text=L.t(WORKER_ACTIONS[index])
+	# #297: Close is an icon, like the machine card's, so the profile card keeps its width in large text.
+	worker_buttons[-1].text=""
+	worker_buttons[-1].size_flags_horizontal=Control.SIZE_SHRINK_END
+	UiTheme.set_accessible(worker_buttons[-1],L.t("Close"),L.t("Close the inspector and clear the selection."))
 	UiTheme.set_accessible(minimap,L.t("Mini-map"),L.t("Click to centre the camera there."))
 	host.localise_toolbar()
 	iconize()

@@ -282,6 +282,12 @@ const UI={
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
 const HUD={
+	"Wage %s/h · %s":"Salario %s/h · %s","Licences: %s":"Licencias: %s","No licences":"Sin licencias",
+	"Exhausted · works 30% slower. Send them on a break.":"Agotado · trabaja un 30 % más lento. Mándalo a descansar.",
+	"Tired · works 15% slower. A break restores energy.":"Cansado · trabaja un 15 % más lento. Un descanso le devuelve la energía.",
+	"On break · back in %dm.":"En descanso · vuelve en %d min.","Training · %dm left before they can work.":"Formación · faltan %d min para que pueda trabajar.",
+	"Waiting in an aisle · clear the route so they can pass.":"Esperando en un pasillo · despeja la ruta para que pueda pasar.",
+	"Low morale · %s. Supporting that lifts their mood.":"Moral baja · %s. Apoyarlo le sube el ánimo.","Ambition · %s.":"Ambición · %s.",
 	"Condition is not tracked on this floor":"El estado no se controla en esta planta","Repair · %dm left":"Reparación · quedan %d min",
 	"Maintenance · %dm left":"Mantenimiento · quedan %d min","Broken · a spare part is needed":"Averiada · hace falta un repuesto",
 	"Health %d%% · worn, work runs 8m slower":"Salud %d%% · desgastada, el trabajo tarda 8 min más","Health %d%% · service due in %dm":"Salud %d%% · servicio en %d min",
