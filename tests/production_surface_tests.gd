@@ -698,7 +698,7 @@ func callouts() -> void:
 				var label: Label=game.floor_callouts.labels[0]
 				check(label.visible and label.get_theme_font_size("font_size")>=14 and label.text.contains(">> Selected"),"the selected callout is a visible 14 px label")
 			else:
-				check(game.inspector.is_visible_in_tree() and game.inspector.text.begins_with(game.model.station_name(game.model.s.stations[index])),"zoom %.2f station %d: with no free floor spot the selected machine stays legible in the inspector" % [zoom,index])
+				check(game.hud.worker_card.visible and game.hud.worker_name.text==L.t(game.model.station_name(game.model.s.stations[index])),"zoom %.2f station %d: with no free floor spot the selected machine stays legible in the inspector" % [zoom,index])
 			alerts_shown+=placed.filter(func(spot): return spot.kind=="alert").size()
 			overflowed+=result.overflow.size()
 			if result.overflow.any(func(r): return r.kind=="alert") and result.has("overflow_chip"):

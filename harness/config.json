@@ -89,6 +89,7 @@
     "localization_money_tests.gd",
     "localization_tests.gd",
     "logic_regression_tests.gd",
+    "machine_inspector_tests.gd",
     "maintenance_tests.gd",
     "material_lot_tests.gd",
     "measured_planner_tests.gd",
@@ -452,6 +453,10 @@
     },
     "ledger_tests.gd": {
       "pattern": "Ledger: 0 failures\\.",
+      "count": 1
+    },
+    "machine_inspector_tests.gd": {
+      "pattern": "PASS: a clicked machine shows its name",
       "count": 1
     },
     "localization_coverage_tests.gd": {

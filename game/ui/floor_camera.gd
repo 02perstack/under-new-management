@@ -229,6 +229,10 @@ func activate_floor_tile(cell: Vector2i) -> void:
 				set_keyboard_floor(false,false)
 				main.hud_panels.focus_station(main.selected_station)
 			else: main.set_floor_drawer("machine",false)
+		else:
+			# #299: a click on empty floor clears the inspector, as in other management games.
+			if main.active_drawer=="machine": main.set_floor_drawer("",false)
+			if main.selected_worker>=0: main.select_worker(-1)
 		main.refresh()
 
 
@@ -376,7 +380,8 @@ func _unhandled_key_input(event) -> void:
 			if main.build_catalogue.visible:
 				main.build_catalogue.close()
 				return
-			var had_overlay: bool=main.save_panel.visible or main.help_panel.visible or main.report_panel.visible or main.business_panel.visible or main.inventory_panel.visible or main.experiment_panel.visible or main.people_panel.visible or main.product_panel.visible or not main.active_drawer.is_empty() or main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty() or main.placement_tool.selecting_region
+			var had_overlay: bool=main.save_panel.visible or main.help_panel.visible or main.report_panel.visible or main.business_panel.visible or main.inventory_panel.visible or main.experiment_panel.visible or main.people_panel.visible or main.product_panel.visible or not main.active_drawer.is_empty() or main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty() or main.placement_tool.selecting_region or main.selected_worker>=0
+			if main.selected_worker>=0: main.select_worker(-1)
 			for overlay in [main.save_panel,main.help_panel,main.report_panel,main.business_panel,main.inventory_panel,main.experiment_panel,main.people_panel,main.product_panel]: overlay.hide()
 			main.placement_tool.cancel_tool()
 			main.set_floor_drawer("",false)
