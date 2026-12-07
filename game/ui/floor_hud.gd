@@ -904,7 +904,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	# A compact rail shows icons only, square, and names each tool on hover.
 	var rail_size: Vector2=Vector2.ONE*maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else Vector2(60,58)
 	# The whole rail fits above the bottom edge, even in the smallest window.
-	if compact: rail_size=Vector2.ONE*minf(rail_size.x,floorf((886.0-rail_top)/rail.size())-6.0)
+	if compact: rail_size=Vector2.ONE*maxf(44.0,minf(rail_size.x,floorf((886.0-rail_top)/rail.size())-6.0))
 	# #326: everything on the left starts clear of the rail, which a small window widens.
 	var left: float=maxf(100.0,20.0+rail_size.x+12.0)
 	for index in rail.size():
