@@ -130,13 +130,16 @@ func live_sector_floor() -> void:
 		model.s.business.sector=sector
 		var before: String=JSON.stringify(model.s)
 		var items: Array=SectorArt.placements(model,sector)
-		check(items.size()>=2,"sector %d dresses the apron of a new site (%d props)" % [sector,items.size()])
+		check(items.size()>=2,"sector %d stands storage inside a new site (%d props)" % [sector,items.size()])
 		var again: Array=SectorArt.placements(model,sector)
 		check(str(items)==str(again),"sector %d dressing is deterministic" % sector)
 		for item in items:
 			check(item.id in SectorArt.props(sector),"sector %d only places its own props" % sector)
 			for dx in item.size.x:
-				for dy in item.size.y: check(not model.floor_has(item.cell+Vector2i(dx,dy)),"sector %d prop %s stays off the floor" % [sector,item.id])
+				for dy in item.size.y:
+					var tile: Vector2i=item.cell+Vector2i(dx,dy)
+					check(model.floor_has(tile) and not model.blocked(tile) and not SectorArt.busy_tiles(model).has(tile),"sector %d prop %s stands inside, clear of machines and routes" % [sector,item.id])
+			check(SectorArt.against_back_wall(model,item.cell),"sector %d prop %s stands against a back wall" % [sector,item.id])
 			for tile in [model.receiving_cell()]:
 				check(absi(item.cell.x-tile.x)>2 or absi(item.cell.y-tile.y)>2,"sector %d prop keeps clear of receiving" % sector)
 			placed_ids[item.id]=sector
