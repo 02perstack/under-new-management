@@ -1,6 +1,6 @@
 # v1 release checklist
 
-Development work is in [BACKLOG.md](BACKLOG.md); this checklist holds only person checks, owner decisions and release gates. A box is ticked only when execution evidence exists. Nothing is ticked yet. A source run does not authorise a release; the owner decides publishing.
+Development work is tracked in native GitHub issues ([BACKLOG.md](BACKLOG.md) is a historical reference); this checklist holds only person checks, owner decisions and release gates. A box is ticked only when execution evidence exists. Nothing is ticked yet. A source run does not authorise a release; the owner decides publishing.
 
 ## 1. Source gates (integrator)
 - [ ] `python -m harness trace` clean

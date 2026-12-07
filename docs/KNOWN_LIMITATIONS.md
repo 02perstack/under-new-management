@@ -1,6 +1,6 @@
-# Known limitations (candidate-build17 and sweep)
+# Known limitations
 
-Development fixes are tracked in [BACKLOG.md](BACKLOG.md) and the corresponding native GitHub issues. Historical observations are retained separately from the dated known-gap reconciliation below.
+Native GitHub issues and their Cairn relationships are the operational backlog; [BACKLOG.md](BACKLOG.md) is a historical reference. Sections headed "history" or "historical" record past findings and are not current limitations; the dated reconciliation below is the current position.
 
 ## Not verified (no evidence exists yet)
 - **Screen reader:** accessible names and keyboard access were added, but no screen-reader run has been done.
@@ -9,7 +9,7 @@ Development fixes are tracked in [BACKLOG.md](BACKLOG.md) and the corresponding 
 - **Performance with about 50 workers on Web** has not been measured. No minimum hardware is established.
 - No human playtests. Balance is checked by scripted runs only. Owner visual sign-off is pending.
 - Only Windows 11 on the developer's machine has been exercised.
-- This is not a release: the v1 release procedure and most v1 requirements are still open.
+- This is not a release. In `harness/requirements.json` (475 rows at the time of writing), 381 are marked implemented and 94 open. That is implementation status only: the ledger has no acceptance field, and acceptance needs revision-bound harness records and the human review listed above. The v1 release procedure is still open.
 
 ## Findings from build 9 (history: not re-checked since; the current position is below)
 1. Two crafted saves can raise a script error instead of being rejected. A wrong-stage catalogue name gets an unrelated error message.
