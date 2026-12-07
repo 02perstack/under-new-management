@@ -208,6 +208,8 @@ func open_title() -> void:
 	title_action("New game",open_new_game)
 	title_action("Casual Factory",open_casual_start)
 	title_action("Industry Circuit",func(): IndustryCampaign.start(game))
+	var today: Dictionary=Time.get_date_dict_from_system()
+	title_action("Today's challenge",func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)),false,"%04d-%02d-%02d" % [today.year,today.month,today.day])
 	title_action("Load game",open_load)
 	title_action("Settings",open_settings)
 	title_action("Credits",open_credits)
