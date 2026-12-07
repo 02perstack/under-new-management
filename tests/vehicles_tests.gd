@@ -9,6 +9,7 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const WallView=preload("res://game/ui/wall_view.gd")
+const VehicleArt=preload("res://game/render/vehicle_art.gd")
 
 func run() -> void:
 	catalogue_units()
@@ -354,6 +355,18 @@ func main_screen_draws_fleet() -> void:
 	await process_frame
 	await process_frame
 	check(game.is_inside_tree(),"main screen draws forklifts, reach truck, pallet trucks, operators and docked trucks without errors")
+	# A unit that moves one tile this minute is drawn part-way while the game runs, and on its tile when paused.
+	var unit: Dictionary=game.model.s.fleet.units[0]
+	var from: Vector2i=game.model.cell_vec(unit.cell)
+	VehicleArt.glide_point(game,game.model,0,from)
+	unit.cell=[from.x,from.y+1]
+	game.running=true
+	game.speed=2
+	game.accumulator=0.15
+	var halfway: Vector2=VehicleArt.glide_point(game,game.model,0,game.model.cell_vec(unit.cell))
+	check(halfway.is_equal_approx(Vector2(from)+Vector2(0,0.5)),"a moving unit glides between tiles: "+str(halfway))
+	game.running=false
+	check(VehicleArt.glide_point(game,game.model,0,game.model.cell_vec(unit.cell))==Vector2(from+Vector2i(0,1)),"a paused unit stands on its tile")
 	game.queue_free()
 	await process_frame
 
