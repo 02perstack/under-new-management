@@ -427,7 +427,6 @@ const TOOL_HELP={
 	"Output buffer and tools":"Set how many finished batches this machine may hold and which tool pool it shares.",
 	"Relocate machine  ·  $100":"Pick this machine up and place it elsewhere for $100; the preview shows whether the new spot fits.",
 	"Dismantle machine":"Remove this machine and refund part of its price; queued work must move first.",
-	"Walk the floor  [F]":"Walk the owner around the floor to see the crew and machines up close (F).",
 	"Production routing…":"Item revisions, routes, which machines can run each operation and why, batch plans and order timelines."
 }
 
@@ -657,7 +656,6 @@ func make_drawers() -> void:
 	station_relocate_button=button_at("Relocate machine  ·  $100",Rect2(1154,561,250,34),placement_tool.begin_move)
 	station_dismantle_button=button_at("Dismantle machine",Rect2(1154,601,250,34),placement_tool.dismantle_selected)
 	production_button=button_at("Production routing…",Rect2(1154,641,250,30),func(): production_surface.open(selected_station))
-	button_at("Walk the floor  [F]",Rect2(1154,677,250,27),toggle_walk)
 	station_drawer=ui.get_children().slice(drawer_start)
 	for node in orders_drawer+station_drawer: node.hide()
 

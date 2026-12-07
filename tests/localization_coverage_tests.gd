@@ -525,7 +525,7 @@ func live_ui_walk() -> void:
 		game.model.s.jobs[0].due=-1
 		var english: Dictionary=await snapshot(game,"en",game.ui,legacy)
 		var spanish: Dictionary=await snapshot(game,"es",game.ui,legacy)
-		check(game.hud.worker_card.is_visible_in_tree() and game.hud.rail_button("Cursor").is_visible_in_tree(),"the walk covers the worker card and rail at %s" % window)
+		check(game.hud.worker_card.is_visible_in_tree() and game.hud.rail_button("Select").is_visible_in_tree(),"the walk covers the worker card and rail at %s" % window)
 		compare_walk(english,spanish,names,"floor HUD %d × %d" % [window.x,window.y])
 	root.size=Vector2i(1440,900)
 	game.layout_floor_toolbar()

@@ -32,7 +32,7 @@ func run() -> void:
 	game.refresh()
 	await settle()
 	check(card.visible and hud.card_kind=="empty" and hud.card_hint.visible,"with nothing selected the card shows a hint")
-	check(visible_actions().all(func(button): return button.name=="InspectWalk"),"with nothing selected only Walk the floor shows")
+	check(visible_actions().is_empty(),"with nothing selected no machine action shows")
 	check(hud.machine_proxies.all(func(button): return not (button.visible and button.disabled)),"no disabled action is shown")
 	# A machine fills the card.
 	game.selected_station=0

@@ -34,7 +34,7 @@ const WORKER_GLYPHS=["Talk","Crew","Close"]
 const MACHINE_ACTIONS=[["station_investigate_button","Investigate"],["station_queue_button","Orders"],["station_order_button","Batch"],
 	["station_safety_button","Safety"],["handover_button","Crew"],["station_service_button","Maintain"],["upgrade_button","Upgrade"],
 	["station_buffer_button","Buffer"],["station_relocate_button","Move"],["station_dismantle_button","Dismantle"],
-	["production_button","Routes"],["walk_drawer_button","Walk"]]
+	["production_button","Routes"]]
 ## #68: the five buttons on the right of the top strip, as [main.gd member, icon, name, help, shortcut action].
 const TOP_BUTTONS=[["mode_button","Build","Build","Open the Build controls","build"],["crew_toggle","Crew","Crew","Crew, skills, and floor observations.","crew"],
 	["orders_toggle","Orders","Orders","Search and inspect active orders.","orders"],["business_button","Business","Business","Contracts, trust, purchasing and floor reports.","business"],
@@ -45,13 +45,9 @@ const SKIN=["f2c9a0","c8a07e","f0d2b4","c99273","a9785a"]
 const RAIL=[
 	["Select","Inspect machines, orders and people (Escape clears tools)"],
 	["Machines","Machine overview: status, queues and breakdowns"],
-	["Walls","Cycle walls Up, Cutaway and Down (W)"],
-	["Routes","Toggle the Flow overlay with crew routes (V)"],
-	["Lenses","Floor lenses: Flow, Capacity, Quality, Logistics and clearance"],
+	["Lenses","Floor lenses: Flow, Capacity, Quality, Logistics, walls and clearance"],
 	["Undo","Undo the last layout change (Ctrl+Z)"],
-	["Redo","Redo the layout change (Ctrl+Y)"],
-	["Walk","Walk the floor as the owner (F)"],
-	["Cursor","Keyboard floor cursor: arrows move, Enter inspects"]
+	["Redo","Redo the layout change (Ctrl+Y)"]
 ]
 
 class Avatar extends Button:
@@ -371,9 +367,11 @@ func build_lens_menu() -> void:
 	root.add_child(lens_menu)
 	for index in host.FLOOR_VIEWS.size(): lens_menu.add_radio_check_item(host.FLOOR_VIEWS[index],index)
 	lens_menu.add_separator()
+	lens_menu.add_item("Walls",101)
 	lens_menu.add_item("Clearance",100)
 	lens_menu.id_pressed.connect(func(id: int):
 		if id==100: host.clearance_button.pressed.emit()
+		elif id==101: host.cycle_walls()
 		else: host.set_floor_view(id)
 		sync())
 
@@ -381,6 +379,8 @@ func open_lens_menu() -> void:
 	for index in host.FLOOR_VIEWS.size():
 		lens_menu.set_item_text(lens_menu.get_item_index(index),L.t(host.FLOOR_VIEWS[index]))
 		lens_menu.set_item_checked(lens_menu.get_item_index(index),index==host.floor_view)
+	lens_menu.set_item_text(lens_menu.get_item_index(101),"%s: %s  %s" % [L.t("Walls"),L.t(host.wall_view.MODE_NAMES[host.wall_view.mode]),shown_keys("(W)")])
+	lens_menu.set_item_tooltip(lens_menu.get_item_index(101),shown_keys(L.t("Cycle walls Up, Cutaway and Down (W)")))
 	lens_menu.set_item_text(lens_menu.get_item_index(100),L.t("Clearance"))
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(100),L.t(host.TOOL_HELP["Clearance"]))
 	var button: Button=rail_button("Lenses")
@@ -711,10 +711,6 @@ func build_inspector() -> void:
 
 
 func machine_source(member: String) -> Button:
-	if member=="walk_drawer_button":
-		for node in host.station_drawer:
-			if node is Button and str(node.get_meta("source_text","")).begins_with("Walk the floor"): return node
-		return null
 	return host.get(member)
 
 
@@ -814,13 +810,9 @@ func rail_pressed(caption: String) -> void:
 			if host.build_mode: host.set_build_mode(false)
 			host.set_status(L.t("Select: click a machine, order marker or person on the floor."))
 		"Machines": host.hud_panels.open_machine_overview()
-		"Walls": host.cycle_walls()
-		"Routes": host.toggle_routes()
 		"Lenses": open_lens_menu()
 		"Undo": host.layout_history_step(false)
 		"Redo": host.layout_history_step(true)
-		"Walk": host.toggle_walk()
-		"Cursor": host.set_keyboard_floor(not host.keyboard_floor)
 	sync()
 
 
@@ -1181,8 +1173,7 @@ func sync_machine_card() -> void:
 			proxy.tooltip_text=L.t("Close")
 			continue
 		var source: Button=proxy.get_meta("source")
-		var walk: bool=proxy.name=="InspectWalk"
-		proxy.visible=(walk or not empty) and source.visible and not source.disabled
+		proxy.visible=not empty and source.visible and not source.disabled
 		var caption: String=source.text.strip_edges()
 		proxy.tooltip_text=caption+("\n"+source.tooltip_text if not source.tooltip_text.is_empty() and source.tooltip_text!=caption else "")
 		UiTheme.set_accessible(proxy,caption,source.tooltip_text)
@@ -1238,7 +1229,7 @@ func fill_machine_readouts(index: int, issue: String) -> void:
 
 
 ## Tooltips name the default key in parentheses; show the key the player has actually chosen (ACC-084).
-const KEY_HINTS={"(W)":"walls","(Q)":"camera_left","(E)":"camera_right","(V)":"routes","(F)":"walk"}
+const KEY_HINTS={"(W)":"walls","(Q)":"camera_left","(E)":"camera_right","(V)":"routes"}
 
 func shown_keys(text: String) -> String:
 	for hint in KEY_HINTS:
@@ -1272,7 +1263,7 @@ func sync() -> void:
 		UiTheme.set_accessible(wall_buttons[index],L.f("Walls %s",L.t(host.wall_view.MODE_NAMES[index].to_lower()))+(" · "+L.t("selected") if on else ""),L.t(host.wall_view.MODE_HELP[index]))
 		wall_buttons[index].set_pressed_no_signal(on)
 	var rail_on: Dictionary={"Select":host.build_kind<0 and not host.moving and not host.walking and not host.keyboard_floor,"Machines":host.active_drawer=="machine",
-		"Routes":host.floor_view==1,"Lenses":host.floor_view!=0,"Walk":host.walking,"Cursor":host.keyboard_floor}
+		"Lenses":host.floor_view!=0}
 	for button in rail:
 		button.theme_type_variation="RailButtonOn" if rail_on.get(button.get_meta("tool"),false) else "RailButton"
 	var drawer_open: bool=host.active_drawer=="orders"

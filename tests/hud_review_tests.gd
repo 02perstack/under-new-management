@@ -138,10 +138,8 @@ func overdue_badge_checks(game) -> void:
 # --- ACC-033: tooltips on the visible rail and HUD buttons ---------------------------------------
 
 func tooltip_checks(game) -> void:
-	check(not game.floor_cursor_button.is_visible_in_tree(),"the legacy floor cursor button stays hidden (the rail Cursor replaces it)")
-	var cursor: Button=game.hud.rail_button("Cursor")
-	check(cursor!=null and cursor.is_visible_in_tree(),"the rail Cursor button is visible")
-	check(cursor.get_tooltip(cursor.size*0.5).contains("Keyboard floor cursor") and cursor.get_tooltip(cursor.size*0.5).contains("Enter inspects"),"rail Cursor explains the keyboard cursor: "+cursor.get_tooltip(cursor.size*0.5))
+	check(not game.floor_cursor_button.is_visible_in_tree(),"the legacy floor cursor button stays hidden (its key still toggles the cursor)")
+	check(game.hud.rail.map(func(button): return button.get_meta("tool"))==["Select","Machines","Lenses","Undo","Redo"],"the rail holds the five floor tools")
 	var buttons: Array=game.hud.rail+game.hud.camera_buttons+game.hud.overlay_chips+game.hud.wall_buttons+game.hud.speed_buttons+[game.hud.minimap,game.play_button,game.mode_button,game.crew_toggle,
 		game.orders_toggle,game.floor_tools,game.game_menu,game.station_toggle,game.release_rule_button,game.clearance_button,game.priorities_button]+game.optional_toolbar
 	var visible: Array=buttons.filter(func(button): return button.is_visible_in_tree())
@@ -180,8 +178,8 @@ func drawer_tooltip_checks(game) -> void:
 	check(game.upgrade_button.tooltip_text.contains("Mk") and game.upgrade_button.tooltip_text.contains(game.upgrade_button.text),"upgrade tooltip explains the upgrade and keeps the quote: "+game.upgrade_button.tooltip_text)
 	proved.append("%d machine drawer buttons and the upgrade button carry tooltips that differ from their captions" % drawer.size())
 
-## Build 12: floor_hud.gd:shown_keys replaces each default "(W)/(Q)/(E)/(V)/(F)" hint with the key the
-## player bound, in the shown tooltips (rail, camera and the drawer's Walk the floor button).
+## Build 12: floor_hud.gd:shown_keys replaces each default "(W)/(Q)/(E)/(V)" hint with the key the
+## player bound, in the shown tooltips (rail and camera).
 func key_hint_checks(game) -> void:
 	var shell=game.shell
 	var saved: Dictionary={}
@@ -195,16 +193,6 @@ func key_hint_checks(game) -> void:
 		if saved[action]==null: shell.settings.erase_section_key("controls",action)
 		else: shell.settings.set_value("controls",action,saved[action])
 	check(game.hud.shown_keys("No key here")=="No key here","text without a key hint is unchanged")
-	shell.settings.set_value("controls","walk",KEY_G)
-	game.hud.localise()
-	game.localise_toolbar()
-	await settle()
-	var walk: Button=game.station_drawer.filter(func(node): return node is Button and node.get_meta("source_text","")=="Walk the floor  [F]").front()
-	check(walk.tooltip_text.contains("(G)") and not walk.tooltip_text.contains("(F)"),"drawer Walk tooltip shows the remapped key: "+walk.tooltip_text)
-	var rail_walk: Button=game.hud.rail_button("Walk")
-	if rail_walk!=null:
-		var tip: String=rail_walk.get_tooltip(rail_walk.size*0.5)
-		check(tip.contains("(G)") and not tip.contains("(F)"),"rail Walk tooltip shows the remapped key: "+tip)
 	shell.settings.set_value("controls","camera_left",KEY_J)
 	game.hud.localise()
 	var cameras: Array=game.hud.camera_buttons.map(func(button): return button.get_tooltip(button.size*0.5))
@@ -214,9 +202,8 @@ func key_hint_checks(game) -> void:
 		else: shell.settings.set_value("controls",action,saved[action])
 	game.hud.localise()
 	game.localise_toolbar()
-	check(walk.tooltip_text.contains("(F)"),"restoring the default key restores (F): "+walk.tooltip_text)
 	check(cameras.any(func(tip): return tip.contains("(J)")),"camera tooltips name the remapped rotate key (J): %s" % [cameras])
-	proved.append("shown_keys shows remapped W/Q/E/V/F keys in rail, camera and drawer tooltips")
+	proved.append("shown_keys shows remapped W/Q/E/V keys in rail and camera tooltips")
 
 # --- ACC-033: large-text settings change real font sizes ----------------------------------------
 

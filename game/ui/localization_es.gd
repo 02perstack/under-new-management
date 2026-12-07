@@ -298,7 +298,7 @@ const HUD={
 	"%d processing minutes so far":"%d minutos de proceso hasta ahora",
 	"Inspector":"Inspector","Click a machine or a person on the floor to inspect it.":"Haz clic en una máquina o una persona de la planta para inspeccionarla.",
 	"Machine · %s":"Máquina · %s","Close the inspector and clear the selection.":"Cierra el inspector y borra la selección.",
-	"Lenses":"Lentes","Floor lenses: Flow, Capacity, Quality, Logistics and clearance":"Lentes de planta: flujo, capacidad, calidad, logística y holguras",
+	"Lenses":"Lentes","Floor lenses: Flow, Capacity, Quality, Logistics, walls and clearance":"Lentes de planta: flujo, capacidad, calidad, logística, muros y holguras",
 	"Machine overview: status, queues and breakdowns":"Resumen de máquinas: estado, colas y averías"," · now %s":" · ahora %s",
 	"Shipping or safety need attention.":"Envíos o seguridad requieren atención.","Contracts, trust, purchasing and floor reports.":"Contratos, confianza, compras e informes de planta.",
 	"Shift report":"Informe del turno",

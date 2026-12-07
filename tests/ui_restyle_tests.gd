@@ -71,7 +71,6 @@ func theme_checks(game) -> void:
 	check(not game.floor_cursor_button.is_visible_in_tree(),"the legacy floor cursor button is hidden")
 	for button in game.hud.rail+game.hud.camera_buttons:
 		check(button.is_visible_in_tree() and not button.get_tooltip(button.size*0.5).strip_edges().is_empty(),"visible HUD button %s has a tooltip" % button.name)
-	check(game.hud.rail_button("Cursor").get_tooltip(Vector2.ZERO).contains("Keyboard floor cursor"),"the rail Cursor tooltip explains the keyboard cursor")
 	check(game.hud.avatars.filter(func(avatar): return avatar.visible).size()==game.model.s.workers.filter(func(worker): return not worker.has("departed")).size(),"crew bar shows everyone on the roster")
 
 func wall_mode_checks(game) -> void:
@@ -101,8 +100,8 @@ func wall_mode_checks(game) -> void:
 	check(game.wall_view.mode==WallView.UP and root.gui_get_focus_owner()!=game.play_button and root.gui_get_focus_owner()!=null,"Tab moves focus from a focused control")
 	root.gui_get_focus_owner().release_focus()
 	game.set_wall_mode(WallView.CUTAWAY)
-	game.hud.rail_button("Walls").pressed.emit()
-	check(game.wall_view.mode==WallView.DOWN,"Walls rail tool cycles the mode")
+	game.hud.lens_menu.id_pressed.emit(101)
+	check(game.wall_view.mode==WallView.DOWN,"Lenses > Walls cycles the mode")
 	game.set_wall_mode(WallView.CUTAWAY)
 
 func key(code: Key) -> void:
