@@ -275,8 +275,92 @@ func floor_marks() -> Array:
 			var constraint: bool=int(result.constraint.get("index",-1))==int(row.index)
 			if not constraint and row.cause=="idle": continue
 			var text: String=L.f("CONSTRAINT · %s",L.t(CAUSE_NAMES[result.constraint.cause])) if constraint else L.t(CAUSE_NAMES.get(row.cause,row.cause))
-			marks.append({"kind":"constraint" if constraint else "symptom","index":row.index,"cell":row.cell,"text":text,"highlight":constraint})
+			var cause: String=str(result.constraint.cause) if constraint else str(row.cause)
+			marks.append({"kind":"constraint" if constraint else "symptom","index":row.index,"cell":row.cell,"text":text,"highlight":constraint,
+				"cause":cause,"relevant":problem_now(int(row.index),cause,constraint)})
 	return marks
+
+# ---------------------------------------------------------------- floor pictograms (#319)
+
+## Each cause's sign: its shape, colour and what usually helps. Shapes differ, so colour is never the only cue.
+const PICTOGRAMS={
+	"starved":{"shape":"square","color":Color("e8b54a"),"fix":"Usually helps: release work sooner, or move this machine closer to the one that feeds it."},
+	"blocked":{"shape":"circle","color":Color("d9534f"),"fix":"Usually helps: clear the next machine, or give this one more output space."},
+	"qualification":{"shape":"diamond","color":Color("4a8fd9"),"fix":"Usually helps: train another operator, or move a qualified worker here."},
+	"capacity":{"shape":"triangle","color":Color("f08a3c"),"fix":"Usually helps: upgrade this machine, add a second one, or shorten its setups."},
+}
+const PICTOGRAM_SIZE=24.0
+
+## True while the cause is happening now: a machine that is fine, or a shift that has not started work, shows nothing.
+func problem_now(index: int, cause: String, constraint: bool) -> bool:
+	if index<0 or index>=main.model.s.stations.size() or main.model.s.minute<=0: return false
+	if main.model.s.jobs.all(func(job): return OrderStatus.is_unreleased(job)): return false
+	var state: String=station_state(index)
+	match cause:
+		"starved": return state=="starved"
+		"blocked": return state=="blocked"
+		"qualification": return state=="unstaffed"
+		"capacity": return constraint and state=="busy" and waiting_for(int(main.model.s.stations[index].kind))
+	return false
+
+## The floor marks that draw a pictogram now.
+func pictogram_marks() -> Array:
+	if main.build_mode: return []
+	return floor_marks().filter(func(mark): return mark.kind in ["constraint","symptom"] and mark.relevant and PICTOGRAMS.has(mark.cause))
+
+## Where a machine's pictogram sits on screen: above the machine's name.
+func pictogram_rect(mark: Dictionary) -> Rect2:
+	var point: Vector2=main.floor_camera.iso(Vector2(int(mark.cell[0]),int(mark.cell[1])))
+	var side: float=PICTOGRAM_SIZE*maxf(main.zoom,1.0)
+	return Rect2(point+Vector2(-side*0.5,-76.0*main.zoom-side),Vector2.ONE*side)
+
+func pictogram_at(point: Vector2) -> Dictionary:
+	for mark in pictogram_marks():
+		if pictogram_rect(mark).grow(4.0).has_point(point): return mark
+	return {}
+
+## A click on a pictogram selects its machine and explains the problem and what usually helps.
+func explain_pictogram(mark: Dictionary) -> String:
+	var row: Dictionary=station_cause(int(mark.index))
+	var result: Dictionary=diagnosis()
+	var evidence: String=L.dynamic(result.constraint.text) if bool(mark.highlight) else L.dynamic(row.get("text",""))
+	return evidence+" "+L.t(PICTOGRAMS[mark.cause].fix)
+
+func draw_pictogram(mark: Dictionary, hovered: bool) -> void:
+	var rect: Rect2=pictogram_rect(mark)
+	var centre: Vector2=rect.get_center()
+	var half: float=rect.size.x*0.5
+	var pict: Dictionary=PICTOGRAMS[mark.cause]
+	var ink: Color=UiTheme.INK
+	var outline: PackedVector2Array
+	match pict.shape:
+		"circle":
+			main.draw_circle(centre,half+2.0,ink)
+			main.draw_circle(centre,half,pict.color)
+		"square":
+			main.draw_rect(rect.grow(2.0),ink)
+			main.draw_rect(rect,pict.color)
+		"diamond":
+			outline=PackedVector2Array([centre+Vector2(0,-half-3),centre+Vector2(half+3,0),centre+Vector2(0,half+3),centre+Vector2(-half-3,0)])
+			main.draw_colored_polygon(outline,ink)
+			main.draw_colored_polygon(PackedVector2Array([centre+Vector2(0,-half),centre+Vector2(half,0),centre+Vector2(0,half),centre+Vector2(-half,0)]),pict.color)
+		"triangle":
+			main.draw_colored_polygon(PackedVector2Array([centre+Vector2(0,-half-4),centre+Vector2(half+3,half+2),centre+Vector2(-half-3,half+2)]),ink)
+			main.draw_colored_polygon(PackedVector2Array([centre+Vector2(0,-half),centre+Vector2(half,half),centre+Vector2(-half,half)]),pict.color)
+	var u: float=half/12.0
+	var width: float=2.0*maxf(u,0.8)
+	match mark.cause:
+		"starved":  # an empty tray
+			main.draw_polyline(PackedVector2Array([centre+Vector2(-7,-2)*u,centre+Vector2(-6,4)*u,centre+Vector2(6,4)*u,centre+Vector2(7,-2)*u]),ink,width,true)
+		"blocked":  # a full stack behind a bar
+			for row in 2: main.draw_rect(Rect2(centre+Vector2(-6,-7+row*5)*u,Vector2(12,4)*u),ink)
+			main.draw_line(centre+Vector2(-8,5)*u,centre+Vector2(8,5)*u,ink,width*1.3,true)
+		"qualification":  # a person with no badge
+			main.draw_circle(centre+Vector2(0,-4)*u,2.6*u,ink)
+			main.draw_line(centre+Vector2(0,-1)*u,centre+Vector2(0,5)*u,ink,width*1.4,true)
+		"capacity":  # an hourglass at a narrow neck
+			main.draw_polyline(PackedVector2Array([centre+Vector2(-5,-3)*u,centre+Vector2(5,-3)*u,centre+Vector2(-5,8)*u,centre+Vector2(5,8)*u,centre+Vector2(-5,-3)*u]),ink,width,true)
+	if hovered: main.floor_painter.floor_tag(rect.position+Vector2(rect.size.x+6.0,0.0),mark.text)
 
 ## inventory_surface.gd:draw_floor
 func draw_floor() -> void:
@@ -293,11 +377,10 @@ func draw_floor() -> void:
 				var finish: Vector2=main.floor_camera.iso(Vector2(int(mark.to[0]),int(mark.to[1])))
 				main.draw_dashed_line(point,finish,UiTheme.FLOOR_GOLD,2,6)
 				main.floor_painter.floor_tag(point.lerp(finish,0.5),mark.text)
-			"constraint":
-				main.draw_arc(point,30.0*main.zoom,0.0,TAU,32,HIGHLIGHT_CORAL,3.0,true)
-				main.floor_painter.floor_tag(point+Vector2(-40,24)*main.zoom,mark.text)
-			"symptom":
-				main.floor_painter.floor_tag(point+Vector2(-40,24)*main.zoom,mark.text)
+			"constraint","symptom":
+				if not mark.relevant or not PICTOGRAMS.has(mark.cause): continue
+				var hovered: bool=main.hover==main.model.cell_vec(mark.cell) or pictogram_rect(mark).grow(4.0).has_point(main.get_local_mouse_position())
+				draw_pictogram(mark,hovered)
 
 func zone_at(cell: Vector2i) -> String:
 	for entry in ledger().get("zones",[]):

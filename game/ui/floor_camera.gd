@@ -105,6 +105,15 @@ func _gui_input(event) -> void:
 						main.inspector_history.push(main)
 						main.hud_panels.inspect_queue(kind)
 						return
+			# #319: a click on a problem pictogram selects its machine and explains the problem.
+			if not main.moving and main.build_kind<0 and not main.walking:
+				var pict: Dictionary=main.inventory_surface.pictogram_at(event.position)
+				if not pict.is_empty():
+					main.selected_station=int(pict.index)
+					main.set_floor_drawer("machine",false)
+					main.set_status(main.inventory_surface.explain_pictogram(pict))
+					main.refresh()
+					return
 			var pressed_cell: Vector2i=from_screen(event.position)
 			# #306: a click on a machine's drawn body selects it, not the tile behind the sprite.
 			if not main.moving and main.build_kind<0 and not main.walking and not main.placement_tool.site_tool_active() \
