@@ -412,6 +412,19 @@ static func pin_back(panel: PanelContainer, back: Button) -> void:
 	back.set_meta("pinned_back",true)
 
 
+## #326: how much the 1440 x 900 canvas is scaled to fit the window (1.0 at full size).
+static func window_scale(pixels: Vector2i) -> float:
+	return minf(float(pixels.x)/1440.0,float(pixels.y)/900.0)
+
+## #326: below 90% scale the HUD switches to its compact layout, whose larger canvas sizes keep text and targets
+## at a readable size on screen instead of shrinking with the window.
+static func compact_window(pixels: Vector2i) -> bool:
+	return window_scale(pixels)<0.9
+
+## The canvas size that draws at least `screen_pixels` on screen at this window's scale.
+static func on_screen(screen_pixels: float, pixels: Vector2i) -> float:
+	return ceilf(screen_pixels/minf(1.0,window_scale(pixels)))
+
 static func set_accessible(control: Control, name: String, description: String="") -> void:
 	# B5: a tooltip never repeats the caption already on the control; it adds the description, if any.
 	var caption: String=str(control.get("text")).strip_edges() if "text" in control else ""

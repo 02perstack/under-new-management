@@ -454,7 +454,7 @@ func button_at(text: String, rect: Rect2, action: Callable, accent: bool = false
 
 func layout_floor_toolbar() -> void:
 	var pixels=get_window().size
-	var compact: bool=pixels.x<1000 or pixels.y<625
+	var compact: bool=UiTheme.compact_window(pixels)
 	for control in optional_toolbar: control.visible=not compact
 	floor_tools.visible=compact
 	floor_brand.visible=not compact

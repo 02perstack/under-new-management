@@ -832,7 +832,10 @@ func layout(is_compact: bool, extra: int) -> void:
 	var body: int=(20 if compact else 14)+extra
 	var caption: int=(16 if compact else 11)+extra
 	var value: int=(24 if compact else 18)+extra
-	var row_height: float=60.0 if compact else 50.0
+	# #326: in a small window, canvas sizes grow so targets stay at least 44 pixels on screen.
+	var window: Vector2i=host.get_window().size if host.is_inside_tree() else Vector2i(1440,900)
+	var target: float=maxf(UiTheme.TARGET,UiTheme.on_screen(44.0,window)) if compact else float(UiTheme.TARGET)
+	var row_height: float=maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else 50.0
 	var top: float=14.0
 	brand_chip.visible=false
 	host.floor_brand.add_theme_font_size_override("font_size",14+extra)
@@ -849,7 +852,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var run_width: float=140.0 if compact else 132.0
 	# Run keeps its full type: it widens to its caption, icon and margins instead of shrinking the text.
 	run_width=maxf(run_width,host.play_button.get_theme_font("font").get_string_size(host.play_button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+48.0)
-	var speed_width: float=56.0 if compact else 44.0
+	var speed_width: float=maxf(56.0,target) if compact else 44.0
 	for button in speed_buttons:
 		button.custom_minimum_size=Vector2(speed_width,row_height)
 		button.add_theme_font_size_override("font_size",body-1)
@@ -898,58 +901,72 @@ func layout(is_compact: bool, extra: int) -> void:
 	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
 	# Left floor-tool rail.
 	var rail_top: float=overlay_top
-	var rail_size: Vector2=Vector2(76,72) if compact else Vector2(60,58)
+	# A compact rail shows icons only, square, and names each tool on hover.
+	var rail_size: Vector2=Vector2.ONE*maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else Vector2(60,58)
+	# The whole rail fits above the bottom edge, even in the smallest window.
+	if compact: rail_size=Vector2.ONE*minf(rail_size.x,floorf((886.0-rail_top)/rail.size())-6.0)
+	# #326: everything on the left starts clear of the rail, which a small window widens.
+	var left: float=maxf(100.0,20.0+rail_size.x+12.0)
 	for index in rail.size():
 		var button: Button=rail[index]
 		place(button,Rect2(20,rail_top+index*(rail_size.y+6),rail_size.x,rail_size.y),(18 if compact else 11)+extra)
 		button.add_theme_constant_override("h_separation",0)
 		button.add_theme_font_override("font",UiTheme.strong_font())
+		# Icon-only in compact: a larger glyph centred in the square; otherwise above the caption.
+		var glyph: TextureRect=button.get_child(0)
+		var side: float=roundf(rail_size.x*0.5) if compact else 22.0
+		glyph.texture=hud_icon(button.get_meta("tool"),int(side))
+		glyph.set_anchors_preset(Control.PRESET_CENTER if compact else Control.PRESET_CENTER_TOP)
+		glyph.offset_left=-side*0.5
+		glyph.offset_right=side*0.5
+		glyph.offset_top=-side*0.5 if compact else 6.0
+		glyph.offset_bottom=side*0.5 if compact else 28.0
 	# Bottom: walls and camera, crew bar, mini-map, status line.
 	var bottom: float=886.0
 	walls_caption.add_theme_font_size_override("font_size",caption)
 	for button in wall_buttons+camera_buttons:
 		button.add_theme_font_size_override("font_size",body-1 if button in wall_buttons else body+4)
-		button.custom_minimum_size=Vector2(UiTheme.TARGET if button in camera_buttons else 60,UiTheme.TARGET)
+		button.custom_minimum_size=Vector2(target if button in camera_buttons else 60,target)
 	walls_box.reset_size()
-	walls_box.position=Vector2(100,bottom-walls_box.get_combined_minimum_size().y)
+	walls_box.position=Vector2(left,bottom-walls_box.get_combined_minimum_size().y)
 	var map_size: Vector2=Vector2(200,136)
 	# #68: the walls row is gone (the rail's Walls button cycles it) and the camera buttons sit on the mini-map.
 	camera_box.reset_size()
 	var camera_size: Vector2=camera_box.get_combined_minimum_size()
 	camera_box.position=Vector2(1420-camera_size.x,bottom-map_size.y-8-camera_size.y)
-	var crew_left: float=100.0
+	var crew_left: float=left
 	crew_box.position=Vector2(crew_left,bottom-(66 if compact else 58))
 	layout_crew()
 	place(minimap,Rect2(Vector2(1420,bottom)-map_size,map_size))
 	var status_top: float=crew_box.position.y-(46 if compact else 40)
-	place(status_box,Rect2(100,status_top,1100,(38 if compact else 32)))
-	place(host.status,Rect2(112,status_top+4,1076,(30 if compact else 24)),(18 if compact else 13)+extra)
+	place(status_box,Rect2(left,status_top,1200-left,(38 if compact else 32)))
+	place(host.status,Rect2(left+12,status_top+4,1176-left,(30 if compact else 24)),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
 	host.status.autowrap_mode=TextServer.AUTOWRAP_OFF
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	# Notices (mission, recent events), rush shortcut and build tools above the status line.
 	var notice_height: float=128.0 if compact else 112.0
 	var notice_width: float=440.0 if compact else 360.0
-	place(notices_box,Rect2(100,status_top-notice_height-10,notice_width,notice_height))
-	place(host.mission,Rect2(114,status_top-notice_height,notice_width-28,(56 if compact else 46)),body-1)
-	place(host.event_label,Rect2(114,status_top-notice_height+(58 if compact else 48),notice_width-28,(56 if compact else 50)),body-3)
+	place(notices_box,Rect2(left,status_top-notice_height-10,notice_width,notice_height))
+	place(host.mission,Rect2(left+14,status_top-notice_height,notice_width-28,(56 if compact else 46)),body)
+	place(host.event_label,Rect2(left+14,status_top-notice_height+(58 if compact else 48),notice_width-28,(56 if compact else 50)),body-3)
 	goals_label.add_theme_font_size_override("font_size",body-2)
 	place_goals()
-	place(host.rush_promise_button,Rect2(110+notice_width,status_top-54,(330 if compact else 260),UiTheme.TARGET),body-1)
+	place(host.rush_promise_button,Rect2(left+10+notice_width,status_top-target-10,(330 if compact else 260),target),body-1)
 	# Alerts (ACC-120): the stoppage list sits above the pinned promise, both beside the notices.
-	place(host.alerts_button,Rect2(110+notice_width,status_top-62-UiTheme.TARGET,(330 if compact else 260),UiTheme.TARGET),body-1)
+	place(host.alerts_button,Rect2(left+10+notice_width,status_top-2*target-18,(330 if compact else 260),target),body-1)
 	# Captions (PX-087) stack upward from the status line to the right edge, clear of the mini-map, and wrap.
-	var caption_left: float=110+notice_width+(340 if compact else 270)
+	var caption_left: float=left+10+notice_width+(340 if compact else 270)
 	caption_area=Rect2(caption_left,minf(status_top-10,bottom-map_size.y-8),1420-caption_left,body)
 	arrange_captions()
-	var tool_size: Vector2=Vector2(220,54) if compact else Vector2(196,UiTheme.TARGET)
+	var tool_size: Vector2=Vector2(220,maxf(54.0,target)) if compact else Vector2(196,UiTheme.TARGET)
 	var per_row: int=5
 	var tools_top: float=status_top-10-2*(tool_size.y+8)
 	for index in host.build_tools.size():
 		var tool: Button=host.build_tools[index]
 		var row: int=index/per_row
 		var column: int=index%per_row
-		place(tool,Rect2(100+column*(tool_size.x+8),tools_top+row*(tool_size.y+8),tool_size.x,tool_size.y),body)
-	place(host.build_hint,Rect2(100,tools_top-34,1000,30),body)
+		place(tool,Rect2(left+column*(tool_size.x+8),tools_top+row*(tool_size.y+8),tool_size.x,tool_size.y),body)
+	place(host.build_hint,Rect2(left,tools_top-34,1000,30),body)
 	# Inspector column and drawers sit under the overlay row.
 	place(worker_card,Rect2(1138,overlay_top,284,0))
 	worker_card.custom_minimum_size.x=(360 if compact else 284)
@@ -961,7 +978,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	for label in [host.report_text,host.business_text,host.people_text]:
 		if label!=null: label.add_theme_font_size_override("font_size",body)
 	figure_body=body
-	if host.shell!=null and host.shell.guide_card!=null: host.shell.guide_card.position=Vector2(100,overlay_top)
+	if host.shell!=null and host.shell.guide_card!=null: host.shell.guide_card.position=Vector2(left,overlay_top)
 	sync()
 	host.place_alert_badges()
 
@@ -1309,9 +1326,9 @@ func announce_goals(goals: Array) -> void:
 func place_goals() -> void:
 	if goals_box==null or notices_box==null: return
 	var width: float=notices_box.size.x
-	var font_size: int=goals_label.get_theme_font_size("font_size")
-	var text_height: float=ceilf(goals_label.get_theme_font("font").get_multiline_string_size(goals_label.text,HORIZONTAL_ALIGNMENT_LEFT,width-28.0,font_size,
-		-1,TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE).y)
+	# #326: the label measures itself at this width, so its line spacing is counted and nothing spills out.
+	goals_label.size=Vector2(width-28.0,0.0)
+	var text_height: float=ceilf(goals_label.get_minimum_size().y)
 	goals_box.size=Vector2(width,text_height+20.0)
 	goals_box.position=Vector2(notices_box.position.x,notices_box.position.y-goals_box.size.y-8.0)
 	goals_label.position=Vector2(14,10)
@@ -1515,7 +1532,7 @@ func localise() -> void:
 	catalogue_button.tooltip_text=L.t("Open the full Build catalogue: machines, storage, rooms and site items with prices and sizes.")
 	for button in rail:
 		var tool: String=button.get_meta("tool")
-		button.text=L.t(tool)
+		button.text="" if compact else L.t(tool)
 		for entry in RAIL:
 			if entry[0]==tool: UiTheme.set_accessible(button,L.t(tool),shown_keys(L.t(entry[1]))+(L.f(" · now %s",L.t(host.wall_view.MODE_NAMES[host.wall_view.mode])) if tool=="Walls" else ""))
 	for index in overlay_chips.size():
