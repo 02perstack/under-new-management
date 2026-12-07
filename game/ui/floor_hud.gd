@@ -7,6 +7,7 @@ extends Node
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 const L=preload("res://game/ui/localization.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
@@ -191,6 +192,8 @@ var avatars: Array[Avatar]=[]
 var worker_card: PanelContainer
 var worker_name: Label
 var worker_role: Label
+## #327: each management panel's key numbers as large figures, keyed by panel.
+var figure_rows: Dictionary={}
 ## #297: wage and licences under the role, and the worker's statuses with what would help.
 var worker_profile: Label
 var worker_statuses: Label
@@ -330,6 +333,19 @@ func rehome_second_row() -> void:
 		button.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
 		button.autowrap_mode=TextServer.AUTOWRAP_OFF
 		button.position=Vector2.ZERO
+	# #327: the order book opens with its key figures above the list.
+	var order_figures=HBoxContainer.new()
+	order_figures.name="KeyFigures"
+	order_figures.add_theme_constant_override("separation",6)
+	order_figures.position=host.order_scroll.position
+	order_figures.size=Vector2(host.order_scroll.size.x,64)
+	root.add_child(order_figures)
+	root.move_child(order_figures,host.order_scroll.get_index())
+	host.orders_drawer.append(order_figures)
+	order_figures.visible=host.active_drawer=="orders"
+	figure_rows["orders"]=order_figures
+	host.order_scroll.position.y+=70
+	host.order_scroll.size.y-=70
 	# The order book gains its release rule and shift priorities under the dispatch buttons.
 	host.order_scroll.size.y-=44
 	for node in host.orders_drawer:
@@ -816,7 +832,10 @@ func layout(is_compact: bool, extra: int) -> void:
 	var body: int=(20 if compact else 14)+extra
 	var caption: int=(16 if compact else 11)+extra
 	var value: int=(24 if compact else 18)+extra
-	var row_height: float=60.0 if compact else 50.0
+	# #326: in a small window, canvas sizes grow so targets stay at least 44 pixels on screen.
+	var window: Vector2i=host.get_window().size if host.is_inside_tree() else Vector2i(1440,900)
+	var target: float=maxf(UiTheme.TARGET,UiTheme.on_screen(44.0,window)) if compact else float(UiTheme.TARGET)
+	var row_height: float=maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else 50.0
 	var top: float=14.0
 	brand_chip.visible=false
 	host.floor_brand.add_theme_font_size_override("font_size",14+extra)
@@ -833,7 +852,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var run_width: float=140.0 if compact else 132.0
 	# Run keeps its full type: it widens to its caption, icon and margins instead of shrinking the text.
 	run_width=maxf(run_width,host.play_button.get_theme_font("font").get_string_size(host.play_button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+48.0)
-	var speed_width: float=56.0 if compact else 44.0
+	var speed_width: float=maxf(56.0,target) if compact else 44.0
 	for button in speed_buttons:
 		button.custom_minimum_size=Vector2(speed_width,row_height)
 		button.add_theme_font_size_override("font_size",body-1)
@@ -882,58 +901,73 @@ func layout(is_compact: bool, extra: int) -> void:
 	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
 	# Left floor-tool rail.
 	var rail_top: float=overlay_top
-	var rail_size: Vector2=Vector2(76,72) if compact else Vector2(60,58)
+	# A compact rail shows icons only, square, and names each tool on hover.
+	var rail_size: Vector2=Vector2.ONE*maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else Vector2(60,58)
+	# The whole rail fits above the bottom edge, even in the smallest window.
+	if compact: rail_size=Vector2.ONE*maxf(44.0,minf(rail_size.x,floorf((886.0-rail_top)/rail.size())-6.0))
+	# #326: everything on the left starts clear of the rail, which a small window widens.
+	var left: float=maxf(100.0,20.0+rail_size.x+12.0)
 	for index in rail.size():
 		var button: Button=rail[index]
 		place(button,Rect2(20,rail_top+index*(rail_size.y+6),rail_size.x,rail_size.y),(18 if compact else 11)+extra)
 		button.add_theme_constant_override("h_separation",0)
 		button.add_theme_font_override("font",UiTheme.strong_font())
+		# Icon-only in compact: a larger glyph centred in the square; otherwise above the caption.
+		var glyph: TextureRect=button.get_child(0)
+		var side: float=roundf(rail_size.x*0.5) if compact else 22.0
+		# Icons are drawn pixel by pixel, so redraw one only when its size changes.
+		if glyph.texture==null or glyph.texture.get_width()!=int(side): glyph.texture=hud_icon(button.get_meta("tool"),int(side))
+		glyph.set_anchors_preset(Control.PRESET_CENTER if compact else Control.PRESET_CENTER_TOP)
+		glyph.offset_left=-side*0.5
+		glyph.offset_right=side*0.5
+		glyph.offset_top=-side*0.5 if compact else 6.0
+		glyph.offset_bottom=side*0.5 if compact else 28.0
 	# Bottom: walls and camera, crew bar, mini-map, status line.
 	var bottom: float=886.0
 	walls_caption.add_theme_font_size_override("font_size",caption)
 	for button in wall_buttons+camera_buttons:
 		button.add_theme_font_size_override("font_size",body-1 if button in wall_buttons else body+4)
-		button.custom_minimum_size=Vector2(UiTheme.TARGET if button in camera_buttons else 60,UiTheme.TARGET)
+		button.custom_minimum_size=Vector2(target if button in camera_buttons else 60,target)
 	walls_box.reset_size()
-	walls_box.position=Vector2(100,bottom-walls_box.get_combined_minimum_size().y)
+	walls_box.position=Vector2(left,bottom-walls_box.get_combined_minimum_size().y)
 	var map_size: Vector2=Vector2(200,136)
 	# #68: the walls row is gone (the rail's Walls button cycles it) and the camera buttons sit on the mini-map.
 	camera_box.reset_size()
 	var camera_size: Vector2=camera_box.get_combined_minimum_size()
 	camera_box.position=Vector2(1420-camera_size.x,bottom-map_size.y-8-camera_size.y)
-	var crew_left: float=100.0
+	var crew_left: float=left
 	crew_box.position=Vector2(crew_left,bottom-(66 if compact else 58))
 	layout_crew()
 	place(minimap,Rect2(Vector2(1420,bottom)-map_size,map_size))
 	var status_top: float=crew_box.position.y-(46 if compact else 40)
-	place(status_box,Rect2(100,status_top,1100,(38 if compact else 32)))
-	place(host.status,Rect2(112,status_top+4,1076,(30 if compact else 24)),(18 if compact else 13)+extra)
+	place(status_box,Rect2(left,status_top,1200-left,(38 if compact else 32)))
+	place(host.status,Rect2(left+12,status_top+4,1176-left,(30 if compact else 24)),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
 	host.status.autowrap_mode=TextServer.AUTOWRAP_OFF
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	# Notices (mission, recent events), rush shortcut and build tools above the status line.
 	var notice_height: float=128.0 if compact else 112.0
 	var notice_width: float=440.0 if compact else 360.0
-	place(notices_box,Rect2(100,status_top-notice_height-10,notice_width,notice_height))
-	place(host.mission,Rect2(114,status_top-notice_height,notice_width-28,(56 if compact else 46)),body-1)
-	place(host.event_label,Rect2(114,status_top-notice_height+(58 if compact else 48),notice_width-28,(56 if compact else 50)),body-3)
+	place(notices_box,Rect2(left,status_top-notice_height-10,notice_width,notice_height))
+	place(host.mission,Rect2(left+14,status_top-notice_height,notice_width-28,(56 if compact else 46)),body)
+	place(host.event_label,Rect2(left+14,status_top-notice_height+(58 if compact else 48),notice_width-28,(56 if compact else 50)),body-3)
 	goals_label.add_theme_font_size_override("font_size",body-2)
 	place_goals()
-	place(host.rush_promise_button,Rect2(110+notice_width,status_top-54,(330 if compact else 260),UiTheme.TARGET),body-1)
+	place(host.rush_promise_button,Rect2(left+10+notice_width,status_top-target-10,(330 if compact else 260),target),body-1)
 	# Alerts (ACC-120): the stoppage list sits above the pinned promise, both beside the notices.
-	place(host.alerts_button,Rect2(110+notice_width,status_top-62-UiTheme.TARGET,(330 if compact else 260),UiTheme.TARGET),body-1)
+	place(host.alerts_button,Rect2(left+10+notice_width,status_top-2*target-18,(330 if compact else 260),target),body-1)
 	# Captions (PX-087) stack upward from the status line to the right edge, clear of the mini-map, and wrap.
-	var caption_left: float=110+notice_width+(340 if compact else 270)
+	var caption_left: float=left+10+notice_width+(340 if compact else 270)
 	caption_area=Rect2(caption_left,minf(status_top-10,bottom-map_size.y-8),1420-caption_left,body)
 	arrange_captions()
-	var tool_size: Vector2=Vector2(220,54) if compact else Vector2(196,UiTheme.TARGET)
+	var tool_size: Vector2=Vector2(220,maxf(54.0,target)) if compact else Vector2(196,UiTheme.TARGET)
 	var per_row: int=5
 	var tools_top: float=status_top-10-2*(tool_size.y+8)
 	for index in host.build_tools.size():
 		var tool: Button=host.build_tools[index]
 		var row: int=index/per_row
 		var column: int=index%per_row
-		place(tool,Rect2(100+column*(tool_size.x+8),tools_top+row*(tool_size.y+8),tool_size.x,tool_size.y),body)
-	place(host.build_hint,Rect2(100,tools_top-34,1000,30),body)
+		place(tool,Rect2(left+column*(tool_size.x+8),tools_top+row*(tool_size.y+8),tool_size.x,tool_size.y),body)
+	place(host.build_hint,Rect2(left,tools_top-34,1000,30),body)
 	# Inspector column and drawers sit under the overlay row.
 	place(worker_card,Rect2(1138,overlay_top,284,0))
 	worker_card.custom_minimum_size.x=(360 if compact else 284)
@@ -941,7 +975,11 @@ func layout(is_compact: bool, extra: int) -> void:
 	for label in [worker_role,worker_profile,worker_energy,worker_mood,worker_now,worker_statuses,worker_notice]: label.add_theme_font_size_override("font_size",body-1)
 	worker_name.add_theme_font_size_override("font_size",value+3)
 	for button in worker_buttons: button.add_theme_font_size_override("font_size",body)
-	if host.shell!=null and host.shell.guide_card!=null: host.shell.guide_card.position=Vector2(100,overlay_top)
+	# #327: panel text uses the HUD's body size, so large text grows it too.
+	for label in [host.report_text,host.business_text,host.people_text]:
+		if label!=null: label.add_theme_font_size_override("font_size",body)
+	figure_body=body
+	if host.shell!=null and host.shell.guide_card!=null: host.shell.guide_card.position=Vector2(left,overlay_top)
 	sync()
 	host.place_alert_badges()
 
@@ -1235,7 +1273,9 @@ func sync() -> void:
 		button.theme_type_variation="RailButtonOn" if rail_on.get(button.get_meta("tool"),false) else "RailButton"
 	var drawer_open: bool=host.active_drawer=="orders"
 	for index in speed_buttons.size(): speed_buttons[index].set_pressed_no_signal(host.speed_picker.get_selected_id()==SPEEDS[index])
-	host.compare.visible=ghost_differs()
+	# #327: the Ghost comparison lives in the shift report's figures, not on the floor.
+	host.compare.visible=false
+	sync_figures()
 	notices_box.visible=not host.build_mode and not drawer_open
 	host.event_label.visible=notices_box.visible
 	host.mission.visible=notices_box.visible
@@ -1287,9 +1327,9 @@ func announce_goals(goals: Array) -> void:
 func place_goals() -> void:
 	if goals_box==null or notices_box==null: return
 	var width: float=notices_box.size.x
-	var font_size: int=goals_label.get_theme_font_size("font_size")
-	var text_height: float=ceilf(goals_label.get_theme_font("font").get_multiline_string_size(goals_label.text,HORIZONTAL_ALIGNMENT_LEFT,width-28.0,font_size,
-		-1,TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE).y)
+	# #326: the label measures itself at this width, so its line spacing is counted and nothing spills out.
+	goals_label.size=Vector2(width-28.0,0.0)
+	var text_height: float=ceilf(goals_label.get_minimum_size().y)
 	goals_box.size=Vector2(width,text_height+20.0)
 	goals_box.position=Vector2(notices_box.position.x,notices_box.position.y-goals_box.size.y-8.0)
 	goals_label.position=Vector2(14,10)
@@ -1493,7 +1533,7 @@ func localise() -> void:
 	catalogue_button.tooltip_text=L.t("Open the full Build catalogue: machines, storage, rooms and site items with prices and sizes.")
 	for button in rail:
 		var tool: String=button.get_meta("tool")
-		button.text=L.t(tool)
+		button.text="" if compact else L.t(tool)
 		for entry in RAIL:
 			if entry[0]==tool: UiTheme.set_accessible(button,L.t(tool),shown_keys(L.t(entry[1]))+(L.f(" · now %s",L.t(host.wall_view.MODE_NAMES[host.wall_view.mode])) if tool=="Walls" else ""))
 	for index in overlay_chips.size():
@@ -1532,6 +1572,89 @@ func iconize() -> void:
 			if "accessibility_name" in button: button.set("accessibility_name",name)
 	host.play_button.icon=hud_icon("Pause" if host.running else "Play",22,UiTheme.CREAM,UiTheme.CREAM)
 	for index in speed_buttons.size(): UiTheme.set_accessible(speed_buttons[index],L.f("Speed %d×",SPEEDS[index]))
+
+var figure_body: int=14
+
+## #327: a row of large figures with a short label under each, placed at `index` in `parent`.
+func figure_row(name: String, parent: Node, index: int) -> HBoxContainer:
+	if figure_rows.has(name): return figure_rows[name]
+	var row=HBoxContainer.new()
+	row.name="KeyFigures"
+	row.add_theme_constant_override("separation",8)
+	parent.add_child(row)
+	parent.move_child(row,index)
+	figure_rows[name]=row
+	return row
+
+## Fills a figure row with [value, label] pairs, building or dropping tiles to match.
+func set_figures(row: HBoxContainer, pairs: Array, compact: bool=false) -> void:
+	while row.get_child_count()<pairs.size():
+		var tile=PanelContainer.new()
+		tile.theme_type_variation="NoteTint"
+		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		var stack=VBoxContainer.new()
+		stack.add_theme_constant_override("separation",0)
+		tile.add_child(stack)
+		var value=Label.new()
+		value.name="Value"
+		value.add_theme_color_override("font_color",UiTheme.INK)
+		stack.add_child(value)
+		var caption=Label.new()
+		caption.name="Caption"
+		caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		caption.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+		stack.add_child(caption)
+		row.add_child(tile)
+	while row.get_child_count()>pairs.size():
+		var extra: Node=row.get_child(-1)
+		row.remove_child(extra)
+		extra.queue_free()
+	for index in pairs.size():
+		var tile: PanelContainer=row.get_child(index)
+		var value: Label=tile.get_child(0).get_child(0)
+		var caption: Label=tile.get_child(0).get_child(1)
+		value.text=str(pairs[index][0])
+		caption.text=str(pairs[index][1])
+		# A narrow panel such as the order book keeps its figures to one line of label.
+		value.add_theme_font_size_override("font_size",figure_body+(9 if compact else 12))
+		caption.add_theme_font_size_override("font_size",figure_body-(3 if compact else 2))
+		caption.autowrap_mode=TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
+		if "accessibility_name" in tile: tile.set("accessibility_name","%s: %s" % [caption.text,value.text])
+
+## Key numbers for the business desk, crew panel and order book. The shift report fills its own figures in
+## SessionPanels.set_report_totals(), with the Ghost comparison.
+func sync_figures() -> void:
+	var model=host.model
+	var s: Dictionary=model.s
+	if host.business_text!=null and host.business_text.get_parent()!=null and s.has("business"):
+		var business: Dictionary=s.business
+		# Under the desk's title, above its actions.
+		var desk: Node=host.business_text.get_parent()
+		var title: Array=desk.get_children().filter(func(node): return node is Label and node.text=="OPERATIONS DESK")
+		set_figures(figure_row("business",desk,title.front().get_index()+1 if not title.is_empty() else 0),[
+			[L.money(int(s.cash)),L.t("Cash")],["%d / 6" % int(business.get("trust",0)),L.t("Customer trust")],
+			["%d / %d" % [model.on_time(),s.completed],L.t("On time")],[str(int(business.get("shift",1))),L.t("Shift")]])
+	if host.people_panel!=null and host.people_text!=null:
+		var active: Array=s.workers.filter(func(worker): return not worker.has("departed"))
+		var energy: float=0.0
+		var mood: float=0.0
+		for worker in active:
+			var wellbeing: Dictionary=worker.get("wellbeing",{})
+			energy+=100.0-100.0*int(wellbeing.get("fatigue",0))/Wellbeing.FATIGUE_MAX
+			mood+=int(wellbeing.get("morale",Wellbeing.MORALE_START))
+		var count: int=maxi(1,active.size())
+		set_figures(figure_row("crew",host.people_text.get_parent(),host.people_text.get_index()),[
+			[str(active.size()),L.t("Crew")],["%d%%" % roundi(energy/count),L.t("Average energy")],
+			[str(roundi(mood/count)),L.t("Average mood")],[L.money(roundi(60.0*model.wage_per_minute())),L.t("Wages per hour")]])
+	if figure_rows.has("orders"):
+		var late_now: int=0
+		var due_soon: int=0
+		for job in s.jobs:
+			if OrderStatus.is_finished(job): continue
+			if int(job.due)<int(s.minute): late_now+=1
+			elif int(job.due)<=int(s.minute)+60: due_soon+=1
+		set_figures(figure_rows["orders"],[[str(model.open_orders()),L.t("Open")],[str(late_now),L.t("Late now")],[str(due_soon),L.t("Due in 1h")]],true)
+
 
 ## #68: the Ghost comparison shows only once the player's factory and the baseline differ.
 func ghost_differs() -> bool:

@@ -871,7 +871,7 @@ func place_selected() -> void:
 
 func layout() -> void:
 	var pixels=Vector2(host.get_window().size)
-	compact=pixels.x<1000 or pixels.y<625
+	compact=UiTheme.compact_window(pixels)
 	font_extra=2*int(host.shell.settings.get_value("accessibility","floor_text",false))
 	var body_size: int=(21 if compact else 14)+font_extra
 	category_panel.custom_minimum_size.x=300 if compact else 236

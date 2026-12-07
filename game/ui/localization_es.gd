@@ -282,6 +282,9 @@ const UI={
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
 const HUD={
+	"Shipped · Ghost %d":"Enviados · Fantasma %d","Late · Ghost %d":"Tarde · Fantasma %d","Cash vs Ghost":"Efectivo frente al fantasma",
+	"Customer trust":"Confianza del cliente","Average energy":"Energía media","Average mood":"Ánimo medio","Wages per hour":"Salarios por hora",
+	"Shipped":"Enviados","Cash":"Efectivo","Shift":"Turno","Late now":"Tarde ahora","Due in 1h":"Vence en 1 h","Developer tools":"Herramientas de desarrollo",
 	"Wage %s/h · %s":"Salario %s/h · %s","Licences: %s":"Licencias: %s","No licences":"Sin licencias",
 	"Exhausted · works 30% slower. Send them on a break.":"Agotado · trabaja un 30 % más lento. Mándalo a descansar.",
 	"Tired · works 15% slower. A break restores energy.":"Cansado · trabaja un 15 % más lento. Un descanso le devuelve la energía.",
