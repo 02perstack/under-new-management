@@ -388,6 +388,20 @@ static func focusable(control) -> bool:
 		and not (control is BaseButton and control.disabled)
 
 
+## #289: moves a floor panel's Back under its content at the bottom left, so it never scrolls out of view.
+static func pin_back(panel: PanelContainer, back: Button) -> void:
+	var content: Control=panel.get_child(0)
+	var frame=VBoxContainer.new()
+	frame.name="BackFrame"
+	panel.add_child(frame)
+	content.reparent(frame)
+	content.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	if back.get_parent()==null: frame.add_child(back)
+	else: back.reparent(frame)
+	back.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	back.set_meta("pinned_back",true)
+
+
 static func set_accessible(control: Control, name: String, description: String="") -> void:
 	# B5: a tooltip never repeats the caption already on the control; it adds the description, if any.
 	var caption: String=str(control.get("text")).strip_edges() if "text" in control else ""

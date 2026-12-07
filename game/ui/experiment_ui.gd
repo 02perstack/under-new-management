@@ -106,6 +106,7 @@ func make_experiment_panel() -> void:
 	compare_plans.pressed.connect(func(): GhostPlanCompare.open(main))
 	content.add_child(compare_plans)
 	var back=Button.new()
+	back.name="ExperimentBack"
 	back.text="Back to report"
 	back.pressed.connect(func(): main.experiment_panel.hide(); main.report_dialogs.show_report())
 	content.add_child(back)

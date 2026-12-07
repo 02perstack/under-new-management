@@ -62,10 +62,10 @@ func run_tests() -> void:
 	game.running=true
 	game.toggle_field_guide()
 	assert(game.help_panel.visible and not game.running,"Opening the guide pauses the factory")
-	var navigation=game.help_panel.get_child(0).get_child(2)
+	var navigation=game.help_panel.get_node("BackFrame").get_child(0).get_child(2)
 	navigation.get_child(1).pressed.emit()
-	assert(game.help_panel.get_child(0).get_child(0).text.contains("Try a layout change"),"The guide advances to its next page")
-	var guide: Control=game.help_panel.get_child(0)
+	assert(game.help_panel.get_node("BackFrame").get_child(0).get_child(0).text.contains("Try a layout change"),"The guide advances to its next page")
+	var guide: Control=game.help_panel.get_node("BackFrame").get_child(0)
 	guide.get_node("GlossarySearch").text_changed.emit("  CHANGEOVER ")
 	assert(guide.get_node("GlossaryResults").text.contains("shorter setup"),"Glossary searches operating terms case-insensitively")
 	game.toggle_field_guide()
