@@ -41,7 +41,7 @@ func run() -> void:
 	await settle()
 	var machine_name: String=L.t(game.model.station_name(game.model.s.stations[0]))
 	check(card.visible and hud.card_kind=="machine" and hud.worker_name.text==machine_name,"a machine fills the card with its name: "+hud.worker_name.text)
-	check(game.inspector.is_visible_in_tree() and not hud.worker_energy.visible and not hud.card_hint.visible,"the machine card shows its readout, not a worker's bars or the hint")
+	check(not game.inspector.is_visible_in_tree() and hud.worker_energy.visible and not hud.card_hint.visible,"the machine card shows its own readouts, not the drawer readout or the hint")
 	var shown: Array=visible_actions()
 	check(shown.size()>=4,"the machine card shows its available actions (%d)" % shown.size())
 	for button in shown:

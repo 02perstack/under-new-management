@@ -1045,10 +1045,11 @@ func sync_worker_card() -> void:
 	var show_machine: bool=host.active_drawer=="machine" and not host.build_mode
 	card_kind="worker" if show_worker else ("" if not show_machine else ("machine" if host.selected_station>=0 and host.selected_station<host.model.s.stations.size() else "empty"))
 	worker_card.visible=not card_kind.is_empty()
-	for node in worker_section: node.visible=card_kind=="worker"
+	for node in worker_section: node.visible=card_kind=="worker" or card_kind=="machine"
 	worker_buttons[0].get_parent().visible=card_kind=="worker"
 	machine_actions.visible=card_kind=="machine" or card_kind=="empty"
-	host.inspector.visible=card_kind=="machine"
+	# #299: the card's own readouts replace the drawer readout, which stays on hover over the cause line.
+	host.inspector.visible=false
 	card_hint.visible=card_kind=="empty"
 	worker_role.visible=card_kind!="empty"
 	if card_kind=="machine" or card_kind=="empty":
@@ -1099,6 +1100,55 @@ func sync_machine_card() -> void:
 		var caption: String=source.text.strip_edges()
 		proxy.tooltip_text=caption+("\n"+source.tooltip_text if not source.tooltip_text.is_empty() and source.tooltip_text!=caption else "")
 		UiTheme.set_accessible(proxy,caption,source.tooltip_text)
+	if not empty: fill_machine_readouts(host.selected_station,issue)
+
+
+## #299: a machine's health, the process it runs and how far through, and the measured cause, in the same
+## readouts a worker uses. An emergency adds its description to the issue line.
+func fill_machine_readouts(index: int, issue: String) -> void:
+	var model=host.model
+	var station: Dictionary=model.s.stations[index]
+	var interval: int=model.SERVICE_INTERVAL
+	var wear: int=int(station.get("wear",0))
+	var health: int=clampi(100-roundi(100.0*wear/interval),0,100)
+	worker_energy_bar.visible=model.s.has("supply")
+	if not model.s.has("supply"): worker_energy.text=L.t("Condition is not tracked on this floor")
+	elif station.get("service_left",0)>0:
+		worker_energy.text=L.f("Repair · %dm left" if station.get("broken",false) else "Maintenance · %dm left",int(station.service_left))
+	elif station.get("broken",false):
+		health=0
+		worker_energy.text=L.t("Broken · a spare part is needed")
+	elif wear>=interval: worker_energy.text=L.f("Health %d%% · worn, work runs 8m slower",health)
+	else: worker_energy.text=L.f("Health %d%% · service due in %dm",[health,interval-wear])
+	worker_energy_bar.value=health
+	var busy: int=int(station.busy)
+	var worker: Dictionary=model.s.workers[busy] if busy>=0 else {}
+	var job_index: int=int(worker.get("job",-1))
+	if job_index<0 or job_index>=model.s.jobs.size():
+		var waiting: int=model.s.jobs.filter(func(job): return job.status=="Waiting" and job.stage==station.kind).size()
+		worker_mood.text=L.f("No work running · %d waiting",waiting)
+		worker_mood_bar.hide()
+	else:
+		var job: Dictionary=model.s.jobs[job_index]
+		var process: String=L.t(Catalogue.STAGE_NAMES[clampi(int(job.stage),0,Catalogue.STAGE_NAMES.size()-1)])
+		var order: String="#%02d %s" % [int(job.id)+1,L.job(job.name)]
+		worker_mood_bar.visible=worker.task=="Processing"
+		if worker.task=="Processing":
+			var total: int=maxi(1,int(worker.get("processing_total",worker.remaining)))
+			var done: int=clampi(total-int(worker.remaining),0,total)
+			worker_mood.text=L.f("%s · %s · %d of %dm",[process,order,done,total])
+			worker_mood_bar.value=100.0*done/total
+		else: worker_mood.text=L.f("%s · %s · %s",[process,order,L.dynamic(str(worker.task))])
+	var cause: Array[String]=host.inventory_surface.inspector_lines(index)
+	worker_now.text=cause[0] if not cause.is_empty() else L.f("%d processing minutes so far",int(station.worked))
+	worker_now.mouse_filter=Control.MOUSE_FILTER_PASS
+	worker_now.tooltip_text=(host.inspector.text+"
+"+host.inspector.tooltip_text).strip_edges()
+	UiTheme.set_accessible(worker_energy_bar,worker_energy.text)
+	UiTheme.set_accessible(worker_mood_bar,worker_mood.text)
+	var hold: Dictionary=model.active_safety_hold(station)
+	if not hold.is_empty(): worker_notice.text+="
+"+L.dynamic(str(hold.get("hazard","")))
 
 
 ## Tooltips name the default key in parentheses; show the key the player has actually chosen (ACC-084).

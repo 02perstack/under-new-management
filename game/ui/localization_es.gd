@@ -282,6 +282,11 @@ const UI={
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
 const HUD={
+	"Condition is not tracked on this floor":"El estado no se controla en esta planta","Repair · %dm left":"Reparación · quedan %d min",
+	"Maintenance · %dm left":"Mantenimiento · quedan %d min","Broken · a spare part is needed":"Averiada · hace falta un repuesto",
+	"Health %d%% · worn, work runs 8m slower":"Salud %d%% · desgastada, el trabajo tarda 8 min más","Health %d%% · service due in %dm":"Salud %d%% · servicio en %d min",
+	"No work running · %d waiting":"Sin trabajo en curso · %d en espera","%s · %s · %d of %dm":"%s · %s · %d de %d min",
+	"%d processing minutes so far":"%d minutos de proceso hasta ahora",
 	"Inspector":"Inspector","Click a machine or a person on the floor to inspect it.":"Haz clic en una máquina o una persona de la planta para inspeccionarla.",
 	"Machine · %s":"Máquina · %s","Close the inspector and clear the selection.":"Cierra el inspector y borra la selección.",
 	"Lenses":"Lentes","Floor lenses: Flow, Capacity, Quality, Logistics and clearance":"Lentes de planta: flujo, capacidad, calidad, logística y holguras",
