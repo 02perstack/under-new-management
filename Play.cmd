@@ -7,4 +7,4 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-start "Work in Motion" godot --path "%~dp0."
+start "Under New Management" godot --path "%~dp0."

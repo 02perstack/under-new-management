@@ -55,24 +55,9 @@ func question(game) -> ConfirmationDialog:
 	return null
 
 func session_loss(game) -> void:
+	# #310: new campaigns start from the title screen, never from the Operations Desk mid-shift.
 	for label in ["Open empty site","Take over functioning shop","Take on turnaround","Open practice sandbox"]:
-		game.launch_business(1)
-		for minute in 30: game.model.tick()
-		var before: Dictionary=game.model.s.duplicate(true)
-		button(game.business_panel,label).pressed.emit()
-		await settle()
-		check(game.model.s==before,"%s keeps the session until confirmed" % label)
-		var dialog=question(game)
-		check(dialog!=null and dialog.visible,"%s asks first" % label)
-		if dialog==null: continue
-		dialog.canceled.emit()
-		await settle()
-		check(game.model.s==before and question(game)==null,"%s can be cancelled" % label)
-	button(game.business_panel,"Open empty site").pressed.emit()
-	await settle()
-	question(game).confirmed.emit()
-	await settle()
-	check(game.model.s.business.origin==0 and game.model.s.minute==0,"confirming opens the new site")
+		check(button(game.business_panel,label)==null,"the Operations Desk does not offer %s" % label)
 	game.launch_business(1)
 	for minute in 30: game.model.tick()
 	game.handle_game_menu(2)

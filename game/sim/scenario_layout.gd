@@ -44,7 +44,7 @@ static func decode(text: String) -> Dictionary:
 	if json.parse(text)!=OK: return {"error":"Invalid layout JSON near line %d." % json.get_error_line()}
 	var layout=json.data
 	if not layout is Dictionary or layout.get("format")!=FORMAT or layout.get("version")!=VERSION:
-		return {"error":"Choose a version 1 Work in Motion layout file."}
+		return {"error":"Choose a version 1 Under New Management layout file."}
 	if not valid_document(layout):
 		return {"error":"The layout file contains unsupported or missing layout records."}
 	return {"layout":layout}

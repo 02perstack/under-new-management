@@ -310,6 +310,7 @@ func _ready() -> void:
 	session_panels=SessionPanels.install(self)
 	ui.add_child(workshop_guide)
 	workshop_guide.setup(self)
+	layout_floor_toolbar()  # #309: place the guide and case cards made after the first layout
 	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
 		shell.open_landing()
 	set_status("Welcome to First Shift. Press Run to observe, or fork a baseline before changing the layout.")
@@ -797,10 +798,6 @@ func make_business_panel() -> void:
 	)
 	business_content.add_child(difficulty_button)
 	for entry in [
-		["Open empty site",func(): confirm_session_change("Leave this session and open a new one?",func(): launch_business(0))],
-		["Take over functioning shop",func(): confirm_session_change("Leave this session and open a new one?",func(): launch_business(1))],
-		["Take on turnaround",func(): confirm_session_change("Leave this session and open a new one?",func(): launch_business(2))],
-		["Open practice sandbox",func(): confirm_session_change("Leave this session and open a new one?",func(): launch_business(1,true))],
 		["Choose repeat or custom work for next shift",hud_panels.choose_contract],
 		["Negotiate payment terms for next shift",func(): business_action("rotate_customer_terms")],
 		["Review customer bids for next shift",hud_panels.open_customer_bids],
@@ -1064,7 +1061,9 @@ func refresh() -> void:
 			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,L.t(chapter.commitment)])
 		if model.is_sandbox():
 			mission.text=L.f("Practice sandbox   •   Shift %d\nThe shift closes when all orders are delivered.",b.shift)
-		business_text.text="%s  /  SHIFT %d\nTrust %d/6   •   Next contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s" % [Model.SECTORS[b.sector],b.shift,b.trust,b.contract,"Owner" if b.lead<0 else model.s.workers[b.lead].name,"%d qualifying shifts left" % b.project if b.project>0 else "No active project", "Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned."]
+		# #311: a workshop case names its own workplace and has no campaign trust.
+		var workplace: Dictionary=model.s.get("workplace",{})
+		business_text.text="%s  /  SHIFT %d\n%sNext contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s" % [workplace.name if workplace.has("name") else Model.SECTORS[b.sector],b.shift,"" if workplace.has("name") else "Trust %d/6   •   " % b.trust,b.contract,"Owner" if b.lead<0 else model.s.workers[b.lead].name,"%d qualifying shifts left" % b.project if b.project>0 else "No active project", "Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned."]
 		if not chapter.is_empty():
 			business_text.text+="\n\n%s\n%s\n%s\nOptional mastery · %s\n" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery]
 		business_text.text+="\n"+model.quality_status()
@@ -1105,7 +1104,7 @@ func refresh() -> void:
 		var commitment: Dictionary=model.s.jobs[0]
 		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,L.t(str(commitment.status)),L.dynamic(model.reason(commitment))])
 	if not model.s.has("business"):
-		business_text.text="OPEN A BUSINESS\nChoose an empty site, functioning shop, or inherited turnaround.\nOpening a business replaces the current unsaved shift."
+		business_text.text="NO BUSINESS OPEN\nStart a business from New game on the title screen."
 	if active_drawer=="orders": refresh_orders()
 	hud_panels.refresh_station_details()
 	event_label.text=L.dynamic("\n".join(model.s.events.slice(0,3)))
