@@ -748,6 +748,7 @@ func refresh_station_details() -> void:
 			main.inspector.tooltip_text=(main.inspector.tooltip_text+"\n" if not main.inspector.tooltip_text.is_empty() else "")+"\n".join(cause.slice(1))
 	else: main.inspector.text="Select a machine on the floor.\nIts front tile is the service point."
 	refresh_production_button(has_station)
+	if main.hud!=null and main.hud.machine_actions!=null: main.hud.sync_worker_card()
 
 
 ## Build 13B: the drawer's Production routing button carries the selected machine's routing summary

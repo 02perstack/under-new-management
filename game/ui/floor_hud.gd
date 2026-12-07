@@ -8,6 +8,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const L=preload("res://game/ui/localization.gd")
+const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
 ## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
@@ -27,6 +28,12 @@ const MANAGE_HELP="Shift plan, products, fork a Ghost baseline and other tools."
 ## Camera buttons: node name and accessible name (ACC-030 routes the names through L).
 const CAMERA=[["RotateLeft","Rotate camera left (Q)"],["RotateRight","Rotate camera right (E)"],["ZoomOut","Zoom out"],["ZoomIn","Zoom in"]]
 const WORKER_ACTIONS=["Talk","Crew file","Close"]
+const WORKER_GLYPHS=["Talk","Crew","Close"]
+## #325: the machine's actions as [main.gd member, icon]. The card shows a proxy for each that the player can use now.
+const MACHINE_ACTIONS=[["station_investigate_button","Investigate"],["station_queue_button","Orders"],["station_order_button","Batch"],
+	["station_safety_button","Safety"],["handover_button","Crew"],["station_service_button","Maintain"],["upgrade_button","Upgrade"],
+	["station_buffer_button","Buffer"],["station_relocate_button","Move"],["station_dismantle_button","Dismantle"],
+	["production_button","Routes"],["walk_drawer_button","Walk"]]
 ## #68: the five buttons on the right of the top strip, as [main.gd member, icon, name, help, shortcut action].
 const TOP_BUTTONS=[["mode_button","Build","Build","Open the Build controls","build"],["crew_toggle","Crew","Crew","Crew, skills, and floor observations.","crew"],
 	["orders_toggle","Orders","Orders","Search and inspect active orders.","orders"],["business_button","Business","Business","Contracts, trust, purchasing and floor reports.","business"],
@@ -192,6 +199,13 @@ var worker_now: Label
 var worker_notice: Label
 var worker_notice_box: PanelContainer
 var worker_buttons: Array[Button]=[]
+## #325: the card is one inspector for a worker, a machine or nothing; `card_kind` says which it shows.
+var card_kind: String=""
+var worker_section: Array[Control]=[]
+var machine_actions: HFlowContainer
+var machine_proxies: Array[Button]=[]
+var card_hint: Label
+var drawer_store: Control
 var minimap: MiniMap
 var status_box: Panel
 var notices_box: Panel
@@ -253,6 +267,7 @@ func setup(game) -> void:
 	rehome_second_row()
 	build_lens_menu()
 	install_docking()
+	build_inspector()
 	sync()
 
 ## #68: Build, Crew, Orders, Business and Menu become icon buttons with a short name under the icon, so a new
@@ -597,7 +612,9 @@ func make_worker_card() -> void:
 	worker_notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	worker_notice.add_theme_color_override("font_color",UiTheme.WARN_INK)
 	worker_notice_box.add_child(worker_notice)
+	worker_section=[worker_energy,worker_energy_bar,worker_mood,worker_mood_bar,now_box]
 	var actions=HBoxContainer.new()
+	actions.name="WorkerActions"
 	actions.add_theme_constant_override("separation",6)
 	stack.add_child(actions)
 	var worker_actions: Array[Callable]=[func(): host.talk_to_worker(host.selected_worker),func(): host.open_people(host.selected_worker),func(): host.select_worker(-1)]
@@ -606,10 +623,78 @@ func make_worker_card() -> void:
 		button.name="Worker"+WORKER_ACTIONS[index].replace(" ","")
 		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		if index==0: button.theme_type_variation="AccentButton"
+		button.icon=hud_icon(WORKER_GLYPHS[index],18)
 		button.pressed.connect(worker_actions[index])
 		actions.add_child(button)
 		worker_buttons.append(button)
+	machine_actions=HFlowContainer.new()
+	machine_actions.name="MachineActions"
+	machine_actions.add_theme_constant_override("h_separation",6)
+	machine_actions.add_theme_constant_override("v_separation",6)
+	stack.add_child(machine_actions)
+	card_hint=Label.new()
+	card_hint.name="InspectorHint"
+	card_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	card_hint.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+	stack.add_child(card_hint)
 	worker_card.hide()
+
+
+## #325: the Machine Inspector drawer becomes the shared card. Its readout moves into the card, and its
+## buttons move into a hidden store: the card shows an icon proxy for each one the player can use now, so
+## every rule that enables, hides or labels a machine action still runs on the original button.
+func build_inspector() -> void:
+	drawer_store=Control.new()
+	drawer_store.name="MachineDrawerStore"
+	drawer_store.visible=false
+	root.add_child(drawer_store)
+	var stack: VBoxContainer=worker_card.get_child(0)
+	for node in host.station_drawer:
+		if node==host.inspector: continue
+		node.reparent(drawer_store,false)
+	host.inspector.reparent(stack,false)
+	stack.move_child(host.inspector,worker_now.get_parent().get_index()+1)
+	host.inspector.position=Vector2.ZERO
+	host.inspector.custom_minimum_size=Vector2.ZERO
+	host.inspector.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	host.inspector.add_theme_color_override("font_color",UiTheme.INK)
+	host.inspector.mouse_filter=Control.MOUSE_FILTER_PASS
+	for action in MACHINE_ACTIONS:
+		var source: Button=machine_source(action[0])
+		if source==null: continue
+		var proxy=Button.new()
+		proxy.name="Inspect"+action[1]
+		proxy.theme_type_variation="IconButton"
+		proxy.icon=hud_icon(action[1],22)
+		proxy.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		proxy.custom_minimum_size=Vector2(42,42)
+		proxy.set_meta("source",source)
+		proxy.pressed.connect(func(): source.pressed.emit())
+		machine_actions.add_child(proxy)
+		machine_proxies.append(proxy)
+	var close=Button.new()
+	close.name="InspectClose"
+	close.theme_type_variation="IconButton"
+	close.icon=hud_icon("Close",22)
+	close.custom_minimum_size=Vector2(42,42)
+	close.pressed.connect(close_inspector)
+	machine_actions.add_child(close)
+	machine_proxies.append(close)
+
+
+func machine_source(member: String) -> Button:
+	if member=="walk_drawer_button":
+		for node in host.station_drawer:
+			if node is Button and str(node.get_meta("source_text","")).begins_with("Walk the floor"): return node
+		return null
+	return host.get(member)
+
+
+func close_inspector() -> void:
+	host.selected_station=-1
+	host.selected_worker=-1
+	host.set_floor_drawer("",false)
+	host.refresh()
 
 
 static func rail_icon(caption: String) -> ImageTexture: return hud_icon(caption)
@@ -657,6 +742,16 @@ static func hud_icon(caption: String, pixels: int=22, ink: Color=UiTheme.INK, fi
 		"Cash": plot.call(ring); plot.call([Vector2(14,7),Vector2(9,7),Vector2(8,9),Vector2(9,11),Vector2(13,11),Vector2(14,13),Vector2(13,15),Vector2(8,15)]); plot.call([Vector2(11,5),Vector2(11,17)])
 		"OnTime": plot.call(ring); plot.call([Vector2(7,11),Vector2(10,14),Vector2(15,8)])
 		"Machines": plot.call([Vector2(11,2),Vector2(13,5),Vector2(17,4),Vector2(17,8),Vector2(20,11),Vector2(17,14),Vector2(17,18),Vector2(13,17),Vector2(11,20),Vector2(9,17),Vector2(5,18),Vector2(5,14),Vector2(2,11),Vector2(5,8),Vector2(5,4),Vector2(9,5),Vector2(11,2)]); plot.call([Vector2(11,8),Vector2(14,11),Vector2(11,14),Vector2(8,11),Vector2(11,8)])
+		"Investigate": plot.call([Vector2(9,3),Vector2(14,5),Vector2(15,10),Vector2(12,15),Vector2(7,15),Vector2(4,11),Vector2(5,6),Vector2(9,3)]); plot.call([Vector2(13,14),Vector2(19,19)])
+		"Batch": plot.call([Vector2(4,8),Vector2(11,4),Vector2(18,8),Vector2(18,16),Vector2(11,20),Vector2(4,16),Vector2(4,8)]); plot.call([Vector2(4,8),Vector2(11,12),Vector2(18,8)]); plot.call([Vector2(11,12),Vector2(11,20)])
+		"Safety": plot.call([Vector2(11,3),Vector2(20,19),Vector2(2,19),Vector2(11,3)]); plot.call([Vector2(11,9),Vector2(11,13)]); plot.call([Vector2(11,16),Vector2(11,16)])
+		"Maintain": plot.call([Vector2(4,18),Vector2(12,10)]); plot.call([Vector2(12,10),Vector2(11,6),Vector2(14,3),Vector2(15,6),Vector2(17,7),Vector2(19,8),Vector2(16,11),Vector2(12,10)])
+		"Upgrade": plot.call([Vector2(11,3),Vector2(18,10),Vector2(14,10),Vector2(14,19),Vector2(8,19),Vector2(8,10),Vector2(4,10),Vector2(11,3)])
+		"Buffer": plot.call([Vector2(3,8),Vector2(19,8),Vector2(19,18),Vector2(3,18),Vector2(3,8)]); plot.call([Vector2(3,13),Vector2(19,13)]); plot.call([Vector2(7,4),Vector2(15,4)])
+		"Move": plot.call([Vector2(11,3),Vector2(11,19)]); plot.call([Vector2(3,11),Vector2(19,11)]); plot.call([Vector2(8,6),Vector2(11,3),Vector2(14,6)]); plot.call([Vector2(8,16),Vector2(11,19),Vector2(14,16)]); plot.call([Vector2(6,8),Vector2(3,11),Vector2(6,14)]); plot.call([Vector2(16,8),Vector2(19,11),Vector2(16,14)])
+		"Dismantle": plot.call([Vector2(5,6),Vector2(17,6)]); plot.call([Vector2(9,6),Vector2(9,3),Vector2(13,3),Vector2(13,6)]); plot.call([Vector2(6,6),Vector2(7,19),Vector2(15,19),Vector2(16,6)])
+		"Close": plot.call([Vector2(5,5),Vector2(17,17)]); plot.call([Vector2(17,5),Vector2(5,17)])
+		"Talk": plot.call([Vector2(3,4),Vector2(19,4),Vector2(19,14),Vector2(10,14),Vector2(6,18),Vector2(6,14),Vector2(3,14),Vector2(3,4)])
 		_: plot.call([Vector2(11,2),Vector2(20,11),Vector2(11,20),Vector2(2,11),Vector2(11,2)]); plot.call([Vector2(11,8),Vector2(11,14)]); plot.call([Vector2(8,11),Vector2(14,11)])
 	draw_strokes.call()
 	return ImageTexture.create_from_image(image)
@@ -946,9 +1041,20 @@ func sync_crew() -> void:
 func sync_worker_card() -> void:
 	var index: int=host.selected_worker
 	var workers: Array=host.model.s.workers
-	var show_card: bool=index>=0 and index<workers.size() and not workers[index].has("departed") and host.active_drawer.is_empty() and not host.build_mode
-	worker_card.visible=show_card
-	if not show_card: return
+	var show_worker: bool=index>=0 and index<workers.size() and not workers[index].has("departed") and host.active_drawer.is_empty() and not host.build_mode
+	var show_machine: bool=host.active_drawer=="machine" and not host.build_mode
+	card_kind="worker" if show_worker else ("" if not show_machine else ("machine" if host.selected_station>=0 and host.selected_station<host.model.s.stations.size() else "empty"))
+	worker_card.visible=not card_kind.is_empty()
+	for node in worker_section: node.visible=card_kind=="worker"
+	worker_buttons[0].get_parent().visible=card_kind=="worker"
+	machine_actions.visible=card_kind=="machine" or card_kind=="empty"
+	host.inspector.visible=card_kind=="machine"
+	card_hint.visible=card_kind=="empty"
+	worker_role.visible=card_kind!="empty"
+	if card_kind=="machine" or card_kind=="empty":
+		sync_machine_card()
+		return
+	if not show_worker: return
 	var worker: Dictionary=workers[index]
 	var department: Dictionary=worker_department(worker)
 	var wellbeing: Dictionary=worker.get("wellbeing",{})
@@ -967,6 +1073,32 @@ func sync_worker_card() -> void:
 	worker_now.text=L.f("Now: %s\nState: %s",[L.dynamic(worker_activity(worker)),L.t(UiTheme.STATES[state].word)])
 	worker_notice_box.visible=wellbeing.has("notice") or state=="stopped"
 	worker_notice.text=L.t("Notice given · talk to them before they leave." if wellbeing.has("notice") else "Stopped · an incident has interrupted their work.")
+
+
+## #325: a machine fills the same card as a worker: its name, its state, the readout and one issue line.
+## Only the actions the player can use now show; with no machine selected, a short hint replaces them.
+func sync_machine_card() -> void:
+	var empty: bool=card_kind=="empty"
+	worker_name.text=L.t("Inspector") if empty else L.t(host.model.station_name(host.model.s.stations[host.selected_station]))
+	card_hint.text=L.t("Click a machine or a person on the floor to inspect it.")
+	var issue: String="" if empty else host.hud_panels.machine_issue(host.selected_station)
+	if not empty:
+		var activity: String=host.model.station_activity(host.selected_station)
+		worker_role.text=L.f("Machine · %s",Status.state_text(issue if Status.STATES.has(issue) else activity))
+	worker_notice_box.visible=not issue.is_empty()
+	if not issue.is_empty(): worker_notice.text=Status.state_text(issue) if Status.STATES.has(issue) else L.t(issue)
+	for proxy in machine_proxies:
+		if not proxy.has_meta("source"):
+			proxy.visible=not empty
+			UiTheme.set_accessible(proxy,L.t("Close"),L.t("Close the inspector and clear the selection."))
+			proxy.tooltip_text=L.t("Close")
+			continue
+		var source: Button=proxy.get_meta("source")
+		var walk: bool=proxy.name=="InspectWalk"
+		proxy.visible=(walk or not empty) and source.visible and not source.disabled
+		var caption: String=source.text.strip_edges()
+		proxy.tooltip_text=caption+("\n"+source.tooltip_text if not source.tooltip_text.is_empty() and source.tooltip_text!=caption else "")
+		UiTheme.set_accessible(proxy,caption,source.tooltip_text)
 
 
 ## Tooltips name the default key in parentheses; show the key the player has actually chosen (ACC-084).
@@ -1321,8 +1453,8 @@ func update_focus_chain() -> void:
 	known.append_array(overlay_chips)
 	known.append_array(host.orders_drawer)
 	known.append_array(collect(host.order_box))
-	known.append_array(host.station_drawer)
 	known.append_array(worker_buttons)
+	known.append_array(machine_proxies)
 	known.append_array([host.alerts_button,host.rush_promise_button])
 	known.append_array(host.build_tools)
 	known.append_array(wall_buttons)

@@ -206,7 +206,10 @@ func two_selections(game, locale: String) -> void:
 	await click_at(game.get_global_transform()*game.iso(Vector2(game.model.cell_vec(game.model.s.stations[0].cell))))
 	check(game.selected_station==0 and game.active_drawer=="machine","[%s] clicking the stalled machine selects it (station %d, drawer %s)" % [locale,game.selected_station,game.active_drawer])
 	check(game.station_investigate_button.text==L.t("Investigate stoppage…"),"[%s] the machine drawer offers Investigate stoppage" % locale)
-	await click(game,game.station_investigate_button)
+	# #325: the machine drawer's actions are icons on the shared inspector card.
+	var investigate: Button=game.hud.machine_proxies.filter(func(button): return button.name=="InspectInvestigate").front()
+	check(investigate.tooltip_text.begins_with(L.t("Investigate stoppage…")),"[%s] the card's Investigate icon names the stoppage action" % locale)
+	await click(game,investigate)
 	text=game.report_text.text
 	check(clicks==2 and text.contains(L.t("Broken down. A spare part and a repair are needed before work resumes.")) and link(game,L.t("Open maintenance and repair"))!=null and text.contains(L.f("Affected promise · %s","")),
 		"[%s] the stalled-object journey reaches cause, affected work and response in two selections" % locale)
