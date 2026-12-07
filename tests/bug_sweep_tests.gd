@@ -66,5 +66,14 @@ func run() -> void:
 	var rail_right: float=0.0
 	for button in game.hud.rail: rail_right=maxf(rail_right,button.get_global_rect().end.x)
 	check(game.workshop_guide.get_global_rect().position.x>=rail_right,"the case card starts right of the tool rail")
-	if failures.is_empty(): print("PASS: the reported title, guide, floor click, desk, strip, catalogue and case card faults stay fixed.")
+	# Launch media review: two people sharing a tile were drawn on one spot, one figure hiding the other.
+	var pair: Array=game.model.s.workers.slice(0,2)
+	pair[1].cell=pair[0].cell.duplicate()
+	pair[1].previous=pair[0].cell.duplicate()
+	pair[0].previous=pair[0].cell.duplicate()
+	var left: Vector2=game.floor_camera.worker_screen_position(pair[0])
+	var right: Vector2=game.floor_camera.worker_screen_position(pair[1])
+	check(absf(left.x-right.x)>=20.0*game.zoom and is_equal_approx(left.y,right.y),"two people on one tile stand side by side")
+	check(game.from_screen(left)==game.model.cell_vec(pair[0].cell) and game.from_screen(right)==game.model.cell_vec(pair[0].cell),"both stay inside their shared tile")
+	if failures.is_empty(): print("PASS: the reported title, guide, floor click, desk, strip, catalogue, case card and shared-tile faults stay fixed.")
 	quit(1 if not failures.is_empty() else 0)
