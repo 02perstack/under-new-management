@@ -824,6 +824,7 @@ func make_business_panel() -> void:
 		action.text=entry[2].call() if entry.size()>2 else entry[0]
 		if entry.size()>2: money_labels.append([action,entry[2]])
 		action.pressed.connect(entry[1])
+		if entry[0]=="Back to floor": action.name="BusinessBack"
 		business_content.add_child(action)
 	business_panel.hide()
 
@@ -1420,7 +1421,7 @@ func toggle_field_guide() -> void:
 	business_panel.hide()
 	experiment_panel.hide()
 	help_panel.show()
-	help_panel.get_child(0).get_node("GlossarySearch").grab_focus.call_deferred()
+	help_panel.find_child("GlossarySearch",true,false).grab_focus.call_deferred()
 	refresh()
 
 func open_trial_setups(write: bool) -> void: experiment_ui.open_trial_setups(write)
@@ -1458,6 +1459,7 @@ func make_save_panel() -> void:
 		button.pressed.connect(export_portable_save if label.begins_with("Export") else import_portable_save)
 		portable.add_child(button)
 	var close=Button.new()
+	close.name="SaveBack"
 	close.text="Back to floor"
 	close.pressed.connect(func(): save_panel.hide())
 	content.add_child(close)

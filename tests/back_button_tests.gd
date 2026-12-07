@@ -29,6 +29,34 @@ func back_from(open: Callable, page: String, expected: String) -> void:
 	await settle()
 	check(shell.screen==expected,"Back from %s reaches %s (screen %s)" % [page,expected,shell.screen])
 
+## Each floor panel's Back sits at its bottom left, outside any scroll container, and closes the panel.
+func panel_checks(window: Vector2i) -> void:
+	var panels: Dictionary={"report":game.report_panel,"business":game.business_panel,"stock":game.inventory_panel,"crew":game.people_panel,
+		"experiment":game.experiment_panel,"save":game.save_panel,"product":game.product_panel,"field guide":game.help_panel}
+	for label in panels:
+		var panel: Control=panels[label]
+		for other in panels.values(): other.hide()
+		panel.show()
+		await settle(3)
+		var back: Button=panel.get_node_or_null("BackFrame/"+String(panel.get_node("BackFrame").get_child(-1).name)) if panel.has_node("BackFrame") else null
+		check(back!=null and back.has_meta("pinned_back"),"%s panel has a pinned Back at %s" % [label,window])
+		if back==null: continue
+		check(back.is_visible_in_tree(),"%s Back is visible at %s" % [label,window])
+		var node: Node=back.get_parent()
+		var scrolled: bool=false
+		while node!=panel:
+			scrolled=scrolled or node is ScrollContainer
+			node=node.get_parent()
+		check(not scrolled,"%s Back is outside the scrolling content at %s" % [label,window])
+		var box: Rect2=panel.get_global_rect()
+		var spot: Rect2=back.get_global_rect()
+		check(spot.position.x-box.position.x<40.0 and box.end.y-spot.end.y<40.0 and spot.end.y<=box.end.y+1.0,"%s Back sits at the panel's bottom left at %s (%s in %s)" % [label,window,spot,box])
+		check(spot.size.x<box.size.x*0.7,"%s Back keeps to the left instead of filling the row at %s" % [label,window])
+		back.pressed.emit()
+		await settle()
+		check(not panel.visible,"%s Back closes the panel at %s" % [label,window])
+	for other in panels.values(): other.hide()
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -71,6 +99,10 @@ func run() -> void:
 	check(String(TranslationServer.translate(shell.back_button.text))=="Volver","Back reads Volver in Spanish")
 	shell.close_menu()
 	L.select_locale("en")
+	for window in [Vector2i(1440,900),Vector2i(1024,640)]:
+		if DisplayServer.get_name()=="headless": root.size=window
+		await panel_checks(window)
+	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
 	if failures.is_empty():
-		print("PASS: every menu page has one Back at the card's top left that goes where Escape goes, the title has none, and Back resumes from pause.")
+		print("PASS: every menu page has one Back at the card's top left that goes where Escape goes, the title has none, Back resumes from pause, and every floor panel keeps Back at its bottom left outside its scrolling content.")
 	quit(1 if not failures.is_empty() else 0)

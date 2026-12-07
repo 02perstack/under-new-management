@@ -87,7 +87,20 @@ func setup(game) -> void:
 	host.ui.resized.connect(layout_all)
 	host.get_window().size_changed.connect(layout_all)
 	host.report_links.child_order_changed.connect(report_links_changed)
+	pin_backs()
 	layout_all()
+
+## #289: every floor panel's Back sits at its bottom left, outside the scrolling content. The field guide gets one.
+func pin_backs() -> void:
+	var guide_back=Button.new()
+	guide_back.name="GuideBack"
+	guide_back.text="Back to floor"
+	guide_back.pressed.connect(host.help_panel.hide)
+	for pair in [[host.report_panel,host.report_back],[host.business_panel,"BusinessBack"],[host.inventory_panel,"InventoryBack"],
+			[host.people_panel,"CrewBack"],[host.experiment_panel,"ExperimentBack"],[host.save_panel,"SaveBack"],
+			[host.product_panel,"ProductBack"],[host.help_panel,guide_back]]:
+		var back: Button=pair[1] if pair[1] is Button else pair[0].find_child(pair[1],true,false)
+		UiTheme.pin_back(pair[0],back)
 
 func make_header(parent: Control,index: int) -> Label:
 	var header=Label.new()
@@ -218,7 +231,7 @@ func size_content(parent: Node, text_scale: float, font_extra: int) -> void:
 				child.set_meta(FONT_META,child.get_theme_font_size("font_size"))
 				if child is BaseButton: child.add_theme_stylebox_override("focus",focus_ring)
 			child.add_theme_font_size_override("font_size",roundi((int(child.get_meta(FONT_META))+font_extra)*text_scale))
-		if (child is Label and child!=report_header) or (child is Button and not child is OptionButton):
+		if (child is Label and child!=report_header) or (child is Button and not child is OptionButton and not child.has_meta("pinned_back")):
 			child.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		size_content(child,text_scale,font_extra)
 
