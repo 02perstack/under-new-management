@@ -33,6 +33,7 @@ func open_workshop_library():
 	dialog.add_child(body)
 	var picker=OptionButton.new()
 	var cases=[
+		["Small Fabrication Workshop","showcase-small-fabrication","Saw, form, weld and check handrails, gates and guards in a compact owner-run shop with one pallet jack and one steel delivery."],
 		["Electronics Assembly","showcase-electronics-assembly","Kit, place, reflow and test boards in an ESD cleanroom, then clear them through the QC lab."],
 		["Heavy Fabrication","showcase-heavy-fabrication","Cut, form and weld steel under an overhead crane in an L-shaped hall, with forklifts moving plate from the yard."],
 		["Food Packaging Plant","showcase-food-packaging","Run pouch and carton lines through washing, drying and leak testing, with checks at receiving and the QC lab."],
