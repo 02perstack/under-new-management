@@ -20,6 +20,7 @@
     "audio_event_tests.gd",
     "back_button_tests.gd",
     "bid_money_tests.gd",
+    "bug_sweep_tests.gd",
     "business_calendar_ui_tests.gd",
     "calendar_acceptance_tests.gd",
     "calendar_integration_tests.gd",
@@ -200,6 +201,10 @@
     },
     "bid_money_tests.gd": {
       "pattern": "PASS: bid floor caps",
+      "count": 1
+    },
+    "bug_sweep_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "business_calendar_ui_tests.gd": {

@@ -106,9 +106,35 @@ func _gui_input(event) -> void:
 						main.hud_panels.inspect_queue(kind)
 						return
 			var pressed_cell: Vector2i=from_screen(event.position)
+			# #306: a click on a machine's drawn body selects it, not the tile behind the sprite.
+			if not main.moving and main.build_kind<0 and not main.walking and not main.placement_tool.site_tool_active() \
+				and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and station_on(pressed_cell)<0:
+				var hit: int=station_at_point(event.position)
+				if hit>=0: pressed_cell=main.model.cell_vec(main.model.s.stations[hit].cell)
 			activate_floor_tile(pressed_cell)
 			drag_station=main.selected_station if main.build_mode and not main.moving and main.build_kind<0 and not main.placement_tool.site_tool_active() and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and main.selected_station>=0 and pressed_cell in main.model.station_cells(main.model.s.stations[main.selected_station]) else -1
 			drag_origin=pressed_cell
+
+
+func station_on(cell: Vector2i) -> int:
+	for index in main.model.s.stations.size():
+		if cell in main.model.station_cells(main.model.s.stations[index]): return index
+	return -1
+
+
+## #306: the frontmost machine whose drawn body (its tile and the sprite standing on it) covers a screen point.
+func station_at_point(point: Vector2) -> int:
+	var found: int=-1
+	var nearest: float=-INF
+	for index in main.model.s.stations.size():
+		var station: Dictionary=main.model.s.stations[index]
+		var cell: Vector2=Vector2(station.cell[0],station.cell[1])
+		var body: Rect2=Rect2(iso(cell)+Vector2(-31,-66)*main.zoom,Vector2(62,81.5)*main.zoom)
+		var depth: float=main.wall_view.depth(cell)
+		if body.has_point(point) and depth>nearest:
+			found=index
+			nearest=depth
+	return found
 
 
 ## HF-23: pressing a machine in Build mode and dragging picks it up (the relocation preview follows

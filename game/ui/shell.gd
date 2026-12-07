@@ -211,8 +211,6 @@ func open_title() -> void:
 	if slot>=0:
 		var data: Dictionary=game.read_slot(slot)
 		title_action("Continue",func(): open_saved(slot),false,save_description(data))
-	else:
-		title_action("Continue",func(): open_saved(slot),true)
 	title_action("New game",open_new_game)
 	title_action("Casual Factory",open_casual_start)
 	title_action("Industry Circuit",func(): IndustryCampaign.start(game))
@@ -603,19 +601,16 @@ func station_layout(stations: Array) -> Array:
 		placements.append([station.kind,station.cell,station.get("rotation",0),station.get("footprint",[1,1])])
 	return placements
 
+## The minute of the edit that made the current layout, or -1 while the floor still matches the Ghost's.
+## #304: any history entry that produced this layout counts, so an unrelated later entry cannot drop the guide back.
 func committed_guide_edit_minute() -> int:
-	var history: Array=game.model.layout_history
-	if history.is_empty():
-		if guide_edit_minute>=0 and game.ghost!=null and station_layout(game.model.s.stations)!=station_layout(game.ghost.s.stations):
-			return guide_edit_minute
-		return -1
-	var edit: Dictionary=history.back()
+	if game.ghost==null: return -1
 	var current_layout=station_layout(game.model.s.stations)
-	if station_layout(edit.after)!=current_layout or station_layout(edit.before)==current_layout:
-		return -1
-	if current_layout==station_layout(game.ghost.s.stations):
-		return -1
-	return int(edit.minute)
+	if current_layout==station_layout(game.ghost.s.stations): return -1
+	var history: Array=game.model.layout_history
+	for index in range(history.size()-1,-1,-1):
+		if station_layout(history[index].after)==current_layout: return int(history[index].minute)
+	return guide_edit_minute
 
 func record_ghost_review() -> void:
 	if guide_step!=4 or guided_model!=game.model or game.ghost==null:
@@ -629,7 +624,7 @@ func update_guide() -> void:
 	var instructions=[
 		"1 / 5   Select a machine\nClick a machine on the floor and read its inspector.",
 		"2 / 5   Keep a baseline\nSelect Fork baseline below so you can compare your change. It is also in the Manage menu.",
-		"3 / 5   Change the floor\nSelect Relocate in the machine inspector, then choose a clear tile. Try moving Assembly closer to Cutting.",
+		"3 / 5   Change the floor\nClick Assembly, select Relocate in its inspector, then choose a clear tile closer to Cutting.",
 		"4 / 5   Run both plans\nSelect Run and watch the first enclosure move from Cutting through Assembly.",
 		"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Review for the full comparison." % [game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0],
 		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes."

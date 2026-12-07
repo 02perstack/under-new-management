@@ -448,7 +448,7 @@ func export_comparison() -> void:
 		download_web_report(path,"application/json")
 		main.set_status("Shift snapshot downloaded." if main.experiment_result.is_empty() else "Replayable Ghost trial downloaded.")
 		return
-	main.set_status("Comparison exported to the Work in Motion user data folder.")
+	main.set_status("Comparison exported to the Under New Management user data folder.")
 	OS.shell_open(ProjectSettings.globalize_path("user://"))
 
 

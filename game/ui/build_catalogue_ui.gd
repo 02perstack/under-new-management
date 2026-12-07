@@ -358,21 +358,14 @@ func add_tab(id: String, swatch: Color) -> void:
 	button.set_meta("tab",id)
 	button.pressed.connect(func(): select_tab(id))
 	if swatch.a>0:
-		var marker=ColorRect.new()
-		marker.color=swatch
-		marker.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		marker.position=Vector2(14,15)
-		marker.size=Vector2(14,14)
-		var outline=ReferenceRect.new()
-		outline.border_color=UiTheme.INK
-		outline.border_width=2
-		outline.editor_only=false
-		outline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		outline.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		marker.add_child(outline)
-		button.add_child(marker)
-		button.set_meta("marker",marker)
-		button.resized.connect(func(): marker.position=Vector2(14,(button.size.y-14)*0.5))
+		# #313: the swatch is the button's icon, so a wrapped name stays beside it instead of under it.
+		var image: Image=Image.create(14,14,false,Image.FORMAT_RGBA8)
+		image.fill(UiTheme.INK)
+		image.fill_rect(Rect2i(2,2,10,10),swatch)
+		button.icon=ImageTexture.create_from_image(image)
+		for state in ["icon_normal_color","icon_hover_color","icon_pressed_color","icon_hover_pressed_color","icon_focus_color"]:
+			button.add_theme_color_override(state,Color.WHITE)
+		button.set_meta("marker",true)
 	category_box.add_child(button)
 	tab_buttons[id]=button
 
@@ -396,8 +389,7 @@ func refresh_tab_texts() -> void:
 	for id in tab_buttons:
 		var button: Button=tab_buttons[id]
 		var on: bool=id==tab
-		var padding: String="      " if button.has_meta("marker") else ""
-		button.text=padding+(SELECTED_MARK if on else "")+"%s · %d" % [tab_title(id),tab_count(id)]
+		button.text=(SELECTED_MARK if on else "")+"%s · %d" % [tab_title(id),tab_count(id)]
 		UiTheme.set_accessible(button,L.f("%s tab, %d items",[tab_title(id),tab_count(id)])+(", "+L.t("selected") if on else ""))
 
 

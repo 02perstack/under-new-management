@@ -869,7 +869,9 @@ func layout(is_compact: bool, extra: int) -> void:
 	# Large text widens every strip button to the longest caption, so captions grow instead of shrinking.
 	var caption_font: Font=top_buttons[0].get_theme_font("font")
 	for button in top_buttons:
-		button_width=maxf(button_width,caption_font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption+(2 if compact else 1)).x+16.0)
+		# #314: count the face's own margins, so no caption (or its badge) trims "Orders" to "Order…".
+		var margins: float=button.get_theme_stylebox("normal").get_minimum_size().x
+		button_width=maxf(button_width,caption_font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption+(2 if compact else 1)).x+margins+2.0)
 	for index in range(top_buttons.size()-1,-1,-1):
 		right-=button_width
 		place(top_buttons[index],Rect2(right,top,button_width,row_height),caption+(2 if compact else 1))
@@ -980,6 +982,8 @@ func layout(is_compact: bool, extra: int) -> void:
 		if label!=null: label.add_theme_font_size_override("font_size",body)
 	figure_body=body
 	if host.shell!=null and host.shell.guide_card!=null: host.shell.guide_card.position=Vector2(left,overlay_top)
+	# #309: the workshop case card sits beside the tool rail like the guide card.
+	if host.workshop_guide!=null: host.workshop_guide.position=Vector2(left,overlay_top)
 	sync()
 	host.place_alert_badges()
 
@@ -1448,6 +1452,7 @@ func caption_obstacles() -> Array[Rect2]:
 		host.help_panel,host.save_panel,worker_card,host.orders_drawer[0],host.station_drawer[0]]
 	if host.build_mode: nodes.append_array(host.build_tools+[catalogue_button])
 	if host.shell!=null and host.shell.guide_card!=null: nodes.append(host.shell.guide_card)
+	if host.workshop_guide!=null: nodes.append(host.workshop_guide)
 	for node in nodes:
 		if is_instance_valid(node) and node.is_visible_in_tree(): rects.append(node.get_global_rect())
 	return rects
