@@ -286,15 +286,18 @@ static func retention_talk(model, index: int, commitment: String) -> String:
 	notice.commitment=commitment
 	notice.committed_shift=shift
 	state.morale=clampi(int(state.morale)+10,0,100)
-	var message: String
+	var template: String
+	var args: Array
 	if commitment=="rest":
 		if worker.job<0 and worker.training==0 and model.within_worker_calendar(worker):
 			worker.break_until=model.s.minute+RECOVERY_BREAK
-		message="Agreed a lighter load with %s: finish this shift below 50%% fatigue to keep them." % worker.name
+		template="Agreed a lighter load with %s: finish this shift below 50%% fatigue to keep them."
+		args=[worker.name]
 	else:
-		message="Committed to %s's ambition (%s) before this shift closes." % [worker.name,ambition_text(model,state.ambition)]
-	model.log_event(message)
-	return message
+		template="Committed to %s's ambition (%s) before this shift closes."
+		args=[worker.name,ambition_text(model,state.ambition)]
+	model.log_f(template,args)
+	return template % args
 
 static func summary(model, worker: Dictionary) -> String:
 	if not enabled(model) or not worker.has("wellbeing"): return ""
@@ -477,10 +480,10 @@ static func respond_request(model, index: int, approve: bool) -> String:
 	if approve:
 		var leave: Array=worker.get_or_add("personal_leave",[])
 		leave.append([maxi(int(request.start),model.s.minute),int(request.end)])
-	var message: String="Approved %s's unpaid time away (%dm–%dm). Plan cover for the gap." % [worker.name,int(request.start),int(request.end)] if approve \
-		else "Declined %s's request. They will stay for the full shift." % worker.name
-	model.log_event(message)
-	return message
+	var template: String="Approved %s's unpaid time away (%dm–%dm). Plan cover for the gap." if approve else "Declined %s's request. They will stay for the full shift."
+	var args: Array=[worker.name,int(request.start),int(request.end)] if approve else [worker.name]
+	model.log_f(template,args)
+	return template % args
 
 static func close_requests(model, worker: Dictionary, reasons: Array[String]) -> int:
 	var request: Dictionary=worker.wellbeing.get("request",{})
