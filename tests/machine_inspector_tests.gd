@@ -70,6 +70,31 @@ func run() -> void:
 	await select_machine(0)
 	check(hud.worker_energy.text==L.t("Broken · a spare part is needed") and is_equal_approx(hud.worker_energy_bar.value,0.0),"a broken machine reads as broken, with a spare part needed")
 	check(hud.worker_notice_box.visible and not hud.worker_notice.text.is_empty(),"the breakdown shows in the issue line: "+hud.worker_notice.text)
+	# Escape and a click on empty floor close the inspector.
+	var escape=InputEventKey.new()
+	escape.keycode=KEY_ESCAPE
+	escape.pressed=true
+	root.push_input(escape)
+	await settle()
+	check(not hud.worker_card.visible and not game.shell.is_open(),"Escape closes the machine inspector without opening the pause menu")
+	game.select_worker(0)
+	await settle()
+	root.push_input(escape.duplicate())
+	await settle()
+	check(not hud.worker_card.visible and game.selected_worker<0 and not game.shell.is_open(),"Escape closes a worker's card before it would pause")
+	await select_machine(0)
+	var empty: Vector2i=Vector2i(-1,-1)
+	for x in range(1,model.site_width()-1):
+		for y in range(1,model.site_height()-1):
+			var cell=Vector2i(x,y)
+			if empty.x<0 and model.floor_has(cell) and game.floor_camera.stacked_objects(cell).is_empty() and model.s.stations.all(func(st): return not cell in model.station_cells(st)) and model.s.workers.all(func(w): return model.cell_vec(w.cell)!=cell) and game.inventory_surface.zone_at(cell).is_empty():
+				empty=cell
+	check(empty.x>=0,"the floor has an empty tile to click")
+	if empty.x>=0:
+		game.floor_camera.activate_floor_tile(empty)
+		await settle()
+		check(not hud.worker_card.visible and game.selected_station<0 and game.active_drawer.is_empty(),"a click on empty floor closes the machine inspector")
+	await select_machine(0)
 	# Spanish.
 	L.select_locale("es")
 	game.refresh()
