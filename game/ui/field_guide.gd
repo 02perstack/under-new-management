@@ -2,7 +2,7 @@ extends RefCounted
 
 const PAGES = [
 	["Your first shift", "Start in First Shift. Click an order and read its deadline.\nPress Run or Space and watch a worker collect and carry a batch.\nPause when the first waiting badge appears, then click it.\nWhat is the order waiting for: a qualified worker or capacity?"],
-	["Try a layout change", "Restart and fork a baseline before changing anything.\nSelect Assembly, choose Relocate, and preview a closer tile.\nPress R to turn access. Ctrl+Z undoes edits and Ctrl+Y redoes them.\nPress V to show dashed pickup routes and solid carrying routes."],
+	["Try a layout change", "Restart and fork a baseline before changing anything.\nSelect Assembly, choose Move (the four-arrow icon), and preview a closer tile.\nPress R to turn access. Ctrl+Z undoes edits and Ctrl+Y redoes them.\nPress V to show dashed pickup routes and solid carrying routes."],
 	["Read the result", "Run both timelines and open Report. Compare deliveries,\nlate orders, travel and cash at the same simulated minute.\nIf travel fell but delivery stayed the same, look at the queues.\nTest a different response, such as changing release or capacity."],
 	["Run a business", "Business offers an empty site, a functioning shop or a turnaround.\nBuy materials before you need them. Deliveries take 28 minutes.\nUse station inspection to check wear and plan downtime.\nOpen orders and material deliveries carry into the next shift."],
 	["Investigate quality", "Select an affected order and read its setup and inspection history.\nIn Business, compare coaching, a fixture or a quality hold and review.\nAfter trying a change, compare first-pass quality and rework time.\nCheck whether delivery and cash improved as well."],

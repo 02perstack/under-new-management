@@ -44,6 +44,8 @@ var main
 ## signature changes. floor_painter.gd:wall_segments
 var wall_cache_key: int=0
 var wall_cache: Array=[]
+## Station names, queue badges and floor tags drawn this frame; later captions move clear of them.
+var caption_rects: Array[Rect2]=[]
 
 
 func _init(host) -> void:
@@ -239,6 +241,7 @@ func paused_key() -> int:
 		tool.selecting_region if "selecting_region" in tool else null,main.running])
 
 func _draw() -> void:
+	caption_rects.clear()
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	draw_receiving_and_docks()
@@ -501,10 +504,11 @@ func draw_workshop_sprite(texture: Texture2D, p: Vector2, size: float) -> void:
 func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
 	var title: String=main.model.station_name(station).to_upper()
 	var font_size: int=station_name_font_size()
-	var label_width: float=clampf(main.font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x,60*main.zoom,118*main.zoom)
+	var label_width: float=clampf(main.font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x,60*main.zoom,180*main.zoom)
 	var label_start=point+Vector2(-label_width/2.0,-60*main.zoom)
 	main.draw_string(main.font,label_start,title,HORIZONTAL_ALIGNMENT_LEFT,label_width,font_size,LABEL_INK)
 	var badge_at=label_start+Vector2(label_width+4*main.zoom,-9*main.zoom)
+	caption_rects.append(Rect2(label_start-Vector2(0,font_size),Vector2(label_width+33*main.zoom,font_size+4)))
 	main.draw_rect(Rect2(badge_at,Vector2(29,12)*main.zoom),Color("354b44"))
 	main.draw_string(main.font,badge_at+Vector2(3,9)*main.zoom,"MK %d" % level,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(8,int(8*main.zoom))+floor_text_extra(),Color("f3e2b0"))
 
@@ -681,9 +685,20 @@ func draw_warehouse_overlay() -> void:
 
 
 func floor_tag(point: Vector2, caption: String) -> void:
-	var width: float=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+12.0
-	main.draw_rect(Rect2(point,Vector2(width,21)),Color("1b3338"))
-	main.draw_string(main.font,point+Vector2(6,15),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,13+floor_text_extra(),FLOOR_GOLD)
+	var font_size: int=13+floor_text_extra()
+	var width: float=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x+12.0
+	var tag: Rect2=reserve_caption(Rect2(point,Vector2(width,font_size+8)))
+	main.draw_rect(tag,Color("1b3338"))
+	main.draw_string(main.font,tag.position+Vector2(6,font_size+2),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,FLOOR_GOLD)
+
+
+## Moves a floor caption down until it clears the names and captions already drawn this frame.
+func reserve_caption(rect: Rect2) -> Rect2:
+	for attempt in 6:
+		if not caption_rects.any(func(other: Rect2): return other.intersects(rect)): break
+		rect.position.y+=rect.size.y+2
+	caption_rects.append(rect)
+	return rect
 
 
 func draw_worker_routes() -> void:
@@ -711,12 +726,14 @@ func draw_queue_badges() -> void:
 	for index in main.model.s.stations.size():
 		var kind: int=main.model.s.stations[index].kind
 		if counts[kind]==0 or main.queue_badges.has(kind): continue
-		var point=main.floor_camera.iso(Vector2(main.model.service_cell(index)))+Vector2(-36,22)
-		var badge=Rect2(point,Vector2(84,23))
+		var caption: String="%d waiting" % counts[kind]
+		var font_size: int=13+floor_text_extra()
+		var width: float=maxf(84.0,main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x+16.0)
+		var badge: Rect2=reserve_caption(Rect2(main.floor_camera.iso(Vector2(main.model.service_cell(index)))+Vector2(-36,22),Vector2(width,font_size+10)))
 		main.queue_badges[kind]=badge
 		main.draw_rect(badge,Color("17272e"))
 		main.draw_rect(badge,FLOOR_GOLD,false,1.0)
-		main.draw_string(main.font,point+Vector2(8,16),"%d waiting" % counts[kind],HORIZONTAL_ALIGNMENT_LEFT,-1,13+floor_text_extra(),FLOOR_GOLD)
+		main.draw_string(main.font,badge.position+Vector2(8,font_size+3),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,FLOOR_GOLD)
 
 
 ## HF-24: placement overlays from main.placement_findings: blocked body tiles, the work position,

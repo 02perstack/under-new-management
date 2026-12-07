@@ -1152,7 +1152,7 @@ const REPORT={
 	"rostered hours, excluding unpaid breaks":"horas programadas, sin las pausas no remuneradas","all time is paid":"se paga todo el tiempo",
 	"delivered":"entregados","shipped":"enviados",
 	"%s %02d:%02d    |    %s cash    |    %d %s   ·   %d open":"%s %02d:%02d    |    %s en caja    |    %d %s   ·   %d abiertos",
-	"GHOST / SAME %dm     Shipped %d vs %d    •    Late %d vs %d\nYour change vs baseline     Travel %d vs %d tiles    •    Cash difference %s":"FANTASMA / MISMO %d min     Enviados %d frente a %d    •    Con retraso %d frente a %d\nTu cambio frente a la referencia     Recorrido %d frente a %d casillas    •    Diferencia de caja %s",
+	"GHOST · SAME %dm    Shipped %d vs %d  •  Late %d vs %d\nPlan vs Ghost  •  Cash %s  •  Travel %d vs %d tiles":"FANTASMA · MISMO %d min    Enviados %d vs. %d  •  Retraso %d vs. %d\nPlan vs. fantasma  •  Caja %s  •  Recorrido %d vs. %d casillas",
 	"GHOST MODE   /   Fork a baseline, change your plan, compare the same shift.":"MODO FANTASMA   /   Copia una referencia, cambia tu plan y compara el mismo turno.",
 	"Casual Factory · Shift %d · %d total shipped":"Fábrica casual · Turno %d · %d enviados en total",
 	"\nFloor %.1f × %.1f m (%.1f × %.1f ft) · %.1f m walked":"\nPlanta de %.1f × %.1f m (%.1f × %.1f ft) · %.1f m recorridos",

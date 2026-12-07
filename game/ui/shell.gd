@@ -420,7 +420,9 @@ func update_menu_layout() -> void:
 		target_width=maxf(140,minf(425.0*sqrt(text_scale),logical_size.x*0.43-52))
 		available_height=maxf(90,logical_size.y-250)
 		menu_logo.custom_minimum_size.y=minf(128,logical_size.y*0.16)
-		target_height=(font_size+24)*6+60
+		# Room for the title art and every menu button, so Settings, Load game and Quit are not hidden below a fold.
+		var rows: int=menu_box.get_children().filter(func(child): return child is Button).size()
+		target_height=(font_size+35)*maxi(rows,6)+88
 	landing_logo.custom_minimum_size=Vector2(minf(580,logical_size.x*0.76),minf(250,logical_size.y*0.42))
 	menu_scroll.custom_minimum_size=Vector2(minf(target_width,available_width),minf(target_height,available_height))
 	var map=menu_box.get_node_or_null("District")
@@ -623,10 +625,10 @@ func record_ghost_review() -> void:
 func update_guide() -> void:
 	var instructions=[
 		"1 / 5   Select a machine\nClick a machine on the floor and read its inspector.",
-		"2 / 5   Keep a baseline\nSelect Fork baseline below so you can compare your change. It is also in the Manage menu.",
-		"3 / 5   Change the floor\nClick Assembly, select Relocate in its inspector, then choose a clear tile closer to Cutting.",
+		"2 / 5   Keep a baseline\nSelect Fork baseline below so you can compare your change.",
+		"3 / 5   Change the floor\nClick Assembly, select Move (the four-arrow icon) in its inspector, then choose a clear tile closer to Cutting.",
 		"4 / 5   Run both plans\nSelect Run and watch the first enclosure move from Cutting through Assembly.",
-		"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Review for the full comparison." % [game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0],
+		"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison." % [game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0],
 		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes."
 	]
 	if guide_text.text!=instructions[guide_step]: guide_text.text=instructions[guide_step]

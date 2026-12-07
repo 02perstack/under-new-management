@@ -73,6 +73,8 @@ func run_shift(game) -> void:
 	game.speed_picker.select(3)
 	game.speed_picker.item_selected.emit(3)
 	game.play_button.pressed.emit()
+	# The first Run on an empty campaign floor only points to Build; the second runs the shift.
+	if not game.running: game.play_button.pressed.emit()
 	for frame in 40:
 		if not game.running: break
 		game._process(game.SECONDS_PER_TICK)
