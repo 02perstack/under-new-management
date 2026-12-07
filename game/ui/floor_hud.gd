@@ -915,7 +915,8 @@ func layout(is_compact: bool, extra: int) -> void:
 		# Icon-only in compact: a larger glyph centred in the square; otherwise above the caption.
 		var glyph: TextureRect=button.get_child(0)
 		var side: float=roundf(rail_size.x*0.5) if compact else 22.0
-		glyph.texture=hud_icon(button.get_meta("tool"),int(side))
+		# Icons are drawn pixel by pixel, so redraw one only when its size changes.
+		if glyph.texture==null or glyph.texture.get_width()!=int(side): glyph.texture=hud_icon(button.get_meta("tool"),int(side))
 		glyph.set_anchors_preset(Control.PRESET_CENTER if compact else Control.PRESET_CENTER_TOP)
 		glyph.offset_left=-side*0.5
 		glyph.offset_right=side*0.5
