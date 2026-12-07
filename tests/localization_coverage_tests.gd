@@ -597,5 +597,5 @@ func event_templates() -> void:
 		check(L.dynamic(template % args)==L.f(template,args),"a logged line translates through its template: "+template)
 	check(EventText.parse("Nothing declared here.").is_empty(),"undeclared lines are left to the table")
 	var source: String=FileAccess.get_file_as_string("res://game/sim/crew_wellbeing.gd")
-	check(not RegEx.create_from_string("log_event[(]\"[^\"]*%").search(source),"crew wellbeing formats events only through log_f")
+	check(not RegEx.create_from_string("log_event[(]").search(source),"crew wellbeing formats events only through log_f")
 	L.select_locale("en")
