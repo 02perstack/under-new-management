@@ -3,10 +3,11 @@ extends SceneTree
 ## Needs a real renderer and an isolated profile (set APPDATA), because the game autosaves. Run with
 ## --fixed-fps 30 so every saved frame advances the game by exactly 1/30 s, whatever the disk speed:
 ## godot --path . --fixed-fps 30 --resolution 1920x1200 --script res://harness/probes/readme_media.gd -- <out dir> <shot json>
-## The shot file holds: case (Training file), warmup (minutes, run off camera), speed, frames,
+## The shot file holds: case (Training file, or @business:N / @sandbox:N), warmup (minutes, run off camera), speed, frames,
 ## optional zoom (0.7-1.5) with from/to tiles to centre and pan across, rotate (quarter turns),
 ## view (floor overlay index) and steps: [{"at": frame, "do": "expression on main"}], e.g.
 ## {"at": 60, "do": "open_people(2)"} or {"at": 90, "do": "self.hud_panels.open_business()"}.
+## Optional save: [frame, ...] saves only those frames, for screenshots. The step "@close" closes open dialogs.
 ## Every simulated minute is audited for physical integrity; the counts are printed as AUDIT.
 const Placement=preload("res://game/sim/site_placement.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
@@ -27,11 +28,17 @@ func run() -> void:
 	var from: Vector2=Vector2(shot.get("from",[0,0])[0],shot.get("from",[0,0])[1])
 	var to: Vector2=Vector2(shot.get("to",shot.get("from",[0,0]))[0],shot.get("to",shot.get("from",[0,0]))[1])
 	var steps: Array=shot.get("steps",[])
+	var save: Array=shot.get("save",[]).map(func(at): return int(at))
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	main=load("res://main.tscn").instantiate()
 	root.add_child(main)
 	for i in 10: await process_frame
-	var error: String=main.start_workplace_case(FileAccess.get_file_as_string("res://Training/"+shot.case))
+	var error: String=""
+	if str(shot.case).begins_with("@"):
+		# "@business:N" or "@sandbox:N" opens a campaign or sandbox business at origin N instead of a case.
+		main.launch_business(int(str(shot.case).get_slice(":",1)),str(shot.case).begins_with("@sandbox"))
+		main.shell.enter_session()
+	else: error=main.start_workplace_case(FileAccess.get_file_as_string("res://Training/"+shot.case))
 	if not error.is_empty():
 		push_error(error)
 		quit(1)
@@ -55,12 +62,16 @@ func run() -> void:
 			main.queue_redraw()
 		await RenderingServer.frame_post_draw
 		audit()
-		root.get_texture().get_image().save_png(out_dir.path_join("f%04d.png" % i))
+		if save.is_empty() or save.has(i): root.get_texture().get_image().save_png(out_dir.path_join("f%04d.png" % i))
 	print("AUDIT ",JSON.stringify(audit_counts)," SAMPLES ",JSON.stringify(audit_samples))
 	print("WROTE %d frames to %s at minute %d" % [frames,out_dir,main.model.s.minute])
 	quit(0)
 
 func act(source: String) -> void:
+	if source=="@close":
+		for window in root.find_children("*","Window",true,false):
+			if window.visible: window.hide()
+		return
 	var expression:=Expression.new()
 	if expression.parse(source)!=OK:
 		push_error("Shot step does not parse: "+source)
