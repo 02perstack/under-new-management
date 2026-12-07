@@ -25,6 +25,7 @@ func fresh_game() -> void:
 	game.set_process(false)
 
 func menu_button(label: String) -> Button:
+	if label=="Back": return game.shell.back_button if game.shell.back_button.visible else null
 	for child in game.shell.menu_box.get_children():
 		if child is Button and child.text.split("\n")[0]==label: return child
 	return null

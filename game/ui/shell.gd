@@ -79,6 +79,7 @@ var message: Label
 var background: ColorRect
 var menu_art: TextureRect
 var menu_logo: Label
+var back_button: Button  ## #289: one Back at the card's top left; it does what Escape does (close_menu)
 var landing_button: Button
 var landing: CenterContainer
 var landing_logo: Label
@@ -125,6 +126,12 @@ func setup(host) -> void:
 	margin.add_child(body)
 	menu_logo=make_logo(Vector2(315,110))
 	body.add_child(menu_logo)
+	back_button=Button.new()
+	back_button.name="Back"
+	back_button.text="Back"
+	back_button.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	back_button.pressed.connect(close_menu)
+	body.add_child(back_button)
 	heading=Label.new()
 	heading.add_theme_font_size_override("font_size",29)
 	heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -225,7 +232,6 @@ func open_casual_start() -> void:
 		if best>0: goal+="\nBest finish: %dm." % best
 		add_mode(challenge,goal,func(): game.start_casual_factory(challenge))
 	add_mode("Seeded fabrication challenge","Replay a numbered factory case and compare local results for that seed.",open_seeded_challenge)
-	add_action("Back",open_title)
 
 func open_seeded_challenge() -> void:
 	show_page("seeded_challenge","Seeded fabrication challenge","Same seed and rules create the same opening. Rankings are local to this device.")
@@ -248,7 +254,6 @@ func open_seeded_challenge() -> void:
 		scores.text="\n".join(lines)
 	seed_input.value_changed.connect(func(_value): show_scores.call())
 	show_scores.call()
-	add_action("Back",open_casual_start)
 
 func casual_best_minutes(progress: ConfigFile, challenge: String) -> int:
 	var best: int=progress.get_value("best_minutes",challenge,0)
@@ -330,6 +335,7 @@ func close_menu() -> void:
 		LANDING: open_title()
 		"campaign": open_new_game()
 		"new","credits","casual_start": open_title()
+		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()
 		"settings","load": open_previous()
 		PAUSE:
@@ -379,10 +385,12 @@ func finish_page(revision: int) -> void:
 	if can_focus(selected):
 		selected.grab_focus()
 	elif not controls.is_empty():
-		controls[0].grab_focus()
+		# Back is first in the tab order, but a page opens on its first action.
+		controls[1 if controls.size()>1 and controls[0]==back_button else 0].grab_focus()
 
 func update_tab_order() -> Array[Control]:
 	var controls: Array[Control]=[]
+	if can_focus(back_button): controls.append(back_button)
 	page_controls(menu_box,controls)
 	for i in controls.size():
 		controls[i].focus_next=controls[i].get_path_to(controls[(i+1)%controls.size()])
@@ -437,6 +445,8 @@ func show_page(id: String, title: String, note: String="") -> void:
 	landing.visible=id==LANDING
 	page_center.visible=id!=LANDING
 	menu_logo.visible=id==TITLE
+	back_button.visible=id!=TITLE and id!=LANDING
+	back_button.custom_minimum_size.y=theme.default_font_size+20
 	heading.visible=id!=TITLE
 	heading.text=title
 	var paper=id in ["new","campaign","load"]
@@ -491,7 +501,6 @@ func open_new_game() -> void:
 	add_mode("Sandbox practice","Experiment in a working shop.",func(): launch(1,true))
 	add_mode("Design a site","Set the floor shape, machines and routes.",game.open_site_setup)
 	add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
-	add_action("Back",open_title)
 
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.t(description),action)
@@ -677,7 +686,6 @@ func open_campaign() -> void:
 	var start=add_action("Start campaign",launch_campaign_selection)
 	start.name="Launch"
 	start.theme_type_variation="AccentButton"
-	add_action("Back",open_new_game)
 	ScreenArt.attach(menu_box,"campaign")
 	menu_box.set_meta("campaign_choices",choices)
 	select_campaign_site(campaign_selection)
@@ -790,7 +798,6 @@ func open_load() -> void:
 			if session_open: confirm_discard("Load this saved shift?",func(): open_saved(slot))
 			else: open_saved(slot)
 		,data.is_empty())
-	add_action("Back",open_previous)
 
 func open_saved(slot: int) -> void:
 	var previous=game.model
@@ -847,7 +854,6 @@ func open_settings() -> void:
 	locale_note.text=L.t(LOCALE_NOTE)
 	locale_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(locale_note)
-	add_action("Back",open_previous)
 
 func open_display_settings() -> void:
 	show_page("display","Display and accessibility")
@@ -895,7 +901,6 @@ func open_display_settings() -> void:
 		apply_window_size()
 		open_display_settings()
 	)
-	add_action("Back",open_settings)
 
 func add_settings_section(title: String) -> void:
 	var label=Label.new()
@@ -912,7 +917,6 @@ func open_audio_settings() -> void:
 	add_audio_level("Master","volume",100)
 	for channel in WorkshopAudio.CHANNELS:
 		add_audio_level(channel,channel.to_lower(),WorkshopAudio.CHANNELS[channel])
-	add_action("Back",open_settings)
 
 func add_audio_level(label: String, key: String, default_value: int) -> void:
 	var volume=HSlider.new()
@@ -1030,7 +1034,6 @@ func open_controls() -> void:
 		save_settings()
 		open_controls()
 	)
-	add_action("Back",open_settings)
 
 func shortcut(action: String) -> int:
 	var fallback: int=SHORTCUTS[action]
@@ -1050,7 +1053,6 @@ func menu_text_size() -> int:
 
 func open_credits() -> void:
 	show_page("credits","Credits","Under New Management: A Matter of Process\nBuilt with Godot Engine. See the accompanying licence and third-party notices.")
-	add_action("Back",open_title)
 
 
 
