@@ -238,7 +238,9 @@ func remap_keys(game):
 	game.refresh()
 	await settle()
 	check(game.play_button.text.contains("[G]"),"the Run button shows the new key: "+game.play_button.text)
-	var walls_tip: String=game.hud.rail_button("Walls").tooltip_text
+	game.hud.open_lens_menu()
+	var walls_tip: String=game.hud.lens_menu.get_item_tooltip(game.hud.lens_menu.get_item_index(101))
+	game.hud.lens_menu.hide()
 	check(walls_tip.contains("(N)") and not walls_tip.contains("(W)") and game.hud.walls_caption.text=="WALLS · N","the Walls tool tip and the walls caption show N: %s / %s" % [walls_tip,game.hud.walls_caption.text])
 	# Relaunch keeps the remap.
 	game.queue_free()
@@ -267,8 +269,10 @@ func remap_keys(game):
 	game.refresh()
 	await settle()
 	check(game.shell.shortcut("run")==KEY_SPACE and game.play_button.text.contains("[Space]"),"after another relaunch the defaults hold: "+game.play_button.text)
-	var tips: String=" ".join(game.hud.rail.map(func(button): return button.tooltip_text))
-	check(tips.contains("(W)") and tips.contains("(V)") and game.hud.walls_caption.text=="WALLS · W","the floor tooltips and walls caption show the default keys")
+	game.hud.open_lens_menu()
+	var tips: String=game.hud.lens_menu.get_item_tooltip(game.hud.lens_menu.get_item_index(101))
+	game.hud.lens_menu.hide()
+	check(tips.contains("(W)") and game.hud.walls_caption.text=="WALLS · W","the Lenses walls tooltip and walls caption show the default key")
 	proved.append("ACC-269 remap by keyboard, conflict refused, Run label updated, kept after relaunch, reset to defaults after relaunch")
 	return game
 

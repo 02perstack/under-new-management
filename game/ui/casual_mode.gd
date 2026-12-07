@@ -33,6 +33,10 @@ func open_workshop_library():
 	dialog.add_child(body)
 	var picker=OptionButton.new()
 	var cases=[
+		["Electronics Assembly","showcase-electronics-assembly","Kit, place, reflow and test boards in an ESD cleanroom, then clear them through the QC lab."],
+		["Heavy Fabrication","showcase-heavy-fabrication","Cut, form and weld steel under an overhead crane in an L-shaped hall, with forklifts moving plate from the yard."],
+		["Food Packaging Plant","showcase-food-packaging","Run pouch and carton lines through washing, drying and leak testing, with checks at receiving and the QC lab."],
+		["Distribution Centre","showcase-distribution-centre","Unload trucks at two doors, put pallets away in racking, and pick, kit and ship retail waves."],
 		["Your First Shift Away","first-shift-away","Plan coverage and delegate purchasing. Compare delivery and cash through a kit shortage, a fit risk, and an Assembly outage."],
 		["Belt or walking aisle?","belt-clearance","Test a belt against a manual route. Check the output buffer and the detour around the belt."],
 		["The late kit","late-kit","Test whether buying ahead protects delivery when supply is delayed."],
@@ -64,11 +68,7 @@ func open_workshop_library():
 		["The Rush Order","rush-order","A premium order needs missing kits. Plan qualified coverage through an Assembly outage and an Inspection absence, then compare commitments in Ghost."],
 		["The wrong bottleneck","wrong-bottleneck","Find the resource limiting output before paying for more capacity."],
 		["The fit check","fit-check","Compare containment, coaching, and a fixture against delivery pressure."],
-		["The cash commitment","cash-commitment","Test how purchasing decisions affect cash before customers pay."],
-		["Electronics Assembly","showcase-electronics-assembly","Kit, place, reflow and test boards in an ESD cleanroom, then clear them through the QC lab."],
-		["Heavy Fabrication","showcase-heavy-fabrication","Cut, form and weld steel under an overhead crane in an L-shaped hall, with forklifts moving plate from the yard."],
-		["Food Packaging Plant","showcase-food-packaging","Run pouch and carton lines through washing, drying and leak testing, with checks at receiving and the QC lab."],
-		["Distribution Centre","showcase-distribution-centre","Unload trucks at two doors, put pallets away in racking, and pick, kit and ship retail waves."]
+		["The cash commitment","cash-commitment","Test how purchasing decisions affect cash before customers pay."]
 	]
 	var installed: Array=ContentPack.scenarios()
 	for entry in installed:

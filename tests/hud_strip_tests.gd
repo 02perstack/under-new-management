@@ -71,7 +71,7 @@ func run() -> void:
 	check(hud.rail_button("Lenses")!=null and hud.rail_button("Zones")==null,"the rail has Lenses in place of Zones")
 	hud.rail_button("Lenses").pressed.emit()
 	await settle()
-	check(hud.lens_menu.visible and hud.lens_menu.item_count==game.FLOOR_VIEWS.size()+2,"Lenses lists every floor view and clearance")
+	check(hud.lens_menu.visible and hud.lens_menu.item_count==game.FLOOR_VIEWS.size()+3,"Lenses lists every floor view, walls and clearance")
 	hud.lens_menu.id_pressed.emit(2)
 	await settle()
 	check(game.floor_view==2 and hud.rail_button("Lenses").theme_type_variation=="RailButtonOn","choosing a lens switches the view and marks the rail button")

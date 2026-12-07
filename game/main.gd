@@ -427,7 +427,6 @@ const TOOL_HELP={
 	"Output buffer and tools":"Set how many finished batches this machine may hold and which tool pool it shares.",
 	"Relocate machine  ·  $100":"Pick this machine up and place it elsewhere for $100; the preview shows whether the new spot fits.",
 	"Dismantle machine":"Remove this machine and refund part of its price; queued work must move first.",
-	"Walk the floor  [F]":"Walk the owner around the floor to see the crew and machines up close (F).",
 	"Production routing…":"Item revisions, routes, which machines can run each operation and why, batch plans and order timelines."
 }
 
@@ -595,6 +594,8 @@ func make_toolbar() -> void:
 	developer.add_item("Download latest archived experiment" if OS.has_feature("web") else "Open experiment library",3)
 	developer.id_pressed.connect(func(id: int): [experiment_ui.export_comparison,experiment_ui.export_readable_comparison,experiment_ui.export_web_csv,experiment_ui.open_experiment_archive][id].call())
 	menu.add_submenu_node_item("Developer tools",developer)
+	menu.add_separator()
+	menu.add_item("Main menu",100)
 	var view_settings=ConfigFile.new()
 	if view_settings.load(VIEW_SETTINGS_PATH)==OK:
 		reduced_motion=view_settings.get_value("view","reduced_motion",false)==true
@@ -655,7 +656,6 @@ func make_drawers() -> void:
 	station_relocate_button=button_at("Relocate machine  ·  $100",Rect2(1154,561,250,34),placement_tool.begin_move)
 	station_dismantle_button=button_at("Dismantle machine",Rect2(1154,601,250,34),placement_tool.dismantle_selected)
 	production_button=button_at("Production routing…",Rect2(1154,641,250,30),func(): production_surface.open(selected_station))
-	button_at("Walk the floor  [F]",Rect2(1154,677,250,27),toggle_walk)
 	station_drawer=ui.get_children().slice(drawer_start)
 	for node in orders_drawer+station_drawer: node.hide()
 
@@ -921,7 +921,7 @@ func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	business_panel.hide()
-	set_status("Business opened. Use Business for contracts, coaching, delegation and expansion.")
+	set_status(EMPTY_FLOOR_PROMPT if model.s.stations.is_empty() else "Business opened. Use Business for contracts, coaching, delegation and expansion.")
 	refresh()
 
 func open_customer_bids() -> void: hud_panels.open_customer_bids()
@@ -1035,7 +1035,7 @@ func refresh() -> void:
 	var completion_label: String=L.t("delivered") if model.s.has("finance") else L.t("shipped")
 	metrics.text=L.f("%s %02d:%02d    |    %s cash    |    %d %s   ·   %d open",[L.weekday_short(str(clock.weekday)),clock.hour,clock.minute,L.money(int(model.s.cash)),model.s.completed,completion_label,model.open_orders()])
 	if ghost!=null:
-		compare.text=L.f("GHOST / SAME %dm     Shipped %d vs %d    •    Late %d vs %d\nYour change vs baseline     Travel %d vs %d tiles    •    Cash difference %s",[model.s.minute,model.s.completed,ghost.s.completed,model.s.late,ghost.s.late,model.s.travel,ghost.s.travel,L.signed_money(int(model.s.cash-ghost.s.cash))])
+		compare.text=L.f("GHOST · SAME %dm    Shipped %d vs %d  •  Late %d vs %d\nPlan vs Ghost  •  Cash %s  •  Travel %d vs %d tiles",[model.s.minute,model.s.completed,ghost.s.completed,model.s.late,ghost.s.late,L.signed_money(int(model.s.cash-ghost.s.cash)),model.s.travel,ghost.s.travel])
 	else: compare.text=L.t("GHOST MODE   /   Fork a baseline, change your plan, compare the same shift.")
 	if model.s.get("casual_factory",false) and ghost==null:
 		compare.text=L.f("Casual Factory · Shift %d · %d total shipped",[model.s.business.shift,model.s.completed])
@@ -1271,6 +1271,7 @@ func handle_game_menu(id: int) -> void:
 		15: people_surface.open_desk()
 		16: operations_desk.open_desk()
 		17: report_dialogs.show_report()
+		100: confirm_session_change("Return to the main menu?",shell.open_title)
 
 func next_scheduled_order() -> int:
 	if model.open_orders()>model.s.jobs.filter(func(job): return job.status=="Scheduled").size(): return -1
@@ -1284,8 +1285,18 @@ func advance_to_scheduled_order() -> void:
 	toggle_run()
 	if running: advance_until=target
 
+const EMPTY_FLOOR_PROMPT="Your floor is empty. Choose Build and place a cutting station before you press Run."
+
+var empty_floor_warned:=false
+
 func toggle_run() -> void:
 	advance_until=-1
+	# An empty campaign floor runs a whole shift with nothing to do: send the player to Build once, then honour a second Run.
+	if not running and not empty_floor_warned and model.is_campaign() and model.s.stations.is_empty() and not session_ended():
+		empty_floor_warned=true
+		set_status(EMPTY_FLOOR_PROMPT+" Press Run again to run it empty anyway.")
+		open_build_catalogue()
+		return
 	if not running and model.s.get("casual_factory",false) and model.open_orders()==0 and not session_ended():
 		casual_mode.open_casual_orders()
 		return
@@ -1914,15 +1925,15 @@ func toggle_grid_contrast() -> void: floor_camera.toggle_grid_contrast()
 
 func from_screen(point: Vector2) -> Vector2i: return floor_camera.from_screen(point)
 
-func _gui_input(event): return floor_camera._gui_input(event)
+func _gui_input(event) -> void: floor_camera._gui_input(event)
 
 func activate_floor_tile(cell: Vector2i) -> void: floor_camera.activate_floor_tile(cell)
 
-func _input(event): return floor_camera._input(event)
+func _input(event) -> void: floor_camera._input(event)
 
 func set_keyboard_floor(enabled: bool, restore_focus: bool=true) -> void: floor_camera.set_keyboard_floor(enabled,restore_focus)
 
-func _unhandled_key_input(event): return floor_camera._unhandled_key_input(event)
+func _unhandled_key_input(event) -> void: floor_camera._unhandled_key_input(event)
 
 func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT) -> void: floor_painter.diamond(p,color,outline)
 

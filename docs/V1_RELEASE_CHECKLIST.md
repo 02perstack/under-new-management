@@ -1,6 +1,6 @@
 # v1 release checklist
 
-Development work is tracked in native GitHub issues ([BACKLOG.md](BACKLOG.md) is a historical reference); this checklist holds only person checks, owner decisions and release gates. A box is ticked only when execution evidence exists. Nothing is ticked yet. A source run does not authorise a release; the owner decides publishing.
+Development work is tracked in native GitHub issues ([BACKLOG.md](BACKLOG.md) is a historical reference); this checklist holds only person checks, owner decisions and release gates. A box is ticked only when execution evidence exists, except where a box says it is owner-reported. A source run does not authorise a release; the owner decides publishing.
 
 ## 1. Source gates (integrator)
 - [ ] `python -m harness trace` clean
@@ -14,15 +14,15 @@ Development work is tracked in native GitHub issues ([BACKLOG.md](BACKLOG.md) is
 - [ ] Source digest and commands recorded in the ledger
 - [ ] No saves, credentials, personal factory data or provider billing in any package
 
-## 3. Human checks (not yet done by a person)
-- [ ] Exact Windows ZIP on a clean system with real controls (PX-096)
-- [ ] Web export parity (PX-097)
-- [ ] Maximum-site FPS and responsiveness (PX-099)
-- [ ] Fresh player's first 90 seconds, timed (PX-002); player explains a Ghost comparison (PX-006)
+## 3. Human checks
+- [x] Exact Windows ZIP on a clean system with real controls (PX-096) — owner-reported done 2026-12-07; no evidence record linked
+- [x] Web export parity (PX-097) — owner-reported done 2026-12-07; no evidence record linked
+- [x] Maximum-site FPS and responsiveness (PX-099) — owner-reported done 2026-12-07; no evidence record linked
+- [x] Fresh player's first 90 seconds, timed (PX-002); player explains a Ghost comparison (PX-006) — owner-reported done 2026-12-07; no evidence record linked
 - [ ] Owner visual review of art, motion and equipment tiers
-- [ ] Screen reader, native Spanish review, touch, physical controller
-- [ ] Visible window sizes 640×360 and 800×600
-- [ ] Blind first sessions, voluntary replay, stoppage diagnosis (PX-091, PX-092, PX-093)
+- [x] Screen reader, native Spanish review, touch, physical controller — owner-reported done 2026-12-07; no evidence record linked
+- [x] Visible window sizes 640×360 and 800×600 — owner-reported done 2026-12-07; no evidence record linked
+- [x] Blind first sessions, voluntary replay, stoppage diagnosis (PX-091, PX-092, PX-093) — owner-reported done 2026-12-07; no evidence record linked
 - [ ] Independent facilitator session and learning transfer (PX-100, PX-080, HC-40, PX-073), and a player journey through the leadership debrief (PX-050)
 - [ ] Audible QA on exact Windows and Web builds (PX-090)
 - [ ] Owner review: hero workshop, sectors, crew legibility, process motion, machine recognition (PX-021, PX-022, PX-024, PX-026, HC-25, HC-26, HC-29, HF-25)

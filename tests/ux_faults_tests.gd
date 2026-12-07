@@ -37,6 +37,7 @@ func run() -> void:
 	await captions(game)
 	await crew(game)
 	await ghost(game)
+	await main_menu(game)
 	if failures.is_empty():
 		print("PASS: interface fault regressions, %d checks." % checks)
 		quit(0)
@@ -260,3 +261,16 @@ func ghost(game) -> void:
 	while game.experiment_running: await process_frame
 	page.study_quiet_ms=400
 	page.study_slice_usec=12000
+
+func main_menu(game) -> void:
+	# The top-bar Menu offers a way back to the title, asking first when a shift is under way.
+	var popup: PopupMenu=game.game_menu.get_popup()
+	check(popup.get_item_index(100)>=0 and popup.get_item_text(popup.get_item_index(100))=="Main menu","Menu lists Main menu")
+	game.restart()
+	for minute in 10: game.model.tick()
+	game.handle_game_menu(100)
+	await settle()
+	check(question(game)!=null and not game.shell.is_open(),"Menu > Main menu asks before leaving a running shift")
+	question(game).confirmed.emit()
+	await settle()
+	check(game.shell.is_open() and game.shell.screen==game.shell.TITLE,"confirming returns to the main menu")

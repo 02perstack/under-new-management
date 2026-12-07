@@ -314,7 +314,7 @@ func set_keyboard_floor(enabled: bool, restore_focus: bool=true) -> void:
 	main.keyboard_floor=enabled
 	if enabled:
 		var focused=main.get_viewport().gui_get_focus_owner()
-		main.floor_return_focus=weakref(focused if focused!=null else (main.hud.rail_button("Cursor") if main.hud!=null else main.floor_cursor_button))
+		main.floor_return_focus=weakref(focused if focused!=null else (main.hud.rail_button("Select") if main.hud!=null else main.floor_cursor_button))
 		if focused!=null: focused.release_focus()
 		if not main.model.floor_has(main.hover): main.hover=main.model.receiving_cell()
 		keep_floor_cursor_in_view()
@@ -323,7 +323,7 @@ func set_keyboard_floor(enabled: bool, restore_focus: bool=true) -> void:
 	else:
 		if restore_focus:
 			var target=main.floor_return_focus.get_ref() if main.floor_return_focus!=null else null
-			if not main.inspector_history.focusable(target): target=main.floor_cursor_button if main.floor_cursor_button.is_visible_in_tree() or main.hud==null else main.hud.rail_button("Cursor")
+			if not main.inspector_history.focusable(target): target=main.floor_cursor_button if main.floor_cursor_button.is_visible_in_tree() or main.hud==null else main.hud.rail_button("Select")
 			target.grab_focus()
 		main.floor_return_focus=null
 	main.queue_redraw()
@@ -421,7 +421,6 @@ func _unhandled_key_input(event) -> void:
 			main.placement_tool.cancel_tool()
 			main.set_floor_drawer("",false)
 			if not had_overlay: main.shell.open_pause()
-		KEY_F: main.toggle_walk()
 		KEY_BRACKETLEFT: main.placement_tool.resize_site_tool(Vector2i(0,-1) if event.shift_pressed else Vector2i(-1,0))
 		KEY_BRACKETRIGHT: main.placement_tool.resize_site_tool(Vector2i(0,1) if event.shift_pressed else Vector2i(1,0))
 		KEY_DELETE:
