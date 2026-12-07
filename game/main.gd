@@ -585,6 +585,15 @@ func make_toolbar() -> void:
 	menu.add_item("Shift report",17)
 	for entry in [["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]: menu.add_item(entry[0],entry[1])
 	menu.id_pressed.connect(handle_game_menu)
+	# #327: tools for developers and facilitators, out of the player's way in the shift report.
+	var developer=PopupMenu.new()
+	developer.name="DeveloperTools"
+	developer.add_item("Export comparison JSON",0)
+	developer.add_item("Export readable comparison",1)
+	if OS.has_feature("web"): developer.add_item("Download comparison CSV",2)
+	developer.add_item("Download latest archived experiment" if OS.has_feature("web") else "Open experiment library",3)
+	developer.id_pressed.connect(func(id: int): [experiment_ui.export_comparison,experiment_ui.export_readable_comparison,experiment_ui.export_web_csv,experiment_ui.open_experiment_archive][id].call())
+	menu.add_submenu_node_item("Developer tools",developer)
 	var view_settings=ConfigFile.new()
 	if view_settings.load(VIEW_SETTINGS_PATH)==OK:
 		reduced_motion=view_settings.get_value("view","reduced_motion",false)==true
@@ -691,7 +700,7 @@ func make_report_panel() -> void:
 	report_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(report_scroll)
 	report_text=Label.new()
-	report_text.add_theme_font_size_override("font_size",18)
+	report_text.add_theme_font_size_override("font_size",14)
 	report_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	report_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var report_body=VBoxContainer.new()
@@ -712,24 +721,7 @@ func make_report_panel() -> void:
 	report_replay.pressed.connect(restart)
 	content.add_child(report_replay)
 	report_replay.hide()
-	var export_button=Button.new()
-	export_button.text=L.t("Export comparison JSON")
-	export_button.focus_mode=Control.FOCUS_ALL
-	export_button.pressed.connect(experiment_ui.export_comparison)
-	content.add_child(export_button)
-	var html_button=Button.new()
-	html_button.text="Export readable comparison"
-	html_button.pressed.connect(experiment_ui.export_readable_comparison)
-	content.add_child(html_button)
-	if OS.has_feature("web"):
-		var csv_button=Button.new()
-		csv_button.text="Download comparison CSV"
-		csv_button.pressed.connect(experiment_ui.export_web_csv)
-		content.add_child(csv_button)
-	var archive_button=Button.new()
-	archive_button.text="Download latest archived experiment" if OS.has_feature("web") else "Open experiment library"
-	archive_button.pressed.connect(experiment_ui.open_experiment_archive)
-	content.add_child(archive_button)
+	# #327: the comparison exports moved to Menu > Developer tools.
 	var decision_button=Button.new()
 	decision_button.text="Record experiment decision"
 	decision_button.pressed.connect(experiment_ui.record_experiment_decision)
@@ -764,7 +756,7 @@ func make_business_panel() -> void:
 	business_scroll.add_child(business_content)
 	business_text=Label.new()
 	business_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	business_text.add_theme_font_size_override("font_size",16)
+	business_text.add_theme_font_size_override("font_size",14)
 	var inventory_button=Button.new()
 	inventory_button.name="MaterialsAndPurchasing"
 	inventory_button.text=L.t("Materials and purchasing")
@@ -1064,7 +1056,7 @@ func refresh() -> void:
 			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,L.t(chapter.commitment)])
 		if model.is_sandbox():
 			mission.text=L.f("Practice sandbox   •   Shift %d\nThe shift closes when all orders are delivered.",b.shift)
-		business_text.text="%s  /  SHIFT %d\nTrust %d/6   •   Next contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s" % [Model.SECTORS[b.sector],b.shift,b.trust,b.contract,"Owner" if b.lead<0 else model.s.workers[b.lead].name,"%d qualifying shifts left" % b.project if b.project>0 else "No active project", "Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned."]
+		business_text.text="%s  /  SHIFT %d\nNext contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s" % [Model.SECTORS[b.sector],b.shift,b.contract,"Owner" if b.lead<0 else model.s.workers[b.lead].name,"%d qualifying shifts left" % b.project if b.project>0 else "No active project", "Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned."]
 		if not chapter.is_empty():
 			business_text.text+="\n\n%s\n%s\n%s\nOptional mastery · %s\n" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery]
 		business_text.text+="\n"+model.quality_status()

@@ -282,6 +282,9 @@ const UI={
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
 const HUD={
+	"Shipped · Ghost %d":"Enviados · Fantasma %d","Late · Ghost %d":"Tarde · Fantasma %d","Cash vs Ghost":"Efectivo frente al fantasma",
+	"Customer trust":"Confianza del cliente","Average energy":"Energía media","Average mood":"Ánimo medio","Wages per hour":"Salarios por hora",
+	"Shipped":"Enviados","Cash":"Efectivo","Shift":"Turno","Late now":"Tarde ahora","Due in 1h":"Vence en 1 h","Developer tools":"Herramientas de desarrollo",
 	"Condition is not tracked on this floor":"El estado no se controla en esta planta","Repair · %dm left":"Reparación · quedan %d min",
 	"Maintenance · %dm left":"Mantenimiento · quedan %d min","Broken · a spare part is needed":"Averiada · hace falta un repuesto",
 	"Health %d%% · worn, work runs 8m slower":"Salud %d%% · desgastada, el trabajo tarda 8 min más","Health %d%% · service due in %dm":"Salud %d%% · servicio en %d min",

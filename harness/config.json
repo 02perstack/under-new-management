@@ -99,6 +99,7 @@
     "operations_effects_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
+    "panel_figures_tests.gd",
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
     "people_surface_tests.gd",
@@ -505,6 +506,10 @@
     },
     "owner_observation_tests.gd": {
       "pattern": "PASS:\\ owner\\ observation\\ journey",
+      "count": 1
+    },
+    "panel_figures_tests.gd": {
+      "pattern": "PASS: each management panel opens with large key figures",
       "count": 1
     },
     "packaging_tests.gd": {

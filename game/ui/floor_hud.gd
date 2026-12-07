@@ -7,6 +7,7 @@ extends Node
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 const L=preload("res://game/ui/localization.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
@@ -191,6 +192,8 @@ var avatars: Array[Avatar]=[]
 var worker_card: PanelContainer
 var worker_name: Label
 var worker_role: Label
+## #327: each management panel's key numbers as large figures, keyed by panel.
+var figure_rows: Dictionary={}
 var worker_energy: Label
 var worker_energy_bar: ProgressBar
 var worker_mood: Label
@@ -327,6 +330,19 @@ func rehome_second_row() -> void:
 		button.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
 		button.autowrap_mode=TextServer.AUTOWRAP_OFF
 		button.position=Vector2.ZERO
+	# #327: the order book opens with its key figures above the list.
+	var order_figures=HBoxContainer.new()
+	order_figures.name="KeyFigures"
+	order_figures.add_theme_constant_override("separation",6)
+	order_figures.position=host.order_scroll.position
+	order_figures.size=Vector2(host.order_scroll.size.x,64)
+	root.add_child(order_figures)
+	root.move_child(order_figures,host.order_scroll.get_index())
+	host.orders_drawer.append(order_figures)
+	order_figures.visible=host.active_drawer=="orders"
+	figure_rows["orders"]=order_figures
+	host.order_scroll.position.y+=70
+	host.order_scroll.size.y-=70
 	# The order book gains its release rule and shift priorities under the dispatch buttons.
 	host.order_scroll.size.y-=44
 	for node in host.orders_drawer:
@@ -929,6 +945,10 @@ func layout(is_compact: bool, extra: int) -> void:
 	for label in [worker_role,worker_energy,worker_mood,worker_now,worker_notice]: label.add_theme_font_size_override("font_size",body-1)
 	worker_name.add_theme_font_size_override("font_size",value+3)
 	for button in worker_buttons: button.add_theme_font_size_override("font_size",body)
+	# #327: panel text uses the HUD's body size, so large text grows it too.
+	for label in [host.report_text,host.business_text,host.people_text]:
+		if label!=null: label.add_theme_font_size_override("font_size",body)
+	figure_body=body
 	if host.shell!=null and host.shell.guide_card!=null: host.shell.guide_card.position=Vector2(100,overlay_top)
 	sync()
 	host.place_alert_badges()
@@ -1191,7 +1211,9 @@ func sync() -> void:
 		button.theme_type_variation="RailButtonOn" if rail_on.get(button.get_meta("tool"),false) else "RailButton"
 	var drawer_open: bool=host.active_drawer=="orders"
 	for index in speed_buttons.size(): speed_buttons[index].set_pressed_no_signal(host.speed_picker.get_selected_id()==SPEEDS[index])
-	host.compare.visible=ghost_differs()
+	# #327: the Ghost comparison lives in the shift report's figures, not on the floor.
+	host.compare.visible=false
+	sync_figures()
 	notices_box.visible=not host.build_mode and not drawer_open
 	host.event_label.visible=notices_box.visible
 	host.mission.visible=notices_box.visible
@@ -1484,6 +1506,89 @@ func iconize() -> void:
 			if "accessibility_name" in button: button.set("accessibility_name",name)
 	host.play_button.icon=hud_icon("Pause" if host.running else "Play",22,UiTheme.CREAM,UiTheme.CREAM)
 	for index in speed_buttons.size(): UiTheme.set_accessible(speed_buttons[index],L.f("Speed %d×",SPEEDS[index]))
+
+var figure_body: int=14
+
+## #327: a row of large figures with a short label under each, placed at `index` in `parent`.
+func figure_row(name: String, parent: Node, index: int) -> HBoxContainer:
+	if figure_rows.has(name): return figure_rows[name]
+	var row=HBoxContainer.new()
+	row.name="KeyFigures"
+	row.add_theme_constant_override("separation",8)
+	parent.add_child(row)
+	parent.move_child(row,index)
+	figure_rows[name]=row
+	return row
+
+## Fills a figure row with [value, label] pairs, building or dropping tiles to match.
+func set_figures(row: HBoxContainer, pairs: Array, compact: bool=false) -> void:
+	while row.get_child_count()<pairs.size():
+		var tile=PanelContainer.new()
+		tile.theme_type_variation="NoteTint"
+		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		var stack=VBoxContainer.new()
+		stack.add_theme_constant_override("separation",0)
+		tile.add_child(stack)
+		var value=Label.new()
+		value.name="Value"
+		value.add_theme_color_override("font_color",UiTheme.INK)
+		stack.add_child(value)
+		var caption=Label.new()
+		caption.name="Caption"
+		caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		caption.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+		stack.add_child(caption)
+		row.add_child(tile)
+	while row.get_child_count()>pairs.size():
+		var extra: Node=row.get_child(-1)
+		row.remove_child(extra)
+		extra.queue_free()
+	for index in pairs.size():
+		var tile: PanelContainer=row.get_child(index)
+		var value: Label=tile.get_child(0).get_child(0)
+		var caption: Label=tile.get_child(0).get_child(1)
+		value.text=str(pairs[index][0])
+		caption.text=str(pairs[index][1])
+		# A narrow panel such as the order book keeps its figures to one line of label.
+		value.add_theme_font_size_override("font_size",figure_body+(9 if compact else 12))
+		caption.add_theme_font_size_override("font_size",figure_body-(3 if compact else 2))
+		caption.autowrap_mode=TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
+		if "accessibility_name" in tile: tile.set("accessibility_name","%s: %s" % [caption.text,value.text])
+
+## Key numbers for the business desk, crew panel and order book. The shift report fills its own figures in
+## SessionPanels.set_report_totals(), with the Ghost comparison.
+func sync_figures() -> void:
+	var model=host.model
+	var s: Dictionary=model.s
+	if host.business_text!=null and host.business_text.get_parent()!=null and s.has("business"):
+		var business: Dictionary=s.business
+		# Under the desk's title, above its actions.
+		var desk: Node=host.business_text.get_parent()
+		var title: Array=desk.get_children().filter(func(node): return node is Label and node.text=="OPERATIONS DESK")
+		set_figures(figure_row("business",desk,title.front().get_index()+1 if not title.is_empty() else 0),[
+			[L.money(int(s.cash)),L.t("Cash")],["%d / 6" % int(business.get("trust",0)),L.t("Customer trust")],
+			["%d / %d" % [model.on_time(),s.completed],L.t("On time")],[str(int(business.get("shift",1))),L.t("Shift")]])
+	if host.people_panel!=null and host.people_text!=null:
+		var active: Array=s.workers.filter(func(worker): return not worker.has("departed"))
+		var energy: float=0.0
+		var mood: float=0.0
+		for worker in active:
+			var wellbeing: Dictionary=worker.get("wellbeing",{})
+			energy+=100.0-100.0*int(wellbeing.get("fatigue",0))/Wellbeing.FATIGUE_MAX
+			mood+=int(wellbeing.get("morale",Wellbeing.MORALE_START))
+		var count: int=maxi(1,active.size())
+		set_figures(figure_row("crew",host.people_text.get_parent(),host.people_text.get_index()),[
+			[str(active.size()),L.t("Crew")],["%d%%" % roundi(energy/count),L.t("Average energy")],
+			[str(roundi(mood/count)),L.t("Average mood")],[L.money(roundi(60.0*model.wage_per_minute())),L.t("Wages per hour")]])
+	if figure_rows.has("orders"):
+		var late_now: int=0
+		var due_soon: int=0
+		for job in s.jobs:
+			if OrderStatus.is_finished(job): continue
+			if int(job.due)<int(s.minute): late_now+=1
+			elif int(job.due)<=int(s.minute)+60: due_soon+=1
+		set_figures(figure_rows["orders"],[[str(model.open_orders()),L.t("Open")],[str(late_now),L.t("Late now")],[str(due_soon),L.t("Due in 1h")]],true)
+
 
 ## #68: the Ghost comparison shows only once the player's factory and the baseline differ.
 func ghost_differs() -> bool:
