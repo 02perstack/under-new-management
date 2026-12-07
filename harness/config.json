@@ -169,6 +169,7 @@
     "ux_faults_tests.gd",
     "vehicles_tests.gd",
     "warehouse_tests.gd",
+    "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
     "workshop_guide_tests.gd",
     "workshop_template_tests.gd",
@@ -789,6 +790,10 @@
     },
     "vehicles_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "worker_profile_tests.gd": {
+      "pattern": "PASS: a clicked worker shows their qualifications",
       "count": 1
     },
     "warehouse_tests.gd": {
