@@ -175,6 +175,8 @@ func dock_doors_and_trucks() -> void:
 		"trucks":[{"direction":"in","arrival":2,"pallets":1,"pallet_kg":800}]}).contains("No unit in the fleet"),"truck pallets need a suitable unit")
 	check(Vehicles.configure(Model.new(),{"units":[{"type":"h01","cell":[3,5]}],"docks":[{"cell":[0,3],"direction":"in"}],
 		"trucks":[{"direction":"out","arrival":2,"pallets":1,"pallet_kg":800}]}).contains("outbound dock door"),"outbound trucks need an outbound door")
+	check(Vehicles.configure(Model.new(),{"units":[{"type":"h01","cell":[3,5]}],"docks":[{"cell":[0,5],"direction":"in"}],
+		"trucks":[{"direction":"in","arrival":2,"pallets":1,"pallet_kg":800}]}).contains("apart from the receiving"),"an inbound door on the receiving tile is refused: its pallets could never be moved")
 	for minute in 4: model.tick()
 	var fleet: Dictionary=model.s.fleet
 	check(fleet.trucks[0].phase=="At door" and fleet.docks[0].occupant=="truck:0","first truck occupies the only inbound door")
