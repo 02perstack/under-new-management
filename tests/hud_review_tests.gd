@@ -32,6 +32,7 @@ func run() -> void:
 	await camera_input_checks(game)
 	await zoom_checks(game)
 	await preflight_fit_checks(game)
+	await goals_checks(game)
 	L.select_locale("en")
 	game.queue_free()
 	await settle()
@@ -372,3 +373,41 @@ func preflight_fit_checks(game) -> void:
 	root.size=Vector2i(1440,900)
 	check(preflight_effective_font>=12.0,"ACC-085: the smallest preflight text at 800 × 600 is at least 12 effective points (%.1f)" % preflight_effective_font)
 	proved.append("the Sandbox preflight dialog and its buttons stay inside the viewport at 1440 × 900, 1280 × 720 and 800 × 600 headless, with at least 12 effective points of text at 800 × 600 (smallest %.1f)" % preflight_effective_font)
+
+# --- #72: shift goals above the notices ---------------------------------------------------------
+
+func goals_checks(game) -> void:
+	var hud=game.hud
+	var model=game.model
+	var saved: Dictionary=model.s.duplicate(true)
+	var start: int=model.shift_start()
+	var finish: int=model.shift_limit()
+	game.refresh()
+	await settle(1)
+	check(hud.goals_box.is_visible_in_tree() and hud.goals_label.text.contains("Deliver 2 orders before mid-shift"),"the first shift goal shows on the floor: "+hud.goals_label.text)
+	var panel: Rect2=hud.goals_box.get_global_rect()
+	check(not panel.intersects(hud.notices_box.get_global_rect()) and not panel.intersects(hud.status_box.get_global_rect()),"the goals panel clears the notices and the status line")
+	var orders: Array=model.s.jobs.filter(func(job): return not job.has("component_for"))
+	orders[0].finished=start+5
+	orders[1].finished=start+6
+	model.s.minute=start+(finish-start)*3/4
+	game.refresh()
+	await settle(1)
+	var lines: PackedStringArray=hud.goals_label.text.split("
+")
+	check(lines.size()==4 and lines[1].begins_with("DONE · Deliver 2 orders"),"the last quarter shows three goals, the first marked done: "+hud.goals_label.text)
+	check(str(game.status.text).begins_with("New shift goal: Ship one more order"),"a new goal is announced on the status line: "+str(game.status.text))
+	check(not hud.goals_box.get_global_rect().intersects(hud.notices_box.get_global_rect()),"three goals still clear the notices")
+	L.select_locale("es")
+	game.refresh()
+	await settle(1)
+	check(hud.goals_label.text.begins_with("OBJETIVOS DEL TURNO") and hud.goals_label.text.contains("HECHO · Entrega 2 pedidos"),"the goals read in Spanish: "+hud.goals_label.text)
+	L.select_locale("en")
+	model.s.mode="sandbox"
+	game.refresh()
+	await settle(1)
+	check(not hud.goals_box.visible,"Sandbox shows no shift goals")
+	model.s=saved
+	game.refresh()
+	await settle(1)
+	proved.append("shift goals show above the notices, mark met goals, announce new ones, translate, and stay hidden in Sandbox")
