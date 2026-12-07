@@ -595,6 +595,8 @@ func make_toolbar() -> void:
 	developer.add_item("Download latest archived experiment" if OS.has_feature("web") else "Open experiment library",3)
 	developer.id_pressed.connect(func(id: int): [experiment_ui.export_comparison,experiment_ui.export_readable_comparison,experiment_ui.export_web_csv,experiment_ui.open_experiment_archive][id].call())
 	menu.add_submenu_node_item("Developer tools",developer)
+	menu.add_separator()
+	menu.add_item("Main menu",100)
 	var view_settings=ConfigFile.new()
 	if view_settings.load(VIEW_SETTINGS_PATH)==OK:
 		reduced_motion=view_settings.get_value("view","reduced_motion",false)==true
@@ -1271,6 +1273,7 @@ func handle_game_menu(id: int) -> void:
 		15: people_surface.open_desk()
 		16: operations_desk.open_desk()
 		17: report_dialogs.show_report()
+		100: confirm_session_change("Return to the main menu?",shell.open_title)
 
 func next_scheduled_order() -> int:
 	if model.open_orders()>model.s.jobs.filter(func(job): return job.status=="Scheduled").size(): return -1
