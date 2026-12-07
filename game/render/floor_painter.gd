@@ -191,7 +191,6 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 	canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
 	canvas.draw_set_transform(Vector2.ZERO)
 	FloorArt.draw_floors(canvas,main.model,main.zoom)
-	SectorArt.draw_dressing(canvas,main.model,main.zoom)
 	var exclusion=Color("8d463e")
 	for tile in Model.SafetyIncidents.restricted_tiles(main.model.s):
 		var point=main.floor_camera.iso(Vector2(tile))
@@ -202,6 +201,8 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus,main.font)
+	# Storage stands against the back walls, so it draws after them and the walls never cut it off.
+	SectorArt.draw_dressing(canvas,main.model,main.zoom)
 	for structure in main.model.s.get("site",{}).get("structure",[]):
 		var point: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(structure.tile)))
 		match structure.kind:
