@@ -9,6 +9,7 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const L=preload("res://game/ui/localization.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+const ShiftGoals=preload("res://game/sim/shift_goals.gd")
 ## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
 ## and a kind word carry the meaning, so it never depends on colour; urgent cues hold longest.
 const CAPTION_MARKS={"urgent":["(!!)","URGENT"],"warning":["(!)","WARNING"],"success":["(+)","DONE"],"info":["(i)","NOTE"],"interface":["(>)","INTERFACE"]}
@@ -187,6 +188,10 @@ var worker_buttons: Array[Button]=[]
 var minimap: MiniMap
 var status_box: Panel
 var notices_box: Panel
+var goals_box: Panel  ## #72: the shift's goals, directly above the notices
+var goals_label: Label
+var goal_states: Dictionary={}  ## goal id -> state last shown, so a change is announced once
+var goals_model=null  ## the model goal_states belongs to; a new game or a load starts afresh
 var catalogue_button: Button
 var caption_box: Control  ## AlertCaption: the stack of caption rows
 var caption_label: Label  ## the newest caption's text
@@ -361,6 +366,19 @@ func build_map_and_status() -> void:
 	notices_box.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.INK,14,UiTheme.TEAL,0,3))
 	root.add_child(notices_box)
 	root.move_child(notices_box,0)
+	goals_box=Panel.new()
+	goals_box.name="ShiftGoals"
+	goals_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	goals_box.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.INK,14,UiTheme.TEAL,0,3))
+	goals_box.visible=false
+	root.add_child(goals_box)
+	root.move_child(goals_box,0)
+	goals_label=Label.new()
+	goals_label.name="ShiftGoalsText"
+	goals_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	goals_label.add_theme_color_override("font_color",UiTheme.CREAM)
+	goals_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	goals_box.add_child(goals_label)
 	caption_box=Control.new()
 	caption_box.name="AlertCaption"
 	caption_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -622,6 +640,8 @@ func layout(is_compact: bool, extra: int) -> void:
 	place(notices_box,Rect2(100,status_top-notice_height-10,notice_width,notice_height))
 	place(host.mission,Rect2(114,status_top-notice_height,notice_width-28,(56 if compact else 46)),body-1)
 	place(host.event_label,Rect2(114,status_top-notice_height+(58 if compact else 48),notice_width-28,(56 if compact else 50)),body-3)
+	goals_label.add_theme_font_size_override("font_size",body-2)
+	place_goals()
 	place(host.rush_promise_button,Rect2(110+notice_width,status_top-54,(330 if compact else 260),UiTheme.TARGET),body-1)
 	# Alerts (ACC-120): the stoppage list sits above the pinned promise, both beside the notices.
 	place(host.alerts_button,Rect2(110+notice_width,status_top-62-UiTheme.TARGET,(330 if compact else 260),UiTheme.TARGET),body-1)
@@ -822,12 +842,61 @@ func sync() -> void:
 	notices_box.visible=not host.build_mode and not drawer_open
 	host.event_label.visible=notices_box.visible
 	host.mission.visible=notices_box.visible
+	sync_goals()
 	catalogue_button.visible=host.build_mode
 	sync_crew()
 	sync_worker_card()
 	minimap.refresh()
 	update_focus_chain()
 
+
+## #72: the shift's goals above the notices, shown with the notices. A goal that appears, or is met or missed,
+## is announced once on the status line. Reads ShiftGoals only and never writes to the model.
+func sync_goals() -> void:
+	var goals: Array=ShiftGoals.goals(host.model)
+	var lines: Array[String]=[]
+	for goal in goals: lines.append(goal_line(goal))
+	goals_label.text=L.t("SHIFT GOALS")+"
+"+"
+".join(lines)
+	goals_box.visible=notices_box.visible and not goals.is_empty()
+	UiTheme.set_accessible(goals_box,L.t("Shift goals"),"
+".join(lines))
+	announce_goals(goals)
+	place_goals()
+
+static func goal_line(goal: Dictionary) -> String:
+	var text: String=L.f(goal.text,goal.args) if not goal.args.is_empty() else L.t(goal.text)
+	match goal.state:
+		"met": return L.f("DONE · %s",text)
+		"missed": return L.f("MISSED · %s",text)
+	return text+(" · %d/%d" % [goal.progress,goal.target] if goal.target>1 else "")
+
+func announce_goals(goals: Array) -> void:
+	var states: Dictionary={}
+	for goal in goals: states[goal.id]=goal.state
+	if host.model!=goals_model:
+		goals_model=host.model
+		goal_states=states
+		return
+	# Only while the shift runs, so the end-of-shift message is never replaced; a missed goal shows in the panel.
+	if not host.model.shift_ended():
+		for goal in goals:
+			if goal_states.get(goal.id,"")==goal.state or goal.state=="missed": continue
+			host.set_status(goal_line(goal) if goal_states.has(goal.id) else L.f("New shift goal: %s",goal_line(goal)))
+	goal_states=states
+
+## The goals panel sits on the notices panel's left edge and width, as tall as its wrapped text.
+func place_goals() -> void:
+	if goals_box==null or notices_box==null: return
+	var width: float=notices_box.size.x
+	var font_size: int=goals_label.get_theme_font_size("font_size")
+	var text_height: float=ceilf(goals_label.get_theme_font("font").get_multiline_string_size(goals_label.text,HORIZONTAL_ALIGNMENT_LEFT,width-28.0,font_size,
+		-1,TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE).y)
+	goals_box.size=Vector2(width,text_height+20.0)
+	goals_box.position=Vector2(notices_box.position.x,notices_box.position.y-goals_box.size.y-8.0)
+	goals_label.position=Vector2(14,10)
+	goals_label.size=Vector2(width-28.0,text_height)
 
 ## Player-facing HUD text through localization.gd (ACC-030). Runs on every sync, so switching the
 ## language in Settings updates the HUD without rebuilding it. English ids stay in metadata.
@@ -955,7 +1024,7 @@ func free_caption_slot(showing: Array) -> Dictionary:
 	var font_size: int=int(caption_area.size.y)
 	var tools_bottom: float=minf(bottom,host.build_hint.position.y-6.0)
 	var choices: Array=[[left,bottom,caption_area.size.x],[left,bottom,1130.0-left],[1134.0,bottom,286.0],[left,tools_bottom,caption_area.size.x],
-		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,notices_box.position.y-8.0,212.0]]
+		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,(goals_box.position.y if goals_box.visible else notices_box.position.y)-8.0,212.0]]
 	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]
 	for choice in choices:
 		var tall: float=0.0
