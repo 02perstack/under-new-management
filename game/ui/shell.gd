@@ -19,11 +19,12 @@ const WINDOW_SIZES = [Vector2i(960,600),Vector2i(1280,800),Vector2i(1440,900),Ve
 const MENU_TEXT_SIZES = [16, 20, 24]
 ## Remappable floor keys, stored as physical key codes (ACC-084). "floor" keeps its own F6/F8 setting.
 const SHORTCUTS={"run":KEY_SPACE,"routes":KEY_V,"rotate":KEY_R,"walk":KEY_F,"centre":KEY_HOME,"floor":KEY_F6,
-	"walls":KEY_W,"camera_left":KEY_Q,"camera_right":KEY_E,"move":KEY_M,"dismantle":KEY_DELETE,"narrow":KEY_BRACKETLEFT,"widen":KEY_BRACKETRIGHT}
+	"walls":KEY_W,"camera_left":KEY_Q,"camera_right":KEY_E,"move":KEY_M,"dismantle":KEY_DELETE,"narrow":KEY_BRACKETLEFT,"widen":KEY_BRACKETRIGHT,
+	"build":KEY_B,"crew":KEY_P,"orders":KEY_O,"business":KEY_U}
 ## English captions on the Controls page.
 const SHORTCUT_LABELS={"run":"Run","routes":"Routes","rotate":"Rotate","walk":"Walk","centre":"Centre","floor":"Floor",
 	"walls":"Cycle walls","camera_left":"Camera left","camera_right":"Camera right","move":"Move site item","dismantle":"Dismantle site item",
-	"narrow":"Narrow site tool","widen":"Widen site tool"}
+	"narrow":"Narrow site tool","widen":"Widen site tool","build":"Build","crew":"Crew","orders":"Orders","business":"Business"}
 const TITLE = "title"
 const PAUSE = "pause"
 const LANDING = "landing"
@@ -1004,7 +1005,7 @@ func open_controls() -> void:
 	gamepad_help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	gamepad_help.text="Controller: D-pad moves, A selects, B goes back, X runs or pauses, Y opens the floor cursor. Shoulders cycle controls. Start opens Pause."
 	menu_box.add_child(gamepad_help)
-	var keys=[KEY_SPACE,KEY_HOME,KEY_F6,KEY_F8,KEY_V,KEY_R,KEY_F,KEY_B,KEY_G,KEY_H,KEY_J,KEY_K,KEY_L,KEY_W,KEY_Q,KEY_E,KEY_M,KEY_DELETE,KEY_BRACKETLEFT,KEY_BRACKETRIGHT,KEY_N,KEY_T,KEY_X]
+	var keys=[KEY_SPACE,KEY_HOME,KEY_F6,KEY_F8,KEY_V,KEY_R,KEY_F,KEY_B,KEY_G,KEY_H,KEY_J,KEY_K,KEY_L,KEY_W,KEY_Q,KEY_E,KEY_M,KEY_DELETE,KEY_BRACKETLEFT,KEY_BRACKETRIGHT,KEY_N,KEY_T,KEY_X,KEY_O,KEY_P,KEY_U]
 	for action in SHORTCUTS:
 		var row=HBoxContainer.new()
 		var label=Label.new()

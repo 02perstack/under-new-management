@@ -19,8 +19,10 @@ func run() -> void:
 	var materials: Button=game.business_scroll.get_child(0).get_node("MaterialsAndPurchasing")
 	materials.grab_focus()
 	await settle()
-	assert(materials.get_index()==0 and root.gui_get_focus_owner()==materials,
-		"Purchasing is the first Business action and reachable by keyboard.")
+	# #68: the floor reports row comes first, then Purchasing.
+	var before: Array=game.business_scroll.get_child(0).get_children().slice(0,materials.get_index())
+	assert(before.all(func(node): return not node is Button) and game.business_scroll.get_child(0).get_child(0)==game.hud.floor_reports and root.gui_get_focus_owner()==materials,
+		"Purchasing is the first Business action after the floor reports and reachable by keyboard.")
 	tap(KEY_ENTER)
 	await settle()
 	assert(game.inventory_panel.visible and fits(game.inventory_panel,game.ui))

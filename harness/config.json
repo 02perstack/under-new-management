@@ -71,6 +71,7 @@
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "hud_review_tests.gd",
+    "hud_strip_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
     "inspector_history_tests.gd",
@@ -394,6 +395,10 @@
     },
     "hud_review_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "hud_strip_tests.gd": {
+      "pattern": "PASS: the top strip shows",
       "count": 1
     },
     "industry_campaign_tests.gd": {

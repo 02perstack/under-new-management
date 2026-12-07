@@ -366,6 +366,11 @@ func _unhandled_key_input(event) -> void:
 				main.placement_tool.cancel_tool()
 				main.refresh()
 		KEY_SPACE: main.toggle_run()
+		# #68: the top strip's buttons have keys.
+		KEY_B: if not event.ctrl_pressed: main.mode_button.pressed.emit()
+		KEY_P: if not event.ctrl_pressed: main.crew_toggle.pressed.emit()
+		KEY_O: if not event.ctrl_pressed: main.orders_toggle.pressed.emit()
+		KEY_U: if not event.ctrl_pressed: main.optional_toolbar[0].pressed.emit()
 		KEY_ESCAPE:
 			if main.inspector_history.back(main): return
 			if main.build_catalogue.visible:

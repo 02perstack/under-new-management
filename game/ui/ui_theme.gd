@@ -297,6 +297,16 @@ static func style_hud_variations(theme: Theme, base_size: int) -> void:
 			compact_face.set_content_margin_all(4)
 			compact_face.content_margin_top=28
 			theme.set_stylebox(state,type,compact_face)
+	# #68: the top strip's square icon buttons keep the button face with a small margin around the icon.
+	theme.set_type_variation("IconButton","Button")
+	_button_states(theme,"IconButton",CREAM,PEACH,INK,14)
+	for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]:
+		var icon_face=theme.get_stylebox(state,"IconButton")
+		if icon_face==null: continue
+		icon_face=icon_face.duplicate()
+		icon_face.set_content_margin_all(6)
+		theme.set_stylebox(state,"IconButton",icon_face)
+	theme.set_constant("h_separation","IconButton",2)  # #68: the gap between a strip icon and the name under it
 	theme.set_type_variation("CardButton","Button")
 	_button_states(theme,"CardButton",CREAM,PEACH,INK,16)
 	theme.set_type_variation("CardButtonOn","Button")

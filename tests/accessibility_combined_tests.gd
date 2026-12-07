@@ -93,7 +93,7 @@ func unclipped(node: Node, screen: String) -> void:
 		if control is Button:
 			var box: StyleBox=control.get_theme_stylebox("normal")
 			room-=box.get_margin(SIDE_LEFT)+box.get_margin(SIDE_RIGHT)
-			if control.icon!=null: room-=control.icon.get_width()+control.get_theme_constant("h_separation")
+			if control.icon!=null and control.vertical_icon_alignment==VERTICAL_ALIGNMENT_CENTER: room-=control.icon.get_width()+control.get_theme_constant("h_separation")
 		check(widest<=room+1.0,"%s: \"%s\" fits its box (%.0f of %.0f px; box %.0f, font %d, %s)" % [screen,control.text.left(40),widest,room,rect.size.x,size,control.get_path()])
 	clip_counts[screen]=count
 	check(count>0,"%s: controls were measured" % screen)

@@ -27,13 +27,19 @@ const MANAGE_HELP="Shift plan, products, fork a Ghost baseline and other tools."
 ## Camera buttons: node name and accessible name (ACC-030 routes the names through L).
 const CAMERA=[["RotateLeft","Rotate camera left (Q)"],["RotateRight","Rotate camera right (E)"],["ZoomOut","Zoom out"],["ZoomIn","Zoom in"]]
 const WORKER_ACTIONS=["Talk","Crew file","Close"]
+## #68: the five buttons on the right of the top strip, as [main.gd member, icon, name, help, shortcut action].
+const TOP_BUTTONS=[["mode_button","Build","Build","Open the Build controls","build"],["crew_toggle","Crew","Crew","Crew, skills, and floor observations.","crew"],
+	["orders_toggle","Orders","Orders","Search and inspect active orders.","orders"],["business_button","Business","Business","Contracts, trust, purchasing and floor reports.","business"],
+	["game_menu","Menu","Menu","Save, load, restart, field guide and view options",""]]
+const TOP_ICON=24
+const SPEEDS=[1,4,12,60]
 const SKIN=["f2c9a0","c8a07e","f0d2b4","c99273","a9785a"]
 const RAIL=[
 	["Select","Inspect machines, orders and people (Escape clears tools)"],
-	["Build","Open the build catalogue"],
+	["Machines","Machine overview: status, queues and breakdowns"],
 	["Walls","Cycle walls Up, Cutaway and Down (W)"],
 	["Routes","Toggle the Flow overlay with crew routes (V)"],
-	["Zones","Show storage, hand-off and aisle zones (Logistics overlay)"],
+	["Lenses","Floor lenses: Flow, Capacity, Quality, Logistics and clearance"],
 	["Undo","Undo the last layout change (Ctrl+Z)"],
 	["Redo","Redo the layout change (Ctrl+Y)"],
 	["Walk","Walk the floor as the owner (F)"],
@@ -162,6 +168,7 @@ var ontime_value: Label
 var chips: Array[PanelContainer]=[]
 var rail: Array[Button]=[]
 var overlay_box: PanelContainer
+var strip_under: float=72.0  ## #68: the first free row under the top strip
 var overlay_chips: Array[Button]=[]
 var walls_box: PanelContainer
 var walls_caption: Label
@@ -206,6 +213,11 @@ var captions_shown: Array=[]  ## {"cue","text","kind","ms","until"}: what the HU
 var compact: bool=false
 var text_extra: int=0
 var focus_signature: String=""
+var top_buttons: Array[Button]=[]  ## #68: the icon buttons on the right of the top strip
+var lens_menu: PopupMenu  ## #68: the Lenses rail button's floor views and clearance
+var floor_reports: HFlowContainer  ## #68: the old second row, now at the top of the business desk
+var speed_box: HBoxContainer  ## #68: visible speed buttons in place of the speed dropdown
+var speed_buttons: Array[Button]=[]
 
 
 func setup(game) -> void:
@@ -237,6 +249,129 @@ func setup(game) -> void:
 	build_camera()
 	build_crew_bar()
 	build_map_and_status()
+	build_top_strip()
+	rehome_second_row()
+	build_lens_menu()
+	install_docking()
+	sync()
+
+## #68: Build, Crew, Orders, Business and Menu become icon buttons with a short name under the icon, so a new
+## player can read them and a gamepad player sees the name without hovering. Badges sit on the corner.
+func build_top_strip() -> void:
+	for entry in TOP_BUTTONS:
+		var button: Button=top_button(entry[0])
+		button.set_meta("corner_badge",true)
+		button.theme_type_variation="IconButton"
+		button.icon=hud_icon(entry[1],TOP_ICON)
+		button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
+		button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		top_buttons.append(button)
+	host.play_button.icon=hud_icon("Play",22,UiTheme.CREAM,UiTheme.CREAM)
+	host.floor_tools.hide()
+	brand_chip.hide()
+	# Speed: one click per rate instead of a dropdown.
+	speed_box=HBoxContainer.new()
+	speed_box.name="SpeedButtons"
+	speed_box.add_theme_constant_override("separation",2)
+	root.add_child(speed_box)
+	var group=ButtonGroup.new()
+	for rate in SPEEDS:
+		var button=Button.new()
+		button.name="Speed%d" % rate
+		button.text="%d×" % rate
+		button.toggle_mode=true
+		button.button_group=group
+		button.focus_mode=Control.FOCUS_ALL
+		button.theme_type_variation="ChipButton"
+		button.pressed.connect(func():
+			host.speed_picker.select(host.speed_picker.get_item_index(rate))
+			host.speed_picker.item_selected.emit(host.speed_picker.selected)
+			sync())
+		speed_box.add_child(button)
+		speed_buttons.append(button)
+	host.speed_picker.hide()
+
+func top_button(member: String) -> Button:
+	return host.optional_toolbar[0] if member=="business_button" else host.get(member)
+
+## #68: the second row of floor reports moves into the business desk and the order book. The buttons keep
+## their actions, badges and visibility rules; only where they sit changes.
+func rehome_second_row() -> void:
+	floor_reports=HFlowContainer.new()
+	floor_reports.name="FloorReports"
+	floor_reports.add_theme_constant_override("h_separation",6)
+	floor_reports.add_theme_constant_override("v_separation",6)
+	var content: Node=host.business_scroll.get_child(0)
+	content.add_child(floor_reports)
+	content.move_child(floor_reports,0)
+	host.station_toggle.hide()  # the rail's Machines button replaces it
+	for button in host.optional_toolbar.slice(1)+[host.receiving_button,host.warehouse_button,host.shipping_button,host.safety_button]:
+		button.reparent(floor_reports,false)
+		button.custom_minimum_size=Vector2(0,UiTheme.TARGET)
+		button.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
+		button.autowrap_mode=TextServer.AUTOWRAP_OFF
+		button.position=Vector2.ZERO
+	# The order book gains its release rule and shift priorities under the dispatch buttons.
+	host.order_scroll.size.y-=44
+	for node in host.orders_drawer:
+		if node is Control and node.position.y>host.order_scroll.position.y+host.order_scroll.size.y and node!=host.order_scroll: node.position.y-=44
+	var row_y: float=host.cap_button.position.y+42
+	var half: float=(host.policy_button.position.x+host.policy_button.size.x-host.cap_button.position.x-8.0)*0.5
+	host.release_rule_button.position=Vector2(host.cap_button.position.x,row_y)
+	host.priorities_button.position=Vector2(host.cap_button.position.x+half+8.0,row_y)
+	for button in [host.release_rule_button,host.priorities_button]: button.size=Vector2(half,34)
+	for button in [host.release_rule_button,host.priorities_button]:
+		root.move_child(button,host.policy_button.get_index()+1)
+		host.orders_drawer.append(button)
+		button.visible=host.active_drawer=="orders"
+	host.clearance_button.hide()
+	host.floor_cursor_button.hide()
+	overlay_box.hide()
+	walls_box.hide()
+
+## #68: one eye button on the rail lists the floor views and the clearance check, in place of the lens tabs.
+func build_lens_menu() -> void:
+	lens_menu=PopupMenu.new()
+	lens_menu.name="LensMenu"
+	root.add_child(lens_menu)
+	for index in host.FLOOR_VIEWS.size(): lens_menu.add_radio_check_item(host.FLOOR_VIEWS[index],index)
+	lens_menu.add_separator()
+	lens_menu.add_item("Clearance",100)
+	lens_menu.id_pressed.connect(func(id: int):
+		if id==100: host.clearance_button.pressed.emit()
+		else: host.set_floor_view(id)
+		sync())
+
+func open_lens_menu() -> void:
+	for index in host.FLOOR_VIEWS.size():
+		lens_menu.set_item_text(lens_menu.get_item_index(index),L.t(host.FLOOR_VIEWS[index]))
+		lens_menu.set_item_checked(lens_menu.get_item_index(index),index==host.floor_view)
+	lens_menu.set_item_text(lens_menu.get_item_index(100),L.t("Clearance"))
+	lens_menu.set_item_tooltip(lens_menu.get_item_index(100),L.t(host.TOOL_HELP["Clearance"]))
+	var button: Button=rail_button("Lenses")
+	var at: Rect2=button.get_global_rect()
+	lens_menu.popup(Rect2i(Vector2i(at.end.x+6,at.position.y),Vector2i.ZERO))
+
+## #68: floor panels dock. Opening one closes the panel before it, the worker card and any open drawer,
+## so panels never stack. Selecting a worker or opening a drawer closes the open panel the same way.
+func dock_panels() -> Array[Control]:
+	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]
+
+func install_docking() -> void:
+	for panel in dock_panels(): panel.visibility_changed.connect(dock.bind(panel))
+
+func dock(opened: Control) -> void:
+	if not opened.visible: return
+	for panel in dock_panels():
+		if panel!=opened and panel.visible: panel.hide()
+	if host.selected_worker>=0:
+		host.selected_worker=-1
+		sync_worker_card()
+
+func close_panels() -> void:
+	for panel in dock_panels():
+		if panel.visible: panel.hide()
 
 ## Overlay chips that switch the floor view.
 func build_overlay_chips() -> void:
@@ -477,22 +612,29 @@ func make_worker_card() -> void:
 	worker_card.hide()
 
 
-static func rail_icon(caption: String) -> ImageTexture:
-	var image=Image.create(22,22,false,Image.FORMAT_RGBA8)
+static func rail_icon(caption: String) -> ImageTexture: return hud_icon(caption)
+
+
+## Line icons drawn on a 22-unit grid in the rail's ink style, scaled to `pixels` (#68 adds the top strip's
+## icons). Strokes thicken with size so a 30-pixel icon keeps the rail's weight.
+static func hud_icon(caption: String, pixels: int=22, ink: Color=UiTheme.INK, fill: Color=UiTheme.BUTTER) -> ImageTexture:
+	var image=Image.create(pixels,pixels,false,Image.FORMAT_RGBA8)
 	image.fill(Color.TRANSPARENT)
-	var ink=UiTheme.INK
-	var plot=func(points: Array):
-		for index in range(points.size()-1):
-			var a: Vector2=points[index]
-			var b: Vector2=points[index+1]
-			var steps: int=maxi(1,int(a.distance_to(b)*2))
-			for step in steps+1:
-				var p: Vector2=a.lerp(b,float(step)/steps)
-				for dx in [-1,0,1]:
-					for dy in [-1,0,1]:
-						var x: int=clampi(int(round(p.x))+dx,0,21)
-						var y: int=clampi(int(round(p.y))+dy,0,21)
-						if absi(dx)+absi(dy)<=1: image.set_pixel(x,y,ink)
+	var unit: float=pixels/22.0
+	var reach: int=1 if pixels<28 else 2
+	var square: bool=pixels>=24  # bigger icons get a full square nib, so strokes match the chunky outlines
+	var strokes: Array=[]
+	var plot=func(points: Array): strokes.append(points)
+	var draw_strokes=func():
+		# Two-tone: closed shapes are filled first, then every stroke is inked over them.
+		for points in strokes:
+			if points.size()<4 or points[0]!=points[-1] or fill.a<=0.0: continue
+			var shape: PackedVector2Array=PackedVector2Array(points.map(func(p): return p*unit))
+			for y in pixels:
+				for x in pixels:
+					if Geometry2D.is_point_in_polygon(Vector2(x+0.5,y+0.5),shape): image.set_pixel(x,y,fill)
+		for points in strokes: stroke(image,points,unit,reach,square,ink)
+	var ring=[Vector2(11,3),Vector2(17,5),Vector2(19,11),Vector2(17,17),Vector2(11,19),Vector2(5,17),Vector2(3,11),Vector2(5,5),Vector2(11,3)]
 	match caption:
 		"Select": plot.call([Vector2(5,3),Vector2(17,11),Vector2(11,12),Vector2(8,18),Vector2(5,3)])
 		"Build": plot.call([Vector2(4,18),Vector2(12,10)]); plot.call([Vector2(10,4),Vector2(18,12),Vector2(15,15),Vector2(7,7),Vector2(10,4)])
@@ -504,8 +646,34 @@ static func rail_icon(caption: String) -> ImageTexture:
 		"RotateLeft": plot.call([Vector2(16,6),Vector2(11,4),Vector2(6,7),Vector2(4,12),Vector2(7,17),Vector2(12,19),Vector2(17,16)]); plot.call([Vector2(16,2),Vector2(16,6),Vector2(12,7)])
 		"RotateRight": plot.call([Vector2(6,6),Vector2(11,4),Vector2(16,7),Vector2(18,12),Vector2(15,17),Vector2(10,19),Vector2(5,16)]); plot.call([Vector2(6,2),Vector2(6,6),Vector2(10,7)])
 		"Walk": plot.call([Vector2(11,3),Vector2(12,5)]); plot.call([Vector2(11,7),Vector2(10,12),Vector2(6,18)]); plot.call([Vector2(10,12),Vector2(14,18)]); plot.call([Vector2(7,10),Vector2(11,8),Vector2(15,11)])
+		"Lenses": plot.call([Vector2(2,11),Vector2(6,7),Vector2(11,6),Vector2(16,7),Vector2(20,11),Vector2(16,15),Vector2(11,16),Vector2(6,15),Vector2(2,11)]); plot.call([Vector2(11,9),Vector2(13,11),Vector2(11,13),Vector2(9,11),Vector2(11,9)])
+		"Play": plot.call([Vector2(7,5),Vector2(17,11),Vector2(7,17),Vector2(7,5)])
+		"Pause": plot.call([Vector2(8,5),Vector2(8,17)]); plot.call([Vector2(14,5),Vector2(14,17)])
+		"Crew": plot.call([Vector2(6,4),Vector2(9,4),Vector2(9,7),Vector2(6,7),Vector2(6,4)]); plot.call([Vector2(3,17),Vector2(4,11),Vector2(11,11),Vector2(12,17)]); plot.call([Vector2(14,6),Vector2(17,6),Vector2(17,9),Vector2(14,9),Vector2(14,6)]); plot.call([Vector2(13,11),Vector2(19,12),Vector2(20,17)])
+		"Orders": plot.call([Vector2(5,4),Vector2(17,4),Vector2(17,19),Vector2(5,19),Vector2(5,4)]); plot.call([Vector2(9,2),Vector2(13,2),Vector2(13,5),Vector2(9,5),Vector2(9,2)]); plot.call([Vector2(8,10),Vector2(14,10)]); plot.call([Vector2(8,14),Vector2(14,14)])
+		"Business": plot.call([Vector2(3,19),Vector2(3,10),Vector2(8,13),Vector2(8,10),Vector2(13,13),Vector2(13,4),Vector2(17,4),Vector2(17,19),Vector2(3,19)])
+		"Menu": plot.call([Vector2(4,6),Vector2(18,6)]); plot.call([Vector2(4,11),Vector2(18,11)]); plot.call([Vector2(4,16),Vector2(18,16)])
+		"Clock": plot.call(ring); plot.call([Vector2(11,7),Vector2(11,11),Vector2(15,13)])
+		"Cash": plot.call(ring); plot.call([Vector2(14,7),Vector2(9,7),Vector2(8,9),Vector2(9,11),Vector2(13,11),Vector2(14,13),Vector2(13,15),Vector2(8,15)]); plot.call([Vector2(11,5),Vector2(11,17)])
+		"OnTime": plot.call(ring); plot.call([Vector2(7,11),Vector2(10,14),Vector2(15,8)])
+		"Machines": plot.call([Vector2(11,2),Vector2(13,5),Vector2(17,4),Vector2(17,8),Vector2(20,11),Vector2(17,14),Vector2(17,18),Vector2(13,17),Vector2(11,20),Vector2(9,17),Vector2(5,18),Vector2(5,14),Vector2(2,11),Vector2(5,8),Vector2(5,4),Vector2(9,5),Vector2(11,2)]); plot.call([Vector2(11,8),Vector2(14,11),Vector2(11,14),Vector2(8,11),Vector2(11,8)])
 		_: plot.call([Vector2(11,2),Vector2(20,11),Vector2(11,20),Vector2(2,11),Vector2(11,2)]); plot.call([Vector2(11,8),Vector2(11,14)]); plot.call([Vector2(8,11),Vector2(14,11)])
+	draw_strokes.call()
 	return ImageTexture.create_from_image(image)
+
+
+static func stroke(image: Image, points: Array, unit: float, reach: int, square: bool, ink: Color) -> void:
+	var limit: int=image.get_width()-1
+	for index in range(points.size()-1):
+		var a: Vector2=points[index]*unit
+		var b: Vector2=points[index+1]*unit
+		var steps: int=maxi(1,int(a.distance_to(b)*2))
+		for step in steps+1:
+			var p: Vector2=a.lerp(b,float(step)/steps)
+			for dx in range(-reach,reach+1):
+				for dy in range(-reach,reach+1):
+					if not square and absi(dx)+absi(dy)>reach: continue
+					image.set_pixel(clampi(int(round(p.x))+dx,0,limit),clampi(int(round(p.y))+dy,0,limit),ink)
 
 
 ## Rail tools are identified by their English tool id, never by the (translated) caption.
@@ -522,10 +690,10 @@ func rail_pressed(caption: String) -> void:
 			if host.walking: host.toggle_walk()
 			if host.build_mode: host.set_build_mode(false)
 			host.set_status(L.t("Select: click a machine, order marker or person on the floor."))
-		"Build": host.open_build_catalogue()
+		"Machines": host.hud_panels.open_machine_overview()
 		"Walls": host.cycle_walls()
 		"Routes": host.toggle_routes()
-		"Zones": host.set_floor_view(0 if host.floor_view==4 else 4)
+		"Lenses": open_lens_menu()
 		"Undo": host.layout_history_step(false)
 		"Redo": host.layout_history_step(true)
 		"Walk": host.toggle_walk()
@@ -543,67 +711,66 @@ func layout(is_compact: bool, extra: int) -> void:
 	var value: int=(24 if compact else 18)+extra
 	var row_height: float=60.0 if compact else 50.0
 	var top: float=14.0
-	brand_chip.visible=not compact
+	brand_chip.visible=false
 	host.floor_brand.add_theme_font_size_override("font_size",14+extra)
 	for label in [clock_caption,ontime_caption,cash_value.get_parent().get_child(0)]: label.add_theme_font_size_override("font_size",caption)
 	for label in [clock_value,cash_value,ontime_value]: label.add_theme_font_size_override("font_size",value)
+	# #68 top strip. Left: the clock, cash and on-time chips.
 	var x: float=20.0
-	if not compact:
-		place(brand_chip,Rect2(x,top,160,row_height)); x+=168
 	var chip_widths: Array=[130.0,150.0,120.0] if compact else [104.0,116.0,116.0]
 	for index in range(1,chips.size()):
 		var width: float=chip_widths[index-1]
 		place(chips[index],Rect2(x,top,width,row_height))
 		x+=width+8
-	place(host.play_button,Rect2(x,top,(140 if compact else 126),row_height),body); x+=(146 if compact else 132)
-	place(host.speed_picker,Rect2(x,top,(96 if compact else 70),row_height),body)
-	var nav: Array=[host.mode_button,host.crew_toggle,host.orders_toggle]
-	if not compact: nav.append_array([host.optional_toolbar[0],host.optional_toolbar[1]])
-	nav.append_array([host.floor_tools,host.game_menu])
-	var widths: Dictionary={host.mode_button:100,host.crew_toggle:76,host.orders_toggle:88,host.optional_toolbar[0]:92,host.optional_toolbar[1]:82,host.floor_tools:92,host.game_menu:74}
+	# Centre: run, pause and speed.
+	var run_width: float=140.0 if compact else 132.0
+	# Run keeps its full type: it widens to its caption, icon and margins instead of shrinking the text.
+	run_width=maxf(run_width,host.play_button.get_theme_font("font").get_string_size(host.play_button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+48.0)
+	var speed_width: float=56.0 if compact else 44.0
+	for button in speed_buttons:
+		button.custom_minimum_size=Vector2(speed_width,row_height)
+		button.add_theme_font_size_override("font_size",body-1)
+	speed_box.reset_size()
+	var speed_size: float=speed_box.get_combined_minimum_size().x
+	var centre_left: float=720.0-(run_width+6.0+speed_size)*0.5
+	place(host.play_button,Rect2(centre_left,top,run_width,row_height),body)
+	speed_box.position=Vector2(centre_left+run_width+6.0,top)
+	speed_box.size=Vector2(speed_size,row_height)
+	place(host.speed_picker,Rect2(speed_box.position,Vector2(speed_size,row_height)))
+	# Right: Build, Crew, Orders, Business and Menu, each an icon over its name.
 	var right: float=1420.0
-	for index in range(nav.size()-1,-1,-1):
-		var control: Control=nav[index]
-		var width: float=float(widths.get(control,96))*(1.45 if compact else 1.0)
-		right-=width
-		place(control,Rect2(right,top,width,row_height),body+(4 if compact else 0))
-		right-=6
-	for index in host.optional_toolbar.size():
-		host.optional_toolbar[index].visible=not compact and index<2
-	host.floor_tools.visible=true
+	var button_width: float=row_height+(22.0 if compact else 16.0)
+	# Large text widens every strip button to the longest caption, so captions grow instead of shrinking.
+	var caption_font: Font=top_buttons[0].get_theme_font("font")
+	for button in top_buttons:
+		button_width=maxf(button_width,caption_font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption+(2 if compact else 1)).x+16.0)
+	for index in range(top_buttons.size()-1,-1,-1):
+		right-=button_width
+		place(top_buttons[index],Rect2(right,top,button_width,row_height),caption+(2 if compact else 1))
+		right-=6.0
+	# An icon over its name stands taller than the row, so the whole strip takes the tallest button's height.
+	var strip_height: float=row_height
+	for button in top_buttons: strip_height=maxf(strip_height,button.size.y)
+	for control in chips.slice(1)+top_buttons+[host.play_button,speed_box,host.speed_picker]: control.size.y=strip_height
+	for button in speed_buttons: button.custom_minimum_size.y=strip_height
+	for button in host.optional_toolbar: button.visible=true
+	host.floor_tools.visible=false
 	host.floor_caption.visible=false
 	host.floor_cursor_button.visible=false
-	host.floor_tools.flat=false
 	host.game_menu.flat=false
-	host.mode_button.text=L.t("Live floor" if host.build_mode else "Build")
-	# Second row: floor reports either side of the Ghost comparison.
-	var second: float=top+row_height+12
-	var tall: float=52.0 if compact else 44.0
-	x=100.0
-	for control in [host.station_toggle,host.release_rule_button,host.clearance_button,host.priorities_button]:
-		var width: float=float({host.station_toggle:104,host.release_rule_button:110,host.clearance_button:98,host.priorities_button:128}[control])*(1.35 if compact else 1.0)
-		place(control,Rect2(x,second,width,tall),body-(1 if not compact else 0))
-		x+=width+6
-	right=1420.0
-	for control in [host.safety_button,host.shipping_button,host.warehouse_button,host.receiving_button]:
-		var width: float=float({host.safety_button:84,host.shipping_button:98,host.warehouse_button:108,host.receiving_button:104}[control])*(1.35 if compact else 1.0)
-		right-=width
-		place(control,Rect2(right,second,width,tall),body-(1 if not compact else 0))
-		right-=6
-	var overlay_top: float=second+tall+8
-	if compact:
-		place(host.compare,Rect2(110,overlay_top+tall+42,1000,56),body-4)
-	else:
-		place(host.compare,Rect2(x+8,second-2,right-x-16,tall+4),12+extra)
+	# Under the strip: the Ghost comparison and the lens legend, centred over the floor.
+	var under: float=top+row_height+8.0
+	# A strip button with large text can stand taller than the row; everything below starts under the tallest.
+	for button in top_buttons: under=maxf(under,button.position.y+button.size.y+8.0)
+	strip_under=under
+	place(host.compare,Rect2(320,under,800,(52 if compact else 36)),(body-4 if compact else 11+extra))
+	host.compare.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	host.compare.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	host.compare.add_theme_stylebox_override("normal",UiTheme.panel_style(UiTheme.CREAM,12,UiTheme.INK,2,0))
 	host.compare.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
 	host.compare.add_theme_font_override("font",UiTheme.strong_font())
-	for chip in overlay_chips:
-		chip.add_theme_font_size_override("font_size",body-1)
-		chip.custom_minimum_size=Vector2(UiTheme.TARGET,UiTheme.TARGET)
-	overlay_box.reset_size()
-	var overlay_size: Vector2=overlay_box.get_combined_minimum_size()
-	overlay_box.position=Vector2(720-overlay_size.x*0.5,overlay_top)
-	place(host.overlay_legend,Rect2(720-360,overlay_top+overlay_size.y+4,720,24),caption+1)
+	var overlay_top: float=under
+	place(host.overlay_legend,Rect2(360,under+(54 if compact else 38),720,24),caption+1)
 	host.overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
 	# Left floor-tool rail.
@@ -622,14 +789,16 @@ func layout(is_compact: bool, extra: int) -> void:
 		button.custom_minimum_size=Vector2(UiTheme.TARGET if button in camera_buttons else 60,UiTheme.TARGET)
 	walls_box.reset_size()
 	walls_box.position=Vector2(100,bottom-walls_box.get_combined_minimum_size().y)
+	var map_size: Vector2=Vector2(200,136)
+	# #68: the walls row is gone (the rail's Walls button cycles it) and the camera buttons sit on the mini-map.
 	camera_box.reset_size()
-	camera_box.position=Vector2(walls_box.position.x+walls_box.get_combined_minimum_size().x+10,bottom-camera_box.get_combined_minimum_size().y)
-	var crew_left: float=camera_box.position.x+camera_box.get_combined_minimum_size().x+12
+	var camera_size: Vector2=camera_box.get_combined_minimum_size()
+	camera_box.position=Vector2(1420-camera_size.x,bottom-map_size.y-8-camera_size.y)
+	var crew_left: float=100.0
 	crew_box.position=Vector2(crew_left,bottom-(66 if compact else 58))
 	layout_crew()
-	var map_size: Vector2=Vector2(200,136)
 	place(minimap,Rect2(Vector2(1420,bottom)-map_size,map_size))
-	var status_top: float=minf(walls_box.position.y,crew_box.position.y)-(46 if compact else 40)
+	var status_top: float=crew_box.position.y-(46 if compact else 40)
 	place(status_box,Rect2(100,status_top,1100,(38 if compact else 32)))
 	place(host.status,Rect2(112,status_top+4,1076,(30 if compact else 24)),(18 if compact else 13)+extra)
 	host.status.autowrap_mode=TextServer.AUTOWRAP_OFF
@@ -834,11 +1003,13 @@ func sync() -> void:
 		wall_buttons[index].text=("• " if on else "")+L.t(host.wall_view.MODE_NAMES[index])
 		UiTheme.set_accessible(wall_buttons[index],L.f("Walls %s",L.t(host.wall_view.MODE_NAMES[index].to_lower()))+(" · "+L.t("selected") if on else ""),L.t(host.wall_view.MODE_HELP[index]))
 		wall_buttons[index].set_pressed_no_signal(on)
-	var rail_on: Dictionary={"Select":host.build_kind<0 and not host.moving and not host.walking and not host.keyboard_floor,"Build":host.build_mode,
-		"Routes":host.floor_view==1,"Zones":host.floor_view==4,"Walk":host.walking,"Cursor":host.keyboard_floor}
+	var rail_on: Dictionary={"Select":host.build_kind<0 and not host.moving and not host.walking and not host.keyboard_floor,"Machines":host.active_drawer=="machine",
+		"Routes":host.floor_view==1,"Lenses":host.floor_view!=0,"Walk":host.walking,"Cursor":host.keyboard_floor}
 	for button in rail:
 		button.theme_type_variation="RailButtonOn" if rail_on.get(button.get_meta("tool"),false) else "RailButton"
 	var drawer_open: bool=host.active_drawer=="orders"
+	for index in speed_buttons.size(): speed_buttons[index].set_pressed_no_signal(host.speed_picker.get_selected_id()==SPEEDS[index])
+	host.compare.visible=ghost_differs()
 	notices_box.visible=not host.build_mode and not drawer_open
 	host.event_label.visible=notices_box.visible
 	host.mission.visible=notices_box.visible
@@ -1034,7 +1205,8 @@ func free_caption_slot(showing: Array) -> Dictionary:
 		if not blocked.any(func(rect): return rect.intersects(area)):
 			chosen=choice
 			break
-	var chip_list: Rect2=overlay_box.get_global_rect()
+	# #68: the lens tabs are gone, so interface captions take the row under the top strip.
+	var chip_list: Rect2=Rect2(310.0,strip_under,0.0,UiTheme.TARGET)
 	var strips: Array=[Rect2(chip_list.end.x+10.0,chip_list.position.y,maxf(190.0,1128.0-chip_list.end.x-10.0),UiTheme.TARGET),
 		Rect2(1134,chip_list.position.y,286,UiTheme.TARGET),Rect2(100,chip_list.position.y,212,UiTheme.TARGET)]
 	var strip: Rect2=strips[0]
@@ -1091,15 +1263,13 @@ func localise() -> void:
 	walls_caption.text=L.t("WALLS · W").trim_suffix("W")+OS.get_keycode_string(host.shell.shortcut("walls"))
 	host.floor_tools.text=L.t("Manage")
 	host.floor_tools.tooltip_text=L.t(MANAGE_HELP)
-	host.mode_button.text=L.t("Live floor" if host.build_mode else "Build")
-	host.mode_button.tooltip_text=L.t("Return to the live factory floor" if host.build_mode else "Open the Build controls")
 	catalogue_button.text=L.t("Catalogue…")
 	catalogue_button.tooltip_text=L.t("Open the full Build catalogue: machines, storage, rooms and site items with prices and sizes.")
 	for button in rail:
 		var tool: String=button.get_meta("tool")
 		button.text=L.t(tool)
 		for entry in RAIL:
-			if entry[0]==tool: UiTheme.set_accessible(button,L.t(tool),shown_keys(L.t(entry[1])))
+			if entry[0]==tool: UiTheme.set_accessible(button,L.t(tool),shown_keys(L.t(entry[1]))+(L.f(" · now %s",L.t(host.wall_view.MODE_NAMES[host.wall_view.mode])) if tool=="Walls" else ""))
 	for index in overlay_chips.size():
 		UiTheme.set_accessible(overlay_chips[index],L.f("%s overlay",L.t(host.FLOOR_VIEWS[index])),L.t(host.FLOOR_LEGENDS[index]))
 	for index in camera_buttons.size():
@@ -1110,6 +1280,35 @@ func localise() -> void:
 		worker_buttons[index].text=L.t(WORKER_ACTIONS[index])
 	UiTheme.set_accessible(minimap,L.t("Mini-map"),L.t("Click to centre the camera there."))
 	host.localise_toolbar()
+	iconize()
+
+
+## #68: each strip button shows its short name under the icon. The tooltip and accessible name add its key and
+## help; a button with an attention count explains the count instead.
+func iconize() -> void:
+	for index in top_buttons.size():
+		var button: Button=top_buttons[index]
+		var name: String=L.t("Live floor") if button==host.mode_button and host.build_mode else L.t(TOP_BUTTONS[index][2])
+		var help: String=L.t("Return to the live factory floor") if button==host.mode_button and host.build_mode else L.t(TOP_BUTTONS[index][3])
+		button.text=name
+		var action: String=TOP_BUTTONS[index][4]
+		var keyed: String=name+(" (%s)" % OS.get_keycode_string(host.shell.shortcut(action)) if not action.is_empty() else " (Esc)")
+		if button.has_meta("attention") and int(button.get_meta("attention")[1])>0:
+			var attention: Array=button.get_meta("attention")
+			button.tooltip_text=keyed+"\n"+L.t(attention[2])
+			if "accessibility_name" in button: button.set("accessibility_name",L.f("%s, %d need attention",[name,attention[1]]))
+		else:
+			button.tooltip_text=keyed+"\n"+help
+			if "accessibility_name" in button: button.set("accessibility_name",name)
+	host.play_button.icon=hud_icon("Pause" if host.running else "Play",22,UiTheme.CREAM,UiTheme.CREAM)
+	for index in speed_buttons.size(): UiTheme.set_accessible(speed_buttons[index],L.f("Speed %d×",SPEEDS[index]))
+
+## #68: the Ghost comparison shows only once the player's factory and the baseline differ.
+func ghost_differs() -> bool:
+	var ghost=host.ghost
+	if ghost==null: return false
+	var s: Dictionary=host.model.s
+	return s.completed!=ghost.s.completed or s.late!=ghost.s.late or s.travel!=ghost.s.travel or int(s.cash)!=int(ghost.s.cash)
 
 
 ## Explicit Tab / shoulder-button order across the floor: top bar, reports, tool rail, overlays,
@@ -1117,10 +1316,7 @@ func localise() -> void:
 func update_focus_chain() -> void:
 	var ordered: Array[Control]=[]
 	var known: Array=[host.play_button,host.speed_picker]
-	known.append_array([host.mode_button,host.crew_toggle,host.orders_toggle])
-	known.append_array(host.optional_toolbar)
-	known.append_array([host.floor_tools,host.game_menu,host.station_toggle,host.release_rule_button,host.clearance_button,host.priorities_button,
-		host.receiving_button,host.warehouse_button,host.shipping_button,host.safety_button])
+	known.append_array(top_buttons)
 	known.append_array(rail)
 	known.append_array(overlay_chips)
 	known.append_array(host.orders_drawer)

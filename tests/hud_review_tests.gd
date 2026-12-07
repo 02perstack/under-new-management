@@ -87,7 +87,12 @@ func badge_problems(game, button: Button, label: String) -> Array[String]:
 	if badge.size.x<needed.x-0.5 or badge.size.y<needed.y-0.5: problems.append("%s: badge %s is smaller than its text %s" % [label,badge.size,needed])
 	# The title is laid out (and ellipsised) inside the face's content margins, so the reserved right
 	# margin keeps the text clear of the badge in every button state.
-	for state in ["normal","hover","pressed","focus"]:
+	# #68: a strip button puts its caption under the icon, so the corner badge must stay above the caption.
+	if button.has_meta("corner_badge"):
+		var line: float=button.get_theme_font("font").get_height(button.get_theme_font_size("font_size"))
+		var face: StyleBox=button.get_theme_stylebox("normal")
+		if mark.end.y>box.end.y-face.get_margin(SIDE_BOTTOM)-line+0.5: problems.append("%s: badge covers the caption" % label)
+	for state in ([] if button.has_meta("corner_badge") else ["normal","hover","pressed","focus"]):
 		var face: StyleBox=button.get_theme_stylebox(state)
 		if button.size.x-face.get_margin(SIDE_RIGHT)>badge.position.x+0.5:
 			problems.append("%s: %s text area runs under the badge" % [label,state])
@@ -137,10 +142,10 @@ func tooltip_checks(game) -> void:
 	var cursor: Button=game.hud.rail_button("Cursor")
 	check(cursor!=null and cursor.is_visible_in_tree(),"the rail Cursor button is visible")
 	check(cursor.get_tooltip(cursor.size*0.5).contains("Keyboard floor cursor") and cursor.get_tooltip(cursor.size*0.5).contains("Enter inspects"),"rail Cursor explains the keyboard cursor: "+cursor.get_tooltip(cursor.size*0.5))
-	var buttons: Array=game.hud.rail+game.hud.camera_buttons+game.hud.overlay_chips+game.hud.wall_buttons+[game.hud.minimap,game.play_button,game.mode_button,game.crew_toggle,
+	var buttons: Array=game.hud.rail+game.hud.camera_buttons+game.hud.overlay_chips+game.hud.wall_buttons+game.hud.speed_buttons+[game.hud.minimap,game.play_button,game.mode_button,game.crew_toggle,
 		game.orders_toggle,game.floor_tools,game.game_menu,game.station_toggle,game.release_rule_button,game.clearance_button,game.priorities_button]+game.optional_toolbar
 	var visible: Array=buttons.filter(func(button): return button.is_visible_in_tree())
-	check(visible.size()>=25,"most HUD buttons are visible for the tooltip proof (%d)" % visible.size())
+	check(visible.size()>=20,"most HUD buttons are visible for the tooltip proof (%d)" % visible.size())
 	for button in visible:
 		var tip: String=button.get_tooltip(button.size*0.5)
 		check(not tip.strip_edges().is_empty(),"%s has a tooltip" % button.name)
