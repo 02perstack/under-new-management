@@ -226,10 +226,10 @@ func remap_keys(game):
 	# B5: the site keys (M, Delete, [ and ]) are on the Controls page with the other shortcuts.
 	for caption in ["Move site item","Dismantle site item","Narrow site tool","Widen site tool"]:
 		check(picker_for(game.shell,caption)!=null,"the Controls page lists "+caption)
-	await choose_key(run_picker,KEY_B,"Run")
-	check(game.shell.shortcut("run")==KEY_B,"Run is remapped to B by keyboard")
+	await choose_key(run_picker,KEY_G,"Run")
+	check(game.shell.shortcut("run")==KEY_G,"Run is remapped to G by keyboard")
 	var walls: OptionButton=picker_for(game.shell,"Cycle walls")
-	await choose_key(walls,KEY_B,"Cycle walls")
+	await choose_key(walls,KEY_G,"Cycle walls")
 	check(game.shell.shortcut("walls")==KEY_W and game.shell.message.text.contains("assigned to run"),"a key already used is refused and the earlier choice kept: "+game.shell.message.text)
 	walls=picker_for(game.shell,"Cycle walls")
 	await choose_key(walls,KEY_N,"Cycle walls")
@@ -237,7 +237,7 @@ func remap_keys(game):
 	game.shell.enter_session()
 	game.refresh()
 	await settle()
-	check(game.play_button.text.contains("[B]"),"the Run button shows the new key: "+game.play_button.text)
+	check(game.play_button.text.contains("[G]"),"the Run button shows the new key: "+game.play_button.text)
 	var walls_tip: String=game.hud.rail_button("Walls").tooltip_text
 	check(walls_tip.contains("(N)") and not walls_tip.contains("(W)") and game.hud.walls_caption.text=="WALLS · N","the Walls tool tip and the walls caption show N: %s / %s" % [walls_tip,game.hud.walls_caption.text])
 	# Relaunch keeps the remap.
@@ -247,11 +247,11 @@ func remap_keys(game):
 	game.shell.enter_session()
 	game.refresh()
 	await settle()
-	check(game.shell.shortcut("run")==KEY_B and game.play_button.text.contains("[B]"),"after relaunch the remap holds: "+game.play_button.text)
+	check(game.shell.shortcut("run")==KEY_G and game.play_button.text.contains("[G]"),"after relaunch the remap holds: "+game.play_button.text)
 	var running: bool=game.running
-	await press(KEY_B)
+	await press(KEY_G)
 	check(game.running!=running,"the remapped key runs the shift")
-	await press(KEY_B)
+	await press(KEY_G)
 	await press(KEY_SPACE)
 	check(game.running==running,"the old key no longer runs it")
 	game.running=false
@@ -311,6 +311,12 @@ func dialog_focus(game) -> void:
 func review_by_keyboard(game) -> void:
 	var review: Button=game.optional_toolbar.filter(func(button): return button.text=="Review")[0]
 	if review.is_visible_in_tree():
+		await activate(review,"Review")
+		return
+	# #68: Review lives in the business desk, which the Business key opens.
+	if game.business_panel.is_ancestor_of(review):
+		await press(game.shell.shortcut("business"))
+		check(game.business_panel.visible,"the Business key opens the business desk")
 		await activate(review,"Review")
 		return
 	if not await activate(game.floor_tools,"Manage"): return

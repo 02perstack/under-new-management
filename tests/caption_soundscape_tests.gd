@@ -232,7 +232,7 @@ func fit(game) -> void:
 			var rows: Array=hud.visible_captions()
 			check(rows.size()==8,"%s shows all eight captions: %d" % [label,rows.size()])
 			var floor_rect: Rect2=Rect2(Vector2.ZERO,Vector2(1440,900))
-			var top_limit: float=game.station_toggle.get_global_rect().end.y
+			var top_limit: float=hud.top_buttons[0].get_global_rect().end.y
 			var map_rect: Rect2=hud.minimap.get_global_rect()
 			for row in rows:
 				var text_label: Label=row.label
@@ -241,7 +241,7 @@ func fit(game) -> void:
 				check(text_label.get_visible_line_count()>=text_label.get_line_count(),"%s %s caption shows all %d lines (%d visible)" % [label,row.cue,text_label.get_line_count(),text_label.get_visible_line_count()])
 				var text_rect: Rect2=text_label.get_global_rect()
 				check(row.rect.grow(0.5).encloses(text_rect),"%s %s text stays inside its caption box: %s in %s" % [label,row.cue,str(text_rect),str(row.rect)])
-				check(floor_rect.encloses(row.rect) and row.rect.position.y>=top_limit,"%s %s caption stays on screen below the toolbars: %s" % [label,row.cue,str(row.rect)])
+				check(floor_rect.encloses(row.rect) and row.rect.position.y>=top_limit,"%s %s caption stays on screen below the toolbars (from %.0f): %s" % [label,row.cue,top_limit,str(row.rect)])
 				check(not row.rect.intersects(map_rect),"%s %s caption clears the mini-map" % [label,row.cue])
 				check(int(text_label.get_theme_font_size("font_size"))==(20 if hud.compact else 14)+(2 if entry[1] else 0),"%s %s caption uses the HUD body size" % [label,row.cue])
 			for index in range(1,rows.size()):

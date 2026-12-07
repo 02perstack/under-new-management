@@ -55,7 +55,7 @@ func theme_checks(game) -> void:
 	check(panel.bg_color.get_luminance()>0.8 and panel.border_color==UiTheme.INK,"operations desk uses a light toybox surface")
 	check(game.business_text.get_theme_color("font_color").get_luminance()<0.2,"panel text is dark ink on the light surface")
 	check(game.play_button.theme_type_variation=="AccentButton","Run is the tangerine accent")
-	for control in game.hud.rail+game.hud.overlay_chips+game.hud.wall_buttons+game.hud.camera_buttons+[game.play_button,game.mode_button,game.crew_toggle,game.orders_toggle]:
+	for control in (game.hud.rail+game.hud.overlay_chips+game.hud.wall_buttons+game.hud.camera_buttons+[game.play_button,game.mode_button,game.crew_toggle,game.orders_toggle]).filter(func(node): return node.is_visible_in_tree()):
 		check(control.size.y>=UiTheme.TARGET and control.size.x>=UiTheme.TARGET-4,"touch target 44 px+: %s %s" % [control.name,control.size])
 	for state in UiTheme.STATES:
 		check(not str(UiTheme.STATES[state].word).is_empty(),"state %s has a word" % state)
@@ -189,7 +189,10 @@ func rotation_checks(game):
 func catalogue_checks(game) -> void:
 	game.restart()
 	await settle()
-	game.hud.rail_button("Build").pressed.emit()
+	# #68: the rail's Build moved to the strip; the build mode's Catalogue button opens the catalogue.
+	game.mode_button.pressed.emit()
+	await settle()
+	game.hud.catalogue_button.pressed.emit()
 	await settle()
 	var screen=game.build_catalogue
 	check(screen.visible and game.build_mode and not game.running,"Build tool opens the catalogue and pauses")
@@ -267,13 +270,14 @@ func focus_checks(game) -> void:
 		if control==game.play_button: break
 	check(control==game.play_button,"floor focus chain wraps back to Run")
 	check(chain.all(func(item): return item.is_visible_in_tree() and item.focus_mode==Control.FOCUS_ALL),"focus chain holds only visible focusable controls")
-	var order=[game.play_button,game.mode_button,game.crew_toggle,game.hud.rail[0],game.hud.overlay_chips[0],game.hud.wall_buttons[0],game.hud.camera_buttons[0],game.hud.avatars[0]]
+	# #68: the lens tabs and the walls row are gone; Lenses and Walls are rail buttons.
+	var order=[game.play_button,game.mode_button,game.crew_toggle,game.hud.rail[0],game.hud.camera_buttons[0],game.hud.avatars[0]]
 	var last: int=-1
 	for item in order:
 		var at: int=chain.find(item)
 		check(at>last,"focus order: %s follows the previous HUD group" % item.name)
 		last=at
-	for item in game.hud.rail+game.hud.overlay_chips+game.hud.wall_buttons+game.hud.camera_buttons:
+	for item in (game.hud.rail+game.hud.overlay_chips+game.hud.wall_buttons+game.hud.camera_buttons).filter(func(node): return node.is_visible_in_tree()):
 		check(chain.has(item),"%s is reachable by keyboard" % item.name)
 	game.play_button.grab_focus()
 	await settle(1)
@@ -339,7 +343,7 @@ func small_window_checks(game) -> void:
 	var shown: Array=layout_overlaps(game,"800 × 600")
 	for item in shown:
 		if item is Button and not item.text.is_empty():
-			check(item.get_theme_font_size("font_size")*scale>=9.5,"%s text is at least 10 px on screen" % item.name)
+			check(item.get_theme_font_size("font_size")*scale>=9.5,"%s \"%s\" text is at least 10 px on screen (%d)" % [item.name,item.text,item.get_theme_font_size("font_size")])
 			check(item.size.y>=UiTheme.TARGET,"%s keeps a 44 px+ target" % item.name)
 			var needed: Vector2=item.get_combined_minimum_size()
 			check(item.size.y>=needed.y-0.5,"%s is tall enough for its scaled text" % item.name)

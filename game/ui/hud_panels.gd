@@ -541,14 +541,30 @@ func set_alert_badge(button: Button, count: int) -> void:
 
 
 func place_alert_badge(button: Button) -> void:
+	# Reserving room for the badge can resize the button, which calls this again; one pass is enough.
+	if button.has_meta("placing_badge"): return
+	button.set_meta("placing_badge",true)
+	fit_alert_badge(button)
+	button.remove_meta("placing_badge")
+
+
+func fit_alert_badge(button: Button) -> void:
 	var badge: Label=alert_badge(button)
 	if badge==null: return
-	for state in ATTENTION_STYLES: button.remove_theme_stylebox_override(state)
+	# Removing an override that is not there still changes the theme, which resizes a container's button and recurses.
+	for state in ATTENTION_STYLES:
+		if button.has_theme_stylebox_override(state): button.remove_theme_stylebox_override(state)
 	if not badge.visible: return
 	badge.add_theme_font_size_override("font_size",maxi(10,button.get_theme_font_size("font_size")-2))
 	badge.reset_size()
 	var needed: Vector2=badge.get_combined_minimum_size()
 	badge.size=needed
+	if button.has_meta("corner_badge") or button.get_parent() is Container:
+		# #68: on a strip or rail button, or one a container sizes, the badge sits on the top-right corner and
+		# reserves no margin, because a container would resize the button and place the badge again forever.
+		# Inside the corner, so a strip button at the screen edge never clips its badge.
+		badge.position=Vector2(button.size.x-needed.x-3.0,3.0)
+		return
 	badge.position=Vector2(button.size.x-needed.x-BADGE_INSET,(button.size.y-needed.y)*0.5)
 	for state in ATTENTION_STYLES:
 		var face: StyleBox=button.get_theme_stylebox(state)
@@ -559,7 +575,7 @@ func place_alert_badge(button: Button) -> void:
 
 
 func place_alert_badges() -> void:
-	for button in [main.orders_toggle,main.station_toggle,main.crew_toggle,main.shipping_button,main.safety_button]:
+	for button in [main.orders_toggle,main.station_toggle,main.crew_toggle,main.shipping_button,main.safety_button,main.optional_toolbar[0],main.hud.rail_button("Machines") if main.hud!=null else null]:
 		if button!=null: place_alert_badge(button)
 
 

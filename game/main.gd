@@ -259,7 +259,8 @@ const GAME_MENU_TIPS={8:"Stock by location, lot and state, with every movement."
 	12:"Pack loads, book carriers and follow orders out of the gate to payment.",13:"Ghost run inputs, calibration and the evidence behind each result.",
 	14:"Quotes and bids, cash forecast, capital plan, daily management and the balanced review.",
 	15:"Delegation, site cases, roster board, floor walks, crew advice, handling and the overnight handover.",
-	16:"Safety reports and stop-work, hazards and egress, traffic, quality gates, maintenance work orders and continuity."}
+	16:"Safety reports and stop-work, hazards and egress, traffic, quality gates, maintenance work orders and continuity.",
+	17:"Read the shift report: on-time orders, cash and what to learn."}
 var production_button: Button
 
 func _ready() -> void:
@@ -404,6 +405,7 @@ const TOOL_HELP={
 	"Review":"Read the shift report: on-time orders, cash and what to learn.",
 	"Fork baseline":"Copy the factory as a Ghost baseline, change your plan, then compare the same shift.",
 	"Shift priorities":"List overdue orders, shortages and queues in the order to fix them.",
+	"Priorities":"List overdue orders, shortages and queues in the order to fix them.",
 	"Clearance":"Show the clear space around each machine on the floor.",
 	"Release rule":"Choose how many orders are released to the floor and in what order.",
 	"Warehouse":"Stock locations, capacity and lot moves",
@@ -503,7 +505,7 @@ func fit_button_text() -> void:
 		var base: int=int(control.get_meta("fit_base",current)) if int(control.get_meta("fit_set",-1))==current else current
 		var box: StyleBox=control.get_theme_stylebox("normal")
 		var room: float=control.size.x-box.get_margin(SIDE_LEFT)-box.get_margin(SIDE_RIGHT)
-		if control.icon!=null: room-=control.icon.get_width()+control.get_theme_constant("h_separation")
+		if control.icon!=null and control.vertical_icon_alignment==VERTICAL_ALIGNMENT_CENTER: room-=control.icon.get_width()+control.get_theme_constant("h_separation")
 		var font: Font=control.get_theme_font("font")
 		var widest: String=Array(control.text.split("\n")).reduce(func(a,b): return a if a.length()>=b.length() else b,"")
 		var fitted: int=base
@@ -539,7 +541,7 @@ func make_floor_controls() -> void:
 	ui.add_child(overlay_picker)
 	overlay_legend=label_at("",Vector2(784,280),Vector2(340,36),13,MUTED)
 	overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	priorities_button=button_at("Shift priorities",Rect2(810,240,144,32),hud_panels.open_shift_priorities)
+	priorities_button=button_at("Priorities",Rect2(810,240,144,32),hud_panels.open_shift_priorities)
 	clearance_button=button_at("Clearance",Rect2(688,240,110,32),hud_panels.show_clearance)
 	release_rule_button=button_at("Release rule",Rect2(560,240,116,32),hud_panels.open_release_rule)
 	floor_cursor_button=button_at("Floor cursor",Rect2(325,240,218,32),func(): floor_camera.set_keyboard_floor(not keyboard_floor))
@@ -580,6 +582,7 @@ func make_toolbar() -> void:
 	for label in ["Save","Load","Restart","Field guide","Friday Rush","Motion","Grid contrast"]:
 		menu.add_item(label)
 	menu.add_item("Advance to next scheduled order",7)
+	menu.add_item("Shift report",17)
 	for entry in [["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]: menu.add_item(entry[0],entry[1])
 	menu.id_pressed.connect(handle_game_menu)
 	var view_settings=ConfigFile.new()
@@ -978,9 +981,15 @@ func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
 	active_drawer="" if toggle and active_drawer==drawer else drawer
 	for node in orders_drawer: node.visible=active_drawer=="orders"
 	for node in station_drawer: node.visible=active_drawer=="machine"
-	if not active_drawer.is_empty(): people_panel.hide()
+	# #68: a drawer docks like a panel, so opening one closes the open floor panel.
+	if not active_drawer.is_empty():
+		if hud!=null: hud.close_panels()
+		else: people_panel.hide()
 	if active_drawer=="orders": refresh_orders()
 	hud_panels.refresh_station_details()
+	# #324: the HUD hides the notices under an open order book at once, not at the next refresh.
+	if hud!=null: hud.sync()
+	fit_button_text()
 	queue_redraw()
 
 func refresh() -> void:
@@ -1012,6 +1021,13 @@ func refresh() -> void:
 	update_attention(orders_toggle,"Orders",order_alerts,"Orders needing attention appear first.","Search and inspect active orders.")
 	update_attention(station_toggle,"Machines",machine_alerts,"Machines needing attention appear first.","Inspect machines and their queues.")
 	update_attention(crew_toggle,"Crew",crew_alert,"Crew assignments have been interrupted.","Crew, skills, and floor observations.")
+	# #68: Business holds the shipping and safety reports now, so its badge counts theirs; the rail's Machines
+	# button carries the machine count.
+	var business_alerts: int=0
+	if not shipping.is_empty(): business_alerts+=model.s.jobs.filter(func(job): return hud_panels.shipping_needs_attention(job)).size()
+	if model.s.has("safety_incidents"): business_alerts+=model.s.safety_incidents.filter(func(incident): return incident.minute<=model.s.minute and not incident.has("controlled_at")).size()
+	update_attention(optional_toolbar[0],"Business",business_alerts,"Shipping or safety need attention.","Contracts, trust, purchasing and floor reports.")
+	if hud!=null: update_attention(hud.rail_button("Machines"),"Machines",machine_alerts,"Machines needing attention appear first.","Inspect machines and their queues.")
 	if people_panel==null: hud_panels.make_people_panel()
 	hud_panels.refresh_people()
 	play_button.text=("%s  [%s]" % [L.t("Pause" if running else "Run"),L.t(OS.get_keycode_string(shell.shortcut("run")))])
@@ -1024,7 +1040,7 @@ func refresh() -> void:
 	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")
 	cap_button.text=L.f("WIP limit: %d",model.s.cap)
 	cap_button.tooltip_text=L.t("Most batches released to the floor at once. Click to step the limit up.")
-	policy_button.text=L.t(model.s.policy)
+	policy_button.text=L.f("Dispatch: %s",L.t(model.s.policy))
 	policy_button.tooltip_text=L.t("Dispatch priority. Click to switch between earliest due date and highest value first.")
 	var clock: Dictionary=model.calendar_snapshot()
 	var completion_label: String=L.t("delivered") if model.s.has("finance") else L.t("shipped")
@@ -1136,6 +1152,7 @@ func refresh_orders() -> void:
 		b.tooltip_text=model.reason(j)
 
 func update_attention(button: Button, title: String, count: int, reason: String, help: String) -> void:
+	button.set_meta("attention",[title,count,reason if count>0 else help])
 	button.text=L.t(title)
 	button.tooltip_text=L.t(reason if count>0 else help)
 	if "accessibility_name" in button: button.set("accessibility_name",L.f("%s, %d need attention",[L.t(title),count]) if count>0 else L.t(title))
@@ -1262,6 +1279,7 @@ func handle_game_menu(id: int) -> void:
 		14: finance_surface.open_desk()
 		15: people_surface.open_desk()
 		16: operations_desk.open_desk()
+		17: report_dialogs.show_report()
 
 func next_scheduled_order() -> int:
 	if model.open_orders()>model.s.jobs.filter(func(job): return job.status=="Scheduled").size(): return -1
@@ -1959,6 +1977,7 @@ func select_worker(index: int) -> void:
 	selected_worker=index if index>=0 and index<model.s.workers.size() else -1
 	if selected_worker>=0:
 		if active_drawer!="": set_floor_drawer("",false)
+		if hud!=null: hud.close_panels()
 		var worker: Dictionary=model.s.workers[selected_worker]
 		set_status(L.f("%s selected. Walls between you and them drop automatically.",worker.name))
 	refresh()

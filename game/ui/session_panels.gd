@@ -231,7 +231,7 @@ func size_content(parent: Node, text_scale: float, font_extra: int) -> void:
 				child.set_meta(FONT_META,child.get_theme_font_size("font_size"))
 				if child is BaseButton: child.add_theme_stylebox_override("focus",focus_ring)
 			child.add_theme_font_size_override("font_size",roundi((int(child.get_meta(FONT_META))+font_extra)*text_scale))
-		if (child is Label and child!=report_header) or (child is Button and not child is OptionButton and not child.has_meta("pinned_back")):
+		if (child is Label and child!=report_header) or (child is Button and not child is OptionButton and not child.has_meta("pinned_back") and not child.get_parent() is HFlowContainer):
 			child.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		size_content(child,text_scale,font_extra)
 
@@ -274,6 +274,12 @@ func focus_panel(panel: PanelContainer, enter: bool) -> void:
 	var focused=get_viewport().gui_get_focus_owner()
 	if (enter or focused==null or is_panel_control(focused)) and not controls.is_empty() and focused not in controls:
 		controls[0].grab_focus()
+	# #323: a panel always opens at its top. Queued after the focus scroll that follow_focus defers.
+	if enter: scroll_to_top.call_deferred(panel)
+
+func scroll_to_top(panel: PanelContainer) -> void:
+	var scroll: ScrollContainer=panel.find_children("*","ScrollContainer",true,false).front() if not panel.find_children("*","ScrollContainer",true,false).is_empty() else null
+	if scroll!=null: scroll.scroll_vertical=0
 
 func restore_floor_focus() -> void:
 	if not is_inside_tree(): return

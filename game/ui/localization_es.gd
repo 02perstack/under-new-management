@@ -282,6 +282,11 @@ const UI={
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
 const HUD={
+	"Lenses":"Lentes","Floor lenses: Flow, Capacity, Quality, Logistics and clearance":"Lentes de planta: flujo, capacidad, calidad, logística y holguras",
+	"Machine overview: status, queues and breakdowns":"Resumen de máquinas: estado, colas y averías"," · now %s":" · ahora %s",
+	"Shipping or safety need attention.":"Envíos o seguridad requieren atención.","Contracts, trust, purchasing and floor reports.":"Contratos, confianza, compras e informes de planta.",
+	"Shift report":"Informe del turno",
+	"Dispatch: %s":"Despacho: %s","Priorities":"Prioridades","Speed %d×":"Velocidad %d×",
 	# Top bar and second-row reports
 	"CASH":"DINERO","SHIFT %d":"TURNO %d","%s · SHIFT %d":"%s · TURNO %d","ON TIME":"A TIEMPO","ON TIME · %d OPEN":"A TIEMPO · %d ABIERTOS",
 	"%d of %d delivered orders on time · %d open · %s cash":"%d de %d pedidos entregados a tiempo · %d abiertos · %s en caja",
