@@ -18,6 +18,7 @@
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
+    "back_button_tests.gd",
     "bid_money_tests.gd",
     "business_calendar_ui_tests.gd",
     "calendar_acceptance_tests.gd",
@@ -185,6 +186,10 @@
     },
     "audio_event_tests.gd": {
       "pattern": "PASS: audio events",
+      "count": 1
+    },
+    "back_button_tests.gd": {
+      "pattern": "PASS: every menu page",
       "count": 1
     },
     "bid_money_tests.gd": {

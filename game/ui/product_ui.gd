@@ -33,6 +33,7 @@ func setup(owner_game) -> void:
 	save.pressed.connect(save_plan)
 	body.add_child(save)
 	var close=Button.new()
+	close.name="ProductBack"
 	close.text="Back to floor"
 	close.pressed.connect(hide)
 	body.add_child(close)
