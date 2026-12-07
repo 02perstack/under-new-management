@@ -148,6 +148,7 @@
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
     "shell_navigation_tests.gd",
+    "shift_goals_tests.gd",
     "shift_plan_tests.gd",
     "site_editor_tests.gd",
     "site_operations_editor_tests.gd",
@@ -699,6 +700,10 @@
       "count": 1
     },
     "shell_navigation_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "shift_goals_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
