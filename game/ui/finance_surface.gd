@@ -358,7 +358,7 @@ func show_appraisal() -> void:
 		var receipts: Array=[outlay*4/10,outlay*4/10,outlay*4/10]
 		var r: Dictionary=Appraisal.appraise(Appraisal.flows_for(model(),id,receipts),1000)
 		var irr_text: String=L.f("%.1f%%",float(r.irr.rate)*100.0) if r.irr.status=="ok" else L.t("no IRR")
-		lines.append(L.f("%s · outlay %s · NPV %s (at 8%% %s, at 12%% %s) · IRR %s · payback %s",[L.dynamic(row.label),L.money(outlay),L.money(roundi(r.npv)),
+		lines.append(L.f("%s Â· outlay %s Â· NPV %s (at 8%% %s, at 12%% %s) Â· IRR %s Â· payback %s",[L.dynamic(row.label),L.money(outlay),L.money(roundi(r.npv)),
 			L.money(roundi(r.sensitivity.npv_low)),L.money(roundi(r.sensitivity.npv_high)),irr_text,L.f("year %d",int(r.payback.year)) if int(r.payback.year)>0 else L.t("not within the forecast")]))
 		link(L.f("Approve %s on these assumptions",L.t(id)),func(): act(Appraisal.decide(model(),id,receipts,1000,true),show_appraisal))
 	for d in model().s.get(Appraisal.KEY,{}).get("decisions",[]):
@@ -371,7 +371,7 @@ func show_risks() -> void:
 	begin("RISK REGISTER","risks")
 	var lines: Array=[L.t("Ratings are ordinal (low, medium, high), not probabilities.")]
 	for e in model().s.get(Risks.KEY,{}).get("entries",[]):
-		lines.append(L.f("R-%02d %s · owner %s · inherent %s, residual %s · %s",[int(e.id),L.dynamic(e.title),L.dynamic(e.owner),Risks.rating(int(e.likelihood),int(e.impact)),
+		lines.append(L.f("R-%02d %s Â· owner %s Â· inherent %s, residual %s Â· %s",[int(e.id),L.dynamic(e.title),L.dynamic(e.owner),Risks.rating(int(e.likelihood),int(e.impact)),
 			Risks.rating(int(e.residual_likelihood),int(e.residual_impact)),L.dynamic(Risks.evidence(model(),e))]))
 		lines.append(L.f("  If %s then %s. Controls: %s",[L.dynamic(e.event),L.dynamic(e.consequence),L.dynamic(", ".join(e.controls))]))
 	var owner: String=owner_name()
@@ -391,7 +391,7 @@ func show_board() -> void:
 	if p.target.is_empty():
 		link(L.t("Commit targets: revenue $2,000, 90% on time"),func(): act(BoardPack.commit(model(),quarter,2000,90),show_board))
 	else:
-		lines.append(L.f("Frozen targets: revenue %s, on time %d%% · revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
+		lines.append(L.f("Frozen targets: revenue %s, on time %d%% Â· revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
 		if p.has("on_time_gap_points"): lines.append(L.f("On-time gap: %.1f points",float(p.on_time_gap_points)))
 	for c in p.conflicts: lines.append(L.dynamic(c))
 	back_links()
