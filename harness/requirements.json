@@ -10989,5 +10989,41 @@
     ],
     "dependencies": [],
     "next_action": "Environmental totals (#127), drill-down evidence and report export are not built; on-time share is run-to-date, not windowed."
+  },
+  {
+    "id": "ACC-350",
+    "description": "Mistake-proofing devices (prevention and detection) change measured operator-error escapes at Assembly on keyed draws; bypass of nuisance devices is recorded as a leading indicator",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "poka_yoke_tests.gd: error, device and nuisance outcomes from Draws.unit(seed,purpose,assembly/step,job id), pinned to counts computed outside Godot by a Python port of draws.gd (seed 7, 200 jobs); paired test with and without a device on identical luck; correct parts earn no bonus; bypass after N false rejects recorded and shown, reinstating costs crew time; 12 good plus 8 wrong challenge evidence; unaffordable, duplicate and unknown devices refused; finish_station_batch hook sends detected errors to rework; save round trip and bad-state rejection; screen in the Quality page shows measured evidence and process apart from outcome. The LEI poka-yoke page was not opened: the definition is UNVERIFIED.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/poka_yoke.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/poka_yoke_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "False-reject minutes are recorded but do not yet delay the line; escaped defects only bump business.defects; device rates, costs and minutes are game assumptions; transfer variant, nuisance tuning and facilitator evidence (#33) are not built."
+  },
+  {
+    "id": "ACC-351",
+    "description": "Hoshin Kanri target record (objective, owner, measure, target, review date, status) over the balanced scorecard, with focus cap, catch-ball and a review that compares measured results to targets",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "hoshin_tests.gd: hand-computed judgement (behind, on track, met, missed, unbalanced when the first-pass-yield guardrail falls 95 to 90, no_data on an empty denominator, lower-is-better incidents); a draft without owner or measure is flagged by the audit and refused review; fourth open objective refused (cap 3 is a named game assumption), a closed one frees its slot; a target already met is refused; catch-ball lowering a target is flagged and kept in history; process (owned, measured, caught-ball, reviewed on time) scored apart from outcome; save round trip and bad-state rejection; Balanced Review page shows the record and flags. The LEI Hoshin Kanri page was not opened: the description is UNVERIFIED.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hoshin.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/hoshin_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Original-cohort delivery measure (the scorecard still uses current due dates), person-hour budget conflicts between levels, a vertical cascade of child targets, X-matrix view and the demand/budget-shock transfer case are not built; independent facilitator evidence stays under #33."
   }
 ]
