@@ -81,9 +81,9 @@ static func dispatch(model, units: int) -> String:
 	if model.s.cash<price: return "Insufficient cash for this transfer."
 	var source: String=transfer_name(network,network.transfers.size()+1)
 	network.transfers.append({"units":units,"departed":model.s.minute,"arrival":arrival})
-	model.spend(price,"materials")
+	model.spend_to(price,"raw_inventory")
 	model.s.supply.spend+=price
-	model.s.supply.incoming.append({"kind":network.kind,"units":units,"expected_units":units,"arrival":arrival,"supplier":source,"requires_inspection":true})
+	model.s.supply.incoming.append({"kind":network.kind,"units":units,"expected_units":units,"arrival":arrival,"supplier":source,"requires_inspection":true,"cost":price})
 	model.s.supply.incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
 	var message="Dispatched %d units from %s for $%d. Arrival minute %d." % [units,network.name,price,arrival]
 	model.log_event(message)

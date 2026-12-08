@@ -168,6 +168,28 @@ static func reconciles(state: Dictionary) -> bool:
 	if absf(float(state.get("cash",0))*100.0-int(ledger.accounts.cash)-float(ledger.residual)/MICRO+accrued)>0.01: return false
 	return int(ledger.accounts.receivables)==int(state.finance.get("receivables",0))*100
 
+## #170: recomputes raw_inventory, wip and finished_goods from the custody records (lots, deliveries in transit or at the
+## dock, item records, orders) without reading the ledger, and returns why they differ from the accounts ("" when they agree).
+## A balanced posting that is missing or wrong leaves every other check balanced; only this comparison catches it.
+## shortcut: opening stock and routed-task labour carry no cost in the records either, so they agree at zero.
+static func custody_problem(state: Dictionary) -> String:
+	if not state.has(KEY) or not state.has("finance"): return ""
+	var raw: int=0
+	var supply: Dictionary=state.get("supply",{})
+	for lot in supply.get("lots",[]): raw+=int(lot.get("value_cents",0))
+	var paid_loads: Array=supply.get("incoming",[]).duplicate()
+	if supply.get("receiving",{}).get("dock",{}) is Dictionary and not supply.get("receiving",{}).get("dock",{}).is_empty(): paid_loads.append(supply.receiving.dock)
+	for load in paid_loads: raw+=int(load.sku_price)*int(load.units)*100 if load.has("sku") else int(load.get("cost",0))*100
+	for record in state.get("item_inventory",{}).values(): raw+=int(record.get("value_cents",0))
+	var wip: int=0
+	var finished: int=0
+	for job in state.jobs:
+		if job.status!="Consumed": wip+=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
+		finished+=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
+	for pair in [["raw_inventory",raw],["wip",wip],["finished_goods",finished]]:
+		if int(state[KEY].accounts[pair[0]])!=pair[1]: return "The %s account holds %d cents but the stock, order and delivery records hold %d." % [pair[0],int(state[KEY].accounts[pair[0]]),pair[1]]
+	return ""
+
 ## Full O(n) replay for audits and tests: every entry balances and the entries sum to the snapshot. Loading checks
 ## only the snapshot (valid_snapshot), so load cost does not grow with the journal.
 static func valid_journal(state: Dictionary) -> bool:

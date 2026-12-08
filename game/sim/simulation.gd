@@ -3702,6 +3702,8 @@ func state_problem() -> String:
 		if not is_equal_approx(float(s.cash),float(s.finance.opening_cash+s.finance.get("recovery_funding",0)+s.finance.collected-s.finance.expenses)): return "Cash does not match opening cash, collections and expenses."
 	# After the finance rules, so a receivables or cash mismatch keeps its own message.
 	if not Ledger.valid_state(s): return "The ledger does not balance or reconcile with cash and receivables."
+	var custody: String=Ledger.custody_problem(s)
+	if not custody.is_empty(): return custody
 	return "" if delivered==int(s.completed)+int(s.get("completed_before_shift",0)) else "Delivered jobs do not match the completed count."
 
 
