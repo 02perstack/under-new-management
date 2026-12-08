@@ -29,6 +29,9 @@ const Capital=preload("res://game/sim/capital_plan.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const Appraisal=preload("res://game/sim/investment_appraisal.gd")
+const Risks=preload("res://game/sim/risk_register.gd")
+const BoardPack=preload("res://game/sim/board_pack.gd")
 const LIMITS=[0,300,500,1500]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
@@ -74,6 +77,9 @@ func open_desk() -> void:
 	link(L.t("Capital plan"),show_capital)
 	link(L.t("Daily management"),show_daily)
 	link(L.t("Balanced review"),show_review)
+	link(L.t("Investment appraisal"),show_appraisal)
+	link(L.t("Risk register"),show_risks)
+	link(L.t("Board pack"),show_board)
 	back_links()
 	finish(lines)
 
@@ -336,5 +342,57 @@ func show_review() -> void:
 	link(L.t("Set the baseline to now"),func():
 		baseline={"shift":int(model().s.business.shift),"model":model().get_instance_id(),"card":now}
 		show_review())
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- executive pages (#122, #126, #128; post-v1)
+
+## INVESTMENT APPRAISAL: NPV, IRR and payback for each capital option from a stated receipt forecast and discount rate.
+func show_appraisal() -> void:
+	begin("INVESTMENT APPRAISAL","appraisal")
+	var lines: Array=[L.t("Assumptions you choose: 10% yearly discount rate, three equal year-end receipts of 40% of the outlay. No tax or salvage.")]
+	for row in Capital.options(model()):
+		var id: String=row.id
+		var outlay: int=int(row.cash_now)
+		if outlay<=0: continue
+		var receipts: Array=[outlay*4/10,outlay*4/10,outlay*4/10]
+		var r: Dictionary=Appraisal.appraise(Appraisal.flows_for(model(),id,receipts),1000)
+		var irr_text: String=L.f("%.1f%%",float(r.irr.rate)*100.0) if r.irr.status=="ok" else L.t("no IRR")
+		lines.append(L.f("%s · outlay %s · NPV %s (at 8%% %s, at 12%% %s) · IRR %s · payback %s",[L.dynamic(row.label),L.money(outlay),L.money(roundi(r.npv)),
+			L.money(roundi(r.sensitivity.npv_low)),L.money(roundi(r.sensitivity.npv_high)),irr_text,L.f("year %d",int(r.payback.year)) if int(r.payback.year)>0 else L.t("not within the forecast")]))
+		link(L.f("Approve %s on these assumptions",L.t(id)),func(): act(Appraisal.decide(model(),id,receipts,1000,true),show_appraisal))
+	for d in model().s.get(Appraisal.KEY,{}).get("decisions",[]):
+		lines.append(L.f("Recorded: %s %s at minute %d, discount %.1f%%, NPV %s",[L.t(d.option),L.t("approved") if d.approved else L.t("declined"),int(d.minute),int(d.rate_bp)/100.0,L.money(int(d.npv_cents)/100)]))
+	back_links()
+	finish(lines)
+
+## RISK REGISTER: ordinal ratings with the linked supplier, hazard or maintenance evidence read from the live state.
+func show_risks() -> void:
+	begin("RISK REGISTER","risks")
+	var lines: Array=[L.t("Ratings are ordinal (low, medium, high), not probabilities.")]
+	for e in model().s.get(Risks.KEY,{}).get("entries",[]):
+		lines.append(L.f("R-%02d %s · owner %s · inherent %s, residual %s · %s",[int(e.id),L.dynamic(e.title),L.dynamic(e.owner),Risks.rating(int(e.likelihood),int(e.impact)),
+			Risks.rating(int(e.residual_likelihood),int(e.residual_impact)),L.dynamic(Risks.evidence(model(),e))]))
+		lines.append(L.f("  If %s then %s. Controls: %s",[L.dynamic(e.event),L.dynamic(e.consequence),L.dynamic(", ".join(e.controls))]))
+	var owner: String=owner_name()
+	link(L.t("Record supplier delay risk"),func(): act(Risks.add(model(),{"title":"Supplier delay","cause":"Single supplier","event":"a delivery arrives late","consequence":"stages wait for material",
+		"owner":owner,"controls":["Second supplier"],"likelihood":4,"impact":4,"residual_likelihood":2,"residual_impact":4,"link":{"kind":"supplier","ref":"Standard"}}),show_risks))
+	back_links()
+	finish(lines)
+
+## BOARD PACK: this quarter's ledger sums against the frozen targets, with any executive conflict the numbers show.
+func show_board() -> void:
+	begin("BOARD PACK","board")
+	var quarter: int=int(model().s.minute)/BoardPack.QUARTER_MINUTES
+	var p: Dictionary=BoardPack.pack(model(),quarter)
+	var lines: Array=[L.f("Quarter %d (minutes %d-%d%s) from the ledger: revenue %s, expenses %s, result %s, cash change %s",[quarter+1,int(p.from),int(p.to),"" if p.complete else L.t(", in progress"),
+		L.money(int(p.revenue_cents)/100),L.money(int(p.expense_cents)/100),L.money(int(p.result_cents)/100),L.money(int(p.cash_change_cents)/100)])]
+	lines.append(L.t("On-time share (run to date): ")+(L.f("%.0f%%",float(p.on_time_percent)) if float(p.on_time_percent)>=0.0 else L.t("no completed orders")))
+	if p.target.is_empty():
+		link(L.t("Commit targets: revenue $2,000, 90% on time"),func(): act(BoardPack.commit(model(),quarter,2000,90),show_board))
+	else:
+		lines.append(L.f("Frozen targets: revenue %s, on time %d%% · revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
+		if p.has("on_time_gap_points"): lines.append(L.f("On-time gap: %.1f points",float(p.on_time_gap_points)))
+	for c in p.conflicts: lines.append(L.dynamic(c))
 	back_links()
 	finish(lines)
