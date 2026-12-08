@@ -165,6 +165,7 @@
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
     "speed_tests.gd",
+    "standard_work_tests.gd",
     "state_invariant_tests.gd",
     "station_buffer_tests.gd",
     "strategy_policy_tests.gd",
@@ -474,6 +475,10 @@
     },
     "draws_tests.gd": {
       "pattern": "Draws: 0 failures\\.",
+      "count": 1
+    },
+    "standard_work_tests.gd": {
+      "pattern": "PASS: standard work",
       "count": 1
     },
     "value_stream_tests.gd": {

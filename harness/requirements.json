@@ -10497,5 +10497,22 @@
     ],
     "dependencies": [],
     "next_action": "The future state is a target to test with a comparable run, not a result; processing share is not customer value without activity evidence; no editable map, family selection or assessment scoring (#237)."
+  },
+  {
+    "id": "ACC-306",
+    "description": "Standard work: takt from demand, a combination chart with cycle and standard in-process stock, and adherence that widens cycle-time spread without moving the mean",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "standard_work_tests.gd: takt 420/70=6; reference chart cycle 6, serial 9, operator 5, standard stock ceil(9/6)=2; attended-machine overlap, two simultaneous manual tasks and a missing quality check are refused; adherence 1 gives no spread, 0.6 on base 5 gives uniform [4,6] (sd 1/sqrt(3), 25% over a 5.5 takt) with the mean unchanged; the screen shows takt, cycle and stock.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/standard_work.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/standard_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Width per unit of non-adherence is an authored assumption; no sequence editor, operator trial record or assessment scoring (#247); the screen's chart is the authored LEI reference, not live data."
   }
 ]

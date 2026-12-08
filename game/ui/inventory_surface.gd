@@ -42,6 +42,7 @@ const Receiving=preload("res://game/sim/receiving.gd")
 const Flow=preload("res://game/sim/flow_metrics.gd")
 const Toc=preload("res://game/sim/constraint_analysis.gd")
 const Vsm=preload("res://game/sim/value_stream.gd")
+const StandardWork=preload("res://game/sim/standard_work.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const RELEASE_NAMES={"all":"Release all backlog","wip_cap":"WIP cap","material_ready":"Material ready only"}
@@ -1145,6 +1146,7 @@ func show_flow() -> void:
 	main.report_dialogs.report_link(L.t("Scheduling rules"),show_rules)
 	main.report_dialogs.report_link(L.t("Theory of Constraints"),func(): open_method(toc_text()))
 	main.report_dialogs.report_link(L.t("Value stream map"),func(): open_method(vsm_text()))
+	main.report_dialogs.report_link(L.t("Standard work"),func(): open_method(standard_work_text()))
 	main.report_text.text="\n".join(lines)
 
 func open_method(text: String) -> void:
@@ -1173,6 +1175,24 @@ func toc_text() -> String:
 func vsm_text() -> String:
 	var current: Dictionary=Vsm.current_state(flow_report())
 	return L.dynamic(Vsm.describe(current,Vsm.future_state(current,int(current.get("queue",0))/2)))
+
+## inventory_surface.gd:standard_work_text
+func standard_work_text() -> String:
+	var model=main.model
+	var demand: int=model.s.jobs.filter(func(j): return not j.has("component_for")).size()
+	var processes: Array=[]
+	for kind in model.TYPES.size():
+		var own: Array=model.s.stations.filter(func(st): return int(st.kind)==kind)
+		if own.is_empty(): continue
+		var total: int=0
+		for st in own: total+=int(st.get("process_minutes",model.DURATIONS[kind]))
+		processes.append({"id":model.TYPES[kind],"cycle":float(total)/own.size(),"machines":own.size()})
+	return L.dynamic(StandardWork.describe(model.shift_limit()-model.shift_start(),demand,processes,REFERENCE_SEQUENCE))
+
+## Authored one-machine one-operator reference (LEI standardized work example); a teaching chart, not live data.
+const REFERENCE_SEQUENCE=[{"name":"Unload previous","kind":"manual","from":0,"to":1,"offset":-1},{"name":"Load next","kind":"manual","from":1,"to":2,"offset":0},
+	{"name":"Automatic run","kind":"machine","from":2,"to":6,"unattended":true,"offset":0},{"name":"Inspect previous","kind":"check","from":2,"to":4,"offset":-1},
+	{"name":"Walk and return","kind":"walk","from":4,"to":5},{"name":"Wait","kind":"wait","from":5,"to":6}]
 
 func set_horizon(back: int) -> void:
 	horizon_back=back
