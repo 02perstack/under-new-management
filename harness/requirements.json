@@ -946,7 +946,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "r49 release checksum, execution checkpoint and simulation benchmark; save_recovery_tests",
-    "next_action": "PARTLY BUILT (#12, not independently accepted): one validator now names the broken rule (state_problem(), SaveValidation.problem()); state_invariant_tests.gd proves it and three suites check every minute. The reconciled release checklist (V1_RELEASE_CHECKLIST.md) still has no item ticked.",
+    "next_action": "PARTLY BUILT (#12, #78; not independently accepted): one validator names the broken rule (state_problem(), SaveValidation.problem()); V1_RELEASE_CHECKLIST.md now records status, source requirement, owner, dependencies and evidence for every item, with owner-reported items kept as owner-reported (no evidence record), and release_status() verifies required gate IDs per release with typed, digest-bound, independent evidence (test_release_gates.py). Still open: no V1 gate is verified, the owner still has to supply signed human/platform records and the publishing approval (HC-42, #48), and release-check stays blocked.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
