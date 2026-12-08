@@ -28,6 +28,8 @@ const Quote=preload("res://game/sim/quote_model.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
+const Handover=preload("res://game/sim/handover.gd")
+var handover_pick: Dictionary={}
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
@@ -317,6 +319,27 @@ func show_daily() -> void:
 		lines.append(L.f("HUDDLE %d - minute %d - %d min x %d people = %d person-minutes - %d item(s)%s",[int(record.id),int(record.minute),int(record.minutes),record.participants.size(),int(record.person_minutes),record.shared.size(),L.t(" - listened") if record.listened else ""]))
 	link(L.f("Huddle: share %d board item(s) and listen (%d min, everyone on the floor)",[agenda.size(),minutes]),func(): act(Huddle.hold(model(),floor_crew,agenda,minutes,true).text,show_daily))
 	link(L.f("Huddle: the same, but talk for %d min",[minutes+10]),func(): act(Huddle.hold(model(),floor_crew,agenda,minutes+10,true).text,show_daily))
+	lines.append("")
+	lines.append(L.t("HANDOVER CHECKLIST (tick what you will write; unticked facts are recorded as omitted)"))
+	for fact in Handover.facts(model()):
+		var key: String=fact.key
+		link(("[x] " if handover_pick.get(key,true) else "[ ] ")+L.dynamic(fact.text),func():
+			handover_pick[key]=not handover_pick.get(key,true)
+			show_daily())
+	var author: int=maxi(0,int(model().s.business.get("lead",0)))
+	link(L.t("Write the handover"),func(): act(Handover.create(model(),author,Handover.facts(model()).map(func(f): return f.key).filter(func(k): return handover_pick.get(k,true))).text,show_daily))
+	for record in Handover.records(model()):
+		if not record.has("ack"):
+			var id: int=int(record.id)
+			link(L.f("Take over handover %d as the incoming lead",[id]),func():
+				var taker: int=0
+				for index in model().s.workers.size():
+					if index!=int(record.author) and model().within_worker_calendar(model().s.workers[index]):
+						taker=index
+						break
+				act(Handover.take_over(model(),id,taker).text,show_daily))
+		else:
+			for row in Handover.problems(model(),int(record.id)): lines.append("  "+L.dynamic(row.line))
 	back_links()
 	finish(lines)
 
@@ -369,7 +392,7 @@ func show_appraisal() -> void:
 		var receipts: Array=[outlay*4/10,outlay*4/10,outlay*4/10]
 		var r: Dictionary=Appraisal.appraise(Appraisal.flows_for(model(),id,receipts),1000)
 		var irr_text: String=L.f("%.1f%%",float(r.irr.rate)*100.0) if r.irr.status=="ok" else L.t("no IRR")
-		lines.append(L.f("%s · outlay %s · NPV %s (at 8%% %s, at 12%% %s) · IRR %s · payback %s",[L.dynamic(row.label),L.money(outlay),L.money(roundi(r.npv)),
+		lines.append(L.f("%s Â· outlay %s Â· NPV %s (at 8%% %s, at 12%% %s) Â· IRR %s Â· payback %s",[L.dynamic(row.label),L.money(outlay),L.money(roundi(r.npv)),
 			L.money(roundi(r.sensitivity.npv_low)),L.money(roundi(r.sensitivity.npv_high)),irr_text,L.f("year %d",int(r.payback.year)) if int(r.payback.year)>0 else L.t("not within the forecast")]))
 		link(L.f("Approve %s on these assumptions",L.t(id)),func(): act(Appraisal.decide(model(),id,receipts,1000,true),show_appraisal))
 	for d in model().s.get(Appraisal.KEY,{}).get("decisions",[]):
@@ -382,7 +405,7 @@ func show_risks() -> void:
 	begin("RISK REGISTER","risks")
 	var lines: Array=[L.t("Ratings are ordinal (low, medium, high), not probabilities.")]
 	for e in model().s.get(Risks.KEY,{}).get("entries",[]):
-		lines.append(L.f("R-%02d %s · owner %s · inherent %s, residual %s · %s",[int(e.id),L.dynamic(e.title),L.dynamic(e.owner),Risks.rating(int(e.likelihood),int(e.impact)),
+		lines.append(L.f("R-%02d %s Â· owner %s Â· inherent %s, residual %s Â· %s",[int(e.id),L.dynamic(e.title),L.dynamic(e.owner),Risks.rating(int(e.likelihood),int(e.impact)),
 			Risks.rating(int(e.residual_likelihood),int(e.residual_impact)),L.dynamic(Risks.evidence(model(),e))]))
 		lines.append(L.f("  If %s then %s. Controls: %s",[L.dynamic(e.event),L.dynamic(e.consequence),L.dynamic(", ".join(e.controls))]))
 	var owner: String=owner_name()
@@ -402,7 +425,7 @@ func show_board() -> void:
 	if p.target.is_empty():
 		link(L.t("Commit targets: revenue $2,000, 90% on time"),func(): act(BoardPack.commit(model(),quarter,2000,90),show_board))
 	else:
-		lines.append(L.f("Frozen targets: revenue %s, on time %d%% · revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
+		lines.append(L.f("Frozen targets: revenue %s, on time %d%% Â· revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
 		if p.has("on_time_gap_points"): lines.append(L.f("On-time gap: %.1f points",float(p.on_time_gap_points)))
 	for c in p.conflicts: lines.append(L.dynamic(c))
 	back_links()

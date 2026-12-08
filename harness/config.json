@@ -86,6 +86,7 @@
     "glossary_tests.gd",
     "guided_shift_tests.gd",
     "handling_tests.gd",
+    "handover_tests.gd",
     "heijunka_tests.gd",
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
@@ -239,6 +240,10 @@
     },
     "leadership_timing_tests.gd": {
       "pattern": "PASS: leadership timing \\d+ checks: ACC-310 ",
+      "count": 1
+    },
+    "handover_tests.gd": {
+      "pattern": "PASS: handover \\d+ checks: ACC-361 ",
       "count": 1
     },
     "huddle_tests.gd": {
