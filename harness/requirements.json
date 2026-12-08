@@ -11025,5 +11025,42 @@
     ],
     "dependencies": [],
     "next_action": "Original-cohort delivery measure (the scorecard still uses current due dates), person-hour budget conflicts between levels, a vertical cascade of child targets, X-matrix view and the demand/budget-shock transfer case are not built; independent facilitator evidence stays under #33."
+  },
+  {
+    "id": "ACC-360",
+    "description": "Start-of-shift huddle: a pure problem board, a committed huddle that costs person-minutes and shares only accurate items, with one open action per problem",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "huddle_tests.gd: opening the board changes nothing; refusals change nothing; 5 min x 3 workers is 15 person-minutes; repeating a commit adds no action or cost; a second huddle carries the same open action; resolved problems close once and a new episode is a new action; clarity rises only for shared accurate items and willingness to raise problems only when someone listens; the simulator loses 7 of 26 station-minutes in the 40-minute fixture (within 15 person-minutes) and an overlong huddle loses more and shows its wasted person-minutes; saves, old saves and crafted records.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/huddle.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/huddle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Assigned actions only change the shift when executed (no auto-execution is built); stations are referenced by index so a removed or reordered station is not yet recorded as superseded; carry-over across shifts keeps the review_actions behaviour; the huddle window reuses the paid incident-absence calendar and shows as planned absence; the effect numbers are fictional and untuned; no human playtest."
+  },
+  {
+    "id": "ACC-361",
+    "description": "Shift handover checklist: live facts kept apart from what was written, omissions recorded and traced, an omitted machine fault found and repaired later",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "handover_tests.gd: facts are read from the live model; bad authors and unknown facts are refused with no change; omitting every item changes no physical fact and an omitted safety stop stays in force; every fact is written or recorded as omitted; a written fault is repaired at takeover (minute 26) and an omitted one after the discovery walk (minute 35) with measurably less work; inspecting or amending removes the delay; skipping the handover leaves the fault unrepaired; saves before acknowledgement and after receipt reload identically; crafted records and old saves.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/handover.gd",
+      "game/sim/delegation.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/handover_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Only a machine fault has an executed consequence; material custody and safety facts are carried and traced but omission only delays awareness (no receiving inspection step exists to delay). The 10-minute discovery walk is authored, not derived. Shift spending reset and role-limit cases are the existing Delegation behaviour and are not re-tested here; #28 morning-report linkage and the Desk screen are not tested in-scene (audio imports are absent in this worktree)."
   }
 ]
