@@ -10463,5 +10463,39 @@
     ],
     "dependencies": [],
     "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
+  },
+  {
+    "id": "ACC-317",
+    "description": "Private local learner record: versioned, validated on load, corrupt file quarantined, duplicate-safe import, assessment and competency kept apart",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "learner_record_tests.gd: a second session reads the same record; not assessed stays null and zero stays zero; duplicate attempt ids and bad scores refused; competency cannot be verified without a human reviewer; same display name gives a separate learner id; a corrupt file is renamed aside and an empty record starts.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/learner_record.gd"
+    ],
+    "tests": [
+      "tests/learner_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nothing yet writes an attempt from a finished run, and the screen (#141) is not yet wired; instructor-facing export is a plain file with no signing. Human review of learner-data handling (#153) is pending."
+  },
+  {
+    "id": "ACC-318",
+    "description": "Rubric scoring of a run on nine criteria with a process score kept separate from the outcome score",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "run_rubric_tests.gd: good process with bad luck scores process 100 and outcome 20; bad process with good luck scores process 0 and outcome 100; each line carries its evidence; a missing criterion is pending, never zero; weights are bounded and adjustable; out-of-range level or weight refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/run_rubric.gd"
+    ],
+    "tests": [
+      "tests/run_rubric_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-317"
+    ],
+    "next_action": "Weights are design assumptions awaiting owner and instructor review. No scoring screen collects assessor input yet, and nothing stores a rubric result with a run; the process score is not a verified competency."
   }
 ]

@@ -88,6 +88,7 @@
     "keyboard_journey_tests.gd",
     "layout_tests.gd",
     "leadership_cases_tests.gd",
+    "learner_record_tests.gd",
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
     "localization_coverage_tests.gd",
@@ -140,6 +141,7 @@
     "revised_eta_tests.gd",
     "room_abilities_tests.gd",
     "route_model_tests.gd",
+    "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
     "save_format_tests.gd",
     "save_integrity_tests.gd",
@@ -680,6 +682,14 @@
     },
     "route_model_tests.gd": {
       "pattern": "PASS: item revisions, routes, capabilities",
+      "count": 1
+    },
+    "learner_record_tests.gd": {
+      "pattern": "PASS: learner record persists",
+      "count": 1
+    },
+    "run_rubric_tests.gd": {
+      "pattern": "PASS: run rubric process",
       "count": 1
     },
     "rush_assessment_tests.gd": {
