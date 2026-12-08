@@ -173,10 +173,24 @@ static func draw_truck(frame, truck: Dictionary) -> void:
 	frame.box(length+5.5,-1.0,1.5,0.3,2.0,1.1,Color("36515b"))
 
 
+## Where each unit was drawn last and the tile it left, keyed by model and unit, so a unit glides
+## between tiles during the minute it moves, as people do, instead of hopping 2-2.5 m at once.
+static var glides: Dictionary={}
+
+static func glide_point(canvas, model, index: int, cell: Vector2i) -> Vector2:
+	var key: String="%d:%d" % [model.get_instance_id(),index]
+	var seen: Dictionary=glides.get(key,{"cell":cell,"from":cell,"minute":-1})
+	if seen.cell!=cell: seen={"cell":cell,"from":seen.cell,"minute":int(model.s.minute)}
+	glides[key]=seen
+	var animate: bool=canvas.get("running")==true and canvas.get("reduced_motion")==false and int(canvas.get("speed"))<=4
+	if not animate or int(seen.minute)!=int(model.s.minute) or Vector2(seen.from).distance_to(Vector2(cell))>1.01: return Vector2(cell)
+	return Vector2(seen.from).lerp(Vector2(cell),clampf(float(canvas.get("accumulator"))/0.3,0.0,1.0))
+
 static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> void:
 	var fleet: Dictionary=model.s.fleet
 	var unit: Dictionary=fleet.units[index]
 	var cell: Vector2i=model.cell_vec(unit.cell)
+	var at_cell: Vector2=glide_point(canvas,model,index,cell)
 	var heading: Vector2=Vector2(int(unit.heading[0]),int(unit.heading[1]))
 	var move: Dictionary=Vehicles.move_by_id(fleet,int(unit.move)) if int(unit.move)>=0 else {}
 	var carrying: bool=move.get("status","")=="Carrying"
@@ -186,13 +200,13 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 		if end.kind=="rack" and Vehicles.endpoint_cell(model,end)==cell: lift=maxf(lift,float(move.lift_m))
 	var driven: bool=int(unit.operator)>=0
 	var shirt: Color=STRIPE_TEAL
-	var screen_dir: Vector2=canvas.iso(Vector2(cell)+heading)-canvas.iso(Vector2(cell))
-	if FloorArt.draw_vehicle(canvas,str(unit.type),canvas.iso(Vector2(cell)),screen_dir,zoom,carrying,lift,driven):
-		var at: Vector2=canvas.iso(Vector2(cell))
+	var screen_dir: Vector2=canvas.iso(at_cell+heading)-canvas.iso(at_cell)
+	if FloorArt.draw_vehicle(canvas,str(unit.type),canvas.iso(at_cell),screen_dir,zoom,carrying,lift,driven):
+		var at: Vector2=canvas.iso(at_cell)
 		canvas.draw_string(font,at+Vector2(-24,-46)*zoom,unit.name,HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),NAME_CREAM)
 		return
-	var frame=Frame.new(canvas,Vector2(cell),heading,zoom,tile_m())
-	frame.anchor=Vector2(cell)-frame.along*(1.1/tile_m())
+	var frame=Frame.new(canvas,at_cell,heading,zoom,tile_m())
+	frame.anchor=at_cell-frame.along*(1.1/tile_m())
 	var body: Color=BODY.get(unit.type,BODY_GREY)
 	match unit.type:
 		"h03": draw_forklift(frame,body,lift,carrying,driven,shirt)
@@ -200,7 +214,7 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 		"h01","h02": draw_pallet_truck(frame,body,unit.type=="h02",carrying,driven,shirt)
 		"h00": draw_hand_cart(frame,carrying,driven,shirt)
 		_: draw_generic(frame,body,lift,carrying,driven,shirt)
-	var point: Vector2=canvas.iso(Vector2(cell))
+	var point: Vector2=canvas.iso(at_cell)
 	canvas.draw_string(font,point+Vector2(-24,-46)*zoom,unit.name,HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),NAME_CREAM)
 
 

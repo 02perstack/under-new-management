@@ -66,10 +66,25 @@ func save_view_settings() -> void:
 
 
 func worker_screen_position(worker: Dictionary) -> Vector2:
-	var target=Vector2(main.model.cell_vec(worker.cell))
+	var target=Vector2(main.model.cell_vec(worker.cell))+side_by_side(worker,"cell")
 	if main.reduced_motion or not main.running or main.speed>4: return iso(target)
-	var previous=Vector2(main.model.cell_vec(worker.get("previous",worker.cell)))
+	var previous=Vector2(main.model.cell_vec(worker.get("previous",worker.cell)))+side_by_side(worker,"previous")
 	return iso(previous.lerp(target,clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0)))
+
+
+## A tile is 2-2.5 m, so the model lets people share one; draw them side by side instead of on one spot.
+## The offset runs along the screen horizontal and keeps every figure inside its tile.
+func side_by_side(worker: Dictionary, key: String) -> Vector2:
+	var here=worker.get(key,worker.cell)
+	var count: int=0
+	var rank: int=0
+	for other in main.model.s.workers:
+		if other.get(key,other.cell)!=here: continue
+		if is_same(other,worker): rank=count
+		count+=1
+	if count<2: return Vector2.ZERO
+	var spread: float=(float(rank)-float(count-1)*0.5)*minf(0.46,0.9/float(count-1))
+	return Vector2(spread,-spread)
 
 
 func from_screen(point: Vector2) -> Vector2i:

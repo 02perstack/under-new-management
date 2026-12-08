@@ -422,14 +422,14 @@
         "name": "Steel door",
         "cell": [
           0,
-          4
+          2
         ],
         "direction": "in"
       },
       {
         "name": "Dispatch door",
         "cell": [
-          12,
+          10,
           19
         ],
         "direction": "out"
