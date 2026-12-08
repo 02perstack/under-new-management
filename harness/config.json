@@ -38,6 +38,7 @@
     "catalogue_money_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
+    "concept_index_tests.gd",
     "configured_experiment_tests.gd",
     "constraint_release_tests.gd",
     "constraint_tests.gd",
@@ -79,6 +80,7 @@
     "ghost_labels_tests.gd",
     "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
+    "glossary_tests.gd",
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "heijunka_tests.gd",
@@ -146,6 +148,7 @@
     "receiving_tests.gd",
     "reference_catalogue_tests.gd",
     "reference_factory_tests.gd",
+    "reflection_tests.gd",
     "regional_network_tests.gd",
     "regional_relay_tests.gd",
     "returns_tests.gd",
@@ -357,6 +360,10 @@
       "pattern": "PASS: a small window keeps 44-pixel targets",
       "count": 1
     },
+    "concept_index_tests.gd": {
+      "pattern": "PASS: concept index \\d+ checks",
+      "count": 1
+    },
     "commercial_tests.gd": {
       "pattern": "Commercial terms: 0 failures\\.",
       "count": 1
@@ -487,6 +494,10 @@
     },
     "ghost_variants_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "glossary_tests.gd": {
+      "pattern": "PASS: glossary \\d+ checks",
       "count": 1
     },
     "guided_shift_tests.gd": {
@@ -748,6 +759,10 @@
     "reference_factory_tests.gd": {
       "pattern": "cash collected",
       "count": 4
+    },
+    "reflection_tests.gd": {
+      "pattern": "PASS: reflection \\d+ checks",
+      "count": 1
     },
     "regional_network_tests.gd": {
       "pattern": "Regional network:.*0 failures\\.",

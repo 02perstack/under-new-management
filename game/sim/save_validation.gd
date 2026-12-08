@@ -10,6 +10,7 @@ const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const Reflection=preload("res://game/sim/reflection.gd")
 
 ## JSON numbers load as floats; whole floats become ints. Every save, comparison and scenario reader uses this.
 static func normalize(value):
@@ -74,6 +75,7 @@ static func problem(state) -> String:
 		if not PlanAdoption.valid_extension(record): return ADOPTION
 		if record.has("observed_on_time")!=record.has("observed_cash"): return ADOPTION
 		if record.has("observed_on_time") and not numbers(record,["observed_on_time","observed_cash"]): return ADOPTION
+	if state is Dictionary and not Reflection.valid(state): return "The reflection record is invalid."
 	if not state is Dictionary or not numbers(state,["minute","cash","earned","travel","completed","late","released","cap","training"]): return "The save is missing its core numbers."
 	if state.has("factory_finish") and not Units.whole(state.factory_finish,0,2): return "The factory finish value is invalid."
 	# E6: the mode is stored, and must agree with the records that mode needs.

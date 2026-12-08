@@ -17,6 +17,8 @@ const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const LEADERSHIP_CASE="rush-order.json"
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
+const Reflection=preload("res://game/sim/reflection.gd")
+const ReflectionPrompt=preload("res://game/ui/reflection_prompt.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
@@ -1135,6 +1137,7 @@ func show_report() -> void:
 		report_link("Assumptions behind this trade-off",show_sandbox_assumptions)
 		report_link("Replay from the opening with one decision changed",show_sandbox_decisions)
 	main.shell.record_ghost_review()
+	if Reflection.offered(main.model): report_link(L.t("Write a reflection (optional)"),func(): ReflectionPrompt.open(main))
 	main.workshop_guide.append_debrief(lines)
 	IndustryCampaign.append_report(main,lines)
 	if main.session_ended():

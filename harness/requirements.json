@@ -10791,5 +10791,63 @@
     ],
     "dependencies": [],
     "next_action": "Human wall-clock completion is unmeasured; the huddle, stop-work and handover actions are not yet in a short case; the original Rush Order case is not time-boxed."
+  },
+  {
+    "id": "ACC-311",
+    "description": "Glossary: each game term has one definition that opens on hover and keyboard focus",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "glossary_tests.gd: Training/glossary.json is the single source (unique terms, each with a recorded source, UNVERIFIED, or an original-wording note); the field guide shows lookup buttons for terms in its text that are keyboard focusable with tooltips, focus and hover show the same definition as search, Spanish exists for every term, and the guide fits the 1440x900 canvas that scales to 640x360.",
+    "status": "implemented",
+    "sources": [
+      "Training/glossary.json",
+      "game/ui/glossary.gd",
+      "game/ui/field_guide.gd",
+      "game/ui/learning_es.gd"
+    ],
+    "tests": [
+      "tests/glossary_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Terms in other panels (reports, tooltips) do not yet use the lookup; no external source was opened, so every row is original wording. Fit at 640x360 is checked as canvas bounds, not rendered at that window size."
+  },
+  {
+    "id": "ACC-312",
+    "description": "Optional trainer-run reflection prompt at shift end, saved with the shift and never scored",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "reflection_tests.gd: the prompt is offered only when a workshop exercise shift has ended (never in play or sandbox); showing the report records nothing; empty and over-280-character answers are refused; a valid answer is stored in the optional state section reflection, survives save validation, and an oversized one fails it; on time, cash, late and completed are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/reflection.gd",
+      "game/ui/reflection_prompt.gd",
+      "game/ui/report_dialogs.gd",
+      "game/sim/save_validation.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/reflection_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "There is no separate trainer switch: a workshop exercise run enables the prompt. The text is not yet shown in the debrief report or exports."
+  },
+  {
+    "id": "ACC-313",
+    "description": "Concept map: each taught concept lists the scenarios and cases that practise it",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "concept_index_tests.gd: the index is computed from top-level keys of Training scenarios and learning-cases.json as listed in Training/concepts.json; every listed key matches real metadata and every concept is practised somewhere; the field guide shows it as a keyboard-focusable scrolling list with words, not colour, in English and Spanish and within the canvas.",
+    "status": "implemented",
+    "sources": [
+      "Training/concepts.json",
+      "game/ui/concept_index.gd",
+      "game/ui/field_guide.gd",
+      "game/ui/learning_es.gd"
+    ],
+    "tests": [
+      "tests/concept_index_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Concept-to-metadata mapping is author-chosen, not reviewed by an educator; scenario names stay in English; entries are not yet links that launch a scenario."
   }
 ]
