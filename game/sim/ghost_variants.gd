@@ -10,7 +10,7 @@ static func save_variant(title: String, plan_model, baseline_model) -> String:
 	title=title.strip_edges()
 	if not valid_title(title): return "Enter a variant name of 1–60 characters on one line."
 	if plan_model==null or baseline_model==null: return "Capture a Ghost baseline before saving a variant."
-	var payload={"version":1,"title":title,"plan":plan_model.s,"baseline":baseline_model.s}
+	var payload={"version":1,"engine_version":Experiment.ENGINE_VERSION,"title":title,"plan":plan_model.s,"baseline":baseline_model.s}
 	var validated=restore_models(payload.duplicate(true))
 	if validated.has("error"): return validated.error
 	var source=JSON.stringify(payload)
@@ -65,6 +65,7 @@ static func read_file(path: String) -> Dictionary:
 	var models=restore_models(payload)
 	if models.has("error"): return {}
 	models.title=title
+	models.stale=Experiment.is_stale(payload)
 	return models
 
 static func restore_models(payload: Dictionary) -> Dictionary:
@@ -99,6 +100,7 @@ static func read_comparison(source: String) -> Dictionary:
 	if parser.parse(source)!=OK: return {"error":"Expected a Under New Management comparison export."}
 	var data=parser.data
 	if not data is Dictionary or data.get("format_version")!=1: return {"error":"Expected a Under New Management comparison export."}
+	var stale: bool=Experiment.is_stale(data)
 	data=SaveValidation.normalize(data)
 	var saved=restore_models({"plan":data.get("current"),"baseline":data.get("baseline")})
 	if saved.has("error"): return saved
@@ -125,5 +127,6 @@ static func read_comparison(source: String) -> Dictionary:
 			cases.append(item)
 		saved.cases=cases
 	saved.trial=trial
+	saved.stale=stale
 	return saved
 

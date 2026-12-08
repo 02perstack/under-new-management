@@ -71,6 +71,7 @@
     "ghost_comparison_ui_tests.gd",
     "ghost_evidence_tests.gd",
     "ghost_isolation_tests.gd",
+    "ghost_labels_tests.gd",
     "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
     "guided_shift_tests.gd",
@@ -184,6 +185,10 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "ghost_labels_tests.gd": {
+      "pattern": "PASS: Ghost labels",
+      "count": 1
+    },
     "accessibility_combined_tests.gd": {
       "pattern": "PASS: accessibility combined \\d+ checks: keyboard-only core loop .* nothing clipped",
       "count": 1

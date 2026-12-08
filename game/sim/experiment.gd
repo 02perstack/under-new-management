@@ -3,6 +3,21 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 
 # Every pair sees the same extra delay on each outstanding purchase order.
 const SUPPLIER_DELAYS = [0, 8, 16, 24, 32]
+## Bump when a change to the simulation or this file can alter results; stored results with another value are stale.
+const ENGINE_VERSION="ghost-engine-1"
+const METRIC_KEYS=["on_time","open","cash","travel","quality","receivables"]
+
+## Where each metric comes from: the plan branch is read from the simulated run (measured); the Ghost branch and
+## every plan-minus-Ghost difference are counterfactual. "forecast" is reserved for extrapolated figures.
+static func origins() -> Dictionary:
+	var result: Dictionary={}
+	for key in METRIC_KEYS: result[key]={"plan":"measured","baseline":"counterfactual","difference":"counterfactual"}
+	return result
+
+## A stored result made by another engine version, or by none, is stale: rerun it before trusting its figures.
+static func is_stale(record: Dictionary) -> bool:
+	return str(record.get("engine_version",""))!=ENGINE_VERSION
+
 const STRESS_LIMITS = {"supplier_delay":220,"staffing_minutes":220,"outage_minutes":220,"rush_orders":12}
 
 static func run(current, baseline, title: String, hypothesis: String, minutes: int, staffing: bool=false, demand: bool=false, equipment: bool=false, supplier: bool=true) -> Dictionary:
@@ -44,6 +59,7 @@ static func run_cases(current, baseline, title: String, hypothesis: String, minu
 
 static func begin_run(current, baseline, title: String, hypothesis: String, minutes: int, cases: Array[Dictionary]) -> Dictionary:
 	return {"title":title,"hypothesis":hypothesis,"start":current.s.minute,"minutes":minutes,
+		"engine_version":ENGINE_VERSION,"origins":origins(),
 		"staffing_stress":cases.any(func(case): return case.staffing_minutes>0),
 		"demand_stress":cases.any(func(case): return case.rush_orders>0),
 		"equipment_stress":cases.any(func(case): return case.outage_minutes>0),
@@ -350,6 +366,7 @@ static func threshold_sweep(current, baseline, factor: String, values: Array, mi
 static func begin_sweep(current, baseline, factor: String, values: Array, minutes: int) -> Dictionary:
 	var result: Dictionary={"factor":factor,"label":SWEEP_FACTORS.get(factor,factor),"values":values.duplicate(),"minutes":minutes,"start":int(current.s.minute),
 		"trials":[],"reversals":[],"cancelled":false,"kind":"tested sensitivity, not a probability","on_time_range":[0,0],
+		"engine_version":ENGINE_VERSION,"origins":origins(),
 		"plan_state":current.s.duplicate(true),"baseline_state":baseline.s.duplicate(true)}
 	if not SWEEP_FACTORS.has(factor) or values.is_empty():
 		result.error="Choose a factor and at least one tested value."
@@ -396,7 +413,9 @@ static func rerun_sweep(record: Dictionary) -> Dictionary:
 	var Variants=load("res://game/sim/ghost_variants.gd")
 	var restored: Dictionary=Variants.restore_models({"plan":record.plan_state.duplicate(true),"baseline":record.baseline_state.duplicate(true)})
 	if restored.has("error"): return restored
-	return threshold_sweep(restored.plan,restored.baseline,str(record.factor),record.values,int(record.minutes))
+	var rerun: Dictionary=threshold_sweep(restored.plan,restored.baseline,str(record.factor),record.values,int(record.minutes))
+	rerun.was_stale=is_stale(record)
+	return rerun
 
 ## Which planning conclusions survive changes in demand, time studies and staffing (HF-31): the preferred
 ## branch at each tested value of each factor against the unchanged control. experiment.gd:robustness

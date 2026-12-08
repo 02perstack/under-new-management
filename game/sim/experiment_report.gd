@@ -16,6 +16,8 @@ static func capture(plan, baseline, experiment: Dictionary) -> Dictionary:
 		"staffing_stress":study.get("staffing_stress",false),
 		"demand_stress":study.get("demand_stress",false),
 		"equipment_stress":study.get("equipment_stress",false),
+		"engine_version":study.get("engine_version",Experiment.ENGINE_VERSION),
+		"origins":study.get("origins",Experiment.origins()),
 		"trials":study.get("trials",[]),
 		"order_changes":Experiment.compare_orders(plan,baseline) if study.is_empty() else [],
 		"sensitivity":study.get("sensitivity",{}),
@@ -72,7 +74,7 @@ static func html(report: Dictionary) -> String:
 			parts.append("<p>The first Assembly station in each layout cannot take new assignments for the listed delay. Existing assignments continue. Layouts without Assembly have no station to block.</p>")
 		if report.get("demand_stress",false):
 			parts.append("<p>Both timelines receive the same rush orders at the start of each trial. They use the same product design as the baseline's most recent order.</p>")
-		parts.append('<div class="scroll"><table><thead><tr><th scope="col">Case</th><th scope="col">Supplier / crew / Assembly delay</th><th scope="col">Rush orders</th><th scope="col">On time (plan / Ghost)</th><th scope="col">Open (plan / Ghost)</th><th scope="col">Cash difference</th><th scope="col">Travel difference</th></tr></thead><tbody>')
+		parts.append('<div class="scroll"><table><thead><tr><th scope="col">Case</th><th scope="col">Supplier / crew / Assembly delay</th><th scope="col">Rush orders</th><th scope="col">On time (plan measured / Ghost counterfactual)</th><th scope="col">Open (plan measured / Ghost counterfactual)</th><th scope="col">Cash difference (counterfactual)</th><th scope="col">Travel difference (counterfactual)</th></tr></thead><tbody>')
 		for trial in report.trials:
 			var plan: Dictionary=trial.plan
 			var base: Dictionary=trial.baseline
@@ -116,6 +118,7 @@ static func html(report: Dictionary) -> String:
 		parts.append("</section>")
 	var delivery="Delivery is recorded after dispatch and travel. Payment follows separately." if report.plan.finance else "Inspection completion counts as delivery and payment."
 	parts.append("<section><h2>How to read this report</h2><p>Counts refer to batches. Travel is measured in tiles. Cash differences are plan minus Ghost. First pass counts show batches that passed their first inspection divided by batches receiving a first inspection. "+delivery+"</p>")
+	parts.append("<p>Plan figures are measured in the simulated run. Ghost figures and every plan-minus-Ghost difference are counterfactual: they show what the simulation produces under different decisions, not events that occurred. Engine version %s.</p>" % escape(report.get("engine_version","unknown")))
 	if not report.trials.is_empty(): parts.append("<p>The delay cases are deterministic sensitivity checks.</p>")
 	parts.append("</section></main></html>")
 	return "\n".join(parts)
@@ -155,7 +158,7 @@ static func order_case(title: String, changes: Array) -> String:
 	return "\n".join(parts)
 
 static func comparison_table(plan: Dictionary, baseline: Dictionary) -> String:
-	var table='<table><thead><tr><th scope="col">Metric</th><th scope="col">Plan</th><th scope="col">Ghost</th></tr></thead><tbody>' \
+	var table='<table><thead><tr><th scope="col">Metric</th><th scope="col">Plan (measured)</th><th scope="col">Ghost (counterfactual)</th></tr></thead><tbody>' \
 		+"<tr><th scope=\"row\">On-time shipments</th><td>%d</td><td>%d</td></tr>" % [plan.on_time,baseline.on_time] \
 		+"<tr><th scope=\"row\">Open orders</th><td>%d</td><td>%d</td></tr>" % [plan.open,baseline.open] \
 		+"<tr><th scope=\"row\">Cash</th><td>$%d</td><td>$%d</td></tr>" % [plan.cash,baseline.cash] \
