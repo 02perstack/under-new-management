@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## Investment appraisal against independent Python (plain bisection, direct sums) results.
 const Model=preload("res://game/sim/simulation.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
 
 func near(a: float, b: float, eps: float=1e-6) -> bool:
 	return absf(a-b)<eps
@@ -29,6 +30,25 @@ func run() -> void:
 	reload.s=JSON.parse_string(JSON.stringify(m.s))
 	check(Appraisal.valid_state(reload.s) and reload.s.appraisals.decisions[0].rate_bp==1000 and int(reload.s.appraisals.decisions[0].npv_cents)==m.s.appraisals.decisions[0].npv_cents,"section survives save and reload")
 	check(Appraisal.decide(m,"nonsense",[1],1000,true).contains("Choose") and m.s.appraisals.decisions.size()==1,"unknown option refused")
+	# Realised return from the ledger (criterion 3).
+	check(Appraisal.realised(m,0).status=="absent" and Appraisal.review(m,0).begins_with("No realised"),"no time passed: no realised return invented")
+	for i in 400: m.tick()
+	Ledger.post_accruals(m)
+	var real: Dictionary=Appraisal.realised(m,0)
+	var cash_rows: int=0
+	for entry in m.s.ledger.entries:
+		for line in entry.lines: if line.account=="cash": cash_rows+=int(line.debit_cents)-int(line.credit_cents)
+	check(real.status=="ok" and not real.shared and real.cash_cents==cash_rows,"realised cash is the ledger cash movement since approval")
+	check(Appraisal.review(m,0).contains("reviewed") and Appraisal.review(m,0).contains("reviewed") and m.s.appraisals.decisions[0].reviews.size()==2,"repeated reviews are kept")
+	Appraisal.decide(m,"repair",[1,2],1000,true)
+	check(Appraisal.realised(m,0).shared and Appraisal.review(m,0).contains("shared"),"two approved projects share the cash: not double-attributed")
+	Appraisal.decide(m,"lease",[1,2],1000,false)
+	check(Appraisal.realised(m,2).status=="none" and Appraisal.review(m,2).begins_with("No realised"),"a declined option has no realised return")
+	var again=Model.new()
+	again.s=JSON.parse_string(JSON.stringify(m.s))
+	check(Appraisal.valid_state(again.s) and again.s.appraisals.decisions[0].reviews.size()==3,"reviews survive save and reload")
+	again.s.appraisals.decisions[0].reviews[0].shared="yes"
+	check(not Appraisal.valid_state(again.s),"corrupt review rejected")
 	check(before!=JSON.stringify(m.s),"sanity")
 	if failures.is_empty(): print("Investment appraisal: %d checks, 0 failures." % checks)
 	else: for f in failures: printerr(f)
@@ -38,3 +58,4 @@ func npv_ref(f: Array, rate: float) -> float:
 	var t: float=0.0
 	for i in f.size(): t+=float(f[i])/pow(1.0+rate,i)
 	return t
+

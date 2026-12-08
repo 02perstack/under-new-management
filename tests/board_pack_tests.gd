@@ -27,13 +27,29 @@ func run() -> void:
 	check(Pack.target(m,0).revenue==5000,"original target kept")
 	var q: Dictionary=Pack.pack(m,0)
 	check(q.revenue_gap_cents==q.revenue_cents-500000,"revenue gap from target")
-	if m.s.completed==0: check(q.on_time_percent<0.0 and not q.has("on_time_gap_points"),"on-time absent until an order completes")
+	if q.delivered==0: check(q.on_time_percent<0.0 and not q.has("on_time_gap_points"),"on-time absent until an order completes")
 	else: check(absf(q.on_time_gap_points-(q.on_time_percent-90.0))<1e-9,"on-time gap in points")
 	# Seeded conflict: revenue met, on-time missed (synthetic gap).
 	var forced={"revenue":0,"on_time_percent":100}
 	m.s.board_targets.quarters[0].merge(forced,true)
 	var c: Dictionary=Pack.pack(m,0)
-	check(c.conflicts.any(func(t): return t.begins_with("Sales vs capacity")) == (m.s.completed>0 and c.on_time_percent<100.0),"conflict flagged only when numbers show it")
+	check(c.conflicts.any(func(t): return t.begins_with("Sales vs capacity")) == (c.delivered>0 and c.on_time_percent<100.0),"conflict flagged only when numbers show it")
+	# Windowed on-time and drill-down: planted deliveries land in the quarter their delivery minute names.
+	var mark: int=m.s.jobs.size()
+	for spec in [[mark,100,150],[mark+1,200,150],[mark+2,Pack.QUARTER_MINUTES+5,10]]:
+		m.s.jobs.append({"id":spec[0],"status":"Delivered","finished":spec[1],"due":spec[2]})
+	var w: Array=Pack.delivered(m,0,Pack.QUARTER_MINUTES-1).filter(func(o): return o.id>=mark)
+	check(w.size()==2 and w.filter(func(o): return o.late).size()==1,"delivered orders are windowed by delivery minute, lateness from due")
+	var base: Array=Pack.delivered(m,0,Pack.QUARTER_MINUTES-1)
+	check(Pack.delivered(m,Pack.QUARTER_MINUTES,2*Pack.QUARTER_MINUTES-1).any(func(o): return o.id==mark+2),"a later delivery counts in the next quarter")
+	var per: Dictionary=Pack.pack(m,0)
+	check(per.delivered==base.size() and absf(per.on_time_percent-100.0*base.filter(func(o): return not o.late).size()/base.size())<1e-9,"pack on-time share is the windowed figure")
+	var rev: Array=Pack.entries_for(m,0,"revenue")
+	var sum: int=0
+	for e in rev: sum+=int(e.cents)
+	check(sum==Pack.totals(m,0,Pack.QUARTER_MINUTES-1).revenue,"drill-down revenue entries sum to the window total")
+	var text: Dictionary=JSON.parse_string(Pack.export_text(m,0))
+	check(int(text.revenue_cents)==per.revenue_cents and text.orders.size()==base.size() and text.revenue_entries.size()==rev.size(),"export is the same pack with its evidence")
 	check(Pack.commit(m,99,1,1).begins_with("Targets:"),"bad quarter refused")
 	var reload=Model.new()
 	reload.s=JSON.parse_string(JSON.stringify(m.s))
