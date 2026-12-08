@@ -23,6 +23,7 @@ const Safety=preload("res://game/sim/safety_incidents.gd")
 const Hazards=preload("res://game/sim/hazards.gd")
 const Traffic=preload("res://game/sim/planner_traffic.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
+const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 
 const COMPARE_MINUTES=60
@@ -336,9 +337,27 @@ func layout_comparison_lines(plan) -> Array:
 
 # ---------------------------------------------------------------- quality gates (MF-015, HF-27)
 
+## Mistake-proofing evidence and devices (poka_yoke.gd), shown only when s.poka_yoke exists.
+func poka_yoke_block(lines: Array) -> void:
+	if not s().has(PokaYoke.KEY): return
+	for line in PokaYoke.page_lines(s()): lines.append(L.dynamic(line))
+	for step in s()[PokaYoke.KEY].steps:
+		var step_id: String=step.id
+		var device: Dictionary=PokaYoke.device_of(s()[PokaYoke.KEY],step_id)
+		if device.is_empty():
+			for type in PokaYoke.DEVICES:
+				var spec: Dictionary=PokaYoke.DEVICES[type]
+				var kind: String=type
+				link(L.f("Fit a %s at %s (%s, %s)",[L.dynamic(spec.name),L.dynamic(step.name),L.dynamic(spec.kind),L.money(int(spec.cost))]),func(): act(PokaYoke.install(model(),step_id,kind),show_quality))
+			continue
+		link(L.f("Challenge the device at %s (12 good, 8 wrong inputs)",L.dynamic(step.name)),func(): act(PokaYoke.challenge(model(),step_id),show_quality))
+		if int(device.bypassed_at)>=0: link(L.f("Reinstate the bypassed device at %s",L.dynamic(step.name)),func(): act(PokaYoke.reinstate(model(),step_id),show_quality))
+	lines.append("")
+
 func show_quality() -> void:
 	begin("QUALITY GATES","quality")
 	var lines: Array=[L.t("QUALITY GATES · sampling, calibration, nonconformance and prevention")]
+	poka_yoke_block(lines)
 	var book: Dictionary=s().get(QualityGates.KEY,{})
 	if book.is_empty():
 		lines.append(L.t("No inspection gates are set up on this floor."))

@@ -10469,7 +10469,7 @@
     "description": "Legacy supply material is valued at cost paid and carried raw inventory, work in progress, finished goods, cost of sales (#168/#169 slice 1)",
     "release": "v1",
     "owner": "Candidate acceptance",
-    "acceptance": "inventory_posting_tests.gd: purchases post to raw_inventory at once, each lot carries its cost in whole cents, issue moves lot value to the order's work in progress with the last take receiving the remainder, ready posts work in progress to finished goods, delivery posts finished goods to cost of sales, and every purchased cent sits in exactly one account. Slice 1 covers the legacy lot path only; item inventory, direct labour, partial output and returns are later slices.",
+    "acceptance": "inventory_posting_tests.gd: purchases post to raw_inventory at once, each lot carries its cost in whole cents, issue moves lot value to the order's work in progress with the last take receiving the remainder, ready posts work in progress to finished goods, delivery posts finished goods to cost of sales, and every purchased cent sits in exactly one account. Direct labour is paid to the order the worker processed (capitalised to wip, carried in cost_cents, released per order, one journal entry per order) and wip and finished goods equal what the orders carry. Branches: a short or rejected delivery's unreceived value is written off to materials at receipt (no supplier-claim account yet), a discarded batch writes its carried cost off, cost of sales posts once at the delivery boundary (multi-shipment invoices deliver only on the final shipment), and a customer return adds no inventory posting because the goods stay expensed. The SKU item path stores a pooled value_cents on the item record (receipt posts to raw_inventory, issue moves a rounded-up share to wip so 10000 cents over 3 units issue 3334, 3333, 3333, quarantine returns credit cash and write the rest off) and regional transfers post their price as a paid load. #170: Ledger.custody_problem recomputes raw_inventory, wip and finished_goods from lots, loads in transit or at the dock, item records and orders, runs in state_problem every simulated minute, and is exercised by tests that break a posting and by an old-save case. Partial output is a later slice.",
     "status": "implemented",
     "sources": [
       "game/sim/simulation.gd",
@@ -10480,7 +10480,7 @@
       "tests/inventory_posting_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Slices 2-4: item inventory path, direct labour per order, partial output, customer returns, opening stock cost."
+    "next_action": "Partial output, recoverable customer returns (returned goods are written off, never restocked), supplier claims for short or rejected loads, opening stock cost, opening item and lot stock is valued at zero and dilutes the pooled SKU average; SKU lots carry no individual cost; the ledger-wide check does not yet cover pending accruals or payables; item_inventory and regional_network suites could not be run in this worktree because game/ui/finance_surface.gd holds a non-UTF-8 byte that stops the main scene loading. Gaps: routed-task and non-station labour stays in wages; labour of an order cancelled before release stays as unposted wip accrual."
   },
   {
     "id": "ACC-300",
@@ -10989,6 +10989,42 @@
     ],
     "dependencies": [],
     "next_action": "Environmental totals (#127), drill-down evidence and report export are not built; on-time share is run-to-date, not windowed."
+  },
+  {
+    "id": "ACC-350",
+    "description": "Mistake-proofing devices (prevention and detection) change measured operator-error escapes at Assembly on keyed draws; bypass of nuisance devices is recorded as a leading indicator",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "poka_yoke_tests.gd: error, device and nuisance outcomes from Draws.unit(seed,purpose,assembly/step,job id), pinned to counts computed outside Godot by a Python port of draws.gd (seed 7, 200 jobs); paired test with and without a device on identical luck; correct parts earn no bonus; bypass after N false rejects recorded and shown, reinstating costs crew time; 12 good plus 8 wrong challenge evidence; unaffordable, duplicate and unknown devices refused; finish_station_batch hook sends detected errors to rework; save round trip and bad-state rejection; screen in the Quality page shows measured evidence and process apart from outcome. The LEI poka-yoke page was not opened: the definition is UNVERIFIED.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/poka_yoke.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/poka_yoke_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "False-reject minutes are recorded but do not yet delay the line; escaped defects only bump business.defects; device rates, costs and minutes are game assumptions; transfer variant, nuisance tuning and facilitator evidence (#33) are not built."
+  },
+  {
+    "id": "ACC-351",
+    "description": "Hoshin Kanri target record (objective, owner, measure, target, review date, status) over the balanced scorecard, with focus cap, catch-ball and a review that compares measured results to targets",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "hoshin_tests.gd: hand-computed judgement (behind, on track, met, missed, unbalanced when the first-pass-yield guardrail falls 95 to 90, no_data on an empty denominator, lower-is-better incidents); a draft without owner or measure is flagged by the audit and refused review; fourth open objective refused (cap 3 is a named game assumption), a closed one frees its slot; a target already met is refused; catch-ball lowering a target is flagged and kept in history; process (owned, measured, caught-ball, reviewed on time) scored apart from outcome; save round trip and bad-state rejection; Balanced Review page shows the record and flags. The LEI Hoshin Kanri page was not opened: the description is UNVERIFIED.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hoshin.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/hoshin_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Original-cohort delivery measure (the scorecard still uses current due dates), person-hour budget conflicts between levels, a vertical cascade of child targets, X-matrix view and the demand/budget-shock transfer case are not built; independent facilitator evidence stays under #33."
   },
   {
     "id": "ACC-360",

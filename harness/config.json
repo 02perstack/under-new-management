@@ -88,6 +88,7 @@
     "handling_tests.gd",
     "handover_tests.gd",
     "heijunka_tests.gd",
+    "hoshin_tests.gd",
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
     "huddle_tests.gd",
@@ -134,6 +135,7 @@
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
     "planner_terrain_ui_tests.gd",
+    "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
     "product_tests.gd",
@@ -546,6 +548,10 @@
       "pattern": "PASS: handling \\d+ checks: ACC-256 .*ACC-257 .*ACC-258 ",
       "count": 1
     },
+    "hoshin_tests.gd": {
+      "pattern": "PASS: hoshin \\d+ checks: ACC-351 ",
+      "count": 1
+    },
     "hud_review_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -732,6 +738,10 @@
     },
     "planner_terrain_ui_tests.gd": {
       "pattern": "PASS:\\ terrain\\ UI\\ authors,\\ rejects,\\ edits,\\ saves\\ and\\ reopens",
+      "count": 1
+    },
+    "poka_yoke_tests.gd": {
+      "pattern": "PASS: poka yoke \\d+ checks: ACC-350 ",
       "count": 1
     },
     "polish_ui_tests.gd": {

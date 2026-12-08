@@ -27,9 +27,7 @@ extends "res://game/ui/desk_page.gd"
 const Quote=preload("res://game/sim/quote_model.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
-const Huddle=preload("res://game/sim/huddle.gd")
-const Handover=preload("res://game/sim/handover.gd")
-var handover_pick: Dictionary={}
+const Hoshin=preload("res://game/sim/hoshin.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
@@ -309,37 +307,6 @@ func show_daily() -> void:
 		var meeting: Dictionary=Daily.hold_meeting(model())
 		act(L.f("Daily meeting held: %d GM decision(s), %d delegated.",[meeting.gm_decisions.size(),meeting.delegated.size()]),show_daily))
 	if not actions.is_empty(): link(L.t("Review owned actions"),show_actions)
-	var today: Dictionary=Huddle.board(model())
-	var floor_crew: Array=[]
-	for index in model().s.workers.size():
-		if model().within_worker_calendar(model().s.workers[index]): floor_crew.append(index)
-	var agenda: Array=Huddle.keys(today)
-	var minutes: int=maxi(1,Huddle.needed_minutes(agenda.size(),true))
-	for record in model().s.get(Huddle.KEY,{}).get("records",[]):
-		lines.append(L.f("HUDDLE %d - minute %d - %d min x %d people = %d person-minutes - %d item(s)%s",[int(record.id),int(record.minute),int(record.minutes),record.participants.size(),int(record.person_minutes),record.shared.size(),L.t(" - listened") if record.listened else ""]))
-	link(L.f("Huddle: share %d board item(s) and listen (%d min, everyone on the floor)",[agenda.size(),minutes]),func(): act(Huddle.hold(model(),floor_crew,agenda,minutes,true).text,show_daily))
-	link(L.f("Huddle: the same, but talk for %d min",[minutes+10]),func(): act(Huddle.hold(model(),floor_crew,agenda,minutes+10,true).text,show_daily))
-	lines.append("")
-	lines.append(L.t("HANDOVER CHECKLIST (tick what you will write; unticked facts are recorded as omitted)"))
-	for fact in Handover.facts(model()):
-		var key: String=fact.key
-		link(("[x] " if handover_pick.get(key,true) else "[ ] ")+L.dynamic(fact.text),func():
-			handover_pick[key]=not handover_pick.get(key,true)
-			show_daily())
-	var author: int=maxi(0,int(model().s.business.get("lead",0)))
-	link(L.t("Write the handover"),func(): act(Handover.create(model(),author,Handover.facts(model()).map(func(f): return f.key).filter(func(k): return handover_pick.get(k,true))).text,show_daily))
-	for record in Handover.records(model()):
-		if not record.has("ack"):
-			var id: int=int(record.id)
-			link(L.f("Take over handover %d as the incoming lead",[id]),func():
-				var taker: int=0
-				for index in model().s.workers.size():
-					if index!=int(record.author) and model().within_worker_calendar(model().s.workers[index]):
-						taker=index
-						break
-				act(Handover.take_over(model(),id,taker).text,show_daily))
-		else:
-			for row in Handover.problems(model(),int(record.id)): lines.append("  "+L.dynamic(row.line))
 	back_links()
 	finish(lines)
 
@@ -364,6 +331,31 @@ func card_line(card: Dictionary) -> String:
 		int(card.delivery.throughput),L.money(roundi(float(card.cost.per_delivery))),roundi(100*float(card.utilisation)),int(card.wip),int(card.queue_minutes),
 		int(card.losses.breakdown),int(card.losses.service),int(card.losses.idle)])
 
+## Strategy deployment record (hoshin.gd), shown under the balanced review only when s.hoshin exists.
+func hoshin_block(lines: Array) -> void:
+	if not model().s.has(Hoshin.KEY): return
+	var book: Dictionary=model().s[Hoshin.KEY]
+	lines.append("")
+	for line in Hoshin.page_lines(model().s): lines.append(L.dynamic(line))
+	var minute: int=int(model().s.minute)
+	for measure in Hoshin.MEASURES:
+		var name: String=measure
+		var now: Dictionary=Hoshin.read_now(model(),name)
+		var target: int=int(now.value)+(1 if Hoshin.MEASURES[name]=="higher" else -1)
+		if not now.data: target=90
+		if Hoshin.MEASURES[name]=="lower" and int(now.value)<=0: continue
+		link(L.f("New objective: improve %s to %d by the next shift (draft, no owner yet)",[L.dynamic(name.replace("_"," ")),target]),func(): act(Hoshin.add(model(),"Improve "+name.replace("_"," "),"",name,target,minute+model().SHIFT_LENGTH),show_review))
+	for objective in book.objectives:
+		if objective.status!="active": continue
+		var id: String=objective.id
+		for worker in Quote.crew(model()):
+			var owner: String=str(worker.name)
+			if owner!=objective.owner: link(L.f("%s: owner %s",[id,owner]),func(): act(Hoshin.assign(model(),id,owner,objective.measure if not objective.measure.is_empty() else "throughput"),show_review))
+		for level in Hoshin.LEVELS:
+			var with: String=level
+			link(L.f("%s: catch-ball with %s (agree the target)",[id,L.dynamic(with)]),func(): act(Hoshin.catchball(model(),id,with,int(objective.target),"Target discussed and agreed with "+with),show_review))
+		link(L.f("%s: review against the scorecard",id),func(): act(Hoshin.review(model(),id),show_review))
+
 ## BALANCED REVIEW. finance_surface.gd:show_review
 func show_review() -> void:
 	begin("BALANCED REVIEW","review")
@@ -376,6 +368,7 @@ func show_review() -> void:
 	link(L.t("Set the baseline to now"),func():
 		baseline={"shift":int(model().s.business.shift),"model":model().get_instance_id(),"card":now}
 		show_review())
+	hoshin_block(lines)
 	back_links()
 	finish(lines)
 

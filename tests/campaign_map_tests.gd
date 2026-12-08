@@ -65,7 +65,7 @@ func run() -> void:
 	game.show_report()
 	assert(game.report_text.text.contains("DISTRICT CONTRACT FULFILLED"))
 	assert(game.report_text.text.contains("Industrial equipment"))
-	assert(game.report_links.get_child(1).text=="Continue to next shift")
+	assert(game.report_links.get_children().any(func(c): return c is Button and c.text=="Continue to next shift"))
 
 	print("PASS: district selection, Rush Order briefing and launch, Back, and campaign origin launch.")
 	quit()
