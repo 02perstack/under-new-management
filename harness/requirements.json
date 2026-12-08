@@ -10463,5 +10463,23 @@
     ],
     "dependencies": [],
     "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
+  },
+  {
+    "id": "ACC-296",
+    "description": "Legacy supply material is valued at cost paid and carried raw inventory, work in progress, finished goods, cost of sales (#168/#169 slice 1)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "inventory_posting_tests.gd: purchases post to raw_inventory at once, each lot carries its cost in whole cents, issue moves lot value to the order's work in progress with the last take receiving the remainder, ready posts work in progress to finished goods, delivery posts finished goods to cost of sales, and every purchased cent sits in exactly one account. Slice 1 covers the legacy lot path only; item inventory, direct labour, partial output and returns are later slices.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/ledger.gd",
+      "game/sim/production_parts.gd"
+    ],
+    "tests": [
+      "tests/inventory_posting_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Slices 2-4: item inventory path, direct labour per order, partial output, customer returns, opening stock cost."
   }
 ]

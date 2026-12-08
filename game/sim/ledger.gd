@@ -8,7 +8,7 @@ const KEY="ledger"
 const ACCOUNTS=["cash","receivables","raw_inventory","wip","finished_goods","equipment","payables","loans","equity",
 	"revenue","cost_of_sales","materials","wages","upkeep","carrying","site_items","interest"]
 ## spend() categories to the expense account they debit; anything else books to upkeep.
-const SPEND_ACCOUNT={"labor":"wages","upkeep":"upkeep","carrying":"carrying","site_items":"site_items","materials":"materials",
+const SPEND_ACCOUNT={"labor":"wages","upkeep":"upkeep","carrying":"carrying","site_items":"site_items","materials":"materials","stock":"raw_inventory",
 	"equipment":"equipment","refund":"revenue"}
 const MAX_CENTS=100000000000000
 ## Routine spending (wages, carrying, energy, every spend() call) accrues per account and posts one entry per

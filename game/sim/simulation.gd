@@ -605,6 +605,12 @@ func valid_lot_sample(review, received: int) -> bool:
 	return checked is int and checked>=1 and checked<=received and failures is int and failures>=0 and failures<=checked \
 		and minute is int and minute>=0 and minute<=s.minute and evidence is String and not evidence.strip_edges().is_empty() and evidence.length()<=160
 
+## Writes the lot's remaining carrying value off to the materials expense.
+func write_off_lot_value(lot: Dictionary, cents: int) -> void:
+	if not lot.has("value_cents"): return
+	lot.value_cents=int(lot.value_cents)-cents
+	if cents!=0: Ledger.move(self,cents/100.0,"materials","raw_inventory","scrap")
+
 func scrap_held_stock(id: int) -> String:
 	var lots: Array=s.get("supply",{}).get("lots",[])
 	if id<0 or id>=lots.size(): return "Select a recorded lot."
@@ -614,6 +620,7 @@ func scrap_held_stock(id: int) -> String:
 	var units: int=lot.remaining
 	lot.scrapped=int(lot.get("scrapped",0))+units
 	lot.remaining=0
+	write_off_lot_value(lot,int(lot.get("value_cents",0)))
 	s.supply.stock[lot.kind]-=units
 	var message="Scrapped %d unissued units from lot %d. Standard material value: %s." % [units,id+1,dollars(units*MATERIAL_PRICES[lot.kind])]
 	log_event(message)
@@ -642,7 +649,13 @@ func return_held_stock(id: int) -> String:
 	lot.credited=credit
 	lot.remaining=0
 	s.supply.stock[lot.kind]-=units
-	spend(-credit)
+	if lot.has("value_cents"):
+		# The credit comes off raw_inventory; any value above the credit is a loss.
+		if s.has("finance"): s.finance.expenses-=credit
+		Ledger.move(self,-credit,"raw_inventory","cash","buy")
+		write_off_lot_value(lot,int(lot.value_cents)-credit*100)
+		lot.value_cents=0
+	else: spend(-credit)
 	var result="Returned %d units from lot %d to %s. Supplier credit: %s." % [units,id+1,lot.supplier,dollars(credit)]
 	log_event(result)
 	for order in orders_for_material_lot(id): trace_order(s.jobs[order],result)
@@ -743,6 +756,9 @@ func advance_stock_transfer() -> void:
 		var portion: Dictionary={"id":s.supply.lots.size(),"kind":source.kind,"received":transfer.units,
 			"remaining":transfer.units,"supplier":source.supplier,"minute":source.minute,"location":transfer.to,
 			"split_from":source.id,"split_at":s.minute}
+		if source.has("value_cents"):
+			portion.value_cents=int(source.value_cents)*transfer.units/source.remaining
+			source.value_cents-=portion.value_cents
 		if source.has("return_credit"):
 			portion.return_credit=source.return_credit
 			portion.return_basis_units=source.get("return_basis_units",source.received)
@@ -819,7 +835,18 @@ func spend(amount: float, category: String="") -> void:
 	if s.has("finance") and s.finance.has("shift") and category in ["labor","upkeep","carrying","site_items"]:
 		s.finance.shift[category]=s.finance.shift.get(category,0)+amount
 
+## Spending that is capitalised: it posts at once (no accrual lag), so the asset account never trails the work using it.
+func spend_to(amount: int, account: String) -> void:
+	if s.has("finance"): s.finance.expenses+=amount
+	Ledger.move(self,amount,account,"cash","buy")
+
 func deliver_order(job: Dictionary) -> void:
+	# Cost of sales is recognised once, at the delivery boundary, from whatever the order carries.
+	book_finished_goods(job)
+	var sold: int=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
+	if sold!=0:
+		job.cogs_cents=int(job.get("cogs_cents",0))+sold
+		book_cost(job,sold,"finished_goods","cost_of_sales","sell")
 	job.status="Delivered"
 	job.finished=s.minute
 	s.completed+=1
@@ -979,7 +1006,7 @@ func buy_material(kind: int, supplier: int=0) -> String:
 	var terms: Dictionary=SUPPLIERS[supplier]
 	var cost: int=material_quote(kind,supplier)
 	if s.cash<cost: return "Insufficient cash for this delivery."
-	spend(cost)
+	spend_to(cost,"raw_inventory")
 	s.supply.spend+=cost
 	# MF-034 (sweep): log the purchase for observed supplier performance; a configured profile may
 	# make it late or short in a reproducible way.
@@ -1021,6 +1048,8 @@ func receive_stock(delivery: Dictionary, units: int, held: bool) -> int:
 	if return_credit>0:
 		lot.return_credit=int(float(return_credit)*units/delivery.units)
 	if s.supply.has("warehouse"): lot.location=-1
+	# #169 slice 1: a lot carries the cost paid for its units, in whole cents, so issue can move that value.
+	if delivery.has("cost") and not delivery.has("sku"): lot.value_cents=int(delivery.cost)*100*units/int(delivery.units)
 	if held:
 		lot.held=true
 		if delivery.get("requires_inspection",false): lot.inspection_required=true
@@ -1170,7 +1199,10 @@ func issue_material(job: Dictionary) -> void:
 		item_inventory.issue(self,job)
 		return
 	if not s.has("supply"):
-		spend(job.material)
+		# No supply chain: the material is bought as it is issued, straight into the order's work in progress.
+		var paid: int=int(job.material)
+		spend_to(paid,"wip")
+		job.cost_cents=int(job.get("cost_cents",0))+paid*100
 		return
 	ensure_material_lots()
 	var bill=order_bill(job)
@@ -1190,6 +1222,19 @@ func issue_material(job: Dictionary) -> void:
 		job.cell=s.supply.warehouse.locations[pickups[0]].cell.duplicate()
 		trace_order(job,"Stock reserved for pickup from %s." % ", ".join(pickups.map(warehouse_location_name)))
 
+## #169 slice 1: moves `cents` of an order's cost between inventory accounts and keeps the order's own cost record.
+## issue adds to the order; finish and sell move what the order already carries.
+func book_cost(job: Dictionary, cents: int, from: String, to: String, kind: String) -> void:
+	if cents==0: return
+	if kind=="issue": job.cost_cents=int(job.get("cost_cents",0))+cents
+	Ledger.move(self,cents/100.0,to,from,kind)
+
+func book_finished_goods(job: Dictionary) -> void:
+	var delta: int=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
+	if delta==0: return
+	job.fg_cents=int(job.get("fg_cents",0))+delta
+	book_cost(job,delta,"wip","finished_goods","finish")
+
 func ensure_material_lots() -> void:
 	if s.supply.has("lots"): return
 	s.supply.lots=[]
@@ -1207,6 +1252,11 @@ func allocate_material_lots(job: Dictionary, kind: int, units: int) -> void:
 	for lot in s.supply.lots:
 		if lot.kind!=kind or lot.remaining<=0 or not lot_can_issue(lot): continue
 		var taken: int=mini(outstanding,lot.remaining)
+		if lot.has("value_cents"):
+			# Remainder rule: the final take of a lot receives every remaining cent, so value is conserved exactly.
+			var value: int=int(lot.value_cents) if taken==lot.remaining else int(lot.value_cents)*taken/lot.remaining
+			lot.value_cents-=value
+			book_cost(job,value,"raw_inventory","wip","issue")
 		lot.remaining-=taken
 		var allocation={"id":lot.id,"units":taken}
 		if s.supply.has("warehouse"): allocation.source_location=lot.location
@@ -1962,6 +2012,7 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 		elif job.has("outbound_order") and hand_to_outbound(job): pass
 		elif s.has("finance") or not held_material_lots(job).is_empty():
 			job.status="Ready to dispatch"
+			book_finished_goods(job)
 			job.inspected_at=s.minute
 			trace_order(job,"Passed inspection. Awaiting dispatch.")
 		else:
@@ -2040,6 +2091,7 @@ func hand_to_outbound(job: Dictionary) -> bool:
 		trace_order(job,"Outbound desk refused the handover: %s Dispatched from the floor." % refusal)
 		return false
 	job.status="Ready to dispatch"
+	book_finished_goods(job)
 	job.inspected_at=s.minute
 	job.outbound_handed=s.minute
 	trace_order(job,"Passed inspection. Handed to the outbound desk: %d for order %s." % [units,job.outbound_order])

@@ -22,6 +22,8 @@ static func consume(model, job: Dictionary) -> void:
 	for id in job.get("components",[]):
 		var component: Dictionary=model.s.jobs[id]
 		component.status="Consumed"
+		# The component's cost stays in work in progress and joins the parent order's cost.
+		job.cost_cents=int(job.get("cost_cents",0))+int(component.get("cost_cents",0))
 		model.trace_order(component,"Issued to order %02d · %s." % [job.id+1,job.name])
 		model.trace_order(job,"Joined component %02d · %s." % [id+1,component.name])
 
