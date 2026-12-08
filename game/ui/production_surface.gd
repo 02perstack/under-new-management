@@ -540,7 +540,7 @@ func reserve(order_id: int, op_id: String) -> Dictionary:
 			record_wait(order,op_id,"machine",text)
 			return {"wait":"machine","reason":text}
 		request.machine=picked.machine
-		request.required_minutes=int(picked.options[0].minutes)
+		request.required_minutes=int(picked.options[0].minutes)+Model.FiveS.charge(main.model.s) # five_s.gd hook: search minutes, 0 without s.five_s
 	request.destination=destination_for(request.machine)
 	var result: Dictionary=Routes.reserve_task(definition(),pool,request)
 	if result.has("wait"):
@@ -732,9 +732,34 @@ func show_page(focus_station: int=-1) -> void:
 		var order_id: int=int(order.id)
 		main.report_dialogs.report_navigation_link(L.f("Timeline for WO %d",order_id+1),reopen,func(): show_timeline(order_id,focus_station))
 	lines.append("")
+	if main.model.s.has(Model.FiveS.KEY):
+		main.report_dialogs.report_navigation_link(L.t("Workplace organisation (5S)"),reopen,func(): show_five_s(focus_station))
 	var staged: Dictionary=definition().get("staging",{})
 	lines.append(L.f("STAGING · %s",", ".join(staged.keys().map(func(id): return "%s %d" % [item_name(id),int(staged[id])])) if not staged.is_empty() else L.t("nothing staged")))
 	main.report_text.text="\n".join(lines)
+
+## Workplace organisation screen: measured search minutes, process and outcome scored apart, and the five practices as actions.
+## production_surface.gd:show_five_s
+func show_five_s(focus_station: int=-1) -> void:
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("WORKPLACE ORGANISATION")
+	var F=Model.FiveS
+	var model=main.model
+	main.report_text.text="
+".join(F.page_lines(model.s))
+	var act=func(message: String): main.set_status(message); show_five_s(focus_station)
+	for area in model.s[F.KEY].areas:
+		var area_id: String=area.id
+		for item in area.items:
+			var item_id: String=item.id
+			if item.state=="floor": main.report_dialogs.report_link(L.f("Sort: red-tag %s",item.name),func(): act.call(F.sort(model,area_id,item_id)))
+			if item.state=="floor" and F.needed(item) and not item.placed: main.report_dialogs.report_link(L.f("Set in order: give %s a location",item.name),func(): act.call(F.set_in_order(model,area_id,item_id)))
+			if item.state=="tagged":
+				main.report_dialogs.report_link(L.f("Dispose of %s",item.name),func(): act.call(F.dispose(model,area_id,item_id)))
+				main.report_dialogs.report_link(L.f("Return %s to the floor",item.name),func(): act.call(F.restore(model,area_id,item_id)))
+		main.report_dialogs.report_link(L.f("Shine: clean and inspect %s",area.name),func(): act.call(F.shine(model,area_id)))
+		main.report_dialogs.report_link(L.f("Audit %s (standardise, sustain)",area.name),func(): act.call(F.audit(model,area_id)))
+	main.report_dialogs.report_link(L.t("Back to production routing"),func(): show_page(focus_station))
 
 func open_release(item_id: String, focus_station: int) -> void:
 	var dialog=ConfirmationDialog.new()

@@ -62,6 +62,7 @@
     "fabrication_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
+    "five_s_tests.gd",
     "floor_art_tests.gd",
     "floor_look_tests.gd",
     "floor_pictogram_tests.gd",
@@ -190,6 +191,10 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "five_s_tests.gd": {
+      "pattern": "PASS: five s \\d+ checks: ACC-307 ",
+      "count": 1
+    },
     "constraint_tests.gd": {
       "pattern": "PASS: Theory of Constraints",
       "count": 1

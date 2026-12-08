@@ -10605,5 +10605,22 @@
     ],
     "dependencies": [],
     "next_action": "Width per unit of non-adherence is an authored assumption; no sequence editor, operator trial record or assessment scoring (#247); the screen's chart is the authored LEI reference, not live data."
+  },
+  {
+    "id": "ACC-307",
+    "description": "Workplace organisation (Sort, Set in order, Shine, Standardise, Sustain) changes measured search time, decays without audits, and is assessed on process apart from outcome",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "five_s_tests.gd: hand-computed search minutes (6 before, 0 after sort and set in order, net 21 after 39 crew minutes and ten tasks); drift without audit (1 location per 480 min, game assumption) and audit restoring it; disposing a needed item refused; save round trip and bad-state rejection; a routed task adds the search minutes only when s.five_s exists; screen shows measured evidence. The five-S English names are the common convention and their origin is UNVERIFIED.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/five_s.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/five_s_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Rarely-used needed tools, multiple areas by station, hazards/aisle link and the later-shift transfer case are not modelled; independent facilitator evidence stays under #33."
   }
 ]
