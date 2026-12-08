@@ -100,6 +100,7 @@
     "layout_tests.gd",
     "leadership_cases_tests.gd",
     "leadership_timing_tests.gd",
+    "learner_record_tests.gd",
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
     "localization_coverage_tests.gd",
@@ -155,6 +156,7 @@
     "revised_eta_tests.gd",
     "room_abilities_tests.gd",
     "route_model_tests.gd",
+    "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
     "save_format_tests.gd",
     "save_integrity_tests.gd",
@@ -187,6 +189,7 @@
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
     "sweep_proof_tests.gd",
+    "teaching_notes_tests.gd",
     "teaching_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
@@ -204,6 +207,18 @@
     "a3_method_tests.gd"
   ],
   "completion": {
+    "learner_record_tests.gd": {
+      "pattern": "PASS: learner record persists",
+      "count": 1
+    },
+    "run_rubric_tests.gd": {
+      "pattern": "PASS: run rubric process",
+      "count": 1
+    },
+    "teaching_notes_tests.gd": {
+      "pattern": "PASS: teaching notes",
+      "count": 1
+    },
     "difficult_conversation_tests.gd": {
       "pattern": "PASS: difficult conversation \\d+ checks: ACC-309 ",
       "count": 1

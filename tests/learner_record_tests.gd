@@ -1,0 +1,43 @@
+extends "res://tests/test_case.gd"
+
+const Record=preload("res://game/sim/learner_record.gd")
+
+func attempt(id: String, process=null) -> Dictionary:
+	return {"attempt_id":id,"scenario":"rush-order.json","scenario_version":1,"started":"2026-12-08T09:00:00","finished":"2026-12-08T09:30:00","status":"completed","outcome_score":40.0,"process_score":process,"rubric_version":1,"hints_used":1,"reflection":"I would check stock first.","achievements":["first-shift"]}
+
+func run() -> void:
+	var path="user://learner_record_test.json"
+	for f in DirAccess.get_files_at("user://"): if f.begins_with("learner_record_test"): DirAccess.remove_absolute("user://"+f)
+	var r=Record.new(path)
+	assert(r.load_record()=="" and r.data.attempts.is_empty(),"missing file starts empty")
+	r.set_display_name("  Sam  ")
+	assert(r.add_attempt(attempt("a1",80.0))=="" and r.add_attempt(attempt("a2"))=="")
+	assert(r.add_attempt(attempt("a1"))=="duplicate attempt")
+	assert(r.add_attempt(attempt("bad",150.0))!="" and r.add_attempt({"attempt_id":"x"})!="")
+	assert(r.save_record())
+	# new session: a fresh object reads the same record, not-assessed stays null and zero stays zero
+	var again=Record.new(path)
+	assert(again.load_record()=="" and again.data.learner_id==r.data.learner_id and again.data.display_name=="Sam")
+	assert(again.data.attempts[1].process_score==null and again.data.attempts[0].process_score==80.0)
+	assert(again.add_attempt(attempt("zero",0.0))=="" and again.data.attempts[2].process_score==0.0)
+	assert(again.data.attempts[0].competency.verified==false,"competency is never inferred")
+	var forged=attempt("f1"); forged["competency"]={"verified":true,"verified_by":null}
+	assert(again.add_attempt(forged)!="")
+	# same display name, other learner: separate record, never merged
+	var other=Record.new("user://learner_record_test_b.json")
+	other.set_display_name("Sam")
+	assert(other.data.learner_id!=again.data.learner_id)
+	# import is duplicate-safe
+	var export=again.export_text()
+	assert(other.import_text(export)==3 and other.import_text(export)==0 and other.data.attempts.size()==3)
+	assert(other.import_text("{not json")==-1 and other.import_text('{"version":9}')==-1)
+	# corrupt file is quarantined, not a crash
+	var file=FileAccess.open(path,FileAccess.WRITE); file.store_string('{"version":1,"attempts":'); file.close()
+	var broken=Record.new(path)
+	assert(broken.load_record().contains("kept as") and not FileAccess.file_exists(path) and broken.data.attempts.is_empty())
+	var quarantined=0
+	for f in DirAccess.get_files_at("user://"): if f.begins_with("learner_record_test.json.corrupt-"): quarantined+=1
+	assert(quarantined==1)
+	for f in DirAccess.get_files_at("user://"): if f.begins_with("learner_record_test"): DirAccess.remove_absolute("user://"+f)
+	print("PASS: learner record persists, separates, imports once and quarantines corrupt files")
+	quit(0)

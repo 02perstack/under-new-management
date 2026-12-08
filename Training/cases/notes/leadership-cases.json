@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "covers": "leadership-cases.json",
+  "title": "Leadership case: coach, delegate or intervene when a key person is away",
+  "learning_objectives": [
+    "Describe what each leadership route buys and what it costs, using the measured result of each.",
+    "Link a route to the capability or workload it leaves behind after the shift.",
+    "Justify a route by the situation (time pressure, skill gap, risk), not by a preferred style."
+  ],
+  "prerequisite": "The learner has completed the rush-order scenario once and knows which stage is offline and who is absent.",
+  "debrief_questions": [
+    "Which route would you pick if the absence lasted a week instead of an afternoon, and why?",
+    "What did stepping in yourself take away from the rest of the shift?",
+    "Which route left the team better able to cope next time, and how do you know from the run?",
+    "What would you check at the next review to find out whether the choice worked?"
+  ],
+  "common_misconceptions": [
+    "Intervening directly is the safe choice because the manager is most skilled.",
+    "Delegating means the manager no longer owns the outcome.",
+    "Coaching is only worthwhile when there is spare time."
+  ],
+  "assessment_can_claim": "The learner explained the trade-off between three routes on one scenario and tied it to evidence from the runs.",
+  "assessment_cannot_claim": "That the learner is a capable leader or manager of people. One simulated scenario says nothing about real teams, and no route is marked as the right style."
+}
