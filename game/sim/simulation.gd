@@ -806,12 +806,22 @@ func cash_outlook() -> Dictionary:
 	return CashOutlook.project(self)
 
 func wage_per_minute(at_minute: int=-1) -> float:
-	var default_wage: float=0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5
 	var wages: float=0.0
 	for worker in s.workers:
 		if worker.has("departed") or window_active(worker.get("personal_leave",[]),at_minute): continue
 		if (not worker.has("weekly_availability") or roster_window_active(worker,at_minute)) and not unpaid_calendar_break_active(worker,at_minute):
-			wages+=float(worker.get("wage",default_wage))
+			wages+=worker_wage(worker)
+	return wages
+
+func worker_wage(worker: Dictionary) -> float:
+	return float(worker.get("wage",0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5))
+
+## #168: the wage of every worker who processed an order during `minute`; it is capitalised to work in progress.
+## shortcut: only the main station processing step counts; routed-task labour stays in wages until #169 maps it.
+func direct_wage_at(minute: int) -> float:
+	var wages: float=0.0
+	for worker in s.workers:
+		if int(worker.get("direct_paid",-1))==minute: wages+=worker_wage(worker)
 	return wages
 
 func finance_summary() -> String:
@@ -832,6 +842,7 @@ func finance_summary() -> String:
 func spend(amount: float, category: String="") -> void:
 	Ledger.move(self,amount,Ledger.SPEND_ACCOUNT.get(category,"upkeep"),"cash","spend")
 	if s.has("finance"): s.finance.expenses+=amount
+	if category=="direct_labor": category="labor"
 	if s.has("finance") and s.finance.has("shift") and category in ["labor","upkeep","carrying","site_items"]:
 		s.finance.shift[category]=s.finance.shift.get(category,0)+amount
 
@@ -3069,7 +3080,10 @@ func advance_supply_and_costs() -> void:
 			log_event("Spare part received.")
 		for station in s.stations: advance_station_service(station)
 	if s.has(Maintenance.KEY): Maintenance.advance(self)
-	spend(wage_per_minute(s.minute-1),"labor")
+	var wages: float=wage_per_minute(s.minute-1)
+	var direct: float=minf(wages,direct_wage_at(s.minute-1))
+	if direct>0.0: spend(direct,"direct_labor")
+	spend(wages-direct,"labor")
 	var carrying: int=carrying_charge(s.minute-1)
 	if carrying>0: spend(carrying,"carrying")
 	Wellbeing.advance(self)
@@ -3204,6 +3218,7 @@ func advance_crew() -> Dictionary:
 				if not s.has("quality"): s.quality=quality_metrics()
 				s.quality.rework_minutes+=1
 			w.worked+=1
+			w.direct_paid=s.minute
 			s.stations[w.station].worked+=1
 			if s.has("supply"):
 				var station: Dictionary=s.stations[w.station]
