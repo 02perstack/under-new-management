@@ -10938,5 +10938,56 @@
     ],
     "dependencies": [],
     "next_action": "Forecast with error, committed plan versus actuals and backlog carry-over (#120 criteria 1 and 3) are not built."
+  },
+  {
+    "id": "ACC-314",
+    "description": "Investment appraisal: NPV, IRR (none or ambiguous reported, never picked), payback and rate sensitivity for a capital option, with the discount rate a recorded assumption (non-v1, #122)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "investment_appraisal_tests.gd: reference [-10000,4500,4500,4500] at 10% gives NPV 1190.83, IRR 16.6487%, payback year 3; second, loss, no-root and two-root cases match independent Python; bad input refused; optional appraisals section survives save and reload and old saves are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/investment_appraisal.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/investment_appraisal_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Realised return from ledger cash flows (needs #135 attribution) is not built; no exact UI test run."
+  },
+  {
+    "id": "ACC-315",
+    "description": "Risk register: bounded ordinal entries (cause, event, consequence, owner, controls, residual rating) with read-only supplier, hazard and maintenance evidence (non-v1, #126)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "risk_register_tests.gd: #126 arithmetic (200 expected, 110 combined), ordinal bands, bounds, controls cannot raise a rating, evidence reads without changing state, optional section round-trips.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/risk_register.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/risk_register_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Seeded risk events and paired-trial proof (compare_responses, #131) are not built."
+  },
+  {
+    "id": "ACC-316",
+    "description": "Quarterly board pack from ledger window sums with frozen targets and data-derived executive conflicts (non-v1, #128)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "board_pack_tests.gd: window totals over a partition equal every ledger account balance; pack arithmetic is the ledger sums; targets freeze; no gap is invented without a target or completed orders; optional section round-trips.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/board_pack.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/board_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Environmental totals (#127), drill-down evidence and report export are not built; on-time share is run-to-date, not windowed."
   }
 ]

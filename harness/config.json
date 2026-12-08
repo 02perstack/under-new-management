@@ -20,6 +20,7 @@
     "audio_event_tests.gd",
     "back_button_tests.gd",
     "bid_money_tests.gd",
+    "board_pack_tests.gd",
     "bug_sweep_tests.gd",
     "business_calendar_ui_tests.gd",
     "calendar_acceptance_tests.gd",
@@ -95,6 +96,7 @@
     "inventory_screen_tests.gd",
     "inventory_surface_tests.gd",
     "investigation_path_tests.gd",
+    "investment_appraisal_tests.gd",
     "item_inventory_tests.gd",
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
@@ -155,6 +157,7 @@
     "regional_relay_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
+    "risk_register_tests.gd",
     "room_abilities_tests.gd",
     "route_model_tests.gd",
     "run_rubric_tests.gd",
@@ -587,6 +590,18 @@
     },
     "ledger_replay_tests.gd": {
       "pattern": "Ledger replay and migrations: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "board_pack_tests.gd": {
+      "pattern": "Board pack: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "investment_appraisal_tests.gd": {
+      "pattern": "Investment appraisal: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "risk_register_tests.gd": {
+      "pattern": "Risk register: \\d+ checks, 0 failures\\.",
       "count": 1
     },
     "draws_tests.gd": {
