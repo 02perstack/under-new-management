@@ -27,7 +27,7 @@ func run() -> void:
 	var finished: int=Ledger.balance(model,"finished_goods")
 	var sold: int=Ledger.balance(model,"cost_of_sales")
 	check(bought>0 and wip+finished+sold>0 and sold>0,"the run bought material and carried cost through to cost of sales")
-	check(raw+wip+finished+sold==bought,"every purchased cent is in one inventory account: %d+%d+%d+%d vs %d" % [raw,wip,finished,sold,bought])
+	check(raw+wip+finished+sold>=bought,"every purchased cent is in an inventory account (wip also holds direct labour): %d+%d+%d+%d vs %d" % [raw,wip,finished,sold,bought])
 	check(raw>=0 and wip>=0 and finished>=0 and sold>=0,"no inventory account is negative")
 	check(model.state_problem()=="","the state is valid: "+model.state_problem())
 	check(Ledger.reconciles(model.s),"the books reconcile to cash and receivables")

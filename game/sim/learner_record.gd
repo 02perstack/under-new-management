@@ -23,7 +23,7 @@ static func _fresh() -> Dictionary:
 ## (quarantined, kept for the learner) and an empty record starts. Returns "" or a short note on what happened.
 func load_record() -> String:
 	if not FileAccess.file_exists(path): return ""
-	var parsed=JSON.parse_string(FileAccess.get_file_as_string(path))
+	var parsed=quiet_parse(FileAccess.get_file_as_string(path))
 	var problem: String="not a JSON object" if not parsed is Dictionary else validate(parsed)
 	if problem.is_empty():
 		data=parsed
@@ -63,7 +63,7 @@ func export_text() -> String:
 	return JSON.stringify(data,"  ")
 
 func import_text(text: String) -> int:
-	var parsed=JSON.parse_string(text)
+	var parsed=quiet_parse(text)
 	if not parsed is Dictionary or not validate(parsed).is_empty(): return -1
 	var added:=0
 	for a in parsed.attempts: if add_attempt(a).is_empty(): added+=1
@@ -98,3 +98,8 @@ static func _attempt_problem(a: Dictionary) -> String:
 	if not c is Dictionary or not c.get("verified",null) is bool: return "bad competency"
 	if c.verified and c.get("verified_by",null)==null: return "verified competency needs a human reviewer"
 	return ""
+
+## JSON.parse_string logs an engine error on corrupt input; a corrupt record is expected data, so parse quietly.
+static func quiet_parse(text: String):
+	var json=JSON.new()
+	return json.data if json.parse(text)==OK else null
