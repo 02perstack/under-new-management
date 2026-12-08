@@ -3,6 +3,7 @@ extends SceneTree
 
 const Model=preload("res://game/sim/simulation.gd")
 const Skills=preload("res://game/sim/skills_matrix.gd")
+const People=preload("res://game/sim/people.gd")
 var failures: Array[String]=[]
 var checks: int=0
 
@@ -37,6 +38,22 @@ func _initialize() -> void:
 	check(result.matrix.workers.size()==4 and result.coverage.size()==model.workplace_stages().size() and JSON.stringify(model.s)==snap,"model adapter reads without writing")
 	model.s.workers[2].incident_absences=[[0,100]]
 	check("%s" % model.s.workers[2].name in Skills.absent_now(model),"existing incident absence is read")
+	# #119: staffing actions are limited to what the matrix lists.
+	var cutters: Array=model.s.workers.filter(func(worker): return 0 in worker.skills)
+	var options: Array=Skills.staffing_options(model,0).filter(func(option): return option.action=="overtime")
+	check(options.size()==cutters.size() and options.all(func(option): return 0 in model.s.workers[option.worker].skills),"overtime options are exactly the qualified people")
+	var other: int=model.s.workers.find_custom(func(worker): return 0 not in worker.skills)
+	if other>=0: check(Skills.staff(model,0,"overtime",other).begins_with("Refused"),"unqualified worker cannot be staffed")
+	var cash: float=model.s.cash
+	var who: int=int(options[0].worker)
+	var booked: String=Skills.staff(model,0,"overtime",who,60)
+	check(booked.contains("approved") and model.s.cash==cash-int(options[0].cost) and cash-model.s.cash==ceili(60*model.worker_wage(model.s.workers[who])*1.5),"overtime books 60m at time and a half")
+	check(Skills.staffing_options(model,0).filter(func(option): return option.action=="overtime" and option.worker==who).is_empty()==(60+60>People.OVERTIME_LIMIT) and Skills.staff(model,0,"overtime",who,120).begins_with("Refused"),"overtime limit applies per person")
+	var restricted: int=int(Skills.staffing_options(model,0).filter(func(option): return option.action=="overtime")[0].worker)
+	People.set_restricted(model,restricted,["operators"],1,"test")
+	check(Skills.staffing_options(model,0).any(func(option): return option.worker==restricted),"restriction ending this shift does not bar the target shift")
+	People.set_restricted(model,restricted,["operators"],2,"test")
+	check(not Skills.staffing_options(model,0).any(func(option): return option.worker==restricted and option.action=="overtime"),"restriction running into the target shift bars overtime")
 	print("Skills matrix: %d checks, %d failures." % [checks,failures.size()])
 	for failure in failures: print("FAIL: "+failure)
 	quit(0 if failures.is_empty() else 1)

@@ -58,6 +58,50 @@ static func suggest_training(workers: Array, kinds: Array, minimum: int=MIN_QUAL
 	return out
 
 ## Workers away at the current minute, from the existing calendar (leave, incidents, roster).
+## Assumption: overtime is paid at time and a half.
+const OVERTIME_PAY=1.5
+const People=preload("res://game/sim/people.gd")
+
+## What could cover `kind` next shift, with cost and delay. Overtime only from the matrix's qualified
+## people (restriction and onboarding judged for the TARGET shift); training and hiring add skill later.
+static func staffing_options(model, kind: int, minutes: int=60) -> Array:
+	var target: int=People.current_shift(model)+1
+	var role: String="quality" if kind==2 else "operators"
+	var out: Array=[]
+	for index in model.s.workers.size():
+		var worker: Dictionary=model.s.workers[index]
+		if worker.has("departed") or kind not in worker.skills: continue
+		var rule=worker.get("restricted_duties",{})
+		if rule is Dictionary and not rule.is_empty() and int(rule.until_shift)>=target and role in rule.roles: continue
+		if worker.has("onboarding") and int(worker.onboarding.until_shift)>=target: continue
+		if minutes<1 or People.overtime_minutes(worker,target)+minutes>People.OVERTIME_LIMIT: continue
+		out.append({"action":"overtime","worker":index,"name":str(worker.name),"minutes":minutes,"cost":ceili(minutes*model.worker_wage(worker)*OVERTIME_PAY),"delay_shifts":0})
+	for index in model.s.workers.size():
+		var worker: Dictionary=model.s.workers[index]
+		if worker.has("departed") or kind in worker.skills: continue
+		var gaps: Array=model.workplace_stages().filter(func(skill): return skill not in worker.skills)
+		if not gaps.is_empty() and int(gaps[0])==kind and worker.skills.size()<MAX_SKILLS:
+			out.append({"action":"train","worker":index,"name":str(worker.name),"minutes":30,"cost":300,"delay_shifts":0})
+	var names: Array=model.s.workers.map(func(worker): return worker.name)
+	var pool: Array=People.CANDIDATES.filter(func(person): return person.name not in names)
+	if not pool.is_empty() and kind in pool[0].skills:
+		out.append({"action":"hire","worker":-1,"name":str(pool[0].name),"minutes":0,"cost":People.HIRE_COST,"delay_shifts":People.ONBOARDING_SHIFTS})
+	return out
+
+## Do one listed option. Anything the matrix does not list is refused, so an unqualified person can never be staffed.
+static func staff(model, kind: int, action: String, worker: int, minutes: int=60) -> String:
+	var found: Array=staffing_options(model,kind,minutes).filter(func(option): return option.action==action and option.worker==worker)
+	if found.is_empty(): return "Refused: the skills matrix lists nobody who can be staffed on %s that way." % model.TYPES[kind]
+	var option: Dictionary=found[0]
+	if model.s.cash<int(option.cost): return "Needs $%d in cash." % int(option.cost)
+	match action:
+		"overtime":
+			var result: String=People.approve_overtime(model,worker,minutes,People.current_shift(model)+1)
+			if result.contains(" approved"): model.spend(int(option.cost))
+			return result
+		"train": return model.train(worker)
+	return People.hire(model)
+
 static func absent_now(model) -> Array:
 	return model.s.workers.filter(func(worker): return not worker.has("departed") and not model.within_worker_calendar(worker)).map(func(worker): return str(worker.name))
 

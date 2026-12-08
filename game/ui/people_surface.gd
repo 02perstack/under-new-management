@@ -26,6 +26,7 @@ extends "res://game/ui/desk_page.gd"
 ##                  for follow-up, what each person is doing now, fatigue and the safety controls in force.
 
 const SkillsMatrix=preload("res://game/sim/skills_matrix.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const People=preload("res://game/sim/people.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
@@ -380,6 +381,16 @@ func show_skills() -> void:
 	for row in data.scenarios:
 		if not row.uncovered.is_empty(): lines.append(L.dynamic("If %s is away: %s uncovered" % [row.absent[0],", ".join(row.uncovered.map(func(kind): return model().TYPES[int(kind)]))]))
 	for row in data.suggestions: lines.append(L.dynamic("Suggested, not applied: train %s in %s (%s)" % [row.worker,model().TYPES[row.kind],row.reason]))
+	lines.append("")
+	lines.append(L.t("STAFF A PROCESS NEXT SHIFT · only people the matrix lists as qualified can work overtime"))
+	for row in data.coverage:
+		if not (row.single_point or row.uncovered): continue
+		for option in SkillsMatrix.staffing_options(model(),int(row.kind)):
+			var kind: int=int(row.kind)
+			var option_copy: Dictionary=option
+			link(L.dynamic("%s: %s %s · $%d · %s" % [model().TYPES[kind],option.action,option.name,option.cost,
+				"now" if option.delay_shifts==0 else "from shift +%d, half speed" % option.delay_shifts]),
+				func(): act(SkillsMatrix.staff(model(),kind,option_copy.action,int(option_copy.worker),int(option_copy.minutes)),show_skills))
 	back_links()
 	finish(lines)
 
@@ -392,6 +403,21 @@ func show_capacity() -> void:
 			"" if row.wait<0.0 or row.wait==INF else " · est. queue wait %dm" % roundi(row.wait)]))
 	for row in plan.warnings: lines.append(L.dynamic("! %s: %s" % [model().TYPES[row.kind],row.text]))
 	lines.append(L.dynamic("Approximation: "+plan.approximation))
+	lines.append("")
+	lines.append(L.t("DEMAND PLAN · forecast, plan versus actual (orders per month)"))
+	var months: Array=CapacityPlan.months(model())
+	for index in months.size():
+		var row: Dictionary=months[index]
+		var text: String="Month %d: forecast %d + safety %d + backlog %d vs stock %d + capacity %d: short %d" % [index+1,row.forecast,row.safety,row.backlog_in,row.opening,row.capacity,row.shortage]
+		if row.has("actual"): text+=" · actual %d (error %+d) · fulfilled %d · backlog %d" % [row.actual,row.actual-row.forecast,row.fulfilled,row.backlog_out]
+		lines.append(L.dynamic(text))
+	var measured: Dictionary=CapacityPlan.errors(months)
+	if not measured.errors.is_empty():
+		lines.append(L.dynamic("Forecast error: mean absolute %.1f, mean signed %+.1f, tracking signal %+.1f%s. A zero mean error alone is not a good forecast." % [measured.mae,measured.bias,measured.tracking," · BIASED" if measured.biased else ""]))
+	var open_month: bool=not months.is_empty() and not months.back().has("actual")
+	if not open_month: link(L.t("Commit next month's plan"),func(): act(CapacityPlan.commit(model()),show_capacity))
+	else:
+		link(L.t("Close month: actual = open orders"),func(): act(CapacityPlan.close(model(),model().s.jobs.filter(func(job): return not OrderStatus.is_finished(job)).size()),show_capacity))
 	back_links()
 	finish(lines)
 

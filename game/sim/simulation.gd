@@ -21,6 +21,7 @@ const LoadPlan=preload("res://game/sim/load_plan.gd")
 const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
+const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const DailyManagement=preload("res://game/sim/daily_management.gd")
 const Crew=preload("res://game/sim/people.gd")
@@ -3645,6 +3646,7 @@ static func systems() -> Array[Dictionary]:
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="utility interruption",valid=func(st): return UtilityInterruption.valid_state(st)},
 		{name="equipment",valid=func(st): return Equipment.valid_state(st),advance=func(sim): if sim.s.has(Equipment.KEY): Equipment.advance(sim)},
+		{name="demand plan",valid=func(st): return CapacityPlan.valid_state(st)},
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
 		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE)},
 		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},

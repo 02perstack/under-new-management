@@ -44,6 +44,33 @@ func screens() -> void:
 	check(game.report_text.text.begins_with("SKILLS MATRIX") and game.report_text.text.contains("qualified"),"skills screen shows")
 	game.people_surface.show_capacity()
 	check(game.report_text.text.begins_with("MONTHLY CAPACITY") and game.report_text.text.contains("Approximation"),"capacity screen shows")
+	# #120: owner fixture. Month 1: stock 20, capacity 70, forecast 100, actual 110. Month 2: capacity 100, forecast 90, actual 80.
+	var m1: Dictionary=Capacity.settle(20,70,110,0)
+	var m2: Dictionary=Capacity.settle(m1.stock_out,100,80,m1.backlog_out)
+	check(m1.fulfilled==90 and m1.backlog_out==20 and m2.fulfilled==100 and m2.backlog_out==0 and m2.stock_out==0,"backlog carries without counting as new demand")
+	var measured: Dictionary=Capacity.errors([{"forecast":100,"actual":110},{"forecast":90,"actual":80}])
+	check(measured.errors==[10,-10] and measured.mae==10.0 and measured.bias==0.0 and not measured.biased,"errors +10 and -10, MAE 10, bias 0")
+	check(Capacity.forecast([100,110])==104 and Capacity.forecast([],77)==77,"exponential smoothing 0.4*110+0.6*100")
+	check(Capacity.errors([{"forecast":10,"actual":20},{"forecast":10,"actual":20},{"forecast":10,"actual":20},{"forecast":10,"actual":20},{"forecast":10,"actual":20}]).biased,"one-sided error trips the tracking signal")
+	var plan_model=Model.new()
+	plan_model.start_business(1)
+	check(Capacity.close(plan_model,5).begins_with("Commit"),"cannot close before committing")
+	var base: int=0
+	for row in Capacity.from_model(plan_model).rows: base+=row.required
+	check(Capacity.commit(plan_model,12).contains("forecast 12") and Capacity.commit(plan_model).begins_with("Close"),"commit freezes one open month")
+	var frozen: int=int(Capacity.months(plan_model)[0].forecast)
+	var cap_units: int=int(Capacity.months(plan_model)[0].capacity)
+	Capacity.close(plan_model,cap_units+7)
+	var closed: Dictionary=Capacity.months(plan_model)[0]
+	check(closed.forecast==frozen and closed.backlog_out==7 and Capacity.backlog(plan_model)==7 and Capacity.close(plan_model,1).begins_with("Commit"),"frozen forecast, backlog 7 recorded once")
+	var loaded: int=0
+	for row in Capacity.from_model(plan_model).rows: loaded+=row.required
+	check(loaded>base,"carried backlog adds required hours next month")
+	Capacity.commit(plan_model)
+	var second: Dictionary=Capacity.months(plan_model)[1]
+	check(second.backlog_in==7 and second.safety==ceili(1.25*absf(cap_units+7-frozen)) and Capacity.valid_state(plan_model.s),"next month plans backlog and error-based safety cover")
+	plan_model.s[Capacity.KEY].months[0].forecast=-1
+	check(not Capacity.valid_state(plan_model.s),"corrupt record rejected")
 	print("Capacity plan: %d checks, %d failures." % [checks,failures.size()])
 	for failure in failures: print("FAIL: "+failure)
 	quit(0 if failures.is_empty() else 1)
