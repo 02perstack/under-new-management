@@ -173,6 +173,7 @@
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
     "sweep_proof_tests.gd",
+    "tpm_practice_tests.gd",
     "training_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
@@ -186,6 +187,10 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "tpm_practice_tests.gd": {
+      "pattern": "PASS: tpm practice \\d+ checks: ACC-299 ",
+      "count": 1
+    },
     "ghost_labels_tests.gd": {
       "pattern": "PASS: Ghost labels",
       "count": 1

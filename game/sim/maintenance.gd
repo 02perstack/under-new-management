@@ -21,9 +21,26 @@ const Receipt=preload("res://game/sim/receiving.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const Units=preload("res://game/sim/units.gd")
+const Draws=preload("res://game/sim/draws.gd")
 const KEY="maintenance"
 const CONTINUITY="continuity"
-const POLICIES=["breakdown","planned"]
+const POLICIES=["breakdown","planned","operator_care"]
+## Failure hazard (TPM, #239): cumulative hazard H(x)=(x/SCALE)^SHAPE over effective wear minutes x, so a batch finishing
+## between wear x0 and x1 fails with probability 1-exp(H(x0)-H(x1)). A Weibull with SHAPE>1 is the textbook wear-out form
+## (NIST/SEMATECH e-Handbook of Statistical Methods, "Weibull distribution"). Both numbers are adjustable teaching values
+## inside the stated bounds, not measured facts about any real machine. FAILURE_WEAR stays a hard ceiling.
+const HAZARD_SHAPE=3.0
+const HAZARD_SCALE=150.0
+const SHAPE_RANGE=[1.0,5.0]
+const SCALE_RANGE=[50.0,400.0]
+## Operator care (autonomous maintenance): every CARE_EVERY minutes a free qualified operator spends CARE_MINUTES on a
+## machine; for CARE_EVERY minutes after that, wear adds only CARE_GROWTH of its usual hazard. Wear itself is never reset.
+const CARE_EVERY=60
+const CARE_MINUTES=5
+const CARE_COST=5
+const CARE_GROWTH=0.5
+const CARE_GROWTH_RANGE=[0.2,1.0]
+const CHECK_HORIZON=20
 const KINDS=["breakdown","planned"]
 const STATES=["planned","waiting","repair","restart","closed"]
 const MAX_ORDERS=64
@@ -42,11 +59,98 @@ static func configure(model, spec) -> String:
 		if not Safety.note_ok(check) or check.length()>60 or check in names: return "Restart checks need distinct names of 1–60 characters."
 		names.append(check.strip_edges())
 	var policy=spec.get("policy","breakdown")
-	if policy not in POLICIES: return "Maintenance policy is breakdown or planned."
+	if policy not in POLICIES: return "Maintenance policy is breakdown, planned or operator care."
 	var threshold=spec.get("threshold",model.SERVICE_INTERVAL)
 	if not Units.whole(threshold,1,model.FAILURE_WEAR-1): return "Planned service threshold runs from 1 to %d wear minutes." % (model.FAILURE_WEAR-1)
 	model.s[KEY]={"orders":[],"next":1,"checks":names,"policy":policy,"threshold":int(threshold),"spent":0}
+	if spec.has("seed"):
+		if not Units.whole(spec.seed,0,2147483647): return "The run seed is a whole number from 0."
+		model.s[KEY].hazard=fresh_hazard(model,int(spec.seed))
 	return ""
+
+# --- Failure hazard and operator care --------------------------------------------------------------
+
+## Per station: [events drawn, wear last counted, effective wear, care active until minute].
+static func fresh_hazard(model, run_seed: int) -> Dictionary:
+	return {"seed":run_seed,"care_minutes":0,"slow":0,"stations":model.s.stations.map(func(_machine): return [0,0,0.0,0])}
+
+## Old saves have no hazard section: read it as seed 0 with every machine at zero events and zero tracked wear.
+static func hazard(model) -> Dictionary:
+	var book: Dictionary=model.s[KEY]
+	if not book.has("hazard"): book.hazard=fresh_hazard(model,0)
+	while book.hazard.stations.size()<model.s.stations.size(): book.hazard.stations.append([0,0,0.0,0])
+	return book.hazard
+
+static func cumulative(effective_wear: float) -> float:
+	return pow(maxf(effective_wear,0.0)/HAZARD_SCALE,HAZARD_SHAPE)
+
+## Chance of failing while effective wear grows by `growth` from x.
+static func risk_after(effective_wear: float, growth: float) -> float:
+	return 1.0-exp(cumulative(effective_wear)-cumulative(effective_wear+growth))
+
+static func failure_draw(run_seed: int, station: int, event: int) -> float:
+	return Draws.unit(run_seed,"machine_failure","station_%d" % station,event)
+
+static func growth_factor(book: Dictionary, entry: Array, minute: int) -> float:
+	return CARE_GROWTH if book.policy=="operator_care" and int(entry[3])>minute else 1.0
+
+## Chance of failing in the next `minutes` of processing (read only; nothing is drawn).
+static func risk(model, station: int, minutes: int=CHECK_HORIZON) -> float:
+	var book: Dictionary=model.s.get(KEY,{})
+	var machine: Dictionary=model.s.stations[station]
+	if machine.get("broken",false): return 1.0
+	if book.is_empty(): return 0.0
+	var wear: int=int(machine.get("wear",0))
+	var entries: Array=book.get("hazard",{}).get("stations",[])
+	var entry: Array=entries[station] if station<entries.size() else [0,0,0.0,0]
+	var effective: float=float(entry[2])+wear-int(entry[1]) if wear>=int(entry[1]) else float(wear)
+	if wear+minutes>=model.FAILURE_WEAR: return 1.0
+	return risk_after(effective,minutes*growth_factor(book,entry,int(model.s.minute)))
+
+## Called when a batch finishes on a station of a maintained floor: draws this machine's next event.
+static func fails(model, station: int) -> bool:
+	var book: Dictionary=model.s[KEY]
+	var state: Dictionary=hazard(model)
+	var entry: Array=state.stations[station]
+	var wear: int=int(model.s.stations[station].get("wear",0))
+	if wear<int(entry[1]):
+		entry[1]=0
+		entry[2]=0.0
+	var before: float=float(entry[2])
+	var after: float=before+float(wear-int(entry[1]))*growth_factor(book,entry,int(model.s.minute))
+	var draw: float=failure_draw(int(state.seed),station,int(entry[0]))
+	entry[0]=int(entry[0])+1
+	entry[1]=wear
+	entry[2]=after
+	if wear>=model.SERVICE_INTERVAL: state.slow=int(state.slow)+8
+	return wear>=model.FAILURE_WEAR or draw<risk_after(before,after-before)
+
+## Tick: under operator care a free qualified operator checks each idle machine once per CARE_EVERY minutes.
+static func operator_care(model) -> void:
+	var book: Dictionary=model.s[KEY]
+	var minute: int=int(model.s.minute)
+	if book.policy!="operator_care" or minute%CARE_EVERY!=0: return
+	var state: Dictionary=hazard(model)
+	for index in model.s.stations.size():
+		var machine: Dictionary=model.s.stations[index]
+		if machine.get("broken",false) or machine.get("holds",{}).has("maintenance") or machine.busy>=0: continue
+		for worker in model.s.workers.size():
+			if model.s.workers[worker].job>=0 or not qualified(model,worker,index): continue
+			state.stations[index][3]=minute+CARE_EVERY
+			state.care_minutes=int(state.care_minutes)+CARE_MINUTES
+			model.spend(CARE_COST,"upkeep")
+			book.spent=int(book.spent)+CARE_COST
+			break
+
+## OEE = availability x performance x quality from simulated machine minutes (Lean Enterprise Institute definition:
+## https://www.lean.org/lexicon-terms/overall-equipment-effectiveness/; vendor pages such as Vorne's are secondary).
+## planned: scheduled machine minutes; downtime: minutes held for maintenance; run: processing minutes; slow: extra minutes
+## worn equipment added to processing; rework: processing minutes repeated. Idle time with no work is not a performance loss.
+static func oee(planned: int, downtime: int, run: int, slow: int, rework: int) -> Dictionary:
+	var availability: float=float(planned-downtime)/float(planned) if planned>0 else 0.0
+	var performance: float=float(run-slow)/float(run) if run>0 else 0.0
+	var quality: float=float(run-slow-rework)/float(run-slow) if run>slow else 0.0
+	return {"availability":availability,"performance":performance,"quality":quality,"oee":availability*performance*quality}
 
 static func open_order(model, station: int, kind: String, due: int=-1) -> Dictionary:
 	for order in model.s[KEY].orders:
@@ -93,6 +197,7 @@ static func note_wait(model, order: Dictionary, reason: String) -> void:
 static func advance(model) -> void:
 	var book: Dictionary=model.s[KEY]
 	var minute: int=int(model.s.minute)
+	operator_care(model)
 	for index in model.s.stations.size():
 		var machine: Dictionary=model.s.stations[index]
 		if machine.get("broken",false) and not machine.get("holds",{}).has("maintenance"):
@@ -200,9 +305,15 @@ static func compare_policies(model, minutes: int) -> Dictionary:
 		var spent: int=int(sample.s[KEY].spent)
 		var before: Dictionary={}
 		for order in sample.s[KEY].orders: before[int(order.id)]=int(order.downtime)
+		var worked: int=sample.s.stations.reduce(func(sum, machine): return sum+int(machine.worked),0)
+		var slow: int=int(hazard(sample).slow)
+		var care: int=int(hazard(sample).care_minutes)
+		var rework: int=int(sample.s.get("quality",{}).get("rework_minutes",0))
+		var ran: int=0
 		for minute in minutes:
 			if sample.shift_ended(): break
 			sample.tick()
+			ran+=1
 			crew_restart(sample)
 		var downtime: int=0
 		var breakdowns: int=0
@@ -212,8 +323,12 @@ static func compare_policies(model, minutes: int) -> Dictionary:
 			if before.has(int(order.id)): continue
 			if order.kind=="breakdown": breakdowns+=1
 			else: planned+=1
+		worked=sample.s.stations.reduce(func(sum, machine): return sum+int(machine.worked),0)-worked
+		rework=int(sample.s.get("quality",{}).get("rework_minutes",0))-rework
 		result[policy]={"downtime":downtime,"breakdowns":breakdowns,"planned":planned,"completed":int(sample.s.completed)-completed,
-			"on_time":sample.on_time()-on_time,"maintenance_cost":int(sample.s[KEY].spent)-spent,"cash":float(sample.s.cash)-cash}
+			"on_time":sample.on_time()-on_time,"maintenance_cost":int(sample.s[KEY].spent)-spent,"cash":float(sample.s.cash)-cash,
+			"care_minutes":int(hazard(sample).care_minutes)-care,
+			"oee":oee(ran*sample.s.stations.size(),downtime,worked,int(hazard(sample).slow)-slow,rework)}
 	result.same_orders=true
 	return result
 
@@ -382,8 +497,9 @@ static func valid_state(state: Dictionary) -> bool:
 static func valid_maintenance(state: Dictionary) -> bool:
 	if not state.has(KEY): return state.stations.all(func(station): return not station.get("holds",{}).has("maintenance"))
 	var book=state[KEY]
-	if not book is Dictionary or book.size()!=6 or not book.get("orders") is Array or book.orders.size()>MAX_ORDERS: return false
+	if not book is Dictionary or book.size()!=6+int(book.has("hazard")) or not book.get("orders") is Array or book.orders.size()>MAX_ORDERS: return false
 	if not Units.whole(book.get("next"),1,1000000) or book.get("policy") not in POLICIES or not Units.whole(book.get("threshold"),1,1000) or not Units.whole(book.get("spent"),0,2147483647): return false
+	if book.has("hazard") and not valid_hazard(book.hazard,state.stations.size()): return false
 	var checks=book.get("checks")
 	if not checks is Array or checks.is_empty() or checks.size()>MAX_CHECKS or not checks.all(func(check): return Safety.note_ok(check)): return false
 	var minute: int=int(state.minute)
@@ -414,6 +530,12 @@ static func valid_maintenance(state: Dictionary) -> bool:
 			if find_state(book,int(holds.maintenance))=="planned": return false
 		elif open.has(index) and find_state(book,int(open[index])) in ["waiting","repair","restart"]: return false
 	return true
+
+static func valid_hazard(state, stations: int) -> bool:
+	if not state is Dictionary or state.size()!=4 or not Units.whole(state.get("seed"),0,2147483647) or not Units.whole(state.get("care_minutes"),0,2147483647) or not Units.whole(state.get("slow"),0,2147483647): return false
+	var entries=state.get("stations")
+	if not entries is Array or entries.size()>stations: return false
+	return entries.all(func(entry): return entry is Array and entry.size()==4 and Units.whole(entry[0],0,2147483647) and Units.whole(entry[1],0,2147483647) and (entry[2] is float or entry[2] is int) and entry[2]>=0 and entry[2]<=100000 and Units.whole(entry[3],0,2147483647))
 
 static func find_state(book: Dictionary, id: int) -> String:
 	for order in book.orders:

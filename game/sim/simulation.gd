@@ -1996,7 +1996,7 @@ func set_station_output_buffer(index: int, capacity: int) -> String:
 
 func finish_station_batch(index: int, job: Dictionary, operator_name: String="") -> void:
 	var station: Dictionary=s.stations[index]
-	if s.has("supply") and station.get("wear",0)>=FAILURE_WEAR:
+	if s.has("supply") and (Maintenance.fails(self,index) if s.has(Maintenance.KEY) else station.get("wear",0)>=FAILURE_WEAR):
 		station.broken=true
 		log_event("%s failed after completing its batch. Repair requires a spare." % TYPES[station.kind],
 			{"order":int(job.id),"resource":station_name(station),"cell":station.cell.duplicate()})

@@ -10533,5 +10533,26 @@
     ],
     "dependencies": [],
     "next_action": "Scenario and the name-after-assessment gating from #244; shift or lot subgroups (today: consecutive tests); WECO 2-of-3, 4-of-5 and trend rules are not implemented; the adjustment basis uses the default baseline and subgroup."
+  },
+  {
+    "id": "ACC-299",
+    "description": "TPM practice: seeded Weibull failure hazard, operator care policy, OEE from simulated minutes and failure risk shown before committing",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tpm_practice_tests.gd: the hazard 1-exp(H(x0)-H(x1)) with H=(x/scale)^shape and the keyed failure draws match an independent Python computation; OEE worked examples match; a batch finishing draws only Draws.unit(seed, machine_failure, station, event), identical in branches that differ in policy; reactive, planned and operator care give three different results through behaviour (care minutes, service orders, breakdowns); a save without the hazard section validates and migrates to seed 0; the risk shown equals the hazard over the next 20 minutes; shape and scale stay inside stated bounds; a crafted hazard section is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/tpm_practice_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277",
+      "ACC-294"
+    ],
+    "next_action": "Owner approval of the shape, scale and care constants; add a rehearsal scenario and assessment (#239) and the multi-week strategy comparison (#118); quality is only measured when the rework counter exists."
   }
 ]
