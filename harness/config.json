@@ -168,6 +168,7 @@
     "room_abilities_tests.gd",
     "route_model_tests.gd",
     "run_camera_tests.gd",
+    "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
     "save_format_tests.gd",
@@ -231,6 +232,10 @@
     },
     "learner_record_tests.gd": {
       "pattern": "PASS: learner record persists",
+      "count": 1
+    },
+    "run_record_tests.gd": {
+      "pattern": "PASS: run record \\d+ checks: ACC-317 ",
       "count": 1
     },
     "run_rubric_tests.gd": {

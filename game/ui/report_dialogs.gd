@@ -16,6 +16,7 @@ const Guide=preload("res://game/ui/workshop_guide.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const LEADERSHIP_CASE="rush-order.json"
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const RunRubric=preload("res://game/sim/run_rubric.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
@@ -30,6 +31,9 @@ const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 
 var main
+var recorded_model=null     # the model whose finished run is already in the learner record (#141)
+var recorded_attempt: String=""
+var rubric_levels: Dictionary={} # criterion -> 0..2; absent = not assessed (#142)
 
 
 func _init(host) -> void:
@@ -945,6 +949,54 @@ func show_leadership_debrief() -> void:
 	open_detail_report()
 
 
+## #141: a finished run writes one attempt to the learner record, once per run however often the report is reopened.
+func record_finished_run() -> void:
+	if recorded_model==main.model: return
+	recorded_model=main.model
+	recorded_attempt=""
+	var orders: int=main.model.s.jobs.filter(func(j): return not j.has("component_for")).size()
+	var outcome=RunRubric.score({"outcome":{"on_time":main.model.on_time(),"orders":orders}}).outcome.score
+	var scenario: String=str(main.model.s.workplace.name) if main.model.is_workplace() else main.model.mode()
+	var record=LearnerRecord.new()
+	record.load_record()
+	recorded_attempt=record.record_run(scenario,outcome,main.run_started)
+	rubric_levels={}
+
+## #142: the assessor rates the nine criteria (tap to cycle not assessed, 0, 1, 2) and saves; process and outcome stay apart.
+## shortcut: levels only, no evidence text per criterion; add a text field when assessors need to cite evidence on screen.
+func show_run_scoring() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("RUN SCORING")
+	var record=LearnerRecord.new()
+	record.load_record()
+	var run: Dictionary={"process":{},"outcome":{}}
+	for c in rubric_levels: run.process[c]={"level":rubric_levels[c],"evidence":""}
+	for a in record.data.attempts:
+		if a.attempt_id==recorded_attempt and a.outcome_score!=null: run.outcome={"on_time":a.outcome_score,"orders":100}
+	var result: Dictionary=RunRubric.score(run)
+	var lines: Array[String]=[L.t("Rate how the learner reasoned, from evidence you saw. The game outcome below is separate and is never mixed in."),""]
+	for c in RunRubric.CRITERIA:
+		var criterion: String=c
+		var level: String=str(rubric_levels[c]) if rubric_levels.has(c) else L.t("not assessed")
+		report_link("%s: %s" % [criterion.replace("_"," ").capitalize(),level],func():
+			var next: int=int(rubric_levels[criterion])+1 if rubric_levels.has(criterion) else 0
+			if next>RunRubric.MAX_LEVEL: rubric_levels.erase(criterion)
+			else: rubric_levels[criterion]=next
+			show_run_scoring())
+	var process: Dictionary=result.process
+	lines.append(L.f("Process score: %s",L.t("pending (not every criterion assessed)") if process.pending else "%d/100" % int(process.total)))
+	lines.append(L.f("Game outcome: %s",L.t("not recorded") if result.outcome.score==null else "%d/100" % int(result.outcome.score)))
+	lines.append(L.t("Neither is a certificate or a verified competency."))
+	report_link(L.t("Save this assessment to the learner record"),func():
+		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
+		main.set_status(L.t("Assessment saved.") if problem.is_empty() else problem)
+		show_learner_record())
+	report_link("Back to shift results",show_report)
+	main.report_text.text="
+".join(lines)
+	open_detail_report()
+
+
 ## #141/#147: the learner's local record and the facilitator notes. Read-only; scores, game results and verified
 ## competency are shown apart.
 func show_learner_record() -> void:
@@ -1199,6 +1251,9 @@ func show_report() -> void:
 	if Reflection.offered(main.model): report_link(L.t("Write a reflection (optional)"),func(): ReflectionPrompt.open(main))
 	if main.model.shift_ended() and main.model.s.has("reflection"): lines.append(L.f("Reflection (minute %d): %s",[int(main.model.s.reflection.minute),main.model.s.reflection.text]))
 	main.workshop_guide.append_debrief(lines)
+	if main.session_ended():
+		record_finished_run()
+		if not recorded_attempt.is_empty(): report_link(L.t("Score this run (process rubric)"),show_run_scoring)
 	report_link("Learner record and teaching notes",show_learner_record)
 	report_link(L.t("Teaching notes by case"),show_teaching_notes)
 	IndustryCampaign.append_report(main,lines)

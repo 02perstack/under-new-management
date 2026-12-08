@@ -61,6 +61,9 @@ static func run_case(file: String) -> Array:
 const Model=preload("res://game/sim/simulation.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
+const Huddle=preload("res://game/sim/huddle.gd")
+const Handover=preload("res://game/sim/handover.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
 const LEARNING="res://Training/cases/learning-cases.json"
 
 static func short_cases() -> Dictionary:
@@ -74,7 +77,8 @@ static func run_short(id: String) -> Dictionary:
 	if entry.is_empty(): return {}
 	var model=Model.new()
 	model.s.release_paused=true
-	model.s.workers[0].skills=entry.learner_skills.duplicate()
+	if entry.has("learner_skills"): model.s.workers[0].skills=entry.learner_skills.duplicate()
+	if entry.has("setup"): _setup(model,entry.setup)
 	var minutes: Dictionary=entry.minutes
 	var applied: Array[String]=[]
 	var refused: Array[String]=[]
@@ -87,9 +91,37 @@ static func run_short(id: String) -> Dictionary:
 				"step": result=Teaching.step(model,int(decision.learner),str(decision.step))
 				"talk": result=Talk.hold(model,int(decision.worker),str(decision.topic),str(decision.approach))
 				"follow_through": result=Talk.follow_through(model,int(decision.worker),bool(decision.kept))
+				"huddle": result=Huddle.hold(model,decision.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(decision.minutes),bool(decision.listen))
+				"stop_work":
+					var stopped: String=Safety.stop_work(model,int(decision.worker),int(decision.station),str(decision.hazard),str(decision.note))
+					result={"ok":stopped.contains("stopped"),"text":stopped}
+				"handover":
+					result=Handover.create(model,int(decision.author),decision.written)
+					if result.ok: result=Handover.take_over(model,int(result.record.id),int(decision.takeover))
+				"inspect_floor": result=Handover.inspect(model,1,str(decision.fact))
 				_: result={"ok":false,"text":"Unknown decision."}
 			(applied if result.get("ok",false) else refused).append(str(result.get("text","")))
 		if minute<int(minutes.run): model.tick()
-	var debrief: Dictionary=Teaching.assessment(model,0) if entry.issue==107 else Talk.assessment(model,0)
+	var debrief: Dictionary=Teaching.assessment(model,0) if entry.issue==107 else (shift_debrief(model) if entry.issue==111 else Talk.assessment(model,0))
 	return {"id":id,"total_minutes":int(minutes.brief)+int(minutes.decision)+int(minutes.run)+int(minutes.debrief),"ticked":int(model.s.minute),
 		"applied":applied,"refused":refused,"complete":refused.is_empty() and applied.size()==entry.decisions.size(),"debrief":debrief,"valid":model.validate_state()}
+
+## Fixture for the shift-start case: a Business 1 floor with a lead and backup, one broken machine, one unsafe machine
+## and one delivery on the way, so a huddle, a stop-work call and a handover each have real facts to carry.
+static func _setup(model, setup: Dictionary) -> void:
+	model.start_business(int(setup.business))
+	Delegation.appoint(model,"floor",int(setup.lead),int(setup.backup),500)
+	model.s.supply.spares=1
+	model.s.stations[int(setup.broken)].broken=true
+	model.buy_material(0)
+
+## Debrief of the shift-start case: what was said, stopped and handed over, measured from the model. No competency claim.
+static func shift_debrief(model) -> Dictionary:
+	var huddles: Array=Huddle.section(model).records
+	var handovers: Array=Handover.records(model)
+	var rec: Dictionary=handovers[0] if not handovers.is_empty() else {}
+	var left: Array=Handover.omitted(rec) if not rec.is_empty() else []
+	return {"process":"%d huddle(s) held, %d machine(s) stopped for safety, %d handover(s) written, left out: %s" % [huddles.size(),Safety.indicators(model.s).stops,handovers.size(),", ".join(left) if not left.is_empty() else "nothing"],
+		"outcome":"%d person-minutes in huddle; %d on time; %d fact(s) the next lead must find by walking the floor" % [huddles.map(func(h): return int(h.person_minutes)).reduce(func(a,b): return a+b,0),model.on_time(),left.size()],
+		"achievement":"Game achievement is recorded separately from this assessment.",
+		"competency":"Not verified: a short case is practice, not certification."}
