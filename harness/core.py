@@ -48,7 +48,8 @@ def source_manifest(root=ROOT):
     return {p.relative_to(root).as_posix(): digest(p.read_bytes())
             for p in sorted(root.rglob('*')) if p.is_file()
             and not any(part in IGNORED for part in p.relative_to(root).parts)
-            and p.suffix not in ('.pyc', '.tmp', '.log')}
+            and p.suffix not in ('.pyc', '.tmp', '.log')
+            and p.relative_to(root).as_posix() != 'harness/release-gates.json'}  # gate status records evidence; it must not invalidate it
 
 
 def source_digest(root=ROOT):
@@ -395,20 +396,76 @@ def recover(ledger, task_id):
                        spent_seconds=task['budget_seconds']), task['state'])
 
 
-def release_status(root=ROOT):
-    policy = read_json(root/'harness/release-gates.json')
-    blockers = [gate for gate in policy if gate.get('status') != 'verified']
-    # Policy declarations alone cannot certify a product: each gate must bind to
-    # independently retained evidence for this source and the exact artifacts.
-    for gate in policy:
-        if gate.get('status') == 'verified':
-            try:
-                evidence = safe_path(root, gate['evidence'])
-                record = read_json(evidence)
-                if record.get('source_sha256') != source_digest(root) or not record.get('passed'):
-                    blockers.append(dict(id=gate['id'], reason='Missing, stale or failed evidence'))
-            except (KeyError, OSError, ValueError):
-                blockers.append(dict(id=gate['id'], reason='Invalid evidence reference'))
-    return dict(release_verified=bool(policy) and not blockers,
-                reason='Product acceptance gates evaluated against current evidence',
+# Release policy: gate IDs a release requires, the evidence type each gate needs, and the predecessor whose freeze it needs.
+RELEASE_GATES = {'v1': ('GAME-ROUTE', 'GAME-ACCEPTANCE', 'ARTIFACTS', 'PLATFORMS'), 'v2': ('V2',), 'v3': ('V3',)}
+GATE_EVIDENCE = {'GAME-ROUTE': 'harness-verify', 'GAME-ACCEPTANCE': 'human-acceptance',
+                 'ARTIFACTS': 'artifact-acceptance', 'PLATFORMS': 'platform-acceptance',
+                 'V2': 'platform-acceptance', 'V3': 'platform-acceptance'}
+PREDECESSOR = {'v2': 'v1', 'v3': 'v2'}
+
+
+def _artifacts_match(root, record):
+    items = record.get('artifacts')
+    if not isinstance(items, list) or not items: return False
+    try:
+        return all(isinstance(a, dict) and digest(safe_path(root, a['path']).read_bytes()) == a['sha256'] for a in items)
+    except (KeyError, TypeError, OSError, ValueError):
+        return False
+
+
+def _gate_error(root, gate, frozen_release=None):
+    """Why this gate's evidence does not certify it, or None. A matching source hash and passed=true are never enough."""
+    kind = 'release-freeze' if frozen_release else GATE_EVIDENCE[gate['id']]
+    try:
+        path = safe_path(root, gate['evidence'])
+        if kind == 'harness-verify':  # a real verification report: gates, log digests and source all re-checked
+            validate_evidence(path, root); return None
+        record = read_json(path)
+        if record.get('type') != kind: return 'Wrong evidence type: expected ' + kind
+        if kind == 'release-freeze':
+            if record.get('release') != frozen_release: return 'Freeze is for another release'
+            if not record.get('approved_by') or not record.get('commit'): return 'Freeze lacks commit or owner approval'
+            return None if _artifacts_match(root, record) else 'Frozen artifact digest changed or missing'
+        if record.get('source_sha256') != source_digest(root) or record.get('passed') is not True: return 'Stale or failed evidence'
+        # Independent proof: a named reviewer who is not whoever recorded it, with their observations.
+        if not record.get('reviewer') or record.get('reviewer') == record.get('recorded_by') or not record.get('observations'):
+            return 'No independent reviewer record'
+        if kind != 'human-acceptance' and not _artifacts_match(root, record): return 'Exact artifact digest does not match'
+    except (KeyError, OSError, ValueError, AttributeError) as exc:
+        return 'Invalid evidence: ' + str(exc)
+    return None
+
+
+def _release_blockers(root, release, policy):
+    required = RELEASE_GATES[release]
+    ids = [g.get('id') if isinstance(g, dict) else None for g in policy]
+    known = {i for ids_ in RELEASE_GATES.values() for i in ids_}
+    blockers = [dict(id=i, reason='Unknown or duplicate gate') for i in set(ids) if i not in known or ids.count(i) > 1]
+    gates = {g['id']: g for g in policy if isinstance(g, dict) and ids.count(g.get('id')) == 1 and g.get('id') in required}
+    for gate_id in required:
+        gate = gates.get(gate_id)
+        if gate is None:
+            if not any(b['id'] == gate_id for b in blockers): blockers.append(dict(id=gate_id, reason='Required gate missing'))
+        elif gate.get('status') != 'verified': blockers.append(dict(id=gate_id, reason='Gate not verified: ' + str(gate.get('status'))))
+        elif (why := _gate_error(root, gate)): blockers.append(dict(id=gate_id, reason=why))
+    return blockers
+
+
+def release_status(root=ROOT, release='v1'):
+    """Eligibility of one release for owner approval. Later releases' gates never block an earlier one; a later release
+    needs its predecessor frozen. Eligibility is not publishing approval: that is the freeze record's owner approval."""
+    if release not in RELEASE_GATES: raise ValueError('Unknown release: ' + str(release))
+    try:
+        policy = read_json(root/'harness/release-gates.json')
+        if not isinstance(policy, list) or not policy: raise ValueError('empty')
+    except (OSError, ValueError):
+        return dict(release=release, release_verified=False, reason='Release policy missing or malformed',
+                    blockers=[dict(id='policy', reason='Release policy missing or malformed')], gates=[])
+    blockers = _release_blockers(root, release, policy)
+    if release in PREDECESSOR:  # the gate names the frozen, owner-approved predecessor record
+        gate = next((g for g in policy if isinstance(g, dict) and g.get('id') == RELEASE_GATES[release][0]), {})
+        why = _gate_error(root, dict(id='FREEZE', evidence=gate.get('predecessor_freeze', '')), PREDECESSOR[release])
+        if why: blockers.append(dict(id=PREDECESSOR[release].upper(), reason='Predecessor release is not frozen: ' + why))
+    return dict(release=release, release_verified=not blockers,
+                reason='Eligible for owner approval only; publishing needs the owner-approved freeze record',
                 blockers=blockers, gates=policy)
