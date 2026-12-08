@@ -10989,5 +10989,23 @@
     ],
     "dependencies": [],
     "next_action": "Environmental totals (#127), drill-down evidence and report export are not built; on-time share is run-to-date, not windowed."
+  },
+  {
+    "id": "ACC-350",
+    "description": "Mistake-proofing devices (prevention and detection) change measured operator-error escapes at Assembly on keyed draws; bypass of nuisance devices is recorded as a leading indicator",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "poka_yoke_tests.gd: error, device and nuisance outcomes from Draws.unit(seed,purpose,assembly/step,job id), pinned to counts computed outside Godot by a Python port of draws.gd (seed 7, 200 jobs); paired test with and without a device on identical luck; correct parts earn no bonus; bypass after N false rejects recorded and shown, reinstating costs crew time; 12 good plus 8 wrong challenge evidence; unaffordable, duplicate and unknown devices refused; finish_station_batch hook sends detected errors to rework; save round trip and bad-state rejection; screen in the Quality page shows measured evidence and process apart from outcome. The LEI poka-yoke page was not opened: the definition is UNVERIFIED.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/poka_yoke.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/poka_yoke_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "False-reject minutes are recorded but do not yet delay the line; escaped defects only bump business.defects; device rates, costs and minutes are game assumptions; transfer variant, nuisance tuning and facilitator evidence (#33) are not built."
   }
 ]

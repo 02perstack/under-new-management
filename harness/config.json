@@ -132,6 +132,7 @@
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
     "planner_terrain_ui_tests.gd",
+    "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
     "product_tests.gd",
@@ -722,6 +723,10 @@
     },
     "planner_terrain_ui_tests.gd": {
       "pattern": "PASS:\\ terrain\\ UI\\ authors,\\ rejects,\\ edits,\\ saves\\ and\\ reopens",
+      "count": 1
+    },
+    "poka_yoke_tests.gd": {
+      "pattern": "PASS: poka yoke \\d+ checks: ACC-350 ",
       "count": 1
     },
     "polish_ui_tests.gd": {

@@ -42,6 +42,7 @@ const QualityGates=preload("res://game/sim/quality_gates.gd")
 const ProjectRecord=preload("res://game/sim/project_record.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
+const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 ## All state is JSON-safe. One tick = one simulated minute; no rendering dependencies.
 const W = 12
 const H = 10
@@ -2008,6 +2009,7 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 	job.erase("automated_this_step")
 	job.status="Waiting"
 	var cause: String=fit_failure_cause(job) if job.stage==DONE_STAGE else ""
+	if cause.is_empty() and job.stage==DONE_STAGE: cause=PokaYoke.on_complete(self,job) # poka_yoke.gd hook: "" without s.poka_yoke
 	var failed: bool=not cause.is_empty()
 	if job.stage==DONE_STAGE: record_inspection(job,failed)
 	if failed:
@@ -3592,6 +3594,7 @@ static func systems() -> Array[Dictionary]:
 		{name="improvement project",valid=func(st): return ProjectRecord.valid_state(st)},
 		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
 		{name="workplace organisation",valid=func(st): return FiveS.valid_state(st)},
+		{name="mistake-proofing",valid=func(st): return PokaYoke.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
