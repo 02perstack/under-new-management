@@ -13,10 +13,10 @@ func run() -> void:
 	var scenario_keys: Dictionary={}
 	for keys in ConceptIndex.scenarios().values():
 		for key in keys: scenario_keys[key]=true
-	var case_keys: Array=ConceptIndex.read(ConceptIndex.CASES).keys()
+	var case_keys: Array=ConceptIndex.case_keys()
 	for concept in data.concepts:
 		for key in concept.scenario_keys: check(scenario_keys.has(key),"%s: scenario key %s matches real metadata" % [concept.id,key])
-		for key in concept.case_keys: check(key in case_keys,"%s: case key %s exists in learning-cases.json" % [concept.id,key])
+		for key in concept.case_keys: check(key in case_keys,"%s: case key %s exists in the case files" % [concept.id,key])
 	for row in rows: check(not row.scenarios.is_empty() or not row.cases.is_empty(),"%s is practised somewhere" % row.name)
 	check("Your First Shift Away" in rows.filter(func(r): return r.id=="reflection")[0].scenarios,"the first-shift-away scenario practises prediction and explanation")
 	var game=load("res://main.tscn").instantiate()

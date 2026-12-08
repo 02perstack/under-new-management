@@ -2,19 +2,22 @@
  "version": 1,
  "note": "Concept index (#218). scenario_keys: a concept is practised by every Training/*.json scenario (with stations) that has one of these top-level keys. case_keys: keys of Training/cases/learning-cases.json. concept_index_tests.gd fails if a key matches nothing.",
  "concepts": [
-  {"id":"constraint","name":"Constraint and bottleneck","scenario_keys":["timeline"],"case_keys":["tempting_upgrade","diagnosis"]},
+  {"id":"constraint","name":"Constraint and bottleneck","scenario_keys":["timeline"],"case_keys":["tempting_upgrade","diagnosis","the_faster_machine"]},
   {"id":"changeover","name":"Changeover and setup reduction","scenario_keys":["process_minutes"],"case_keys":["setup_reduction","smed_preparer"]},
   {"id":"quality","name":"First-pass quality and rework","scenario_keys":["stock_inspection"],"case_keys":["rework_repeat","corrective_action","design_verification"]},
-  {"id":"flow","name":"Material receiving and flow","scenario_keys":["receiving","input_sources","warehouse"],"case_keys":[]},
+  {"id":"flow","name":"Material receiving and flow","scenario_keys":["receiving","input_sources","warehouse"],"case_keys":["where_the_week_goes"]},
   {"id":"shipping","name":"Shipping and dispatch","scenario_keys":["shipping","fleet"],"case_keys":["transfer"]},
   {"id":"people","name":"People, cover and cross-training","scenario_keys":["workers"],"case_keys":["training_options","roles"]},
   {"id":"safety","name":"Safety incidents","scenario_keys":["safety_incidents"],"case_keys":[]},
-  {"id":"reflection","name":"Predicting and explaining results","scenario_keys":["guided_case"],"case_keys":["prediction","incentive_backfire","review_notes"]},
+  {"id":"reflection","name":"Predicting and explaining results","scenario_keys":["guided_case"],"case_keys":["prediction","incentive_backfire","review_notes","the_trial_that_proved_nothing"]},
   {"id":"method_spc","name":"Is that just noise?","scenario_keys":["spc_case"],"case_keys":[]},
   {"id":"method_kanban","name":"Why does the line starve downstream?","scenario_keys":["kanban_case"],"case_keys":[]},
   {"id":"method_heijunka","name":"The customer needs B first","scenario_keys":["heijunka_case"],"case_keys":[]},
   {"id":"method_standard_work","name":"Can one operator keep the pace?","scenario_keys":["standard_work_case"],"case_keys":[]},
   {"id":"method_five_s","name":"Why is every task six minutes longer?","scenario_keys":["five_s"],"case_keys":[]},
-  {"id":"method_poka_yoke","name":"Why does the same mistake keep slipping through?","scenario_keys":["poka_yoke"],"case_keys":[]}
+  {"id":"method_poka_yoke","name":"Why does the same mistake keep slipping through?","scenario_keys":["poka_yoke"],"case_keys":[]},
+  {"id":"equipment_care","name":"Equipment care and stoppages","scenario_keys":[],"case_keys":["the_machine_that_keeps_stopping"]},
+  {"id":"root_cause","name":"Finding and fixing root causes","scenario_keys":[],"case_keys":["the_gain_that_vanished","the_late_kit_meeting","the_customer_return"]},
+  {"id":"alignment","name":"Aligning goals across functions","scenario_keys":[],"case_keys":["seventy_to_ninety"]}
  ]
 }
