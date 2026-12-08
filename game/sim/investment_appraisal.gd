@@ -1,0 +1,89 @@
+extends RefCounted
+## #122 (ACC-314, post-v1): net present value, internal rate of return and payback for a capital option, with the
+## discount rate as a named assumption the player chooses. Flows are whole dollars at year ends (t=0 is now): no tax,
+## salvage, inflation or accounting-standard treatment. The outlay at t=0 is read from capital_plan.gd options();
+## projected receipts are the player's forecast. Decisions are stored in `state.appraisals`, an optional section.
+const Capital=preload("res://game/sim/capital_plan.gd")
+const Units=preload("res://game/sim/units.gd")
+const KEY="appraisals"
+const MAX_DECISIONS=32
+const MAX_PERIODS=10
+const MAX_RATE_BP=10000
+const MAX_FLOW=100000000
+const SEARCH_LOW=-0.99
+const SEARCH_HIGH=10.0
+
+static func npv(flows: Array, rate: float) -> float:
+	var total: float=0.0
+	for t in flows.size(): total+=float(flows[t])/pow(1.0+rate,t)
+	return total
+
+## {status: ok|none|ambiguous, rate}. Needs exactly one sign change; more is ambiguous (several roots may exist),
+## none is no root. Bounded bisection on [-99%, 1000%].
+static func irr(flows: Array) -> Dictionary:
+	var changes: int=0
+	var last: int=0
+	for flow in flows:
+		var sign: int=signi(int(flow))
+		if sign==0: continue
+		if last!=0 and sign!=last: changes+=1
+		last=sign
+	if changes>1: return {"status":"ambiguous","rate":0.0}
+	var low: float=SEARCH_LOW
+	var high: float=SEARCH_HIGH
+	if changes==0 or npv(flows,low)*npv(flows,high)>0.0: return {"status":"none","rate":0.0}
+	for i in 200:
+		var mid: float=(low+high)/2.0
+		if npv(flows,low)*npv(flows,mid)<=0.0: high=mid
+		else: low=mid
+	return {"status":"ok","rate":(low+high)/2.0}
+
+## Year of recovery (-1 when never) and the interpolated figure that assumes even flow inside the year.
+static func payback(flows: Array) -> Dictionary:
+	var sum: int=0
+	for t in flows.size():
+		var before: int=sum
+		sum+=int(flows[t])
+		if t>0 and before<0 and sum>=0: return {"year":t,"uniform_years":float(t-1)+float(-before)/float(flows[t])}
+	return {"year":-1,"uniform_years":-1.0}
+
+static func flows_for(model, option_id: String, receipts: Array) -> Array:
+	var row: Dictionary=Capital.option(Capital.options(model),option_id)
+	if row.is_empty(): return []
+	var flows: Array=[-int(row.cash_now)]
+	flows.append_array(receipts)
+	return flows
+
+static func valid_flows(flows) -> bool:
+	if not flows is Array or flows.size()<2 or flows.size()>MAX_PERIODS+1: return false
+	return flows.all(func(flow): return Units.whole(flow,-MAX_FLOW,MAX_FLOW)) and int(flows[0])<0
+
+## Every measure for one set of assumptions, plus NPV at the rate +/- `step_bp` (the sensitivity).
+static func appraise(flows: Array, rate_bp: int, step_bp: int=200) -> Dictionary:
+	if not valid_flows(flows): return {"error":"Give a year-0 outlay and 1 to %d whole-dollar yearly receipts." % MAX_PERIODS}
+	if not Units.whole(rate_bp,0,MAX_RATE_BP) or not Units.whole(step_bp,1,MAX_RATE_BP): return {"error":"The discount rate runs from 0% to 100%."}
+	var rate: float=rate_bp/10000.0
+	var step: float=step_bp/10000.0
+	return {"flows":flows.duplicate(),"rate_bp":rate_bp,"npv":npv(flows,rate),"irr":irr(flows),"payback":payback(flows),
+		"sensitivity":{"step_bp":step_bp,"npv_low":npv(flows,maxf(0.0,rate-step)),"npv_high":npv(flows,rate+step)}}
+
+## Records the decision with the assumptions chosen; a forecast is frozen once recorded.
+static func decide(model, option_id: String, receipts: Array, rate_bp: int, approve: bool) -> String:
+	var flows: Array=flows_for(model,option_id,receipts)
+	if flows.is_empty(): return "Choose repair, replace, buy, lease or second_shift."
+	var result: Dictionary=appraise(flows,rate_bp)
+	if result.has("error"): return result.error
+	if not model.s.has(KEY): model.s[KEY]={"decisions":[]}
+	var book: Dictionary=model.s[KEY]
+	if book.decisions.size()>=MAX_DECISIONS: return "Use at most %d recorded decisions." % MAX_DECISIONS
+	book.decisions.append({"option":option_id,"minute":int(model.s.minute),"approved":approve,"flows":flows,"rate_bp":rate_bp,"npv_cents":roundi(result.npv*100.0)})
+	return "%s %s: NPV %.2f at %.2f%% (assumed discount rate)." % [option_id,"approved" if approve else "declined",result.npv,rate_bp/100.0]
+
+static func valid_state(state) -> bool:
+	if not state is Dictionary or not state.has(KEY): return true
+	var book=state[KEY]
+	if not book is Dictionary or not book.get("decisions") is Array or book.decisions.size()>MAX_DECISIONS: return false
+	for d in book.decisions:
+		if not d is Dictionary or not d.get("approved") is bool or not Units.whole(d.get("rate_bp"),0,MAX_RATE_BP) or not valid_flows(d.get("flows")): return false
+		if d.get("option") not in Capital.KINDS or not Units.whole(d.get("minute"),0,2147483647) or not Units.whole(d.get("npv_cents"),-4000000000000,4000000000000): return false
+	return true
