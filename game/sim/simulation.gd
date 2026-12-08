@@ -35,6 +35,7 @@ const CrewLook=preload("res://game/sim/crew_profile.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
+const Huddle=preload("res://game/sim/huddle.gd")
 const Equipment=preload("res://game/sim/equipment_profiles.gd")
 # Build 17A: hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
@@ -3585,6 +3586,7 @@ static func systems() -> Array[Dictionary]:
 		{name="quote",valid=func(st): return st.jobs.all(func(job): return QuoteModel.valid_job(job))},
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
 		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
+		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="equipment",valid=func(st): return Equipment.valid_state(st),advance=func(sim): if sim.s.has(Equipment.KEY): Equipment.advance(sim)},
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
 		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE)},

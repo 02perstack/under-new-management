@@ -27,6 +27,7 @@ extends "res://game/ui/desk_page.gd"
 const Quote=preload("res://game/sim/quote_model.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
+const Huddle=preload("res://game/sim/huddle.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
@@ -306,6 +307,16 @@ func show_daily() -> void:
 		var meeting: Dictionary=Daily.hold_meeting(model())
 		act(L.f("Daily meeting held: %d GM decision(s), %d delegated.",[meeting.gm_decisions.size(),meeting.delegated.size()]),show_daily))
 	if not actions.is_empty(): link(L.t("Review owned actions"),show_actions)
+	var today: Dictionary=Huddle.board(model())
+	var floor_crew: Array=[]
+	for index in model().s.workers.size():
+		if model().within_worker_calendar(model().s.workers[index]): floor_crew.append(index)
+	var agenda: Array=Huddle.keys(today)
+	var minutes: int=maxi(1,Huddle.needed_minutes(agenda.size(),true))
+	for record in model().s.get(Huddle.KEY,{}).get("records",[]):
+		lines.append(L.f("HUDDLE %d - minute %d - %d min x %d people = %d person-minutes - %d item(s)%s",[int(record.id),int(record.minute),int(record.minutes),record.participants.size(),int(record.person_minutes),record.shared.size(),L.t(" - listened") if record.listened else ""]))
+	link(L.f("Huddle: share %d board item(s) and listen (%d min, everyone on the floor)",[agenda.size(),minutes]),func(): act(Huddle.hold(model(),floor_crew,agenda,minutes,true).text,show_daily))
+	link(L.f("Huddle: the same, but talk for %d min",[minutes+10]),func(): act(Huddle.hold(model(),floor_crew,agenda,minutes+10,true).text,show_daily))
 	back_links()
 	finish(lines)
 

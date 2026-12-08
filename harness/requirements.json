@@ -10989,5 +10989,23 @@
     ],
     "dependencies": [],
     "next_action": "Environmental totals (#127), drill-down evidence and report export are not built; on-time share is run-to-date, not windowed."
+  },
+  {
+    "id": "ACC-360",
+    "description": "Start-of-shift huddle: a pure problem board, a committed huddle that costs person-minutes and shares only accurate items, with one open action per problem",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "huddle_tests.gd: opening the board changes nothing; refusals change nothing; 5 min x 3 workers is 15 person-minutes; repeating a commit adds no action or cost; a second huddle carries the same open action; resolved problems close once and a new episode is a new action; clarity rises only for shared accurate items and willingness to raise problems only when someone listens; the simulator loses 7 of 26 station-minutes in the 40-minute fixture (within 15 person-minutes) and an overlong huddle loses more and shows its wasted person-minutes; saves, old saves and crafted records.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/huddle.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/huddle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Assigned actions only change the shift when executed (no auto-execution is built); stations are referenced by index so a removed or reordered station is not yet recorded as superseded; carry-over across shifts keeps the review_actions behaviour; the huddle window reuses the paid incident-absence calendar and shows as planned absence; the effect numbers are fictional and untuned; no human playtest."
   }
 ]
