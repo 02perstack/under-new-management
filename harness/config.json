@@ -31,6 +31,7 @@
     "campaign_end_to_end_tests.gd",
     "campaign_map_tests.gd",
     "campaign_tests.gd",
+    "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",
     "case_pairs_tests.gd",
     "casual_progress_tests.gd",
@@ -180,6 +181,7 @@
     "site_editor_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
+    "skills_matrix_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
     "standard_work_tests.gd",
@@ -207,6 +209,14 @@
     "a3_method_tests.gd"
   ],
   "completion": {
+    "capacity_plan_tests.gd": {
+      "pattern": "Capacity plan: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "skills_matrix_tests.gd": {
+      "pattern": "Skills matrix: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
     "learner_record_tests.gd": {
       "pattern": "PASS: learner record persists",
       "count": 1
