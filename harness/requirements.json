@@ -10497,5 +10497,26 @@
       "ACC-317"
     ],
     "next_action": "Weights are design assumptions awaiting owner and instructor review. No scoring screen collects assessor input yet, and nothing stores a rubric result with a run; the process score is not a verified competency."
+  },
+  {
+    "id": "ACC-319",
+    "description": "Facilitator teaching notes for every shipped case file, loaded and shown from the shift report",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "teaching_notes_tests.gd: every Training/cases/*.json has a notes file with objectives, prerequisite, debrief questions, misconceptions and what the assessment can and cannot claim; an incomplete note is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/teaching_notes.gd",
+      "game/ui/report_dialogs.gd",
+      "Training/cases/notes/core-cases.json",
+      "Training/cases/notes/leadership-cases.json",
+      "Training/cases/notes/learning-cases.json",
+      "Training/cases/notes/strategy-policies.json"
+    ],
+    "tests": [
+      "tests/teaching_notes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Notes are one per case file, not per case, and carry no worked example answers. Independent facilitator use without the author (#147) and the record/notes screen being exercised by a UI test are not done."
   }
 ]

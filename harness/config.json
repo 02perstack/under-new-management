@@ -171,6 +171,7 @@
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
     "sweep_proof_tests.gd",
+    "teaching_notes_tests.gd",
     "training_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
@@ -690,6 +691,10 @@
     },
     "run_rubric_tests.gd": {
       "pattern": "PASS: run rubric process",
+      "count": 1
+    },
+    "teaching_notes_tests.gd": {
+      "pattern": "PASS: teaching notes",
       "count": 1
     },
     "rush_assessment_tests.gd": {

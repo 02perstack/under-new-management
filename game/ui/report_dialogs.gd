@@ -14,6 +14,8 @@ const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Leadership=preload("res://game/sim/leadership_cases.gd")
 const Guide=preload("res://game/ui/workshop_guide.gd")
 const LEADERSHIP_CASE="rush-order.json"
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
@@ -939,6 +941,32 @@ func show_leadership_debrief() -> void:
 	open_detail_report()
 
 
+## #141/#147: the learner's local record and the facilitator notes. Read-only; scores, game results and verified
+## competency are shown apart.
+func show_learner_record() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("LEARNER RECORD")
+	var record=LearnerRecord.new()
+	var lines: Array[String]=["LEARNER RECORD · stored only on this device",""]
+	var note: String=record.load_record()
+	if not note.is_empty(): lines.append(note)
+	lines.append("Name: %s" % (record.data.display_name if not record.data.display_name.is_empty() else "(not set)"))
+	if record.data.attempts.is_empty(): lines.append("No attempts recorded yet.")
+	for a in record.data.attempts:
+		var process: String="not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)
+		var outcome: String="not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score)
+		lines.append("%s (%s): game outcome %s | process score %s | hints %d | competency %s" % [a.scenario,a.status,outcome,process,int(a.get("hints_used",0)),"verified by "+str(a.competency.verified_by) if a.competency.verified else "not verified"])
+	lines.append("\nA process score rates the reasoning; the game outcome rates the simulation, including luck. Neither is a certificate.")
+	lines.append("\nTEACHING NOTES")
+	for f in TeachingNotes.case_files():
+		var n: Dictionary=TeachingNotes.load_notes(f)
+		if not TeachingNotes.problem(f,n).is_empty(): continue
+		lines.append("\n%s\nObjectives: %s\nPrerequisite: %s\nCannot claim: %s" % [n.title,"; ".join(n.learning_objectives),n.prerequisite,n.assessment_cannot_claim])
+	report_link("Back to shift results",show_report)
+	main.report_text.text="\n".join(lines)
+	open_detail_report()
+
+
 ## HF-32: what a Sandbox comparison assumes, and the settings this run started from.
 func show_sandbox_assumptions() -> void:
 	clear_report_links()
@@ -1134,6 +1162,7 @@ func show_report() -> void:
 		report_link("Replay from the opening with one decision changed",show_sandbox_decisions)
 	main.shell.record_ghost_review()
 	main.workshop_guide.append_debrief(lines)
+	report_link("Learner record and teaching notes",show_learner_record)
 	IndustryCampaign.append_report(main,lines)
 	if main.session_ended():
 		var changes: Array[Dictionary]=GhostPromiseReview.changed_promises(main.model,main.ghost)

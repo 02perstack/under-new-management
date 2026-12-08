@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "covers": "strategy-policies.json",
+  "title": "Strategy policies: two authored plans per campaign origin",
+  "learning_objectives": [
+    "Judge a strategy by how it performs under identical starting conditions.",
+    "Recognise when one plan wins on every measure and when the choice is a genuine trade-off.",
+    "Ask what extra evidence would settle a case where the plans differ."
+  ],
+  "prerequisite": "The learner has played the opening of a campaign origin and knows the stage prices and stock target.",
+  "debrief_questions": [
+    "On which measures does each plan win, and which of those matter most for this business?",
+    "Would the ranking survive a different seed or difficulty?",
+    "What would you want to investigate before committing to either plan?"
+  ],
+  "common_misconceptions": [
+    "The plan that wins one run is the better plan.",
+    "A strategy that is never beaten on any measure needs no further thought.",
+    "An authored policy shows the best possible play."
+  ],
+  "assessment_can_claim": "The learner compared two fixed plans using measured results from matched runs.",
+  "assessment_cannot_claim": "That either plan is optimal, that results hold for other seeds, or that the learner can set strategy in a real business."
+}
