@@ -40,6 +40,7 @@ const Ledger=preload("res://game/sim/inventory_policy.gd")
 const Rules=preload("res://game/sim/scheduling.gd")
 const Receiving=preload("res://game/sim/receiving.gd")
 const Flow=preload("res://game/sim/flow_metrics.gd")
+const Toc=preload("res://game/sim/constraint_analysis.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const RELEASE_NAMES={"all":"Release all backlog","wip_cap":"WIP cap","material_ready":"Material ready only"}
@@ -1141,7 +1142,30 @@ func show_flow() -> void:
 		var value: int=back
 		main.report_dialogs.report_link(L.t("Horizon: now") if back==0 else L.f("Horizon: %d min ago",back),func(): set_horizon(value))
 	main.report_dialogs.report_link(L.t("Scheduling rules"),show_rules)
+	main.report_dialogs.report_link(L.t("Theory of Constraints"),func(): open_method(toc_text()))
 	main.report_text.text="\n".join(lines)
+
+func open_method(text: String) -> void:
+	page_start("MACHINE BOARD")
+	main.report_dialogs.report_link(L.t("Back to the machine board"),show_flow)
+	main.report_text.text=text
+
+## inventory_surface.gd:toc_rows
+func toc_rows() -> Array:
+	var rows: Array=[]
+	var model=main.model
+	for index in model.s.stations.size():
+		var seen: Dictionary=samples.get(index,{})
+		var kind: int=int(model.s.stations[index].kind)
+		var same: int=model.s.stations.filter(func(st): return int(st.kind)==kind).size()
+		var queued: int=model.s.jobs.filter(func(j): return j.status=="Waiting" and not model.remaining_operations(j).is_empty() and int(model.remaining_operations(j)[0])==kind).size()
+		rows.append({"id":station_label(index),"busy":int(seen.get("busy",0)),"starved":int(seen.get("starved",0)),"blocked":int(seen.get("blocked",0)),"unstaffed":int(seen.get("unstaffed",0)),"queue_ahead":float(queued)/same})
+	return rows
+
+## inventory_surface.gd:toc_text
+func toc_text() -> String:
+	sync()
+	return L.dynamic(Toc.describe(Toc.identify(toc_rows(),sampled),main.model.constraint_release_summary()))
 
 func set_horizon(back: int) -> void:
 	horizon_back=back

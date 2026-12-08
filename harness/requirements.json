@@ -10463,5 +10463,22 @@
     ],
     "dependencies": [],
     "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
+  },
+  {
+    "id": "ACC-304",
+    "description": "Theory of Constraints: the constraint is identified from measured queue and load, not from the busiest-looking machine; non-constraint improvements leave the system bound unchanged",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "constraint_tests.gd: capacity oracle on the 420-minute fixture (105/52/84 bound 52; doubling Cutting stays 52; Assembly cycle 6 gives 70; doubling Assembly shifts the bound to Inspection at 84; 24 starved minutes cost floor(396/8)=49 vs 52); a Wrong Bottleneck trap where the busiest machine is not the constraint; the Constraint and flow report shows the five focusing steps from a live model run.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/constraint_analysis.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/constraint_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Capacity bounds are oracles, not simulated deliveries; the elevate step is not yet a purchase action and the Assembly-vs-Cutting upgrade comparison stays in case_pairs_tests.gd. Assessment scoring (#236) is not built."
   }
 ]
