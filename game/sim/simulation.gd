@@ -862,11 +862,7 @@ func spend_to(amount: int, account: String) -> void:
 
 func deliver_order(job: Dictionary) -> void:
 	# Cost of sales is recognised once, at the delivery boundary, from whatever the order carries.
-	book_finished_goods(job)
-	var sold: int=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
-	if sold!=0:
-		job.cogs_cents=int(job.get("cogs_cents",0))+sold
-		book_cost(job,sold,"finished_goods","cost_of_sales","sell")
+	recognise_sale(job)
 	job.status="Delivered"
 	job.finished=s.minute
 	s.completed+=1
@@ -1259,6 +1255,13 @@ func book_cost(job: Dictionary, cents: int, from: String, to: String, kind: Stri
 	if kind=="issue": job.cost_cents=int(job.get("cost_cents",0))+cents
 	Ledger.move(self,cents/100.0,to,from,kind)
 
+func recognise_sale(job: Dictionary) -> void:
+	book_finished_goods(job)
+	var sold: int=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
+	if sold!=0:
+		job.cogs_cents=int(job.get("cogs_cents",0))+sold
+		book_cost(job,sold,"finished_goods","cost_of_sales","sell")
+
 func book_finished_goods(job: Dictionary) -> void:
 	release_direct_labor(job)
 	var delta: int=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
@@ -1273,6 +1276,9 @@ func book_direct_labor(job: Dictionary, worker: Dictionary) -> void:
 	var wage: float=worker_wage(worker)
 	spend(wage,"direct_labor")
 	job.labor_micro=int(job.get("labor_micro",0))+roundi(wage*100.0*Ledger.MICRO)
+	# The last minute is paid after the order finished (or was delivered): carry it on through the same boundaries.
+	if job.status=="Delivered": recognise_sale(job)
+	elif int(job.get("fg_cents",0))>0: book_finished_goods(job)
 
 func release_direct_labor(job: Dictionary) -> void:
 	var cents: int=int(job.get("labor_micro",0))/Ledger.MICRO
@@ -3127,8 +3133,13 @@ func advance_supply_and_costs() -> void:
 		for station in s.stations: advance_station_service(station)
 	if s.has(Maintenance.KEY): Maintenance.advance(self)
 	var wages: float=wage_per_minute(s.minute-1)
-	# Direct labour was capitalised to its order in the processing minute (book_direct_labor); only the rest is expense.
-	spend(wages-minf(wages,direct_wage_at(s.minute-1)),"labor")
+	# Direct labour is paid in the minute after the work, as ever, but to the order recorded when the worker processed it.
+	var direct: float=0.0
+	for worker in s.workers:
+		if int(worker.get("direct_paid",-1))==s.minute-1 and int(worker.get("direct_job",-1))>=0:
+			direct+=worker_wage(worker)
+			book_direct_labor(s.jobs[worker.direct_job],worker)
+	spend(wages-minf(wages,direct),"labor")
 	var carrying: int=carrying_charge(s.minute-1)
 	if carrying>0: spend(carrying,"carrying")
 	Wellbeing.advance(self)
@@ -3264,7 +3275,7 @@ func advance_crew() -> Dictionary:
 				s.quality.rework_minutes+=1
 			w.worked+=1
 			w.direct_paid=s.minute
-			book_direct_labor(job,w)
+			w.direct_job=w.job
 			s.stations[w.station].worked+=1
 			if s.has("supply"):
 				var station: Dictionary=s.stations[w.station]
