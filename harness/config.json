@@ -61,6 +61,7 @@
     "fabrication_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
+    "five_s_tests.gd",
     "floor_art_tests.gd",
     "floor_look_tests.gd",
     "floor_pictogram_tests.gd",
@@ -472,6 +473,10 @@
     },
     "draws_tests.gd": {
       "pattern": "Draws: 0 failures\\.",
+      "count": 1
+    },
+    "five_s_tests.gd": {
+      "pattern": "PASS: five s \\d+ checks: ACC-307 ",
       "count": 1
     },
     "ghost_isolation_tests.gd": {

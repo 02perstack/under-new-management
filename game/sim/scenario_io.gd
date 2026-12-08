@@ -98,6 +98,9 @@ static func parse(text: String) -> Dictionary:
 	if data.has("production"):
 		var production_error: String=Model.RouteModel.configure(model,data.production)
 		if not production_error.is_empty(): return {"error":production_error}
+	if data.has("five_s"):
+		var five_s_error: String=Model.FiveS.configure(model,data.five_s)
+		if not five_s_error.is_empty(): return {"error":"5S: "+five_s_error}
 	if data.has("inventory_ledger"):
 		var ledger_error: String=Model.InventoryPolicy.configure(model,data.inventory_ledger)
 		if not ledger_error.is_empty(): return {"error":ledger_error}
