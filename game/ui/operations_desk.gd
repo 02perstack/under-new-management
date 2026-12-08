@@ -41,6 +41,8 @@ const NOTES={
 	"use_as_is":"Accepted as is by concession with the customer.",
 	"correct":"Fixture reset and first-off checked.",
 	"prevent":"Fixture check added to the setup sheet.",
+	"adjust":"Fixture offset corrected after the signal.",
+	"alarm_clear":"Offset corrected and the next parts measured in tolerance.",
 }
 const RESPONSE_NAMES={"manual_fallback":"Manual fallback","shift_work":"Shift the work","controlled_shutdown":"Controlled shutdown"}
 const DISRUPTION_NAMES={"systems":"Systems outage","utilities":"Utilities loss","transport":"Transport disruption","supplier":"Key supplier loss"}
@@ -356,6 +358,11 @@ func show_quality() -> void:
 		else: lines.append("    "+L.f("Setup approved by %s at %dm against %s · %s",[worker_name(int(approval.by)),int(approval.minute),L.dynamic(approval.gauge),L.dynamic(approval.evidence)]))
 		var gate_id: String=entry.id
 		if lead>=0: link(L.f("Approve the setup at %s (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.approve_setup(model(),gate_id,lead,note("setup")),show_quality))
+		for line in QualityGates.chart_lines(model(),gate_id): lines.append("    "+L.dynamic(line))
+		if lead>=0:
+			link(L.f("Review the %s p-chart (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.review_chart(model(),gate_id,QualityGates.MIN_BASELINE,lead),show_quality))
+			link(L.f("Adjust the process at %s",L.dynamic(entry.name)),func(): act(QualityGates.adjust_process(model(),gate_id,lead,note("adjust")),show_quality))
+			if s().get(QualityGates.KEY,{}).get("spc",{}).has(gate_id): link(L.f("Clear the SPC alarm at %s",L.dynamic(entry.name)),func(): act(QualityGates.clear_alarm(model(),gate_id,lead,note("alarm_clear")),show_quality))
 	lines.append(L.t("GAUGES"))
 	for line in QualityGates.calibration_lines(model()): lines.append("  "+L.dynamic(line))
 	for entry in book.gauges:

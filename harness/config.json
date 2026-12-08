@@ -163,6 +163,7 @@
     "site_editor_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
+    "spc_practice_tests.gd",
     "speed_tests.gd",
     "state_invariant_tests.gd",
     "station_buffer_tests.gd",
@@ -772,6 +773,10 @@
     },
     "site_placement_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "spc_practice_tests.gd": {
+      "pattern": "PASS: SPC practice \\d+ checks: ACC-298 ",
       "count": 1
     },
     "speed_tests.gd": {

@@ -10463,5 +10463,22 @@
     ],
     "dependencies": [],
     "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
+  },
+  {
+    "id": "ACC-298",
+    "description": "A learner can practise SPC: a subgroup p-chart with per-subgroup limits, two documented run rules, a baseline guard, a tampering count and an assessment that scores decisions apart from outcome",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "spc_practice_tests.gd: limits match an independent Python computation (n=10 pbar=0.2; n=200 pbar=0.05 gives 0.003767 to 0.096233, 20 of 200 signals); a point beyond 3 sigma and a run of 8 on one side signal, a point on the centre breaks the run; zero-defect or under-sized baselines give no chart; adjustments while in control are counted in the review; a lucky outcome with tampering and an ignored signal both fail the decision score; an alarm clears only after a corrective adjustment; the quality desk draws the chart and records an adjustment.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/spc_practice_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenario and the name-after-assessment gating from #244; shift or lot subgroups (today: consecutive tests); WECO 2-of-3, 4-of-5 and trend rules are not implemented; the adjustment basis uses the default baseline and subgroup."
   }
 ]
