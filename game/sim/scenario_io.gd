@@ -104,6 +104,9 @@ static func parse(text: String) -> Dictionary:
 	if data.has("poka_yoke"):
 		var poka_error: String=Model.PokaYoke.configure(model,data.poka_yoke)
 		if not poka_error.is_empty(): return {"error":"Poka-yoke: "+poka_error}
+	if data.has("hoshin"):
+		var hoshin_error: String=Model.Hoshin.configure(model,data.hoshin)
+		if not hoshin_error.is_empty(): return {"error":"Hoshin Kanri: "+hoshin_error}
 	if data.has("inventory_ledger"):
 		var ledger_error: String=Model.InventoryPolicy.configure(model,data.inventory_ledger)
 		if not ledger_error.is_empty(): return {"error":ledger_error}

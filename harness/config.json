@@ -87,6 +87,7 @@
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "heijunka_tests.gd",
+    "hoshin_tests.gd",
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
     "industry_campaign_tests.gd",
@@ -535,6 +536,10 @@
     },
     "handling_tests.gd": {
       "pattern": "PASS: handling \\d+ checks: ACC-256 .*ACC-257 .*ACC-258 ",
+      "count": 1
+    },
+    "hoshin_tests.gd": {
+      "pattern": "PASS: hoshin \\d+ checks: ACC-351 ",
       "count": 1
     },
     "hud_review_tests.gd": {
