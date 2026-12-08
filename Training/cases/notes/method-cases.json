@@ -1,0 +1,108 @@
+{
+ "version": 1,
+ "covers": "method-cases.json",
+ "title": "Method learner cases: the problem first, the method's name after the assessment",
+ "learning_objectives": [
+  "Make and record a prediction before acting.",
+  "Use observed evidence rather than opinion or cost to find a cause.",
+  "Weigh a cheap exploit against a costly purchase and disclose the trade-off.",
+  "Follow up so the next cycle starts from a recorded result."
+ ],
+ "prerequisite": "The learner has opened the campaign progress board and played at least one shift.",
+ "debrief_questions": [
+  "What did you expect before choosing, and what did the explanation show?",
+  "Which answer felt right but was only partly right, and why?",
+  "Where in your own factory does the same pattern appear?",
+  "Could you have explained the approach before it was named?"
+ ],
+ "common_misconceptions": [
+  "The fastest or most expensive machine is the one that matters.",
+  "A lower number proves an improvement.",
+  "Fixing the lot or the person fixes the cause.",
+  "Following a method's steps is the same as understanding it."
+ ],
+ "assessment_can_claim": "On these authored cases the learner predicted, used evidence, weighed a trade-off and planned follow-up as the 0-2 anchors describe, before the method was named.",
+ "assessment_cannot_claim": "Skill in a real plant, retention over time or certified competency. Answers are scored against authored anchors, not against a simulated factory result.",
+ "cases": {
+  "the_faster_machine": {
+   "objective": "Show why output is capped by the slowest step (420 / 8 = 52) and that a faster upstream machine adds stock, not shipments.",
+   "watch_for": "Learners who pick the most expensive or fastest machine, or who buy capacity before using the 24 lost minutes.",
+   "example_answer": "Prediction: almost nothing, Cutting already makes 105. Exploit first (3 units for free), buy only when evidence supports it, then look again because the limit moves.",
+   "questions": [
+    "What evidence located the limit, and what would have contradicted it?",
+    "What did the free 24 minutes recover that a purchase would have paid for?",
+    "After Assembly reached 70, what limited you next?"
+   ]
+  },
+  "where_the_week_goes": {
+   "objective": "Separate hands-on time (54 minutes) from waiting (over 98% of 2,880) and target the biggest waits.",
+   "watch_for": "Learners who speed up machines, or trust routing sheets and departmental averages over a walked path.",
+   "example_answer": "Waiting dominates; walk the real path; small transfer batches and a cap on queued work; re-measure with the same method.",
+   "questions": [
+    "Where did you expect the time to go, and where was it?",
+    "Why can on-time shipping hide a longer queue?",
+    "What is the next biggest wait after your change?"
+   ]
+  },
+  "the_machine_that_keeps_stopping": {
+   "objective": "Link routine operator care and stop logging to fewer stoppages, and count the 10 minutes as a real cost.",
+   "watch_for": "Learners who treat maintenance as someone else's job, or stop the routine once stops fall.",
+   "example_answer": "Fewer breakdowns over weeks; log stops (availability 357/420 = 85%); operators take routine care, technicians the skilled work; keep logging and chase the next loss.",
+   "questions": [
+    "What did the 10 minutes cost and what did they buy?",
+    "Which stops would a work-order count never show?",
+    "What tells you the routine is still needed?"
+   ]
+  },
+  "the_gain_that_vanished": {
+   "objective": "Compare like with like: a lower rate from a different part mix is not a gain until re-weighted (about 9% against 10%).",
+   "watch_for": "Learners who bank 10% to 4% at once, or average away a missed control target.",
+   "example_answer": "Not yet proven; split by part and re-weight; fix where part B fails with a prediction first; week six at 6% misses the 5% target and triggers the response plan.",
+   "questions": [
+    "Why were the two months not comparable?",
+    "What would convince you the fixture worked?",
+    "What should happen when control shows 6%?"
+   ]
+  },
+  "the_late_kit_meeting": {
+   "objective": "Write the problem from the current condition and measured gap, trace the late kits to a cause, and choose a countermeasure with an owner, date and measure.",
+   "watch_for": "Learners who start from the solution, blame people, or buy stock to cover an unexamined cause.",
+   "example_answer": "Gap 62% against 95%; 11 of 14 late kits lack three fasteners with no reorder point; a card and reorder point beats $2,400 of stock; follow-up has a measure, a date and a reviewer.",
+   "questions": [
+    "What did the evidence narrow the problem to?",
+    "What did the stock option hide?",
+    "Who reviews the result, and when?"
+   ]
+  },
+  "the_customer_return": {
+   "objective": "Contain first, verify the cause by test, fix permanently with a control, check elsewhere and close on evidence.",
+   "watch_for": "Learners who jump to root cause before protecting the customer, accept a coincidence as the cause, or rely on added inspection or reminders.",
+   "example_answer": "Sort and replace first; reproduce the crack at both setpoints and explain the escape; change control plus a check; horizontal check and 30 days with no returns.",
+   "questions": [
+    "What protected the customer while you looked for the cause?",
+    "How do you know the setpoint is the cause and not a coincidence?",
+    "What made it safe to end containment?"
+   ]
+  },
+  "the_trial_that_proved_nothing": {
+   "objective": "Lock a testable prediction below the noise limit before the trial, then read the result against it.",
+   "watch_for": "Learners who set a loose prediction, move the goalposts, or read any improvement as proof.",
+   "example_answer": "Baseline 20/200 with noise limit 3.6%; predict 3% or less; 4% misses it and sits inside noise; revise rather than adopt; record the prediction, trial size, rate and limit.",
+   "questions": [
+    "Why must the prediction be written before the trial?",
+    "Why is 4% not enough here?",
+    "What goes into the next cycle's Plan?"
+   ]
+  },
+  "seventy_to_ninety": {
+   "objective": "State a checkable objective, protect guardrails, negotiate a resource conflict two ways and revise openly when conditions change.",
+   "watch_for": "Learners who cascade a bare target, report a figure after due dates moved, or hide missed work.",
+   "example_answer": "70 to 90 for the original cohort with quality and safety held; 84% unsupported with 9 dates moved; negotiate the 10-hour gap with named owners; renegotiate openly when the budget falls.",
+   "questions": [
+    "What would a checkable objective include?",
+    "How did moving due dates change the number?",
+    "Who owns each commitment, and what happens when resources fall?"
+   ]
+  }
+ }
+}
