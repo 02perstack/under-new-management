@@ -22,6 +22,7 @@ const Safety=preload("res://game/sim/safety_incidents.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const Units=preload("res://game/sim/units.gd")
 const Draws=preload("res://game/sim/draws.gd")
+const Outage=preload("res://game/sim/utility_interruption.gd")
 const KEY="maintenance"
 const CONTINUITY="continuity"
 const POLICIES=["breakdown","planned","operator_care"]
@@ -543,7 +544,7 @@ static func find_state(book: Dictionary, id: int) -> String:
 	return ""
 
 static func valid_continuity(state: Dictionary) -> bool:
-	if not state.has(CONTINUITY): return state.stations.all(func(station): return not station.get("holds",{}).has("utility"))
+	if not state.has(CONTINUITY): return state.stations.all(func(station): return not station.get("holds",{}).has("utility") or Outage.owns(state,station.holds.utility))
 	var book=state[CONTINUITY]
 	if not book is Dictionary or book.size()!=2 or not book.get("events") is Array or book.events.size()>MAX_EVENTS or not Units.whole(book.get("next"),1,100000): return false
 	var ids: Dictionary={}
@@ -563,5 +564,5 @@ static func valid_continuity(state: Dictionary) -> bool:
 				if not r.get(key) is bool: return false
 	for station in state.stations:
 		var holds=station.get("holds",{})
-		if holds.has("utility") and not book.events.any(func(event): return int(event.id)==int(holds.utility) and event.state=="active"): return false
+		if holds.has("utility") and not Outage.owns(state,holds.utility) and not book.events.any(func(event): return int(event.id)==int(holds.utility) and event.state=="active"): return false
 	return true
