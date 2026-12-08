@@ -9,6 +9,7 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const WallView=preload("res://game/ui/wall_view.gd")
+const VehicleArt=preload("res://game/render/vehicle_art.gd")
 
 func run() -> void:
 	catalogue_units()
@@ -175,6 +176,8 @@ func dock_doors_and_trucks() -> void:
 		"trucks":[{"direction":"in","arrival":2,"pallets":1,"pallet_kg":800}]}).contains("No unit in the fleet"),"truck pallets need a suitable unit")
 	check(Vehicles.configure(Model.new(),{"units":[{"type":"h01","cell":[3,5]}],"docks":[{"cell":[0,3],"direction":"in"}],
 		"trucks":[{"direction":"out","arrival":2,"pallets":1,"pallet_kg":800}]}).contains("outbound dock door"),"outbound trucks need an outbound door")
+	check(Vehicles.configure(Model.new(),{"units":[{"type":"h01","cell":[3,5]}],"docks":[{"cell":[0,5],"direction":"in"}],
+		"trucks":[{"direction":"in","arrival":2,"pallets":1,"pallet_kg":800}]}).contains("apart from the receiving"),"an inbound door on the receiving tile is refused: its pallets could never be moved")
 	for minute in 4: model.tick()
 	var fleet: Dictionary=model.s.fleet
 	check(fleet.trucks[0].phase=="At door" and fleet.docks[0].occupant=="truck:0","first truck occupies the only inbound door")
@@ -352,6 +355,18 @@ func main_screen_draws_fleet() -> void:
 	await process_frame
 	await process_frame
 	check(game.is_inside_tree(),"main screen draws forklifts, reach truck, pallet trucks, operators and docked trucks without errors")
+	# A unit that moves one tile this minute is drawn part-way while the game runs, and on its tile when paused.
+	var unit: Dictionary=game.model.s.fleet.units[0]
+	var from: Vector2i=game.model.cell_vec(unit.cell)
+	VehicleArt.glide_point(game,game.model,0,from)
+	unit.cell=[from.x,from.y+1]
+	game.running=true
+	game.speed=2
+	game.accumulator=0.15
+	var halfway: Vector2=VehicleArt.glide_point(game,game.model,0,game.model.cell_vec(unit.cell))
+	check(halfway.is_equal_approx(Vector2(from)+Vector2(0,0.5)),"a moving unit glides between tiles: "+str(halfway))
+	game.running=false
+	check(VehicleArt.glide_point(game,game.model,0,game.model.cell_vec(unit.cell))==Vector2(from+Vector2i(0,1)),"a paused unit stands on its tile")
 	game.queue_free()
 	await process_frame
 

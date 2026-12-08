@@ -159,6 +159,9 @@ static func configure(model, spec) -> String:
 		if not point(dock.get("cell"),model.MAX_SITE_SIZE) or not open_tile(model,model.cell_vec(dock.cell)): return "Dock doors must be on open floor tiles."
 		var cell: Vector2i=model.cell_vec(dock.cell)
 		if door_cells.has(cell): return "Each dock door needs its own tile."
+		# A pallet move from a door to the tile it stands on cannot be scheduled, so the truck would leave unloaded.
+		if (dock.direction!="out" and cell==model.receiving_cell()) or (dock.direction!="in" and cell==model.dispatch_cell()):
+			return "Dock doors need their own tile, apart from the receiving and dispatch tiles they serve."
 		door_cells[cell]=true
 		var title=dock.get("name","Door %d" % (fleet.docks.size()+1))
 		if not label(title): return "Door names need 1 to 40 characters."

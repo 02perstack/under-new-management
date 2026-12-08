@@ -1,0 +1,482 @@
+{
+  "version": 1,
+  "name": "Small Fabrication Workshop",
+  "cash": 11000,
+  "wip_cap": 5,
+  "stock": [
+    24,
+    0,
+    8
+  ],
+  "site": {
+    "width": 15,
+    "height": 11,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      14,
+      8
+    ],
+    "tile_cm": 250,
+    "mask": [
+      "...........####",
+      "...........####",
+      "...........####",
+      "...............",
+      "...............",
+      "...............",
+      "...............",
+      "...............",
+      "...............",
+      "...............",
+      "..............."
+    ],
+    "terrain": [
+      {
+        "name": "Bar stock yard",
+        "kind": "yard",
+        "surface": "gravel",
+        "bounds": [
+          0,
+          0,
+          4,
+          2
+        ]
+      }
+    ],
+    "rooms": [
+      {
+        "name": "Break room",
+        "kind": "r00",
+        "bounds": [
+          11,
+          9,
+          4,
+          2
+        ],
+        "capacity": 6,
+        "access": "qualified",
+        "purpose": "break",
+        "doors": [
+          [
+            11,
+            9,
+            "north"
+          ],
+          [
+            12,
+            9,
+            "north"
+          ],
+          [
+            13,
+            9,
+            "north"
+          ],
+          [
+            14,
+            9,
+            "north"
+          ]
+        ]
+      },
+      {
+        "name": "Scrap and waste area",
+        "kind": "r14",
+        "bounds": [
+          5,
+          9,
+          3,
+          2
+        ],
+        "capacity": 2,
+        "access": "qualified",
+        "purpose": "work",
+        "doors": [
+          [
+            5,
+            9,
+            "north"
+          ],
+          [
+            6,
+            9,
+            "north"
+          ],
+          [
+            7,
+            9,
+            "north"
+          ]
+        ]
+      }
+    ]
+  },
+  "stations": [
+    {
+      "name": "Horizontal band saw",
+      "kind": 0,
+      "x": 2,
+      "y": 3,
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    {
+      "name": "Cold saw",
+      "kind": 0,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "name": "Press brake",
+      "kind": 3,
+      "x": 7,
+      "y": 3,
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    {
+      "name": "Radial drill",
+      "kind": 4,
+      "x": 10,
+      "y": 4
+    },
+    {
+      "name": "MIG weld booth",
+      "kind": 5,
+      "x": 2,
+      "y": 6,
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "TIG weld booth",
+      "kind": 5,
+      "x": 5,
+      "y": 6,
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "Deburr station",
+      "kind": 6,
+      "x": 8,
+      "y": 6
+    },
+    {
+      "name": "Assembly bench",
+      "kind": 1,
+      "x": 13,
+      "y": 4
+    },
+    {
+      "name": "Gauge bench",
+      "kind": 2,
+      "x": 11,
+      "y": 6
+    }
+  ],
+  "warehouse": {
+    "intake_capacity": 60,
+    "transfer_minutes": 3,
+    "opening_locations": [
+      0,
+      1,
+      2
+    ],
+    "locations": [
+      {
+        "name": "Bar rack",
+        "capacity": 40,
+        "cell": [
+          1,
+          1
+        ]
+      },
+      {
+        "name": "Sheet rack",
+        "capacity": 40,
+        "cell": [
+          5,
+          1
+        ]
+      },
+      {
+        "name": "Finished rack",
+        "capacity": 40,
+        "cell": [
+          12,
+          8
+        ]
+      }
+    ]
+  },
+  "fleet": {
+    "units": [
+      {
+        "type": "h01",
+        "cell": [
+          8,
+          9
+        ],
+        "name": "Pallet jack"
+      }
+    ],
+    "docks": [
+      {
+        "name": "Roller door",
+        "cell": [
+          0,
+          7
+        ],
+        "direction": "in"
+      },
+      {
+        "name": "Despatch door",
+        "cell": [
+          14,
+          6
+        ],
+        "direction": "out"
+      }
+    ],
+    "trucks": [
+      {
+        "direction": "in",
+        "arrival": 18,
+        "pallets": 2,
+        "pallet_kg": 420,
+        "carrier": "Metro Steel"
+      }
+    ]
+  },
+  "workers": [
+    {
+      "name": "Mo",
+      "skills": [
+        0,
+        3
+      ],
+      "x": 4,
+      "y": 5,
+      "hourly_wage": 33,
+      "role": "fabrication"
+    },
+    {
+      "name": "Priya",
+      "skills": [
+        5,
+        0
+      ],
+      "x": 4,
+      "y": 8,
+      "hourly_wage": 33,
+      "role": "fabrication"
+    },
+    {
+      "name": "Sam",
+      "skills": [
+        5
+      ],
+      "x": 7,
+      "y": 8,
+      "hourly_wage": 31,
+      "role": "fabrication"
+    },
+    {
+      "name": "Tess",
+      "skills": [
+        6,
+        2,
+        1
+      ],
+      "x": 9,
+      "y": 7,
+      "hourly_wage": 32,
+      "role": "quality"
+    },
+    {
+      "name": "Ned",
+      "skills": [
+        3,
+        4
+      ],
+      "x": 9,
+      "y": 5,
+      "hourly_wage": 33,
+      "role": "fabrication"
+    },
+    {
+      "name": "Lou",
+      "skills": [
+        0,
+        6
+      ],
+      "x": 1,
+      "y": 4,
+      "hourly_wage": 30,
+      "role": "logistics"
+    }
+  ],
+  "orders": [
+    {
+      "name": "Handrail sections",
+      "material": 0,
+      "units": 3,
+      "route": [
+        0,
+        5,
+        6,
+        2
+      ],
+      "operation_minutes": [
+        5,
+        8,
+        4,
+        3
+      ],
+      "due": 120,
+      "price": 2600,
+      "workpiece": {
+        "kg": 28,
+        "cm": 240
+      },
+      "package": {
+        "format": "Crate",
+        "kg": 40,
+        "cm": 250,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Gate frames",
+      "material": 0,
+      "units": 2,
+      "route": [
+        0,
+        3,
+        5,
+        2
+      ],
+      "operation_minutes": [
+        5,
+        4,
+        9,
+        3
+      ],
+      "due": 150,
+      "price": 2900,
+      "workpiece": {
+        "kg": 45,
+        "cm": 200
+      },
+      "package": {
+        "format": "Crate",
+        "kg": 60,
+        "cm": 210,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Machine guards",
+      "material": 2,
+      "units": 3,
+      "route": [
+        0,
+        3,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        4,
+        5,
+        4,
+        3
+      ],
+      "due": 170,
+      "price": 2400,
+      "workpiece": {
+        "kg": 12,
+        "cm": 110
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 18,
+        "cm": 120,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Mounting brackets",
+      "material": 0,
+      "units": 4,
+      "route": [
+        0,
+        4,
+        6,
+        2
+      ],
+      "operation_minutes": [
+        3,
+        4,
+        3,
+        2
+      ],
+      "due": 200,
+      "price": 2100,
+      "workpiece": {
+        "kg": 4,
+        "cm": 30
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 20,
+        "cm": 40,
+        "slots": 1
+      }
+    }
+  ],
+  "shipping": {
+    "staging_slots": 4,
+    "carrier_slots": 4,
+    "first_pickup": 80,
+    "pickup_interval": 35,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 45,
+        "max_cm": 130,
+        "minutes": 5
+      },
+      {
+        "format": "Crate",
+        "max_kg": 400,
+        "max_cm": 300,
+        "minutes": 9
+      },
+      {
+        "format": "Pallet",
+        "max_kg": 800,
+        "max_cm": 260,
+        "minutes": 8
+      }
+    ]
+  },
+  "input_sources": {
+    "site": "assumption",
+    "stations": "assumption",
+    "workers": "assumption",
+    "orders": "assumption",
+    "stock": "assumption"
+  }
+}
