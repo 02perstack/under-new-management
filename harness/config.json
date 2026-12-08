@@ -50,6 +50,7 @@
     "crew_wellbeing_tests.gd",
     "delegation_tests.gd",
     "demand_tests.gd",
+    "difficult_conversation_tests.gd",
     "dispatch_route_tests.gd",
     "dmaic_method_tests.gd",
     "dock_truck_art_tests.gd",
@@ -96,6 +97,7 @@
     "keyboard_journey_tests.gd",
     "layout_tests.gd",
     "leadership_cases_tests.gd",
+    "leadership_timing_tests.gd",
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
     "localization_coverage_tests.gd",
@@ -182,6 +184,7 @@
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
     "sweep_proof_tests.gd",
+    "teaching_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
     "ui_restyle_tests.gd",
@@ -198,6 +201,18 @@
     "a3_method_tests.gd"
   ],
   "completion": {
+    "difficult_conversation_tests.gd": {
+      "pattern": "PASS: difficult conversation \\d+ checks: ACC-309 ",
+      "count": 1
+    },
+    "leadership_timing_tests.gd": {
+      "pattern": "PASS: leadership timing \\d+ checks: ACC-310 ",
+      "count": 1
+    },
+    "teaching_tests.gd": {
+      "pattern": "PASS: teaching \\d+ checks: ACC-308 ",
+      "count": 1
+    },
     "a3_method_tests.gd": {
       "pattern": "PASS: A3",
       "count": 1

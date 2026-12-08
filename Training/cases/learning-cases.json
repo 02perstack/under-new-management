@@ -350,5 +350,36 @@
     ],
     "question": "Machine time fell but person time did not. Where did the changeover work go, and what would happen if the preparer were busy?",
     "limits": "A teaching model of one machine; it makes no claim about accreditation or training effectiveness."
+  },
+  "short_leadership": {
+    "note": "Short supervisor cases (#111). Each is briefed, decided, run and debriefed within 15 simulated minutes: brief + decision + run + debrief. Simulated minutes are not human wall-clock time, which is unmeasured. These cases reach the debrief; they do not certify a person's competence.",
+    "limit_minutes": 15,
+    "cases": {
+      "teach_next_operator": {
+        "title": "Teach the next operator",
+        "issue": 107,
+        "question": "You have five minutes before the order rush. Which teaching steps do you do now and which do you defer, knowing skipped steps slow the learner later?",
+        "learner_skills": [1, 2],
+        "minutes": {"brief": 2, "decision": 3, "run": 5, "debrief": 3},
+        "decisions": [
+          {"at": 0, "do": "begin_teaching", "learner": 0},
+          {"at": 0, "do": "step", "learner": 0, "step": "prepare"},
+          {"at": 2, "do": "step", "learner": 0, "step": "present"}
+        ],
+        "transfer": "A new person joins a different station tomorrow. Which step would you protect first, and why?"
+      },
+      "covering_the_gap": {
+        "title": "Covering the gap",
+        "issue": 106,
+        "question": "A crew member asks for time away. Which approach do you take, what do you promise, and can you keep it?",
+        "learner_skills": [1, 2],
+        "minutes": {"brief": 2, "decision": 3, "run": 5, "debrief": 3},
+        "decisions": [
+          {"at": 0, "do": "talk", "worker": 0, "topic": "attendance", "approach": "listen_first"},
+          {"at": 5, "do": "follow_through", "worker": 0, "kept": true}
+        ],
+        "transfer": "The same request arrives from someone whose trust in you is low. What changes in your approach?"
+      }
+    }
   }
 }

@@ -3,6 +3,8 @@ const Vehicles=preload("res://game/sim/vehicles.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const People=preload("res://game/sim/people.gd")
 const Units=preload("res://game/sim/units.gd")
+const Teaching=preload("res://game/sim/teaching.gd")
+const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
 ## Living crew model: fatigue, ambitions, morale, working rapport, notice and retention.
 ## Requirements: HC-04, PX-048, PX-049, MF-037 (fatigue/retention), with customer memory for PX-058.
 ## All values are integers so saves, Ghost copies and replays stay deterministic.
@@ -134,6 +136,7 @@ static func processing_adjustment(model, index: int, job: Dictionary) -> int:
 		var added: int=maxi(1,ceili(base*penalty/100.0))
 		minutes+=added
 		model.trace_order(job,"%s is %s (fatigue %d%%): +%dm processing." % [worker.name,fatigue_label(worker.wellbeing.fatigue).to_lower(),worker.wellbeing.fatigue/10,added])
+	minutes+=Teaching.extra_minutes(model,index,base)+DifficultConversation.extra_minutes(model,index,base)   # #107/#106 delayed effects
 	var previous: int=int(job.get("last_operator",-1))
 	if previous>=0 and previous!=index and previous<model.s.workers.size() and rapport(model,previous,index)>=RAPPORT_FAMILIAR and base>1:
 		minutes-=1
