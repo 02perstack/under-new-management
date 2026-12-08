@@ -186,7 +186,7 @@ func maintenance() -> void:
 	game.operations_desk.show_maintenance()
 	press("Use work orders")
 	game.model.s.workers[0].role="maintenance"
-	press("Compare planned and breakdown over 60m")
+	press("Compare reactive, planned and operator care over 60m")
 	check(page().contains("COMPARISON") and page().contains("planned:") and page().contains("breakdown:"),"planned and breakdown compared on the same orders")
 	press("Plan service at Cutting now")
 	var orders: Array=game.model.s[Maintenance.KEY].orders

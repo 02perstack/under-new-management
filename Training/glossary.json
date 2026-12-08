@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "note": "Single source of every in-game term definition (#215). source is 'none: ...', 'UNVERIFIED', or {author,title,year,url} for a source that was opened and read.",
+ "terms": [
+  {
+   "term": "Baseline / Ghost",
+   "definition": "A copy of the factory at a chosen minute. Run both plans to the same minute before comparing results.",
+   "source": "none: original wording written for this game"
+  },
+  {
+   "term": "Bottleneck / constraint",
+   "definition": "The resource or rule currently limiting delivery. Check the queue, staffing and downstream work before buying capacity.",
+   "source": "none: original wording written for this game"
+  },
+  {
+   "term": "Changeover",
+   "definition": "Time added when a station switches product setups. A tooling trial compares a shorter setup with the cost and downtime of installing it.",
+   "source": "none: original wording written for this game"
+  },
+  {
+   "term": "First-pass quality",
+   "definition": "The share of first checks that pass. Rework uses additional processing time and can delay later orders.",
+   "source": "none: original wording written for this game"
+  },
+  {
+   "term": "Lot hold",
+   "definition": "A decision to stop using or dispatching material linked to a suspect lot until it has been reviewed.",
+   "source": "none: original wording written for this game"
+  },
+  {
+   "term": "Output buffer",
+   "definition": "Space for finished batches to wait. A full buffer can keep a machine blocked after processing has finished.",
+   "source": "none: original wording written for this game"
+  },
+  {
+   "term": "Release / pull",
+   "definition": "The rule that admits an order to production. It can limit work waiting in front of the current constraint.",
+   "source": "none: original wording written for this game"
+  },
+  {
+   "term": "Tempting upgrade",
+   "definition": "An upgrade at a busy station that is not the constraint. Output there rises, but delivery and cash do not. Check where work waits before you buy.",
+   "source": "none: original wording written for this game"
+  },
+  {
+   "term": "Work in progress / WIP",
+   "definition": "Released batches still in production. A WIP limit caps how many batches may compete for floor capacity.",
+   "source": "none: original wording written for this game"
+  }
+ ]
+}

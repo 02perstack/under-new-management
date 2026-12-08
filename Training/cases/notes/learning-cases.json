@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "covers": "learning-cases.json",
+  "title": "Learning cases: prediction, diagnosis, verification and transfer",
+  "learning_objectives": [
+    "Record an expectation before acting and compare it honestly with what happened.",
+    "Test a suspected cause against observed evidence before spending money on it.",
+    "Notice when a local measure rewards behaviour that hurts the whole shop.",
+    "Apply the same reasoning to a differently worded scenario with no hints."
+  ],
+  "prerequisite": "The learner has done at least one core case and can open the order history and the Ghost comparison.",
+  "debrief_questions": [
+    "What did you expect, and by how much were you wrong?",
+    "What evidence told you the busiest-looking station was or was not the real constraint?",
+    "Which measure improved while the shop as a whole got worse?",
+    "In the transfer exercise, what did you do that you did not need a hint for?"
+  ],
+  "common_misconceptions": [
+    "The station that looks busiest is the bottleneck.",
+    "A smaller batch always pays off straight away.",
+    "Rework that rescues one order has fixed the cause of the defect.",
+    "A hint-free transfer score proves lasting learning."
+  ],
+  "assessment_can_claim": "On these scenarios the learner predicted, diagnosed, verified and transferred as the rubric describes, with hint use recorded alongside.",
+  "assessment_cannot_claim": "Retention over time, skill in a real plant or certified competency. A single transfer run is a first signal that needs human review and a later repeat."
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "covers": "core-cases.json",
+  "title": "Core cases: two credible responses to one shared scenario",
+  "learning_objectives": [
+    "Name the commitment that is exposed before choosing an action.",
+    "Compare two defensible responses from identical opening conditions using measured service and cash, not a favourite policy.",
+    "Say which result came from the decision and which from the scenario."
+  ],
+  "prerequisite": "A learner has played one shift and can read the on-time, cash and stock lines of the shift report.",
+  "debrief_questions": [
+    "Which promise was most at risk at the start, and what told you so?",
+    "Before you ran anything, what did you expect to change and what result would have changed your mind?",
+    "What did the cheaper response cost in service, and what did the faster one cost in cash?",
+    "If the same scenario were run again with different luck, which part of your reasoning would still hold?"
+  ],
+  "common_misconceptions": [
+    "The faster option is automatically the better one.",
+    "A good result proves the decision was good.",
+    "Material that has arrived is material that is usable at the station that needs it."
+  ],
+  "assessment_can_claim": "The learner recorded a prediction, used run evidence, weighed the trade-off and proposed a follow-up on this scenario, as scored against the written rubric by a named assessor.",
+  "assessment_cannot_claim": "That the learner is competent in operations management, that the score would repeat in a real workplace, or that either authored response is the correct one. It is not a certificate or an accredited result."
+}

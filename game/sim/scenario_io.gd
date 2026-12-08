@@ -98,6 +98,15 @@ static func parse(text: String) -> Dictionary:
 	if data.has("production"):
 		var production_error: String=Model.RouteModel.configure(model,data.production)
 		if not production_error.is_empty(): return {"error":production_error}
+	if data.has("five_s"):
+		var five_s_error: String=Model.FiveS.configure(model,data.five_s)
+		if not five_s_error.is_empty(): return {"error":"5S: "+five_s_error}
+	if data.has("poka_yoke"):
+		var poka_error: String=Model.PokaYoke.configure(model,data.poka_yoke)
+		if not poka_error.is_empty(): return {"error":"Poka-yoke: "+poka_error}
+	if data.has("hoshin"):
+		var hoshin_error: String=Model.Hoshin.configure(model,data.hoshin)
+		if not hoshin_error.is_empty(): return {"error":"Hoshin Kanri: "+hoshin_error}
 	if data.has("inventory_ledger"):
 		var ledger_error: String=Model.InventoryPolicy.configure(model,data.inventory_ledger)
 		if not ledger_error.is_empty(): return {"error":ledger_error}

@@ -19,8 +19,9 @@ const PILOT={
 	"Start":"Comenzar","Back to floor":"Volver a la fábrica",
 	"Export portable save…":"Exportar partida portátil…","Import portable save…":"Importar partida portátil…"
 }
+const Learning=preload("res://game/ui/learning_es.gd")
 const EventText=preload("res://game/sim/event_text.gd")
-const TABLES=[PILOT,Es.UI,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION]
+const TABLES=[PILOT,Es.UI,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION,Learning.TEXT]
 
 static var installed: Translation
 static var compiled: Array=[]

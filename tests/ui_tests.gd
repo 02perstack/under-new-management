@@ -62,7 +62,7 @@ func run_tests() -> void:
 	game.running=true
 	game.toggle_field_guide()
 	assert(game.help_panel.visible and not game.running,"Opening the guide pauses the factory")
-	var navigation=game.help_panel.get_node("BackFrame").get_child(0).get_child(2)
+	var navigation=game.help_panel.get_node("BackFrame").get_child(0).get_children().filter(func(c): return c.get_child_count()>=2 and c.get_child(1) is Button)[0]
 	navigation.get_child(1).pressed.emit()
 	assert(game.help_panel.get_node("BackFrame").get_child(0).get_child(0).text.contains("Try a layout change"),"The guide advances to its next page")
 	var guide: Control=game.help_panel.get_node("BackFrame").get_child(0)

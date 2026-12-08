@@ -23,6 +23,7 @@ const Safety=preload("res://game/sim/safety_incidents.gd")
 const Hazards=preload("res://game/sim/hazards.gd")
 const Traffic=preload("res://game/sim/planner_traffic.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
+const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 
 const COMPARE_MINUTES=60
@@ -41,6 +42,8 @@ const NOTES={
 	"use_as_is":"Accepted as is by concession with the customer.",
 	"correct":"Fixture reset and first-off checked.",
 	"prevent":"Fixture check added to the setup sheet.",
+	"adjust":"Fixture offset corrected after the signal.",
+	"alarm_clear":"Offset corrected and the next parts measured in tolerance.",
 }
 const RESPONSE_NAMES={"manual_fallback":"Manual fallback","shift_work":"Shift the work","controlled_shutdown":"Controlled shutdown"}
 const DISRUPTION_NAMES={"systems":"Systems outage","utilities":"Utilities loss","transport":"Transport disruption","supplier":"Key supplier loss"}
@@ -166,6 +169,9 @@ func show_reports() -> void:
 		show_reports())
 	if at>=0 and reporter>=0:
 		link(L.f("Raise report at %s",station_name(at)),func(): act(Safety.report(model(),reporter,at,hazard,note("concern"),kind,report_stop),show_reports))
+	var supervisor: int=person(func(index): return Safety.supervisor_authority(model(),index))
+	if at>=0 and supervisor>=0:
+		link(L.f("Supervisor %s: stop work at %s for this concern",[worker_name(supervisor),station_name(at)]),func(): act(Safety.stop_work(model(),supervisor,at,hazard,note("concern")),show_reports))
 	var reports: Array=Safety.reports(s())
 	lines.append("")
 	if reports.is_empty(): lines.append(L.t("No reports yet."))
@@ -331,9 +337,27 @@ func layout_comparison_lines(plan) -> Array:
 
 # ---------------------------------------------------------------- quality gates (MF-015, HF-27)
 
+## Mistake-proofing evidence and devices (poka_yoke.gd), shown only when s.poka_yoke exists.
+func poka_yoke_block(lines: Array) -> void:
+	if not s().has(PokaYoke.KEY): return
+	for line in PokaYoke.page_lines(s()): lines.append(L.dynamic(line))
+	for step in s()[PokaYoke.KEY].steps:
+		var step_id: String=step.id
+		var device: Dictionary=PokaYoke.device_of(s()[PokaYoke.KEY],step_id)
+		if device.is_empty():
+			for type in PokaYoke.DEVICES:
+				var spec: Dictionary=PokaYoke.DEVICES[type]
+				var kind: String=type
+				link(L.f("Fit a %s at %s (%s, %s)",[L.dynamic(spec.name),L.dynamic(step.name),L.dynamic(spec.kind),L.money(int(spec.cost))]),func(): act(PokaYoke.install(model(),step_id,kind),show_quality))
+			continue
+		link(L.f("Challenge the device at %s (12 good, 8 wrong inputs)",L.dynamic(step.name)),func(): act(PokaYoke.challenge(model(),step_id),show_quality))
+		if int(device.bypassed_at)>=0: link(L.f("Reinstate the bypassed device at %s",L.dynamic(step.name)),func(): act(PokaYoke.reinstate(model(),step_id),show_quality))
+	lines.append("")
+
 func show_quality() -> void:
 	begin("QUALITY GATES","quality")
 	var lines: Array=[L.t("QUALITY GATES · sampling, calibration, nonconformance and prevention")]
+	poka_yoke_block(lines)
 	var book: Dictionary=s().get(QualityGates.KEY,{})
 	if book.is_empty():
 		lines.append(L.t("No inspection gates are set up on this floor."))
@@ -356,6 +380,11 @@ func show_quality() -> void:
 		else: lines.append("    "+L.f("Setup approved by %s at %dm against %s · %s",[worker_name(int(approval.by)),int(approval.minute),L.dynamic(approval.gauge),L.dynamic(approval.evidence)]))
 		var gate_id: String=entry.id
 		if lead>=0: link(L.f("Approve the setup at %s (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.approve_setup(model(),gate_id,lead,note("setup")),show_quality))
+		for line in QualityGates.chart_lines(model(),gate_id): lines.append("    "+L.dynamic(line))
+		if lead>=0:
+			link(L.f("Review the %s p-chart (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.review_chart(model(),gate_id,QualityGates.MIN_BASELINE,lead),show_quality))
+			link(L.f("Adjust the process at %s",L.dynamic(entry.name)),func(): act(QualityGates.adjust_process(model(),gate_id,lead,note("adjust")),show_quality))
+			if s().get(QualityGates.KEY,{}).get("spc",{}).has(gate_id): link(L.f("Clear the SPC alarm at %s",L.dynamic(entry.name)),func(): act(QualityGates.clear_alarm(model(),gate_id,lead,note("alarm_clear")),show_quality))
 	lines.append(L.t("GAUGES"))
 	for line in QualityGates.calibration_lines(model()): lines.append("  "+L.dynamic(line))
 	for entry in book.gauges:
@@ -423,19 +452,21 @@ func show_maintenance() -> void:
 		finish(lines)
 		return
 	var technicians: int=s().workers.filter(func(worker): return worker.get("role","")=="maintenance" and not worker.has("departed")).size()
-	lines.append(L.f("Policy %s · planned service at %d wear minutes · %d technician(s) · %d spare(s) · %s spent",[L.t(book.policy),int(book.threshold),technicians,
+	lines.append(L.f("Policy %s · planned service at %d wear minutes · %d technician(s) · %d spare(s) · %s spent",[L.t(policy_label(book.policy)),int(book.threshold),technicians,
 		int(s().get("supply",{}).get("spares",0)),L.money(int(book.spent))]))
 	lines.append(L.f("Restart checks: %s",", ".join(book.checks.map(func(item): return L.dynamic(item)))))
 	if technicians==0: lines.append(L.t("Nobody has the maintenance role, so work orders wait for a technician."))
-	var other: String="planned" if book.policy=="breakdown" else "breakdown"
-	link(L.f("Switch to the %s policy",L.t(other)),func():
+	var other: String=Maintenance.POLICIES[(Maintenance.POLICIES.find(book.policy)+1)%Maintenance.POLICIES.size()]
+	link(L.f("Switch to the %s policy",L.t(policy_label(other))),func():
 		book.policy=other
-		act(L.f("Maintenance policy: %s.",L.t(other)),show_maintenance))
-	link(L.f("Compare planned and breakdown over %dm",COMPARE_MINUTES),func():
+		act(L.f("Maintenance policy: %s.",L.t(policy_label(other))),show_maintenance))
+	link(L.f("Compare reactive, planned and operator care over %dm",COMPARE_MINUTES),func():
 		last_result=policy_comparison()
 		show_maintenance())
 	var at: int=machine()
 	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
+	for index in s().stations.size():
+		if not s().stations[index].get("broken",false): lines.append("  "+L.f("%s: about %d%% chance of failing in the next %d minutes of work",[station_name(index),roundi(Maintenance.risk(model(),index)*100.0),Maintenance.CHECK_HORIZON]))
 	lines.append("")
 	if book.orders.is_empty(): lines.append(L.t("No work orders yet."))
 	for line in Maintenance.order_lines(model()): lines.append("  "+L.dynamic(line))
@@ -451,13 +482,19 @@ func show_maintenance() -> void:
 	back_links()
 	finish(lines)
 
+func policy_label(policy: String) -> String:
+	return policy.replace("_"," ")
+
 func policy_comparison() -> Array:
 	var result: Dictionary=Maintenance.compare_policies(model(),COMPARE_MINUTES)
 	var rows: Array=[L.f("COMPARISON · same orders over %dm",COMPARE_MINUTES)]
 	for policy in Maintenance.POLICIES:
 		var row: Dictionary=result[policy]
-		rows.append("  "+L.f("%s: %dm down · %d breakdown(s) · %d planned · %d delivered · %d on time · maintenance %s · cash %s",[L.t(policy),int(row.downtime),int(row.breakdowns),
+		rows.append("  "+L.f("%s: %dm down · %d breakdown(s) · %d planned · %d delivered · %d on time · maintenance %s · cash %s",[L.t(policy_label(policy)),int(row.downtime),int(row.breakdowns),
 			int(row.planned),int(row.completed),int(row.on_time),L.money(int(row.maintenance_cost)),L.signed_money(int(row.cash))]))
+		var oee: Dictionary=row.oee
+		rows.append("    "+L.f("OEE %d%% = availability %d%% × performance %d%% × quality %d%% · operator care %dm",[roundi(oee.oee*100.0),roundi(oee.availability*100.0),
+			roundi(oee.performance*100.0),roundi(oee.quality*100.0),int(row.care_minutes)]))
 	return rows
 
 # ---------------------------------------------------------------- continuity (MF-040)

@@ -33,11 +33,19 @@ const Rooms=preload("res://game/sim/room_abilities.gd")
 const CrewLook=preload("res://game/sim/crew_profile.gd")
 ## Build 16A: delegated roles and scripted site cases, equipment profiles and retained condition.
 const Delegation=preload("res://game/sim/delegation.gd")
+const Teaching=preload("res://game/sim/teaching.gd")
+const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
+const Huddle=preload("res://game/sim/huddle.gd")
+const Handover=preload("res://game/sim/handover.gd")
 const Equipment=preload("res://game/sim/equipment_profiles.gd")
 # Build 17A: hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
+const ProjectRecord=preload("res://game/sim/project_record.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
+const FiveS=preload("res://game/sim/five_s.gd")
+const PokaYoke=preload("res://game/sim/poka_yoke.gd")
+const Hoshin=preload("res://game/sim/hoshin.gd")
 ## All state is JSON-safe. One tick = one simulated minute; no rendering dependencies.
 const W = 12
 const H = 10
@@ -471,6 +479,7 @@ func remake_held_batch(id: int) -> String:
 	if not OrderStatus.is_resting(job) or held_material_lots(job).is_empty():
 		return "Remake requires a held batch at a production stopping point."
 	if job.has("components"): return "This assembly includes issued components. Keep it on hold until its linked lots are reviewed."
+	write_off_order_cost(job)
 	var scrapped: Array=job.get("discarded_batches",[])
 	if job.has("outbound_cart_progress"): Shipping.release_load_operator(self,job)
 	scrapped.append({"minute":s.minute,"allocations":job.material_lots})
@@ -605,6 +614,12 @@ func valid_lot_sample(review, received: int) -> bool:
 	return checked is int and checked>=1 and checked<=received and failures is int and failures>=0 and failures<=checked \
 		and minute is int and minute>=0 and minute<=s.minute and evidence is String and not evidence.strip_edges().is_empty() and evidence.length()<=160
 
+## Writes the lot's remaining carrying value off to the materials expense.
+func write_off_lot_value(lot: Dictionary, cents: int) -> void:
+	if not lot.has("value_cents"): return
+	lot.value_cents=int(lot.value_cents)-cents
+	if cents!=0: Ledger.move(self,cents/100.0,"materials","raw_inventory","scrap")
+
 func scrap_held_stock(id: int) -> String:
 	var lots: Array=s.get("supply",{}).get("lots",[])
 	if id<0 or id>=lots.size(): return "Select a recorded lot."
@@ -614,6 +629,7 @@ func scrap_held_stock(id: int) -> String:
 	var units: int=lot.remaining
 	lot.scrapped=int(lot.get("scrapped",0))+units
 	lot.remaining=0
+	write_off_lot_value(lot,int(lot.get("value_cents",0)))
 	s.supply.stock[lot.kind]-=units
 	var message="Scrapped %d unissued units from lot %d. Standard material value: %s." % [units,id+1,dollars(units*MATERIAL_PRICES[lot.kind])]
 	log_event(message)
@@ -642,7 +658,13 @@ func return_held_stock(id: int) -> String:
 	lot.credited=credit
 	lot.remaining=0
 	s.supply.stock[lot.kind]-=units
-	spend(-credit)
+	if lot.has("value_cents"):
+		# The credit comes off raw_inventory; any value above the credit is a loss.
+		if s.has("finance"): s.finance.expenses-=credit
+		Ledger.move(self,-credit,"raw_inventory","cash","buy")
+		write_off_lot_value(lot,int(lot.value_cents)-credit*100)
+		lot.value_cents=0
+	else: spend(-credit)
 	var result="Returned %d units from lot %d to %s. Supplier credit: %s." % [units,id+1,lot.supplier,dollars(credit)]
 	log_event(result)
 	for order in orders_for_material_lot(id): trace_order(s.jobs[order],result)
@@ -743,6 +765,9 @@ func advance_stock_transfer() -> void:
 		var portion: Dictionary={"id":s.supply.lots.size(),"kind":source.kind,"received":transfer.units,
 			"remaining":transfer.units,"supplier":source.supplier,"minute":source.minute,"location":transfer.to,
 			"split_from":source.id,"split_at":s.minute}
+		if source.has("value_cents"):
+			portion.value_cents=int(source.value_cents)*transfer.units/source.remaining
+			source.value_cents-=portion.value_cents
 		if source.has("return_credit"):
 			portion.return_credit=source.return_credit
 			portion.return_basis_units=source.get("return_basis_units",source.received)
@@ -790,12 +815,22 @@ func cash_outlook() -> Dictionary:
 	return CashOutlook.project(self)
 
 func wage_per_minute(at_minute: int=-1) -> float:
-	var default_wage: float=0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5
 	var wages: float=0.0
 	for worker in s.workers:
 		if worker.has("departed") or window_active(worker.get("personal_leave",[]),at_minute): continue
 		if (not worker.has("weekly_availability") or roster_window_active(worker,at_minute)) and not unpaid_calendar_break_active(worker,at_minute):
-			wages+=float(worker.get("wage",default_wage))
+			wages+=worker_wage(worker)
+	return wages
+
+func worker_wage(worker: Dictionary) -> float:
+	return float(worker.get("wage",0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5))
+
+## #168: the wage of every worker who processed an order during `minute`; it is capitalised to work in progress.
+## shortcut: only the main station processing step counts; routed-task labour stays in wages until #169 maps it.
+func direct_wage_at(minute: int) -> float:
+	var wages: float=0.0
+	for worker in s.workers:
+		if int(worker.get("direct_paid",-1))==minute: wages+=worker_wage(worker)
 	return wages
 
 func finance_summary() -> String:
@@ -816,10 +851,18 @@ func finance_summary() -> String:
 func spend(amount: float, category: String="") -> void:
 	Ledger.move(self,amount,Ledger.SPEND_ACCOUNT.get(category,"upkeep"),"cash","spend")
 	if s.has("finance"): s.finance.expenses+=amount
+	if category=="direct_labor": category="labor"
 	if s.has("finance") and s.finance.has("shift") and category in ["labor","upkeep","carrying","site_items"]:
 		s.finance.shift[category]=s.finance.shift.get(category,0)+amount
 
+## Spending that is capitalised: it posts at once (no accrual lag), so the asset account never trails the work using it.
+func spend_to(amount: int, account: String) -> void:
+	if s.has("finance"): s.finance.expenses+=amount
+	Ledger.move(self,amount,account,"cash","buy")
+
 func deliver_order(job: Dictionary) -> void:
+	# Cost of sales is recognised once, at the delivery boundary, from whatever the order carries.
+	recognise_sale(job)
 	job.status="Delivered"
 	job.finished=s.minute
 	s.completed+=1
@@ -979,7 +1022,7 @@ func buy_material(kind: int, supplier: int=0) -> String:
 	var terms: Dictionary=SUPPLIERS[supplier]
 	var cost: int=material_quote(kind,supplier)
 	if s.cash<cost: return "Insufficient cash for this delivery."
-	spend(cost)
+	spend_to(cost,"raw_inventory")
 	s.supply.spend+=cost
 	# MF-034 (sweep): log the purchase for observed supplier performance; a configured profile may
 	# make it late or short in a reproducible way.
@@ -1009,7 +1052,7 @@ func receive_material() -> void:
 	while not incoming.is_empty() and incoming[0].arrival<=s.minute:
 		var delivery: Dictionary=incoming.pop_front()
 		SupplierPerformance.record(self,delivery,s.minute,int(delivery.units),0,0)
-		receive_stock(delivery,delivery.units,false)
+		write_off_receipt_gap(delivery,[receive_stock(delivery,delivery.units,false)])
 		log_event("%d %s received." % [delivery.units,MATERIALS[delivery.kind]])
 
 func receive_stock(delivery: Dictionary, units: int, held: bool) -> int:
@@ -1021,12 +1064,23 @@ func receive_stock(delivery: Dictionary, units: int, held: bool) -> int:
 	if return_credit>0:
 		lot.return_credit=int(float(return_credit)*units/delivery.units)
 	if s.supply.has("warehouse"): lot.location=-1
+	# #169 slice 1: a lot carries the cost paid for its units, in whole cents, so issue can move that value.
+	if delivery.has("cost") and not delivery.has("sku"): lot.value_cents=int(delivery.cost)*100*units/int(delivery.get("expected_units",delivery.units))
 	if held:
 		lot.held=true
 		if delivery.get("requires_inspection",false): lot.inspection_required=true
 	s.supply.stock[delivery.kind]+=units
 	s.supply.received[delivery.kind]+=units
 	return lot.id
+
+## #169: what was paid for a delivery but is in no lot (rejected or short units) is written off to materials expense.
+## shortcut: no supplier-claim receivable exists, so the loss is taken at receipt; add a claim account when claims are modelled.
+func write_off_receipt_gap(delivery: Dictionary, lot_ids: Array) -> void:
+	if not delivery.has("cost") or delivery.has("sku"): return
+	var gap: int=int(delivery.cost)*100
+	for id in lot_ids:
+		if id>=0: gap-=int(s.supply.lots[id].get("value_cents",0))
+	if gap!=0: Ledger.move(self,gap/100.0,"materials","raw_inventory","scrap")
 
 func check_in_delivery(held: int, rejected: int) -> String:
 	var receiving: Dictionary=s.get("supply",{}).get("receiving",{})
@@ -1047,6 +1101,7 @@ func check_in_delivery(held: int, rejected: int) -> String:
 	receipt.rejected=rejected
 	receipt.available_lot=receive_stock(delivery,available,false)
 	receipt.held_lot=receive_stock(delivery,held,true)
+	write_off_receipt_gap(delivery,[receipt.available_lot,receipt.held_lot])
 	receiving.receipts.append(receipt)
 	receiving.dock={}
 	Receiving.begin_yard_departure(receiving)
@@ -1170,7 +1225,10 @@ func issue_material(job: Dictionary) -> void:
 		item_inventory.issue(self,job)
 		return
 	if not s.has("supply"):
-		spend(job.material)
+		# No supply chain: the material is bought as it is issued, straight into the order's work in progress.
+		var paid: int=int(job.material)
+		spend_to(paid,"wip")
+		job.cost_cents=int(job.get("cost_cents",0))+paid*100
 		return
 	ensure_material_lots()
 	var bill=order_bill(job)
@@ -1190,6 +1248,54 @@ func issue_material(job: Dictionary) -> void:
 		job.cell=s.supply.warehouse.locations[pickups[0]].cell.duplicate()
 		trace_order(job,"Stock reserved for pickup from %s." % ", ".join(pickups.map(warehouse_location_name)))
 
+## #169 slice 1: moves `cents` of an order's cost between inventory accounts and keeps the order's own cost record.
+## issue adds to the order; finish and sell move what the order already carries.
+func book_cost(job: Dictionary, cents: int, from: String, to: String, kind: String) -> void:
+	if cents==0: return
+	if kind=="issue": job.cost_cents=int(job.get("cost_cents",0))+cents
+	Ledger.move(self,cents/100.0,to,from,kind)
+
+func recognise_sale(job: Dictionary) -> void:
+	book_finished_goods(job)
+	var sold: int=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
+	if sold!=0:
+		job.cogs_cents=int(job.get("cogs_cents",0))+sold
+		book_cost(job,sold,"finished_goods","cost_of_sales","sell")
+
+func book_finished_goods(job: Dictionary) -> void:
+	release_direct_labor(job)
+	var delta: int=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
+	if delta==0: return
+	job.fg_cents=int(job.get("fg_cents",0))+delta
+	book_cost(job,delta,"wip","finished_goods","finish")
+
+## #168: a worker's processing minute is paid to the order they worked. Cash moves now (exact, via the ledger's wip
+## accrual); the whole cents post to wip and into job.cost_cents when the order's cost is next read (release_direct_labor),
+## so wip never trails the transfers that follow it and the journal gets one entry per order, not one per minute.
+func book_direct_labor(job: Dictionary, worker: Dictionary) -> void:
+	var wage: float=worker_wage(worker)
+	spend(wage,"direct_labor")
+	job.labor_micro=int(job.get("labor_micro",0))+roundi(wage*100.0*Ledger.MICRO)
+	# The last minute is paid after the order finished (or was delivered): carry it on through the same boundaries.
+	if job.status=="Delivered": recognise_sale(job)
+	elif int(job.get("fg_cents",0))>0: book_finished_goods(job)
+
+func release_direct_labor(job: Dictionary) -> void:
+	var cents: int=int(job.get("labor_micro",0))/Ledger.MICRO
+	if cents<=0: return
+	job.labor_micro=int(job.labor_micro)-cents*Ledger.MICRO
+	job.labor_posts=int(job.get("labor_posts",0))+1
+	if Ledger.release(self,"wip",cents,"order:%d:%d" % [job.id,job.labor_posts]).is_empty(): job.cost_cents=int(job.get("cost_cents",0))+cents
+
+## #169: a discarded batch's carried cost (wip, and finished goods if it had finished) is written off to materials expense.
+func write_off_order_cost(job: Dictionary) -> void:
+	release_direct_labor(job)
+	var finished: int=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
+	if int(job.get("cost_cents",0))-int(job.get("fg_cents",0))>0: Ledger.move(self,(int(job.cost_cents)-int(job.get("fg_cents",0)))/100.0,"materials","wip","scrap")
+	if finished>0: Ledger.move(self,finished/100.0,"materials","finished_goods","scrap")
+	job.cost_cents=int(job.get("cogs_cents",0))
+	job.fg_cents=int(job.get("cogs_cents",0))
+
 func ensure_material_lots() -> void:
 	if s.supply.has("lots"): return
 	s.supply.lots=[]
@@ -1207,6 +1313,11 @@ func allocate_material_lots(job: Dictionary, kind: int, units: int) -> void:
 	for lot in s.supply.lots:
 		if lot.kind!=kind or lot.remaining<=0 or not lot_can_issue(lot): continue
 		var taken: int=mini(outstanding,lot.remaining)
+		if lot.has("value_cents"):
+			# Remainder rule: the final take of a lot receives every remaining cent, so value is conserved exactly.
+			var value: int=int(lot.value_cents) if taken==lot.remaining else int(lot.value_cents)*taken/lot.remaining
+			lot.value_cents-=value
+			book_cost(job,value,"raw_inventory","wip","issue")
 		lot.remaining-=taken
 		var allocation={"id":lot.id,"units":taken}
 		if s.supply.has("warehouse"): allocation.source_location=lot.location
@@ -1935,7 +2046,7 @@ func set_station_output_buffer(index: int, capacity: int) -> String:
 
 func finish_station_batch(index: int, job: Dictionary, operator_name: String="") -> void:
 	var station: Dictionary=s.stations[index]
-	if s.has("supply") and station.get("wear",0)>=FAILURE_WEAR:
+	if s.has("supply") and (Maintenance.fails(self,index) if s.has(Maintenance.KEY) else station.get("wear",0)>=FAILURE_WEAR):
 		station.broken=true
 		log_event("%s failed after completing its batch. Repair requires a spare." % TYPES[station.kind],
 			{"order":int(job.id),"resource":station_name(station),"cell":station.cell.duplicate()})
@@ -1943,6 +2054,7 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 	job.erase("automated_this_step")
 	job.status="Waiting"
 	var cause: String=fit_failure_cause(job) if job.stage==DONE_STAGE else ""
+	if cause.is_empty() and job.stage==DONE_STAGE: cause=PokaYoke.on_complete(self,job) # poka_yoke.gd hook: "" without s.poka_yoke
 	var failed: bool=not cause.is_empty()
 	if job.stage==DONE_STAGE: record_inspection(job,failed)
 	if failed:
@@ -1962,6 +2074,7 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 		elif job.has("outbound_order") and hand_to_outbound(job): pass
 		elif s.has("finance") or not held_material_lots(job).is_empty():
 			job.status="Ready to dispatch"
+			book_finished_goods(job)
 			job.inspected_at=s.minute
 			trace_order(job,"Passed inspection. Awaiting dispatch.")
 		else:
@@ -2040,6 +2153,7 @@ func hand_to_outbound(job: Dictionary) -> bool:
 		trace_order(job,"Outbound desk refused the handover: %s Dispatched from the floor." % refusal)
 		return false
 	job.status="Ready to dispatch"
+	book_finished_goods(job)
 	job.inspected_at=s.minute
 	job.outbound_handed=s.minute
 	trace_order(job,"Passed inspection. Handed to the outbound desk: %d for order %s." % [units,job.outbound_order])
@@ -2508,7 +2622,7 @@ func record_tooling_trial(index: int, trial: Dictionary) -> void:
 	if index>=0 and index<s.stations.size(): s.stations[index].tooling_trial=trial
 
 func set_record(key: String, value) -> void:
-	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules"],"set_record only stores whole records the caller validated")
+	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules","reflection"],"set_record only stores whole records the caller validated")
 	s[key]=value
 
 func set_crew_plan(preferences: Array) -> String:
@@ -2975,6 +3089,7 @@ func tick() -> void:
 		log_event("Shift %d started. Orders and crew assignments carried over." % s.business.shift)
 	ScenarioTimeline.advance(self)
 	Delegation.advance(self)
+	if s.has(Handover.KEY): Handover.advance(self)
 	if s.has(SafetyIncidents.REPORTS): SafetyIncidents.advance_reports(self)
 	if s.has(Maintenance.CONTINUITY): Maintenance.advance_continuity(self)
 	advance_incidents()
@@ -3017,7 +3132,14 @@ func advance_supply_and_costs() -> void:
 			log_event("Spare part received.")
 		for station in s.stations: advance_station_service(station)
 	if s.has(Maintenance.KEY): Maintenance.advance(self)
-	spend(wage_per_minute(s.minute-1),"labor")
+	var wages: float=wage_per_minute(s.minute-1)
+	# Direct labour is paid in the minute after the work, as ever, but to the order recorded when the worker processed it.
+	var direct: float=0.0
+	for worker in s.workers:
+		if int(worker.get("direct_paid",-1))==s.minute-1 and int(worker.get("direct_job",-1))>=0:
+			direct+=worker_wage(worker)
+			book_direct_labor(s.jobs[worker.direct_job],worker)
+	spend(wages-minf(wages,direct),"labor")
 	var carrying: int=carrying_charge(s.minute-1)
 	if carrying>0: spend(carrying,"carrying")
 	Wellbeing.advance(self)
@@ -3152,6 +3274,8 @@ func advance_crew() -> Dictionary:
 				if not s.has("quality"): s.quality=quality_metrics()
 				s.quality.rework_minutes+=1
 			w.worked+=1
+			w.direct_paid=s.minute
+			w.direct_job=w.job
 			s.stations[w.station].worked+=1
 			if s.has("supply"):
 				var station: Dictionary=s.stations[w.station]
@@ -3513,11 +3637,18 @@ static func systems() -> Array[Dictionary]:
 		{name="daily management",valid=func(st): return DailyManagement.valid_actions(st)},
 		{name="quote",valid=func(st): return st.jobs.all(func(job): return QuoteModel.valid_job(job))},
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
+		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
+		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
+		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="equipment",valid=func(st): return Equipment.valid_state(st),advance=func(sim): if sim.s.has(Equipment.KEY): Equipment.advance(sim)},
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
 		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE)},
 		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},
+		{name="improvement project",valid=func(st): return ProjectRecord.valid_state(st)},
 		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
+		{name="workplace organisation",valid=func(st): return FiveS.valid_state(st)},
+		{name="mistake-proofing",valid=func(st): return PokaYoke.valid_state(st)},
+		{name="strategy deployment",valid=func(st): return Hoshin.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
@@ -3592,6 +3723,8 @@ func state_problem() -> String:
 		if not is_equal_approx(float(s.cash),float(s.finance.opening_cash+s.finance.get("recovery_funding",0)+s.finance.collected-s.finance.expenses)): return "Cash does not match opening cash, collections and expenses."
 	# After the finance rules, so a receivables or cash mismatch keeps its own message.
 	if not Ledger.valid_state(s): return "The ledger does not balance or reconcile with cash and receivables."
+	var custody: String=Ledger.custody_problem(s)
+	if not custody.is_empty(): return custody
 	return "" if delivered==int(s.completed)+int(s.get("completed_before_shift",0)) else "Delivered jobs do not match the completed count."
 
 

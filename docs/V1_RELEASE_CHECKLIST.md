@@ -1,50 +1,76 @@
 # v1 release checklist
 
-Development work is tracked in native GitHub issues ([BACKLOG.md](BACKLOG.md) is a historical reference); this checklist holds only person checks, owner decisions and release gates. A box is ticked only when execution evidence exists, except where a box says it is owner-reported. A source run does not authorise a release; the owner decides publishing.
+Reconciled 2026-12-08 against `harness/requirements.json` (477 rows: 383 implemented, 94 open) at the commit that carries this file. Native GitHub issues are the operational backlog ([BACKLOG.md](BACKLOG.md) is a historical reference); this checklist holds person checks, owner decisions and release gates, and does not decide scope. A source run does not authorise a release; the owner decides publishing.
 
-## 1. Source gates (integrator)
-- [ ] `python -m harness trace` clean
-- [ ] One full `python -m harness verify` on the integrated sweep branch; every failed log read
-- [ ] Baseline status recorded; sweep items stay `open` until verified
-- [ ] Requirement ledger reconciled with `harness/scope-reconciliation.json`
+**How to read it.** `[x]` means execution evidence is recorded. `owner-reported` means the owner said it was done on the stated date and no evidence record (report, log, signed review) is linked: it stays `[ ]` until one exists, and it is never counted as verified. `Source` is the requirement ID in the ledger; `Owner` is the ledger owner stream (or the owner personally for human checks); `Depends on` is the item that must come first. Evidence classes: *harness* (a `harness/evidence` report from `python -m harness verify`), *test* (a named suite), *human* (a signed review record naming reviewer, build digest and observations), *owner-reported* (no record).
+
+`python -m harness release-check` is the machine gate. For each release it needs the required gate IDs exactly once, a typed evidence record per gate, exact artifact digests and an independent reviewer; a generic `passed: true` file certifies nothing. V1 eligibility is not publishing approval, and V2/V3 need an owner-approved freeze record of their predecessor (see `release_status()` in `harness/core.py`; test: `harness/tests/test_release_gates.py`).
+
+## 1. Source gates
+
+| Item | Status | Source | Owner | Depends on | Evidence |
+|---|---|---|---|---|---|
+| [ ] `python -m harness trace` clean | open for the release revision | HC-43 | Integrator | none | Passes on the working tree (2026-12-08); a revision-bound record is made by `verify`. No retained release-revision report. |
+| [ ] One full `python -m harness verify` on the integrated branch, every failed log read | open | HC-43 | Integrator | trace | None for the release revision; the 2026-12-03 full verify is historical. Run on the frozen candidate. |
+| [ ] Baseline status recorded; sweep items stay `open` until verified | open | HC-43 | Integrator | verify | [baseline-2026-12-05.json](programme/baseline-2026-12-05.json) (source audit, not acceptance) |
+| [ ] Ledger reconciled with `harness/scope-reconciliation.json` | open | HC-43 | Integrator | none | [audit-reconciliation-2026-12-05.json](programme/audit-reconciliation-2026-12-05.json); no verified reconciliation record |
 
 ## 2. Artifacts
-- [ ] One versioned Windows candidate with matching Web and source packages
-- [ ] Packages hold the launch guide, workshop materials, support guide, known limitations, third-party notices and Godot licence files
-- [ ] Source digest and commands recorded in the ledger
-- [ ] No saves, credentials, personal factory data or provider billing in any package
+
+| Item | Status | Source | Owner | Depends on | Evidence |
+|---|---|---|---|---|---|
+| [ ] One versioned Windows candidate with matching Web and source packages | open | HC-41, AUD-12 | Candidate acceptance | section 1 | None: artifact digests must be recorded in an `artifact-acceptance` record |
+| [ ] Packages hold launch guide, workshop materials, support guide, known limitations, third-party notices, Godot licences | open | HC-41 | Candidate acceptance | candidate | None |
+| [ ] Source digest and commands recorded in the ledger | open | HC-41 | Candidate acceptance | candidate | None (`harness/release.py` writes provenance when run) |
+| [ ] No saves, credentials, personal factory data or provider billing in any package | open | HC-41 | Candidate acceptance | candidate | None |
 
 ## 3. Human checks
-- [x] Exact Windows ZIP on a clean system with real controls (PX-096) — owner-reported done 2026-12-07; no evidence record linked
-- [x] Web export parity (PX-097) — owner-reported done 2026-12-07; no evidence record linked
-- [x] Maximum-site FPS and responsiveness (PX-099) — owner-reported done 2026-12-07; no evidence record linked
-- [x] Fresh player's first 90 seconds, timed (PX-002); player explains a Ghost comparison (PX-006) — owner-reported done 2026-12-07; no evidence record linked
-- [ ] Owner visual review of art, motion and equipment tiers
-- [x] Screen reader, native Spanish review, touch, physical controller — owner-reported done 2026-12-07; no evidence record linked
-- [x] Visible window sizes 640×360 and 800×600 — owner-reported done 2026-12-07; no evidence record linked
-- [x] Blind first sessions, voluntary replay, stoppage diagnosis (PX-091, PX-092, PX-093) — owner-reported done 2026-12-07; no evidence record linked
-- [ ] Independent facilitator session and learning transfer (PX-100, PX-080, HC-40, PX-073), and a player journey through the leadership debrief (PX-050)
-- [ ] Audible QA on exact Windows and Web builds (PX-090)
-- [ ] Owner review: hero workshop, sectors, crew legibility, process motion, machine recognition (PX-021, PX-022, PX-024, PX-026, HC-25, HC-26, HC-29, HF-25)
-- [ ] Role and benchmark reviews (HC-34, HC-37, HC-38, HC-39); specialist scenarios checked with subject experts before any role-specific claim (AUD-11)
+
+Items marked *owner-reported* were reported done on 2026-12-07; **no evidence record is linked, so none counts as verified**. To convert one, attach a signed review (reviewer, build digest, observations) and run the gates above.
+
+| Item | Status | Source | Owner | Depends on | Evidence |
+|---|---|---|---|---|---|
+| [ ] Exact Windows ZIP, clean system, real controls | owner-reported, no evidence record | PX-096 | Candidate acceptance | Windows candidate | owner-reported, no evidence record |
+| [ ] Web export parity | owner-reported, no evidence record | PX-097 | Candidate acceptance | Web candidate | owner-reported, no evidence record |
+| [ ] Maximum-site FPS and responsiveness | owner-reported, no evidence record | PX-099 | Candidate acceptance | candidate | owner-reported, no evidence record |
+| [ ] Fresh player's first 90 seconds, timed; player explains a Ghost comparison | owner-reported, no evidence record | PX-002, PX-006 | Live and review | candidate | owner-reported, no evidence record |
+| [ ] Owner visual review of art, motion, equipment tiers | open | HC-25, HC-26, HC-29 | Owner | candidate | None |
+| [ ] Screen reader, native Spanish review, touch, physical controller | owner-reported, no evidence record | HC-30, AUD-08 (claim set by #42/#10: V1 claims keyboard and mouse only) | Art, accessibility, sound | candidate | owner-reported, no evidence record |
+| [ ] Visible window sizes 640×360 and 800×600 | owner-reported, no evidence record | PX-095 | Candidate acceptance | candidate | owner-reported, no evidence record |
+| [ ] Blind first sessions, voluntary replay, stoppage diagnosis | owner-reported, no evidence record | PX-091, PX-092, PX-093 | Candidate acceptance | candidate | owner-reported, no evidence record |
+| [ ] Independent facilitator session and learning transfer; player journey through the leadership debrief | open | PX-100, PX-080, HC-40, PX-073 (implemented), PX-050 (implemented) | Ghost and Workshops | candidate; independent facilitator | None; implementation of PX-073/PX-050 is not acceptance |
+| [ ] Audible QA on exact Windows and Web builds | open | PX-090 | Art, accessibility, sound | candidate | None |
+| [ ] Owner review: hero workshop, sectors, crew legibility, process motion, machine recognition | open | PX-021, PX-022, PX-024, PX-026, HC-25, HC-26, HC-29, HF-25 | Art, accessibility, sound | candidate | None |
+| [ ] Role and benchmark reviews; specialist scenarios checked with subject experts | open | HC-34, HC-37, HC-38, HC-39, AUD-11 | Ghost and Workshops; Live and review | candidate; subject experts | None |
 
 ## 4. Owner decisions and scope reconciliation
 
-Recorded answers (not acceptance checkmarks):
-- Utility loss: power only in V1, per [#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541); reconcile MF-029's broader historical wording in #78.
-- Empty-workshop catalogue economics: retain balance and explain when each machine pays off, per [#4](https://github.com/02perstack/under-new-management/issues/4#issuecomment-7396009067); verify the actual catalogue experience.
-- AUD-05 title-origin cancellation is marked implemented in the requirement ledger; exact candidate navigation still needs acceptance.
-- The removed-module decisions and approved methods are linked in [BACKLOG.md](BACKLOG.md) and [decision reconciliation](programme/decision-reconciliation.json). These are recorded scope, not new approval.
-- Multiplayer, online/cloud saves and rival AI are restored at product level, per [#100](https://github.com/02perstack/under-new-management/issues/100#issuecomment-7398208463) and [#103](https://github.com/02perstack/under-new-management/issues/103#issuecomment-7398209011). Do not infer V1 allocation of all affected variants. V2 player profiles remain deferred; the local learner record in [#141](https://github.com/02perstack/under-new-management/issues/141#issuecomment-7443761986) is separate.
-- The V1 input claim is keyboard and mouse, per [#10](https://github.com/02perstack/under-new-management/issues/10#issuecomment-7395881962). Screen reader, physical controller and touch remain separate verification/claim gates; no unsupported claim may be published.
+Recorded answers (decisions, not acceptance):
 
-Outstanding gates (leave unchecked until actual evidence/approval):
-- [ ] Reconcile original requirement wording, bounded V1 scope, expanded capabilities and 24 affected generic checklist targets in #78; preserve original decisions and explicit release allocation.
-- [ ] Reconcile all release-specific evidence: later V2/V3 freeze dependencies must not be mistaken for V1 evidence or bypassed. Current release-check logic still needs review and verification.
-- [ ] Publishing approval for the exact frozen V1 source/artifacts (HC-42, #48).
+| Decision | Source | Link | Remaining |
+|---|---|---|---|
+| Utility loss: power only in V1 | MF-029 | [#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541) | MF-029 ledger wording still names compressed air and waste routes; reconcile under #78 |
+| Empty-workshop catalogue: retain balance, explain when each machine pays off | see decision | [#4](https://github.com/02perstack/under-new-management/issues/4#issuecomment-7396009067) | Verify the actual catalogue experience |
+| AUD-05 title-origin cancellation | AUD-05 | ledger: implemented | Exact candidate navigation needs acceptance |
+| Removed-module decisions and approved methods | see links | [BACKLOG.md](BACKLOG.md), [decision reconciliation](programme/decision-reconciliation.json) | Recorded scope, not new approval |
+| Multiplayer, online/cloud saves, rival AI restored at product level | #100, #103 | [#100](https://github.com/02perstack/under-new-management/issues/100#issuecomment-7398208463), [#103](https://github.com/02perstack/under-new-management/issues/103#issuecomment-7398209011) | V1 allocation of each affected variant is not inferred; V2 player profiles deferred; local learner record ([#141](https://github.com/02perstack/under-new-management/issues/141#issuecomment-7443761986)) is separate |
+| V1 input claim is keyboard and mouse | HC-30 | [#10](https://github.com/02perstack/under-new-management/issues/10#issuecomment-7395881962) | Screen reader, controller, touch are separate claims |
+
+Outstanding gates (leave unchecked until evidence/approval exists):
+
+| Item | Status | Source | Owner | Depends on | Evidence |
+|---|---|---|---|---|---|
+| [ ] Reconcile original requirement wording, bounded V1 scope, expanded capabilities and the 24 affected generic targets | open | HC-43, #78 | Candidate acceptance | owner release allocation | None |
+| [ ] Release-specific evidence: V2/V3 freeze dependencies neither mistaken for V1 evidence nor bypassed | implemented in source, not release-certified | HC-43 | Candidate acceptance | none | test: `harness/tests/test_release_gates.py` (V1 passes with later gates blocked; V2 needs a frozen V1; malformed policy, missing/duplicate gate, stale digest, wrong type, changed package fail closed) |
+| [ ] Publishing approval for the exact frozen V1 source/artifacts | open | HC-42, #48 | Owner | all of sections 1–3 | None: needs an owner-approved `release-freeze` record |
+
+`python -m harness release-check` is expected to stay blocked: all four V1 gates (GAME-ROUTE, GAME-ACCEPTANCE, ARTIFACTS, PLATFORMS) are `open` in `harness/release-gates.json` and no typed evidence record exists.
 
 ## 5. Documents
-- [ ] RELEASE_NOTES_BUILDS10-17.md and KNOWN_LIMITATIONS.md read by the owner
-- [ ] THIRD_PARTY_NOTICES.md covers every shipped font, art and audio source
-- [ ] LAUNCH_GUIDE.md and SUPPORT_GUIDE.md match the shipped version label
-- [ ] V2 not started until v1 is verified and frozen
+
+| Item | Status | Source | Owner | Depends on | Evidence |
+|---|---|---|---|---|---|
+| [ ] RELEASE_NOTES_BUILDS10-17.md and KNOWN_LIMITATIONS.md read by the owner | open | HC-41 | Owner | final text | None |
+| [ ] THIRD_PARTY_NOTICES.md covers every shipped font, art and audio source | open | HC-41 | Candidate acceptance | candidate | None |
+| [ ] LAUNCH_GUIDE.md and SUPPORT_GUIDE.md match the shipped version label | open | HC-41 | Candidate acceptance | candidate | None |
+| [ ] V2 not started until v1 is verified and frozen | rule | HC-43 | Owner | V1 freeze | enforced by `release_status(release='v2')` |

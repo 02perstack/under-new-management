@@ -55,3 +55,41 @@ static func run_case(file: String) -> Array:
 		var result: Dictionary=run_route(file,route)
 		if not result.is_empty(): results.append(result)
 	return results
+
+# ---------------------------------------------------------------- #111 short cases
+
+const Model=preload("res://game/sim/simulation.gd")
+const Teaching=preload("res://game/sim/teaching.gd")
+const Talk=preload("res://game/sim/difficult_conversation.gd")
+const LEARNING="res://Training/cases/learning-cases.json"
+
+static func short_cases() -> Dictionary:
+	var parsed=JSON.parse_string(FileAccess.get_file_as_string(LEARNING))
+	return parsed.get("short_leadership",{}) if parsed is Dictionary else {}
+
+## Plays one short case on a fresh model: decisions fire at their minute, the model ticks through the run,
+## and the debrief reports process and outcome apart. Returns {} for an unknown case.
+static func run_short(id: String) -> Dictionary:
+	var entry: Dictionary=short_cases().get("cases",{}).get(id,{})
+	if entry.is_empty(): return {}
+	var model=Model.new()
+	model.s.release_paused=true
+	model.s.workers[0].skills=entry.learner_skills.duplicate()
+	var minutes: Dictionary=entry.minutes
+	var applied: Array[String]=[]
+	var refused: Array[String]=[]
+	for minute in range(int(minutes.run)+1):
+		for decision in entry.decisions:
+			if int(decision.at)!=minute: continue
+			var result: Dictionary={}
+			match str(decision["do"]):
+				"begin_teaching": result={"ok":Teaching.begin(model,int(decision.learner)).contains("practice"),"text":"Teaching begun."}
+				"step": result=Teaching.step(model,int(decision.learner),str(decision.step))
+				"talk": result=Talk.hold(model,int(decision.worker),str(decision.topic),str(decision.approach))
+				"follow_through": result=Talk.follow_through(model,int(decision.worker),bool(decision.kept))
+				_: result={"ok":false,"text":"Unknown decision."}
+			(applied if result.get("ok",false) else refused).append(str(result.get("text","")))
+		if minute<int(minutes.run): model.tick()
+	var debrief: Dictionary=Teaching.assessment(model,0) if entry.issue==107 else Talk.assessment(model,0)
+	return {"id":id,"total_minutes":int(minutes.brief)+int(minutes.decision)+int(minutes.run)+int(minutes.debrief),"ticked":int(model.s.minute),
+		"applied":applied,"refused":refused,"complete":refused.is_empty() and applied.size()==entry.decisions.size(),"debrief":debrief,"valid":model.validate_state()}

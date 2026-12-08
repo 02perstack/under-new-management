@@ -14,12 +14,14 @@
     "proof_save_tests.gd": 240
   },
   "godot_suites": [
+    "a3_method_tests.gd",
     "accessibility_combined_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
     "back_button_tests.gd",
     "bid_money_tests.gd",
+    "board_pack_tests.gd",
     "bug_sweep_tests.gd",
     "business_calendar_ui_tests.gd",
     "calendar_acceptance_tests.gd",
@@ -31,6 +33,7 @@
     "campaign_end_to_end_tests.gd",
     "campaign_map_tests.gd",
     "campaign_tests.gd",
+    "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",
     "case_pairs_tests.gd",
     "casual_progress_tests.gd",
@@ -38,8 +41,10 @@
     "catalogue_money_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
+    "concept_index_tests.gd",
     "configured_experiment_tests.gd",
     "constraint_release_tests.gd",
+    "constraint_tests.gd",
     "content_pack_tests.gd",
     "controller_tests.gd",
     "core_build10_tests.gd",
@@ -49,10 +54,14 @@
     "crew_wellbeing_tests.gd",
     "delegation_tests.gd",
     "demand_tests.gd",
+    "difficult_conversation_tests.gd",
     "dispatch_route_tests.gd",
+    "dmaic_method_tests.gd",
     "dock_truck_art_tests.gd",
     "document_exchange_tests.gd",
+    "draws_tests.gd",
     "economy_balance_tests.gd",
+    "eightd_method_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
     "experiment_evidence_tests.gd",
@@ -60,6 +69,7 @@
     "fabrication_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
+    "five_s_tests.gd",
     "floor_art_tests.gd",
     "floor_look_tests.gd",
     "floor_pictogram_tests.gd",
@@ -69,23 +79,35 @@
     "freight_surface_tests.gd",
     "ghost_comparison_ui_tests.gd",
     "ghost_evidence_tests.gd",
+    "ghost_isolation_tests.gd",
+    "ghost_labels_tests.gd",
     "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
+    "glossary_tests.gd",
     "guided_shift_tests.gd",
     "handling_tests.gd",
+    "handover_tests.gd",
+    "heijunka_tests.gd",
+    "hoshin_tests.gd",
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
+    "huddle_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
+    "inventory_posting_tests.gd",
     "inventory_screen_tests.gd",
     "inventory_surface_tests.gd",
     "investigation_path_tests.gd",
+    "investment_appraisal_tests.gd",
     "item_inventory_tests.gd",
+    "kanban_tests.gd",
     "keyboard_journey_tests.gd",
     "layout_tests.gd",
     "leadership_cases_tests.gd",
+    "leadership_timing_tests.gd",
+    "learner_record_tests.gd",
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
     "localization_coverage_tests.gd",
@@ -113,11 +135,14 @@
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
     "planner_terrain_ui_tests.gd",
+    "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
     "product_tests.gd",
     "production_parts_tests.gd",
     "production_surface_tests.gd",
+    "project_methods_tests.gd",
+    "project_record_tests.gd",
     "proof_art_capture_tests.gd",
     "proof_campaign_tests.gd",
     "proof_crowded_build_tests.gd",
@@ -132,12 +157,15 @@
     "receiving_tests.gd",
     "reference_catalogue_tests.gd",
     "reference_factory_tests.gd",
+    "reflection_tests.gd",
     "regional_network_tests.gd",
     "regional_relay_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
+    "risk_register_tests.gd",
     "room_abilities_tests.gd",
     "route_model_tests.gd",
+    "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
     "save_format_tests.gd",
     "save_integrity_tests.gd",
@@ -161,16 +189,24 @@
     "site_editor_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
+    "skills_matrix_tests.gd",
+    "spc_practice_tests.gd",
     "speed_tests.gd",
+    "standard_work_tests.gd",
     "state_invariant_tests.gd",
     "station_buffer_tests.gd",
+    "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
     "sweep_proof_tests.gd",
+    "teaching_notes_tests.gd",
+    "teaching_tests.gd",
+    "tpm_practice_tests.gd",
     "training_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
     "ux_faults_tests.gd",
+    "value_stream_tests.gd",
     "vehicles_tests.gd",
     "warehouse_tests.gd",
     "worker_profile_tests.gd",
@@ -180,6 +216,98 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "capacity_plan_tests.gd": {
+      "pattern": "Capacity plan: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "skills_matrix_tests.gd": {
+      "pattern": "Skills matrix: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "learner_record_tests.gd": {
+      "pattern": "PASS: learner record persists",
+      "count": 1
+    },
+    "run_rubric_tests.gd": {
+      "pattern": "PASS: run rubric process",
+      "count": 1
+    },
+    "teaching_notes_tests.gd": {
+      "pattern": "PASS: teaching notes",
+      "count": 1
+    },
+    "difficult_conversation_tests.gd": {
+      "pattern": "PASS: difficult conversation \\d+ checks: ACC-309 ",
+      "count": 1
+    },
+    "leadership_timing_tests.gd": {
+      "pattern": "PASS: leadership timing \\d+ checks: ACC-310 ",
+      "count": 1
+    },
+    "handover_tests.gd": {
+      "pattern": "PASS: handover \\d+ checks: ACC-361 ",
+      "count": 1
+    },
+    "huddle_tests.gd": {
+      "pattern": "PASS: huddle \\d+ checks: ACC-360 ",
+      "count": 1
+    },
+    "teaching_tests.gd": {
+      "pattern": "PASS: teaching \\d+ checks: ACC-308 ",
+      "count": 1
+    },
+    "a3_method_tests.gd": {
+      "pattern": "PASS: A3",
+      "count": 1
+    },
+    "dmaic_method_tests.gd": {
+      "pattern": "PASS: DMAIC",
+      "count": 1
+    },
+    "eightd_method_tests.gd": {
+      "pattern": "PASS: 8D",
+      "count": 1
+    },
+    "project_methods_tests.gd": {
+      "pattern": "PASS: improvement project methods and screen",
+      "count": 1
+    },
+    "project_record_tests.gd": {
+      "pattern": "PASS: project record and PDCA",
+      "count": 1
+    },
+    "heijunka_tests.gd": {
+      "pattern": "PASS: heijunka levels",
+      "count": 1
+    },
+    "kanban_tests.gd": {
+      "pattern": "PASS: kanban cards cap WIP",
+      "count": 1
+    },
+    "five_s_tests.gd": {
+      "pattern": "PASS: five s \\d+ checks: ACC-307 ",
+      "count": 1
+    },
+    "constraint_tests.gd": {
+      "pattern": "PASS: Theory of Constraints",
+      "count": 1
+    },
+    "standard_work_tests.gd": {
+      "pattern": "PASS: standard work",
+      "count": 1
+    },
+    "value_stream_tests.gd": {
+      "pattern": "PASS: value stream map",
+      "count": 1
+    },
+    "tpm_practice_tests.gd": {
+      "pattern": "PASS: tpm practice \\d+ checks: ACC-299 ",
+      "count": 1
+    },
+    "ghost_labels_tests.gd": {
+      "pattern": "PASS: Ghost labels",
+      "count": 1
+    },
     "accessibility_combined_tests.gd": {
       "pattern": "PASS: accessibility combined \\d+ checks: keyboard-only core loop .* nothing clipped",
       "count": 1
@@ -270,6 +398,10 @@
     },
     "compact_layout_tests.gd": {
       "pattern": "PASS: a small window keeps 44-pixel targets",
+      "count": 1
+    },
+    "concept_index_tests.gd": {
+      "pattern": "PASS: concept index \\d+ checks",
       "count": 1
     },
     "commercial_tests.gd": {
@@ -404,12 +536,20 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "glossary_tests.gd": {
+      "pattern": "PASS: glossary \\d+ checks",
+      "count": 1
+    },
     "guided_shift_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
     "handling_tests.gd": {
       "pattern": "PASS: handling \\d+ checks: ACC-256 .*ACC-257 .*ACC-258 ",
+      "count": 1
+    },
+    "hoshin_tests.gd": {
+      "pattern": "PASS: hoshin \\d+ checks: ACC-351 ",
       "count": 1
     },
     "hud_review_tests.gd": {
@@ -466,6 +606,34 @@
     },
     "ledger_replay_tests.gd": {
       "pattern": "Ledger replay and migrations: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "board_pack_tests.gd": {
+      "pattern": "Board pack: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "investment_appraisal_tests.gd": {
+      "pattern": "Investment appraisal: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "risk_register_tests.gd": {
+      "pattern": "Risk register: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "draws_tests.gd": {
+      "pattern": "Draws: 0 failures\\.",
+      "count": 1
+    },
+    "stop_work_tests.gd": {
+      "pattern": "PASS: stop work \\d+ checks: ACC-300 ",
+      "count": 1
+    },
+    "ghost_isolation_tests.gd": {
+      "pattern": "PASS: Ghost runs leave",
+      "count": 1
+    },
+    "inventory_posting_tests.gd": {
+      "pattern": "PASS: bought material flows",
       "count": 1
     },
     "ledger_tests.gd": {
@@ -572,6 +740,10 @@
       "pattern": "PASS:\\ terrain\\ UI\\ authors,\\ rejects,\\ edits,\\ saves\\ and\\ reopens",
       "count": 1
     },
+    "poka_yoke_tests.gd": {
+      "pattern": "PASS: poka yoke \\d+ checks: ACC-350 ",
+      "count": 1
+    },
     "polish_ui_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -647,6 +819,10 @@
     "reference_factory_tests.gd": {
       "pattern": "cash collected",
       "count": 4
+    },
+    "reflection_tests.gd": {
+      "pattern": "PASS: reflection \\d+ checks",
+      "count": 1
     },
     "regional_network_tests.gd": {
       "pattern": "Regional network:.*0 failures\\.",
@@ -762,6 +938,10 @@
     },
     "site_placement_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "spc_practice_tests.gd": {
+      "pattern": "PASS: SPC practice \\d+ checks: ACC-298 ",
       "count": 1
     },
     "speed_tests.gd": {

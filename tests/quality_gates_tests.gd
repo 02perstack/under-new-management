@@ -185,19 +185,19 @@ func spc_chart_and_signal() -> void:
 	var book: Dictionary=model.s.quality_gates
 	# Only measured tests count; a gate with no tests is unavailable, not zero defects.
 	var before: String=JSON.stringify(model.s)
-	check(Gates.review_chart(model,"G1",4,3).contains("measured"),"SPC refuses a gate without enough measured tests")
+	check(Gates.review_chart(model,"G1",4,3).contains("no chart"),"SPC refuses a gate without enough measured tests")
 	check(JSON.stringify(model.s)==before,"refused SPC review leaves state unchanged")
-	for i in 10:
-		book.tests.append({"id":book.next_test,"order":0,"gate":"G1","gauge":"Caliper A","minute":0,"by":3,"passed":i%5!=0 if i<5 else i<6,"evidence":"m"})
+	for i in 30:
+		book.tests.append({"id":book.next_test,"order":0,"gate":"G1","gauge":"Caliper A","minute":0,"by":3,"passed":i%5!=0 if i<20 else i<21,"evidence":"m"})
 		book.next_test+=1
 	before=JSON.stringify(model.s)
-	check(Gates.review_chart(model,"G1",5,0).contains("authority"),"SPC review needs quality authority")
+	check(Gates.review_chart(model,"G1",20,0).contains("authority"),"SPC review needs quality authority")
 	check(JSON.stringify(model.s)==before,"unauthorised review leaves state unchanged")
-	var text: String=Gates.review_chart(model,"G1",5,3)
-	check(text.contains("above") and book.spc.has("G1"),"a high defect proportion signals and opens a 100% sampling alarm: "+text)
+	var text: String=Gates.review_chart(model,"G1",20,3)
+	check(text.contains("Out of control") and book.spc.has("G1"),"a high defect proportion signals and opens a 100% sampling alarm: "+text)
 	var twin=gated_model()
 	twin.s.quality_gates.tests=book.tests.duplicate(true); twin.s.quality_gates.next_test=book.next_test
-	Gates.review_chart(twin,"G1",5,3)
+	Gates.review_chart(twin,"G1",20,3)
 	check(JSON.stringify(twin.s.quality_gates.spc)==JSON.stringify(book.spc),"SPC review is deterministic")
 	check(round_trip(model),"SPC alarm survives save validation")
 	var crafted: Dictionary=JSON.parse_string(JSON.stringify(model.s))
@@ -214,6 +214,8 @@ func spc_chart_and_signal() -> void:
 	if not model.s.supply.has("lots"): model.s.supply.lots=[]
 	model.s.supply.lots.append({"held":true})
 	check(Gates.clear_alarm(model,"G1",3,"").contains("evidence") and book.spc.has("G1"),"clearing needs evidence")
+	check(Gates.clear_alarm(model,"G1",3,"Fixture reset, 20 parts in tolerance").contains("adjustment") and book.spc.has("G1"),"clearing needs a corrective adjustment")
+	Gates.adjust_process(model,"G1",3,"Fixture reset")
 	check(Gates.clear_alarm(model,"G1",3,"Fixture reset, 20 parts in tolerance").contains("cleared") and not book.spc.has("G1"),"quality clears the SPC alarm")
 	check(model.s.quality_hold and model.s.supply.lots[-1].held,"clearing the SPC alarm leaves other holds in place")
 

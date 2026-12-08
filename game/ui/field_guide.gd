@@ -13,17 +13,9 @@ Which option fits depends on whether the worker is needed at the constraint toda
 	["Controls and saves", "Space pauses or runs. Escape closes a panel or cancels placement.\nArrow keys pan, the mouse wheel zooms, and Home resets the view.\nF enables owner walking. Click an open floor tile to move.\nSave has three manual slots. Load also offers the autosave."]
 ]
 
-const TERMS = [
-	["Baseline / Ghost","A copy of the factory at a chosen minute. Run both plans to the same minute before comparing results."],
-	["Bottleneck / constraint","The resource or rule currently limiting delivery. Check the queue, staffing and downstream work before buying capacity."],
-	["Changeover","Time added when a station switches product setups. A tooling trial compares a shorter setup with the cost and downtime of installing it."],
-	["First-pass quality","The share of first checks that pass. Rework uses additional processing time and can delay later orders."],
-	["Lot hold","A decision to stop using or dispatching material linked to a suspect lot until it has been reviewed."],
-	["Output buffer","Space for finished batches to wait. A full buffer can keep a machine blocked after processing has finished."],
-	["Release / pull","The rule that admits an order to production. It can limit work waiting in front of the current constraint."],
-	["Tempting upgrade","An upgrade at a busy station that is not the constraint. Output there rises, but delivery and cash do not. Check where work waits before you buy."],
-	["Work in progress / WIP","Released batches still in production. A WIP limit caps how many batches may compete for floor capacity."],
-]
+const Glossary=preload("res://game/ui/glossary.gd")
+const ConceptIndex=preload("res://game/ui/concept_index.gd")
+const L=preload("res://game/ui/localization.gd")
 
 static func build() -> VBoxContainer:
 	var content=VBoxContainer.new()
@@ -35,6 +27,8 @@ static func build() -> VBoxContainer:
 	instructions.custom_minimum_size=Vector2(650,125)
 	instructions.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(instructions)
+	var lookup=Glossary.lookup()
+	content.add_child(lookup)
 	var navigation=HBoxContainer.new()
 	content.add_child(navigation)
 	var previous=Button.new()
@@ -48,6 +42,7 @@ static func build() -> VBoxContainer:
 		var index: int=page.index
 		heading.text="%d / %d    %s" % [index+1,PAGES.size(),PAGES[index][0]]
 		instructions.text=PAGES[index][1]
+		Glossary.fill(lookup.get_node("Terms"),lookup.get_node("GlossaryDefinition"),PAGES[index][1])
 		previous.disabled=index==0
 		next.disabled=index==PAGES.size()-1
 	previous.pressed.connect(func(): page.index-=1; refresh.call())
@@ -68,11 +63,12 @@ static func build() -> VBoxContainer:
 			results.text=""
 			return
 		var matches: Array[String]=[]
-		for entry in TERMS:
-			if query in entry[0].to_lower() or query in entry[1].to_lower():
-				matches.append("%s — %s" % [entry[0],entry[1]])
+		for entry in Glossary.entries():
+			if query in entry.term.to_lower() or query in entry.definition.to_lower():
+				matches.append("%s — %s" % [entry.term,entry.definition])
 		results.text="No matching terms." if matches.is_empty() else "\n\n".join(matches.slice(0,3))
 		if matches.size()>3: results.text+="\n\n%d more matches. Use a more specific search." % (matches.size()-3)
 	)
+	content.add_child(ConceptIndex.panel())
 	refresh.call()
 	return content

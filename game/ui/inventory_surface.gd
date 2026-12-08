@@ -38,8 +38,12 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Ledger=preload("res://game/sim/inventory_policy.gd")
 const Rules=preload("res://game/sim/scheduling.gd")
+const Policy=preload("res://game/sim/release_policy.gd")
 const Receiving=preload("res://game/sim/receiving.gd")
 const Flow=preload("res://game/sim/flow_metrics.gd")
+const Toc=preload("res://game/sim/constraint_analysis.gd")
+const Vsm=preload("res://game/sim/value_stream.gd")
+const StandardWork=preload("res://game/sim/standard_work.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const RELEASE_NAMES={"all":"Release all backlog","wip_cap":"WIP cap","material_ready":"Material ready only"}
@@ -958,7 +962,7 @@ func rule_orders() -> Array:
 	for job in main.model.s.jobs:
 		var kind: int=stage_kind(job)
 		rows.append({"id":job_ref(job),"arrival":int(job.id),"due":int(job.due),"work":main.model.processing_time(job) if kind<Model.TYPES.size() else 0,
-			"status":rule_status(job),"material_ready":material_ready(job),"qualification":Model.TYPES[kind] if kind<Model.TYPES.size() else ""})
+			"status":rule_status(job),"family":str(job.get("product",{}).get("module",Model.TYPES[kind] if kind<Model.TYPES.size() else "")),"released_at":-1,"material_ready":material_ready(job),"qualification":Model.TYPES[kind] if kind<Model.TYPES.size() else ""})
 	return rows
 
 func rule_people() -> Array:
@@ -973,7 +977,7 @@ func rule_people() -> Array:
 
 ## inventory_surface.gd:decisions_now
 func decisions_now() -> Dictionary:
-	return Rules.decide(rule_orders(),rule_people(),rules())
+	return Rules.decide(rule_orders(),rule_people(),rules(),minute())
 
 ## Changes one rule. Only that rule's decision can change.
 ## inventory_surface.gd:set_rule
@@ -981,11 +985,13 @@ func set_rule(part: String, value: String, limit: int=0) -> String:
 	var next: Dictionary=rules().duplicate(true)
 	match part:
 		"release": next.release={"kind":value,"limit":limit if value=="wip_cap" else 0}
+		"policy": next.policy={"kind":value,"cards":limit if value=="kanban" else 0,"pitch":limit if value=="heijunka" else 0}
 		"dispatch": next.dispatch=value
 		"assignment": next.assignment=value
 	var issue: String=Rules.rules_issue(next)
 	if not issue.is_empty(): return issue
 	main.model.set_record(Rules.KEY,next)
+	if part=="policy": return L.f("Release policy: %s.",[L.t(Policy.label(next.policy))])
 	var names: Dictionary={"release":RELEASE_NAMES,"dispatch":DISPATCH_NAMES,"assignment":ASSIGNMENT_NAMES}[part]
 	return L.f("%s rule: %s.",[L.t(part.capitalize()),L.t(names[value])])
 
@@ -1079,6 +1085,12 @@ func show_rules() -> void:
 	lines.append(L.f("Assignment · %s",L.t(ASSIGNMENT_NAMES[current.assignment])))
 	lines.append("  "+L.f("Who takes it: %s",made.assignee if not made.assignee.is_empty() else L.t("no one yet")))
 	main.report_dialogs.report_link(L.f("Change release rule (now %s)",release_name),func(): act(set_rule("release",cycle(Rules.RELEASE_RULES,current.release.kind),2),show_rules))
+	var policy: Dictionary=current.get("policy",Policy.default_policy())
+	lines.append(L.f("Release policy · %s",L.t(Policy.label(policy))))
+	lines.append("  "+L.t("Paired run, 6 A then 6 B, 4 min each, 2 min changeover (teaching fixture, not your orders):"))
+	for row in Policy.compare(Policy.demo_orders(),Policy.demo_policies(policy),Policy.DEMO_SETUP,"A"):
+		lines.append("  "+L.f("%s: WIP %.1f, lead %.1f min, service %d%%, changeovers %d, done at %d",[L.t(Policy.label(row.policy)),row.wip,row.lead,int(row.service*100),row.changeovers,row.makespan]))
+	main.report_dialogs.report_link(L.f("Change release policy (now %s)",L.t(Policy.label(policy))),func(): act(set_rule("policy",cycle(Policy.KINDS,policy.kind),2 if policy.kind=="push" else 4),show_rules))
 	main.report_dialogs.report_link(L.f("Change dispatch rule (now %s)",L.t(DISPATCH_NAMES[current.dispatch])),func(): act(set_rule("dispatch",cycle(Rules.DISPATCH_RULES,current.dispatch)),show_rules))
 	main.report_dialogs.report_link(L.f("Change assignment rule (now %s)",L.t(ASSIGNMENT_NAMES[current.assignment])),func(): act(set_rule("assignment",cycle(Rules.ASSIGNMENT_RULES,current.assignment)),show_rules))
 	lines.append("")
@@ -1141,7 +1153,55 @@ func show_flow() -> void:
 		var value: int=back
 		main.report_dialogs.report_link(L.t("Horizon: now") if back==0 else L.f("Horizon: %d min ago",back),func(): set_horizon(value))
 	main.report_dialogs.report_link(L.t("Scheduling rules"),show_rules)
+	main.report_dialogs.report_link(L.t("Theory of Constraints"),func(): open_method(toc_text()))
+	main.report_dialogs.report_link(L.t("Value stream map"),func(): open_method(vsm_text()))
+	main.report_dialogs.report_link(L.t("Standard work"),func(): open_method(standard_work_text()))
 	main.report_text.text="\n".join(lines)
+
+func open_method(text: String) -> void:
+	page_start("MACHINE BOARD")
+	main.report_dialogs.report_link(L.t("Back to the machine board"),show_flow)
+	main.report_text.text=text
+
+## inventory_surface.gd:toc_rows
+func toc_rows() -> Array:
+	var rows: Array=[]
+	var model=main.model
+	for index in model.s.stations.size():
+		var seen: Dictionary=samples.get(index,{})
+		var kind: int=int(model.s.stations[index].kind)
+		var same: int=model.s.stations.filter(func(st): return int(st.kind)==kind).size()
+		var queued: int=model.s.jobs.filter(func(j): return j.status=="Waiting" and not model.remaining_operations(j).is_empty() and int(model.remaining_operations(j)[0])==kind).size()
+		rows.append({"id":station_label(index),"busy":int(seen.get("busy",0)),"starved":int(seen.get("starved",0)),"blocked":int(seen.get("blocked",0)),"unstaffed":int(seen.get("unstaffed",0)),"queue_ahead":float(queued)/same})
+	return rows
+
+## inventory_surface.gd:toc_text
+func toc_text() -> String:
+	sync()
+	return L.dynamic(Toc.describe(Toc.identify(toc_rows(),sampled),main.model.constraint_release_summary()))
+
+## inventory_surface.gd:vsm_text
+func vsm_text() -> String:
+	var current: Dictionary=Vsm.current_state(flow_report())
+	return L.dynamic(Vsm.describe(current,Vsm.future_state(current,int(current.get("queue",0))/2)))
+
+## inventory_surface.gd:standard_work_text
+func standard_work_text() -> String:
+	var model=main.model
+	var demand: int=model.s.jobs.filter(func(j): return not j.has("component_for")).size()
+	var processes: Array=[]
+	for kind in model.TYPES.size():
+		var own: Array=model.s.stations.filter(func(st): return int(st.kind)==kind)
+		if own.is_empty(): continue
+		var total: int=0
+		for st in own: total+=int(st.get("process_minutes",model.DURATIONS[kind]))
+		processes.append({"id":model.TYPES[kind],"cycle":float(total)/own.size(),"machines":own.size()})
+	return L.dynamic(StandardWork.describe(model.shift_limit()-model.shift_start(),demand,processes,REFERENCE_SEQUENCE))
+
+## Authored one-machine one-operator reference (LEI standardized work example); a teaching chart, not live data.
+const REFERENCE_SEQUENCE=[{"name":"Unload previous","kind":"manual","from":0,"to":1,"offset":-1},{"name":"Load next","kind":"manual","from":1,"to":2,"offset":0},
+	{"name":"Automatic run","kind":"machine","from":2,"to":6,"unattended":true,"offset":0},{"name":"Inspect previous","kind":"check","from":2,"to":4,"offset":-1},
+	{"name":"Walk and return","kind":"walk","from":4,"to":5},{"name":"Wait","kind":"wait","from":5,"to":6}]
 
 func set_horizon(back: int) -> void:
 	horizon_back=back

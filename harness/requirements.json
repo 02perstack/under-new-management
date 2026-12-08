@@ -946,7 +946,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "r49 release checksum, execution checkpoint and simulation benchmark; save_recovery_tests",
-    "next_action": "PARTLY BUILT (#12, not independently accepted): one validator now names the broken rule (state_problem(), SaveValidation.problem()); state_invariant_tests.gd proves it and three suites check every minute. The reconciled release checklist (V1_RELEASE_CHECKLIST.md) still has no item ticked.",
+    "next_action": "PARTLY BUILT (#12, #78; not independently accepted): one validator names the broken rule (state_problem(), SaveValidation.problem()); V1_RELEASE_CHECKLIST.md now records status, source requirement, owner, dependencies and evidence for every item, with owner-reported items kept as owner-reported (no evidence record), and release_status() verifies required gate IDs per release with typed, digest-bound, independent evidence (test_release_gates.py). Still open: no V1 gate is verified, the owner still has to supply signed human/platform records and the publishing approval (HC-42, #48), and release-check stays blocked.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -10431,5 +10431,636 @@
     ],
     "notes": "Proved by: speed_tests.gd:routes, speed_tests.gd:drawing, speed_tests.gd:minimap, speed_tests.gd:busy_minutes",
     "next_action": "Machines and crew are still drawn every frame; give them retained drawing to reach 60 fps on the 50-person site."
+  },
+  {
+    "id": "ACC-294",
+    "description": "Keyed random draws for stochastic mechanisms: a draw is a pure function of run seed, purpose, entity and event index",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "draws_tests.gd: draws match an independent 32-bit FNV-1a and integer-mix computation; a draw ignores earlier draws; every key part changes the value; 20000 draws are in [0,1) and near uniform; chance() honours 0, 1 and the draw.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/draws.gd"
+    ],
+    "tests": [
+      "tests/draws_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Consume from TPM failure (#239), safety exposure (#199) and multi-seed Ghost runs; no mechanism uses draws yet."
+  },
+  {
+    "id": "ACC-295",
+    "description": "Ghost experiments never change the live or baseline business and repeat exactly",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "ghost_isolation_tests.gd: after plain and stressed paired runs, the live and baseline models serialise identically to before, state_problem() is empty, the live ledger reconciles, and a repeated run returns an equal result.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/experiment.gd"
+    ],
+    "tests": [
+      "tests/ghost_isolation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
+  },
+  {
+    "id": "ACC-296",
+    "description": "Legacy supply material is valued at cost paid and carried raw inventory, work in progress, finished goods, cost of sales (#168/#169 slice 1)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "inventory_posting_tests.gd: purchases post to raw_inventory at once, each lot carries its cost in whole cents, issue moves lot value to the order's work in progress with the last take receiving the remainder, ready posts work in progress to finished goods, delivery posts finished goods to cost of sales, and every purchased cent sits in exactly one account. Direct labour is paid to the order the worker processed (capitalised to wip, carried in cost_cents, released per order, one journal entry per order) and wip and finished goods equal what the orders carry. Branches: a short or rejected delivery's unreceived value is written off to materials at receipt (no supplier-claim account yet), a discarded batch writes its carried cost off, cost of sales posts once at the delivery boundary (multi-shipment invoices deliver only on the final shipment), and a customer return adds no inventory posting because the goods stay expensed. The SKU item path stores a pooled value_cents on the item record (receipt posts to raw_inventory, issue moves a rounded-up share to wip so 10000 cents over 3 units issue 3334, 3333, 3333, quarantine returns credit cash and write the rest off) and regional transfers post their price as a paid load. #170: Ledger.custody_problem recomputes raw_inventory, wip and finished_goods from lots, loads in transit or at the dock, item records and orders, runs in state_problem every simulated minute, and is exercised by tests that break a posting and by an old-save case. Partial output is a later slice.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/ledger.gd",
+      "game/sim/production_parts.gd"
+    ],
+    "tests": [
+      "tests/inventory_posting_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Partial output, recoverable customer returns (returned goods are written off, never restocked), supplier claims for short or rejected loads, opening stock cost, opening item and lot stock is valued at zero and dilutes the pooled SKU average; SKU lots carry no individual cost; the ledger-wide check does not yet cover pending accruals or payables; item_inventory and regional_network suites could not be run in this worktree because game/ui/finance_surface.gd holds a non-UTF-8 byte that stops the main scene loading. Gaps: routed-task and non-station labour stays in wages; labour of an order cancelled before release stays as unposted wip accrual."
+  },
+  {
+    "id": "ACC-300",
+    "description": "A delegated supervisor can stop a machine for a stated safety concern; only the restart conditions clear it",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "stop_work_tests.gd: the acting floor lead or general manager stops one machine through the existing report hold; an unauthorised worker is refused with no change; spending cash, an early restart or an unauthorised restart never clears the hold; only investigation, correction, evidence and authorised restart do; an unresolved stop escalates to the general manager and appears in the daily meeting; the reporter pays no penalty and the concern counts as a leading indicator apart from incidents.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_incidents.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/stop_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Protected-risk versus lost-output comparison (#109 criteria 2 and 3) needs emergent exposure from #199."
+  },
+  {
+    "id": "ACC-297",
+    "description": "Ghost outputs are labelled measured, forecast or counterfactual and stored results bind to the engine version",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "ghost_labels_tests.gd: every metric of a run and sweep carries an origin (plan measured, Ghost and differences counterfactual); a result with a missing or different engine_version is stale; legacy unlabelled results still load and report; reports label Ghost figures and never say a simulated event happened; runs repeat exactly.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/experiment.gd",
+      "game/sim/experiment_report.gd",
+      "game/sim/ghost_variants.gd"
+    ],
+    "tests": [
+      "tests/ghost_labels_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Label forecast figures when an extrapolating metric exists; bump ENGINE_VERSION on any change that alters results."
+  },
+  {
+    "id": "ACC-298",
+    "description": "A learner can practise SPC: a subgroup p-chart with per-subgroup limits, two documented run rules, a baseline guard, a tampering count and an assessment that scores decisions apart from outcome",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "spc_practice_tests.gd: limits match an independent Python computation (n=10 pbar=0.2; n=200 pbar=0.05 gives 0.003767 to 0.096233, 20 of 200 signals); a point beyond 3 sigma and a run of 8 on one side signal, a point on the centre breaks the run; zero-defect or under-sized baselines give no chart; adjustments while in control are counted in the review; a lucky outcome with tampering and an ignored signal both fail the decision score; an alarm clears only after a corrective adjustment; the quality desk draws the chart and records an adjustment.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/spc_practice_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenario and the name-after-assessment gating from #244; shift or lot subgroups (today: consecutive tests); WECO 2-of-3, 4-of-5 and trend rules are not implemented; the adjustment basis uses the default baseline and subgroup."
+  },
+  {
+    "id": "ACC-299",
+    "description": "TPM practice: seeded Weibull failure hazard, operator care policy, OEE from simulated minutes and failure risk shown before committing",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tpm_practice_tests.gd: the hazard 1-exp(H(x0)-H(x1)) with H=(x/scale)^shape and the keyed failure draws match an independent Python computation; OEE worked examples match; a batch finishing draws only Draws.unit(seed, machine_failure, station, event), identical in branches that differ in policy; reactive, planned and operator care give three different results through behaviour (care minutes, service orders, breakdowns); a save without the hazard section validates and migrates to seed 0; the risk shown equals the hazard over the next 20 minutes; shape and scale stay inside stated bounds; a crafted hazard section is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/tpm_practice_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277",
+      "ACC-294"
+    ],
+    "next_action": "Owner approval of the shape, scale and care constants; add a rehearsal scenario and assessment (#239) and the multi-week strategy comparison (#118); quality is only measured when the rework counter exists."
+  },
+  {
+    "id": "ACC-304",
+    "description": "Theory of Constraints: the constraint is identified from measured queue and load, not from the busiest-looking machine; non-constraint improvements leave the system bound unchanged",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "constraint_tests.gd: capacity oracle on the 420-minute fixture (105/52/84 bound 52; doubling Cutting stays 52; Assembly cycle 6 gives 70; doubling Assembly shifts the bound to Inspection at 84; 24 starved minutes cost floor(396/8)=49 vs 52); a Wrong Bottleneck trap where the busiest machine is not the constraint; the Constraint and flow report shows the five focusing steps from a live model run.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/constraint_analysis.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/constraint_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Capacity bounds are oracles, not simulated deliveries; the elevate step is not yet a purchase action and the Assembly-vs-Cutting upgrade comparison stays in case_pairs_tests.gd. Assessment scoring (#236) is not built."
+  },
+  {
+    "id": "ACC-305",
+    "description": "Value stream map: current state built from timed flow with processing, queue, handling, open WIP, Little's law and a future-state comparison",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "value_stream_tests.gd: hand-computed 17 processing + 21 queue + 4 handling = 42 elapsed (40.48% processing share, WIP 0.84 by Little's law); removing 10 queue minutes gives 32 elapsed, 53.125% and 23.81% shorter; an open batch is counted (72 = 27+41+4, WIP 1.44); overlapping spans and unobserved queue removal are refused; the screen reconciles to FlowMetrics.timed_flow.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/value_stream.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/value_stream_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The future state is a target to test with a comparable run, not a result; processing share is not customer value without activity evidence; no editable map, family selection or assessment scoring (#237)."
+  },
+  {
+    "id": "ACC-306",
+    "description": "Standard work: takt from demand, a combination chart with cycle and standard in-process stock, and adherence that widens cycle-time spread without moving the mean",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "standard_work_tests.gd: takt 420/70=6; reference chart cycle 6, serial 9, operator 5, standard stock ceil(9/6)=2; attended-machine overlap, two simultaneous manual tasks and a missing quality check are refused; adherence 1 gives no spread, 0.6 on base 5 gives uniform [4,6] (sd 1/sqrt(3), 25% over a 5.5 takt) with the mean unchanged; the screen shows takt, cycle and stock.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/standard_work.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/standard_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Width per unit of non-adherence is an authored assumption; no sequence editor, operator trial record or assessment scoring (#247); the screen's chart is the authored LEI reference, not live data."
+  },
+  {
+    "id": "ACC-307",
+    "description": "Workplace organisation (Sort, Set in order, Shine, Standardise, Sustain) changes measured search time, decays without audits, and is assessed on process apart from outcome",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "five_s_tests.gd: hand-computed search minutes (6 before, 0 after sort and set in order, net 21 after 39 crew minutes and ten tasks); drift without audit (1 location per 480 min, game assumption) and audit restoring it; disposing a needed item refused; save round trip and bad-state rejection; a routed task adds the search minutes only when s.five_s exists; screen shows measured evidence. The five-S English names are the common convention and their origin is UNVERIFIED.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/five_s.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/five_s_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Rarely-used needed tools, multiple areas by station, hazards/aisle link and the later-shift transfer case are not modelled; independent facilitator evidence stays under #33."
+  },
+  {
+    "id": "ACC-302",
+    "description": "Kanban release policy: a bounded number of cards per loop, a card returns only when downstream consumes",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "kanban_tests.gd: hand-computed 12-order fixture (push WIP 324 order-minutes, 2 cards 96, held never above cards); card return at max(finish, due); Little law on a complete run; 0, negative, text, fractional and 1001 cards refused; 1000 cards behaves as push; removing the limit fails the fixture.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/release_policy.gd",
+      "game/sim/scheduling.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/kanban_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Live game has no downstream consumption event, so live cards are held only by queued, running or finished orders; scenario, assessment and the #64 two-card fixture are not built; the rules page uses a teaching fixture."
+  },
+  {
+    "id": "ACC-303",
+    "description": "Heijunka release policy: one order per pitch, family furthest behind its volume share first",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "heijunka_tests.gd: hand-computed fixture (levelled finishes 4+6j, 11 changeovers, WIP 180 vs 324, first B at 10 vs 30, makespan 70 vs 50); every release prefix within one unit of mix; pitch 6 queue-free; pitch 0, negative, text and 1001 refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/release_policy.gd",
+      "game/sim/scheduling.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/heijunka_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Releases alternate single orders, not the AABB pairs in #242; no SMED or 54-minute window case, scenario or assessment; rules page uses a teaching fixture."
+  },
+  {
+    "id": "ACC-301",
+    "description": "One improvement-project record saves a method's steps, evidence links, process score and outcome score",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "project_record_tests.gd: an old save has no projects section and stays valid; projects survive save and reload; a forged score, a future step and an over-full list are rejected.",
+    "status": "open",
+    "sources": [
+      "game/sim/project_record.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/project_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+  },
+  {
+    "id": "ACC-330",
+    "description": "PDCA locks the prediction before the change and scores process apart from outcome",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "project_record_tests.gd: baseline 20/200, limit 0.0364; a within-noise 8/200 claimed as success fails on process; no change with an honest revise passes; the plan cannot be rewritten after Do.",
+    "status": "open",
+    "sources": [
+      "game/sim/pdca_method.gd"
+    ],
+    "tests": [
+      "tests/project_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+  },
+  {
+    "id": "ACC-331",
+    "description": "DMAIC catches a false improvement from a mix shift and judges the control window against the target",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "dmaic_method_tests.gd: 20/200 to 8/200 with a changed mix is 0.10 at equal mix and is refused as a gain; a real gain with a later 6% misses the 5% target.",
+    "status": "open",
+    "sources": [
+      "game/sim/dmaic_method.gd"
+    ],
+    "tests": [
+      "tests/dmaic_method_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+  },
+  {
+    "id": "ACC-332",
+    "description": "A3 keeps links from current condition through cause and countermeasure to a measured follow-up",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "a3_method_tests.gd: unknown evidence ids and text-only countermeasures are refused; a distractor-only cause scores 0; a missed target needs a revised hypothesis beside the original.",
+    "status": "open",
+    "sources": [
+      "game/sim/a3_method.gd"
+    ],
+    "tests": [
+      "tests/a3_method_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Link to the real investigation cards (game/ui/investigation.gd) instead of authored case evidence. Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+  },
+  {
+    "id": "ACC-333",
+    "description": "8D contains first, separates occurrence from escape cause and verifies in a declared later window",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "eightd_method_tests.gd: no cause step before containment; a pre-correction window is refused; a truncated or short window cannot support closure.",
+    "status": "open",
+    "sources": [
+      "game/sim/eightd_method.gd"
+    ],
+    "tests": [
+      "tests/eightd_method_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Bind D2/D3 to the NCR in quality_gates.gd and use its bounded counters for the D6 window (#244). Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+  },
+  {
+    "id": "ACC-308",
+    "description": "Four-step teaching (prepare, present, try out, follow up) on supervised practice, with a delayed cost for skipped steps",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "teaching_tests.gd: steps need begun teaching and their start minute; gain is per step and bounded by experience and workload; skipping follow-up lowers capability and adds batch minutes for a bounded number of batches; qualification stays the one sign-off; saves validate and crafted ones are rejected; the Crew Clipboard screen drives it; assessment reports process and outcome apart and claims no certification.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/teaching.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/teaching_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Mentor interruption/cancel-reassign pathway and per-step minute costs are not modelled; gain and slowdown numbers are fictional and untuned."
+  },
+  {
+    "id": "ACC-309",
+    "description": "A difficult conversation as a logged decision with non-monotonic feedback and per-worker trust and voice-safety state",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "difficult_conversation_tests.gd: forceful feedback helps only at high trust; firm beats gentle only where trust exists; a first talk helps, a second helps less, a third reverses; the record is bounded and validated; attendance commitments build or cost trust once; process is scored apart from outcome; the Crew Clipboard screen drives it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/difficult_conversation.gd",
+      "game/sim/crew_wellbeing.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/difficult_conversation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Morale is left to crew_wellbeing; voice safety has no consumer yet (no mechanism uses will_raise_problem); no human playtest or calibration against the cited meta-analyses."
+  },
+  {
+    "id": "ACC-310",
+    "description": "Two short leadership cases (teach the next operator; covering the gap) reach their debrief within 15 simulated minutes",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "leadership_timing_tests.gd: each authored case sums brief, decision, run and debrief to at most 15 minutes, every decision is accepted, the model really runs the stated simulated minutes, and the debrief claims no competency; the Crew Clipboard offers a rehearsal on a separate model.",
+    "status": "open",
+    "sources": [
+      "game/sim/leadership_cases.gd",
+      "Training/cases/learning-cases.json"
+    ],
+    "tests": [
+      "tests/leadership_timing_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Human wall-clock completion is unmeasured; the huddle, stop-work and handover actions are not yet in a short case; the original Rush Order case is not time-boxed."
+  },
+  {
+    "id": "ACC-311",
+    "description": "Glossary: each game term has one definition that opens on hover and keyboard focus",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "glossary_tests.gd: Training/glossary.json is the single source (unique terms, each with a recorded source, UNVERIFIED, or an original-wording note); the field guide shows lookup buttons for terms in its text that are keyboard focusable with tooltips, focus and hover show the same definition as search, Spanish exists for every term, and the guide fits the 1440x900 canvas that scales to 640x360.",
+    "status": "implemented",
+    "sources": [
+      "Training/glossary.json",
+      "game/ui/glossary.gd",
+      "game/ui/field_guide.gd",
+      "game/ui/learning_es.gd"
+    ],
+    "tests": [
+      "tests/glossary_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Terms in other panels (reports, tooltips) do not yet use the lookup; no external source was opened, so every row is original wording. Fit at 640x360 is checked as canvas bounds, not rendered at that window size."
+  },
+  {
+    "id": "ACC-312",
+    "description": "Optional trainer-run reflection prompt at shift end, saved with the shift and never scored",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "reflection_tests.gd: the prompt is offered only when a workshop exercise shift has ended (never in play or sandbox); showing the report records nothing; empty and over-280-character answers are refused; a valid answer is stored in the optional state section reflection, survives save validation, and an oversized one fails it; on time, cash, late and completed are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/reflection.gd",
+      "game/ui/reflection_prompt.gd",
+      "game/ui/report_dialogs.gd",
+      "game/sim/save_validation.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/reflection_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "There is no separate trainer switch: a workshop exercise run enables the prompt. The text is not yet shown in the debrief report or exports."
+  },
+  {
+    "id": "ACC-313",
+    "description": "Concept map: each taught concept lists the scenarios and cases that practise it",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "concept_index_tests.gd: the index is computed from top-level keys of Training scenarios and learning-cases.json as listed in Training/concepts.json; every listed key matches real metadata and every concept is practised somewhere; the field guide shows it as a keyboard-focusable scrolling list with words, not colour, in English and Spanish and within the canvas.",
+    "status": "implemented",
+    "sources": [
+      "Training/concepts.json",
+      "game/ui/concept_index.gd",
+      "game/ui/field_guide.gd",
+      "game/ui/learning_es.gd"
+    ],
+    "tests": [
+      "tests/concept_index_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Concept-to-metadata mapping is author-chosen, not reviewed by an educator; scenario names stay in English; entries are not yet links that launch a scenario."
+  },
+  {
+    "id": "ACC-317",
+    "description": "Private local learner record: versioned, validated on load, corrupt file quarantined, duplicate-safe import, assessment and competency kept apart",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "learner_record_tests.gd: a second session reads the same record; not assessed stays null and zero stays zero; duplicate attempt ids and bad scores refused; competency cannot be verified without a human reviewer; same display name gives a separate learner id; a corrupt file is renamed aside and an empty record starts.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/learner_record.gd"
+    ],
+    "tests": [
+      "tests/learner_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nothing yet writes an attempt from a finished run, and the screen (#141) is not yet wired; instructor-facing export is a plain file with no signing. Human review of learner-data handling (#153) is pending."
+  },
+  {
+    "id": "ACC-318",
+    "description": "Rubric scoring of a run on nine criteria with a process score kept separate from the outcome score",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "run_rubric_tests.gd: good process with bad luck scores process 100 and outcome 20; bad process with good luck scores process 0 and outcome 100; each line carries its evidence; a missing criterion is pending, never zero; weights are bounded and adjustable; out-of-range level or weight refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/run_rubric.gd"
+    ],
+    "tests": [
+      "tests/run_rubric_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-317"
+    ],
+    "next_action": "Weights are design assumptions awaiting owner and instructor review. No scoring screen collects assessor input yet, and nothing stores a rubric result with a run; the process score is not a verified competency."
+  },
+  {
+    "id": "ACC-319",
+    "description": "Facilitator teaching notes for every shipped case file, loaded and shown from the shift report",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "teaching_notes_tests.gd: every Training/cases/*.json has a notes file with objectives, prerequisite, debrief questions, misconceptions and what the assessment can and cannot claim; an incomplete note is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/teaching_notes.gd",
+      "game/ui/report_dialogs.gd",
+      "Training/cases/notes/core-cases.json",
+      "Training/cases/notes/leadership-cases.json",
+      "Training/cases/notes/learning-cases.json",
+      "Training/cases/notes/strategy-policies.json"
+    ],
+    "tests": [
+      "tests/teaching_notes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Notes are one per case file, not per case, and carry no worked example answers. Independent facilitator use without the author (#147) and the record/notes screen being exercised by a UI test are not done."
+  },
+  {
+    "id": "ACC-320",
+    "description": "Skills matrix from worker skills: single points of failure, cover under named absence and a suggested (never applied) cross-skill plan (#119)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "skills_matrix_tests.gd: matrix cells follow recorded skills; a process with fewer than the assumed 2 qualified is flagged; a named absence leaves a process uncovered; suggestions pick the fewest-skill workers once each, never past 3 skills, and change nothing; the model adapter reads without writing and reads existing incident absences.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/skills_matrix.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/skills_matrix_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Staffing actions with costs and delays (hire, overtime, temporary staff) remain in people.gd:labour_plan and are not wired to this matrix."
+  },
+  {
+    "id": "ACC-321",
+    "description": "Monthly capacity plan: required hours from the open order book against available roster hours, utilisation and queue-growth warning near saturation (#120, capacity side only)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "capacity_plan_tests.gd: utilisation 0.875 gives a Kingman wait of 420m, 5000m over 4800m gives a 200m shortfall warning, 0.5 gives 60m and lower service variability 37.5m (computed independently in Python); leave removes available hours; the model adapter does not write; both screens open. Kingman is an approximation read from Wikipedia only; Kingman 1961 UNVERIFIED.",
+    "status": "open",
+    "sources": [
+      "game/sim/capacity_plan.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/capacity_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Forecast with error, committed plan versus actuals and backlog carry-over (#120 criteria 1 and 3) are not built."
+  },
+  {
+    "id": "ACC-314",
+    "description": "Investment appraisal: NPV, IRR (none or ambiguous reported, never picked), payback and rate sensitivity for a capital option, with the discount rate a recorded assumption (non-v1, #122)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "investment_appraisal_tests.gd: reference [-10000,4500,4500,4500] at 10% gives NPV 1190.83, IRR 16.6487%, payback year 3; second, loss, no-root and two-root cases match independent Python; bad input refused; optional appraisals section survives save and reload and old saves are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/investment_appraisal.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/investment_appraisal_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Realised return from ledger cash flows (needs #135 attribution) is not built; no exact UI test run."
+  },
+  {
+    "id": "ACC-315",
+    "description": "Risk register: bounded ordinal entries (cause, event, consequence, owner, controls, residual rating) with read-only supplier, hazard and maintenance evidence (non-v1, #126)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "risk_register_tests.gd: #126 arithmetic (200 expected, 110 combined), ordinal bands, bounds, controls cannot raise a rating, evidence reads without changing state, optional section round-trips.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/risk_register.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/risk_register_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Seeded risk events and paired-trial proof (compare_responses, #131) are not built."
+  },
+  {
+    "id": "ACC-316",
+    "description": "Quarterly board pack from ledger window sums with frozen targets and data-derived executive conflicts (non-v1, #128)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "board_pack_tests.gd: window totals over a partition equal every ledger account balance; pack arithmetic is the ledger sums; targets freeze; no gap is invented without a target or completed orders; optional section round-trips.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/board_pack.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/board_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Environmental totals (#127), drill-down evidence and report export are not built; on-time share is run-to-date, not windowed."
+  },
+  {
+    "id": "ACC-350",
+    "description": "Mistake-proofing devices (prevention and detection) change measured operator-error escapes at Assembly on keyed draws; bypass of nuisance devices is recorded as a leading indicator",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "poka_yoke_tests.gd: error, device and nuisance outcomes from Draws.unit(seed,purpose,assembly/step,job id), pinned to counts computed outside Godot by a Python port of draws.gd (seed 7, 200 jobs); paired test with and without a device on identical luck; correct parts earn no bonus; bypass after N false rejects recorded and shown, reinstating costs crew time; 12 good plus 8 wrong challenge evidence; unaffordable, duplicate and unknown devices refused; finish_station_batch hook sends detected errors to rework; save round trip and bad-state rejection; screen in the Quality page shows measured evidence and process apart from outcome. The LEI poka-yoke page was not opened: the definition is UNVERIFIED.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/poka_yoke.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/poka_yoke_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "False-reject minutes are recorded but do not yet delay the line; escaped defects only bump business.defects; device rates, costs and minutes are game assumptions; transfer variant, nuisance tuning and facilitator evidence (#33) are not built."
+  },
+  {
+    "id": "ACC-351",
+    "description": "Hoshin Kanri target record (objective, owner, measure, target, review date, status) over the balanced scorecard, with focus cap, catch-ball and a review that compares measured results to targets",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "hoshin_tests.gd: hand-computed judgement (behind, on track, met, missed, unbalanced when the first-pass-yield guardrail falls 95 to 90, no_data on an empty denominator, lower-is-better incidents); a draft without owner or measure is flagged by the audit and refused review; fourth open objective refused (cap 3 is a named game assumption), a closed one frees its slot; a target already met is refused; catch-ball lowering a target is flagged and kept in history; process (owned, measured, caught-ball, reviewed on time) scored apart from outcome; save round trip and bad-state rejection; Balanced Review page shows the record and flags. The LEI Hoshin Kanri page was not opened: the description is UNVERIFIED.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hoshin.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/hoshin_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Original-cohort delivery measure (the scorecard still uses current due dates), person-hour budget conflicts between levels, a vertical cascade of child targets, X-matrix view and the demand/budget-shock transfer case are not built; independent facilitator evidence stays under #33."
+  },
+  {
+    "id": "ACC-360",
+    "description": "Start-of-shift huddle: a pure problem board, a committed huddle that costs person-minutes and shares only accurate items, with one open action per problem",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "huddle_tests.gd: opening the board changes nothing; refusals change nothing; 5 min x 3 workers is 15 person-minutes; repeating a commit adds no action or cost; a second huddle carries the same open action; resolved problems close once and a new episode is a new action; clarity rises only for shared accurate items and willingness to raise problems only when someone listens; the simulator loses 7 of 26 station-minutes in the 40-minute fixture (within 15 person-minutes) and an overlong huddle loses more and shows its wasted person-minutes; saves, old saves and crafted records.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/huddle.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/huddle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Assigned actions only change the shift when executed (no auto-execution is built); stations are referenced by index so a removed or reordered station is not yet recorded as superseded; carry-over across shifts keeps the review_actions behaviour; the huddle window reuses the paid incident-absence calendar and shows as planned absence; the effect numbers are fictional and untuned; no human playtest."
+  },
+  {
+    "id": "ACC-361",
+    "description": "Shift handover checklist: live facts kept apart from what was written, omissions recorded and traced, an omitted machine fault found and repaired later",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "handover_tests.gd: facts are read from the live model; bad authors and unknown facts are refused with no change; omitting every item changes no physical fact and an omitted safety stop stays in force; every fact is written or recorded as omitted; a written fault is repaired at takeover (minute 26) and an omitted one after the discovery walk (minute 35) with measurably less work; inspecting or amending removes the delay; skipping the handover leaves the fault unrepaired; saves before acknowledgement and after receipt reload identically; crafted records and old saves.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/handover.gd",
+      "game/sim/delegation.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/handover_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Only a machine fault has an executed consequence; material custody and safety facts are carried and traced but omission only delays awareness (no receiving inspection step exists to delay). The 10-minute discovery walk is authored, not derived. Shift spending reset and role-limit cases are the existing Delegation behaviour and are not re-tested here; #28 morning-report linkage and the Desk screen are not tested in-scene (audio imports are absent in this worktree)."
   }
 ]

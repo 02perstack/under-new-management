@@ -8,7 +8,7 @@ const KEY="ledger"
 const ACCOUNTS=["cash","receivables","raw_inventory","wip","finished_goods","equipment","payables","loans","equity",
 	"revenue","cost_of_sales","materials","wages","upkeep","carrying","site_items","interest"]
 ## spend() categories to the expense account they debit; anything else books to upkeep.
-const SPEND_ACCOUNT={"labor":"wages","upkeep":"upkeep","carrying":"carrying","site_items":"site_items","materials":"materials",
+const SPEND_ACCOUNT={"labor":"wages","direct_labor":"wip","upkeep":"upkeep","carrying":"carrying","site_items":"site_items","materials":"materials",
 	"equipment":"equipment","refund":"revenue"}
 const MAX_CENTS=100000000000000
 ## Routine spending (wages, carrying, energy, every spend() call) accrues per account and posts one entry per
@@ -115,6 +115,14 @@ static func move(model, amount: float, debit: String, credit: String, kind: Stri
 		model.s.cash+=amount*cash_side
 	return ""
 
+## Posts `cents` already accrued to `account` (and paid from cash) now, instead of at the next period flush.
+static func release(model, account: String, cents: int, ref: String) -> String:
+	var ledger: Dictionary=model.s[KEY]
+	if cents>int(ledger.pending[account])/MICRO: return "Nothing accrued to release."
+	var refused: String=post_state(model.s,[{"account":account,"debit_cents":cents,"credit_cents":0},{"account":"cash","debit_cents":0,"credit_cents":cents}],{"minute":int(model.s.minute),"kind":"labor","ref":ref})
+	if refused.is_empty(): ledger.pending[account]=int(ledger.pending[account])-cents*MICRO
+	return refused
+
 ## Posts the whole cents accrued in an earlier hour, one entry per account; sub-cent remainders keep accruing.
 static func post_accruals(model) -> void:
 	var ledger: Dictionary=model.s[KEY]
@@ -124,7 +132,7 @@ static func post_accruals(model) -> void:
 	# Chart order, not dictionary order: a reloaded save lists keys sorted, and replays must post identically.
 	for account in ACCOUNTS:
 		var cents: int=int(ledger.pending[account])/MICRO
-		if cents==0: continue
+		if cents==0 or account=="wip": continue # wip labour posts per order (release), never by period
 		var lines: Array=[{"account":account,"debit_cents":absi(cents),"credit_cents":0},{"account":"cash","debit_cents":0,"credit_cents":absi(cents)}]
 		if cents<0: lines=[lines[1].merged({"debit_cents":-cents,"credit_cents":0},true),lines[0].merged({"debit_cents":0,"credit_cents":-cents},true)]
 		var refused: String=post_state(model.s,lines,{"minute":int(model.s.minute),"kind":"spend","ref":"period:%d:%s" % [period,account]})
@@ -159,6 +167,28 @@ static func reconciles(state: Dictionary) -> bool:
 	for account in ledger.pending: accrued+=float(ledger.pending[account])/MICRO
 	if absf(float(state.get("cash",0))*100.0-int(ledger.accounts.cash)-float(ledger.residual)/MICRO+accrued)>0.01: return false
 	return int(ledger.accounts.receivables)==int(state.finance.get("receivables",0))*100
+
+## #170: recomputes raw_inventory, wip and finished_goods from the custody records (lots, deliveries in transit or at the
+## dock, item records, orders) without reading the ledger, and returns why they differ from the accounts ("" when they agree).
+## A balanced posting that is missing or wrong leaves every other check balanced; only this comparison catches it.
+## shortcut: opening stock and routed-task labour carry no cost in the records either, so they agree at zero.
+static func custody_problem(state: Dictionary) -> String:
+	if not state.has(KEY) or not state.has("finance"): return ""
+	var raw: int=0
+	var supply: Dictionary=state.get("supply",{})
+	for lot in supply.get("lots",[]): raw+=int(lot.get("value_cents",0))
+	var paid_loads: Array=supply.get("incoming",[]).duplicate()
+	if supply.get("receiving",{}).get("dock",{}) is Dictionary and not supply.get("receiving",{}).get("dock",{}).is_empty(): paid_loads.append(supply.receiving.dock)
+	for load in paid_loads: raw+=int(load.sku_price)*int(load.units)*100 if load.has("sku") else int(load.get("cost",0))*100
+	for record in state.get("item_inventory",{}).values(): raw+=int(record.get("value_cents",0))
+	var wip: int=0
+	var finished: int=0
+	for job in state.jobs:
+		if job.status!="Consumed": wip+=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
+		finished+=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
+	for pair in [["raw_inventory",raw],["wip",wip],["finished_goods",finished]]:
+		if int(state[KEY].accounts[pair[0]])!=pair[1]: return "The %s account holds %d cents but the stock, order and delivery records hold %d." % [pair[0],int(state[KEY].accounts[pair[0]]),pair[1]]
+	return ""
 
 ## Full O(n) replay for audits and tests: every entry balances and the entries sum to the snapshot. Loading checks
 ## only the snapshot (valid_snapshot), so load cost does not grow with the journal.

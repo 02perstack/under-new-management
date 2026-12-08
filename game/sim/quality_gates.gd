@@ -328,33 +328,145 @@ static func p_chart(n, defects, baseline: float) -> Dictionary:
 	var upper: float=minf(1.0,baseline+3.0*sigma)
 	return {"valid":true,"proportion":p,"lower":lower,"upper":upper,"signal":"above" if p>upper else ("below" if p<lower else "none")}
 
+## SPC practice (#244). References opened: NIST/SEMATECH e-Handbook of Statistical Methods 6.3.2 "What are
+## Variables Control Charts?" (itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm): the 3-sigma limit and its
+## ~1-in-371 false-alarm rate, and the WECO rules "Any Point Above +3 Sigma" and "8 Consecutive Points on This
+## Side of Control Line", which this file implements. The WECO 2-of-3, 4-of-5 and trend rules are not implemented.
+## UNVERIFIED: NIST p-chart page (6.3.3.x) was not opened; p-chart limits rest on the independently recomputed fixtures.
+const MIN_BASELINE=20 ## tests; fewer give a p-bar too noisy to set limits (ours, not from NIST)
+const DEFAULT_SUBGROUP=10 ## tests per subgroup; bounded below by MIN_SUBGROUP and above by MAX_SUBGROUP
+const MIN_SUBGROUP=5
+const MAX_SUBGROUP=100
+const RUN_LENGTH=8 ## WECO: eight consecutive points on one side of the centre line
+const MAX_ADJUSTMENTS=50
+const RULES=["beyond_3_sigma","run_of_8"]
+const BASES=["in_control","signal","uncharted"]
+
+## Subgroup time series: the first `baseline` tests set p-bar; every later full block of `size` consecutive
+## tests is one subgroup with its own limits. A partial block waits (pending). A baseline with no failures
+## (or all failures) is refused: sigma would be 0 and any later failure would signal, so there is no chart yet.
+static func series(tests: Array, baseline: int, size: int) -> Dictionary:
+	if baseline<MIN_BASELINE: return {"valid":false,"why":"the baseline needs at least %d measured tests" % MIN_BASELINE}
+	if size<MIN_SUBGROUP or size>MAX_SUBGROUP: return {"valid":false,"why":"a subgroup is %d to %d tests" % [MIN_SUBGROUP,MAX_SUBGROUP]}
+	if tests.size()<baseline+size: return {"valid":false,"why":"it needs %d measured tests (baseline plus one subgroup); %d so far" % [baseline+size,tests.size()]}
+	var base_defects: int=tests.slice(0,baseline).filter(func(test): return not test.passed).size()
+	if base_defects==0 or base_defects==baseline: return {"valid":false,"why":"the baseline has %d/%d failures, so there is no spread to set limits from; keep measuring" % [base_defects,baseline]}
+	var center: float=float(base_defects)/float(baseline)
+	var rest: Array=tests.slice(baseline)
+	var points: Array=[]
+	var run: int=0
+	var side: int=0
+	for k in rest.size()/size:
+		var d: int=rest.slice(k*size,(k+1)*size).filter(func(test): return not test.passed).size()
+		var c: Dictionary=p_chart(size,d,center)
+		var now: int=int(signf(c.proportion-center))
+		run=(run+1 if now==side else 1) if now!=0 else 0
+		side=now
+		var rules: Array=[]
+		if c.signal!="none": rules.append("beyond_3_sigma")
+		if run>=RUN_LENGTH: rules.append("run_of_8")
+		points.append({"n":size,"defects":d,"p":c.proportion,"lower":c.lower,"upper":c.upper,"side":now,"rules":rules})
+	return {"valid":true,"center":center,"baseline_defects":base_defects,"size":size,"points":points,"pending":rest.size()%size}
+
+static func gate_tests(model, gate_id: String) -> Array:
+	return model.s.get(KEY,{}).get("tests",[]).filter(func(test): return test.gate==gate_id)
+
 ## Chart a gate from recorded tests only (a test exists only when a calibrated gauge measured it; untested
-## orders are unavailable, never counted as passes). The first `baseline` tests set the centre line; every
-## later test forms the subgroup. An "above" signal opens an alarm that samples every order at the gate.
-static func review_chart(model, gate_id: String, baseline: int, by: int) -> String:
+## orders are unavailable, never counted as passes). An above-centre signal (point above the limit, or a run of
+## eight above the centre line) opens an alarm that samples every order at the gate.
+static func review_chart(model, gate_id: String, baseline: int, by: int, size: int=DEFAULT_SUBGROUP) -> String:
 	var book: Dictionary=model.s.get(KEY,{})
 	if gate(model,gate_id).is_empty(): return "Choose a quality gate."
-	var tests: Array=book.tests.filter(func(test): return test.gate==gate_id)
-	if baseline<1 or tests.size()<=baseline: return "%s has %d measured tests; the chart needs more than %d (baseline plus a subgroup)." % [gate_id,tests.size(),max(baseline,0)]
+	var chart: Dictionary=series(gate_tests(model,gate_id),baseline,size)
+	if not chart.valid: return "%s has no chart yet: %s." % [gate_id,chart.why]
 	if not has_authority(model,by): return "A chart review needs quality authority."
-	var base_defects: int=tests.slice(0,baseline).filter(func(test): return not test.passed).size()
-	var sample: Array=tests.slice(baseline)
-	var defects: int=sample.filter(func(test): return not test.passed).size()
-	var chart: Dictionary=p_chart(sample.size(),defects,float(base_defects)/float(baseline))
-	var text: String="%s p-chart: %d/%d failed against baseline %d/%d, limits %.3f–%.3f: %s." % [gate_id,defects,sample.size(),base_defects,baseline,chart.lower,chart.upper,chart.signal]
-	if chart.signal=="above" and not book.get("spc",{}).has(gate_id):
+	var last: Dictionary={}
+	for point in chart.points:
+		if point.side>0 and not point.rules.is_empty() and (point.rules.has("run_of_8") or point.p>point.upper): last=point
+	var text: String="%s p-chart: %d subgroups of %d, centre %.3f (baseline %d/%d)." % [gate_id,chart.points.size(),size,chart.center,chart.baseline_defects,baseline]
+	if not last.is_empty() and not book.get("spc",{}).has(gate_id):
 		if not book.has("spc"): book.spc={}
-		book.spc[gate_id]={"minute":int(model.s.minute),"by":by,"n":sample.size(),"defects":defects,"lower":chart.lower,"upper":chart.upper}
-		text+=" Out of control: every order is sampled at this gate until the cause is cleared."
+		var rule: String="beyond_3_sigma" if last.p>last.upper else "run_of_8"
+		book.spc[gate_id]={"minute":int(model.s.minute),"by":by,"n":last.n,"defects":last.defects,"lower":last.lower,"upper":last.upper,"rule":rule}
+		text+=" Out of control (%s): every order is sampled at this gate until a corrective adjustment is made and the alarm is cleared." % rule
+	elif last.is_empty(): text+=" In control."
+	text+=" "+tampering_text(model,gate_id)
 	model.log_event(text)
 	return text
 
-## Clears only this gate's SPC alarm; lot holds, NCR containment and the Assembly hold are separate.
+## Basis for an adjustment: an open alarm, or a signal on the newest subgroup of the default chart, justifies it.
+## shortcut: judged against the default baseline and subgroup, not the ones a reviewer last chose; store the review settings if that matters.
+static func process_state(model, gate_id: String) -> String:
+	if model.s.get(KEY,{}).get("spc",{}).has(gate_id): return "signal"
+	var chart: Dictionary=series(gate_tests(model,gate_id),MIN_BASELINE,DEFAULT_SUBGROUP)
+	if not chart.valid: return "uncharted"
+	return "signal" if not chart.points[-1].rules.is_empty() else "in_control"
+
+## A physical change to the process at a gate. Making one while the chart is in control is tampering (Deming's
+## funnel): it adds variation. The basis is recorded, never blocked, so the learner meets the consequence.
+static func adjust_process(model, gate_id: String, by: int, evidence: String) -> String:
+	var book: Dictionary=model.s.get(KEY,{})
+	if gate(model,gate_id).is_empty(): return "Choose a quality gate."
+	if not has_authority(model,by): return "Adjusting a gated process needs quality authority."
+	if not Safety.note_ok(evidence): return "Record what was changed in 1–160 characters."
+	if not book.has("adjustments"): book.adjustments=[]
+	if book.adjustments.size()>=MAX_ADJUSTMENTS: book.adjustments.pop_front()
+	var basis: String=process_state(model,gate_id)
+	book.adjustments.append({"gate":gate_id,"minute":int(model.s.minute),"by":by,"evidence":evidence.strip_edges(),"basis":basis})
+	var text: String="%s process adjusted by %s (%s): %s" % [gate_id,model.s.workers[by].name,basis.replace("_"," "),evidence.strip_edges()]
+	model.log_event(text)
+	return text
+
+static func adjustments_for(model, gate_id: String) -> Array:
+	return model.s.get(KEY,{}).get("adjustments",[]).filter(func(entry): return entry.gate==gate_id)
+
+static func tampering_text(model, gate_id: String) -> String:
+	var all: Array=adjustments_for(model,gate_id)
+	var tampered: int=all.filter(func(entry): return entry.basis=="in_control").size()
+	return "Adjustments: %d, of which %d made while the chart was in control (tampering)." % [all.size(),tampered]
+
+## Decision process and outcome are scored apart. decision_pass looks only at what the learner did: no adjustment
+## while in control, and no alarm left without a corrective adjustment. outcome only reports how the latest
+## subgroup compares with the baseline; it never adds to the pass, so a lucky run cannot buy one.
+static func assess(model, gate_id: String) -> Dictionary:
+	var chart: Dictionary=series(gate_tests(model,gate_id),MIN_BASELINE,DEFAULT_SUBGROUP)
+	if not chart.valid: return {"assessable":false,"why":chart.why}
+	var tampering: int=adjustments_for(model,gate_id).filter(func(entry): return entry.basis=="in_control").size()
+	var alarm: Dictionary=model.s.get(KEY,{}).get("spc",{}).get(gate_id,{})
+	var last: Dictionary=chart.points[-1]
+	var since: int=int(alarm.get("minute",0))
+	var ignored: bool=(not alarm.is_empty() or not last.rules.is_empty()) and not adjustments_for(model,gate_id).any(func(entry): return int(entry.minute)>=since and entry.basis=="signal")
+	var reasons: Array=[]
+	if tampering>0: reasons.append("%d adjustment(s) made while the chart was in control" % tampering)
+	if ignored: reasons.append("an out-of-control signal has no corrective adjustment")
+	var outcome: String="better" if last.p<chart.center else ("worse" if last.p>chart.center else "same")
+	return {"assessable":true,"decision_pass":reasons.is_empty(),"tampering":tampering,"ignored_signal":ignored,"reasons":reasons,"outcome":outcome}
+
+## Learner-visible chart lines for the quality desk.
+static func chart_lines(model, gate_id: String) -> Array:
+	var chart: Dictionary=series(gate_tests(model,gate_id),MIN_BASELINE,DEFAULT_SUBGROUP)
+	if not chart.valid: return ["No p-chart yet: %s." % chart.why]
+	var lines: Array=["p-chart · centre %.3f from the first %d tests · subgroups of %d" % [chart.center,MIN_BASELINE,chart.size]]
+	var top: float=0.0
+	for point in chart.points: top=maxf(top,maxf(point.p,point.upper))
+	for i in chart.points.size():
+		var point: Dictionary=chart.points[i]
+		var bar: String="#".repeat(int(round(point.p/top*24.0)))
+		lines.append("  %2d  %2d/%d  p=%.3f  limits %.3f–%.3f  %s%s" % [i+1,point.defects,point.n,point.p,point.lower,point.upper,bar," ← "+", ".join(point.rules) if not point.rules.is_empty() else ""])
+	if chart.pending>0: lines.append("  %d more test(s) until the next subgroup" % chart.pending)
+	lines.append(tampering_text(model,gate_id))
+	var result: Dictionary=assess(model,gate_id)
+	lines.append("Decisions: %s · latest outcome %s than baseline (scored separately; luck earns no pass)" % ["PASS" if result.decision_pass else "NOT YET — "+"; ".join(result.reasons),result.outcome])
+	return lines
+
+## Clears only this gate's SPC alarm; lot holds, NCR containment and the Assembly hold are separate. A text note
+## alone is not enough: a corrective adjustment must have been recorded at this gate since the alarm opened.
 static func clear_alarm(model, gate_id: String, by: int, evidence: String) -> String:
 	var alarms: Dictionary=model.s.get(KEY,{}).get("spc",{})
 	if not alarms.has(gate_id): return "This gate has no open SPC alarm."
 	if not has_authority(model,by): return "Clearing an SPC alarm needs quality authority."
 	if not Safety.note_ok(evidence): return "Record the cause evidence in 1–160 characters."
+	if not adjustments_for(model,gate_id).any(func(entry): return int(entry.minute)>=int(alarms[gate_id].minute)): return "Make a corrective adjustment at this gate before clearing the alarm."
 	alarms.erase(gate_id)
 	var text: String="%s SPC alarm cleared by %s: %s" % [gate_id,model.s.workers[by].name,evidence.strip_edges()]
 	model.log_event(text)
@@ -366,7 +478,7 @@ static func valid_state(state: Dictionary) -> bool:
 		if job.has("gate_due") and (book==null or not job.gate_due is String or not book.gates.any(func(entry): return entry.id==job.gate_due)): return false
 		if job.has("ncr") and (book==null or not Units.whole(job.ncr,1,100000) or not job.has("gate_due")): return false
 	if book==null: return true
-	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc")): return false
+	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc"))+int(book.has("adjustments")): return false
 	for key in ["gates","gauges","tests","ncrs"]:
 		if not book.get(key) is Array: return false
 	if not book.get("counts") is Dictionary or not Units.whole(book.get("next_test"),1,1000000) or not Units.whole(book.get("next_ncr"),1,100000): return false
@@ -395,9 +507,16 @@ static func valid_state(state: Dictionary) -> bool:
 	if not alarms is Dictionary: return false
 	for id in alarms:
 		var a=alarms[id]
-		if id not in gates or not a is Dictionary or a.size()!=6 or not Units.whole(a.get("minute"),0,minute) or not Units.whole(a.get("by"),0,workers-1): return false
+		if id not in gates or not a is Dictionary or a.size()<6 or a.size()>7 or not Units.whole(a.get("minute"),0,minute) or not Units.whole(a.get("by"),0,workers-1): return false
 		if not Units.whole(a.get("n"),1,MAX_TESTS) or not Units.whole(a.get("defects"),0,int(a.n)): return false
-		if not (a.get("lower") is float or a.get("lower") is int) or not (a.get("upper") is float or a.get("upper") is int) or not (0<=a.lower and a.lower<=a.upper and a.upper<=1) or float(a.defects)/float(a.n)<=float(a.upper): return false
+		if not (a.get("lower") is float or a.get("lower") is int) or not (a.get("upper") is float or a.get("upper") is int) or not (0<=a.lower and a.lower<=a.upper and a.upper<=1): return false
+		var rule=a.get("rule","beyond_3_sigma")
+		if (a.size()==7)!=a.has("rule") or rule not in RULES or (rule=="beyond_3_sigma" and float(a.defects)/float(a.n)<=float(a.upper)): return false
+	var adjustments=book.get("adjustments",[])
+	if not adjustments is Array or adjustments.size()>MAX_ADJUSTMENTS: return false
+	for entry in adjustments:
+		if not entry is Dictionary or entry.size()!=5 or entry.get("gate") not in gates or entry.get("basis") not in BASES or not Safety.note_ok(entry.get("evidence")): return false
+		if not Units.whole(entry.get("minute"),0,minute) or not Units.whole(entry.get("by"),0,workers-1): return false
 	var tests: Dictionary={}
 	for test in book.tests:
 		if not test is Dictionary or test.size()!=8 or not Units.whole(test.get("id"),1,int(book.next_test)-1) or tests.has(test.id): return false

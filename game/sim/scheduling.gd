@@ -1,5 +1,6 @@
 extends RefCounted
 const Units=preload("res://game/sim/units.gd")
+const Policy=preload("res://game/sim/release_policy.gd")
 ## Scheduling model (build 13A, ACC-167 and ACC-168). Model and schema only; 14B surfaces it.
 ##
 ## PX-065: release, dispatch and assignment are three separate rules.
@@ -28,7 +29,8 @@ static func default_rules() -> Dictionary:
 	return {"release":{"kind":"all","limit":0},"dispatch":"fifo","assignment":"first_qualified"}
 
 static func rules_issue(rules) -> String:
-	if not rules is Dictionary or rules.size()!=3: return "Scheduling rules name a release, a dispatch and an assignment rule."
+	if not rules is Dictionary or rules.size()!=(4 if rules.has("policy") else 3): return "Scheduling rules name a release, a dispatch and an assignment rule."
+	if rules.has("policy") and not Policy.policy_issue(rules.policy).is_empty(): return Policy.policy_issue(rules.policy)
 	var release_entry=rules.get("release")
 	if not release_entry is Dictionary or release_entry.get("kind") not in RELEASE_RULES or not Units.whole(release_entry.get("limit"),0,1000): return "Release is %s with a WIP limit of 0–1,000." % ", ".join(RELEASE_RULES)
 	if release_entry.kind=="wip_cap" and int(release_entry.limit)<1: return "A WIP cap needs a limit of at least 1."
@@ -43,7 +45,7 @@ static func by_arrival(a: Dictionary, b: Dictionary) -> bool:
 	return int(a.arrival)<int(b.arrival) or (int(a.arrival)==int(b.arrival) and str(a.id)<str(b.id))
 
 ## Backlog orders the release rule lets onto the floor now, in arrival order.
-static func release(orders: Array, rule: Dictionary) -> Array:
+static func release(orders: Array, rule: Dictionary, now: int=-1, rules: Dictionary={}) -> Array:
 	var backlog: Array=orders.filter(func(order): return order.status=="backlog")
 	backlog.sort_custom(by_arrival)
 	match rule.kind:
@@ -52,7 +54,8 @@ static func release(orders: Array, rule: Dictionary) -> Array:
 			backlog=backlog.slice(0,maxi(0,int(rule.limit)-on_floor))
 		"material_ready":
 			backlog=backlog.filter(func(order): return order.get("material_ready",false))
-	return backlog.map(func(order): return order.id)
+	var policy: Dictionary=rules.get("policy",Policy.default_policy())
+	return Policy.release_ids(backlog,orders,policy,now)
 
 ## The queued order the dispatch rule sends next ("" when nothing is queued).
 static func dispatch(orders: Array, rule: String) -> String:
@@ -74,12 +77,12 @@ static func assign(qualification: String, people: Array, rule: String) -> Dictio
 	return {"person":qualified[0].id,"reason":""}
 
 ## The three decisions together, each from its own rule and its own inputs.
-static func decide(orders: Array, people: Array, rules: Dictionary) -> Dictionary:
+static func decide(orders: Array, people: Array, rules: Dictionary, now: int=-1) -> Dictionary:
 	var next: String=dispatch(orders,rules.dispatch)
 	var assignee: Dictionary={"person":"","reason":""}
 	for order in orders:
 		if str(order.id)==next: assignee=assign(order.qualification,people,rules.assignment)
-	return {"released":release(orders,rules.release),"next":next,"assignee":assignee.person}
+	return {"released":release(orders,rules.release,now,rules),"next":next,"assignee":assignee.person}
 
 # ---------------------------------------------------------------- capacity-aware schedule (MF-014)
 ## jobs:      [{id, due, release, ops [{id, minutes, uses [resource ids], qualification, material {item, ready_at}}]}]
@@ -192,7 +195,7 @@ static func configure(model, data) -> String:
 	var rules: Dictionary=default_rules()
 	if not data is Dictionary: return "Scheduling rules must be an object."
 	for key in data:
-		if key not in rules: return "Scheduling rules contain release, dispatch and assignment."
+		if key not in rules and key!="policy": return "Scheduling rules contain release, dispatch and assignment."
 		rules[key]=data[key].duplicate(true) if data[key] is Dictionary else data[key]
 	var issue: String=rules_issue(rules)
 	if not issue.is_empty(): return "Scheduling: "+issue
