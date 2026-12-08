@@ -10480,5 +10480,22 @@
     ],
     "dependencies": [],
     "next_action": "Capacity bounds are oracles, not simulated deliveries; the elevate step is not yet a purchase action and the Assembly-vs-Cutting upgrade comparison stays in case_pairs_tests.gd. Assessment scoring (#236) is not built."
+  },
+  {
+    "id": "ACC-305",
+    "description": "Value stream map: current state built from timed flow with processing, queue, handling, open WIP, Little's law and a future-state comparison",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "value_stream_tests.gd: hand-computed 17 processing + 21 queue + 4 handling = 42 elapsed (40.48% processing share, WIP 0.84 by Little's law); removing 10 queue minutes gives 32 elapsed, 53.125% and 23.81% shorter; an open batch is counted (72 = 27+41+4, WIP 1.44); overlapping spans and unobserved queue removal are refused; the screen reconciles to FlowMetrics.timed_flow.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/value_stream.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/value_stream_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The future state is a target to test with a comparable run, not a result; processing share is not customer value without activity evidence; no editable map, family selection or assessment scoring (#237)."
   }
 ]

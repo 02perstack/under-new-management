@@ -41,6 +41,7 @@ const Rules=preload("res://game/sim/scheduling.gd")
 const Receiving=preload("res://game/sim/receiving.gd")
 const Flow=preload("res://game/sim/flow_metrics.gd")
 const Toc=preload("res://game/sim/constraint_analysis.gd")
+const Vsm=preload("res://game/sim/value_stream.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const RELEASE_NAMES={"all":"Release all backlog","wip_cap":"WIP cap","material_ready":"Material ready only"}
@@ -1143,6 +1144,7 @@ func show_flow() -> void:
 		main.report_dialogs.report_link(L.t("Horizon: now") if back==0 else L.f("Horizon: %d min ago",back),func(): set_horizon(value))
 	main.report_dialogs.report_link(L.t("Scheduling rules"),show_rules)
 	main.report_dialogs.report_link(L.t("Theory of Constraints"),func(): open_method(toc_text()))
+	main.report_dialogs.report_link(L.t("Value stream map"),func(): open_method(vsm_text()))
 	main.report_text.text="\n".join(lines)
 
 func open_method(text: String) -> void:
@@ -1166,6 +1168,11 @@ func toc_rows() -> Array:
 func toc_text() -> String:
 	sync()
 	return L.dynamic(Toc.describe(Toc.identify(toc_rows(),sampled),main.model.constraint_release_summary()))
+
+## inventory_surface.gd:vsm_text
+func vsm_text() -> String:
+	var current: Dictionary=Vsm.current_state(flow_report())
+	return L.dynamic(Vsm.describe(current,Vsm.future_state(current,int(current.get("queue",0))/2)))
 
 func set_horizon(back: int) -> void:
 	horizon_back=back
