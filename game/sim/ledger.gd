@@ -18,6 +18,12 @@ const ACCRUAL_MINUTES=220
 ## Accruals are whole millionths of a cent, so they survive a save exactly.
 const MICRO=1000000
 const MAX_MICRO=1000000000000000000
+## One week of simulated minutes: accruals also flush at week boundaries so a week's statement owns its own spending (#172).
+const WEEK_MINUTES=10080
+
+## Whole cents of accrued micro-cents, rounded half up on the cumulative total, never per minute (#168: 33, 67, 100).
+static func whole_cents(micro: int) -> int:
+	return (micro+MICRO/2)/MICRO if micro>=0 else -((-micro+MICRO/2)/MICRO)
 
 static func empty() -> Dictionary:
 	var accounts: Dictionary={}
@@ -41,8 +47,24 @@ static func open(state: Dictionary) -> void:
 		if pair[1]!=0: lines.append({"account":pair[0],"debit_cents":maxi(pair[1],0),"credit_cents":maxi(-pair[1],0)})
 	if not lines.is_empty(): post_state(state,lines,{"minute":int(state.get("minute",0)),"kind":"opening","ref":"opening"})
 
+## #171: a save with no journal gets an opening entry; one whose journal predates inventory accounts keeps every entry and
+## gets one "migration" entry carrying the stock the records now hold against equity. Running it again changes nothing.
 static func migrate(state: Dictionary) -> void:
-	if not state.has(KEY): open(state)
+	if not state.has(KEY):
+		open(state)
+		return
+	if not state.has("finance") or not valid_snapshot(state): return
+	var accounts: Dictionary=state[KEY].accounts
+	if int(accounts.raw_inventory)!=0 or int(accounts.wip)!=0 or int(accounts.finished_goods)!=0: return
+	var held: Dictionary=custody(state)
+	var lines: Array=[]
+	var total: int=0
+	for account in held:
+		if held[account]>0: lines.append({"account":account,"debit_cents":held[account],"credit_cents":0})
+		total+=maxi(held[account],0)
+	if total>0:
+		lines.append({"account":"equity","debit_cents":0,"credit_cents":total})
+		post_state(state,lines,{"minute":int(state.get("minute",0)),"kind":"migration","ref":"inventory"})
 
 static func balance(model, account: String) -> int:
 	return int(model.s.get(KEY,{}).get("accounts",{}).get(account,0))
@@ -73,6 +95,10 @@ static func post_state(state: Dictionary, lines: Array, event: Dictionary) -> St
 	if ledger.refs.has(key):
 		var same: bool=JSON.stringify(normal(ledger.entries[int(ledger.refs[key])].lines))==JSON.stringify(normal(lines))
 		return "Event %s is already posted." % key if same else "Event %s was posted with different amounts." % key
+	var closing: Dictionary={}
+	for line in lines:
+		closing[line.account]=int(closing.get(line.account,ledger.accounts[line.account]))+int(line.get("debit_cents",0))-int(line.get("credit_cents",0))
+		if absi(int(closing[line.account]))>MAX_CENTS: return "The %s balance would exceed the supported range." % line.account
 	ledger.refs[key]=ledger.entries.size()
 	ledger.entries.append({"minute":int(event.minute),"kind":event.kind,"ref":event.ref,"lines":normal(lines)})
 	for line in lines: ledger.accounts[line.account]=int(ledger.accounts[line.account])+int(line.get("debit_cents",0))-int(line.get("credit_cents",0))
@@ -126,16 +152,20 @@ static func release(model, account: String, cents: int, ref: String) -> String:
 ## Posts the whole cents accrued in an earlier hour, one entry per account; sub-cent remainders keep accruing.
 static func post_accruals(model) -> void:
 	var ledger: Dictionary=model.s[KEY]
-	var period: int=int(model.s.get("minute",0))/ACCRUAL_MINUTES
-	if period==int(ledger.period): return
+	var minute: int=int(model.s.get("minute",0))
+	var period: int=minute/ACCRUAL_MINUTES
+	var week: int=minute/WEEK_MINUTES
+	if period==int(ledger.period) and week==int(ledger.get("week",0)): return
+	var tag: String="period:%d" % period if period!=int(ledger.period) else "week:%d" % week
 	ledger.period=period
+	ledger.week=week
 	# Chart order, not dictionary order: a reloaded save lists keys sorted, and replays must post identically.
 	for account in ACCOUNTS:
-		var cents: int=int(ledger.pending[account])/MICRO
+		var cents: int=whole_cents(int(ledger.pending[account]))
 		if cents==0 or account=="wip": continue # wip labour posts per order (release), never by period
 		var lines: Array=[{"account":account,"debit_cents":absi(cents),"credit_cents":0},{"account":"cash","debit_cents":0,"credit_cents":absi(cents)}]
 		if cents<0: lines=[lines[1].merged({"debit_cents":-cents,"credit_cents":0},true),lines[0].merged({"debit_cents":0,"credit_cents":-cents},true)]
-		var refused: String=post_state(model.s,lines,{"minute":int(model.s.minute),"kind":"spend","ref":"period:%d:%s" % [period,account]})
+		var refused: String=post_state(model.s,lines,{"minute":int(model.s.minute),"kind":"spend","ref":"%s:%s" % [tag,account]})
 		if not refused.is_empty():
 			push_error(refused)
 			continue
@@ -174,6 +204,13 @@ static func reconciles(state: Dictionary) -> bool:
 ## shortcut: opening stock and routed-task labour carry no cost in the records either, so they agree at zero.
 static func custody_problem(state: Dictionary) -> String:
 	if not state.has(KEY) or not state.has("finance"): return ""
+	var held: Dictionary=custody(state)
+	for account in held:
+		if int(state[KEY].accounts[account])!=held[account]: return "The %s account holds %d cents but the stock, order and delivery records hold %d." % [account,int(state[KEY].accounts[account]),held[account]]
+	return ""
+
+## The cents the custody records hold in raw_inventory, wip and finished_goods.
+static func custody(state: Dictionary) -> Dictionary:
 	var raw: int=0
 	var supply: Dictionary=state.get("supply",{})
 	for lot in supply.get("lots",[]): raw+=int(lot.get("value_cents",0))
@@ -183,12 +220,10 @@ static func custody_problem(state: Dictionary) -> String:
 	for record in state.get("item_inventory",{}).values(): raw+=int(record.get("value_cents",0))
 	var wip: int=0
 	var finished: int=0
-	for job in state.jobs:
+	for job in state.get("jobs",[]):
 		if job.status!="Consumed": wip+=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
 		finished+=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
-	for pair in [["raw_inventory",raw],["wip",wip],["finished_goods",finished]]:
-		if int(state[KEY].accounts[pair[0]])!=pair[1]: return "The %s account holds %d cents but the stock, order and delivery records hold %d." % [pair[0],int(state[KEY].accounts[pair[0]]),pair[1]]
-	return ""
+	return {"raw_inventory":raw,"wip":wip,"finished_goods":finished}
 
 ## Full O(n) replay for audits and tests: every entry balances and the entries sum to the snapshot. Loading checks
 ## only the snapshot (valid_snapshot), so load cost does not grow with the journal.
