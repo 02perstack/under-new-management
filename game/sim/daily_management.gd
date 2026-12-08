@@ -150,6 +150,8 @@ static func meeting(model) -> Dictionary:
 		var name: String=model.station_name(station)
 		if not model.active_safety_hold(station).is_empty():
 			add.call("safety","station:%d" % index,"%s has an open safety incident" % name,"GM",int(model.s.minute),"Verify controls and close the incident",0,false)
+		elif station.get("holds",{}).has("report"):
+			add.call("safety","station:%d" % index,"%s is stopped for a raised safety concern" % name,"GM",int(model.s.minute),"Investigate, correct and authorise restart; paying never restarts it",0,false)
 		elif station.get("broken",false) and int(station.get("service_left",0))==0:
 			add.call("breakdown","station:%d" % index,"%s is broken" % name,owner_for(model,"maintenance",int(station.kind)),int(model.s.minute)+model.REPAIR_TIME,"Repair with a spare",model.SPARE_COST,true)
 		elif int(station.get("wear",0))>=model.SERVICE_INTERVAL and not station.has("planned_service") and int(station.get("service_left",0))==0:
@@ -202,7 +204,7 @@ static func condition_holds(model, action: Dictionary) -> bool:
 			return model.s.jobs[target].status=="Waiting" and not model.material_shortage(model.s.jobs[target]).is_empty()
 		"breakdown": return target<model.s.stations.size() and model.s.stations[target].get("broken",false)
 		"service_due": return target<model.s.stations.size() and int(model.s.stations[target].get("wear",0))>=model.SERVICE_INTERVAL
-		"safety": return target<model.s.stations.size() and not model.active_safety_hold(model.s.stations[target]).is_empty()
+		"safety": return target<model.s.stations.size() and (not model.active_safety_hold(model.s.stations[target]).is_empty() or model.s.stations[target].get("holds",{}).has("report"))
 		"quality_hold": return model.s.get("quality_hold",false)
 		"cash":
 			var cash: Dictionary=CashOutlook.forecast(model)

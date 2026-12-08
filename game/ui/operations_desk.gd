@@ -166,6 +166,9 @@ func show_reports() -> void:
 		show_reports())
 	if at>=0 and reporter>=0:
 		link(L.f("Raise report at %s",station_name(at)),func(): act(Safety.report(model(),reporter,at,hazard,note("concern"),kind,report_stop),show_reports))
+	var supervisor: int=person(func(index): return Safety.supervisor_authority(model(),index))
+	if at>=0 and supervisor>=0:
+		link(L.f("Supervisor %s: stop work at %s for this concern",[worker_name(supervisor),station_name(at)]),func(): act(Safety.stop_work(model(),supervisor,at,hazard,note("concern")),show_reports))
 	var reports: Array=Safety.reports(s())
 	lines.append("")
 	if reports.is_empty(): lines.append(L.t("No reports yet."))

@@ -10481,5 +10481,22 @@
     ],
     "dependencies": [],
     "next_action": "Slices 2-4: item inventory path, direct labour per order, partial output, customer returns, opening stock cost."
+  },
+  {
+    "id": "ACC-300",
+    "description": "A delegated supervisor can stop a machine for a stated safety concern; only the restart conditions clear it",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "stop_work_tests.gd: the acting floor lead or general manager stops one machine through the existing report hold; an unauthorised worker is refused with no change; spending cash, an early restart or an unauthorised restart never clears the hold; only investigation, correction, evidence and authorised restart do; an unresolved stop escalates to the general manager and appears in the daily meeting; the reporter pays no penalty and the concern counts as a leading indicator apart from incidents.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_incidents.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/stop_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Protected-risk versus lost-output comparison (#109 criteria 2 and 3) needs emergent exposure from #199."
   }
 ]

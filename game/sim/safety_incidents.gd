@@ -180,6 +180,30 @@ static func report(model, worker: int, station: int, hazard: String, note: Strin
 	if machine.busy>=0: model.trace_order(model.s.jobs[model.s.workers[machine.busy].job],text)
 	return text
 
+## ACC-300 (#109): a supervisor (the acting floor lead or general manager) stops one machine for a stated
+## safety concern. It is an ordinary report hold: only investigation, correction, evidence and an
+## authorised restart clear it, never money. No penalty to the reporter; the concern is a leading
+## indicator, counted apart from lagging incidents.
+static func supervisor_authority(model, worker: int) -> bool:
+	for role in ["floor","gm"]:
+		var who: Dictionary=Delegation.acting(model,role)
+		if not who.is_empty() and int(who.index)==worker: return true
+	return false
+
+static func stop_work(model, worker: int, station: int, hazard: String, note: String) -> String:
+	if not supervisor_authority(model,worker): return "Stopping work needs the acting floor lead or general manager."
+	var before: int=reports(model.s).size()
+	var text: String=report(model,worker,station,hazard,note,"concern",true)
+	if reports(model.s).size()==before: return text
+	model.log_event("Leading indicator: concern raised at %s (%s)." % [model.station_name(model.s.stations[station]),hazard])
+	return text
+
+## Leading (concerns raised, stops) against lagging (incidents that happened) safety measures.
+static func indicators(state: Dictionary) -> Dictionary:
+	var list: Array=reports(state)
+	return {"concerns_raised":list.size(),"stops":list.filter(func(r): return r.stopped).size(),
+		"open_stops":list.filter(func(r): return r.stopped and not r.has("restart")).size(),"incidents":state.get("safety_incidents",[]).size()}
+
 static func escalation_owner(model, level: int) -> String:
 	if level>=2: return "Owner"
 	var who: Dictionary=Delegation.acting(model,ESCALATION[level])
