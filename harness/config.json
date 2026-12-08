@@ -189,6 +189,7 @@
     "shell_navigation_tests.gd",
     "shift_goals_tests.gd",
     "shift_plan_tests.gd",
+    "shift_rituals_tests.gd",
     "site_editor_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
@@ -947,6 +948,10 @@
     },
     "shift_plan_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "shift_rituals_tests.gd": {
+      "pattern": "PASS: shift rituals \\d+ checks: ACC-420 ACC-421 ",
       "count": 1
     },
     "site_editor_tests.gd": {

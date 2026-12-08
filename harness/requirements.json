@@ -11201,5 +11201,46 @@
     ],
     "dependencies": [],
     "next_action": "No human playtest. The kanban loop and heijunka sequence are authored oracles, not live simulation; Spanish covers case text but not the composed verdict lines; no persistence of a shown case across separate scenario runs."
+  },
+  {
+    "id": "ACC-420",
+    "description": "Shift huddle screen (#108): the player picks today's real board items, who attends, how long and whether to listen, and holds the huddle from the Daily management page or People desk; attendees leave the floor for the minutes and each shared item becomes one owned daily action",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "shift_rituals_tests.gd: the page lists the real broken-machine item and opening it records nothing; sharing, owner cycling and Hold the huddle give five minutes x three people = 15 person-minutes, one open action owned by the chosen worker, attendees off the floor and the others not; pressing hold again adds no huddle or action (repeat is idempotent); Spanish page renders. Sim rules stay in huddle_tests.gd (ACC-360).",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shift_rituals.gd",
+      "game/sim/huddle.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/people_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/shift_rituals_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Production loss comes from the simulator (huddle_tests.gd); the screen offers fixed 3/5/10/15/30 minute durations and attendees default to the first three present crew. No in-scene playtest."
+  },
+  {
+    "id": "ACC-421",
+    "description": "Shift handover screen (#110): the outgoing lead ticks which live facts to write, the incoming lead takes over, an omitted machine fault is repaired later unless inspected from the page, and a new shift opens on a waiting handover",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "shift_rituals_tests.gd: the checklist lists broken Assembly, Inspection's safety stop and the 8-sheet delivery; writing changes no physical fact; written fault repaired at minute 26, omitted one at 35 (discovery walk), omitted-then-inspected at 26; the safety stop stays in force in every branch; ending the shift and advancing opens the handover page with a Take over link that acknowledges it; Spanish page and fact lines render. Sim rules stay in handover_tests.gd (ACC-361).",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shift_rituals.gd",
+      "game/sim/handover.gd",
+      "game/main.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/people_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/shift_rituals_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Only a machine fault has an executed consequence (see ACC-361); custody and safety omissions delay awareness only. The page offers amending and inspecting but not free-text notes. #28 morning-report link not done."
   }
 ]
