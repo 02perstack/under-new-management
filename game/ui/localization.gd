@@ -21,7 +21,7 @@ const PILOT={
 }
 const Learning=preload("res://game/ui/learning_es.gd")
 const EventText=preload("res://game/sim/event_text.gd")
-const TABLES=[PILOT,Es.UI,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION,Learning.TEXT]
+const TABLES=[PILOT,Es.UI,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION,Es.STATEMENTS,Learning.TEXT]
 
 static var installed: Translation
 static var compiled: Array=[]

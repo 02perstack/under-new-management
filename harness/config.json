@@ -197,6 +197,7 @@
     "speed_tests.gd",
     "standard_work_tests.gd",
     "state_invariant_tests.gd",
+    "statements_tests.gd",
     "station_buffer_tests.gd",
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
@@ -971,6 +972,10 @@
     },
     "state_invariant_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "statements_tests.gd": {
+      "pattern": "PASS: \\d+ accrual finance checks",
       "count": 1
     },
     "station_buffer_tests.gd": {
