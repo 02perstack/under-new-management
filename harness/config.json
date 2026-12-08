@@ -119,6 +119,7 @@
     "material_lot_tests.gd",
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
+    "name_after_cases_tests.gd",
     "new_stage_content_tests.gd",
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
@@ -667,6 +668,10 @@
     },
     "material_lot_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "name_after_cases_tests.gd": {
+      "pattern": "PASS: name-after cases \\d+ checks: ACC-298 ",
       "count": 1
     },
     "measured_planner_tests.gd": {
