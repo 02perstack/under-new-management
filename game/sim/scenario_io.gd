@@ -3,6 +3,7 @@ extends RefCounted
 const Model = preload("res://game/sim/simulation.gd")
 const Timeline = preload("res://game/sim/scenario_timeline.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
+const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const PlannerStructure=preload("res://game/sim/planner_structure.gd")
@@ -98,6 +99,7 @@ static func parse(text: String) -> Dictionary:
 	if data.has("production"):
 		var production_error: String=Model.RouteModel.configure(model,data.production)
 		if not production_error.is_empty(): return {"error":production_error}
+	NameAfter.activate(model,data)
 	if data.has("five_s"):
 		var five_s_error: String=Model.FiveS.configure(model,data.five_s)
 		if not five_s_error.is_empty(): return {"error":"5S: "+five_s_error}

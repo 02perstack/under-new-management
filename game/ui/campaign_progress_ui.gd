@@ -97,6 +97,10 @@ static func chapter_lines(game) -> Array[String]:
 	if milestones.is_empty(): map.append(L.t("No chapter completed yet."))
 	lines.append("
 ".join(map))
+	var methods: Array[String]=[L.t("PROBLEMS TO SOLVE · methods are named once shown")]
+	for line in Model.NameAfter.map_lines(model): methods.append("· "+L.dynamic(line))
+	lines.append("
+".join(methods))
 	var queued: String=str(model.s.business.chapters.get("replay_next",""))
 	for kind in Model.Chapters.replayable(model):
 		var title: String=Model.Chapters.chapter(model.s.business,kind)[0]

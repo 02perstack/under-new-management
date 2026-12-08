@@ -9,6 +9,12 @@
   {"id":"shipping","name":"Shipping and dispatch","scenario_keys":["shipping","fleet"],"case_keys":["transfer"]},
   {"id":"people","name":"People, cover and cross-training","scenario_keys":["workers"],"case_keys":["training_options","roles"]},
   {"id":"safety","name":"Safety incidents","scenario_keys":["safety_incidents"],"case_keys":[]},
-  {"id":"reflection","name":"Predicting and explaining results","scenario_keys":["guided_case"],"case_keys":["prediction","incentive_backfire","review_notes"]}
+  {"id":"reflection","name":"Predicting and explaining results","scenario_keys":["guided_case"],"case_keys":["prediction","incentive_backfire","review_notes"]},
+  {"id":"method_spc","name":"Is that just noise?","scenario_keys":["spc_case"],"case_keys":[]},
+  {"id":"method_kanban","name":"Why does the line starve downstream?","scenario_keys":["kanban_case"],"case_keys":[]},
+  {"id":"method_heijunka","name":"The customer needs B first","scenario_keys":["heijunka_case"],"case_keys":[]},
+  {"id":"method_standard_work","name":"Can one operator keep the pace?","scenario_keys":["standard_work_case"],"case_keys":[]},
+  {"id":"method_five_s","name":"Why is every task six minutes longer?","scenario_keys":["five_s"],"case_keys":[]},
+  {"id":"method_poka_yoke","name":"Why does the same mistake keep slipping through?","scenario_keys":["poka_yoke"],"case_keys":[]}
  ]
 }

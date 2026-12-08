@@ -26,6 +26,7 @@ const QualityGates=preload("res://game/sim/quality_gates.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
+const NameAfter=preload("res://game/sim/name_after_cases.gd")
 
 const COMPARE_MINUTES=60
 const POWER_DRILL_MINUTES=20
@@ -146,6 +147,7 @@ func open_desk() -> void:
 	link(L.t("Maintenance work orders"),show_maintenance)
 	link(L.t("Business continuity"),show_continuity)
 	link(L.t("Power outage and safe restart"),show_power)
+	if not NameAfter.active(model()).is_empty(): link(L.t("Problems to solve on this floor"),show_name_after_cases)
 	back_links()
 	finish(lines)
 
@@ -579,3 +581,19 @@ func response_comparison(kind: String, plan: Dictionary) -> Array:
 		rows.append("  "+L.f("%s: %d released · %d delivered · %d on time · response cost %s · cash %s · records %s",[L.t(RESPONSE_NAMES[answer]),int(row.released),int(row.completed),
 			int(row.on_time),L.money(int(row.cost)),L.signed_money(int(row.cash)),L.t("intact" if intact else "CHANGED")]))
 	return rows
+
+## Name-after-assessment cases (name_after_cases.gd): the problem first; the method is named only once shown.
+func show_name_after_cases() -> void:
+	begin("PROBLEMS TO SOLVE","name_after_cases")
+	var lines: Array=[L.t("PROBLEMS TO SOLVE · show what you would do; the method is named afterwards")]
+	for id in NameAfter.active(model()):
+		var c: Dictionary=NameAfter.case_of(id)
+		lines.append("")
+		lines.append(L.dynamic(NameAfter.shown_name(model(),id)))
+		lines.append(L.dynamic(c.problem))
+		if NameAfter.done(model(),id): lines.append(L.dynamic(c.source))
+		elif c.has("options"):
+			for i in c.options.size(): link(L.dynamic(c.options[i].label),func(): act(NameAfter.submit(model(),id,i),show_name_after_cases))
+		else: link(L.t("Check my work against the evidence"),func(): act(NameAfter.submit(model(),id),show_name_after_cases))
+	back_links()
+	finish(lines)

@@ -11181,5 +11181,25 @@
     ],
     "dependencies": [],
     "next_action": "Draft notes by one author; example answers are reasoning guides, not measured winners. Library shows objective and watch-for only: length and difficulty are unmeasured. Independent facilitator use without the author is not done."
+  },
+  {
+    "id": "ACC-368",
+    "description": "Name-after-assessment cases for SPC (#244), kanban (#246), heijunka (#242), standard work (#247), 5S (#240) and poka-yoke (#241): each has a scenario where the learner meets the problem first, and the method is named only after the behaviour is shown",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "name_after_cases_tests.gd: each of six Training/method-*.json scenarios activates only its case; before assessment the desk, practice map and campaign map show the problem title and never the method name; wrong choices leave it hidden; calculation cases are judged against the real mechanisms (Gates.p_chart limits, StandardWork takt and check_sequence, hand-worked kanban loop: two containers at 25 min lead serve at 0/10/25/35/50, three are on time; sequence oracle: pairs end 58 with B at 14, batches end 50 with B at 30); 5S names itself only after all five practices including a sustain audit, poka-yoke only after the worst step has a device challenged with good and wrong inputs and still in use; the record validates in saves; the desk page and campaign map call the module.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/name_after_cases.gd",
+      "Training/cases/name-after-cases.json",
+      "game/ui/operations_desk.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/name_after_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. The kanban loop and heijunka sequence are authored oracles, not live simulation; Spanish covers case text but not the composed verdict lines; no persistence of a shown case across separate scenario runs."
   }
 ]
