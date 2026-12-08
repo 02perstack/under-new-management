@@ -30,10 +30,14 @@ func run() -> void:
 	check(view.text.contains("Scenarios:") and view.text.contains("Cases:"),"meaning is in words, not colour")
 	check(Rect2(0,0,1440,900).encloses(game.help_panel.get_global_rect()),"the guide with the practice map fits the 1440x900 canvas (scaled to 640x360)")
 	L.select_locale("es")
-	check(ConceptIndex.panel().text.contains("Escenarios") and not ConceptIndex.panel().text.contains("Scenarios:"),"the Spanish panel is translated")
+	var spanish: RichTextLabel=ConceptIndex.panel()
+	check(spanish.text.contains("Escenarios") and not spanish.text.contains("Scenarios:"),"the Spanish panel is translated")
+	spanish.free()
 	for row in rows: check(L.has_spanish(row.name),"%s has Spanish" % row.name)
 	L.select_locale("en")
 	game.queue_free()
+	await process_frame
+	await process_frame
 	if failures.is_empty():
 		print("PASS: concept index %d checks: %d concepts computed from scenario and case metadata, every key real, shown in the field guide, keyboard focus, words not colour, Spanish, fits." % [checks,rows.size()])
 		quit(0)
