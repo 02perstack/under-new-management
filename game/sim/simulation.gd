@@ -47,6 +47,7 @@ const Maintenance=preload("res://game/sim/maintenance.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Hoshin=preload("res://game/sim/hoshin.gd")
+const MethodCases=preload("res://game/sim/method_cases.gd")
 ## All state is JSON-safe. One tick = one simulated minute; no rendering dependencies.
 const W = 12
 const H = 10
@@ -3652,6 +3653,7 @@ static func systems() -> Array[Dictionary]:
 		{name="workplace organisation",valid=func(st): return FiveS.valid_state(st)},
 		{name="mistake-proofing",valid=func(st): return PokaYoke.valid_state(st)},
 		{name="strategy deployment",valid=func(st): return Hoshin.valid_state(st)},
+		{name="method case files",valid=func(st): return MethodCases.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},

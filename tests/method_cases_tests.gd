@@ -1,0 +1,131 @@
+extends "res://tests/test_case.gd"
+## ACC-380..387: the method learner cases (#236 #237 #239 #232 #233 #234 #32 #245). The learner meets the problem first;
+## the method's name appears only after a pass (no zero, 6 of 8); the practice map and campaign board lead to the cases.
+
+const Model=preload("res://game/sim/simulation.gd")
+const Cases=preload("res://game/sim/method_cases.gd")
+const Save=preload("res://game/sim/save_validation.gd")
+const ConceptIndex=preload("res://game/ui/concept_index.gd")
+const CampaignProgressUI=preload("res://game/ui/campaign_progress_ui.gd")
+const L=preload("res://game/ui/localization.gd")
+
+## The option index of the highest score (or lowest) for each question.
+func pick(id: String, best: bool) -> Array:
+	var out: Array=[]
+	for question in Cases.cases()[id].questions:
+		var chosen := 0
+		for index in question.options.size():
+			var score: int=question.options[index].score
+			if (best and score>question.options[chosen].score) or (not best and score<question.options[chosen].score): chosen=index
+		out.append(chosen)
+	return out
+
+func play(model, id: String, choices: Array) -> void:
+	for choice in choices: check(Cases.answer(model,id,choice).is_empty(),id+": answer accepted")
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	var all: Dictionary=Cases.cases()
+	check(all.size()==8,"eight method cases")
+	# The caller: campaign board opens the case files; the case screen hides the name until passed.
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.launch_business(1)
+	for frame in 3: await process_frame
+	CampaignProgressUI.show_board(game)
+	var link: Button=null
+	for button in game.report_links.get_children():
+		if button.text==L.t("Case files: problems to solve"): link=button
+	check(link!=null,"the campaign progress board links to the case files")
+	if link!=null:
+		link.pressed.emit()
+		check(game.report_text.text.contains("The faster machine that shipped nothing extra") and game.report_text.text.contains("Seventy to ninety"),"the list shows every case by problem")
+		for data in all.values(): check(not game.report_text.text.contains(str(data.method_name)),"the list names no method: "+str(data.method_name))
+		var open: Button=game.report_links.get_children().filter(func(b): return b.text=="Six days for a job that takes under an hour")[0]
+		open.pressed.emit()
+		check(game.report_text.text.contains("2,880 minutes") and not game.report_text.text.contains("Value Stream Mapping"),"the case opens on the problem without the method name")
+		var steps := 0
+		for choice in pick("where_the_week_goes",true):
+			game.report_links.get_child(choice).pressed.emit()
+			steps+=1
+			check(steps==4 or not game.report_text.text.contains("Value Stream Mapping"),"the name stays hidden through question %d" % steps)
+		check(game.report_text.text.contains("Score 8 of 8") and game.report_text.text.contains("Value Stream Mapping"),"after the pass the screen names the method")
+		check(Cases.passed(game.model,"where_the_week_goes"),"the screen answers are recorded in the model")
+		L.select_locale("es")
+		CampaignProgressUI.show_board(game)
+		var spanish_link: Button=game.report_links.get_children().filter(func(b): return b.text==L.t("Case files: problems to solve"))[0]
+		check(spanish_link.text!="Case files: problems to solve","the board link is translated")
+		spanish_link.pressed.emit()
+		check(game.report_text.text.contains("Seis días para un trabajo"),"the Spanish list is translated")
+		L.select_locale("en")
+	var needed={"toc":236,"vsm":237,"tpm":239,"dmaic":232,"a3":233,"8d":234,"pdca":32,"hoshin":245}
+	var seen: Dictionary={}
+	var map_text: String=JSON.stringify(ConceptIndex.build())
+	for id in all:
+		var data: Dictionary=all[id]
+		seen[data.method]=int(data.issue)
+		check(data.questions.size()==4,id+": four assessed questions")
+		for question in data.questions:
+			var scores: Array=question.options.map(func(o): return int(o.score))
+			scores.sort()
+			check(scores==[0,1,2],id+": every question offers a full, a partial and an absent answer")
+		check(ConceptIndex.case_keys().has(id),id+": the practice map knows the case")
+		# Name-after-assessment: nothing the learner reads before the pass may carry the method's name.
+		var before: String=" ".join([data.title,data.situation]+data.questions.map(func(q): return q.prompt+" "+" ".join(q.options.map(func(o): return o.text))))
+		check(not before.to_lower().contains(str(data.method_name).to_lower()),id+": the problem, questions and options never name the method")
+		check(not id.contains(str(data.method)) and not map_text.contains(str(data.method_name)),id+": the practice map names no method")
+		check(data.reveal.contains(str(data.method_name).split(" ")[0]) or data.reveal.contains(str(data.method_name)),id+": the debrief names it")
+		# Spanish for everything the learner reads.
+		for text in [data.title,data.situation,data.reveal,data.method_name]: check(L.has_spanish(text) or text==data.method_name,id+": Spanish for "+text.left(30))
+		for question in data.questions:
+			for text in [question.criterion,question.prompt]: check(L.has_spanish(text),id+": Spanish for "+text.left(30))
+			for option in question.options: check(L.has_spanish(option.text) and L.has_spanish(option.why),id+": Spanish option "+option.text.left(30))
+		# The gating: a clear best run passes and names the method; a worst run, or one zero, does not.
+		var model=Model.new()
+		model.start_business(1)
+		check(Cases.method_name(model,id).is_empty() and not Cases.passed(model,id),id+": the name is hidden before any answer")
+		play(model,id,pick(id,true).slice(0,3))
+		check(Cases.method_name(model,id).is_empty(),id+": the name stays hidden with one question left")
+		play(model,id,pick(id,true).slice(3))
+		check(Cases.passed(model,id) and Cases.total(model,id)==8 and Cases.method_name(model,id)==data.method_name,id+": a full-credit run passes and names the method")
+		check(not Cases.answer(model,id,0).is_empty(),id+": a finished case takes no more answers")
+		check(not Cases.retry(model,id).is_empty(),id+": a passed case is not reset")
+		var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+		check(Save.check_state(restored) and Cases.valid_state(restored) and model.validate_state(),id+": a pass survives a save round trip")
+		var poor=Model.new()
+		poor.start_business(1)
+		play(poor,id,pick(id,false))
+		check(Cases.finished(poor,id) and not Cases.passed(poor,id) and Cases.method_name(poor,id).is_empty(),id+": the worst run finishes without a pass and the name stays hidden")
+		check(Cases.retry(poor,id).is_empty() and Cases.answers(poor,id).is_empty() and poor.s.method_cases[id].tries==1,id+": a failed case can be retried")
+		# One zero blocks the pass even with a high total (2+2+2+0 is 6).
+		var one_zero=Model.new()
+		one_zero.start_business(1)
+		var mixed: Array=pick(id,true)
+		var low: Array=pick(id,false)
+		mixed[3]=low[3]
+		play(one_zero,id,mixed)
+		check(Cases.total(one_zero,id)==6 and not Cases.passed(one_zero,id),id+": 6 of 8 with a zero in one criterion does not pass")
+	check(seen==needed,"the eight cases cover issues 236 237 239 232 233 234 32 245: "+str(seen))
+	# Order and bounds.
+	var model=Model.new()
+	model.start_business(1)
+	check(not Cases.answer(model,"no_such_case",0).is_empty() and not Cases.answer(model,"the_faster_machine",3).is_empty() and not Cases.answer(model,"the_faster_machine",-1).is_empty(),"unknown case and out-of-range answers are refused")
+	check(not model.s.has(Cases.KEY),"refused answers leave no record")
+	check(not Cases.retry(model,"the_faster_machine").is_empty(),"an unfinished case cannot be retried")
+	for bad in [{"x":{"answers":[],"tries":0}},{"the_faster_machine":{"answers":[5],"tries":0}},{"the_faster_machine":{"answers":[0,0,0,0,0],"tries":0}},{"the_faster_machine":{"answers":[],"tries":-1}},{"the_faster_machine":{"answers":[]}}]:
+		check(not Cases.valid_state({Cases.KEY:bad}),"crafted record refused: "+JSON.stringify(bad))
+	check(Cases.valid_state({}),"a save without the section is valid")
+	# The practice map lists the cases under neutral concept names.
+	var rows: Array=ConceptIndex.build()
+	var listed: Array=[]
+	for row in rows: listed.append_array(row.cases)
+	for id in all: check(L.t(id.replace("_"," ").capitalize()) in listed or id.replace("_"," ").capitalize() in listed,"the practice map lists "+id)
+	if failures.is_empty():
+		print("PASS: method cases %d checks: eight problem-first cases, name hidden until a pass (no zero, 6 of 8), retry, save round trip, crafted records refused, campaign board caller, practice map, Spanish." % checks)
+		quit(0)
+	else:
+		for failure in failures: printerr(failure)
+		print("FAIL: %d method case checks failed." % failures.size())
+		quit(1)

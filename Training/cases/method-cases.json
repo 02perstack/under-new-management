@@ -1,0 +1,763 @@
+{
+ "note": "Method learner cases (#32 #232-#234 #236 #237 #239 #245). The learner meets the problem, answers four assessed questions (prediction, evidence, trade-off, follow-up; 0-2 each), and only a pass (no zero, total 6 or more of 8) shows the method's name. method_cases_tests.gd checks the gating. Spanish is in game/ui/localization_es.gd keyed by the English text.",
+ "the_faster_machine": {
+  "issue": 236,
+  "acc": "ACC-380",
+  "method": "toc",
+  "method_name": "Theory of Constraints",
+  "title": "The faster machine that shipped nothing extra",
+  "situation": "Three machines run in line: Cutting (4 min per unit), Assembly (8) and Inspection (5). The 420-minute shift should ship 70 units to meet demand but ships 52. Cutting is the newest and fastest machine, parts pile up beside Assembly, and the operators want a second Cutting machine for $1,800.",
+  "questions": [
+   {
+    "criterion": "Prediction",
+    "prompt": "Before spending anything: what will a second Cutting machine do to units shipped per shift?",
+    "options": [
+     {
+      "score": 2,
+      "text": "Almost nothing. Cutting already makes 105 a shift, so extra parts only pile up in front of Assembly.",
+      "why": "Correct: output is capped by the slowest step, and 420 / 8 = 52 units."
+     },
+     {
+      "score": 1,
+      "text": "A small gain, because more parts mean fewer stoppages for Cutting.",
+      "why": "Cutting is not stopping for lack of parts; it already outruns Assembly."
+     },
+     {
+      "score": 0,
+      "text": "Up to 70 units: faster cutting closes the gap.",
+      "why": "It would not. Doubling the fastest step leaves the shift capped at 52."
+     }
+    ]
+   },
+   {
+    "criterion": "Evidence",
+    "prompt": "Which observation best identifies the limiting resource?",
+    "options": [
+     {
+      "score": 2,
+      "text": "A queue always waits in front of Assembly, Inspection often idles for parts, and Assembly never stops all shift.",
+      "why": "Queue before, starvation after and constant load all point to one place."
+     },
+     {
+      "score": 1,
+      "text": "The Assembly crew say they are always busy.",
+      "why": "Plausible but anecdotal; busy people are not proof of the limiting step."
+     },
+     {
+      "score": 0,
+      "text": "Cutting is the most expensive machine, so it must matter most.",
+      "why": "Cost says nothing about which step limits the flow."
+     }
+    ]
+   },
+   {
+    "criterion": "Trade-off",
+    "prompt": "Assembly loses 24 minutes a shift to breaks, handover and waiting for parts. What do you do first?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Buy a second Assembly machine now.",
+      "why": "It lifts the bound, but you paid cash before using the capacity you already own; Inspection then caps you at 84."
+     },
+     {
+      "score": 2,
+      "text": "Keep Assembly running: stagger breaks, stage parts, and release material only at Assembly's pace.",
+      "why": "Those 24 minutes are 3 units at no cost, and paced release stops the pile-up."
+     },
+     {
+      "score": 0,
+      "text": "Start more jobs everywhere so no machine is idle.",
+      "why": "Busy machines upstream only build stock; throughput stays 52."
+     }
+    ]
+   },
+   {
+    "criterion": "Follow-up",
+    "prompt": "A verified improvement cuts Assembly to 6 min a unit: capacities are now 105 / 70 / 84. What next?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Keep treating Assembly as the limit and keep protecting it.",
+      "why": "The limit moved. Policy built for the old constraint now wastes effort."
+     },
+     {
+      "score": 1,
+      "text": "Stop: 70 units meets demand.",
+      "why": "Fine today, but with no margin at 70 and Inspection at 84 you have not checked what limits you next."
+     },
+     {
+      "score": 2,
+      "text": "Re-identify: Assembly now equals demand and Inspection is next; adjust the release pace and watch Inspection.",
+      "why": "Improving a limit moves it, so you look again before the next decision."
+     }
+    ]
+   }
+  ],
+  "reveal": "What you just did is the Five Focusing Steps of the Theory of Constraints: identify the limiting resource, exploit it, subordinate everything else to it, elevate it only if needed, then look again. The Constraint and flow page on the desk applies it to your own factory."
+ },
+ "where_the_week_goes": {
+  "issue": 237,
+  "acc": "ACC-381",
+  "method": "vsm",
+  "method_name": "Value Stream Mapping",
+  "title": "Six days for a job that takes under an hour",
+  "situation": "A kit of 10 control modules takes 6 working days (2,880 minutes at 480 a day) from order to ship. Adding up the hands-on time at every step gives 54 minutes. Management says: make everyone work faster.",
+  "questions": [
+   {
+    "criterion": "Prediction",
+    "prompt": "Where do you predict most of the 2,880 minutes go?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Into processing, so faster machines and people will shorten it.",
+      "why": "Processing is 54 of 2,880 minutes; even a 20% speed-up saves 11."
+     },
+     {
+      "score": 2,
+      "text": "Waiting between steps. Hands-on time is 54 of 2,880 minutes, under 2%.",
+      "why": "Right: the job spends over 98% of its life waiting."
+     },
+     {
+      "score": 1,
+      "text": "About half waiting, half processing.",
+      "why": "Too generous to processing; check the arithmetic against 54 minutes."
+     }
+    ]
+   },
+   {
+    "criterion": "Evidence",
+    "prompt": "How do you find out what really happens?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Use the routing sheet times.",
+      "why": "Routings record intended work, not the queues, rework loops or who triggers each step."
+     },
+     {
+      "score": 0,
+      "text": "Ask each department for its own average lead time.",
+      "why": "Averages by department hide the waits between departments."
+     },
+     {
+      "score": 2,
+      "text": "Walk the real path from order to ship, timing each step and counting the jobs waiting before it, and note who signals each move.",
+      "why": "Observed process time, queue and signal at every step is the raw material of a map."
+     }
+    ]
+   },
+   {
+    "criterion": "Trade-off",
+    "prompt": "The biggest waits are 1,200 minutes before Assembly (Cutting holds all 10 until the last is cut) and 1,000 before Inspection. Which change targets the flow?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Add an inspector to shorten the Inspection queue.",
+      "why": "It treats one wait but not why jobs arrive in a lump of 10."
+     },
+     {
+      "score": 0,
+      "text": "Buy a faster cutting machine.",
+      "why": "Cutting is not where the time is lost."
+     },
+     {
+      "score": 2,
+      "text": "Move parts in small transfer batches of 2 and cap work waiting before Assembly, so queues cannot build.",
+      "why": "Smaller moves start the next step sooner and a cap stops the queue returning."
+     }
+    ]
+   },
+   {
+    "criterion": "Follow-up",
+    "prompt": "The change has run for two weeks. How do you know it worked?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Redraw the map and file it.",
+      "why": "A picture is not a measurement."
+     },
+     {
+      "score": 2,
+      "text": "Walk and time it again with the same method, compare the 2,880-minute baseline, and look for the new biggest wait.",
+      "why": "Same method, same units: a fair comparison, and it shows the next target."
+     },
+     {
+      "score": 1,
+      "text": "Check that this week's orders shipped on time.",
+      "why": "On-time shipping can hide a longer queue behind a bigger buffer."
+     }
+    ]
+   }
+  ],
+  "reveal": "What you just did is Value Stream Mapping: follow one order from request to delivery, separating the time it is worked on from the time it waits. The Value stream page on the desk shows the same split for your own jobs."
+ },
+ "the_machine_that_keeps_stopping": {
+  "issue": 239,
+  "acc": "ACC-382",
+  "method": "tpm",
+  "method_name": "Total Productive Maintenance",
+  "title": "The press that stops a little, all day",
+  "situation": "A press is planned for 420 minutes a shift but runs 357: 63 minutes lost, 45 to two breakdowns and 18 to minor jams. Two maintenance technicians have a three-day backlog. Operators say: it is a maintenance problem, not ours.",
+  "questions": [
+   {
+    "criterion": "Prediction",
+    "prompt": "If operators spend 10 minutes at start of shift cleaning and inspecting the press, what do you predict over several weeks?",
+    "options": [
+     {
+      "score": 2,
+      "text": "Fewer breakdowns, as leaks, loose bolts and missing lubrication are found early; the 10 minutes cost output at first.",
+      "why": "Right: small abnormalities are cheap to fix and costly to ignore, and the time is a real cost."
+     },
+     {
+      "score": 0,
+      "text": "Stops vanish at once and it costs nothing.",
+      "why": "Neither is realistic: gains build slowly and the minutes are lost output."
+     },
+     {
+      "score": 1,
+      "text": "No change: only maintenance can affect breakdowns.",
+      "why": "Operators see the machine every shift and are first to notice what changes."
+     }
+    ]
+   },
+   {
+    "criterion": "Evidence",
+    "prompt": "What evidence shows where the loss is?",
+    "options": [
+     {
+      "score": 0,
+      "text": "The loudest complaint on the floor.",
+      "why": "Volume is not data."
+     },
+     {
+      "score": 1,
+      "text": "The maintenance work-order count.",
+      "why": "It counts repairs requested, not minutes lost or minor stops nobody reports."
+     },
+     {
+      "score": 2,
+      "text": "Log every stop for a few shifts with time and cause, separating breakdowns, minor jams and waiting for maintenance. Availability is 357 / 420 = 85%.",
+      "why": "A stop log puts a number and a cause on each loss."
+     }
+    ]
+   },
+   {
+    "criterion": "Trade-off",
+    "prompt": "The backlog means routine lubrication and tightening are not getting done. Who should do what?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Hire another technician.",
+      "why": "May help, but costs more and leaves the operators who know the machine uninvolved."
+     },
+     {
+      "score": 0,
+      "text": "Run to failure and repair when it stops, to maximise run time.",
+      "why": "That is exactly the pattern producing two breakdowns a shift."
+     },
+     {
+      "score": 2,
+      "text": "Operators take routine cleaning, lubrication and tightening to a written standard; technicians keep planned work and skilled repairs.",
+      "why": "Routine care goes to those at the machine and skilled time goes where it is needed."
+     }
+    ]
+   },
+   {
+    "criterion": "Follow-up",
+    "prompt": "After four weeks stops fell from 63 to 45 minutes a shift, but one jam keeps recurring. What next?",
+    "options": [
+     {
+      "score": 2,
+      "text": "Keep logging, find the root cause of the top remaining stop and update the standard.",
+      "why": "Equipment care improves by repeating the loop on the largest remaining loss."
+     },
+     {
+      "score": 0,
+      "text": "Drop the 10-minute routine, since stops have fallen.",
+      "why": "The gain depends on the routine; stopping it will let the losses return."
+     },
+     {
+      "score": 1,
+      "text": "Celebrate and stop logging.",
+      "why": "You lose the evidence that would find the next loss."
+     }
+    ]
+   }
+  ],
+  "reveal": "What you just did is Total Productive Maintenance: operators and maintenance together protect equipment through routine care, stop logs and root-cause work. The Equipment care page on the desk applies it to your machines."
+ },
+ "the_gain_that_vanished": {
+  "issue": 232,
+  "acc": "ACC-383",
+  "method": "dmaic",
+  "method_name": "DMAIC",
+  "title": "The defect rate that fell, and the one that came back",
+  "situation": "A weld station made 20 defects in 200 parts last month (10%): 2 in 100 of part A and 18 in 100 of part B. A new fixture is fitted. This month: 8 defects in 200 parts (4%), but the mix was 170 of part A and 30 of part B. The manager wants the saving banked.",
+  "questions": [
+   {
+    "criterion": "Prediction",
+    "prompt": "Does 10% to 4% prove the fixture worked?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Yes: 4% is far below 10%.",
+      "why": "Rates from different mixes are not comparable."
+     },
+     {
+      "score": 1,
+      "text": "Probably, so check again next month.",
+      "why": "Cautious but it ignores the mix change already in the data."
+     },
+     {
+      "score": 2,
+      "text": "Not yet: part B fails far more than part A and the mix changed, so compare like with like.",
+      "why": "Right: first ask whether the two months are comparable."
+     }
+    ]
+   },
+   {
+    "criterion": "Evidence",
+    "prompt": "Which analysis do you run?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Collect a larger sample and compare the totals again.",
+      "why": "More data helps, but totals will still mix two different parts."
+     },
+     {
+      "score": 2,
+      "text": "Split by part (A 3/170 = 1.8%, B 5/30 = 16.7%) and re-weight to last month's 100/100 mix: about 9%.",
+      "why": "At equal mix the rate is about 9% against 10%, so little real gain."
+     },
+     {
+      "score": 0,
+      "text": "Average the last four weeks.",
+      "why": "An average hides the mix problem."
+     }
+    ]
+   },
+   {
+    "criterion": "Trade-off",
+    "prompt": "What do you do now?",
+    "options": [
+     {
+      "score": 2,
+      "text": "Treat it as no proven gain; analyse why part B fails, then pilot a fix there with a prediction made first.",
+      "why": "Part B holds most of the defects, so that is where improvement can show."
+     },
+     {
+      "score": 1,
+      "text": "Fit the fixture on all lines because it is cheap.",
+      "why": "Cheap can still be pointless; you would copy an unproven change."
+     },
+     {
+      "score": 0,
+      "text": "Declare success and bank the saving.",
+      "why": "You would bank a saving the data does not support."
+     }
+    ]
+   },
+   {
+    "criterion": "Follow-up",
+    "prompt": "A real fix is made with a control target of 5% or less. Week six shows 6%. Your response?",
+    "options": [
+     {
+      "score": 1,
+      "text": "It is inside the noise; wait another month before acting.",
+      "why": "Possible, but a control plan names a trigger and a response, it does not just wait."
+     },
+     {
+      "score": 0,
+      "text": "Close the project: it was 10% before.",
+      "why": "The target was 5%; the control window says it did not hold."
+     },
+     {
+      "score": 2,
+      "text": "The target was missed: use the response plan, look for drift in the mix or the fixture and fix it, rather than averaging it away.",
+      "why": "Control means a limit, a trigger and a named response."
+     }
+    ]
+   }
+  ],
+  "reveal": "What you just did is DMAIC: Define, Measure, Analyse, Improve, Control. It stops a mix shift passing as a gain and keeps the improvement from drifting back. The project page on the desk lets you run it on your own data."
+ },
+ "the_late_kit_meeting": {
+  "issue": 233,
+  "acc": "ACC-384",
+  "method": "a3",
+  "method_name": "A3 problem solving",
+  "title": "The late-kit meeting that ended with a purchase request",
+  "situation": "Only 62% of line kits reach assembly on time against a 95% goal. The planner proposes buying two weeks of stock of every part ($2,400). Nobody has looked at the late kits themselves.",
+  "questions": [
+   {
+    "criterion": "Prediction",
+    "prompt": "You write the problem on one page. What goes first?",
+    "options": [
+     {
+      "score": 0,
+      "text": "The name of whoever packs the kits.",
+      "why": "Blame stops the inquiry and teaches nothing."
+     },
+     {
+      "score": 2,
+      "text": "Current condition and gap, measured where the work happens: 62% on time against 95%, by line and by kit, after going to look.",
+      "why": "A fact-based gap is the base everything else must answer to."
+     },
+     {
+      "score": 1,
+      "text": "Your proposed countermeasure, so the page is convincing.",
+      "why": "Starting at the answer skips the problem it is supposed to solve."
+     }
+    ]
+   },
+   {
+    "criterion": "Evidence",
+    "prompt": "What do you do to find the cause?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Survey the pickers for their opinions.",
+      "why": "Useful context, but opinions are not what happened to each kit."
+     },
+     {
+      "score": 0,
+      "text": "Assume the supplier is unreliable.",
+      "why": "An assumption is not a cause."
+     },
+     {
+      "score": 2,
+      "text": "Trace the 14 late kits: 11 lack the same three fasteners whose bins have no reorder point. Ask why on that evidence.",
+      "why": "Going to the evidence narrows the problem from everything to three bins."
+     }
+    ]
+   },
+   {
+    "criterion": "Trade-off",
+    "prompt": "Which countermeasure goes on the page?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Two weeks of stock of every part.",
+      "why": "It would cover the cause but ties up $2,400 and hides the next gap."
+     },
+     {
+      "score": 0,
+      "text": "Tell pickers to be more careful.",
+      "why": "No change to the system, so the same failures return."
+     },
+     {
+      "score": 2,
+      "text": "A reorder point and a visual card on the three bins, with an owner, a date and the stock alternative priced beside it.",
+      "why": "It targets the cause, costs little and shows the trade-off honestly."
+     }
+    ]
+   },
+   {
+    "criterion": "Follow-up",
+    "prompt": "How is the follow-up written?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Done once the cards are printed.",
+      "why": "Doing the countermeasure is not the same as the problem going away."
+     },
+     {
+      "score": 2,
+      "text": "A measure and a date: weekly on-time kits to 95% within 30 days, a review with the manager and what was learned.",
+      "why": "A measure, a date and a reviewer make learning checkable."
+     },
+     {
+      "score": 1,
+      "text": "Check in when someone remembers.",
+      "why": "Without a date the follow-up usually does not happen."
+     }
+    ]
+   }
+  ],
+  "reveal": "What you just did is an A3: a one-page story that goes from the current condition and root cause to countermeasures, a plan and a follow-up, usually coached by a manager. The A3 page on the desk keeps yours."
+ },
+ "the_customer_return": {
+  "issue": 234,
+  "acc": "ACC-385",
+  "method": "8d",
+  "method_name": "8D problem solving",
+  "title": "The customer whose line stopped because of our parts",
+  "situation": "A customer returns 12 of 300 housings with a cracked boss and says its assembly line is stopping. All 12 came from lot L-418, cast on the night shift when the die temperature setpoint was changed; 600 pieces from other lots had no cracks.",
+  "questions": [
+   {
+    "criterion": "Prediction",
+    "prompt": "The customer's line is stopping. What do you do first?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Start the root-cause analysis straight away.",
+      "why": "The cause matters, but the customer is still receiving bad parts."
+     },
+     {
+      "score": 2,
+      "text": "Contain: sort the stock at the customer, in transit and in our warehouse, ship certified-clean replacements and record counts.",
+      "why": "Containment protects the customer while the cause is found."
+     },
+     {
+      "score": 0,
+      "text": "Send an apology and wait for the customer's report.",
+      "why": "Words do not stop defective parts reaching the line."
+     }
+    ]
+   },
+   {
+    "criterion": "Evidence",
+    "prompt": "Lot L-418 lines up with the setpoint change. How do you treat that?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Retrain the operators.",
+      "why": "Nothing in the evidence points at operator knowledge."
+     },
+     {
+      "score": 1,
+      "text": "Accept the setpoint as the cause because the lot matches.",
+      "why": "A match is a strong lead, not a verified cause."
+     },
+     {
+      "score": 2,
+      "text": "Verify it: reproduce the crack at the old and new setpoint, and ask separately why inspection let it escape.",
+      "why": "A cause is verified by testing it, and the escape needs its own answer."
+     }
+    ]
+   },
+   {
+    "criterion": "Trade-off",
+    "prompt": "What permanent corrective action do you choose?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Add more inspection of finished housings.",
+      "why": "It catches more but leaves the cause in place and adds cost."
+     },
+     {
+      "score": 2,
+      "text": "Put the setpoint under change control with sign-off and add a boss check to the control plan; confirm on trial lots before ending containment.",
+      "why": "It removes the cause, covers the escape and proves it before relaxing."
+     },
+     {
+      "score": 0,
+      "text": "Tell night shift to be careful with settings.",
+      "why": "A request is not a control."
+     }
+    ]
+   },
+   {
+    "criterion": "Follow-up",
+    "prompt": "How do you close it?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Close it when the customer stops asking.",
+      "why": "Silence is not evidence the problem is fixed."
+     },
+     {
+      "score": 1,
+      "text": "Close it once the lot has been replaced.",
+      "why": "Replacing the lot fixes this lot, not the process."
+     },
+     {
+      "score": 2,
+      "text": "Check the same practice on other dies and lines, keep containment until 30 days with no returns, then close and credit the team.",
+      "why": "Preventing recurrence means looking elsewhere and waiting for proof."
+     }
+    ]
+   }
+  ],
+  "reveal": "What you just did is 8D: contain the problem, verify the root cause, fix it permanently, prevent it elsewhere and recognise the team. The 8D page on the desk records yours."
+ },
+ "the_trial_that_proved_nothing": {
+  "issue": 32,
+  "acc": "ACC-386",
+  "method": "pdca",
+  "method_name": "PDCA",
+  "title": "The label change that 'seemed to help'",
+  "situation": "A label printer misreads 20 in 200 packs (10%). Someone proposes a new label template with a scan check at the pack bench and wants to run it for a week and see.",
+  "questions": [
+   {
+    "criterion": "Prediction",
+    "prompt": "Before the trial, what do you write down?",
+    "options": [
+     {
+      "score": 1,
+      "text": "A prediction of 'fewer than 10%'.",
+      "why": "Too loose: normal variation alone could beat it."
+     },
+     {
+      "score": 0,
+      "text": "No prediction: see what happens.",
+      "why": "Without one you can explain any result afterwards."
+     },
+     {
+      "score": 2,
+      "text": "Baseline 20/200 (10%), a trial of 200 packs and a locked prediction of 3% or less, below the 3.6% noise limit.",
+      "why": "A prediction below the noise limit can be told apart from luck."
+     }
+    ]
+   },
+   {
+    "criterion": "Evidence",
+    "prompt": "The trial of 200 packs shows 8 misreads (4%). How do you read it?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Better than 10%, so it worked.",
+      "why": "Better, yes, but 4% is above the 3.6% limit, so it could be chance."
+     },
+     {
+      "score": 0,
+      "text": "Close enough to 3%: count the prediction as met.",
+      "why": "Moving the goalpost after the result defeats the point of a prediction."
+     },
+     {
+      "score": 2,
+      "text": "The prediction was missed and 4% sits inside normal variation, so the gain is not shown.",
+      "why": "Right: read the result against the locked prediction and the noise."
+     }
+    ]
+   },
+   {
+    "criterion": "Trade-off",
+    "prompt": "What do you do in Act?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Adopt it on every line.",
+      "why": "You would spread a change that has not been shown to work."
+     },
+     {
+      "score": 2,
+      "text": "Revise: keep it running or sharpen the change and run a larger trial; do not adopt it as proven.",
+      "why": "It keeps the possible gain alive without paying for an unproven one."
+     },
+     {
+      "score": 1,
+      "text": "Abandon the change.",
+      "why": "Safe but wasteful: the result was better than baseline, only unproven."
+     }
+    ]
+   },
+   {
+    "criterion": "Follow-up",
+    "prompt": "What do you record for the next cycle?",
+    "options": [
+     {
+      "score": 1,
+      "text": "That it sort of worked.",
+      "why": "Vague notes cannot start a better cycle."
+     },
+     {
+      "score": 0,
+      "text": "Nothing: it was only a trial.",
+      "why": "Unrecorded learning is repeated at full cost."
+     },
+     {
+      "score": 2,
+      "text": "The locked prediction, trial size, observed rate and the noise limit, so the next cycle starts from this result.",
+      "why": "The next Plan is only as good as what this cycle recorded."
+     }
+    ]
+   }
+  ],
+  "reveal": "What you just did is PDCA: Plan with a locked prediction, Do a scoped trial, Check against the prediction and the noise, then Act. The project page on the desk starts a PDCA cycle on your own data."
+ },
+ "seventy_to_ninety": {
+  "issue": 245,
+  "acc": "ACC-387",
+  "method": "hoshin",
+  "method_name": "Hoshin Kanri",
+  "title": "Seventy to ninety: whose job is it?",
+  "situation": "The owner wants on-time delivery up from 70% to 90% this quarter without hurting quality or safety. Operations asks for 40 qualified person-hours to do it, Quality asks for 30, and the shared pool holds 60.",
+  "questions": [
+   {
+    "criterion": "Prediction",
+    "prompt": "How do you state the objective?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Do better than last year.",
+      "why": "Nobody could tell at quarter end whether it was met."
+     },
+     {
+      "score": 1,
+      "text": "On-time delivery 90%.",
+      "why": "A target alone leaves out the starting point, the period and the limits."
+     },
+     {
+      "score": 2,
+      "text": "From 70% to 90% for the original order cohort this quarter, with no fall in quality or safety measures.",
+      "why": "Baseline, target, cohort, period and guardrails make it checkable."
+     }
+    ]
+   },
+   {
+    "criterion": "Evidence",
+    "prompt": "Mid-quarter delivery reads 84%, but 9 orders had their due dates moved. How do you report it?",
+    "options": [
+     {
+      "score": 2,
+      "text": "Measure against the original promises, flag the moved dates, and say the 84% is not supported.",
+      "why": "Moving the date changes the denominator, not the service."
+     },
+     {
+      "score": 0,
+      "text": "Report 84% and aim for 95%.",
+      "why": "You would celebrate a figure produced by moving the goalposts."
+     },
+     {
+      "score": 1,
+      "text": "Report 84% with a note that some dates moved.",
+      "why": "Honest but still headlines a number the original cohort does not support."
+     }
+    ]
+   },
+   {
+    "criterion": "Trade-off",
+    "prompt": "Operations (40) and Quality (30) ask for 70 hours against a pool of 60. What do you do?",
+    "options": [
+     {
+      "score": 1,
+      "text": "Split it evenly, 30 hours each.",
+      "why": "Simple but ignores what each need is for and who is accountable."
+     },
+     {
+      "score": 0,
+      "text": "Give Operations its 40; Quality samples less.",
+      "why": "It trades away the guardrail to chase the target."
+     },
+     {
+      "score": 2,
+      "text": "Hold a two-way discussion with Operations, Quality, Finance and Safety, negotiate timing and scope of the 10-hour gap, and name an owner for each commitment.",
+      "why": "Challenge both ways, then commit with named owners."
+     }
+    ]
+   },
+   {
+    "criterion": "Follow-up",
+    "prompt": "In month three the budget falls 20%. What do you do?",
+    "options": [
+     {
+      "score": 0,
+      "text": "Move the due dates so the numbers still look right.",
+      "why": "This hides the missed work instead of managing it."
+     },
+     {
+      "score": 2,
+      "text": "Renegotiate priorities openly, protect the quality and safety guardrails, revise targets or timing with the owners and record what was learned.",
+      "why": "A plan is revised through review, not hidden."
+     },
+     {
+      "score": 1,
+      "text": "Keep the target and push people harder.",
+      "why": "It ignores that the resources behind the plan changed."
+     }
+    ]
+   }
+  ],
+  "reveal": "What you just did is Hoshin Kanri, or strategy deployment: a clear goal, two-way negotiation of what each function commits, regular review against measures, and honest revision. The Strategy deployment page on the desk lets you run it."
+ }
+}

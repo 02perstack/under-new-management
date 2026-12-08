@@ -2,6 +2,7 @@ extends RefCounted
 
 const Model=preload("res://game/sim/simulation.gd")
 const L=preload("res://game/ui/localization.gd")
+const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const FUNDING_COST=preload("res://game/sim/simulation.gd").EXPANSION_COST
 const FUNDING_TRUST=2
 
@@ -67,6 +68,7 @@ static func show_board(game) -> void:
 			if business.trust<FUNDING_TRUST: missing.append("Earn %d more trust by completing qualifying shifts" % (FUNDING_TRUST-business.trust))
 			if model.s.cash<FUNDING_COST: missing.append("Raise $%d more cash" % ceili(FUNDING_COST-model.s.cash))
 			lines.append("Next step · "+". ".join(missing)+".")
+	game.report_navigation_link(L.t("Case files: problems to solve"),func(): show_board(game),func(): MethodCasesUi.show_list(game))
 	var finale: String=Model.Chapters.finale_summary(model)
 	if not finale.is_empty(): lines.append(finale)
 	lines.append_array(chapter_lines(game))
