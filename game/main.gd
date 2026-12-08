@@ -183,6 +183,7 @@ var report_text: Label
 var report_links: VBoxContainer
 var report_replay: Button
 var opening_shift: Dictionary={}
+var run_started: String=Time.get_datetime_string_from_system() # #141: start of the run the learner record will log
 var report_scroll: ScrollContainer
 var mission: Label
 var rush_promise_button: Button
@@ -1386,6 +1387,7 @@ func restart() -> void:
 		reset_shift(model.s.get("friday",false))
 
 func reset_shift(friday: bool) -> void:
+	run_started=Time.get_datetime_string_from_system()
 	advance_until=-1
 	tracked_order=-1
 	inspected_order=-1

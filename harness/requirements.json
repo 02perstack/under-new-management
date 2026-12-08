@@ -11371,6 +11371,62 @@
     "next_action": "No human playtest. The kanban loop and heijunka sequence are authored oracles, not live simulation; Spanish covers case text but not the composed verdict lines; no persistence of a shown case across separate scenario runs."
   },
   {
+    "id": "ACC-400",
+    "description": "A finished run writes one attempt to the private learner record",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "run_record_tests.gd: nothing is written while a run is open; a finished workshop shift writes exactly one attempt however often the report is reopened, not assessed and unverified; a second finished run adds a second attempt to the same record.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/learner_record.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/run_record_tests.gd"
+    ],
+    "dependencies": ["ACC-317"],
+    "next_action": "Only finished runs are logged; abandoned runs, hints and reflections are not yet written; start time is the last shift reset, not a timed playthrough."
+  },
+  {
+    "id": "ACC-401",
+    "description": "Run scoring screen stores a rubric result with the run; process score separate from outcome score",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "run_record_tests.gd: the finished report offers the screen; unassessed criteria show pending not zero; rating all nine criteria at level 2 shows 100/100; saving stores the result with the same attempt, keeps earlier assessments and adds no attempt; the learner record shows process and game outcome apart.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/run_rubric.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/run_record_tests.gd"
+    ],
+    "dependencies": ["ACC-318", "ACC-400"],
+    "next_action": "Levels only, no per-criterion evidence text on the screen; assessor identity is not captured; weights remain design assumptions; no human review."
+  },
+  {
+    "id": "ACC-402",
+    "description": "A short leadership case carries a huddle, a stop-work call and a handover",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "run_record_tests.gd and leadership_timing_tests.gd: the case shift_start_stop_handover runs every decision on a Business 1 model, fits 15 simulated minutes, and its debrief names the huddle, the stopped machine and the handover fact left off, with no competency claim; the Crew Clipboard offers it for rehearsal.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/leadership_cases.gd",
+      "Training/cases/learning-cases.json",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/run_record_tests.gd",
+      "tests/leadership_timing_tests.gd"
+    ],
+    "dependencies": ["ACC-310"],
+    "next_action": "Simulated minutes only; no human wall-clock measurement; the debrief text is English apart from the title."
+  },
+  {
     "id": "ACC-460",
     "description": "Weekly income statement, balance sheet and cash flow on the Finance desk, derived read-only from the ledger journal with straight-line depreciation (#172)",
     "release": "v1",
