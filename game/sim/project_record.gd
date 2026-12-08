@@ -149,7 +149,7 @@ static func safe(value, depth: int) -> bool:
 	if value is Dictionary:
 		if value.size()>10: return false
 		for key in value:
-			if not key is String or key.length()>32 or not safe(value[key],depth+1): return false
+			if not (key is String or key is StringName) or str(key).length()>32 or not safe(value[key],depth+1): return false
 		return true
 	return false
 
