@@ -1,54 +1,303 @@
 {
-  "version": 1,
-  "note": "Name-after-assessment cases (#244 #246 #242 #247 #240 #241). The learner meets the problem in the named scenario, shows the behaviour through game/sim/name_after_cases.gd, and only then is the method named. 'key' is the top-level scenario key that makes the case active; concept_index shows 'title', never 'name'. Expected answers are computed from the real mechanisms, not stored here.",
-  "cases": [
-    {"id":"spc","issue":244,"acc":"ACC-298","key":"spc_case","scenario":"method-drifting-gate.json",
-     "title":"Is that just noise?",
-     "problem":"Assembly's gate failed 10 of the last 200 parts, the steady rate. This shift it failed 24 of 200 and the supervisor wants to retune the machine at once. A second gate also shows 10 of 200 and a lead wants it retuned too. Decide which readings are worth acting on.",
-     "name":"Statistical process control",
-     "source":"Walter Shewhart, Economic Control of Quality of Manufactured Product (1931): a p-chart's 3-sigma limits separate chance variation from a cause worth finding; W. Edwards Deming warned that adjusting a stable process makes it worse (tampering).",
-     "baseline":{"n":200,"fails":10},"subgroups":{"A":{"n":200,"fails":10},"B":{"n":200,"fails":24}},
-     "options":[
-       {"label":"B is outside the limits: hold and look for a cause. A is chance: leave it alone.","answer":{"A":"none","B":"above","response":"investigate"}},
-       {"label":"Retune both machines: any failures above 5% need correcting.","answer":{"A":"above","B":"above","response":"adjust"}},
-       {"label":"Both are noise: keep running and check again next week.","answer":{"A":"none","B":"none","response":"ignore"}},
-       {"label":"B is outside the limits, so retune B now without looking for a cause.","answer":{"A":"none","B":"above","response":"adjust"}}]},
-    {"id":"kanban","issue":246,"acc":"ACC-302","key":"kanban_case","scenario":"method-two-cards-short.json",
-     "title":"Why does the line starve downstream?",
-     "problem":"Downstream takes one container every 10 minutes. Refilling a container takes 25 minutes and starts only when one is taken. With two containers in the loop the third, fourth and fifth requests wait. Choose how many containers keep the line fed without piling up stock.",
-     "name":"Kanban",
-     "source":"Taiichi Ohno, Toyota Production System (1978) and Yasuhiro Monden (1983): the downstream process withdraws, the upstream process makes only what was withdrawn, and the number of cards is tuned by watching the loop.",
-     "demand":[0,10,20,30,40],"lead":25,
-     "options":[{"label":"1 container","answer":{"cards":1}},{"label":"2 containers","answer":{"cards":2}},{"label":"3 containers","answer":{"cards":3}},{"label":"5 containers: one per request","answer":{"cards":5}}]},
-    {"id":"heijunka","issue":242,"acc":"ACC-303","key":"heijunka_case","scenario":"method-mix-and-the-clock.json",
-     "title":"The customer needs B first",
-     "problem":"Six A and six B orders are on hand, 4 minutes each, 2 minutes to change over. The customer needs the first B by minute 14 and the whole run done within 60 minutes. Running all A then all B misses. Choose the sequence to run.",
-     "name":"Heijunka (production levelling)",
-     "source":"Toyota's levelling of volume and mix (Liker, The Toyota Way, 2004; Lean Enterprise Institute lexicon): make a little of every product often instead of long batches, so the customer is served sooner without paying for a changeover on every unit.",
-     "setup":2,"work":4,"first_b_by":14,"window":60,
-     "options":[{"label":"All six A, then all six B","answer":{"sequence":"AAAAAABBBBBB"}},{"label":"Alternate every order: A B A B ...","answer":{"sequence":"ABABABABABAB"}},{"label":"Pairs: two A, two B, repeated","answer":{"sequence":"AABBAABBAABB"}},{"label":"Threes: three A, three B, repeated","answer":{"sequence":"AAABBBAAABBB"}}]},
-    {"id":"standard_work","issue":247,"acc":"ACC-306","key":"standard_work_case","scenario":"method-six-minutes-a-unit.json",
-     "title":"Can one operator keep the pace?",
-     "problem":"Customers want 70 units in a 420-minute shift. One operator loads and unloads a machine that runs 4 minutes on its own and inspects each unit. Today they stand and watch the machine, 9 minutes a unit. Work out the pace the customer sets, then a sequence that holds it.",
-     "name":"Standardized work",
-     "source":"Taiichi Ohno and Yasuhiro Monden: standardized work fixes takt (available time over demand), the work sequence and the standard in-process stock; a standard that cannot be met is revised with the operator, not blamed on them.",
-     "available":420,"demand":70,
-     "serial":[{"name":"Unload","kind":"manual","from":0,"to":1,"offset":0},{"name":"Load","kind":"manual","from":1,"to":2,"offset":0},{"name":"Machine run (attended)","kind":"machine","from":2,"to":6,"offset":0,"unattended":false},{"name":"Inspect","kind":"check","from":6,"to":8,"offset":0},{"name":"Walk","kind":"walk","from":8,"to":9,"offset":0}],
-     "overlap":[{"name":"Unload previous","kind":"manual","from":0,"to":1,"offset":-1},{"name":"Load next","kind":"manual","from":1,"to":2,"offset":0},{"name":"Machine run (unattended)","kind":"machine","from":2,"to":6,"offset":0,"unattended":true},{"name":"Inspect previous","kind":"check","from":2,"to":4,"offset":-1},{"name":"Walk and return","kind":"walk","from":4,"to":5,"offset":0},{"name":"Wait","kind":"wait","from":5,"to":6,"offset":0}],
-     "options":[
-       {"label":"Takt 6 min. Inspect and walk while the machine runs unattended; hold 2 units in process.","answer":{"takt":6,"sequence":"overlap","stock":2}},
-       {"label":"Takt 6 min. Keep watching the machine; hold no stock.","answer":{"takt":6,"sequence":"serial","stock":0}},
-       {"label":"Takt 9 min: match what the operator does today.","answer":{"takt":9,"sequence":"serial","stock":0}},
-       {"label":"Takt 6 min. Overlap the work and hold 6 units to be safe.","answer":{"takt":6,"sequence":"overlap","stock":6}}]},
-    {"id":"five_s","issue":240,"acc":"ACC-307","key":"five_s","scenario":"method-the-bench-that-eats-minutes.json",
-     "title":"Why is every task six minutes longer?",
-     "problem":"Every Assembly task starts with a hunt for tools among things nobody uses. Work the bench: decide what is needed, put needed tools where they are used, clean and look for faults, record the standard, then check it still holds later. Open the 5S page from the production desk to do it.",
-     "name":"5S (workplace organisation)",
-     "source":"Hiroyuki Hirano, 5 Pillars of the Visual Workplace (1995) and the Lean Enterprise Institute lexicon: organise the workplace for standard work and ownership, not cosmetic tidiness. The English names are the common convention."},
-    {"id":"poka_yoke","issue":241,"acc":"ACC-350","key":"poka_yoke","scenario":"method-wrong-part.json",
-     "title":"Why does the same mistake keep slipping through?",
-     "problem":"Three mistakes recur at Assembly: the wrong bracket, a reversed gasket and a missed torque. Find the worst one, fit a control that matches its failure mode, challenge it with good and wrong inputs, and keep it in use. Open the quality gates page on the Safety and quality desk.",
-     "name":"Poka-yoke (error-proofing)",
-     "source":"Shigeo Shingo, Zero Quality Control: Source Inspection and the Poka-yoke System (1986): stop or flag the error at its source, and challenge the device with known-bad inputs rather than trusting it."}
-  ]
+ "version": 1,
+ "note": "Name-after-assessment cases (#244 #246 #242 #247 #240 #241). The learner meets the problem in the named scenario, shows the behaviour through game/sim/name_after_cases.gd, and only then is the method named. 'key' is the top-level scenario key that makes the case active; concept_index shows 'title', never 'name'. Expected answers are computed from the real mechanisms, not stored here.",
+ "cases": {
+  "spc": {
+   "id": "spc",
+   "issue": 244,
+   "acc": "ACC-298",
+   "key": "spc_case",
+   "scenario": "method-drifting-gate.json",
+   "title": "Is that just noise?",
+   "problem": "Assembly's gate failed 10 of the last 200 parts, the steady rate. This shift it failed 24 of 200 and the supervisor wants to retune the machine at once. A second gate also shows 10 of 200 and a lead wants it retuned too. Decide which readings are worth acting on.",
+   "name": "Statistical process control",
+   "source": "Walter Shewhart, Economic Control of Quality of Manufactured Product (1931): a p-chart's 3-sigma limits separate chance variation from a cause worth finding; W. Edwards Deming warned that adjusting a stable process makes it worse (tampering).",
+   "baseline": {
+    "n": 200,
+    "fails": 10
+   },
+   "subgroups": {
+    "A": {
+     "n": 200,
+     "fails": 10
+    },
+    "B": {
+     "n": 200,
+     "fails": 24
+    }
+   },
+   "options": [
+    {
+     "label": "B is outside the limits: hold and look for a cause. A is chance: leave it alone.",
+     "answer": {
+      "A": "none",
+      "B": "above",
+      "response": "investigate"
+     }
+    },
+    {
+     "label": "Retune both machines: any failures above 5% need correcting.",
+     "answer": {
+      "A": "above",
+      "B": "above",
+      "response": "adjust"
+     }
+    },
+    {
+     "label": "Both are noise: keep running and check again next week.",
+     "answer": {
+      "A": "none",
+      "B": "none",
+      "response": "ignore"
+     }
+    },
+    {
+     "label": "B is outside the limits, so retune B now without looking for a cause.",
+     "answer": {
+      "A": "none",
+      "B": "above",
+      "response": "adjust"
+     }
+    }
+   ]
+  },
+  "kanban": {
+   "id": "kanban",
+   "issue": 246,
+   "acc": "ACC-302",
+   "key": "kanban_case",
+   "scenario": "method-two-cards-short.json",
+   "title": "Why does the line starve downstream?",
+   "problem": "Downstream takes one container every 10 minutes. Refilling a container takes 25 minutes and starts only when one is taken. With two containers in the loop the third, fourth and fifth requests wait. Choose how many containers keep the line fed without piling up stock.",
+   "name": "Kanban",
+   "source": "Taiichi Ohno, Toyota Production System (1978) and Yasuhiro Monden (1983): the downstream process withdraws, the upstream process makes only what was withdrawn, and the number of cards is tuned by watching the loop.",
+   "demand": [
+    0,
+    10,
+    20,
+    30,
+    40
+   ],
+   "lead": 25,
+   "options": [
+    {
+     "label": "1 container",
+     "answer": {
+      "cards": 1
+     }
+    },
+    {
+     "label": "2 containers",
+     "answer": {
+      "cards": 2
+     }
+    },
+    {
+     "label": "3 containers",
+     "answer": {
+      "cards": 3
+     }
+    },
+    {
+     "label": "5 containers: one per request",
+     "answer": {
+      "cards": 5
+     }
+    }
+   ]
+  },
+  "heijunka": {
+   "id": "heijunka",
+   "issue": 242,
+   "acc": "ACC-303",
+   "key": "heijunka_case",
+   "scenario": "method-mix-and-the-clock.json",
+   "title": "The customer needs B first",
+   "problem": "Six A and six B orders are on hand, 4 minutes each, 2 minutes to change over. The customer needs the first B by minute 14 and the whole run done within 60 minutes. Running all A then all B misses. Choose the sequence to run.",
+   "name": "Heijunka (production levelling)",
+   "source": "Toyota's levelling of volume and mix (Liker, The Toyota Way, 2004; Lean Enterprise Institute lexicon): make a little of every product often instead of long batches, so the customer is served sooner without paying for a changeover on every unit.",
+   "setup": 2,
+   "work": 4,
+   "first_b_by": 14,
+   "window": 60,
+   "options": [
+    {
+     "label": "All six A, then all six B",
+     "answer": {
+      "sequence": "AAAAAABBBBBB"
+     }
+    },
+    {
+     "label": "Alternate every order: A B A B ...",
+     "answer": {
+      "sequence": "ABABABABABAB"
+     }
+    },
+    {
+     "label": "Pairs: two A, two B, repeated",
+     "answer": {
+      "sequence": "AABBAABBAABB"
+     }
+    },
+    {
+     "label": "Threes: three A, three B, repeated",
+     "answer": {
+      "sequence": "AAABBBAAABBB"
+     }
+    }
+   ]
+  },
+  "standard_work": {
+   "id": "standard_work",
+   "issue": 247,
+   "acc": "ACC-306",
+   "key": "standard_work_case",
+   "scenario": "method-six-minutes-a-unit.json",
+   "title": "Can one operator keep the pace?",
+   "problem": "Customers want 70 units in a 420-minute shift. One operator loads and unloads a machine that runs 4 minutes on its own and inspects each unit. Today they stand and watch the machine, 9 minutes a unit. Work out the pace the customer sets, then a sequence that holds it.",
+   "name": "Standardized work",
+   "source": "Taiichi Ohno and Yasuhiro Monden: standardized work fixes takt (available time over demand), the work sequence and the standard in-process stock; a standard that cannot be met is revised with the operator, not blamed on them.",
+   "available": 420,
+   "demand": 70,
+   "serial": [
+    {
+     "name": "Unload",
+     "kind": "manual",
+     "from": 0,
+     "to": 1,
+     "offset": 0
+    },
+    {
+     "name": "Load",
+     "kind": "manual",
+     "from": 1,
+     "to": 2,
+     "offset": 0
+    },
+    {
+     "name": "Machine run (attended)",
+     "kind": "machine",
+     "from": 2,
+     "to": 6,
+     "offset": 0,
+     "unattended": false
+    },
+    {
+     "name": "Inspect",
+     "kind": "check",
+     "from": 6,
+     "to": 8,
+     "offset": 0
+    },
+    {
+     "name": "Walk",
+     "kind": "walk",
+     "from": 8,
+     "to": 9,
+     "offset": 0
+    }
+   ],
+   "overlap": [
+    {
+     "name": "Unload previous",
+     "kind": "manual",
+     "from": 0,
+     "to": 1,
+     "offset": -1
+    },
+    {
+     "name": "Load next",
+     "kind": "manual",
+     "from": 1,
+     "to": 2,
+     "offset": 0
+    },
+    {
+     "name": "Machine run (unattended)",
+     "kind": "machine",
+     "from": 2,
+     "to": 6,
+     "offset": 0,
+     "unattended": true
+    },
+    {
+     "name": "Inspect previous",
+     "kind": "check",
+     "from": 2,
+     "to": 4,
+     "offset": -1
+    },
+    {
+     "name": "Walk and return",
+     "kind": "walk",
+     "from": 4,
+     "to": 5,
+     "offset": 0
+    },
+    {
+     "name": "Wait",
+     "kind": "wait",
+     "from": 5,
+     "to": 6,
+     "offset": 0
+    }
+   ],
+   "options": [
+    {
+     "label": "Takt 6 min. Inspect and walk while the machine runs unattended; hold 2 units in process.",
+     "answer": {
+      "takt": 6,
+      "sequence": "overlap",
+      "stock": 2
+     }
+    },
+    {
+     "label": "Takt 6 min. Keep watching the machine; hold no stock.",
+     "answer": {
+      "takt": 6,
+      "sequence": "serial",
+      "stock": 0
+     }
+    },
+    {
+     "label": "Takt 9 min: match what the operator does today.",
+     "answer": {
+      "takt": 9,
+      "sequence": "serial",
+      "stock": 0
+     }
+    },
+    {
+     "label": "Takt 6 min. Overlap the work and hold 6 units to be safe.",
+     "answer": {
+      "takt": 6,
+      "sequence": "overlap",
+      "stock": 6
+     }
+    }
+   ]
+  },
+  "five_s": {
+   "id": "five_s",
+   "issue": 240,
+   "acc": "ACC-307",
+   "key": "five_s",
+   "scenario": "method-the-bench-that-eats-minutes.json",
+   "title": "Why is every task six minutes longer?",
+   "problem": "Every Assembly task starts with a hunt for tools among things nobody uses. Work the bench: decide what is needed, put needed tools where they are used, clean and look for faults, record the standard, then check it still holds later. Open the 5S page from the production desk to do it.",
+   "name": "5S (workplace organisation)",
+   "source": "Hiroyuki Hirano, 5 Pillars of the Visual Workplace (1995) and the Lean Enterprise Institute lexicon: organise the workplace for standard work and ownership, not cosmetic tidiness. The English names are the common convention."
+  },
+  "poka_yoke": {
+   "id": "poka_yoke",
+   "issue": 241,
+   "acc": "ACC-350",
+   "key": "poka_yoke",
+   "scenario": "method-wrong-part.json",
+   "title": "Why does the same mistake keep slipping through?",
+   "problem": "Three mistakes recur at Assembly: the wrong bracket, a reversed gasket and a missed torque. Find the worst one, fit a control that matches its failure mode, challenge it with good and wrong inputs, and keep it in use. Open the quality gates page on the Safety and quality desk.",
+   "name": "Poka-yoke (error-proofing)",
+   "source": "Shigeo Shingo, Zero Quality Control: Source Inspection and the Poka-yoke System (1986): stop or flag the error at its source, and challenge the device with known-bad inputs rather than trusting it."
+  }
+ }
 }

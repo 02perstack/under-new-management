@@ -1,0 +1,79 @@
+{
+ "version": 1,
+ "covers": "name-after-cases.json",
+ "title": "Name-after-assessment cases: meet the problem, show the behaviour, then learn the method's name",
+ "learning_objectives": [
+  "Recognise the operational problem before the method that answers it is named.",
+  "Use computed evidence (limits, takt, lead time, sequence time, challenge results) to justify the choice.",
+  "Say what the method claims and what it does not."
+ ],
+ "prerequisite": "A learner has played one shift and can read on-time, cash and queue lines.",
+ "debrief_questions": [
+  "What did you notice first, before you knew the method's name?",
+  "Which wrong choice looked sensible, and what evidence ruled it out?",
+  "What would change if demand, lead time or setup were different?"
+ ],
+ "common_misconceptions": [
+  "A method is a rule to apply everywhere.",
+  "More buffer, more checking or more tidying is always better.",
+  "A passing result proves the reasoning was right."
+ ],
+ "assessment_can_claim": "The learner chose a response that the simulated evidence supports on this case, as checked by the game's own calculation.",
+ "assessment_cannot_claim": "That the learner can apply the method in a real workplace, that the authored numbers are measured data, or any certificate or accredited result.",
+ "cases": {
+  "spc": {
+   "objective": "Separate chance variation from a signal worth investigating.",
+   "watch_for": "Learners who retune the machine for every reading above 5%, or who call the signal proof of a particular cause.",
+   "questions": [
+    "Why is 10 of 200 not a reason to act while 24 of 200 is?",
+    "What does adjusting a stable process do to the variation, and who pays for it?"
+   ],
+   "example_answer": "Gate A sits inside the limits, so it is chance and should be left alone. Gate B sits above the upper limit, so something changed and the right response is to hold and look for a cause, not to retune blindly or to assume the cause."
+  },
+  "kanban": {
+   "objective": "Size a pull loop from the replenishment time and the demand, not from the number of requests.",
+   "watch_for": "Learners who add a container for every late request, or who stop at the first count that feels safe.",
+   "questions": [
+    "What happened to requests three, four and five with two containers, and when did each refill start?",
+    "What does the third container cost, and what does a fourth buy?"
+   ],
+   "example_answer": "With a 25-minute refill and a request every 10 minutes, two containers leave three requests late by 20 minutes in total; three are on time and a fourth would only add stock."
+  },
+  "heijunka": {
+   "objective": "Trade batch changeovers against serving the second product sooner.",
+   "watch_for": "Learners who assume alternating every unit is best, or who judge only the first-piece time.",
+   "questions": [
+    "Why does alternating every order fail the window?",
+    "What would have to change for the pairs sequence to stop being enough?"
+   ],
+   "example_answer": "Pairs get the first B out at minute 14 and finish at minute 58, inside both limits. Alternating every order pays five extra changeovers and ends at minute 70; batching misses the first-B promise at minute 30."
+  },
+  "standard_work": {
+   "objective": "Derive takt from demand and arrange the operator's work so the cycle fits it.",
+   "watch_for": "Learners who set the standard from what the operator does today, or who add stock to hide an unfinished cycle.",
+   "questions": [
+    "What sets takt, and why is today's nine minutes not a standard?",
+    "Why does the standard stock stop at two units?"
+   ],
+   "example_answer": "Takt is 420 over 70, six minutes. The operator inspects and walks while the machine runs unattended, so the cycle is six minutes and two units are in process: one in the machine and one at inspection."
+  },
+  "five_s": {
+   "objective": "Organise the bench so the standard survives a shift change.",
+   "watch_for": "Learners who tidy once and stop, throw away rarely used but required tools, or skip the later audit.",
+   "questions": [
+    "How did you decide which items were needed?",
+    "What would the search time be after two unaudited shifts?"
+   ],
+   "example_answer": "I sorted what was never used, set the three used tools at their point of use, cleaned, wrote the standard and audited later so drift shows up, which cut the per-task search and paid back the crew minutes."
+  },
+  "poka_yoke": {
+   "objective": "Match a control to the actual failure mode and prove it with good and bad inputs.",
+   "watch_for": "Learners who fit a device without challenging it, or who accept a bypassed device because output looks fine.",
+   "questions": [
+    "Which mistake was worst and why does the control you chose fit it?",
+    "What did the challenge show about false rejects and false accepts?"
+   ],
+   "example_answer": "The worst step got a control that prevents its mistake at the source; the challenge with good and wrong inputs showed it passes correct parts and stops wrong ones, and it stays in use rather than bypassed."
+  }
+ }
+}

@@ -20,5 +20,70 @@
     "Material that has arrived is material that is usable at the station that needs it."
   ],
   "assessment_can_claim": "The learner recorded a prediction, used run evidence, weighed the trade-off and proposed a follow-up on this scenario, as scored against the written rubric by a named assessor.",
-  "assessment_cannot_claim": "That the learner is competent in operations management, that the score would repeat in a real workplace, or that either authored response is the correct one. It is not a certificate or an accredited result."
+  "assessment_cannot_claim": "That the learner is competent in operations management, that the score would repeat in a real workplace, or that either authored response is the correct one. It is not a certificate or an accredited result.",
+  "cases": {
+    "rush-order.json": {
+      "objective": "Protect a premium promise through an equipment outage and an absence by weighing express kits against cash.",
+      "watch_for": "Learners who buy express kits without checking the cash floor, or who assume the second Assembly bench removes the absence risk.",
+      "questions": [
+        "Which commitment is most exposed once Assembly goes offline, and when?",
+        "What would make the cheaper standard-kit policy the better choice?"
+      ],
+      "example_answer": "The rush order is exposed because Assembly is offline before its due time and Sam is absent after it. Express kits land it inside the promise at the price of a lower cash buffer, so I would choose express only if no other disturbance is likely; if one more outage lands, standard kits keep the cash floor higher. Both choices protect a different promise, so I compare on-time orders and lowest cash side by side before deciding."
+    },
+    "belt-clearance.json": {
+      "objective": "Choose between moving a station and adding capacity when the delay is walking distance, not machine time.",
+      "watch_for": "Learners who add a second Inspection desk because the queue is long, without asking whether the walk is what delays the queue.",
+      "questions": [
+        "Is Inspection short of capacity or far from where work arrives?",
+        "What does the shorter walking aisle give up?"
+      ],
+      "example_answer": "The queue forms because the desk is far from the belt end, so a second desk copies the walk instead of removing it. Moving Inspection beside the belt clears the queue with no new spend but shortens the walking aisle, which I check against the delivery count and cash floor before claiming it is better."
+    },
+    "late-kit.json": {
+      "objective": "Separate material availability from supplier lead time and justify a purchase with delivery evidence and cash exposure.",
+      "watch_for": "Learners who equate arrived stock with usable stock, or who pick express because it is fastest without quantifying the premium.",
+      "questions": [
+        "Which order waits first for kits, and what receipt date would release it?",
+        "What did the express premium buy, and what did it do to the lowest cash?"
+      ],
+      "example_answer": "Electrical orders wait because the standard lead time lands after their first promise. Express brings the kits sooner for a premium and a lower cash buffer; standard keeps cash but leaves the earliest order waiting. I name the order that decides it, quote the premium and lowest-cash difference from the run, and say what cash level would reverse my choice."
+    },
+    "wrong-bottleneck.json": {
+      "objective": "Find the resource that limits output from waiting evidence before paying for capacity.",
+      "watch_for": "Learners who upgrade the busiest-looking station, Cutting, because its queue of raw stock is the most visible.",
+      "questions": [
+        "Where do orders actually wait, by stage?",
+        "What would have to change for the constraint to move?"
+      ],
+      "example_answer": "Jobs queue in front of Assembly and Inspection, not behind Cutting, so more cutting speed only builds a longer queue downstream. Adding Assembly and Inspection capacity relieves the real constraint; the risk is overspending if the constraint later moves, so I plan to re-read the waiting evidence after the change."
+    },
+    "fit-check.json": {
+      "objective": "Choose between removing a recurring rework cause and coaching around it under delivery pressure.",
+      "watch_for": "Learners who count rework as a cost only, without asking whether the same cause fails the next order.",
+      "questions": [
+        "Which cause returned, and what does the evidence say about the next order?",
+        "What capacity does each fix cost while it is applied?"
+      ],
+      "example_answer": "The same unverified complex setup causes the failures. The fixture removes the cause at the source but takes the bench offline while it installs; coaching keeps the bench running but depends on the standard being followed. I choose by checking whether the repeat failure lands before or after the promised dates and say what first-pass evidence would show coaching is working."
+    },
+    "cash-commitment.json": {
+      "objective": "Weigh purchasing speed against cash before customers pay.",
+      "watch_for": "Learners who treat the large contract's price as cash on hand.",
+      "questions": [
+        "When does the contract pay, and what is the cash floor before then?",
+        "Which purchasing term risks the contract and which risks the cash?"
+      ],
+      "example_answer": "Cash is lowest before receipts arrive. Express terms get kits to the contract sooner but lower the floor; standard terms preserve cash and may let the large contract slip. I decide by comparing the floor against what I can lose, and I say what delivery date makes the slip unacceptable."
+    },
+    "first-shift-away.json": {
+      "objective": "Plan coverage and delegated purchasing for an absence, then explain a result against Ghost.",
+      "watch_for": "Learners who judge the plan by closing cash alone, or who credit luck as skill.",
+      "questions": [
+        "What did the outage delay, and what did delegated purchasing change?",
+        "Which result came from the decision and which from the scenario?"
+      ],
+      "example_answer": "The outage delays Assembly work regardless of the plan; the second bench and coaching shorten the recovery, while express kits add cover at a premium. I compare on-time orders and cash with Ghost at the same minute and name the event that explains each difference."
+    }
+  }
 }

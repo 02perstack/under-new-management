@@ -12,7 +12,7 @@ const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 
 static func cases() -> Array:
 	var data=JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	return data.cases if data is Dictionary else []
+	return data.cases.values() if data is Dictionary else []
 
 static func case_of(id: String) -> Dictionary:
 	for c in cases():

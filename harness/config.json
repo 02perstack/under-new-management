@@ -167,6 +167,7 @@
     "risk_register_tests.gd",
     "room_abilities_tests.gd",
     "route_model_tests.gd",
+    "run_camera_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
     "save_format_tests.gd",
@@ -202,6 +203,7 @@
     "supervised_practice_tests.gd",
     "sweep_proof_tests.gd",
     "teaching_notes_tests.gd",
+    "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
@@ -233,6 +235,14 @@
     },
     "run_rubric_tests.gd": {
       "pattern": "PASS: run rubric process",
+      "count": 1
+    },
+    "run_camera_tests.gd": {
+      "pattern": "PASS: run camera \\d+ checks",
+      "count": 1
+    },
+    "teaching_notes_ui_tests.gd": {
+      "pattern": "PASS: teaching notes ui \\d+ checks",
       "count": 1
     },
     "teaching_notes_tests.gd": {

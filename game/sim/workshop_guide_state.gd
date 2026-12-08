@@ -33,6 +33,7 @@ static func valid(state: Dictionary, shift_length: int) -> bool:
 	var guide=state.workshop_guide
 	if not guide is Dictionary or guide.get("kind") not in [FIRST_SHIFT,FIRST_SHIFT_AWAY,RUSH,TRANSFER]: return false
 	if guide.has("prediction_locked") and not guide.prediction_locked is bool: return false
+	if guide.has("reflection_on") and not guide.reflection_on is bool: return false
 	var notes=guide.get("notes")
 	if not notes is Dictionary: return false
 	for key in notes:
