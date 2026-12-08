@@ -1,8 +1,9 @@
 extends RefCounted
 ## #128 (ACC-316, post-v1): the quarterly board pack. Money figures are sums of ledger.gd entries in the quarter's
 ## minute window, so they reconcile to the one ledger (window totals over a partition equal the account balances); no
-## second financial engine. Targets are frozen when committed. On-time share is the run-to-date model measure, not a
-## window figure, and is shown as absent until an order completes. Executive conflicts (sales vs capacity, procurement
+## second financial engine. Targets are frozen when committed. On-time share is windowed too: orders whose delivery
+## minute falls in the quarter (jobs persist across shifts), absent until one is delivered. Drill-down lists the
+## ledger entries and delivered orders behind each figure; export_text() is the same pack as JSON. Executive conflicts (sales vs capacity, procurement
 ## vs cash) are flagged only where the simulated numbers show them. Optional section `state.board_targets`.
 const Ledger=preload("res://game/sim/ledger.gd")
 const Units=preload("res://game/sim/units.gd")
@@ -36,6 +37,33 @@ static func target(model, quarter: int) -> Dictionary:
 		if int(q.quarter)==quarter: return q
 	return {}
 
+## Orders delivered inside the window, each with its due minute and lateness (read from the jobs, not a counter).
+static func delivered(model, from: int, to: int) -> Array:
+	var rows: Array=[]
+	for job in model.s.jobs:
+		if job.get("status","")!="Delivered" or int(job.get("finished",-1))<from or int(job.finished)>to: continue
+		rows.append({"id":int(job.id),"finished":int(job.finished),"due":int(job.due),"late":int(job.finished)>int(job.due)})
+	return rows
+
+## Ledger entries in the window that touch `account` (all accounts when empty): the evidence behind a figure.
+static func entries_for(model, quarter: int, account: String="") -> Array:
+	var span: Array=window(quarter)
+	var rows: Array=[]
+	for entry in model.s.get(Ledger.KEY,{}).get("entries",[]):
+		if int(entry.minute)<span[0] or int(entry.minute)>span[1]: continue
+		var cents: int=0
+		for line in entry.lines:
+			if account.is_empty() or line.account==account: cents+=int(line.debit_cents)-int(line.credit_cents)
+		if account.is_empty() or entry.lines.any(func(l): return l.account==account): rows.append({"minute":int(entry.minute),"kind":entry.kind,"ref":entry.ref,"cents":cents})
+	return rows
+
+## The pack as JSON text for the shared document-export path.
+static func export_text(model, quarter: int) -> String:
+	var out: Dictionary=pack(model,quarter)
+	out.orders=delivered(model,int(out.from),int(out.to))
+	out.revenue_entries=entries_for(model,quarter,"revenue")
+	return JSON.stringify(out,"\t")
+
 static func pack(model, quarter: int) -> Dictionary:
 	var span: Array=window(quarter)
 	var sums: Dictionary=totals(model,span[0],span[1])
@@ -45,8 +73,9 @@ static func pack(model, quarter: int) -> Dictionary:
 	var out: Dictionary={"quarter":quarter,"from":span[0],"to":span[1],"revenue_cents":revenue,"expense_cents":costs,"result_cents":revenue-costs,
 		"cash_change_cents":int(sums.cash),"raw_inventory_change_cents":int(sums.raw_inventory),"balanced":sums.values().reduce(func(a,b): return a+b,0)==0,
 		"complete":int(model.s.minute)>int(span[1]),"expenses":EXPENSES.map(func(a): return {"account":a,"cents":int(sums[a])})}
-	var done: int=int(model.s.get("completed",0))
-	out.on_time_percent=100.0*model.on_time()/done if done>0 else -1.0
+	var orders: Array=delivered(model,int(span[0]),int(span[1]))
+	out.delivered=orders.size()
+	out.on_time_percent=100.0*orders.filter(func(o): return not o.late).size()/orders.size() if not orders.is_empty() else -1.0
 	var goal: Dictionary=target(model,quarter)
 	out.target=goal
 	var conflicts: Array=[]

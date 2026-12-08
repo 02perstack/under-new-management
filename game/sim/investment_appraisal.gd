@@ -5,8 +5,10 @@ extends RefCounted
 ## projected receipts are the player's forecast. Decisions are stored in `state.appraisals`, an optional section.
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Units=preload("res://game/sim/units.gd")
+const BoardPack=preload("res://game/sim/board_pack.gd")
 const KEY="appraisals"
 const MAX_DECISIONS=32
+const MAX_REVIEWS=12
 const MAX_PERIODS=10
 const MAX_RATE_BP=10000
 const MAX_FLOW=100000000
@@ -79,6 +81,30 @@ static func decide(model, option_id: String, receipts: Array, rate_bp: int, appr
 	book.decisions.append({"option":option_id,"minute":int(model.s.minute),"approved":approve,"flows":flows,"rate_bp":rate_bp,"npv_cents":roundi(result.npv*100.0)})
 	return "%s %s: NPV %.2f at %.2f%% (assumed discount rate)." % [option_id,"approved" if approve else "declined",result.npv,rate_bp/100.0]
 
+## Realised return from the one ledger: posted cash movement since approval. The ledger has no per-project
+## attribution, so the cash is business-wide and counts as this project's only while it is the sole approved
+## appraisal; with several approved it is shown as shared, never split or double-attributed.
+## shortcut: unposted accruals (under one shift old) are excluded, and no attribution boundary below business level.
+static func realised(model, index: int) -> Dictionary:
+	var decisions: Array=model.s.get(KEY,{}).get("decisions",[])
+	if index<0 or index>=decisions.size() or not decisions[index].approved: return {"status":"none"}
+	var d: Dictionary=decisions[index]
+	var now: int=int(model.s.minute)
+	if now<=int(d.minute): return {"status":"absent"}
+	var shared: bool=decisions.filter(func(o): return o.approved).size()>1
+	return {"status":"ok","from":int(d.minute),"to":now,"cash_cents":int(BoardPack.totals(model,int(d.minute),now).cash),"shared":shared,
+		"forecast_receipts":d.flows.slice(1).reduce(func(a,b): return a+b,0)}
+
+## Keeps a dated review snapshot; earlier reviews are never overwritten.
+static func review(model, index: int) -> String:
+	var r: Dictionary=realised(model,index)
+	if r.status!="ok": return "No realised return yet: approve an option and let time pass."
+	var d: Dictionary=model.s[KEY].decisions[index]
+	if not d.has("reviews"): d.reviews=[]
+	if d.reviews.size()>=MAX_REVIEWS: return "Use at most %d reviews per decision." % MAX_REVIEWS
+	d.reviews.append({"minute":int(r.to),"cash_cents":int(r.cash_cents),"shared":r.shared})
+	return "%s reviewed at minute %d: ledger cash %+d cents since approval%s." % [d.option,int(r.to),int(r.cash_cents)," (shared, not attributed)" if r.shared else ""]
+
 static func valid_state(state) -> bool:
 	if not state is Dictionary or not state.has(KEY): return true
 	var book=state[KEY]
@@ -86,4 +112,8 @@ static func valid_state(state) -> bool:
 	for d in book.decisions:
 		if not d is Dictionary or not d.get("approved") is bool or not Units.whole(d.get("rate_bp"),0,MAX_RATE_BP) or not valid_flows(d.get("flows")): return false
 		if d.get("option") not in Capital.KINDS or not Units.whole(d.get("minute"),0,2147483647) or not Units.whole(d.get("npv_cents"),-4000000000000,4000000000000): return false
+		var reviews=d.get("reviews",[])
+		if not reviews is Array or reviews.size()>MAX_REVIEWS: return false
+		for r in reviews:
+			if not r is Dictionary or not Units.whole(r.get("minute"),0,2147483647) or not Units.whole(r.get("cash_cents"),-4000000000000,4000000000000) or not r.get("shared") is bool: return false
 	return true

@@ -33,6 +33,7 @@ const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
 const Risks=preload("res://game/sim/risk_register.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
+const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const LIMITS=[0,300,500,1500]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
@@ -388,8 +389,17 @@ func show_appraisal() -> void:
 		lines.append(L.f("%s · outlay %s · NPV %s (at 8%% %s, at 12%% %s) · IRR %s · payback %s",[L.dynamic(row.label),L.money(outlay),L.money(roundi(r.npv)),
 			L.money(roundi(r.sensitivity.npv_low)),L.money(roundi(r.sensitivity.npv_high)),irr_text,L.f("year %d",int(r.payback.year)) if int(r.payback.year)>0 else L.t("not within the forecast")]))
 		link(L.f("Approve %s on these assumptions",L.t(id)),func(): act(Appraisal.decide(model(),id,receipts,1000,true),show_appraisal))
-	for d in model().s.get(Appraisal.KEY,{}).get("decisions",[]):
+	var decisions: Array=model().s.get(Appraisal.KEY,{}).get("decisions",[])
+	for i in decisions.size():
+		var d: Dictionary=decisions[i]
 		lines.append(L.f("Recorded: %s %s at minute %d, discount %.1f%%, NPV %s",[L.t(d.option),L.t("approved") if d.approved else L.t("declined"),int(d.minute),int(d.rate_bp)/100.0,L.money(int(d.npv_cents)/100)]))
+		var real: Dictionary=Appraisal.realised(model(),i)
+		if real.status=="absent": lines.append(L.t("  Realised return: none yet, no time has passed since approval."))
+		elif real.status=="ok":
+			lines.append(L.f("  Realised from the ledger since minute %d: cash %s%s · forecast receipts %s (yearly teaching periods, not simulation minutes)",[int(real.from),L.signed_money(int(real.cash_cents)/100),
+				L.t(" (shared with other approved projects, not attributed)") if real.shared else "",L.money(int(real.forecast_receipts))]))
+			link(L.f("Review realised return of %s",L.t(d.option)),func(): act(Appraisal.review(model(),i),show_appraisal))
+		for r in d.get("reviews",[]): lines.append(L.f("  Review at minute %d: ledger cash %s",[int(r.minute),L.signed_money(int(r.cash_cents)/100)]))
 	back_links()
 	finish(lines)
 
@@ -402,24 +412,39 @@ func show_risks() -> void:
 			Risks.rating(int(e.residual_likelihood),int(e.residual_impact)),L.dynamic(Risks.evidence(model(),e))]))
 		lines.append(L.f("  If %s then %s. Controls: %s",[L.dynamic(e.event),L.dynamic(e.consequence),L.dynamic(", ".join(e.controls))]))
 	var owner: String=owner_name()
+	var trial: Dictionary=Risks.paired_trial(int(model().s.get("seed",0)),"desk",10,2000,60,500,40)
+	lines.append(L.t("PAIRED TRIAL: a fictional risk, 10% a period, $2,000 impact; a $60 a period mitigation cuts it to $500. Same seeded draws both ways."))
+	lines.append(L.f("40 periods: %d event(s) occurred; without mitigation %s lost, with it %s (mitigation cost included), difference %s. Expected %s vs %s per period: an average, not a promise.",[
+		trial.events.size(),L.money(int(trial.unmitigated_loss)),L.money(int(trial.mitigated_loss)),L.signed_money(int(trial.saved)),L.money(roundi(trial.expected.expected)),L.money(roundi(trial.expected.combined))]))
 	link(L.t("Record supplier delay risk"),func(): act(Risks.add(model(),{"title":"Supplier delay","cause":"Single supplier","event":"a delivery arrives late","consequence":"stages wait for material",
 		"owner":owner,"controls":["Second supplier"],"likelihood":4,"impact":4,"residual_likelihood":2,"residual_impact":4,"link":{"kind":"supplier","ref":"Standard"}}),show_risks))
 	back_links()
 	finish(lines)
 
 ## BOARD PACK: this quarter's ledger sums against the frozen targets, with any executive conflict the numbers show.
-func show_board() -> void:
+func show_board(drill: bool=false) -> void:
 	begin("BOARD PACK","board")
 	var quarter: int=int(model().s.minute)/BoardPack.QUARTER_MINUTES
 	var p: Dictionary=BoardPack.pack(model(),quarter)
 	var lines: Array=[L.f("Quarter %d (minutes %d-%d%s) from the ledger: revenue %s, expenses %s, result %s, cash change %s",[quarter+1,int(p.from),int(p.to),"" if p.complete else L.t(", in progress"),
 		L.money(int(p.revenue_cents)/100),L.money(int(p.expense_cents)/100),L.money(int(p.result_cents)/100),L.money(int(p.cash_change_cents)/100)])]
-	lines.append(L.t("On-time share (run to date): ")+(L.f("%.0f%%",float(p.on_time_percent)) if float(p.on_time_percent)>=0.0 else L.t("no completed orders")))
+	lines.append(L.t("On-time share (orders delivered this quarter): ")+(L.f("%.0f%% of %d",[float(p.on_time_percent),int(p.delivered)]) if float(p.on_time_percent)>=0.0 else L.t("no completed orders")))
 	if p.target.is_empty():
 		link(L.t("Commit targets: revenue $2,000, 90% on time"),func(): act(BoardPack.commit(model(),quarter,2000,90),show_board))
 	else:
 		lines.append(L.f("Frozen targets: revenue %s, on time %d%% · revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
 		if p.has("on_time_gap_points"): lines.append(L.f("On-time gap: %.1f points",float(p.on_time_gap_points)))
 	for c in p.conflicts: lines.append(L.dynamic(c))
+	if drill:
+		lines.append(L.t("EVIDENCE: ledger revenue entries and delivered orders in this quarter"))
+		for e in BoardPack.entries_for(model(),quarter,"revenue").slice(-8): lines.append(L.f("  minute %d · %s %s · %s",[int(e.minute),L.dynamic(str(e.kind)),str(e.ref),L.signed_money(-int(e.cents)/100)]))
+		for o in BoardPack.delivered(model(),int(p.from),int(p.to)).slice(-8): lines.append(L.f("  order %d delivered at minute %d, due %d: %s",[int(o.id)+1,int(o.finished),int(o.due),L.t("late") if o.late else L.t("on time")]))
+	else: link(L.t("Show evidence behind these figures"),func(): show_board(true))
+	link(L.t("Export board pack (JSON)"),func(): export_board(quarter))
 	back_links()
 	finish(lines)
+
+## Same export path as the ghost plan results (a save dialog on desktop, a download on the web).
+func export_board(quarter: int) -> void:
+	DocumentExchange.save_json(main,"board_pack_quarter_%d.json" % (quarter+1),BoardPack.export_text(model(),quarter),func(outcome: Dictionary):
+		main.set_status(L.dynamic(outcome.get("error","Board pack exported."))))
