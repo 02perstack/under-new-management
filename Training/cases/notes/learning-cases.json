@@ -22,5 +22,124 @@
     "A hint-free transfer score proves lasting learning."
   ],
   "assessment_can_claim": "On these scenarios the learner predicted, diagnosed, verified and transferred as the rubric describes, with hint use recorded alongside.",
-  "assessment_cannot_claim": "Retention over time, skill in a real plant or certified competency. A single transfer run is a first signal that needs human review and a later repeat."
+  "assessment_cannot_claim": "Retention over time, skill in a real plant or certified competency. A single transfer run is a first signal that needs human review and a later repeat.",
+  "cases": {
+    "prediction": {
+      "objective": "Record an expectation before acting, then explain the difference with the result.",
+      "watch_for": "Predictions written after the first intervention, or phrased so that any result fits.",
+      "questions": [
+        "What did you expect, and what result would have changed your mind?",
+        "Which event or assumption accounts for the difference?"
+      ],
+      "example_answer": "I expected buying kits now to protect the first electrical order, and I would have changed my mind if the kits arrived after its due time. The shift showed an outage as well, which I had not weighed, so the difference comes from the assumption that Assembly stayed available."
+    },
+    "setup_reduction": {
+      "objective": "Test whether smaller lots pay off before the setup itself improves.",
+      "watch_for": "Learners who cut the lot size and expect the average queue to fall on its own.",
+      "questions": [
+        "What happened to the queue and rework minutes with half lots and no improvement?",
+        "What changed when the fixture was added?"
+      ],
+      "example_answer": "Smaller lots add setups, so without improving the setup the lost time can outweigh the shorter queue. Run the four combinations and read the average queue, on-time, cash and rework minutes together; the fixture is what makes the smaller lots worth testing."
+    },
+    "rework_repeat": {
+      "objective": "Recognise that rework can rescue one order while the same cause fails the next.",
+      "watch_for": "Learners who stop at the rescued order and treat repeated rework as bad luck.",
+      "questions": [
+        "Why does the first precision order still meet its promise?",
+        "What does the second order show about the cause?"
+      ],
+      "example_answer": "Rework rescues the first order because its promise is later than the rework finishes. The same unverified setup then fails Precision housing, which misses its date, so the cause is recurring. The preventive response is the fixture on Assembly, checked under the same orders."
+    },
+    "corrective_action": {
+      "objective": "Understand that a corrective action cannot be judged in the shift it was opened.",
+      "watch_for": "Learners who close an action the moment it is made, or who expect a review in the same shift.",
+      "questions": [
+        "Why can the review not happen in the same shift?",
+        "What happens when the review finds the action ineffective?"
+      ],
+      "example_answer": "Effectiveness needs later evidence, so an ineffective review leaves the action open and a later effective review closes it. I name the owner, the follow-up measure and what result would reopen it."
+    },
+    "design_verification": {
+      "objective": "Check a new design against declared requirements instead of searching for a cause.",
+      "watch_for": "Learners who treat a design check as a diagnosis, or who accept the design after one good run.",
+      "questions": [
+        "Which declared requirement is closest to failing?",
+        "Why is no cause-finding needed here?"
+      ],
+      "example_answer": "The design is checked against the three stated requirements: orders delivered, promises met and the cash floor. Each is read from the run, and the design is accepted only if all three hold; if one fails I change the design and check again."
+    },
+    "diagnosis": {
+      "objective": "Use waiting evidence by stage to name the limiting stage before changing anything.",
+      "watch_for": "Learners who change the stage they already suspected without testing it against the waiting counts.",
+      "questions": [
+        "Which stage holds the most waiting jobs?",
+        "What would you change, and what would you leave alone?"
+      ],
+      "example_answer": "The evidence names the stage with the longest waiting list, here Assembly, so I change only that stage and leave Cutting alone. I re-read the waiting counts afterwards to see whether the constraint has moved."
+    },
+    "incentive_backfire": {
+      "objective": "See how rewarding a local measure can lower the result the customer sees.",
+      "watch_for": "Learners who accept a higher released-orders count as an improvement.",
+      "questions": [
+        "What does the released-orders bonus reward?",
+        "Where does the extra work wait, and what happens to promises?"
+      ],
+      "example_answer": "Raising the WIP limit releases more orders, but Cutting is not the constraint so they queue in front of Assembly. The longer queue delays each order and service falls although the rewarded number rose. The balanced setting keeps WIP at its limit and adds downstream capacity."
+    },
+    "roles": {
+      "objective": "Read the same shift from operations, quality, logistics and people viewpoints, each with its own evidence.",
+      "watch_for": "Learners who answer every viewpoint with the same on-time figure.",
+      "questions": [
+        "Which evidence does your role use that another role would ignore?",
+        "Where do two viewpoints give opposite advice?"
+      ],
+      "example_answer": "Operations reads queues and on-time, quality reads first-pass yield and rework minutes, and each role ends with a measurable follow-up. I state where two roles would disagree, for example quality asking for a slower check that operations sees as a queue, and what evidence would settle it."
+    },
+    "tempting_upgrade": {
+      "objective": "Resist the visible upgrade when the constraint is elsewhere, and justify a larger investment.",
+      "watch_for": "Learners drawn to the busiest-looking, most visible station.",
+      "questions": [
+        "Why is the upgrade tempting, and what does it do for the constraint?",
+        "What larger investment relieves the real constraint, and what is its risk?"
+      ],
+      "example_answer": "Cutting looks busiest, but a faster saw only feeds the queue in front of Assembly. Adding Assembly and Inspection costs more but relieves the constrained capacity; its risk is that the constraint moves, so I say what evidence I will check after buying."
+    },
+    "transfer": {
+      "objective": "Reuse a diagnosis method in a different shop without being told which stage to look at.",
+      "watch_for": "Learners who copy the earlier answer instead of re-reading the new evidence.",
+      "questions": [
+        "What did you expect to be late before running?",
+        "What carried over from the earlier case and what did not?"
+      ],
+      "example_answer": "I predicted the first missed promise and why, ran to it, listed waiting jobs by stage or receipt and named the limiting resource from the evidence. The method carried over; the specific stage did not, because here the limit was the dock, not a machine."
+    },
+    "training_options": {
+      "objective": "Compare paid training, supervised practice and other cover before committing a worker.",
+      "watch_for": "Learners who choose the cheapest option without noting who is absent from the floor when the constraint needs them.",
+      "questions": [
+        "What does each option cost now and later?",
+        "When is the worker least available?"
+      ],
+      "example_answer": "Paid training is a recognised qualification at a fee and time off the floor; supervised practice is free but depends on a sign-off window. I choose the option whose risk I can tolerate at the time the constraint needs the worker."
+    },
+    "smed_preparer": {
+      "objective": "Decide whether a qualified preparer should move setup work to run while the machine produces.",
+      "watch_for": "Learners who count the saved machine minutes as a saving without counting the preparer's person-minutes.",
+      "questions": [
+        "What happens to the urgent order's finish time under each policy?",
+        "Where did the preparer's time go?"
+      ],
+      "example_answer": "Preparing during production lets the urgent thin-sheet batch finish earlier because part of each changeover happens while the machine runs. Person-time is moved, not removed, and the saving is not guaranteed if the qualified preparer is unavailable."
+    },
+    "short_leadership": {
+      "objective": "Decide, run and debrief a leadership choice within fifteen simulated minutes.",
+      "watch_for": "Learners who treat a short case as a competence certificate.",
+      "questions": [
+        "What do you do now and what do you defer?",
+        "What does the deferral cost later?"
+      ],
+      "example_answer": "I teach the steps the rush depends on now and defer the rest, knowing skipped steps slow the learner later. The debrief states that the case shows reasoning, not competence, and that simulated minutes are not human time."
+    }
+  }
 }

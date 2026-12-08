@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## #327: the business desk, shift report, crew panel and order book open with their key numbers as large figures
 ## with a label under each, panel text uses the HUD's type size, the Ghost comparison lives in the report, and
-## developer exports sit in Menu > Developer tools.
+## developer exports sit in Menu > Debug menu (debug builds only).
 
 const L=preload("res://game/ui/localization.gd")
 
@@ -80,15 +80,16 @@ func run() -> void:
 	var exports: Array=all_buttons(game.report_panel,[]).filter(func(button): return button.text.begins_with("Export") or button.text=="Open experiment library")
 	check(exports.is_empty(),"the shift report has no developer export buttons")
 	var menu: PopupMenu=game.game_menu.get_popup()
-	var developer: PopupMenu=menu.get_node_or_null("DeveloperTools")
+	var developer: PopupMenu=menu.get_node_or_null("DebugMenu")
 	var names: Array=[]
 	if developer!=null:
 		for index in developer.item_count: names.append(developer.get_item_text(index))
-	check(developer!=null and "Export comparison JSON" in names and "Export readable comparison" in names,"Menu > Developer tools holds the exports: %s" % [names])
+	check((developer!=null)==OS.is_debug_build(),"the debug menu exists exactly in debug builds")
+	if OS.is_debug_build(): check(developer!=null and "Export comparison JSON" in names and "Export readable comparison" in names,"Menu > Debug menu holds the exports: %s" % [names])
 	var listed: bool=false
-	for index in menu.item_count: listed=listed or menu.get_item_text(index)=="Developer tools"
-	check(listed,"the game menu lists Developer tools")
+	for index in menu.item_count: listed=listed or menu.get_item_text(index)=="Debug menu"
+	check(listed==OS.is_debug_build(),"the game menu lists the Debug menu only in debug builds")
 	game.report_panel.hide()
 	if failures.is_empty():
-		print("PASS: each management panel opens with large key figures over small labels in the HUD's type size, the report carries the Ghost comparison, and exports sit in Developer tools.")
+		print("PASS: each management panel opens with large key figures over small labels in the HUD's type size, the report carries the Ghost comparison, and exports sit in the Debug menu.")
 	quit(1 if not failures.is_empty() else 0)

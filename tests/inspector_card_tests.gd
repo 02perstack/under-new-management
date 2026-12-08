@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## #325: a worker and a machine fill the same inspector card, which shows only the actions available now and a
+## #325: a worker and a machine fill the same inspector card (and an order too), which shows only the actions available now and a
 ## short hint when nothing is selected.
 
 const L=preload("res://game/ui/localization.gd")
@@ -74,6 +74,25 @@ func run() -> void:
 	hud.machine_proxies.back().pressed.emit()
 	await settle()
 	check(not card.visible and game.selected_station==-1 and game.active_drawer.is_empty(),"Close hides the card and clears the selection")
+	# An order fills the same card when no worker or machine is selected.
+	game.inspect_order(0)
+	game.report_panel.hide()
+	game.refresh()
+	await settle()
+	var job: Dictionary=game.model.s.jobs[0]
+	check(card.visible and hud.card_kind=="order" and hud.worker_name.text.begins_with("#01"),"inspecting an order fills the card: "+hud.worker_name.text)
+	check(hud.worker_role.text.contains("due minute %d" % int(job.due)) and not hud.card_hint.visible and not hud.worker_buttons[0].get_parent().visible,"the order card shows its due time, not worker or machine parts")
+	check(visible_actions().size()==1 and visible_actions()[0].name=="InspectClose","the order card offers only Close")
+	game.select_worker(0)
+	await settle()
+	check(hud.card_kind=="worker" and game.inspected_order==-1,"selecting a worker replaces the order for good")
+	game.inspect_order(0)
+	game.report_panel.hide()
+	game.refresh()
+	await settle()
+	hud.machine_proxies.back().pressed.emit()
+	await settle()
+	check(not card.visible and game.inspected_order==-1,"Close clears the order card")
 	if failures.is_empty():
 		print("PASS: a worker and a machine fill the same inspector card, which shows only available actions as icons with names on hover and a hint when nothing is selected.")
 	quit(1 if not failures.is_empty() else 0)

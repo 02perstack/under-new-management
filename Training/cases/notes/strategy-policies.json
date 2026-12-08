@@ -19,5 +19,25 @@
     "An authored policy shows the best possible play."
   ],
   "assessment_can_claim": "The learner compared two fixed plans using measured results from matched runs.",
-  "assessment_cannot_claim": "That either plan is optimal, that results hold for other seeds, or that the learner can set strategy in a real business."
+  "assessment_cannot_claim": "That either plan is optimal, that results hold for other seeds, or that the learner can set strategy in a real business.",
+  "cases": {
+    "sensible": {
+      "objective": "Compare a stage-price machine line with a catalogue line under identical conditions.",
+      "watch_for": "Learners who read a dominant result as universal when it is limited to one origin and difficulty.",
+      "questions": [
+        "Where does this plan win, and where does it not?",
+        "What would make a catalogue machine worth its higher cost?"
+      ],
+      "example_answer": "The stage-price line keeps more cash at an empty-workshop start because the catalogue machines cost more and add no throughput in the model. The result is real but narrow, so I say which origin and difficulty it holds in."
+    },
+    "median": {
+      "objective": "Test whether catalogue machines pay for themselves when they fix a constraint.",
+      "watch_for": "Learners who judge the catalogue line by its starting cash alone.",
+      "questions": [
+        "When does the catalogue line win service?",
+        "What measure would justify its extra cost?"
+      ],
+      "example_answer": "The catalogue line starts with less cash and does not recover it where all three stages are bought from scratch, but it wins service where it fixes a constraint the stage line leaves open. I decide by the constraint, not the price."
+    }
+  }
 }
