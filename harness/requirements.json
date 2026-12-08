@@ -10447,5 +10447,21 @@
     ],
     "dependencies": [],
     "next_action": "Consume from TPM failure (#239), safety exposure (#199) and multi-seed Ghost runs; no mechanism uses draws yet."
+  },
+  {
+    "id": "ACC-295",
+    "description": "Ghost experiments never change the live or baseline business and repeat exactly",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "ghost_isolation_tests.gd: after plain and stressed paired runs, the live and baseline models serialise identically to before, state_problem() is empty, the live ledger reconciles, and a repeated run returns an equal result.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/experiment.gd"
+    ],
+    "tests": [
+      "tests/ghost_isolation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
   }
 ]
