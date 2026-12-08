@@ -10431,5 +10431,21 @@
     ],
     "notes": "Proved by: speed_tests.gd:routes, speed_tests.gd:drawing, speed_tests.gd:minimap, speed_tests.gd:busy_minutes",
     "next_action": "Machines and crew are still drawn every frame; give them retained drawing to reach 60 fps on the 50-person site."
+  },
+  {
+    "id": "ACC-294",
+    "description": "Keyed random draws for stochastic mechanisms: a draw is a pure function of run seed, purpose, entity and event index",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "draws_tests.gd: draws match an independent 32-bit FNV-1a and integer-mix computation; a draw ignores earlier draws; every key part changes the value; 20000 draws are in [0,1) and near uniform; chance() honours 0, 1 and the draw.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/draws.gd"
+    ],
+    "tests": [
+      "tests/draws_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Consume from TPM failure (#239), safety exposure (#199) and multi-seed Ghost runs; no mechanism uses draws yet."
   }
 ]

@@ -52,6 +52,7 @@
     "dispatch_route_tests.gd",
     "dock_truck_art_tests.gd",
     "document_exchange_tests.gd",
+    "draws_tests.gd",
     "economy_balance_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
@@ -466,6 +467,10 @@
     },
     "ledger_replay_tests.gd": {
       "pattern": "Ledger replay and migrations: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "draws_tests.gd": {
+      "pattern": "Draws: 0 failures\\.",
       "count": 1
     },
     "ledger_tests.gd": {
