@@ -10463,5 +10463,57 @@
     ],
     "dependencies": [],
     "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
+  },
+  {
+    "id": "ACC-308",
+    "description": "Four-step teaching (prepare, present, try out, follow up) on supervised practice, with a delayed cost for skipped steps",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "teaching_tests.gd: steps need begun teaching and their start minute; gain is per step and bounded by experience and workload; skipping follow-up lowers capability and adds batch minutes for a bounded number of batches; qualification stays the one sign-off; saves validate and crafted ones are rejected; the Crew Clipboard screen drives it; assessment reports process and outcome apart and claims no certification.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/teaching.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/teaching_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Mentor interruption/cancel-reassign pathway and per-step minute costs are not modelled; gain and slowdown numbers are fictional and untuned."
+  },
+  {
+    "id": "ACC-309",
+    "description": "A difficult conversation as a logged decision with non-monotonic feedback and per-worker trust and voice-safety state",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "difficult_conversation_tests.gd: forceful feedback helps only at high trust; firm beats gentle only where trust exists; a first talk helps, a second helps less, a third reverses; the record is bounded and validated; attendance commitments build or cost trust once; process is scored apart from outcome; the Crew Clipboard screen drives it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/difficult_conversation.gd",
+      "game/sim/crew_wellbeing.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/difficult_conversation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Morale is left to crew_wellbeing; voice safety has no consumer yet (no mechanism uses will_raise_problem); no human playtest or calibration against the cited meta-analyses."
+  },
+  {
+    "id": "ACC-310",
+    "description": "Two short leadership cases (teach the next operator; covering the gap) reach their debrief within 15 simulated minutes",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "leadership_timing_tests.gd: each authored case sums brief, decision, run and debrief to at most 15 minutes, every decision is accepted, the model really runs the stated simulated minutes, and the debrief claims no competency; the Crew Clipboard offers a rehearsal on a separate model.",
+    "status": "open",
+    "sources": [
+      "game/sim/leadership_cases.gd",
+      "Training/cases/learning-cases.json"
+    ],
+    "tests": [
+      "tests/leadership_timing_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Human wall-clock completion is unmeasured; the huddle, stop-work and handover actions are not yet in a short case; the original Rush Order case is not time-boxed."
   }
 ]

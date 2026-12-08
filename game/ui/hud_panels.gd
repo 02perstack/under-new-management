@@ -28,6 +28,9 @@ const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const DevelopmentChoice=preload("res://game/sim/development_choice.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const Teaching=preload("res://game/sim/teaching.gd")
+const Talk=preload("res://game/sim/difficult_conversation.gd")
+const Leadership=preload("res://game/sim/leadership_cases.gd")
 
 var main
 
@@ -272,6 +275,12 @@ func talk_to_worker(index: int) -> void:
 	if not notice.is_empty() and not notice.has("commitment") and not main.model.shift_ended():
 		main.report_dialogs.report_link(L.t("Agree a lighter load (rest now, finish below 50% fatigue)"),func(): retention_commitment(index,"rest"))
 		main.report_dialogs.report_link(L.t("Commit to their ambition this shift"),func(): retention_commitment(index,"ambition"))
+	if not main.model.shift_ended():
+		main.report_dialogs.report_link(L.t("Teach a job (four steps)"),func(): open_teaching(index))
+		main.report_dialogs.report_link(L.t("Have a difficult conversation"),func(): open_conversation(index))
+		for case_id in Leadership.short_cases().get("cases",{}):
+			var id: String=case_id
+			main.report_dialogs.report_link(L.t("Rehearse (13 min): ")+L.t(Leadership.short_cases().cases[id].title),func(): rehearse_case(index,id))
 	var goals: Array=worker.get("development_goals",[])
 	var active: Dictionary=goals.back() if not goals.is_empty() else {}
 	if active.is_empty() or active.has("reviewed_at"):
@@ -891,3 +900,63 @@ func inspect_queue(kind: int) -> void:
 			main.report_links.get_child(-1).tooltip_text=main.model.reason(job)
 	if main.report_links.get_child_count()==0: main.report_text.text+="\nNo orders waiting."
 	main.report_dialogs.open_detail_report()
+
+
+## #107 screen: begin supervised teaching, then record each of the four steps as practice time allows.
+func open_teaching(index: int, message: String="") -> void:
+	var model=main.model
+	var rec: Dictionary=Teaching.active_record(model,index)
+	talk_to_worker(index)
+	var text: String=message+"
+
+" if not message.is_empty() else ""
+	if rec.is_empty():
+		main.report_dialogs.report_link(L.t("Begin supervised teaching"),func(): open_teaching(index,Teaching.begin(model,index)))
+		main.report_text.text=text+L.t("Teaching reserves the learner and a qualified mentor for 20 minutes.")
+		return
+	for name in Teaching.STEPS:
+		if rec.steps.has(name): continue
+		var step_name: String=name
+		main.report_dialogs.report_link(L.t(Teaching.LABEL[name]),func(): open_teaching(index,Teaching.step(model,index,step_name).text))
+	var a: Dictionary=Teaching.assessment(model,index)
+	main.report_text.text=text+"%s
+%s
+%s
+%s" % [L.t("Process: ")+a.process,L.t("Outcome: ")+a.outcome,a.achievement,a.competency]
+
+
+## #106 screen: pick a topic and an approach; each choice is logged with its effect on trust and voice safety.
+var conversation_topic: String=Talk.TOPICS[0]
+
+func open_conversation(index: int, message: String="") -> void:
+	var model=main.model
+	talk_to_worker(index)
+	for approach in Talk.APPROACHES:
+		var chosen: String=approach
+		main.report_dialogs.report_link(L.t(Talk.LABEL[approach]),func(): open_conversation(index,Talk.hold(model,index,conversation_topic,chosen).text))
+	main.report_dialogs.report_link(L.f("Topic: %s (change)",[conversation_topic]),func():
+		conversation_topic=Talk.TOPICS[(Talk.TOPICS.find(conversation_topic)+1)%Talk.TOPICS.size()]
+		open_conversation(index))
+	if not Talk.state_for(model,index).get("commitment",{}).is_empty() and int(Talk.state_for(model,index).commitment.kept)==-1:
+		main.report_dialogs.report_link(L.t("Record: commitment kept"),func(): open_conversation(index,Talk.follow_through(model,index,true).text))
+		main.report_dialogs.report_link(L.t("Record: commitment not kept"),func(): open_conversation(index,Talk.follow_through(model,index,false).text))
+	var a: Dictionary=Talk.assessment(model,index)
+	main.report_text.text=(message+"
+
+" if not message.is_empty() else "")+"%s
+%s
+%s" % [L.t("Outcome: ")+a.outcome,a.achievement,a.competency]
+
+
+## #111: plays a short case on a separate practice model (the live shift is untouched) and shows its debrief.
+func rehearse_case(index: int, id: String) -> void:
+	var result: Dictionary=Leadership.run_short(id)
+	talk_to_worker(index)
+	if result.is_empty(): return
+	var d: Dictionary=result.debrief
+	main.report_text.text="%s
+%s
+%s
+%s
+%s" % [L.f("%s: %d simulated minutes planned, decisions %s.",[L.t(Leadership.short_cases().cases[id].title),result.total_minutes,L.t("complete" if result.complete else "incomplete")]),
+		L.t("Process: ")+d.get("process",""),L.t("Outcome: ")+d.get("outcome",""),d.get("achievement",""),d.get("competency","")]
