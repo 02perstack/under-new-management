@@ -423,19 +423,21 @@ func show_maintenance() -> void:
 		finish(lines)
 		return
 	var technicians: int=s().workers.filter(func(worker): return worker.get("role","")=="maintenance" and not worker.has("departed")).size()
-	lines.append(L.f("Policy %s · planned service at %d wear minutes · %d technician(s) · %d spare(s) · %s spent",[L.t(book.policy),int(book.threshold),technicians,
+	lines.append(L.f("Policy %s · planned service at %d wear minutes · %d technician(s) · %d spare(s) · %s spent",[L.t(policy_label(book.policy)),int(book.threshold),technicians,
 		int(s().get("supply",{}).get("spares",0)),L.money(int(book.spent))]))
 	lines.append(L.f("Restart checks: %s",", ".join(book.checks.map(func(item): return L.dynamic(item)))))
 	if technicians==0: lines.append(L.t("Nobody has the maintenance role, so work orders wait for a technician."))
-	var other: String="planned" if book.policy=="breakdown" else "breakdown"
-	link(L.f("Switch to the %s policy",L.t(other)),func():
+	var other: String=Maintenance.POLICIES[(Maintenance.POLICIES.find(book.policy)+1)%Maintenance.POLICIES.size()]
+	link(L.f("Switch to the %s policy",L.t(policy_label(other))),func():
 		book.policy=other
-		act(L.f("Maintenance policy: %s.",L.t(other)),show_maintenance))
-	link(L.f("Compare planned and breakdown over %dm",COMPARE_MINUTES),func():
+		act(L.f("Maintenance policy: %s.",L.t(policy_label(other))),show_maintenance))
+	link(L.f("Compare reactive, planned and operator care over %dm",COMPARE_MINUTES),func():
 		last_result=policy_comparison()
 		show_maintenance())
 	var at: int=machine()
 	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
+	for index in s().stations.size():
+		if not s().stations[index].get("broken",false): lines.append("  "+L.f("%s: about %d%% chance of failing in the next %d minutes of work",[station_name(index),roundi(Maintenance.risk(model(),index)*100.0),Maintenance.CHECK_HORIZON]))
 	lines.append("")
 	if book.orders.is_empty(): lines.append(L.t("No work orders yet."))
 	for line in Maintenance.order_lines(model()): lines.append("  "+L.dynamic(line))
@@ -451,13 +453,19 @@ func show_maintenance() -> void:
 	back_links()
 	finish(lines)
 
+func policy_label(policy: String) -> String:
+	return policy.replace("_"," ")
+
 func policy_comparison() -> Array:
 	var result: Dictionary=Maintenance.compare_policies(model(),COMPARE_MINUTES)
 	var rows: Array=[L.f("COMPARISON · same orders over %dm",COMPARE_MINUTES)]
 	for policy in Maintenance.POLICIES:
 		var row: Dictionary=result[policy]
-		rows.append("  "+L.f("%s: %dm down · %d breakdown(s) · %d planned · %d delivered · %d on time · maintenance %s · cash %s",[L.t(policy),int(row.downtime),int(row.breakdowns),
+		rows.append("  "+L.f("%s: %dm down · %d breakdown(s) · %d planned · %d delivered · %d on time · maintenance %s · cash %s",[L.t(policy_label(policy)),int(row.downtime),int(row.breakdowns),
 			int(row.planned),int(row.completed),int(row.on_time),L.money(int(row.maintenance_cost)),L.signed_money(int(row.cash))]))
+		var oee: Dictionary=row.oee
+		rows.append("    "+L.f("OEE %d%% = availability %d%% × performance %d%% × quality %d%% · operator care %dm",[roundi(oee.oee*100.0),roundi(oee.availability*100.0),
+			roundi(oee.performance*100.0),roundi(oee.quality*100.0),int(row.care_minutes)]))
 	return rows
 
 # ---------------------------------------------------------------- continuity (MF-040)
