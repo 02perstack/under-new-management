@@ -37,6 +37,7 @@ const Equipment=preload("res://game/sim/equipment_profiles.gd")
 # Build 17A: hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
+const ProjectRecord=preload("res://game/sim/project_record.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
 ## All state is JSON-safe. One tick = one simulated minute; no rendering dependencies.
@@ -3585,6 +3586,7 @@ static func systems() -> Array[Dictionary]:
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
 		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE)},
 		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},
+		{name="improvement project",valid=func(st): return ProjectRecord.valid_state(st)},
 		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
 		{name="workplace organisation",valid=func(st): return FiveS.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},

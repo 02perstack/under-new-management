@@ -10658,5 +10658,22 @@
     ],
     "dependencies": [],
     "next_action": "Releases alternate single orders, not the AABB pairs in #242; no SMED or 54-minute window case, scenario or assessment; rules page uses a teaching fixture."
+  },
+  {
+    "id": "ACC-301",
+    "description": "One improvement-project record saves a method's steps, evidence links, process score and outcome score",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "project_record_tests.gd: an old save has no projects section and stays valid; projects survive save and reload; a forged score, a future step and an over-full list are rejected.",
+    "status": "open",
+    "sources": [
+      "game/sim/project_record.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/project_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
   }
 ]
