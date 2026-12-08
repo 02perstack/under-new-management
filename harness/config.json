@@ -166,6 +166,7 @@
     "speed_tests.gd",
     "state_invariant_tests.gd",
     "station_buffer_tests.gd",
+    "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
     "sweep_proof_tests.gd",
@@ -472,6 +473,10 @@
     },
     "draws_tests.gd": {
       "pattern": "Draws: 0 failures\\.",
+      "count": 1
+    },
+    "stop_work_tests.gd": {
+      "pattern": "PASS: stop work \\d+ checks: ACC-300 ",
       "count": 1
     },
     "ghost_isolation_tests.gd": {
