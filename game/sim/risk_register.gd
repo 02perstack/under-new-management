@@ -5,6 +5,7 @@ extends RefCounted
 ## read it only (evidence()). Stored in `state.risk_register`, an optional section. expected_loss() is the plain
 ## expected-value arithmetic of #126, not a forecast of what will happen.
 const Units=preload("res://game/sim/units.gd")
+const Draws=preload("res://game/sim/draws.gd")
 const Hazards=preload("res://game/sim/hazards.gd")
 const Supplier=preload("res://game/sim/supplier_performance.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
@@ -21,6 +22,18 @@ static func rating(likelihood: int, impact: int) -> String:
 ## Probability per period (percent) x impact, against the same with a mitigation: {expected, mitigated, combined}.
 static func expected_loss(percent: int, impact: int, mitigation_cost: int, reduced_impact: int) -> Dictionary:
 	return {"expected":percent*impact/100.0,"mitigated":percent*reduced_impact/100.0,"combined":percent*reduced_impact/100.0+mitigation_cost}
+
+## Seeded risk events over `periods`, each period one keyed draw (Draws, purpose "risk_event"), so a run with and
+## without the mitigation sees identical luck. Mitigation costs `cost` every period and cuts each event to
+## `reduced_impact`. Realised loss is what happened on these draws: it can differ from expected_loss() and a
+## mitigation can cost more than it saves in a lucky run (no guaranteed protection).
+static func paired_trial(run_seed: int, ref: String, percent: int, impact: int, cost: int, reduced_impact: int, periods: int) -> Dictionary:
+	var events: Array=[]
+	for period in periods:
+		if Draws.chance(percent/100.0,run_seed,"risk_event",ref,period): events.append(period)
+	var plain: int=events.size()*impact
+	var mitigated: int=events.size()*reduced_impact+cost*periods
+	return {"periods":periods,"events":events,"unmitigated_loss":plain,"mitigated_loss":mitigated,"saved":plain-mitigated,"expected":expected_loss(percent,impact,cost,reduced_impact)}
 
 static func add(model, entry: Dictionary) -> String:
 	var problem: String=problem_with(entry)
