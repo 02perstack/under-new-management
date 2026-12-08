@@ -14,6 +14,7 @@
     "proof_save_tests.gd": 240
   },
   "godot_suites": [
+    "a3_method_tests.gd",
     "accessibility_combined_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
@@ -208,8 +209,7 @@
     "workplace_catalogue_tests.gd",
     "workshop_guide_tests.gd",
     "workshop_template_tests.gd",
-    "yard_contention_tests.gd",
-    "a3_method_tests.gd"
+    "yard_contention_tests.gd"
   ],
   "completion": {
     "capacity_plan_tests.gd": {
