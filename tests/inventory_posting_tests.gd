@@ -27,7 +27,18 @@ func run() -> void:
 	var finished: int=Ledger.balance(model,"finished_goods")
 	var sold: int=Ledger.balance(model,"cost_of_sales")
 	check(bought>0 and wip+finished+sold>0 and sold>0,"the run bought material and carried cost through to cost of sales")
-	check(raw+wip+finished+sold==bought,"every purchased cent is in one inventory account: %d+%d+%d+%d vs %d" % [raw,wip,finished,sold,bought])
+	# #168: direct labour is posted to wip per order (kind "labor") and travels with the order's cost.
+	var labour: int=0
+	for entry in model.s.ledger.entries:
+		if entry.kind=="labor": labour+=int(entry.lines[0].debit_cents)
+	check(labour>0,"direct labour reached work in progress")
+	check(raw+wip+finished+sold==bought+labour,"every purchased and labour cent is in one inventory account: %d+%d+%d+%d vs %d+%d" % [raw,wip,finished,sold,bought,labour])
+	var open_cost: int=0
+	var held_cost: int=0
+	for job in model.s.jobs:
+		open_cost+=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
+		held_cost+=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
+	check(wip==open_cost and finished==held_cost,"wip and finished goods equal what the orders carry: %d/%d vs %d/%d" % [wip,finished,open_cost,held_cost])
 	check(raw>=0 and wip>=0 and finished>=0 and sold>=0,"no inventory account is negative")
 	check(model.state_problem()=="","the state is valid: "+model.state_problem())
 	check(Ledger.reconciles(model.s),"the books reconcile to cash and receivables")

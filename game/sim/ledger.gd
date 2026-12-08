@@ -115,6 +115,14 @@ static func move(model, amount: float, debit: String, credit: String, kind: Stri
 		model.s.cash+=amount*cash_side
 	return ""
 
+## Posts `cents` already accrued to `account` (and paid from cash) now, instead of at the next period flush.
+static func release(model, account: String, cents: int, ref: String) -> String:
+	var ledger: Dictionary=model.s[KEY]
+	if cents>int(ledger.pending[account])/MICRO: return "Nothing accrued to release."
+	var refused: String=post_state(model.s,[{"account":account,"debit_cents":cents,"credit_cents":0},{"account":"cash","debit_cents":0,"credit_cents":cents}],{"minute":int(model.s.minute),"kind":"labor","ref":ref})
+	if refused.is_empty(): ledger.pending[account]=int(ledger.pending[account])-cents*MICRO
+	return refused
+
 ## Posts the whole cents accrued in an earlier hour, one entry per account; sub-cent remainders keep accruing.
 static func post_accruals(model) -> void:
 	var ledger: Dictionary=model.s[KEY]
@@ -124,7 +132,7 @@ static func post_accruals(model) -> void:
 	# Chart order, not dictionary order: a reloaded save lists keys sorted, and replays must post identically.
 	for account in ACCOUNTS:
 		var cents: int=int(ledger.pending[account])/MICRO
-		if cents==0: continue
+		if cents==0 or account=="wip": continue # wip labour posts per order (release), never by period
 		var lines: Array=[{"account":account,"debit_cents":absi(cents),"credit_cents":0},{"account":"cash","debit_cents":0,"credit_cents":absi(cents)}]
 		if cents<0: lines=[lines[1].merged({"debit_cents":-cents,"credit_cents":0},true),lines[0].merged({"debit_cents":0,"credit_cents":-cents},true)]
 		var refused: String=post_state(model.s,lines,{"minute":int(model.s.minute),"kind":"spend","ref":"period:%d:%s" % [period,account]})

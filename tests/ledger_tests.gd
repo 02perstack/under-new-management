@@ -65,9 +65,13 @@ func _initialize():
 	expect(game.s.ledger.entries.filter(func(e): return e.kind=="spend").size()<=game.s.minute/Ledger.ACCRUAL_MINUTES*Ledger.ACCOUNTS.size(),"Routine spending posts at most once per account per hour.")
 	expect(absf(game.s.cash*100.0-Ledger.balance(game,"cash")-float(game.s.ledger.residual)/Ledger.MICRO+accrued)<0.01 and Ledger.balance(game,"receivables")==int(game.s.finance.receivables)*100,"Cash and receivables reconcile.")
 	# #168: wages of workers who processed an order go to wip, the rest stay in wages; no wage is lost or counted twice.
-	var wage_cents: float=float(Ledger.balance(game,"wip")+Ledger.balance(game,"wages"))+float(int(game.s.ledger.pending.wip)+int(game.s.ledger.pending.wages))/Ledger.MICRO
+	# Direct labour posts to wip per order (entries of kind "labor", which then move on with the order); the rest is unposted accrual.
+	var posted_labour: int=0
+	for entry in game.s.ledger.entries:
+		if entry.kind=="labor": posted_labour+=int(entry.lines[0].debit_cents)
+	var wage_cents: float=float(posted_labour+Ledger.balance(game,"wages"))+float(int(game.s.ledger.pending.wip)+int(game.s.ledger.pending.wages))/Ledger.MICRO
 	expect(game.s.minute<=Model.SHIFT_LENGTH and absf(wage_cents-float(game.s.finance.shift.labor)*100.0)<1.0,"Direct plus indirect wages equal the shift's labour spend: %f vs %f." % [wage_cents,float(game.s.finance.shift.labor)*100.0])
-	expect(Ledger.balance(game,"wip")+int(game.s.ledger.pending.wip)/Ledger.MICRO>0 and Ledger.balance(game,"wages")+int(game.s.ledger.pending.wages)/Ledger.MICRO>0,"Processing wages reach wip while idle wages stay in wages.")
+	expect(posted_labour+int(game.s.ledger.pending.wip)/Ledger.MICRO>0 and Ledger.balance(game,"wages")+int(game.s.ledger.pending.wages)/Ledger.MICRO>0,"Processing wages reach wip while idle wages stay in wages.")
 	var probe=Model.new()
 	probe.start_business(1)
 	probe.s.minute=10

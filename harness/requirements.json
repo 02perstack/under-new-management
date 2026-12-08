@@ -10469,7 +10469,7 @@
     "description": "Legacy supply material is valued at cost paid and carried raw inventory, work in progress, finished goods, cost of sales (#168/#169 slice 1)",
     "release": "v1",
     "owner": "Candidate acceptance",
-    "acceptance": "inventory_posting_tests.gd: purchases post to raw_inventory at once, each lot carries its cost in whole cents, issue moves lot value to the order's work in progress with the last take receiving the remainder, ready posts work in progress to finished goods, delivery posts finished goods to cost of sales, and every purchased cent sits in exactly one account. Slice 1 covers the legacy lot path only; item inventory, direct labour, partial output and returns are later slices.",
+    "acceptance": "inventory_posting_tests.gd: purchases post to raw_inventory at once, each lot carries its cost in whole cents, issue moves lot value to the order's work in progress with the last take receiving the remainder, ready posts work in progress to finished goods, delivery posts finished goods to cost of sales, and every purchased cent sits in exactly one account. Direct labour is paid to the order the worker processed (capitalised to wip, carried in cost_cents, released per order, one journal entry per order) and wip and finished goods equal what the orders carry. The legacy lot path only; item inventory, partial output and returns are later slices.",
     "status": "implemented",
     "sources": [
       "game/sim/simulation.gd",
@@ -10480,7 +10480,7 @@
       "tests/inventory_posting_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Slices 2-4: item inventory path, direct labour per order, partial output, customer returns, opening stock cost."
+    "next_action": "Slices 2-4: item inventory path, partial output, customer returns, opening stock cost. Gaps: routed-task and non-station labour stays in wages; labour of an order cancelled before release stays as unposted wip accrual."
   },
   {
     "id": "ACC-300",

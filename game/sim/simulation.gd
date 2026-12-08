@@ -1245,10 +1245,26 @@ func book_cost(job: Dictionary, cents: int, from: String, to: String, kind: Stri
 	Ledger.move(self,cents/100.0,to,from,kind)
 
 func book_finished_goods(job: Dictionary) -> void:
+	release_direct_labor(job)
 	var delta: int=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
 	if delta==0: return
 	job.fg_cents=int(job.get("fg_cents",0))+delta
 	book_cost(job,delta,"wip","finished_goods","finish")
+
+## #168: a worker's processing minute is paid to the order they worked. Cash moves now (exact, via the ledger's wip
+## accrual); the whole cents post to wip and into job.cost_cents when the order's cost is next read (release_direct_labor),
+## so wip never trails the transfers that follow it and the journal gets one entry per order, not one per minute.
+func book_direct_labor(job: Dictionary, worker: Dictionary) -> void:
+	var wage: float=worker_wage(worker)
+	spend(wage,"direct_labor")
+	job.labor_micro=int(job.get("labor_micro",0))+roundi(wage*100.0*Ledger.MICRO)
+
+func release_direct_labor(job: Dictionary) -> void:
+	var cents: int=int(job.get("labor_micro",0))/Ledger.MICRO
+	if cents<=0: return
+	job.labor_micro=int(job.labor_micro)-cents*Ledger.MICRO
+	job.labor_posts=int(job.get("labor_posts",0))+1
+	if Ledger.release(self,"wip",cents,"order:%d:%d" % [job.id,job.labor_posts]).is_empty(): job.cost_cents=int(job.get("cost_cents",0))+cents
 
 func ensure_material_lots() -> void:
 	if s.supply.has("lots"): return
@@ -3085,9 +3101,8 @@ func advance_supply_and_costs() -> void:
 		for station in s.stations: advance_station_service(station)
 	if s.has(Maintenance.KEY): Maintenance.advance(self)
 	var wages: float=wage_per_minute(s.minute-1)
-	var direct: float=minf(wages,direct_wage_at(s.minute-1))
-	if direct>0.0: spend(direct,"direct_labor")
-	spend(wages-direct,"labor")
+	# Direct labour was capitalised to its order in the processing minute (book_direct_labor); only the rest is expense.
+	spend(wages-minf(wages,direct_wage_at(s.minute-1)),"labor")
 	var carrying: int=carrying_charge(s.minute-1)
 	if carrying>0: spend(carrying,"carrying")
 	Wellbeing.advance(self)
@@ -3223,6 +3238,7 @@ func advance_crew() -> Dictionary:
 				s.quality.rework_minutes+=1
 			w.worked+=1
 			w.direct_paid=s.minute
+			book_direct_labor(job,w)
 			s.stations[w.station].worked+=1
 			if s.has("supply"):
 				var station: Dictionary=s.stations[w.station]
