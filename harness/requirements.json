@@ -10951,10 +10951,11 @@
       "game/ui/finance_surface.gd"
     ],
     "tests": [
-      "tests/investment_appraisal_tests.gd"
+      "tests/investment_appraisal_tests.gd",
+      "tests/executive_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Realised return from ledger cash flows (needs #135 attribution) is not built; no exact UI test run."
+    "next_action": "Realised return is business-wide posted ledger cash since approval, shown as shared (not attributed) when several projects are approved; no per-project attribution boundary or incremental-baseline pairing exists, and unposted accruals are excluded. Desk page proven in executive_desk_tests.gd (ACC-363)."
   },
   {
     "id": "ACC-315",
@@ -10968,10 +10969,11 @@
       "game/ui/finance_surface.gd"
     ],
     "tests": [
-      "tests/risk_register_tests.gd"
+      "tests/risk_register_tests.gd",
+      "tests/executive_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Seeded risk events and paired-trial proof (compare_responses, #131) are not built."
+    "next_action": "Seeded events and the paired mitigation proof use keyed draws (paired_trial) on a fixed fictional risk on the Risk register page; register entries carry no probabilities or dollar impacts of their own, no event posts to the ledger and compare_responses/#131 shared events are not linked."
   },
   {
     "id": "ACC-316",
@@ -10985,10 +10987,11 @@
       "game/ui/finance_surface.gd"
     ],
     "tests": [
-      "tests/board_pack_tests.gd"
+      "tests/board_pack_tests.gd",
+      "tests/executive_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Environmental totals (#127), drill-down evidence and report export are not built; on-time share is run-to-date, not windowed."
+    "next_action": "Environmental totals (#127) are not built. On-time share is windowed by delivery minute from the jobs; drill-down and JSON export (shared DocumentExchange path) are on the Board pack page; the export save dialog is not driven in headless tests."
   },
   {
     "id": "ACC-350",
@@ -11086,6 +11089,26 @@
   },
   {
     "id": "ACC-363",
+    "description": "Executive Finance desk pages in the running game: board pack with quarter-windowed on-time share, ledger drill-down and JSON export; investment appraisal with realised return and dated reviews from the ledger; paired seeded risk trial (non-v1, #122, #126, #128)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "executive_desk_tests.gd: in main.tscn the Finance desk offers the three pages; the board pack commits frozen targets, shows evidence and offers export; the appraisal shows no realised return before time passes, then ledger cash since approval and a review snapshot; the risk page shows the paired trial; the pages carry no English executive text in Spanish. Sim proofs in board_pack_tests.gd, investment_appraisal_tests.gd and risk_register_tests.gd.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/finance_surface.gd",
+      "game/sim/board_pack.gd",
+      "game/sim/investment_appraisal.gd",
+      "game/sim/risk_register.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "See ACC-314, ACC-315 and ACC-316 for what remains; no human playtest."
+  },
+  {
+    "id": "ACC-364",
     "description": "Name-after-assessment cases for SPC (#244), kanban (#246), heijunka (#242), standard work (#247), 5S (#240) and poka-yoke (#241): each has a scenario where the learner meets the problem first, and the method is named only after the behaviour is shown",
     "release": "v1",
     "owner": "Candidate acceptance",

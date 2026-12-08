@@ -64,6 +64,7 @@
     "eightd_method_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
+    "executive_desk_tests.gd",
     "experiment_evidence_tests.gd",
     "extension_ui_tests.gd",
     "fabrication_tests.gd",
@@ -608,6 +609,10 @@
     },
     "ledger_replay_tests.gd": {
       "pattern": "Ledger replay and migrations: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "executive_desk_tests.gd": {
+      "pattern": "PASS: executive desk \\d+ checks: ACC-363 ",
       "count": 1
     },
     "board_pack_tests.gd": {
