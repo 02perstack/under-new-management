@@ -14,6 +14,8 @@ An open-source industrial management game, practical training aid and environmen
 
 **Play · Learn · Teach · Experiment**
 
+> **Development preview:** Open-source today, intended for free release. A packaged public release and independent educational validation remain outstanding.
+
 [Explore the game](#the-game) · [Ghost simulations](#ghost-simulations) · [Educators](#for-educators) · [Play from source](#play-from-source)
 
 ## Why this exists
@@ -28,7 +30,7 @@ The ambition is simple: create a genuinely enjoyable game while making practical
 
 ## The game
 
-Build and grow an industrial business, from the factory floor to the boardroom.
+Build and grow an industrial business, balancing decisions on the factory floor with the needs of the wider organisation.
 
 - **Build:** Design workshops, configure machinery and develop production systems.
 - **Manage:** Balance finances, production, logistics, quality, maintenance and safety.
@@ -66,7 +68,7 @@ Compare measurable simulation outcomes across production, delivery, cash, labour
 
 Design custom workplaces, configure workforce capabilities, machinery, rosters and operating conditions, and explore scenarios relevant to your industry.
 
-Investigate the consequences before committing to the decision.
+Investigate the consequences before committing to the decision. In the rush-order example below, the alternative plan meets the rush deadline while leaving another production commitment open at shift close. These are simulation results, not measured workplace outcomes.
 
 ![Actual gameplay: in The Rush Order, cross-training an operator and ordering express stock, then comparing the shift report against the Ghost](docs/media/ghost-comparison.gif)
 
