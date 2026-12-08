@@ -10463,5 +10463,23 @@
     ],
     "dependencies": [],
     "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
+  },
+  {
+    "id": "ACC-297",
+    "description": "Ghost outputs are labelled measured, forecast or counterfactual and stored results bind to the engine version",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "ghost_labels_tests.gd: every metric of a run and sweep carries an origin (plan measured, Ghost and differences counterfactual); a result with a missing or different engine_version is stale; legacy unlabelled results still load and report; reports label Ghost figures and never say a simulated event happened; runs repeat exactly.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/experiment.gd",
+      "game/sim/experiment_report.gd",
+      "game/sim/ghost_variants.gd"
+    ],
+    "tests": [
+      "tests/ghost_labels_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Label forecast figures when an extrapolating metric exists; bump ENGINE_VERSION on any change that alters results."
   }
 ]

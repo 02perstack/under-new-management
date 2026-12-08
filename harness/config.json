@@ -71,6 +71,7 @@
     "ghost_comparison_ui_tests.gd",
     "ghost_evidence_tests.gd",
     "ghost_isolation_tests.gd",
+    "ghost_labels_tests.gd",
     "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
     "guided_shift_tests.gd",
@@ -476,6 +477,10 @@
     },
     "ghost_isolation_tests.gd": {
       "pattern": "PASS: Ghost runs leave",
+      "count": 1
+    },
+    "ghost_labels_tests.gd": {
+      "pattern": "PASS: Ghost labels",
       "count": 1
     },
     "ledger_tests.gd": {
