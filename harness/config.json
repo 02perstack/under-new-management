@@ -205,6 +205,7 @@
     "training_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
+    "utility_interruption_tests.gd",
     "ux_faults_tests.gd",
     "value_stream_tests.gd",
     "vehicles_tests.gd",
@@ -982,6 +983,10 @@
     },
     "ui_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "utility_interruption_tests.gd": {
+      "pattern": "PASS: utility interruption \\d+ checks: ACC-362 ",
       "count": 1
     },
     "ux_faults_tests.gd": {

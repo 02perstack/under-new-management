@@ -73,6 +73,7 @@ func run() -> void:
 	quality()
 	maintenance()
 	continuity()
+	power()
 	await lot_corrective_action()
 	supplier_page()
 	if failures.is_empty():
@@ -201,6 +202,27 @@ func maintenance() -> void:
 	for item in game.model.s[Maintenance.KEY].checks: press("WO 1: confirm %s" % item)
 	press("WO 1: restart")
 	check(orders[0].state=="closed" and not game.model.s.stations[0].get("holds",{}).has("maintenance"),"the machine restarts after the checks")
+
+func power() -> void:
+	fresh()
+	game.model.s.business.lead=0
+	game.operations_desk.show_power()
+	press("Put every machine on circuit Main")
+	press("Cut power on Main now for 20m")
+	check(game.model.s.has("utility_interruption") and game.model.s.utility_interruption.outages.size()==1,"the outage is scheduled from the desk")
+	tick(32)
+	game.operations_desk.show_power()
+	check(page().contains("restart") and not has_link("Power loss 1: Inspect") and has_link("Power loss 1: Verify supply"),"only the next restart step is offered once power is back")
+	press("Power loss 1: Verify supply")
+	press("Power loss 1: Inspect machines")
+	check(game.model.s.stations[0].holds.has("utility"),"machines stay stopped until energised")
+	press("Power loss 1: Energise")
+	tick(10)
+	check(game.model.s.utility_interruption.outages[0].state=="restored" and not game.model.s.stations[0].get("holds",{}).has("utility"),"the desk restarts the machines")
+	L.select_locale("es")
+	game.operations_desk.show_power()
+	check(page().contains("CORTE DE LUZ"),"the power page is in Spanish")
+	L.select_locale("en")
 
 func continuity() -> void:
 	fresh()

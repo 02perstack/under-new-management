@@ -11062,5 +11062,26 @@
     ],
     "dependencies": [],
     "next_action": "Only a machine fault has an executed consequence; material custody and safety facts are carried and traced but omission only delays awareness (no receiving inspection step exists to delay). The 10-minute discovery walk is authored, not derived. Shift spending reset and role-limit cases are the existing Delegation behaviour and are not re-tested here; #28 morning-report linkage and the Desk screen are not tested in-scene (audio imports are absent in this worktree)."
+  },
+  {
+    "id": "ACC-362",
+    "description": "Power-only utility interruption (#23, owner decision in #5): a power circuit stops exactly its machines, power returning restarts nothing, and the player works a three-step safe restart (verify supply, inspect machines, energise) that brings machines back one at a time",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "utility_interruption_tests.gd: circuits need existing machines, each on one circuit; overlapping power events and bad times are refused with no change; an outage holds only the circuit's machines through their own utility hold and Inspection is untouched; in-process work and material are frozen, not lost; power returning at minute 30 restarts nothing; restart steps run in order and need authority; the inspection names machines whose report, obstruction or maintenance hold the sequence will not clear; energising releases Cutting at 35 and Assembly RESTART_GAP later at 37 with 53 machine-minutes lost; report, maintenance and obstruction holds survive; the outage costs measurable work; mid-outage saves reload identically; seeded timing is the keyed draw; crafted records (including a hold outside the circuit) and old saves. operations_desk_tests.gd: the desk page defines a circuit, cuts power, offers only the next restart step, restarts the machines and renders in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/utility_interruption.gd",
+      "game/sim/maintenance.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/utility_interruption_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Power only: compressed air, water and waste are out of scope for V1 (owner decision, issue #5). The desk drill puts every machine on one circuit Main and cuts it for a fixed 20 minutes; custom circuits and seeded outage timing exist in the sim but have no screen. Only one outage per circuit and no overlap with a maintenance continuity utilities event. The machine-minutes cost is unpriced; no human playtest."
   }
 ]
