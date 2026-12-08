@@ -5,6 +5,7 @@ extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const CONCEPTS="res://Training/concepts.json"
 const CASES="res://Training/cases/learning-cases.json"
+const METHOD_CASES="res://Training/cases/method-cases.json"
 
 static func read(path: String) -> Dictionary:
 	var data=JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -19,11 +20,18 @@ static func scenarios() -> Dictionary:
 		if data.has("stations") and data.has("name"): found[String(data.name)]=data.keys()
 	return found
 
+## Case keys: the learning cases plus the method learner cases (whose titles name no method).
+static func case_keys() -> Array:
+	var keys: Array=read(CASES).keys()
+	for key in read(METHOD_CASES).keys():
+		if key!="note": keys.append(key)
+	return keys
+
 ## Rows {id, name, scenarios: [names], cases: [labels]}, in concepts.json order.
 static func build() -> Array:
 	var rows: Array=[]
 	var all: Dictionary=scenarios()
-	var case_keys: Array=read(CASES).keys()
+	var case_keys: Array=case_keys()
 	for concept in read(CONCEPTS).get("concepts",[]):
 		var names: Array=[]
 		for name in all:
