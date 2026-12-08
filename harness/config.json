@@ -75,6 +75,7 @@
     "ghost_variants_tests.gd",
     "guided_shift_tests.gd",
     "handling_tests.gd",
+    "heijunka_tests.gd",
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
     "industry_campaign_tests.gd",
@@ -85,6 +86,7 @@
     "inventory_surface_tests.gd",
     "investigation_path_tests.gd",
     "item_inventory_tests.gd",
+    "kanban_tests.gd",
     "keyboard_journey_tests.gd",
     "layout_tests.gd",
     "leadership_cases_tests.gd",
@@ -476,6 +478,14 @@
     },
     "ghost_isolation_tests.gd": {
       "pattern": "PASS: Ghost runs leave",
+      "count": 1
+    },
+    "kanban_tests.gd": {
+      "pattern": "PASS: kanban cards cap WIP",
+      "count": 1
+    },
+    "heijunka_tests.gd": {
+      "pattern": "PASS: heijunka levels",
       "count": 1
     },
     "ledger_tests.gd": {
