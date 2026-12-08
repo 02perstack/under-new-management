@@ -25,6 +25,8 @@ extends "res://game/ui/desk_page.gd"
 ##   HC-05 HC-20    OVERNIGHT HANDOVER: who led, lead actions and owner overrides this shift, cases waiting
 ##                  for follow-up, what each person is doing now, fatigue and the safety controls in force.
 
+const SkillsMatrix=preload("res://game/sim/skills_matrix.gd")
+const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const People=preload("res://game/sim/people.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Handling=preload("res://game/sim/handling.gd")
@@ -102,6 +104,8 @@ func open_desk() -> void:
 	link(L.t("Roster board"),show_roster)
 	link(L.t("Floor walk"),func(): show_walk())
 	link(L.t("Crew advice"),show_advice)
+	link(L.t("Skills matrix"),show_skills)
+	link(L.t("Monthly capacity"),show_capacity)
 	link(L.t("Handling and equipment"),func(): show_handling(main.selected_station))
 	link(L.t("Overnight handover"),show_overnight)
 	link(L.t("Back to crew"),func():
@@ -361,6 +365,35 @@ func labour_demand() -> Dictionary:
 		var qualified: int=present_crew().filter(func(index): return People.covers(model(),index,role)).size()
 		if qualified>0: wanted[role]=int(row[role])*qualified
 	return wanted
+
+## SKILLS MATRIX and MONTHLY CAPACITY (#119, #120). Read only; training is a suggestion.
+func show_skills() -> void:
+	begin("SKILLS MATRIX","skills")
+	var data: Dictionary=SkillsMatrix.from_model(model())
+	var kinds: Array=data.matrix.kinds
+	var lines: Array=[L.f("SKILLS MATRIX · at least %d qualified per process (assumption)",[int(data.minimum)])]
+	for name in data.matrix.workers:
+		lines.append("  "+L.f("%s: %s",[name,", ".join(kinds.filter(func(kind): return data.matrix.cells[int(kind)][name]).map(func(kind): return L.t(model().TYPES[int(kind)])))]))
+	for row in data.coverage:
+		lines.append(L.dynamic("%s: %d qualified, %d present now%s" % [model().TYPES[row.kind],row.qualified.size(),row.present.size(),
+			" · SINGLE POINT OF FAILURE" if row.single_point else ""]+(" · UNCOVERED NOW" if row.uncovered else "")))
+	for row in data.scenarios:
+		if not row.uncovered.is_empty(): lines.append(L.dynamic("If %s is away: %s uncovered" % [row.absent[0],", ".join(row.uncovered.map(func(kind): return model().TYPES[int(kind)]))]))
+	for row in data.suggestions: lines.append(L.dynamic("Suggested, not applied: train %s in %s (%s)" % [row.worker,model().TYPES[row.kind],row.reason]))
+	back_links()
+	finish(lines)
+
+func show_capacity() -> void:
+	begin("MONTHLY CAPACITY","capacity")
+	var plan: Dictionary=CapacityPlan.from_model(model())
+	var lines: Array=[L.f("MONTHLY CAPACITY · %d days from minute %d · open orders only",[CapacityPlan.MONTH_DAYS,int(model().s.minute)])]
+	for row in plan.rows:
+		lines.append(L.dynamic("%s: %dm required of %dm available · %d%% utilised · %s%s" % [model().TYPES[row.kind],row.required,row.available,roundi(minf(row.utilisation,9.99)*100),row.state,
+			"" if row.wait<0.0 or row.wait==INF else " · est. queue wait %dm" % roundi(row.wait)]))
+	for row in plan.warnings: lines.append(L.dynamic("! %s: %s" % [model().TYPES[row.kind],row.text]))
+	lines.append(L.dynamic("Approximation: "+plan.approximation))
+	back_links()
+	finish(lines)
 
 ## ROSTER BOARD. people_surface.gd:show_roster
 func show_roster() -> void:

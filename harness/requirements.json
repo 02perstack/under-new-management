@@ -10463,5 +10463,39 @@
     ],
     "dependencies": [],
     "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
+  },
+  {
+    "id": "ACC-320",
+    "description": "Skills matrix from worker skills: single points of failure, cover under named absence and a suggested (never applied) cross-skill plan (#119)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "skills_matrix_tests.gd: matrix cells follow recorded skills; a process with fewer than the assumed 2 qualified is flagged; a named absence leaves a process uncovered; suggestions pick the fewest-skill workers once each, never past 3 skills, and change nothing; the model adapter reads without writing and reads existing incident absences.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/skills_matrix.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/skills_matrix_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Staffing actions with costs and delays (hire, overtime, temporary staff) remain in people.gd:labour_plan and are not wired to this matrix."
+  },
+  {
+    "id": "ACC-321",
+    "description": "Monthly capacity plan: required hours from the open order book against available roster hours, utilisation and queue-growth warning near saturation (#120, capacity side only)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "capacity_plan_tests.gd: utilisation 0.875 gives a Kingman wait of 420m, 5000m over 4800m gives a 200m shortfall warning, 0.5 gives 60m and lower service variability 37.5m (computed independently in Python); leave removes available hours; the model adapter does not write; both screens open. Kingman is an approximation read from Wikipedia only; Kingman 1961 UNVERIFIED.",
+    "status": "open",
+    "sources": [
+      "game/sim/capacity_plan.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/capacity_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Forecast with error, committed plan versus actuals and backlog carry-over (#120 criteria 1 and 3) are not built."
   }
 ]
