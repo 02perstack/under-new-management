@@ -44,6 +44,7 @@ var release_rule_button: Button
 var clearance_button: Button
 var priorities_button: Button
 var tracked_order: int=-1
+var inspected_order: int=-1  ## #325: the order the shared inspector card shows, when no worker or machine is selected
 var build_kind = -1
 var moving = false
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics"]
@@ -585,15 +586,16 @@ func make_toolbar() -> void:
 	menu.add_item("Shift report",17)
 	for entry in [["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]: menu.add_item(entry[0],entry[1])
 	menu.id_pressed.connect(handle_game_menu)
-	# #327: tools for developers and facilitators, out of the player's way in the shift report.
-	var developer=PopupMenu.new()
-	developer.name="DeveloperTools"
-	developer.add_item("Export comparison JSON",0)
-	developer.add_item("Export readable comparison",1)
-	if OS.has_feature("web"): developer.add_item("Download comparison CSV",2)
-	developer.add_item("Download latest archived experiment" if OS.has_feature("web") else "Open experiment library",3)
-	developer.id_pressed.connect(func(id: int): [experiment_ui.export_comparison,experiment_ui.export_readable_comparison,experiment_ui.export_web_csv,experiment_ui.open_experiment_archive][id].call())
-	menu.add_submenu_node_item("Developer tools",developer)
+	# #327: developer exports live in a debug menu that exists only in debug and developer builds, never in a player export.
+	if OS.is_debug_build():
+		var developer=PopupMenu.new()
+		developer.name="DebugMenu"
+		developer.add_item("Export comparison JSON",0)
+		developer.add_item("Export readable comparison",1)
+		if OS.has_feature("web"): developer.add_item("Download comparison CSV",2)
+		developer.add_item("Download latest archived experiment" if OS.has_feature("web") else "Open experiment library",3)
+		developer.id_pressed.connect(func(id: int): [experiment_ui.export_comparison,experiment_ui.export_readable_comparison,experiment_ui.export_web_csv,experiment_ui.open_experiment_archive][id].call())
+		menu.add_submenu_node_item("Debug menu",developer)
 	menu.add_separator()
 	menu.add_item("Main menu",100)
 	var view_settings=ConfigFile.new()
@@ -722,7 +724,7 @@ func make_report_panel() -> void:
 	report_replay.pressed.connect(restart)
 	content.add_child(report_replay)
 	report_replay.hide()
-	# #327: the comparison exports moved to Menu > Developer tools.
+	# #327: the comparison exports moved to Menu > Debug menu.
 	var decision_button=Button.new()
 	decision_button.text="Record experiment decision"
 	decision_button.pressed.connect(experiment_ui.record_experiment_decision)
@@ -1386,6 +1388,7 @@ func restart() -> void:
 func reset_shift(friday: bool) -> void:
 	advance_until=-1
 	tracked_order=-1
+	inspected_order=-1
 	opening_shift={}
 	set_floor_drawer("",false)
 	placement_tool.set_build_mode(false)

@@ -18,6 +18,10 @@ static func record(model, text: String) -> String:
 	model.set_record("reflection",{"text":text,"minute":int(model.s.minute)})
 	return ""
 
-## Only for a trainer-run workshop exercise at shift end; sandbox and ordinary play are never asked.
+## Only for a trainer-run workshop exercise at shift end with the trainer's switch on; sandbox and ordinary play are never asked.
 static func offered(model) -> bool:
-	return model.shift_ended() and not model.is_sandbox() and model.s.has("workshop_guide")
+	return model.shift_ended() and not model.is_sandbox() and model.s.has("workshop_guide") and model.s.workshop_guide.get("reflection_on",false)
+
+## The trainer's switch lives in the guide record; off by default so a workshop run alone never prompts.
+static func set_enabled(model, on: bool) -> void:
+	if model.s.has("workshop_guide"): model.s.workshop_guide.reflection_on=on

@@ -10829,7 +10829,7 @@
       "tests/reflection_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "There is no separate trainer switch: a workshop exercise run enables the prompt. The text is not yet shown in the debrief report or exports."
+    "next_action": "The trainer switch is a report link that turns the prompt on for a workshop run (off by default), and the saved text shows in the debrief report. Exports and the learner record file do not carry it yet."
   },
   {
     "id": "ACC-313",
@@ -10903,7 +10903,7 @@
       "tests/teaching_notes_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Notes are one per case file, not per case, and carry no worked example answers. Independent facilitator use without the author (#147) and the record/notes screen being exercised by a UI test are not done."
+    "next_action": "Per-case notes with worked answers are now ACC-367. Independent facilitator use without the author (#147) is not done."
   },
   {
     "id": "ACC-320",
@@ -11274,5 +11274,80 @@
     ],
     "dependencies": [],
     "next_action": "See ACC-314, ACC-315 and ACC-316 for what remains; no human playtest."
+  },
+  {
+    "id": "ACC-364",
+    "description": "Guided-shift regression: pressing Run (and pausing) after the relocation tool leaves the floor camera's pan, zoom and origin unchanged (#312)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "run_camera_tests.gd: in the guided First Shift, after Fork baseline and relocating Assembly, pressing Run starts the shift and leaves pan, zoom and origin exactly as they were; pausing leaves them alone too.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/run_camera_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Headless regression only: the original report was seen with injected input and a mouse resting on the Run button, and that hand check on a real window is not recorded."
+  },
+  {
+    "id": "ACC-365",
+    "description": "The shared inspector card also shows an inspected order, with Close, and is replaced by a worker or machine selection (#325)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "inspector_card_tests.gd: inspecting an order fills the card with its number, name and due minute and offers only Close; selecting a worker replaces it for good; Close clears it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/inspector_card_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The order card shows name, due time and state only; the traveler stays in the report panel it opens from. No order-specific action icons yet."
+  },
+  {
+    "id": "ACC-366",
+    "description": "Developer exports sit in a Debug menu that exists only in debug and developer builds (#327)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "panel_figures_tests.gd: the game menu lists Debug menu holding the comparison exports exactly when OS.is_debug_build() is true, and the shift report has no export buttons.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/panel_figures_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Criterion 1 and 4 remain open: the four panels do not yet use a list, cards and detail layout built from the build catalogue's parts. Key figures and the Ghost comparison in the report are done. Release builds hide the experiment library entry."
+  },
+  {
+    "id": "ACC-367",
+    "description": "Facilitator teaching notes for each case, with questions and a worked answer, opened from the report and previewed in the workshop library (#147)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "teaching_notes_tests.gd: every case inside every case file has an objective, watch-for, at least two questions and an example answer, and a note for an unknown case is rejected. teaching_notes_ui_tests.gd: the report opens the per-case notes and the workshop library shows objective and watch-for for the selected case.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/teaching_notes.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/casual_mode.gd",
+      "Training/cases/notes/core-cases.json",
+      "Training/cases/notes/leadership-cases.json",
+      "Training/cases/notes/learning-cases.json",
+      "Training/cases/notes/strategy-policies.json"
+    ],
+    "tests": [
+      "tests/teaching_notes_tests.gd",
+      "tests/teaching_notes_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft notes by one author; example answers are reasoning guides, not measured winners. Library shows objective and watch-for only: length and difficulty are unmeasured. Independent facilitator use without the author is not done."
   }
 ]

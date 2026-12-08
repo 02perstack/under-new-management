@@ -333,13 +333,23 @@ const UI={
 	"no completed orders":"sin pedidos completados",
 	"not within the forecast":"fuera del pronóstico",
 	"year %d":"año %d",
+	"Trainer: reflection prompt is off (turn on)":"Instructor: la pregunta de reflexión está desactivada (activar)",
+	"Trainer: reflection prompt is on (turn off)":"Instructor: la pregunta de reflexión está activada (desactivar)",
+	"Reflection (minute %d): %s":"Reflexión (minuto %d): %s",
+	"Order · due minute %d · %s":"Pedido · vence en el minuto %d · %s",
+	"#%02d %s":"#%02d %s",
+	"Teaching notes by case":"Notas para el instructor por caso",
+	"Facilitator notes for each case. They guide a debrief; they are not scores.":"Notas del instructor para cada caso. Guían la sesión de revisión; no son puntuaciones.",
+	"Objective: %s":"Objetivo: %s",
+	"Watch for: %s":"Atención a: %s",
+	"Example answer: %s":"Respuesta de ejemplo: %s",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
 const HUD={
 	"Shipped · Ghost %d":"Enviados · Fantasma %d","Late · Ghost %d":"Tarde · Fantasma %d","Cash vs Ghost":"Efectivo frente al fantasma",
 	"Customer trust":"Confianza del cliente","Average energy":"Energía media","Average mood":"Ánimo medio","Wages per hour":"Salarios por hora",
-	"Shipped":"Enviados","Cash":"Efectivo","Shift":"Turno","Late now":"Tarde ahora","Due in 1h":"Vence en 1 h","Developer tools":"Herramientas de desarrollo",
+	"Shipped":"Enviados","Cash":"Efectivo","Shift":"Turno","Late now":"Tarde ahora","Due in 1h":"Vence en 1 h","Debug menu":"Menú de depuración",
 	"Wage %s/h · %s":"Salario %s/h · %s","Licences: %s":"Licencias: %s","No licences":"Sin licencias",
 	"Exhausted · works 30% slower. Send them on a break.":"Agotado · trabaja un 30 % más lento. Mándalo a descansar.",
 	"Tired · works 15% slower. A break restores energy.":"Cansado · trabaja un 15 % más lento. Un descanso le devuelve la energía.",
