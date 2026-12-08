@@ -25,8 +25,11 @@ const Traffic=preload("res://game/sim/planner_traffic.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
+const Outage=preload("res://game/sim/utility_interruption.gd")
 
 const COMPARE_MINUTES=60
+const POWER_DRILL_MINUTES=20
+const STEP_NAMES={"verify_supply":"Verify supply","inspect_machines":"Inspect machines","energise":"Energise"}
 const NOTES={
 	"setup":"First piece measured within tolerance on the gate gauge.",
 	"concern":"Seen on the floor during the shift.",
@@ -142,6 +145,7 @@ func open_desk() -> void:
 	link(L.t("Quality gates"),show_quality)
 	link(L.t("Maintenance work orders"),show_maintenance)
 	link(L.t("Business continuity"),show_continuity)
+	link(L.t("Power outage and safe restart"),show_power)
 	back_links()
 	finish(lines)
 
@@ -530,6 +534,32 @@ func show_continuity() -> void:
 		if event.state=="ended":
 			var id: int=int(event.id)
 			link(L.f("Disruption %d: record recovery (%s)",[id,worker_name(boss)]),func(): act(Maintenance.recover(model(),id,boss),show_continuity))
+	back_links()
+	finish(lines)
+
+## Power-only outage (#23): power returning restarts nothing; the player works the three ordered restart steps.
+func show_power() -> void:
+	begin("POWER OUTAGE AND SAFE RESTART","power")
+	var lines: Array=[L.t("POWER OUTAGE AND SAFE RESTART · power returning restarts nothing; verify, inspect, then energise")]
+	var data: Dictionary=s().get(Outage.KEY,{"circuits":{},"outages":[]})
+	if data.circuits.is_empty():
+		link(L.t("Put every machine on circuit Main"),func(): act(Outage.define_circuit(model(),"Main",range(s().stations.size())),show_power))
+	for circuit in data.circuits:
+		var fed: Array=data.circuits[circuit].map(func(i): return station_name(int(i)))
+		lines.append(L.f("Circuit %s feeds %s",[circuit,", ".join(fed)]))
+		link(L.f("Cut power on %s now for %dm",[circuit,POWER_DRILL_MINUTES]),func(): act(Outage.schedule(model(),circuit,int(s().minute),POWER_DRILL_MINUTES).text,show_power))
+	if data.circuits.is_empty(): lines.append(L.t("No circuits yet."))
+	lines.append("")
+	if data.outages.is_empty(): lines.append(L.t("No power losses recorded."))
+	for outage in data.outages:
+		var done: Array=outage.steps.keys().map(func(k): return L.t(STEP_NAMES[k]))
+		lines.append("  "+L.f("Power loss %d · %s · %s · minutes %d-%d · %d machine-minutes lost · restart %s",[int(outage.id),outage.circuit,L.t(outage.state),int(outage.start),int(outage.end),int(outage.lost),", ".join(done) if not done.is_empty() else L.t("not started")]))
+		if outage.state!="restart": continue
+		var id: int=int(outage.id)
+		var step: String=Outage.STEPS[outage.steps.size()] if outage.steps.size()<Outage.STEPS.size() else ""
+		if step.is_empty(): continue
+		var by: int=person(func(index): return true if step=="inspect_machines" else Safety.has_authority(model(),index))
+		link(L.f("Power loss %d: %s (%s)",[id,L.t(STEP_NAMES[step]),worker_name(by)]),func(): act(Outage.restart_step(model(),id,step,by).text,show_power))
 	back_links()
 	finish(lines)
 

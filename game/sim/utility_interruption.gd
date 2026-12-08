@@ -175,4 +175,6 @@ static func valid_state(state) -> bool:
 		var must_hold: bool=outage.state=="out" or (outage.state=="restart" and int(outage.energise_from)<0)
 		if must_hold and holding.size()!=outage.stations.size(): return false
 		if outage.state in ["scheduled","restored"] and not holding.is_empty(): return false
+		for i in stations: # no machine outside the circuit may carry this outage's hold
+			if int(state.stations[i].get("holds",{}).get("utility",-1))==value and not i in outage.stations.map(func(j): return int(j)): return false
 	return true

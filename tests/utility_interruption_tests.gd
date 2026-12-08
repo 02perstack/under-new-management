@@ -12,6 +12,7 @@ const Maintenance=preload("res://game/sim/maintenance.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Draws=preload("res://game/sim/draws.gd")
+const Hazards=preload("res://game/sim/hazards.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 
 func fixture() -> Model:
@@ -48,23 +49,24 @@ func run() -> void:
 	# The outage: independent holds first (obstruction on Cutting, a stop report on Assembly, a maintenance order on Assembly).
 	var m=fixture()
 	m.s.business.lead=0
-	Safety.hold(m.s.stations[0],"obstruction","Pallet in aisle")
 	check(Safety.stop_work(m,1,1,"Guard fault","Guard loose").contains("Work stopped"),"Assembly is stopped by a report")
 	Maintenance.configure(m,{"restart_checks":["Guards refitted"],"policy":"breakdown","threshold":100})
 	m.s.workers[3].role="maintenance"
 	Maintenance.plan(m,1,0)
 	m.s.stations[1].holds.maintenance=1
-	check(keys(m,0)==["obstruction"] and keys(m,1).has("report"),"Cutting carries an obstruction, Assembly a report")
+	check(keys(m,0).is_empty() and keys(m,1).has("report"),"Cutting is free, Assembly carries a report")
 	check(U.schedule(m,"Bay 1",10,20).ok and not U.schedule(m,"Bay 1",50,5).ok,"one outage per circuit until it is restored")
 	var busy_before: int=-1
 	var materials: Array=[]
 	to(m,9)
 	busy_before=int(m.s.stations[0].busy)
 	materials=material(m)
-	check(keys(m,0)==["obstruction"] and busy_before>=0,"before the outage Cutting is processing: worker %d" % busy_before)
+	check(keys(m,0).is_empty() and busy_before>=0,"before the outage Cutting is processing: worker %d" % busy_before)
 	to(m,11)
 	check(keys(m,0).has("utility") and m.s.stations[0].holds.utility==1001 and keys(m,1).has("utility") and keys(m,2).is_empty() and not m.station_outage_active(m.s.stations[2]),"power loss holds exactly the circuit's machines; Inspection is untouched")
 	check(m.validate_state(),"the state with an active outage validates")
+	to(m,20)
+	check(Hazards.place(m,"Pallet of sheet stock","pallet",[3,2]).contains("placed") and keys(m,0).has("obstruction"),"a pallet blocks Cutting's access during the outage")
 	to(m,29)
 	check(int(m.s.stations[0].busy)==busy_before and material(m)==materials,"in-process work and material are exactly where they were: frozen, not lost")
 	to(m,32)
@@ -119,8 +121,11 @@ func run() -> void:
 	check(r1.ok and r2.ok and U.find(s1,1).start==U.find(s2,1).start and U.find(s1,1).start==expected and expected>=5 and expected<=20,"seeded outage timing is the keyed draw: minute %d" % expected)
 	# Old saves and crafted records.
 	check(Save.check_state(Save.normalize(JSON.parse_string(JSON.stringify(Model.new().s)))) ,"an old save with no outage section is valid")
+	var mid=fixture()
+	U.schedule(mid,"Bay 1",10,20)
+	to(mid,25)
 	for edit in [func(s): s.utility_interruption.outages[0].state="broken",func(s): s.stations[2].holds={"utility":1001},func(s): s.utility_interruption.outages[0].stations=[2],func(s): s.stations[0].erase("holds"),func(s): s.utility_interruption.circuits={"X":[0],"Y":[0]}]:
-		var bad: Dictionary=JSON.parse_string(JSON.stringify(a.s))
+		var bad: Dictionary=JSON.parse_string(JSON.stringify(mid.s))
 		edit.call(bad)
 		check(not Save.check_state(Save.normalize(bad)),"a crafted outage record is rejected")
 	if failures.is_empty(): print("PASS: utility interruption %d checks: ACC-362 selective power loss, safe restart sequence, independent holds kept, frozen in-process work, seeded timing, saves." % checks)
