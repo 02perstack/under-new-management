@@ -40,6 +40,7 @@
     "compact_layout_tests.gd",
     "configured_experiment_tests.gd",
     "constraint_release_tests.gd",
+    "constraint_tests.gd",
     "content_pack_tests.gd",
     "controller_tests.gd",
     "core_build10_tests.gd",
@@ -167,6 +168,7 @@
     "site_placement_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
+    "standard_work_tests.gd",
     "state_invariant_tests.gd",
     "station_buffer_tests.gd",
     "stop_work_tests.gd",
@@ -178,6 +180,7 @@
     "ui_restyle_tests.gd",
     "ui_tests.gd",
     "ux_faults_tests.gd",
+    "value_stream_tests.gd",
     "vehicles_tests.gd",
     "warehouse_tests.gd",
     "worker_profile_tests.gd",
@@ -187,6 +190,18 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "constraint_tests.gd": {
+      "pattern": "PASS: Theory of Constraints",
+      "count": 1
+    },
+    "standard_work_tests.gd": {
+      "pattern": "PASS: standard work",
+      "count": 1
+    },
+    "value_stream_tests.gd": {
+      "pattern": "PASS: value stream map",
+      "count": 1
+    },
     "tpm_practice_tests.gd": {
       "pattern": "PASS: tpm practice \\d+ checks: ACC-299 ",
       "count": 1

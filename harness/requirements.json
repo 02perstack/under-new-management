@@ -10554,5 +10554,56 @@
       "ACC-294"
     ],
     "next_action": "Owner approval of the shape, scale and care constants; add a rehearsal scenario and assessment (#239) and the multi-week strategy comparison (#118); quality is only measured when the rework counter exists."
+  },
+  {
+    "id": "ACC-304",
+    "description": "Theory of Constraints: the constraint is identified from measured queue and load, not from the busiest-looking machine; non-constraint improvements leave the system bound unchanged",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "constraint_tests.gd: capacity oracle on the 420-minute fixture (105/52/84 bound 52; doubling Cutting stays 52; Assembly cycle 6 gives 70; doubling Assembly shifts the bound to Inspection at 84; 24 starved minutes cost floor(396/8)=49 vs 52); a Wrong Bottleneck trap where the busiest machine is not the constraint; the Constraint and flow report shows the five focusing steps from a live model run.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/constraint_analysis.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/constraint_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Capacity bounds are oracles, not simulated deliveries; the elevate step is not yet a purchase action and the Assembly-vs-Cutting upgrade comparison stays in case_pairs_tests.gd. Assessment scoring (#236) is not built."
+  },
+  {
+    "id": "ACC-305",
+    "description": "Value stream map: current state built from timed flow with processing, queue, handling, open WIP, Little's law and a future-state comparison",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "value_stream_tests.gd: hand-computed 17 processing + 21 queue + 4 handling = 42 elapsed (40.48% processing share, WIP 0.84 by Little's law); removing 10 queue minutes gives 32 elapsed, 53.125% and 23.81% shorter; an open batch is counted (72 = 27+41+4, WIP 1.44); overlapping spans and unobserved queue removal are refused; the screen reconciles to FlowMetrics.timed_flow.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/value_stream.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/value_stream_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The future state is a target to test with a comparable run, not a result; processing share is not customer value without activity evidence; no editable map, family selection or assessment scoring (#237)."
+  },
+  {
+    "id": "ACC-306",
+    "description": "Standard work: takt from demand, a combination chart with cycle and standard in-process stock, and adherence that widens cycle-time spread without moving the mean",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "standard_work_tests.gd: takt 420/70=6; reference chart cycle 6, serial 9, operator 5, standard stock ceil(9/6)=2; attended-machine overlap, two simultaneous manual tasks and a missing quality check are refused; adherence 1 gives no spread, 0.6 on base 5 gives uniform [4,6] (sd 1/sqrt(3), 25% over a 5.5 takt) with the mean unchanged; the screen shows takt, cycle and stock.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/standard_work.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/standard_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Width per unit of non-adherence is an authored assumption; no sequence editor, operator trial record or assessment scoring (#247); the screen's chart is the authored LEI reference, not live data."
   }
 ]
