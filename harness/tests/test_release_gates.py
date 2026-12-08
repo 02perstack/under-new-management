@@ -1,0 +1,111 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from harness.core import digest, release_status, source_digest, write_json, GATE_EVIDENCE
+import harness.core as core
+
+
+class ReleaseGateTests(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
+        self.root = Path(t.name)
+        (self.root/'harness/runtime').mkdir(parents=True)
+        (self.root/'harness/config.json').write_text('{"godot_suites":[]}')
+        self.pkg = self.root/'harness/runtime/game.zip'; self.pkg.write_bytes(b'package-v1')
+        self.policy = [dict(id=i, status='open') for i in ['GAME-ROUTE', 'GAME-ACCEPTANCE', 'ARTIFACTS', 'PLATFORMS']] + \
+                      [dict(id='V2', status='blocked'), dict(id='V3', status='blocked')]
+
+    def art(self):
+        return [dict(path='harness/runtime/game.zip', sha256=digest(self.pkg.read_bytes()))]
+
+    def human(self, kind, **over):
+        rec = dict(type=kind, passed=True, source_sha256=source_digest(self.root), reviewer='facilitator',
+                   recorded_by='integrator', observations=['ok'], artifacts=self.art()); rec.update(over); return rec
+
+    def route_report(self):  # a real verification report, as validate_evidence requires
+        d = self.root/'harness/evidence/run'; d.mkdir(parents=True, exist_ok=True)
+        gates = []
+        for n in ['trace', 'harness-tests', 'godot-import']:
+            (d/(n+'.log')).write_text('PASS')
+            gates.append(dict(name=n, passed=True, exit_code=0, log=n+'.log', log_sha256=digest(b'PASS')))
+        write_json(d/'report.json', dict(passed=True, source_unchanged=True, source_sha256=source_digest(self.root), gates=gates))
+        return 'harness/evidence/run/report.json'
+
+    def verify_gate(self, gate_id, record=None, name=None):
+        g = next(g for g in self.policy if g['id'] == gate_id)
+        path = 'harness/evidence/%s.json' % (name or gate_id)
+        if record is not None: write_json(self.root/path, record)
+        g.update(status='verified', evidence=path)
+
+    def all_v1(self, **over):
+        self.verify_gate('GAME-ROUTE'); self.policy[0]['evidence'] = self.route_report()
+        self.verify_gate('GAME-ACCEPTANCE', self.human('human-acceptance', **over))
+        self.verify_gate('ARTIFACTS', self.human('artifact-acceptance', **over))
+        self.verify_gate('PLATFORMS', self.human('platform-acceptance', **over))
+
+    def status(self, release='v1'):
+        write_json(self.root/'harness/release-gates.json', self.policy); return release_status(self.root, release)
+
+    def reasons(self, s): return {b['id']: b['reason'] for b in s['blockers']}
+
+    def test_v1_passes_while_later_gates_blocked(self):
+        self.all_v1(); s = self.status()
+        self.assertTrue(s['release_verified'], s['blockers'])
+        self.assertFalse(self.status('v2')['release_verified'])
+
+    def test_malformed_policy_fails_closed(self):
+        (self.root/'harness/release-gates.json').write_text('{not json')
+        self.assertFalse(release_status(self.root)['release_verified'])
+        write_json(self.root/'harness/release-gates.json', {'id': 'GAME-ROUTE'})
+        self.assertFalse(release_status(self.root)['release_verified'])
+
+    def test_unknown_release_is_an_error(self):
+        with self.assertRaises(ValueError): release_status(self.root, 'v9')
+
+    def test_missing_required_gate(self):
+        self.all_v1(); self.policy = [g for g in self.policy if g['id'] != 'PLATFORMS']
+        self.assertEqual('Required gate missing', self.reasons(self.status())['PLATFORMS'])
+
+    def test_duplicate_and_unknown_gate(self):
+        self.all_v1(); self.policy.append(dict(self.policy[1])); self.policy.append(dict(id='EXTRA', status='verified'))
+        r = self.reasons(self.status())
+        self.assertIn('GAME-ACCEPTANCE', r); self.assertIn('EXTRA', r)
+
+    def test_generic_passed_json_does_not_certify_human_gate(self):
+        self.all_v1(); self.verify_gate('GAME-ACCEPTANCE', dict(passed=True, source_sha256=source_digest(self.root)))
+        self.assertIn('GAME-ACCEPTANCE', self.reasons(self.status()))
+
+    def test_wrong_evidence_type(self):
+        self.all_v1(); self.verify_gate('PLATFORMS', self.human('human-acceptance'))
+        self.assertIn('Wrong evidence type', self.reasons(self.status())['PLATFORMS'])
+
+    def test_stale_digest(self):
+        self.all_v1(source_sha256='0'*64)
+        self.assertIn('Stale', self.reasons(self.status())['GAME-ACCEPTANCE'])
+
+    def test_self_reviewed_is_not_independent(self):
+        self.all_v1(); self.verify_gate('GAME-ACCEPTANCE', self.human('human-acceptance', reviewer='integrator'))
+        self.assertIn('independent', self.reasons(self.status())['GAME-ACCEPTANCE'])
+
+    def test_changed_package_invalidates_artifact_gate(self):
+        self.all_v1(); self.assertTrue(self.status()['release_verified'])
+        self.pkg.write_bytes(b'tampered'); r = self.reasons(self.status())
+        self.assertIn('ARTIFACTS', r); self.assertIn('PLATFORMS', r)
+
+    def test_v2_needs_frozen_predecessor(self):
+        self.all_v1(); self.verify_gate('V2', self.human('platform-acceptance'))
+        self.assertIn('V1', self.reasons(self.status('v2')))
+        freeze = dict(type='release-freeze', release='v1', commit='abc', approved_by='owner', artifacts=self.art())
+        write_json(self.root/'harness/evidence/freeze-v1.json', freeze)
+        next(g for g in self.policy if g['id'] == 'V2')['predecessor_freeze'] = 'harness/evidence/freeze-v1.json'
+        self.assertTrue(self.status('v2')['release_verified'], self.status('v2')['blockers'])
+        write_json(self.root/'harness/evidence/freeze-v1.json', dict(freeze, approved_by=''))
+        self.assertIn('V1', self.reasons(self.status('v2')))
+
+    def test_shipped_policy_stays_blocked(self):
+        s = release_status(); self.assertFalse(s['release_verified'])
+        self.assertTrue(set(GATE_EVIDENCE) == {g['id'] for g in s['gates']})
+
+
+if __name__ == '__main__': unittest.main()

@@ -9,7 +9,7 @@ Native GitHub issues and their Cairn relationships are the operational backlog; 
 - **Performance with about 50 workers on Web** has not been measured. No minimum hardware is established.
 - No human playtests. Balance is checked by scripted runs only. Owner visual sign-off is pending.
 - Only Windows 11 on the developer's machine has been exercised.
-- This is not a release. In `harness/requirements.json` (475 rows at the time of writing), 381 are marked implemented and 94 open. That is implementation status only: the ledger has no acceptance field, and acceptance needs revision-bound harness records and the human review listed above. The v1 release procedure is still open.
+- This is not a release. Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`, 477 rows on 2026-12-08: 383 marked implemented, 94 open) and **acceptance** (revision-bound harness records plus the human review listed here; the ledger has no acceptance field, and no V1 release gate is verified, see the [V1 checklist](V1_RELEASE_CHECKLIST.md)). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Findings from build 9 (history: not re-checked since; the current position is below)
 1. Two crafted saves can raise a script error instead of being rejected. A wrong-stage catalogue name gets an unrelated error message.
@@ -29,8 +29,8 @@ Also: no audio for new equipment; the overhead crane is art and catalogue only.
 - **Deferred to v2:** player profiles.
 - **Kept, small:** reputation-driven demand, adaptive music, a skill tree mapped to crew qualifications, research mapped to Mk upgrades and catalogue tiers.
 
-## Historical status after build 17 and the sweep
-The following sweep observations are historical; the dated reconciliation below distinguishes current implementation records from product acceptance.
+## Historical sweep observations (December 2026; not current limitations)
+The following sweep observations pre-date the reconciled snapshot below and are kept for history, not as the current position; the dated reconciliation below distinguishes current implementation records from product acceptance.
 
 ### Sweep work: verified source, unproven behaviour
 The integrated source passes `python -m harness verify` (all gates, 2 December 2026), so the sweep work loads and breaks no existing suite. Most sweep items still have **no suite of their own**: the tempting-upgrade case, transfer exercise and cover-option comparison (`Training/cases/learning-cases.json`), the Field guide page, and the model and screen items marked "BUILT IN SWEEP (not proven)" in `harness/requirements.json`. A passing source run does not authorise a release.
@@ -50,11 +50,11 @@ Three half-wired sweep modules were cut. Their requirements stay open.
 - Screen reader, native Spanish review, real devices and touch, physical controller, minimum hardware, 50-worker Web performance.
 - Exact Windows ZIP on a clean system through real controls (PX-096); frozen Web export parity (PX-097); maximum-site FPS (PX-099).
 - Visible (not emulated) supported window sizes; crowded Build controls (PX-095).
-- Confirm utility-loss scope for scripted events with the owner (MF-027).
+- Utility loss is power-only in V1 by owner decision ([#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541)); the MF-029 ledger row still carries the older broader wording, to be reconciled under #78.
 
-### Known gaps in the game — reconciled source snapshot, 5 December 2026
+### Known gaps in the game — reconciled source snapshot, 5 December 2026 (counts re-checked 8 December 2026)
 
-This list distinguishes implementation records from unexecuted product acceptance. Source baseline: `a85258381cfdb574a3cfe7f41915771c11890d26`. The current requirement register and native issues remain authoritative for changes after this revision.
+This list distinguishes implementation records from unexecuted product acceptance. Source baseline: `a85258381cfdb574a3cfe7f41915771c11890d26`; the ledger had 383 implemented and 94 open rows when re-counted on 2026-12-08. The current requirement register and native issues remain authoritative for changes after this revision.
 
 - Owner avatar and continuous overnight continuity need acceptance under [#28](https://github.com/02perstack/under-new-management/issues/28) (HC-03, HC-05, HC-19, HF-18). Full life events and fair consequences remain under [#27](https://github.com/02perstack/under-new-management/issues/27) (HC-04).
 - Live floor handling and truck/crane integration remain under [#22](https://github.com/02perstack/under-new-management/issues/22) (HC-16).
