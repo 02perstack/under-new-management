@@ -3427,6 +3427,33 @@ const PRODUCTION={
 	"Show evidence behind these figures":"Mostrar la evidencia de estas cifras",
 	"Export board pack (JSON)":"Exportar el informe para el consejo (JSON)",
 	"Board pack exported.":"Informe para el consejo exportado.",
+	"Score this run (process rubric)":"Puntuar esta ejecución (rúbrica de proceso)",
+	"Rate how the learner reasoned, from evidence you saw. The game outcome below is separate and is never mixed in.":"Valora cómo razonó el alumno, a partir de lo que viste. El resultado del juego, más abajo, es aparte y nunca se mezcla.",
+	"not assessed":"sin evaluar",
+	"Process score: %s":"Puntuación de proceso: %s",
+	"pending (not every criterion assessed)":"pendiente (no se evaluaron todos los criterios)",
+	"Game outcome: %s":"Resultado del juego: %s",
+	"not recorded":"sin registrar",
+	"Neither is a certificate or a verified competency.":"Ninguna es un certificado ni una competencia verificada.",
+	"Save this assessment to the learner record":"Guardar esta evaluación en el registro del alumno",
+	"Assessment saved.":"Evaluación guardada.",
+	"Shift start: huddle, stop, hand over":"Inicio de turno: reunión, parada y traspaso",
+}
+
+## #172: weekly statements page.
+const STATEMENTS={
+	"Statements":"Estados financieros","STATEMENTS":"ESTADOS FINANCIEROS","INCOME STATEMENT":"CUENTA DE RESULTADOS","BALANCE SHEET":"BALANCE","CASH FLOW":"FLUJO DE CAJA",
+	"Revenue":"Ingresos","Cost of sales":"Coste de ventas","Gross profit":"Beneficio bruto","Wages":"Salarios","Upkeep":"Mantenimiento","Carrying cost":"Coste de mantener",
+	"Site items":"Material de planta","Interest":"Intereses","Depreciation":"Amortización","Profit":"Beneficio","Receivables":"Cuentas por cobrar","Raw materials":"Materias primas",
+	"Work in progress":"Trabajo en curso","Finished goods":"Producto terminado","Equipment, net":"Equipos, netos","Payables":"Cuentas por pagar","Loans":"Préstamos",
+	"Owner contributions":"Aportaciones del propietario","Retained profit":"Beneficio acumulado","Total assets":"Total activos","Total liabilities and equity":"Total pasivos y patrimonio",
+	"Operating":"Explotación","Investing":"Inversión","Financing":"Financiación","Opening cash":"Caja inicial","Net change":"Variación neta","Closing cash":"Caja final",
+	"Previous week":"Semana anterior","Next week":"Semana siguiente","The statements open in a campaign or sandbox business.":"Los estados financieros se abren en una empresa de campaña o sandbox.",
+	"No statements: the journal does not cover this week.":"Sin estados: el diario no cubre esta semana.","That week has not happened yet.":"Esa semana aún no ha ocurrido.",
+	"Week %d · minutes %d to %d":"Semana %d · minutos %d a %d","The three statements agree: assets equal liabilities plus equity, and cash flow ends at the cash balance.":"Los tres estados concuerdan: activos igual a pasivos más patrimonio, y el flujo de caja termina en el saldo de caja.",
+	"The statements do not agree. Check the journal.":"Los estados no concuerdan. Revise el diario.",
+	"Straight-line depreciation: each machine loses 1/%d of its cost per full week after it is bought, with no salvage value.":"Amortización lineal: cada máquina pierde 1/%d de su coste por semana completa tras comprarla, sin valor residual.",
+	"Spending is counted in the week that earned it.":"El gasto se cuenta en la semana que lo generó.",
 }
 
 

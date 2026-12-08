@@ -34,10 +34,13 @@ const Appraisal=preload("res://game/sim/investment_appraisal.gd")
 const Risks=preload("res://game/sim/risk_register.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
+const Statements=preload("res://game/sim/statements.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
 const LIMITS=[0,300,500,1500]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
 var bid: int=0
+var statement_week: int=-1  ## -1 follows the current week
 var relaxed: bool=false
 var pair: int=0
 var baseline: Dictionary={}  ## balanced review baseline: {"shift","card"}
@@ -76,6 +79,7 @@ func open_desk() -> void:
 	if not limit.is_empty(): lines.append(L.f("Constraint: %s · %dm committed on %d machine(s)",[L.t(limit.stage),int(limit.committed),int(limit.machines)]))
 	link(L.t("Quotes and bids"),func(): show_quotes())
 	link(L.t("Cash forecast"),show_cash)
+	link(L.t("Statements"),show_statements)
 	link(L.t("Capital plan"),show_capital)
 	link(L.t("Daily management"),show_daily)
 	link(L.t("Balanced review"),show_review)
@@ -207,6 +211,66 @@ func show_cash() -> void:
 		link(L.t("Agree a recovery plan"),func():
 			main.business_action("agree_recovery_plan")
 			show_cash())
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- weekly statements (#172)
+
+func statement_row(label: String, cents: int) -> String:
+	return "  %s  %s" % [label,L.money_cents(cents/100.0)]
+
+## STATEMENTS. finance_surface.gd:show_statements; the journal's weekly income statement, balance sheet and cash flow.
+func show_statements() -> void:
+	begin("STATEMENTS","statements")
+	var lines: Array=[]
+	if not available():
+		lines.append(L.t("The statements open in a campaign or sandbox business."))
+		back_links()
+		finish(lines)
+		return
+	var current: int=Statements.week_of(maxi(int(model().s.minute)-1,0))
+	var index: int=current if statement_week<0 or statement_week>current else statement_week
+	var report: Dictionary=Statements.week(model().s,index)
+	lines.append(L.f("Week %d · minutes %d to %d",[index+1,index*Ledger.WEEK_MINUTES,(index+1)*Ledger.WEEK_MINUTES-1]))
+	if not report.available:
+		lines.append(L.t("No statements: the journal does not cover this week."))
+	else:
+		var income: Dictionary=report.income
+		lines.append(L.t("INCOME STATEMENT"))
+		lines.append(statement_row(L.t("Revenue"),income.revenue))
+		lines.append(statement_row(L.t("Cost of sales"),-int(income.cost_of_sales)))
+		lines.append(statement_row(L.t("Gross profit"),income.gross_profit))
+		for pair in [["wages",L.t("Wages")],["materials",L.t("Materials")],["upkeep",L.t("Upkeep")],["carrying",L.t("Carrying cost")],["site_items",L.t("Site items")],["interest",L.t("Interest")]]:
+			if int(income.expenses[pair[0]])!=0: lines.append(statement_row(pair[1],-int(income.expenses[pair[0]])))
+		lines.append(statement_row(L.t("Depreciation"),-int(income.depreciation)))
+		lines.append(statement_row(L.t("Profit"),income.profit))
+		var balance: Dictionary=report.balance
+		lines.append(L.t("BALANCE SHEET"))
+		for pair in [["cash",L.t("Cash")],["receivables",L.t("Receivables")],["raw_inventory",L.t("Raw materials")],["wip",L.t("Work in progress")],["finished_goods",L.t("Finished goods")],["equipment",L.t("Equipment, net")]]:
+			lines.append(statement_row(pair[1],balance.assets[pair[0]]))
+		lines.append(statement_row(L.t("Total assets"),balance.total_assets))
+		lines.append(statement_row(L.t("Payables"),balance.liabilities.payables))
+		lines.append(statement_row(L.t("Loans"),balance.liabilities.loans))
+		lines.append(statement_row(L.t("Owner contributions"),balance.equity.contributed))
+		lines.append(statement_row(L.t("Retained profit"),balance.equity.retained))
+		lines.append(statement_row(L.t("Total liabilities and equity"),balance.total_claims))
+		var flow: Dictionary=report.cash_flow
+		lines.append(L.t("CASH FLOW"))
+		lines.append(statement_row(L.t("Opening cash"),flow.opening))
+		lines.append(statement_row(L.t("Operating"),flow.operating))
+		lines.append(statement_row(L.t("Investing"),flow.investing))
+		lines.append(statement_row(L.t("Financing"),flow.financing))
+		lines.append(statement_row(L.t("Net change"),flow.net))
+		lines.append(statement_row(L.t("Closing cash"),flow.closing))
+		lines.append(L.t("The three statements agree: assets equal liabilities plus equity, and cash flow ends at the cash balance.") if report.agrees else L.t("The statements do not agree. Check the journal."))
+		lines.append(L.t("Spending is counted in the week that earned it."))
+		lines.append(L.f("Straight-line depreciation: each machine loses 1/%d of its cost per full week after it is bought, with no salvage value.",[Statements.LIFE_WEEKS]))
+	if index>0: link(L.t("Previous week"),func():
+		statement_week=index-1
+		show_statements())
+	if index<current: link(L.t("Next week"),func():
+		statement_week=index+1
+		show_statements())
 	back_links()
 	finish(lines)
 

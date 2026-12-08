@@ -57,6 +57,26 @@ func add_attempt(attempt: Dictionary) -> String:
 	data.attempts.append(a)
 	return ""
 
+## A finished run becomes one attempt (#141). Process is not assessed until a rubric is saved with set_assessment.
+## Returns the new attempt id, or "" if it was refused.
+func record_run(scenario: String, outcome, started: String) -> String:
+	var id: String=Crypto.new().generate_random_bytes(8).hex_encode()
+	var problem: String=add_attempt({"attempt_id":id,"scenario":scenario,"scenario_version":1,"started":started,"finished":Time.get_datetime_string_from_system(),
+		"status":"completed","outcome_score":outcome,"process_score":null,"rubric_version":null,"hints_used":0,"reflection":"","achievements":[]})
+	return id if problem.is_empty() and save_record() else ""
+
+## Stores an assessor's rubric result with the attempt (#142). `result` is RunRubric.score(); a pending result keeps
+## process_score null. Earlier assessments stay in `assessments`, so a correction never erases what was first recorded.
+func set_assessment(attempt_id: String, levels: Dictionary, result: Dictionary) -> String:
+	for a in data.attempts:
+		if a.attempt_id!=attempt_id: continue
+		if not result.get("error","x").is_empty(): return result.get("error","bad result")
+		a.process_score=result.process.total
+		a.rubric_version=1
+		a.get_or_add("assessments",[]).append({"levels":levels.duplicate(),"total":result.process.total,"assessed":result.process.assessed,"at":Time.get_datetime_string_from_system()})
+		return "" if save_record() else "could not save"
+	return "no such attempt"
+
 ## Export for the instructor and import of such a file: attempts are merged by attempt_id; the learner id and name
 ## of the importing record are kept. Returns the number of attempts added, or -1 if the text is not a valid record.
 func export_text() -> String:

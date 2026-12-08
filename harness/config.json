@@ -169,6 +169,7 @@
     "room_abilities_tests.gd",
     "route_model_tests.gd",
     "run_camera_tests.gd",
+    "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
     "save_format_tests.gd",
@@ -199,6 +200,7 @@
     "speed_tests.gd",
     "standard_work_tests.gd",
     "state_invariant_tests.gd",
+    "statements_tests.gd",
     "station_buffer_tests.gd",
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
@@ -233,6 +235,10 @@
     },
     "learner_record_tests.gd": {
       "pattern": "PASS: learner record persists",
+      "count": 1
+    },
+    "run_record_tests.gd": {
+      "pattern": "PASS: run record \\d+ checks: ACC-317 ",
       "count": 1
     },
     "run_rubric_tests.gd": {
@@ -981,6 +987,10 @@
     },
     "state_invariant_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "statements_tests.gd": {
+      "pattern": "PASS: \\d+ accrual finance checks",
       "count": 1
     },
     "station_buffer_tests.gd": {
