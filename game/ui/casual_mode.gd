@@ -9,6 +9,7 @@ const Model = preload("res://game/sim/simulation.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
 const L = preload("res://game/ui/localization.gd")
 const ContentPack=preload("res://game/sim/content_pack.gd")
+const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const SiteEditor=preload("res://game/planner/site_editor.gd")
@@ -77,11 +78,13 @@ func open_workshop_library():
 	for entry in cases: picker.add_item(entry[0])
 	body.add_child(picker)
 	var briefing=Label.new()
-	briefing.custom_minimum_size=Vector2(510,65)
+	briefing.custom_minimum_size=Vector2(510,150)
 	briefing.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(briefing)
 	var describe=func(index: int):
-		briefing.text=cases[index][2]+"\nStarting replaces the current unsaved shift."
+		var note: Dictionary=TeachingNotes.for_scenario(str(cases[index][1])+".json")
+		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",note.objective)+"\n"+L.f("Watch for: %s",note.watch_for)
+		briefing.text=cases[index][2]+notes_text+"\nStarting replaces the current unsaved shift."
 	picker.item_selected.connect(describe)
 	describe.call(0)
 	var import_pack=Button.new()

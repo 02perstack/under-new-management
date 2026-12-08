@@ -20,5 +20,16 @@
     "Coaching is only worthwhile when there is spare time."
   ],
   "assessment_can_claim": "The learner explained the trade-off between three routes on one scenario and tied it to evidence from the runs.",
-  "assessment_cannot_claim": "That the learner is a capable leader or manager of people. One simulated scenario says nothing about real teams, and no route is marked as the right style."
+  "assessment_cannot_claim": "That the learner is a capable leader or manager of people. One simulated scenario says nothing about real teams, and no route is marked as the right style.",
+  "cases": {
+    "rush-order.json": {
+      "objective": "Choose whether to coach, delegate or intervene when the leader cannot be at every bench.",
+      "watch_for": "Learners who intervene directly every time because it feels safest, without counting the leader's own time.",
+      "questions": [
+        "What does each route cost the leader, and who is left unsupported?",
+        "Which route would you choose with a different absence?"
+      ],
+      "example_answer": "Coaching spends early shift time to remove a single point of failure; delegating trades the leader's attention for the lead's judgement; intervening protects this order but leaves the dependency in place. I compare the measured on-time and cash outcomes of the three routes and choose by what I would still depend on next shift."
+    }
+  }
 }

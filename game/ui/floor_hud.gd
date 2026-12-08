@@ -717,6 +717,7 @@ func machine_source(member: String) -> Button:
 func close_inspector() -> void:
 	host.selected_station=-1
 	host.selected_worker=-1
+	host.inspected_order=-1
 	host.set_floor_drawer("",false)
 	host.refresh()
 
@@ -1090,18 +1091,24 @@ func sync_worker_card() -> void:
 	var show_worker: bool=index>=0 and index<workers.size() and not workers[index].has("departed") and host.active_drawer.is_empty() and not host.build_mode
 	var show_machine: bool=host.active_drawer=="machine" and not host.build_mode
 	card_kind="worker" if show_worker else ("" if not show_machine else ("machine" if host.selected_station>=0 and host.selected_station<host.model.s.stations.size() else "empty"))
+	# #325: an inspected order fills the card when no worker or machine does; picking either one replaces it for good.
+	if not card_kind.is_empty() or not host.active_drawer.is_empty(): host.inspected_order=-1
+	elif host.inspected_order>=0 and host.inspected_order<host.model.s.jobs.size() and not host.build_mode: card_kind="order"
 	worker_card.visible=not card_kind.is_empty()
 	for node in worker_section: node.visible=card_kind=="worker" or card_kind=="machine"
 	worker_profile.visible=card_kind=="worker"
 	worker_statuses.visible=false
 	worker_buttons[0].get_parent().visible=card_kind=="worker"
-	machine_actions.visible=card_kind=="machine" or card_kind=="empty"
+	machine_actions.visible=card_kind=="machine" or card_kind=="empty" or card_kind=="order"
 	# #299: the card's own readouts replace the drawer readout, which stays on hover over the cause line.
 	host.inspector.visible=false
 	card_hint.visible=card_kind=="empty"
 	worker_role.visible=card_kind!="empty"
 	if card_kind=="machine" or card_kind=="empty":
 		sync_machine_card()
+		return
+	if card_kind=="order":
+		sync_order_card()
 		return
 	if not show_worker: return
 	var worker: Dictionary=workers[index]
@@ -1152,6 +1159,17 @@ func worker_status_lines(worker: Dictionary) -> PackedStringArray:
 		if morale<40 and not wellbeing.has("notice"): lines.append(L.f("Low morale · %s. Supporting that lifts their mood.",wish))
 		else: lines.append(L.f("Ambition · %s.",wish))
 	return lines
+
+
+## #325: an order fills the card with its name, due time and state; only Close shows, the traveler is the report it opened from.
+func sync_order_card() -> void:
+	var job: Dictionary=host.model.s.jobs[host.inspected_order]
+	worker_name.text=L.f("#%02d %s",[host.inspected_order+1,L.job(job.name)])
+	worker_role.text=L.f("Order · due minute %d · %s",[int(job.due),L.dynamic(host.model.reason(job))])
+	worker_notice_box.visible=false
+	for proxy in machine_proxies:
+		proxy.visible=not proxy.has_meta("source")
+		if proxy.visible: UiTheme.set_accessible(proxy,L.t("Close"),L.t("Close the inspector and clear the selection."))
 
 
 ## #325: a machine fills the same card as a worker: its name, its state, the readout and one issue line.
