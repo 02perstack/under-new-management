@@ -14,6 +14,7 @@
     "proof_save_tests.gd": 240
   },
   "godot_suites": [
+    "a3_method_tests.gd",
     "accessibility_combined_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
@@ -50,10 +51,12 @@
     "delegation_tests.gd",
     "demand_tests.gd",
     "dispatch_route_tests.gd",
+    "dmaic_method_tests.gd",
     "dock_truck_art_tests.gd",
     "document_exchange_tests.gd",
     "draws_tests.gd",
     "economy_balance_tests.gd",
+    "eightd_method_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
     "experiment_evidence_tests.gd",
@@ -120,6 +123,8 @@
     "product_tests.gd",
     "production_parts_tests.gd",
     "production_surface_tests.gd",
+    "project_methods_tests.gd",
+    "project_record_tests.gd",
     "proof_art_capture_tests.gd",
     "proof_campaign_tests.gd",
     "proof_crowded_build_tests.gd",
@@ -182,6 +187,18 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "a3_method_tests.gd": {
+      "pattern": "PASS: A3",
+      "count": 1
+    },
+    "dmaic_method_tests.gd": {
+      "pattern": "PASS: DMAIC",
+      "count": 1
+    },
+    "eightd_method_tests.gd": {
+      "pattern": "PASS: 8D",
+      "count": 1
+    },
     "accessibility_combined_tests.gd": {
       "pattern": "PASS: accessibility combined \\d+ checks: keyboard-only core loop .* nothing clipped",
       "count": 1
@@ -600,6 +617,14 @@
     },
     "production_surface_tests.gd": {
       "pattern": "PASS: production surface",
+      "count": 1
+    },
+    "project_methods_tests.gd": {
+      "pattern": "PASS: improvement project methods and screen",
+      "count": 1
+    },
+    "project_record_tests.gd": {
+      "pattern": "PASS: project record and PDCA",
       "count": 1
     },
     "proof_art_capture_tests.gd": {

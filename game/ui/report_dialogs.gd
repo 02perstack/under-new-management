@@ -13,6 +13,7 @@ const Investigation = preload("res://game/ui/investigation.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Leadership=preload("res://game/sim/leadership_cases.gd")
 const Guide=preload("res://game/ui/workshop_guide.gd")
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const LEADERSHIP_CASE="rush-order.json"
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
@@ -1075,6 +1076,7 @@ func show_report() -> void:
 		lines.append("Outbound staging: %d of %d slots" % [Model.Shipping.staging_used(main.model),main.model.s.shipping.staging_slots])
 		report_navigation_link("Inspect packing and shipping",show_report,show_shipping)
 	if main.model.s.has("safety_incidents"): report_navigation_link("Review safety incidents",show_report,show_safety_incidents)
+	report_navigation_link("Improvement projects",show_report,func(): ProjectPanel.show(self,main))
 	var chapter=Model.Chapters.brief(main.model)
 	if not chapter.is_empty() and not main.model.shift_ended():
 		lines.append("%s\n%s\n%s\nOptional mastery · %s" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery])

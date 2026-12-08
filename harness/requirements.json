@@ -10463,5 +10463,86 @@
     ],
     "dependencies": [],
     "next_action": "Extend with exploit cases (report suppression, unlimited stock, double posting) as the mechanisms land."
+  },
+  {
+    "id": "ACC-301",
+    "description": "One improvement-project record saves a method's steps, evidence links, process score and outcome score",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "project_record_tests.gd: an old save has no projects section and stays valid; projects survive save and reload; a forged score, a future step and an over-full list are rejected.",
+    "status": "open",
+    "sources": [
+      "game/sim/project_record.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/project_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+  },
+  {
+    "id": "ACC-302",
+    "description": "PDCA locks the prediction before the change and scores process apart from outcome",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "project_record_tests.gd: baseline 20/200, limit 0.0364; a within-noise 8/200 claimed as success fails on process; no change with an honest revise passes; the plan cannot be rewritten after Do.",
+    "status": "open",
+    "sources": [
+      "game/sim/pdca_method.gd"
+    ],
+    "tests": [
+      "tests/project_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+  },
+  {
+    "id": "ACC-303",
+    "description": "DMAIC catches a false improvement from a mix shift and judges the control window against the target",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "dmaic_method_tests.gd: 20/200 to 8/200 with a changed mix is 0.10 at equal mix and is refused as a gain; a real gain with a later 6% misses the 5% target.",
+    "status": "open",
+    "sources": [
+      "game/sim/dmaic_method.gd"
+    ],
+    "tests": [
+      "tests/dmaic_method_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+  },
+  {
+    "id": "ACC-304",
+    "description": "A3 keeps links from current condition through cause and countermeasure to a measured follow-up",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "a3_method_tests.gd: unknown evidence ids and text-only countermeasures are refused; a distractor-only cause scores 0; a missed target needs a revised hypothesis beside the original.",
+    "status": "open",
+    "sources": [
+      "game/sim/a3_method.gd"
+    ],
+    "tests": [
+      "tests/a3_method_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Link to the real investigation cards (game/ui/investigation.gd) instead of authored case evidence. Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+  },
+  {
+    "id": "ACC-305",
+    "description": "8D contains first, separates occurrence from escape cause and verifies in a declared later window",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "eightd_method_tests.gd: no cause step before containment; a pre-correction window is refused; a truncated or short window cannot support closure.",
+    "status": "open",
+    "sources": [
+      "game/sim/eightd_method.gd"
+    ],
+    "tests": [
+      "tests/eightd_method_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Bind D2/D3 to the NCR in quality_gates.gd and use its bounded counters for the D6 window (#244). Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
   }
 ]
