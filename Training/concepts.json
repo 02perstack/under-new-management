@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "note": "Concept index (#218). scenario_keys: a concept is practised by every Training/*.json scenario (with stations) that has one of these top-level keys. case_keys: keys of Training/cases/learning-cases.json. concept_index_tests.gd fails if a key matches nothing.",
+ "concepts": [
+  {"id":"constraint","name":"Constraint and bottleneck","scenario_keys":["timeline"],"case_keys":["tempting_upgrade","diagnosis"]},
+  {"id":"changeover","name":"Changeover and setup reduction","scenario_keys":["process_minutes"],"case_keys":["setup_reduction","smed_preparer"]},
+  {"id":"quality","name":"First-pass quality and rework","scenario_keys":["stock_inspection"],"case_keys":["rework_repeat","corrective_action","design_verification"]},
+  {"id":"flow","name":"Material receiving and flow","scenario_keys":["receiving","input_sources","warehouse"],"case_keys":[]},
+  {"id":"shipping","name":"Shipping and dispatch","scenario_keys":["shipping","fleet"],"case_keys":["transfer"]},
+  {"id":"people","name":"People, cover and cross-training","scenario_keys":["workers"],"case_keys":["training_options","roles"]},
+  {"id":"safety","name":"Safety incidents","scenario_keys":["safety_incidents"],"case_keys":[]},
+  {"id":"reflection","name":"Predicting and explaining results","scenario_keys":["guided_case"],"case_keys":["prediction","incentive_backfire","review_notes"]}
+ ]
+}
