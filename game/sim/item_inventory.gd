@@ -2,6 +2,7 @@ extends RefCounted
 
 const Receipt=preload("res://game/sim/receiving.gd")
 const Units=preload("res://game/sim/units.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
 const MAX_COUNT=10000000
 
 static func valid_key(key) -> bool:
@@ -52,13 +53,31 @@ static func quote(state: Dictionary, job: Dictionary) -> Dictionary:
 static func enabled(state: Dictionary, job: Dictionary) -> bool:
 	return state.has("item_inventory") and job.get("recipe_snapshot",{}).has("bom")
 
+## #169: units the record owns that are not yet issued (stock, quarantine and every lot still holding units).
+static func owned_units(record: Dictionary) -> int:
+	if not record.has("lots"): return int(record.stock)+int(record.get("held",0))
+	var total: int=0
+	for lot in record.lots: total+=int(lot.remaining)
+	return total
+
+## Carrying value of `units` leaving the record, from its pooled value_cents (cost paid; opening stock has none).
+## Remainder rule: each take is rounded up, so 10000 cents over 3 units issues 3334, 3333, 3333 and the last take
+## empties the pool exactly. Call before the units are removed.
+static func take_value(record: Dictionary, units: int) -> int:
+	var owned: int=owned_units(record)
+	var value: int=int(record.get("value_cents",0))
+	var taken: int=value if units>=owned else (value*units+owned-1)/owned
+	record.value_cents=value-taken
+	return taken
+
 static func issue(model, job: Dictionary) -> void:
 	var allocations: Dictionary=quote(model.s,job).allocations
 	var lots: Dictionary={}
 	for key in allocations:
 		var units: int=allocations[key]
-		model.s.item_inventory[key].stock-=units
 		var record: Dictionary=model.s.item_inventory[key]
+		model.book_cost(job,take_value(record,units),"raw_inventory","wip","issue")
+		record.stock-=units
 		if record.has("lots"):
 			var remaining: int=units
 			lots[key]=[]
@@ -183,7 +202,8 @@ static func receive(model,key: String,units: int) -> String:
 	if model.s.cash<cost: return "Insufficient cash to receive these parts."
 	if record.has("lots") and model.s.supply.has("receiving"):
 		return schedule_delivery(model,key,units,record)
-	model.spend(cost,"materials")
+	model.spend_to(cost,"raw_inventory")
+	record.value_cents=int(record.get("value_cents",0))+cost*100
 	model.s.supply.spend+=cost
 	record.received+=units
 	if record.has("lots"):
@@ -209,7 +229,7 @@ static func schedule_delivery(model,key: String,units: int,record: Dictionary) -
 	if sequence>MAX_COUNT: return "The supplier order ledger is full."
 	var cost: int=units*int(record.price)
 	model.s.item_dock_sequence=sequence
-	model.spend(cost,"materials")
+	model.spend_to(cost,"raw_inventory")
 	model.s.supply.spend+=cost
 	model.s.supply.incoming.append({"sku":key,"sku_price":record.price,"sku_order":sequence,"kind":1,"units":units,"expected_units":units,"arrival":arrival,"supplier":"Parts supplier","requires_inspection":record.has("held")})
 	model.s.supply.incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
@@ -237,7 +257,9 @@ static func check_in(model,unit_load: Dictionary,held: int,rejected: int) -> Str
 		receipt[entry[2]]=record.lots.back().id
 	record.received+=held+intake
 	if held>0: record.held+=held
-	if rejected>0: model.spend(-rejected*int(unit_load.sku_price),"materials")
+	# The paid load was in raw_inventory in transit: accepted units become record value, rejected units are credited back.
+	record.value_cents=int(record.get("value_cents",0))+(held+intake)*int(unit_load.sku_price)*100
+	if rejected>0: model.spend_to(-rejected*int(unit_load.sku_price),"raw_inventory")
 	receiving.receipts.append(receipt)
 	receiving.dock={}
 	var message="Checked in %d × %s: %d awaiting putaway, %d held, %d rejected." % [unit_load.units,unit_load.sku,intake,held,rejected]
@@ -329,13 +351,15 @@ static func return_lot(model,key: String,index: int) -> String:
 	var credit: int=return_credit(record,lot)
 	if model.shift_ended() or credit<=0: return "Select a held, unissued purchase lot in an open shift."
 	var quantity: int=int(lot.remaining)
+	var value: int=take_value(record,quantity)
 	lot.stage="returned"
 	lot.returned=quantity
 	lot.remaining=0
 	lot.returned_at=model.s.minute
 	lot.return_credit=credit
 	record.held-=quantity
-	model.spend(-credit,"materials")
+	model.spend_to(-credit,"raw_inventory")
+	if value!=credit*100: Ledger.move(model,(value-credit*100)/100.0,"materials","raw_inventory","scrap")
 	var message="Returned %d × %s from lot %d. Supplier credit: $%d." % [quantity,key,index+1,credit]
 	model.log_event(message)
 	return message

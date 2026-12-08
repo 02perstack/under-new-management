@@ -475,6 +475,7 @@ func remake_held_batch(id: int) -> String:
 	if not OrderStatus.is_resting(job) or held_material_lots(job).is_empty():
 		return "Remake requires a held batch at a production stopping point."
 	if job.has("components"): return "This assembly includes issued components. Keep it on hold until its linked lots are reviewed."
+	write_off_order_cost(job)
 	var scrapped: Array=job.get("discarded_batches",[])
 	if job.has("outbound_cart_progress"): Shipping.release_load_operator(self,job)
 	scrapped.append({"minute":s.minute,"allocations":job.material_lots})
@@ -1051,7 +1052,7 @@ func receive_material() -> void:
 	while not incoming.is_empty() and incoming[0].arrival<=s.minute:
 		var delivery: Dictionary=incoming.pop_front()
 		SupplierPerformance.record(self,delivery,s.minute,int(delivery.units),0,0)
-		receive_stock(delivery,delivery.units,false)
+		write_off_receipt_gap(delivery,[receive_stock(delivery,delivery.units,false)])
 		log_event("%d %s received." % [delivery.units,MATERIALS[delivery.kind]])
 
 func receive_stock(delivery: Dictionary, units: int, held: bool) -> int:
@@ -1064,13 +1065,22 @@ func receive_stock(delivery: Dictionary, units: int, held: bool) -> int:
 		lot.return_credit=int(float(return_credit)*units/delivery.units)
 	if s.supply.has("warehouse"): lot.location=-1
 	# #169 slice 1: a lot carries the cost paid for its units, in whole cents, so issue can move that value.
-	if delivery.has("cost") and not delivery.has("sku"): lot.value_cents=int(delivery.cost)*100*units/int(delivery.units)
+	if delivery.has("cost") and not delivery.has("sku"): lot.value_cents=int(delivery.cost)*100*units/int(delivery.get("expected_units",delivery.units))
 	if held:
 		lot.held=true
 		if delivery.get("requires_inspection",false): lot.inspection_required=true
 	s.supply.stock[delivery.kind]+=units
 	s.supply.received[delivery.kind]+=units
 	return lot.id
+
+## #169: what was paid for a delivery but is in no lot (rejected or short units) is written off to materials expense.
+## shortcut: no supplier-claim receivable exists, so the loss is taken at receipt; add a claim account when claims are modelled.
+func write_off_receipt_gap(delivery: Dictionary, lot_ids: Array) -> void:
+	if not delivery.has("cost") or delivery.has("sku"): return
+	var gap: int=int(delivery.cost)*100
+	for id in lot_ids:
+		if id>=0: gap-=int(s.supply.lots[id].get("value_cents",0))
+	if gap!=0: Ledger.move(self,gap/100.0,"materials","raw_inventory","scrap")
 
 func check_in_delivery(held: int, rejected: int) -> String:
 	var receiving: Dictionary=s.get("supply",{}).get("receiving",{})
@@ -1091,6 +1101,7 @@ func check_in_delivery(held: int, rejected: int) -> String:
 	receipt.rejected=rejected
 	receipt.available_lot=receive_stock(delivery,available,false)
 	receipt.held_lot=receive_stock(delivery,held,true)
+	write_off_receipt_gap(delivery,[receipt.available_lot,receipt.held_lot])
 	receiving.receipts.append(receipt)
 	receiving.dock={}
 	Receiving.begin_yard_departure(receiving)
@@ -1245,10 +1256,35 @@ func book_cost(job: Dictionary, cents: int, from: String, to: String, kind: Stri
 	Ledger.move(self,cents/100.0,to,from,kind)
 
 func book_finished_goods(job: Dictionary) -> void:
+	release_direct_labor(job)
 	var delta: int=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
 	if delta==0: return
 	job.fg_cents=int(job.get("fg_cents",0))+delta
 	book_cost(job,delta,"wip","finished_goods","finish")
+
+## #168: a worker's processing minute is paid to the order they worked. Cash moves now (exact, via the ledger's wip
+## accrual); the whole cents post to wip and into job.cost_cents when the order's cost is next read (release_direct_labor),
+## so wip never trails the transfers that follow it and the journal gets one entry per order, not one per minute.
+func book_direct_labor(job: Dictionary, worker: Dictionary) -> void:
+	var wage: float=worker_wage(worker)
+	spend(wage,"direct_labor")
+	job.labor_micro=int(job.get("labor_micro",0))+roundi(wage*100.0*Ledger.MICRO)
+
+func release_direct_labor(job: Dictionary) -> void:
+	var cents: int=int(job.get("labor_micro",0))/Ledger.MICRO
+	if cents<=0: return
+	job.labor_micro=int(job.labor_micro)-cents*Ledger.MICRO
+	job.labor_posts=int(job.get("labor_posts",0))+1
+	if Ledger.release(self,"wip",cents,"order:%d:%d" % [job.id,job.labor_posts]).is_empty(): job.cost_cents=int(job.get("cost_cents",0))+cents
+
+## #169: a discarded batch's carried cost (wip, and finished goods if it had finished) is written off to materials expense.
+func write_off_order_cost(job: Dictionary) -> void:
+	release_direct_labor(job)
+	var finished: int=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
+	if int(job.get("cost_cents",0))-int(job.get("fg_cents",0))>0: Ledger.move(self,(int(job.cost_cents)-int(job.get("fg_cents",0)))/100.0,"materials","wip","scrap")
+	if finished>0: Ledger.move(self,finished/100.0,"materials","finished_goods","scrap")
+	job.cost_cents=int(job.get("cogs_cents",0))
+	job.fg_cents=int(job.get("cogs_cents",0))
 
 func ensure_material_lots() -> void:
 	if s.supply.has("lots"): return
@@ -3085,9 +3121,8 @@ func advance_supply_and_costs() -> void:
 		for station in s.stations: advance_station_service(station)
 	if s.has(Maintenance.KEY): Maintenance.advance(self)
 	var wages: float=wage_per_minute(s.minute-1)
-	var direct: float=minf(wages,direct_wage_at(s.minute-1))
-	if direct>0.0: spend(direct,"direct_labor")
-	spend(wages-direct,"labor")
+	# Direct labour was capitalised to its order in the processing minute (book_direct_labor); only the rest is expense.
+	spend(wages-minf(wages,direct_wage_at(s.minute-1)),"labor")
 	var carrying: int=carrying_charge(s.minute-1)
 	if carrying>0: spend(carrying,"carrying")
 	Wellbeing.advance(self)
@@ -3223,6 +3258,7 @@ func advance_crew() -> Dictionary:
 				s.quality.rework_minutes+=1
 			w.worked+=1
 			w.direct_paid=s.minute
+			book_direct_labor(job,w)
 			s.stations[w.station].worked+=1
 			if s.has("supply"):
 				var station: Dictionary=s.stations[w.station]
@@ -3666,6 +3702,8 @@ func state_problem() -> String:
 		if not is_equal_approx(float(s.cash),float(s.finance.opening_cash+s.finance.get("recovery_funding",0)+s.finance.collected-s.finance.expenses)): return "Cash does not match opening cash, collections and expenses."
 	# After the finance rules, so a receivables or cash mismatch keeps its own message.
 	if not Ledger.valid_state(s): return "The ledger does not balance or reconcile with cash and receivables."
+	var custody: String=Ledger.custody_problem(s)
+	if not custody.is_empty(): return custody
 	return "" if delivered==int(s.completed)+int(s.get("completed_before_shift",0)) else "Delivered jobs do not match the completed count."
 
 
