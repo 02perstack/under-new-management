@@ -38,6 +38,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Ledger=preload("res://game/sim/inventory_policy.gd")
 const Rules=preload("res://game/sim/scheduling.gd")
+const Policy=preload("res://game/sim/release_policy.gd")
 const Receiving=preload("res://game/sim/receiving.gd")
 const Flow=preload("res://game/sim/flow_metrics.gd")
 const Toc=preload("res://game/sim/constraint_analysis.gd")
@@ -961,7 +962,7 @@ func rule_orders() -> Array:
 	for job in main.model.s.jobs:
 		var kind: int=stage_kind(job)
 		rows.append({"id":job_ref(job),"arrival":int(job.id),"due":int(job.due),"work":main.model.processing_time(job) if kind<Model.TYPES.size() else 0,
-			"status":rule_status(job),"material_ready":material_ready(job),"qualification":Model.TYPES[kind] if kind<Model.TYPES.size() else ""})
+			"status":rule_status(job),"family":str(job.get("product",{}).get("module",Model.TYPES[kind] if kind<Model.TYPES.size() else "")),"released_at":-1,"material_ready":material_ready(job),"qualification":Model.TYPES[kind] if kind<Model.TYPES.size() else ""})
 	return rows
 
 func rule_people() -> Array:
@@ -976,7 +977,7 @@ func rule_people() -> Array:
 
 ## inventory_surface.gd:decisions_now
 func decisions_now() -> Dictionary:
-	return Rules.decide(rule_orders(),rule_people(),rules())
+	return Rules.decide(rule_orders(),rule_people(),rules(),minute())
 
 ## Changes one rule. Only that rule's decision can change.
 ## inventory_surface.gd:set_rule
@@ -984,11 +985,13 @@ func set_rule(part: String, value: String, limit: int=0) -> String:
 	var next: Dictionary=rules().duplicate(true)
 	match part:
 		"release": next.release={"kind":value,"limit":limit if value=="wip_cap" else 0}
+		"policy": next.policy={"kind":value,"cards":limit if value=="kanban" else 0,"pitch":limit if value=="heijunka" else 0}
 		"dispatch": next.dispatch=value
 		"assignment": next.assignment=value
 	var issue: String=Rules.rules_issue(next)
 	if not issue.is_empty(): return issue
 	main.model.set_record(Rules.KEY,next)
+	if part=="policy": return L.f("Release policy: %s.",[L.t(Policy.label(next.policy))])
 	var names: Dictionary={"release":RELEASE_NAMES,"dispatch":DISPATCH_NAMES,"assignment":ASSIGNMENT_NAMES}[part]
 	return L.f("%s rule: %s.",[L.t(part.capitalize()),L.t(names[value])])
 
@@ -1082,6 +1085,12 @@ func show_rules() -> void:
 	lines.append(L.f("Assignment · %s",L.t(ASSIGNMENT_NAMES[current.assignment])))
 	lines.append("  "+L.f("Who takes it: %s",made.assignee if not made.assignee.is_empty() else L.t("no one yet")))
 	main.report_dialogs.report_link(L.f("Change release rule (now %s)",release_name),func(): act(set_rule("release",cycle(Rules.RELEASE_RULES,current.release.kind),2),show_rules))
+	var policy: Dictionary=current.get("policy",Policy.default_policy())
+	lines.append(L.f("Release policy · %s",L.t(Policy.label(policy))))
+	lines.append("  "+L.t("Paired run, 6 A then 6 B, 4 min each, 2 min changeover (teaching fixture, not your orders):"))
+	for row in Policy.compare(Policy.demo_orders(),Policy.demo_policies(policy),Policy.DEMO_SETUP,"A"):
+		lines.append("  "+L.f("%s: WIP %.1f, lead %.1f min, service %d%%, changeovers %d, done at %d",[L.t(Policy.label(row.policy)),row.wip,row.lead,int(row.service*100),row.changeovers,row.makespan]))
+	main.report_dialogs.report_link(L.f("Change release policy (now %s)",L.t(Policy.label(policy))),func(): act(set_rule("policy",cycle(Policy.KINDS,policy.kind),2 if policy.kind=="push" else 4),show_rules))
 	main.report_dialogs.report_link(L.f("Change dispatch rule (now %s)",L.t(DISPATCH_NAMES[current.dispatch])),func(): act(set_rule("dispatch",cycle(Rules.DISPATCH_RULES,current.dispatch)),show_rules))
 	main.report_dialogs.report_link(L.f("Change assignment rule (now %s)",L.t(ASSIGNMENT_NAMES[current.assignment])),func(): act(set_rule("assignment",cycle(Rules.ASSIGNMENT_RULES,current.assignment)),show_rules))
 	lines.append("")

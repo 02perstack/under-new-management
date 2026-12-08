@@ -10622,5 +10622,41 @@
     ],
     "dependencies": [],
     "next_action": "Rarely-used needed tools, multiple areas by station, hazards/aisle link and the later-shift transfer case are not modelled; independent facilitator evidence stays under #33."
+  },
+  {
+    "id": "ACC-302",
+    "description": "Kanban release policy: a bounded number of cards per loop, a card returns only when downstream consumes",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "kanban_tests.gd: hand-computed 12-order fixture (push WIP 324 order-minutes, 2 cards 96, held never above cards); card return at max(finish, due); Little law on a complete run; 0, negative, text, fractional and 1001 cards refused; 1000 cards behaves as push; removing the limit fails the fixture.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/release_policy.gd",
+      "game/sim/scheduling.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/kanban_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Live game has no downstream consumption event, so live cards are held only by queued, running or finished orders; scenario, assessment and the #64 two-card fixture are not built; the rules page uses a teaching fixture."
+  },
+  {
+    "id": "ACC-303",
+    "description": "Heijunka release policy: one order per pitch, family furthest behind its volume share first",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "heijunka_tests.gd: hand-computed fixture (levelled finishes 4+6j, 11 changeovers, WIP 180 vs 324, first B at 10 vs 30, makespan 70 vs 50); every release prefix within one unit of mix; pitch 6 queue-free; pitch 0, negative, text and 1001 refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/release_policy.gd",
+      "game/sim/scheduling.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/heijunka_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Releases alternate single orders, not the AABB pairs in #242; no SMED or 54-minute window case, scenario or assessment; rules page uses a teaching fixture."
   }
 ]
