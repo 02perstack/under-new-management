@@ -174,7 +174,7 @@ func fit(game, label: String) -> int:
 	var count: int=0
 	check(panel.visible,"%s: the clipboard is open" % label)
 	check(view.encloses(panel.get_global_rect()),"%s: the clipboard stays on screen %s in %s" % [label,str(panel.get_global_rect()),str(view)])
-	check(panel.get_global_rect().encloses(scroll.get_global_rect().grow(-0.5)),"%s: the page area stays inside the clipboard" % label)
+	check(panel.get_global_rect().encloses(scroll.get_global_rect().grow(-0.5)),"%s: the page area stays inside the clipboard (%s in %s)" % [label,str(scroll.get_global_rect()),str(panel.get_global_rect())])
 	check(text.get_global_rect().end.x<=scroll.get_global_rect().end.x+1,"%s: the page text is not wider than its area" % label)
 	check(text.get_visible_line_count()==text.get_line_count() and text.size.y>=text.get_combined_minimum_size().y-0.5,"%s: every line of the page is laid out (%d of %d)" % [label,text.get_visible_line_count(),text.get_line_count()])
 	var area: Rect2=scroll.get_global_rect()

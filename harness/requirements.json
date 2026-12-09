@@ -11325,7 +11325,7 @@
       "tests/panel_figures_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Criterion 1 and 4 remain open: the four panels do not yet use a list, cards and detail layout built from the build catalogue's parts. Key figures and the Ghost comparison in the report are done. Release builds hide the experiment library entry."
+    "next_action": "The list, cards and detail layout landed in ACC-560. Key figures and the Ghost comparison in the report are done. Release builds hide the experiment library entry."
   },
   {
     "id": "ACC-367",
@@ -11788,5 +11788,81 @@
     ],
     "dependencies": [],
     "next_action": "Train others holds the workshop library only; no separate session-tool screen exists to list. Scenario packs open the workshop library, where the import lives."
+  },
+  {
+    "id": "ACC-560",
+    "description": "The business desk, crew panel and shift report use the build catalogue's list, cards and detail layout (#327)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "panel_layout_tests.gd: each panel shows its actions in a Categories list, its key figures as Cards and its text in a SelectedItem detail, left to right, using the catalogue's own part names; the order book keeps its cards above its list and opens an order's detail from it; the business text keeps the HUD body size.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/panel_layout.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/panel_layout_tests.gd",
+      "tests/panel_figures_tests.gd",
+      "tests/session_panels_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The order book is a narrow drawer, so it stacks cards over its list with the inspector as detail rather than three columns. Layout proportions have not had a human visual review."
+  },
+  {
+    "id": "ACC-561",
+    "description": "A delivery's payment shows as a cash slip with amount and minutes to payment, the cash chip shows what is owed, and hovering cash lists the last hour in and out (#320)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "cash_slip_tests.gd: the slip equals the ledger's invoice entry amount and payment minute, the owed amount equals the receivables account, the amount moves into cash with a collect entry at the slip's minute, and the cash tooltip's last-hour figures come from posted ledger entries.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cash_timing.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/cash_slip_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Wages and carrying post to the ledger once per shift, so the last-hour hover shows them as still accruing rather than as an exact hourly out figure. The slip is a line in the cash chip, not a floating note."
+  },
+  {
+    "id": "ACC-562",
+    "description": "A trainer debriefs a case on one board of prediction, outcome and Ghost in three columns with charts, a floor link per difference and a full-screen view (#321)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "debrief_board_tests.gd: the report offers the board only with a Ghost; it covers delivery, cash, quality and travel; the prediction note, outcome and Ghost are shown with a chart per row; its values equal the shift report's figures; a difference links to its floor event; full screen fills the canvas.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/debrief_data.gd",
+      "game/ui/debrief_board.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/debrief_board_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The prediction is the learner's free text, so it is shown once in its column and not charted. Export and experiment tools already sit in the Debug menu (ACC-366); no separate menu was added to the board."
+  },
+  {
+    "id": "ACC-563",
+    "description": "Two layouts' material routes are compared link by link, showing where material waits longer or shorter (#229)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "layout_routes_tests.gd: compare_links reports each link's waiting in both layouts from the link diagnosis, largest difference first, on copies; the shift report's Compare material routes page names each link and whether material waits longer or shorter in the player's layout than in the Ghost's.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/planner_traffic.gd",
+      "game/ui/layout_routes_ui.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/layout_routes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Compares the plan against the Ghost layout over the next 120 minutes; links are matched by position, not by identity, so rebuilt links can pair oddly."
   }
 ]

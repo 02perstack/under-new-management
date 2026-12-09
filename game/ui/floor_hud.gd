@@ -12,6 +12,7 @@ const L=preload("res://game/ui/localization.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
+const CashTiming=preload("res://game/sim/cash_timing.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
 ## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
 ## and a kind word carry the meaning, so it never depends on colour; urgent cues hold longest.
@@ -168,6 +169,7 @@ var brand_chip: PanelContainer
 var clock_caption: Label
 var clock_value: Label
 var cash_value: Label
+var cash_slip: Label  ## #320: the next unpaid delivery's "+$900 · paid in 25 min"
 var ontime_caption: Label
 var ontime_value: Label
 var chips: Array[PanelContainer]=[]
@@ -254,6 +256,12 @@ func setup(game) -> void:
 	cash[0].text="CASH"
 	cash[0].add_theme_color_override("font_color",UiTheme.TEAL_DARK)
 	cash_value=cash[1]
+	cash_slip=Label.new()
+	cash_slip.name="CashSlip"
+	cash_slip.theme_type_variation="CaptionLabel"
+	cash_slip.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+	cash_value.get_parent().add_child(cash_slip)
+	cash_slip.hide()
 	var ontime=make_value_chip("ChipPanel")
 	ontime_caption=ontime[0]; ontime_value=ontime[1]
 	host.play_button.theme_type_variation="AccentButton"
@@ -1298,6 +1306,7 @@ func sync() -> void:
 	if light!="day" and not compact: clock_caption.text+=" · "+L.t({"night":"NIGHT","dusk":"EVENING","dawn":"DAWN"}[light])
 	clock_value.get_parent().get_parent().tooltip_text=L.f("%s · %s",[L.date_label(clock),L.t("Shift clock")])
 	cash_value.text=L.money(int(host.model.s.cash))
+	sync_cash_slip()
 	ontime_caption.text=L.t("ON TIME") if compact else L.f("ON TIME · %d OPEN",host.model.open_orders())
 	ontime_value.text="%d / %d" % [host.model.on_time(),host.model.s.completed]
 	ontime_value.get_parent().get_parent().tooltip_text=L.f("%d of %d delivered orders on time · %d open · %s cash",[host.model.on_time(),host.model.s.completed,host.model.open_orders(),L.money(int(host.model.s.cash))])
@@ -1575,8 +1584,21 @@ func visible_captions() -> Array:
 func _process(_delta: float) -> void:
 	sync_caption(Time.get_ticks_msec())
 
+## #320: the cash chip shows what is owed but unpaid, the next slips from the ledger's own timing, and the last hour on hover.
+func sync_cash_slip() -> void:
+	var model=host.model
+	var owed: int=CashTiming.owed(model)
+	cash_value.get_parent().get_child(0).text=L.t("CASH") if owed<=0 else L.f("CASH · %s OWED",L.money(owed))
+	var slips: Array=CashTiming.slips(model)
+	cash_slip.visible=not slips.is_empty()
+	if not slips.is_empty():
+		var extra: String="" if slips.size()==1 else " (+%d)" % (slips.size()-1)
+		cash_slip.text=L.f("+%s · paid in %d min%s",[L.money(slips[0].amount),slips[0].left,extra]) if slips[0].left>0 else L.f("+%s · paid now",L.money(slips[0].amount))
+	var recent: Dictionary=CashTiming.recent(model)
+	cash_value.get_parent().get_parent().tooltip_text=L.f("Last hour: %s in · %s out · %s accruing",[L.money(recent["in"]),L.money(recent.out),L.money(recent.accruing)])+"
+"+L.f("%s owed to you",L.money(owed))
+
 func localise() -> void:
-	cash_value.get_parent().get_child(0).text=L.t("CASH")
 	for row in caption_rows: row.label.text=caption_text(row.cue,row.kind)
 	arrange_captions()
 	# Build 16B (PX-086): the walls caption names the remapped key, like the tooltips.
@@ -1630,7 +1652,13 @@ func iconize() -> void:
 var figure_body: int=14
 
 ## #327: a row of large figures with a short label under each, placed at `index` in `parent`.
-func figure_row(name: String, parent: Node, index: int) -> HBoxContainer:
+func figure_row(name: String, parent: Node, index: int) -> Container:
+	var arranged: Container=host.session_panels.cards.get(name) if host.get("session_panels")!=null else null
+	if arranged!=null:
+		if figure_rows.get(name)!=arranged:
+			if figure_rows.has(name): figure_rows[name].queue_free()
+			figure_rows[name]=arranged
+		return arranged
 	if figure_rows.has(name): return figure_rows[name]
 	var row=HBoxContainer.new()
 	row.name="KeyFigures"
@@ -1641,7 +1669,7 @@ func figure_row(name: String, parent: Node, index: int) -> HBoxContainer:
 	return row
 
 ## Fills a figure row with [value, label] pairs, building or dropping tiles to match.
-func set_figures(row: HBoxContainer, pairs: Array, compact: bool=false) -> void:
+func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 	while row.get_child_count()<pairs.size():
 		var tile=PanelContainer.new()
 		tile.theme_type_variation="NoteTint"

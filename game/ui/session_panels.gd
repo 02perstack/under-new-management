@@ -10,6 +10,7 @@ const SURFACES={
 	"3b2a25":UiTheme.WARN_TINT,"282d28":UiTheme.SAND,"29372d":UiTheme.LEAF_TINT,"302d24":UiTheme.CREAM
 }
 const FONT_META="_session_panel_font"
+const PanelLayout=preload("res://game/ui/panel_layout.gd")
 
 var host
 var report_actions: GridContainer
@@ -18,7 +19,8 @@ var crew_scroll: ScrollContainer
 var previous_focus: WeakRef
 var focus_ring: StyleBoxFlat
 var report_header: Label
-var report_totals: HBoxContainer
+var report_totals: Container
+var cards: Dictionary={}  ## #327: panel name -> its figure cards, made here so the panel is laid out before the HUD exists
 var primary_action: Button
 
 static func install(game):
@@ -47,14 +49,13 @@ func setup(game) -> void:
 	primary_action.hide()
 	report_content.add_child(primary_action)
 	report_content.move_child(primary_action,1)
-	report_totals=HBoxContainer.new()
+	report_totals=make_cards()
 	var report_body: Control=host.report_text.get_parent()
 	report_body.add_child(report_totals)
 	report_body.move_child(report_totals,0)
 	var illustration=ScreenArt.attach(report_body,"review")
 	report_body.move_child(illustration,0)
 	report_totals.name="KeyFigures"
-	report_totals.add_theme_constant_override("separation",8)
 	host.report_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	var inventory_content: Control=host.inventory_panel.get_child(0)
 	apply_surface(host.inventory_panel,"18353a","5f9f98")
@@ -68,6 +69,12 @@ func setup(game) -> void:
 	apply_surface(host.people_panel,"2f3025","b7aa71")
 	var crew_header=make_header(crew_content,0)
 	crew_header.text="CREW CLIPBOARD"
+	# #327: list on the left, key figures as cards in the middle, the panel's text as the detail on the right.
+	cards["business"]=make_cards()
+	PanelLayout.arrange(business_content,[business_header],cards["business"],host.business_text)
+	cards["crew"]=make_cards()
+	PanelLayout.arrange(crew_content,[crew_header],cards["crew"],host.people_text)
+	PanelLayout.arrange(report_body,[illustration],report_totals,host.report_text)
 	inventory_scroll=wrap_panel_content(host.inventory_panel)
 	crew_scroll=wrap_panel_content(host.people_panel)
 	for scroller in [host.report_scroll,host.business_scroll,inventory_scroll,crew_scroll]:
@@ -94,6 +101,14 @@ func pin_backs() -> void:
 			[host.product_panel,"ProductBack"],[host.help_panel,guide_back]]:
 		var back: Button=pair[1] if pair[1] is Button else pair[0].find_child(pair[1],true,false)
 		UiTheme.pin_back(pair[0],back)
+
+func make_cards() -> GridContainer:
+	var grid=GridContainer.new()
+	grid.columns=2
+	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation",8)
+	grid.add_theme_constant_override("v_separation",8)
+	return grid
 
 func make_header(parent: Control,index: int) -> Label:
 	var header=Label.new()
@@ -213,6 +228,7 @@ func layout_panel(panel: PanelContainer) -> void:
 	var text_scale=clampf(1.0/maxf(canvas_scale,0.01),1.0,2.0)
 	var font_extra=2 if host.shell.settings.get_value("accessibility","floor_text",false) else 0
 	size_content(panel,text_scale,font_extra)
+	for row in panel.find_children("PanelLayout","BoxContainer",true,false): PanelLayout.fit(row,minf(logical.x-48.0,800.0*sqrt(text_scale)),font_extra>0 or text_scale>1.25)
 	var width=690.0 if panel==host.inventory_panel or panel==host.people_panel else 800.0
 	var available=Vector2(maxf(1.0,logical.x-48.0),maxf(1.0,logical.y-172.0))
 	var preferred_height=500.0 if panel==host.people_panel else (540.0 if panel==host.inventory_panel else 660.0)
@@ -243,6 +259,11 @@ func visibility_changed(panel: PanelContainer) -> void:
 		restore_floor_focus.call_deferred()
 
 func report_links_changed() -> void:
+	# #327: the links sit in the narrow list column, so long names wrap there instead of widening the panel.
+	for link in host.report_links.get_children():
+		if link is Button:
+			link.clip_text=true
+			link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if host.report_panel.visible:
 		layout_report_links.call_deferred()
 

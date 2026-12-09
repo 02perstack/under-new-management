@@ -1187,6 +1187,9 @@ func show_report() -> void:
 		report_navigation_link("Inspect packing and shipping",show_report,show_shipping)
 	if main.model.s.has("safety_incidents"): report_navigation_link("Review safety incidents",show_report,show_safety_incidents)
 	report_navigation_link("Improvement projects",show_report,func(): ProjectPanel.show(self,main))
+	if main.ghost!=null:
+		report_navigation_link("Debrief board",show_report,func(): main.debrief_board.open())
+		report_navigation_link("Compare material routes",show_report,func(): main.layout_routes.open())
 	var chapter=Model.Chapters.brief(main.model)
 	if not chapter.is_empty() and not main.model.shift_ended():
 		lines.append("%s\n%s\n%s\nOptional mastery · %s" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery])
