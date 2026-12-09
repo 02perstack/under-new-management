@@ -9,10 +9,10 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Investigation=preload("res://game/ui/investigation.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 
-const MAX_TOASTS=3
+const MAX_TOASTS=2
 const MAX_INBOX=80
 const FILTERS=["All","Open","Resolved"]
-const STACK_RECT=Rect2(836,0,292,0)
+const STACK_RECT=Rect2(858,0,270,0)
 
 var main
 var inbox: Array[Dictionary]=[]
