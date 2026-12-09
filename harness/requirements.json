@@ -12156,6 +12156,80 @@
       "tests/rca_evidence_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Separate intervention and verification states with a matched same-opening counterfactual, Five Whys and fishbone hypotheses linked to pins, A3 reuse of the pins, export and reimport, and structured template event ids (#83) are not built."
+    "next_action": "Separate intervention and verification states with a matched same-opening counterfactual, Five Whys and fishbone hypotheses linked to pins, A3 reuse of the pins, export and reimport, and structured template event ids (#83) are not built.",
+    "id": "ACC-820",
+    "description": "An instructor can follow a cohort's rubric scores by learner, case and period, with the counted attempt (latest, best or first) chosen and shown",
+    "release": "v1",
+    "owner": "Training provider",
+    "acceptance": "cohort_view_tests.gd: scores 62.5, 87.5 and unassessed give mean 75 and coverage 2 of 3; every row equals the individual attempt score; a duplicate import changes neither value; repeated attempts stay identifiable and latest, best and first pick different scores; different rubric versions are not merged; unassessed is never zero. The Learner record screen links to the Cohort and course view.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-317",
+      "ACC-318"
+    ],
+    "next_action": "Records are read from files an instructor drops in the cohort folder; no hosted collection. Which attempt a programme compares is an instructor choice, not yet fixed by the course owner."
+  },
+  {
+    "id": "ACC-821",
+    "description": "A proposed course pass rule (mean of mandatory cases at least 75, each assessed and completed) is evaluated apart from completion records and never claims accreditation",
+    "release": "v1",
+    "owner": "Training provider",
+    "acceptance": "cohort_view_tests.gd: a learner with 7 of 8 but a missing mandatory case fails; unassessed and abandoned attempts do not qualify; a low mean fails with the mean reported; the rule file is labelled proposed. The cohort screen shows the verdict beside the not-an-accreditation notice.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "Training/course-rule.json",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-820"
+    ],
+    "next_action": "The threshold and mandatory case list are placeholders until the course owner agrees them."
+  },
+  {
+    "id": "ACC-822",
+    "description": "Calibration error is reported with fit and holdout observations kept apart (mean absolute error, bias, RMSE; simulation minus observation) and no universal tolerance",
+    "release": "v1",
+    "owner": "Training provider",
+    "acceptance": "calibration_fit_tests.gd: WIM-CAL-REF-001 gives fit MAE 6.6667, bias 0, RMSE 8.165 and holdout MAE 20, bias -6.6667, RMSE 20; a missing observation is counted and never zero-filled; windows of different length are rejected; a fit window reused as holdout sets independent=false; duplicate ids, unknown splits and oversized input are refused; a client tolerance, if given, judges only the holdout. The Learner record screen links to the Calibration fit report.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/calibration_fit.gd",
+      "Training/calibration-reference.json",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/calibration_fit_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Observations are a user-data file or the synthetic fixture; linking to experiment.gd input_ledger wording (WIM-CAL-REF-002) needs owner coordination with #31."
+  },
+  {
+    "id": "ACC-823",
+    "description": "Existing cases are tagged into four learning tracks with a stable version, one primary track, prerequisites and observable objectives, and untagged cases are reported",
+    "release": "v1",
+    "owner": "Training provider",
+    "acceptance": "curriculum_catalogue_tests.gd: the shipped catalogue is consistent; frontline, manager, executive and mba each list cases in prerequisite order; a case in two tracks is one entry with one primary track; scenarios without metadata are reported untagged, not guessed; no objective, a primary track outside its tracks, a prerequisite cycle, an unknown prerequisite and a missing scenario file are each refused. The Learner record screen links to Curriculum tracks.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/curriculum_catalogue.gd",
+      "Training/curriculum-catalogue.json",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/curriculum_catalogue_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Only eight of the existing cases are tagged and the mba track is thin until the approved finance and market mechanisms exist; objectives are author-chosen and not reviewed by an educator. Scores are not yet shown per track."
   }
 ]

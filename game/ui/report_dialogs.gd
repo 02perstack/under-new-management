@@ -19,6 +19,9 @@ const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const LEADERSHIP_CASE="rush-order.json"
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const RunRubric=preload("res://game/sim/run_rubric.gd")
+const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
+const CohortView=preload("res://game/sim/cohort_view.gd")
+const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
@@ -1023,6 +1026,87 @@ func show_learner_record() -> void:
 		lines.append("\n%s\nObjectives: %s\nPrerequisite: %s\nCannot claim: %s" % [n.title,"; ".join(n.learning_objectives),n.prerequisite,n.assessment_cannot_claim])
 	report_link("Back to shift results",show_report)
 	main.report_text.text="\n".join(lines)
+	open_detail_report()
+
+
+## #143/#144: the instructor's cohort. Reads this learner's record plus any exported records dropped in user://cohort/.
+## Which attempt counts (latest, best, first) is chosen on screen and always shown; the course rule is a proposal.
+var cohort_policy: String="latest"
+func show_cohort_view() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("COHORT VIEW")
+	var own=LearnerRecord.new()
+	own.load_record()
+	var records: Array=[own.data]
+	for f in DirAccess.get_files_at("user://cohort"):
+		var parsed=LearnerRecord.quiet_parse(FileAccess.get_file_as_string("user://cohort/"+f))
+		if parsed is Dictionary and LearnerRecord.validate(parsed).is_empty(): records.append(parsed)
+	var view: Dictionary=CohortView.cohort(records,cohort_policy)
+	var rule: Dictionary=CohortView.load_rule()
+	var lines: Array[String]=[L.t("Instructor view. Drop exported learner records into the cohort folder in the game's user data."),
+		L.f("Counting the %s assessed attempt per learner and case; unassessed attempts are shown but never counted as zero.",L.t(cohort_policy)),""]
+	for row in view.rows:
+		lines.append("%s · %s: %s (%d attempts)" % [row.name if not row.name.is_empty() else row.learner_id.left(6),row.case,L.t("not assessed") if row.score==null else "%d/100" % int(row.score),row.attempts])
+	for c in view.by_case:
+		var s: Dictionary=view.by_case[c]
+		lines.append(L.f("%s: mean %s, coverage %d of %d learners",[c,"-" if s.mean==null else "%.1f" % s.mean,s.assessed,s.learners]))
+	for period in CohortView.by_period(view): lines.append(L.f("%s: mean %.1f over %d scored cases",[period,CohortView.by_period(view)[period].mean,CohortView.by_period(view)[period].n]))
+	lines.append("
+"+L.f("PROPOSED course rule (%s): mean of mandatory cases at least %d and each assessed and completed.",[str(rule.get("status","")).split(" - ")[0],int(rule.get("min_score",0))]))
+	for r in records:
+		var verdict: Dictionary=CohortView.evaluate(r,rule,cohort_policy)
+		lines.append("%s: %s %s" % [r.display_name if not r.display_name.is_empty() else r.learner_id.left(6),L.t("meets the proposed rule") if verdict.passes else L.t("does not meet the proposed rule"),"; ".join(verdict.reasons)])
+	lines.append(L.t("This is not an accreditation or certificate; the pass threshold needs course-owner agreement."))
+	for p in CohortView.POLICIES:
+		var policy: String=p
+		report_link(L.f("Count the %s attempt",L.t(policy)),func():
+			cohort_policy=policy
+			show_cohort_view())
+	report_link("Back to shift results",show_report)
+	main.report_text.text="
+".join(lines)
+	open_detail_report()
+
+
+## #146: the four tracks over existing cases, in prerequisite order. A case in several tracks is listed in each but is one case.
+func show_curriculum() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("CURRICULUM TRACKS")
+	var cat: Dictionary=Curriculum.load_catalogue()
+	var problem: String=Curriculum.problem(cat)
+	var lines: Array[String]=[L.t("Proposed pathways through existing cases. Objectives are things you can see in a run; none is a certified competency.")]
+	if not problem.is_empty(): lines.append(problem)
+	else:
+		for t in cat.tracks:
+			lines.append("\n"+L.t(str(t).capitalize()))
+			for c in Curriculum.track_cases(cat,t):
+				lines.append("%s (v%d%s)" % [c.scenario,int(c.version),"" if c.primary_track==t else ", "+L.f("primary in %s",L.t(str(c.primary_track).capitalize()))])
+				for o in c.objectives: lines.append("  - "+L.t(o))
+	report_link("Back to shift results",show_report)
+	main.report_text.text="\n".join(lines)
+	open_detail_report()
+
+
+## #149: fit and holdout error, shown apart. Uses the learner's own user://calibration.json when present, otherwise the
+## synthetic reference fixture, which says so. No tolerance is applied: acceptance is the client's decision.
+func show_calibration() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("CALIBRATION FIT")
+	var own: bool=FileAccess.file_exists("user://calibration.json")
+	var parsed=LearnerRecord.quiet_parse(FileAccess.get_file_as_string("user://calibration.json")) if own else CalibrationFit.load_reference()
+	var result: Dictionary=CalibrationFit.report(parsed if parsed is Dictionary else {})
+	var lines: Array[String]=[L.t("Output fit against measured observations of equal windows. Error is simulation minus observation.")]
+	lines.append(L.t("Your measured data (user data calibration file)") if own else L.t("Synthetic reference fixture, not factory measurements"))
+	if result.has("error"): lines.append(result.error)
+	else:
+		for s in CalibrationFit.SPLITS:
+			var st=result[s]
+			lines.append(L.f("%s: no observations",s) if st==null else L.f("%s: n %d, mean absolute error %.2f, bias %.2f, RMSE %.2f, missing %d",[s,st.n,st.mae,st.bias,st.rmse,st.missing]))
+		if not result.independent: lines.append(L.t("Fit and holdout share an observation window: the holdout is not independent."))
+		lines.append(L.t("Zero bias does not establish accuracy. Tolerance is a client decision, so none is applied."))
+	report_link("Back to shift results",show_report)
+	main.report_text.text="
+".join(lines)
 	open_detail_report()
 
 

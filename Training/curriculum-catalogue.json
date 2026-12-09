@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "status": "proposed pathways over existing cases; not release-scope approval and not a competency claim",
+  "tracks": ["frontline", "manager", "executive", "mba"],
+  "cases": [
+    {"scenario": "parts-at-the-bench.json", "version": 1, "primary_track": "frontline", "tracks": ["frontline"], "prerequisites": [],
+     "objectives": ["Point to the part or tool that was missing from the bench in the shift log", "Name how many minutes the operator waited for it"]},
+    {"scenario": "night-shift-fabrication.json", "version": 1, "primary_track": "frontline", "tracks": ["frontline"], "prerequisites": ["parts-at-the-bench.json"],
+     "objectives": ["Hand over the state of open orders and machines in writing", "Compare the night shift's delivered count with the day shift's"]},
+    {"scenario": "fit-check.json", "version": 1, "primary_track": "frontline", "tracks": ["frontline", "manager"], "prerequisites": ["parts-at-the-bench.json"],
+     "objectives": ["Show from the run how many rework minutes an unverified setup cost", "Compare queue and on-time results between whole and half lots"]},
+    {"scenario": "late-kit.json", "version": 1, "primary_track": "manager", "tracks": ["manager"], "prerequisites": ["fit-check.json"],
+     "objectives": ["Release or hold material and show the effect on on-time orders", "State which order the late kit delayed"]},
+    {"scenario": "short-delivery.json", "version": 1, "primary_track": "manager", "tracks": ["manager"], "prerequisites": ["late-kit.json"],
+     "objectives": ["Count the units short against the order and record the action taken", "Compare cash and on-time results with and without the action"]},
+    {"scenario": "first-shift-away.json", "version": 1, "primary_track": "executive", "tracks": ["executive"], "prerequisites": [],
+     "objectives": ["Record an expectation before the first intervention", "Explain the gap between the expectation and the measured shift"]},
+    {"scenario": "cash-commitment.json", "version": 1, "primary_track": "executive", "tracks": ["executive", "mba"], "prerequisites": ["first-shift-away.json"],
+     "objectives": ["Show closing cash before and after the commitment", "Name the trade-off the commitment made against delivery"]},
+    {"scenario": "regional-supply-relay.json", "version": 1, "primary_track": "mba", "tracks": ["mba"], "prerequisites": ["cash-commitment.json"],
+     "objectives": ["Compare two supply options on measured delivery and cash", "State which assumption in the comparison is not measured"]}
+  ]
+}

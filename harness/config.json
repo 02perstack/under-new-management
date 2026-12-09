@@ -29,6 +29,7 @@
     "calendar_acceptance_tests.gd",
     "calendar_integration_tests.gd",
     "calendar_tests.gd",
+    "calibration_fit_tests.gd",
     "callout_text_tests.gd",
     "campaign_cash_ui_tests.gd",
     "campaign_chapters_tests.gd",
@@ -42,6 +43,7 @@
     "casual_progress_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
+    "cohort_view_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
     "concept_index_tests.gd",
@@ -56,6 +58,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_wellbeing_tests.gd",
+    "curriculum_catalogue_tests.gd",
     "debrief_board_tests.gd",
     "delegation_tests.gd",
     "demand_tests.gd",
@@ -247,6 +250,18 @@
     },
     "skills_matrix_tests.gd": {
       "pattern": "Skills matrix: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "calibration_fit_tests.gd": {
+      "pattern": "PASS: calibration fit reports",
+      "count": 1
+    },
+    "cohort_view_tests.gd": {
+      "pattern": "PASS: cohort view aggregates",
+      "count": 1
+    },
+    "curriculum_catalogue_tests.gd": {
+      "pattern": "PASS: curriculum catalogue tags",
       "count": 1
     },
     "learner_record_tests.gd": {
