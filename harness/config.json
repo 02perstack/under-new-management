@@ -25,6 +25,7 @@
     "board_pack_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
+    "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
     "calendar_acceptance_tests.gd",
     "calendar_integration_tests.gd",
@@ -172,6 +173,7 @@
     "quality_gates_tests.gd",
     "quality_tests.gd",
     "quote_actual_tests.gd",
+    "rca_evidence_tests.gd",
     "receiving_tests.gd",
     "reference_catalogue_tests.gd",
     "reference_factory_tests.gd",
@@ -687,6 +689,14 @@
     },
     "budget_variance_tests.gd": {
       "pattern": "Budget variance: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "bullwhip_tests.gd": {
+      "pattern": "PASS: bullwhip chain reproduces the reference orders and reconciles units .ACC-760.",
+      "count": 1
+    },
+    "rca_evidence_tests.gd": {
+      "pattern": "PASS: root-cause evidence survives log rotation with stable identity",
       "count": 1
     },
     "investment_appraisal_tests.gd": {
