@@ -23,6 +23,7 @@ const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
+const BudgetVariance=preload("res://game/sim/budget_variance.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
 const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
 const RiskRegister=preload("res://game/sim/risk_register.gd")
@@ -3647,6 +3648,7 @@ static func systems() -> Array[Dictionary]:
 		{name="hazard",valid=func(st): return Hazards.valid_state(st),advance=func(sim): if sim.s.has(Hazards.KEY): Hazards.advance(sim)},
 		{name="capital plan",valid=func(st): return CapitalPlan.valid_state(st),advance=func(sim): if sim.s.has(CapitalPlan.KEY): CapitalPlan.advance(sim)},
 		{name="daily management",valid=func(st): return DailyManagement.valid_actions(st)},
+		{name="monthly budget",valid=func(st): return BudgetVariance.valid_state(st)},
 		{name="quote",valid=func(st): return st.jobs.all(func(job): return QuoteModel.valid_job(job))},
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
 		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},

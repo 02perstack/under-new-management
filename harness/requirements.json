@@ -11866,6 +11866,42 @@
     "next_action": "Compares the plan against the Ghost layout over the next 120 minutes; links are matched by position, not by identity, so rebuilt links can pair oddly."
   },
   {
+    "id": "ACC-640",
+    "description": "Monthly budget against ledger actuals: a budget frozen before its month (versioned until then), per-line adverse/favourable variance that adds up to the total, ledger drill-down and an in-progress projection, on the Finance desk (non-v1, #117)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "budget_variance_tests.gd: the issue fixture (budget $2,000 materials and $1,000 wages; actual $2,200 and $900) gives $200 adverse, $100 favourable and $100 adverse in total; revisions allowed only before the month starts and never rewrite history; no budget means no comparison; an unfinished month is in progress; evidence lists the ledger entries; the optional section round-trips and rejects duplicates and negatives. executive_desk_tests.gd: the Finance desk offers the page, sets next month's budget and compares it with actuals, with no English text in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/budget_variance.gd",
+      "game/ui/finance_surface.gd",
+      "game/sim/simulation.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/budget_variance_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A month is a two-shift game-time assumption; actuals are the ledger's materials and wages accounts only (direct labour booked to work in progress is not in wages) and the budget amounts are fixed on the page's link, not yet typed by the learner. Order-level estimate evidence (quote_model reconcile) is not linked."
+  },
+  {
+    "id": "ACC-641",
+    "description": "SPC p-chart reference fixture WIM-SPC-REF-001 checked case by case: limits to 1e-9, clipped to [0,1], strict signals, invalid counts refused (non-v1, #114)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "spc_practice_tests.gd fixture(): the six numeric cases and four invalid inputs of the issue's reference. The chart, run rules and quality-desk page are ACC-298.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quality_gates.gd"
+    ],
+    "tests": [
+      "tests/spc_practice_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The in-game chart already existed (ACC-298); this adds the issue's exact fixture as regression evidence only."
+  },
+  {
     "id": "ACC-680",
     "description": "Board pack carries energy, carbon and scrap from the same quarter as cost and delivery, with a stated partial scope and an exported save-dialog file (#127, #128)",
     "release": "post-v1",

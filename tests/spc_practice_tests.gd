@@ -28,9 +28,21 @@ func model_with(tests_spec: Array, model=null):
 		book.next_test+=1
 	return model
 
+## #114 WIM-SPC-REF-001: the issue's cases, limits to 1e-9, clipped to [0,1], strict signals, bad counts refused.
+func fixture() -> void:
+	var cases: Array=[[200,10,0.05,0.0037668949777326793,0.09623310502226733,"none"],[200,0,0.0,0.0037668949777326793,0.09623310502226733,"below"],
+		[200,24,0.12,0.0037668949777326793,0.09623310502226733,"above"],[100,0,0.0,0.0,0.1153834841531101,"none"],[100,12,0.12,0.0,0.1153834841531101,"above"],
+		[400,34,0.085,0.017308257923444953,0.08269174207655505,"above"]]
+	for k in cases:
+		var r: Dictionary=Gates.p_chart(k[0],k[1],0.05)
+		check(r.valid and absf(r.proportion-k[2])<1e-9 and absf(r.lower-k[3])<1e-9 and absf(r.upper-k[4])<1e-9 and r.signal==k[5],"fixture n=%d d=%d" % [k[0],k[1]])
+	for bad in [[0,0],[200,201],[200,2.5],[200,-1]]: check(not Gates.p_chart(bad[0],bad[1],0.05).valid,"invalid %s refused" % str(bad))
+	check(Gates.p_chart(200,10,0.05).signal=="none" and Gates.p_chart(200,0,0.05).signal=="below","a point exactly at the centre is in control; zero defects below the lower limit signals")
+
 func run() -> void:
 	var c: Dictionary=Gates.p_chart(200,20,0.05)
 	check(c.signal=="above" and absf(c.upper-0.09623310502226733)<1e-12 and Gates.p_chart(200,19,0.05).signal=="none","NIST-sized fixture: 20 of 200 signals, 19 does not")
+	fixture()
 	series_and_rules()
 	guards()
 	tampering_and_assessment()

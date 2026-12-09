@@ -32,6 +32,7 @@ const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
 const Risks=preload("res://game/sim/risk_register.gd")
+const Budget=preload("res://game/sim/budget_variance.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Statements=preload("res://game/sim/statements.gd")
@@ -86,6 +87,7 @@ func open_desk() -> void:
 	link(L.t("Investment appraisal"),show_appraisal)
 	link(L.t("Risk register"),show_risks)
 	link(L.t("Board pack"),show_board)
+	link(L.t("Budget against actual"),show_budget)
 	back_links()
 	finish(lines)
 
@@ -523,6 +525,31 @@ func show_board(drill: bool=false) -> void:
 		for o in BoardPack.delivered(model(),int(p.from),int(p.to)).slice(-8): lines.append(L.f("  order %d delivered at minute %d, due %d: %s",[int(o.id)+1,int(o.finished),int(o.due),L.t("late") if o.late else L.t("on time")]))
 	else: link(L.t("Show evidence behind these figures"),func(): show_board(true))
 	link(L.t("Export board pack (JSON)"),func(): export_board(quarter))
+	back_links()
+	finish(lines)
+
+## BUDGET AGAINST ACTUAL: this month's ledger spending against the budget frozen before it began, line by line.
+func show_budget(drill: bool=false) -> void:
+	begin("BUDGET AGAINST ACTUAL","budget")
+	var month: int=int(model().s.minute)/Budget.MONTH_MINUTES
+	var v: Dictionary=Budget.variance(model(),month)
+	var lines: Array=[L.f("Month %d (minutes %d-%d%s). Spending is read from the ledger; a positive variance is adverse (overspent), a negative one favourable.",[month+1,int(v.from),int(v.to),"" if v.get("complete",false) else L.t(", in progress")])]
+	if v.status=="no_budget": lines.append(L.t("No budget was frozen before this month, so there is nothing to compare against. Set next month's budget below."))
+	else:
+		lines.append(L.f("Budget version %d, frozen when the month began.",[int(v.version)]))
+		for r in v.rows: lines.append(L.f("  %s: budget %s, actual %s, variance %s (%s)",[L.dynamic(str(r.account)),L.money_cents(float(r.budget_cents)/100.0),L.money_cents(float(r.actual_cents)/100.0),
+			L.money_cents(float(r.variance_cents)/100.0),L.t(str(r.kind))]))
+		lines.append(L.f("Total: budget %s, actual %s, variance %s (%s)",[L.money_cents(float(v.budget_cents)/100.0),L.money_cents(float(v.actual_cents)/100.0),L.money_cents(float(v.variance_cents)/100.0),L.t(str(v.kind))]))
+		if v.has("projected_cents"): lines.append(L.f("At this pace the month would end at %s: a straight-line projection, not a forecast.",[L.money_cents(float(v.projected_cents)/100.0)]))
+		if drill:
+			lines.append(L.t("EVIDENCE: ledger entries behind each line this month"))
+			for r in v.rows:
+				for e in Budget.evidence(model(),month,str(r.account)).slice(-6): lines.append(L.f("  %s · minute %d · %s %s · %s",[L.dynamic(str(r.account)),int(e.minute),L.dynamic(str(e.kind)),str(e.ref),L.money_cents(float(e.cents)/100.0)]))
+		else: link(L.t("Show evidence behind these figures"),func(): show_budget(true))
+	var next: Dictionary=Budget.entry(model(),month+1)
+	if next.is_empty(): lines.append(L.f("Month %d has no budget yet.",[month+2]))
+	else: lines.append(L.f("Month %d budget version %d: materials $%d, wages $%d. Revisions are allowed until it begins.",[month+2,next.versions.size(),int(next.versions[-1].materials),int(next.versions[-1].wages)]))
+	link(L.f("Set month %d budget: materials $2,000, wages $1,000",[month+2]),func(): act(Budget.set_budget(model(),month+1,2000,1000),show_budget))
 	back_links()
 	finish(lines)
 
