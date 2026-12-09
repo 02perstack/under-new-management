@@ -9,6 +9,7 @@ extends SceneTree
 const Model=preload("res://game/sim/simulation.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Cranes=preload("res://game/sim/crane_zones.gd")
+const RoomWorks=preload("res://game/sim/room_works.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const Warehouse=preload("res://game/sim/warehouse.gd")
@@ -219,8 +220,10 @@ func rooms_activate_abilities() -> void:
 	check(Placement.place(model,"r00",Vector2i(4,6),0,Vector2i(2,2)).begins_with("Placed") and model.s.site.rooms[1].purpose=="break","a break room is a real break room")
 	check(Rooms.ability(model.s,"fatigue_recovery").get("type","")=="Break room","break room ability active")
 	check(valid_copy(model),"placed rooms save valid")
-	Placement.dismantle(model,int(model.s.site_items[0].uid))
-	check(Rooms.repair_minutes(model,26)==26,"dismantling the bay removes its ability")
+	check(Placement.dismantle(model,int(model.s.site_items[0].uid)).contains("Room works"),"a room comes down through Room works, not the instant dismantle")
+	check(RoomWorks.start(model,int(model.s.site_items[0].uid),"demolish").contains("Started"),"demolishing the bay starts a project")
+	while model.s.has(RoomWorks.KEY): model.tick()
+	check(Rooms.repair_minutes(model,26)==26,"demolishing the bay removes its ability")
 
 
 func crane_model() -> Object:

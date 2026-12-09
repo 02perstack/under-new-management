@@ -1,0 +1,131 @@
+extends RefCounted
+## #290 #291 #292: the Room works dialog for the selected room. Wall buttons move one wall out or in with a live
+## preview of the size, price, time and anything in the way; Renovate lists the other room types with price and time;
+## Demolish shows the refund, the time and what must move out first. Opened by a second click on a selected room or by
+## the dismantle key; the work itself is room_works.gd.
+
+const Works=preload("res://game/sim/room_works.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
+const L=preload("res://game/ui/localization.gd")
+const DialogFit=preload("res://game/ui/dialog_fit.gd")
+
+## Wall button caption, then the change to [x, y, width, height].
+const WALLS=[["West wall out",[-1,0,1,0]],["West wall in",[1,0,-1,0]],["East wall out",[0,0,1,0]],["East wall in",[0,0,-1,0]],
+	["North wall out",[0,-1,0,1]],["North wall in",[0,1,0,-1]],["South wall out",[0,0,0,1]],["South wall in",[0,0,0,-1]]]
+
+
+static func open(main, uid: int) -> AcceptDialog:
+	var item: Dictionary=Works.room_item(main.model.s,uid)
+	var room: Dictionary=Works.room_of(main.model.s,item)
+	if room.is_empty(): return null
+	var existing: Node=main.get_node_or_null("RoomWorksDialog")
+	if existing!=null and not existing.is_queued_for_deletion(): return existing
+	var dialog=AcceptDialog.new()
+	dialog.name="RoomWorksDialog"
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.title=L.f("Room works: %s",str(room.name))
+	dialog.ok_button_text=L.t("Close")
+	var content=VBoxContainer.new()
+	content.custom_minimum_size=Vector2(560,0)
+	dialog.add_child(content)
+	var summary=Label.new()
+	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(summary)
+	var running: Dictionary=Works.active(main.model.s,uid)
+	var b: Array=room.bounds
+	summary.text=L.f("%s · %d × %d tiles · %s",[str(Placement.row(str(item.id)).name),int(b[2]),int(b[3]),L.t("closed for works") if room.get("closed",false) else L.t("open")])
+	if not running.is_empty():
+		summary.text+="\n"+L.f("%s under way, ready at minute %d.",[L.t(str(running.kind)),int(running.finish)])
+		DialogFit.present(main,dialog)
+		return dialog
+	var held: Dictionary={"target":b.duplicate()}
+	var preview=Label.new()
+	preview.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var start=Button.new()
+	start.text=L.t("Start resize")
+	var refresh=func():
+		var target: Array=held.target
+		var offer: Dictionary=Works.quote(main.model,uid,"resize",target)
+		preview.text=L.f("New size %d × %d tiles",[int(target[2]),int(target[3])])+" · "+(str(offer.summary) if offer.ok else str(offer.error))
+		start.disabled=not offer.ok
+	content.add_child(section(L.t("Resize: move a wall")))
+	var grid=GridContainer.new()
+	grid.columns=4
+	content.add_child(grid)
+	for wall in WALLS:
+		var button=Button.new()
+		button.text=L.t(wall[0])
+		button.pressed.connect(func():
+			var next: Array=[]
+			for index in 4: next.append(int(held.target[index])+int(wall[1][index]))
+			if next[0]<0 or next[1]<0 or next[2]<1 or next[3]<1 or next[2]>Placement.MAX_AREA or next[3]>Placement.MAX_AREA: return
+			held.target=next
+			refresh.call()
+		)
+		grid.add_child(button)
+	content.add_child(preview)
+	start.pressed.connect(func():
+		main.set_status(Works.start(main.model,uid,"resize",held.target))
+		finish(main,dialog)
+	)
+	content.add_child(start)
+	refresh.call()
+	content.add_child(section(L.t("Renovate: change what the room is for")))
+	var picker=OptionButton.new()
+	var types: Array[String]=Works.renovation_types(item)
+	for id in types:
+		var offer: Dictionary=Works.quote(main.model,uid,"renovate",id)
+		picker.add_item("%s · %s · %s" % [L.row_text(Placement.row(id),"name"),L.money(offer.cost),L.f("%d minutes",offer.minutes)])
+	content.add_child(picker)
+	var renovate_note=Label.new()
+	renovate_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(renovate_note)
+	var renovate=Button.new()
+	renovate.text=L.t("Start renovation")
+	var update_renovation=func(_index=0):
+		var offer: Dictionary=Works.quote(main.model,uid,"renovate",types[picker.selected])
+		renovate_note.text=str(offer.summary) if offer.ok else str(offer.error)
+		renovate.disabled=not offer.ok
+	picker.item_selected.connect(update_renovation)
+	update_renovation.call()
+	renovate.pressed.connect(func():
+		main.set_status(Works.start(main.model,uid,"renovate",types[picker.selected]))
+		finish(main,dialog)
+	)
+	content.add_child(renovate)
+	content.add_child(section(L.t("Demolish")))
+	var demolition: Dictionary=Works.quote(main.model,uid,"demolish")
+	var demolish_note=Label.new()
+	demolish_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	demolish_note.text=str(demolition.summary) if demolition.ok else str(demolition.error)
+	content.add_child(demolish_note)
+	var demolish=Button.new()
+	demolish.text=L.t("Start demolition")
+	demolish.disabled=not demolition.ok
+	demolish.pressed.connect(func():
+		main.set_status(Works.start(main.model,uid,"demolish"))
+		finish(main,dialog)
+	)
+	content.add_child(demolish)
+	var flags: Array[String]=Works.misfits(main.model)
+	if not flags.is_empty():
+		var flag_label=Label.new()
+		flag_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		flag_label.text=L.t("Equipment that does not fit:")+"\n"+"\n".join(PackedStringArray(flags))
+		content.add_child(flag_label)
+	DialogFit.present(main,dialog)
+	return dialog
+
+
+static func section(text: String) -> Label:
+	var label=Label.new()
+	label.text=text
+	label.add_theme_color_override("font_color",Color("e8c35a"))
+	return label
+
+
+static func finish(main, dialog: AcceptDialog) -> void:
+	dialog.queue_free()
+	if Works.succeeded(main.model): main.workshop_audio.play_cue("placement")
+	main.refresh()
+	main.queue_redraw()

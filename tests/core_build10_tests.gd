@@ -181,8 +181,8 @@ func site_items_carry_and_reconcile() -> void:
 	check(reconciles(model),"the shop reconciles before any site item")
 	var machines_only: int=model.machine_carrying_cost()
 	var outlook_before: Dictionary=model.cash_outlook()
-	var cell: Vector2i=free_cell(model,"r10")
-	check(cell.x>=0 and Placement.place(model,"r10",cell).begins_with("Placed"),"a maintenance bay placed in a campaign business")
+	var cell: Vector2i=free_cell(model,"s00")
+	check(cell.x>=0 and Placement.place(model,"s00",cell).begins_with("Placed"),"a rack placed in a campaign business")
 	var item: Dictionary=model.s.site_items[0]
 	var price: int=int(item.cost)
 	var carry: int=roundi(price*Model.CARRY_PERCENT/100.0)
@@ -196,7 +196,7 @@ func site_items_carry_and_reconcile() -> void:
 	var target: Vector2i=Vector2i(-1,-1)
 	for y in model.site_height():
 		for x in model.site_width():
-			if target.x<0 and Vector2i(x,y)!=cell and Placement.check(model,"r10",Vector2i(x,y)).is_empty(): target=Vector2i(x,y)
+			if target.x<0 and Vector2i(x,y)!=cell and Placement.check(model,"s00",Vector2i(x,y)).is_empty(): target=Vector2i(x,y)
 	if target.x>=0 and Placement.move(model,int(item.uid),target).begins_with("Moved"):
 		spent+=Placement.MOVE_COST
 		check(int(model.shift_finances().site_items)==spent and reconciles(model),"a move adds $%d to the site line and reconciles" % Placement.MOVE_COST)
