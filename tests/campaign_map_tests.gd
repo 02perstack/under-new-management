@@ -4,7 +4,7 @@ func run() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
-	game.shell.open_new_game()
+	game.shell.open_door("Play")
 	game.shell.open_campaign()
 	assert(game.shell.screen=="campaign")
 	var menu: VBoxContainer=game.shell.menu_box
@@ -39,12 +39,12 @@ func run() -> void:
 	assert(result==OK and reloaded.get_value("rush_order","mastery",false),"Best mastery survives replay and reload.")
 	assert(game.shell.session_open and not game.shell.is_open())
 	game.shell.open_title()
-	game.shell.open_new_game()
+	game.shell.open_door("Play")
 	game.shell.open_campaign()
 	assert(game.shell.campaign_selection==3)
 	assert(menu.get_node("Brief").text.contains("Mastered"))
 	game.shell.close_menu()
-	assert(game.shell.screen=="new")
+	assert(game.shell.screen=="door_Play")
 	game.shell.open_campaign()
 	menu.get_child(1).get_child(2).pressed.emit()
 	assert(menu.get_node("Difficulty").visible)
@@ -67,6 +67,44 @@ func run() -> void:
 	assert(game.report_text.text.contains("Industrial equipment"))
 	assert(game.report_links.get_children().any(func(c): return c is Button and c.text=="Continue to next shift"))
 
+	# #219: the mouse and the keyboard launch the same scenario with the same brief.
+	var launched: Array[Dictionary]=[]
+	for by_keyboard in [false,true]:
+		game.shell.open_title()
+		game.shell.open_door("Play")
+		game.shell.open_campaign()
+		await process_frame
+		var site: Button=game.shell.menu_box.get_node("District").hotspots[3]
+		if by_keyboard:
+			site.grab_focus()
+			await tap(KEY_ENTER)
+		else: site.pressed.emit()
+		await process_frame
+		assert(game.shell.campaign_selection==3 and site.button_pressed)
+		var brief: String=game.shell.menu_box.get_node("BriefHeading").text+"|"+menu.get_node("Brief").text
+		var launch: Button=menu.get_node("Launch")
+		if by_keyboard:
+			var steps:=0
+			while root.gui_get_focus_owner()!=launch and steps<40:
+				await tap(KEY_TAB)
+				steps+=1
+			assert(root.gui_get_focus_owner()==launch,"Tab reaches Start")
+			await tap(KEY_ENTER)
+		else: launch.pressed.emit()
+		await process_frame
+		assert(not game.shell.is_open())
+		launched.append({"brief":brief,"name":game.model.s.workplace.name,"jobs":JSON.stringify(game.model.s.jobs),"cash":game.model.s.cash})
+	assert(launched[0]==launched[1],"Mouse and keyboard open the same scenario with the same brief.")
+
 	print("PASS: district selection, Rush Order briefing and launch, Back, and campaign origin launch.")
 	quit()
 
+func tap(code: Key) -> void:
+	for pressed in [true,false]:
+		var event=InputEventKey.new()
+		event.keycode=code
+		event.physical_keycode=code
+		event.pressed=pressed
+		root.push_input(event)
+	await process_frame
+	await process_frame
