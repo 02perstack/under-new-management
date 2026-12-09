@@ -21,8 +21,9 @@ func run() -> void:
 	print("PASS: three fabrication jobs shipped, per-operation times and route validation.")
 	game.shell.open_title()
 	var casual: Button=null
+	game.shell.open_door("Play")
 	for item in game.shell.menu_box.get_children():
-		if item is Button and item.text=="Casual Factory": casual=item
+		if item is Button and item.text.begins_with("Casual Factory"): casual=item
 	assert(casual!=null)
 	casual.pressed.emit()
 	for item in game.shell.menu_box.get_children():

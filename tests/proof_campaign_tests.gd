@@ -73,7 +73,7 @@ func landing_and_menus() -> void:
 	var unique: Dictionary={}
 	for label in title_labels: unique[label]=true
 	check(title_labels.size()>=7 and unique.size()==title_labels.size(),"menu buttons are distinct: "+", ".join(title_labels))
-	for label in ["New game","Casual Factory","Today's challenge","Load game","Settings","Credits"]: check(label in title_labels,"menu offers "+label)
+	for label in ["Learn","Play","Train others","Create","Load game","Settings","Credits"]: check(label in title_labels,"menu offers "+label)
 	var accents: Dictionary={}
 	for label in shell.MENU_ACCENTS: accents[shell.MENU_ACCENTS[label]]=true
 	check(accents.size()==shell.MENU_ACCENTS.size(),"icon accents differ between the main buttons")
@@ -211,7 +211,7 @@ func advance(until_end: bool, minutes: int=0) -> void:
 func rush_journey() -> void:
 	var shell=game.shell
 	shell.open_title()
-	menu_button("New game").pressed.emit()
+	menu_button("Play").pressed.emit()
 	await settle()
 	menu_button("Campaign").pressed.emit()
 	await settle()
@@ -307,9 +307,10 @@ func cancel_and_return():
 	# Setup / import / library dialogs opened from the mode menu.
 	shell.open_title()
 	await settle()
-	menu_button("New game").pressed.emit()
-	await settle()
-	for entry in ["Design a site","Workshop scenarios"]:
+	for pair in [["Create","Design a site (advanced)"],["Train others","Workshop scenarios"]]:
+		var entry: String=pair[1]
+		menu_button(pair[0]).pressed.emit()
+		await settle()
 		menu_button(entry).pressed.emit()
 		await settle()
 		var open_dialogs=game.get_children().filter(func(node): return node is ConfirmationDialog and not node.is_queued_for_deletion())
@@ -321,11 +322,11 @@ func cancel_and_return():
 			open_dialogs[0].canceled.emit()
 		await settle()
 		var left=game.get_children().filter(func(node): return node is ConfirmationDialog and not node.is_queued_for_deletion())
-		var destination: String="title" if entry=="Design a site" else "new"
+		var destination: String="title" if pair[0]=="Create" else "door_"+pair[0]
 		check(left.is_empty() and shell.screen==destination and shell.is_open(),"cancelling %s returns to %s" % [entry,destination])
 		check(state_text()==state_before,"cancelling %s leaves the live shift untouched" % entry)
-		if destination=="title":
-			menu_button("New game").pressed.emit()
+		if destination!="title":
+			menu_button("Back").pressed.emit()
 			await settle()
 	game.open_workplace_import(false)
 	await settle()
@@ -337,9 +338,11 @@ func cancel_and_return():
 	await settle()
 	check(state_text()==state_before and JSON.stringify(game.read_slot(2))==slot_before,"cancelled import keeps the shift and its save")
 	# The invoking screen's Back reaches the title.
+	menu_button("Play").pressed.emit()
+	await settle()
 	menu_button("Back").pressed.emit()
 	await settle()
-	check(shell.screen=="title","Back from the mode menu reaches the title")
+	check(shell.screen=="title","Back from a door reaches the title")
 
 ## AUD-05 restart: Restart works in every offered mode and confirms before discarding.
 func restart_in_every_mode() -> void:

@@ -7,6 +7,7 @@ extends RefCounted
 
 const Model = preload("res://game/sim/simulation.gd")
 const L = preload("res://game/ui/localization.gd")
+const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
 const GhostPromiseReview = preload("res://game/ui/ghost_promise_review.gd")
 const Investigation = preload("res://game/ui/investigation.gd")
@@ -1190,6 +1191,7 @@ func show_report() -> void:
 	if not chapter.is_empty() and not main.model.shift_ended():
 		lines.append("%s\n%s\n%s\nOptional mastery · %s" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery])
 	lines.append(Model.FlowMetrics.describe(main.model))
+	if ScenarioStarsUi.Stars.finished(main.model): lines.append(ScenarioStarsUi.summary(main.model))
 	var adoption: Dictionary=main.model.s.get("plan_adoption",{})
 	if not adoption.is_empty():
 		lines.append("Adopted plan %s at minute %d · review at minute %d" % [adoption.name,adoption.minute,adoption.review_at])

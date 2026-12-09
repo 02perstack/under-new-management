@@ -11,6 +11,7 @@ const L = preload("res://game/ui/localization.gd")
 const ContentPack=preload("res://game/sim/content_pack.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
+const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const SiteEditor=preload("res://game/planner/site_editor.gd")
 
@@ -233,6 +234,11 @@ func open_casual_orders() -> void:
 	replay.custom_minimum_size.y=target_height
 	replay.hide()
 	outcome_row.add_child(replay)
+	var rating=Label.new()
+	rating.name="Stars"
+	rating.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	rating.hide()
+	outcome_row.add_child(rating)
 	replay.pressed.connect(func():
 		dialog.hide()
 		dialog.queue_free()
@@ -262,6 +268,10 @@ func open_casual_orders() -> void:
 		upgrade.disabled=main.model.station_level(station)>=3
 		upgrade.tooltip_text="Processing is 15%% faster per tier. %s pauses during commissioning." % main.model.station_name(station)
 		replay.visible=complete
+		rating.visible=ScenarioStarsUi.Stars.finished(main.model)
+		if rating.visible:
+			rating.text=ScenarioStarsUi.summary(main.model)
+			ScenarioStarsUi.Stars.record(main.model)
 		if complete: main.shell.record_casual_result(challenge,main.model.s.minute)
 	picker.item_selected.connect(func(_index): update.call())
 	upgrade_target.item_selected.connect(func(_index): update.call())
