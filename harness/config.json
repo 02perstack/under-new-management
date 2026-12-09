@@ -108,6 +108,7 @@
     "investigation_path_tests.gd",
     "investment_appraisal_tests.gd",
     "item_inventory_tests.gd",
+    "kaizen_gemba_tests.gd",
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
     "layout_routes_tests.gd",
@@ -313,6 +314,10 @@
     },
     "heijunka_tests.gd": {
       "pattern": "PASS: heijunka levels",
+      "count": 1
+    },
+    "kaizen_gemba_tests.gd": {
+      "pattern": "PASS: kaizen and gemba \\d+ checks: ACC-600 ACC-601 ",
       "count": 1
     },
     "kanban_tests.gd": {
