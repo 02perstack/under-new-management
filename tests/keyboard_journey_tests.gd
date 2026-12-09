@@ -88,8 +88,8 @@ func journey(game) -> void:
 	shell.open_title()
 	await settle()
 	check(shell.screen=="title","the title is open")
-	await activate(menu_button(shell,"New game"),"New game")
-	check(shell.screen=="new","Enter opens Choose a mode")
+	await activate(menu_button(shell,"Play"),"Play")
+	check(shell.screen=="door_Play","Enter opens the Play door")
 	await activate(menu_button(shell,"Sandbox practice"),"Sandbox practice")
 	var model=game.model
 	check(not shell.is_open() and model.s.get("business",{}).get("sandbox",false),"Enter starts Sandbox practice")

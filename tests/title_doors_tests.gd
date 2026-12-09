@@ -1,0 +1,88 @@
+extends "res://tests/test_case.gd"
+## #318: the title offers four doors, each with its own short list; Start here marks Learn for a new player;
+## Continue only with a save; Load, Settings and Credits stay on the first screen; keyboard order follows the doors.
+const L=preload("res://game/ui/localization.gd")
+
+func settle(frames: int=3) -> void:
+	for frame in frames: await process_frame
+
+func names(shell) -> Array[String]:
+	var found: Array[String]=[]
+	for child in shell.menu_box.get_children():
+		if child is Button: found.append(child.text.split("\n")[0])
+	return found
+
+func clear_saves(game) -> void:
+	for slot in range(4):
+		for path in game.slot_paths(slot): DirAccess.remove_absolute(path)
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	var shell=game.shell
+	clear_saves(game)
+	shell.open_title()
+	await settle()
+	var title: Array[String]=names(shell)
+	check(title.slice(0,4)==["Learn","Play","Train others","Create"] and title.slice(4)==["Load game","Settings","Credits","Quit"],"new player title: four doors then Load, Settings, Credits, Quit: "+str(title))
+	check(not title.has("Continue"),"no Continue without a save")
+	check(shell.menu_box.find_children("StartHere","Label",true,false).size()==1,"a new player sees one Start here mark")
+	var learn: Button=shell.menu_box.get_children().filter(func(c): return c is Button and c.text.begins_with("Learn"))[0]
+	check(learn.find_children("StartHere","Label",true,false).size()==1,"Start here sits on Learn")
+	check(learn.get_children().any(func(c): return c is Control and c.get_script()!=null),"Learn carries its drawn door art")
+	# Everything the title promises is on screen without scrolling.
+	for window in [Vector2i(1440,900),Vector2i(1280,800)]:
+		root.size=window
+		shell.open_title()
+		await settle()
+		var visible_area: Rect2=shell.menu_scroll.get_global_rect()
+		var all_in: bool=true
+		for child in shell.menu_box.get_children():
+			if child is Button and not visible_area.encloses(child.get_global_rect().grow(-1)): all_in=false
+		check(all_in,"every title button is visible without scrolling at %s" % str(window))
+	root.size=Vector2i(1440,900)
+	# Keyboard order: Tab follows the visual order.
+	shell.open_title()
+	await settle()
+	var order: Array[Control]=shell.update_tab_order()
+	var texts: Array[String]=[]
+	for control in order: if control is Button and control!=shell.back_button: texts.append(control.text.split("\n")[0])
+	check(texts==["Learn","Play","Train others","Create","Load game","Settings","Credits","Quit"],"Tab order follows the doors: "+str(texts))
+	# Each door's contents.
+	var contents={"Learn":["Guided First Shift"],"Play":["Casual Factory","Campaign","Industry Circuit","Today's challenge","Sandbox practice"],
+		"Train others":["Workshop scenarios"],"Create":["Design a site (advanced)","Scenario packs (advanced)"]}
+	for door in contents:
+		shell.open_title()
+		await settle()
+		var card: Button=shell.menu_box.get_children().filter(func(c): return c is Button and c.text.begins_with(door))[0]
+		card.pressed.emit()
+		await settle()
+		check(shell.screen=="door_"+door and names(shell)==contents[door],"%s opens its own list: %s" % [door,str(names(shell))])
+		check(root.gui_get_focus_owner() is Button and root.gui_get_focus_owner().text.begins_with(contents[door][0]),"%s opens focused on its first choice" % door)
+		shell.back_button.pressed.emit()
+		await settle()
+		check(shell.screen==shell.TITLE,"Back from %s reaches the title" % door)
+	# Guided First Shift starts from the Learn door.
+	shell.open_door("Learn")
+	await settle()
+	shell.menu_box.get_children().filter(func(c): return c is Button and c.text.begins_with("Guided First Shift"))[0].pressed.emit()
+	await settle()
+	check(shell.guide_step==0 and not shell.is_open(),"Learn starts the guided first shift")
+	# A save adds Continue above the doors and removes Start here.
+	game.save_game(1)
+	shell.open_title()
+	await settle()
+	title=names(shell)
+	check(title[0]=="Continue" and title.slice(1,5)==["Learn","Play","Train others","Create"],"Continue sits above the doors once a save exists: "+str(title))
+	check(shell.menu_box.find_children("StartHere","Label",true,false).is_empty(),"no Start here for a returning player")
+	clear_saves(game)
+	if failures.is_empty():
+		print("PASS: four title doors, Start here, Continue above, Load/Settings/Credits visible, keyboard order and door contents.")
+		quit()
+	else:
+		print("FAIL: %d of %d title door checks failed." % [failures.size(),checks])
+		quit(1)

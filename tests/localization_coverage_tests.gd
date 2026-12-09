@@ -560,14 +560,14 @@ func live_ui_walk() -> void:
 	game.people_panel.hide()
 	# Menus.
 	var shell=game.shell
-	for screen in ["title","new","settings","display","pause"]:
+	for screen in ["title","door_Play","settings","display","pause"]:
 		var pages: Array=[]
 		for locale in ["en","es"]:
 			shell.settings.set_value("accessibility","locale",locale)
 			L.select_locale(locale)
 			match screen:
 				"title": shell.open_title()
-				"new": shell.open_new_game()
+				"door_Play": shell.open_door("Play")
 				"settings": shell.open_settings()
 				"display": shell.open_display_settings()
 				"pause": shell.open_pause()

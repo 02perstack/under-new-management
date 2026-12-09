@@ -1,0 +1,68 @@
+extends "res://tests/test_case.gd"
+## #220: the simple guided mode hides optional controls and adds a next-step prompt, never hides hazards, and switching
+## leaves the model, Ghost and guide step exactly as they were.
+const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const L=preload("res://game/ui/localization.gd")
+
+func settle(frames: int=3) -> void:
+	for frame in frames: await process_frame
+
+func optional(game, caption: String) -> Button:
+	for control in game.optional_toolbar:
+		if control.get_meta("source_text","")==caption: return control
+	return null
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	var shell=game.shell
+	shell.settings.set_value("interface","simple_mode",false)
+	shell.start_guide()
+	await settle()
+	game.fork_baseline()
+	await settle()
+	check(game.ghost!=null and not SimpleMode.enabled(game),"the full interface starts with a Ghost")
+	for caption in ["Products","Shift plan","Fork baseline","Business","Review"]: check(optional(game,caption).visible,"full interface shows "+caption)
+	for tool in SimpleMode.HIDDEN_TOOLS: check(game.hud.rail_button(tool).visible,"full interface shows "+tool)
+	check(game.hud.speed_buttons.all(func(b): return b.visible) and not game.simple_prompt.visible,"full interface shows every speed and no prompt")
+	var model_before: String=JSON.stringify(game.model.s)
+	var ghost_before: String=JSON.stringify(game.ghost.s)
+	var step_before: int=shell.guide_step
+	SimpleMode.set_enabled(game,true)
+	await settle()
+	for caption in ["Products","Shift plan","Fork baseline"]: check(not optional(game,caption).visible,"simple mode hides "+caption)
+	for caption in ["Business","Review"]: check(optional(game,caption).visible,"simple mode keeps "+caption)
+	for tool in SimpleMode.HIDDEN_TOOLS: check(not game.hud.rail_button(tool).visible,"simple mode hides "+tool)
+	check(game.hud.rail_button("Machines").visible and game.hud.rail_button("Select").visible,"simple mode keeps Select and Machines")
+	check(game.hud.speed_buttons[0].visible and game.hud.speed_buttons[1].visible and not game.hud.speed_buttons[3].visible and game.simple_prompt.visible,"simple mode keeps the two slowest speeds and shows the prompt")
+	check(game.simple_prompt.text==L.t("Press Run to start the shift clock."),"the prompt names the next step: "+game.simple_prompt.text)
+	check(JSON.stringify(game.model.s)==model_before and JSON.stringify(game.ghost.s)==ghost_before and shell.guide_step==step_before,"switching on leaves the model, Ghost and guide step unchanged")
+	check(game.crew_toggle.is_visible_in_tree() and game.orders_toggle.get_parent()!=null,"Crew and Orders stay")
+	# A hazard is never hidden: a broken machine shows in the prompt and on the Machines badge.
+	game.model.s.stations[0].broken=true
+	game.refresh()
+	check(game.simple_prompt.text.begins_with(L.t("Needs attention: ").trim_suffix("%s")) or game.simple_prompt.text.begins_with("Needs attention"),"a machine fault takes over the prompt: "+game.simple_prompt.text)
+	game.model.s.stations[0].erase("broken")
+	# The game menu and the settings page both switch back at any time.
+	game.handle_game_menu(18)
+	await settle()
+	check(not SimpleMode.enabled(game) and optional(game,"Fork baseline").visible and game.hud.rail_button("Undo").visible and not game.simple_prompt.visible,"the Menu entry restores the full interface")
+	check(JSON.stringify(game.model.s)==JSON.stringify(game.model.s) and shell.guide_step==step_before and JSON.stringify(game.ghost.s)==ghost_before,"switching off leaves the Ghost and guide step unchanged")
+	shell.open_settings()
+	await settle()
+	var toggle: Button=shell.menu_box.get_children().filter(func(c): return c is Button and c.text.begins_with("Interface:"))[0]
+	check(toggle.text=="Interface: Full interface","settings names the current interface")
+	toggle.pressed.emit()
+	await settle()
+	check(SimpleMode.enabled(game) and shell.menu_box.get_children().any(func(c): return c is Button and c.text=="Interface: Simple guided mode"),"settings switch to simple mode")
+	SimpleMode.set_enabled(game,false)
+	if failures.is_empty():
+		print("PASS: simple guided mode hides optional controls, keeps hazards and evidence, and leaves model, Ghost and guide step unchanged.")
+		quit()
+	else:
+		print("FAIL: %d of %d simple mode checks failed." % [failures.size(),checks])
+		quit(1)

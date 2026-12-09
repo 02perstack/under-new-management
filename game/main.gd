@@ -1,6 +1,8 @@
 extends Control
 const MotionArt=preload("res://game/render/motion_art.gd")
 const Model = preload("res://game/sim/simulation.gd")
+const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
+const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
@@ -98,6 +100,7 @@ var font = ThemeDB.fallback_font
 var ui: Control
 var controls: Array = []
 var status: Label
+var simple_prompt: Label
 var order_box: VBoxContainer
 var order_scroll: ScrollContainer
 var product_panel: PanelContainer
@@ -266,7 +269,7 @@ var shift_rituals:
 		return shift_rituals_module
 var shift_rituals_module=null
 ## Build 16B: what each later Game menu entry opens, shown as its tooltip (English source text).
-const GAME_MENU_TIPS={8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
+const GAME_MENU_TIPS={18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
 	10:"Release, dispatch and assignment rules with the capacity plan.",11:"The constraint stage and timed flow through the floor.",
 	12:"Pack loads, book carriers and follow orders out of the gate to payment.",13:"Ghost run inputs, calibration and the evidence behind each result.",
 	14:"Quotes and bids, cash forecast, capital plan, daily management and the balanced review.",
@@ -504,6 +507,7 @@ func layout_floor_toolbar() -> void:
 			control.size=Vector2(widths[index],42)
 		control.add_theme_font_size_override("font_size",(26 if compact else 14)+text_extra)
 	if hud!=null: hud.layout(compact,text_extra)
+	SimpleMode.apply(self)
 	fit_button_text()
 
 ## Large text in a small window (HC-30): a visible HUD button whose caption is wider than its box gets a
@@ -597,6 +601,7 @@ func make_toolbar() -> void:
 		menu.add_item(label)
 	menu.add_item("Advance to next scheduled order",7)
 	menu.add_item("Shift report",17)
+	menu.add_item("Simple guided mode",18)
 	for entry in [["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]: menu.add_item(entry[0],entry[1])
 	menu.id_pressed.connect(handle_game_menu)
 	# #327: developer exports live in a debug menu that exists only in debug and developer builds, never in a player export.
@@ -679,6 +684,8 @@ func make_floor_labels() -> void:
 	metrics=label_at("",Vector2(320,110),Vector2(790,48),20)
 	compare=label_at("GHOST MODE   /   Fork a baseline, change your plan, compare the same shift.",Vector2(320,166),Vector2(790,64),14,TEAL)
 	floor_caption=label_at("PRODUCTION FLOOR 01",Vector2(320,216),Vector2(230,22),12,MUTED)
+	simple_prompt=label_at("",Vector2(560,216),Vector2(550,22),13,TEAL)
+	simple_prompt.hide()
 	mission=label_at("",Vector2(320,704),Vector2(790,50),14,MUTED)
 	rush_promise_button=button_at("Inspect rush order",Rect2(927,708,176,32),report_dialogs.open_pinned_promise)
 	alerts_button=button_at("Alerts",Rect2(927,668,176,32),report_dialogs.open_alert_board)
@@ -1047,6 +1054,7 @@ func refresh() -> void:
 	cap_button.tooltip_text=L.t("Most batches released to the floor at once. Click to step the limit up.")
 	policy_button.text=L.f("Dispatch: %s",L.t(model.s.policy))
 	policy_button.tooltip_text=L.t("Dispatch priority. Click to switch between earliest due date and highest value first.")
+	SimpleMode.update_prompt(self)
 	var clock: Dictionary=model.calendar_snapshot()
 	var completion_label: String=L.t("delivered") if model.s.has("finance") else L.t("shipped")
 	metrics.text=L.f("%s %02d:%02d    |    %s cash    |    %d %s   ·   %d open",[L.weekday_short(str(clock.weekday)),clock.hour,clock.minute,L.money(int(model.s.cash)),model.s.completed,completion_label,model.open_orders()])
@@ -1287,6 +1295,7 @@ func handle_game_menu(id: int) -> void:
 		15: people_surface.open_desk()
 		16: operations_desk.open_desk()
 		17: report_dialogs.show_report()
+		18: SimpleMode.toggle(self)
 		100: confirm_session_change("Return to the main menu?",shell.open_title)
 
 func next_scheduled_order() -> int:
@@ -1795,6 +1804,7 @@ func _process(delta) -> void:
 					var guard: Dictionary=model.s.jobs[4]
 					var on_time: bool=rush.finished>=0 and rush.finished<=rush.due
 					shell.record_rush_result(on_time,on_time and guard.finished>=0 and guard.finished<=guard.due)
+					ScenarioStars.record(model)
 				elif model.is_campaign():
 					Model.Chapters.record_close(model)
 					shell.record_campaign_shift(model)
