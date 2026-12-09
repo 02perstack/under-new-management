@@ -183,6 +183,7 @@ var report_text: Label
 var report_links: VBoxContainer
 var report_replay: Button
 var opening_shift: Dictionary={}
+var run_started: String=Time.get_datetime_string_from_system() # #141: start of the run the learner record will log
 var report_scroll: ScrollContainer
 var mission: Label
 var rush_promise_button: Button
@@ -254,6 +255,12 @@ var operations_desk:
 		if operations_desk_module==null: operations_desk_module=load("res://game/ui/operations_desk.gd").new(self)
 		return operations_desk_module
 var operations_desk_module=null
+## #108/#110: the shift huddle and handover pages load on first use.
+var shift_rituals:
+	get:
+		if shift_rituals_module==null: shift_rituals_module=load("res://game/ui/shift_rituals.gd").new(self)
+		return shift_rituals_module
+var shift_rituals_module=null
 ## Build 16B: what each later Game menu entry opens, shown as its tooltip (English source text).
 const GAME_MENU_TIPS={8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
 	10:"Release, dispatch and assignment rules with the capacity plan.",11:"The constraint stage and timed flow through the floor.",
@@ -943,6 +950,7 @@ func business_action(method: String) -> void:
 		placement_tool.cancel_tool()
 		business_panel.hide()
 		save_game(3)
+		if not shift_rituals.pending().is_empty(): shift_rituals.show_handover()
 		if model.s.business.sector>previous_sector:
 			workshop_audio.play_cue("commission")
 			set_status("%s commissioned. The new chapter order is ready to review." % Model.SECTORS[model.s.business.sector])
@@ -1386,6 +1394,7 @@ func restart() -> void:
 		reset_shift(model.s.get("friday",false))
 
 func reset_shift(friday: bool) -> void:
+	run_started=Time.get_datetime_string_from_system()
 	advance_until=-1
 	tracked_order=-1
 	inspected_order=-1

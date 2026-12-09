@@ -109,6 +109,8 @@ func open_desk() -> void:
 	link(L.t("Monthly capacity"),show_capacity)
 	link(L.t("Handling and equipment"),func(): show_handling(main.selected_station))
 	link(L.t("Overnight handover"),show_overnight)
+	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
+	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
 	link(L.t("Back to crew"),func():
 		main.report_panel.hide()
 		main.hud_panels.open_people())

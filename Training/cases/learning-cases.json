@@ -379,6 +379,19 @@
           {"at": 5, "do": "follow_through", "worker": 0, "kept": true}
         ],
         "transfer": "The same request arrives from someone whose trust in you is low. What changes in your approach?"
+      },
+      "shift_start_stop_handover": {
+        "title": "Shift start: huddle, stop, hand over",
+        "issue": 111,
+        "question": "A machine is broken, another has a loose guard and a delivery is due. You have a few minutes to brief the crew, stop what is unsafe and hand the shift on. What do you write down, and what do you leave for the next lead to find?",
+        "setup": {"business": 1, "lead": 1, "backup": 2, "broken": 1},
+        "minutes": {"brief": 2, "decision": 3, "run": 5, "debrief": 3},
+        "decisions": [
+          {"at": 0, "do": "huddle", "participants": [0, 3], "minutes": 3, "listen": true},
+          {"at": 3, "do": "stop_work", "worker": 1, "station": 2, "hazard": "Guard fault", "note": "Guard loose"},
+          {"at": 4, "do": "handover", "author": 3, "written": ["fault|station:1", "safety|station:2"], "takeover": 0}
+        ],
+        "transfer": "The next shift lead is new to this floor. Which fact would you never leave off the handover, and why?"
       }
     }
   }

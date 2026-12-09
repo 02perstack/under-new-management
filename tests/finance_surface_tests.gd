@@ -65,9 +65,10 @@ func run() -> void:
 	await quotes(game)
 	await fit_pages(game,["desk","quotes","actual"])
 	await cash(game)
+	await statements(game)
 	await capital(game)
 	await daily(game)
-	await fit_pages(game,["cash","capital","daily","actions","review"])
+	await fit_pages(game,["cash","statements","capital","daily","actions","review"])
 	proved.append("ACC-288 FINANCE DESK pages fit 640×360 and 800×600 in English and Spanish (%d page checks)" % fitted)
 	await campaign_board(game)
 	await recovery(game)
@@ -187,6 +188,14 @@ func fast(game) -> void:
 	game.model.s.cap=24
 	set_stock(game.model,0,80)
 	for station in game.model.s.stations: station.process_minutes=1
+
+## #172 (ACC-460): STATEMENTS opens from the desk by mouse and shows the three statements, which agree.
+func statements(game) -> void:
+	game.finance_surface.open_desk()
+	await settle()
+	check(await click_link(game,"Statements") and header(game)=="STATEMENTS","the desk link opens STATEMENTS")
+	check(page(game).contains("INCOME STATEMENT") and page(game).contains("BALANCE SHEET") and page(game).contains("CASH FLOW") and page(game).contains("The three statements agree"),"all three statements are shown and agree: "+page(game).left(80))
+	proved.append("ACC-460 STATEMENTS shows the weekly income statement, balance sheet and cash flow")
 
 # ---------------------------------------------------------------- ACC-261 quotes and bids
 
@@ -570,6 +579,7 @@ func show_page(game, name: String) -> void:
 		"quotes": surface.show_quotes()
 		"actual": surface.show_actual(quoted_order)
 		"cash": surface.show_cash()
+		"statements": surface.show_statements()
 		"capital": surface.show_capital()
 		"daily": surface.show_daily()
 		"actions": surface.show_actions()
