@@ -9,6 +9,8 @@ const Gates=preload("res://game/sim/quality_gates.gd")
 const Work=preload("res://game/sim/standard_work.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
+const Kaizen=preload("res://game/sim/kaizen_event.gd")
+const Gemba=preload("res://game/sim/gemba_walk.gd")
 
 static func cases() -> Array:
 	var data=JSON.parse_string(FileAccess.get_file_as_string(PATH))
@@ -50,6 +52,10 @@ static func evaluate(model, id: String, option: int=-1) -> Dictionary:
 			var a: Dictionary=PokaYoke.assessment(model.s)
 			if a.is_empty(): return {"passed":false,"lines":["This floor has no assembly steps to protect."]}
 			return {"passed":a.passed,"lines":["Controls shown: %d of 3 (right step targeted, challenged with good and wrong inputs, kept in use). Mistakes %d, escaped %d, prevented %d." % [a.process,a.errors,a.escaped,a.prevented]]}
+		"kaizen","gemba":
+			var a: Dictionary=Kaizen.assessment(model) if id=="kaizen" else Gemba.assessment(model)
+			if a.is_empty(): return {"passed":false,"lines":["This floor has no such practice."]}
+			return {"passed":a.passed,"lines":["Plan %d, Evidence %d, Trade-off %d, Follow-up %d of 2 (total %d of 8; a pass needs no zero and 6 or more). Scored from what you did, not from a lucky outcome." % [a.scores[0],a.scores[1],a.scores[2],a.scores[3],a.total]]}
 	if option<0 or option>=c.options.size(): return {"passed":false,"lines":["Choose one of the options."]}
 	var answer: Dictionary=c.options[option].answer
 	match id:

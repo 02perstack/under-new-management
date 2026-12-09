@@ -74,6 +74,26 @@
     "What did the challenge show about false rejects and false accepts?"
    ],
    "example_answer": "The worst step got a control that prevents its mistake at the source; the challenge with good and wrong inputs showed it passes correct parts and stops wrong ones, and it stays in use rather than bypassed."
+  },
+  "kaizen": {
+   "objective": "Run a bounded, measured, participatory improvement that is paid for in team minutes and kept alive by a sustain owner, rather than buying equipment.",
+   "watch_for": "Learners who plan nothing but still expect credit, who tag a needed tool because it looked untidy, who ignore the minutes the team spent, or who stop at the report-out and never check a shift later.",
+   "questions": [
+    "Two people for 20 minutes is 40 person-minutes; what did each trial save per task and how many tasks pay that back?",
+    "Which experiment made things worse, what did you do with it, and what did you try next?",
+    "Who owns the audit, and what did the follow-up show?"
+   ],
+   "example_answer": "Two operators and the lead's cover stayed on the floor; we observed the vice, boxes and tools, planned to save about 3 minutes per task by removing unused items, trialled it, read 6 to 3 minutes, set locations, audited, named an owner and, a shift later, found the gain held because the bench was audited. Authored arithmetic only: ten retrievals a shift at 2 to 1 minute save 10 person-minutes a shift, so 40 person-minutes breaks even in four shifts if the gain persists; labour value is not extra cash. Transfer to another shift with different staffing needs a facilitator (#33)."
+  },
+  "gemba": {
+   "objective": "Observe the actual work and verify before prescribing: the idle machine is a symptom of kits that are short and held.",
+   "watch_for": "Learners who blame the bench or the operator, who choose a hypothesis before seeing the count, who treat the role-play reply as proof, or who think visiting every place earns credit.",
+   "questions": [
+    "What did you see, what did you hear and what did you infer, and where is each recorded?",
+    "What did the ledger show, and what would you have done if it had not supported your hypothesis?",
+    "Who owns the action, by when, and what changed when you came back?"
+   ],
+   "example_answer": "I started at the Priority harness promise, followed it to the dock where seven of ten kits had arrived and were held, and the bench was idle with nothing usable. I asked what needs to be true before it can start; the authored reply matched the count. I hypothesised short and held kits, the ledger supported it, and I agreed with the lead to release the inspected kits and chase the missing three by a set time. I returned and recorded what changed. Interpersonal quality and the carrier-or-cover transfer case need a human facilitator (#33)."
   }
  }
 }

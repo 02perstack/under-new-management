@@ -26,7 +26,7 @@ func pick(id: String, label_part: String) -> int:
 
 func run() -> void:
 	var ids: Array=Cases.cases().map(func(c): return c.id)
-	check(ids==["spc","kanban","heijunka","standard_work","five_s","poka_yoke"],"six cases")
+	check(ids==["spc","kanban","heijunka","standard_work","five_s","poka_yoke","kaizen","gemba"],"eight cases")
 	var models: Dictionary={}
 	for id in ids:
 		var model=load_case(id)
@@ -76,7 +76,7 @@ func run() -> void:
 		var row: Array=rows.filter(func(r): return r.id=="method_"+id)
 		check(row.size()==1 and not row[0].scenarios.is_empty() and Cases.case_of(id).title==row[0].name,id+": the practice map lists the scenario under the problem title")
 		check(not row[0].name.to_lower().contains(Cases.case_of(id).name.split(" ")[0].to_lower()),id+": the practice map does not name the method")
-	check(Cases.map_lines(models.spc).size()==6 and Cases.map_lines(models.spc)[0].contains("Statistical process control") and Cases.map_lines(five)[4].contains("5S"),"campaign map lists problems and names only the ones shown")
+	check(Cases.map_lines(models.spc).size()==8 and Cases.map_lines(models.spc)[0].contains("Statistical process control") and Cases.map_lines(five)[4].contains("5S"),"campaign map lists problems and names only the ones shown")
 	await desk()
 	if failures.is_empty(): print("PASS: name-after cases %d checks: ACC-298 ACC-302 ACC-303 ACC-306 ACC-307 ACC-350 name-after-assessment gating, scenarios, practice map, campaign map, desk page." % checks)
 	quit(1 if not failures.is_empty() else 0)

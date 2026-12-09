@@ -15,6 +15,8 @@
   {"id":"method_heijunka","name":"The customer needs B first","scenario_keys":["heijunka_case"],"case_keys":[]},
   {"id":"method_standard_work","name":"Can one operator keep the pace?","scenario_keys":["standard_work_case"],"case_keys":[]},
   {"id":"method_five_s","name":"Why is every task six minutes longer?","scenario_keys":["five_s"],"case_keys":[]},
+  {"id":"method_kaizen","name":"Why does the bench still eat minutes after we bought nothing?","scenario_keys":["kaizen_event"],"case_keys":[]},
+  {"id":"method_gemba","name":"Why is the priority order not moving when the machine is idle?","scenario_keys":["gemba_walk"],"case_keys":[]},
   {"id":"method_poka_yoke","name":"Why does the same mistake keep slipping through?","scenario_keys":["poka_yoke"],"case_keys":[]},
   {"id":"equipment_care","name":"Equipment care and stoppages","scenario_keys":[],"case_keys":["the_machine_that_keeps_stopping"]},
   {"id":"root_cause","name":"Finding and fixing root causes","scenario_keys":[],"case_keys":["the_gain_that_vanished","the_late_kit_meeting","the_customer_return"]},
