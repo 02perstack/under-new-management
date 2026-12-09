@@ -40,7 +40,7 @@ func run() -> void:
 	check(game.model.s.has("finance"),"a business starts")
 	game.finance_surface.open_desk()
 	await settle()
-	for name in ["Investment appraisal","Risk register","Board pack"]: check(find_link(game,name)!=null,"the desk offers "+name)
+	for name in ["Investment appraisal","Risk register","Board pack","Budget against actual"]: check(find_link(game,name)!=null,"the desk offers "+name)
 	# Board pack: commit, evidence, export.
 	await press(game,"Board pack")
 	check(page(game).contains("Quarter 1") and page(game).contains("On-time share (orders delivered this quarter)"),"the board pack opens with a windowed on-time line")
@@ -51,6 +51,18 @@ func run() -> void:
 	check(find_link(game,"Export board pack")!=null,"an export link is offered")
 	var exported: String=game.finance_surface.BoardPack.export_text(game.model,0)
 	check(JSON.parse_string(exported).quarter==0,"the export is the pack as JSON")
+	# Budget against actual (#117): no budget this month, freeze next month's, read the page in both states.
+	game.finance_surface.open_desk()
+	await settle()
+	await press(game,"Budget against actual")
+	check(page(game).contains("No budget was frozen before this month") and page(game).contains("Month 2 has no budget yet"),"the budget page says there is nothing to compare yet")
+	await press(game,"Set month 2 budget")
+	check(page(game).contains("Month 2 budget version 1") and game.model.s.budget_book.months.size()==1,"setting next month's budget records version 1")
+	game.model.s.minute=game.finance_surface.Budget.MONTH_MINUTES+3
+	game.finance_surface.show_budget()
+	await settle()
+	check(page(game).contains("Budget version 1, frozen when the month began") and page(game).contains("materials: budget $2,000.00"),"the budget page compares the frozen budget with ledger actuals")
+	game.model.s.minute=0
 	# Appraisal: approve, let time pass, review realised return from the ledger.
 	game.finance_surface.show_appraisal()
 	await settle()
@@ -72,10 +84,10 @@ func run() -> void:
 	# Spanish.
 	L.select_locale("es")
 	game.localise_toolbar()
-	for show in [game.finance_surface.show_board,game.finance_surface.show_appraisal,game.finance_surface.show_risks]:
+	for show in [game.finance_surface.show_board,game.finance_surface.show_appraisal,game.finance_surface.show_risks,game.finance_surface.show_budget]:
 		show.call()
 		await settle()
-		check(not page(game).contains("Realised") and not page(game).contains("PAIRED TRIAL") and not page(game).contains("EVIDENCE:") and not page(game).contains("On-time share"),"Spanish page has no English executive text: "+page(game).left(50))
+		check(not page(game).contains("Realised") and not page(game).contains("PAIRED TRIAL") and not page(game).contains("EVIDENCE:") and not page(game).contains("On-time share") and not page(game).contains("Budget version"),"Spanish page has no English executive text: "+page(game).left(50))
 	L.select_locale("en")
 	game.queue_free()
 	await settle()

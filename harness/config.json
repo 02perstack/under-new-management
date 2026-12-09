@@ -22,6 +22,7 @@
     "back_button_tests.gd",
     "bid_money_tests.gd",
     "board_pack_tests.gd",
+    "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "business_calendar_ui_tests.gd",
     "calendar_acceptance_tests.gd",
@@ -656,6 +657,10 @@
     },
     "board_pack_tests.gd": {
       "pattern": "Board pack: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "budget_variance_tests.gd": {
+      "pattern": "Budget variance: \\d+ checks, 0 failures\\.",
       "count": 1
     },
     "investment_appraisal_tests.gd": {
