@@ -1,0 +1,14 @@
+{
+  "fixture_id": "WIM-CAL-REF-001",
+  "version": 1,
+  "status": "synthetic reference only - not factory measurements",
+  "metric": "accepted_units_per_equal_480_minute_observation_window",
+  "observations": [
+    {"id": "fit-1", "split": "fit", "observed": 100, "simulated": 90},
+    {"id": "fit-2", "split": "fit", "observed": 120, "simulated": 130},
+    {"id": "fit-3", "split": "fit", "observed": 80, "simulated": 80},
+    {"id": "holdout-1", "split": "holdout", "observed": 100, "simulated": 80},
+    {"id": "holdout-2", "split": "holdout", "observed": 120, "simulated": 100},
+    {"id": "holdout-3", "split": "holdout", "observed": 80, "simulated": 100}
+  ]
+}
