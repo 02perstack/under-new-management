@@ -81,19 +81,35 @@ static func decide(model, option_id: String, receipts: Array, rate_bp: int, appr
 	book.decisions.append({"option":option_id,"minute":int(model.s.minute),"approved":approve,"flows":flows,"rate_bp":rate_bp,"npv_cents":roundi(result.npv*100.0)})
 	return "%s %s: NPV %.2f at %.2f%% (assumed discount rate)." % [option_id,"approved" if approve else "declined",result.npv,rate_bp/100.0]
 
-## Realised return from the one ledger: posted cash movement since approval. The ledger has no per-project
-## attribution, so the cash is business-wide and counts as this project's only while it is the sole approved
-## appraisal; with several approved it is shown as shared, never split or double-attributed.
-## shortcut: unposted accruals (under one shift old) are excluded, and no attribution boundary below business level.
+## Realised return from the one ledger, per project. Boundary: a project owns the posted cash of its own epoch, from its
+## approval to the next approval (or now), so no cash is counted for two projects; cash after a later approval is
+## shown as `later_shared_cents` and never attributed (it holds both projects' effects). Incremental return pairs the
+## epoch with a baseline: the ledger's cash per minute over the equal-length window just before approval, scaled to the
+## epoch (absent when approval was at minute 0 or the epoch is longer than the history before it: no baseline invented).
+## incremental = epoch cash - baseline. It is a before/after pairing on one run, not a controlled copy run: demand,
+## seasonality and other changes inside the epoch are not removed. Only posted entries count.
+## shortcut: unposted accruals (under one shift old) are excluded; upgrade to paired copy runs when #31 lands.
 static func realised(model, index: int) -> Dictionary:
 	var decisions: Array=model.s.get(KEY,{}).get("decisions",[])
 	if index<0 or index>=decisions.size() or not decisions[index].approved: return {"status":"none"}
 	var d: Dictionary=decisions[index]
 	var now: int=int(model.s.minute)
 	if now<=int(d.minute): return {"status":"absent"}
-	var shared: bool=decisions.filter(func(o): return o.approved).size()>1
-	return {"status":"ok","from":int(d.minute),"to":now,"cash_cents":int(BoardPack.totals(model,int(d.minute),now).cash),"shared":shared,
+	var end: int=now
+	for later in decisions.slice(index+1):
+		if later.approved:
+			end=mini(end,int(later.minute))
+			break
+	var length: int=end-int(d.minute)
+	if length<=0: return {"status":"joint"} # approved at the same minute as another project: no boundary to split the cash
+	var out: Dictionary={"status":"ok","from":int(d.minute),"to":end,"cash_cents":int(BoardPack.totals(model,int(d.minute),end-1 if end<now else end).cash),"shared":end<now,
+		"later_shared_cents":int(BoardPack.totals(model,end,now).cash) if end<now else 0,"baseline":"absent",
 		"forecast_receipts":d.flows.slice(1).reduce(func(a,b): return a+b,0)}
+	if int(d.minute)>=length:
+		out.baseline="ok"
+		out.baseline_cents=int(BoardPack.totals(model,int(d.minute)-length,int(d.minute)-1).cash)
+		out.incremental_cents=int(out.cash_cents)-int(out.baseline_cents)
+	return out
 
 ## Keeps a dated review snapshot; earlier reviews are never overwritten.
 static func review(model, index: int) -> String:
@@ -102,8 +118,12 @@ static func review(model, index: int) -> String:
 	var d: Dictionary=model.s[KEY].decisions[index]
 	if not d.has("reviews"): d.reviews=[]
 	if d.reviews.size()>=MAX_REVIEWS: return "Use at most %d reviews per decision." % MAX_REVIEWS
-	d.reviews.append({"minute":int(r.to),"cash_cents":int(r.cash_cents),"shared":r.shared})
-	return "%s reviewed at minute %d: ledger cash %+d cents since approval%s." % [d.option,int(r.to),int(r.cash_cents)," (shared, not attributed)" if r.shared else ""]
+	var snap: Dictionary={"minute":int(r.to),"cash_cents":int(r.cash_cents),"shared":r.shared}
+	if r.baseline=="ok":
+		snap.baseline_cents=int(r.baseline_cents)
+		snap.incremental_cents=int(r.incremental_cents)
+	d.reviews.append(snap)
+	return "%s reviewed at minute %d: ledger cash %+d cents in its own epoch%s." % [d.option,int(r.to),int(r.cash_cents),(", %+d cents against the pre-approval baseline" % int(r.incremental_cents)) if r.baseline=="ok" else ", no baseline"]
 
 static func valid_state(state) -> bool:
 	if not state is Dictionary or not state.has(KEY): return true
@@ -116,4 +136,5 @@ static func valid_state(state) -> bool:
 		if not reviews is Array or reviews.size()>MAX_REVIEWS: return false
 		for r in reviews:
 			if not r is Dictionary or not Units.whole(r.get("minute"),0,2147483647) or not Units.whole(r.get("cash_cents"),-4000000000000,4000000000000) or not r.get("shared") is bool: return false
+			if r.has("baseline_cents") and (not Units.whole(r.baseline_cents,-4000000000000,4000000000000) or not Units.whole(r.get("incremental_cents"),-8000000000000,8000000000000)): return false
 	return true

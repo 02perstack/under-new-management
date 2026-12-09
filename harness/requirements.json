@@ -10955,7 +10955,7 @@
       "tests/executive_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Realised return is business-wide posted ledger cash since approval, shown as shared (not attributed) when several projects are approved; no per-project attribution boundary or incremental-baseline pairing exists, and unposted accruals are excluded. Desk page proven in executive_desk_tests.gd (ACC-363)."
+    "next_action": "Per-project epoch attribution and a before/after incremental baseline are built (ACC-681); a paired copy-run baseline and #30/#31 horizons are not, and unposted accruals are excluded. Desk page proven in executive_desk_tests.gd (ACC-363)."
   },
   {
     "id": "ACC-315",
@@ -10973,7 +10973,7 @@
       "tests/executive_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Seeded events and the paired mitigation proof use keyed draws (paired_trial) on a fixed fictional risk on the Risk register page; register entries carry no probabilities or dollar impacts of their own, no event posts to the ledger and compare_responses/#131 shared events are not linked."
+    "next_action": "Seeded events and the paired mitigation proof use keyed draws (paired_trial) on a fixed fictional risk on the Risk register page; register entries now carry their own probability and dollar impact and closed periods post realised events and control cost to the ledger (ACC-682); the #131 class-seed setting screen and maintenance.gd compare_responses are not linked."
   },
   {
     "id": "ACC-316",
@@ -10991,7 +10991,7 @@
       "tests/executive_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Environmental totals (#127) are not built. On-time share is windowed by delivery minute from the jobs; drill-down and JSON export (shared DocumentExchange path) are on the Board pack page; the export save dialog is not driven in headless tests."
+    "next_action": "Environmental totals (#127) are built for electricity only (ACC-680). On-time share is windowed by delivery minute from the jobs; drill-down and JSON export (shared DocumentExchange path) are on the Board pack page; the export save dialog is driven in executive_desk_tests.gd (ACC-680)."
   },
   {
     "id": "ACC-350",
@@ -11864,6 +11864,67 @@
     ],
     "dependencies": [],
     "next_action": "Compares the plan against the Ghost layout over the next 120 minutes; links are matched by position, not by identity, so rebuilt links can pair oddly."
+  },
+  {
+    "id": "ACC-680",
+    "description": "Board pack carries energy, carbon and scrap from the same quarter as cost and delivery, with a stated partial scope and an exported save-dialog file (#127, #128)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "board_pack_tests.gd: working equipment minutes are recorded each tick; the quarter minutes and energy equal the sum of the units' own minutes and energy exactly; carbon is energy at the stated assumed factor; scrap equals the ledger scrap postings; no per-order intensity without deliveries; the section validates and a duplicate quarter is refused. executive_desk_tests.gd: the board pack page shows environment and trade-off lines, and Export opens a save dialog named for the quarter whose file holds the pack.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_rollup.gd",
+      "game/sim/board_pack.gd",
+      "game/sim/equipment_profiles.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/board_pack_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Electricity of equipment only, at an assumed 500 g CO2e per kWh; no fuel, transport or materials footprint and no multi-site identities (#121). Scrap is value, not units. Cost per kg CO2e is a ratio of all quarter expenses, shown as context, not a price of carbon."
+  },
+  {
+    "id": "ACC-681",
+    "description": "Investment realised return is per project: an epoch boundary between approvals so cash is never counted for two projects, and an incremental figure against the equal-length window before approval (#122)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "investment_appraisal_tests.gd: a project owns only cash up to the next approval; epochs partition ledger cash; later cash is shown as shared; incremental = epoch cash minus the pre-approval window; no baseline at minute 0; same-minute approvals cannot split cash; reviews keep baseline and incremental and survive reload. executive_desk_tests.gd shows the epoch line on the page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/investment_appraisal.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/investment_appraisal_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The incremental baseline is a before/after pairing on one run, not a paired copy run (#31 stable-target runs would remove demand and seasonality effects). Appraisal, board targets, risk register and environment are now registered save systems."
+  },
+  {
+    "id": "ACC-682",
+    "description": "Risk entries carry their own probability and dollar impact; closed periods post realised events and control cost to the ledger from keyed draws shared by a class seed (#126, #131)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "risk_register_tests.gd: quantified fields are all-or-none and bounded; a control cannot raise probability or impact; the sim tick settles closed periods and settling twice posts nothing; realised cost equals the ledger sum of control cost plus residual-impact events; refs are unique and the ledger reconciles; the same draw gives the no-control counterfactual; two firms with one class seed see identical events whatever they decide; save and reload keep outcomes. executive_desk_tests.gd shows probability, impact, expected value and forecast against realised.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/risk_register.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/risk_register_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A period is one shift. Realised losses book to upkeep. The class-seed setting itself (#131 criteria 1-2: separating all external streams and the setting screen) is not built; risk events already read state.class_seed when it exists. Control activation applies from the next period."
   },
   {
     "id": "ACC-620",

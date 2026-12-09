@@ -23,6 +23,10 @@ const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
+const BoardPack=preload("res://game/sim/board_pack.gd")
+const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
+const RiskRegister=preload("res://game/sim/risk_register.gd")
+const EnvironmentRollup=preload("res://game/sim/environment_rollup.gd")
 const DailyManagement=preload("res://game/sim/daily_management.gd")
 const Crew=preload("res://game/sim/people.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
@@ -3665,6 +3669,10 @@ static func systems() -> Array[Dictionary]:
 		{name="method case files",valid=func(st): return MethodCases.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
+		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
+		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
+		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
+		{name="environment",valid=func(st): return EnvironmentRollup.valid_state(st)},
 		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])

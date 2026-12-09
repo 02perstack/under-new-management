@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## Investment appraisal against independent Python (plain bisection, direct sums) results.
 const Model=preload("res://game/sim/simulation.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
+const BoardPack=preload("res://game/sim/board_pack.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 
 func near(a: float, b: float, eps: float=1e-6) -> bool:
@@ -40,13 +41,30 @@ func run() -> void:
 		for line in entry.lines: if line.account=="cash": cash_rows+=int(line.debit_cents)-int(line.credit_cents)
 	check(real.status=="ok" and not real.shared and real.cash_cents==cash_rows,"realised cash is the ledger cash movement since approval")
 	check(Appraisal.review(m,0).contains("reviewed") and Appraisal.review(m,0).contains("reviewed") and m.s.appraisals.decisions[0].reviews.size()==2,"repeated reviews are kept")
+	# Campaign ticks stop at shift end, so later minutes are set directly and cash is posted through the ledger's own path.
+	m.s.minute=250
+	Ledger.move(m,120.0,"cash","revenue","sale","epoch-a")
+	m.s.minute=300
 	Appraisal.decide(m,"repair",[1,2],1000,true)
-	check(Appraisal.realised(m,0).shared and Appraisal.review(m,0).contains("shared"),"two approved projects share the cash: not double-attributed")
+	m.s.minute=400
+	Ledger.move(m,30.0,"cash","revenue","sale","epoch-b")
+	m.s.minute=450
+	var r0: Dictionary=Appraisal.realised(m,0)
+	var r1: Dictionary=Appraisal.realised(m,1)
+	check(r0.shared and r0.to==300 and r1.from==300 and r0.cash_cents==BoardPack.totals(m,0,299).cash and Appraisal.review(m,0).contains("own epoch"),"a project owns only the cash up to the next approval")
+	check(r1.cash_cents==BoardPack.totals(m,300,450).cash and r0.cash_cents+r1.cash_cents==BoardPack.totals(m,0,450).cash,"epochs partition the ledger cash: nothing counted for two projects")
+	check(r0.later_shared_cents==r1.cash_cents and r1.baseline=="ok" and r1.baseline_cents==BoardPack.totals(m,150,299).cash and r1.incremental_cents==r1.cash_cents-r1.baseline_cents and r1.cash_cents==3000,"incremental return is epoch cash against the equal-length window before approval")
+	check(r0.baseline=="absent" and not r0.has("incremental_cents"),"approved at minute 0: no baseline invented")
+	Appraisal.decide(m,"buy",[1,2],1000,true)
+	check(Appraisal.realised(m,2).status=="absent" and Appraisal.realised(m,1).to==450,"a project approved now has no return yet; the earlier one ends its epoch at that approval")
+	Appraisal.decide(m,"repair",[1,2],1000,true)
+	m.s.minute=500
+	check(Appraisal.realised(m,2).status=="joint" and Appraisal.review(m,2).begins_with("No realised") and Appraisal.realised(m,3).status=="ok","two approvals in the same minute cannot split the cash")
 	Appraisal.decide(m,"lease",[1,2],1000,false)
-	check(Appraisal.realised(m,2).status=="none" and Appraisal.review(m,2).begins_with("No realised"),"a declined option has no realised return")
+	check(Appraisal.realised(m,4).status=="none" and Appraisal.review(m,4).begins_with("No realised"),"a declined option has no realised return")
 	var again=Model.new()
 	again.s=JSON.parse_string(JSON.stringify(m.s))
-	check(Appraisal.valid_state(again.s) and again.s.appraisals.decisions[0].reviews.size()==3,"reviews survive save and reload")
+	check(Appraisal.valid_state(again.s) and again.s.appraisals.decisions[0].reviews.size()==3 and again.s.appraisals.decisions[1].get("reviews",[]).size()==0,"reviews survive save and reload")
 	again.s.appraisals.decisions[0].reviews[0].shared="yes"
 	check(not Appraisal.valid_state(again.s),"corrupt review rejected")
 	check(before!=JSON.stringify(m.s),"sanity")

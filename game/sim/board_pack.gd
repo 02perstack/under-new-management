@@ -7,8 +7,9 @@ extends RefCounted
 ## vs cash) are flagged only where the simulated numbers show them. Optional section `state.board_targets`.
 const Ledger=preload("res://game/sim/ledger.gd")
 const Units=preload("res://game/sim/units.gd")
+const EnvRollup=preload("res://game/sim/environment_rollup.gd")
 const KEY="board_targets"
-const QUARTER_MINUTES=880 ## four 220-minute shifts: a named game-time assumption
+const QUARTER_MINUTES=EnvRollup.QUARTER_MINUTES ## four 220-minute shifts: a named game-time assumption
 const MAX_QUARTERS=16
 const EXPENSES=["cost_of_sales","materials","wages","upkeep","carrying","site_items","interest"]
 
@@ -62,6 +63,7 @@ static func export_text(model, quarter: int) -> String:
 	var out: Dictionary=pack(model,quarter)
 	out.orders=delivered(model,int(out.from),int(out.to))
 	out.revenue_entries=entries_for(model,quarter,"revenue")
+	out.scrap_entries=entries_for(model,quarter,"materials").filter(func(e): return e.kind=="scrap")
 	return JSON.stringify(out,"\t")
 
 static func pack(model, quarter: int) -> Dictionary:
@@ -85,6 +87,27 @@ static func pack(model, quarter: int) -> Dictionary:
 		if out.revenue_gap_cents>=0 and out.get("on_time_gap_points",0.0)<0.0: conflicts.append("Sales vs capacity: revenue target met while on-time delivery is below target.")
 	if out.cash_change_cents<0 and out.raw_inventory_change_cents>0: conflicts.append("Procurement vs cash: raw stock rose while cash fell this quarter.")
 	out.conflicts=conflicts
+	out.merge(environment(model,quarter,sums,orders.size()))
+	return out
+
+## #127: energy, scrap and carbon next to cost and delivery. Scrap is the materials value the ledger booked as kind
+## "scrap" in the window; energy and carbon come from environment_rollup.gd (electricity only: a partial figure, at the
+## assumed factor). Intensities per delivered order are absent when none was delivered; nothing is invented.
+static func environment(model, quarter: int, sums: Dictionary, delivered_orders: int) -> Dictionary:
+	var span: Array=window(quarter)
+	var scrap: int=0
+	for entry in model.s.get(Ledger.KEY,{}).get("entries",[]):
+		if entry.kind!="scrap" or int(entry.minute)<span[0] or int(entry.minute)>span[1]: continue
+		for line in entry.lines: if line.account=="materials": scrap+=int(line.debit_cents)-int(line.credit_cents)
+	var env: Dictionary=EnvRollup.totals(model,quarter)
+	var out: Dictionary={"energy_kwh":env.energy_kwh,"carbon_kg":env.carbon_kg,"carbon_factor_g_per_kwh":EnvRollup.GRAMS_PER_KWH,"scrap_cents":scrap,
+		"carbon_scope":"electricity of working equipment only"}
+	if delivered_orders>0:
+		out.carbon_kg_per_order=env.carbon_kg/delivered_orders
+		out.scrap_cents_per_order=scrap/delivered_orders
+	var expense: int=0
+	for account in EXPENSES: expense+=int(sums[account])
+	if env.carbon_kg>0.0: out.expense_cents_per_kg_carbon=expense/env.carbon_kg
 	return out
 
 static func valid_state(state) -> bool:

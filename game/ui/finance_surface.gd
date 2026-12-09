@@ -462,28 +462,41 @@ func show_appraisal() -> void:
 		var real: Dictionary=Appraisal.realised(model(),i)
 		if real.status=="absent": lines.append(L.t("  Realised return: none yet, no time has passed since approval."))
 		elif real.status=="ok":
-			lines.append(L.f("  Realised from the ledger since minute %d: cash %s%s · forecast receipts %s (yearly teaching periods, not simulation minutes)",[int(real.from),L.signed_money(int(real.cash_cents)/100),
-				L.t(" (shared with other approved projects, not attributed)") if real.shared else "",L.money(int(real.forecast_receipts))]))
+			lines.append(L.f("  Realised from the ledger, minutes %d-%d (this project's own epoch): cash %s · forecast receipts %s (yearly teaching periods, not simulation minutes)",[int(real.from),int(real.to),L.signed_money(int(real.cash_cents)/100),L.money(int(real.forecast_receipts))]))
+			if real.baseline=="ok": lines.append(L.f("  Against the equal-length window before approval (%s): incremental cash %s. A before/after pairing, not a controlled run.",[L.signed_money(int(real.baseline_cents)/100),L.signed_money(int(real.incremental_cents)/100)]))
+			else: lines.append(L.t("  No baseline: too little history before approval."))
+			if real.shared: lines.append(L.f("  Cash since a later approval (%s) holds several projects' effects and is not attributed to any one.",[L.signed_money(int(real.later_shared_cents)/100)]))
 			link(L.f("Review realised return of %s",L.t(d.option)),func(): act(Appraisal.review(model(),i),show_appraisal))
-		for r in d.get("reviews",[]): lines.append(L.f("  Review at minute %d: ledger cash %s",[int(r.minute),L.signed_money(int(r.cash_cents)/100)]))
+		for r in d.get("reviews",[]): lines.append(L.f("  Review at minute %d: ledger cash %s%s",[int(r.minute),L.signed_money(int(r.cash_cents)/100),L.f(", incremental %s",[L.signed_money(int(r.incremental_cents)/100)]) if r.has("incremental_cents") else ""]))
 	back_links()
 	finish(lines)
 
 ## RISK REGISTER: ordinal ratings with the linked supplier, hazard or maintenance evidence read from the live state.
 func show_risks() -> void:
 	begin("RISK REGISTER","risks")
-	var lines: Array=[L.t("Ratings are ordinal (low, medium, high), not probabilities.")]
-	for e in model().s.get(Risks.KEY,{}).get("entries",[]):
+	var lines: Array=[L.t("Ratings are ordinal (low, medium, high). Quantified risks add a probability a period (one period is one shift) and a dollar impact; events come from keyed seeded draws and post to the ledger.")]
+	var entries: Array=model().s.get(Risks.KEY,{}).get("entries",[])
+	for e in entries:
 		lines.append(L.f("R-%02d %s · owner %s · inherent %s, residual %s · %s",[int(e.id),L.dynamic(e.title),L.dynamic(e.owner),Risks.rating(int(e.likelihood),int(e.impact)),
 			Risks.rating(int(e.residual_likelihood),int(e.residual_impact)),L.dynamic(Risks.evidence(model(),e))]))
 		lines.append(L.f("  If %s then %s. Controls: %s",[L.dynamic(e.event),L.dynamic(e.consequence),L.dynamic(", ".join(e.controls))]))
+		if not Risks.is_quantified(e): continue
+		var el: Dictionary=Risks.expected_loss(int(e.probability_pct),int(e.impact_dollars),int(e.mitigation_cost),int(e.residual_impact_dollars))
+		lines.append(L.f("  %d%% a period x %s = %s expected a period; with the control %d%% x %s + %s cost = %s. An average, not a promise.",[int(e.probability_pct),L.money(int(e.impact_dollars)),
+			L.money(roundi(el.expected)),int(e.residual_probability_pct),L.money(int(e.residual_impact_dollars)),L.money(int(e.mitigation_cost)),
+			L.money(roundi(float(e.residual_probability_pct)*float(e.residual_impact_dollars)/100.0+float(e.mitigation_cost)))]))
+		var o: Dictionary=Risks.outcome(model(),e)
+		if int(o.periods)>0: lines.append(L.f("  After %d period(s): %d event(s); forecast cost %s, realised from the ledger %s, same draws with no control %s.",[int(o.periods),int(o.events),L.money(int(o.forecast_cents)/100),L.money(int(o.realised_cents)/100),L.money(int(o.unmitigated_cents)/100)]))
+		else: lines.append(L.t("  No period has closed yet: nothing realised."))
+		if int(e.active_from)<0 and not e.controls.is_empty(): link(L.f("Put the control on R-%02d in force",[int(e.id)]),func(): act(Risks.activate_control(model(),int(e.id)),show_risks))
 	var owner: String=owner_name()
-	var trial: Dictionary=Risks.paired_trial(int(model().s.get("seed",0)),"desk",10,2000,60,500,40)
+	var trial: Dictionary=Risks.paired_trial(Risks.external_seed(model()),"desk",10,2000,60,500,40)
 	lines.append(L.t("PAIRED TRIAL: a fictional risk, 10% a period, $2,000 impact; a $60 a period mitigation cuts it to $500. Same seeded draws both ways."))
 	lines.append(L.f("40 periods: %d event(s) occurred; without mitigation %s lost, with it %s (mitigation cost included), difference %s. Expected %s vs %s per period: an average, not a promise.",[
 		trial.events.size(),L.money(int(trial.unmitigated_loss)),L.money(int(trial.mitigated_loss)),L.signed_money(int(trial.saved)),L.money(roundi(trial.expected.expected)),L.money(roundi(trial.expected.combined))]))
 	link(L.t("Record supplier delay risk"),func(): act(Risks.add(model(),{"title":"Supplier delay","cause":"Single supplier","event":"a delivery arrives late","consequence":"stages wait for material",
-		"owner":owner,"controls":["Second supplier"],"likelihood":4,"impact":4,"residual_likelihood":2,"residual_impact":4,"link":{"kind":"supplier","ref":"Standard"}}),show_risks))
+		"owner":owner,"controls":["Second supplier"],"likelihood":4,"impact":4,"residual_likelihood":2,"residual_impact":4,"link":{"kind":"supplier","ref":"Standard"},
+		"probability_pct":20,"impact_dollars":1500,"residual_probability_pct":10,"residual_impact_dollars":1500,"mitigation_cost":40}),show_risks))
 	back_links()
 	finish(lines)
 
@@ -500,6 +513,9 @@ func show_board(drill: bool=false) -> void:
 	else:
 		lines.append(L.f("Frozen targets: revenue %s, on time %d%% · revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
 		if p.has("on_time_gap_points"): lines.append(L.f("On-time gap: %.1f points",float(p.on_time_gap_points)))
+	lines.append(L.f("Environment (electricity of working equipment only, assumed %d g CO2e per kWh): energy %.1f kWh, carbon %.1f kg, scrap written off %s",[int(p.carbon_factor_g_per_kwh),float(p.energy_kwh),float(p.carbon_kg),L.money(int(p.scrap_cents)/100)]))
+	if p.has("carbon_kg_per_order"): lines.append(L.f("Trade-off per delivered order: %.2f kg CO2e, %s scrap. Expenses of %s per kg CO2e this quarter.",[float(p.carbon_kg_per_order),L.money(int(p.scrap_cents_per_order)/100),L.money(roundi(float(p.get("expense_cents_per_kg_carbon",0.0))/100.0))]))
+	else: lines.append(L.t("Trade-off per delivered order: no completed orders, so no intensity is shown."))
 	for c in p.conflicts: lines.append(L.dynamic(c))
 	if drill:
 		lines.append(L.t("EVIDENCE: ledger revenue entries and delivered orders in this quarter"))
