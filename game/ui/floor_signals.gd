@@ -60,7 +60,8 @@ func alpha(key: String, text: String, pinned: bool) -> float:
 		return 1.0
 	var age: float=float(clock()-int(entry.since))/1000.0
 	if age>=FADE_SECONDS: return 0.0
-	fading=true
+	# A paused floor is not redrawn every frame for a fade; the paused backstop redraw steps it along.
+	if main.running: fading=true
 	return 1.0 if main.reduced_motion else 1.0-age/FADE_SECONDS
 
 func worker_hovered(w: Dictionary) -> bool:
