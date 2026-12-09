@@ -803,6 +803,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "performance_trend_tests.gd": {
+      "pattern": "PASS: performance trend measures match the hand-calculated reference \(ACC-700\)",
+      "count": 1
+    },
     "performance_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1

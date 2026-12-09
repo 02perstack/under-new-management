@@ -39,5 +39,5 @@ func _initialize() -> void:
 	var next: Dictionary=Trend.measure(model)
 	assert(next.run==30*n and next.yield==null and next.due==0 and next.adherence==null and is_equal_approx(next.oee.quality,1.0))
 	assert(Trend.trend(next,m,"oee")=="better" and Trend.trend(next,m,"lead")=="flat")
-	print("PASS: performance trend measures match the hand-calculated reference.")
+	print("PASS: performance trend measures match the hand-calculated reference (ACC-700).")
 	quit()
