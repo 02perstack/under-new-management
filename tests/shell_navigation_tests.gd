@@ -63,7 +63,7 @@ func run() -> void:
 	illustrated(shell.menu_box,"campaign")
 	# AUD-05: title-origin cancellation returns to the title; a live shift remains unchanged.
 	shell.open_title()
-	shell.open_new_game()
+	shell.open_door("Play")
 	var before_setup: String=JSON.stringify(game.model.s)
 	game.open_site_setup()
 	await settle()

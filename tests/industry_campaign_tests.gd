@@ -6,8 +6,8 @@ func run() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
-	game.shell.open_title()
-	var entry: Button=game.shell.menu_box.get_children().filter(func(node): return node is Button and node.text=="Industry Circuit")[0]
+	game.shell.open_door("Play")
+	var entry: Button=game.shell.menu_box.get_children().filter(func(node): return node is Button and node.text.begins_with("Industry Circuit"))[0]
 	entry.pressed.emit()
 	await process_frame
 	for stage in Circuit.STAGES.size():
