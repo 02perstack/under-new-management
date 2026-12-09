@@ -12121,5 +12121,23 @@
       "ACC-299"
     ],
     "next_action": "Owner review of the three-shift horizon; a longer multi-week run needs a fast aggregate runner, which is not approved scope."
+  },
+  {
+    "id": "ACC-760",
+    "description": "A learner sees order amplification arise from a four-tier ordering rule, and sees it vanish when demand is constant or the target is fixed",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "bullwhip_tests.gd: customer demand 99/101 alternating through four tiers reproduces the independently calculated orders for twelve periods, final-window order variances 9, 81, 729 and 6561 against customer variance 1, stock plus transit reconciling every period with no backlog; constant demand keeps every order at 100 and the ratio is undefined, not zero; a fixed target does not amplify; the 90/110 against 80/120 fixture has ratio four; operations_desk_tests.gd: the Supply chain page shows these figures, lets demand and ordering rule be switched, and is translated to Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/bullwhip.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/bullwhip_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Teaching parameters are fictional; the shared round clock and the #195 inventory policy are not wired in, and no money flows (no ledger entries)."
   }
 ]
