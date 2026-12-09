@@ -4,7 +4,6 @@ extends "res://tests/test_case.gd"
 ## "SelectedItem" detail on the right, and the order book keeps its figures above its list with the order's inspector as detail.
 
 const L=preload("res://game/ui/localization.gd")
-const Catalogue=preload("res://game/ui/build_catalogue_ui.gd")
 
 func settle(frames: int=2) -> void:
 	for frame in frames: await process_frame
@@ -50,8 +49,8 @@ func run() -> void:
 	columns(game.report_panel,game.report_text,"the shift report")
 	game.report_panel.hide()
 	# The catalogue itself has the same part names, so the panels really are built from its parts.
-	var catalogue=Catalogue.new()
-	check(Catalogue.new().get_script().source_code.contains('category_box.name="Categories"') and Catalogue.new().get_script().source_code.contains('grid.name="Cards"') and Catalogue.new().get_script().source_code.contains('detail_panel.name="SelectedItem"'),"the catalogue names the same three parts")
+	var source: String=FileAccess.get_file_as_string("res://game/ui/build_catalogue_ui.gd")
+	check(source.contains('category_box.name="Categories"') and source.contains('grid.name="Cards"') and source.contains('detail_panel.name="SelectedItem"'),"the catalogue names the same three parts")
 	# Order book: figures above the list, an order's detail in the inspector.
 	game.set_floor_drawer("orders",false)
 	game.refresh()

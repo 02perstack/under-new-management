@@ -259,6 +259,11 @@ func visibility_changed(panel: PanelContainer) -> void:
 		restore_floor_focus.call_deferred()
 
 func report_links_changed() -> void:
+	# #327: the links sit in the narrow list column, so long names wrap there instead of widening the panel.
+	for link in host.report_links.get_children():
+		if link is Button:
+			link.clip_text=true
+			link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if host.report_panel.visible:
 		layout_report_links.call_deferred()
 

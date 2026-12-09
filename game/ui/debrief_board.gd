@@ -2,7 +2,7 @@ extends PanelContainer
 
 ## #321: one shop-floor-whiteboard board for a case debrief: Prediction | Outcome | Ghost for delivery, cash, quality and
 ## travel, a small bar chart per row, a "Show on the floor" link for each difference and a full-screen toggle for a room.
-const Board=preload("res://game/sim/debrief_board.gd")
+const Board=preload("res://game/sim/debrief_data.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 

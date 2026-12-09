@@ -11680,7 +11680,7 @@
     "acceptance": "debrief_board_tests.gd: the report offers the board only with a Ghost; it covers delivery, cash, quality and travel; the prediction note, outcome and Ghost are shown with a chart per row; its values equal the shift report's figures; a difference links to its floor event; full screen fills the canvas.",
     "status": "implemented",
     "sources": [
-      "game/sim/debrief_board.gd",
+      "game/sim/debrief_data.gd",
       "game/ui/debrief_board.gd",
       "game/ui/report_dialogs.gd",
       "game/main.gd"
