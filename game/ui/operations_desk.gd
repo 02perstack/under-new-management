@@ -30,6 +30,7 @@ const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const Kaizen=preload("res://game/sim/kaizen_event.gd")
 const Gemba=preload("res://game/sim/gemba_walk.gd")
 const Trend=preload("res://game/sim/performance_trend.gd")
+const Sites=preload("res://game/sim/site_market.gd")
 
 const COMPARE_MINUTES=60
 const HORIZON_SHIFTS=3
@@ -145,6 +146,7 @@ func open_desk() -> void:
 		lines.append(L.t("STOPPED NOW"))
 		for index in stops: lines.append("  "+hold_text(index))
 	link(L.t("Performance trend"),show_performance)
+	link(L.t("Sites"),show_sites)
 	link(L.t("Safety reports"),show_reports)
 	link(L.t("Hazards and egress"),show_hazards)
 	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
@@ -701,5 +703,72 @@ func show_performance() -> void:
 		if not past.is_empty(): lines.append("    "+L.f("Recent shifts, oldest first: %s",", ".join(past)))
 	lines.append("")
 	lines.append(L.f("%d delivered · %d orders due, %d on time · %d machine-minutes planned, %d worked",[int(now.deliveries),int(now.due),int(now.met),int(now.planned),int(now.run)]))
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- sites (#293 #294)
+
+var move_offer: String=""
+var move_sell: Array=[]
+
+func site_line(entry: Dictionary) -> String:
+	return L.f("%s · %d × %d tiles · %s · deposit %s, price %s, rent %s a shift, fit-out %s",[L.dynamic(str(entry.name)),int(entry.width),int(entry.height),
+		L.t("leased") if entry.tenure=="lease" else L.t("bought"),L.money(int(entry.deposit)),L.money(int(entry.price)),L.money(int(entry.rent)),L.money(Sites.FIT_OUT_PER_TILE*Sites.tiles(entry))])
+
+func show_sites() -> void:
+	begin("SITES","sites")
+	var here: Dictionary=Sites.record(s(),Sites.current(s()))
+	var name: String=str(here.get("name","Main site"))
+	var lines: Array=[L.t("SITES · relocate the business or run a second site")]
+	lines.append(L.f("Running %s · %d × %d tiles · %d%% of the floor used",[L.dynamic(name),model().site_width(),model().site_height(),Sites.used_percent(model())]))
+	var warning: String=Sites.warning(model())
+	if not warning.is_empty(): lines.append(warning)
+	if Sites.moving(s()):
+		var move: Dictionary=s()[Sites.KEY].move
+		lines.append(L.f("Moving to %s: the floor is closed until minute %d.",[L.dynamic(str(Sites.offer(str(move.offer)).name)),int(move.finish)]))
+		back_links()
+		finish(lines)
+		return
+	for entry in s().get(Sites.KEY,{}).get("list",[]):
+		if str(entry.id)==Sites.current(s()): continue
+		lines.append(L.f("Also yours: %s · %d × %d tiles · %s rent a shift",[L.dynamic(str(entry.name)),int(entry.width),int(entry.height),L.money(int(entry.rent))]))
+		link(L.f("Switch to %s",L.dynamic(str(entry.name))),func(): act(Sites.switch(model(),str(entry.id)),show_sites))
+	lines.append("")
+	lines.append(L.t("SITE MARKET"))
+	for entry in Sites.offers(s()):
+		lines.append(site_line(entry))
+		link(L.f("Relocate to %s",L.dynamic(str(entry.name))),func():
+			move_offer=str(entry.id)
+			move_sell=[]
+			show_move())
+		link(L.f("Open %s as a second site",L.dynamic(str(entry.name))),func(): act(Sites.open_site(model(),str(entry.id)),show_sites))
+	var others: Array=Sites.site_ids(s()).filter(func(id): return id!=Sites.current(s()) and not Sites.record(s(),str(id)).is_empty())
+	if not others.is_empty():
+		lines.append("")
+		lines.append(L.t("ORDERS NOT YET RELEASED · choose which site takes each"))
+		for index in Sites.routable(model()).slice(0,8):
+			lines.append(L.f("%s · makes at %s",[L.dynamic(str(s().jobs[index].name)),L.dynamic(str(Sites.record(s(),Sites.order_site(model(),index)).name))]))
+			for id in [Sites.current(s())]+others:
+				if str(id)!=Sites.order_site(model(),index): link(L.f("Send %s to %s",[L.dynamic(str(s().jobs[index].name)),L.dynamic(str(Sites.record(s(),str(id)).name))]),func(): act(Sites.send_order(model(),index,str(id)),show_sites))
+	back_links()
+	finish(lines)
+
+func show_move() -> void:
+	begin("RELOCATE","sites")
+	var entry: Dictionary=Sites.offer(move_offer)
+	var plan: Dictionary=Sites.quote(model(),move_offer,move_sell)
+	var lines: Array=[L.f("RELOCATE TO %s",L.dynamic(str(entry.name)).to_upper()),L.t("Choose which machines move and which are sold. Crew, stock, orders and history come with you.")]
+	lines.append(str(plan.summary) if plan.ok or not str(plan.summary).is_empty() else str(plan.error))
+	if not plan.ok: lines.append(str(plan.error))
+	for index in s().stations.size():
+		var selling: bool=index in move_sell
+		var label: String=station_name(index)
+		link(L.f("Sell %s",label) if not selling else L.f("Move %s instead",label),func():
+			if selling: move_sell.erase(index)
+			else: move_sell.append(index)
+			show_move())
+		lines.append(L.f("%s · %s",[label,L.t("sold") if selling else L.t("moves")]))
+	if plan.ok: link(L.t("Confirm the move"),func(): act(Sites.start_move(model(),move_offer,move_sell),show_sites))
+	link(L.t("Back to sites"),show_sites)
 	back_links()
 	finish(lines)

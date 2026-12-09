@@ -808,6 +808,15 @@ func make_business_panel() -> void:
 		business_panel.hide()
 		finance_surface.open_desk())
 	business_content.add_child(finance_desk_button)
+	var sites_button=Button.new()
+	sites_button.name="SitesDesk"
+	sites_button.text=L.t("Sites")
+	sites_button.focus_mode=Control.FOCUS_ALL
+	sites_button.tooltip_text=L.t("See how full the site is, relocate to a larger one, open a second site or switch between them.")
+	sites_button.pressed.connect(func():
+		business_panel.hide()
+		operations_desk.show_sites())
+	business_content.add_child(sites_button)
 	campaign_progress_button=Button.new()
 	campaign_progress_button.pressed.connect(hud_panels.open_campaign_progress)
 	business_content.add_child(campaign_progress_button)

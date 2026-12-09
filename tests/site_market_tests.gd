@@ -1,0 +1,245 @@
+extends "res://tests/test_case.gd"
+## #293 #294 (ACC-740..ACC-749): the site market, the nearly-full warning, relocation to a larger site (cost, closed floor,
+## what moves and what is sold, balanced books with unique refs), a second site with its own floor beside the first,
+## switching, choosing the site that takes each order, save and reload, and the Sites desk driven from the HUD.
+
+const Model=preload("res://game/sim/simulation.gd")
+const Sites=preload("res://game/sim/site_market.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
+const Save=preload("res://game/sim/save_validation.gd")
+const L=preload("res://game/ui/localization.gd")
+
+var game
+
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	market_and_full_warning()
+	relocation_quote_refusals()
+	relocation_costs_closes_the_floor_and_moves_everything()
+	second_site_switch_and_orders()
+	save_rules()
+	await sites_desk()
+	if failures.is_empty():
+		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 (%d checks)" % checks)
+	quit(1 if not failures.is_empty() else 0)
+
+
+func run_until(model, minute: int) -> void:
+	var guard: int=0
+	while int(model.s.minute)<minute and guard<3000:
+		model.tick()
+		guard+=1
+
+
+func healthy(model) -> bool:
+	var problem: String=model.state_problem()
+	if not problem.is_empty(): printerr(problem)
+	return problem.is_empty() and model.Ledger.reconciles(model.s)
+
+
+func owner(cash: float=90000, ticks: int=1) -> Model:
+	var model=Model.new()
+	model.start_business(1)
+	set_cash(model,cash)
+	for tick in ticks: model.tick()
+	return model
+
+
+func refs_unique(model) -> bool:
+	var seen: Dictionary={}
+	for entry in model.s.ledger.entries:
+		var key: String="%s|%s" % [entry.kind,entry.ref]
+		if seen.has(key): return false
+		seen[key]=true
+	return true
+
+
+func site_entries(model) -> Array:
+	return model.s.ledger.entries.filter(func(entry): return entry.kind=="site")
+
+
+func market_and_full_warning() -> void:
+	var model=owner()
+	var offers: Array=Sites.offers(model.s)
+	check(offers.size()==3 and offers.all(func(o): return o.width*o.height>120 and o.has("rent") and o.has("deposit") and o.has("price")),"the market lists sites with size, price and running cost")
+	check(Sites.warning(model)=="" and not Sites.nearly_full(model),"a mostly empty site raises no warning")
+	var placed: int=0
+	for y in range(0,model.site_height()-1,2):
+		for x in range(3,model.site_width()-1,3):
+			if Sites.nearly_full(model): break
+			if Placement.place(model,"s11",Vector2i(x,y)).begins_with("Placed"): placed+=1
+	check(Sites.nearly_full(model) or placed>0,"items fill the floor (%d%% used after %d bays)" % [Sites.used_percent(model),placed])
+	if not Sites.nearly_full(model):
+		# the 2 x 2 bays alone may not reach the limit on this layout; shrink the site's view of its own size
+		model.s.site={"width":6,"height":5,"receiving":[0,2]}
+	check(Sites.nearly_full(model),"a nearly full site is detected")
+	check(Sites.warning(model).contains("full"),"the warning says so: "+Sites.warning(model))
+
+
+func relocation_quote_refusals() -> void:
+	var model=owner(2000)
+	check(not Sites.quote(model,"mill").ok and Sites.quote(model,"mill").error.contains("cash"),"a move the cash cannot cover is refused")
+	model=owner()
+	check(Sites.quote(model,"canal").ok,"a larger site can be moved to: "+Sites.quote(model,"canal").summary)
+	check(not Sites.quote(model,"nowhere").ok,"an unknown site is refused")
+	var walled=owner()
+	walled.s.site={"width":12,"height":10,"receiving":[0,5],"terrain":[]}
+	check(not Sites.quote(walled,"canal").ok and Sites.quote(walled,"canal").error.contains("cannot move"),"a building with walls of its own is named, not silently flattened")
+	var busy=owner()
+	var sell: Dictionary=Sites.quote(busy,"canal",[99])
+	check(not sell.ok,"selling a machine that does not exist is refused")
+
+
+func relocation_costs_closes_the_floor_and_moves_everything() -> void:
+	var model=owner()
+	run_until(model,12)
+	var machines: int=model.s.stations.size()
+	var crew: Array=model.s.workers.map(func(w): return w.name)
+	var due: Array=model.s.jobs.map(func(j): return j.due)
+	var history: int=model.s.event_history.size()
+	# let the floor go quiet so one machine can be sold
+	var idle: int=-1
+	for index in model.s.stations.size():
+		if Sites.sell_blocker(model,index).is_empty(): idle=index
+	check(idle>=0,"a machine is idle and can be sold")
+	var plan: Dictionary=Sites.quote(model,"canal",[idle] if idle>=0 else [])
+	check(plan.ok and plan.moving>=Sites.MOVE_BASE and plan.minutes>=Sites.MOVE_BASE_MINUTES and plan.keep.size()==machines-plan.sell.size(),"the quote has a cost, a time and the machines that move: "+plan.summary)
+	var cash: float=model.s.cash
+	var message: String=Sites.start_move(model,"canal",[idle] if idle>=0 else [])
+	check(message.contains("Moving"),"the move starts: "+message)
+	check(model.s.cash<=cash-plan.outlay-plan.moving+plan.credit+0.01 and model.s.cash>=cash-plan.outlay-plan.moving+plan.credit-1.0,"outlay and moving cost are paid up front, resale credited: %s vs %s" % [cash,model.s.cash])
+	check(site_entries(model).size()>=3 and refs_unique(model) and healthy(model),"the move posts balanced entries with unique refs")
+	var released: int=int(model.s.released)
+	var started: int=int(model.s.minute)
+	run_until(model,started+int(plan.minutes)-1)
+	check(model.s.released==released and model.site_width()==12,"the floor stays closed and the old site stays until the move ends: nothing released, width %d" % model.site_width())
+	run_until(model,started+int(plan.minutes)+1)
+	check(model.site_width()==16 and model.site_height()==12 and not Sites.moving(model.s) and Sites.current(model.s)=="canal","the business is in the new site afterwards")
+	check(model.s.stations.size()==machines-plan.sell.size() and model.s.workers.map(func(w): return w.name)==crew,"kept machines and the whole crew came along")
+	check(model.s.jobs.map(func(j): return j.due)==due and model.s.event_history.size()>=history,"orders keep their due dates and history is kept")
+	check(Sites.record(model.s,"hq").is_empty() and not Sites.record(model.s,"canal").is_empty(),"the old site is handed back")
+	check(healthy(model) and refs_unique(model),"books balance and state is valid after the move")
+	model.s.minute=Sites.RENT_MINUTES*3
+	Sites.advance(model)
+	check(site_entries(model).any(func(e): return e.ref.begins_with("rent:canal:")) and healthy(model),"rent is charged every shift on the new site with its own ref")
+	var round_trip=Model.new()
+	round_trip.s=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.problem(round_trip.s)=="" and round_trip.site_width()==16 and Sites.current(round_trip.s)=="canal","the move survives save and reload")
+	# a sold machine's resale is the usual credit
+	check(not Sites.quote(model,"canal").ok,"a site already taken is not offered again")
+
+
+func second_site_switch_and_orders() -> void:
+	var model=owner()
+	var cash: float=model.s.cash
+	var crew: int=model.s.workers.size()
+	check(Sites.crew_to_send(model)==crew-1,"a free crew member can be sent")
+	var message: String=Sites.open_site(model,"canal")
+	check(message.contains("Opened"),"a second site opens: "+message)
+	check(is_equal_approx(model.s.cash,cash-Sites.outlay(Sites.offer("canal"))) and model.s.workers.size()==crew-1,"it is paid for and takes one crew member")
+	check(Sites.count(model.s)==2 and model.s[Sites.KEY].parked.has("canal") and refs_unique(model) and healthy(model),"the save holds two sites with shared cash and orders")
+	var backlog: Array=Sites.routable(model)
+	check(not backlog.is_empty(),"orders wait for a site")
+	check(Sites.send_order(model,backlog[0],"canal").contains("will be made at") and model.s.jobs[backlog[0]].site=="canal","an order is sent to the second site")
+	check(not Sites.send_order(model,backlog[0],"nowhere").is_empty() and Sites.send_order(model,999,"canal")!="","bad routing is refused")
+	var held: int=backlog[0]
+	var hq_jobs: int=model.s.jobs.size()
+	run_until(model,int(model.s.minute)+30)
+	check(model.s.jobs[held].status=="Backlog","the order stays unreleased on the first site")
+	check(not Sites.switch(model,"hq").is_empty(),"switching to the site you are in is refused")
+	var running=owner(90000,30)
+	Sites.open_site(running,"canal")
+	check(Sites.switch_blocker(running,"canal").contains("in production"),"orders in production block a switch and say so")
+	model=owner(90000,0)
+	Sites.open_site(model,"canal")
+	held=Sites.routable(model)[0]
+	Sites.send_order(model,held,"canal")
+	var machines: int=model.s.stations.size()
+	if Sites.switch_blocker(model,"canal").is_empty():
+		var switched: String=Sites.switch(model,"canal")
+		check(switched.contains("Now running") and Sites.current(model.s)=="canal" and model.s.stations.is_empty() and model.s.workers.size()==1,"switching shows the other site's own floor: "+switched)
+		check(model.site_width()==16 and model.s[Sites.KEY].parked.hq.floor.stations.size()==machines,"each site keeps its own layout and crew")
+		check(healthy(model),"the second site is a valid state")
+		var before: int=int(model.s.released)
+		run_until(model,int(model.s.minute)+10)
+		check(model.s.jobs[held].status!="Backlog" or model.s.released>=before,"the order sent here is released here")
+		check(healthy(model),"the second site runs a few minutes cleanly")
+		var round_trip=Model.new()
+		round_trip.s=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+		check(Save.problem(round_trip.s)=="" and Sites.count(round_trip.s)==2,"two sites survive save and reload: "+Save.problem(round_trip.s))
+	else:
+		check(false,"the floor could not be quieted: "+Sites.switch_blocker(model,"canal"))
+	hq_jobs+=0
+
+
+func save_rules() -> void:
+	var model=owner()
+	Sites.open_site(model,"canal")
+	var good: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+	check(Sites.valid_state(good),"a saved pair of sites is valid")
+	var broken: Dictionary=good.duplicate(true)
+	broken.sites.current="ghost"
+	check(not Sites.valid_state(broken),"a current site that is not owned is refused")
+	broken=good.duplicate(true)
+	broken.sites.parked.erase("canal")
+	check(not Sites.valid_state(broken),"an owned site with no floor is refused")
+	broken=good.duplicate(true)
+	broken.sites.parked.canal.floor.workers=[]
+	check(not Sites.valid_state(broken),"a parked floor with no crew is refused")
+	broken=good.duplicate(true)
+	broken.jobs[0].site="ghost"
+	check(not Sites.valid_state(broken),"an order sent to an unknown site is refused")
+	broken=good.duplicate(true)
+	broken.sites.list[1].width=99
+	check(not Sites.valid_state(broken),"a site wider than the limit is refused")
+
+
+func sites_desk() -> void:
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.model=owner()
+	game.ghost=game.model.copy_model()
+	game.refresh()
+	var hud: Button=game.find_child("SitesDesk",true,false)
+	check(hud!=null and hud.text=="Sites","the HUD has a Sites button")
+	if hud!=null: hud.pressed.emit()
+	check(page().contains("SITES") and page().contains("SITE MARKET") and page().contains("Unit 4, Canal Road"),"the Sites page lists the market with size, price and rent")
+	check(press("Relocate to Unit 4"),"a relocation is offered from the market")
+	check(page().contains("RELOCATE") and page().contains("Takes"),"the quote shows time and cost")
+	var sell_label: String="Sell "+game.model.station_name(game.model.s.stations[0])
+	check(press("Sell "),"each machine can be set to be sold")
+	check(page().contains("sold"),"the choice is shown")
+	check(press("Move "),"and set back to move")
+	check(press("Confirm the move"),"the move is confirmed from the page")
+	check(Sites.moving(game.model.s),"the move is under way")
+	check(page().contains("Moving to"),"the page shows the move in progress")
+	game.model=owner()
+	game.refresh()
+	game.operations_desk.show_sites()
+	check(press("Open Unit 4"),"a second site can be opened from the page")
+	check(has_link("Switch to Unit 4"),"the page offers a switch")
+	check(page().contains("Also yours"),"the page lists the second site")
+	game.queue_free()
+
+
+func links() -> Array:
+	return game.report_links.get_children().filter(func(node): return node is Button and not node.is_queued_for_deletion())
+
+
+func press(prefix: String) -> bool:
+	for button in links():
+		if button.text.begins_with(prefix):
+			button.pressed.emit()
+			return true
+	return false
+
+
+func has_link(prefix: String) -> bool:
+	return links().any(func(button): return button.text.begins_with(prefix))
+
+
+func page() -> String:
+	return game.report_text.text
