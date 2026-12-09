@@ -141,6 +141,7 @@
     "people_surface_tests.gd",
     "people_tests.gd",
     "performance_tests.gd",
+    "performance_trend_tests.gd",
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "planner_catalogue_tests.gd",

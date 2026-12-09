@@ -12082,5 +12082,25 @@
     ],
     "dependencies": [],
     "next_action": "Operator replies are authored role-play, not live dialogue; interpersonal quality, safety containment under urgency, and the transfer case where a carrier or qualified cover (not materials) causes the wait need a human facilitator under #33."
+  },
+  {
+    "id": "ACC-700",
+    "description": "A plant manager can follow OEE, throughput, lead time, first-pass yield and schedule adherence per shift, each with its trend",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "performance_trend_tests.gd: from a hand-calculated run of 100 minutes OEE is 90% (availability and performance 100%, quality 36/40), first-pass yield 9 of 10, schedule adherence 3 of 4 orders, throughput 1.8 deliveries per hour and lead time 30 minutes; an empty window reports unavailable, never 100%; each closed shift is recorded and the next is measured against it, not cumulatively; operations_desk_tests.gd: the Performance trend page on the safety and quality desk shows the figures with better, worse or flat against the last shift, in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/performance_trend.gd",
+      "game/sim/flow_metrics.gd",
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/performance_trend_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Planned service excluded from planned production time and overlapping downtime reasons (WIM-OEE-ORACLE-001 boundary cases) are not modelled; availability uses recorded work-order downtime."
   }
 ]
