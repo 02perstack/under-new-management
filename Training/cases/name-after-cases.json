@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Name-after-assessment cases (#244 #246 #242 #247 #240 #241). The learner meets the problem in the named scenario, shows the behaviour through game/sim/name_after_cases.gd, and only then is the method named. 'key' is the top-level scenario key that makes the case active; concept_index shows 'title', never 'name'. Expected answers are computed from the real mechanisms, not stored here.",
+ "note": "Name-after-assessment cases (#244 #246 #242 #247 #240 #241 #235 #243). The learner meets the problem in the named scenario, shows the behaviour through game/sim/name_after_cases.gd, and only then is the method named. 'key' is the top-level scenario key that makes the case active; concept_index shows 'title', never 'name'. Expected answers are computed from the real mechanisms, not stored here.",
  "cases": {
   "spc": {
    "id": "spc",
@@ -298,6 +298,88 @@
    "problem": "Three mistakes recur at Assembly: the wrong bracket, a reversed gasket and a missed torque. Find the worst one, fit a control that matches its failure mode, challenge it with good and wrong inputs, and keep it in use. Open the quality gates page on the Safety and quality desk.",
    "name": "Poka-yoke (error-proofing)",
    "source": "Shigeo Shingo, Zero Quality Control: Source Inspection and the Poka-yoke System (1986): stop or flag the error at its source, and challenge the device with known-bad inputs rather than trusting it."
+  },
+  "kaizen": {
+   "id": "kaizen",
+   "issue": 235,
+   "acc": "ACC-600",
+   "key": "kaizen_event",
+   "scenario": "method-the-kaizen-event.json",
+   "title": "Why does the bench still eat minutes after we bought nothing?",
+   "problem": "Every Assembly task starts with a hunt for tools; the crew know where the waste is but never get time to fix it. Run a short, time-boxed improvement with a small team from the Safety and quality desk: choose at least two people who are not on a production task (someone must stay on the floor), watch the bench, plan a small experiment with an expected saving, trial it and read the measured before and after, update the standard with a sustain owner, report out, and come back a shift later to see whether it held. Buying equipment alone changes none of this. The event is compressed and labelled as such: it is not a five-day workshop.",
+   "name": "Kaizen event",
+   "source": "Lean Enterprise Institute lexicon (Kaizen; Kaizen workshop): a participative, time-bounded improvement workshop run by the people who do the work, followed by sustained practice. Minutes, box length and labour value here are game assumptions, not measured plant data."
+  },
+  "gemba": {
+   "id": "gemba",
+   "issue": 243,
+   "acc": "ACC-601",
+   "key": "gemba_walk",
+   "scenario": "method-go-and-see.json",
+   "title": "Why is the priority order not moving when the machine is idle?",
+   "problem": "The customer is asking about the Priority harness and the Assembly bench looks idle, so the quick answer is to blame the bench or the operator. Before you prescribe anything, walk it from the Safety and quality desk: start at the customer promise, follow the order upstream to the dock and the machine, ask open questions (the operator's replies are authored role-play, not live testimony), state a hypothesis only after you have seen the count, check it against the ledger, agree an owner and a time, and come back to see whether the condition changed. Visiting more places earns nothing.",
+   "name": "Gemba walk",
+   "source": "Lean Enterprise Institute lexicon (Gemba walk) and 'How to go to the gemba: go see, ask why, show respect': learn from direct observation and respectful inquiry before deciding. Where a facilitator is present, the quality of the conversation is judged by the facilitator, not by this game.",
+   "prompts": [
+    {
+     "id": "need",
+     "open": true,
+     "text": "What needs to be true before this order can start?",
+     "reply": "We need the kits to be usable. {got} of {expected} arrived and {held} are on hold for inspection, so I cannot start it yet.",
+     "reply_early": "I am still waiting for the delivery to arrive and be checked in."
+    },
+    {
+     "id": "show",
+     "open": true,
+     "text": "Can you show me where it waits?",
+     "reply": "It waits here at the bench. The machine is fine; the part that is missing is the inspected kits ({held} of {got} are on hold).",
+     "reply_early": "Nothing has reached the bench yet: the kits have not been checked in."
+    },
+    {
+     "id": "slow",
+     "open": false,
+     "text": "Why are you slow?",
+     "reply": "I am not slow. I have been standing here since the start of the shift with nothing to work on.",
+     "reply_early": "I am not slow. I have nothing to work on yet."
+    }
+   ],
+   "hypotheses": [
+    {
+     "id": "machine",
+     "cause": "machine",
+     "text": "The Assembly bench is the problem: it is idle."
+    },
+    {
+     "id": "materials",
+     "cause": "materials",
+     "text": "The order cannot start: the kits received are short or held, so the bench is idle because it has nothing usable."
+    },
+    {
+     "id": "person",
+     "cause": "person",
+     "text": "The operator is slow."
+    }
+   ],
+   "actions": [
+    {
+     "id": "release",
+     "cause": "materials",
+     "feasible": true,
+     "text": "Inspect and release the held kits, and expedite the missing units from the supplier, within the lead's authority."
+    },
+    {
+     "id": "machine",
+     "cause": "machine",
+     "feasible": false,
+     "text": "Buy a second Assembly machine. This is outside your authority and the machine is not the limit."
+    },
+    {
+     "id": "faster",
+     "cause": "person",
+     "feasible": false,
+     "text": "Tell the operator to work faster. This does not change what the order is waiting for."
+    }
+   ]
   }
  }
 }

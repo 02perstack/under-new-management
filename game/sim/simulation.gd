@@ -49,6 +49,8 @@ const Maintenance=preload("res://game/sim/maintenance.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
 const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
+const KaizenEvent=preload("res://game/sim/kaizen_event.gd")
+const GembaWalk=preload("res://game/sim/gemba_walk.gd")
 const Hoshin=preload("res://game/sim/hoshin.gd")
 const MethodCases=preload("res://game/sim/method_cases.gd")
 ## All state is JSON-safe. One tick = one simulated minute; no rendering dependencies.
@@ -3656,13 +3658,15 @@ static func systems() -> Array[Dictionary]:
 		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
 		{name="workplace organisation",valid=func(st): return FiveS.valid_state(st)},
 		{name="method cases",valid=func(st): return NameAfter.valid_state(st)},
+		{name="kaizen event",valid=func(st): return KaizenEvent.valid_state(st)},
+		{name="gemba walk",valid=func(st): return GembaWalk.valid_state(st)},
 		{name="mistake-proofing",valid=func(st): return PokaYoke.valid_state(st)},
 		{name="strategy deployment",valid=func(st): return Hoshin.valid_state(st)},
 		{name="method case files",valid=func(st): return MethodCases.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
-		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
+		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])
 	return registered
 

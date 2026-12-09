@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "name": "Go and see",
+  "cash": 5500,
+  "wip_cap": 4,
+  "stock": [
+    4,
+    0,
+    0
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ]
+  },
+  "receiving": {
+    "dock_capacity": 12,
+    "unload_minutes": 6,
+    "shipments": [
+      {
+        "kind": 1,
+        "expected_units": 10,
+        "units": 7,
+        "arrival": 8,
+        "supplier": "Harbour Controls",
+        "requires_inspection": true
+      },
+      {
+        "kind": 0,
+        "units": 8,
+        "arrival": 10,
+        "supplier": "West Yard Metals"
+      }
+    ]
+  },
+  "input_sources": {
+    "stock": "assumption",
+    "orders": "assumption"
+  },
+  "stations": [
+    {
+      "kind": 0,
+      "x": 2,
+      "y": 3,
+      "name": "Panel cutter"
+    },
+    {
+      "kind": 1,
+      "x": 5,
+      "y": 3,
+      "name": "Assembly bench"
+    },
+    {
+      "kind": 2,
+      "x": 8,
+      "y": 3,
+      "name": "Test desk"
+    }
+  ],
+  "orders": [
+    {
+      "name": "Priority harness",
+      "material": 1,
+      "units": 4,
+      "due": 110,
+      "price": 1600,
+      "route": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "Replacement module",
+      "material": 1,
+      "units": 4,
+      "due": 145,
+      "price": 1350,
+      "route": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "Guard plates",
+      "material": 0,
+      "units": 6,
+      "due": 142,
+      "price": 1160
+    }
+  ],
+  "gemba_walk": {
+    "order": 0
+  }
+}
