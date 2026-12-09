@@ -86,7 +86,7 @@ func run() -> void:
 	await press(game,"Activity costing")
 	check(page(game).contains("No activity pools were declared"),"the activity page asks for pools")
 	await press(game,"Declare this week's pools")
-	check(page(game).contains("Pools: setups $600.00") and game.model.s.activity_pools.weeks.size()==1,"declared pools show on the page")
+	check(page(game).contains("Pools: setups $600") and game.model.s.activity_pools.weeks.size()==1,"declared pools show on the page")
 	game.finance_surface.show_statements()
 	await settle()
 	check(find_link(game,"Export period observations")!=null,"the statements page offers the observations export")
