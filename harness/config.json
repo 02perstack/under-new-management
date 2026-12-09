@@ -76,6 +76,7 @@
     "floor_art_tests.gd",
     "floor_look_tests.gd",
     "floor_pictogram_tests.gd",
+    "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
     "flow_metrics_tests.gd",
     "freight_acceptance_tests.gd",
@@ -533,6 +534,10 @@
       "count": 1
     },
     "floor_pictogram_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "floor_readability_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
