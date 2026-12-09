@@ -11,7 +11,7 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 ## Scenarios whose lesson is a deliberately tight budget; they are exempt from the upgrade floor only.
 const CASH_LESSONS={"cash-commitment.json":"The lesson is committing scarce cash to the right order."}
 ## Scenarios that are reference data, not playable scenario files.
-const NOT_SCENARIOS=["reference-catalogue.json","glossary.json","concepts.json"]
+const NOT_SCENARIOS=["reference-catalogue.json","glossary.json","concepts.json","course-rule.json","calibration-reference.json","curriculum-catalogue.json"]
 
 var sensible_runs: Dictionary={}
 var demand_seen: Array=[]
