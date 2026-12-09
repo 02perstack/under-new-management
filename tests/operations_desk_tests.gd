@@ -72,6 +72,7 @@ func run() -> void:
 	await fleet_traffic()
 	quality()
 	maintenance()
+	performance_trend()
 	continuity()
 	power()
 	await lot_corrective_action()
@@ -354,3 +355,13 @@ func sandbox_trade_off() -> void:
 	var cap=SandboxReplay.compare(game.opening_shift,decisions.filter(func(d): return d.kind=="cap")[0],90)
 	check(JSON.stringify(cap.unchanged)==JSON.stringify(expected.unchanged),"the unchanged replay is the same whichever decision is tested")
 	check(game.model.set_wip_cap(99).begins_with("The WIP limit") and game.model.s.cap>=2,"an out-of-range WIP limit is refused")
+
+func performance_trend() -> void:
+	fresh()
+	game.operations_desk.open_desk()
+	press("Performance trend")
+	check(page().contains("PERFORMANCE TREND") and page().contains("OEE:") and page().contains("Schedule adherence: n/a now") and not page().contains("100%"),"the page reports unavailable figures, not perfect defaults")
+	game.model.s.minute=game.model.shift_start()+60
+	for machine in game.model.s.stations: machine.worked=30
+	game.operations_desk.show_performance()
+	check(not page().contains("OEE: n/a now"),"worked machine minutes give an OEE")

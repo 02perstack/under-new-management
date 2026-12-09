@@ -31,6 +31,7 @@ const EnvironmentRollup=preload("res://game/sim/environment_rollup.gd")
 const DailyManagement=preload("res://game/sim/daily_management.gd")
 const Crew=preload("res://game/sim/people.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const PerformanceTrend=preload("res://game/sim/performance_trend.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
@@ -1599,6 +1600,7 @@ func next_business_shift() -> String:
 				var plan: Dictionary=business.product_plan
 				business.product_plan={"sector":business.sector,"module":0,"quantity":1,"revision":int(plan.revision)+1}
 	Wellbeing.close_shift(self)
+	PerformanceTrend.record(self,int(business.shift))
 	business.shift+=1
 	business.shift_start=s.minute
 	Wellbeing.open_shift(self)
@@ -3094,6 +3096,7 @@ func tick() -> void:
 	if s.has("item_store_cell"): ItemInventory.advance(self)
 	if s.get("casual_factory",false) and s.minute>=shift_start()+SHIFT_LENGTH:
 		Wellbeing.close_shift(self)
+		PerformanceTrend.record(self,int(s.business.shift))
 		s.business.shift+=1
 		s.business.shift_start=s.minute
 		Wellbeing.open_shift(self)
@@ -3676,6 +3679,7 @@ static func systems() -> Array[Dictionary]:
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
 		{name="environment",valid=func(st): return EnvironmentRollup.valid_state(st)},
 		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
+		{name="performance trend",valid=func(st): return PerformanceTrend.valid(st)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])
 	return registered

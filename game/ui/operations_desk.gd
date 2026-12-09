@@ -29,6 +29,7 @@ const Outage=preload("res://game/sim/utility_interruption.gd")
 const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const Kaizen=preload("res://game/sim/kaizen_event.gd")
 const Gemba=preload("res://game/sim/gemba_walk.gd")
+const Trend=preload("res://game/sim/performance_trend.gd")
 
 const COMPARE_MINUTES=60
 const HORIZON_SHIFTS=3
@@ -143,6 +144,7 @@ func open_desk() -> void:
 		lines.append("")
 		lines.append(L.t("STOPPED NOW"))
 		for index in stops: lines.append("  "+hold_text(index))
+	link(L.t("Performance trend"),show_performance)
 	link(L.t("Safety reports"),show_reports)
 	link(L.t("Hazards and egress"),show_hazards)
 	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
@@ -676,5 +678,28 @@ func show_gemba() -> void:
 			var id: String=a.id
 			link(L.t("Agree within 60 min: ")+L.dynamic(a.text),func(): act(Gemba.agree(model(),id,owner_name(),60),back))
 		link(L.t("Return to the order and revisit"),func(): act(Gemba.revisit(model()),back))
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- performance trend (#113)
+
+const TREND_ROWS=[["oee","OEE"],["throughput","Throughput"],["lead","Lead time"],["yield","First-pass yield"],["adherence","Schedule adherence"]]
+
+func show_performance() -> void:
+	begin("PERFORMANCE TREND","performance")
+	var now: Dictionary=Trend.measure(model())
+	var book: Array=s().get(Trend.KEY,[])
+	var lines: Array=[L.t("PERFORMANCE TREND · five measures per shift, from simulation events")]
+	lines.append(L.t("Each shift is measured from its own start. n/a means nothing was measured, never a perfect score. Throughput and lead time count delivered customer orders; yield and adherence count orders, not parts."))
+	lines.append("")
+	for pair in TREND_ROWS:
+		var name: String=pair[0]
+		var line: String=L.f("%s: %s now",[L.t(pair[1]),Trend.fmt(now,name)])
+		if not book.is_empty(): line+=" · "+L.f("last shift %s (%s)",[Trend.fmt(book.back(),name),L.t(Trend.trend(now,book.back(),name))])
+		lines.append(line)
+		var past: Array=book.slice(maxi(0,book.size()-4)).map(func(row): return Trend.fmt(row,name))
+		if not past.is_empty(): lines.append("    "+L.f("Recent shifts, oldest first: %s",", ".join(past)))
+	lines.append("")
+	lines.append(L.f("%d delivered · %d orders due, %d on time · %d machine-minutes planned, %d worked",[int(now.deliveries),int(now.due),int(now.met),int(now.planned),int(now.run)]))
 	back_links()
 	finish(lines)
