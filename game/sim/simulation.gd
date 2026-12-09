@@ -32,6 +32,7 @@ const DailyManagement=preload("res://game/sim/daily_management.gd")
 const Crew=preload("res://game/sim/people.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const PerformanceTrend=preload("res://game/sim/performance_trend.gd")
+const RcaEvidence=preload("res://game/sim/rca_evidence.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
@@ -3680,6 +3681,7 @@ static func systems() -> Array[Dictionary]:
 		{name="environment",valid=func(st): return EnvironmentRollup.valid_state(st)},
 		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
 		{name="performance trend",valid=func(st): return PerformanceTrend.valid(st)},
+		{name="root cause evidence",valid=func(st): return RcaEvidence.valid(st)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])
 	return registered

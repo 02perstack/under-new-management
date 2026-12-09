@@ -10,6 +10,7 @@ const L = preload("res://game/ui/localization.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
 const GhostPromiseReview = preload("res://game/ui/ghost_promise_review.gd")
+const RcaEvidence = preload("res://game/sim/rca_evidence.gd")
 const Investigation = preload("res://game/ui/investigation.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Leadership=preload("res://game/sim/leadership_cases.gd")
@@ -1283,12 +1284,50 @@ func show_shift_event_log() -> void:
 	entries.reverse()
 	var lines: Array[String]=["Latest recorded activity"]
 	var order_links: Array[int]=[]
+	var pins: Array=main.model.s.get(RcaEvidence.KEY,[])
+	if not pins.is_empty(): report_navigation_link(L.f("Root-cause evidence (%d pinned)",[pins.size()]),show_shift_event_log,show_rca_evidence)
+	var pinnable: int=0
 	for entry in entries:
 		var id: int=entry.get("order",-1)
 		var order_label: String=" · #%02d" % (id+1) if id>=0 else ""
 		lines.append("Minute %d%s · %s" % [entry.minute,order_label,entry.text])
+		if entry.has("id") and pinnable<8:
+			pinnable+=1
+			var event_id: int=int(entry.id)
+			link_pin(entry,event_id)
 		if id<0 or id>=main.model.s.jobs.size() or id in order_links: continue
 		order_links.append(id)
 		report_navigation_link("#%02d %s" % [id+1,main.model.s.jobs[id].name],show_shift_event_log,func(): inspect_order(id))
 	main.report_text.text="\n".join(lines)
+	open_detail_report()
+
+
+func link_pin(entry: Dictionary, event_id: int) -> void:
+	report_link(L.f("Pin as evidence: minute %d, %s",[int(entry.minute),L.dynamic(str(entry.text)).left(40)]),func():
+		var order: int=int(entry.get("order",-1))
+		var error: String=RcaEvidence.pin(main.model,event_id,"This event explains the delay",order)
+		main.set_status(L.t(error) if not error.is_empty() else L.t("Pinned. A hypothesis is a claim; the evidence stays with it even after the log rotates."))
+		show_shift_event_log())
+
+## Pinned root-cause evidence, readable after the original log row has rotated away (#115).
+func show_rca_evidence() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("ROOT-CAUSE EVIDENCE")
+	var lines: Array[String]=[L.t("ROOT-CAUSE EVIDENCE · each pin is a hypothesis with the exact event behind it. It is not a proven cause.")]
+	var pins: Array=main.model.s.get(RcaEvidence.KEY,[])
+	for index in pins.size():
+		var row: Dictionary=pins[index]
+		var state: Dictionary=RcaEvidence.status(main.model,row)
+		lines.append("")
+		lines.append(L.f("Hypothesis: %s",[L.dynamic(str(row.hypothesis))]))
+		lines.append(L.f("Evidence #%d at minute %d: %s",[int(row.event_id),int(row.minute),L.dynamic(str(row.text))]))
+		lines.append(L.t("The original log row is still in the log.") if state.live else L.t("The original log row has rotated out; this is the saved snapshot."))
+		if int(row.order)>=0: lines.append(L.f("About order #%02d %s: %s",[int(row.order)+1,L.job(str(row.order_name)),L.t("still on the books") if state.order_exists else L.t("that order no longer exists, so there is nothing to open")]))
+		var at: int=index
+		report_link(L.f("Remove pin #%d",[int(row.event_id)]),func():
+			RcaEvidence.remove(main.model,at)
+			show_rca_evidence())
+	if pins.is_empty(): lines.append(L.t("Nothing pinned. Open the shift event log and pin the event behind a hypothesis."))
+	main.report_text.text="
+".join(lines)
 	open_detail_report()

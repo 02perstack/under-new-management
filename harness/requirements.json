@@ -12139,5 +12139,23 @@
     ],
     "dependencies": [],
     "next_action": "Teaching parameters are fictional; the shared round clock and the #195 inventory policy are not wired in, and no money flows (no ledger entries)."
+  },
+  {
+    "id": "ACC-761",
+    "description": "A learner can pin the shift event behind a root-cause hypothesis and still read the exact evidence after the event log has rotated",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "rca_evidence_tests.gd: shift events carry stable ids so two events in the same minute stay distinct; an event about another order (a machine outage) is refused as evidence for the order under investigation; after 321 later events the pinned original is out of the 320-row log yet its minute, text, order and id are kept, and it survives save and reload; a renamed or missing order is reported instead of opening another; the event log pins and the Root-cause evidence page reads it in English and Spanish, stating that a hypothesis is not a proven cause.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/rca_evidence.gd",
+      "game/sim/shift_events.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/rca_evidence_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Separate intervention and verification states with a matched same-opening counterfactual, Five Whys and fishbone hypotheses linked to pins, A3 reuse of the pins, export and reimport, and structured template event ids (#83) are not built."
   }
 ]

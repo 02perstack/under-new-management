@@ -168,6 +168,7 @@
     "quality_gates_tests.gd",
     "quality_tests.gd",
     "quote_actual_tests.gd",
+    "rca_evidence_tests.gd",
     "receiving_tests.gd",
     "reference_catalogue_tests.gd",
     "reference_factory_tests.gd",
@@ -674,6 +675,10 @@
     },
     "bullwhip_tests.gd": {
       "pattern": "PASS: bullwhip chain reproduces the reference orders and reconciles units .ACC-760.",
+      "count": 1
+    },
+    "rca_evidence_tests.gd": {
+      "pattern": "PASS: root-cause evidence survives log rotation with stable identity",
       "count": 1
     },
     "investment_appraisal_tests.gd": {
