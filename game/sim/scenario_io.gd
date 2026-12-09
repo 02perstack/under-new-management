@@ -103,6 +103,12 @@ static func parse(text: String) -> Dictionary:
 	if data.has("five_s"):
 		var five_s_error: String=Model.FiveS.configure(model,data.five_s)
 		if not five_s_error.is_empty(): return {"error":"5S: "+five_s_error}
+	if data.has("kaizen_event"):
+		var kaizen_error: String=Model.KaizenEvent.configure(model,data.kaizen_event)
+		if not kaizen_error.is_empty(): return {"error":"Kaizen event: "+kaizen_error}
+	if data.has("gemba_walk"):
+		var gemba_error: String=Model.GembaWalk.configure(model,data.gemba_walk)
+		if not gemba_error.is_empty(): return {"error":"Gemba walk: "+gemba_error}
 	if data.has("poka_yoke"):
 		var poka_error: String=Model.PokaYoke.configure(model,data.poka_yoke)
 		if not poka_error.is_empty(): return {"error":"Poka-yoke: "+poka_error}

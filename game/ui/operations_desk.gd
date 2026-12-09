@@ -27,6 +27,8 @@ const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
 const NameAfter=preload("res://game/sim/name_after_cases.gd")
+const Kaizen=preload("res://game/sim/kaizen_event.gd")
+const Gemba=preload("res://game/sim/gemba_walk.gd")
 
 const COMPARE_MINUTES=60
 const POWER_DRILL_MINUTES=20
@@ -148,6 +150,8 @@ func open_desk() -> void:
 	link(L.t("Business continuity"),show_continuity)
 	link(L.t("Power outage and safe restart"),show_power)
 	if not NameAfter.active(model()).is_empty(): link(L.t("Problems to solve on this floor"),show_name_after_cases)
+	if s().has(Kaizen.KEY): link(L.t("Kaizen event"),show_kaizen)
+	if s().has(Gemba.KEY): link(L.t("Gemba walk"),show_gemba)
 	back_links()
 	finish(lines)
 
@@ -595,5 +599,67 @@ func show_name_after_cases() -> void:
 		elif c.has("options"):
 			for i in c.options.size(): link(L.dynamic(c.options[i].label),func(): act(NameAfter.submit(model(),id,i),show_name_after_cases))
 		else: link(L.t("Check my work against the evidence"),func(): act(NameAfter.submit(model(),id),show_name_after_cases))
+		if id=="kaizen" and s().has(Kaizen.KEY): link(L.t("Kaizen event"),show_kaizen)
+		if id=="gemba" and s().has(Gemba.KEY): link(L.t("Gemba walk"),show_gemba)
+	back_links()
+	finish(lines)
+
+var kaizen_expected: int=2
+var owner_pick: int=0
+
+func owner_name() -> String:
+	return str(s().workers[owner_pick%s().workers.size()].name)
+
+## Kaizen event board (kaizen_event.gd): team, observation, experiments with measured before/after, standard, report-out, follow-up.
+func show_kaizen() -> void:
+	begin("KAIZEN EVENT","kaizen")
+	var lines: Array=Kaizen.lines(model()).map(func(x): return L.dynamic(x))
+	var b: Dictionary=s()[Kaizen.KEY]
+	var back: Callable=show_kaizen
+	if int(b.opened)<0:
+		for i in s().workers.size():
+			if i not in b.team: link(L.f("Add %s to the team",str(s().workers[i].name)),func(): act(Kaizen.join(model(),i),back))
+		link(L.t("Open the time-boxed event"),func(): act(Kaizen.open(model()),back))
+	elif int(b.closed)<0:
+		var area: Dictionary=Kaizen.area(model())
+		for item in area.items:
+			var id: String=item.id
+			if id not in b.observed: link(L.f("Observe %s at the bench",item.name),func(): act(Kaizen.observe(model(),id),back))
+			elif item.state=="floor":
+				link(L.f("Plan: remove %s if unused",item.name),func(): act(Kaizen.plan(model(),id,"sort",kaizen_expected),back))
+				link(L.f("Plan: give %s a location",item.name),func(): act(Kaizen.plan(model(),id,"set",kaizen_expected),back))
+		link(L.f("Expected saving per task: %d min (change)",kaizen_expected),func(): kaizen_expected=kaizen_expected%5+1; show_kaizen())
+		link(L.t("Run the planned trial and measure"),func(): act(Kaizen.trial(model()),back))
+		link(L.f("Sustain owner: %s (change)",owner_name()),func(): owner_pick+=1; show_kaizen())
+		link(L.t("Update the standard and audit"),func(): act(Kaizen.standardise(model(),owner_name()),back))
+		link(L.t("Report out to the team"),func(): act(Kaizen.report_out(model()),back))
+	elif b.follow.is_empty(): link(L.t("Follow up a shift later"),func(): act(Kaizen.follow_up(model()),back))
+	back_links()
+	finish(lines)
+
+## Gemba walk notebook (gemba_walk.gd): customer promise first, then upstream; facts, testimony and inference stay apart.
+func show_gemba() -> void:
+	begin("GEMBA WALK","gemba")
+	var lines: Array=Gemba.lines(model()).map(func(x): return L.dynamic(x))
+	var b: Dictionary=s()[Gemba.KEY]
+	var back: Callable=show_gemba
+	var data: Dictionary=Gemba.data()
+	if int(b.started)<0: link(L.t("Start at the customer promise"),func(): act(Gemba.start(model()),back))
+	else:
+		link(L.t("Go to the waiting order"),func(): act(Gemba.observe(model(),"order"),back))
+		link(L.t("Go to the receiving dock"),func(): act(Gemba.observe(model(),"dock"),back))
+		link(L.t("Go to the machine"),func(): act(Gemba.observe(model(),"machine"),back))
+		for p in data.prompts:
+			var id: String=p.id
+			link(L.dynamic(p.text),func(): act(Gemba.ask(model(),id),back))
+		for h in data.hypotheses:
+			var id: String=h.id
+			link(L.t("I think: ")+L.dynamic(h.text),func(): act(Gemba.hypothesise(model(),id),back))
+		link(L.t("Check the hypothesis against the ledger"),func(): act(Gemba.verify(model()),back))
+		link(L.f("Owner: %s (change)",owner_name()),func(): owner_pick+=1; show_gemba())
+		for a in data.actions:
+			var id: String=a.id
+			link(L.t("Agree within 60 min: ")+L.dynamic(a.text),func(): act(Gemba.agree(model(),id,owner_name(),60),back))
+		link(L.t("Return to the order and revisit"),func(): act(Gemba.revisit(model()),back))
 	back_links()
 	finish(lines)

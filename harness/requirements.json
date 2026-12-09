@@ -11864,5 +11864,49 @@
     ],
     "dependencies": [],
     "next_action": "Compares the plan against the Ghost layout over the next 120 minutes; links are matched by position, not by identity, so rebuilt links can pair oddly."
+  },
+  {
+    "id": "ACC-600",
+    "description": "A learner can practise a Kaizen event: a compressed, time-boxed team improvement on the 5S bench with participation, bounded measured experiments, a standard with a sustain owner, report-out and a follow-up a shift later",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "kaizen_gemba_tests.gd: team of 2 to 3 who are not on a production task and leave someone on the floor; two people x 20 min = 40 person-minutes charged through the real 5S actions; observe, plan with an expected gain, trial with measured search minutes before and after (vice 6 to 5, boxes 5 to 5, rags 5 to 4, jig 4 to 3); a worse experiment is reverted and kept; the time-box refuses over-budget work; report-out needs a standard and a real owner; the follow-up holds only if the bench was audited; plan, evidence, trade-off, follow-up scored 0-2 from the record, a pass needs no zero, 6 of 8 and the follow-up; the Kaizen board on the safety and quality desk, the problems page, campaign progress board, practice map and Spanish carry it; teaching notes for the case.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/kaizen_event.gd",
+      "game/sim/name_after_cases.gd",
+      "game/ui/operations_desk.gd",
+      "Training/method-the-kaizen-event.json",
+      "Training/cases/name-after-cases.json",
+      "Training/cases/notes/name-after-cases.json"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd",
+      "tests/name_after_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Compressed event, not a literal five-day workshop; minutes, box and the illustrative $30 an hour are authored assumptions. Transfer to another shift with different staffing, capital-versus-workshop comparison under peak load and independent facilitator evidence stay under #33; no tool-retrieval claim until #240 exists."
+  },
+  {
+    "id": "ACC-601",
+    "description": "A learner can practise a Gemba walk: start at the customer promise, follow the order upstream, record facts, labelled authored role-play and hypotheses apart, verify against the ledger, agree an owner and time, and revisit",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "kaizen_gemba_tests.gd: the walk must start at the promise and run customer first; with seven of ten expected kits received and held the dock note reads 7 of 10 received, 7 on hold, 0 usable, from real receipts; operator replies are authored, labelled not live testimony and carry the real count; the idle-machine and operator-is-slow hypotheses are not supported by the ledger and short-and-held kits is; actions need a verified hypothesis, a crew owner and a due time within a shift; the revisit keeps the earlier hypothesis; a blame question costs trade-off credit; visiting more places earns nothing; the Gemba notebook on the safety and quality desk, problems page, campaign board, practice map, Spanish and teaching notes carry it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/gemba_walk.gd",
+      "game/sim/name_after_cases.gd",
+      "game/ui/operations_desk.gd",
+      "Training/method-go-and-see.json",
+      "Training/cases/name-after-cases.json",
+      "Training/cases/notes/name-after-cases.json"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd",
+      "tests/name_after_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Operator replies are authored role-play, not live dialogue; interpersonal quality, safety containment under urgency, and the transfer case where a carrier or qualified cover (not materials) causes the wait need a human facilitator under #33."
   }
 ]
