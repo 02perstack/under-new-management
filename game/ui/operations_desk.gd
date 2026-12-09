@@ -32,6 +32,8 @@ const Gemba=preload("res://game/sim/gemba_walk.gd")
 const Trend=preload("res://game/sim/performance_trend.gd")
 const Sites=preload("res://game/sim/site_market.gd")
 
+const Bullwhip=preload("res://game/sim/bullwhip.gd")
+
 const COMPARE_MINUTES=60
 const HORIZON_SHIFTS=3
 const POWER_DRILL_MINUTES=20
@@ -63,6 +65,8 @@ var report_stop: bool=true
 var area_kind: int=0
 var disruption: int=0
 var response: int=0
+var bullwhip_pattern: String="alternating"
+var bullwhip_policy: String="adaptive"
 var last_result: Array=[]      ## comparison lines shown once on the page that ran them
 
 func s() -> Dictionary:
@@ -147,6 +151,8 @@ func open_desk() -> void:
 		for index in stops: lines.append("  "+hold_text(index))
 	link(L.t("Performance trend"),show_performance)
 	link(L.t("Sites"),show_sites)
+
+	link(L.t("Supply chain: order amplification"),show_bullwhip)
 	link(L.t("Safety reports"),show_reports)
 	link(L.t("Hazards and egress"),show_hazards)
 	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
@@ -770,5 +776,26 @@ func show_move() -> void:
 		lines.append(L.f("%s · %s",[label,L.t("sold") if selling else L.t("moves")]))
 	if plan.ok: link(L.t("Confirm the move"),func(): act(Sites.start_move(model(),move_offer,move_sell),show_sites))
 	link(L.t("Back to sites"),show_sites)
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- order amplification (#134)
+
+func show_bullwhip() -> void:
+	begin("ORDER AMPLIFICATION","bullwhip")
+	var demand: Array=Bullwhip.customer(bullwhip_pattern)
+	var run: Dictionary=Bullwhip.run(demand,bullwhip_policy)
+	var lines: Array=[L.t("ORDER AMPLIFICATION · four tiers, twelve periods, orders from a stated ordering rule")]
+	lines.append(L.t("Fictional teaching parameters. Each tier starts with 100 on hand, 100 inbound and 100 ordered. Orders reach upstream next period and shipments reach downstream next period. Amplification here comes from the ordering rule; it is not a claim that real supply chains always amplify."))
+	lines.append(L.f("Customer demand: %s. Ordering rule: %s.",[L.t("99 and 101 alternating") if bullwhip_pattern=="alternating" else L.t("constant 100"),L.t("target follows current demand (200 plus demand)") if bullwhip_policy=="adaptive" else L.t("fixed target of 300")]))
+	lines.append(L.f("Measured over the last %d periods, declared before the run. Early periods show the start-up transient.",[Bullwhip.WINDOW]))
+	lines.append("")
+	for i in Bullwhip.TIERS.size():
+		var series: Array=run.orders[i]
+		lines.append(L.f("%s: order variance %.0f, amplification vs customer %s · orders %s",[L.t(Bullwhip.TIERS[i]),Bullwhip.variance(series),L.t(Bullwhip.ratio_text(Bullwhip.ratio(series,demand))),", ".join(series.map(func(v): return str(v)))]))
+	lines.append("")
+	lines.append(L.f("Units held (stock plus in transit) reconcile every period: %s. Largest backlog: %d.",[L.t("yes") if run.reconciled else L.t("NO"),run.peak_backlog.max()]))
+	link(L.t("Switch customer demand"),func(): bullwhip_pattern="constant" if bullwhip_pattern=="alternating" else "alternating"; show_bullwhip())
+	link(L.t("Switch ordering rule"),func(): bullwhip_policy="fixed" if bullwhip_policy=="adaptive" else "adaptive"; show_bullwhip())
 	back_links()
 	finish(lines)

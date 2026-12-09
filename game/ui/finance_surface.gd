@@ -33,6 +33,10 @@ const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
 const Risks=preload("res://game/sim/risk_register.gd")
 const Budget=preload("res://game/sim/budget_variance.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
+const StandardCost=preload("res://game/sim/standard_cost.gd")
+const Activity=preload("res://game/sim/activity_costing.gd")
+const Observations=preload("res://game/sim/period_observations.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Statements=preload("res://game/sim/statements.gd")
@@ -88,6 +92,8 @@ func open_desk() -> void:
 	link(L.t("Risk register"),show_risks)
 	link(L.t("Board pack"),show_board)
 	link(L.t("Budget against actual"),show_budget)
+	link(L.t("Standard cost variances"),show_standard)
+	link(L.t("Activity costing"),show_activity)
 	back_links()
 	finish(lines)
 
@@ -267,6 +273,7 @@ func show_statements() -> void:
 		lines.append(L.t("The three statements agree: assets equal liabilities plus equity, and cash flow ends at the cash balance.") if report.agrees else L.t("The statements do not agree. Check the journal."))
 		lines.append(L.t("Spending is counted in the week that earned it."))
 		lines.append(L.f("Straight-line depreciation: each machine loses 1/%d of its cost per full week after it is bought, with no salvage value.",[Statements.LIFE_WEEKS]))
+	link(L.t("Export period observations (CSV)"),func(): export_observations(index))
 	if index>0: link(L.t("Previous week"),func():
 		statement_week=index-1
 		show_statements())
@@ -557,3 +564,53 @@ func show_budget(drill: bool=false) -> void:
 func export_board(quarter: int) -> void:
 	DocumentExchange.save_json(main,"board_pack_quarter_%d.json" % (quarter+1),BoardPack.export_text(model(),quarter),func(outcome: Dictionary):
 		main.set_status(L.dynamic(outcome.get("error","Board pack exported."))))
+
+## STANDARD COST VARIANCES: a standard frozen before an order starts against what the finished order actually cost.
+func show_standard() -> void:
+	begin("STANDARD COST VARIANCES","standard")
+	var lines: Array=[L.t("A standard is the bill of materials at the standard price plus the operation minutes at the crew's average wage, frozen before the order starts. Variances are actual less standard: positive is adverse, negative favourable. They explain the cost difference; they are not a second expense.")]
+	var free: Array=[]
+	for job in model().s.jobs:
+		var id: int=int(job.id)
+		var std: Dictionary=StandardCost.entry(model(),id)
+		if std.is_empty():
+			if int(job.get("started",-1))<0 and not OrderStatus.is_finished(job) and free.size()<3: free.append(id)
+			continue
+		var v: Dictionary=StandardCost.variances(model(),id)
+		if v.status!="ok":
+			lines.append(L.f("Order %02d %s: standard frozen at minute %d, not delivered yet.",[id+1,str(job.name),int(std.frozen_at)]))
+			continue
+		lines.append(L.f("Order %02d %s: standard %s, actual %s, variance %s (%s)",[id+1,str(job.name),L.money_cents(float(v.standard_cents)/100.0),L.money_cents(float(v.actual_cents)/100.0),
+			L.money_cents(float(v.variance_cents)/100.0),L.t(StandardCost.kind(int(v.variance_cents)))]))
+		for r in v.rows: lines.append(L.f("  %s: %s (%s)",[L.t(str(r.name)),L.money_cents(float(r.cents)/100.0),L.t(str(r.kind))]))
+		if v.material_unpriced: lines.append(L.t("This order used opening stock with no recorded cost, so its material price variance is not meaningful."))
+		lines.append(L.t("The four variances add up to the cost difference.") if v.reconciles else L.t("The variances do not reconcile. Check the order records."))
+	if lines.size()==1: lines.append(L.t("No order has a frozen standard yet."))
+	for id in free: link(L.f("Freeze the standard for order %d",[id+1]),func(): act(StandardCost.freeze(model(),id),show_standard))
+	back_links()
+	finish(lines)
+
+## ACTIVITY COSTING: setup and inspection pools spread over the drivers counted, beside variable contribution.
+func show_activity() -> void:
+	begin("ACTIVITY COSTING","activity")
+	var week: int=int(model().s.minute)/Ledger.WEEK_MINUTES
+	var r: Dictionary=Activity.report(model(),week)
+	var lines: Array=[L.f("Week %d. Contribution is revenue less the order's own materials and direct labour. Activity pools are spread over the setups and inspections counted this week, then shown as a separate step.",[week+1])]
+	if r.status=="no_pools": lines.append(L.t("No activity pools were declared for this week. Declare them below."))
+	else:
+		lines.append(L.f("Pools: setups %s, inspections %s.",[L.money(int(r.pools.setups)),L.money(int(r.pools.inspections))]))
+		if r.status=="no_orders": lines.append(L.t("No order was delivered this week, so nothing is allocated."))
+		for row in r.rows:
+			lines.append(L.f("%s: contribution %s (revenue %s less variable %s) · allocated setups %s, inspections %s · profit after allocation %s",[L.dynamic(str(row.product)),L.money_cents(float(row.contribution_cents)/100.0),
+				L.money_cents(float(row.revenue_cents)/100.0),L.money_cents(float(row.variable_cents)/100.0),L.money_cents(float(row.setup_cents)/100.0),L.money_cents(float(row.inspection_cents)/100.0),L.money_cents(float(row.profit_cents)/100.0)]))
+		for driver in r.unallocated: lines.append(L.f("Unallocated %s pool: %s (no driver was counted, so no rate is invented).",[L.t(str(driver)),L.money_cents(float(r.unallocated[driver])/100.0)]))
+		if not r.rows.is_empty(): lines.append(L.f("Allocated %s · profit after allocation %s, before other costs.",[L.money_cents(float(r.allocated_cents)/100.0),L.money_cents(float(r.profit_cents)/100.0)]))
+	if r.status=="no_pools": link(L.t("Declare this week's pools: setups $600, inspections $400"),func(): act(Activity.declare(model(),week,600,400),show_activity))
+	back_links()
+	finish(lines)
+
+## Period observations as CSV through the same save dialog as the other exports.
+func export_observations(index: int) -> void:
+	var rows: Array=Observations.rows(model(),"Business","origin-%d" % int(model().s.business.get("origin",0)),str(model().s.get("mode","campaign")),0,index)
+	DocumentExchange.save_text(main,"period_observations_v%d.csv" % Observations.SCHEMA_VERSION,Observations.csv_text(rows),func(outcome: Dictionary):
+		main.set_status(L.dynamic(outcome.get("error","Period observations exported."))),true)

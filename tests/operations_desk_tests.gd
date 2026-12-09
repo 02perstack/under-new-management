@@ -73,6 +73,7 @@ func run() -> void:
 	quality()
 	maintenance()
 	performance_trend()
+	order_amplification()
 	continuity()
 	power()
 	await lot_corrective_action()
@@ -365,3 +366,13 @@ func performance_trend() -> void:
 	for machine in game.model.s.stations: machine.worked=30
 	game.operations_desk.show_performance()
 	check(not page().contains("OEE: n/a now"),"worked machine minutes give an OEE")
+
+func order_amplification() -> void:
+	fresh()
+	game.operations_desk.open_desk()
+	press("Supply chain")
+	check(page().contains("ORDER AMPLIFICATION") and page().contains("Supplier: order variance 6561") and page().contains("reconcile every period: yes"),"the alternating demand shows the reference amplification")
+	press("Switch customer demand")
+	check(page().contains("amplification vs customer undefined") and page().contains("Supplier: order variance 0"),"constant demand shows an undefined ratio, not zero")
+	press("Switch ordering rule")
+	check(page().contains("fixed target of 300"),"the ordering rule can be switched")

@@ -16,6 +16,7 @@
   "godot_suites": [
     "a3_method_tests.gd",
     "accessibility_combined_tests.gd",
+    "activity_costing_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
@@ -24,10 +25,12 @@
     "board_pack_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
+    "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
     "calendar_acceptance_tests.gd",
     "calendar_integration_tests.gd",
     "calendar_tests.gd",
+    "calibration_fit_tests.gd",
     "callout_text_tests.gd",
     "campaign_cash_ui_tests.gd",
     "campaign_chapters_tests.gd",
@@ -41,6 +44,7 @@
     "casual_progress_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
+    "cohort_view_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
     "concept_index_tests.gd",
@@ -55,6 +59,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_wellbeing_tests.gd",
+    "curriculum_catalogue_tests.gd",
     "debrief_board_tests.gd",
     "delegation_tests.gd",
     "demand_tests.gd",
@@ -143,6 +148,7 @@
     "people_tests.gd",
     "performance_tests.gd",
     "performance_trend_tests.gd",
+    "period_observations_tests.gd",
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "planner_catalogue_tests.gd",
@@ -167,6 +173,7 @@
     "quality_gates_tests.gd",
     "quality_tests.gd",
     "quote_actual_tests.gd",
+    "rca_evidence_tests.gd",
     "receiving_tests.gd",
     "reference_catalogue_tests.gd",
     "reference_factory_tests.gd",
@@ -212,6 +219,7 @@
     "skills_matrix_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
+    "standard_cost_tests.gd",
     "standard_work_tests.gd",
     "state_invariant_tests.gd",
     "statements_tests.gd",
@@ -246,6 +254,18 @@
     },
     "skills_matrix_tests.gd": {
       "pattern": "Skills matrix: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "calibration_fit_tests.gd": {
+      "pattern": "PASS: calibration fit reports",
+      "count": 1
+    },
+    "cohort_view_tests.gd": {
+      "pattern": "PASS: cohort view aggregates",
+      "count": 1
+    },
+    "curriculum_catalogue_tests.gd": {
+      "pattern": "PASS: curriculum catalogue tags",
       "count": 1
     },
     "learner_record_tests.gd": {
@@ -672,6 +692,14 @@
       "pattern": "Budget variance: \\d+ checks, 0 failures\\.",
       "count": 1
     },
+    "bullwhip_tests.gd": {
+      "pattern": "PASS: bullwhip chain reproduces the reference orders and reconciles units .ACC-760.",
+      "count": 1
+    },
+    "rca_evidence_tests.gd": {
+      "pattern": "PASS: root-cause evidence survives log rotation with stable identity",
+      "count": 1
+    },
     "investment_appraisal_tests.gd": {
       "pattern": "Investment appraisal: \\d+ checks, 0 failures\\.",
       "count": 1
@@ -802,6 +830,18 @@
     },
     "people_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "activity_costing_tests.gd": {
+      "pattern": "Activity costing: [0-9]+ checks, 0 failures.",
+      "count": 1
+    },
+    "period_observations_tests.gd": {
+      "pattern": "Period observations: [0-9]+ checks, 0 failures.",
+      "count": 1
+    },
+    "standard_cost_tests.gd": {
+      "pattern": "Standard cost: [0-9]+ checks, 0 failures.",
       "count": 1
     },
     "performance_trend_tests.gd": {

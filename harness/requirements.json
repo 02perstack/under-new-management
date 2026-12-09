@@ -12123,6 +12123,176 @@
     "next_action": "Owner review of the three-shift horizon; a longer multi-week run needs a fast aggregate runner, which is not approved scope."
   },
   {
+    "id": "ACC-760",
+    "description": "A learner sees order amplification arise from a four-tier ordering rule, and sees it vanish when demand is constant or the target is fixed",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "bullwhip_tests.gd: customer demand 99/101 alternating through four tiers reproduces the independently calculated orders for twelve periods, final-window order variances 9, 81, 729 and 6561 against customer variance 1, stock plus transit reconciling every period with no backlog; constant demand keeps every order at 100 and the ratio is undefined, not zero; a fixed target does not amplify; the 90/110 against 80/120 fixture has ratio four; operations_desk_tests.gd: the Supply chain page shows these figures, lets demand and ordering rule be switched, and is translated to Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/bullwhip.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/bullwhip_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Teaching parameters are fictional; the shared round clock and the #195 inventory policy are not wired in, and no money flows (no ledger entries)."
+  },
+  {
+    "id": "ACC-761",
+    "description": "A learner can pin the shift event behind a root-cause hypothesis and still read the exact evidence after the event log has rotated",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "rca_evidence_tests.gd: shift events carry stable ids so two events in the same minute stay distinct; an event about another order (a machine outage) is refused as evidence for the order under investigation; after 321 later events the pinned original is out of the 320-row log yet its minute, text, order and id are kept, and it survives save and reload; a renamed or missing order is reported instead of opening another; the event log pins and the Root-cause evidence page reads it in English and Spanish, stating that a hypothesis is not a proven cause.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/rca_evidence.gd",
+      "game/sim/shift_events.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/rca_evidence_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Separate intervention and verification states with a matched same-opening counterfactual, Five Whys and fishbone hypotheses linked to pins, A3 reuse of the pins, export and reimport, and structured template event ids (#83) are not built.",
+    "id": "ACC-820",
+    "description": "An instructor can follow a cohort's rubric scores by learner, case and period, with the counted attempt (latest, best or first) chosen and shown",
+    "release": "v1",
+    "owner": "Training provider",
+    "acceptance": "cohort_view_tests.gd: scores 62.5, 87.5 and unassessed give mean 75 and coverage 2 of 3; every row equals the individual attempt score; a duplicate import changes neither value; repeated attempts stay identifiable and latest, best and first pick different scores; different rubric versions are not merged; unassessed is never zero. The Learner record screen links to the Cohort and course view.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-317",
+      "ACC-318"
+    ],
+    "next_action": "Records are read from files an instructor drops in the cohort folder; no hosted collection. Which attempt a programme compares is an instructor choice, not yet fixed by the course owner."
+  },
+  {
+    "id": "ACC-821",
+    "description": "A proposed course pass rule (mean of mandatory cases at least 75, each assessed and completed) is evaluated apart from completion records and never claims accreditation",
+    "release": "v1",
+    "owner": "Training provider",
+    "acceptance": "cohort_view_tests.gd: a learner with 7 of 8 but a missing mandatory case fails; unassessed and abandoned attempts do not qualify; a low mean fails with the mean reported; the rule file is labelled proposed. The cohort screen shows the verdict beside the not-an-accreditation notice.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "Training/course-rule.json",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-820"
+    ],
+    "next_action": "The threshold and mandatory case list are placeholders until the course owner agrees them."
+  },
+  {
+    "id": "ACC-822",
+    "description": "Calibration error is reported with fit and holdout observations kept apart (mean absolute error, bias, RMSE; simulation minus observation) and no universal tolerance",
+    "release": "v1",
+    "owner": "Training provider",
+    "acceptance": "calibration_fit_tests.gd: WIM-CAL-REF-001 gives fit MAE 6.6667, bias 0, RMSE 8.165 and holdout MAE 20, bias -6.6667, RMSE 20; a missing observation is counted and never zero-filled; windows of different length are rejected; a fit window reused as holdout sets independent=false; duplicate ids, unknown splits and oversized input are refused; a client tolerance, if given, judges only the holdout. The Learner record screen links to the Calibration fit report.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/calibration_fit.gd",
+      "Training/calibration-reference.json",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/calibration_fit_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Observations are a user-data file or the synthetic fixture; linking to experiment.gd input_ledger wording (WIM-CAL-REF-002) needs owner coordination with #31."
+  },
+  {
+    "id": "ACC-823",
+    "description": "Existing cases are tagged into four learning tracks with a stable version, one primary track, prerequisites and observable objectives, and untagged cases are reported",
+    "release": "v1",
+    "owner": "Training provider",
+    "acceptance": "curriculum_catalogue_tests.gd: the shipped catalogue is consistent; frontline, manager, executive and mba each list cases in prerequisite order; a case in two tracks is one entry with one primary track; scenarios without metadata are reported untagged, not guessed; no objective, a primary track outside its tracks, a prerequisite cycle, an unknown prerequisite and a missing scenario file are each refused. The Learner record screen links to Curriculum tracks.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/curriculum_catalogue.gd",
+      "Training/curriculum-catalogue.json",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/curriculum_catalogue_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Only eight of the existing cases are tagged and the mba track is thin until the approved finance and market mechanisms exist; objectives are author-chosen and not reviewed by an educator. Scores are not yet shown per track."
+  },
+  {
+    "id": "ACC-790",
+    "description": "A manager can freeze a standard cost for an order before production and, once it is delivered, see material price and usage and labour rate and efficiency variances that add up to the actual-less-standard cost difference (non-v1, #137)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "standard_cost_tests.gd: the issue fixtures (100 units, 200 kg at $5 against 220 kg at $6; 50 h at $24 against 55 h at $26) give $220 and $100 materials and $110 and $120 labour adverse, $550 in all, with standard $2,200 and actual $2,750; favourable variances are negative and zero usage change gives zero; a live bought-material order freezes once and only before it starts, its recorded actual material cents and direct minutes reconcile exactly, and the section survives a save and rejects duplicates and negatives. executive_desk_tests.gd: the Finance desk page freezes a standard and lists it, with no English text in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/standard_cost.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/standard_cost_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Standard quantities are the order bill and operation minutes at the crew's average wage at freeze time; opening stock has no recorded cost so its price variance is flagged not meaningful; a quote is not a period standard and QuoteModel.reconcile is not linked. The standard is per order, not a flexible budget across a period."
+  },
+  {
+    "id": "ACC-791",
+    "description": "A manager can declare setup and inspection activity pools for a week and see them spread over the setups and inspections the delivered orders caused, beside variable contribution, with unallocated pools shown instead of an invented rate (non-v1, #138)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "activity_costing_tests.gd: the issue fixture (pools $600 over six setups and $400 over 20 checks; A 4 and 5, B 2 and 15) allocates $500 to each; contribution $1,600 and $1,250 becomes $1,100 and $750, $1,850 in all; an indivisible pool is spread to the cent; a pool with no drivers is shown unallocated; a live week's allocated plus unallocated equals the pools; one declaration per week, whole dollars; the section survives a save and rejects duplicates. executive_desk_tests.gd: the Finance desk page asks for pools, declares them and shows them, with no English in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/activity_costing.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/activity_costing_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Drivers are the changeovers an order triggered (counted when a worker starts a setup that adds delay) and one final inspection per delivered order; pools are declared by the learner, not read from the ledger, and are assumed not to contain cost already counted as variable. A week is the statements' week."
+  },
+  {
+    "id": "ACC-792",
+    "description": "A learner or instructor can export weekly period observations (external revenue, profit, closing cash, receivables) as a versioned CSV with firm, site, scenario, unit, aggregation and a reason for any blank (non-v1, #140)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "period_observations_tests.gd: two periods of $100 and $150 external revenue give a $250 sum; closing cash is marked snapshot and refused by the additive total; a period the journal does not cover is blank with a reason; numbers use a dot whatever the locale; text that starts with = + - @ is prefixed with an apostrophe; commas and quotes survive a CSV round trip. executive_desk_tests.gd: the statements page offers the export.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/period_observations.gd",
+      "game/ui/document_exchange.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/period_observations_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Firm and site are fixed labels (Business, origin-N) because the game has no user-authored firm name yet; protection is applied to every text column so one will be safe when added. Only weekly statement metrics are exported; the board pack and budget are not."
+  },
+  {
     "id": "ACC-740",
     "description": "A player is warned when the site is nearly full and can read a site market with size, price and running cost for each site (#293)",
     "release": "v1",

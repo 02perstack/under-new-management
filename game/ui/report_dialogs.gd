@@ -10,6 +10,7 @@ const L = preload("res://game/ui/localization.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
 const GhostPromiseReview = preload("res://game/ui/ghost_promise_review.gd")
+const RcaEvidence = preload("res://game/sim/rca_evidence.gd")
 const Investigation = preload("res://game/ui/investigation.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Leadership=preload("res://game/sim/leadership_cases.gd")
@@ -18,6 +19,9 @@ const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const LEADERSHIP_CASE="rush-order.json"
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const RunRubric=preload("res://game/sim/run_rubric.gd")
+const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
+const CohortView=preload("res://game/sim/cohort_view.gd")
+const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
@@ -1025,6 +1029,87 @@ func show_learner_record() -> void:
 	open_detail_report()
 
 
+## #143/#144: the instructor's cohort. Reads this learner's record plus any exported records dropped in user://cohort/.
+## Which attempt counts (latest, best, first) is chosen on screen and always shown; the course rule is a proposal.
+var cohort_policy: String="latest"
+func show_cohort_view() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("COHORT VIEW")
+	var own=LearnerRecord.new()
+	own.load_record()
+	var records: Array=[own.data]
+	for f in DirAccess.get_files_at("user://cohort"):
+		var parsed=LearnerRecord.quiet_parse(FileAccess.get_file_as_string("user://cohort/"+f))
+		if parsed is Dictionary and LearnerRecord.validate(parsed).is_empty(): records.append(parsed)
+	var view: Dictionary=CohortView.cohort(records,cohort_policy)
+	var rule: Dictionary=CohortView.load_rule()
+	var lines: Array[String]=[L.t("Instructor view. Drop exported learner records into the cohort folder in the game's user data."),
+		L.f("Counting the %s assessed attempt per learner and case; unassessed attempts are shown but never counted as zero.",L.t(cohort_policy)),""]
+	for row in view.rows:
+		lines.append("%s · %s: %s (%d attempts)" % [row.name if not row.name.is_empty() else row.learner_id.left(6),row.case,L.t("not assessed") if row.score==null else "%d/100" % int(row.score),row.attempts])
+	for c in view.by_case:
+		var s: Dictionary=view.by_case[c]
+		lines.append(L.f("%s: mean %s, coverage %d of %d learners",[c,"-" if s.mean==null else "%.1f" % s.mean,s.assessed,s.learners]))
+	for period in CohortView.by_period(view): lines.append(L.f("%s: mean %.1f over %d scored cases",[period,CohortView.by_period(view)[period].mean,CohortView.by_period(view)[period].n]))
+	lines.append("
+"+L.f("PROPOSED course rule (%s): mean of mandatory cases at least %d and each assessed and completed.",[str(rule.get("status","")).split(" - ")[0],int(rule.get("min_score",0))]))
+	for r in records:
+		var verdict: Dictionary=CohortView.evaluate(r,rule,cohort_policy)
+		lines.append("%s: %s %s" % [r.display_name if not r.display_name.is_empty() else r.learner_id.left(6),L.t("meets the proposed rule") if verdict.passes else L.t("does not meet the proposed rule"),"; ".join(verdict.reasons)])
+	lines.append(L.t("This is not an accreditation or certificate; the pass threshold needs course-owner agreement."))
+	for p in CohortView.POLICIES:
+		var policy: String=p
+		report_link(L.f("Count the %s attempt",L.t(policy)),func():
+			cohort_policy=policy
+			show_cohort_view())
+	report_link("Back to shift results",show_report)
+	main.report_text.text="
+".join(lines)
+	open_detail_report()
+
+
+## #146: the four tracks over existing cases, in prerequisite order. A case in several tracks is listed in each but is one case.
+func show_curriculum() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("CURRICULUM TRACKS")
+	var cat: Dictionary=Curriculum.load_catalogue()
+	var problem: String=Curriculum.problem(cat)
+	var lines: Array[String]=[L.t("Proposed pathways through existing cases. Objectives are things you can see in a run; none is a certified competency.")]
+	if not problem.is_empty(): lines.append(problem)
+	else:
+		for t in cat.tracks:
+			lines.append("\n"+L.t(str(t).capitalize()))
+			for c in Curriculum.track_cases(cat,t):
+				lines.append("%s (v%d%s)" % [c.scenario,int(c.version),"" if c.primary_track==t else ", "+L.f("primary in %s",L.t(str(c.primary_track).capitalize()))])
+				for o in c.objectives: lines.append("  - "+L.t(o))
+	report_link("Back to shift results",show_report)
+	main.report_text.text="\n".join(lines)
+	open_detail_report()
+
+
+## #149: fit and holdout error, shown apart. Uses the learner's own user://calibration.json when present, otherwise the
+## synthetic reference fixture, which says so. No tolerance is applied: acceptance is the client's decision.
+func show_calibration() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("CALIBRATION FIT")
+	var own: bool=FileAccess.file_exists("user://calibration.json")
+	var parsed=LearnerRecord.quiet_parse(FileAccess.get_file_as_string("user://calibration.json")) if own else CalibrationFit.load_reference()
+	var result: Dictionary=CalibrationFit.report(parsed if parsed is Dictionary else {})
+	var lines: Array[String]=[L.t("Output fit against measured observations of equal windows. Error is simulation minus observation.")]
+	lines.append(L.t("Your measured data (user data calibration file)") if own else L.t("Synthetic reference fixture, not factory measurements"))
+	if result.has("error"): lines.append(result.error)
+	else:
+		for s in CalibrationFit.SPLITS:
+			var st=result[s]
+			lines.append(L.f("%s: no observations",s) if st==null else L.f("%s: n %d, mean absolute error %.2f, bias %.2f, RMSE %.2f, missing %d",[s,st.n,st.mae,st.bias,st.rmse,st.missing]))
+		if not result.independent: lines.append(L.t("Fit and holdout share an observation window: the holdout is not independent."))
+		lines.append(L.t("Zero bias does not establish accuracy. Tolerance is a client decision, so none is applied."))
+	report_link("Back to shift results",show_report)
+	main.report_text.text="
+".join(lines)
+	open_detail_report()
+
+
 ## #147: facilitator notes one case at a time: objective, what to watch for, discussion questions and a worked answer.
 func show_teaching_notes() -> void:
 	clear_report_links()
@@ -1283,12 +1368,50 @@ func show_shift_event_log() -> void:
 	entries.reverse()
 	var lines: Array[String]=["Latest recorded activity"]
 	var order_links: Array[int]=[]
+	var pins: Array=main.model.s.get(RcaEvidence.KEY,[])
+	if not pins.is_empty(): report_navigation_link(L.f("Root-cause evidence (%d pinned)",[pins.size()]),show_shift_event_log,show_rca_evidence)
+	var pinnable: int=0
 	for entry in entries:
 		var id: int=entry.get("order",-1)
 		var order_label: String=" · #%02d" % (id+1) if id>=0 else ""
 		lines.append("Minute %d%s · %s" % [entry.minute,order_label,entry.text])
+		if entry.has("id") and pinnable<8:
+			pinnable+=1
+			var event_id: int=int(entry.id)
+			link_pin(entry,event_id)
 		if id<0 or id>=main.model.s.jobs.size() or id in order_links: continue
 		order_links.append(id)
 		report_navigation_link("#%02d %s" % [id+1,main.model.s.jobs[id].name],show_shift_event_log,func(): inspect_order(id))
 	main.report_text.text="\n".join(lines)
+	open_detail_report()
+
+
+func link_pin(entry: Dictionary, event_id: int) -> void:
+	report_link(L.f("Pin as evidence: minute %d, %s",[int(entry.minute),L.dynamic(str(entry.text)).left(40)]),func():
+		var order: int=int(entry.get("order",-1))
+		var error: String=RcaEvidence.pin(main.model,event_id,"This event explains the delay",order)
+		main.set_status(L.t(error) if not error.is_empty() else L.t("Pinned. A hypothesis is a claim; the evidence stays with it even after the log rotates."))
+		show_shift_event_log())
+
+## Pinned root-cause evidence, readable after the original log row has rotated away (#115).
+func show_rca_evidence() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("ROOT-CAUSE EVIDENCE")
+	var lines: Array[String]=[L.t("ROOT-CAUSE EVIDENCE · each pin is a hypothesis with the exact event behind it. It is not a proven cause.")]
+	var pins: Array=main.model.s.get(RcaEvidence.KEY,[])
+	for index in pins.size():
+		var row: Dictionary=pins[index]
+		var state: Dictionary=RcaEvidence.status(main.model,row)
+		lines.append("")
+		lines.append(L.f("Hypothesis: %s",[L.dynamic(str(row.hypothesis))]))
+		lines.append(L.f("Evidence #%d at minute %d: %s",[int(row.event_id),int(row.minute),L.dynamic(str(row.text))]))
+		lines.append(L.t("The original log row is still in the log.") if state.live else L.t("The original log row has rotated out; this is the saved snapshot."))
+		if int(row.order)>=0: lines.append(L.f("About order #%02d %s: %s",[int(row.order)+1,L.job(str(row.order_name)),L.t("still on the books") if state.order_exists else L.t("that order no longer exists, so there is nothing to open")]))
+		var at: int=index
+		report_link(L.f("Remove pin #%d",[int(row.event_id)]),func():
+			RcaEvidence.remove(main.model,at)
+			show_rca_evidence())
+	if pins.is_empty(): lines.append(L.t("Nothing pinned. Open the shift event log and pin the event behind a hypothesis."))
+	main.report_text.text="
+".join(lines)
 	open_detail_report()
