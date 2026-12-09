@@ -1,0 +1,423 @@
+extends RefCounted
+## #293 #294 (owner path; #121 shares this site model): a site market, relocation to a larger site, and a second
+## (or third) site that runs beside the first.
+##
+## s.sites = {current, seq, list [{id, name, width, height, tenure, rent, deposit, price, opened}],
+##            parked {site id: {floor: {key: value}}}, move {offer, start, finish, ...}?}
+## The live floor is always the current site. Another owned site is parked: its layout, crew, stock and floor systems
+## (FLOOR_KEYS) are set aside whole and swapped in by switch(), so each site keeps its own. Cash, the ledger, the order
+## book and the business record are shared. Every order carries an optional `site`; release_work only releases an order
+## at the site that takes it. A parked site waits (its clock does not run) but its rent is still due.
+##
+## Money moves through Ledger.move with unique refs (kind "site", ref "<what>:<site>:<minute>"): deposits, prices and
+## fit-out are capitalised to `equipment`; moving costs, agent fees and rent are expenses. Returned deposits and sale
+## proceeds credit `equipment` back. A relocation closes the floor for its minutes (no order released, nobody assigned)
+## and swaps the building at the finish: kept machines, crew, stock, placed items and rooms keep their tiles (the new
+## site is at least as wide and as tall); machines the owner chose to sell are dismantled (the usual resale credit) when
+## the move starts. A building with walls, zones or terrain of its own cannot move yet: the quote says so.
+
+const Ledger=preload("res://game/sim/ledger.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
+const Units=preload("res://game/sim/units.gd")
+const L=preload("res://game/ui/localization.gd")
+
+const KEY="sites"
+const HOME="hq"
+const MAX_SITES=4
+const FULL_PERCENT=70
+const RENT_MINUTES=220
+const FIT_OUT_PER_TILE=25
+const MOVE_BASE=500
+const MOVE_ITEM=100
+const MOVE_MACHINE_MIN=150
+const MOVE_MACHINE_PERCENT=5
+const MOVE_BASE_MINUTES=60
+const MOVE_MACHINE_MINUTES=15
+const OWNED_RESALE_PERCENT=90
+const BUILDING_KEYS=["mask","terrain","zones","structure"]
+const BLOCKING_EFFECTS=["dock","wall","leveller"]
+## Raw material stock and its lots are held centrally for the whole business (one receiving, shared lots), so every site
+## draws on the same stock; a racked warehouse is per site and is refused for now (shared_stock_blocker).
+## Per-site state set aside whole while a site is parked. shortcut: a floor system not listed here stays shared and
+## is not checked by switch(); add its key here (and to the test) when a system binds to stations or workers.
+const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","site_base","links","shipping",
+	"equipment","five_s","hazards","maintenance","continuity","quality_gates","poka_yoke","outbound","utility_interruption",
+	"safety_incidents","safety_reports","room_works","packaging","item_store_cell"]
+const MARKET=[
+	{"id":"canal","name":"Unit 4, Canal Road","width":16,"height":12,"tenure":"lease","deposit":4000,"price":0,"rent":450},
+	{"id":"mill","name":"Mill Lane Hall","width":20,"height":14,"tenure":"lease","deposit":8000,"price":0,"rent":900},
+	{"id":"dock","name":"Dockside Warehouse","width":24,"height":16,"tenure":"own","deposit":0,"price":60000,"rent":150}]
+
+
+static func data(state: Dictionary) -> Dictionary:
+	var section=state.get(KEY,{})
+	return section if section is Dictionary else {}
+
+
+static func ensure(model) -> Dictionary:
+	if not model.s.has(KEY):
+		if not model.s.has("site"): model.s.site={"width":model.site_width(),"height":model.site_height(),"receiving":[0,5]}
+		model.s[KEY]={"current":HOME,"seq":0,"parked":{},"list":[{"id":HOME,"name":"Main site","width":model.site_width(),"height":model.site_height(),
+			"tenure":"owned","rent":0,"deposit":0,"price":0,"opened":0}]}
+	return model.s[KEY]
+
+
+static func current(state: Dictionary) -> String:
+	return str(data(state).get("current",HOME))
+
+
+static func record(state: Dictionary, id: String) -> Dictionary:
+	for entry in data(state).get("list",[]):
+		if entry is Dictionary and str(entry.get("id",""))==id: return entry
+	return {}
+
+
+static func site_ids(state: Dictionary) -> Array:
+	var ids: Array=[HOME]
+	for entry in data(state).get("list",[]): ids.append(str(entry.get("id","")))
+	return ids
+
+
+static func count(state: Dictionary) -> int:
+	return data(state).get("list",[]).size() if state.has(KEY) else 1
+
+
+static func moving(state: Dictionary) -> bool:
+	return data(state).has("move")
+
+
+## True when `job` may be released here: it names no site, or this one.
+static func takes(state: Dictionary, job: Dictionary) -> bool:
+	return not job.has("site") or str(job.site)==current(state)
+
+
+static func offer(id: String) -> Dictionary:
+	for entry in MARKET:
+		if entry.id==id: return entry
+	return {}
+
+
+static func tiles(entry: Dictionary) -> int:
+	return int(entry.width)*int(entry.height)
+
+
+## The outlay to take a market site: deposit or price, plus the fit-out of its floor.
+static func outlay(entry: Dictionary) -> int:
+	return int(entry.deposit)+int(entry.price)+FIT_OUT_PER_TILE*tiles(entry)
+
+
+static func offers(state: Dictionary) -> Array:
+	return MARKET.filter(func(entry): return record(state,str(entry.id)).is_empty())
+
+
+## Floor tiles under machines and placed items, as a percentage of the site (rooms and floor markings do not count).
+static func used_tiles(model) -> int:
+	var taken: Dictionary={}
+	for station in model.s.stations:
+		for cell in model.station_cells(station): taken[cell]=true
+	for item in Placement.items(model.s):
+		if Placement.layer(str(item.id)) in ["zone","floor","overhead"]: continue
+		for cell in Placement.item_cells(item): taken[cell]=true
+	return taken.size()
+
+
+static func used_percent(model) -> int:
+	return int(100*used_tiles(model)/maxi(1,model.site_width()*model.site_height()))
+
+
+static func nearly_full(model) -> bool:
+	return used_percent(model)>=FULL_PERCENT
+
+
+static func warning(model) -> String:
+	if not nearly_full(model): return ""
+	return L.f("The site is %d%% full. Relocate to a larger site or open a second one.",[used_percent(model)])
+
+
+## Station numbers that can be sold before a move: reasons a machine cannot be dismantled right now.
+static func sell_blocker(model, index: int) -> String:
+	if index<0 or index>=model.s.stations.size(): return L.t("Select a station first.")
+	var station: Dictionary=model.s.stations[index]
+	if not model.s.get("safety_incidents",[]).is_empty() or station.has("planned_service") or station.busy>=0 or station.has("blocked_job") \
+			or model.station_output_count(index)>0 or station.get("service_left",0)>0 or station.get("fixture_ready",0)>model.s.minute:
+		return L.f("%s is still busy or under service.",[model.station_name(station)])
+	for entry in model.routed_tasks():
+		if model.routed_station_index(str(entry.machine))==index: return L.f("%s is still busy or under service.",[model.station_name(station)])
+	return ""
+
+
+static func post(model, amount: float, debit: String, credit: String, what: String, id: String) -> void:
+	if absf(amount)<0.005: return
+	if model.s.has("finance"): model.s.finance.expenses+=amount
+	var ref: String="%s:%s:%d" % [what,id,int(model.s.minute)]
+	Ledger.move(model,amount,debit,credit,"site",ref)
+
+
+static func move_cost(model, kept: Array) -> int:
+	var cost: int=MOVE_BASE+MOVE_ITEM*Placement.items(model.s).size()
+	for index in kept: cost+=maxi(MOVE_MACHINE_MIN,int(model.station_invested(model.s.stations[index]))*MOVE_MACHINE_PERCENT/100)
+	return cost
+
+
+## Quote to relocate to market site `offer_id` selling the stations in `sell` (the rest move).
+## {ok, error, blockers, outlay, moving, credit, minutes, rent, refund, keep, sell, summary}
+static func quote(model, offer_id: String, sell: Array=[]) -> Dictionary:
+	var result: Dictionary={"ok":false,"error":"","blockers":[],"outlay":0,"moving":0,"credit":0,"minutes":0,"rent":0,"refund":0,"keep":[],"sell":[],"summary":""}
+	var entry: Dictionary=offer(offer_id)
+	var state: Dictionary=model.s
+	if entry.is_empty() or not record(state,offer_id).is_empty(): result.error=L.t("Choose a site from the market."); return result
+	if model.shift_ended(): result.error=L.t("Start a new shift to change the layout."); return result
+	if moving(state): result.error=L.t("A move is already under way."); return result
+	var site: Dictionary=state.get("site",{})
+	if int(entry.width)<model.site_width() or int(entry.height)<model.site_height() or tiles(entry)<=model.site_width()*model.site_height():
+		result.error=L.t("A move needs a larger site: the new one must be at least as wide and as tall."); return result
+	for key in BUILDING_KEYS:
+		if site.has(key): result.error=L.t("This building has walls, zones or terrain of its own that cannot move yet."); return result
+	for item in Placement.items(state):
+		if str(item.effect) in BLOCKING_EFFECTS: result.blockers.append(Placement.label(item))
+	if not result.blockers.is_empty():
+		result.error=L.f("Dismantle these first, they are part of the old walls: %s.",[", ".join(PackedStringArray(result.blockers))]); return result
+	for index in sell:
+		if not index is int or sell.count(index)!=1: result.error=L.t("Choose machines to sell from the list."); return result
+		var reason: String=sell_blocker(model,index)
+		if not reason.is_empty(): result.error=reason; return result
+	var kept: Array=[]
+	for index in model.s.stations.size():
+		if index in sell:
+			var station: Dictionary=model.s.stations[index]
+			result.credit+=0 if station.get("broken",false) else int(model.station_invested(station)*0.4)
+		else: kept.append(index)
+	result.keep=kept
+	result.sell=sell.duplicate()
+	result.outlay=outlay(entry)
+	result.moving=move_cost(model,kept)
+	result.minutes=MOVE_BASE_MINUTES+MOVE_MACHINE_MINUTES*kept.size()
+	result.rent=int(entry.rent)
+	var leaving: Dictionary=record(state,current(state)) if state.has(KEY) else {}
+	result.refund=int(leaving.get("deposit",0))+int(leaving.get("price",0))*OWNED_RESALE_PERCENT/100
+	if model.s.cash+result.credit<result.outlay+result.moving: result.error=L.t("Insufficient cash for this move.")
+	result.ok=result.error.is_empty()
+	var parts: Array=[L.f("Takes %d minutes with the floor closed",result.minutes),L.f("costs %s to take the site and fit it out",L.money(result.outlay)),
+		L.f("%s to move %d machine(s)",[L.money(result.moving),kept.size()])]
+	if int(result.credit)>0: parts.append(L.f("%s resale for %d machine(s) sold",[L.money(result.credit),sell.size()]))
+	if int(result.refund)>0: parts.append(L.f("%s returned for the old site",L.money(result.refund)))
+	if int(result.rent)>0: parts.append(L.f("%s rent a shift afterwards",L.money(result.rent)))
+	result.summary=", ".join(PackedStringArray(parts))+"."
+	return result
+
+
+static func start_move(model, offer_id: String, sell: Array=[]) -> String:
+	var plan: Dictionary=quote(model,offer_id,sell)
+	if not plan.ok: return str(plan.error)
+	var section: Dictionary=ensure(model)
+	var entry: Dictionary=offer(offer_id)
+	var sold: Array=sell.duplicate()
+	sold.sort()
+	sold.reverse()
+	for index in sold:
+		var message: String=model.dismantle_station(index)
+		if not message.begins_with("Dismantled"): return message
+	post(model,float(plan.outlay-FIT_OUT_PER_TILE*tiles(entry)),"equipment","cash","take",offer_id)
+	post(model,float(FIT_OUT_PER_TILE*tiles(entry)),"equipment","cash","fitout",offer_id)
+	post(model,float(plan.moving),"site_items","cash","moving",offer_id)
+	section.move={"offer":offer_id,"start":int(model.s.minute),"finish":int(model.s.minute)+int(plan.minutes),"cost":int(plan.outlay)+int(plan.moving),
+		"machines":plan.keep.size(),"sold":sold.size()}
+	model.log_event("Moving to %s: the floor is closed until minute %d ($%d)." % [entry.name,int(section.move.finish),int(section.move.cost)])
+	return L.f("Moving to %s. The floor reopens at minute %d.",[str(entry.name),int(section.move.finish)])
+
+
+## Per-minute step (registered in Simulation.systems): rent, the nearly-full warning and the end of a move.
+static func advance(model) -> void:
+	if model.s.has(KEY):
+		var section: Dictionary=model.s[KEY]
+		if section.has("move") and int(model.s.minute)>=int(section.move.finish): finish_move(model,section)
+		var minute: int=int(model.s.minute)
+		if minute>0 and minute%RENT_MINUTES==0:
+			for entry in section.list:
+				if int(entry.rent)>0: post(model,float(entry.rent),"upkeep","cash","rent",str(entry.id))
+	if int(model.s.minute)%30==0 and not moving(model.s):
+		var full: bool=nearly_full(model)
+		if full and not model.s.get("site_full_warned",false): model.log_event(warning(model))
+		if full: model.s.site_full_warned=true
+		else: model.s.erase("site_full_warned")
+
+
+static func finish_move(model, section: Dictionary) -> void:
+	var move: Dictionary=section.move
+	if model.s.stations.any(func(station): return int(station.busy)>=0):
+		move.finish=int(model.s.minute)+1
+		return
+	var entry: Dictionary=offer(str(move.offer))
+	var leaving: Dictionary=record(model.s,str(section.current))
+	var site: Dictionary=model.s.get("site",{}).duplicate(true)
+	site.width=int(entry.width)
+	site.height=int(entry.height)
+	if not site.has("receiving"): site.receiving=[0,5]
+	model.s.site=site
+	section.list.erase(leaving)
+	if int(leaving.deposit)>0: post(model,-float(leaving.deposit),"equipment","cash","deposit",str(leaving.id))
+	if int(leaving.price)>0:
+		var back: int=int(leaving.price)*OWNED_RESALE_PERCENT/100
+		post(model,-float(back),"equipment","cash","sale",str(leaving.id))
+		post(model,-float(int(leaving.price)-back),"equipment","site_items","fee",str(leaving.id))
+	var fresh: Dictionary=entry.duplicate()
+	fresh.opened=int(model.s.minute)
+	section.list.append(fresh)
+	for job in model.s.jobs:
+		if str(job.get("site",""))==str(leaving.id): job.site=str(entry.id)
+	section.current=str(entry.id)
+	section.erase("move")
+	model.replan_travel()
+	model.log_event("The business has moved to %s (%d × %d tiles)." % [entry.name,int(entry.width),int(entry.height)])
+
+
+## ------------------------------------------------------------------ a second site
+
+static func open_quote(model, offer_id: String) -> Dictionary:
+	var result: Dictionary={"ok":false,"error":"","outlay":0,"rent":0,"summary":""}
+	var entry: Dictionary=offer(offer_id)
+	if entry.is_empty() or not record(model.s,offer_id).is_empty(): result.error=L.t("Choose a site from the market."); return result
+	if model.shift_ended(): result.error=L.t("Start a new shift to change the layout."); return result
+	if moving(model.s): result.error=L.t("A move is already under way."); return result
+	if count(model.s)>=MAX_SITES: result.error=L.f("A business runs at most %d sites.",MAX_SITES); return result
+	if not stock_blocker(model).is_empty(): result.error=stock_blocker(model); return result
+	if crew_to_send(model)<0: result.error=L.t("Keep at least one crew member here and have another one idle to send to the new site."); return result
+	result.outlay=outlay(entry)
+	result.rent=int(entry.rent)
+	if model.s.cash<result.outlay: result.error=L.t("Insufficient cash for this site.")
+	result.ok=result.error.is_empty()
+	result.summary=L.f("%s to take it and fit it out, %s rent a shift, one crew member goes with it",[L.money(result.outlay),L.money(result.rent)])
+	return result
+
+
+## The last crew member, when the floor keeps someone else and that person is free to go.
+static func crew_to_send(model) -> int:
+	var last: int=model.s.workers.size()-1
+	if last<1: return -1
+	var worker: Dictionary=model.s.workers[last]
+	return last if worker.job<0 and worker.station<0 and not worker.has("departed") and not model.s.workers.slice(0,last).all(func(w): return w.has("departed")) else -1
+
+
+static func stock_blocker(model) -> String:
+	if model.s.get("supply",{}).has("warehouse") or model.s.has("warehouse"): return L.t("Racked warehouse stock is held per site and cannot be split between sites yet.")
+	return ""
+
+
+static func open_site(model, offer_id: String) -> String:
+	var plan: Dictionary=open_quote(model,offer_id)
+	if not plan.ok: return str(plan.error)
+	var section: Dictionary=ensure(model)
+	var entry: Dictionary=offer(offer_id)
+	var worker: Dictionary=model.s.workers.pop_back()
+	var receiving: Array=[0,int(entry.height)/2]
+	for key in ["cell","previous"]: worker[key]=receiving.duplicate()
+	worker.path=[]
+	worker.erase("mentoring_partner")
+	for other in model.s.workers:
+		if other.get("mentoring_partner",-1)==model.s.workers.size(): other.erase("mentoring_partner")
+	var floor: Dictionary={"stations":[],"workers":[worker],"site":{"width":int(entry.width),"height":int(entry.height),"receiving":receiving}}
+	section.parked[str(entry.id)]={"floor":floor}
+	var fresh: Dictionary=entry.duplicate()
+	fresh.opened=int(model.s.minute)
+	section.list.append(fresh)
+	post(model,float(int(entry.deposit)+int(entry.price)),"equipment","cash","take",offer_id)
+	post(model,float(FIT_OUT_PER_TILE*tiles(entry)),"equipment","cash","fitout",offer_id)
+	model.log_event("Opened %s as a second site ($%d); %s went with it." % [entry.name,int(plan.outlay),str(worker.name)])
+	return L.f("Opened %s. Switch to it from Sites.",str(entry.name))
+
+
+## ------------------------------------------------------------------ switching and orders
+
+static func switch_blocker(model, id: String) -> String:
+	if not model.s.has(KEY) or record(model.s,id).is_empty() or id==current(model.s): return L.t("Choose another site.")
+	if moving(model.s): return L.t("A move is already under way.")
+	if model.shift_ended(): return L.t("Start a new shift to change the layout.")
+	if not stock_blocker(model).is_empty(): return stock_blocker(model)
+	var busy: int=model.s.jobs.filter(func(job): return job.status not in ["Backlog","Delivered"]).size()
+	if busy>0: return L.f("Finish the %d order(s) in production before switching site.",busy)
+	if model.s.stations.any(func(station): return int(station.busy)>=0) or not model.routed_tasks().is_empty(): return L.t("Wait for the machines to finish before switching site.")
+	return ""
+
+
+static func switch(model, id: String) -> String:
+	var refused: String=switch_blocker(model,id)
+	if not refused.is_empty(): return refused
+	var section: Dictionary=model.s[KEY]
+	var leaving: String=str(section.current)
+	var set_aside: Dictionary={}
+	for key in FLOOR_KEYS:
+		if model.s.has(key): set_aside[key]=model.s[key]
+		model.s.erase(key)
+	var incoming: Dictionary=section.parked[id].floor
+	for key in incoming: model.s[key]=incoming[key]
+	section.parked.erase(id)
+	section.parked[leaving]={"floor":set_aside}
+	section.current=id
+	model.layout_history.clear()
+	model.layout_redo.clear()
+	for meta in ["site_history","site_redo"]: model.remove_meta(meta)
+	model.replan_travel()
+	var name: String=str(record(model.s,id).name)
+	model.log_event("Switched to %s." % name)
+	return L.f("Now running %s.",name)
+
+
+## Orders that wait for a site: not yet released, so they can still go to another one.
+static func routable(model) -> Array:
+	var found: Array=[]
+	for index in model.s.jobs.size():
+		var job: Dictionary=model.s.jobs[index]
+		if job.status=="Backlog" and not job.has("component_for"): found.append(index)
+	return found
+
+
+static func order_site(model, index: int) -> String:
+	return str(model.s.jobs[index].get("site",current(model.s)))
+
+
+static func send_order(model, index: int, id: String) -> String:
+	if not model.s.has(KEY) or record(model.s,id).is_empty(): return L.t("Choose another site.")
+	if index<0 or index>=model.s.jobs.size() or index not in routable(model): return L.t("Only an order that has not been released can change site.")
+	var job: Dictionary=model.s.jobs[index]
+	job.site=id
+	model.log_event("%s will be made at %s." % [job.name,str(record(model.s,id).name)])
+	return L.f("%s will be made at %s.",[str(job.name),str(record(model.s,id).name)])
+
+
+## ------------------------------------------------------------------ save rule
+
+static func valid_state(state: Dictionary) -> bool:
+	if not state.has(KEY): return not state.has("site_full_warned") or state.site_full_warned is bool
+	var section=state[KEY]
+	if not section is Dictionary or not section.get("list") is Array or not section.get("parked") is Dictionary: return false
+	var ids: Dictionary={}
+	for entry in section.list:
+		if not entry is Dictionary or not entry.get("id") is String or entry.id.is_empty() or ids.has(entry.id) or not entry.get("name") is String: return false
+		if not Units.whole(entry.get("width"),4,24) or not Units.whole(entry.get("height"),4,24) or entry.get("tenure") not in ["owned","lease","own"]: return false
+		for field in ["rent","deposit","price","opened"]:
+			if not Units.whole(entry.get(field),0,100000000): return false
+		ids[entry.id]=true
+	if section.list.is_empty() or section.list.size()>MAX_SITES or not section.get("current") is String or not ids.has(section.current): return false
+	if section.parked.size()!=section.list.size()-1 or section.parked.has(section.current): return false
+	var live: Dictionary=record(state,section.current)
+	var site: Dictionary=state.get("site",{})
+	if int(live.width)!=int(site.get("width",12)) or int(live.height)!=int(site.get("height",10)): return false
+	for id in section.parked:
+		if not ids.has(id) or not section.parked[id] is Dictionary or not section.parked[id].get("floor") is Dictionary: return false
+		var floor: Dictionary=section.parked[id].floor
+		for key in floor:
+			if key not in FLOOR_KEYS: return false
+		if not floor.get("stations") is Array or not floor.get("workers") is Array or floor.workers.is_empty() or not floor.get("site") is Dictionary: return false
+		var parked_site: Dictionary=record(state,id)
+		if int(floor.site.get("width",0))!=int(parked_site.width) or int(floor.site.get("height",0))!=int(parked_site.height): return false
+	if section.has("move"):
+		var move=section.move
+		if not move is Dictionary or offer(str(move.get("offer",""))).is_empty() or not record(state,str(move.offer)).is_empty(): return false
+		if not Units.whole(move.get("start"),0,int(state.get("minute",0))) or not Units.whole(move.get("finish"),int(move.start)+1,2147483647): return false
+		for field in ["cost","machines","sold"]:
+			if not Units.whole(move.get(field),0,100000000): return false
+	for job in state.get("jobs",[]):
+		if job.has("site"):
+			if not job.site is String or not ids.has(job.site): return false
+			if job.site!=section.current and job.status not in ["Backlog","Delivered"]: return false
+	return true

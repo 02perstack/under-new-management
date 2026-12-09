@@ -213,6 +213,7 @@
     "shift_rituals_tests.gd",
     "simple_mode_tests.gd",
     "site_editor_tests.gd",
+    "site_market_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
     "skills_matrix_tests.gd",
@@ -1081,6 +1082,10 @@
     },
     "site_operations_editor_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "site_market_tests.gd": {
+      "pattern": "PASS: site market: .*ACC-740 ACC-741 ACC-742 ",
       "count": 1
     },
     "site_placement_tests.gd": {

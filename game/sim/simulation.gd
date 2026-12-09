@@ -49,6 +49,7 @@ const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const UtilityInterruption=preload("res://game/sim/utility_interruption.gd")
+const SiteMarket=preload("res://game/sim/site_market.gd")
 const Equipment=preload("res://game/sim/equipment_profiles.gd")
 # Build 17A: hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
@@ -3120,8 +3121,9 @@ func tick() -> void:
 	advance_supply_and_costs()
 	var floor_rules: Dictionary=advance_crew()
 	advance_routed_tasks()
-	release_work()
-	assign_work(floor_rules.restrictions,floor_rules.room_tiles)
+	if not SiteMarket.moving(s):
+		release_work()
+		assign_work(floor_rules.restrictions,floor_rules.room_tiles)
 	advance_site_systems()
 	if check_every_minute:
 		var problem: String=state_problem()
@@ -3333,7 +3335,7 @@ func release_work() -> void:
 	var available_slots: int=0 if release_paused() else maxi(0,s.cap-active_count())
 	var constraint=constraint_release_plan() if available_slots>0 and s.get("release_rule","Standard")=="Constraint" else {}
 	for job in release_queue:
-		if job.status=="Backlog" and available_slots>0 and material_ready(job) and Parts.ready(self,job):
+		if job.status=="Backlog" and available_slots>0 and SiteMarket.takes(s,job) and material_ready(job) and Parts.ready(self,job):
 			var feeds_constraint: bool=not constraint.is_empty() and constraint.kind in remaining_operations(job)
 			if feeds_constraint and constraint.active>=constraint.limit: continue
 			if feeds_constraint: constraint.active+=1
@@ -3691,6 +3693,7 @@ static func systems() -> Array[Dictionary]:
 		{name="environment",valid=func(st): return EnvironmentRollup.valid_state(st)},
 		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
 		{name="performance trend",valid=func(st): return PerformanceTrend.valid(st)},
+		{name="site market",valid=func(st): return SiteMarket.valid_state(st),advance=func(sim): SiteMarket.advance(sim)},
 		{name="root cause evidence",valid=func(st): return RcaEvidence.valid(st)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])

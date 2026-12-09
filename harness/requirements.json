@@ -12291,5 +12291,60 @@
     ],
     "dependencies": [],
     "next_action": "Firm and site are fixed labels (Business, origin-N) because the game has no user-authored firm name yet; protection is applied to every text column so one will be safe when added. Only weekly statement metrics are exported; the board pack and budget are not."
+  },
+  {
+    "id": "ACC-740",
+    "description": "A player is warned when the site is nearly full and can read a site market with size, price and running cost for each site (#293)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "site_market_tests.gd: the market lists three sites with size, deposit or price and rent; a site 70% full of machines and placed items raises a warning and one event; the Sites desk lists the market.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_market.gd",
+      "game/ui/operations_desk.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+  },
+  {
+    "id": "ACC-741",
+    "description": "A player can relocate the business to a larger site with a cost, a move time and a choice of which machines move or are sold; cash, crew, orders and history carry over across save and reload (#293)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "site_market_tests.gd: the quote has outlay, moving cost, minutes and resale; the move posts balanced ledger entries with unique refs; the floor releases and assigns nothing until the move ends; kept machines, the whole crew, due dates and history arrive; the old lease deposit is returned; rent is charged each shift; a building with walls, zones or terrain of its own, a site that is not larger and an unaffordable move are refused with the reason; the Sites desk quotes, toggles sell or move per machine and confirms; the state survives save and reload. Not built: moving walls, zones and terrain, and dock doors.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_market.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+  },
+  {
+    "id": "ACC-742",
+    "description": "A player can open an additional site, switch between sites from the HUD and choose which site takes each order, with each site keeping its own layout and crew (#294)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "site_market_tests.gd: a second site is bought with a deposit or price and fit-out, takes one free crew member and holds its own floor; orders in production block a switch and say so; an unreleased order sent to the second site is released only there; two sites survive save and reload and tampered records are refused; the HUD Sites button opens the page that opens and switches sites. Not built: raw stock and racked warehouses per site (raw stock is shared), a parked site's clock running, and transfers between sites (#121).",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_market.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
   }
 ]
