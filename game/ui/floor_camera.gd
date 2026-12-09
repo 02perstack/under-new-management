@@ -120,6 +120,8 @@ func _gui_input(event) -> void:
 						main.inspector_history.push(main)
 						main.hud_panels.inspect_queue(kind)
 						return
+			# #298/#296: a click on an emergency icon or a worker's status mark selects its person or machine.
+			if not main.moving and main.build_kind<0 and not main.walking and (main.floor_signals.click_emergency(event.position) or main.floor_signals.click_status(event.position)): return
 			# #319: a click on a problem pictogram selects its machine and explains the problem.
 			if not main.moving and main.build_kind<0 and not main.walking:
 				var pict: Dictionary=main.inventory_surface.pictogram_at(event.position)

@@ -387,13 +387,13 @@ func goals_checks(game) -> void:
 	await settle(1)
 	var lines: PackedStringArray=hud.goals_label.text.split("
 ")
-	check(lines.size()==4 and lines[1].begins_with("DONE · Deliver 2 orders"),"the last quarter shows three goals, the first marked done: "+hud.goals_label.text)
+	check(lines.size()==3 and lines[0].begins_with("[x] DONE · Deliver 2 orders"),"the last quarter shows three goals, the first marked done: "+hud.goals_label.text)
 	check(str(game.status.text).begins_with("New shift goal: Ship one more order"),"a new goal is announced on the status line: "+str(game.status.text))
 	check(not hud.goals_box.get_global_rect().intersects(hud.notices_box.get_global_rect()),"three goals still clear the notices")
 	L.select_locale("es")
 	game.refresh()
 	await settle(1)
-	check(hud.goals_label.text.begins_with("OBJETIVOS DEL TURNO") and hud.goals_label.text.contains("HECHO · Entrega 2 pedidos"),"the goals read in Spanish: "+hud.goals_label.text)
+	check(hud.ticket_toggle.text.contains("ORDEN DE TRABAJO") and hud.goals_label.text.contains("HECHO · Entrega 2 pedidos"),"the goals read in Spanish: "+hud.goals_label.text)
 	L.select_locale("en")
 	model.s.mode="sandbox"
 	game.refresh()

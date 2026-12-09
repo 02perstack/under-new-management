@@ -23,6 +23,7 @@ const MotionArt = preload("res://game/render/motion_art.gd")
 const SectorArt = preload("res://game/render/sector_art.gd")
 const Practice = preload("res://game/sim/supervised_practice.gd")
 const L = preload("res://game/ui/localization.gd")
+const Signals=preload("res://game/ui/floor_signals.gd")
 const DockTruckArt=preload("res://game/render/dock_truck_art.gd")
 const VehicleArt=preload("res://game/render/vehicle_art.gd")
 const PlannerZones=preload("res://game/sim/planner_zones.gd")
@@ -148,10 +149,14 @@ func draw_crew_markers(font: Font, p: Vector2, index: int) -> void:
 		var marker: Dictionary=lines[row]
 		var baseline: Vector2=origin-Vector2(0,step*row)
 		var width: float=font.get_string_size(marker.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
-		var plate=Rect2(baseline+Vector2(-3,-size-1),Vector2(width+size+8,size+5))
-		main.draw_rect(plate,Color(1,0.98,0.94,0.82))
-		draw_marker_shape(baseline+Vector2(size*0.4,-size*0.35),size*0.32,marker.shape,colours.get(marker.id,Color("d8d2c4")))
-		main.draw_string(font,baseline+Vector2(size*0.9,0),marker.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,MARKER_OUTLINE)
+		var plate=Rect2(baseline+Vector2(-3,-size-1),Vector2(width+size*1.2+8,size+5))
+		# #295/#296: important statuses stay; the others fade (or hide under reduced motion) unless hovered or selected.
+		var a: float=main.floor_signals.status_alpha(index,marker.id)
+		if a>0.0:
+			main.draw_rect(plate,Color(1,0.98,0.94,0.82*a))
+			if Signals.WORKER_MARKS.has(marker.id): main.floor_signals.draw_status_mark(baseline+Vector2(size*0.5,-size*0.35),size*0.45,marker.id,a)
+			else: draw_marker_shape(baseline+Vector2(size*0.4,-size*0.35),size*0.32,marker.shape,Color(colours.get(marker.id,Color("d8d2c4")),a))
+			main.draw_string(font,baseline+Vector2(size*1.15,0),marker.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(MARKER_OUTLINE,a))
 		drawn.append({"id":marker.id,"text":marker.text,"rect":plate})
 	main.crew_marker_cache[index]={"size":size,"lines":drawn}
 	var fatigue: int=int(w.get("wellbeing",{}).get("fatigue",0))
@@ -371,7 +376,7 @@ func draw_floor_objects() -> void:
 			var level: int=main.model.station_level(st)
 			for tier in range(1,level):
 				main.draw_rect(Rect2(p+Vector2(-20+tier*7,-24)*main.zoom,Vector2(5,4)*main.zoom),FLOOR_GOLD)
-			if main.zoom>=1.0 or obj.index==main.selected_station:
+			if obj.index==main.selected_station:  # #295: machine names show only for the selected machine
 				draw_station_name(p,st,level)
 			if st.busy>=0:
 				var w=main.model.s.workers[st.busy]
@@ -392,7 +397,8 @@ func draw_floor_objects() -> void:
 				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion))
 			for skill in w.skills.size():
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
-			main.draw_string(main.font,p+Vector2(-14,19)*main.zoom,w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,int(11*main.zoom)+floor_text_extra(),LABEL_INK)
+			var name_alpha: float=main.floor_signals.alpha("worker:%d:name" % obj.index,str(w.name),main.floor_signals.worker_pinned(obj.index))
+			if name_alpha>0.0: main.draw_string(main.font,p+Vector2(-14,19)*main.zoom,w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,int(11*main.zoom)+floor_text_extra(),Color(LABEL_INK,name_alpha))
 			draw_crew_markers(main.font,p,obj.index)
 
 ## The owner, overhead walls, daylight, selection, tracked order, badges, overlays and placement preview.

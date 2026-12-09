@@ -134,6 +134,8 @@ const HudPanels=preload("res://game/ui/hud_panels.gd")
 const CasualMode=preload("res://game/ui/casual_mode.gd")
 const ProductionSurface=preload("res://game/ui/production_surface.gd")
 const FloorCallouts=preload("res://game/ui/floor_callouts.gd")
+const FloorSignals=preload("res://game/ui/floor_signals.gd")
+const ForemanGuide=preload("res://game/ui/foreman_guide.gd")
 const InventorySurface=preload("res://game/ui/inventory_surface.gd")
 const FreightSurface=preload("res://game/ui/freight_surface.gd")
 const GhostEvidenceUi=preload("res://game/ui/ghost_evidence_ui.gd")
@@ -241,6 +243,10 @@ var casual_mode=CasualMode.new(self)
 ## Build 13B: production definition surface, status vocabulary and floor callouts.
 var production_surface=ProductionSurface.new(self)
 var floor_callouts=FloorCallouts.new(self)
+## #295/#296/#298: fading floor labels, worker status marks and emergency icons.
+var floor_signals=FloorSignals.new(self)
+## #316: the foreman's speech bubble and floor markings for the guided shift.
+var foreman=ForemanGuide.new(self)
 ## Build 14B: inventory ledger, dock, scheduling rules, constraint and timed flow in the game.
 var inventory_surface=InventorySurface.new(self)
 var freight_surface=FreightSurface.new(self)
@@ -1838,7 +1844,7 @@ func _process(delta) -> void:
 			owner_pos=Vector2(c[0],c[1])
 	floor_backdrop.sync()
 	var key: int=floor_painter.paused_key() if not running else 0
-	if running or key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS:
+	if running or floor_signals.fading or foreman.animating or key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS:
 		paused_floor_key=key
 		paused_floor_drawn_ms=Time.get_ticks_msec()
 		queue_redraw()
@@ -1962,8 +1968,11 @@ func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT) -> vo
 func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void: floor_painter.block(p,height,color,scale_value)
 
 func _draw() -> void:
+	floor_signals.reset_frame()
 	floor_painter._draw()
 	inventory_surface.draw_floor()
+	floor_signals.draw()
+	foreman.draw()
 	placement_tool.draw_blueprint_overlay()
 	floor_callouts.update.call_deferred()
 
