@@ -10920,7 +10920,7 @@
       "tests/skills_matrix_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Staffing actions with costs and delays (hire, overtime, temporary staff) remain in people.gd:labour_plan and are not wired to this matrix."
+    "next_action": "Staffing actions are now wired to this matrix by ACC-440."
   },
   {
     "id": "ACC-321",
@@ -10937,7 +10937,7 @@
       "tests/capacity_plan_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Forecast with error, committed plan versus actuals and backlog carry-over (#120 criteria 1 and 3) are not built."
+    "next_action": "Forecast with error, committed plan versus actuals and backlog carry-over are ACC-441."
   },
   {
     "id": "ACC-314",
@@ -11369,6 +11369,45 @@
     ],
     "dependencies": [],
     "next_action": "No human playtest. The kanban loop and heijunka sequence are authored oracles, not live simulation; Spanish covers case text but not the composed verdict lines; no persistence of a shown case across separate scenario runs."
+  },
+  {
+    "id": "ACC-440",
+    "description": "Staffing actions limited by the skills matrix: overtime only for people qualified in the process, at time and a half, judged for the target shift; train and hire options carry cost and delay (#119)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "skills_matrix_tests.gd: overtime options are exactly the qualified people; an unqualified worker is refused; 60m books at ceil(60 x wage x 1.5) and respects the 120m limit; a restriction ending this shift does not bar the target shift but one running into it does. Time-and-a-half is an assumption; people.gd:labour_plan still plans by role, not by process.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/skills_matrix.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/skills_matrix_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-320"
+    ],
+    "next_action": "No human playtest. Absence windows inside the shift and replay of a committed staffing action are not modelled."
+  },
+  {
+    "id": "ACC-441",
+    "description": "Monthly demand plan: smoothed forecast frozen at commit, closed against actuals with forecast error (MAE, bias, tracking signal), backlog carried into next month's hours and safety cover from measured error (#120)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "capacity_plan_tests.gd: owner fixtures (stock 20, capacity 70, actual 110 gives 90 fulfilled and backlog 20; next month clears 20 plus 80 new; errors +10 and -10, MAE 10, bias 0); a committed forecast cannot be rewritten; carried backlog raises required hours; next month's safety cover is 1.25 x MAE; corrupt records are rejected. Smoothing weight 0.4, 1.25 and tracking limit 4 are assumptions.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capacity_plan.gd",
+      "game/sim/simulation.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/capacity_plan_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-321"
+    ],
+    "next_action": "Actual demand is recorded as open orders when the player closes the month, not from a calendar month rollover."
   },
   {
     "id": "ACC-420",
