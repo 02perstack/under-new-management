@@ -10955,7 +10955,7 @@
       "tests/executive_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Realised return is business-wide posted ledger cash since approval, shown as shared (not attributed) when several projects are approved; no per-project attribution boundary or incremental-baseline pairing exists, and unposted accruals are excluded. Desk page proven in executive_desk_tests.gd (ACC-363)."
+    "next_action": "Per-project epoch attribution and a before/after incremental baseline are built (ACC-681); a paired copy-run baseline and #30/#31 horizons are not, and unposted accruals are excluded. Desk page proven in executive_desk_tests.gd (ACC-363)."
   },
   {
     "id": "ACC-315",
@@ -10973,7 +10973,7 @@
       "tests/executive_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Seeded events and the paired mitigation proof use keyed draws (paired_trial) on a fixed fictional risk on the Risk register page; register entries carry no probabilities or dollar impacts of their own, no event posts to the ledger and compare_responses/#131 shared events are not linked."
+    "next_action": "Seeded events and the paired mitigation proof use keyed draws (paired_trial) on a fixed fictional risk on the Risk register page; register entries now carry their own probability and dollar impact and closed periods post realised events and control cost to the ledger (ACC-682); the #131 class-seed setting screen and maintenance.gd compare_responses are not linked."
   },
   {
     "id": "ACC-316",
@@ -10991,7 +10991,7 @@
       "tests/executive_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Environmental totals (#127) are not built. On-time share is windowed by delivery minute from the jobs; drill-down and JSON export (shared DocumentExchange path) are on the Board pack page; the export save dialog is not driven in headless tests."
+    "next_action": "Environmental totals (#127) are built for electricity only (ACC-680). On-time share is windowed by delivery minute from the jobs; drill-down and JSON export (shared DocumentExchange path) are on the Board pack page; the export save dialog is driven in executive_desk_tests.gd (ACC-680)."
   },
   {
     "id": "ACC-350",
@@ -11900,6 +11900,144 @@
     ],
     "dependencies": [],
     "next_action": "The in-game chart already existed (ACC-298); this adds the issue's exact fixture as regression evidence only."
+  },
+  {
+    "id": "ACC-680",
+    "description": "Board pack carries energy, carbon and scrap from the same quarter as cost and delivery, with a stated partial scope and an exported save-dialog file (#127, #128)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "board_pack_tests.gd: working equipment minutes are recorded each tick; the quarter minutes and energy equal the sum of the units' own minutes and energy exactly; carbon is energy at the stated assumed factor; scrap equals the ledger scrap postings; no per-order intensity without deliveries; the section validates and a duplicate quarter is refused. executive_desk_tests.gd: the board pack page shows environment and trade-off lines, and Export opens a save dialog named for the quarter whose file holds the pack.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_rollup.gd",
+      "game/sim/board_pack.gd",
+      "game/sim/equipment_profiles.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/board_pack_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Electricity of equipment only, at an assumed 500 g CO2e per kWh; no fuel, transport or materials footprint and no multi-site identities (#121). Scrap is value, not units. Cost per kg CO2e is a ratio of all quarter expenses, shown as context, not a price of carbon."
+  },
+  {
+    "id": "ACC-681",
+    "description": "Investment realised return is per project: an epoch boundary between approvals so cash is never counted for two projects, and an incremental figure against the equal-length window before approval (#122)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "investment_appraisal_tests.gd: a project owns only cash up to the next approval; epochs partition ledger cash; later cash is shown as shared; incremental = epoch cash minus the pre-approval window; no baseline at minute 0; same-minute approvals cannot split cash; reviews keep baseline and incremental and survive reload. executive_desk_tests.gd shows the epoch line on the page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/investment_appraisal.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/investment_appraisal_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The incremental baseline is a before/after pairing on one run, not a paired copy run (#31 stable-target runs would remove demand and seasonality effects). Appraisal, board targets, risk register and environment are now registered save systems."
+  },
+  {
+    "id": "ACC-682",
+    "description": "Risk entries carry their own probability and dollar impact; closed periods post realised events and control cost to the ledger from keyed draws shared by a class seed (#126, #131)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "risk_register_tests.gd: quantified fields are all-or-none and bounded; a control cannot raise probability or impact; the sim tick settles closed periods and settling twice posts nothing; realised cost equals the ledger sum of control cost plus residual-impact events; refs are unique and the ledger reconciles; the same draw gives the no-control counterfactual; two firms with one class seed see identical events whatever they decide; save and reload keep outcomes. executive_desk_tests.gd shows probability, impact, expected value and forecast against realised.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/risk_register.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/risk_register_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A period is one shift. Realised losses book to upkeep. The class-seed setting itself (#131 criteria 1-2: separating all external streams and the setting screen) is not built; risk events already read state.class_seed when it exists. Control activation applies from the next period."
+  },
+  {
+    "id": "ACC-620",
+    "description": "A player can resize a room while the factory runs: move a wall, see the new size, price and time, and the walls change when the time is up (#290)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "room_works_tests.gd: a wider room quotes a price and minutes, growth is paid up front, the room stays open and working until the walls move, a second project, a move and an overlapping room are refused meanwhile; a smaller room earns a 40% credit of the price drop when it finishes; equipment, stock or items the new walls would cut through block the change and are named; a project that cannot finish is cancelled with its cost returned; the Room works dialog's wall buttons update a live size, price and time preview and Start resize begins the project.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/room_works.gd",
+      "game/sim/site_placement.gd",
+      "game/ui/room_works_ui.gd",
+      "game/ui/placement_tool.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/room_works_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Walls move with buttons rather than by dragging on the floor; the price follows the room price table by area, with no per-wall pricing."
+  },
+  {
+    "id": "ACC-621",
+    "description": "A player can renovate a room for a different use while the factory runs: price and time per room type, the room closed meanwhile, equipment that no longer fits flagged (#291)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "room_works_tests.gd: every other room type is offered with a price and time; the room is closed while the work runs (its ability is off, work routed to machines in it waits, breaks and offices skip it); it reopens with the new type, ability, purpose and name; a machine mid-job blocks the start; equipment in a room that becomes a break room or office is flagged by name in the dialog and the event log.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/room_works.gd",
+      "game/sim/planner_rooms.gd",
+      "game/sim/room_abilities.gd",
+      "game/ui/room_works_ui.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/room_works_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Equipment fit is a use rule (work rooms hold machines; break rooms and offices do not); room types carry no finer equipment lists."
+  },
+  {
+    "id": "ACC-622",
+    "description": "A player can demolish a room while the factory runs: refund and time quoted, machines, stock, items and crew named as blockers, the area closed meanwhile and open floor afterwards (#292)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "room_works_tests.gd: a machine, placed item, stock or crew member inside blocks demolition and is named; an empty room quotes the resale credit and minutes; the area is closed and cannot be built on or dismantled during the work; when the time is up the room is gone, the credit lands once on balanced books and the floor takes a new room; Ctrl+Z in the same minute takes a started project back; the instant dismantle no longer removes a room.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/room_works.gd",
+      "game/sim/site_placement.gd",
+      "game/ui/room_works_ui.gd",
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/room_works_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Demolition frees the floor; walls the room shared with structure are not modelled separately."
+  },
+  {
+    "id": "ACC-623",
+    "description": "Room works survive a save and reload and stay deterministic in Ghost copies, and a tampered save is rejected (#290, #291, #292)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "room_works_tests.gd: a save with projects and closed rooms validates and reloads equal; nine tampered saves (unknown kind, missing room, duplicate or unfinished project, bad type, negative cost, closed room without a project, non-boolean flag, wrong room name) are rejected; a reloaded copy finishes the same works at the same minute with the same cash; a running resize survives a save.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/room_works.gd",
+      "game/sim/planner_rooms.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/room_works_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Projects finish by the minute count only; a shift that ends first leaves them unfinished until play resumes."
   },
   {
     "id": "ACC-600",

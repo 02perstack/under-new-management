@@ -329,9 +329,10 @@ func activate_floor_tile(cell: Vector2i) -> void:
 		if main.selected_station<0 and not main.build_mode and not main.inventory_surface.zone_at(cell).is_empty():
 			main.inventory_surface.open_zone(main.inventory_surface.zone_at(cell))
 			return
+		var previous_item: int=main.selected_item
 		main.selected_item=SitePlacement.item_at(main.model.s,cell) if main.build_mode and main.selected_station<0 else -1
 		if main.selected_item>=0:
-			main.placement_tool.select_site_item(main.selected_item)
+			main.placement_tool.select_site_item(main.selected_item,previous_item)
 			return
 		if main.selected_station>=0:
 			if main.keyboard_floor:

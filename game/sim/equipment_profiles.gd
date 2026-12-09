@@ -10,6 +10,7 @@ extends RefCounted
 ## derated by moment for a longer load centre and above the full-capacity lift height. The stacking
 ## aisle uses the usual data-sheet sum: turning radius + axle-to-fork-face + load length + 200 mm.
 
+const EnvironmentRollup=preload("res://game/sim/environment_rollup.gd")
 const Receipt=preload("res://game/sim/receiving.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="equipment"
@@ -322,6 +323,7 @@ static func advance(model) -> void:
 			unit.billed_shift=shift
 		if not available(model,unit) or not in_use(model,unit): continue
 		model.spend(float(row.energy_per_hour)/60.0,"equipment")
+		EnvironmentRollup.record(model,float(row.energy_per_hour))
 		unit.minutes=int(unit.minutes)+1
 		unit.since_service=int(unit.since_service)+1
 		if int(unit.minutes)%60==0: unit.condition=maxi(0,int(unit.condition)-1)

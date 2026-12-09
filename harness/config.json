@@ -175,6 +175,7 @@
     "revised_eta_tests.gd",
     "risk_register_tests.gd",
     "room_abilities_tests.gd",
+    "room_works_tests.gd",
     "route_model_tests.gd",
     "run_camera_tests.gd",
     "run_record_tests.gd",
@@ -922,6 +923,10 @@
     },
     "room_abilities_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "room_works_tests.gd": {
+      "pattern": "PASS: room works",
       "count": 1
     },
     "route_model_tests.gd": {

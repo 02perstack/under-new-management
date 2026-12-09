@@ -7,6 +7,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const SitePlacement = preload("res://game/sim/site_placement.gd")
+const RoomWorksUi = preload("res://game/ui/room_works_ui.gd")
 const L = preload("res://game/ui/localization.gd")
 
 var main
@@ -55,6 +56,10 @@ func dismantle_selected() -> void:
 	main.running=false
 	cancel_tool()
 	if main.selected_item>=0 and main.selected_station<0:
+		var chosen: int=SitePlacement.find(main.model.s,main.selected_item)
+		if chosen>=0 and main.model.s.site_items[chosen].effect=="room":
+			RoomWorksUi.open(main,main.selected_item)
+			return
 		var item_result: String=SitePlacement.dismantle(main.model,main.selected_item)
 		if SitePlacement.succeeded(main.model): main.selected_item=-1
 		main.set_status(item_result)
@@ -213,11 +218,18 @@ func resize_site_tool(step: Vector2i) -> void:
 	update_placement()
 
 
-func select_site_item(uid: int) -> void:
+func select_site_item(uid: int, previous: int=-1) -> void:
 	var index: int=SitePlacement.find(main.model.s,uid)
 	if index<0: return
 	var item: Dictionary=main.model.s.site_items[index]
+	var again: bool=previous==uid
 	main.selected_item=uid
+	if item.effect=="room":
+		main.set_status(L.f(SitePlacement.TEXT.room_selected,[SitePlacement.shown_label(item),L.money(SitePlacement.MOVE_COST)]))
+		main.refresh()
+		main.queue_redraw()
+		if again: RoomWorksUi.open(main,uid)
+		return
 	main.set_status(L.f(SitePlacement.TEXT.selected,[SitePlacement.shown_label(item),
 		L.money(SitePlacement.refund(item)),L.money(SitePlacement.MOVE_COST)]))
 	main.refresh()
