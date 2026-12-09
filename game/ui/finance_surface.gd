@@ -372,6 +372,8 @@ func show_daily() -> void:
 		var meeting: Dictionary=Daily.hold_meeting(model())
 		act(L.f("Daily meeting held: %d GM decision(s), %d delegated.",[meeting.gm_decisions.size(),meeting.delegated.size()]),show_daily))
 	if not actions.is_empty(): link(L.t("Review owned actions"),show_actions)
+	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
+	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
 	back_links()
 	finish(lines)
 
