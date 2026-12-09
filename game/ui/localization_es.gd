@@ -1506,6 +1506,12 @@ const INVESTIGATION={
 	"Alerts":"Alertas","ALERT BOARD":"PANEL DE ALERTAS","INVESTIGATION":"INVESTIGACIÓN",
 	"Stoppages and risks: open one to see its cause, affected work and response.":"Paradas y riesgos: abre uno para ver su causa, el trabajo afectado y la respuesta.",
 	"No stoppages or risks right now.":"No hay paradas ni riesgos ahora mismo.",
+	"ALERT INBOX":"BANDEJA DE ALERTAS","Resolved":"Resueltas","cleared at minute %d":"resuelta en el minuto %d",
+	"Alert inbox · %d kept":"Bandeja de alertas · %d guardadas","+%d more · open the alert inbox":"+%d más · abre la bandeja de alertas",
+	"Alert inbox · %s · %d of %d. Select an alert to go to its cause.":"Bandeja de alertas · %s · %d de %d. Selecciona una alerta para ir a su causa.",
+	"No alerts yet. Stoppages and risks are kept here once raised.":"Aún no hay alertas. Las paradas y los riesgos se guardan aquí cuando se producen.",
+	"Go to the cause: opens the investigation card and centres the floor on it.":"Ir a la causa: abre la ficha de investigación y centra la planta en ella.",
+	"Dismiss this notification. It stays in the alert inbox.":"Descartar esta notificación. Se queda en la bandeja de alertas.",
 	"Select an alert to see its cause, affected work and response.":"Selecciona una alerta para ver su causa, el trabajo afectado y la respuesta.",
 	"Safety":"Seguridad","Equipment":"Equipos","Staffing":"Personal","Stock":"Existencias","Quality":"Calidad","Delivery":"Entrega",
 	"Safety stop":"Parada de seguridad","Repair needed":"Requiere reparación","Output blocked":"Salida bloqueada","Stopped by lead":"Detenida por el jefe de equipo",
@@ -1562,7 +1568,9 @@ const INVESTIGATION={
 ## catalogue compare and machine drawer tooltips.
 const PLANNER={
 	"%d affected":"%d afectados",
-	"%d of %d here: %s. Click again or press C for the next.":"%d de %d aquí: %s. Vuelve a hacer clic o pulsa C para el siguiente.",
+	"%d of %d here: %s. Click again or press C for the next, Shift for the previous.":"%d de %d aquí: %s. Vuelve a hacer clic o pulsa C para el siguiente, Mayús para el anterior.",
+	"%d / %d · %s":"%d / %d · %s",
+	"Copy cancelled. Nothing was placed.":"Copia cancelada. No se colocó nada.",
 	"%s %s":"%s %s",
 	"%s: %d min · %s · %s kW · 1 operator (tier %d) · %d × %d tiles · out %d":"%s: %d min · %s · %s kW · 1 operario (nivel %d) · %d × %d casillas · salida %d",
 	"Add to compare":"Añadir a la comparación",

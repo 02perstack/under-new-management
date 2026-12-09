@@ -81,6 +81,7 @@ func show_alert_board() -> void:
 	main.session_panels.set_report_style("ALERT BOARD")
 	var found: Array[Dictionary]=Investigation.alerts(main)
 	main.report_text.text=L.t("Select an alert to see its cause, affected work and response.") if not found.is_empty() else L.t("No stoppages or risks right now.")
+	report_link(L.f("Alert inbox · %d kept",main.alert_inbox.inbox.size()),main.alert_inbox.show_inbox).name="AlertInboxLink"
 	for alert in found:
 		var entity: String=alert.entity
 		var index: int=alert.index

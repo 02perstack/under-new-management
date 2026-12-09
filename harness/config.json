@@ -48,6 +48,7 @@
     "constraint_tests.gd",
     "content_pack_tests.gd",
     "controller_tests.gd",
+    "controls_wave3_tests.gd",
     "core_build10_tests.gd",
     "core_model_tests.gd",
     "crew_access_tests.gd",
@@ -455,6 +456,10 @@
     },
     "controller_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "controls_wave3_tests.gd": {
+      "pattern": "PASS: ACC-520",
       "count": 1
     },
     "core_build10_tests.gd": {

@@ -1275,6 +1275,26 @@ func shown_keys(text: String) -> String:
 		if text.contains(hint): text=text.replace(hint,"(%s)" % OS.get_keycode_string(host.shell.shortcut(KEY_HINTS[hint])))
 	return text
 
+## #221: controls with a keyboard shortcut end their tooltip with the key the player has bound, so hovering
+## teaches it. Idempotent: the last suffix is stripped before the next is added, and a tooltip that already
+## names the key (the top strip, rail and camera buttons) is left alone.
+func hint_shortcuts() -> void:
+	var pairs: Array=[[host.play_button,"run"]]
+	for button in wall_buttons: pairs.append([button,"walls"])
+	for pair in pairs: add_key_hint(pair[0],OS.get_keycode_string(host.shell.shortcut(pair[1])))
+
+
+func add_key_hint(control: Control, key: String) -> void:
+	var tip: String=control.tooltip_text
+	var old: String=str(control.get_meta("key_hint","")) if control.has_meta("key_hint") else ""
+	if not old.is_empty(): tip=tip.trim_suffix(old)
+	var suffix: String=" (%s)" % key
+	if tip.contains(suffix.strip_edges()) or tip.contains("[%s]" % key): control.remove_meta("key_hint")
+	else:
+		control.tooltip_text=tip+suffix
+		control.set_meta("key_hint",suffix)
+
+
 func sync() -> void:
 	if host==null or host.model==null: return
 	var clock: Dictionary=host.model.calendar_snapshot()
@@ -1320,6 +1340,7 @@ func sync() -> void:
 	sync_worker_card()
 	minimap.refresh()
 	update_focus_chain()
+	hint_shortcuts()
 
 
 ## #72: the shift's goals above the notices, shown with the notices. A goal that appears, or is met or missed,
