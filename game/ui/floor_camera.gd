@@ -13,6 +13,7 @@ const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / outp
 const DEFAULT_ZOOM = 1.25
 const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 const L = preload("res://game/ui/localization.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 const GamepadInput=preload("res://game/ui/gamepad_input.gd")
 const ZOOM_ANCHOR=Vector2(720,470)
 
@@ -24,6 +25,10 @@ var pick_index: int=0
 var drag_station: int=-1
 var drag_origin: Vector2i=Vector2i(-1,-1)
 var dragging: bool=false
+## #227: Ctrl held when a machine was pressed, so the drag copies it instead of moving it.
+var drag_copy: bool=false
+## #228: Shift cycles backwards through the stacked objects.
+var pick_backwards: bool=false
 
 
 func _init(host) -> void:
@@ -111,6 +116,7 @@ func _gui_input(event) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_WHEEL_UP: zoom_camera(0.1,event.position)
 		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: zoom_camera(-0.1,event.position)
+		elif event.button_index==MOUSE_BUTTON_RIGHT: rotate_tool()
 		elif event.button_index==MOUSE_BUTTON_LEFT:
 			if main.keyboard_floor: set_keyboard_floor(false)
 			if not main.moving and main.build_kind<0 and not main.walking and not main.placement_tool.selecting_region and main.pending_paste.is_empty():
@@ -135,7 +141,10 @@ func _gui_input(event) -> void:
 				and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and station_on(pressed_cell)<0:
 				var hit: int=station_at_point(event.position)
 				if hit>=0: pressed_cell=main.model.cell_vec(main.model.s.stations[hit].cell)
+			pick_backwards=event.shift_pressed
 			activate_floor_tile(pressed_cell)
+			pick_backwards=false
+			drag_copy=event.ctrl_pressed
 			drag_station=main.selected_station if main.build_mode and not main.moving and main.build_kind<0 and not main.placement_tool.site_tool_active() and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and main.selected_station>=0 and pressed_cell in main.model.station_cells(main.model.s.stations[main.selected_station]) else -1
 			drag_origin=pressed_cell
 
@@ -165,21 +174,38 @@ func station_at_point(point: Vector2) -> int:
 ## the pointer); releasing on another tile commits the move with the usual rules and $100 cost.
 func start_drag() -> void:
 	main.selected_station=drag_station
+	if drag_copy:
+		# #227: Ctrl+drag copies; the clipboard blueprint follows the pointer and releasing pastes it.
+		main.placement_tool.copy_selected()
+		main.placement_tool.begin_paste(main.clipboard)
+		dragging=not main.pending_paste.is_empty()
+		return
 	main.placement_tool.begin_move()
 	dragging=main.moving
 
 
 func finish_drag(cell: Vector2i) -> void:
 	var was_dragging: bool=dragging
+	var copying: bool=drag_copy
 	dragging=false
+	drag_copy=false
 	drag_station=-1
 	if not was_dragging: return
 	if cell==drag_origin or not main.model.floor_has(cell):
 		main.placement_tool.cancel_tool()
-		main.set_status(L.t("Move cancelled. The machine stays where it was."))
+		main.set_status(L.t("Copy cancelled. Nothing was placed.") if copying else L.t("Move cancelled. The machine stays where it was."))
 		main.refresh()
 		return
 	activate_floor_tile(cell)
+
+
+## R or a right click: turns the pasted blueprint or the machine being placed or moved.
+func rotate_tool() -> void:
+	if not main.pending_paste.is_empty():
+		main.placement_tool.rotate_paste()
+		return
+	main.placement_rotation=(main.placement_rotation+1)%4
+	main.placement_tool.update_placement()
 
 
 ## PX-035: objects stacked on a tile that a click would choose between (site items only in Build).
@@ -197,7 +223,7 @@ func pick_next(cell: Vector2i) -> bool:
 		pick_cell=cell
 		pick_index=0
 		return false
-	pick_index=(pick_index+1)%objects.size() if cell==pick_cell else 0
+	pick_index=posmod(pick_index+(-1 if pick_backwards else 1),objects.size()) if cell==pick_cell else 0
 	pick_cell=cell
 	var chosen: Dictionary=objects[pick_index]
 	main.selected_station=-1
@@ -209,9 +235,35 @@ func pick_next(cell: Vector2i) -> bool:
 			main.refresh()
 		"worker": main.select_worker(int(chosen.index))
 		"item": main.placement_tool.select_site_item(int(chosen.index))
-	main.set_status(L.f("%d of %d here: %s. Click again or press C for the next.",[pick_index+1,objects.size(),chosen.label]))
+	main.set_status(L.f("%d of %d here: %s. Click again or press C for the next, Shift for the previous.",[pick_index+1,objects.size(),chosen.label]))
 	main.queue_redraw()
 	return true
+
+
+## #228: what the badge over a stacked tile says: which object of how many is selected. {} when the
+## tile holds one object or the active one is no longer the selection.
+func stack_chip() -> Dictionary:
+	if not main.model.floor_has(pick_cell): return {}
+	var objects: Array=stacked_objects(pick_cell)
+	if objects.size()<2 or pick_index>=objects.size(): return {}
+	var chosen: Dictionary=objects[pick_index]
+	var current: int={"station":main.selected_station,"worker":main.selected_worker,"item":main.selected_item}.get(chosen.kind,-1)
+	if current!=int(chosen.index): return {}
+	return {"cell":pick_cell,"index":pick_index,"count":objects.size(),"text":L.f("%d / %d · %s",[pick_index+1,objects.size(),chosen.label])}
+
+
+func draw_stack_chip() -> void:
+	var chip: Dictionary=stack_chip()
+	if chip.is_empty(): return
+	var width: float=main.font.get_string_size(chip.text,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+22.0
+	var top: Vector2=iso(Vector2(chip.cell))+Vector2(0,-92.0*main.zoom)
+	var rect:=Rect2(top-Vector2(width*0.5,13),Vector2(width,26))
+	var style: StyleBoxFlat=UiTheme.panel_style(UiTheme.INK,9,UiTheme.INK,2,0)
+	style.border_color=UiTheme.FLOOR_GOLD
+	main.draw_style_box(style,rect)
+	main.draw_string(main.font,rect.position+Vector2(11,18),chip.text,HORIZONTAL_ALIGNMENT_LEFT,-1,13,UiTheme.CREAM)
+	for index in int(chip.count):
+		main.draw_circle(Vector2(top.x+(index-(int(chip.count)-1)*0.5)*10.0,rect.end.y+8.0),3.0,UiTheme.FLOOR_GOLD if index==int(chip.index) else UiTheme.MUTED)
 
 
 ## The active object of a stacked tile: {"kind","index","label"} or {}.
@@ -400,13 +452,12 @@ func _unhandled_key_input(event) -> void:
 	match key:
 		KEY_V: toggle_routes()
 		KEY_C:
+			pick_backwards=event.shift_pressed
 			if main.model.floor_has(pick_cell): pick_next(pick_cell)
+			pick_backwards=false
 		KEY_R:
-			if not main.pending_paste.is_empty():
-				main.placement_tool.rotate_paste()
-				return
-			main.placement_rotation=(main.placement_rotation+1)%4
-			main.placement_tool.update_placement()
+			rotate_tool()
+			if not main.pending_paste.is_empty(): return
 		KEY_Z:
 			if event.ctrl_pressed:
 				main.set_status(SitePlacement.redo(main.model) if event.shift_pressed else SitePlacement.undo(main.model))
