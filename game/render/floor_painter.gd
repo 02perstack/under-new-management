@@ -10,6 +10,7 @@ const WorkplaceCatalogue = preload("res://game/sim/workplace_catalogue.gd")
 const UiTheme = preload("res://game/ui/ui_theme.gd")
 const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
+const RoomWorks = preload("res://game/sim/room_works.gd")
 const FloorArt = preload("res://game/render/floor_art.gd")
 const FLOOR_INK = UiTheme.FLOOR_INK
 const FLOOR_GOLD = UiTheme.FLOOR_GOLD
@@ -424,7 +425,24 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 		main.draw_line(p,access,color,2,true)
 		main.draw_string(main.font,access+Vector2(-21,4),"Access",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
 		draw_placement_findings()
+	draw_room_works()
 	draw_site_preview()
+
+
+## #290-#292: a room under works is hatched red and tagged closed; a resize shows the new walls in gold.
+func draw_room_works() -> void:
+	for work in main.model.s.get(RoomWorks.KEY,[]):
+		var room: Dictionary=RoomWorks.room_of(main.model.s,RoomWorks.room_item(main.model.s,int(work.uid)))
+		if room.is_empty(): continue
+		var closed: bool=work.kind!="resize"
+		var area: Rect2i=RoomWorks.rect_of(room.bounds if closed else work.to)
+		var color: Color=WARNING_RED if closed else FLOOR_GOLD
+		for cell in SitePlacement.cells_of(area.position,area.size):
+			var point: Vector2=main.floor_camera.iso(Vector2(cell))
+			diamond(point,Color(color,0.28 if closed else 0.14),color)
+			if closed: main.draw_line(point+Vector2(-12,0)*main.zoom,point+Vector2(12,0)*main.zoom,color,1.5*main.zoom,true)
+		var caption: String=L.f("%s: %s · ready at minute %d",[str(room.name),(L.t("closed for renovation") if work.kind=="renovate" else L.t("closed for demolition")) if closed else L.t("resizing"),int(work.finish)])
+		floor_tag(main.floor_camera.iso(Vector2(area.position))+Vector2(-30,-34)*main.zoom,caption)
 
 
 ## Sweep (HC-19, HF-18): the one shared clock shown on the floor. Evening and night shifts dim the

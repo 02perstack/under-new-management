@@ -40,6 +40,7 @@ static func parse(site: Dictionary) -> Dictionary:
 		if room.get("purpose","work")=="break" and room.access!="qualified":
 			return {"error":"Break rooms must be open to any crew member."}
 		if not RoomAbilities.kind_error(room).is_empty(): return {"error":RoomAbilities.kind_error(room)}
+		if not room.get("closed",false) is bool: return {"error":"A room is either open or closed."}
 		var bounds=room.get("bounds")
 		if not bounds is Array or bounds.size()!=4 or not Zones.coordinate(bounds[0],site.width) or not Zones.coordinate(bounds[1],site.height):
 			return {"error":"Enter a work room origin and size in tiles."}
@@ -62,6 +63,7 @@ static func access_issue(model, tiles: Dictionary, station: int, worker: int, tr
 	if tiles.is_empty(): return ""
 	var room: Dictionary=tiles.get(model.service_cell(station),{})
 	if room.is_empty(): return ""
+	if room.get("closed",false): return "%s is closed for works." % room.name
 	if room.get("purpose","work")!="work": return "%s is reserved for %s tasks." % [room.name,room.purpose]
 	if room.access=="lead" and model.s.get("business",{}).get("lead",-1)!=worker:
 		return "%s requires the designated lead." % room.name
@@ -101,7 +103,7 @@ static func advance_break(model, worker: Dictionary, tiles: Dictionary) -> bool:
 	var at_room=false
 	for location in tiles:
 		var room: Dictionary=tiles[location]
-		if room.get("purpose","work")!="break" or model.blocked(location): continue
+		if room.get("purpose","work")!="break" or room.get("closed",false) or model.blocked(location): continue
 		var count=0
 		var occupied=false
 		for peer in model.s.workers:
@@ -129,7 +131,7 @@ static func advance_office(model, worker: Dictionary) -> bool:
 	var lead: int=model.s.get("business",{}).get("lead",-1)
 	var is_lead: bool=lead>=0 and lead<model.s.workers.size() and worker==model.s.workers[lead]
 	var offices: Array=tiles.keys().filter(func(tile):
-		return tiles[tile].get("purpose")=="office" and (tiles[tile].access=="qualified" or is_lead)
+		return tiles[tile].get("purpose")=="office" and not tiles[tile].get("closed",false) and (tiles[tile].access=="qualified" or is_lead)
 	)
 	var start: Vector2i=model.cell_vec(worker.cell)
 	if start in offices and not model.blocked(start) and not model.SafetyIncidents.restricted_tiles(model.s).has(start):

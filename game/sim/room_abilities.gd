@@ -50,7 +50,7 @@ static func active(state: Dictionary) -> Dictionary:
 	var rooms=state.get("site",{}).get("rooms",[])
 	if not rooms is Array: return result
 	for room in rooms:
-		if not room is Dictionary: continue
+		if not room is Dictionary or room.get("closed",false): continue
 		var row: Dictionary=room_type(room)
 		if row.is_empty() or result.has(row.ability): continue
 		result[row.ability]={"room":str(room.get("name",row.name)),"type":row.name,"multiplier":float(row.multiplier)}

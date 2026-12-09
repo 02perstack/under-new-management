@@ -33,6 +33,7 @@ const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
+const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const CrewLook=preload("res://game/sim/crew_profile.gd")
@@ -3672,6 +3673,7 @@ static func systems() -> Array[Dictionary]:
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
 		{name="environment",valid=func(st): return EnvironmentRollup.valid_state(st)},
+		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])
 	return registered
