@@ -1,0 +1,182 @@
+extends RefCounted
+## #222: alerts as notifications. Each new stoppage or risk (Investigation.alerts) raises one toast in a
+## stack at the top right with a link to its cause, and is kept in an inbox with filters after it clears or
+## is dismissed. An alert that stays open is one entry, however many times the floor refreshes; one that
+## clears and returns reopens its entry with a count. The inbox is session state (not saved).
+
+const L=preload("res://game/ui/localization.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
+const Nodes=preload("res://game/ui/nodes.gd")
+
+const MAX_TOASTS=2
+const MAX_INBOX=80
+const FILTERS=["All","Open","Resolved"]
+const STACK_RECT=Rect2(858,0,270,0)
+
+var main
+var inbox: Array[Dictionary]=[]
+var filter: String="All"
+var stack: VBoxContainer
+var model_id: int=0
+var signature: String=""
+
+
+func _init(host) -> void:
+	main=host
+
+
+static func key_of(alert: Dictionary) -> String:
+	return "%s|%s|%d|%s" % [alert.category,alert.entity,int(alert.index),alert.issue]
+
+
+## Called from main.refresh(): folds the current alerts into the inbox and redraws the stack when it changed.
+func update() -> void:
+	if main.model==null: return
+	if main.model.get_instance_id()!=model_id:
+		model_id=main.model.get_instance_id()
+		inbox.clear()
+	var current: Dictionary={}
+	for alert in Investigation.alerts(main): current[key_of(alert)]=alert
+	var minute: int=int(main.model.s.minute)
+	for entry in inbox:
+		if entry.open and not current.has(entry.key):
+			entry.open=false
+			entry.toast=false
+			entry.cleared=minute
+	for key in current:
+		var existing: int=inbox.find_custom(func(entry): return entry.key==key)
+		if existing>=0 and inbox[existing].open: continue
+		var alert: Dictionary=current[key]
+		var entry: Dictionary=inbox[existing] if existing>=0 else {"key":key,"count":0}
+		entry.merge({"category":alert.category,"entity":alert.entity,"index":int(alert.index),"issue":alert.issue,"name":alert.name},true)
+		entry.open=true
+		entry.toast=true
+		entry.raised=minute
+		entry.cleared=-1
+		entry.count=int(entry.count)+1
+		if existing>=0: inbox.remove_at(existing)
+		inbox.push_front(entry)
+	if inbox.size()>MAX_INBOX: inbox.resize(MAX_INBOX)
+	rebuild()
+
+
+func toasts() -> Array[Dictionary]:
+	var shown: Array[Dictionary]=[]
+	for entry in inbox:
+		if entry.open and entry.toast: shown.append(entry)
+	return shown
+
+
+func label(entry: Dictionary) -> String:
+	var text: String=Investigation.alert_label(entry)
+	return text+(" ×%d" % int(entry.count) if int(entry.count)>1 else "")
+
+
+func rebuild() -> void:
+	var shown: Array[Dictionary]=toasts()
+	var wanted: bool=not shown.is_empty() and not main.build_mode and main.hud!=null
+	var sig: String=str(wanted)+"|"+"|".join(shown.slice(0,MAX_TOASTS).map(func(entry): return label(entry)))+"|%d|%s" % [shown.size(),TranslationServer.get_locale()]
+	if sig==signature: return
+	signature=sig
+	if stack==null:
+		if main.hud==null: return
+		stack=VBoxContainer.new()
+		stack.name="AlertToasts"
+		stack.add_theme_constant_override("separation",6)
+		stack.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		main.hud.root.add_child(stack)
+	Nodes.clear_children(stack)
+	stack.visible=wanted
+	stack.position=Vector2(STACK_RECT.position.x,main.hud.strip_under+68.0)
+	stack.custom_minimum_size.x=STACK_RECT.size.x
+	if not wanted: return
+	for entry in shown.slice(0,MAX_TOASTS): stack.add_child(toast_row(entry))
+	if shown.size()>MAX_TOASTS:
+		var more=Button.new()
+		more.text=L.f("+%d more · open the alert inbox",shown.size()-MAX_TOASTS)
+		more.theme_type_variation="ChipButton"
+		more.pressed.connect(open_inbox)
+		stack.add_child(more)
+
+
+func toast_row(entry: Dictionary) -> Control:
+	var panel=PanelContainer.new()
+	panel.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.INK,10,UiTheme.INK,2,0))
+	var row=HBoxContainer.new()
+	row.add_theme_constant_override("separation",4)
+	panel.add_child(row)
+	var jump_link=Button.new()
+	jump_link.text=label(entry)
+	jump_link.flat=true
+	jump_link.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	jump_link.clip_text=true
+	jump_link.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	jump_link.add_theme_color_override("font_color",UiTheme.CREAM)
+	jump_link.add_theme_color_override("font_hover_color",UiTheme.FLOOR_GOLD)
+	jump_link.tooltip_text=L.t("Go to the cause: opens the investigation card and centres the floor on it.")
+	jump_link.pressed.connect(func(): jump(entry))
+	row.add_child(jump_link)
+	var close=Button.new()
+	close.text="×"
+	close.flat=true
+	close.add_theme_color_override("font_color",UiTheme.CREAM)
+	close.tooltip_text=L.t("Dismiss this notification. It stays in the alert inbox.")
+	close.pressed.connect(func(): dismiss(entry))
+	row.add_child(close)
+	return panel
+
+
+func dismiss(entry: Dictionary) -> void:
+	entry.toast=false
+	rebuild()
+
+
+## Takes the player to the cause: centres the floor on the machine or person, then opens its investigation card.
+func jump(entry: Dictionary) -> void:
+	entry.toast=false
+	var model=main.model
+	match str(entry.entity):
+		"machine":
+			if int(entry.index)<model.s.stations.size():
+				main.selected_station=int(entry.index)
+				main.floor_camera.centre_floor(model.cell_vec(model.s.stations[int(entry.index)].cell))
+		"person":
+			if int(entry.index)<model.s.workers.size(): main.floor_camera.centre_floor(model.cell_vec(model.s.workers[int(entry.index)].cell))
+	main.inspector_history.clear()
+	main.inspector_history.push(main,Callable(),main.alerts_button)
+	main.report_dialogs.investigate(str(entry.entity),int(entry.index))
+	rebuild()
+
+
+func filtered() -> Array[Dictionary]:
+	var found: Array[Dictionary]=[]
+	for entry in inbox:
+		var keep: bool=filter=="All" or (filter=="Open" and entry.open) or (filter=="Resolved" and not entry.open) or entry.category==filter
+		if keep: found.append(entry)
+	return found
+
+
+func open_inbox() -> void:
+	if not main.report_panel.visible: main.inspector_history.clear()
+	if not main.inspector_history.has_entries(main): main.inspector_history.push(main,Callable(),main.alerts_button)
+	show_inbox()
+
+
+func show_inbox() -> void:
+	var dialogs=main.report_dialogs
+	dialogs.clear_report_links()
+	main.session_panels.set_report_style("ALERT INBOX")
+	var rows: Array[Dictionary]=filtered()
+	main.report_text.text=L.f("Alert inbox · %s · %d of %d. Select an alert to go to its cause.",[L.t(filter),rows.size(),inbox.size()]) if not inbox.is_empty() else L.t("No alerts yet. Stoppages and risks are kept here once raised.")
+	for name in FILTERS+Investigation.CATEGORIES:
+		var chip: Button=dialogs.report_link(("• " if name==filter else "")+L.t(name),func():
+			filter=name
+			show_inbox())
+		chip.toggle_mode=true
+		chip.set_pressed_no_signal(name==filter)
+		chip.name="InboxFilter"+name
+	for entry in rows:
+		var status: String=L.t("open") if entry.open else L.f("cleared at minute %d",int(entry.cleared))
+		dialogs.report_navigation_link("%s  ·  %s" % [label(entry),status],show_inbox,func(): jump(entry))
+	dialogs.open_detail_report()
