@@ -247,9 +247,14 @@ func stack_chip() -> Dictionary:
 	var objects: Array=stacked_objects(pick_cell)
 	if objects.size()<2 or pick_index>=objects.size(): return {}
 	var chosen: Dictionary=objects[pick_index]
-	var current: int={"station":main.selected_station,"worker":main.selected_worker,"item":main.selected_item}.get(chosen.kind,-1)
+	var current: int=-1
+	match chosen.kind:
+		"station": current=main.selected_station
+		"worker": current=main.selected_worker
+		"item": current=main.selected_item
 	if current!=int(chosen.index): return {}
-	return {"cell":pick_cell,"index":pick_index,"count":objects.size(),"text":L.f("%d / %d · %s",[pick_index+1,objects.size(),chosen.label])}
+	var words: String=L.f("%d / %d · %s",[pick_index+1,objects.size(),chosen.label])
+	return {"cell":pick_cell,"nth":pick_index,"count":objects.size(),"text":words}
 
 
 func draw_stack_chip() -> void:
@@ -263,7 +268,7 @@ func draw_stack_chip() -> void:
 	main.draw_style_box(style,rect)
 	main.draw_string(main.font,rect.position+Vector2(11,18),chip.text,HORIZONTAL_ALIGNMENT_LEFT,-1,13,UiTheme.CREAM)
 	for index in int(chip.count):
-		main.draw_circle(Vector2(top.x+(index-(int(chip.count)-1)*0.5)*10.0,rect.end.y+8.0),3.0,UiTheme.FLOOR_GOLD if index==int(chip.index) else UiTheme.MUTED)
+		main.draw_circle(Vector2(top.x+(index-(int(chip.count)-1)*0.5)*10.0,rect.end.y+8.0),3.0,UiTheme.FLOOR_GOLD if index==int(chip.nth) else UiTheme.MUTED)
 
 
 ## The active object of a stacked tile: {"kind","index","label"} or {}.
