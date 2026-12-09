@@ -7,6 +7,7 @@ var browser_previous_focus
 var browser_picker
 var browser_reader
 var browser_callbacks: Array=[]
+var csv: bool=false
 
 static func open_json(parent: Node, limit: int, callback: Callable) -> void:
 	var exchange=new()
@@ -19,22 +20,27 @@ static func open_json(parent: Node, limit: int, callback: Callable) -> void:
 		exchange.open_desktop(false)
 
 static func save_json(parent: Node, filename: String, text: String, callback: Callable) -> void:
+	save_text(parent,filename,text,callback)
+
+## Saves text under a name; `csv` swaps the file type of the dialog and download (#140).
+static func save_text(parent: Node, filename: String, text: String, callback: Callable, csv: bool=false) -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.download_buffer(text.to_utf8_buffer(),filename,"application/json")
+		JavaScriptBridge.download_buffer(text.to_utf8_buffer(),filename,"text/csv" if csv else "application/json")
 		callback.call({"saved":true})
 		return
 	var exchange=new()
+	exchange.csv=csv
 	exchange.result=callback
 	parent.add_child(exchange)
 	exchange.open_desktop(true,filename,text)
 
 func open_desktop(save: bool, filename: String="", text: String="") -> void:
 	var dialog=FileDialog.new()
-	dialog.title="Save JSON" if save else "Open JSON"
+	dialog.title=("Save CSV" if csv else "Save JSON") if save else "Open JSON"
 	dialog.file_mode=FileDialog.FILE_MODE_SAVE_FILE if save else FileDialog.FILE_MODE_OPEN_FILE
 	dialog.access=FileDialog.ACCESS_FILESYSTEM
 	dialog.use_native_dialog=DisplayServer.get_name()!="headless"
-	dialog.filters=PackedStringArray(["*.json ; JSON files"])
+	dialog.filters=PackedStringArray(["*.csv ; CSV files"] if csv else ["*.json ; JSON files"])
 	add_child(dialog)
 	if save:
 		dialog.current_file=filename

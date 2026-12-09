@@ -24,6 +24,8 @@ const QuoteModel=preload("res://game/sim/quote_model.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const BudgetVariance=preload("res://game/sim/budget_variance.gd")
+const StandardCost=preload("res://game/sim/standard_cost.gd")
+const ActivityCosting=preload("res://game/sim/activity_costing.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
 const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
 const RiskRegister=preload("res://game/sim/risk_register.gd")
@@ -1242,6 +1244,7 @@ func issue_material(job: Dictionary) -> void:
 		var paid: int=int(job.material)
 		spend_to(paid,"wip")
 		job.cost_cents=int(job.get("cost_cents",0))+paid*100
+		job.material_cents=int(job.get("material_cents",0))+paid*100
 		return
 	ensure_material_lots()
 	var bill=order_bill(job)
@@ -1265,7 +1268,9 @@ func issue_material(job: Dictionary) -> void:
 ## issue adds to the order; finish and sell move what the order already carries.
 func book_cost(job: Dictionary, cents: int, from: String, to: String, kind: String) -> void:
 	if cents==0: return
-	if kind=="issue": job.cost_cents=int(job.get("cost_cents",0))+cents
+	if kind=="issue":
+		job.cost_cents=int(job.get("cost_cents",0))+cents
+		job.material_cents=int(job.get("material_cents",0))+cents # #137: actual material cost, for standard-cost variances
 	Ledger.move(self,cents/100.0,to,from,kind)
 
 func recognise_sale(job: Dictionary) -> void:
@@ -1289,6 +1294,8 @@ func book_direct_labor(job: Dictionary, worker: Dictionary) -> void:
 	var wage: float=worker_wage(worker)
 	spend(wage,"direct_labor")
 	job.labor_micro=int(job.get("labor_micro",0))+roundi(wage*100.0*Ledger.MICRO)
+	job.direct_minutes=int(job.get("direct_minutes",0))+1 # #137: actual direct labour, for standard-cost variances
+	job.labour_paid_micro=int(job.get("labour_paid_micro",0))+roundi(wage*100.0*Ledger.MICRO)
 	# The last minute is paid after the order finished (or was delivered): carry it on through the same boundaries.
 	if job.status=="Delivered": recognise_sale(job)
 	elif int(job.get("fg_cents",0))>0: book_finished_goods(job)
@@ -3476,6 +3483,7 @@ func apply_changeover(worker: Dictionary, job: Dictionary) -> void:
 	if station.has("setup") and station.setup!=setup:
 		var delay: int=Rooms.setup_minutes(self,job,ceili(CHANGEOVER_TIME/2.0) if station.get("quick_setup",false) else CHANGEOVER_TIME)
 		worker.remaining+=delay
+		job.setups=int(job.get("setups",0))+1 # #138: the setup driver of activity costing
 		if not station.get("quick_setup",false):
 			var observation: Dictionary=station.get("changeover_observation",{"count":0,"minutes":0})
 			observation.count+=1
@@ -3652,6 +3660,8 @@ static func systems() -> Array[Dictionary]:
 		{name="capital plan",valid=func(st): return CapitalPlan.valid_state(st),advance=func(sim): if sim.s.has(CapitalPlan.KEY): CapitalPlan.advance(sim)},
 		{name="daily management",valid=func(st): return DailyManagement.valid_actions(st)},
 		{name="monthly budget",valid=func(st): return BudgetVariance.valid_state(st)},
+		{name="standard cost",valid=func(st): return StandardCost.valid_state(st)},
+		{name="activity pools",valid=func(st): return ActivityCosting.valid_state(st)},
 		{name="quote",valid=func(st): return st.jobs.all(func(job): return QuoteModel.valid_job(job))},
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
 		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},

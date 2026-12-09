@@ -74,6 +74,22 @@ func run() -> void:
 	await settle()
 	check(page(game).contains("Budget version 1, frozen when the month began") and page(game).contains("materials: budget $2,000.00"),"the budget page compares the frozen budget with ledger actuals")
 	game.model.s.minute=0
+	# Standard cost (#137), activity costing (#138) and period observations (#140) pages.
+	game.finance_surface.open_desk()
+	await settle()
+	await press(game,"Standard cost variances")
+	check(page(game).contains("No order has a frozen standard yet"),"the standard cost page starts empty")
+	await press(game,"Freeze the standard for order")
+	check(page(game).contains("standard frozen at minute 0, not delivered yet") and game.model.s.standard_costs.orders.size()==1,"freezing records a standard and the page lists it")
+	game.finance_surface.open_desk()
+	await settle()
+	await press(game,"Activity costing")
+	check(page(game).contains("No activity pools were declared"),"the activity page asks for pools")
+	await press(game,"Declare this week's pools")
+	check(page(game).contains("Pools: setups $600.00") and game.model.s.activity_pools.weeks.size()==1,"declared pools show on the page")
+	game.finance_surface.show_statements()
+	await settle()
+	check(find_link(game,"Export period observations")!=null,"the statements page offers the observations export")
 	# Appraisal: approve, let time pass, review realised return from the ledger.
 	game.finance_surface.show_appraisal()
 	await settle()
@@ -105,10 +121,10 @@ func run() -> void:
 	# Spanish.
 	L.select_locale("es")
 	game.localise_toolbar()
-	for show in [game.finance_surface.show_board,game.finance_surface.show_appraisal,game.finance_surface.show_risks,game.finance_surface.show_budget]:
+	for show in [game.finance_surface.show_board,game.finance_surface.show_appraisal,game.finance_surface.show_risks,game.finance_surface.show_budget,game.finance_surface.show_standard,game.finance_surface.show_activity]:
 		show.call()
 		await settle()
-		check(not page(game).contains("Realised") and not page(game).contains("PAIRED TRIAL") and not page(game).contains("EVIDENCE:") and not page(game).contains("On-time share") and not page(game).contains("Budget version"),"Spanish page has no English executive text: "+page(game).left(50))
+		check(not page(game).contains("Realised") and not page(game).contains("PAIRED TRIAL") and not page(game).contains("EVIDENCE:") and not page(game).contains("On-time share") and not page(game).contains("Budget version") and not page(game).contains("Activity pools") and not page(game).contains("Standard cost variances"),"Spanish page has no English executive text: "+page(game).left(50))
 	L.select_locale("en")
 	game.queue_free()
 	await settle()
