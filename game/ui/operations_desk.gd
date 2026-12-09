@@ -31,6 +31,7 @@ const Kaizen=preload("res://game/sim/kaizen_event.gd")
 const Gemba=preload("res://game/sim/gemba_walk.gd")
 
 const COMPARE_MINUTES=60
+const HORIZON_SHIFTS=3
 const POWER_DRILL_MINUTES=20
 const STEP_NAMES={"verify_supply":"Verify supply","inspect_machines":"Inspect machines","energise":"Energise"}
 const NOTES={
@@ -473,6 +474,9 @@ func show_maintenance() -> void:
 	link(L.f("Compare reactive, planned and operator care over %dm",COMPARE_MINUTES),func():
 		last_result=policy_comparison()
 		show_maintenance())
+	if s().has("business"): link(L.f("Compare the three strategies over %d shifts",HORIZON_SHIFTS),func():
+		last_result=horizon_comparison()
+		show_maintenance())
 	var at: int=machine()
 	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
 	for index in s().stations.size():
@@ -491,6 +495,17 @@ func show_maintenance() -> void:
 		link(L.f("WO %d: restart %s (%s)",[id,station_name(station),worker_name(by)]),func(): act(Maintenance.restart(model(),id,by),show_maintenance))
 	back_links()
 	finish(lines)
+
+func horizon_comparison() -> Array:
+	var result: Dictionary=Maintenance.compare_horizon(model(),HORIZON_SHIFTS)
+	if result.has("error"): return [L.t(result.error)]
+	var rows: Array=[L.f("STRATEGY COMPARISON · same opening state and luck over %d shifts",HORIZON_SHIFTS)]
+	for policy in Maintenance.POLICIES:
+		var row: Dictionary=result[policy]
+		rows.append("  "+L.f("%s: %dm planned + %dm unplanned downtime · %d breakdown(s) · %d restart(s) · %d delivered · maintenance %s · cash %s",[L.t(policy_label(policy)),
+			int(row.planned_downtime),int(row.unplanned_downtime),int(row.breakdowns),int(row.restarts),int(row.completed),L.money(int(row.maintenance_cost)),L.signed_money(int(row.cash))]))
+		if not row.complete: rows.append("    "+L.f("Stopped after %d of %d shifts: %s",[int(row.shifts_run),HORIZON_SHIFTS,L.dynamic(row.stop_reason)]))
+	return rows
 
 func policy_label(policy: String) -> String:
 	return policy.replace("_"," ")

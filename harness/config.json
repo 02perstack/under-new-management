@@ -123,6 +123,7 @@
     "localization_tests.gd",
     "logic_regression_tests.gd",
     "machine_inspector_tests.gd",
+    "maintenance_horizon_tests.gd",
     "maintenance_tests.gd",
     "material_lot_tests.gd",
     "measured_planner_tests.gd",
@@ -715,6 +716,10 @@
     },
     "logic_regression_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "maintenance_horizon_tests.gd": {
+      "pattern": "PASS: maintenance horizon \\d+ checks: ACC-720 ",
       "count": 1
     },
     "maintenance_tests.gd": {

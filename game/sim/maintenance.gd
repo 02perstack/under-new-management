@@ -45,6 +45,7 @@ const CHECK_HORIZON=20
 const KINDS=["breakdown","planned"]
 const STATES=["planned","waiting","repair","restart","closed"]
 const MAX_ORDERS=64
+const MAX_HORIZON=8
 const MAX_CHECKS=4
 const DISRUPTIONS=["systems","utilities","transport","supplier"]
 const RESPONSES=["manual_fallback","shift_work","controlled_shutdown"]
@@ -331,6 +332,70 @@ static func compare_policies(model, minutes: int) -> Dictionary:
 			"care_minutes":int(hazard(sample).care_minutes)-care,
 			"oee":oee(ran*sample.s.stations.size(),downtime,worked,int(hazard(sample).slow)-slow,rework)}
 	result.same_orders=true
+	return result
+
+## Multi-shift strategy comparison (#118): each policy runs on its own clone for `shifts` business shifts, wear, spares, technician
+## time and open orders carrying over. Downtime is accumulated tick by tick (not from retained orders), so log recycling cannot undercount.
+## A horizon that stops early reports completed=false with the reason; it is never passed off as a matched multi-shift run.
+static func compare_horizon(model, shifts: int) -> Dictionary:
+	var result: Dictionary={"requested_shifts":shifts,"matched":true}
+	if not model.s.has(KEY) or not model.s.has("business") or shifts<1 or shifts>MAX_HORIZON: return {"error":"Compare 1 to %d shifts in a campaign with maintenance work orders." % MAX_HORIZON}
+	var opening: String=""
+	for policy in POLICIES:
+		var sample=model.copy_model()
+		sample.s[KEY].policy=policy
+		var state: String=str([sample.s.stations.map(func(machine): return int(machine.get("wear",0))),sample.s[KEY].orders.size(),int(sample.s.supply.get("spares",0)),int(sample.s.minute)])
+		if opening.is_empty(): opening=state
+		elif opening!=state: result.matched=false
+		var row: Dictionary={"shifts_run":0,"minutes":0,"planned_downtime":0,"unplanned_downtime":0,"breakdowns":0,"planned_orders":0,"restarts":0,"completed":0,"on_time":0,
+			"maintenance_cost":0,"cash":0.0,"complete":true,"stop_reason":"","opening":state}
+		var cash: float=float(sample.s.cash)
+		var spent: int=int(sample.s[KEY].spent)
+		var shipped_before: int=0
+		var seen: Dictionary={}
+		var closed: Dictionary={}
+		for order in sample.s[KEY].orders:
+			seen[int(order.id)]=order.kind
+			if order.state=="closed": closed[int(order.id)]=true
+		for shift in shifts:
+			var guard: int=0
+			while not sample.shift_ended() and guard<2*model.SHIFT_LENGTH:
+				sample.tick()
+				guard+=1
+				crew_restart(sample)
+				row.minutes+=1
+				for order in sample.s[KEY].orders:
+					var id: int=int(order.id)
+					if not seen.has(id):
+						seen[id]=order.kind
+						if order.kind=="breakdown": row.breakdowns+=1
+						else: row.planned_orders+=1
+					elif seen[id]=="planned" and order.kind=="breakdown":
+						seen[id]="breakdown"
+						row.breakdowns+=1
+					if order.state=="closed" and not closed.has(id):
+						closed[id]=true
+						row.restarts+=1
+					if order.state in ["waiting","repair","restart"]:
+						if order.kind=="breakdown": row.unplanned_downtime+=1
+						else: row.planned_downtime+=1
+			if not sample.shift_ended():
+				row.complete=false
+				row.stop_reason="shift did not end"
+				break
+			row.shifts_run+=1
+			row.completed+=int(sample.s.completed)
+			row.on_time+=sample.on_time()
+			if shift<shifts-1:
+				var message: String=sample.next_business_shift()
+				if not message.begins_with("New shift"):
+					row.complete=false
+					row.stop_reason=message
+					break
+		row.maintenance_cost=int(sample.s[KEY].spent)-spent
+		row.cash=float(sample.s.cash)-cash
+		if not row.complete: result.matched=false
+		result[policy]=row
 	return result
 
 # --- Continuity (MF-040) -------------------------------------------------------------------------

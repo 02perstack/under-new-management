@@ -12082,5 +12082,24 @@
     ],
     "dependencies": [],
     "next_action": "Operator replies are authored role-play, not live dialogue; interpersonal quality, safety containment under urgency, and the transfer case where a carrier or qualified cover (not materials) causes the wait need a human facilitator under #33."
+  },
+  {
+    "id": "ACC-720",
+    "description": "A plant manager can compare reactive, planned and operator-care maintenance over several shifts on the same opening state and seed",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "maintenance_horizon_tests.gd: each policy runs three business shifts on its own clone with wear, spares and open orders carried across shifts; planned and unplanned downtime, breakdowns, restarts, cost and delivered are counted tick by tick so order-log recycling cannot undercount; the strategies give different results; the live model is unchanged; the same seed repeats exactly; the horizon is bounded and needs work orders; a run that stops early reports why and is never marked matched. The Operations desk maintenance page has the compare button.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/maintenance_horizon_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-299"
+    ],
+    "next_action": "Owner review of the three-shift horizon; a longer multi-week run needs a fast aggregate runner, which is not approved scope."
   }
 ]
