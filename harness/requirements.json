@@ -11614,6 +11614,94 @@
     "next_action": "Needs a human playtest of look and feel."
   },
   {
+    "id": "ACC-500",
+    "description": "Floor labels: only emergencies, important statuses, selected names stay; others fade over three seconds and return on hover or selection (#295)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "floor_readability_tests.gd: a label is fully shown when new, half shown at 1.5 s, hidden after 3 s, shown again while hovered or selected and when its text changes; reduced motion holds full then hides at 3 s; no machine name is drawn unless the machine is selected; a screen-reader node lists every worker and mark.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Machine names appear only on selection, so a wide zoomed-out floor shows no machine names at all; a human playtest of how three seconds feels is not recorded."
+  },
+  {
+    "id": "ACC-501",
+    "description": "A worker's non-urgent status shows as its own small mark above the head and follows the label fading rule (#296)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "floor_readability_tests.gd: break, training, mentoring, aisle wait and tiredness each list their mark with its own glyph, emergencies and notices are not among the fading marks, the mark plate is drawn on the floor and a click on it selects the worker and says what the status means.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd",
+      "game/render/floor_painter.gd",
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Duty statuses (dock, unload, equipment, office) keep their text plate without a glyph; no human review of the glyph art."
+  },
+  {
+    "id": "ACC-502",
+    "description": "Each worker and machine emergency has its own shaped icon above it that never fades and selects its subject on click (#298)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "floor_readability_tests.gd: breakdown, stop-work, safety incident, injury and collapse each show an icon of at least 24 px above the worker or machine with a unique shape and colour, the icons never fade, a click selects the worker or machine and says what happened, and the icon goes when the emergency ends.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd",
+      "game/ui/floor_camera.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A conveyor jam has no separate state in the simulation and stays the #319 blocked sign; icons are drawn from primitives, not authored art."
+  },
+  {
+    "id": "ACC-503",
+    "description": "The guided First Shift is pointed out on the floor by a foreman's speech bubble, safety-yellow arrows and taped outlines (#316)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "floor_readability_tests.gd: each of the five guided steps marks a machine, HUD button or taped floor tile, speaks an instruction in plain words, the foreman confirms a completed step for four seconds before the next instruction, reduced motion stops the bobbing arrow, Spanish and screen-reader text exist.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/foreman_guide.gd",
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The corner card still shows the step text and its buttons beside the floor bubble; no human playtest with a first-time player."
+  },
+  {
+    "id": "ACC-504",
+    "description": "One collapsible job ticket on the floor HUD lists guided, Casual Factory, workshop case and shift goals with ticks, stamps and missed reasons (#317)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "floor_readability_tests.gd: the guided steps, a Casual Factory challenge goal, a workshop case objective and the shift goals each appear on the ticket, a met goal reads [x] DONE, a missed goal reads [!] MISSED with a short reason, the ticket collapses to its header and expands on click and reads in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/job_ticket.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The case panel, promise card and message bar are not yet removed; the collapsed ticket is a text header, not an icon; a case objective has no measured progress."
+  },
+  {
     "id": "ACC-540",
     "description": "Three-star rating for a finished scenario from on-time orders, cash and first-pass waste, hidden in workshops (#223)",
     "release": "v1",

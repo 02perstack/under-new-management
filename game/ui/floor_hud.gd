@@ -12,6 +12,7 @@ const L=preload("res://game/ui/localization.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
+const JobTicket=preload("res://game/ui/job_ticket.gd")
 ## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
 ## and a kind word carry the meaning, so it never depends on colour; urgent cues hold longest.
 const CAPTION_MARKS={"urgent":["(!!)","URGENT"],"warning":["(!)","WARNING"],"success":["(+)","DONE"],"info":["(i)","NOTE"],"interface":["(>)","INTERFACE"]}
@@ -213,6 +214,8 @@ var status_box: Panel
 var notices_box: Panel
 var goals_box: Panel  ## #72: the shift's goals, directly above the notices
 var goals_label: Label
+var ticket_toggle: Button  ## #317: collapses the job ticket to its header and back
+var ticket_open: bool=true
 var goal_states: Dictionary={}  ## goal id -> state last shown, so a change is announced once
 var goals_model=null  ## the model goal_states belongs to; a new game or a load starts afresh
 var catalogue_button: Button
@@ -548,6 +551,15 @@ func build_map_and_status() -> void:
 	goals_label.add_theme_color_override("font_color",UiTheme.CREAM)
 	goals_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	goals_box.add_child(goals_label)
+	ticket_toggle=Button.new()
+	ticket_toggle.name="JobTicketToggle"
+	ticket_toggle.focus_mode=Control.FOCUS_ALL
+	ticket_toggle.flat=true
+	ticket_toggle.add_theme_color_override("font_color",UiTheme.CREAM)
+	ticket_toggle.pressed.connect(func():
+		ticket_open=not ticket_open
+		sync_goals())
+	goals_box.add_child(ticket_toggle)
 	caption_box=Control.new()
 	caption_box.name="AlertCaption"
 	caption_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -946,6 +958,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	place(host.mission,Rect2(left+14,status_top-notice_height,notice_width-28,(56 if compact else 46)),body)
 	place(host.event_label,Rect2(left+14,status_top-notice_height+(58 if compact else 48),notice_width-28,(56 if compact else 50)),body-3)
 	goals_label.add_theme_font_size_override("font_size",body-2)
+	ticket_toggle.add_theme_font_size_override("font_size",body-2)
 	place_goals()
 	place(host.rush_promise_button,Rect2(left+10+notice_width,status_top-target-10,(330 if compact else 260),target),body-1)
 	# Alerts (ACC-120): the stoppage list sits above the pinned promise, both beside the notices.
@@ -1324,16 +1337,19 @@ func sync() -> void:
 ## #72: the shift's goals above the notices, shown with the notices. A goal that appears, or is met or missed,
 ## is announced once on the status line. Reads ShiftGoals only and never writes to the model.
 func sync_goals() -> void:
-	var goals: Array=ShiftGoals.goals(host.model)
+	var goals: Array=JobTicket.objectives(host)
 	var lines: Array[String]=[]
-	for goal in goals: lines.append(goal_line(goal))
-	goals_label.text=L.t("SHIFT GOALS")+"
-"+"
+	for goal in goals: lines.append(JobTicket.line(goal))
+	var header: String=L.t("JOB TICKET")
+	goals_label.text="
 ".join(lines)
+	goals_label.visible=ticket_open
+	ticket_toggle.text=("v " if ticket_open else "> ")+(header if ticket_open else L.f("%s · %d",[header,goals.size()]))
+	UiTheme.set_accessible(ticket_toggle,L.t("Job ticket"),L.t("Show or hide the current objectives."))
 	goals_box.visible=notices_box.visible and not goals.is_empty()
-	UiTheme.set_accessible(goals_box,L.t("Shift goals"),"
+	UiTheme.set_accessible(goals_box,L.t("Job ticket"),"
 ".join(lines))
-	announce_goals(goals)
+	announce_goals(ShiftGoals.goals(host.model))
 	place_goals()
 
 static func goal_line(goal: Dictionary) -> String:
@@ -1363,10 +1379,13 @@ func place_goals() -> void:
 	var width: float=notices_box.size.x
 	# #326: the label measures itself at this width, so its line spacing is counted and nothing spills out.
 	goals_label.size=Vector2(width-28.0,0.0)
-	var text_height: float=ceilf(goals_label.get_minimum_size().y)
-	goals_box.size=Vector2(width,text_height+20.0)
+	var text_height: float=ceilf(goals_label.get_minimum_size().y) if ticket_open else 0.0
+	var head: float=ceilf(ticket_toggle.get_minimum_size().y)
+	ticket_toggle.position=Vector2(8,4)
+	if not ticket_open: width=minf(width,ticket_toggle.get_minimum_size().x+16.0)
+	goals_box.size=Vector2(width,text_height+head+18.0 if ticket_open else head+8.0)
 	goals_box.position=Vector2(notices_box.position.x,notices_box.position.y-goals_box.size.y-8.0)
-	goals_label.position=Vector2(14,10)
+	goals_label.position=Vector2(14,head+10.0)
 	goals_label.size=Vector2(width-28.0,text_height)
 
 ## Player-facing HUD text through localization.gd (ACC-030). Runs on every sync, so switching the
