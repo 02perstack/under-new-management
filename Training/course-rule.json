@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "status": "proposed - needs course-owner agreement; not an accreditation or certificate",
+  "rubric_version": 1,
+  "min_score": 75,
+  "mandatory_cases": ["rush-order.json", "fit-check.json"],
+  "note": "75 of 100 is six of eight rubric points. Completion records come from the learner record (#77/#141); assessment evidence from #142."
+}
