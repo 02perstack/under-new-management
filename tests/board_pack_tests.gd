@@ -3,6 +3,8 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Pack=preload("res://game/sim/board_pack.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
+const EnvRollup=preload("res://game/sim/environment_rollup.gd")
+const Equipment=preload("res://game/sim/equipment_profiles.gd")
 
 func run() -> void:
 	var m=Model.new()
@@ -48,6 +50,32 @@ func run() -> void:
 	var sum: int=0
 	for e in rev: sum+=int(e.cents)
 	check(sum==Pack.totals(m,0,Pack.QUARTER_MINUTES-1).revenue,"drill-down revenue entries sum to the window total")
+	# #127: environment totals roll up from real equipment minutes and match the unit-level figures.
+	check(not p.has("carbon_kg_per_order") or p.delivered>0,"no per-order intensity without deliveries")
+	var eq=Model.new()
+	eq.start_business(1)
+	var profile: String=Equipment.PROFILES.keys()[0]
+	check(Equipment.add_unit(eq,profile,false).contains("added") and Equipment.add_unit(eq,Equipment.PROFILES.keys()[1],false).contains("added"),"two equipment units")
+	for unit in eq.s.equipment.units: unit.assigned=true
+	for i in 1000: eq.tick()
+	var site_wh60: int=0
+	var site_minutes: int=0
+	for unit in eq.s.equipment.units:
+		site_minutes+=int(unit.minutes)
+		site_wh60+=int(unit.minutes)*roundi(float(Equipment.profile(unit.profile).energy_per_hour)*1000.0)
+	var q0: Dictionary=Pack.pack(eq,0)
+	var q1: Dictionary=Pack.pack(eq,1)
+	check(site_minutes>0 and EnvRollup.quarter_row(eq,0).minutes+EnvRollup.quarter_row(eq,1).minutes==site_minutes,"quarter minutes sum to the units' own minutes")
+	check(EnvRollup.quarter_row(eq,0).wh60+EnvRollup.quarter_row(eq,1).wh60==site_wh60,"rolled-up energy equals the sum of site-level unit energy exactly")
+	check(absf((q0.energy_kwh+q1.energy_kwh)*60000.0-site_wh60)<1e-6 and absf(q0.carbon_kg+q1.carbon_kg-(q0.energy_kwh+q1.energy_kwh)*0.5)<1e-9,"pack energy and carbon (assumed 0.5 kg/kWh) follow from the same minutes")
+	check(q0.carbon_scope.contains("only") and Pack.pack(m,5).energy_kwh==0.0 and not Pack.pack(m,5).has("expense_cents_per_kg_carbon"),"partial scope is stated; an empty quarter shows zero, no invented ratio")
+	var scrapped: int=0
+	for e in eq.s.ledger.entries: if e.kind=="scrap": for line in e.lines: if line.account=="materials": scrapped+=int(line.debit_cents)
+	check(q0.scrap_cents+q1.scrap_cents==scrapped,"scrap value in the packs equals the ledger's scrap postings")
+	check(EnvRollup.valid_state(eq.s) and Model.valid_systems(eq.s),"environment section valid")
+	var bad_env=JSON.parse_string(JSON.stringify(eq.s))
+	bad_env.environment.quarters.append(bad_env.environment.quarters[0].duplicate())
+	check(not EnvRollup.valid_state(bad_env),"duplicate environment quarter rejected")
 	var text: Dictionary=JSON.parse_string(Pack.export_text(m,0))
 	check(int(text.revenue_cents)==per.revenue_cents and text.orders.size()==base.size() and text.revenue_entries.size()==rev.size(),"export is the same pack with its evidence")
 	check(Pack.commit(m,99,1,1).begins_with("Targets:"),"bad quarter refused")
