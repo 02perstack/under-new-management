@@ -16,12 +16,13 @@ func run() -> void:
 	game.open_business()
 	await settle()
 	assert(fits(game.business_panel,game.ui),"Business fits the usable canvas.")
-	var materials: Button=game.business_scroll.get_child(0).get_node("MaterialsAndPurchasing")
+	var materials: Button=game.business_scroll.get_child(0).find_child("MaterialsAndPurchasing",true,false)
 	materials.grab_focus()
 	await settle()
 	# #68: the floor reports row comes first, then Purchasing.
-	var before: Array=game.business_scroll.get_child(0).get_children().slice(0,materials.get_index())
-	assert(before.all(func(node): return not node is Button) and game.business_scroll.get_child(0).get_child(0)==game.hud.floor_reports and root.gui_get_focus_owner()==materials,
+	# #327: the actions now sit in the layout's list column, so Purchasing must be that list's first Button.
+	var before: Array=materials.get_parent().get_children().slice(0,materials.get_index())
+	assert(before.all(func(node): return not node is Button) and materials.get_parent().get_child(0)==game.hud.floor_reports and root.gui_get_focus_owner()==materials,
 		"Purchasing is the first Business action after the floor reports and reachable by keyboard.")
 	tap(KEY_ENTER)
 	await settle()

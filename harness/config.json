@@ -36,6 +36,7 @@
     "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",
     "case_pairs_tests.gd",
+    "cash_slip_tests.gd",
     "casual_progress_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
@@ -52,6 +53,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_wellbeing_tests.gd",
+    "debrief_board_tests.gd",
     "delegation_tests.gd",
     "demand_tests.gd",
     "difficult_conversation_tests.gd",
@@ -105,6 +107,7 @@
     "item_inventory_tests.gd",
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
+    "layout_routes_tests.gd",
     "layout_tests.gd",
     "leadership_cases_tests.gd",
     "leadership_timing_tests.gd",
@@ -128,6 +131,7 @@
     "owner_observation_tests.gd",
     "packaging_tests.gd",
     "panel_figures_tests.gd",
+    "panel_layout_tests.gd",
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
     "people_surface_tests.gd",
@@ -727,6 +731,22 @@
     },
     "panel_figures_tests.gd": {
       "pattern": "PASS: each management panel opens with large key figures",
+      "count": 1
+    },
+    "cash_slip_tests.gd": {
+      "pattern": "PASS: delivery slips, owed money",
+      "count": 1
+    },
+    "debrief_board_tests.gd": {
+      "pattern": "PASS: the debrief board shows",
+      "count": 1
+    },
+    "layout_routes_tests.gd": {
+      "pattern": "PASS: layout-against-layout material routes",
+      "count": 1
+    },
+    "panel_layout_tests.gd": {
+      "pattern": "PASS: management panels use the catalogue",
       "count": 1
     },
     "packaging_tests.gd": {

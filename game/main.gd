@@ -134,6 +134,8 @@ const FloorCallouts=preload("res://game/ui/floor_callouts.gd")
 const InventorySurface=preload("res://game/ui/inventory_surface.gd")
 const FreightSurface=preload("res://game/ui/freight_surface.gd")
 const GhostEvidenceUi=preload("res://game/ui/ghost_evidence_ui.gd")
+const LayoutRoutesUi=preload("res://game/ui/layout_routes_ui.gd")
+const DebriefBoardUi=preload("res://game/ui/debrief_board.gd")
 const FinanceSurface=preload("res://game/ui/finance_surface.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const FloorBackdrop=preload("res://game/render/floor_backdrop.gd")
@@ -242,6 +244,8 @@ var floor_callouts=FloorCallouts.new(self)
 var inventory_surface=InventorySurface.new(self)
 var freight_surface=FreightSurface.new(self)
 var ghost_evidence=GhostEvidenceUi.new(self)
+var layout_routes=LayoutRoutesUi.new(self)
+var debrief_board
 var finance_surface=FinanceSurface.new(self)
 ## Build 17B: the PEOPLE DESK module loads on first use (it is not needed until the desk is opened).
 var people_surface:
@@ -535,6 +539,8 @@ func make_ui() -> void:
 	experiment_ui.make_experiment_panel()
 	make_save_panel()
 	make_business_panel()
+	debrief_board=DebriefBoardUi.new()
+	debrief_board.setup(self)
 	make_inventory_panel()
 
 ## Overlay picker and the floor tool buttons above the floor.

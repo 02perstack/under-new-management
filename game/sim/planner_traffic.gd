@@ -256,6 +256,29 @@ static func compare_layouts(first, second, minutes: int) -> Dictionary:
 		"first":summary.call(a),"second":summary.call(b),"crossings":changed}
 
 
+## #229: two layouts, link by link. Each automated link (matched by position, with its ends named) is watched for
+## `minutes` on a clone of each layout; material waits where batches queue at its start or sit finished at its end
+## (`wait_minutes`). `change` is second minus first, so a negative change means material waits less in the second layout.
+## Rows come worst difference first; a link present in only one layout has the other side empty.
+static func compare_links(first, second, minutes: int) -> Dictionary:
+	var count: int=maxi(first.s.get("links",[]).size(),second.s.get("links",[]).size())
+	var rows: Array=[]
+	for index in count:
+		var sides: Array=[]
+		for model in [first,second]:
+			if index>=model.s.get("links",[]).size():
+				sides.append({})
+				continue
+			var d: Dictionary=link_diagnosis(model,index,minutes)
+			sides.append({"wait_minutes":int(d.queue_minutes)+int(d.blocked_minutes),"queue_minutes":int(d.queue_minutes),"blocked_minutes":int(d.blocked_minutes),
+				"throughput":int(d.throughput),"from":d.from,"to":d.to})
+		var ends: Dictionary=sides[0] if not sides[0].is_empty() else sides[1]
+		rows.append({"link":index,"from":ends.from,"to":ends.to,"first":sides[0],"second":sides[1],
+			"change":int(sides[1].get("wait_minutes",0))-int(sides[0].get("wait_minutes",0))})
+	rows.sort_custom(func(x,y): return absi(x.change)>absi(y.change) if absi(x.change)!=absi(y.change) else x.link<y.link)
+	return {"minutes":minutes,"links":rows}
+
+
 # ---------------------------------------------------------------- Build 17A traffic exposure (MF-023)
 
 ## ACC-270 (MF-023): people and powered vehicles watched together on a clone, before anything has
