@@ -1,0 +1,289 @@
+extends "res://tests/test_case.gd"
+## #295 #296 #298 #316 #317: only important floor labels stay; non-urgent worker marks fade; each emergency has its own
+## icon; the foreman points at each guided step; one job ticket lists every objective.
+
+const L=preload("res://game/ui/localization.gd")
+const JobTicket=preload("res://game/ui/job_ticket.gd")
+const Signals=preload("res://game/ui/floor_signals.gd")
+const Foreman=preload("res://game/ui/foreman_guide.gd")
+
+var game
+
+func settle(frames: int=3) -> void:
+	for frame in frames: await process_frame
+
+func fresh() -> void:
+	game.shell.close_menu()
+	game.reset_shift(false)
+	game.selected_station=-1
+	game.selected_worker=-1
+	game.hover=Vector2i(-1,-1)
+	game.floor_signals.seen.clear()
+	game.floor_signals.now_ms=1000
+	game.reduced_motion=false
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	await label_checks()
+	await mark_checks()
+	await emergency_checks()
+	await foreman_checks()
+	await ticket_checks()
+	L.select_locale("en")
+	if failures.is_empty():
+		print("PASS: %d checks. Floor labels fade over three seconds, return on hover and selection and hide under reduced motion; machine names show only when selected; each non-urgent worker status draws its own mark and each emergency its own shaped icon that never fades and selects its subject; the foreman marks, speaks and confirms every guided step; one job ticket gathers guided, challenge, case and shift goals." % checks)
+		quit(0)
+	else:
+		print("FAIL: %d floor readability checks failed." % failures.size())
+		quit(1)
+
+func label_checks() -> void:
+	fresh()
+	var signals=game.floor_signals
+	check(is_equal_approx(signals.alpha("k","BREAK",false),1.0),"a new label starts fully shown")
+	signals.now_ms=2500
+	check(is_equal_approx(signals.alpha("k","BREAK",false),0.5),"halfway through three seconds it is half shown")
+	signals.now_ms=4100
+	check(signals.alpha("k","BREAK",false)==0.0,"after three seconds it has faded out")
+	check(signals.alpha("k","BREAK",true)==1.0,"hover or selection brings it back")
+	signals.now_ms=9000
+	check(signals.alpha("k","BREAK",true)==1.0,"it stays while selected however long")
+	check(signals.alpha("k","BREAK",false)>0.9,"and starts fading again only after it is released")
+	check(is_equal_approx(signals.alpha("k","TRAINING",false),1.0),"a changed status text shows in full again")
+	game.reduced_motion=true
+	signals.now_ms=10000
+	signals.alpha("r","BREAK",false)
+	signals.now_ms=11800
+	check(signals.alpha("r","BREAK",false)==1.0,"under reduced motion a label stays fully shown, not dimmed")
+	signals.now_ms=13100
+	check(signals.alpha("r","BREAK",false)==0.0,"under reduced motion it is hidden plainly after three seconds")
+	game.reduced_motion=false
+	# Machine names: only the selected machine.
+	game.zoom=1.4
+	game.queue_redraw()
+	await settle()
+	check(game.floor_painter.caption_rects.is_empty(),"no machine name shows when nothing is selected, even zoomed in")
+	game.selected_station=0
+	game.queue_redraw()
+	await settle()
+	check(game.floor_painter.caption_rects.size()==1,"the selected machine shows its name")
+	game.selected_station=-1
+	# A worker's name fades unless hovered or selected.
+	var worker: Dictionary=game.model.s.workers[0]
+	game.hover=Vector2i(-1,-1)
+	check(not signals.worker_pinned(0),"an idle worker's name is not pinned")
+	game.hover=game.model.cell_vec(worker.cell)
+	check(signals.worker_pinned(0),"hovering a worker pins their name")
+	game.hover=Vector2i(-1,-1)
+	game.selected_worker=0
+	check(signals.worker_pinned(0),"selecting a worker pins their name")
+	game.selected_worker=-1
+	# Screen readers reach every label, faded or not.
+	signals.update_reader()
+	var spoken: String=str(signals.reader.get("accessibility_description")) if signals.reader!=null else ""
+	check(spoken.contains(str(worker.name)),"the screen-reader node lists every worker: "+spoken)
+
+func mark_checks() -> void:
+	fresh()
+	var model=game.model
+	var signals=game.floor_signals
+	var w: Dictionary=model.s.workers[0]
+	var cases: Array=[
+		["BREAK",func(): w.break_until=model.s.minute+30],
+		["TRAINING",func(): w.training=10],
+		["MENTOR",func(): w.training=10; w.task="Mentoring"],
+		["AISLE WAIT",func(): w.aisle_wait_tile=[0,0]],
+		["TIRED",func(): w.wellbeing=w.get("wellbeing",{}); w.wellbeing.fatigue=650],
+	]
+	var glyphs: Array=[]
+	for entry in cases:
+		var saved: Dictionary=w.duplicate(true)
+		entry[1].call()
+		var ids: Array=signals.worker_marks(w).map(func(mark): return mark.status)
+		check(entry[0] in ids,"%s draws its own mark above the worker" % entry[0])
+		check(Signals.WORKER_MARKS[entry[0]].say.contains("%s"),"%s has a description shown when the worker is clicked" % entry[0])
+		glyphs.append(Signals.WORKER_MARKS[entry[0]].glyph)
+		for key in w.keys(): if not saved.has(key): w.erase(key)
+		for key in saved: w[key]=saved[key]
+	for status in ["BREAK","TRAINING","TIRED","SIGN-OFF","AISLE WAIT"]:
+		check(Signals.WORKER_MARKS.has(status),"%s has a mark" % status)
+	check(glyphs.has("cup") and glyphs.has("book") and glyphs.has("hourglass"),"break, training and waiting use different marks")
+	check(not Signals.WORKER_MARKS.has("AWAY") and not Signals.WORKER_MARKS.has("NOTICE"),"emergencies and important statuses are not among the fading marks")
+	# Clicking a mark selects the worker and says what the status means.
+	w.break_until=model.s.minute+30
+	game.floor_signals.now_ms=1000
+	game.queue_redraw()
+	await settle()
+	var drawn: Array=game.crew_marker_cache.get(0,{}).get("lines",[])
+	var plate: Rect2=Rect2()
+	for line in drawn: if line.id=="BREAK": plate=line.rect
+	check(plate.size.x>0.0,"the break mark was drawn on the floor")
+	check(signals.click_status(plate.get_center()),"clicking the mark is handled")
+	check(game.selected_worker==0 and str(game.status.text).contains("break"),"it selects the worker and describes the status: "+str(game.status.text))
+	w.erase("break_until")
+
+func place_worker_away(w: Dictionary) -> void:
+	w.incident_absences=[[game.model.s.minute,game.model.s.minute+60]]
+
+func emergency_checks() -> void:
+	fresh()
+	var model=game.model
+	var signals=game.floor_signals
+	check(signals.emergencies().is_empty(),"a calm floor shows no emergency icon")
+	model.s.stations[0].broken=true
+	model.s.stations[1].stop_work=true
+	model.s.safety_incidents=[{"station":2,"minute":0,"control_minutes":5}]
+	place_worker_away(model.s.workers[0])
+	model.s.workers[1].wellbeing=model.s.workers[1].get("wellbeing",{})
+	model.s.workers[1].wellbeing.fatigue=900
+	var found: Dictionary={}
+	for mark in signals.emergencies(): found[mark.id]=mark
+	for id in Signals.EMERGENCIES:
+		check(found.has(id),"the %s emergency shows its icon while it lasts" % id)
+	var signature: Array=Signals.EMERGENCIES.values().map(func(spec): return [spec.sides,spec.turn])
+	check(signature.all(func(sig): return signature.count(sig)==1),"every emergency has its own shape, not only its own colour")
+	var colours: Array=Signals.EMERGENCIES.values().map(func(spec): return spec.color)
+	check(colours.all(func(colour): return colours.count(colour)==1),"and its own colour")
+	var rects: Array=[]
+	for id in found:
+		var rect: Rect2=signals.icon_rect(found[id])
+		check(rect.size.x>=24.0,"the %s icon is at least 24 pixels" % id)
+		rects.append(rect)
+		var subject: Vector2=game.floor_camera.worker_screen_position(model.s.workers[int(found[id].index)]) if found[id].scope=="worker" else game.floor_camera.iso(Vector2(int(model.s.stations[int(found[id].index)].cell[0]),int(model.s.stations[int(found[id].index)].cell[1])))
+		check(rect.end.y<subject.y,"the %s icon sits above what it names" % id)
+	for a in rects.size():
+		for b in range(a+1,rects.size()):
+			check(not rects[a].intersects(rects[b]),"emergency icons do not cover each other")
+	# They never fade: the same icons are listed however much time passes.
+	signals.now_ms=60000
+	check(signals.emergencies().size()==found.size(),"emergency icons never fade")
+	# Clicking selects what the icon is above.
+	game.selected_station=-1
+	check(signals.click_emergency(signals.icon_rect(found.breakdown).get_center()),"the breakdown icon takes the click")
+	check(game.selected_station==int(found.breakdown.index),"clicking a machine icon selects that machine")
+	check(signals.click_emergency(signals.icon_rect(found.collapse).get_center()) and game.selected_worker==int(found.collapse.index),"clicking a worker icon selects that worker")
+	check(str(game.status.text).contains("exhausted"),"and says what happened: "+str(game.status.text))
+	# Spanish text exists for each.
+	L.select_locale("es")
+	for id in Signals.EMERGENCIES:
+		check(L.t(Signals.EMERGENCIES[id].text)!=Signals.EMERGENCIES[id].text,"%s has Spanish text" % id)
+	L.select_locale("en")
+	# The icons end with the emergency.
+	model.s.stations[0].erase("broken")
+	check(not signals.emergencies().any(func(mark): return mark.id=="breakdown"),"the icon goes when the emergency ends")
+	game.queue_redraw()
+	await settle()
+
+func foreman_checks() -> void:
+	fresh()
+	game.shell.start_guide()
+	game.shell.close_menu()
+	await settle()
+	var foreman=game.foreman
+	check(foreman.active(),"the foreman is on duty during the guided shift")
+	var kinds: Array=["station","button","station","button","button","none"]
+	for step in Foreman.STEPS.size():
+		game.shell.guided_model=game.model
+		game.shell.guide_step=step
+		game.shell.update_guide()
+		foreman.shown_step=step
+		foreman.shown_model=game.model
+		foreman.confirm_until=0
+		var aim: Dictionary=foreman.target()
+		check(aim.kind==kinds[step],"step %d marks a %s: %s" % [step+1,kinds[step],str(aim.kind)])
+		if aim.kind!="none": check(aim.rect.size.x>0.0 and aim.rect.size.y>0.0,"step %d has a marked area" % [step+1])
+		var say: String=foreman.speech()
+		check(not say.is_empty() and not say.to_lower().contains("fork baseline"),"step %d is said in plain words: %s" % [step+1,say])
+	game.shell.guide_step=2
+	check(foreman.target().tile.x>=0 and not game.model.blocked(foreman.target().tile,foreman.station_index("Assembly")),"the move step tapes a clear floor tile")
+	# Completing a step makes the foreman confirm it, then the next instruction.
+	foreman.now_ms=5000
+	game.shell.guide_step=0
+	foreman.shown_step=0
+	game.shell.guide_step=1
+	foreman.sync()
+	check(foreman.confirming() and foreman.speech()==L.t(Foreman.STEPS[0].done),"finishing a step is confirmed: "+foreman.speech())
+	foreman.now_ms=5000+Foreman.CONFIRM_MS+1
+	check(not foreman.confirming() and foreman.speech()==L.t(Foreman.STEPS[1].say),"then the next instruction follows")
+	foreman.now_ms=-1
+	# Reduced motion keeps the markings still; Spanish speech; screen reader text.
+	game.reduced_motion=true
+	game.queue_redraw()
+	await settle()
+	check(not foreman.animating,"reduced motion stops the bobbing arrow")
+	game.reduced_motion=false
+	L.select_locale("es")
+	check(foreman.speech()!=Foreman.STEPS[1].say,"the foreman speaks Spanish")
+	foreman.update_reader()
+	check(str(foreman.reader.get("accessibility_description"))==foreman.speech(),"the screen reader hears the foreman")
+	L.select_locale("en")
+	game.shell.stop_guide()
+	check(foreman.speech().is_empty() and foreman.target().kind=="none","no foreman outside the guided shift")
+
+func ticket_checks() -> void:
+	fresh()
+	var hud=game.hud
+	# Guided steps.
+	game.shell.start_guide()
+	game.shell.close_menu()
+	await settle()
+	var guided: Array=JobTicket.objectives(game)
+	check(guided.size()>=5 and guided.slice(0,5).all(func(goal): return goal.id.begins_with("guide_")),"the guided steps are on the ticket")
+	check(guided[0].state=="active","the current guided step is not ticked yet")
+	game.shell.guide_step=2
+	guided=JobTicket.objectives(game)
+	check(guided[0].state=="met" and guided[1].state=="met" and guided[2].state=="active","finished guided steps are stamped")
+	game.shell.stop_guide()
+	# Shift goals, met and missed.
+	game.reset_shift(false)
+	var model=game.model
+	var start: int=model.shift_start()
+	var finish: int=model.shift_limit()
+	var orders: Array=model.s.jobs.filter(func(job): return not job.has("component_for"))
+	orders[0].finished=start+5
+	orders[1].finished=start+6
+	model.s.minute=start+(finish-start)*3/4
+	var goals: Array=JobTicket.objectives(game)
+	check(JobTicket.line(goals[0]).begins_with("[x] DONE · Deliver 2 orders"),"a met goal is ticked and stamped: "+JobTicket.line(goals[0]))
+	orders[0].finished=-1
+	orders[1].finished=-1
+	model.s.minute=finish
+	goals=JobTicket.objectives(game)
+	var missed: Dictionary=goals[0]
+	check(missed.state=="missed" and JobTicket.line(missed).begins_with("[!] MISSED · ") and JobTicket.line(missed).contains("0 of 2 done"),"a missed goal says why in a few words: "+JobTicket.line(missed))
+	check(JobTicket.line(JobTicket.goal("x","Deliver %d orders",[3],1,3,"active")).begins_with("[ ] Deliver 3 orders · 1/3"),"an open goal shows a tick box and progress")
+	# The ticket is on the floor HUD, collapses and expands.
+	game.reset_shift(false)
+	game.refresh()
+	await settle()
+	check(hud.goals_box.is_visible_in_tree() and hud.goals_label.text.contains("Deliver 2 orders"),"the job ticket shows on the floor HUD")
+	var open_height: float=hud.goals_box.size.y
+	hud.ticket_toggle.pressed.emit()
+	await settle()
+	check(not hud.goals_label.visible and hud.goals_box.size.y<open_height,"the ticket collapses to its header")
+	hud.ticket_toggle.pressed.emit()
+	await settle()
+	check(hud.goals_label.visible and is_equal_approx(hud.goals_box.size.y,open_height),"and expands again on click")
+	# Casual Factory challenge.
+	game.start_casual_factory("First Workshop")
+	game.refresh()
+	await settle()
+	var casual: Array=JobTicket.objectives(game)
+	check(casual.size()==1 and casual[0].id=="casual" and casual[0].target==3 and casual[0].state=="active","a Casual Factory challenge's goal stays on the ticket: "+str(casual.map(func(g): return g.id)))
+	check(hud.goals_box.is_visible_in_tree() and hud.goals_label.text.contains("Deliver three orders"),"and shows on the floor: "+hud.goals_label.text)
+	# Workshop case objective.
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/late-kit.json")).is_empty(),"a workshop case loads")
+	var case_goals: Array=JobTicket.objectives(game).filter(func(goal): return goal.id=="case")
+	check(case_goals.size()==1 and not case_goals[0].text.is_empty(),"a workshop case's objective joins the ticket")
+	game.refresh()
+	await settle()
+	L.select_locale("es")
+	game.refresh()
+	await settle()
+	check(hud.ticket_toggle.text.contains("ORDEN DE TRABAJO"),"the ticket header reads in Spanish: "+hud.ticket_toggle.text)
+	L.select_locale("en")

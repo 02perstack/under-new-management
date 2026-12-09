@@ -536,7 +536,7 @@ func make_guide_card() -> void:
 	guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(guide_text)
 	guide_baseline=Button.new()
-	guide_baseline.text="Fork baseline"
+	guide_baseline.text="Save a copy to compare against"
 	guide_baseline.theme_type_variation="AccentButton"
 	guide_baseline.pressed.connect(func(): game.fork_baseline())
 	content.add_child(guide_baseline)
@@ -624,10 +624,10 @@ func record_ghost_review() -> void:
 
 func update_guide() -> void:
 	var instructions=[
-		"1 / 5   Select a machine\nClick a machine on the floor and read its inspector.",
-		"2 / 5   Keep a baseline\nSelect Fork baseline below so you can compare your change.",
-		"3 / 5   Change the floor\nClick Assembly, select Move (the four-arrow icon) in its inspector, then choose a clear tile closer to Cutting.",
-		"4 / 5   Run both plans\nSelect Run and watch the first enclosure move from Cutting through Assembly.",
+		"1 / 5   Look at a machine\nClick a machine on the floor to see how it is doing.",
+		"2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
+		"3 / 5   Move a machine\nClick Assembly, press Move (the four-arrow icon), then pick the taped tile closer to Cutting.",
+		"4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
 		"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison." % [game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0],
 		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes."
 	]
