@@ -16,6 +16,7 @@
   "godot_suites": [
     "a3_method_tests.gd",
     "accessibility_combined_tests.gd",
+    "activity_costing_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
@@ -147,6 +148,7 @@
     "people_tests.gd",
     "performance_tests.gd",
     "performance_trend_tests.gd",
+    "period_observations_tests.gd",
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "planner_catalogue_tests.gd",
@@ -216,6 +218,7 @@
     "skills_matrix_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
+    "standard_cost_tests.gd",
     "standard_work_tests.gd",
     "state_invariant_tests.gd",
     "statements_tests.gd",
@@ -826,6 +829,18 @@
     },
     "people_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "activity_costing_tests.gd": {
+      "pattern": "Activity costing: [0-9]+ checks, 0 failures.",
+      "count": 1
+    },
+    "period_observations_tests.gd": {
+      "pattern": "Period observations: [0-9]+ checks, 0 failures.",
+      "count": 1
+    },
+    "standard_cost_tests.gd": {
+      "pattern": "Standard cost: [0-9]+ checks, 0 failures.",
       "count": 1
     },
     "performance_trend_tests.gd": {
