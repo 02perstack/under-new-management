@@ -11545,5 +11545,93 @@
       "ACC-296"
     ],
     "next_action": "Journal-only tampering is still caught only by the full replay, not at load; unknown historical stock cost stays zero rather than estimated; no format-four fixture file from a real older build; supplier claims for short deliveries and partial output remain open (see ACC-296)."
+  },
+  {
+    "id": "ACC-540",
+    "description": "Three-star rating for a finished scenario from on-time orders, cash and first-pass waste, hidden in workshops (#223)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "scenario_stars_tests.gd: a finished Lean Start run with 3 on time, $2,100 cash and 10 of 10 first-pass checks earns three stars with each threshold shown; one late order, cash under $2,000 or 80% first pass each remove only their own star; nothing checked earns no waste star; an unfinished scenario earns none; a workshop case is never rated and its report has no stars.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/scenario_stars.gd",
+      "game/ui/scenario_stars_ui.gd",
+      "game/ui/casual_mode.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/scenario_stars_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Stars apply to Casual Factory challenges and The Rush Order only; campaign shifts are open-ended and carry no stars. The thresholds (all orders on time, cash at least the opening cash or $2,000 for Lean Start, 90% first pass) are first values needing a human playtest."
+  },
+  {
+    "id": "ACC-541",
+    "description": "Personal best stars on each scenario card, kept per scenario, rules and scenario version (#225)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "scenario_stars_tests.gd: a first result becomes the best, a worse result leaves it, a better one raises it, a best saved under other rules or an edited case does not count, and the Casual Factory cards and The Rush Order brief show the best or 'No stars yet.'.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/scenario_stars.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/scenario_stars_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The best is stars only; the card still shows the fastest finish for Casual Factory separately."
+  },
+  {
+    "id": "ACC-542",
+    "description": "The campaign map launches the same scenario by mouse and by keyboard (#219)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "campaign_map_tests.gd: choosing The Rush Order on the map by pressing its site, then Start, and by focusing the site, pressing Enter, tabbing to Start and pressing Enter, open the same scenario with the same brief, orders and cash.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/render/campaign_map_art.gd"
+    ],
+    "tests": [
+      "tests/campaign_map_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven for The Rush Order; the three campaign origins share the same launch path."
+  },
+  {
+    "id": "ACC-543",
+    "description": "Guided simple mode with a switch back to the full interface at any time (#220)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "simple_mode_tests.gd: simple mode hides Products, Shift plan, Fork baseline, WIP limit and dispatch, keeps Business, Review and the attention rail, shows a next-step prompt that a machine fault takes over, and switching on or off from the Menu or Settings leaves the model, Ghost and guide step byte-identical.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/simple_mode.gd",
+      "game/main.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/simple_mode_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Whether the reduced set of controls is the right one for a new player needs a human playtest."
+  },
+  {
+    "id": "ACC-544",
+    "description": "Title screen with four doors: Learn, Play, Train others and Create (#318)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "title_doors_tests.gd: the title lists Learn, Play, Train others and Create then Load game, Settings, Credits and Quit; Start here marks Learn only for a player with no save; Continue sits above the doors only when a save exists; every title button is visible without scrolling at 1440x900 and 1280x800; Tab follows the visual order; each door opens its own list and Back returns to the title.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Train others holds the workshop library only; no separate session-tool screen exists to list. Scenario packs open the workshop library, where the import lives."
   }
 ]

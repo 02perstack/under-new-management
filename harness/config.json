@@ -181,6 +181,7 @@
     "scenario_preflight_tests.gd",
     "scenario_receiving_editor_tests.gd",
     "scenario_roster_editor_tests.gd",
+    "scenario_stars_tests.gd",
     "scenario_tests.gd",
     "scenario_timeline_tests.gd",
     "scheduling_tests.gd",
@@ -192,6 +193,7 @@
     "shift_goals_tests.gd",
     "shift_plan_tests.gd",
     "shift_rituals_tests.gd",
+    "simple_mode_tests.gd",
     "site_editor_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
@@ -209,6 +211,7 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "title_doors_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
     "ui_restyle_tests.gd",
@@ -275,6 +278,10 @@
     },
     "teaching_tests.gd": {
       "pattern": "PASS: teaching \\d+ checks: ACC-308 ",
+      "count": 1
+    },
+    "title_doors_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "a3_method_tests.gd": {
@@ -921,6 +928,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "scenario_stars_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "scenario_tests.gd": {
       "pattern": "Workplace scenarios: 0 failures\\.",
       "count": 1
@@ -954,6 +965,10 @@
       "count": 1
     },
     "shift_goals_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "simple_mode_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },

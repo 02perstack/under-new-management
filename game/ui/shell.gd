@@ -7,6 +7,8 @@ const LOCALE_NOTE="Spanish covers menus, settings, the floor toolbar and HUD, cr
 const CampaignMapArt=preload("res://game/render/campaign_map_art.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
+const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
+const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const Model=preload("res://game/sim/simulation.gd")
@@ -29,7 +31,8 @@ const TITLE = "title"
 const PAUSE = "pause"
 const LANDING = "landing"
 const MENU_ACCENTS={
-	"Continue":"87c6ae","New game":"f0bb7e","Load game":"9fbddd",
+	"Continue":"87c6ae","Load game":"9fbddd",
+	"Learn":"9ad07f","Play":"e8a24d","Train others":"d98fb0","Create":"8f9be0",
 	"Settings":"a9c4ce","Credits":"c7b49b","Quit":"ce9c96"
 }
 class MenuIcon extends Control:
@@ -41,9 +44,20 @@ class MenuIcon extends Control:
 		match label:
 			"Continue":
 				draw_colored_polygon(PackedVector2Array([Vector2(-4,-5),Vector2(5,0),Vector2(-4,5)]),ink)
-			"New game":
-				draw_line(Vector2(-5,0),Vector2(5,0),ink,1.6,true)
-				draw_line(Vector2(0,-5),Vector2(0,5),ink,1.6,true)
+			"Learn": # open book
+				draw_colored_polygon(PackedVector2Array([Vector2(-16,-9),Vector2(-1,-6),Vector2(-1,10),Vector2(-16,7)]),ink)
+				draw_colored_polygon(PackedVector2Array([Vector2(16,-9),Vector2(1,-6),Vector2(1,10),Vector2(16,7)]),ink.lightened(0.25))
+			"Play": # factory roof with a play mark
+				draw_colored_polygon(PackedVector2Array([Vector2(-14,10),Vector2(-14,-2),Vector2(-5,-9),Vector2(-5,-2),Vector2(4,-9),Vector2(4,-2),Vector2(14,-9),Vector2(14,10)]),ink)
+				draw_colored_polygon(PackedVector2Array([Vector2(-4,2),Vector2(6,6),Vector2(-4,10)]),Color.WHITE)
+			"Train others": # a leader and two learners
+				for x in [-11.0,0.0,11.0]:
+					draw_circle(Vector2(x,-6 if x==0.0 else -3),4.0 if x==0.0 else 3.2,ink)
+					draw_rect(Rect2(x-4,-1 if x==0.0 else 1,8,10 if x==0.0 else 8),ink)
+			"Create": # set square and pencil line
+				draw_colored_polygon(PackedVector2Array([Vector2(-13,10),Vector2(-13,-10),Vector2(7,10)]),ink)
+				draw_colored_polygon(PackedVector2Array([Vector2(-8,5),Vector2(-8,-3),Vector2(0,5)]),Color.WHITE)
+				draw_line(Vector2(5,-9),Vector2(14,-2),ink,3.0,true)
 			"Load game":
 				draw_rect(Rect2(-6,-3,12,8),ink,false,1.4)
 				draw_line(Vector2(0,-7),Vector2(0,1),ink,1.5,true)
@@ -211,15 +225,57 @@ func open_title() -> void:
 	if slot>=0:
 		var data: Dictionary=game.read_slot(slot)
 		title_action("Continue",func(): open_saved(slot),false,save_description(data))
-	title_action("New game",open_new_game)
-	title_action("Casual Factory",open_casual_start)
-	title_action("Industry Circuit",func(): IndustryCampaign.start(game))
-	var today: Dictionary=Time.get_date_dict_from_system()
-	title_action("Today's challenge",func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)),false,"%04d-%02d-%02d" % [today.year,today.month,today.day])
+	for door in DOORS:
+		var id: String=door[0]
+		var card=add_action(L.t(id)+"
+"+L.t(door[1]),func(): open_door(id))
+		card.set_meta("door",id)
+		style_title_button(card,id)
+		if id=="Learn" and slot<0: add_start_here(card)
 	title_action("Load game",open_load)
 	title_action("Settings",open_settings)
 	title_action("Credits",open_credits)
 	if not OS.has_feature("web"): title_action("Quit",func(): get_tree().quit())
+
+const DOORS=[
+	["Learn","First shift guide","Guided first shift, one step at a time."],
+	["Play","Casual to campaign","Casual Factory, the campaign, Industry Circuit and today's challenge."],
+	["Train others","Workshop cases","Workshop cases for a facilitated session."],
+	["Create","Sites and packs","Site designer and scenario packs. Advanced."]]
+
+## The mark that tells a new player where to begin (#318).
+func add_start_here(card: Button) -> void:
+	var mark=Label.new()
+	mark.name="StartHere"
+	mark.text=L.t("Start here")
+	mark.add_theme_color_override("font_color",UiTheme.INK)
+	mark.add_theme_font_size_override("font_size",maxi(12,theme.default_font_size-6))
+	mark.add_theme_stylebox_override("normal",UiTheme.button_style(UiTheme.BUTTER,"normal",8))
+	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	mark.offset_left=-150
+	mark.offset_right=-62
+	mark.offset_top=6
+	card.add_child(mark)
+
+## Each door opens its own short list (#318).
+func open_door(id: String) -> void:
+	show_page("door_"+id,L.t(id),L.t(DOORS.filter(func(door): return door[0]==id)[0][2]))
+	match id:
+		"Learn":
+			add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
+		"Play":
+			add_mode("Casual Factory","Short challenges with a clear goal and stars to earn.",open_casual_start)
+			add_mode("Campaign","Grow a business across shifts.",open_campaign)
+			add_mode("Industry Circuit","Run one case in each industry.",func(): IndustryCampaign.start(game))
+			var today: Dictionary=Time.get_date_dict_from_system()
+			add_mode("Today's challenge",L.t("One seeded factory for everyone today.")+" %04d-%02d-%02d" % [today.year,today.month,today.day],func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
+			add_mode("Sandbox practice","Experiment in a working shop.",func(): launch(1,true))
+		"Train others":
+			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
+		"Create":
+			add_mode("Design a site (advanced)","Set the floor shape, machines and routes.",game.open_site_setup)
+			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)
 
 func open_casual_start() -> void:
 	show_page("casual_start","Casual Factory")
@@ -229,6 +285,7 @@ func open_casual_start() -> void:
 		var goal: String=game.casual_goal(challenge)
 		var best: int=casual_best_minutes(progress,challenge)
 		if best>0: goal+="\nBest finish: %dm." % best
+		goal+="\n"+ScenarioStarsUi.best_text("Casual Factory" if challenge=="First Workshop" else "Casual Factory / "+challenge)
 		add_mode(challenge,goal,func(): game.start_casual_factory(challenge))
 	add_mode("Seeded fabrication challenge","Replay a numbered factory case and compare local results for that seed.",open_seeded_challenge)
 
@@ -283,13 +340,13 @@ func title_action(label: String, action: Callable, disabled: bool=false, details
 func style_title_button(button: Button, label: String) -> void:
 	var accent=Color(MENU_ACCENTS.get(label,"f0bb7e")).darkened(0.25)
 	button.alignment=HORIZONTAL_ALIGNMENT_LEFT
-	if label in MENU_ACCENTS and button.text==label:
+	if label in MENU_ACCENTS and (button.text==label or button.has_meta("door")):
 		var symbol=MenuIcon.new()
 		symbol.label=label
 		symbol.ink=UiTheme.MUTED if button.disabled else UiTheme.INK
 		symbol.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		symbol.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-		symbol.offset_left=-39
+		symbol.offset_left=-67 if button.has_meta("door") else -39
 		symbol.offset_right=-11
 		symbol.offset_top=-13
 		symbol.offset_bottom=13
@@ -306,7 +363,7 @@ func style_title_button(button: Button, label: String) -> void:
 			style.border_width_left=10
 			style.border_color=accent if state!="disabled" else UiTheme.MUTED
 			style.content_margin_left=20
-			style.content_margin_right=48 if button.text==label else 17
+			style.content_margin_right=(72 if button.has_meta("door") else 48) if button.text==label or button.has_meta("door") else 17
 		button.add_theme_stylebox_override(state,style)
 
 func open_pause() -> void:
@@ -332,8 +389,8 @@ func open_pause() -> void:
 func close_menu() -> void:
 	match screen:
 		LANDING: open_title()
-		"campaign": open_new_game()
-		"new","credits","casual_start": open_title()
+		"campaign","casual_start": open_door("Play")
+		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
 		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()
 		"settings","load": open_previous()
@@ -421,7 +478,7 @@ func update_menu_layout() -> void:
 		available_height=maxf(90,logical_size.y-250)
 		menu_logo.custom_minimum_size.y=minf(128,logical_size.y*0.16)
 		# Room for the title art and every menu button, so Settings, Load game and Quit are not hidden below a fold.
-		var rows: int=menu_box.get_children().filter(func(child): return child is Button).size()
+		var rows: int=menu_box.get_children().filter(func(child): return child is Button).size()+DOORS.size()
 		target_height=(font_size+35)*maxi(rows,6)+88
 	landing_logo.custom_minimum_size=Vector2(minf(580,logical_size.x*0.76),minf(250,logical_size.y*0.42))
 	menu_scroll.custom_minimum_size=Vector2(minf(target_width,available_width),minf(target_height,available_height))
@@ -432,6 +489,7 @@ func update_menu_layout() -> void:
 	for child in menu_box.get_children():
 		if child is Button and child.has_meta("mode_card"):
 			child.custom_minimum_size.y=font_size*2+18
+		elif child is Button and child.has_meta("door"): child.custom_minimum_size.y=font_size*2+22
 		elif child is Button and screen==TITLE: child.custom_minimum_size.y=font_size+24
 
 func show_page(id: String, title: String, note: String="") -> void:
@@ -450,7 +508,7 @@ func show_page(id: String, title: String, note: String="") -> void:
 	back_button.custom_minimum_size.y=theme.default_font_size+20
 	heading.visible=id!=TITLE
 	heading.text=title
-	var paper=id in ["new","campaign","load"]
+	var paper=id in ["campaign","load"]
 	var settings_page=id in ["settings","controls","display","audio"]
 	var surface: Color=UiTheme.CARD if paper else (UiTheme.TEAL_TINT if settings_page else UiTheme.CREAM)
 	var edge: Color=UiTheme.INK
@@ -494,14 +552,6 @@ func add_action(label: String, action: Callable, disabled: bool=false) -> Button
 	if not disabled and (current_focus==null or not menu_box.is_ancestor_of(current_focus)):
 		button.grab_focus()
 	return button
-
-func open_new_game() -> void:
-	show_page("new","Choose a mode","Learn the floor, grow a business, or run a workshop.")
-	add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
-	add_mode("Campaign","Grow a business across shifts.",open_campaign)
-	add_mode("Sandbox practice","Experiment in a working shop.",func(): launch(1,true))
-	add_mode("Design a site","Set the floor shape, machines and routes.",game.open_site_setup)
-	add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
 
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.t(description),action)
@@ -697,7 +747,7 @@ func select_campaign_site(index: int) -> void:
 	menu_box.get_node("BriefHeading").text=choices[index][0]
 	menu_box.get_node("Brief").text=choices[index][1]
 	if index==3:
-		menu_box.get_node("Brief").text+="\n"+rush_progress_text()
+		menu_box.get_node("Brief").text+="\n"+rush_progress_text()+"\n"+ScenarioStarsUi.best_text("The Rush Order")
 	else:
 		menu_box.get_node("Brief").text+="\n"+campaign_origin_progress(index)
 	menu_box.get_node("Difficulty").visible=index<3
@@ -843,6 +893,9 @@ func open_settings() -> void:
 	add_mode("Display and accessibility","Window mode, text size, grid contrast and motion.",open_display_settings)
 	add_mode("Audio","Music, workshop sounds and alerts.",open_audio_settings)
 	add_mode("Controls and shortcuts","Change the keys used on the floor.",open_controls)
+	add_action(L.f("Interface: %s",L.t("Simple guided mode") if SimpleMode.enabled(game) else L.t("Full interface")),func():
+		SimpleMode.toggle(game)
+		open_settings())
 	add_action(L.f("Language: %s","Español" if TranslationServer.get_locale().begins_with("es") else "English"),func():
 		settings.set_value("accessibility","locale","en" if TranslationServer.get_locale().begins_with("es") else "es")
 		store_settings()
