@@ -89,6 +89,7 @@ const TEXT={
 	"placing":"Placing %s (%d × %d tiles) for %s. Click a tile or press %s for the floor cursor; R rotates, [ ] resize.",
 	"ready":"%s · Enter or click places · R rotates · [ ] resize · Ctrl+Z undoes",
 	"selected":"%s selected · Delete dismantles for a %s refund · M moves it (%s)",
+	"room_selected":"%s selected · click it again or press Delete for room works: resize, renovate, demolish · M moves it (%s)",
 	"moving":"Moving %s · click its new tile · R rotates · Escape cancels",
 	"effect":"Effect: %s",
 	"planner":"Open site planner…",
@@ -422,6 +423,8 @@ static func check(model, id: String, cell: Vector2i, rotation: int=0, size: Vect
 			var bounds: Array=[cell.x,cell.y,dims.x,dims.y]
 			for room in rooms:
 				if str(room.get("name",""))!=own and room.get("bounds") is Array and rect_overlaps(bounds,room.bounds): return L.t("Rooms may not overlap.")
+			for work in model.s.get("room_works",[]):
+				if work.kind=="resize" and str(work.room)!=own and rect_overlaps(bounds,work.to): return L.t("Rooms may not overlap.")
 			if not cells.any(func(t): return model.floor_has(t)): return L.t("A room needs at least one floor tile.")
 			return ""
 		"overhead":
@@ -492,7 +495,7 @@ static func machine_blocker(model, cell: Vector2i, rotation: int, dims: Vector2i
 
 static func snapshot(state: Dictionary) -> Dictionary:
 	var snap: Dictionary={}
-	for key in ["site_items","site_item_next","site_base","fleet","shipping","site"]:
+	for key in ["site_items","site_item_next","site_base","fleet","shipping","site","room_works"]:
 		if state.has(key): snap[key]=state[key].duplicate(true) if state[key] is Dictionary or state[key] is Array else state[key]
 	var supply=state.get("supply",{})
 	if supply is Dictionary:
@@ -505,7 +508,7 @@ static func snapshot(state: Dictionary) -> Dictionary:
 	return snap
 
 static func restore(model, snap: Dictionary) -> void:
-	for key in ["site_items","site_item_next","site_base","fleet","shipping","site"]:
+	for key in ["site_items","site_item_next","site_base","fleet","shipping","site","room_works"]:
 		if snap.has(key): model.s[key]=snap[key].duplicate(true) if snap[key] is Dictionary or snap[key] is Array else snap[key]
 		else: model.s.erase(key)
 	if model.s.get("supply") is Dictionary:
@@ -841,11 +844,13 @@ static func drop_empty_fleet(model) -> void:
 		and fleet.moves.is_empty() and fleet.walkways.is_empty() and fleet.lanes.is_empty() and not model.s.get("site_base",{}).has("marks"):
 		model.s.erase("fleet")
 
-static func dismantle(model, uid: int) -> String:
+## A room comes down only through RoomWorks (demolition=true, when its closed demolition finishes).
+static func dismantle(model, uid: int, demolition: bool=false) -> String:
 	model.set_meta("site_done",false)
 	var index: int=find(model.s,uid)
 	if index<0: return L.t("Select a placed item first.")
 	var item: Dictionary=model.s.site_items[index]
+	if str(item.effect)=="room" and not demolition: return L.t("Demolish a room from its Room works panel.")
 	var blocker: String=dismantle_blocker(model,item)
 	if not blocker.is_empty(): return blocker
 	var before: Dictionary=snapshot(model.s)
@@ -865,7 +870,7 @@ static func dismantle(model, uid: int) -> String:
 	model.spend(-credit,"site_items")
 	if model.s.get("friday",false): model.s.interventions-=credit
 	model.replan_travel()
-	record(model,before,-credit,"dismantle "+label(item))
+	if not demolition: record(model,before,-credit,"dismantle "+label(item))
 	model.log_event("Dismantled %s. Resale credit: $%d." % [label(item),credit])
 	model.set_meta("site_done",true)
 	return L.f("Dismantled %s. Resale credit: %s.",[shown_label(item),L.money(credit)])
@@ -877,6 +882,7 @@ static func move(model, uid: int, cell: Vector2i, rotation: int=-1) -> String:
 	var index: int=find(model.s,uid)
 	if index<0: return L.t("Select a placed item first.")
 	var item: Dictionary=model.s.site_items[index]
+	if model.s.get("room_works",[]).any(func(work): return int(work.uid)==uid): return L.t("The room is under works; wait for them to finish.")
 	if rotation<0: rotation=int(item.rotation)
 	var size: Vector2i=Vector2i(int(item.size[0]),int(item.size[1]))
 	var blocker: String=dismantle_blocker(model,item) if item.effect in ["dock","rack"] else ""

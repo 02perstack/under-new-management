@@ -11864,5 +11864,82 @@
     ],
     "dependencies": [],
     "next_action": "Compares the plan against the Ghost layout over the next 120 minutes; links are matched by position, not by identity, so rebuilt links can pair oddly."
+  },
+  {
+    "id": "ACC-620",
+    "description": "A player can resize a room while the factory runs: move a wall, see the new size, price and time, and the walls change when the time is up (#290)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "room_works_tests.gd: a wider room quotes a price and minutes, growth is paid up front, the room stays open and working until the walls move, a second project, a move and an overlapping room are refused meanwhile; a smaller room earns a 40% credit of the price drop when it finishes; equipment, stock or items the new walls would cut through block the change and are named; a project that cannot finish is cancelled with its cost returned; the Room works dialog's wall buttons update a live size, price and time preview and Start resize begins the project.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/room_works.gd",
+      "game/sim/site_placement.gd",
+      "game/ui/room_works_ui.gd",
+      "game/ui/placement_tool.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/room_works_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Walls move with buttons rather than by dragging on the floor; the price follows the room price table by area, with no per-wall pricing."
+  },
+  {
+    "id": "ACC-621",
+    "description": "A player can renovate a room for a different use while the factory runs: price and time per room type, the room closed meanwhile, equipment that no longer fits flagged (#291)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "room_works_tests.gd: every other room type is offered with a price and time; the room is closed while the work runs (its ability is off, work routed to machines in it waits, breaks and offices skip it); it reopens with the new type, ability, purpose and name; a machine mid-job blocks the start; equipment in a room that becomes a break room or office is flagged by name in the dialog and the event log.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/room_works.gd",
+      "game/sim/planner_rooms.gd",
+      "game/sim/room_abilities.gd",
+      "game/ui/room_works_ui.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/room_works_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Equipment fit is a use rule (work rooms hold machines; break rooms and offices do not); room types carry no finer equipment lists."
+  },
+  {
+    "id": "ACC-622",
+    "description": "A player can demolish a room while the factory runs: refund and time quoted, machines, stock, items and crew named as blockers, the area closed meanwhile and open floor afterwards (#292)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "room_works_tests.gd: a machine, placed item, stock or crew member inside blocks demolition and is named; an empty room quotes the resale credit and minutes; the area is closed and cannot be built on or dismantled during the work; when the time is up the room is gone, the credit lands once on balanced books and the floor takes a new room; Ctrl+Z in the same minute takes a started project back; the instant dismantle no longer removes a room.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/room_works.gd",
+      "game/sim/site_placement.gd",
+      "game/ui/room_works_ui.gd",
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/room_works_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Demolition frees the floor; walls the room shared with structure are not modelled separately."
+  },
+  {
+    "id": "ACC-623",
+    "description": "Room works survive a save and reload and stay deterministic in Ghost copies, and a tampered save is rejected (#290, #291, #292)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "room_works_tests.gd: a save with projects and closed rooms validates and reloads equal; nine tampered saves (unknown kind, missing room, duplicate or unfinished project, bad type, negative cost, closed room without a project, non-boolean flag, wrong room name) are rejected; a reloaded copy finishes the same works at the same minute with the same cash; a running resize survives a save.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/room_works.gd",
+      "game/sim/planner_rooms.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/room_works_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Projects finish by the minute count only; a shift that ends first leaves them unfinished until play resumes."
   }
 ]
