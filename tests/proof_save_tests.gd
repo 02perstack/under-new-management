@@ -5,6 +5,11 @@ extends "res://tests/test_case.gd"
 ## lives under harness/runtime (the isolated profile the harness gives every suite). Test-only; no source is edited.
 
 const Model=preload("res://game/sim/simulation.gd")
+const Market=preload("res://game/sim/market.gd")
+const Packs=preload("res://game/ui/translation_pack.gd")
+const Brand=preload("res://game/ui/brand_pack.gd")
+const Cohort=preload("res://game/sim/cohort_view.gd")
+const Record=preload("res://game/sim/learner_record.gd")
 
 var game
 
@@ -35,9 +40,11 @@ func run() -> void:
 	invalid_data_is_never_usable()
 	interrupted_writes()
 	await destructive_confirmations()
+	a_long_game_still_saves()
+	a_version_written_as_text_is_refused()
 	for slot in 4: clear_slot(slot)
 	if failures.is_empty():
-		print("PASS: separate-process recovery of a good backup after malformed nested data, rejected primary never replaces the backup, Continue picks the newest usable save, malformed, truncated, oversized and misaligned saves are refused, interrupted writes keep the previous save, and replace/load confirmations can be cancelled (%d checks)." % checks)
+		print("PASS: separate-process recovery of a good backup after malformed nested data, rejected primary never replaces the backup, Continue picks the newest usable save, malformed, truncated, oversized and misaligned saves are refused, interrupted writes keep the previous save, and replace/load confirmations can be cancelled, and a 70-shift game still saves and a text version number is refused: ACC-1277 ACC-1278 (%d checks)." % checks)
 	quit(1 if not failures.is_empty() else 0)
 
 # AUD-01 -----------------------------------------------------------------------------------------
@@ -148,9 +155,7 @@ func invalid_data_is_never_usable() -> void:
 	var cash: Dictionary=data.duplicate(true)
 	cash.current.cash="rich"
 	check(game.parse_save_text(JSON.stringify(cash)).is_empty(),"malformed cash is refused")
-	var huge: Dictionary=data.duplicate(true)
-	huge.padding="x".repeat(4300000)
-	check(game.parse_save_text(JSON.stringify(huge)).is_empty(),"a save over 4 MiB is refused")
+	check(game.parse_save_text(good+" ".repeat(game.MAX_SAVE_BYTES)).is_empty(),"a save over the size limit is refused")
 	var ghost: Dictionary=data.duplicate(true)
 	ghost.ghost.minute=int(ghost.current.minute)+5
 	check(game.parse_save_text(JSON.stringify(ghost)).is_empty(),"a Ghost on a different clock is refused")
@@ -158,6 +163,30 @@ func invalid_data_is_never_usable() -> void:
 	bad_guide.guide_progress={"step":"one"}
 	var tolerant: Dictionary=game.parse_save_text(JSON.stringify(bad_guide))
 	check(not tolerant.is_empty() and not tolerant.has("guide_progress"),"malformed optional guide progress is dropped, not trusted")
+
+## ACC-1277: history grows every shift. Past 64 shifts the energy record, and past 4 MiB the size limit, once
+## refused every save. A market firm is the quickest way to a busy factory with a long history.
+func a_long_game_still_saves() -> void:
+	var market=Market.new()
+	market.add_firm(1,1,"steady follower")
+	for shift in 70: market.advance(Model.SHIFT_LENGTH)
+	var state: Dictionary=market.firms[0].model.s
+	var text: String=JSON.stringify({"version":1,"current":state,"ghost":state,"opening_shift":state})
+	check(text.length()>4194304,"the long game is past the old 4 MiB limit (%d bytes)" % text.length())
+	var data: Dictionary=game.parse_save_text(text)
+	check(not data.is_empty() and data.has("opening_shift"),"a 70-shift game with all three copies is accepted: "+game.save_problem)
+
+## ACC-1278: "version": "1" once crashed each loader, which then reported neither success nor an error.
+func a_version_written_as_text_is_refused() -> void:
+	var scenario: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://Training/first-shift-away.json"))
+	scenario.version="1"
+	var before=game.model
+	check(not game.start_workplace_case(JSON.stringify(scenario)).is_empty() and game.model==before,"a scenario with a text version is refused and the shift is kept")
+	var pack: String=JSON.stringify({"format":Packs.FORMAT,"version":"1","locale":"fr","name":"F","messages":{"Save":"S"}})
+	check(Packs.parse(pack).has("error"),"a translation pack with a text version is refused")
+	check(Brand.parse(JSON.stringify({"format":Brand.FORMAT,"version":"1","name":"a","logo":"AAAA"})).has("error"),"a brand pack with a text version is refused")
+	check(Cohort.team_result(JSON.stringify({"format_version":"1"})).has("error"),"a team result with a text version is refused")
+	check(not Record.validate({"version":"1"}).is_empty(),"a learner record with a text version is refused")
 
 func interrupted_writes() -> void:
 	var slot: int=2

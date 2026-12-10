@@ -2,6 +2,7 @@ extends RefCounted
 ## Session pack (#65): one case, its learning objectives and a wall-clock limit. The case is the existing
 ## scenario format, so two machines given the same pack open the same factory. Data only; imported packs are untrusted.
 
+const Units=preload("res://game/sim/units.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Pack=preload("res://game/sim/content_pack.gd")
 const FORMAT="work-in-motion-session"
@@ -25,7 +26,7 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK: return {"error":"Session pack is not valid JSON."}
 	var pack=json.data
-	if not pack is Dictionary or not Pack.only_keys(pack,KEYS) or pack.get("format")!=FORMAT or pack.get("version")!=VERSION:
+	if not pack is Dictionary or not Pack.only_keys(pack,KEYS) or pack.get("format")!=FORMAT or not Units.whole(pack.get("version"),VERSION,VERSION):
 		return {"error":"Expected a version 1 session pack."}
 	if not Pack.valid_id(pack.get("id")) or not Pack.valid_name(pack.get("name")): return {"error":"A session needs a lowercase identifier and a readable name."}
 	var objectives=pack.get("objectives")

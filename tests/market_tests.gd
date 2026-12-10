@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
 
 ## Headless multi-firm market (#161, ACC-930) and validated firm decisions per step (#163, ACC-931).
+## A minute reads only the orders that can still change (ACC-1276).
 const Market=preload("res://game/sim/market.gd")
 const Model=preload("res://game/sim/simulation.gd")
 
@@ -28,8 +29,9 @@ func run() -> void:
 	advancement()
 	isolation()
 	decisions()
+	history()
 	Model.check_every_minute=false
-	if failures.is_empty(): print("PASS: market %d checks: ACC-930 ACC-931 " % checks)
+	if failures.is_empty(): print("PASS: market %d checks: ACC-930 ACC-931 ACC-1276 " % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func advancement() -> void:
@@ -100,3 +102,17 @@ func decisions() -> void:
 	# A late refusal must undo the whole decision: the first lot is affordable, the second is not.
 	set_cash(market.firms[2].model,market.firms[2].model.material_quote(0,0)+1)
 	refused(market,2,decision({"material_orders":[{"material":0,"supplier":0},{"material":0,"supplier":0}]}),"Insufficient cash","A second lot the firm cannot pay for")
+
+func history() -> void:
+	var model=Model.new()
+	var done: Dictionary={"status":"Delivered","payment_due":1,"paid_at":1}
+	var unpaid: Dictionary={"status":"Delivered","payment_due":1}
+	var invoiced: Dictionary={"status":"Delivered","shipments":[{"payment_due":1}]}
+	var parked: Dictionary={"status":"Delivered","output_slot":[0,0]}
+	for open in [unpaid,invoiced,parked,{"status":"Backlog"}]:
+		model.s.jobs=[done,done.duplicate(),open,done.duplicate()]
+		check(model.live_jobs()==[open,done],"Settled orders at the front are skipped; one that can still change is not (%s)." % open)
+	model.s.jobs=[done]
+	check(model.live_jobs().is_empty(),"A new order list is read from its start.")
+	model.s.jobs.append({"status":"Backlog"})
+	check(model.live_jobs().size()==1,"An order added later is read.")

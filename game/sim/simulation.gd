@@ -986,7 +986,7 @@ func accept_customer_return(id: int) -> String:
 
 func advance_logistics() -> void:
 	var next_job: Dictionary={}
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status=="In transit" and job.delivery_due<=s.minute:
 			deliver_order(job)
 		elif job.status=="Ready to dispatch" and not job.has("outbound_handed") and held_material_lots(job).is_empty() and (next_job.is_empty() or job.due<next_job.due):
@@ -1205,7 +1205,7 @@ func lead_replenish() -> void:
 	var dock: Dictionary=s.supply.get("receiving",{}).get("dock",{})
 	if not dock.is_empty() and not dock.get("requires_inspection",false):
 		available[dock.kind]+=dock.units
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status!="Backlog": continue
 		var bill: Array=order_bill(job)
 		for kind in bill.size():
@@ -2042,14 +2042,14 @@ func link_diagnostic(index: int) -> String:
 func station_output_count(index: int) -> int:
 	var slot=service_cell(index)
 	var count=0
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.has("output_slot") and cell_vec(job.output_slot)==slot: count+=1
 	return count
 
 func station_has_queued_repeat(index: int) -> bool:
 	var slot=service_cell(index)
 	var kind: int=s.stations[index].kind
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status=="Waiting" and job.stage==kind and job.has("output_slot") and cell_vec(job.output_slot)==slot:
 			return true
 	return false
@@ -2164,7 +2164,7 @@ func window_active(windows: Array, at_minute: int=-1) -> bool:
 func belt_buffer_full(link: Dictionary) -> bool:
 	if not link.has("route"): return false
 	var queued: int=0
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status=="Waiting" and job.cell==link.to:
 			queued+=1
 	return queued>=int(link.get("buffer",1))
@@ -2193,7 +2193,7 @@ func advance_automated_transfers() -> void:
 	var links: Array=s.get("links",[])
 	if links.is_empty(): return
 	var in_use: Dictionary={}
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status!="Automated transfer": continue
 		var index: int=job.transfer_link
 		var link: Dictionary=links[index]
@@ -2209,7 +2209,7 @@ func advance_automated_transfers() -> void:
 				trace_order(job,"Automated handoff completed. Destination changed; manual pickup required.")
 		else:
 			in_use[index]=int(in_use.get(index,0))+1
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status!="Waiting" or job.has("warehouse_pickups") or job.has("gate_due") or job.get("automated_this_step",false) or not held_material_lots(job).is_empty(): continue
 		if job.stage==ASSEMBLY and s.get("quality_hold",false): continue
 		for index in links.size():
@@ -2707,7 +2707,7 @@ func constraint_release_plan() -> Dictionary:
 	var workload=[]
 	workload.resize(TYPES.size()); workload.fill(0)
 	var active=workload.duplicate()
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status not in ["Backlog","Waiting","Assigned","Automated transfer","Blocked output"]: continue
 		var committed: Array=[]
 		for kind in remaining_operations(job):
@@ -2737,8 +2737,19 @@ func constraint_release_plan() -> Dictionary:
 		best={"kind":kind,"limit":capacity+1,"active":active[kind]}
 	return best
 
+## The orders that can still change: everything from the first one that is not settled. Every simulated
+## minute reads this, so a long game does not re-read its whole order history. A settled order never changes back.
+var settled_of: Array=[]
+var settled_count: int=0
+func live_jobs() -> Array:
+	if not is_same(settled_of,s.jobs) or settled_count>s.jobs.size():
+		settled_of=s.jobs
+		settled_count=0
+	while settled_count<s.jobs.size() and OrderStatus.is_settled(s.jobs[settled_count]): settled_count+=1
+	return s.jobs.slice(settled_count) if settled_count>0 else s.jobs
+
 func active_count() -> int:
-	return s.jobs.filter(OrderStatus.is_wip).size()
+	return live_jobs().filter(OrderStatus.is_wip).size()
 
 func cell_vec(cell) -> Vector2i:
 	return Vector2i(int(cell[0]),int(cell[1]))
@@ -3192,7 +3203,7 @@ func advance_supply_and_costs() -> void:
 	Wellbeing.advance(self)
 	if s.has("finance"): advance_logistics()
 	else:
-		for job in s.jobs:
+		for job in live_jobs():
 			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty():
 				job.erase("output_slot")
 				deliver_order(job)
@@ -3350,7 +3361,7 @@ func advance_crew() -> Dictionary:
 
 ## Releases backlog onto the floor within the work-in-progress limit and release rule.
 func release_work() -> void:
-	var release_queue: Array = s.jobs
+	var release_queue: Array = live_jobs()
 	if s.get("friday",false):
 		release_queue=s.jobs.duplicate()
 		release_queue.sort_custom(func(a,b): return a.due<b.due)
@@ -3376,7 +3387,7 @@ func release_work() -> void:
 
 ## Assigns waiting batches to available qualified workers and free machines, shortest walk first.
 func assign_work(restrictions: Dictionary, room_tiles: Dictionary) -> void:
-	var candidates: Array = s.jobs.filter(func(j): return j.status=="Waiting" and not j.has("gate_due") and held_material_lots(j).is_empty())
+	var candidates: Array = live_jobs().filter(func(j): return j.status=="Waiting" and not j.has("gate_due") and held_material_lots(j).is_empty())
 	if s.policy=="High value": candidates.sort_custom(func(a,b): return a.price>b.price if a.price!=b.price else a.id<b.id)
 	else: candidates.sort_custom(func(a,b): return a.due<b.due)
 	var roster=range(s.workers.size())

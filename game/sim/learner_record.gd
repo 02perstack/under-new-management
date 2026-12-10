@@ -4,6 +4,7 @@ extends RefCounted
 ## Four things stay apart on every attempt: achievements (game), outcome_score (what the simulation produced),
 ## process_score (an assessor's rubric result, null = not assessed, never zero) and competency, which only a human
 ## review may set and which this file never infers. Nothing here is a certificate or accredited qualification.
+const Units=preload("res://game/sim/units.gd")
 const VERSION=1
 const NAME_MAX=40
 const REFLECTION_MAX=2000
@@ -105,7 +106,7 @@ func import_text(text: String) -> int:
 	return added
 
 static func validate(d: Dictionary) -> String:
-	if d.get("version",null)!=VERSION: return "unsupported version"
+	if not Units.whole(d.get("version"),VERSION,VERSION): return "unsupported version"
 	if not d.get("learner_id","") is String or d.get("learner_id","").is_empty(): return "missing learner_id"
 	if not d.get("display_name",null) is String or d.get("display_name","").length()>NAME_MAX: return "bad display_name"
 	if not d.get("attempts",null) is Array: return "attempts must be a list"

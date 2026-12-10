@@ -142,7 +142,7 @@ func run() -> void:
 	perf.save_us=stats(save_us)
 	perf.load_us=stats(load_us)
 	perf.save_bytes=size_bytes
-	perf.save_limit_bytes=4194304
+	perf.save_limit_bytes=game.MAX_SAVE_BYTES
 	perf.memory.after_save_load=memory_snapshot()
 	game.queue_free()
 	await process_frame
@@ -215,4 +215,4 @@ func budgets() -> void:
 		var limit: float=row[2]*row[3]
 		perf.budgets.append({"name":row[0],"measured":row[1],"baseline":row[2],"factor":row[3],"budget":limit})
 		check(float(row[1])<=limit,"budget %s: measured %s exceeds %s (baseline %s x %s)" % [row[0],str(row[1]),str(limit),str(row[2]),str(row[3])])
-	check(perf.save_bytes<perf.save_limit_bytes/4,"a mature-shift save stays under a quarter of the 4 MiB load limit")
+	check(perf.save_bytes<1048576,"a mature-shift save stays under 1 MiB")
