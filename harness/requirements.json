@@ -12798,5 +12798,59 @@
     ],
     "dependencies": [],
     "next_action": "Owner chooses full simulation or an aggregated firm model on #100."
+  },
+  {
+    "id": "ACC-974",
+    "description": "A trainer can print each learner's one-page completion record (#77)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "learner_record_tests.gd: two completed attempts of one case and one incomplete one are counted apart; version, date, results and concepts come from the saved record; an unassessed score stays unassessed; the page states it is not accreditation. debrief_board_tests.gd: the learner record screen opens it with a save button.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/learner_record.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/learner_record_tests.gd",
+      "tests/debrief_board_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Print the saved page from a browser. Campaign and training runs have no listed concepts."
+  },
+  {
+    "id": "ACC-978",
+    "description": "A learner can save a one-page shift debrief with a WIP chart, order timeline and Ghost comparison (#63)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "flow_metrics_tests.gd: WIP 2, 4, 3, 1 is recorded by minute with mean 2.5, unobserved minutes stay gaps and an older save invents no history. debrief_board_tests.gd: the page charts the recorded minutes, holds the timeline and the Ghost rows, and omits a Ghost at another minute.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/flow_metrics.gd",
+      "game/ui/debrief_board.gd"
+    ],
+    "tests": [
+      "tests/flow_metrics_tests.gd",
+      "tests/debrief_board_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Print the saved page from a browser and check it fits one sheet."
+  },
+  {
+    "id": "ACC-979",
+    "description": "A trainer can compare every team's results and switch ranking by on-time orders (#66)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "cohort_view_tests.gd: from comparison exports, 6 and 7 of 10 due read 60% and 70%; duplicates, other cases, trials and malformed files are refused; ties share a rank. debrief_board_tests.gd: the class view shows the team's own cash, ranks on request and removes a team.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd",
+      "tests/debrief_board_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The case version is not in the file, so compatibility is checked by case name and period; try with a real class."
   }
 ]

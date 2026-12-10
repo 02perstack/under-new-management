@@ -2,6 +2,9 @@ extends RefCounted
 
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const STATE_KEY="flow_observation"
+## #63: end-of-minute WIP as flat [minute, wip, ...] change points, which keeps saves small; wip -1 starts a gap.
+## shortcut: keeps the latest 2000 changes; a longer run loses its start from the chart.
+const SERIES_MAX=2000
 
 static func floor_counts(model) -> Dictionary:
 	var counts={"wip":0,"queued":0,"blocked":0,"dispatch":0,"in_transit":0}
@@ -25,11 +28,29 @@ static func observe(model) -> void:
 		model.s[STATE_KEY]=sample
 	if minute<=sample.last_minute: return
 	var counts=floor_counts(model)
+	var series: Array=sample.get_or_add("series",[])
+	if not series.is_empty() and minute>sample.last_minute+1 and series[-1]!=-1: series.append_array([sample.last_minute+1,-1])
+	if series.is_empty() or series[-1]!=counts.wip: series.append_array([minute,counts.wip])
+	while series.size()>SERIES_MAX*2:
+		series.pop_front()
+		series.pop_front()
 	sample.last_minute=minute
 	sample.count+=1
 	sample.wip_total+=counts.wip
 	sample.queue_total+=counts.queued
 	sample.blocked_total+=counts.blocked
+
+## The recorded WIP series of the current shift as [minute, wip] pairs; minutes nobody observed are left out.
+static func wip_series(model, horizon: int) -> Array:
+	var sample: Dictionary=model.s.get(STATE_KEY,{})
+	var points: Array=[]
+	if sample.get("shift_start",-1)!=model.shift_start(): return points
+	var series: Array=sample.get("series",[])
+	for index in range(0,series.size(),2):
+		if int(series[index+1])<0: continue
+		var until: int=int(series[index+2]) if index+2<series.size() else int(sample.last_minute)+1
+		for minute in range(int(series[index]),mini(until,horizon+1)): points.append([minute,int(series[index+1])])
+	return points
 
 static func capture(model) -> Dictionary:
 	var start: int=model.shift_start()
@@ -116,6 +137,15 @@ static func valid_observation(state: Dictionary, shift_start: int) -> bool:
 	if not sample is Dictionary: return false
 	for key in ["shift_start","first_minute","last_minute","count","wip_total","queue_total","blocked_total"]:
 		if not sample.get(key) is int: return false
+	if sample.has("series"): # saves from before #63 have none
+		var series=sample.series
+		if not series is Array or series.size()%2!=0 or series.size()>SERIES_MAX*2: return false
+		var previous: int=sample.first_minute-1
+		for index in range(0,series.size(),2):
+			var at=series[index]
+			var wip=series[index+1]
+			if not at is int or not wip is int or at<=previous or at>sample.last_minute or wip< -1 or wip>state.jobs.size(): return false
+			previous=at
 	return sample.shift_start>=0 and sample.shift_start<=shift_start and sample.first_minute>sample.shift_start \
 		and sample.last_minute>=sample.first_minute and sample.last_minute<=state.minute \
 		and (sample.shift_start==shift_start or sample.last_minute<=shift_start) \
