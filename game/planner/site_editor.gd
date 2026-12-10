@@ -59,6 +59,9 @@ var grid_scroll: ScrollContainer
 var underlay: Texture2D
 var underlay_span=Vector2(12,10)
 var underlay_offset=Vector2.ZERO
+var underlay_turns: int=0
+var underlay_file: String=""
+const UNDERLAY_DIR="user://underlays/"
 var preflight_tile=Vector2i(-1,-1)
 var preflight_target: Button
 var traffic_reference: Dictionary={}
@@ -232,7 +235,7 @@ func open_underlay_settings() -> void:
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
 	var hint=Label.new()
-	hint.text="Reference image stays in this editor session. Enter the image span and offset in tiles."
+	hint.text="Enter the image's real width, or its span in tiles, then its offset and turn. OK saves the calibration with a scaled site; the image stays on this computer."
 	hint.custom_minimum_size.x=380
 	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(hint)
@@ -244,6 +247,34 @@ func open_underlay_settings() -> void:
 	add_number(fields,inputs,"span_y","Span deep",int(underlay_span.y),1,48)
 	add_number(fields,inputs,"offset_x","Offset across",int(underlay_offset.x),-24,24)
 	add_number(fields,inputs,"offset_y","Offset deep",int(underlay_offset.y),-24,24)
+	var real_width=LineEdit.new()
+	real_width.name="UnderlayWidth"
+	real_width.placeholder_text="Image width, e.g. 12 m"
+	real_width.accessibility_name="Real width of the image"
+	body.add_child(real_width)
+	real_width.text_submitted.connect(func(text: String): hint.text=calibrate_underlay(text))
+	var turn=OptionButton.new()
+	turn.name="UnderlayTurn"
+	turn.accessibility_name="Image orientation"
+	for degrees in [0,90,180,270]: turn.add_item("Turned %d°" % degrees)
+	turn.select(underlay_turns)
+	turn.item_selected.connect(func(index: int): underlay_turns=index; grid.queue_redraw())
+	body.add_child(turn)
+	var floor_row=HBoxContainer.new()
+	body.add_child(floor_row)
+	var floor_inputs: Array=[]
+	for caption in ["Floor width","Floor depth"]:
+		var field=LineEdit.new()
+		field.name=caption.replace(" ","")
+		field.placeholder_text=caption+", e.g. 12 m"
+		field.accessibility_name=caption
+		floor_row.add_child(field)
+		floor_inputs.append(field)
+	var size_floor=Button.new()
+	size_floor.name="SetFloorSize"
+	size_floor.text="Set floor size"
+	size_floor.pressed.connect(func(): hint.text=set_floor_size(floor_inputs[0].text,floor_inputs[1].text))
+	floor_row.add_child(size_floor)
 	for field in inputs.values():
 		field.value_changed.connect(func(_value):
 			underlay_span=Vector2(inputs.span_x.value,inputs.span_y.value)
@@ -271,13 +302,79 @@ func open_underlay_settings() -> void:
 	clear.disabled=underlay==null
 	clear.pressed.connect(func():
 		underlay=null
+		underlay_file=""
+		var draft=read_draft()
+		if not draft.is_empty() and draft.site.has("underlay"):
+			draft.site.erase("underlay")
+			write_draft(draft)
 		draw_grid()
 		dialog.queue_free()
 	)
 	body.add_child(clear)
-	dialog.confirmed.connect(dialog.queue_free)
+	dialog.confirmed.connect(func(): store_underlay(); dialog.queue_free())
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
+
+## Exact tile length in tenths of a millimetre, or 0 on an unscaled site.
+func site_tile_tenths(site: Dictionary) -> int:
+	if not Units.whole(site.get("tile_cm"),25,500): return 0
+	return int(site.get("tile_tenths",int(site.tile_cm)*100))
+
+## #16: a typed real width sets the image's span from the site's own tile length; depth follows the picture.
+func calibrate_underlay(text: String) -> String:
+	var draft=read_draft()
+	var tile: int=0 if draft.is_empty() else site_tile_tenths(draft.site)
+	var parsed: Dictionary=Units.parse_length(text)
+	if parsed.has("error"): return Localization.t(parsed.error)
+	if tile<=0 or underlay==null or int(parsed.tenths)<=0: return "Load an image and set the tile size first."
+	var across: float=float(parsed.tenths)/tile
+	underlay_span=Vector2(across,across*underlay.get_height()/underlay.get_width())
+	grid.queue_redraw()
+	return L.f("The image spans %.2f × %.2f tiles.",[underlay_span.x,underlay_span.y])
+
+## Whole tiles that cover the measured lengths, saying how much each was rounded up.
+func set_floor_size(width_text: String, depth_text: String) -> String:
+	var draft=read_draft()
+	var tile: int=0 if draft.is_empty() else site_tile_tenths(draft.site)
+	if tile<=0: return "Set the tile size and apply it first."
+	var tiles: Array=[]
+	var over: Array=[]
+	for text in [width_text,depth_text]:
+		var parsed: Dictionary=Units.parse_length(text)
+		if parsed.has("error"): return Localization.t(parsed.error)
+		var count: int=ceili(float(parsed.tenths)/tile)
+		if count<Scenario.Model.MIN_SITE_SIZE or count>Scenario.Model.MAX_SITE_SIZE:
+			return L.f("Each side must be %d to %d tiles; choose another tile size.",[Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE])
+		tiles.append(count)
+		over.append(count*tile-int(parsed.tenths))
+	width_input.value=tiles[0]
+	height_input.value=tiles[1]
+	resize_site()
+	return L.f("Floor set to %d × %d tiles. Rounded up by %s across and %s deep.",[tiles[0],tiles[1],Units.format_mm(over[0]),Units.format_mm(over[1])])
+
+func store_underlay() -> void:
+	var draft=read_draft()
+	if draft.is_empty() or underlay==null or underlay_file.is_empty(): return
+	var tile: int=site_tile_tenths(draft.site)
+	if tile<=0:
+		feedback.text="Set a tile size to save the underlay with the site."
+		return
+	draft.site.underlay={"image":underlay_file,"width_tenths":roundi(underlay_span.x*tile),"depth_tenths":roundi(underlay_span.y*tile),
+		"offset":[int(underlay_offset.x),int(underlay_offset.y)],"turns":underlay_turns}
+	write_draft(draft)
+
+## Restores a saved calibration, and the image too when this computer has it.
+func restore_underlay(site: Dictionary) -> void:
+	if not site.has("underlay") or not Units.valid_underlay(site): return
+	var saved: Dictionary=site.underlay
+	var tile: float=site_tile_tenths(site)
+	underlay_span=Vector2(int(saved.width_tenths)/tile,int(saved.depth_tenths)/tile)
+	underlay_offset=Vector2(int(saved.offset[0]),int(saved.offset[1]))
+	underlay_turns=int(saved.turns)
+	if underlay_file!=saved.image:
+		underlay=null
+		underlay_file=saved.image
+		if FileAccess.file_exists(UNDERLAY_DIR+underlay_file): load_underlay(UNDERLAY_DIR+underlay_file,false)
 
 ## A tool dialog that stays open on OK until its action succeeds; its first child is the content column.
 func tool_dialog(caption: String, ok_text: String) -> ConfirmationDialog:
@@ -475,7 +572,7 @@ func open_work_rooms() -> void:
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.popup_centered()
 
-func load_underlay(path: String) -> String:
+func load_underlay(path: String, redraw: bool=true) -> String:
 	var file=FileAccess.open(path,FileAccess.READ)
 	if file==null or file.get_length()>8*1024*1024: return "Choose a local PNG or JPEG under 8 MiB."
 	var bytes=file.get_buffer(file.get_length())
@@ -487,7 +584,12 @@ func load_underlay(path: String) -> String:
 	if result!=OK or image.is_empty(): return "This image could not be opened. Choose a valid PNG or JPEG."
 	if image.get_width()>4096 or image.get_height()>4096: return "Choose an image no larger than 4096 × 4096."
 	underlay=ImageTexture.create_from_image(image)
-	draw_grid()
+	underlay_file=path.get_file()
+	if not path.begins_with(UNDERLAY_DIR):
+		DirAccess.make_dir_recursive_absolute(UNDERLAY_DIR)
+		var copy=FileAccess.open(UNDERLAY_DIR+underlay_file,FileAccess.WRITE)
+		if copy!=null: copy.store_buffer(bytes)
+	if redraw: draw_grid()
 	return ""
 
 func draw_underlay() -> void:
@@ -495,7 +597,12 @@ func draw_underlay() -> void:
 	var tile: Button=grid.get_child(0)
 	var pitch=tile.size+Vector2(grid.get_theme_constant("h_separation"),grid.get_theme_constant("v_separation"))
 	var rect=Rect2(underlay_offset*pitch,underlay_span*pitch)
-	grid.draw_texture_rect(underlay,rect,false,Color(1,1,1,0.72))
+	# A quarter turn keeps the same top-left corner and swaps the image's sides.
+	var turned: bool=underlay_turns%2==1
+	var size: Vector2=Vector2(rect.size.y,rect.size.x) if turned else rect.size
+	grid.draw_set_transform(rect.position+size/2.0,underlay_turns*PI/2.0)
+	grid.draw_texture_rect(underlay,Rect2(-rect.size/2.0,rect.size),false,Color(1,1,1,0.72))
+	grid.draw_set_transform(Vector2.ZERO)
 
 func preflight_action_label(issue: Dictionary) -> String:
 	match issue.action:
@@ -1690,6 +1797,7 @@ func draw_grid() -> void:
 	if draft.is_empty(): return
 	var site: Dictionary=draft.site
 	var tile_cm: int=int(site.tile_cm) if Units.whole(site.get("tile_cm"),25,500) else 0
+	restore_underlay(site)
 	var capacity=site.get("aisle_capacity",0)
 	if capacity is int or capacity is float: aisle_limit.set_value_no_signal(capacity)
 	if Units.whole(site.get("width"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):

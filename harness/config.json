@@ -50,6 +50,7 @@
     "casual_progress_tests.gd",
     "changeover_live_tests.gd",
     "factory_edit_tests.gd",
+    "measured_floor_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
     "cohort_view_tests.gd",
@@ -397,6 +398,10 @@
     },
     "cash_slip_tests.gd": {
       "pattern": "PASS: delivery slips, owed money",
+      "count": 1
+    },
+    "measured_floor_tests.gd": {
+      "pattern": "PASS: measured floor calibration",
       "count": 1
     },
     "factory_edit_tests.gd": {

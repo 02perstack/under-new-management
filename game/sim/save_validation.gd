@@ -49,7 +49,7 @@ static func check_site(site) -> bool:
 	if not coordinate(site.get("receiving")) or (site.has("dispatch") and not coordinate(site.dispatch)): return false
 	if not Units.whole(site.get("aisle_capacity",0),0,8): return false
 	if site.has("tile_cm") and not Units.whole(site.tile_cm,25,500): return false
-	if not Units.valid_tile_tenths(site): return false
+	if not Units.valid_tile_tenths(site) or not Units.valid_underlay(site): return false
 	var mask=site.get("mask",[])
 	if not mask is Array or (not mask.is_empty() and mask.size()!=site.height): return false
 	for row in mask:

@@ -459,6 +459,8 @@ static func apply_site(model, site) -> String:
 		model.s.site.tile_cm=int(site.tile_cm)
 	if not Units.valid_tile_tenths(site): return "The exact tile length must round to the tile size in cm."
 	if site.has("tile_tenths"): model.s.site.tile_tenths=int(site.tile_tenths)
+	if not Units.valid_underlay(site): return "The plan underlay needs a scaled site, an image name, its real size, an offset and 0–3 quarter turns."
+	if site.has("underlay"): model.s.site.underlay=site.underlay.duplicate(true)
 	var terrain=PlannerTerrain.parse(site)
 	if terrain.has("error"): return terrain.error
 	if not terrain.terrain.is_empty(): model.s.site.terrain=terrain.terrain
