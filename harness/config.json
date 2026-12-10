@@ -220,6 +220,7 @@
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
     "shell_navigation_tests.gd",
+    "shift_glance_tests.gd",
     "shift_goals_tests.gd",
     "shift_plan_tests.gd",
     "shift_rituals_tests.gd",
@@ -261,6 +262,10 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "shift_glance_tests.gd": {
+      "pattern": "PASS: shift glance",
+      "count": 1
+    },
     "a3_method_tests.gd": {
       "pattern": "PASS: A3",
       "count": 1

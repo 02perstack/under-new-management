@@ -13292,5 +13292,94 @@
     "dependencies": [],
     "next_action": "Playtest the risk page.",
     "evidence_leads": []
+  },
+  {
+    "id": "ACC-1140",
+    "description": "The guided shift shows only the controls it uses, states its goal and blocks shift replacement (#57)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: only Select stays on the tool rail, Crew, Orders, Business, overlays and shift-replacing actions are hidden and return after the guide; the goal names eight orders on time; the landing screen shows once.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/floor_hud.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not completed the guided shift by keyboard and mouse."
+  },
+  {
+    "id": "ACC-1141",
+    "description": "The shift report opens with an on-time headline, a Ghost bar and one experiment (#58)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: eight due orders with two on time, three late and three open read 2 of 8; Ghost is compared only at an equal minute; details stay below.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not judged the report."
+  },
+  {
+    "id": "ACC-1142",
+    "description": "Each report figure shows its arithmetic, units, period and source (#70)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: the arithmetic page gives each figure units, period and source, and the report links to it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A learner has not tested the explanations."
+  },
+  {
+    "id": "ACC-1143",
+    "description": "Controls and sessions name the management concept they practise (#64)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: the WIP limit is labelled as a limit, not Kanban; a workshop scenario's job ticket lists what it practises.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/concept_index.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/hud_panels.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Concepts are read from scenario contents, not authored per scenario; campaign shifts list none."
+  },
+  {
+    "id": "ACC-1144",
+    "description": "A button says what is happening on the floor from live state (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: three orders waiting for Assembly read as such, with the recorded reason and a link to the station.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Changed numbers are not highlighted, words are not unified and older screens still show plain minutes."
   }
 ]

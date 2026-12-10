@@ -21,7 +21,7 @@ func run() -> void:
 	await settle()
 	var shell=game.shell
 	shell.settings.set_value("interface","simple_mode",false)
-	shell.start_guide()
+	game.reset_shift(false) # the guided shift hides tools of its own (#57)
 	await settle()
 	game.fork_baseline()
 	await settle()

@@ -1,0 +1,111 @@
+extends RefCounted
+## Plain readings of the live model for the shift report and the floor: the on-time headline and Ghost bar (#58),
+## one experiment for the biggest delay, the arithmetic behind each figure (#70) and "what is happening" (#71).
+## Reads the model only; it never changes it.
+
+const L=preload("res://game/ui/localization.gd")
+
+## "2h 5m", "45m".
+static func duration(minutes: int) -> String:
+	return "%dh %dm" % [minutes/60,minutes%60] if minutes>=60 else "%dm" % minutes
+
+## Customer orders that count towards "N of M on time": delivered ones and open ones already past due.
+static func totals(model) -> Dictionary:
+	var overdue: int=model.s.jobs.filter(func(job): return not job.has("component_for") and job.status!="Delivered" and job.due<model.s.minute).size()
+	return {"on_time":model.on_time(),"late":int(model.s.late),"overdue":overdue,"due":int(model.s.completed)+overdue}
+
+static func headline(model) -> String:
+	var t: Dictionary=totals(model)
+	if t.due==0: return L.t("No order has been delivered or passed its due time yet.")
+	return L.f("%d of %d orders on time · %d delivered late · %d still open past due",[t.on_time,t.due,t.late,t.overdue])
+
+static func bar(count: int, of: int) -> String:
+	var filled: int=roundi(20.0*count/maxi(1,of))
+	# The UI font has no block glyphs.
+	return "|".repeat(filled)+"·".repeat(20-filled)
+
+## Plan and Ghost on one scale, only when both have run the same number of minutes.
+static func comparison(model, ghost) -> String:
+	if ghost==null: return L.t("No saved copy (Ghost), so there is nothing to compare.")
+	if ghost.s.minute!=model.s.minute: return L.f("Ghost is at minute %d and the plan at minute %d, so they are not compared.",[ghost.s.minute,model.s.minute])
+	var scale: int=maxi(totals(model).due,totals(ghost).due)
+	return L.f("Plan   %s  %d on time",[bar(model.on_time(),scale),model.on_time()])+"\n"+L.f("Ghost  %s  %d on time",[bar(ghost.on_time(),scale),ghost.on_time()])
+
+## One experiment for the order that has waited longest among the late ones, only when the cause is known now.
+static func suggestion(model) -> String:
+	var worst: Dictionary={}
+	for job in model.s.jobs:
+		if job.has("component_for"): continue
+		var late: bool=job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute
+		if late and (worst.is_empty() or job.wait>worst.wait): worst=job
+	if worst.is_empty(): return L.t("No order is late, so there is no delay to experiment on.")
+	var lead: String=L.f("Biggest delay: %s, %s waiting.",[L.job(worst.name),duration(int(worst.wait))])
+	if worst.status=="Delivered": return lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
+	var reason: String=model.reason(worst)
+	var stage: String=L.t(model.TYPES[worst.stage]) if worst.stage<model.TYPES.size() else ""
+	var advice: String=""
+	if reason.contains("WIP slot"): advice=L.t("Save a copy, raise the work-in-progress limit and compare.")
+	elif reason.contains("qualified, available person"): advice=L.f("Save a copy, give %s another qualified person and compare.",stage)
+	elif reason.contains("capacity"): advice=L.f("Save a copy, shorten the walk to %s or add a machine there, and compare.",stage)
+	elif reason.contains("buffer"): advice=L.t("Save a copy, give the full buffer more space and compare.")
+	elif reason.begins_with("Waiting for ") and model.s.has("supply") and not model.material_shortage(worst).is_empty():
+		advice=L.t("Save a copy, buy the missing material earlier and compare.")
+	if advice.is_empty(): return lead+" "+L.dynamic(reason)+" "+L.t("No experiment is suggested for this cause.")
+	return lead+" "+L.dynamic(reason)+"\n"+L.f("Try next: %s",advice)
+
+## Every report figure with its value, how it is worked out, its units, its period and where it comes from.
+static func arithmetic(model, ghost) -> String:
+	var t: Dictionary=totals(model)
+	var flow: Dictionary=model.FlowMetrics.capture(model)
+	var period: String=L.f("this shift, minute %d to %d",[flow.start,flow.minute])
+	var all: String=L.f("the whole session up to minute %d",model.s.minute)
+	var now: String=L.f("minute %d only",model.s.minute)
+	var rows: Array=[]
+	var add=func(name: String, sum: String, units: String, when: String, source: String):
+		rows.append(L.t(name)+"\n  "+sum+"\n  "+L.f("Units: %s · Period: %s · From: %s",[L.t(units),when,L.t(source)]))
+	add.call("On time",L.f("%d on time = %d delivered − %d late. %d due = %d delivered + %d open past due.",[t.on_time,model.s.completed,t.late,t.due,model.s.completed,t.overdue]),"orders",all,"order book")
+	add.call("Cash",L.f("%s now: every payment in minus every payment out.",L.money(int(model.s.cash))),"dollars",now,"cash ledger")
+	add.call("Tiles walked",L.f("%d = one for each tile each person stepped onto.",model.s.travel),"tiles",all,"people's walking")
+	add.call("Floor now",L.f("%d in production, %d queued, %d blocked, %d awaiting dispatch, %d in transit: one count per order in that state.",[flow.current.wip,flow.current.queued,flow.current.blocked,flow.current.dispatch,flow.current.in_transit]),"orders",now,"order states")
+	add.call("Deliveries",L.f("%d = %d released this shift + %d carried in + %d with no release time.",[flow.deliveries,flow.released_this_shift,flow.released_before_shift,flow.release_unknown]),"orders",period,"order delivery times")
+	if flow.deliveries_per_hour!=null: add.call("Throughput",L.f("%.2f = %d deliveries × 60 ÷ %d minutes.",[flow.deliveries_per_hour,flow.deliveries,flow.elapsed]),"deliveries per simulated hour",period,"order delivery times")
+	if flow.lead_count>0: add.call("Release to delivery",L.f("%.1f = total minutes from release to delivery ÷ %d deliveries with a release time.",[flow.release_to_delivery_mean,flow.lead_count]),"minutes",period,"order release and delivery times")
+	if flow.queue_wait_mean!=null: add.call("Wait per delivered order",L.f("%.1f = waiting and blocked minutes of delivered orders ÷ %d deliveries.",[flow.queue_wait_mean,flow.deliveries]),"minutes",L.t("each order's whole life"),"order wait counters")
+	if flow.open_customer_work>0: add.call("Open commitments",L.f("%d orders not delivered; %d released; oldest %d minutes = now minus its release; %d waiting minutes added up.",[flow.open_customer_work,flow.released_open_customer_work,flow.oldest_open_minutes,flow.open_customer_wait_minutes]),"orders and minutes",now,"order book")
+	if flow.sample_count>0: add.call("End-of-minute averages",L.f("%.1f in production, %.1f queued, %.1f blocked = the sum of each minute's count ÷ %d sampled minutes.",[flow.average_wip,flow.average_queue,flow.average_blocked,flow.sample_count]),"orders",L.f("minute %d to %d",[flow.sample_from,flow.sample_to]),"one sample at the end of each minute")
+	var quality: Dictionary=model.quality_metrics()
+	if quality.first_checks>0: add.call("First-pass quality",L.f("%d of %d = passes at first inspection ÷ first inspections. %d rework minutes added up.",[quality.first_passes,quality.first_checks,quality.rework_minutes]),"orders and minutes",all,"inspection results")
+	if model.s.has("business"): add.call("Batches sent to rework",L.f("%d = one for each batch that failed inspection.",model.s.business.defects),"batches",L.t("this business"),"inspection results")
+	if model.s.has("shipping"): add.call("Outbound staging",L.f("%d of %d slots = loads staged now ÷ slots.",[model.Shipping.staging_used(model),model.s.shipping.staging_slots]),"slots",now,"shipping records")
+	if model.s.has("finance"):
+		var ledger: Dictionary=model.shift_finances()
+		add.call("Receivable",L.f("%s = invoiced but not yet paid.",L.money(int(model.s.finance.receivables))),"dollars",now,"invoices")
+		if not ledger.is_empty(): add.call("Operating result",L.f("%s = %s invoiced − %s materials − %s wages − %s upkeep − %s carrying. Cash movement %s = cash now − cash at shift start.",[L.signed_money(int(ledger.operating_result)),L.money(int(ledger.invoiced)),L.money(int(ledger.materials)),L.money(int(ledger.labor)),L.money(int(ledger.upkeep)),L.money(int(ledger.carrying)),L.signed_money(int(ledger.cash_change))]),"dollars",period,"cash ledger")
+	if model.s.has("supply"): add.call("Purchasing",L.f("%s = the price of every purchase added up. Stock counts the units on hand now.",L.money(int(model.s.supply.spend))),"dollars and units",all,"purchase records")
+	if not model.s.get("business",{}).get("customer_delivery",{}).is_empty(): add.call("Customer delivery history",L.t("For each customer: orders delivered by their due time ÷ orders delivered."),"orders",L.t("this business"),"delivery records")
+	if ghost!=null: add.call("Against Ghost",L.f("On time %d − %d; tiles walked %d − %d; cash %s − %s. Plan minus Ghost.",[model.on_time(),ghost.on_time(),model.s.travel,ghost.s.travel,L.money(int(model.s.cash)),L.money(int(ghost.s.cash))]),"orders, tiles and dollars",L.f("plan at minute %d, Ghost at minute %d",[model.s.minute,ghost.s.minute]),"the saved copy")
+	return "\n\n".join(rows)
+
+## Two sentences about the floor now: where most work waits, and the recorded reason the first of it waits.
+## A long queue is reported as a queue; it is not called the bottleneck.
+static func happening(model) -> Dictionary:
+	var queues: Dictionary={}
+	var waiting: Array=model.s.jobs.filter(func(job): return job.status in ["Waiting","Blocked output"])
+	if waiting.is_empty(): waiting=model.s.jobs.filter(func(job): return job.status=="Backlog" and not job.has("component_for"))
+	waiting.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
+	for job in waiting: queues.get_or_add(int(job.stage),[]).append(job)
+	if queues.is_empty():
+		var wip: int=model.FlowMetrics.floor_counts(model).wip
+		return {"text":L.f("Nothing is waiting in a queue. %d orders are in production.",wip),"station":-1,"job":-1}
+	var stage: int=-1
+	for kind in queues:
+		if stage<0 or queues[kind].size()>queues[stage].size(): stage=kind
+	var first: Dictionary=queues[stage][0]
+	var station: int=-1
+	for index in model.s.stations.size():
+		if int(model.s.stations[index].kind)==stage:
+			station=index
+			break
+	var where: String=L.t(model.TYPES[stage]) if stage<model.TYPES.size() else L.t("the next step")
+	var text: String=L.f("Most waiting orders need %s next: %d of %d.",[where,queues[stage].size(),waiting.size()])
+	return {"text":text+" "+L.f("First in line is %s: %s",[L.job(first.name),L.dynamic(model.reason(first))]),"station":station,"job":int(first.id)}
