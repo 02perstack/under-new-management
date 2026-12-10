@@ -20,6 +20,8 @@ func _initialize() -> void:
 	audit_trail()
 	recovery_cases()
 	scenario_cases()
+	cover_must_be_free()
+	case_files()
 	print("Delegation build 16A: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
 		print("PASS: delegation %d checks: ACC-250 limits, named backup and audit trail; ACC-251 site roles, scripted cases, escalation, resume and verification." % checks)
@@ -208,3 +210,41 @@ func scenario_cases() -> void:
 	data.site_cases=[]
 	data.site_roles=[{"role":"quality","holder":"Mara","backup":"Sam","limit":0}]
 	check(ScenarioIO.parse(JSON.stringify(data)).get("error","").begins_with("Site role:"),"an unqualified role holder is refused")
+
+## ACC-992 (#29): an absence is not recovered while the only qualified cover is committed elsewhere.
+func cover_must_be_free() -> void:
+	var model=business()
+	roles(model)
+	for index in model.s.workers.size():
+		if index>1: model.s.workers[index].skills.erase(0)
+	model.s.workers[1].training=20
+	Delegation.script_case(model,{"kind":"absence","minute":1,"owner":"gm","worker":0,"duration":90})
+	var record: Dictionary=model.s.delegation.cases[0]
+	for minute in 5: model.tick()
+	check(record.state=="responded","the only Cutting cover is in training: not resumed "+str(record))
+	model.s.workers[1].training=0
+	model.tick()
+	check(record.state=="resumed" and record.resume_condition.contains("covered"),"free cover resumes the case: "+str(record))
+
+## ACC-992 (#29): the brief is validated, contradictory cases are refused and two imports run identically.
+func case_files() -> void:
+	var data: Dictionary=JSON.parse_string(ScenarioIO.template())
+	data.brief="Mara is away from minute 15 while the cutter fails."
+	data.site_roles=[{"role":"floor","holder":"Jules","backup":"Ren","limit":300}]
+	data.site_cases=[{"kind":"absence","minute":15,"owner":"floor","worker":"Mara","duration":30},{"kind":"breakdown","minute":20,"owner":"floor","station":0}]
+	var first: Dictionary=ScenarioIO.parse(JSON.stringify(data))
+	var second: Dictionary=ScenarioIO.parse(JSON.stringify(data,"\t"))
+	check(first.has("model") and second.has("model") and first.model.s.workplace.brief==data.brief,"the brief loads: "+str(first.get("error","")))
+	if first.has("model") and second.has("model"):
+		for minute in 60:
+			first.model.tick()
+			second.model.tick()
+		check(first.model.s.delegation==second.model.s.delegation,"a case and its copy produce identical events and recovery evidence")
+	for bad in ["",7,"x".repeat(ScenarioIO.MAX_BRIEF+1)]:
+		var crafted: Dictionary=data.duplicate(true)
+		crafted.brief=bad
+		check(ScenarioIO.parse(JSON.stringify(crafted)).get("error","").begins_with("The case brief"),"a malformed brief is refused")
+	for clash in [{"kind":"absence","minute":40,"owner":"floor","worker":"Mara"},{"kind":"breakdown","minute":25,"owner":"floor","station":0}]:
+		var crafted: Dictionary=data.duplicate(true)
+		crafted.site_cases.append(clash)
+		check(ScenarioIO.parse(JSON.stringify(crafted)).get("error","").contains("same time"),"overlapping %s cases are refused" % clash.kind)
