@@ -1,6 +1,7 @@
 extends RefCounted
 const PlannerZones=preload("res://game/sim/planner_zones.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
+const L=preload("res://game/ui/localization.gd")
 
 ## Traffic is observed on a clone using the site's configured aisle entry limit.
 static func analyze(model, minutes: int) -> Dictionary:
@@ -11,7 +12,9 @@ static func analyze(model, minutes: int) -> Dictionary:
 		"belt_batch_minutes":0,"terminal_worker_minutes":0,"terminal_overlap_tiles":0,"blocked_aisle_tiles":0,
 		"station_block_minutes":0,"belt_buffer_minutes":0,"delivered":0,"on_time":0,
 		"aisle_capacity":sample.s.get("site",{}).get("aisle_capacity",0),"aisle_wait_minutes":0,
+		"service_wait_minutes":0,"waits":[],
 	}
+	var open_waits: Dictionary={}
 	var initial_completed: int=sample.s.completed
 	var initial_on_time: int=sample.on_time()
 	var layout=belt_tiles(sample)
@@ -41,6 +44,12 @@ static func analyze(model, minutes: int) -> Dictionary:
 				var target: Vector2i=sample.cell_vec(worker.aisle_wait_tile)
 				tile_counts(result.tiles,target).aisle_wait_minutes+=1
 				result.aisle_wait_minutes+=1
+				record_wait(result,open_waits,sample,"aisle",target,int(worker.get("job",-1)),str(worker.name),"")
+			if int(worker.get("job",-1))>=0 and int(worker.get("station",-1))>=0:
+				var failure: String=service_failure(sample,sample.s.stations[worker.station])
+				if not failure.is_empty():
+					result.service_wait_minutes+=1
+					record_wait(result,open_waits,sample,"service",sample.service_cell(worker.station),int(worker.job),str(worker.name),failure)
 			counts.peak=maxi(counts.peak,occupants[cell])
 			result.peak=maxi(result.peak,counts.peak)
 			if cell==previous[index]: continue
@@ -58,8 +67,17 @@ static func analyze(model, minutes: int) -> Dictionary:
 				var point: Vector2i=sample.service_cell(index)
 				tile_counts(result.tiles,point).station_block_minutes+=1
 				result.station_block_minutes+=1
+				record_wait(result,open_waits,sample,"output",point,int(sample.s.stations[index].blocked_job),sample.station_name(sample.s.stations[index]),
+					service_failure(sample,sample.s.stations[index]))
 		var active=physical_transfers(sample)
 		measure_belts(sample,transfers,active,occupants,result)
+		for id in active:
+			var transfer: Dictionary=active[id]
+			if transfer.link.get("route",[]).is_empty(): continue
+			var down: bool=sample.link_outage_active(transfer.link)
+			if not down and (int(transfer.remaining)>0 or not sample.belt_buffer_full(transfer.link)): continue
+			if down: result.service_wait_minutes+=1
+			record_wait(result,open_waits,sample,"service" if down else "belt",sample.cell_vec(transfer.link.route.back()),int(id),"belt","belt outage" if down else "")
 		transfers=active
 	for counts in result.tiles.values():
 		if counts.unladen>0 and counts.material>0: result.shared_tiles+=1
@@ -67,7 +85,45 @@ static func analyze(model, minutes: int) -> Dictionary:
 		if counts.terminal_worker_minutes>0: result.terminal_overlap_tiles+=1
 	result.delivered=sample.s.completed-initial_completed
 	result.on_time=sample.on_time()-initial_on_time
+	for wait in result.waits: wait.event=event_before(sample,int(wait.order),int(wait.from))
 	return result
+
+## #19: one wait on one order at one place; consecutive minutes extend it, so every reported minute is in a record.
+static func record_wait(result: Dictionary, open_waits: Dictionary, model, kind: String, cell: Vector2i, order: int, who: String, failure: String) -> void:
+	var minute: int=int(model.s.minute)
+	var key: String="%s|%d|%s|%s|%s" % [kind,order,who,cell,failure]
+	var wait: Dictionary=open_waits.get(key,{})
+	if wait.is_empty() or int(wait.to)<minute-1:
+		wait={"kind":kind,"cell":cell,"order":order,"who":who,"failure":failure,"from":minute,"to":minute,"minutes":0,
+			"reason":str(model.reason(model.s.jobs[order])) if order>=0 and order<model.s.jobs.size() else "","event":""}
+		result.waits.append(wait)
+		open_waits[key]=wait
+	wait.to=minute
+	wait.minutes+=1
+
+static func service_failure(model, station: Dictionary) -> String:
+	if station.get("broken",false): return "machine breakdown"
+	if station.get("stop_work",false): return "stop-work"
+	if station.has("holds"): return "quality hold"
+	if model.link_outage_active(station): return "machine outage"
+	if not model.active_safety_hold(station).is_empty(): return "safety hold"
+	return ""
+
+## The order's last recorded event at or before the wait began.
+static func event_before(model, order: int, minute: int) -> String:
+	if order<0 or order>=model.s.jobs.size(): return ""
+	var found: String=""
+	for line in model.s.jobs[order].get("trace",[]):
+		if trace_minute(str(line))<=minute: found=str(line)
+	return found
+
+static func wait_text(wait: Dictionary) -> String:
+	var kinds: Dictionary={"aisle":"aisle entry","output":"full station output","belt":"full belt destination","service":"service failure"}
+	var text: String=L.f("Minutes %d–%d · %s · order %d · %s · %d minute(s) · at (%d, %d)",[int(wait.from),int(wait.to),L.t(kinds[wait.kind]),int(wait.order)+1,str(wait.who),int(wait.minutes),wait.cell.x,wait.cell.y])
+	if not str(wait.failure).is_empty(): text+="\n"+L.f("Cause: %s",L.t(str(wait.failure)))
+	if not str(wait.reason).is_empty(): text+="\n"+L.dynamic(str(wait.reason))
+	text+="\n"+(L.f("Recorded event: %s",L.dynamic(str(wait.event))) if not str(wait.event).is_empty() else L.t("No earlier order event; this study minute is the record."))
+	return text
 
 static func measure_crossing(walked: Dictionary, from: Vector2i, to: Vector2i, carrying: bool, result: Dictionary) -> void:
 	var lane=1 if carrying else 0

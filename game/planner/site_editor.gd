@@ -893,6 +893,12 @@ func open_traffic_study() -> void:
 	comparison.size.x=550
 	comparison.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(comparison)
+	var waits=OptionButton.new()
+	waits.name="OpenWait"
+	waits.accessibility_name="Open the event behind a wait"
+	waits.clip_text=true
+	waits.custom_minimum_size.x=550
+	body.add_child(waits)
 	var painted=Zones.tiles(model.s.site)
 	var belts=Traffic.belt_tiles(model)
 	var analysis: Dictionary={}
@@ -918,6 +924,12 @@ func open_traffic_study() -> void:
 		tile.grab_focus()
 		scroll.ensure_control_visible(tile)
 	)
+	waits.item_selected.connect(func(index: int):
+		if index==0: return
+		var wait: Dictionary=analysis.waits[index-1]
+		detail.text=Traffic.wait_text(wait)
+		if buttons.has(wait.cell): scroll.ensure_control_visible(buttons[wait.cell])
+	)
 	var run=func():
 		analysis.clear()
 		analysis.merge(Traffic.analyze(model,int(horizon.value)))
@@ -934,6 +946,10 @@ func open_traffic_study() -> void:
 			hotspot.add_item("(%d, %d) %s" % [cell.x,cell.y,traffic_hotspot_label(counts)])
 			hotspot.set_item_metadata(hotspot.item_count-1,cell)
 		hotspot.disabled=hotspot.item_count==1
+		waits.clear()
+		waits.add_item(L.f("Open a wait (%d recorded, %d service-failure minutes)",[analysis.waits.size(),analysis.service_wait_minutes]))
+		for wait in analysis.waits: waits.add_item(Traffic.wait_text(wait).get_slice("\n",0))
+		waits.disabled=waits.item_count==1
 		clear_reference.disabled=traffic_reference.is_empty()
 		if traffic_reference.is_empty():
 			comparison.text="Keep a reference, edit the layout and reopen this study in the same site setup."

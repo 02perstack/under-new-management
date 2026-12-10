@@ -51,6 +51,7 @@
     "changeover_live_tests.gd",
     "factory_edit_tests.gd",
     "measured_floor_tests.gd",
+    "route_wait_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
     "cohort_view_tests.gd",
@@ -398,6 +399,10 @@
     },
     "cash_slip_tests.gd": {
       "pattern": "PASS: delivery slips, owed money",
+      "count": 1
+    },
+    "route_wait_tests.gd": {
+      "pattern": "PASS: every reported route wait",
       "count": 1
     },
     "measured_floor_tests.gd": {
