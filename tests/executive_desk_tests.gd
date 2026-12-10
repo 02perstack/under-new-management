@@ -85,11 +85,17 @@ func run() -> void:
 	await settle()
 	await press(game,"Activity costing")
 	check(page(game).contains("No activity pools were declared"),"the activity page asks for pools")
+	var fields: Array=game.report_links.get_children().filter(func(node): return node is SpinBox)
+	check(fields.size()==2,"the pool amounts are editable")
+	if fields.size()==2: fields[0].value=750
 	await press(game,"Declare this week's pools")
-	check(page(game).contains("Pools: setups $600") and game.model.s.activity_pools.weeks.size()==1,"declared pools show on the page")
+	check(page(game).contains("Pools: setups $750, inspections $400") and game.model.s.activity_pools.weeks.size()==1,"the chosen pools are declared and shown")
 	game.finance_surface.show_statements()
 	await settle()
 	check(find_link(game,"Export period observations")!=null,"the statements page offers the observations export")
+	await press(game,"Trace a figure")
+	await press(game,"Cash")
+	check(page(game).contains("Cash, week 1:") and find_link(game,"Export these entries")!=null,"a statement figure opens its journal entries")
 	# Appraisal: approve, let time pass, review realised return from the ledger.
 	game.finance_surface.show_appraisal()
 	await settle()
