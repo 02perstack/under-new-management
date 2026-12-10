@@ -233,6 +233,8 @@ func verify_misconception(game) -> void:
 	var results=game.find_child("Misconception",true,false).get_node("Results")
 	assert(results.text.contains("Why the instinct failed") and results.text.contains("What worked instead"))
 	assert(game.model.s==before,"explanation leaves the player's factory unchanged")
+	results.get_parent().get_parent().confirmed.emit()
+	await process_frame
 
 func verify_changeover_practice(game) -> void:
 	var before: Dictionary=game.model.s.duplicate(true)

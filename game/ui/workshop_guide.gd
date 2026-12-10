@@ -426,7 +426,6 @@ func open_misconception() -> void:
 	text.text="\n\n".join(lines)
 	scroll.add_child(text)
 	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
 	Dialogs.present(game,dialog,Vector2i(480,380))
 
 ## A bounded, same-opening trial. It never adopts a plan or changes the player's factory.
