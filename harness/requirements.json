@@ -13624,5 +13624,157 @@
     ],
     "dependencies": [],
     "next_action": "A person has not looked at the chart in play."
+  },
+  {
+    "id": "ACC-1320",
+    "description": "Machine, crew and material states read apart at one zoom, paused or with reduced motion (#40)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: a stack light lights its own lamps for each of the five states, stopped and failed glyphs differ, and a batch reads waiting, busy or held.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not checked recognition at normal zoom."
+  },
+  {
+    "id": "ACC-1321",
+    "description": "Machines carry stack lights, product types look different and a yard with trucks surrounds the building (#73)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: every sector and module pair has its own crate look; a site with no carrier yard shows trucks that wait, leave and arrive with its orders and deliveries, without changing the model.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/render/dock_truck_art.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Marks and yard are drawn from primitives, not authored art."
+  },
+  {
+    "id": "ACC-1322",
+    "description": "A see-through Ghost layer shows the baseline's people and work (#59)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: G or the floor button toggles it once a baseline exists; drawing it with reduced motion and strong contrast changes neither shift.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not judged readability in play."
+  },
+  {
+    "id": "ACC-1323",
+    "description": "One job ticket holds the objective, goals and pinned promise; messages are fading notices (#317)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: the ticket carries the case title, collapses to an icon, holds the promise button, and a message shows as a sized notice that fades.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/job_ticket.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The workshop case's step card still shows its own instructions."
+  },
+  {
+    "id": "ACC-1324",
+    "description": "A crowded factory can be edited with on-screen controls in small windows (#43)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: at 640x360, 960x600 and 1440x900 a machine move from its card has visible, focusable Rotate and Cancel move buttons that work.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Keyboard focus path is covered by the focus chain, not recorded by a person."
+  },
+  {
+    "id": "ACC-1325",
+    "description": "Room signs, the guidance card and stock notices do not cover other panels (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: a second room sign moves clear; the guidance card and stock notices hide while the Business desk is open.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/wall_view.gd",
+      "game/ui/workshop_guide.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not checked at every supported window by eye."
+  },
+  {
+    "id": "ACC-1326",
+    "description": "A refused dialog or desk action sounds the refusal (#226)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: a dialog that stays open after OK, and a desk action that changes nothing, ask for the refusal cue.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/ui/desk_page.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Inline refusals inside the scenario planner editors are still silent."
+  },
+  {
+    "id": "ACC-1327",
+    "description": "Score loops are long enough not to repeat every few seconds (#74)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: each of the four score tracks is at least 20 seconds long.",
+    "status": "implemented",
+    "sources": [
+      "Audio/render_score.py",
+      "game/audio/workshop_audio.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody has listened on Windows or Web."
+  },
+  {
+    "id": "ACC-1328",
+    "description": "The title backdrop is drawn in the floor style (#61)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "Visual: harness/probes/title_art.gd renders the title backdrop from the game's own floor renderer.",
+    "status": "implemented",
+    "sources": [
+      "harness/probes/title_art.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual sign-off is outstanding."
   }
 ]

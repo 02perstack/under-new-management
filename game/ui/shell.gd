@@ -27,11 +27,11 @@ const MENU_TEXT_SIZES = [16, 20, 24]
 ## Remappable floor keys, stored as physical key codes (ACC-084). "floor" keeps its own F6/F8 setting.
 const SHORTCUTS={"run":KEY_SPACE,"routes":KEY_V,"rotate":KEY_R,"centre":KEY_HOME,"floor":KEY_F6,
 	"walls":KEY_W,"camera_left":KEY_Q,"camera_right":KEY_E,"move":KEY_M,"dismantle":KEY_DELETE,"narrow":KEY_BRACKETLEFT,"widen":KEY_BRACKETRIGHT,
-	"build":KEY_B,"crew":KEY_P,"orders":KEY_O,"business":KEY_U}
+	"build":KEY_B,"crew":KEY_P,"orders":KEY_O,"business":KEY_U,"ghost":KEY_G}
 ## English captions on the Controls page.
 const SHORTCUT_LABELS={"run":"Run","routes":"Routes","rotate":"Rotate","centre":"Centre","floor":"Floor",
 	"walls":"Cycle walls","camera_left":"Camera left","camera_right":"Camera right","move":"Move site item","dismantle":"Dismantle site item",
-	"narrow":"Narrow site tool","widen":"Widen site tool","build":"Build","crew":"Crew","orders":"Orders","business":"Business"}
+	"narrow":"Narrow site tool","widen":"Widen site tool","build":"Build","crew":"Crew","orders":"Orders","business":"Business","ghost":"Ghost layer"}
 const TITLE = "title"
 const PAUSE = "pause"
 const LANDING = "landing"

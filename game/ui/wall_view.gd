@@ -189,6 +189,7 @@ static func merge(edges: Array, kind: String, label: String) -> Array:
 func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: bool, focus=null, font: Font=null) -> void:
 	var ordered: Array=walls.filter(func(segment): return faces_camera(segment)==front)
 	ordered.sort_custom(func(first,second): return depth((first.a+first.b)*0.5)<depth((second.a+second.b)*0.5))
+	var signs: Array[Rect2]=[]
 	for segment in ordered:
 		var start: Vector2=iso.call(segment.a)
 		var finish: Vector2=iso.call(segment.b)
@@ -217,7 +218,9 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 			var caption: String=sign_caption(str(segment.name))
 			var size: int=maxi(9,int(10*zoom))
 			var span: float=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+10
-			var plate=Rect2(centre-Vector2(span*0.5,size*0.8),Vector2(span,size*1.6))
+			var plate: Rect2=clear_of(Rect2(centre-Vector2(span*0.5,size*0.8),Vector2(span,size*1.6)),signs)
+			centre.y=plate.get_center().y
+			signs.append(plate)
 			canvas.draw_rect(plate,SIGN)
 			canvas.draw_rect(plate,INK,false,1.5)
 			canvas.draw_string(font,Vector2(plate.position.x+5,centre.y+size*0.35),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,INK)
@@ -225,6 +228,14 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		canvas.draw_line(start+up,finish+up,INK,maxf(3.0,6.0*zoom),true)
 		canvas.draw_line(start+up,finish+up,CAP,maxf(1.5,3.2*zoom),true)
 		canvas.draw_line(start,finish,INK,maxf(1.5,2.5*zoom),true)
+
+
+## #62: a room sign that would cover an earlier one moves up above it.
+static func clear_of(rect: Rect2, taken: Array) -> Rect2:
+	for attempt in 6:
+		if not taken.any(func(other: Rect2): return other.intersects(rect)): break
+		rect.position.y-=rect.size.y+2
+	return rect
 
 
 ## Room signage text: catalogue room names are shown in the player's language (ACC-022).
