@@ -44,6 +44,34 @@ static func build() -> Array:
 		rows.append({"id":concept.id,"name":concept.name,"scenarios":names,"cases":cases})
 	return rows
 
+## #64: controls that already work as the concept they name. The cap is a work-in-progress limit, not Kanban:
+## it holds back release but sends no replenishment signal.
+const CONTROLS={
+	"wip":["WIP limit","Work-in-progress limit"],
+	"release":["Release rule","Release paced by the constraint"],
+	"buffer":["Station output buffer","Buffer limit between steps"],
+	"baseline":["Fork baseline","Controlled comparison against a baseline"],
+	"hold":["Quality hold","Containment of suspect work"],
+	"tooling":["Quick-change tooling","Setup reduction"],
+	"coaching":["Coach the setup","Training and cross-training"],
+}
+
+static func label(control: String) -> String:
+	return L.f("Concept: %s",L.t(CONTROLS[control][1]))
+
+## #64: what this session practises, for its opening and its end. Workshop scenarios read the index above;
+## the built-in shifts name the mechanisms they are built around.
+static func for_session(model) -> Array:
+	var names: Array=[]
+	if model.is_workplace():
+		var all: Dictionary=scenarios()
+		var keys: Array=all.get(String(model.s.workplace.get("name","")),[])
+		for concept in read(CONCEPTS).get("concepts",[]):
+			if concept.scenario_keys.any(func(key): return key in keys): names.append(concept.name)
+	elif model.s.get("friday",false): names=["Delivery priorities under a rush order","First-pass quality and rework"]
+	elif model.s.get("workshop_guide",{}).get("kind","")=="first_shift": names=["Layout and walking distance","Controlled comparison against a baseline"]
+	return names.map(func(name): return L.t(name))
+
 ## A keyboard-focusable, scrollable list; the words "Scenarios" and "Cases" carry the meaning, not colour.
 static func panel() -> RichTextLabel:
 	var view:=RichTextLabel.new()
@@ -55,5 +83,7 @@ static func panel() -> RichTextLabel:
 	for row in build():
 		var cases: String=", ".join(row.cases.map(func(c): return L.t(c)))
 		lines.append("%s\n  %s: %s\n  %s: %s" % [L.t(row.name),L.t("Scenarios"),", ".join(row.scenarios) if not row.scenarios.is_empty() else L.t("none yet"),L.t("Cases"),cases if not cases.is_empty() else L.t("none yet")])
+	lines.append(L.t("Controls that practise a concept"))
+	for id in CONTROLS: lines.append("  %s: %s" % [L.t(CONTROLS[id][0]),L.t(CONTROLS[id][1])])
 	view.text="\n".join(lines)
 	return view

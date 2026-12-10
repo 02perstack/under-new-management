@@ -1,0 +1,114 @@
+extends "res://tests/test_case.gd"
+## ACC-1140 to ACC-1144: guided-shift gating (#57), report headline (#58), concept labels (#64),
+## report arithmetic (#70) and the floor summary (#71).
+
+const Insights=preload("res://game/ui/report_insights.gd")
+const ConceptIndex=preload("res://game/ui/concept_index.gd")
+const L=preload("res://game/ui/localization.gd")
+
+func run() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+
+	# ACC-1140: the guided shift starts with Run, Select and Build, states its goal and blocks shift replacement.
+	game.shell.start_guide()
+	await process_frame
+	var hud=game.hud
+	var tools: Array=hud.rail.filter(func(button): return button.visible).map(func(button): return button.get_meta("tool"))
+	assert(tools==["Select"],str(tools))
+	assert(game.play_button.visible and game.mode_button.visible)
+	var business: Button=game.optional_toolbar[0]
+	for control in [game.crew_toggle,game.orders_toggle,business,hud.overlay_box,hud.crew_box,hud.happening_button]+game.replacing_actions:
+		assert(not control.visible,str(control))
+	assert(game.replacing_actions.size()==3)
+	var menu: PopupMenu=game.game_menu.get_popup()
+	assert(menu.is_item_disabled(menu.get_item_index(2)))
+	var guided=game.model
+	game.handle_game_menu(4)
+	assert(game.model==guided,"Friday Rush cannot replace the guided shift")
+	assert(game.shell.guide_goal.text.contains("8 orders on time"),game.shell.guide_goal.text)
+	game.shell.guide_step=4
+	hud.gate_guide()
+	assert(business.visible and hud.new_mark.visible and not game.crew_toggle.visible)
+	game.shell.stop_guide()
+	await process_frame
+	assert(game.crew_toggle.visible and game.orders_toggle.visible and not hud.new_mark.visible)
+	assert(hud.rail.all(func(button): return button.visible) and not menu.is_item_disabled(menu.get_item_index(2)))
+	assert(game.replacing_actions.all(func(button): return button.visible))
+
+	# ACC-1140: only the first launch opens the landing screen.
+	game.shell.settings.set_value("player","seen_landing",false)
+	game.shell.open_start()
+	assert(game.shell.screen==game.shell.LANDING)
+	game.shell.open_start()
+	assert(game.shell.screen==game.shell.TITLE)
+	game.shell.visible=false
+
+	# ACC-1141: eight due orders, two on time, three delivered late, three open past due.
+	game.reset_shift(false)
+	var model=game.model
+	model.s.minute=300
+	model.s.completed=5
+	model.s.late=3
+	for index in model.s.jobs.size():
+		var job: Dictionary=model.s.jobs[index]
+		job.due=100 if index<8 else 900
+		job.status="Delivered" if index<5 else "Waiting"
+		job.finished=(90 if index<2 else 200) if index<5 else -1
+		job.wait=index
+	assert(Insights.totals(model)=={"on_time":2,"late":3,"overdue":3,"due":8},str(Insights.totals(model)))
+	assert(Insights.headline(model).begins_with("2 of 8 orders on time"))
+	assert(Insights.comparison(model,null).contains("nothing to compare"))
+	var ghost=model.copy_model()
+	ghost.s.late=1
+	assert(Insights.comparison(model,ghost).contains("Ghost  "+Insights.bar(4,8)+"  4 on time"),Insights.comparison(model,ghost))
+	ghost.s.minute=299
+	assert(Insights.comparison(model,ghost).contains("not compared"))
+	assert(game.report_text.get_theme_font("font").has_char("|".unicode_at(0)))
+	assert(Insights.suggestion(model).contains("Biggest delay") and Insights.suggestion(model).contains("7m"),Insights.suggestion(model))
+	for job in model.s.jobs: job.due=900
+	model.s.late=0
+	for job in model.s.jobs: job.finished=mini(job.finished,90)
+	assert(Insights.suggestion(model).contains("No order is late"))
+	assert(Insights.duration(125)=="2h 5m" and Insights.duration(45)=="45m")
+
+	# ACC-1141 and ACC-1142: the report opens with the headline, keeps details below and links the arithmetic.
+	game.reset_shift(false)
+	game.fork_baseline()
+	for minute in range(120):
+		game.model.tick()
+		game.ghost.tick()
+	game.show_report()
+	var text: String=game.report_text.text
+	assert(text.begins_with(Insights.headline(game.model)),text)
+	assert(text.find("DETAILS")>0 and text.find("FLOW ·")>text.find("DETAILS"))
+	var sums: String=Insights.arithmetic(game.model,game.ghost)
+	for name in ["On time","Cash","Tiles walked","Throughput","End-of-minute averages","Against Ghost"]:
+		assert(sums.contains(name+"\n  "),name)
+	assert(sums.count("Units: ")==sums.count("Period: ") and sums.count("From: ")>=6)
+	game.report_dialogs.show_arithmetic()
+	assert(game.report_text.text==Insights.arithmetic(game.model,game.ghost))
+
+	# ACC-1143: concept names on controls, on the job ticket and at the end of a scenario.
+	assert(ConceptIndex.label("wip")=="Concept: Work-in-progress limit")
+	assert(not ConceptIndex.CONTROLS.values().any(func(row): return row[1].contains("Kanban")))
+	game.refresh()
+	assert(game.cap_button.tooltip_text.ends_with(ConceptIndex.label("wip")))
+	game.switch_scenario()
+	assert(not ConceptIndex.for_session(game.model).is_empty())
+	game.hud.sync_goals()
+	assert(game.hud.goals_label.text.contains("Practising: "),game.hud.goals_label.text)
+
+	# ACC-1144: two sentences from live state, linking the station behind the queue.
+	game.reset_shift(false)
+	for job in game.model.s.jobs.slice(0,3):
+		job.status="Waiting"
+		job.stage=1
+	var reading: Dictionary=Insights.happening(game.model)
+	assert(reading.text.begins_with("Most waiting orders need Assembly next: 3 of 3."),reading.text)
+	assert(reading.station>=0 and game.model.s.stations[reading.station].kind==1 and reading.job==0)
+	game.report_dialogs.show_happening()
+	assert(game.selected_station==reading.station and game.report_text.text==reading.text)
+	print("PASS: shift glance, gating, concepts, arithmetic and floor summary.")
+	quit()

@@ -104,6 +104,7 @@ var page_center: CenterContainer
 var shell_panel: PanelContainer
 var settings: ConfigFile=ConfigFile.new()
 var guide_card: PanelContainer
+var guide_goal: Label
 var guide_text: Label
 var guide_replay: Button
 var guide_prediction: Button
@@ -215,6 +216,15 @@ func open_landing() -> void:
 	session_open=false
 	show_page(LANDING,"Under New Management: A Matter of Process")
 	landing_button.grab_focus.call_deferred()
+
+## #57: the landing screen is for the first launch only; a player with a save or an earlier launch gets the title.
+func open_start() -> void:
+	var returning: bool=latest_slot()>=0 or settings.get_value("player","seen_landing",false)
+	if not returning:
+		settings.set_value("player","seen_landing",true)
+		save_settings()
+		open_landing()
+	else: open_title()
 
 func is_open() -> bool:
 	return visible
@@ -563,6 +573,13 @@ func add_mode(title: String, description: String, action: Callable) -> void:
 	card.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	card.custom_minimum_size.y=theme.default_font_size*2+18
 
+## Restart, Friday Rush and Simple guided mode all replace the guided shift.
+const GUIDE_BLOCKED_MENU=[2,4,18]
+
+## True while the guided shift is still teaching (#57).
+func guiding() -> bool:
+	return guide_step>=0 and guide_step<5 and guided_model==game.model
+
 ## First Shift promises, set between the untouched floor and a shorter Assembly handoff, so the lesson shows:
 ## doing nothing keeps two promises and the taught move keeps all eight.
 const GUIDE_DUES=[75,105,130,155,185,215,240,270]
@@ -585,6 +602,11 @@ func make_guide_card() -> void:
 	game.ui.add_child(guide_card)
 	var content=VBoxContainer.new()
 	guide_card.add_child(content)
+	guide_goal=Label.new()
+	guide_goal.name="GuideGoal"
+	guide_goal.custom_minimum_size.x=240
+	guide_goal.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(guide_goal)
 	guide_text=Label.new()
 	guide_text.custom_minimum_size.x=240
 	guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -625,6 +647,7 @@ func stop_guide() -> void:
 	guide_edit_minute=-1
 	guided_model=null
 	if guide_card!=null: guide_card.hide()
+	if game!=null and game.hud!=null: game.hud.gate_guide()
 
 func _process(_delta: float) -> void:
 	if guide_step<0: return
@@ -689,6 +712,8 @@ func update_guide() -> void:
 	guide_baseline.visible=guide_step==1
 	guide_prediction.visible=guide_step==2
 	guide_replay.visible=guide_step==5
+	guide_goal.text=L.f("Goal: all %d orders on time. So far: %d.",[GUIDE_DUES.size(),game.model.on_time()])
+	game.hud.gate_guide()
 	guide_card.visible=not visible and game.active_drawer!="orders" and not game.report_panel.visible
 
 func open_campaign() -> void:

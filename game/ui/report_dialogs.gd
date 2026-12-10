@@ -6,6 +6,8 @@ extends RefCounted
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Model = preload("res://game/sim/simulation.gd")
+const Insights=preload("res://game/ui/report_insights.gd")
+const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L = preload("res://game/ui/localization.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
@@ -1508,9 +1510,34 @@ func show_report() -> void:
 			lines.insert(1,"%d delivery %s compared with Ghost. Start with %s." % [count,"promise changed" if count==1 else "promises changed",first.name])
 			report_navigation_link("Compare changed delivery promises (%d)" % count,show_report,func(): GhostPromiseReview.show_review(main))
 	if not main.model.s.get("event_history",[]).is_empty(): report_navigation_link("Open shift event log",show_report,show_shift_event_log)
-	main.report_text.text="\n\n".join(lines)
+	var practised: Array=ConceptIndex.for_session(main.model)
+	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
+	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
+	var head: Array[String]=[Insights.headline(main.model),Insights.comparison(main.model,main.ghost),Insights.suggestion(main.model),L.t("DETAILS")]
+	main.report_text.text="\n\n".join(head+lines)
 	main.refresh()
 	main.session_panels.open_report()
+
+
+func show_arithmetic() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("HOW THE NUMBERS WORK")
+	main.report_text.text=Insights.arithmetic(main.model,main.ghost)
+	open_detail_report()
+
+
+func show_happening() -> void:
+	var reading: Dictionary=Insights.happening(main.model)
+	clear_report_links()
+	main.session_panels.set_report_style("WHAT IS HAPPENING")
+	main.report_text.text=reading.text
+	var station: int=reading.station
+	if station>=0:
+		main.selected_station=station
+		report_navigation_link(L.f("Inspect %s",L.t(main.model.station_name(main.model.s.stations[station]))),show_happening,func(): investigate("machine",station))
+	var job: int=reading.job
+	if job>=0: report_navigation_link(L.t("Inspect the first waiting order"),show_happening,func(): inspect_order(job))
+	open_detail_report()
 
 
 func show_shift_event_log() -> void:

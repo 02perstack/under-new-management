@@ -119,6 +119,7 @@ var report_back: Button
 const People = preload("res://game/sim/people.gd")
 const Practice = preload("res://game/sim/supervised_practice.gd")
 const L = preload("res://game/ui/localization.gd")
+const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
 const Investigation = preload("res://game/ui/investigation.gd")
 const WorkshopGuide=preload("res://game/ui/workshop_guide.gd")
@@ -337,7 +338,7 @@ func _ready() -> void:
 	workshop_guide.setup(self)
 	layout_floor_toolbar()  # #309: place the guide and case cards made after the first layout
 	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
-		shell.open_landing()
+		shell.open_start()
 	set_status("Welcome to First Shift. Press Run to observe, or fork a baseline before changing the layout.")
 	if "--qa" in OS.get_cmdline_user_args():
 		for i in range(60): model.tick()
@@ -772,6 +773,10 @@ func make_report_panel() -> void:
 	report_panel.hide()
 
 ## Business panel: purchasing, finance and the campaign actions.
+## #57: hidden while the guided shift runs, because each one replaces the shift.
+const SHIFT_REPLACING=["Advance to next shift","Workplace scenario import","Workshop scenario library"]
+var replacing_actions: Array[Button]=[]
+
 func make_business_panel() -> void:
 	business_panel=PanelContainer.new()
 	business_panel.position=Vector2(350,245)
@@ -854,6 +859,9 @@ func make_business_panel() -> void:
 		var action=Button.new()
 		action.focus_mode=Control.FOCUS_ALL
 		action.text=entry[2].call() if entry.size()>2 else entry[0]
+		for concept in [["Plan quick-change","tooling"],["Coach the Assembly","coaching"],["quality hold","hold"]]:
+			if entry[0].contains(concept[0]): action.tooltip_text=ConceptIndex.label(concept[1])
+		if entry[0] in SHIFT_REPLACING: replacing_actions.append(action)
 		if entry.size()>2: money_labels.append([action,entry[2]])
 		action.pressed.connect(entry[1])
 		if entry[0]=="Back to floor": action.name="BusinessBack"
@@ -1084,7 +1092,7 @@ func refresh() -> void:
 	elif running: play_button.tooltip_text=L.t("Pause the shift clock so you can plan while no time passes.")
 	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")
 	cap_button.text=L.f("WIP limit: %d",model.s.cap)
-	cap_button.tooltip_text=L.t("Most batches released to the floor at once. Click to step the limit up.")
+	cap_button.tooltip_text=L.t("Most batches released to the floor at once. Click to step the limit up.")+"\n"+ConceptIndex.label("wip")
 	policy_button.text=L.f("Dispatch: %s",L.t(model.s.policy))
 	policy_button.tooltip_text=L.t("Dispatch priority. Click to switch between earliest due date and highest value first.")
 	SimpleMode.update_prompt(self)
@@ -1311,6 +1319,7 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 func set_build_mode(enabled: bool) -> void: placement_tool.set_build_mode(enabled)
 
 func handle_game_menu(id: int) -> void:
+	if shell.guiding() and id in shell.GUIDE_BLOCKED_MENU: return
 	match id:
 		0: open_save_panel(true)
 		1: open_save_panel(false)

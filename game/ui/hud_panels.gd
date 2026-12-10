@@ -13,6 +13,7 @@ const People = preload("res://game/sim/people.gd")
 const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
 const Practice = preload("res://game/sim/supervised_practice.gd")
+const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L = preload("res://game/ui/localization.gd")
 const Status = preload("res://game/ui/status_vocabulary.gd")
 const OperationsUI = preload("res://game/ui/operations_ui.gd")
@@ -841,7 +842,7 @@ func open_station_buffer() -> void:
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
 	var info=Label.new()
-	info.text=main.model.station_buffer_summary(index)+"\n0 keeps unrestricted output. A full buffer stops the machine."
+	info.text=main.model.station_buffer_summary(index)+"\n0 keeps unrestricted output. A full buffer stops the machine.\n"+ConceptIndex.label("buffer")
 	body.add_child(info)
 	var capacity=SpinBox.new()
 	capacity.max_value=8
@@ -867,7 +868,7 @@ func open_release_rule() -> void:
 	main.running=false
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Release to production"
-	dialog.dialog_text=main.model.constraint_release_summary()
+	dialog.dialog_text=main.model.constraint_release_summary()+"\n"+ConceptIndex.label("release")
 	dialog.ok_button_text="Switch release rule"
 	dialog.confirmed.connect(func():
 		main.set_status(main.model.toggle_constraint_release())
