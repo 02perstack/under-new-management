@@ -233,6 +233,13 @@ func open_casual_orders() -> void:
 	body.add_child(outcome_row)
 	feedback.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	outcome_row.add_child(feedback)
+	var stamp=Label.new()
+	stamp.name="OnTimeStamp"
+	stamp.text=L.t("ON TIME")
+	stamp.add_theme_font_size_override("font_size",30)
+	stamp.add_theme_color_override("font_color",Color("2e8b57"))
+	stamp.hide()
+	outcome_row.add_child(stamp)
 	var replay=Button.new()
 	replay.text="Replay challenge"
 	replay.custom_minimum_size.y=target_height
@@ -252,6 +259,8 @@ func open_casual_orders() -> void:
 		var complete: bool=casual_goal_met(challenge)
 		balance.text=L.f("Cash %s · Delivered %d",[L.money(int(main.model.s.cash)),main.model.s.completed])
 		if complete: balance.text+=" · Goal met"
+		var delivered: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
+		stamp.visible=not delivered.is_empty() and delivered.back().finished<=delivered.back().due
 		var offer: Dictionary=offers[picker.selected]
 		var minutes: int=offer.operation_minutes.reduce(func(total, time): return total+int(time),0)
 		details.text=L.f("%s contract · promise in %dm\n%d min processing · %d stock units",[L.money(int(offer.price)),casual_contract_minutes(offer),minutes,offer.units])
@@ -303,7 +312,7 @@ func open_casual_orders() -> void:
 			main.save_game(3)
 			main.refresh()
 			main.toggle_run()
-		else: main.set_status(error)
+		else: main.refuse(error)
 		dialog.queue_free()
 	)
 	dialog.add_theme_constant_override("buttons_min_height",target_height)

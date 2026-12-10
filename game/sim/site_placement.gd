@@ -538,7 +538,7 @@ static func undo(model) -> String:
 	if list.is_empty() or not tail_matches(list.back().tail,model.layout_history): return model.undo_layout()
 	var edit: Dictionary=list.back()
 	if int(model.s.minute)!=int(edit.minute) or snapshot(model.s)!=edit.after: return L.t("Undo requires an unchanged floor and no elapsed time.")
-	if int(edit.cost)<0 and model.s.cash < -int(edit.cost): return L.t("Insufficient cash to reverse the resale credit.")
+	if int(edit.cost)<0 and model.s.cash < -int(edit.cost): return L.t("Insufficient cash to reverse the resale credit. Wait for customer payments or choose a cheaper option.")
 	restore(model,edit.before)
 	model.spend(-int(edit.cost),"site_items")
 	if model.s.get("friday",false): model.s.interventions-=int(edit.cost)
@@ -554,7 +554,7 @@ static func redo(model) -> String:
 	if stack.is_empty() or not tail_matches(stack.back().get("rtail"),model.layout_redo): return model.redo_layout()
 	var edit: Dictionary=stack.back()
 	if int(model.s.minute)!=int(edit.minute) or snapshot(model.s)!=edit.before: return L.t("Redo requires an unchanged floor and no elapsed time.")
-	if int(edit.cost)>0 and model.s.cash<int(edit.cost): return L.t("Insufficient cash to redo this layout change.")
+	if int(edit.cost)>0 and model.s.cash<int(edit.cost): return L.t("Insufficient cash to redo this layout change. Wait for customer payments or choose a cheaper option.")
 	restore(model,edit.after)
 	model.spend(int(edit.cost),"site_items")
 	if model.s.get("friday",false): model.s.interventions+=int(edit.cost)
@@ -590,7 +590,7 @@ static func place(model, id: String, cell: Vector2i, rotation: int=0, size: Vect
 	if not error.is_empty(): return error
 	var dims: Vector2i=dims_for(model,id,cell,rotation,size)
 	var cost: int=price(id,dims)
-	if model.s.cash<cost: return L.t("Insufficient cash for this change.")
+	if model.s.cash<cost: return L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	var before: Dictionary=snapshot(model.s)
 	if not model.s.get("site_items") is Array: model.s.site_items=[]
 	var uid: int=int(model.s.get("site_item_next",0))
@@ -892,7 +892,7 @@ static func move(model, uid: int, cell: Vector2i, rotation: int=-1) -> String:
 	if not blocker.is_empty(): return blocker
 	var error: String=check(model,str(item.id),cell,rotation,size,uid)
 	if not error.is_empty(): return error
-	if model.s.cash<MOVE_COST: return L.t("Insufficient cash for this change.")
+	if model.s.cash<MOVE_COST: return L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	var before: Dictionary=snapshot(model.s)
 	var dims: Vector2i=dims_for(model,str(item.id),cell,rotation,size)
 	match str(item.effect):

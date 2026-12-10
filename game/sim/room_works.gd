@@ -165,7 +165,7 @@ static func quote(model, uid: int, kind: String, arg=null) -> Dictionary:
 			result.blockers=names(found,["machines","crew","stock","items"])
 			result.credit=Placement.refund(item)
 			result.minutes=minutes(kind,old.size.x*old.size.y)
-	if model.s.cash<int(result.cost): result.error=L.t("Insufficient cash for this change.")
+	if model.s.cash<int(result.cost): result.error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	elif not result.blockers.is_empty():
 		result.error=L.f("Move these out first: %s.",", ".join(PackedStringArray(result.blockers)))
 	result.ok=result.error.is_empty()

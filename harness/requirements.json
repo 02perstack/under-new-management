@@ -12732,5 +12732,60 @@
     "dependencies": [],
     "notes": "Issue #341. Proved by: crew_duties_tests.gd:qualification_paths, crew_duties_tests.gd:every_mode",
     "next_action": "Crane moves check for a licensed operator on the roster, not a named operator; bind a crane operator when crane lifts gain a worker."
+  },
+  {
+    "id": "ACC-990",
+    "description": "Each order dispatch, delivery, collection and at-risk change starts its effect and cue once (#60)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: dispatch sends a truck, delivery shows a notice without cash on credit, collection shows the sum with a cash cue on the Alerts volume, an at-risk order is flagged once, and a second look or a reloaded shift replays nothing.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd",
+      "game/audio/workshop_audio.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #60. Proved by: interface_audio_tests.gd:order_events",
+    "next_action": "Review the effects by eye and the cash and risk sounds by ear on Windows and Web."
+  },
+  {
+    "id": "ACC-991",
+    "description": "An on-time delivery is stamped ON TIME, also in Casual Factory, and effects respect reduced motion (#60)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: the Casual Factory order dialog and the order book show ON TIME; under reduced motion effects hold without fading, then clear.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd",
+      "game/ui/floor_signals.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #60. Proved by: interface_audio_tests.gd:order_events",
+    "next_action": "Review the stamp by eye."
+  },
+  {
+    "id": "ACC-992",
+    "description": "A save shows a tick and its time only after the write succeeds (#69)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: a good save reads a tick and HH:MM; a blocked write reads a failure with advice and no tick.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #69. Proved by: interface_audio_tests.gd:save_tick",
+    "next_action": "Rewrite the remaining refusal messages as advice (#69)."
   }
 ]

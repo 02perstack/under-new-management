@@ -130,7 +130,7 @@ func upgrade_button_uses_the_upgrade_price() -> void:
 	game.refresh_station_details()
 	check(game.upgrade_button.disabled,"a $%d premium upgrade is not offered with $%d, above the old flat $500" % [dear_cost,int(model.s.cash)])
 	check(game.upgrade_button.tooltip_text.contains("More cash"),"the shortage tooltip uses the upgrade price")
-	check(model.upgrade_equipment(dear_index)=="Insufficient cash for this upgrade.","the model agrees with the button")
+	check(model.upgrade_equipment(dear_index)=="Insufficient cash for this upgrade. Wait for customer payments or choose a cheaper option.","the model agrees with the button")
 
 ## ---- ACC-073 ----------------------------------------------------------------------------------
 func shop() -> Model:

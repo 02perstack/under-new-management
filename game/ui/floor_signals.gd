@@ -10,9 +10,12 @@ const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
+const Daily=preload("res://game/sim/daily_management.gd")
 
 const FADE_SECONDS=3.0
 const ICON_SIZE=24.0
+## #60: how long an order effect and its notice stay.
+const NEWS_SECONDS=3.0
 ## Statuses that stay on screen even when nothing is selected.
 const IMPORTANT=["NOTICE","EXHAUSTED","AWAY"]
 
@@ -45,6 +48,12 @@ var now_ms: int=-1
 var fading: bool=false
 var reader: Control
 var reader_text: String=""
+## Order events (#60): the state being watched, what has been told, and what is showing now.
+var watched=null
+var told: Dictionary={}
+var risk_minute: int=-1
+var effects: Array=[]
+var notice: Label
 
 func _init(host) -> void:
 	main=host
@@ -209,10 +218,122 @@ func click_emergency(point: Vector2) -> bool:
 	main.set_status(explain(mark))
 	return true
 
+# ---------------------------------------------------------------- order events (#60)
+
+## Looks for new dispatches, deliveries, collections and at-risk orders and starts each effect once.
+## A loaded or restarted shift is only learned, so old events never replay.
+func watch() -> Array:
+	var model=main.model
+	var learning: bool=not is_same(watched,model.s)
+	if learning:
+		watched=model.s
+		told={}
+		effects=[]
+		risk_minute=-1
+	var found: Array=[]
+	var credit: bool=model.s.has("finance")
+	for job in model.s.jobs:
+		if job.has("component_for"): continue
+		var order: String="%02d" % (int(job.id)+1)
+		if job.status in ["In transit","Delivered"]: tell(found,"truck",job,"")
+		if job.status=="Delivered":
+			var text: String=L.f("Order %s delivered",order)
+			if not credit: text+=" · +"+L.money(int(job.price))
+			tell(found,"delivered",job,text)
+		if job.has("paid_at"): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(job.price))]))
+		for shipment in job.get("shipments",[]):
+			if shipment.has("paid_at"): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(shipment.amount))]),str(shipment.id))
+	if int(model.s.minute)!=risk_minute:
+		risk_minute=int(model.s.minute)
+		for row in Daily.estimate(model):
+			var job: Dictionary=model.s.jobs[int(row.id)]
+			if row.late and not job.has("component_for") and job.status!="Scheduled":
+				tell(found,"risk",job,L.f("Order %s at risk","%02d" % (int(row.id)+1)))
+	if learning: found=[]
+	for event in found:
+		effects.append(event)
+		if event.kind=="paid": main.workshop_audio.play_cue("cash")
+		elif event.kind=="risk": main.workshop_audio.play_cue("risk")
+	effects=effects.filter(func(event): return clock()-int(event.since)<int(NEWS_SECONDS*1000.0))
+	if not found.is_empty(): main.queue_redraw()
+	update_notice()
+	return found
+
+func tell(found: Array, kind: String, job: Dictionary, text: String, part: String="") -> void:
+	var key: String="%s:%d:%s" % [kind,int(job.id),part]
+	if told.has(key): return
+	told[key]=true
+	found.append({"kind":kind,"job":int(job.id),"text":text,"since":clock(),"on_time":int(job.get("finished",-1))<=int(job.due)})
+
+## 1 to 0 over the last second; reduced motion holds, then hides.
+func news_alpha(event: Dictionary) -> float:
+	var left: float=NEWS_SECONDS-float(clock()-int(event.since))/1000.0
+	if left<=0.0: return 0.0
+	return 1.0 if main.reduced_motion else minf(left,1.0)
+
+## Good news at the bottom centre: deliveries and payments. Problems stay on the floor.
+func update_notice() -> void:
+	var good: Array=effects.filter(func(event): return event.kind in ["delivered","paid"])
+	if notice==null:
+		if good.is_empty() or main.ui==null: return
+		notice=Label.new()
+		notice.name="GoodNews"
+		notice.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		notice.vertical_alignment=VERTICAL_ALIGNMENT_BOTTOM
+		notice.grow_vertical=Control.GROW_DIRECTION_BEGIN
+		notice.position=Vector2(470,760)
+		notice.size=Vector2(500,90)
+		notice.add_theme_font_size_override("font_size",20)
+		notice.add_theme_color_override("font_color",Color("fffaf0"))
+		notice.add_theme_color_override("font_outline_color",UiTheme.INK)
+		notice.add_theme_constant_override("outline_size",8)
+		main.ui.add_child(notice)
+	notice.visible=not good.is_empty()
+	if good.is_empty(): return
+	notice.text="\n".join(good.slice(-3).map(func(event): return event.text))
+	notice.modulate.a=news_alpha(good.back())
+
+## The truck leaving, the ON TIME stamp and cash at dispatch; the at-risk sign over the order's machine.
+func draw_effects() -> void:
+	var model=main.model
+	var door: Vector2=main.floor_camera.iso(Vector2(model.dispatch_cell()))
+	var row: int=0
+	for event in effects:
+		var a: float=news_alpha(event)
+		if a<=0.0: continue
+		fading=true
+		var travel: float=0.0 if main.reduced_motion else float(clock()-int(event.since))/1000.0*40.0*main.zoom
+		var lift: float=(60.0+row*28.0)*main.zoom
+		match event.kind:
+			"truck":
+				# Dock sites already animate their own truck (dock_truck_art.gd).
+				if model.s.has("shipping"): continue
+				var at: Vector2=door+Vector2(travel,travel*0.5)
+				var u: float=main.zoom
+				main.draw_rect(Rect2(at+Vector2(-26,-30)*u,Vector2(34,22)*u),Color("ecd9a6",a))
+				main.draw_rect(Rect2(at+Vector2(9,-22)*u,Vector2(14,14)*u),Color("4a8fd9",a))
+				for wheel in [-18,14]: main.draw_circle(at+Vector2(wheel,-6)*u,5.0*u,Color(UiTheme.INK,a))
+				continue
+			"delivered":
+				if not event.on_time: continue
+				main.floor_painter.floor_tag(door+Vector2(-40,-lift),L.t("ON TIME"))
+			"paid":
+				main.floor_painter.floor_tag(door+Vector2(-40,-lift-travel*0.5),event.text.get_slice("· ",1))
+			"risk":
+				var spot: Vector2=door
+				for w in model.s.workers:
+					if int(w.job)==int(event.job) and int(w.station)>=0: spot=main.floor_camera.iso(Vector2(model.cell_vec(model.s.stations[int(w.station)].cell)))
+				var centre: Vector2=spot+Vector2(0,-lift-30.0*main.zoom)
+				main.draw_colored_polygon(regular_polygon(centre,14.0*maxf(main.zoom,1.0),3,0.0),Color("e8b54a",a))
+				main.floor_painter.floor_tag(centre+Vector2(18,-8),event.text)
+		row+=1
+
 # ---------------------------------------------------------------- drawing and the screen-reader text
 
 func draw() -> void:
 	update_reader()
+	draw_effects()
 	if main.build_mode: return
 	for mark in emergencies(): draw_icon(mark)
 

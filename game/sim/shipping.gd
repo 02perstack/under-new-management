@@ -363,7 +363,7 @@ static func extra_pickup_quote(model) -> Dictionary:
 static func book_extra_pickup(model) -> String:
 	var quote: Dictionary=extra_pickup_quote(model)
 	if quote.is_empty(): return "No earlier collection can be booked for this shift."
-	if model.s.cash<quote.cost: return "Insufficient cash for an extra collection."
+	if model.s.cash<quote.cost: return "Insufficient cash for an extra collection. Wait for customer payments or choose a cheaper option."
 	quote.booked_at=model.s.minute
 	model.s.shipping.extra_pickup=quote
 	model.spend(quote.cost)

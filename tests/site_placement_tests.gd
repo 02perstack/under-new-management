@@ -155,7 +155,7 @@ func charges_refunds_and_undo() -> void:
 	check(Placement.undo(mixed)!="Layout change undone." or mixed.s.stations.size()==stations,"undo after time passes follows the machine rule")
 	var poor=Model.new()
 	poor.s.cash=100
-	check(Placement.place(poor,"s01",Vector2i(4,1))=="Insufficient cash for this change.","items cost real money")
+	check(Placement.place(poor,"s01",Vector2i(4,1))=="Insufficient cash for this change. Wait for customer payments or choose a cheaper option.","items cost real money")
 
 
 func warehouse_site():

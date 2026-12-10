@@ -5,9 +5,13 @@ extends "res://tests/test_case.gd"
 ## ACC-971 #226  every interface cue plays on the UI bus, which the UI volume setting controls.
 ## ACC-972 #74   the score has planning and success states.
 ## ACC-973 #74   a scripted session records the transitions menu, planning, running, risk, success.
+## ACC-990 #60   each dispatch, delivery, collection and at-risk order starts its effect and cue once; a loaded shift replays none.
+## ACC-991 #60   an on-time delivery is stamped ON TIME, also in Casual Factory; reduced motion holds then hides.
+## ACC-992 #69   a save shows a tick and its time only after the write succeeds.
 ## Limitation: headless runs prove which cue and score state are asked for, not how they sound.
 
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 
 var game
 
@@ -36,6 +40,8 @@ func run() -> void:
 	if game.shell.is_open(): game.shell.enter_session()
 	await interface_sounds()
 	await score_journey()
+	await order_events()
+	await save_tick()
 	game.queue_free()
 	await settle()
 	if failures.is_empty():
@@ -91,6 +97,87 @@ func interface_sounds() -> void:
 	check(AudioServer.is_bus_mute(AudioServer.get_bus_index("UI")),"UI volume zero silences the interface cues")
 	game.shell.settings.set_value("audio","ui",45)
 	game.shell.apply_audio_settings()
+
+func kinds(found: Array) -> Array:
+	return found.map(func(event): return event.kind)
+
+func order_events() -> void:
+	game.start_casual_factory()
+	await settle()
+	for dialog in game.find_children("*","ConfirmationDialog",true,false): dialog.queue_free()
+	await settle()
+	game.running=false
+	var model=game.model
+	var signals=game.floor_signals
+	var offer: Dictionary=game.casual_source("First Workshop").orders[0].duplicate(true)
+	offer.erase("package")
+	offer.due=model.s.minute+100
+	offer.price=900
+	offer.payment_term=30
+	check(ScenarioIo.add_order(model,offer,0,-1,offer.due)=="","the casual order is accepted")
+	var job: Dictionary=model.s.jobs.back()
+	job.payment_term=30
+	signals.now_ms=1000
+	signals.watch()
+	job.status="In transit"
+	check(kinds(signals.watch())==["truck"],"dispatch sends the truck")
+	game.workshop_audio.cue_times.erase("cash")
+	var alerts: Dictionary=game.alert_snapshot()
+	model.s.minute+=5
+	model.deliver_order(job)
+	check(kinds(signals.watch())==["delivered"],"delivery is told, and no cash yet")
+	check(game.voice_alerts(alerts).has("delivery"),"delivery has its cue")
+	check(signals.notice.visible and signals.notice.text.contains("delivered") and not signals.notice.text.contains("900"),"the delivery notice, without cash on credit: "+signals.notice.text)
+	check(signals.effects.back().on_time,"the delivery is on time")
+	check(signals.watch().is_empty(),"a second look repeats nothing")
+	game.casual_mode.open_casual_orders()
+	await settle()
+	var stamp: Label=game.find_children("OnTimeStamp","Label",true,false).back()
+	check(stamp.visible,"Casual Factory stamps the delivery ON TIME")
+	game.refresh_orders()
+	check(game.find_children("*","Button",true,false).any(func(b): return b.text.contains("ON TIME")),"the order book stamps it too")
+	for dialog in game.find_children("*","ConfirmationDialog",true,false): dialog.queue_free()
+	model.s.minute=job.payment_due
+	model.advance_logistics()
+	check(kinds(signals.watch())==["paid"],"collection is told once")
+	check(signals.notice.text.contains("900"),"the cash notice names the sum: "+signals.notice.text)
+	check(game.workshop_audio.cue_times.has("cash") and WorkshopAudio.cue_bus("cash")=="Alerts","collection has its cue on the Alerts volume")
+	check(signals.watch().is_empty(),"cash is not repeated")
+	var late: Dictionary=offer.duplicate(true)
+	late.due=model.s.minute+1
+	check(ScenarioIo.add_order(model,late,0,-1,late.due)=="","a tight order is accepted")
+	model.s.jobs.back().status="Backlog"
+	model.s.minute+=1
+	check(kinds(signals.watch())==["risk"],"an order that cannot make its promise is flagged")
+	model.s.minute+=1
+	check(signals.watch().is_empty(),"the risk is flagged once")
+	game.reduced_motion=true
+	var event: Dictionary=signals.effects.back()
+	signals.now_ms=int(event.since)+2900
+	check(signals.news_alpha(event)==1.0,"reduced motion holds without fading")
+	signals.now_ms=int(event.since)+3000
+	check(signals.news_alpha(event)==0.0,"then hides")
+	signals.watch()
+	check(signals.effects.is_empty() and not signals.notice.visible,"the effects clear")
+	game.reduced_motion=false
+	model.s=model.s.duplicate(true)
+	check(signals.watch().is_empty(),"a reloaded shift replays nothing")
+	signals.now_ms=-1
+	await fresh()
+	game.set_floor_drawer("orders")
+	await heard(["panel"],"opening a drawer")
+	game.set_floor_drawer("")
+
+func save_tick() -> void:
+	game.save_game(1)
+	var text: String=game.status.text
+	check(text.begins_with("√") and RegEx.create_from_string(" at \\d\\d:\\d\\d\\.$").search(text)!=null,"a good save shows a tick and the time: "+text)
+	check(game.status.get_theme_font("font").has_char(0x221A),"the status font draws the tick")
+	var pending: String=game.slot_paths(1)[2]
+	DirAccess.make_dir_absolute(pending)
+	game.save_game(1)
+	check(game.status.text.begins_with("Save failed") and not game.status.text.contains("√"),"a failed save shows no tick: "+game.status.text)
+	DirAccess.remove_absolute(pending)
 
 func score_journey() -> void:
 	var audio=game.workshop_audio
