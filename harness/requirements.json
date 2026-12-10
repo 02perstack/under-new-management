@@ -12346,5 +12346,23 @@
     ],
     "dependencies": [],
     "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+  },
+  {
+    "id": "ACC-900",
+    "description": "Every method practice floor can be started from the Workshop scenario library without naming its method first",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_floor_library_tests.gd: each Training/method-*.json file is listed under its case's problem title and starting it loads the floor with that case open; the library entry and the floor's name contain no method name; every case except 5S is then passed with the desk buttons.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd",
+      "Training/cases/name-after-cases.json",
+      "Training/method-the-kaizen-event.json"
+    ],
+    "tests": [
+      "tests/method_floor_library_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The 5S page does not open on its floor (no production definition), so 5S cannot be passed in play; desk pages and the campaign map still name some methods before the pass."
   }
 ]

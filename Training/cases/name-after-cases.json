@@ -284,7 +284,7 @@
    "key": "five_s",
    "scenario": "method-the-bench-that-eats-minutes.json",
    "title": "Why is every task six minutes longer?",
-   "problem": "Every Assembly task starts with a hunt for tools among things nobody uses. Work the bench: decide what is needed, put needed tools where they are used, clean and look for faults, record the standard, then check it still holds later. Open the 5S page from the production desk to do it.",
+   "problem": "Every Assembly task starts with a hunt for tools among things nobody uses. Work the bench: decide what is needed, put needed tools where they are used, clean and look for faults, record the standard, then check it still holds later. Open the workplace organisation page from the production desk to do it.",
    "name": "5S (workplace organisation)",
    "source": "Hiroyuki Hirano, 5 Pillars of the Visual Workplace (1995) and the Lean Enterprise Institute lexicon: organise the workplace for standard work and ownership, not cosmetic tidiness. The English names are the common convention."
   },

@@ -134,6 +134,7 @@
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
     "method_cases_tests.gd",
+    "method_floor_library_tests.gd",
     "name_after_cases_tests.gd",
     "new_stage_content_tests.gd",
     "operations_desk_tests.gd",
@@ -770,6 +771,10 @@
     },
     "measured_terrain_tests.gd": {
       "pattern": "PASS:\\ measured\\ terrain\\ persists,\\ validates\\ and\\ constrains\\ live\\ vehicle\\ routes\\.",
+      "count": 1
+    },
+    "method_floor_library_tests.gd": {
+      "pattern": "PASS: method floor library \\d+ checks: ACC-900 ",
       "count": 1
     },
     "method_cases_tests.gd": {
