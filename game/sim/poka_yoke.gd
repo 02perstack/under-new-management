@@ -106,7 +106,7 @@ static func install(model, step_id: String, type: String) -> String:
 	if not DEVICES.has(type): return "Unknown device %s." % type
 	if not device_of(book,step_id).is_empty(): return "That step already has a device."
 	var spec: Dictionary=DEVICES[type]
-	if model.s.cash<int(spec.cost): return "Insufficient cash for the %s." % spec.name
+	if model.s.cash<int(spec.cost): return "Insufficient cash for the %s. Wait for customer payments or choose a cheaper option." % spec.name
 	model.spend(float(spec.cost)) # the ledger path; a bare s.cash edit would break the per-minute cash rule
 	book.ledger.device_cost=int(book.ledger.device_cost)+int(spec.cost)
 	var device: Dictionary=spec.duplicate()

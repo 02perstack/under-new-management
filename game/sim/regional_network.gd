@@ -78,7 +78,7 @@ static func dispatch(model, units: int) -> String:
 	if arrival+int(model.s.supply.receiving.unload_minutes)>=int(model.s.workplace.get("run_minutes",model.SHIFT_LENGTH)):
 		return "The transfer cannot unload before the scenario closes."
 	var price: int=units*int(network.price)
-	if model.s.cash<price: return "Insufficient cash for this transfer."
+	if model.s.cash<price: return "Insufficient cash for this transfer. Wait for customer payments or choose a cheaper option."
 	var source: String=transfer_name(network,network.transfers.size()+1)
 	network.transfers.append({"units":units,"departed":model.s.minute,"arrival":arrival})
 	model.spend_to(price,"raw_inventory")

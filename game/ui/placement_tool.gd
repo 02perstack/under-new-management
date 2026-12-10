@@ -197,7 +197,7 @@ func update_site_placement() -> void:
 	main.placement_error=SitePlacement.check(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving)
 	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
 	var cost: int=SitePlacement.MOVE_COST if main.site_moving>=0 else SitePlacement.price(id,dims)
-	if main.placement_error.is_empty() and main.model.s.cash<cost: main.placement_error=L.t("Insufficient cash for this change.")
+	if main.placement_error.is_empty() and main.model.s.cash<cost: main.placement_error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	var name: String="%s · %s" % [L.row_text(SitePlacement.row(id),"name"),L.money(cost)]
 	var message: String=L.f(SitePlacement.TEXT.ready,name) if main.placement_error.is_empty() else L.f(SitePlacement.TEXT.blocked,L.t(main.placement_error))
 	if main.build_mode: main.build_hint.text=message

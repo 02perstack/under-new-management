@@ -81,7 +81,7 @@ func equipment_upgrade_charges_and_commissions() -> void:
 	var idle: int=-1
 	for i in poor.s.stations.size():
 		if poor.station_available(poor.s.stations[i]): idle=i; break
-	check(idle>=0 and poor.upgrade_equipment(idle)=="Insufficient cash for this upgrade." and poor.station_level(poor.s.stations[idle])==1 and poor.s.cash==499.0,"an upgrade the business cannot afford changes nothing")
+	check(idle>=0 and poor.upgrade_equipment(idle)=="Insufficient cash for this upgrade. Wait for customer payments or choose a cheaper option." and poor.station_level(poor.s.stations[idle])==1 and poor.s.cash==499.0,"an upgrade the business cannot afford changes nothing")
 
 ## Decision (build 9): the Mk upgrade price scales with the machine's purchase price. Stage-priced
 ## machines keep $500/$1,000; a catalogue machine pays the same share of its own price.

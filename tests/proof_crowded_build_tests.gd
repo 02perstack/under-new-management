@@ -211,7 +211,7 @@ func invalid_previews_change_nothing() -> void:
 	model.s.cash=10
 	var before: String=signature(model)
 	var spot: Vector2i=free_cell(model,"y03")
-	check(Placement.place(model,"y03",spot)=="Insufficient cash for this change." and signature(model)==before,"an unaffordable edit changes neither site nor cash")
+	check(Placement.place(model,"y03",spot)=="Insufficient cash for this change. Wait for customer payments or choose a cheaper option." and signature(model)==before,"an unaffordable edit changes neither site nor cash")
 	model.s.cash=cash
 	var busy: int=-1
 	for index in model.s.stations.size():

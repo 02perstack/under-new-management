@@ -1039,7 +1039,7 @@ func buy_material(kind: int, supplier: int=0) -> String:
 		return "Choose a valid material and supplier."
 	var terms: Dictionary=SUPPLIERS[supplier]
 	var cost: int=material_quote(kind,supplier)
-	if s.cash<cost: return "Insufficient cash for this delivery."
+	if s.cash<cost: return "Insufficient cash for this delivery. Wait for customer payments or choose a cheaper option."
 	spend_to(cost,"raw_inventory")
 	s.supply.spend+=cost
 	# MF-034 (sweep): log the purchase for observed supplier performance; a configured profile may
@@ -1717,7 +1717,7 @@ func install_fixture(index: int) -> String:
 	if station.kind!=ASSEMBLY: return "Select an Assembly station."
 	if station.get("fixture",false): return "This station already has a fit fixture."
 	if not station_available(station): return "Wait for Assembly to become idle."
-	if s.cash<FIXTURE_COST: return "Insufficient cash for the fit fixture."
+	if s.cash<FIXTURE_COST: return "Insufficient cash for the fit fixture. Wait for customer payments or choose a cheaper option."
 	spend(FIXTURE_COST)
 	station.fixture=true
 	station.fixture_ready=s.minute+FIXTURE_INSTALL_TIME
@@ -1750,7 +1750,7 @@ func upgrade_equipment(index: int) -> String:
 	if level>=3: return "Equipment fully upgraded."
 	if not station_available(station): return "Wait until the machine is idle and available."
 	var cost: int=equipment_upgrade_cost(station)
-	if s.cash<cost: return "Insufficient cash for this upgrade."
+	if s.cash<cost: return "Insufficient cash for this upgrade. Wait for customer payments or choose a cheaper option."
 	spend(cost)
 	station.upgrade_spend=int(station.get("upgrade_spend",0))+cost
 	station.equipment_level=level+1
@@ -1853,7 +1853,7 @@ func service_station(index: int) -> String:
 		log_event("%s repair started." % TYPES[station.kind])
 		return "Repair started. The machine will return in %dm." % station.service_left
 	if not station_available(station): return "Wait until the station is idle."
-	if s.cash<SERVICE_COST: return "Insufficient cash for maintenance."
+	if s.cash<SERVICE_COST: return "Insufficient cash for maintenance. Wait for customer payments or choose a cheaper option."
 	return start_preventive_service(station)
 
 func start_preventive_service(station: Dictionary) -> String:
@@ -2225,7 +2225,7 @@ func station_name(station: Dictionary) -> String:
 func buy_spare() -> String:
 	if not s.has("supply"): return "Spare parts are available in business campaigns."
 	if s.supply.get("spare_due",0)>0: return "A spare part is already on order."
-	if s.cash<SPARE_COST: return "Insufficient cash for a spare part."
+	if s.cash<SPARE_COST: return "Insufficient cash for a spare part. Wait for customer payments or choose a cheaper option."
 	spend(SPARE_COST)
 	s.supply.spare_due=s.minute+SUPPLY_LEAD
 	log_event("Ordered a spare part.")
@@ -2923,7 +2923,7 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 		if OrderStatus.is_on_floor(j) and footprint.has(cell_vec(j.cell)): return "Work in progress occupies that tile."
 	if move_index>=0 and (not station_available(s.stations[move_index]) or station_output_count(move_index)>0): return "Wait until this station is idle before relocating it."
 	var cost = 100 if move_index>=0 else (price if price>=0 else PRICES[kind])
-	if s.cash<cost: return "Insufficient cash for this change."
+	if s.cash<cost: return "Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
 	var before = s.stations.duplicate(true)
 	if move_index>=0: s.stations[move_index].merge({"cell":[cell.x,cell.y],"rotation":rotation},true)
 	else:
@@ -3007,7 +3007,7 @@ func undo_layout() -> String:
 	var edit: Dictionary=layout_history.back()
 	if s.minute!=edit.minute or s.stations!=edit.after or (edit.has("context_after") and layout_context()!=edit.context_after):
 		return "Undo requires an unchanged floor and no elapsed time."
-	if edit.cost<0 and s.cash < -edit.cost: return "Insufficient cash to reverse the resale credit."
+	if edit.cost<0 and s.cash < -edit.cost: return "Insufficient cash to reverse the resale credit. Wait for customer payments or choose a cheaper option."
 	var error=apply_layout_history(edit,false)
 	if not error.is_empty(): return error
 	layout_history.pop_back()
@@ -3020,7 +3020,7 @@ func redo_layout() -> String:
 	var edit: Dictionary=layout_redo.back()
 	if s.minute!=edit.minute or s.stations!=edit.before or (edit.has("context_before") and layout_context()!=edit.context_before):
 		return "Redo requires an unchanged floor and no elapsed time."
-	if edit.cost>0 and s.cash<edit.cost: return "Insufficient cash to redo this layout change."
+	if edit.cost>0 and s.cash<edit.cost: return "Insufficient cash to redo this layout change. Wait for customer payments or choose a cheaper option."
 	var error=apply_layout_history(edit,true)
 	if not error.is_empty(): return error
 	layout_redo.pop_back()

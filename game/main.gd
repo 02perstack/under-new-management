@@ -328,7 +328,7 @@ func _ready() -> void:
 	get_window().size_changed.connect(layout_floor_toolbar)
 	layout_floor_toolbar()
 	refresh()
-	for opened in [help_panel,report_panel,business_panel,inventory_panel,save_panel,product_panel,experiment_panel,people_panel]:
+	for opened in [help_panel,report_panel,business_panel,inventory_panel,save_panel,product_panel,experiment_panel,people_panel,build_catalogue]:
 		if opened!=null: workshop_audio.wire_panel(opened)
 	add_child(shell)
 	shell.setup(self)
@@ -1021,7 +1021,9 @@ func open_floor_report(show_entry: Callable) -> void:
 	show_entry.call()
 
 func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
+	var opened: String=active_drawer
 	active_drawer="" if toggle and active_drawer==drawer else drawer
+	if not active_drawer.is_empty() and active_drawer!=opened: workshop_audio.feedback("panel")
 	for node in orders_drawer: node.visible=active_drawer=="orders"
 	for node in station_drawer: node.visible=active_drawer=="machine"
 	# #68: a drawer docks like a panel, so opening one closes the open floor panel.
@@ -1194,7 +1196,8 @@ func refresh_orders() -> void:
 		var due_in_shift: int=j.due-model.shift_start()
 		var due_label: String="overdue from prior shift" if due_in_shift<0 else "due %dm" % due_in_shift
 		var issue: String=hud_panels.order_issue(j)
-		b.text="%02d  %s\n%s · %s" % [j.id+1,j.name,j.status if issue.is_empty() else "! "+issue,due_label]
+		var state: String="! "+issue if not issue.is_empty() else ("ON TIME" if j.status=="Delivered" and j.finished<=j.due else j.status)
+		b.text="%02d  %s\n%s · %s" % [j.id+1,j.name,state,due_label]
 		b.add_theme_color_override("font_color",TEAL if j.status=="Delivered" else (GOLD if not issue.is_empty() else INK))
 		b.tooltip_text=model.reason(j)
 
@@ -1604,27 +1607,27 @@ func save_game(slot: int=0, item_name: String="") -> void:
 	var paths=slot_paths(slot)
 	var f=FileAccess.open(paths[2],FileAccess.WRITE)
 	if f==null:
-		refuse("Save failed: could not open local save file.")
+		refuse("Save failed: could not open local save file. Check free disk space, then save again.")
 		return
 	f.store_string(JSON.stringify({"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"name":item_name,"current":model.s,"ghost":ghost.s if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}))
 	f.flush()
 	var write_error=f.get_error()
 	f.close()
 	if write_error!=OK:
-		refuse("Save failed while writing. Previous save retained.")
+		refuse("Save failed while writing. Previous save retained. Free some disk space, then save again.")
 		return
 	if read_candidate(paths[2]).is_empty():
-		refuse("Save failed validation. Previous save retained.")
+		refuse("Save failed validation. Previous save retained. Save again, or choose another slot.")
 		return
 	if not read_candidate(paths[0]).is_empty():
 		var backup_error=DirAccess.copy_absolute(ProjectSettings.globalize_path(paths[0]),ProjectSettings.globalize_path(paths[1]))
 		if backup_error!=OK:
-			refuse("Could not back up the previous save. Previous save retained.")
+			refuse("Could not back up the previous save. Previous save retained. Choose another slot.")
 			return
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(paths[2]),ProjectSettings.globalize_path(paths[0]))!=OK:
-		refuse("Could not replace the save. Previous save retained.")
+		refuse("Could not replace the save. Previous save retained. Close programs using the file, or choose another slot.")
 		return
-	if slot!=3: set_status("Saved both timelines to "+slot_label(slot,item_name)+".")
+	if slot!=3: set_status(L.f("√ Saved both timelines to %s at %s.",[slot_label(slot,item_name),Time.get_time_string_from_system().left(5)]))
 
 func read_slot(slot: int) -> Dictionary:
 	var paths=slot_paths(slot)
@@ -1733,7 +1736,7 @@ func load_game(slot: int=0) -> void:
 	product_panel.hide()
 	var data=read_slot(slot)
 	if data.is_empty():
-		refuse("No readable save in this slot. Current shift retained." if save_problem.is_empty() else "No readable save in this slot: %s Current shift retained." % save_problem)
+		refuse("No readable save in this slot. Current shift retained. Choose a slot with a saved name." if save_problem.is_empty() else "No readable save in this slot: %s Current shift retained." % save_problem)
 		return
 	restore_save_data(data)
 
@@ -1801,6 +1804,7 @@ func shift_succeeded() -> bool:
 	return shipped
 
 func _process(delta) -> void:
+	floor_signals.watch()
 	workshop_audio.set_active(running)
 	var music_base="shift"
 	if shell.is_open(): music_base="menu"

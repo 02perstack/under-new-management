@@ -295,7 +295,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 	if main.build_kind>=0 or main.moving:
 		var site_error: String=SitePlacement.machine_blocker(main.model,cell,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1)
 		if not site_error.is_empty():
-			main.set_status(site_error)
+			main.refuse(site_error)
 			return
 		var template_price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
 		var message: String=main.model.place(main.build_kind if main.build_kind>=0 else main.model.s.stations[main.selected_station].kind,cell,main.selected_station if main.moving else -1,main.placement_rotation,false,Vector2i.ONE if main.moving else main.build_footprint,template_price)
@@ -304,7 +304,8 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			main.workshop_audio.play_cue("placement")
 			main.placement_tool.cancel_tool()
 			if main.keyboard_floor: message+=" Enter inspects the placed machine. Tab returns to tools."
-		main.set_status(message)
+			main.set_status(message)
+		else: main.refuse(message)
 		main.refresh()
 	elif main.walking:
 		for index in main.model.s.workers.size():
