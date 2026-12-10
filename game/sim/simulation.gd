@@ -2985,6 +2985,7 @@ func dismantle_station(index: int) -> String:
 	var station: Dictionary=s.stations[index]
 	if not s.get("safety_incidents",[]).is_empty(): return "This exercise uses fixed machine IDs for incident records. Relocate machines instead."
 	if station.has("planned_service"): return "Cancel pending maintenance before dismantling this station."
+	if station_records_from(index): return "Maintenance, safety or hazard records name this machine by position. Relocate it instead."
 	if station.busy>=0 or station.has("blocked_job") or station_output_count(index)>0 or station.get("service_left",0)>0 or station.get("fixture_ready",0)>s.minute:
 		return "Wait for the station's current work to finish."
 	var credit: int=0 if station.get("broken",false) else int(station_invested(station)*0.4)
@@ -2999,6 +3000,14 @@ func dismantle_station(index: int) -> String:
 	var message="Dismantled %s. Resale credit: %s." % [TYPES[station.kind],dollars(credit)]
 	log_event(message)
 	return message
+
+## True when a stored record names this machine or a later one by its position, which removal would shift.
+func station_records_from(index: int) -> bool:
+	var lists: Array=[s.get(Delegation.KEY,{}).get("cases",[]),s.get(Hazards.KEY,{}).get("areas",[]),
+		s.get(Maintenance.KEY,{}).get("orders",[]),s.get(SafetyIncidents.REPORTS,{}).get("reports",[])]
+	if lists.any(func(list): return list.any(func(entry): return int(entry.get("station",-1))>=index)): return true
+	if s.get(Maintenance.KEY,{}).has("hazard"): return true
+	return s.get(Maintenance.CONTINUITY,{}).get("events",[]).any(func(event): return event.stations.any(func(at): return int(at)>=index))
 
 func record_layout(before: Array, cost: float, removed: int=-1) -> void:
 	if not layout_history.is_empty() and (layout_history.back().minute!=s.minute or layout_history.back().after!=before):

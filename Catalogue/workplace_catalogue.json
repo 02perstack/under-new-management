@@ -192,6 +192,7 @@
    "power_kw": 11,
    "cost": 11500,
    "skill": 0,
+   "service_tiles": 2,
    "capability": "Full sheets to 6 mm with a back gauge"
   },
   {
@@ -324,6 +325,7 @@
    "power_kw": 22,
    "cost": 16000,
    "skill": 3,
+   "service_tiles": 2,
    "capability": "Bends sheet with punch and die tooling"
   },
   {
@@ -368,6 +370,7 @@
    "power_kw": 30,
    "cost": 24000,
    "skill": 3,
+   "service_tiles": 2,
    "capability": "Holes, louvres and forms in sheet"
   },
   {

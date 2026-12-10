@@ -1453,6 +1453,14 @@ const PLACE={
 	"renovate":"reforma",
 	"demolish":"demolición",
 	"%s selected · click it again or press Delete for room works: resize, renovate, demolish · M moves it (%s)":"%s seleccionada · haz clic otra vez o pulsa Supr para las obras de sala: redimensionar, reformar, demoler · M la mueve (%s)",
+	"needs %d clear tiles to service":"necesita %d casillas libres para el mantenimiento",
+	"Cannot remove: %s":"No se puede retirar: %s",
+	"Removing %s: frees %d tile(s) · credit %s · %d order(s) wait for this process · %d such machine(s) remain · %d belt end(s) cut · Ctrl+Z undoes":"Retirar %s: libera %d casilla(s) · abono %s · %d pedido(s) esperan este proceso · quedan %d máquina(s) igual(es) · %d extremo(s) de cinta cortado(s) · Ctrl+Z deshace",
+	"%d clear tile(s) to service":"%d casilla(s) libre(s) para mantenimiento",
+	"its stage is the bottleneck now: speed pays":"su etapa es hoy el cuello de botella: la velocidad compensa",
+	"not the bottleneck now (%s is): extra speed waits":"hoy no es el cuello de botella (lo es %s): la velocidad extra espera",
+	"No side keeps %d clear tiles, which this machine needs for servicing.":"Ningún lado deja %d casillas libres, que esta máquina necesita para el mantenimiento.",
+	"Maintenance, safety or hazard records name this machine by position. Relocate it instead.":"Registros de mantenimiento, seguridad o riesgos nombran esta máquina por su posición. Reubíquela.",
 }
 
 ## Legacy money lines and messages in main.gd (ACC-062): supply, wages, mission, business, reports

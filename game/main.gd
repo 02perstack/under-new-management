@@ -685,6 +685,7 @@ func make_drawers() -> void:
 	station_buffer_button=button_at("Output buffer and tools",Rect2(1154,521,250,34),hud_panels.open_station_buffer)
 	station_relocate_button=button_at("Relocate machine  ·  $100",Rect2(1154,561,250,34),placement_tool.begin_move)
 	station_dismantle_button=button_at("Dismantle machine",Rect2(1154,601,250,34),placement_tool.dismantle_selected)
+	for cue in [station_dismantle_button.mouse_entered,station_dismantle_button.focus_entered]: cue.connect(placement_tool.preview_removal)
 	production_button=button_at("Production routing…",Rect2(1154,641,250,30),func(): production_surface.open(selected_station))
 	station_drawer=ui.get_children().slice(drawer_start)
 	for node in orders_drawer+station_drawer: node.hide()
