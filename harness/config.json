@@ -733,13 +733,16 @@
       "count": 1
     },
     "market_demand_tests.gd": {
-      "pattern": "PASS: market demand \\d+ checks: ACC-962 ACC-963 "
+      "pattern": "PASS: market demand \\d+ checks: ACC-962 ACC-963 ",
+      "count": 1
     },
     "market_performance_tests.gd": {
-      "pattern": "PASS: market performance \\d+ firm minutes per firm: ACC-965 "
+      "pattern": "PASS: market performance \\d+ firm minutes per firm: ACC-965 ",
+      "count": 1
     },
     "market_screen_tests.gd": {
-      "pattern": "PASS: market screen \\d+ checks: ACC-964 "
+      "pattern": "PASS: market screen \\d+ checks: ACC-964 ",
+      "count": 1
     },
     "market_tests.gd": {
       "pattern": "PASS: market \\d+ checks: ACC-930 ACC-931 ",
