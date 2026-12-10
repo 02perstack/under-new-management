@@ -6,6 +6,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Warehouse=preload("res://game/sim/warehouse.gd")
 const Advice=preload("res://game/ui/refusal_advice.gd")
+const EventText=preload("res://game/sim/event_text.gd")
 const L=preload("res://game/ui/localization.gd")
 const LengthBox=preload("res://game/ui/length_box.gd")
 const ShippingEditor=preload("res://game/planner/scenario_shipping_editor.gd")
@@ -18,6 +19,7 @@ func run() -> void:
 	await changed_numbers()
 	wording()
 	await advice()
+	event_templates()
 	if failures.is_empty(): print("PASS: message gaps.")
 	quit(0 if failures.is_empty() else 1)
 
@@ -150,3 +152,28 @@ func advice() -> void:
 	check(Advice.add(L.t("Rooms may not overlap.")).ends_with(L.t(Advice.NEXT["Rooms may not overlap."])),"ACC-1444 a translated reason is recognised")
 	L.select_locale("en")
 	game.queue_free()
+
+## ACC-1445 (#83): every formatted event line in the sources reads in Spanish, from a template or an older pattern.
+func event_templates() -> void:
+	var literal=RegEx.create_from_string("log_event\\(\"((?:[^\"\\\\]|\\\\.)*)\" % ")
+	# Built around other text or decimals; these stay as they were.
+	var composed: Array=["Order %02d %s","%s (%d crew minutes).","Work order %d: %s %s at %s.","Work order %d waits for %s.","Work order %d: %s started %s at %s, %dm.","Report %d escalated to the %s.","%s: %srepair takes %dm instead of %dm.",
+		"%s: work stopped at %s until the item is moved.","%s cleared at %s. Work may continue."]
+	L.install()
+	L.select_locale("es")
+	var found: int=0
+	for dir in ["res://game/sim","res://game/ui","res://game/planner","res://game"]:
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".gd"): continue
+			for hit in literal.search_all(FileAccess.get_file_as_string(dir+"/"+file)):
+				var template: String=hit.get_string(1)
+				if template in composed or template.contains("%.") or template.contains("%d.%d") or template.contains("%%, morale"): continue
+				found+=1
+				var sample: String=template.replace("%02d","07").replace("$%d","$700").replace("%d","7").replace("%s","Zed")
+				check(L.line(sample)!=sample,"ACC-1445 %s logs an event with no Spanish: %s" % [file,template])
+	check(found>=90,"ACC-1445 the scan found the formatted events: %d" % found)
+	for template in EventText.TEMPLATES: check(L.t(template)!=template,"ACC-1445 Spanish template for "+template)
+	check(L.line("Order 07 delivered late.")=="Pedido 07 entregado tarde.","ACC-1445 "+L.line("Order 07 delivered late."))
+	check(L.line("Switched to North Yard.")=="Cambiado a North Yard.","ACC-1445 "+L.line("Switched to North Yard."))
+	L.select_locale("en")
+	check(L.line("Switched to North Yard.")=="Switched to North Yard.","ACC-1445 English lines are untouched")
