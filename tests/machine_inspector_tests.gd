@@ -34,7 +34,7 @@ func run() -> void:
 	var health: int=clampi(100-roundi(100.0*int(station.get("wear",0))/model.SERVICE_INTERVAL),0,100)
 	check(hud.card_kind=="machine" and hud.worker_name.text==L.t(model.station_name(station)),"a clicked machine fills the inspector with its name")
 	check(hud.worker_role.text.begins_with(L.f("Machine · %s","")),"the subtitle gives the machine's state: "+hud.worker_role.text)
-	check(hud.worker_energy.text.begins_with(L.f("Health %d%% · service due in %dm",[health,model.SERVICE_INTERVAL-int(station.get("wear",0))])) and is_equal_approx(hud.worker_energy_bar.value,health),"health reads from wear: "+hud.worker_energy.text)
+	check(hud.worker_energy.text.begins_with(L.f("Health %d%% · service due in %s",[health,L.duration(model.SERVICE_INTERVAL-int(station.get("wear",0)))])) and is_equal_approx(hud.worker_energy_bar.value,health),"health reads from wear: "+hud.worker_energy.text)
 	check(not game.inspector.is_visible_in_tree() and hud.worker_now.tooltip_text.contains(model.station_name(station)),"the full drawer readout stays on hover over the cause line")
 	# The process it runs now and how far through.
 	var running: int=-1
