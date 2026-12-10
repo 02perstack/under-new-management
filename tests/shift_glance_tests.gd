@@ -95,7 +95,10 @@ func run() -> void:
 	assert(not ConceptIndex.CONTROLS.values().any(func(row): return row[1].contains("Kanban")))
 	game.refresh()
 	assert(game.cap_button.tooltip_text.ends_with(ConceptIndex.label("wip")))
-	game.switch_scenario()
+	game.reset_shift(true)
+	assert(ConceptIndex.for_session(game.model).has("First-pass quality and rework"))
+	# Known gap: five authored scenarios carry no indexed concept key, so #64 stays open.
+	assert(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/assurance-release.json"))=="")
 	assert(not ConceptIndex.for_session(game.model).is_empty())
 	game.hud.sync_goals()
 	assert(game.hud.goals_label.text.contains("Practising: "),game.hud.goals_label.text)
