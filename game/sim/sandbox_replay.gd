@@ -7,7 +7,7 @@ const MIN_MINUTES=60
 
 ## The model assumptions every comparison in this game shares (also written into comparison exports).
 static func assumptions(model) -> Array[String]:
-	return ["One batch per order","Fixed processing times for the same job and equipment state",
+	return ["One batch per order","Fixed processing times for the same order and equipment state",
 		"Workers can share tiles. Marked aisles can constrain travel direction and entries per lane per simulated minute.",
 		"Delivery and payment have separate events" if model.s.has("finance") else "Inspection completion counts as shipment and payment"]
 

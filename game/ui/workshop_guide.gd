@@ -423,7 +423,7 @@ func open_misconception() -> void:
 		lines.append(L.f("Order-minutes waiting: Cutting %d · Assembly %d · Inspection %d · material %d · release slot %d",[row.waits.stage[0],row.waits.stage[1],row.waits.stage[2],row.waits.material,row.waits.slot]))
 	lines.append(L.f("Why the instinct failed: %s",L.t(found.why)))
 	lines.append(L.f("What worked instead: %s",L.t(found.worked)))
-	text.text="\n\n".join(lines)
+	text.text=L.show("\n\n".join(lines))
 	scroll.add_child(text)
 	dialog.confirmed.connect(dialog.queue_free)
 	Dialogs.present(game,dialog,Vector2i(480,380))
@@ -459,7 +459,7 @@ func open_upgrade_comparison() -> void:
 		lines.append(L.f("%s · cost %s · %d delivered · %d on time · cash %s · lowest cash %s",[L.t(title),L.money(row.cost),row.delivered,row.on_time,L.money(row.closing_cash),L.money(row.lowest_cash)]))
 		lines.append(L.f("Average queue %.2f · average work in process %.2f · %d orders past Cutting · Cutting process %dm",[row.average_queue,row.average_wip,row.cutting_finished,row.cutting_minutes]))
 	lines.append(L.t("Which measure improved locally and which improved for the customer? Compare the costs before choosing an upgrade."))
-	text.text="\n\n".join(lines)
+	text.text=L.show("\n\n".join(lines))
 	body.add_child(text)
 	var export_button=Button.new()
 	export_button.text="Export upgrade comparison"

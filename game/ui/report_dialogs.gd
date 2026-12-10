@@ -58,7 +58,7 @@ func clear_report_links() -> void:
 
 func report_link(label: String, action: Callable) -> Button:
 	var link=Button.new()
-	link.text=label
+	link.text=L.show(label)
 	link.pressed.connect(action)
 	main.report_links.add_child(link)
 	return link
@@ -66,7 +66,7 @@ func report_link(label: String, action: Callable) -> Button:
 
 func report_navigation_link(label: String, reopen: Callable, action: Callable) -> void:
 	var link=Button.new()
-	link.text=label
+	link.text=L.show(label)
 	link.pressed.connect(func():
 		main.inspector_history.push(main,reopen,link)
 		action.call()
@@ -168,7 +168,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 	main.help_panel.hide()
 	var history: Array=job.get("trace",[])
 	var heading: String="COMPONENT" if job.has("component_for") else "ORDER"
-	main.report_text.text="%s %02d  /  %s\n\n%s\n%d minutes waiting before assignment\n\n%s" % [heading,id+1,job.name,main.model.reason(job),job.wait,L.dynamic("\n".join(history.slice(-9))) if not history.is_empty() else "No production events recorded yet."]
+	main.report_text.text="%s %02d  /  %s\n\n%s\n%s waiting before assignment\n\n%s" % [heading,id+1,job.name,main.model.reason(job),L.duration(int(job.wait)),L.dynamic("\n".join(history.slice(-9))) if not history.is_empty() else "No production events recorded yet."]
 	if job.has("workpiece"): main.report_text.text+="\nWorkpiece · %d kg · %d cm" % [job.workpiece.kg,job.workpiece.cm]
 	var trace: String=main.model.material_trace_summary(job)
 	if job.has("recipe_snapshot"):
@@ -1489,7 +1489,7 @@ func show_report() -> void:
 	if not customer_results.is_empty(): lines.append(L.t("Customer delivery history")+"\n"+L.dynamic(customer_results))
 	var quality: Dictionary=main.model.quality_metrics()
 	if quality.first_checks>0:
-		lines.append("First-pass quality: %d/%d   •   Rework processing: %dm" % [quality.first_passes,quality.first_checks,quality.rework_minutes])
+		lines.append("First-pass quality: %d/%d   •   Rework processing: %s" % [quality.first_passes,quality.first_checks,L.duration(int(quality.rework_minutes))])
 	if main.model.s.has("business"):
 		if main.model.s.has("supply"):
 			lines.append(L.f("Stock: %s   •   %s total purchasing",[" / ".join(main.model.s.supply.stock.map(func(units): return str(units))),L.money(int(main.model.s.supply.spend))]))
@@ -1506,7 +1506,7 @@ func show_report() -> void:
 	if main.ghost!=null:
 		var baseline_quality: Dictionary=main.ghost.quality_metrics()
 		if baseline_quality.first_checks>0:
-			lines.append("Ghost quality: %d/%d first pass   •   %dm rework" % [baseline_quality.first_passes,baseline_quality.first_checks,baseline_quality.rework_minutes])
+			lines.append("Ghost quality: %d/%d first pass   •   %s rework" % [baseline_quality.first_passes,baseline_quality.first_checks,L.duration(int(baseline_quality.rework_minutes))])
 		lines.append(L.f("Against Ghost at %dm: %+d on time, %+d tiles, %s cash",[main.model.s.minute,main.model.on_time()-main.ghost.on_time(),main.model.s.travel-main.ghost.s.travel,L.signed_money(int(main.model.s.cash-main.ghost.s.cash))]))
 		if main.model.s.has("business"):
 			lines.append("Rework: %d batches vs %d" % [main.model.s.business.defects,main.ghost.s.business.defects])

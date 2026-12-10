@@ -11,7 +11,7 @@ const STAGES=[
 	[
 		["The first production cell","Commission the empty workshop and keep the first enclosure promise.","Foundry enclosure","Repeat enclosure","Put the three processes within a short walk. Decide whether a second machine earns back the cash it ties up."],
 		["A second workstream","Introduce electrical work while the original business keeps moving.","Switchboard starter kit","Spare control panel","Buy enough electrical kits to keep Assembly moving, while leaving cash for wages and service."],
-		["From cell to line","Keep a larger industrial job moving through the cell you built.","Industrial drive frame","Frame service kit","Decide whether to buy a machine, improve the handoff, or protect cash by changing how much work you release."],
+		["From cell to line","Keep a larger industrial order moving through the cell you built.","Industrial drive frame","Frame service kit","Decide whether to buy a machine, improve the handoff, or protect cash by changing how much work you release."],
 	],
 	[
 		["Protect the working line","Keep the familiar line delivering while you improve its handoffs.","Regular enclosure contract","Repeat enclosure","Compare the current route with a shorter handoff. Check which existing work the move would interrupt."],

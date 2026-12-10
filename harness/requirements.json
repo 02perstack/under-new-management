@@ -13961,6 +13961,116 @@
     "next_action": "The Delete key removes without showing the line first; undo restores it."
   },
   {
+    "id": "ACC-1440",
+    "description": "Placed site items preview connections, access and affected work (#14)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "message_gap_tests.gd: a rack preview names its effect, access distance and people rerouted without changing state; the commit uses that access tile; removal names what the site loses; one undo restores floor and cash; the floor tool shows it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_placement.gd",
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has read the line on screen."
+  },
+  {
+    "id": "ACC-1441",
+    "description": "Scenario editor lengths and floor labels follow the unit settings (#75)",
+    "release": "v1",
+    "owner": "User experience",
+    "acceptance": "message_gap_tests.gd: a length box in feet reads back the same centimetres for 1 to 2000; the shipping editor saves identical values in either unit; no visible floor label keeps $ when another symbol is chosen.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/length_box.gd",
+      "game/planner/site_editor.gd",
+      "game/planner/scenario_shipping_editor.gd",
+      "game/planner/scenario_parts_editor.gd",
+      "game/planner/planner_terrain_editor.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Native Spanish review and a person on a real display."
+  },
+  {
+    "id": "ACC-1442",
+    "description": "A changed delivery figure marks the station behind it (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "message_gap_tests.gd: delivering an order shows a floor note at its station; a new shift marks nothing.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/change_marker.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Cash and open-order changes are not marked; not seen on a real display."
+  },
+  {
+    "id": "ACC-1443",
+    "description": "Orders are not called jobs, and long waits read in hours (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "message_gap_tests.gd: the order editor and ticket do not say job; a 125 minute wait reads 2h 5m in English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/scenario_parts_editor.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/investigation.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Desk pages still show plain minutes."
+  },
+  {
+    "id": "ACC-1444",
+    "description": "Floor, build, crew and bid refusals say what to do (#69)",
+    "release": "v1",
+    "owner": "User experience",
+    "acceptance": "message_gap_tests.gd: a refusal gains advice, including filled-in and Spanish reasons; other messages pass unchanged; every advice line has Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/refusal_advice.gd",
+      "game/main.gd",
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Desk-page and editor validation messages are not covered."
+  },
+  {
+    "id": "ACC-1445",
+    "description": "Formatted event lines translate from declared templates (#83)",
+    "release": "v1",
+    "owner": "User experience",
+    "acceptance": "message_gap_tests.gd: every formatted log_event literal in the sources reads in Spanish; templates have Spanish entries; English is unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/event_text.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Events composed in a variable still rely on the older patterns; native Spanish review."
+  },
+  {
     "id": "ACC-1304",
     "description": "Two machines that fit the same space show different service access (#17)",
     "release": "v1",
