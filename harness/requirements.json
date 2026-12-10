@@ -10674,7 +10674,26 @@
       "tests/project_record_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Evidence references are typed text, not checked against Ghost, adoption or NCR records; the eight-project limit has no archive action."
+  },
+  {
+    "id": "ACC-910",
+    "description": "A player completes PDCA, DMAIC, A3 and 8D projects from the improvement-projects screen and links evidence",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "project_panel_tests.gd: all four methods are completed through the screen's inputs and buttons; a mistyped number is refused and the entry kept; evidence is linked; the closed projects survive save and reload.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/project_panel.gd",
+      "game/sim/project_record.gd"
+    ],
+    "tests": [
+      "tests/project_panel_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-301"
+    ],
+    "next_action": "Evidence references are typed text, not picked from game records; no human playtest of the forms."
   },
   {
     "id": "ACC-330",
@@ -10690,7 +10709,7 @@
       "tests/project_record_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-331",
@@ -10706,7 +10725,7 @@
       "tests/dmaic_method_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-332",
@@ -10722,7 +10741,7 @@
       "tests/a3_method_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Link to the real investigation cards (game/ui/investigation.gd) instead of authored case evidence. Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Link to the real investigation cards (game/ui/investigation.gd) instead of authored case evidence. Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-333",
@@ -10738,7 +10757,7 @@
       "tests/eightd_method_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Bind D2/D3 to the NCR in quality_gates.gd and use its bounded counters for the D6 window (#244). Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Bind D2/D3 to the NCR in quality_gates.gd and use its bounded counters for the D6 window (#244). Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-308",
