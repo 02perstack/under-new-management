@@ -13084,5 +13084,38 @@
     ],
     "dependencies": [],
     "next_action": "Owner chooses full simulation or an aggregated firm model on #100."
+  },
+  {
+    "id": "ACC-1100",
+    "description": "A strategy objective links its target to a named owner, an action, a measure and a dated review",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "hoshin_tests.gd: a review is refused without an action; blank, long and crafted actions are refused; the action is typed on the Balanced review page, shown, and survives a save round trip.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hoshin.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/hoshin_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Actions are typed text, not checked against what happens on the floor. No human playtest or facilitator evidence (#33)."
+  },
+  {
+    "id": "ACC-1101",
+    "description": "Passing the strategy case puts strategy deployment on the learner's own Balanced review",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_cases_tests.gd: a pass enables the page on the current factory; other cases and failed attempts do not.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_cases.gd"
+    ],
+    "tests": [
+      "tests/method_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Actions are typed text, not checked against what happens on the floor. No human playtest or facilitator evidence (#33)."
   }
 ]

@@ -378,7 +378,7 @@
     ]
    }
   ],
-  "reveal": "What you just did is DMAIC: Define, Measure, Analyse, Improve, Control. It stops a mix shift passing as a gain and keeps the improvement from drifting back. The project page on the desk lets you run it on your own data."
+  "reveal": "What you just did is DMAIC: Define, Measure, Analyse, Improve, Control. It stops a mix shift passing as a gain and keeps the improvement from drifting back. Review, then Improvement projects, lets you run it on your own data."
  },
  "the_late_kit_meeting": {
   "issue": 233,
@@ -473,7 +473,7 @@
     ]
    }
   ],
-  "reveal": "What you just did is an A3: a one-page story that goes from the current condition and root cause to countermeasures, a plan and a follow-up, usually coached by a manager. The A3 page on the desk keeps yours."
+  "reveal": "What you just did is an A3: a one-page story that goes from the current condition and root cause to countermeasures, a plan and a follow-up, usually coached by a manager. Review, then Improvement projects, keeps yours."
  },
  "the_customer_return": {
   "issue": 234,
@@ -568,7 +568,7 @@
     ]
    }
   ],
-  "reveal": "What you just did is 8D: contain the problem, verify the root cause, fix it permanently, prevent it elsewhere and recognise the team. The 8D page on the desk records yours."
+  "reveal": "What you just did is 8D: contain the problem, verify the root cause, fix it permanently, prevent it elsewhere and recognise the team. Review, then Improvement projects, records yours."
  },
  "the_trial_that_proved_nothing": {
   "issue": 32,
@@ -663,7 +663,7 @@
     ]
    }
   ],
-  "reveal": "What you just did is PDCA: Plan with a locked prediction, Do a scoped trial, Check against the prediction and the noise, then Act. The project page on the desk starts a PDCA cycle on your own data."
+  "reveal": "What you just did is PDCA: Plan with a locked prediction, Do a scoped trial, Check against the prediction and the noise, then Act. Review, then Improvement projects, starts a PDCA cycle on your own data."
  },
  "seventy_to_ninety": {
   "issue": 245,
@@ -758,6 +758,6 @@
     ]
    }
   ],
-  "reveal": "What you just did is Hoshin Kanri, or strategy deployment: a clear goal, two-way negotiation of what each function commits, regular review against measures, and honest revision. The Strategy deployment page on the desk lets you run it."
+  "reveal": "What you just did is Hoshin Kanri, or strategy deployment: a clear goal, two-way negotiation of what each function commits, regular review against measures, and honest revision. The Finance desk now has it under Balanced review."
  }
 }

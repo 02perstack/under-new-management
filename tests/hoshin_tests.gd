@@ -47,6 +47,12 @@ func run() -> void:
 	for i in 3: broken.hoshin.objectives[i%2].status="active"
 	broken.hoshin.max_active=1
 	check(not H.valid_state(broken),"more open objectives than the cap is rejected")
+	check(H.review(model,"HK-001").contains("no action") and H.set_action(model,"HK-001"," ")!="" and H.set_action(model,"HK-001","x".repeat(121))!="","ACC-1100: no review without an action; blank and long actions are refused")
+	check(H.set_action(model,"HK-001","Move the test bench beside Assembly").is_empty() and H.page_lines(model.s).has("    action: Move the test bench beside Assembly"),"ACC-1100: the action is recorded and shown")
+	var acted: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.check_state(acted) and H.valid_state(acted),"ACC-1100: the action survives a save round trip")
+	acted.hoshin.objectives[0].action=5
+	check(not H.valid_state(acted),"ACC-1100: a crafted action is rejected")
 	# Review: at the date with the target reached -> met; no data stays open; quality loss -> unbalanced.
 	model.s.quality={"first_checks":10,"first_passes":9,"rework_minutes":0}
 	model.s.hoshin.objectives[0].guard_baseline=90
@@ -59,12 +65,14 @@ func run() -> void:
 	var again=fresh()
 	H.add(again,"Ship","Dana","throughput",5,1000)
 	H.catchball(again,"HK-001","Operations",5,"Agreed")
+	H.set_action(again,"HK-001","Release one order at a time")
 	again.s.completed=5
 	again.s.minute=1000
 	check(H.review(again,"HK-001").is_empty() and again.s.hoshin.objectives[0].status=="met" and H.assessment(again.s).passed and H.assessment(again.s).counts.met==1,"completed 5 at the date with no quality loss: met, process 4 of 4")
 	check(H.add(again,"Next","Dana","throughput",9,2000).is_empty() and H.add(again,"Next2","Dana","throughput",9,2000).is_empty(),"a closed objective frees its focus slot")
 	var empty=fresh()
 	H.add(empty,"Right first time","Dana","first_pass_yield",90,300)
+	H.set_action(empty,"HK-001","Check the first part")
 	empty.s.minute=300
 	check(H.review(empty,"HK-001").is_empty() and empty.s.hoshin.reviews[0].state=="no_data" and empty.s.hoshin.objectives[0].status=="active","an empty denominator reads no_data and is never a success")
 	await integration()
@@ -96,5 +104,10 @@ func integration() -> void:
 	game.finance_surface.show_review()
 	var text: String=game.report_text.text
 	check(text.contains("STRATEGY DEPLOYMENT") and text.contains("HK-001") and text.contains("owner NONE") and text.contains("! HK-001 has no owner") and text.contains("Process 2 of 4"),"the review page shows the record, the owner flag and the process score")
+	var typed: LineEdit=game.report_links.get_children().filter(func(n): return n is LineEdit and not n.is_queued_for_deletion())[0]
+	typed.text="Move the test bench"
+	for button in game.report_links.get_children():
+		if button is Button and not button.is_queued_for_deletion() and button.text=="HK-001: record the action": button.pressed.emit()
+	check(game.report_text.text.contains("action: Move the test bench"),"ACC-1100: the action is typed and recorded on the review page")
 	game.queue_free()
 	for frame in 2: await process_frame

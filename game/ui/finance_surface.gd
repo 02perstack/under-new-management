@@ -28,6 +28,7 @@ const Quote=preload("res://game/sim/quote_model.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
 const Hoshin=preload("res://game/sim/hoshin.gd")
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
@@ -549,6 +550,9 @@ func hoshin_block(lines: Array) -> void:
 		for level in Hoshin.LEVELS:
 			var with: String=level
 			link(L.f("%s: catch-ball with %s (agree the target)",[id,L.dynamic(with)]),func(): act(Hoshin.catchball(model(),id,with,int(objective.target),"Target discussed and agreed with "+with),show_review))
+		var action: LineEdit=ProjectPanel.add_input(main,"action_"+id,L.f("%s: action the owner will take",id))
+		action.max_length=120
+		link(L.f("%s: record the action",id),func(): act(Hoshin.set_action(model(),id,action.text),show_review))
 		link(L.f("%s: review against the scorecard",id),func(): act(Hoshin.review(model(),id),show_review))
 
 ## BALANCED REVIEW. finance_surface.gd:show_review

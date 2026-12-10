@@ -5,6 +5,7 @@ extends RefCounted
 ## least PASS_TOTAL of 8, the same bar as improvement projects. A failed attempt may be retried; nothing is unlocked
 ## by luck. State is the optional section `method_cases`: {case id: {answers: [option index], tries: int}}.
 
+const Hoshin=preload("res://game/sim/hoshin.gd")
 const KEY="method_cases"
 const FILE="res://Training/cases/method-cases.json"
 const PASS_TOTAL=6
@@ -36,6 +37,8 @@ static func answer(model, id: String, option: int) -> String:
 	if not book.has(id): book[id]={"answers":[],"tries":0}
 	book[id].answers.append(option)
 	model.s[KEY]=book
+	# The strategy page exists only once its case is passed (#245): no shipped floor carries a hoshin block.
+	if data[id].method=="hoshin" and passed(model,id) and not model.s.has(Hoshin.KEY): Hoshin.configure(model,{})
 	return ""
 
 static func scores(model, id: String) -> Array:
