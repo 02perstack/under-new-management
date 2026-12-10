@@ -12754,7 +12754,7 @@
     "description": "Computer-run rivals decide through the same validation as a student (#165)",
     "release": "v1",
     "owner": "Market",
-    "acceptance": "market_demand_tests.gd: three named policies run ten steps twice with identical decisions and outcomes and different average prices; another firm's private stock does not change a decision; a refused purchase leaves a price-only decision with no free stock or cash.",
+    "acceptance": "market_demand_tests.gd: three named policies run ten steps twice with identical decisions and outcomes and different average prices; another firm's private stock does not change a decision; a refused purchase leaves a price-only decision with no free stock or cash; the default market keeps every crew and firm for 40 shifts (crews do not resign in a market).",
     "status": "implemented",
     "sources": [
       "game/sim/market_rivals.gd",

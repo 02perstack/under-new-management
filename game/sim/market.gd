@@ -137,6 +137,10 @@ static func next_shift(firm: Dictionary) -> String:
 	var message: String=model.next_business_shift()
 	if model.shift_ended(): return message
 	model.s.jobs.resize(booked)
+	# Crews do not resign in a market. It has no crew decisions, so nobody could answer a notice, and
+	# every firm lost its people and then went broke. Tiredness still slows their work.
+	for worker in model.s.workers:
+		if worker.has("wellbeing"): worker.wellbeing.erase("notice")
 	firm.checks+=int(quality.first_checks)
 	firm.passes+=int(quality.first_passes)
 	return message

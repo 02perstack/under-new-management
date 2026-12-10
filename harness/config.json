@@ -10,6 +10,7 @@
   },
   "suite_timeouts": {
     "controller_tests.gd": 30,
+    "market_demand_tests.gd": 300,
     "economy_balance_tests.gd": 300,
     "proof_crowded_build_tests.gd": 240,
     "proof_save_tests.gd": 240

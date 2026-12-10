@@ -4,6 +4,10 @@ extends "res://tests/test_case.gd"
 const Market=preload("res://game/sim/market.gd")
 const Rivals=preload("res://game/sim/market_rivals.gd")
 const Model=preload("res://game/sim/simulation.gd")
+const MarketPanel=preload("res://game/ui/market_panel.gd")
+## Shifts the default market must survive. Crews used to leave from shift 12; MARKET_LONG_STEPS=596 runs
+## the whole quarter.
+const LONG_STEPS=40
 
 func run() -> void:
 	Model.check_every_minute=true
@@ -11,6 +15,7 @@ func run() -> void:
 	orders()
 	rivals()
 	Model.check_every_minute=false
+	solvency()
 	if failures.is_empty(): print("PASS: market demand %d checks: ACC-962 ACC-963 " % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -59,6 +64,23 @@ func orders() -> void:
 	var turnaround=Market.new()
 	turnaround.add_firm(2)
 	check(turnaround.firms[0].model.s.jobs.size()==8,"A turnaround keeps the orders it had already committed to.")
+
+## The market the screen opens, with the student keeping the price and ordering the suggested material.
+func solvency() -> void:
+	var market=MarketPanel.opening()
+	var steps: int=OS.get_environment("MARKET_LONG_STEPS").to_int()
+	if steps<=0: steps=LONG_STEPS
+	for step in steps:
+		var orders: Array=[]
+		for lot in Rivals.lots_needed(market.firms[0].model): orders.append({"material":0,"supplier":0})
+		market.submit(0,step,{"price":Market.LIST_PRICE,"quality_spend":0,"capacity_change":[],"material_orders":orders})
+		var stopped: Array=market.advance(Model.SHIFT_LENGTH)
+		var gone: bool=market.firms.any(func(firm): return firm.model.s.workers.any(func(worker): return worker.has("departed")))
+		if (step+1)%50==0 or step+1==steps: print("MARKET_LONG ",step+1," cash ",market.report.firms.map(func(row): return int(row.cash))," open ",market.report.firms.map(func(row): return row.open))
+		if gone or stopped.any(func(reason): return not reason.is_empty()):
+			check(false,"The default market keeps every crew and firm: shift %d, %s, someone left: %s." % [step+1,str(stopped),str(gone)])
+			return
+	check(true,"The default market keeps every crew and firm for %d shifts." % steps)
 
 func league():
 	var market=Market.new()
