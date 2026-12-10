@@ -161,6 +161,7 @@ func midnight(game) -> void:
 		model.tick()
 		resumed.tick()
 	check(model.calendar_snapshot().day==2,"the run is past midnight")
+	check(model.s.delegation.cases[0].get("responder","")=="Ren","the delegated floor lead answered the breakdown: "+str(model.s.delegation.cases[0]))
 	check(int(model.s.workers[2].job)==job and int(model.s.workers[2].station)==station,"assignment and custody survive midnight")
 	check(Delegation.remaining(model,"dock")==quote*2,"the charge and the shift allowance carry over midnight")
 	game.people_surface.show_overnight()
