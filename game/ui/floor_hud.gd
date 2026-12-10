@@ -222,6 +222,7 @@ var ticket_open: bool=true
 var goal_states: Dictionary={}  ## goal id -> state last shown, so a change is announced once
 var goals_model=null  ## the model goal_states belongs to; a new game or a load starts afresh
 var catalogue_button: Button
+var rotate_button: Button
 var caption_box: Control  ## AlertCaption: the stack of caption rows
 var caption_label: Label  ## the newest caption's text
 var caption_rows: Array=[]  ## {"cue","kind","ms","until","shown","panel","label"}; shown=-1 while waiting
@@ -411,6 +412,8 @@ func dock(opened: Control) -> void:
 	if not opened.visible: return
 	for panel in dock_panels():
 		if panel!=opened and panel.visible: panel.hide()
+	# #62: only Business closes the drawer; Back restores a drawer under the report.
+	if opened==host.business_panel and not host.active_drawer.is_empty(): host.set_floor_drawer("",false)
 	if host.selected_worker>=0:
 		host.selected_worker=-1
 		sync_worker_card()
@@ -580,6 +583,8 @@ func build_map_and_status() -> void:
 	catalogue_button=host.button_at(L.t("Catalogue…"),Rect2(0,0,10,10),func(): host.open_build_catalogue())
 	catalogue_button.theme_type_variation="AccentButton"
 	host.build_tools.append(catalogue_button)
+	# #43: turning the tool needs an on-screen control, not only the R key.
+	rotate_button=host.button_at(L.t("Rotate"),Rect2(0,0,10,10),func(): host.floor_camera.rotate_tool())
 	for node in host.orders_drawer: node.position+=Vector2(78,-20)
 	for node in host.station_drawer: node.position.y-=20
 	# Keep the HUD beneath the report, business, guide and save overlays.
@@ -895,6 +900,14 @@ func layout(is_compact: bool, extra: int) -> void:
 	for button in top_buttons: strip_height=maxf(strip_height,button.size.y)
 	for control in chips.slice(1)+top_buttons+[host.play_button,speed_box,host.speed_picker]: control.size.y=strip_height
 	for button in speed_buttons: button.custom_minimum_size.y=strip_height
+	# #43: Run and speed shift left of the icon buttons; a window too narrow for that gives them a second row.
+	var group: float=run_width+6.0+speed_size
+	var fitted: float=minf(centre_left,top_buttons[0].position.x-6.0-group)
+	var second_row: bool=fitted<x
+	if second_row: fitted=centre_left
+	host.play_button.position=Vector2(fitted,top+(strip_height+8.0 if second_row else 0.0))
+	speed_box.position=host.play_button.position+Vector2(run_width+6.0,0)
+	host.speed_picker.position=speed_box.position
 	for button in host.optional_toolbar: button.visible=true
 	host.floor_tools.visible=false
 	host.floor_caption.visible=false
@@ -903,7 +916,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	# Under the strip: the Ghost comparison and the lens legend, centred over the floor.
 	var under: float=top+row_height+8.0
 	# A strip button with large text can stand taller than the row; everything below starts under the tallest.
-	for button in top_buttons: under=maxf(under,button.position.y+button.size.y+8.0)
+	for button in top_buttons+[host.play_button]: under=maxf(under,button.position.y+button.size.y+8.0)
 	strip_under=under
 	place(host.compare,Rect2(320,under,800,(52 if compact else 36)),(body-4 if compact else 11+extra))
 	host.compare.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -977,14 +990,23 @@ func layout(is_compact: bool, extra: int) -> void:
 	caption_area=Rect2(caption_left,minf(status_top-10,bottom-map_size.y-8),1420-caption_left,body)
 	arrange_captions()
 	var tool_size: Vector2=Vector2(220,maxf(54.0,target)) if compact else Vector2(196,UiTheme.TARGET)
-	var per_row: int=5
-	var tools_top: float=status_top-10-2*(tool_size.y+8)
+	# #43: the tool grid wraps before the camera buttons and mini-map.
+	var per_row: int=clampi(int((camera_box.position.x-left)/(tool_size.x+8)),3,5)
+	var tools_top: float=status_top-10-ceili(float(host.build_tools.size())/per_row)*(tool_size.y+8)
 	for index in host.build_tools.size():
 		var tool: Button=host.build_tools[index]
 		var row: int=index/per_row
 		var column: int=index%per_row
 		place(tool,Rect2(left+column*(tool_size.x+8),tools_top+row*(tool_size.y+8),tool_size.x,tool_size.y),body)
-	place(host.build_hint,Rect2(left,tools_top-34,1000,30),body)
+	# Rotate takes a free cell of the grid; a full grid puts it at the right end of the hint row.
+	var count: int=host.build_tools.size()
+	var grid_width: float=per_row*(tool_size.x+8)-8
+	var spare: bool=count%per_row!=0
+	place(host.build_hint,Rect2(left,tools_top-34,grid_width-(0 if spare else 158),30),body)
+	host.build_hint.autowrap_mode=TextServer.AUTOWRAP_OFF
+	host.build_hint.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	var cell: Vector2=Vector2(left+(count%per_row)*(tool_size.x+8),tools_top+(count/per_row)*(tool_size.y+8))
+	place(rotate_button,Rect2(cell if spare else Vector2(left+grid_width-150,tools_top-tool_size.y-8),Vector2(150,tool_size.y)),body)
 	# Inspector column and drawers sit under the overlay row.
 	place(worker_card,Rect2(1138,overlay_top,284,0))
 	worker_card.custom_minimum_size.x=(360 if compact else 284)
@@ -1339,6 +1361,7 @@ func sync() -> void:
 	host.mission.visible=notices_box.visible
 	sync_goals()
 	catalogue_button.visible=host.build_mode
+	rotate_button.visible=host.build_mode
 	sync_crew()
 	sync_worker_card()
 	minimap.refresh()
@@ -1511,7 +1534,7 @@ func caption_obstacles() -> Array[Rect2]:
 	var rects: Array[Rect2]=[]
 	var nodes: Array=[host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.experiment_panel,host.product_panel,
 		host.help_panel,host.save_panel,worker_card,host.orders_drawer[0],host.station_drawer[0]]
-	if host.build_mode: nodes.append_array(host.build_tools+[catalogue_button])
+	if host.build_mode: nodes.append_array(host.build_tools+[catalogue_button,rotate_button])
 	if host.shell!=null and host.shell.guide_card!=null: nodes.append(host.shell.guide_card)
 	if host.workshop_guide!=null: nodes.append(host.workshop_guide)
 	for node in nodes:
@@ -1529,18 +1552,25 @@ func free_caption_slot(showing: Array) -> Dictionary:
 	var choices: Array=[[left,bottom,caption_area.size.x],[left,bottom,1130.0-left],[1134.0,bottom,286.0],[left,tools_bottom,caption_area.size.x],
 		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,(goals_box.position.y if goals_box.visible else notices_box.position.y)-8.0,212.0]]
 	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]
+	var stack: Rect2=Rect2()
 	for choice in choices:
 		var tall: float=0.0
 		for row in showing:
 			if row.kind!="interface": tall+=maxf(float(UiTheme.TARGET),ceilf(caption_text_height(row.label.text,choice[2]-28.0,font_size))+24.0)+CAPTION_GAP
 		var area: Rect2=Rect2(choice[0],choice[1]-tall,choice[2],tall)
+		if choice==chosen: stack=area
 		if not blocked.any(func(rect): return rect.intersects(area)):
 			chosen=choice
+			stack=area
 			break
 	# #68: the lens tabs are gone, so interface captions take the row under the top strip.
 	var chip_list: Rect2=Rect2(310.0,strip_under,0.0,UiTheme.TARGET)
 	var strips: Array=[Rect2(chip_list.end.x+10.0,chip_list.position.y,maxf(190.0,1128.0-chip_list.end.x-10.0),UiTheme.TARGET),
 		Rect2(1134,chip_list.position.y,286,UiTheme.TARGET),Rect2(100,chip_list.position.y,212,UiTheme.TARGET)]
+	# A tall caption stack can reach the strip row (a lowered strip, #43), so the strip stops short of it.
+	if stack.size.y>0.0:
+		if stack.intersects(strips[0]): strips[0].size.x=maxf(190.0,stack.position.x-10.0-strips[0].position.x)
+		blocked.append(stack)
 	var strip: Rect2=strips[0]
 	for candidate in strips:
 		if not blocked.any(func(rect): return rect.intersects(candidate)):
@@ -1763,6 +1793,7 @@ func update_focus_chain() -> void:
 	known.append_array(machine_proxies)
 	known.append_array([host.alerts_button,host.rush_promise_button])
 	known.append_array(host.build_tools)
+	known.append(rotate_button)
 	known.append_array(wall_buttons)
 	known.append_array(camera_buttons)
 	known.append_array(avatars)

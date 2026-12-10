@@ -199,7 +199,7 @@ static func receive(model,key: String,units: int) -> String:
 		return "Select a stocked revision and a quantity from 1 to 1,000."
 	if record.get("lots",[]).size()>=1000: return "The parts lot ledger is full."
 	var cost: int=units*int(record.price)
-	if model.s.cash<cost: return "Insufficient cash to receive these parts."
+	if model.s.cash<cost: return "Insufficient cash to receive these parts. Wait for customer payments or choose a cheaper option."
 	if record.has("lots") and model.s.supply.has("receiving"):
 		return schedule_delivery(model,key,units,record)
 	model.spend_to(cost,"raw_inventory")

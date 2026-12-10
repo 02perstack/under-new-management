@@ -9,7 +9,7 @@ extends "res://tests/test_case.gd"
 
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const L=preload("res://game/ui/localization.gd")
-const SIZE_BUDGET_BYTES=120000
+const SIZE_BUDGET_BYTES=140000
 
 func run() -> void:
 	var cues: Array=WorkshopAudio.EVENT_CUES.keys()

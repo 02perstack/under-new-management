@@ -27,6 +27,54 @@ func strip_checks(window: Vector2i) -> void:
 	for button in hud.top_buttons:
 		check(button.get_theme_font("font").get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,button.get_theme_font_size("font_size")).x<=button.size.x,"%s fits its caption at %s" % [button.text,window])
 
+## #37: Live to Build to Review and back keeps the station, camera, floor view and the unfinished edit.
+func workspace_journey() -> void:
+	game.selected_station=1
+	game.zoom=1.3
+	game.pan=Vector2(40,-20)
+	game.set_floor_view(2)
+	game.order_filter.text="rush"
+	var context: Callable=func(): return [game.selected_station,game.zoom,game.pan,game.floor_view,game.order_filter.text]
+	var left_at: Array=context.call()
+	var layout: String=JSON.stringify(game.model.s.stations)
+	game.set_build_mode(true)
+	game.begin_move()
+	game.placement_rotation=2
+	game.set_build_mode(false)
+	check(not game.moving,"Live holds no active placement tool")
+	game.report_dialogs.show_report()
+	await settle()
+	check(game.report_panel.visible,"Review opens from Live")
+	game.report_panel.hide()
+	game.set_build_mode(true)
+	check(context.call()==left_at,"station, camera, floor view and order filter survive Live, Build and Review: %s" % [context.call()])
+	check(game.moving and game.placement_rotation==2,"the planned move and its rotation are back in Build")
+	game.hover=game.model.cell_vec(game.model.s.stations[0].cell)
+	game.update_placement()
+	var refusal: String=game.placement_error
+	game.set_build_mode(false)
+	game.set_build_mode(true)
+	check(not refusal.is_empty() and game.placement_error==refusal,"its refusal is still shown: "+game.placement_error)
+	check(JSON.stringify(game.model.s.stations)==layout,"switching modes commits nothing")
+	game.cancel_tool()
+	game.set_build_mode(false)
+	game.set_build_mode(true)
+	check(not game.moving,"a cancelled edit stays cancelled")
+	game.begin_build(1)
+	game.set_build_mode(false)
+	game.begin_site_build("y03")
+	check(game.build_kind<0 and game.site_build_id=="y03","choosing another tool from Live replaces the plan")
+	game.cancel_tool()
+	game.begin_build(1)
+	game.set_build_mode(false)
+	game.reset_shift(false)
+	game.set_build_mode(true)
+	check(game.build_kind<0,"a plan does not follow into a new session")
+	game.set_build_mode(false)
+	game.set_floor_view(0)
+	game.order_filter.text=""
+	game.selected_station=-1
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -111,6 +159,13 @@ func run() -> void:
 	await settle()
 	check(not game.report_panel.visible and game.active_drawer=="orders","opening the order book closes the report")
 	game.set_floor_drawer("",false)
+	game.open_floor_drawer("orders")
+	await settle()
+	game.hud_panels.open_business()
+	await settle()
+	check(game.business_panel.visible and game.active_drawer.is_empty() and not game.orders_drawer[0].is_visible_in_tree(),"opening the business desk closes the order book")
+	game.business_panel.hide()
+	await workspace_journey()
 	# #323: a panel opens at its top.
 	game.hud_panels.open_business()
 	await settle(4)

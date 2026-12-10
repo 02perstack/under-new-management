@@ -61,7 +61,7 @@ func make_people_panel() -> void:
 	var cross_label=func(): return L.f("Cross-train  ·  %s / 30m",L.money(300))
 	cross_train.text=cross_label.call()
 	main.money_labels.append([cross_train,cross_label])
-	cross_train.pressed.connect(func(): main.set_status(main.model.train(main.people_roster.selected)); main.refresh())
+	cross_train.pressed.connect(func(): main.report_action(main.model.train.bind(main.people_roster.selected)); main.refresh())
 	content.add_child(cross_train)
 	var compare_training=Button.new()
 	compare_training.name="CompareTraining"
@@ -81,13 +81,13 @@ func make_people_panel() -> void:
 	content.add_child(weekly_roster)
 	var break_button=Button.new()
 	break_button.text="Schedule paid break · 12m"
-	break_button.pressed.connect(func(): main.set_status(People.start_break(main.model,main.people_roster.selected)); main.refresh())
+	break_button.pressed.connect(func(): main.report_action(People.start_break.bind(main.model,main.people_roster.selected)); main.refresh())
 	content.add_child(break_button)
 	var hire_button=Button.new()
 	var hire_label=func(): return L.f("Recruit next candidate · %s + %s/hr",[L.money(People.HIRE_COST),L.money(36)])
 	hire_button.text=hire_label.call()
 	main.money_labels.append([hire_button,hire_label])
-	hire_button.pressed.connect(func(): main.set_status(People.hire(main.model)); main.refresh())
+	hire_button.pressed.connect(func(): main.report_action(People.hire.bind(main.model)); main.refresh())
 	content.add_child(hire_button)
 	var desk=Button.new()
 	desk.name="PeopleDesk"

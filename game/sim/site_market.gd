@@ -195,7 +195,7 @@ static func quote(model, offer_id: String, sell: Array=[]) -> Dictionary:
 	result.rent=int(entry.rent)
 	var leaving: Dictionary=record(state,current(state)) if state.has(KEY) else {}
 	result.refund=int(leaving.get("deposit",0))+int(leaving.get("price",0))*OWNED_RESALE_PERCENT/100
-	if model.s.cash+result.credit<result.outlay+result.moving: result.error=L.t("Insufficient cash for this move.")
+	if model.s.cash+result.credit<result.outlay+result.moving: result.error=L.t("Insufficient cash for this move. Wait for customer payments or choose a cheaper option.")
 	result.ok=result.error.is_empty()
 	var parts: Array=[L.f("Takes %d minutes with the floor closed",result.minutes),L.f("costs %s to take the site and fit it out",L.money(result.outlay)),
 		L.f("%s to move %d machine(s)",[L.money(result.moving),kept.size()])]
@@ -284,7 +284,7 @@ static func open_quote(model, offer_id: String) -> Dictionary:
 	if crew_to_send(model)<0: result.error=L.t("Keep at least one crew member here and have another one idle to send to the new site."); return result
 	result.outlay=outlay(entry)
 	result.rent=int(entry.rent)
-	if model.s.cash<result.outlay: result.error=L.t("Insufficient cash for this site.")
+	if model.s.cash<result.outlay: result.error=L.t("Insufficient cash for this site. Wait for customer payments or choose a cheaper option.")
 	result.ok=result.error.is_empty()
 	result.summary=L.f("%s to take it and fit it out, %s rent a shift, one crew member goes with it",[L.money(result.outlay),L.money(result.rent)])
 	return result

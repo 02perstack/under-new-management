@@ -15,6 +15,9 @@ var selecting_region: bool=false
 var region_start: Vector2i=Vector2i(-1,-1)
 var paste_source: Dictionary={}
 var paste_turns: int=0
+## #37: the unfinished edit held while the player is out of Build.
+var planned: Dictionary={}
+const PLAN_FIELDS=["build_kind","moving","build_footprint","pending_template","site_build_id","site_size","site_moving","pending_paste","placement_rotation"]
 
 
 func _init(host) -> void:
@@ -27,6 +30,8 @@ func choose_machine_hint() -> String:
 
 func set_build_mode(enabled: bool) -> void:
 	if main.keyboard_floor: main.floor_camera.set_keyboard_floor(false)
+	if main.build_mode and not enabled: keep_plan()
+	var entering: bool=enabled and not main.build_mode
 	main.build_mode=enabled
 	cancel_tool()
 	if enabled:
@@ -39,7 +44,26 @@ func set_build_mode(enabled: bool) -> void:
 	main.mission.visible=not enabled
 	for tool in main.build_tools: tool.visible=enabled
 	if not enabled and main.build_catalogue!=null: main.build_catalogue.hide()
+	if entering: resume_plan()
 	main.refresh()
+
+
+func keep_plan() -> void:
+	planned={}
+	if main.build_kind<0 and not main.moving and not site_tool_active() and main.pending_paste.is_empty(): return
+	for field in PLAN_FIELDS: planned[field]=main.get(field)
+	planned.merge({"model":main.model,"station":main.selected_station,"paste_source":paste_source,"paste_turns":paste_turns})
+
+
+## A plan belongs to its session, and a move to the machine that was selected for it.
+func resume_plan() -> void:
+	var plan: Dictionary=planned
+	planned={}
+	if plan.is_empty() or not is_same(plan.model,main.model) or (plan.moving and plan.station!=main.selected_station): return
+	for field in PLAN_FIELDS: main.set(field,plan[field])
+	paste_source=plan.paste_source
+	paste_turns=plan.paste_turns
+	update_placement()
 
 
 func begin_build(kind: int) -> void:
@@ -152,6 +176,7 @@ func open_build_catalogue(start_tab: String="") -> void:
 ## Starts floor placement for a catalogue template row from planner_equipment_templates.all_process().
 func begin_catalogue_build(spec: Array) -> void:
 	if not main.build_mode: set_build_mode(true)
+	cancel_tool()
 	begin_build(int(spec[1]))
 	main.build_footprint=Vector2i(clampi(int(spec[2]),1,6),clampi(int(spec[3]),1,6))
 	main.pending_template=spec.duplicate()
@@ -197,7 +222,7 @@ func update_site_placement() -> void:
 	main.placement_error=SitePlacement.check(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving)
 	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
 	var cost: int=SitePlacement.MOVE_COST if main.site_moving>=0 else SitePlacement.price(id,dims)
-	if main.placement_error.is_empty() and main.model.s.cash<cost: main.placement_error=L.t("Insufficient cash for this change.")
+	if main.placement_error.is_empty() and main.model.s.cash<cost: main.placement_error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	var name: String="%s · %s" % [L.row_text(SitePlacement.row(id),"name"),L.money(cost)]
 	var message: String=L.f(SitePlacement.TEXT.ready,name) if main.placement_error.is_empty() else L.f(SitePlacement.TEXT.blocked,L.t(main.placement_error))
 	if main.build_mode: main.build_hint.text=message
@@ -275,9 +300,9 @@ func copy_selected() -> String:
 ## Ctrl+V or a starter cell: the next floor click (or Enter) places this blueprint with its corner there.
 func begin_paste(blueprint: Dictionary) -> String:
 	if blueprint.is_empty() or not LayoutTools.valid_blueprint(blueprint): return main.set_status_text(L.t("Copy a machine or choose a starter cell first."))
+	if not main.build_mode: set_build_mode(true)
 	cancel_tool()
 	main.running=false
-	if not main.build_mode: set_build_mode(true)
 	main.walking=false
 	paste_source=blueprint.duplicate(true)
 	main.pending_paste=blueprint.duplicate(true)

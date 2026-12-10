@@ -38,6 +38,9 @@ const EVENT_CUES = {
 	"fault": {"text":"Fault: a machine has stopped.","kind":"urgent","notes":[[880,0.07],[620,0.07],[880,0.07],[620,0.07],[880,0.1]],"gain":0.2},
 	"late": {"text":"Late delivery: the order missed its promise.","kind":"warning","notes":[[440,0.16],[330,0.2]],"gain":0.18},
 	"delivery": {"text":"Delivery shipped on time.","kind":"success","notes":[[523.25,0.07],[659.25,0.07],[783.99,0.12]],"gain":0.14},
+	# Order events (ACC-990). Uncaptioned: the good-news notice and the floor sign are the visible equivalent.
+	"cash": {"text":"Payment received.","kind":"ambient","bus":"Alerts","notes":[[987.77,0.05],[1318.51,0.14]],"gain":0.11},
+	"risk": {"text":"An order may miss its promise.","kind":"ambient","bus":"Alerts","notes":[[554.37,0.1],[554.37,0.05],[466.16,0.14]],"gain":0.16},
 	"complete": {"text":"Task complete.","kind":"success","notes":[[392,0.08],[523.25,0.14]],"gain":0.13},
 	"training": {"text":"Training complete.","kind":"success","notes":[[523.25,0.1],[523.25,0.04],[698.46,0.15]],"gain":0.12},
 	"commission": {"text":"Equipment commissioned.","kind":"info","notes":[[440,0.12],[554.37,0.12],[440,0.12]],"gain":0.12},

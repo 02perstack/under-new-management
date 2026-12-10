@@ -73,6 +73,38 @@ func label_checks() -> void:
 	await settle()
 	check(game.floor_painter.caption_rects.size()==1,"the selected machine shows its name")
 	game.selected_station=-1
+	# #62: names clear the selection ring, progress bars, waiting tags and each other.
+	var busy: Dictionary=game.model.s.stations[0]
+	var first: Dictionary=game.model.s.workers[0]
+	var home: Array=first.cell.duplicate()
+	var spot: Vector2i=game.model.service_cell(0)
+	for index in 2: game.model.s.workers[index].cell=[spot.x,spot.y]
+	game.model.s.jobs[0].status="Waiting"
+	game.model.s.jobs[0].stage=busy.kind
+	game.selected_worker=0
+	game.floor_signals.seen.clear()
+	game.queue_redraw()
+	await settle()
+	var painter=game.floor_painter
+	var names: Array=painter.name_rects
+	check(names.size()>=2 and not game.queue_badges.is_empty(),"names and a waiting tag are drawn")
+	var ring: float=game.floor_camera.worker_screen_position(first).y+3.0+15.0*game.zoom
+	check(not names.is_empty() and names[0].position.y>=ring,"the selected worker's name sits under the ring")
+	for a in names.size():
+		for tag in game.queue_badges.values()+painter.bar_rects+names.slice(a+1):
+			check(not names[a].intersects(tag),"name %d clears %s" % [a,tag])
+	first.cell=home
+	game.selected_worker=-1
+	# #62: a long machine name stays over its own machine.
+	busy.name="Inspection desk"
+	game.selected_station=0
+	game.queue_redraw()
+	await settle()
+	var column: float=maxf(68.0*game.zoom,game.font.get_string_size("INSPECTION",HORIZONTAL_ALIGNMENT_LEFT,-1,game.station_name_font_size()).x+6.0)
+	check(painter.caption_rects.any(func(rect: Rect2): return rect.size.x<=column+0.5 and rect.size.y>2*game.station_name_font_size()),"the long name stacks within %.0f pixels: %s" % [column,painter.caption_rects])
+	game.selected_station=-1
+	fresh()
+	game.zoom=1.4
 	# A worker's name fades unless hovered or selected.
 	var worker: Dictionary=game.model.s.workers[0]
 	game.hover=Vector2i(-1,-1)

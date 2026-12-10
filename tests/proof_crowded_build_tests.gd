@@ -45,9 +45,57 @@ func run() -> void:
 	committed_edits_undo_in_one_step()
 	invalid_previews_change_nothing()
 	blueprint_is_atomic()
+	await build_controls_stay_reachable()
 	if failures.is_empty():
 		print("PASS: dense 22-machine site at 3 zoom levels and 3 window sizes: every machine hit-tests and selects, a rotate-and-move compound edit commits and undoes in one step, overlaps are refused with a reason and change nothing, a belt routes between two machines, every committed edit type undoes in one step and redoes, invalid previews leave site and cash intact, and a blueprint builds atomically and undoes in one step (%d checks)." % checks)
 	quit(1 if not failures.is_empty() else 0)
+
+# #43: in small windows every Build control is on screen, uncovered and focusable, and works --------
+
+func build_controls_stay_reachable() -> void:
+	if DisplayServer.get_name()!="headless": return
+	game.shell.close_menu()
+	game.set_build_mode(true)
+	for large in [false,true]:
+		game.shell.change_setting("accessibility","floor_text",large)
+		game.shell.close_menu()
+		for window in [Vector2i(640,360),Vector2i(800,600),Vector2i(960,600),Vector2i(1440,900)]:
+			root.size=window
+			game.refresh()
+			await settle(4)
+			var tag: String="%dx%d%s" % [window.x,window.y," large text" if large else ""]
+			var controls: Array=game.build_tools+[game.hud.rotate_button,game.mode_button,game.hud.rail_button("Undo"),game.hud.rail_button("Redo")]
+			var canvas: Rect2=Rect2(Vector2.ZERO,root.get_visible_rect().size)
+			var parts: Dictionary={"speed":game.hud.speed_box,"camera":game.hud.camera_box,"map":game.hud.minimap,"status":game.hud.status_box,"crew":game.hud.crew_box,"alerts":game.alerts_button,"promise":game.rush_promise_button,"hint":game.build_hint}
+			for button in controls+game.hud.top_buttons:
+				for part in parts:
+					var other: Control=parts[part]
+					if other.is_visible_in_tree() and other!=button: check(not button.get_global_rect().grow(-1).intersects(other.get_global_rect().grow(-1)),"%s: %s is clear of the %s %s %s" % [tag,button.text,part,button.get_global_rect(),other.get_global_rect()])
+			for a in controls.size():
+				var button: Button=controls[a]
+				var rect: Rect2=button.get_global_rect()
+				check(button.is_visible_in_tree() and canvas.encloses(rect),"%s: %s is on screen %s" % [tag,button.text,rect])
+				check(button.focus_mode!=Control.FOCUS_NONE or button.shortcut!=null or button.tooltip_text.contains("("),"%s: %s is reachable by keyboard" % [tag,button.text])
+				for b in range(a+1,controls.size()):
+					check(not rect.grow(-1).intersects(controls[b].get_global_rect().grow(-1)),"%s: %s and %s do not overlap" % [tag,button.text,controls[b].text])
+	game.shell.change_setting("accessibility","floor_text",false)
+	game.shell.close_menu()
+	# Place, rotate, undo and cancel with the visible controls.
+	var count: int=game.model.s.stations.size()
+	var spot:=Vector2i(-1,-1)
+	for y in game.model.site_height():
+		for x in game.model.site_width():
+			if spot.x<0 and game.model.place(0,Vector2i(x,y),-1,1,true).is_empty() and Placement.machine_blocker(game.model,Vector2i(x,y),1,Vector2i.ONE,-1).is_empty(): spot=Vector2i(x,y)
+	game.build_tools.filter(func(button): return button.tooltip_text.contains("machine"))[0].pressed.emit()
+	game.hud.rotate_button.pressed.emit()
+	check(game.placement_rotation==1,"the Rotate button turns the tool")
+	game.activate_floor_tile(spot)
+	check(game.model.s.stations.size()==count+1 and int(game.model.s.stations.back().get("rotation",0))==1,"the chosen machine is placed turned")
+	game.hud.rail_button("Undo").pressed.emit()
+	check(game.model.s.stations.size()==count,"the Undo button removes it")
+	game.build_tools[1].pressed.emit()
+	game.hud.rail_button("Select").pressed.emit()
+	check(game.build_kind<0 and not game.build_mode,"Select cancels the tool")
 
 # PX-095 -----------------------------------------------------------------------------------------
 
@@ -211,7 +259,7 @@ func invalid_previews_change_nothing() -> void:
 	model.s.cash=10
 	var before: String=signature(model)
 	var spot: Vector2i=free_cell(model,"y03")
-	check(Placement.place(model,"y03",spot)=="Insufficient cash for this change." and signature(model)==before,"an unaffordable edit changes neither site nor cash")
+	check(Placement.place(model,"y03",spot)=="Insufficient cash for this change. Wait for customer payments or choose a cheaper option." and signature(model)==before,"an unaffordable edit changes neither site nor cash")
 	model.s.cash=cash
 	var busy: int=-1
 	for index in model.s.stations.size():
