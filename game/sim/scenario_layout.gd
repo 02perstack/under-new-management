@@ -43,14 +43,14 @@ static func decode(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text)!=OK: return {"error":"Invalid layout JSON near line %d." % json.get_error_line()}
 	var layout=json.data
-	if not layout is Dictionary or layout.get("format")!=FORMAT or layout.get("version")!=VERSION:
+	if not layout is Dictionary or layout.get("format")!=FORMAT or not Units.whole(layout.get("version"),VERSION,VERSION):
 		return {"error":"Choose a version 1 Under New Management layout file."}
 	if not valid_document(layout):
 		return {"error":"The layout file contains unsupported or missing layout records."}
 	return {"layout":layout}
 
 static func valid_document(layout: Dictionary) -> bool:
-	return (layout.get("format")==FORMAT and layout.get("version")==VERSION and only_fields(layout,DOCUMENT_FIELDS)
+	return (layout.get("format")==FORMAT and Units.whole(layout.get("version"),VERSION,VERSION) and only_fields(layout,DOCUMENT_FIELDS)
 		and only_fields(layout.get("site"),SITE_FIELDS) and valid_records(layout.get("stations"),3,32,STATION_FIELDS)
 		and valid_records(layout.get("links"),0,32,LINK_FIELDS))
 

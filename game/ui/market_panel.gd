@@ -131,7 +131,8 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	shell.menu_box.add_child(seed_field)
 	shell.add_action(L.t("Restart from the same opening"),func(): open(shell,true,"",seed_field.text.to_int()),busy)
 
-## One shift a frame, so the screen stays live while a round plays.
+## One shift a frame, so the screen stays live while a round plays. A shift can take over a second, so the round
+## waits while any other page or the floor is showing.
 static func play_round(shell, market, choices: Dictionary, shifts: int) -> void:
 	shell.set_meta("market_busy",true)
 	shell.remove_meta("market_round")
@@ -150,6 +151,7 @@ static func play_round(shell, market, choices: Dictionary, shifts: int) -> void:
 		played=n+1
 		if is_instance_valid(progress): progress.text=L.f("Playing the round: shift %d of %d.",[n+1,shifts])
 		await shell.get_tree().process_frame
+		while not (shell.is_open() and shell.screen=="market"): await shell.get_tree().process_frame
 		if shell.has_meta("market_stop"): break
 	shell.remove_meta("market_busy")
 	if refusal.is_empty(): shell.set_meta("market_round",Round.result(market,before,orders,asked,played))

@@ -8,7 +8,7 @@ const SERIES_MAX=2000
 
 static func floor_counts(model) -> Dictionary:
 	var counts={"wip":0,"queued":0,"blocked":0,"dispatch":0,"in_transit":0}
-	for order in model.s.jobs:
+	for order in model.live_jobs():
 		if OrderStatus.is_wip(order): counts.wip+=1
 		match order.status:
 			"Waiting": counts.queued+=1
