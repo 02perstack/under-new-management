@@ -1,5 +1,6 @@
 extends PopupPanel
 
+const Units=preload("res://game/sim/units.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Partial=preload("res://game/sim/partial_blueprints.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -224,7 +225,7 @@ static func read_library(path: String):
 	var parser=JSON.new()
 	if parser.parse(FileAccess.get_file_as_string(path))!=OK: return null
 	var data=parser.data
-	if not data is Dictionary or data.get("version")!=1 or not data.get("blueprints") is Array: return null
+	if not data is Dictionary or not Units.whole(data.get("version"),1,1) or not data.get("blueprints") is Array: return null
 	var library: Array=[]
 	for blueprint in data.blueprints:
 		if valid_blueprint(blueprint): upsert(library,blueprint)
@@ -254,8 +255,8 @@ static func from_model(model, item_name: String) -> Dictionary:
 	return {"version":1,"name":item_name,"stations":stations}
 
 static func valid_blueprint(value) -> bool:
-	if value is Dictionary and value.get("version")==2: return Partial.validate(value)
-	if not value is Dictionary or value.get("version")!=1 or not value.get("name") is String: return false
+	if value is Dictionary and Units.whole(value.get("version"),2,2): return Partial.validate(value)
+	if not value is Dictionary or not Units.whole(value.get("version"),1,1) or not value.get("name") is String: return false
 	var stations=value.get("stations")
 	if not stations is Array or stations.is_empty() or stations.size()>Model.MAX_SITE_SIZE*Model.MAX_SITE_SIZE: return false
 	for station in stations:

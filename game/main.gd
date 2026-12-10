@@ -1,4 +1,5 @@
 extends Control
+const Units=preload("res://game/sim/units.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
@@ -224,6 +225,9 @@ const SAVE_PATH = "user://first_shift.json"
 const BACKUP_PATH = "user://first_shift.backup.json"
 const PENDING_PATH = "user://first_shift.pending.json"
 const AUTOSAVE_INTERVAL = 60
+## A save keeps up to three copies of the game, each about 20 KB larger every shift, so this is some 1,000 shifts.
+## shortcut: history is never trimmed, and saving slows as it grows; trim settled orders and old entries if that hurts.
+const MAX_SAVE_BYTES = 67108864
 var save_panel: PanelContainer
 var save_selector: OptionButton
 var save_name: LineEdit
@@ -1662,11 +1666,11 @@ var save_problem: String=""
 
 func parse_save_text(text: String) -> Dictionary:
 	save_problem=""
-	if text.to_utf8_buffer().size()>4194304: return {}
+	if text.to_utf8_buffer().size()>MAX_SAVE_BYTES: return {}
 	var parser=JSON.new()
 	if parser.parse(text)!=OK: return {}
 	var data=parser.data
-	if not data is Dictionary or data.get("version")!=1: return {}
+	if not data is Dictionary or not Units.whole(data.get("version"),1,1): return {}
 	if not data.get("name","") is String: return {}
 	data=SaveValidation.normalize(data)
 	Model.migrate_state(data.get("current"))
@@ -1711,7 +1715,7 @@ func export_portable_save() -> void:
 
 func import_portable_save() -> void:
 	running=false
-	Exchange.open_json(self,4194304,func(result: Dictionary):
+	Exchange.open_json(self,MAX_SAVE_BYTES,func(result: Dictionary):
 		if result.has("error"):
 			refuse(result.error)
 			return

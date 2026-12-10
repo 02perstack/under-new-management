@@ -29,7 +29,7 @@ func run() -> void:
 	invalid=expected.duplicate(true)
 	invalid.ghost.minute+=1
 	assert(game.parse_save_text(JSON.stringify(invalid)).is_empty())
-	assert(game.parse_save_text(" ".repeat(4194305)).is_empty())
+	assert(game.parse_save_text(text+" ".repeat(game.MAX_SAVE_BYTES)).is_empty())
 	assert(game.model==original and game.model.s.minute==40)
 	game.model.tick()
 	game.restore_save_data(game.parse_save_text(text))

@@ -8,8 +8,8 @@ extends RefCounted
 const Units=preload("res://game/sim/units.gd")
 const KEY="environment"
 const QUARTER_MINUTES=880 ## four 220-minute shifts: a named game-time assumption shared with board_pack.gd
-const MAX_QUARTERS=16
-const MAX_SITE_ROWS=64 ## 16 quarters at up to 4 sites
+## The game adds a row itself every quarter, so the limit must outlast any real game: 1,024 quarters at 4 sites.
+const MAX_SITE_ROWS=4096
 const HOME_SITE="hq"
 ## Assumed common emission factor, grams CO2e per kWh (a teaching value, not a measured grid factor).
 const GRAMS_PER_KWH=500
@@ -21,7 +21,9 @@ static func current_row(model) -> Dictionary:
 	var quarter: int=int(model.s.minute)/QUARTER_MINUTES
 	var site: String=str(model.s.get("sites",{}).get("current",HOME_SITE))
 	if not model.s.has(KEY): model.s[KEY]={"quarters":[]}
-	for row in model.s[KEY].quarters:
+	var rows: Array=model.s[KEY].quarters
+	for index in range(rows.size()-1,-1,-1): # newest first: this runs every working minute
+		var row: Dictionary=rows[index]
 		if int(row.quarter)==quarter and row.get("site",HOME_SITE)==site: return row
 	var made: Dictionary={"quarter":quarter,"minutes":0,"wh60":0}
 	if site!=HOME_SITE: made.site=site
@@ -101,11 +103,11 @@ static func valid_state(state) -> bool:
 	if not state is Dictionary or not state.has(KEY): return true
 	var book=state[KEY]
 	if not book is Dictionary or not book.get("quarters") is Array or book.quarters.size()>MAX_SITE_ROWS: return false
-	var seen: Array=[]
+	var seen: Dictionary={}
 	for row in book.quarters:
-		if not row is Dictionary or not Units.whole(row.get("quarter"),0,MAX_QUARTERS-1) or not row.get("site",HOME_SITE) is String: return false
+		if not row is Dictionary or not Units.whole(row.get("quarter"),0,2147483647) or not row.get("site",HOME_SITE) is String: return false
 		var key: String="%d/%s" % [int(row.quarter),row.get("site",HOME_SITE)]
-		if key in seen: return false
-		seen.append(key)
+		if seen.has(key): return false
+		seen[key]=true
 		if not Units.whole(row.get("minutes"),0,2147483647) or not Units.whole(row.get("wh60"),0,2147483647) or not Units.whole(row.get("machine_wh60",0),0,2147483647) or not Units.whole(row.get("scrap_cents",0),-2147483647,2147483647): return false
 	return true
