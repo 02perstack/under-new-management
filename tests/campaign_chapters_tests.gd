@@ -63,6 +63,7 @@ func _initialize() -> void:
 	verify_mastery_rules()
 	verify_close_before_bridge_repayment()
 	verify_build15()
+	verify_unlock_history()
 	print("Chapters build 15A: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty(): print("PASS: distinct chapter briefs and mastery, conditional finale, persistence, and legacy compatibility; chapter responsibilities, milestones and replay, a finale shaped by earlier choices, constraint-led unlocks, and recoverable default play with closure only in Hard.")
 	quit(1 if not failures.is_empty() else 0)
@@ -283,3 +284,23 @@ func verify_build15() -> void:
 			check(business.campaign_cash_blocker()=="closed" and business.solvency().mode=="closure","Hard: a negative balance closes the business")
 			check(business.agree_recovery_plan().begins_with("Hard play can close"),"Hard play offers no recovery plan")
 			check(business.next_business_shift().contains("insolvent"),"Hard play cannot advance")
+
+## ACC-1001: unlocks are kept with their reason, and the finale reports the outage actually scheduled.
+func verify_unlock_history() -> void:
+	var model=Model.new()
+	model.start_business(1,1,true)
+	model.s.jobs[2].reworked=true
+	deliver_chapter(model)
+	Chapters.record_close(model)
+	Chapters.record_close(model)
+	var history: Array=Chapters.unlock_history(model).filter(func(entry): return entry.id=="fixture")
+	check(history.size()==1 and history[0].shift==1 and history[0].why=="1 order(s) needed fit rework.","the unlock keeps its shift and reason: "+str(history))
+	check(Chapters.valid_state(JSON.parse_string(JSON.stringify(model.s))),"the history survives a save round-trip")
+	var damaged: Dictionary=model.s.duplicate(true)
+	damaged.business.chapters.unlocks[0].shift=99
+	check(not Chapters.valid_state(damaged),"an unlock from a future shift is rejected")
+	var finale=prepare_finale(false)
+	finale.s.business.chapters.best.electrical=2
+	check(Chapters.finale_conditions(finale)[0].effect.contains("40m"),"later mastery does not rewrite the scheduled outage")
+	finale.s.business.chapters.current.outage_minutes=0
+	check(Chapters.finale_conditions(finale)[0].effect.contains("no outage was scheduled"),"no machine, no claimed outage")

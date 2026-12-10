@@ -25,7 +25,18 @@
       "options": [
         {"label": "Order electrical kits at once (standard terms)", "supplier": 0, "advantage": "Lowest purchase cost.", "cost": "Cash committed early.", "risk": "Standard lead time can leave early orders waiting."},
         {"label": "Order kits express", "supplier": 1, "advantage": "Kits arrive sooner.", "cost": "Express premium.", "risk": "Lower cash buffer if demand moves."}
-      ]
+      ],
+      "misconception": {
+        "name": "The late kit",
+        "instinct": "Orders are waiting, so release more work.",
+        "runs": [
+          {"label": "Instinct: raise the WIP limit to 8 and order no kits", "buy": false, "opening": [["WIP limit 8", "set_wip_cap", [8], ""]]},
+          {"label": "Order kits and keep the WIP limit at 6"},
+          {"label": "Order kits and lower the WIP limit to 3", "opening": [["WIP limit 3", "set_wip_cap", [3], ""]]}
+        ],
+        "why": "The orders were waiting for kits, not for a release slot, so a higher WIP limit released nothing more.",
+        "worked": "Ordering kits fixed stock availability. Release policy is a separate choice that only matters once the kits are there: compare the two kit runs."
+      }
     },
     "wrong-bottleneck.json": {
       "start": "Eight frame orders, two cutters feed one Assembly and one Inspection, $9,500 cash.",
@@ -34,7 +45,18 @@
          "opening": [["second Assembly", "place", [1, [5, 3]], "Layout updated"], ["second Inspection", "place", [2, [6, 4]], "Layout updated"]]},
         {"label": "Add both one row below the first pair", "advantage": "Keeps the new bench and desk close to each other.", "cost": "Two machines and a longer walk from the cutters.", "risk": "Crowding and extra handling between the new pair.",
          "opening": [["second Assembly", "place", [1, [5, 4]], "Layout updated"], ["second Inspection", "place", [2, [6, 5]], "Layout updated"]]}
-      ]
+      ],
+      "misconception": {
+        "name": "The wrong bottleneck",
+        "instinct": "Cutting looks busiest, so speed up Cutting.",
+        "runs": [
+          {"label": "Instinct: upgrade Cutting", "opening": [["upgrade Cutting", "upgrade_equipment", [0], "commissioning"]]},
+          {"label": "Change nothing"},
+          {"label": "Add Assembly and Inspection capacity", "opening": [["second Assembly", "place", [1, [5, 3]], "Layout updated"], ["second Inspection", "place", [2, [6, 4]], "Layout updated"]]}
+        ],
+        "why": "Most orders were queued at Assembly, so faster Cutting left most of them late.",
+        "worked": "Adding capacity where orders queue moved more orders to the customer."
+      }
     },
     "fit-check.json": {
       "start": "Three precision orders with complex setup, $5,300 cash, WIP cap 5.",

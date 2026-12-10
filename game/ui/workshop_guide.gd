@@ -6,6 +6,7 @@ const TRANSFER_PATH="res://Training/revised-eta.json"
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const WorkshopUpgradeTrial=preload("res://game/sim/workshop_upgrade_trial.gd")
+const Balance=preload("res://game/sim/economy_balance.gd")
 
 var game
 var heading: Label
@@ -201,6 +202,8 @@ func open_note(key: String) -> void:
 func append_debrief(lines: Array[String]) -> void:
 	if game.model.s.get("workplace",{}).get("name","")=="The wrong bottleneck":
 		game.report_link("Compare equipment upgrades",open_upgrade_comparison)
+	if game.model.s.get("workplace",{}).get("name","") in ["The late kit","The wrong bottleneck"]:
+		game.report_link("Why the obvious move fails",open_misconception)
 	var exercise=guide()
 	if exercise.get("kind")==GuideState.FIRST_SHIFT:
 		append_first_shift_debrief(lines,exercise)
@@ -380,6 +383,51 @@ func start_transfer() -> void:
 		game.model.set_record("workshop_guide",record)
 		game.opening_shift=game.model.s.duplicate(true)
 		game.save_game(3)
+
+## Misconception cases (#217): the obvious move and what worked, each run from the authored opening.
+## Never touches the player's factory. Returns {} when the workplace has no such case.
+static func misconception_results(workplace: String) -> Dictionary:
+	var cases: Dictionary=GuideState.load_cases()
+	for file in cases:
+		var spec: Dictionary=cases[file].get("misconception",{})
+		if spec.get("name","")!=workplace: continue
+		var rows: Array=[]
+		for run in spec.runs:
+			var steps: Dictionary=GuideState.option_steps(run)
+			steps.buy=run.get("buy",true)
+			var result: Dictionary=Balance.run_authored("res://Training/"+file,steps)
+			result.label=run.label
+			rows.append(result)
+		return {"instinct":spec.instinct,"why":spec.why,"worked":spec.worked,"rows":rows}
+	return {}
+
+func open_misconception() -> void:
+	game.running=false
+	var found: Dictionary=misconception_results(game.model.s.get("workplace",{}).get("name",""))
+	if found.is_empty(): return
+	var dialog=AcceptDialog.new()
+	dialog.title=L.t("Why the obvious move fails")
+	var scroll=ScrollContainer.new()
+	scroll.name="Misconception"
+	scroll.follow_focus=true
+	scroll.custom_minimum_size=Vector2(440,300)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	dialog.add_child(scroll)
+	var text=Label.new()
+	text.name="Results"
+	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x=400
+	var lines: Array[String]=[L.t("Simulated from the case's starting position. Your factory is not changed."),L.t(found.instinct)]
+	for row in found.rows:
+		lines.append(L.f("%s · %d of %d delivered · %d on time · cash %s · lowest cash %s",[L.t(row.label),row.delivered,row.orders,row.on_time,L.money(row.end_cash),L.money(row.min_cash)]))
+		lines.append(L.f("Order-minutes waiting: Cutting %d · Assembly %d · Inspection %d · material %d · release slot %d",[row.waits.stage[0],row.waits.stage[1],row.waits.stage[2],row.waits.material,row.waits.slot]))
+	lines.append(L.f("Why the instinct failed: %s",L.t(found.why)))
+	lines.append(L.f("What worked instead: %s",L.t(found.worked)))
+	text.text="\n\n".join(lines)
+	scroll.add_child(text)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	Dialogs.present(game,dialog,Vector2i(480,380))
 
 ## A bounded, same-opening trial. It never adopts a plan or changes the player's factory.
 func open_upgrade_comparison() -> void:
