@@ -8,6 +8,9 @@ const VERSION=1
 const NAME_MAX=40
 const REFLECTION_MAX=2000
 const STATUSES=["completed","abandoned"]
+const Report=preload("res://game/sim/experiment_report.gd")
+const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
+const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 
 var path: String
 var data: Dictionary
@@ -135,3 +138,54 @@ static func _attempt_problem(a: Dictionary) -> String:
 static func quiet_parse(text: String):
 	var json=JSON.new()
 	return json.data if json.parse(text)==OK else null
+
+## The concepts a case practises: the curriculum objectives, else the teaching note's objective. Attempts name the
+## scenario, so the file is found by that name; an unknown name has no concepts and none are guessed.
+static func concepts(scenario: String) -> Array:
+	for file in DirAccess.get_files_at("res://Training"):
+		if not file.ends_with(".json"): continue
+		var data=quiet_parse(FileAccess.get_file_as_string("res://Training/"+file))
+		if not data is Dictionary or str(data.get("name",""))!=scenario: continue
+		for case in Curriculum.load_catalogue().get("cases",[]):
+			if case.scenario==file: return case.objectives
+		var note: Dictionary=TeachingNotes.for_scenario(file)
+		return [note.objective] if note.has("objective") else []
+	return []
+
+## #77: shortcut: only the newest attempts are listed so the record stays one page.
+const PAGE_ATTEMPTS=15
+
+## The completion record of one learner record, as lines of text and as a printable page with the same content.
+static func completion_record(record: Dictionary) -> Dictionary:
+	var done: Array=record.attempts.filter(func(a): return a.status=="completed")
+	var cases:={}
+	for a in done: cases[a.scenario]=true
+	var title: String="Completion record · %s" % (record.display_name if not record.display_name.is_empty() else "learner "+str(record.learner_id).left(6))
+	var summary: String="%d completed attempts of %d different cases. %d incomplete attempts are not counted." % [done.size(),cases.size(),record.attempts.size()-done.size()]
+	var rows: Array=done.slice(-PAGE_ATTEMPTS).map(func(a): return [a.scenario,str(int(a.get("scenario_version",1))),str(a.get("finished","")).left(10),
+		"not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score),
+		"not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)])
+	var heads: Array=["Case","Case version","Completed","Game result","Assessed score"]
+	var practised: Array=cases.keys().map(func(case):
+		var found: Array=concepts(case)
+		return "%s: %s" % [case,"; ".join(found) if not found.is_empty() else "no concepts are listed for this case"])
+	var notice: String="This is a completion record. It is not proof of accreditation or competence."
+	var lines: Array=[title,notice,summary]
+	if done.size()>rows.size(): lines.append("%d earlier attempts are not listed." % (done.size()-rows.size()))
+	for row in rows: lines.append("%s (version %s), completed %s: game result %s, assessed score %s" % row)
+	lines.append("Concepts practised")
+	lines.append_array(practised)
+	var body: Array=["<p><strong>%s</strong></p><p>%s</p>" % [Report.escape(notice),Report.escape(summary)]]
+	if done.size()>rows.size(): body.append("<p>%d earlier attempts are not listed.</p>" % (done.size()-rows.size()))
+	body.append(table(heads,rows))
+	body.append("<h2>Concepts practised</h2><ul>"+"".join(practised.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
+	return {"text":"\n".join(lines),"html":printable(title,body)}
+
+static func table(heads: Array, rows: Array) -> String:
+	var out: String="<table><thead><tr>"+"".join(heads.map(func(h): return '<th scope="col">'+Report.escape(h)+"</th>"))+"</tr></thead><tbody>"
+	for row in rows: out+="<tr>"+"".join(row.map(func(c): return "<td>"+Report.escape(c)+"</td>"))+"</tr>"
+	return out+"</tbody></table>"
+
+## One A4 page for a browser to print. `body` is already escaped HTML.
+static func printable(title: String, body: Array) -> String:
+	return '<!doctype html><html lang="en"><meta charset="utf-8"><title>%s</title><style>@page{size:A4;margin:12mm}body{font:11px/1.35 system-ui,sans-serif;color:#111;max-width:180mm;margin:auto}h1{font-size:17px}h2{font-size:13px;margin:8px 0 4px}table{border-collapse:collapse;width:100%%}th,td{border:1px solid #999;padding:1px 5px;text-align:left}svg{width:100%%;height:auto}</style><main><h1>%s</h1>%s</main></html>' % [Report.escape(title),Report.escape(title),"\n".join(body)]
