@@ -1,0 +1,63 @@
+extends "res://tests/test_case.gd"
+## ACC-1230 (#148): a case authored on the planner pages saves, reopens and plays as authored.
+
+const Scenario=preload("res://game/sim/scenario_io.gd")
+const Goals=preload("res://game/planner/scenario_planner.gd")
+const CaseEditor=preload("res://game/planner/scenario_case_editor.gd")
+
+func run() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.open_site_setup()
+	await process_frame
+	var panel: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	var opener: Button=panel.find_child("ScenarioCase",true,false)
+	var editor=opener.get_parent().get_parent()
+	# the 15-minute absence, on the draft the event timeline editor writes
+	var draft: Dictionary=JSON.parse_string(editor.source.text)
+	draft.workers[0].incident_absences=[[30,45]]
+	editor.write_draft(draft)
+	opener.pressed.emit()
+	await process_frame
+	var dialog=editor.get_children().filter(func(node): return node is CaseEditor)[0]
+	dialog.brief_input.text="One person is away. Keep the promises."
+	dialog.goal_picker.select(2) # delivered on time (%)
+	dialog.goal_picker.item_selected.emit(2)
+	dialog.target_input.value=75
+	dialog.hints_input.text="x".repeat(Scenario.MAX_HINT+1)
+	var before: String=editor.source.text
+	dialog.apply()
+	check(editor.source.text==before and not dialog.feedback.text.is_empty(),"an over-long hint is refused and the draft is kept")
+	dialog.hints_input.text="Watch Cutting.\n\nCheck the roster.\n"
+	dialog.apply()
+	var saved: String=editor.source.text
+	var authored: Dictionary=JSON.parse_string(saved)
+	check(authored.get("objective",{}).get("preset")=="logistics" and authored.objective.target==75 and authored.hints.size()==2,"the case page writes the objective and hints")
+
+	# save, reopen and play
+	var path: String="user://case.json"
+	FileAccess.open(path,FileAccess.WRITE).store_string(saved)
+	var error: String=game.start_workplace_case(FileAccess.get_file_as_string(path))
+	check(error.is_empty(),"the saved case starts: "+error)
+	var model=game.model
+	var status: Dictionary=Goals.goal_status(model)
+	check(status.get("metric")=="on_time_percent" and status.get("target")==75.0,"the objective keeps its metric and target")
+	check(model.s.workplace.hints==["Watch Cutting.","Check the roster."] and model.s.workplace.brief.begins_with("One person"),"brief and hints arrive as written")
+	check(model.s.workers[0].incident_absences==[[30,45]],"the absence keeps its person and timing")
+	var present: Array=[]
+	while model.s.minute<60:
+		model.tick()
+		if not model.within_worker_calendar(model.s.workers[0]): present.append(int(model.s.minute))
+	check(present==range(30,45),"the person is away for exactly the authored 15 minutes: %s" % str(present))
+	check(model.s.events.any(func(event): return str(event).contains("unavailable after a scripted incident")),"the floor log records the absence")
+	check(model.state_problem().is_empty(),"the played state stays valid")
+	check(model.copy_model().s.sandbox_goal.target==75,"the objective survives a copy of the state")
+
+	# bad input is refused by the importer that content packs also use
+	for bad in [{"objective":{"preset":"nope"}},{"objective":{"preset":"cash","target":-1}},{"objective":{"preset":"cash","script":"x"}},{"hints":[]},{"hints":[1]},{"hints":["a","b","c","d","e","f"]}]:
+		var candidate: Dictionary=authored.duplicate(true)
+		candidate.merge(bad,true)
+		check(Scenario.parse(JSON.stringify(candidate)).has("error"),"refused: "+str(bad))
+	if failures.is_empty(): print("PASS: a case authored on the planner pages keeps its absence, objective and hints through save, reopen and play.")
+	quit(0 if failures.is_empty() else 1)

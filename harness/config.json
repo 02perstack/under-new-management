@@ -41,6 +41,7 @@
     "campaign_tests.gd",
     "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",
+    "case_builder_tests.gd",
     "case_pairs_tests.gd",
     "cash_slip_tests.gd",
     "casual_progress_tests.gd",
@@ -358,6 +359,10 @@
     },
     "caption_soundscape_tests.gd": {
       "pattern": "PASS: caption and soundscape \\d+ checks: ACC-238 .*ACC-239 ",
+      "count": 1
+    },
+    "case_builder_tests.gd": {
+      "pattern": "PASS: a case authored on the planner pages",
       "count": 1
     },
     "case_pairs_tests.gd": {

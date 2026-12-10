@@ -13,6 +13,8 @@ const PlannerZones=preload("res://game/sim/planner_zones.gd")
 const Units=preload("res://game/sim/units.gd")
 const MAX_TEXT = 65536
 const MAX_BRIEF = 600
+const MAX_HINTS = 5
+const MAX_HINT = 200
 ## Build 8 (ACC-019): mature workshops carry up to 50 people with roles, a fleet and crane zones.
 const MAX_WORKERS = 50
 
@@ -68,6 +70,8 @@ static func parse(text: String) -> Dictionary:
 		if not data.brief is String or data.brief.strip_edges().is_empty() or data.brief.length()>MAX_BRIEF:
 			return {"error":"The case brief must be 1–%d characters of text." % MAX_BRIEF}
 		model.s.workplace.brief=data.brief.strip_edges()
+	var case_error: String=apply_case(model,data)
+	if not case_error.is_empty(): return {"error":case_error}
 	if data.has("run_minutes"):
 		if not Units.whole(data.run_minutes,Model.SHIFT_LENGTH,Model.MINUTES_PER_WEEK):
 			return {"error":"Workplace run length must be 220–10,080 minutes."}
@@ -194,8 +198,27 @@ static func parse(text: String) -> Dictionary:
 	if not problem.is_empty(): return {"error":"Include all three station types and keep their access tiles connected to receiving in both directions. Check any one-way aisles. %s" % problem}
 	model.s.events.clear()
 	model.log_event("Workplace scenario loaded: "+data.name)
-	if data.has("brief"): model.log_event("Read the case brief on the People desk, Site cases page.")
+	if data.has("brief") or data.has("objective") or data.has("hints"): model.log_event("Read the case brief on the People desk, Site cases page.")
 	return {"model":model}
+
+## #148: the author's measured objective (one of the planner's goal presets) and learner hints.
+static func apply_case(model, data: Dictionary) -> String:
+	if data.has("objective"):
+		var objective=data.objective
+		if not objective is Dictionary or not objective.get("preset") is String or not objective.keys().all(func(key): return key in ["preset","target","name"]):
+			return "The case objective needs a goal preset and an optional target and name."
+		var edits: Dictionary=objective.duplicate()
+		edits.erase("preset")
+		# load, not preload: the planner script preloads this one.
+		var error: String=load("res://game/planner/scenario_planner.gd").set_goal(model,objective.preset,edits)
+		if not error.is_empty(): return "Case objective: "+error
+	if data.has("hints"):
+		var hints=data.hints
+		if not hints is Array or hints.is_empty() or hints.size()>MAX_HINTS \
+			or not hints.all(func(hint): return hint is String and not hint.strip_edges().is_empty() and hint.length()<=MAX_HINT):
+			return "Case hints are 1–%d lines of up to %d characters." % [MAX_HINTS,MAX_HINT]
+		model.s.workplace.hints=hints.map(func(hint): return hint.strip_edges())
+	return ""
 
 ## Validate and register one scenario machine.
 static func add_station(model, station) -> Dictionary:

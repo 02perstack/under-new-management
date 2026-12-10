@@ -13084,5 +13084,23 @@
     ],
     "dependencies": [],
     "next_action": "Owner chooses full simulation or an aggregated firm model on #100."
+  },
+  {
+    "id": "ACC-1230",
+    "description": "A training provider builds a case on the planner pages without editing files (#148)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "case_builder_tests.gd: the Case page writes an objective and hints, a 15-minute absence and the objective survive save, reopen and play, and invalid input is refused without losing the draft.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/scenario_case_editor.gd",
+      "game/sim/scenario_io.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/case_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not yet authored a case with a keyboard."
   }
 ]
