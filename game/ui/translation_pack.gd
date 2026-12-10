@@ -1,0 +1,88 @@
+extends RefCounted
+## Translation pack (#154): a language beside English and Spanish, as data only. English source text is the key,
+## exactly as for Spanish; anything absent or empty stays English. Saves and measurements are never translated.
+## Imported packs are untrusted: bounded, and format placeholders must match the English so no screen can break.
+
+const Pack=preload("res://game/sim/content_pack.gd")
+const Es=preload("res://game/ui/localization_es.gd")
+const FORMAT="work-in-motion-translation"
+const VERSION=1
+const FOLDER="user://translations"
+const MAX_BYTES=2097152
+const MAX_MESSAGES=12000
+const MAX_LENGTH=4000
+const MAX_PACKS=8
+
+static func placeholders(text: String) -> Array:
+	var pattern=RegEx.create_from_string("%(%|[-+ ]?0?\\d*(\\.\\d+)?[sdifxXocv])")
+	return pattern.search_all(text).map(func(found): return found.get_string())
+
+static func valid_message(key: String, value: String) -> bool:
+	return value.length()<=MAX_LENGTH and value.count("%")==key.count("%") and placeholders(value)==placeholders(key) \
+		and value.count("[")<=key.count("[") and Pack.data_only(value)
+
+static func parse(text: String) -> Dictionary:
+	if text.to_utf8_buffer().size()>MAX_BYTES: return {"error":"Translation pack exceeds the 2 MiB limit."}
+	var json=JSON.new()
+	if json.parse(text.trim_prefix("﻿"))!=OK or not json.data is Dictionary: return {"error":"Translation pack is not valid JSON."}
+	var data: Dictionary=json.data
+	if not Pack.only_keys(data,["format","version","locale","name","messages"]) or data.get("format")!=FORMAT or data.get("version")!=VERSION:
+		return {"error":"Expected a version 1 translation pack."}
+	var locale=data.get("locale")
+	if not locale is String or RegEx.create_from_string("^[a-z]{2,3}(_[A-Z]{2})?$").search(locale)==null or locale.left(2) in ["en","es"]:
+		return {"error":"Use a language code such as fr or pt_BR. English and Spanish are built in."}
+	if not Pack.valid_name(data.get("name")) or data.name.length()>40: return {"error":"The language needs a name of up to 40 characters."}
+	var messages=data.get("messages")
+	if not messages is Dictionary or messages.size()>MAX_MESSAGES: return {"error":"A pack holds up to 12000 messages."}
+	var kept: Dictionary={}
+	for key in messages:
+		var value=messages[key]
+		if not value is String or key.length()>MAX_LENGTH: return {"error":"Every message is text."}
+		if value.is_empty(): continue
+		if not valid_message(key,value): return {"error":"Check the placeholders, brackets and links in the translation of: "+key.left(80)}
+		kept[key]=value
+	if kept.is_empty(): return {"error":"The pack has no translated messages."}
+	return {"locale":locale,"name":data.name.strip_edges(),"messages":kept}
+
+## Installed packs, skipping any file that no longer validates.
+static func installed() -> Array:
+	var out: Array=[]
+	if not DirAccess.dir_exists_absolute(FOLDER): return out
+	for file in DirAccess.get_files_at(FOLDER):
+		if not file.ends_with(".json") or out.size()>=MAX_PACKS: continue
+		var handle=FileAccess.open(FOLDER+"/"+file,FileAccess.READ)
+		if handle==null or handle.get_length()>MAX_BYTES: continue
+		var parsed: Dictionary=parse(handle.get_as_text())
+		if not parsed.has("error") and file==parsed.locale+".json": out.append(parsed)
+	return out
+
+static func install(text: String) -> Dictionary:
+	var parsed: Dictionary=parse(text)
+	if parsed.has("error"): return parsed
+	var path: String=FOLDER+"/%s.json" % parsed.locale
+	if not FileAccess.file_exists(path) and installed().size()>=MAX_PACKS: return {"error":"Eight languages are already installed."}
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	var file=FileAccess.open(path,FileAccess.WRITE)
+	if file==null: return {"error":"Could not write the translation pack."}
+	file.store_string(text)
+	return parsed
+
+static func remove(locale: String) -> void:
+	if installed().any(func(pack): return pack.locale==locale): DirAccess.remove_absolute(FOLDER+"/%s.json" % locale)
+
+## A blank pack for a translator: every interface string, plus the texts of the case on the floor.
+## Catalogue rows are keyed by id, so they start empty (and stay English until filled).
+static func template(tables: Array, case_texts: Array=[]) -> String:
+	var messages: Dictionary={}
+	for table in tables:
+		for key in table: messages[key]="" if str(key).begins_with("catalogue.") else key
+	for text in case_texts:
+		if not str(text).is_empty(): messages[str(text)]=str(text)
+	return JSON.stringify({"format":FORMAT,"version":VERSION,"locale":"fr","name":"Français","messages":messages},"\t")
+
+static func case_texts(model) -> Array:
+	var workplace: Dictionary=model.s.get("workplace",{})
+	var out: Array=[workplace.get("brief","")]
+	out.append_array(workplace.get("hints",[]))
+	for job in model.s.jobs: out.append(job.name)
+	return out

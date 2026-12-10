@@ -13452,5 +13452,93 @@
     ],
     "dependencies": [],
     "next_action": "Human playtest review."
+  },
+  {
+    "id": "ACC-1230",
+    "description": "A training provider builds a case on the planner pages without editing files (#148)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "case_builder_tests.gd: the Case page writes an objective and hints, a 15-minute absence and the objective survive save, reopen and play, and invalid input is refused without losing the draft.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/scenario_case_editor.gd",
+      "game/sim/scenario_io.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/case_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not yet authored a case with a keyboard."
+  },
+  {
+    "id": "ACC-1231",
+    "description": "A training provider enters measured output and sees how closely the case reproduces it (#149)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "case_calibration_tests.gd: the planner Calibrate page runs the case, reports fit and holdout error apart for known differences, counts missing values, refuses unequal windows and bad rows, and marks an edited case as not assessed.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/calibration_fit.gd",
+      "game/planner/scenario_calibration_editor.gd"
+    ],
+    "tests": [
+      "tests/case_calibration_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Measured quantities are delivered orders, units and on-time orders only. No client data has been used; tolerance stays a client decision."
+  },
+  {
+    "id": "ACC-1232",
+    "description": "A trainer runs a timed workshop session from the main menu (#65)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "workshop_session_tests.gd: two games given the same pack have the same code, opening state and Ghost baseline; the wall-clock limit stops the shift, keeps the result with unfinished work and lets no further minute run; bad packs are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/workshop_session.gd",
+      "game/ui/workshop_session_ui.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/workshop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not run a session in a room. The timer is not shared between machines and permitted actions are not restricted."
+  },
+  {
+    "id": "ACC-1233",
+    "description": "A training provider's name and logo appear on the title (#150)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "brand_pack_tests.gd: a synthetic pack shows its name and logo on the title, removal restores the default, and unsupported formats, oversized images, links and extra keys are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/brand_pack.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/brand_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not judged the strip with a real logo at small window sizes. A logo cannot be chosen in the browser build; open a ready pack there."
+  },
+  {
+    "id": "ACC-1234",
+    "description": "A training provider adds a learner language with a data-only translation pack (#154)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "translation_pack_tests.gd: an installed pack translates interface and case text, missing messages stay English, a case plays to the same final state as in English, Settings offers the language, and bad placeholders, links and oversized or malformed packs are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/translation_pack.gd",
+      "game/ui/translation_pack_ui.gd",
+      "game/ui/localization.gd"
+    ],
+    "tests": [
+      "tests/translation_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No pack has had native human review. Composed event messages and number formats stay English; non-Latin scripts and screen readers are untested."
   }
 ]

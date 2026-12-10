@@ -25,6 +25,7 @@
     "back_button_tests.gd",
     "bid_money_tests.gd",
     "board_pack_tests.gd",
+    "brand_pack_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "bullwhip_tests.gd",
@@ -41,6 +42,8 @@
     "campaign_tests.gd",
     "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",
+    "case_builder_tests.gd",
+    "case_calibration_tests.gd",
     "case_pairs_tests.gd",
     "cash_slip_tests.gd",
     "casual_progress_tests.gd",
@@ -252,6 +255,7 @@
     "title_doors_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
+    "translation_pack_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
     "utility_interruption_tests.gd",
@@ -262,6 +266,7 @@
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
     "workshop_guide_tests.gd",
+    "workshop_session_tests.gd",
     "workshop_template_tests.gd",
     "yard_contention_tests.gd"
   ],
@@ -304,6 +309,10 @@
     },
     "board_pack_tests.gd": {
       "pattern": "Board pack: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "brand_pack_tests.gd": {
+      "pattern": "PASS: a provider's name and logo appear",
       "count": 1
     },
     "budget_variance_tests.gd": {
@@ -368,6 +377,14 @@
     },
     "caption_soundscape_tests.gd": {
       "pattern": "PASS: caption and soundscape \\d+ checks: ACC-238 .*ACC-239 ",
+      "count": 1
+    },
+    "case_builder_tests.gd": {
+      "pattern": "PASS: a case authored on the planner pages",
+      "count": 1
+    },
+    "case_calibration_tests.gd": {
+      "pattern": "PASS: a calibration run reports known",
       "count": 1
     },
     "case_pairs_tests.gd": {
@@ -1210,6 +1227,10 @@
       "pattern": "complete; \\d+ on time",
       "count": 7
     },
+    "translation_pack_tests.gd": {
+      "pattern": "PASS: a case plays end to end in an installed translation pack",
+      "count": 1
+    },
     "ui_restyle_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1248,6 +1269,10 @@
     },
     "workshop_guide_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "workshop_session_tests.gd": {
+      "pattern": "PASS: two machines open identical timed sessions",
       "count": 1
     },
     "workshop_template_tests.gd": {

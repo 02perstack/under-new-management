@@ -387,6 +387,12 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		if result.has("error"):
 			error.text=result.error
 			return
+		# #148: a bad or oversized file never replaces the draft in the visual planner.
+		if site_setup:
+			var checked: Dictionary=scenario_io.parse(result.text)
+			if checked.has("error"):
+				error.text=checked.error
+				return
 		input.text=result.text
 		if is_instance_valid(editor): editor.draw_grid()
 		error.text=""

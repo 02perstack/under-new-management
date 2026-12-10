@@ -1,0 +1,62 @@
+extends "res://tests/test_case.gd"
+## ACC-1234 (#154): a case plays end to end in a language added by a translation pack.
+
+const Packs=preload("res://game/ui/translation_pack.gd")
+const L=preload("res://game/ui/localization.gd")
+const Scenario=preload("res://game/sim/scenario_io.gd")
+
+func pack(messages: Dictionary) -> Dictionary:
+	return {"format":Packs.FORMAT,"version":1,"locale":"fr","name":"Français","messages":messages}
+
+func play(game, source: String) -> String:
+	assert(game.start_workplace_case(source).is_empty())
+	while not game.model.shift_ended(): game.model.tick()
+	return JSON.stringify(game.model.s,"",true)
+
+func run() -> void:
+	Packs.remove("fr")
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	var case_data: Dictionary=JSON.parse_string(Scenario.template())
+	case_data.brief="Keep every promise."
+	case_data.hints=["Watch Assembly."]
+	var source: String=JSON.stringify(case_data)
+	var english: String=play(game,source)
+
+	var messages={"Keep every promise.":"Tenez chaque promesse.","Watch Assembly.":"Surveillez l'assemblage.","Hint: %s":"Indice : %s",
+		"SITE CASES":"DOSSIERS DU SITE","CASE BRIEF":"RÉSUMÉ DU CAS","Language: %s":"Langue : %s","Panel batch":"Lot de panneaux","Back":""}
+	check(not Packs.install(JSON.stringify(pack(messages))).has("error"),"the pack installs")
+	L.load_packs()
+	check(L.languages().map(func(row): return row[0])==["en","es","fr"] and L.select_locale("fr"),"French can be chosen")
+	check(L.t("CASE BRIEF")=="RÉSUMÉ DU CAS" and L.job("Panel batch")=="Lot de panneaux","interface and case text translate")
+	check(L.t("Back")=="Back" and L.t("Mounting plate batch")=="Mounting plate batch","a missing or empty message stays English, not Spanish")
+	var event: String="A line nothing translates."
+	check(L.dynamic(event)==event,"an untranslated saved event reads in English")
+
+	check(play(game,source)==english,"the translated case ends in the same state: measurements and saved events are unchanged")
+	game.people_surface.show_cases()
+	await process_frame
+	var shown: String=game.report_text.text
+	check(shown.contains("Tenez chaque promesse.") and shown.contains("Indice : Surveillez l'assemblage."),"the case page reads in French: "+shown.left(300))
+	game.shell.open_settings()
+	await process_frame
+	var buttons: Array=game.shell.menu_box.get_children().filter(func(node): return node is Button).map(func(node): return node.text)
+	check(buttons.has("Langue : Français"),"Settings shows the language: "+str(buttons))
+	game.shell.open_title()
+	await process_frame
+
+	for bad in [{"Hint: %s":"Indice : %d"},{"Hint: %s":"Indice"},{"CASE BRIEF":"50 % RÉSUMÉ"},{"CASE BRIEF":"[url=x]a[/url]"},{"CASE BRIEF":"voir https://example.invalid"},{"CASE BRIEF":7}]:
+		check(Packs.parse(JSON.stringify(pack(bad))).has("error"),"refused: "+str(bad))
+	for change in [{"locale":"es"},{"locale":"../x"},{"name":""},{"script":"x"},{"messages":{}}]:
+		var candidate: Dictionary=pack(messages)
+		candidate.merge(change,true)
+		check(Packs.parse(JSON.stringify(candidate)).has("error"),"refused: "+str(change.keys()))
+	var template: Dictionary=Packs.parse(Packs.template(L.TABLES,Packs.case_texts(game.model)))
+	check(not template.has("error") and template.messages.has("Keep every promise.") and template.messages.size()>1000,"the saved template is a valid pack: "+str(template.get("error","")))
+
+	Packs.remove("fr")
+	L.load_packs()
+	check(not L.select_locale("fr") and L.select_locale("en") and L.languages().size()==2,"removing the pack removes the language")
+	if failures.is_empty(): print("PASS: a case plays end to end in an installed translation pack with English fallback and unchanged measurements.")
+	quit(0 if failures.is_empty() else 1)

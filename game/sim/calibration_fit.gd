@@ -53,3 +53,53 @@ static func _stats(e: Array):
 		sum+=x
 		sq+=x*x
 	return {"n":e.size(),"mae":abs_sum/e.size(),"bias":sum/e.size(),"rmse":sqrt(sq/e.size())}
+
+## ---- #149: the calibration run. The case itself supplies the simulated value, so nobody types it.
+const METRICS={"orders":"Orders delivered","units":"Units delivered","on_time":"Orders delivered on time"}
+const FILE="user://calibration.json"
+const MAX_ROWS_TEXT=16384
+
+## One deterministic run of the case from its opening state to the end of its operating window.
+static func run_case(source: String) -> Dictionary:
+	var parsed: Dictionary=load("res://game/sim/scenario_io.gd").parse(source)
+	if parsed.has("error"): return parsed
+	var model=parsed.model
+	var window: int=model.shift_limit()
+	while int(model.s.minute)<window and not model.shift_ended(): model.tick()
+	var done: Array=model.s.jobs.filter(func(job): return int(job.finished)>=0 and not job.has("component_for"))
+	return {"window_minutes":window,"case":str(model.s.workplace.name),"case_sha256":source_hash(source),
+		"input_sources":model.s.workplace.get("input_sources",{}),
+		"simulated":{"orders":done.size(),"units":done.reduce(func(sum,job): return sum+int(job.units),0),"on_time":model.on_time()}}
+
+## Whitespace and key order do not change the case.
+static func source_hash(source: String) -> String:
+	var parsed=JSON.parse_string(source)
+	return JSON.stringify(parsed,"",true).sha256_text() if parsed!=null else ""
+
+## One row per line: "fit or holdout, window name, window minutes, measured value". A blank value is missing.
+## Returns the data report() reads, with the case, its version and run conditions kept alongside.
+static func calibrate(source: String, rows: String, metric: String, tolerance: float=-1.0) -> Dictionary:
+	if not METRICS.has(metric): return {"error":"Choose a measured quantity."}
+	if rows.length()>MAX_ROWS_TEXT: return {"error":"The measured data is too long."}
+	var observations: Array=[]
+	var run: Dictionary=run_case(source)
+	if run.has("error"): return run
+	var number:=0
+	for line in rows.split("\n"):
+		number+=1
+		if line.strip_edges().is_empty(): continue
+		var cells: Array=Array(line.split(",")).map(func(cell): return cell.strip_edges())
+		if cells.size()!=4 or not cells[0] in SPLITS or cells[1].is_empty() or not str(cells[2]).is_valid_int() \
+			or not (str(cells[3]).is_empty() or (str(cells[3]).is_valid_float() and is_finite(float(cells[3])) and float(cells[3])>=0)):
+			return {"error":"Line %d: write fit or holdout, a window name, its minutes and the measured value." % number}
+		if int(cells[2])!=run.window_minutes:
+			return {"error":"Line %d: the measured window is %s minutes but the case runs %d. Set the case operating horizon to match." % [number,cells[2],run.window_minutes]}
+		var row:={"id":"%s %s" % [cells[0],cells[1]],"split":cells[0],"window_id":cells[1],"window_minutes":int(cells[2]),"simulated":run.simulated[metric]}
+		if not str(cells[3]).is_empty(): row.observed=float(cells[3])
+		observations.append(row)
+	var data:={"metric":metric,"window_minutes":run.window_minutes,"case":run.case,"case_sha256":run.case_sha256,
+		"input_sources":run.input_sources,"observations":observations}
+	if tolerance>=0: data.tolerance={"holdout_mae_max":tolerance}
+	var result: Dictionary=report(data)
+	if result.has("error"): return result
+	return {"data":data,"report":result,"simulated":run.simulated[metric]}

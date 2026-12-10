@@ -28,6 +28,7 @@ extends "res://game/ui/desk_page.gd"
 ##   HC-21          SITE CASES shows the imported case's brief above its scripted disruptions.
 
 const SkillsMatrix=preload("res://game/sim/skills_matrix.gd")
+const Goals=preload("res://game/planner/scenario_planner.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const People=preload("res://game/sim/people.gd")
@@ -341,8 +342,14 @@ func show_cases() -> void:
 	var brief: String=str(model().s.get("workplace",{}).get("brief",""))
 	if not brief.is_empty():
 		lines.append(L.t("CASE BRIEF"))
-		lines.append(brief)   # the author's own words, shown as written
+		lines.append(L.t(brief))   # the author's words; a translation pack may carry them
 		lines.append("")
+	var goal: Dictionary=Goals.goal_status(model())
+	if not goal.is_empty(): lines.append(L.f("OBJECTIVE · %s · now %s · target %s · %s",[L.t(goal.label),L.num(goal.value),L.num(goal.target),L.t("met" if goal.met else "not met yet")]))
+	var hints=model().s.get("workplace",{}).get("hints",[])
+	if hints is Array:
+		for hint in hints: lines.append(L.f("Hint: %s",L.t(str(hint))))
+	if not goal.is_empty() or (hints is Array and not hints.is_empty()): lines.append("")
 	for record in cases: lines.append(case_line(record))
 	if cases.is_empty(): lines.append(L.t("No scripted cases. Script one below to rehearse a response."))
 	var at: int=int(model().s.minute)+CASE_LEAD
