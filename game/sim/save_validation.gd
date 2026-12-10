@@ -201,8 +201,11 @@ static func valid_workers(state) -> bool:
 		if not Model.Crew.valid_labour(worker,state): return false
 		if not Units.whole(worker.get("aisle_wait",0),0,2147483647): return false
 		if worker.has("aisle_wait_tile") and not coordinate(worker.aisle_wait_tile): return false
+		if not Model.IdleDuties.valid(worker,state,coordinate): return false
 		if worker.has("aisle_queue_since") and (not worker.has("aisle_wait_tile") or not Units.whole(worker.aisle_queue_since,0,int(state.minute))): return false
 		if worker.job>=0 and (worker.station<0 or state.stations[int(worker.station)].busy!=index): return false
+		# #341: a saved worker never holds work at a process they are not qualified for.
+		if worker.job>=0 and not Model.qualified_for(worker,int(state.stations[int(worker.station)].kind)): return false
 		if worker.job<0 and worker.station>=0: return false
 		for skill in worker.skills:
 			if not Units.whole(skill,0,Model.TYPES.size()-1): return false

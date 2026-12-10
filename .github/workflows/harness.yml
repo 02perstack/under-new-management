@@ -42,3 +42,54 @@ jobs:
           path: harness/evidence/
           if-no-files-found: error
           retention-days: 30
+  package:
+    needs: verify
+    # Windows: harness.release isolates templates through APPDATA and starts the exported .exe.
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v8
+        with:
+          name: harness-evidence
+          path: harness/evidence
+      - name: Install checksum-pinned engine and release templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(cygpath -u "$RUNNER_TEMP")"
+          mkdir -p "$tmp/godot" "$tmp/templates/4.7.2.stable"
+          cd "$tmp/godot"
+          release=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
+          for asset in Godot_v4.7.2-stable_win64.exe.zip Godot_v4.7.2-stable_export_templates.tpz; do
+            curl --fail --silent --show-error --location --retry 3 -O "$release/$asset"
+          done
+          printf '%s  %s\n' \
+            731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953 Godot_v4.7.2-stable_win64.exe.zip \
+            f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011 Godot_v4.7.2-stable_export_templates.tpz | sha256sum -c -
+          unzip -q Godot_v4.7.2-stable_win64.exe.zip
+          unzip -q -j Godot_v4.7.2-stable_export_templates.tpz templates/windows_release_x86_64.exe templates/web_nothreads_release.zip -d "$tmp/templates/4.7.2.stable"
+      - name: Build candidate packages from this commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(cygpath -m "$RUNNER_TEMP")"
+          python -m harness.acceptance
+          report="$(ls harness/evidence/*/report.json | head -n 1)"
+          python -m harness.release --build "$GITHUB_RUN_NUMBER" --tag "$GITHUB_SHA" --verify-run "$(dirname "$report")" \
+            --outputs "$tmp/outputs" --work "$tmp/build" --templates "$tmp/templates" \
+            --godot "$tmp/godot/Godot_v4.7.2-stable_win64_console.exe"
+      # The repository is public, so keep the record only: uploading the packages would distribute an unapproved build.
+      - name: Preserve manifest, checksums and build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-record
+          path: |
+            ${{ runner.temp }}/outputs/*.json
+            ${{ runner.temp }}/outputs/*.txt
+            ${{ runner.temp }}/build/*.log
+          retention-days: 30

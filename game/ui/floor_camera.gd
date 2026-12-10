@@ -7,6 +7,7 @@ extends RefCounted
 
 const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
+const IdleDuties = preload("res://game/sim/idle_duties.gd")
 const SECONDS_PER_TICK = 0.3
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics"]
 const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy"]
@@ -71,20 +72,21 @@ func save_view_settings() -> void:
 
 
 func worker_screen_position(worker: Dictionary) -> Vector2:
-	var target=Vector2(main.model.cell_vec(worker.cell))+side_by_side(worker,"cell")
+	# #341: a worker on an idle duty is drawn at the duty spot, not their model cell.
+	var target=Vector2(main.model.cell_vec(IdleDuties.shown_cell(worker)))+side_by_side(worker,IdleDuties.shown_cell)
 	if main.reduced_motion or not main.running or main.speed>4: return iso(target)
-	var previous=Vector2(main.model.cell_vec(worker.get("previous",worker.cell)))+side_by_side(worker,"previous")
+	var previous=Vector2(main.model.cell_vec(IdleDuties.shown_previous(worker)))+side_by_side(worker,IdleDuties.shown_previous)
 	return iso(previous.lerp(target,clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0)))
 
 
 ## A tile is 2-2.5 m, so the model lets people share one; draw them side by side instead of on one spot.
 ## The offset runs along the screen horizontal and keeps every figure inside its tile.
-func side_by_side(worker: Dictionary, key: String) -> Vector2:
-	var here=worker.get(key,worker.cell)
+func side_by_side(worker: Dictionary, drawn_at: Callable) -> Vector2:
+	var here: Array=drawn_at.call(worker)
 	var count: int=0
 	var rank: int=0
 	for other in main.model.s.workers:
-		if other.get(key,other.cell)!=here: continue
+		if drawn_at.call(other)!=here: continue
 		if is_same(other,worker): rank=count
 		count+=1
 	if count<2: return Vector2.ZERO
@@ -306,7 +308,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 		main.refresh()
 	elif main.walking:
 		for index in main.model.s.workers.size():
-			if main.model.cell_vec(main.model.s.workers[index].cell)==cell and not main.model.s.workers[index].has("departed"):
+			if main.model.cell_vec(IdleDuties.shown_cell(main.model.s.workers[index]))==cell and not main.model.s.workers[index].has("departed"):
 				main.hud_panels.talk_to_worker(index)
 				return
 		if not main.model.blocked(cell): main.owner_path=main.model.path_between(Vector2i(main.owner_pos),cell)
@@ -323,7 +325,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			if cell in main.model.station_cells(main.model.s.stations[i]): main.selected_station=i
 		if main.selected_station<0:
 			for index in main.model.s.workers.size():
-				if main.model.cell_vec(main.model.s.workers[index].cell)==cell and not main.model.s.workers[index].has("departed"):
+				if main.model.cell_vec(IdleDuties.shown_cell(main.model.s.workers[index]))==cell and not main.model.s.workers[index].has("departed"):
 					main.select_worker(index)
 					return
 		if main.selected_station<0 and not main.build_mode and not main.inventory_surface.zone_at(cell).is_empty():
@@ -526,7 +528,7 @@ func set_floor_view(index: int) -> void:
 
 func wall_focus_cell():
 	if main.selected_worker<0 or main.selected_worker>=main.model.s.workers.size() or main.model.s.workers[main.selected_worker].has("departed"): return null
-	return Vector2(main.model.cell_vec(main.model.s.workers[main.selected_worker].cell))
+	return Vector2(main.model.cell_vec(IdleDuties.shown_cell(main.model.s.workers[main.selected_worker])))
 
 
 func set_wall_mode(mode: int) -> void:

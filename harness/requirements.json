@@ -11104,7 +11104,26 @@
       "tests/operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Power only: compressed air, water and waste are out of scope for V1 (owner decision, issue #5). The desk drill puts every machine on one circuit Main and cuts it for a fixed 20 minutes; custom circuits and seeded outage timing exist in the sim but have no screen. Only one outage per circuit and no overlap with a maintenance continuity utilities event. The machine-minutes cost is unpriced; no human playtest."
+    "next_action": "Power only: compressed air, water and waste are out of scope for V1 (owner decision, issue #5). The desk drill cuts a circuit for a fixed 20 minutes (circuit wiring screen: ACC-940); seeded outage timing exists in the sim but has no screen. Only one outage per circuit and no overlap with a maintenance continuity utilities event. The machine-minutes cost is unpriced; no human playtest."
+  },
+  {
+    "id": "ACC-940",
+    "description": "Power circuit wiring screen (#23): the player picks machines for a circuit on the desk, saves it, cuts it and sees those machines stop while the others keep working",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "operations_desk_tests.gd circuits(): driven by the page's link buttons; picks can be undone and an empty circuit cannot be saved; two circuits are wired and a wired machine is not offered again; cutting circuit A stops Assembly and Inspection while Cutting keeps accruing worked minutes; the page states each machine's circuit and stop; the safe restart restores the circuit with valid state; the controls render in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-362"
+    ],
+    "next_action": "A saved circuit cannot be rewired (the sim has no operation for it), and dismantling a machine does not renumber circuit members. No human playtest."
   },
   {
     "id": "ACC-380",
@@ -12583,5 +12602,135 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-960",
+    "description": "Windows, browser and source packages come from one clean commit with notices, a content manifest and checksums (#44)",
+    "release": "v1",
+    "owner": "harness",
+    "acceptance": "test_integrator_scripts.py: a dirty tree or a ref other than HEAD stops the build before any package; Source, Windows and Web zips carry the licence, notices, font licences and launch and support guides; the manifest lists every member and SHA256SUMS covers the packages and manifest. The CI package job runs harness.release on every verification run.",
+    "status": "implemented",
+    "sources": [
+      "harness/release.py",
+      ".github/workflows/harness.yml",
+      ".github/workflows/pages.yml"
+    ],
+    "tests": [
+      "harness/tests/test_integrator_scripts.py"
+    ],
+    "dependencies": [],
+    "next_action": "Check notices embedded in the PCK and an in-game notice access path; menu-art rights and font source revisions stay unconfirmed."
+  },
+  {
+    "id": "ACC-961",
+    "description": "The acceptance plan records which backlogs are retired and what is current (#84)",
+    "release": "v1",
+    "owner": "harness",
+    "acceptance": "test_plan_retirement.py: the retired documents are in docs/archive, the current ledgers exist and plan targets and statuses still match review-targets.json.",
+    "status": "implemented",
+    "sources": [
+      "harness/acceptance-plan.json"
+    ],
+    "tests": [
+      "harness/tests/test_plan_retirement.py"
+    ],
+    "dependencies": [],
+    "next_action": "Reconcile with the #78 scope decisions."
+  },
+  {
+    "id": "ACC-980",
+    "description": "Inventory zone capacity is a hard limit on every path into a zone (#18)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "receiving_tests.gd: with a 10-unit quarantine, a 27-unit receipt with 12 held keeps 10 in quarantine, 2 blocked in receiving and 15 available; held units cannot be reserved; a release, supplier return, customer return or count gain that would overfill a zone is refused with no change; the waiting units move into quarantine when space frees. inventory_surface_tests.gd: zones are unchanged after save, reload and in the Ghost copy.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/receiving_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Ledger zones come from authored scenarios; planner floor areas do not create or resize them (#18)."
+  },
+  {
+    "id": "ACC-981",
+    "description": "A crane-assisted setup books one crane and one operator for its length (#22)",
+    "release": "v1",
+    "owner": "Placement and vehicles",
+    "acceptance": "site_placement_tests.gd: while one setup holds an overhead crane and the sole licensed operator, a second gets no assist; an operator on break, absent or busy cannot be booked; the booking ends with the setup or when the operator leaves, saves, copies into the Ghost, and a malformed booking is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crane_zones.gd",
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/site_placement_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-052"
+    ],
+    "next_action": "A paused setup does not extend its booking; the blocked job runs the full setup instead of waiting."
+  },
+  {
+    "id": "ACC-982",
+    "description": "Competing loads share one truck and operator, and an absent operator stops (#22)",
+    "release": "v1",
+    "owner": "Placement and vehicles",
+    "acceptance": "vehicles_tests.gd: with one forklift and one licensed operator, a 600 kg and a 450 kg load run one after the other; an operator who becomes absent mid-move leaves the controls, the load stays in custody and saves, and both finish later.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/vehicles_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A queued or running fleet move cannot be cancelled by the player (#22)."
+  },
+  {
+    "id": "ACC-920",
+    "description": "Idle workers do routine workshop duties on the floor: cleaning, calibrating machines of their own process, tidying the stores and informal breaks in a break room",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "crew_duties_tests.gd: an idle crew cleans and calibrates nearby machines, and with a break room close by takes informal breaks inside it; only a qualified worker calibrates a machine; no duty reserves a machine; a worker's model cell never moves for a duty (the floor draws the duty spot), so travel stays 0 and a full training shift gives the same cash, travel, shipped, late, order and worker results as a crew that never does duties; a released order takes a worker off a duty at once and the duty record clears; Plan and Ghost copies stay in step; saves with duties validate and an unknown duty is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/idle_duties.gd",
+      "game/sim/simulation.gd",
+      "game/sim/save_validation.gd",
+      "game/render/crew_look.gd",
+      "game/render/floor_painter.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/crew_duties_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #341. Proved by: crew_duties_tests.gd:idle_duties, crew_duties_tests.gd:gives_way, crew_duties_tests.gd:break_room, crew_duties_tests.gd:every_mode",
+    "next_action": "Give each duty its own floor art (broom, gauge, tea cup) once crew sprites gain duty poses."
+  },
+  {
+    "id": "ACC-921",
+    "description": "No worker takes work or operates a machine they are not qualified and trained for, on any path or in any mode",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "crew_duties_tests.gd: with nobody qualified for Cutting, dispatch starts no Cutting work and every minute passes the validator; the crew plan and delegation refuse an unqualified pick with a status message; an unlicensed worker cannot drive; a routed task on a floor machine refuses an operator without its process skill even when the operation names no qualification; state_problem() names unqualified work, and saves, adopted plans and Ghost restores holding it are refused; training, sandbox, campaign and casual runs with a Ghost copy keep every worker on qualified work for 240 minutes.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/save_validation.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/crew_duties_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #341. Proved by: crew_duties_tests.gd:qualification_paths, crew_duties_tests.gd:every_mode",
+    "next_action": "Crane moves check for a licensed operator on the roster, not a named operator; bind a crane operator when crane lifts gain a worker."
   }
 ]

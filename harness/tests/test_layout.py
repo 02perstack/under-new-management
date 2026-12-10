@@ -37,6 +37,19 @@ class LayoutTests(unittest.TestCase):
                if frozenset(re.findall(r'"([^"]+)"', m)) in sets]
         self.assertEqual([], bad)
 
+    def test_every_report_screen_has_a_way_in(self):
+        # A screen only its own links reopen is unreachable in the game.
+        text = (ROOT / 'game/ui/report_dialogs.gd').read_text(encoding='utf-8')
+        blocks = re.split(r'(?m)^(?=(?:static )?func )', text)
+        others = ''.join(p.read_text(encoding='utf-8') for p in ROOT.glob('game/**/*.gd') if p.name != 'report_dialogs.gd')
+        bad = []
+        for block in blocks:
+            found = re.match(r'func (show_\w+)', block)
+            if not found: continue
+            name = re.compile(rf'\b{found.group(1)}\b')
+            if not name.search(others) and not any(name.search(b) for b in blocks if b is not block): bad.append(found.group(1))
+        self.assertEqual([], bad)
+
     def test_ui_does_not_write_simulation_state(self):
         # E4: panels change state through simulation methods, so each write sits beside its rule.
         direct = re.compile(r'model\.s(?:\.\w+|\[[^\]]*\])+\s*(?:=[^=]|\+=|-=)|model\.s(?:\.\w+)+\.(?:append|erase|clear|push_back|remove_at|merge)\(')

@@ -13,6 +13,7 @@ const GhostPromiseReview = preload("res://game/ui/ghost_promise_review.gd")
 const RcaEvidence = preload("res://game/sim/rca_evidence.gd")
 const Investigation = preload("res://game/ui/investigation.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Leadership=preload("res://game/sim/leadership_cases.gd")
 const Guide=preload("res://game/ui/workshop_guide.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
@@ -1028,9 +1029,55 @@ func show_learner_record() -> void:
 		var n: Dictionary=TeachingNotes.load_notes(f)
 		if not TeachingNotes.problem(f,n).is_empty(): continue
 		lines.append("\n%s\nObjectives: %s\nPrerequisite: %s\nCannot claim: %s" % [n.title,"; ".join(n.learning_objectives),n.prerequisite,n.assessment_cannot_claim])
+	report_link(L.t("Set learner name"),edit_learner_name)
+	report_link(L.t("Export learner record"),export_learner_record)
+	report_link(L.t("Cohort and course view (instructor)"),show_cohort_view)
+	report_link(L.t("Curriculum tracks"),show_curriculum)
+	report_link(L.t("Calibration fit report"),show_calibration)
 	report_link("Back to shift results",show_report)
 	main.report_text.text="\n".join(lines)
 	open_detail_report()
+
+
+func edit_learner_name() -> void:
+	var record=LearnerRecord.new()
+	record.load_record()
+	var dialog=ConfirmationDialog.new()
+	dialog.name="LearnerName"
+	dialog.title=L.t("Set learner name")
+	var field=LineEdit.new()
+	field.name="Name"
+	field.max_length=LearnerRecord.NAME_MAX
+	field.text=record.data.display_name
+	field.placeholder_text=L.t("Learner name")
+	field.accessibility_name=L.t("Learner name")
+	dialog.add_child(field)
+	dialog.register_text_enter(field)
+	dialog.confirmed.connect(func():
+		record.set_display_name(field.text)
+		if not record.save_record(): main.set_status(L.t("Could not save the learner record."))
+		dialog.queue_free()
+		show_learner_record())
+	popup_work_dialog(dialog)
+
+
+func export_learner_record() -> void:
+	var record=LearnerRecord.new()
+	record.load_record()
+	# Saved first, so the exported learner id is the one this device keeps.
+	if not record.save_record():
+		main.set_status(L.t("Could not save the learner record."))
+		return
+	DocumentExchange.save_json(main,"learner_record_%s.json" % record.data.learner_id.left(6).validate_filename(),record.export_text(),func(outcome: Dictionary):
+		main.set_status(outcome.get("error",L.t("Learner record exported."))))
+
+
+func import_cohort_record() -> void:
+	DocumentExchange.open_json(main,4194304,func(result: Dictionary):
+		if result.has("error"): main.set_status(result.error)
+		elif LearnerRecord.add_to_cohort(result.text): main.set_status(L.t("Learner record added to the cohort."))
+		else: main.set_status(L.t("That file is not a valid learner record."))
+		show_cohort_view())
 
 
 ## #143/#144: the instructor's cohort. Reads this learner's record plus any exported records dropped in user://cohort/.
@@ -1042,12 +1089,13 @@ func show_cohort_view() -> void:
 	var own=LearnerRecord.new()
 	own.load_record()
 	var records: Array=[own.data]
+	DirAccess.make_dir_recursive_absolute("user://cohort")
 	for f in DirAccess.get_files_at("user://cohort"):
 		var parsed=LearnerRecord.quiet_parse(FileAccess.get_file_as_string("user://cohort/"+f))
 		if parsed is Dictionary and LearnerRecord.validate(parsed).is_empty(): records.append(parsed)
 	var view: Dictionary=CohortView.cohort(records,cohort_policy)
 	var rule: Dictionary=CohortView.load_rule()
-	var lines: Array[String]=[L.t("Instructor view. Drop exported learner records into the cohort folder in the game's user data."),
+	var lines: Array[String]=[L.t("Instructor view. Import each learner's exported record below."),
 		L.f("Counting the %s assessed attempt per learner and case; unassessed attempts are shown but never counted as zero.",L.t(cohort_policy)),""]
 	for row in view.rows:
 		lines.append("%s · %s: %s (%d attempts)" % [row.name if not row.name.is_empty() else row.learner_id.left(6),row.case,L.t("not assessed") if row.score==null else "%d/100" % int(row.score),row.attempts])
@@ -1066,6 +1114,7 @@ func show_cohort_view() -> void:
 		report_link(L.f("Count the %s attempt",L.t(policy)),func():
 			cohort_policy=policy
 			show_cohort_view())
+	report_link(L.t("Import a learner record"),import_cohort_record)
 	report_link("Back to shift results",show_report)
 	main.report_text.text="
 ".join(lines)
