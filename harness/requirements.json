@@ -12346,5 +12346,37 @@
     ],
     "dependencies": [],
     "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+  },
+  {
+    "id": "ACC-930",
+    "description": "A headless market holds one factory model per firm and advances them together in a fixed order, across shift boundaries, without shared state (#161)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "market_tests.gd: each of three firms advances by exactly the requested minutes from its opening minute across two shift boundaries; a firm that cannot continue says why while the others run; changing one firm's layout or cash leaves the others unchanged; two runs from the same start give identical state and event order.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Independent review; demand allocation follows in #164."
+  },
+  {
+    "id": "ACC-931",
+    "description": "Each firm submits one decision per step; the market applies it only through the firm model's commands, or rejects the whole of it with a reason (#163)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "market_tests.gd: a valid decision sets price, buys a machine, a fit fixture and material and is recorded with its step; each refusal (unknown firm, closed step, second decision, shape, price, quality spend, capacity change, material order, the model's own refusals) leaves state and record unchanged, including a late refusal after an affordable order; a retried accepted decision does not repeat purchases. Price is held by the market until demand allocation (#164) uses it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Independent review; demand allocation follows in #164."
   }
 ]
