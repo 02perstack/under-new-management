@@ -12782,5 +12782,21 @@
     ],
     "dependencies": [],
     "next_action": "A person has not yet played it with a keyboard. The market is not saved; buying and selling machines is not on the screen."
+  },
+  {
+    "id": "ACC-965",
+    "description": "A round of 10, 20 and 30 full-factory firms is measured (#162)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_performance_tests.gd: markets of 10, 20 and 30 firms print total time, mean tick time per firm and peak memory and write user://perf/market.json; every firm advances every requested minute and none is idle. The harness run is a one-shift sample; MARKET_PERF_STEPS=596 runs a 13-week quarter.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_performance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner chooses full simulation or an aggregated firm model on #100."
   }
 ]

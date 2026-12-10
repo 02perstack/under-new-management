@@ -4,6 +4,7 @@
   "timeout_seconds": 120,
   "jobs": null,
   "serial_suites": {
+    "market_performance_tests.gd": "Measures wall-clock tick time; run without competing game suites.",
     "performance_tests.gd": "Measures wall-clock tick, draw, save and load budgets; run without competing game suites to avoid benchmark contamination.",
     "campaign_end_to_end_tests.gd": "Build 19 parallel runs repeatedly exceeded the 120-second campaign limit; isolate the complete campaign matrix while preserving its workload and timeout."
   },
@@ -133,6 +134,7 @@
     "maintenance_horizon_tests.gd",
     "maintenance_tests.gd",
     "market_demand_tests.gd",
+    "market_performance_tests.gd",
     "market_screen_tests.gd",
     "market_tests.gd",
     "material_lot_tests.gd",
@@ -731,6 +733,9 @@
     },
     "market_demand_tests.gd": {
       "pattern": "PASS: market demand \\d+ checks: ACC-962 ACC-963 "
+    },
+    "market_performance_tests.gd": {
+      "pattern": "PASS: market performance \\d+ firm minutes per firm: ACC-965 "
     },
     "market_screen_tests.gd": {
       "pattern": "PASS: market screen \\d+ checks: ACC-964 "
