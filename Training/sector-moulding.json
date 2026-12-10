@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "name": "Sector: Moulding Dryer and Regrind",
+  "cash": 8500,
+  "wip_cap": 5,
+  "stock": [
+    18,
+    12,
+    8
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ],
+    "tile_cm": 150
+  },
+  "stations": [
+    {
+      "name": "Small moulding press",
+      "kind": 0,
+      "x": 2,
+      "y": 3,
+      "tool_pool": 1,
+      "max_workpiece": {
+        "kg": 14,
+        "cm": 72
+      }
+    },
+    {
+      "name": "Wide moulding press",
+      "kind": 0,
+      "x": 4,
+      "y": 2,
+      "tool_pool": 1,
+      "max_workpiece": {
+        "kg": 40,
+        "cm": 125
+      }
+    },
+    {
+      "name": "Trim and deburr",
+      "kind": 1,
+      "x": 6,
+      "y": 3
+    },
+    {
+      "name": "Gauge check",
+      "kind": 2,
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "orders": [
+    {
+      "name": "Clip batch",
+      "material": 0,
+      "operation_minutes": [
+        10,
+        3
+      ],
+      "route": [
+        0,
+        2
+      ],
+      "due": 90,
+      "price": 1450,
+      "units": 2,
+      "workpiece": {
+        "kg": 12,
+        "cm": 62
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 14,
+        "cm": 67,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Wide access panel",
+      "material": 0,
+      "operation_minutes": [
+        23,
+        8,
+        6
+      ],
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "due": 155,
+      "price": 1450,
+      "units": 2,
+      "workpiece": {
+        "kg": 24,
+        "cm": 108
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 26,
+        "cm": 113,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Spacer batch",
+      "material": 0,
+      "operation_minutes": [
+        8,
+        3
+      ],
+      "route": [
+        0,
+        2
+      ],
+      "due": 120,
+      "price": 1450,
+      "units": 2,
+      "workpiece": {
+        "kg": 12,
+        "cm": 62
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 14,
+        "cm": 67,
+        "slots": 1
+      }
+    }
+  ],
+  "workers": [
+    {
+      "name": "Ari",
+      "skills": [
+        0
+      ],
+      "x": 1,
+      "y": 6,
+      "hourly_wage": 32
+    },
+    {
+      "name": "Lee",
+      "skills": [
+        0,
+        1
+      ],
+      "x": 3,
+      "y": 6,
+      "hourly_wage": 32
+    },
+    {
+      "name": "Jay",
+      "skills": [
+        1,
+        2
+      ],
+      "x": 6,
+      "y": 6,
+      "hourly_wage": 32,
+      "role": "quality"
+    },
+    {
+      "name": "Nico",
+      "skills": [
+        2
+      ],
+      "x": 8,
+      "y": 6,
+      "hourly_wage": 32
+    }
+  ],
+  "input_sources": {
+    "site": "assumption",
+    "stations": "assumption",
+    "orders": "assumption",
+    "workers": "assumption"
+  },
+  "shipping": {
+    "staging_slots": 3,
+    "carrier_slots": 2,
+    "first_pickup": 60,
+    "pickup_interval": 35,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 45,
+        "max_cm": 130,
+        "minutes": 5
+      }
+    ]
+  },
+  "brief": "Wet resin and too much regrind make bad parts. Open Safety and quality desk, Quality gates, and set the material controls before you run the shift. Then gauge each batch.",
+  "quality_gates": {
+    "gauges": [
+      {
+        "name": "Part gauge",
+        "interval": 10000
+      }
+    ],
+    "gates": [
+      {
+        "id": "G1",
+        "name": "Part gauge",
+        "stage": 2,
+        "every": 1,
+        "gauge": "Part gauge"
+      }
+    ],
+    "environment": {
+      "sector": "Plastics moulding",
+      "note": "Teaching assumption: a batch moulded without drying, or with regrind over 10 parts in 100, always fails here. No resin temperature, drying time or regrind limit is implied for any real material.",
+      "controls": [
+        {
+          "id": "dry",
+          "name": "Dry the resin and test its moisture",
+          "stage": 0,
+          "cost": 150,
+          "minutes": 3
+        },
+        {
+          "id": "regrind",
+          "name": "Cap regrind at 10 in 100 (buy more virgin resin)",
+          "stage": 0,
+          "cost": 400
+        }
+      ]
+    }
+  }
+}

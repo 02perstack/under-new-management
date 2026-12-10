@@ -99,6 +99,14 @@ func dismantle_selected() -> void:
 	main.refresh()
 
 
+## #14: shown before the Dismantle button is pressed.
+func preview_removal() -> void:
+	if main.selected_station<0 and main.selected_item<0: return
+	var text: String=SitePlacement.removal_text(SitePlacement.removal_preview(main.model,main.selected_station,main.selected_item))
+	main.station_dismantle_button.tooltip_text=text
+	main.set_status(text)
+
+
 func begin_move() -> void:
 	if main.selected_station<0:
 		main.refuse("Select a station on the factory floor first.")
@@ -149,7 +157,8 @@ func update_placement() -> void:
 	main.placement_findings=[]
 	if main.model.floor_has(main.hover):
 		var price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
-		main.placement_preview=SitePlacement.machine_preview(main.model,kind,main.hover,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1,price)
+		var template: String=str(main.pending_template[0]) if not main.moving and not main.pending_template.is_empty() else ""
+		main.placement_preview=SitePlacement.machine_preview(main.model,kind,main.hover,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1,price,template)
 		main.placement_findings=SitePlacement.overlay_findings(main.model,main.placement_preview)
 	var rotate_key: String=OS.get_keycode_string(main.shell.shortcut("rotate"))
 	var select_hint: String=L.t("Enter places") if main.keyboard_floor else L.f("Click to place or press %s for floor cursor",OS.get_keycode_string(main.shell.floor_shortcut()))

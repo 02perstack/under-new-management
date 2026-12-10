@@ -113,7 +113,7 @@ func run() -> void:
 	var drawer_rect: Rect2=game.orders_drawer[0].get_global_rect()
 	for button in [game.release_rule_button,game.priorities_button]:
 		check(button.is_visible_in_tree() and drawer_rect.encloses(button.get_global_rect()),"%s shows inside the open order book" % button.text)
-	check(not hud.notices_box.visible,"the notices hide at once under the open order book")
+	check(not hud.goals_box.visible,"the job ticket hides at once under the open order book")
 	game.set_floor_drawer("",false)
 	# The Lenses rail button replaces Zones and lists the views and clearance.
 	check(hud.rail_button("Lenses")!=null and hud.rail_button("Zones")==null,"the rail has Lenses in place of Zones")

@@ -10497,7 +10497,7 @@
       "tests/stop_work_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Protected-risk versus lost-output comparison (#109 criteria 2 and 3) needs emergent exposure from #199."
+    "next_action": "The comparison is ACC-1385; emergent incidents from exposure stay with #199."
   },
   {
     "id": "ACC-297",
@@ -12337,7 +12337,7 @@
       "tests/site_market_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+    "next_action": "Owner review of the site market prices."
   },
   {
     "id": "ACC-741",
@@ -12355,14 +12355,14 @@
       "tests/site_market_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+    "next_action": "Owner review of the site market prices."
   },
   {
     "id": "ACC-742",
     "description": "A player can open an additional site, switch between sites from the HUD and choose which site takes each order, with each site keeping its own layout and crew (#294)",
     "release": "v1",
     "owner": "Candidate acceptance",
-    "acceptance": "site_market_tests.gd: a second site is bought with a deposit or price and fit-out, takes one free crew member and holds its own floor; orders in production block a switch and say so; an unreleased order sent to the second site is released only there; two sites survive save and reload and tampered records are refused; the HUD Sites button opens the page that opens and switches sites. Not built: raw stock and racked warehouses per site (raw stock is shared), a parked site's clock running, and transfers between sites (#121).",
+    "acceptance": "site_market_tests.gd: a second site is bought with a deposit or price and fit-out, takes one free crew member and holds its own floor; an unreleased order sent to the second site is released only there; two sites survive save and reload and tampered records are refused; the HUD Sites button opens the page that opens and switches sites. Racked warehouses per site are not built; running both sites is ACC-1380 and site stock ACC-1265 and ACC-1381.",
     "status": "implemented",
     "sources": [
       "game/sim/site_market.gd",
@@ -12374,7 +12374,7 @@
       "tests/site_market_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+    "next_action": "Owner review of the site market prices."
   },
   {
     "id": "ACC-930",
@@ -12802,7 +12802,7 @@
       "tests/crew_wellbeing_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Count dock and equipment duty as work in the fatigue model; decide what evidence serves a mentor, broaden or priorities ambition."
+    "next_action": "Decide what evidence serves a mentor, broaden or priorities ambition."
   },
   {
     "id": "ACC-1011",
@@ -12838,7 +12838,7 @@
       "tests/people_surface_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No built-in case file carries a brief and disruptions, and briefs and site cases are authored as JSON only."
+    "next_action": "No built-in case file carries a brief and disruptions."
   },
   {
     "id": "ACC-974",
@@ -13626,6 +13626,108 @@
     "next_action": "A person has not looked at the chart in play."
   },
   {
+    "id": "ACC-1380",
+    "description": "Both sites run on the shared clock and the owner can switch with orders in production (#371)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "site_market_tests.gd: with orders in production a switch succeeds; the site out of view keeps working and finishes an order; a second-site order progresses while the first is in view; the state is valid every minute, saves and reloads and runs the same afterwards; the dispatch lead stays with their own site.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_market.gd",
+      "game/sim/simulation.gd",
+      "game/sim/save_validation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. Dispatch, cash and the order book are shared; scripted cases, delegation and routed work orders stay with the site in view; physical freight and racked warehouses refuse a second site."
+  },
+  {
+    "id": "ACC-1381",
+    "description": "A site issues its own material store before the central store (#121)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "site_stock_tests.gd: stock held at a second site lets only that site start an order, is issued there first, and units and carrying value are neither made nor lost.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_stock.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/site_stock_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest."
+  },
+  {
+    "id": "ACC-1382",
+    "description": "The player writes absences and breakdowns into a case on the scenario planner's Case page (#29)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "case_builder_tests.gd: two disruptions authored on the page are written to the draft, a contradicting one is refused with the draft kept, and the started case fires both.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/scenario_case_editor.gd"
+    ],
+    "tests": [
+      "tests/case_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "One disruption per Apply; absence and breakdown only. Human playtest review."
+  },
+  {
+    "id": "ACC-1383",
+    "description": "Dock and equipment duty tire a worker like other work, and nobody leaves while holding such a duty (#27)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "crew_wellbeing_tests.gd: ten minutes of equipment duty add work fatigue; a worker under notice stays until the duty ends.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crew_wellbeing.gd"
+    ],
+    "tests": [
+      "tests/crew_wellbeing_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "What evidence serves a mentor, broaden or priorities ambition is an owner decision."
+  },
+  {
+    "id": "ACC-1384",
+    "description": "Dismantling a machine keeps every power circuit on its own machines (#23)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "utility_interruption_tests.gd: after a wired machine is dismantled the later machines keep their circuits, the save loads, undo restores the wiring, and dismantling is refused during an open outage.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/utility_interruption.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/utility_interruption_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A saved circuit still cannot be rewired."
+  },
+  {
+    "id": "ACC-1385",
+    "description": "Each open safety report shows what stopping or continuing protected and cost (#109)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "stop_work_tests.gd: from one opening state, continuing traces minutes worked at the hazard and stopping traces none, held minutes with an order waiting and lower machine output.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_incidents.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/stop_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Exposure minutes only, no injury prediction (#199). Human playtest review."
+  },
+  {
     "id": "ACC-1277",
     "description": "A long game can still be saved and loaded",
     "owner": "Save",
@@ -13694,5 +13796,543 @@
     ],
     "dependencies": [],
     "next_action": "The screen still updates once a shift while the market page is showing."
+  },
+  {
+    "id": "ACC-1300",
+    "description": "A preparer does external changeover work on the factory clock while a batch runs (#270, #271)",
+    "release": "v1",
+    "owner": "Production",
+    "acceptance": "changeover_live_tests.gd: on the bundled floor the second person is reserved, preparation counts only worked minutes, is consumed once, and the three-batch run finishes at 45/61/97 minutes against 45/70/115 without it, with 115 person-minutes in both.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_model.gd",
+      "game/sim/simulation.gd",
+      "game/ui/production_surface.gd",
+      "Training/floors/changeover-floor.json"
+    ],
+    "tests": [
+      "tests/changeover_live_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not played the floor. Preparation space is one per machine and has no floor tile."
+  },
+  {
+    "id": "ACC-1301",
+    "description": "Preparation is refused or earns nothing when it is not valid, and smaller batches ship the urgent order sooner (#271, #116)",
+    "release": "v1",
+    "owner": "Production",
+    "acceptance": "changeover_live_tests.gd: no preparation before a batch runs or without a free qualified person, none for wrong-family tools or unfinished work, a break earns no minutes, and one 20-piece batch ships the urgent order at 91 against 61 when split.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/changeover_live_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The player releases the split batches; the chosen batch plan does not split orders by itself."
+  },
+  {
+    "id": "ACC-1302",
+    "description": "The plant manager sees forecast and measured changeover results, and preparation survives save and copy (#272)",
+    "release": "v1",
+    "owner": "Production",
+    "acceptance": "changeover_live_tests.gd: the order timeline reports measured stopped setup, preparation, person-minutes and due result; a save during preparation validates and continues identically; a copy cannot move the original.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/production_surface.gd",
+      "game/sim/route_model.gd"
+    ],
+    "tests": [
+      "tests/changeover_live_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not read the screen or used it by keyboard."
+  },
+  {
+    "id": "ACC-1303",
+    "description": "Removing a machine is previewed, matches the commit and undoes (#14)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "factory_edit_tests.gd: preview shows footprint, credit and lost capacity without changing state; commit pays that credit; one undo restores machines and cash; a stale preview is refused; records naming machines by position block removal; focusing Dismantle shows the preview.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_placement.gd",
+      "game/sim/simulation.gd",
+      "game/ui/placement_tool.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/factory_edit_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The Delete key removes without showing the line first; undo restores it."
+  },
+  {
+    "id": "ACC-1304",
+    "description": "Two machines that fit the same space show different service access (#17)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "factory_edit_tests.gd: a band saw and a guillotine share footprint and stage, and in all four rotations only the first keeps its service side; the comparison names the clear tiles needed and whether the stage is the bottleneck.",
+    "status": "implemented",
+    "sources": [
+      "Catalogue/workplace_catalogue.json",
+      "game/sim/workplace_catalogue.gd",
+      "game/sim/site_placement.gd",
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/factory_edit_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Clearance depths are game rules on three machines, not manufacturer figures; the finding warns and does not block placement."
+  },
+  {
+    "id": "ACC-1305",
+    "description": "A measured workplace keeps its shape, scale and underlay calibration after reload (#16)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "measured_floor_tests.gd: 12 m x 8 m at 0.5 m tiles is 24 x 16; a 12 m plan image spans 24 tiles; scale, origin, quarter turn and geometry return after reload and in the saved game; an off-grid length states its rounding.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/sim/units.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/measured_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The image itself stays on this computer; orientation is quarter turns only."
+  },
+  {
+    "id": "ACC-1306",
+    "description": "Every wait in the route study opens its record and any service failure (#19)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "route_wait_tests.gd: aisle, output, belt and service-failure minutes all belong to records with order, minutes, place, the order's earlier event and the cause, and the planner study lists and opens them.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/planner_traffic.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/route_wait_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An aisle wait has no simulation event of its own; the study record is the evidence."
+  },
+  {
+    "id": "ACC-1307",
+    "description": "A custom scenario keeps its goal and assumptions through export and import (#20)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "case_builder_tests.gd: the Case page labels each input measured, estimate or assumption, reapplying keeps the goal name, the exported file plays back the same state, and the case page shows the assumptions.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/scenario_case_editor.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/case_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Goals are the five presets with a target; no free-form metric."
+  },
+  {
+    "id": "ACC-1320",
+    "description": "Machine, crew and material states read apart at one zoom, paused or with reduced motion (#40)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: a stack light lights its own lamps for each of the five states, stopped and failed glyphs differ, and a batch reads waiting, busy or held.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not checked recognition at normal zoom."
+  },
+  {
+    "id": "ACC-1321",
+    "description": "Machines carry stack lights, product types look different and a yard with trucks surrounds the building (#73)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: every sector and module pair has its own crate look; a site with no carrier yard shows trucks that wait, leave and arrive with its orders and deliveries, without changing the model.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/render/dock_truck_art.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Marks and yard are drawn from primitives, not authored art."
+  },
+  {
+    "id": "ACC-1322",
+    "description": "A see-through Ghost layer shows the baseline's people and work (#59)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: G or the floor button toggles it once a baseline exists; drawing it with reduced motion and strong contrast changes neither shift.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not judged readability in play."
+  },
+  {
+    "id": "ACC-1323",
+    "description": "One job ticket holds the objective, goals and pinned promise; messages are fading notices (#317)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: the ticket carries the case title, collapses to an icon, holds the promise button, and a message shows as a sized notice that fades.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/job_ticket.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The workshop case's step card still shows its own instructions."
+  },
+  {
+    "id": "ACC-1324",
+    "description": "A crowded factory can be edited with on-screen controls in small windows (#43)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: at 640x360, 960x600 and 1440x900 a machine move from its card has visible, focusable Rotate and Cancel move buttons that work.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Keyboard focus path is covered by the focus chain, not recorded by a person."
+  },
+  {
+    "id": "ACC-1325",
+    "description": "Room signs, the guidance card and stock notices do not cover other panels (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: a second room sign moves clear; the guidance card and stock notices hide while the Business desk is open.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/wall_view.gd",
+      "game/ui/workshop_guide.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not checked at every supported window by eye."
+  },
+  {
+    "id": "ACC-1326",
+    "description": "A refused dialog or desk action sounds the refusal (#226)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: a dialog that stays open after OK, and a desk action that changes nothing, ask for the refusal cue.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/ui/desk_page.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Inline refusals inside the scenario planner editors are still silent."
+  },
+  {
+    "id": "ACC-1327",
+    "description": "Score loops are long enough not to repeat every few seconds (#74)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: each of the four score tracks is at least 20 seconds long.",
+    "status": "implemented",
+    "sources": [
+      "Audio/render_score.py",
+      "game/audio/workshop_audio.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody has listened on Windows or Web."
+  },
+  {
+    "id": "ACC-1328",
+    "description": "The title backdrop is drawn in the floor style (#61)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "Visual: harness/probes/title_art.gd renders the title backdrop from the game's own floor renderer.",
+    "status": "implemented",
+    "sources": [
+      "harness/probes/title_art.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual sign-off is outstanding."
+  },
+  {
+    "id": "ACC-1340",
+    "description": "A fresh player reaches the guided shift's goal by mouse and keyboard (#57)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "guided_journey_tests.gd: pushed events go from the title to eight on-time orders and a completed guide; the marked move tile keeps all eight and the tutorial card does not cover Review.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/foreman_guide.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/guided_journey_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not played the journey."
+  },
+  {
+    "id": "ACC-1341",
+    "description": "Receiving, previous shift, follow-up, rush and campaign figures show their arithmetic (#70)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: each figure appears on the arithmetic page with units, period and source.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A learner has not read the page."
+  },
+  {
+    "id": "ACC-1342",
+    "description": "The player chooses metres or feet and a currency symbol, and the save is unaffected (#75)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "display_units_tests.gd: the issue's fixtures convert, the report shows the chosen symbol and the model's state is byte-identical.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenario editor number boxes still take centimetres."
+  },
+  {
+    "id": "ACC-1344",
+    "description": "Every authored case and campaign shift lists the concepts it practises (#64)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "concept_index_tests.gd: the five unindexed scenarios and a campaign shift list concepts.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/concept_index.gd",
+      "Training/concepts.json"
+    ],
+    "tests": [
+      "tests/concept_index_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner to check the campaign chapter concept list."
+  },
+  {
+    "id": "ACC-1345",
+    "description": "Floor and save refusals say what to do next (#69)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "logic_regression_tests.gd: the placement refusal carries its advice.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/site_placement.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/logic_regression_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Most other refusal messages are not yet rewritten as advice."
+  },
+  {
+    "id": "ACC-1346",
+    "description": "Receiving, carrier and safety report events log from templates (#83)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "display_units_tests.gd: the converted lines have Spanish without their former patterns.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/event_text.gd",
+      "game/sim/safety_incidents.gd",
+      "game/sim/receiving.gd",
+      "game/sim/shipping.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd",
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Several hundred patterns remain."
+  },
+  {
+    "id": "ACC-1347",
+    "description": "The reflection dialog takes the model and its callbacks, not the main scene (#80)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "display_units_tests.gd: the dialog saves with a bare node and two callbacks.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/reflection_prompt.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The other panels still take the main scene."
+  },
+  {
+    "id": "ACC-1360",
+    "description": "A clean electronics floor: static and contamination controls decide whether boards pass (#155)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: with both controls every tested batch passes; without them batches fail.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-electronics.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Clean-room visuals and sound, and the WIM-ESD-REF-001 lot fixture, are not built; not played by a person."
+  },
+  {
+    "id": "ACC-1361",
+    "description": "A fabrication floor: uncontrolled dust, noise and hot work cause near misses that stop the machine (#156)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: uncontrolled hazards raise near-miss reports and hold the machine; controlled ones raise none.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-fabrication.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The WIM-FAB-REF-001 crane reservation fixture is not built; not played by a person."
+  },
+  {
+    "id": "ACC-1362",
+    "description": "A food floor: a missed allergen changeover fails the next plain batch and traces to its lots (#157)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: only the plain batch after milk fails without the clean, with a nonconformance tracing its lots.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-food.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Food-plant visuals and sound are not built; not played by a person."
+  },
+  {
+    "id": "ACC-1363",
+    "description": "A moulding floor: drying and the regrind cap decide whether parts pass (#158)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: with both controls every tested batch passes; without them batches fail.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-moulding.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Moulding visuals and sound, and the kilogram balance of WIM-PLASTICS-REF-001, are not built; not played by a person."
+  },
+  {
+    "id": "ACC-1364",
+    "description": "A cleanroom floor: batch records and line clearance; a skipped clearance fails a traced batch (#159)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: a check is refused without its batch record; a skipped clearance fails one batch with a nonconformance.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-cleanroom.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Cleanroom visuals and sound, and unit-level release of WIM-MED-REF-001, are not built; not played by a person."
+  },
+  {
+    "id": "ACC-1365",
+    "description": "A warehouse floor: a pedestrian crossing shared with forklifts lowers the pick rate (#160)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: the same pick wave delivers fewer pallets in an hour on the shared crossing than with a separate route.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-warehouse.json",
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The wait is a scripted crossing rule; named pick-face custody (WIM-DIST-REF-001) is not built; not played by a person."
   }
 ]

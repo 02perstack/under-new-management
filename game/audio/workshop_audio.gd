@@ -109,8 +109,8 @@ func wire_control(node: Node) -> void:
 	elif node is PopupMenu and not node.id_pressed.is_connected(menu_pick):
 		node.id_pressed.connect(menu_pick)
 	elif node is AcceptDialog or node is PopupPanel: wire_panel(node)
-	if node is ConfirmationDialog and not node.confirmed.is_connected(feedback):
-		node.confirmed.connect(feedback.bind("confirm"))
+	if node is ConfirmationDialog and not node.confirmed.is_connected(confirm_or_refuse):
+		node.confirmed.connect(confirm_or_refuse.bind(node))
 
 ## A panel, popup or dialog sounds when it opens. Tooltips are popups too and stay silent.
 func wire_panel(node: Node) -> void:
@@ -131,6 +131,12 @@ func menu_pick(_id: int) -> void:
 func feedback(cue: String) -> void:
 	feedback_ms=Time.get_ticks_msec()
 	play_cue(cue)
+
+## A dialog that keeps itself open after OK has refused it. Checked after the dialog's own handler.
+func confirm_or_refuse(dialog: ConfirmationDialog) -> void:
+	(func():
+		var kept: bool=is_instance_valid(dialog) and not dialog.dialog_hide_on_ok and dialog.visible and not dialog.is_queued_for_deletion()
+		feedback("refuse" if kept else "confirm")).call_deferred()
 
 func refuse_disabled(event: InputEvent, button: BaseButton) -> void:
 	if not button.disabled: return

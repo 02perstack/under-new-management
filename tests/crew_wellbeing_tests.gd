@@ -20,9 +20,10 @@ func run() -> void:
 	crafted_saves_are_rejected()
 	needs_follow_the_roster_not_names()
 	floor_walks_tie_to_operations()
+	handling_duty_is_work()
 	await ui_surfaces_and_save_round_trip()
 	if failures.is_empty():
-		print("PASS: crew fatigue/speed, recovery, rapport handovers, morale reviews, notice, retention commitments, departure custody, replacement hiring, self-directed breaks, difficulty scaling, time-off requests, long-campaign recovery, crafted-save rejection, customer memory, save validation and Crew Clipboard UI; ACC-254 floor walks tied to the current operation.")
+		print("PASS: crew fatigue/speed, recovery, rapport handovers, morale reviews, notice, retention commitments, departure custody, replacement hiring, self-directed breaks, difficulty scaling, time-off requests, long-campaign recovery, crafted-save rejection, customer memory, save validation and Crew Clipboard UI; ACC-254 floor walks tied to the current operation; ACC-1383 handling duty tires and holds departure.")
 	quit(1 if not failures.is_empty() else 0)
 
 func business() -> Model:
@@ -416,6 +417,20 @@ func needs_follow_the_roster_not_names() -> void:
 
 ## Build 16A (ACC-254, PX-049): a floor walk uncovers a timely observation, explanation or crew
 ## concern tied to the current operation and the choice it informs; talking lifts morale once a shift.
+## ACC-1383 (#27): handling duty tires like other work, and nobody leaves while still holding a load.
+func handling_duty_is_work() -> void:
+	var model=business()
+	var worker: Dictionary=model.s.workers[0]
+	Wellbeing.ensure(model)
+	worker.task="Equipment duty"
+	worker.wellbeing.fatigue=500
+	worker.wellbeing.leaving=true
+	for minute in 10: Wellbeing.advance(model)
+	check(int(worker.wellbeing.fatigue)==500+10*Wellbeing.FATIGUE_WORK and not Wellbeing.departed(worker),"ten minutes on equipment tire them and they stay to hand over")
+	worker.task="Available"
+	Wellbeing.advance(model)
+	check(Wellbeing.departed(worker),"free of the load, they leave")
+
 func floor_walks_tie_to_operations() -> void:
 	var model=business()
 	Wellbeing.ensure(model)

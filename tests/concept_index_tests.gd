@@ -17,6 +17,11 @@ func run() -> void:
 	for concept in data.concepts:
 		for key in concept.scenario_keys: check(scenario_keys.has(key),"%s: scenario key %s matches real metadata" % [concept.id,key])
 		for key in concept.case_keys: check(key in case_keys,"%s: case key %s exists in the case files" % [concept.id,key])
+	for concept in data.concepts:
+		for name in concept.get("scenario_names",[]): check(ConceptIndex.scenarios().has(name),"%s: scenario %s exists" % [concept.id,name])
+	for file in ["belt-clearance","cash-commitment","fit-check","late-kit","wrong-bottleneck"]:
+		var name: String=ConceptIndex.read("res://Training/%s.json" % file).name
+		check(not ConceptIndex.for_scenario(name).is_empty(),"#64: %s lists concepts" % name)
 	for row in rows: check(not row.scenarios.is_empty() or not row.cases.is_empty(),"%s is practised somewhere" % row.name)
 	check("Your First Shift Away" in rows.filter(func(r): return r.id=="reflection")[0].scenarios,"the first-shift-away scenario practises prediction and explanation")
 	var game=load("res://main.tscn").instantiate()
@@ -24,6 +29,8 @@ func run() -> void:
 	await process_frame
 	game.toggle_field_guide()
 	await process_frame
+	game.model.start_business(0,1)
+	check(ConceptIndex.for_session(game.model).size()==2,"#64: a campaign shift lists concepts")
 	var view: RichTextLabel=game.help_panel.find_child("ConceptIndex",true,false)
 	check(view!=null and view.focus_mode==Control.FOCUS_ALL,"the guide shows a keyboard-focusable practice map")
 	for row in rows: check(view.text.contains(row.name),"%s appears in the panel" % row.name)

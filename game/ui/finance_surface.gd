@@ -808,7 +808,7 @@ func pool_field(label: String, value: int) -> SpinBox:
 	var field=SpinBox.new()
 	field.max_value=100000000
 	field.value=value
-	field.prefix="$"
+	field.prefix=L.currency
 	field.accessibility_name=L.t(label)
 	main.report_links.add_child(caption)
 	main.report_links.add_child(field)

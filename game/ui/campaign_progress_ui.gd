@@ -137,7 +137,7 @@ static func confirm_funding(game,target: String) -> void:
 		game.business_action("fund_expansion")
 		show_board(game)
 	var details="Commit $%d now. Cash after funding: $%d. The new sector opens once the shift and commissioning requirements are met." % [FUNDING_COST,int(game.model.s.cash)-FUNDING_COST]
-	confirm(game,"Fund "+target,"Fund expansion",details,fund)
+	confirm(game,"Fund "+target,"Fund expansion",L.show(details),fund)
 
 static func upgrade_equipment(game, index: int) -> void:
 	var model=game.model

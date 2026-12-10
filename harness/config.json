@@ -50,6 +50,7 @@
     "casual_progress_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
+    "changeover_live_tests.gd",
     "cohort_view_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
@@ -73,6 +74,7 @@
     "demand_tests.gd",
     "difficult_conversation_tests.gd",
     "dispatch_route_tests.gd",
+    "display_units_tests.gd",
     "dmaic_method_tests.gd",
     "dock_truck_art_tests.gd",
     "document_exchange_tests.gd",
@@ -85,11 +87,13 @@
     "experiment_evidence_tests.gd",
     "extension_ui_tests.gd",
     "fabrication_tests.gd",
+    "factory_edit_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
     "financing_tests.gd",
     "five_s_tests.gd",
     "floor_art_tests.gd",
+    "floor_feel_tests.gd",
     "floor_look_tests.gd",
     "floor_pictogram_tests.gd",
     "floor_readability_tests.gd",
@@ -104,6 +108,7 @@
     "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
     "glossary_tests.gd",
+    "guided_journey_tests.gd",
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "handover_tests.gd",
@@ -146,6 +151,7 @@
     "market_screen_tests.gd",
     "market_tests.gd",
     "material_lot_tests.gd",
+    "measured_floor_tests.gd",
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
     "method_cases_tests.gd",
@@ -206,6 +212,7 @@
     "room_abilities_tests.gd",
     "room_works_tests.gd",
     "route_model_tests.gd",
+    "route_wait_tests.gd",
     "run_camera_tests.gd",
     "run_record_tests.gd",
     "run_rubric_tests.gd",
@@ -224,6 +231,7 @@
     "scenario_timeline_tests.gd",
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
+    "sector_floor_tests.gd",
     "seeded_challenge_tests.gd",
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
@@ -273,6 +281,10 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "floor_feel_tests.gd": {
+      "pattern": "PASS: floor feel",
+      "count": 1
+    },
     "shift_glance_tests.gd": {
       "pattern": "PASS: shift glance",
       "count": 1
@@ -397,6 +409,22 @@
       "pattern": "PASS: delivery slips, owed money",
       "count": 1
     },
+    "route_wait_tests.gd": {
+      "pattern": "PASS: every reported route wait",
+      "count": 1
+    },
+    "measured_floor_tests.gd": {
+      "pattern": "PASS: measured floor calibration",
+      "count": 1
+    },
+    "factory_edit_tests.gd": {
+      "pattern": "PASS: removal preview",
+      "count": 1
+    },
+    "changeover_live_tests.gd": {
+      "pattern": "PASS: live changeover preparation",
+      "count": 1
+    },
     "casual_progress_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -498,6 +526,10 @@
       "count": 1
     },
     "dispatch_route_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "display_units_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
@@ -626,6 +658,10 @@
       "count": 1
     },
     "guided_shift_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "guided_journey_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
@@ -1107,6 +1143,10 @@
     },
     "seeded_challenge_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "sector_floor_tests.gd": {
+      "pattern": "PASS: sector floors \\d+ checks: ACC-1360 .*ACC-1365 ",
       "count": 1
     },
     "session_panels_tests.gd": {

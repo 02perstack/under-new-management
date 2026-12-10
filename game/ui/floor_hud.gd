@@ -215,11 +215,19 @@ var card_hint: Label
 var drawer_store: Control
 var minimap: MiniMap
 var status_box: Panel
-var notices_box: Panel
+var ghost_button: Button  ## #59: way into the Ghost layer, shown once a baseline exists
+var cancel_move_button: Button
+## #317: messages are short notices that fade, not a bar. The text stays for screen readers.
+const NOTICE_MS=6000
+const NOTICE_FADE_MS=800
+var notice_text: String=""
+var notice_until: int=0
+var notice_left: float=100.0
 var goals_box: Panel  ## #72: the shift's goals, directly above the notices
 var goals_label: Label
 var ticket_toggle: Button  ## #317: collapses the job ticket to its header and back
 var ticket_open: bool=true
+var ticket_chosen: bool=false  ## the player's own choice wins over folding the ticket in a crowded small window
 var goal_states: Dictionary={}  ## goal id -> state last shown, so a change is announced once
 var goals_model=null  ## the model goal_states belongs to; a new game or a load starts afresh
 var happening_button: Button
@@ -546,12 +554,6 @@ func build_map_and_status() -> void:
 	status_box.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.CREAM,12,UiTheme.INK,2,0))
 	root.add_child(status_box)
 	root.move_child(status_box,0)
-	notices_box=Panel.new()
-	notices_box.name="Notices"
-	notices_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	notices_box.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.INK,14,UiTheme.TEAL,0,3))
-	root.add_child(notices_box)
-	root.move_child(notices_box,0)
 	goals_box=Panel.new()
 	goals_box.name="ShiftGoals"
 	goals_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -572,7 +574,8 @@ func build_map_and_status() -> void:
 	ticket_toggle.add_theme_color_override("font_color",UiTheme.CREAM)
 	ticket_toggle.pressed.connect(func():
 		ticket_open=not ticket_open
-		sync_goals())
+		ticket_chosen=true
+		host.refresh())
 	goals_box.add_child(ticket_toggle)
 	caption_box=Control.new()
 	caption_box.name="AlertCaption"
@@ -589,6 +592,14 @@ func build_map_and_status() -> void:
 	host.build_tools.append(catalogue_button)
 	# #43: turning the tool needs an on-screen control, not only the R key.
 	rotate_button=host.button_at(L.t("Rotate"),Rect2(0,0,10,10),func(): host.floor_camera.rotate_tool())
+	cancel_move_button=host.button_at(L.t("Cancel move"),Rect2(0,0,10,10),func():
+		host.cancel_tool()
+		host.refresh())
+	cancel_move_button.visible=false
+	ghost_button=host.button_at(L.t("Ghost layer"),Rect2(0,0,10,10),func(): host.floor_painter.toggle_ghost())
+	ghost_button.name="GhostLayer"
+	ghost_button.toggle_mode=true
+	ghost_button.visible=false
 	for node in host.orders_drawer: node.position+=Vector2(78,-20)
 	for node in host.station_drawer: node.position.y-=20
 	# Keep the HUD beneath the report, business, guide and save overlays.
@@ -977,19 +988,20 @@ func layout(is_compact: bool, extra: int) -> void:
 	place(host.status,Rect2(left+12,status_top+4,1176-left,(30 if compact else 24)),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
 	host.status.autowrap_mode=TextServer.AUTOWRAP_OFF
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	# Notices (mission, recent events), rush shortcut and build tools above the status line.
-	var notice_height: float=128.0 if compact else 112.0
+	# #317: the job ticket stands above the notice line; alerts and the other shortcuts sit beside it.
 	var notice_width: float=440.0 if compact else 360.0
-	place(notices_box,Rect2(left,status_top-notice_height-10,notice_width,notice_height))
-	place(host.mission,Rect2(left+14,status_top-notice_height,notice_width-28,(56 if compact else 46)),body)
-	place(host.event_label,Rect2(left+14,status_top-notice_height+(58 if compact else 48),notice_width-28,(56 if compact else 50)),body-3)
-	goals_label.add_theme_font_size_override("font_size",body-2)
+	notice_left=left
+	ticket_width=notice_width
+	ticket_bottom=status_top-10.0
+	goals_label.add_theme_font_size_override("font_size",body)
 	ticket_toggle.add_theme_font_size_override("font_size",body-2)
+	place(host.rush_promise_button,Rect2(left+8,ticket_bottom-target-8,notice_width-16,target),body-1)
 	place_goals()
-	place(host.rush_promise_button,Rect2(left+10+notice_width,status_top-target-10,(330 if compact else 260),target),body-1)
-	# Alerts (ACC-120): the stoppage list sits above the pinned promise, both beside the notices.
-	place(host.alerts_button,Rect2(left+10+notice_width,status_top-2*target-18,(330 if compact else 260),target),body-1)
-	place(happening_button,Rect2(left+10+notice_width,status_top-3*target-26,(330 if compact else 260),target),body-1)
+	# Alerts (ACC-120): the stoppage list sits beside the ticket.
+	var side: float=(330 if compact else 260)
+	place(host.alerts_button,Rect2(left+10+notice_width,status_top-target-10,side,target),body-1)
+	place(happening_button,Rect2(left+10+notice_width,status_top-2*target-18,side,target),body-1)
+	place(ghost_button,Rect2(left+10+notice_width,status_top-3*target-26,side,target),body-1)
 	# Captions (PX-087) stack upward from the status line to the right edge, clear of the mini-map, and wrap.
 	var caption_left: float=left+10+notice_width+(340 if compact else 270)
 	caption_area=Rect2(caption_left,minf(status_top-10,bottom-map_size.y-8),1420-caption_left,body)
@@ -1011,7 +1023,8 @@ func layout(is_compact: bool, extra: int) -> void:
 	host.build_hint.autowrap_mode=TextServer.AUTOWRAP_OFF
 	host.build_hint.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	var cell: Vector2=Vector2(left+(count%per_row)*(tool_size.x+8),tools_top+(count/per_row)*(tool_size.y+8))
-	place(rotate_button,Rect2(cell if spare else Vector2(left+grid_width-150,tools_top-tool_size.y-8),Vector2(150,tool_size.y)),body)
+	rotate_slot=Rect2(cell if spare else Vector2(left+grid_width-150,tools_top-tool_size.y-8),Vector2(150,tool_size.y))
+	place(rotate_button,rotate_slot,body)
 	# Inspector column and drawers sit under the overlay row.
 	place(worker_card,Rect2(1138,overlay_top,284,0))
 	worker_card.custom_minimum_size.x=(360 if compact else 284)
@@ -1271,7 +1284,7 @@ func fill_machine_readouts(index: int, issue: String) -> void:
 	var worker: Dictionary=model.s.workers[busy] if busy>=0 else {}
 	var job_index: int=int(worker.get("job",-1))
 	if job_index<0 or job_index>=model.s.jobs.size():
-		var waiting: int=model.s.jobs.filter(func(job): return job.status=="Waiting" and job.stage==station.kind).size()
+		var waiting: int=model.floor_jobs().filter(func(job): return job.status=="Waiting" and job.stage==station.kind).size()
 		worker_mood.text=L.f("No work running · %d waiting",waiting)
 		worker_mood_bar.hide()
 	else:
@@ -1361,18 +1374,31 @@ func sync() -> void:
 	# #327: the Ghost comparison lives in the shift report's figures, not on the floor.
 	host.compare.visible=false
 	sync_figures()
-	notices_box.visible=not host.build_mode and not drawer_open
-	host.event_label.visible=notices_box.visible
-	host.mission.visible=notices_box.visible
+	covered=[host.business_panel.visible,crowded()]
+	var floor_cards: bool=not host.build_mode and not drawer_open and not host.business_panel.visible
+	# #62: a small window's second-row speed buttons would draw over the Business desk.
+	if speed_box!=null: speed_box.visible=not (compact and host.business_panel.visible)
+	# #317: the ticket carries the case title and targets; events show as fading notices.
+	host.event_label.visible=false
+	host.mission.visible=false
 	sync_goals()
 	catalogue_button.visible=host.build_mode
-	rotate_button.visible=host.build_mode
+	# #43: moving a machine from its card also gets on-screen Rotate and Cancel.
+	var card_move: bool=host.moving and not host.build_mode
+	rotate_button.visible=host.build_mode or host.moving
+	rotate_button.position=Vector2(1260,camera_box.position.y-rotate_slot.size.y-8) if card_move else rotate_slot.position
+	cancel_move_button.visible=card_move
+	cancel_move_button.position=rotate_button.position-Vector2(rotate_slot.size.x+20,0)
+	cancel_move_button.size=Vector2(rotate_slot.size.x+12,rotate_slot.size.y)
+	ghost_button.visible=floor_cards and host.ghost!=null
+	ghost_button.text="%s  [%s]" % [L.t("Ghost layer"),OS.get_keycode_string(host.shell.shortcut("ghost"))]
+	ghost_button.set_pressed_no_signal(host.floor_painter.show_ghost)
 	sync_crew()
 	sync_worker_card()
 	minimap.refresh()
 	if happening_button!=null:
 		happening_button.text=L.t("What is happening?")
-		happening_button.visible=notices_box.visible
+		happening_button.visible=floor_cards
 	gate_guide()
 	update_focus_chain()
 	hint_shortcuts()
@@ -1389,7 +1415,7 @@ func gate_guide() -> void:
 	var business: Button=host.optional_toolbar[0]
 	var hide: Array=[]
 	if guiding:
-		hide=[host.crew_toggle,host.orders_toggle,overlay_box,crew_box,happening_button]
+		hide=[host.crew_toggle,host.orders_toggle,overlay_box,crew_box,happening_button,ghost_button]
 		hide.append_array(rail.filter(func(button): return button.get_meta("tool")!="Select"))
 		hide.append_array(host.replacing_actions)
 		if host.shell.guide_step<4: hide.append(business)
@@ -1422,16 +1448,23 @@ func sync_goals() -> void:
 	var goals: Array=JobTicket.objectives(host)
 	var lines: Array[String]=[]
 	for goal in goals: lines.append(JobTicket.line(goal))
+	if not host.mission.text.is_empty(): lines.push_front("
+".join(Array(host.mission.text.split("
+")).map(func(line): return L.dynamic(line))))
 	# #64: the scenario opens with what it practises.
 	var practised: Array=ConceptIndex.for_session(host.model)
 	if not practised.is_empty(): lines.append(L.f("Practising: %s",", ".join(practised)))
 	var header: String=L.t("JOB TICKET")
+	# A small window cannot hold the open ticket under a guidance card, so it folds to its icon.
+	if not ticket_chosen: ticket_open=not crowded()
 	goals_label.text="
 ".join(lines)
 	goals_label.visible=ticket_open
-	ticket_toggle.text=("v " if ticket_open else "> ")+(header if ticket_open else L.f("%s · %d",[header,goals.size()]))
+	# Collapsed, the ticket is a clipboard icon with the number of goals.
+	ticket_toggle.icon=hud_icon("Orders",18)
+	ticket_toggle.text=("v " if ticket_open else "> ")+(header if ticket_open else str(goals.size()))
 	UiTheme.set_accessible(ticket_toggle,L.t("Job ticket"),L.t("Show or hide the current objectives."))
-	goals_box.visible=notices_box.visible and not goals.is_empty()
+	goals_box.visible=not host.build_mode and host.active_drawer!="orders"
 	UiTheme.set_accessible(goals_box,L.t("Job ticket"),"
 ".join(lines))
 	announce_goals(ShiftGoals.goals(host.model))
@@ -1458,20 +1491,46 @@ func announce_goals(goals: Array) -> void:
 			host.set_status(goal_line(goal) if goal_states.has(goal.id) else L.f("New shift goal: %s",goal_line(goal)))
 	goal_states=states
 
-## The goals panel sits on the notices panel's left edge and width, as tall as its wrapped text.
+## The ticket grows upward from the notice line, as tall as its wrapped text plus the pinned promise.
+var ticket_width: float=360.0
+var ticket_bottom: float=800.0
+var rotate_slot: Rect2
+
 func place_goals() -> void:
-	if goals_box==null or notices_box==null: return
-	var width: float=notices_box.size.x
+	if goals_box==null: return
+	var width: float=ticket_width
 	# #326: the label measures itself at this width, so its line spacing is counted and nothing spills out.
 	goals_label.size=Vector2(width-28.0,0.0)
 	var text_height: float=ceilf(goals_label.get_minimum_size().y) if ticket_open else 0.0
+	ticket_toggle.reset_size()
 	var head: float=ceilf(ticket_toggle.get_minimum_size().y)
 	ticket_toggle.position=Vector2(8,4)
-	if not ticket_open: width=minf(width,ticket_toggle.get_minimum_size().x+16.0)
-	goals_box.size=Vector2(width,text_height+head+18.0 if ticket_open else head+8.0)
-	goals_box.position=Vector2(notices_box.position.x,notices_box.position.y-goals_box.size.y-8.0)
+	var promise: Button=host.rush_promise_button
+	var pinned: float=promise.size.y+8.0 if promise.visible and ticket_open else 0.0
+	if not ticket_open:
+		width=minf(width,ticket_toggle.get_minimum_size().x+16.0)
+		if goals_box.visible: promise.visible=false
+	goals_box.size=Vector2(width,text_height+head+18.0+pinned if ticket_open else head+8.0)
+	goals_box.position=Vector2(notice_left,ticket_bottom-goals_box.size.y)
 	goals_label.position=Vector2(14,head+10.0)
 	goals_label.size=Vector2(width-28.0,text_height)
+
+## A new message shows for NOTICE_MS, sized to its text, then fades. Reduced motion holds it, then hides it.
+func sync_notice(now_ms: int) -> void:
+	if status_box==null: return
+	if host.status.text!=notice_text:
+		notice_text=host.status.text
+		notice_until=now_ms+NOTICE_MS
+		var font: Font=host.status.get_theme_font("font")
+		var wide: float=font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,host.status.get_theme_font_size("font_size")).x+28.0
+		status_box.size.x=minf(wide,1200.0-notice_left)
+		host.status.size.x=status_box.size.x-24.0
+	var left_ms: int=notice_until-now_ms
+	var alpha: float=0.0
+	if not notice_text.is_empty() and left_ms>0:
+		alpha=1.0 if host.reduced_motion else clampf(float(left_ms)/NOTICE_FADE_MS,0.0,1.0)
+	status_box.modulate.a=alpha
+	host.status.modulate.a=alpha
 
 ## Player-facing HUD text through localization.gd (ACC-030). Runs on every sync, so switching the
 ## language in Settings updates the HUD without rebuilding it. English ids stay in metadata.
@@ -1600,7 +1659,7 @@ func free_caption_slot(showing: Array) -> Dictionary:
 	var font_size: int=int(caption_area.size.y)
 	var tools_bottom: float=minf(bottom,host.build_hint.position.y-6.0)
 	var choices: Array=[[left,bottom,caption_area.size.x],[left,bottom,1130.0-left],[1134.0,bottom,286.0],[left,tools_bottom,caption_area.size.x],
-		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,(goals_box.position.y if goals_box.visible else notices_box.position.y)-8.0,212.0]]
+		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,(goals_box.position.y if goals_box.visible else ticket_bottom)-8.0,212.0]]
 	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]
 	var stack: Rect2=Rect2()
 	for choice in choices:
@@ -1666,6 +1725,14 @@ func visible_captions() -> Array:
 
 func _process(_delta: float) -> void:
 	sync_caption(Time.get_ticks_msec())
+	sync_notice(Time.get_ticks_msec())
+	# The Business desk and the guidance card open and close without a refresh.
+	if host!=null and happening_button!=null and [host.business_panel.visible,crowded()]!=covered: sync()
+
+var covered: Array=[false,false]
+
+func crowded() -> bool:
+	return compact and ((host.workshop_guide!=null and host.workshop_guide.visible) or host.shell.guiding())
 
 ## #320: the cash chip shows what is owed but unpaid, the next slips from the ledger's own timing, and the last hour on hover.
 func sync_cash_slip() -> void:
@@ -1843,7 +1910,7 @@ func update_focus_chain() -> void:
 	known.append_array(machine_proxies)
 	known.append_array([host.alerts_button,host.rush_promise_button])
 	known.append_array(host.build_tools)
-	known.append(rotate_button)
+	known.append_array([rotate_button,cancel_move_button,ghost_button])
 	known.append_array(wall_buttons)
 	known.append_array(camera_buttons)
 	known.append_array(avatars)

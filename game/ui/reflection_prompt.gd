@@ -5,7 +5,8 @@ const L=preload("res://game/ui/localization.gd")
 const Reflection=preload("res://game/sim/reflection.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 
-static func open(main) -> ConfirmationDialog:
+## #80: the model, a node to hold the dialog and the callbacks it uses.
+static func open(model, parent: Node, save: Callable, set_status: Callable, refused: Callable=Callable()) -> ConfirmationDialog:
 	var dialog:=ConfirmationDialog.new()
 	dialog.title=L.t("Reflection (optional)")
 	dialog.ok_button_text=L.t("Save reflection")
@@ -19,7 +20,7 @@ static func open(main) -> ConfirmationDialog:
 	var field:=LineEdit.new()
 	field.name="ReflectionText"
 	field.max_length=Reflection.LIMIT
-	field.text=main.model.s.get("reflection",{}).get("text","")
+	field.text=model.s.get("reflection",{}).get("text","")
 	field.placeholder_text=L.t("One or two sentences")
 	body.add_child(field)
 	var feedback:=Label.new()
@@ -28,14 +29,15 @@ static func open(main) -> ConfirmationDialog:
 	body.add_child(feedback)
 	dialog.add_child(body)
 	dialog.confirmed.connect(func():
-		var error: String=Reflection.record(main.model,field.text)
+		var error: String=Reflection.record(model,field.text)
 		if not error.is_empty():
 			feedback.text=L.t(error)
+			if refused.is_valid(): refused.call_deferred()
 			dialog.show.call_deferred()
 			return
-		main.save_game(3)
-		main.set_status(L.t("Reflection saved on this device."))
+		save.call()
+		set_status.call(L.t("Reflection saved on this device."))
 		dialog.queue_free())
-	Dialogs.present(main,dialog)
+	Dialogs.present(parent,dialog)
 	field.grab_focus()
 	return dialog

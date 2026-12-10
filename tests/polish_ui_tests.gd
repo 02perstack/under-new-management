@@ -277,14 +277,14 @@ func remappable_keys(game) -> void:
 	check("Move site item" in labels and "Dismantle site item" in labels and "Narrow site tool" in labels and "Widen site tool" in labels and "Cycle walls" in labels,"the new keys have captions: "+str(labels))
 	var move_row: HBoxContainer=pickers[shell.SHORTCUTS.keys().find("move")]
 	var picker: OptionButton=move_row.get_child(1)
-	var target: int=picker.get_item_index(KEY_G)
-	check(target>=0,"G is offered for the move key")
+	var target: int=picker.get_item_index(KEY_J)
+	check(target>=0,"J is offered for the move key")
 	picker.select(target)
 	picker.item_selected.emit(target)
-	check(int(shell.settings.get_value("controls","move",0))==KEY_G,"choosing G stores it as the move key")
+	check(int(shell.settings.get_value("controls","move",0))==KEY_J,"choosing J stores it as the move key")
 	var walls_row: HBoxContainer=pickers[shell.SHORTCUTS.keys().find("walls")]
 	var clash: OptionButton=walls_row.get_child(1)
-	var clash_index: int=clash.get_item_index(KEY_G)
+	var clash_index: int=clash.get_item_index(KEY_J)
 	clash.select(clash_index)
 	clash.item_selected.emit(clash_index)
 	check(int(shell.settings.get_value("controls","walls",KEY_W))==KEY_W,"a key already assigned is refused")

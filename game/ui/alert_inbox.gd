@@ -75,7 +75,7 @@ func label(entry: Dictionary) -> String:
 
 func rebuild() -> void:
 	var shown: Array[Dictionary]=toasts()
-	var wanted: bool=not shown.is_empty() and not main.build_mode and main.hud!=null
+	var wanted: bool=not shown.is_empty() and not main.build_mode and main.hud!=null and not main.business_panel.visible
 	var sig: String=str(wanted)+"|"+"|".join(shown.slice(0,MAX_TOASTS).map(func(entry): return label(entry)))+"|%d|%s" % [shown.size(),TranslationServer.get_locale()]
 	if sig==signature: return
 	signature=sig

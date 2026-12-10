@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "name": "Changeover floor",
+  "cash": 6500,
+  "wip_cap": 4,
+  "stock": [
+    4,
+    0,
+    0
+  ],
+  "brief": "Thick and thin panels share one saw. Each changeover stops it for 15 minutes; 9 of those are fetching and pre-setting tools. Release thick 10, thin 5 and thick 10 in Production routing, then compare running with and without a preparer.",
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ]
+  },
+  "stations": [
+    {
+      "name": "Panel saw",
+      "kind": 0,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "name": "Assembly bench",
+      "kind": 1,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "name": "Test bench",
+      "kind": 2,
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "workers": [
+    {
+      "name": "Alex",
+      "skills": [
+        0,
+        1
+      ],
+      "x": 1,
+      "y": 7,
+      "hourly_wage": 24
+    },
+    {
+      "name": "Sam",
+      "skills": [
+        0,
+        2
+      ],
+      "x": 3,
+      "y": 7,
+      "hourly_wage": 24
+    }
+  ],
+  "orders": [
+    {
+      "name": "Sheet guards",
+      "material": 0,
+      "units": 2,
+      "price": 860,
+      "due": 200,
+      "route": [
+        0,
+        2
+      ]
+    }
+  ],
+  "production": {
+    "items": [
+      {
+        "id": "thick",
+        "name": "Thick panel",
+        "kind": "manufactured",
+        "default_revision": 1,
+        "revisions": [
+          {
+            "revision": 1,
+            "unit": "ea",
+            "lot_policy": "lot",
+            "dims_cm": [
+              60,
+              40,
+              2
+            ],
+            "mass_kg": 4,
+            "bom": [],
+            "route": "thick-r1"
+          }
+        ]
+      },
+      {
+        "id": "thin",
+        "name": "Thin panel",
+        "kind": "manufactured",
+        "default_revision": 1,
+        "revisions": [
+          {
+            "revision": 1,
+            "unit": "ea",
+            "lot_policy": "lot",
+            "dims_cm": [
+              60,
+              40,
+              2
+            ],
+            "mass_kg": 4,
+            "bom": [],
+            "route": "thin-r1"
+          }
+        ]
+      }
+    ],
+    "routes": [
+      {
+        "id": "thick-r1",
+        "revision": 1,
+        "ops": [
+          {
+            "id": "cut",
+            "name": "Cut thick panels",
+            "capability": "cut",
+            "predecessors": [],
+            "family": "thick",
+            "qualification": "cutting",
+            "time": {
+              "setup": 15,
+              "external_setup": 9,
+              "cycle": 3,
+              "per": "piece",
+              "source": "assumed"
+            }
+          }
+        ]
+      },
+      {
+        "id": "thin-r1",
+        "revision": 1,
+        "ops": [
+          {
+            "id": "cut",
+            "name": "Cut thin panels",
+            "capability": "cut",
+            "predecessors": [],
+            "family": "thin",
+            "qualification": "cutting",
+            "time": {
+              "setup": 15,
+              "external_setup": 9,
+              "cycle": 2,
+              "per": "piece",
+              "source": "assumed"
+            }
+          }
+        ]
+      }
+    ],
+    "machines": [
+      {
+        "id": "saw",
+        "name": "Panel saw",
+        "capabilities": [
+          "cut"
+        ],
+        "envelope_cm": [
+          300,
+          150,
+          10
+        ],
+        "max_kg": 100,
+        "hourly_cost": 30
+      }
+    ]
+  }
+}

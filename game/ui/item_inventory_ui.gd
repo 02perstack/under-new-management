@@ -1,4 +1,5 @@
 extends RefCounted
+const L=preload("res://game/ui/localization.gd")
 ## Screens for the revisioned parts inventory: the inventory button, receiving and lot dialogs.
 
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
@@ -28,7 +29,7 @@ static func open_controls(game) -> void:
 	var keys: Array=inventory.keys()
 	keys.sort()
 	for key in keys:
-		picker.add_item("%s · %d in stock · $%d each" % [key,inventory[key].stock,inventory[key].price])
+		picker.add_item(L.show("%s · %d in stock · $%d each" % [key,inventory[key].stock,inventory[key].price]))
 	var quantity=SpinBox.new()
 	quantity.min_value=1
 	quantity.max_value=1000
@@ -79,7 +80,7 @@ static func open_lot_controls(game,key: String) -> void:
 	var update_return=func(index: int):
 		var credit: int=ItemInventory.return_credit(record,record.lots[picker.get_item_id(index)])
 		return_button.disabled=credit<=0 or model.shift_ended()
-		return_button.text="Return for $%d" % credit if credit>0 else "Return to supplier"
+		return_button.text=L.show("Return for $%d" % credit if credit>0 else "Return to supplier")
 	picker.item_selected.connect(update_return)
 	update_return.call(picker.selected)
 	dialog.confirmed.connect(func():

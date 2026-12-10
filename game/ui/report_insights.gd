@@ -5,10 +5,6 @@ extends RefCounted
 
 const L=preload("res://game/ui/localization.gd")
 
-## "2h 5m", "45m".
-static func duration(minutes: int) -> String:
-	return "%dh %dm" % [minutes/60,minutes%60] if minutes>=60 else "%dm" % minutes
-
 ## Customer orders that count towards "N of M on time": delivered ones and open ones already past due.
 static func totals(model) -> Dictionary:
 	var overdue: int=model.s.jobs.filter(func(job): return not job.has("component_for") and job.status!="Delivered" and job.due<model.s.minute).size()
@@ -39,7 +35,7 @@ static func suggestion(model) -> String:
 		var late: bool=job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute
 		if late and (worst.is_empty() or job.wait>worst.wait): worst=job
 	if worst.is_empty(): return L.t("No order is late, so there is no delay to experiment on.")
-	var lead: String=L.f("Biggest delay: %s, %s waiting.",[L.job(worst.name),duration(int(worst.wait))])
+	var lead: String=L.f("Biggest delay: %s, %s waiting.",[L.job(worst.name),L.duration(int(worst.wait))])
 	if worst.status=="Delivered": return lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
 	var reason: String=model.reason(worst)
 	var stage: String=L.t(model.TYPES[worst.stage]) if worst.stage<model.TYPES.size() else ""
@@ -83,6 +79,23 @@ static func arithmetic(model, ghost) -> String:
 		if not ledger.is_empty(): add.call("Operating result",L.f("%s = %s invoiced − %s materials − %s wages − %s upkeep − %s carrying. Cash movement %s = cash now − cash at shift start.",[L.signed_money(int(ledger.operating_result)),L.money(int(ledger.invoiced)),L.money(int(ledger.materials)),L.money(int(ledger.labor)),L.money(int(ledger.upkeep)),L.money(int(ledger.carrying)),L.signed_money(int(ledger.cash_change))]),"dollars",period,"cash ledger")
 	if model.s.has("supply"): add.call("Purchasing",L.f("%s = the price of every purchase added up. Stock counts the units on hand now.",L.money(int(model.s.supply.spend))),"dollars and units",all,"purchase records")
 	if not model.s.get("business",{}).get("customer_delivery",{}).is_empty(): add.call("Customer delivery history",L.t("For each customer: orders delivered by their due time ÷ orders delivered."),"orders",L.t("this business"),"delivery records")
+	if model.s.has("supply") and model.s.supply.has("receiving"):
+		var receiving: Dictionary=model.s.supply.receiving
+		var outside: int=model.s.supply.incoming.filter(func(delivery): return delivery.arrival<=model.s.minute).size()
+		add.call("Receiving",L.f("%d checked in = receipts recorded. %d at dock = the delivery in the dock now. %d waiting outside = arrived deliveries not yet docked.",[receiving.receipts.size(),int(not receiving.dock.is_empty()),outside]),"deliveries",now,"receiving records")
+	var history: Array=model.s.get("business",{}).get("history",[])
+	if not history.is_empty():
+		var last: Dictionary=history[0]
+		add.call("Previous shift",L.f("%d on time, %d shipped, %s cash: copied when shift %d closed.",[last.on_time,last.shipped,L.money(int(last.cash)),last.shift]),"orders and dollars",L.t("the close of the previous shift"),"shift history")
+	var adoption: Dictionary=model.s.get("plan_adoption",{})
+	if adoption.has("observed_on_time"):
+		add.call("Adopted plan follow-up",L.f("On time %d seen against %d forecast; cash %s seen against %s forecast. Seen is read at the review minute; forecast is the trial's result.",[adoption.observed_on_time,adoption.expected_on_time,L.money(int(adoption.observed_cash)),L.money(int(adoption.expected_cash))]),"orders and dollars",L.f("minute %d to %d",[adoption.minute,adoption.review_at]),"the trial and the live floor")
+	if model.s.get("friday",false):
+		add.call("Rush",L.f("On time means finished by minute %d. %d sent to rework = one for each failed check. %s spent on changes = the cost of each intervention added up.",[int(model.s.jobs[model.RUSH_ORDER].due),model.s.rework,L.money(int(model.s.interventions))]),"minutes, batches and dollars",all,"rush order and interventions")
+	if model.is_campaign():
+		add.call("Customer promise",L.f("%d of %d = orders delivered on time ÷ the on-time deliveries this difficulty asks for. Each closed shift line repeats that shift's on-time count and closing cash.",[model.on_time(),model.delivery_target()]),"orders",all,"order book and shift history")
+	if String(model.s.get("workplace",{}).get("name",""))=="The Rush Order" and model.s.jobs.size()>4:
+		add.call("Rush promises",L.f("Control module is due at minute %d and the guard batch at minute %d. A promise is kept when the order finishes by its due minute.",[int(model.s.jobs[0].due),int(model.s.jobs[4].due)]),"minutes",all,"order book")
 	if ghost!=null: add.call("Against Ghost",L.f("On time %d − %d; tiles walked %d − %d; cash %s − %s. Plan minus Ghost.",[model.on_time(),ghost.on_time(),model.s.travel,ghost.s.travel,L.money(int(model.s.cash)),L.money(int(ghost.s.cash))]),"orders, tiles and dollars",L.f("plan at minute %d, Ghost at minute %d",[model.s.minute,ghost.s.minute]),"the saved copy")
 	return "\n\n".join(rows)
 

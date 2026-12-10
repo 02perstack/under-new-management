@@ -49,7 +49,7 @@ static func check_site(site) -> bool:
 	if not coordinate(site.get("receiving")) or (site.has("dispatch") and not coordinate(site.dispatch)): return false
 	if not Units.whole(site.get("aisle_capacity",0),0,8): return false
 	if site.has("tile_cm") and not Units.whole(site.tile_cm,25,500): return false
-	if not Units.valid_tile_tenths(site): return false
+	if not Units.valid_tile_tenths(site) or not Units.valid_underlay(site): return false
 	var mask=site.get("mask",[])
 	if not mask is Array or (not mask.is_empty() and mask.size()!=site.height): return false
 	for row in mask:
@@ -230,13 +230,13 @@ static func valid_crew_and_tools(state) -> bool:
 
 ## Every job.
 static func valid_jobs(state) -> bool:
-	var links: Array=state.get("links",[])
 	for index in state.jobs.size():
 		var job=state.jobs[index]
 		if not job is Dictionary or job.get("id")!=index or not coordinate(job.get("cell")) or not job.get("name") is String: return false
 		if not job.get("status") in OrderStatus.ALL: return false
 		if not numbers(job,["price","due","material","started","finished","wait"]) or not Units.whole(job.get("stage"),0,Model.DONE_STAGE): return false
 		if job.status in OrderStatus.OPEN and job.stage>=Model.TYPES.size(): return false
+		var links: Array=Model.SiteMarket.floor_of(state,job).get("links",[])
 		if job.status=="Automated transfer" and (not Units.whole(job.get("transfer_link"),0,links.size()-1) or not numbers(job,["transfer_remaining"])): return false
 		if job.status=="In transit" and not numbers(job,["delivery_due"]): return false
 		if job.has("dispatch_route"):

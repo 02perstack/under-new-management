@@ -697,7 +697,7 @@ func material_shortage(job: Dictionary) -> String:
 	if item_inventory.enabled(s,job): return item_inventory.quote(s,job).get("short","")
 	var bill=order_bill(job)
 	for kind in bill.size():
-		if bill[kind]>0 and usable_stock(kind)<bill[kind]: return MATERIALS[kind]
+		if bill[kind]>0 and usable_stock(kind)+SiteStock.own(self,kind)<bill[kind]: return MATERIALS[kind]
 	return ""
 
 func usable_stock(kind: int) -> int:
@@ -757,7 +757,7 @@ func move_stock_lot(id: int, destination: int, units: int=-1) -> String:
 	if warehouse_free_space(destination)<units:
 		return "%s does not have room for %d units." % [warehouse_location_name(destination),units]
 	var path: Array=operational_path(warehouse_location_cell(lot.location),warehouse_location_cell(destination))
-	if path.is_empty(): return "There is no path to that stock location."
+	if path.is_empty(): return "There is no path to that stock location. Clear a walkway to it first."
 	var ready: int=s.minute+warehouse.transfer_minutes+path.size()
 	warehouse.move={"lot":id,"from":lot.location,"to":destination,"ready_at":ready,"units":units}
 	var result="Moving lot %d to %s · ready at minute %d." % [id+1,warehouse_location_name(destination),ready]
@@ -989,7 +989,7 @@ func advance_logistics() -> void:
 	for job in live_jobs():
 		if job.status=="In transit" and job.delivery_due<=s.minute:
 			deliver_order(job)
-		elif job.status=="Ready to dispatch" and not job.has("outbound_handed") and held_material_lots(job).is_empty() and (next_job.is_empty() or job.due<next_job.due):
+		elif job.status=="Ready to dispatch" and SiteMarket.takes(s,job) and not job.has("outbound_handed") and held_material_lots(job).is_empty() and (next_job.is_empty() or job.due<next_job.due):
 			next_job=job
 		if job.status=="Delivered" and job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at") and job.payment_due<=s.minute:
 			job.paid_at=s.minute
@@ -1255,6 +1255,7 @@ func issue_material(job: Dictionary) -> void:
 		return
 	ensure_material_lots()
 	var bill=order_bill(job)
+	SiteStock.draw_own(self,bill)
 	for kind in bill.size():
 		var units: int=bill[kind]
 		if units==0: continue
@@ -2042,14 +2043,14 @@ func link_diagnostic(index: int) -> String:
 func station_output_count(index: int) -> int:
 	var slot=service_cell(index)
 	var count=0
-	for job in live_jobs():
+	for job in floor_jobs():
 		if job.has("output_slot") and cell_vec(job.output_slot)==slot: count+=1
 	return count
 
 func station_has_queued_repeat(index: int) -> bool:
 	var slot=service_cell(index)
 	var kind: int=s.stations[index].kind
-	for job in live_jobs():
+	for job in floor_jobs():
 		if job.status=="Waiting" and job.stage==kind and job.has("output_slot") and cell_vec(job.output_slot)==slot:
 			return true
 	return false
@@ -2164,7 +2165,7 @@ func window_active(windows: Array, at_minute: int=-1) -> bool:
 func belt_buffer_full(link: Dictionary) -> bool:
 	if not link.has("route"): return false
 	var queued: int=0
-	for job in live_jobs():
+	for job in floor_jobs():
 		if job.status=="Waiting" and job.cell==link.to:
 			queued+=1
 	return queued>=int(link.get("buffer",1))
@@ -2193,7 +2194,7 @@ func advance_automated_transfers() -> void:
 	var links: Array=s.get("links",[])
 	if links.is_empty(): return
 	var in_use: Dictionary={}
-	for job in live_jobs():
+	for job in floor_jobs():
 		if job.status!="Automated transfer": continue
 		var index: int=job.transfer_link
 		var link: Dictionary=links[index]
@@ -2209,7 +2210,7 @@ func advance_automated_transfers() -> void:
 				trace_order(job,"Automated handoff completed. Destination changed; manual pickup required.")
 		else:
 			in_use[index]=int(in_use.get(index,0))+1
-	for job in live_jobs():
+	for job in floor_jobs():
 		if job.status!="Waiting" or job.has("warehouse_pickups") or job.has("gate_due") or job.get("automated_this_step",false) or not held_material_lots(job).is_empty(): continue
 		if job.stage==ASSEMBLY and s.get("quality_hold",false): continue
 		for index in links.size():
@@ -2477,7 +2478,8 @@ func routed_tasks() -> Array:
 func routed_worker_reserved(worker: Dictionary) -> bool:
 	for entry in routed_tasks():
 		if entry.person==str(worker.name): return true
-	return false
+	if not s.has(RouteModel.KEY): return false
+	return s.get(RouteModel.KEY,{}).get("preps",[]).any(func(prep): return prep.status=="running" and prep.person==str(worker.name))
 
 ## Match the existing authored machine overlay before considering derived IDs.
 static func routed_station_matches(state: Dictionary, machine_id: String) -> Array[int]:
@@ -2564,7 +2566,18 @@ func routed_task_available(entry: Dictionary) -> bool:
 	if station.kind==ASSEMBLY and s.get("quality_hold",false): return false
 	return not SafetyIncidents.restricted_tiles(s).has(service_cell(index))
 
+## #271: the preparer must stay free and present for a minute to count.
+func advance_preps() -> void:
+	var definition: Dictionary=s.get(RouteModel.KEY,{})
+	for prep in definition.get("preps",[]).filter(func(entry): return entry.status=="running"):
+		var found: Array=s.workers.filter(func(worker): return str(worker.name)==prep.person)
+		if found.size()!=1 or found[0].has("departed"):
+			prep.status="cancelled"
+			continue
+		RouteModel.advance_prep(definition,prep,int(s.minute),routed_worker_free(found[0]))
+
 func advance_routed_tasks() -> void:
+	advance_preps()
 	for entry in routed_tasks():
 		if entry.has("required_minutes") and entry.status=="running":
 			RouteModel.advance_timed_task(entry,int(s.minute),routed_task_available(entry))
@@ -2748,8 +2761,12 @@ func live_jobs() -> Array:
 	while settled_count<s.jobs.size() and OrderStatus.is_settled(s.jobs[settled_count]): settled_count+=1
 	return s.jobs.slice(settled_count) if settled_count>0 else s.jobs
 
+## #371: of those, the orders on the floor in view. With one site, all of them.
+func floor_jobs() -> Array:
+	return live_jobs().filter(func(job): return SiteMarket.takes(s,job)) if s.has(SiteMarket.KEY) else live_jobs()
+
 func active_count() -> int:
-	return live_jobs().filter(OrderStatus.is_wip).size()
+	return floor_jobs().filter(OrderStatus.is_wip).size()
 
 func cell_vec(cell) -> Vector2i:
 	return Vector2i(int(cell[0]),int(cell[1]))
@@ -2908,7 +2925,7 @@ func valid_layout() -> bool:
 				if other!=i and service_cell(other)==service_cell(i): return false
 	for worker in s.workers:
 		targets.append(cell_vec(worker.cell))
-	for job in s.jobs:
+	for job in floor_jobs():
 		if OrderStatus.is_on_floor(job): targets.append(cell_vec(job.cell))
 	for target in targets:
 		if blocked(target) or (target!=entry and path_between(entry,target).is_empty()): return false
@@ -2935,9 +2952,9 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 	for tile in footprint:
 		if blocked(tile,move_index) or tile==receiving_cell() or tile==dispatch_cell(): return "Choose free floor tiles away from receiving and dispatch."
 	for w in s.workers:
-		if footprint.has(cell_vec(w.cell)): return "A person is occupying that tile."
-	for j in s.jobs:
-		if OrderStatus.is_on_floor(j) and footprint.has(cell_vec(j.cell)): return "Work in progress occupies that tile."
+		if footprint.has(cell_vec(w.cell)): return "A person is occupying that tile. Run the shift until they move, or choose another tile."
+	for j in floor_jobs():
+		if OrderStatus.is_on_floor(j) and footprint.has(cell_vec(j.cell)): return "Work in progress occupies that tile. Run the shift until it moves on, or choose another tile."
 	if move_index>=0 and (not station_available(s.stations[move_index]) or station_output_count(move_index)>0): return "Wait until this station is idle before relocating it."
 	var cost = 100 if move_index>=0 else (price if price>=0 else PRICES[kind])
 	if s.cash<cost: return "Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
@@ -2978,27 +2995,40 @@ func place_catalogue_machine(machine: Dictionary, cell: Vector2i, rotation: int=
 
 func dismantle_station(index: int) -> String:
 	if shift_ended(): return "Start a new shift to change the layout."
-	for entry in routed_tasks():
+	for entry in routed_tasks()+RouteModel.open_preps(s.get(RouteModel.KEY,{})):
 		if routed_station_index(str(entry.machine))>=index and index>=0:
 			return "Wait for the station's current work to finish."
 	if index<0 or index>=s.stations.size(): return "Select a station first."
 	var station: Dictionary=s.stations[index]
 	if not s.get("safety_incidents",[]).is_empty(): return "This exercise uses fixed machine IDs for incident records. Relocate machines instead."
 	if station.has("planned_service"): return "Cancel pending maintenance before dismantling this station."
+	if station_records_from(index): return "Maintenance, safety or hazard records name this machine by position. Relocate it instead."
+	if UtilityInterruption.open_outage(s): return "Restore the power outage before dismantling a machine."
 	if station.busy>=0 or station.has("blocked_job") or station_output_count(index)>0 or station.get("service_left",0)>0 or station.get("fixture_ready",0)>s.minute:
 		return "Wait for the station's current work to finish."
 	var credit: int=0 if station.get("broken",false) else int(station_invested(station)*0.4)
 	var before: Array=s.stations.duplicate(true)
+	var context: Dictionary=layout_context()
 	s.stations.remove_at(index)
 	for worker in s.workers:
 		if worker.station>index: worker.station-=1
+	UtilityInterruption.drop_station(s,index)
 	record_layout(before,-credit,index)
+	layout_history.back().merge({"context_before":context,"context_after":layout_context()},true)
 	spend(-credit)
 	if s.get("friday",false): s.interventions-=credit
 	replan_travel()
 	var message="Dismantled %s. Resale credit: %s." % [TYPES[station.kind],dollars(credit)]
 	log_event(message)
 	return message
+
+## True when a stored record names this machine or a later one by its position, which removal would shift.
+func station_records_from(index: int) -> bool:
+	var lists: Array=[s.get(Delegation.KEY,{}).get("cases",[]),s.get(Hazards.KEY,{}).get("areas",[]),
+		s.get(Maintenance.KEY,{}).get("orders",[]),s.get(SafetyIncidents.REPORTS,{}).get("reports",[])]
+	if lists.any(func(list): return list.any(func(entry): return int(entry.get("station",-1))>=index)): return true
+	if s.get(Maintenance.KEY,{}).has("hazard"): return true
+	return s.get(Maintenance.CONTINUITY,{}).get("events",[]).any(func(event): return event.stations.any(func(at): return int(at)>=index))
 
 func record_layout(before: Array, cost: float, removed: int=-1) -> void:
 	if not layout_history.is_empty() and (layout_history.back().minute!=s.minute or layout_history.back().after!=before):
@@ -3010,12 +3040,12 @@ func record_layout(before: Array, cost: float, removed: int=-1) -> void:
 ## Blueprint history includes link and zone topology; unrelated edits invalidate undo.
 func layout_context() -> Dictionary:
 	var result: Dictionary={}
-	for key in ["site","links"]:
+	for key in ["site","links",UtilityInterruption.KEY]:
 		if s.has(key): result[key]=s[key].duplicate(true)
 	return result
 
 func restore_layout_context(context: Dictionary) -> void:
-	for key in ["site","links"]:
+	for key in ["site","links",UtilityInterruption.KEY]:
 		if context.has(key): s[key]=context[key].duplicate(true)
 		else: s.erase(key)
 
@@ -3055,7 +3085,7 @@ func apply_layout_history(edit: Dictionary, forward: bool) -> String:
 	if not valid_layout():
 		s.stations=previous
 		restore_layout_context(previous_context)
-		return "The edit would block a worker, batch, or station access."
+		return "The edit would block a worker, batch, or station access. Leave a clear path, or choose another tile."
 	if edit.removed>=0:
 		for worker in s.workers:
 			if forward and worker.station>edit.removed: worker.station-=1
@@ -3177,6 +3207,17 @@ func advance_incidents() -> void:
 		s.quality_standard=true
 		log_event("Revised Assembly setup standard is ready. Lift the hold when ready.")
 
+## This minute's wages for the crew on the floor in view.
+func pay_crew() -> void:
+	var wages: float=wage_per_minute(s.minute-1)
+	# Direct labour is paid in the minute after the work, as ever, but to the order recorded when the worker processed it.
+	var direct: float=0.0
+	for worker in s.workers:
+		if int(worker.get("direct_paid",-1))==s.minute-1 and int(worker.get("direct_job",-1))>=0:
+			direct+=worker_wage(worker)
+			book_direct_labor(s.jobs[worker.direct_job],worker)
+	spend(wages-minf(wages,direct),"labor")
+
 ## Deliveries, spare parts, servicing, wages and carrying costs, logistics and vehicles.
 func advance_supply_and_costs() -> void:
 	if s.has("supply"):
@@ -3190,14 +3231,7 @@ func advance_supply_and_costs() -> void:
 			log_event("Spare part received.")
 		for station in s.stations: advance_station_service(station)
 	if s.has(Maintenance.KEY): Maintenance.advance(self)
-	var wages: float=wage_per_minute(s.minute-1)
-	# Direct labour is paid in the minute after the work, as ever, but to the order recorded when the worker processed it.
-	var direct: float=0.0
-	for worker in s.workers:
-		if int(worker.get("direct_paid",-1))==s.minute-1 and int(worker.get("direct_job",-1))>=0:
-			direct+=worker_wage(worker)
-			book_direct_labor(s.jobs[worker.direct_job],worker)
-	spend(wages-minf(wages,direct),"labor")
+	pay_crew()
 	var carrying: int=carrying_charge(s.minute-1)
 	if carrying>0: spend(carrying,"carrying")
 	Wellbeing.advance(self)
@@ -3361,22 +3395,24 @@ func advance_crew() -> Dictionary:
 
 ## Releases backlog onto the floor within the work-in-progress limit and release rule.
 func release_work() -> void:
-	var release_queue: Array = live_jobs()
+	var release_queue: Array = floor_jobs()
 	if s.get("friday",false):
-		release_queue=s.jobs.duplicate()
+		release_queue=release_queue.duplicate()
 		release_queue.sort_custom(func(a,b): return a.due<b.due)
 		if s.jobs[RUSH_ORDER].status=="Backlog":
 			release_queue.erase(s.jobs[RUSH_ORDER])
 			release_queue.push_front(s.jobs[RUSH_ORDER])
-	var available_slots: int=0 if release_paused() else maxi(0,s.cap-active_count())
+	var bare: bool=s.has(SiteMarket.KEY) and s.stations.is_empty() # #371: no order goes to an empty second building
+	var available_slots: int=0 if release_paused() or bare else maxi(0,s.cap-active_count())
 	var constraint=constraint_release_plan() if available_slots>0 and s.get("release_rule","Standard")=="Constraint" else {}
 	for job in release_queue:
-		if job.status=="Backlog" and available_slots>0 and SiteMarket.takes(s,job) and material_ready(job) and Parts.ready(self,job):
+		if job.status=="Backlog" and available_slots>0 and material_ready(job) and Parts.ready(self,job):
 			var feeds_constraint: bool=not constraint.is_empty() and constraint.kind in remaining_operations(job)
 			if feeds_constraint and constraint.active>=constraint.limit: continue
 			if feeds_constraint: constraint.active+=1
 			job.status="Waiting"
 			job.started=s.minute
+			if s.has(SiteMarket.KEY): job.site=SiteMarket.current(s)
 			trace_order(job,"Released to production.")
 			issue_material(job)
 			Parts.consume(self,job)
@@ -3387,7 +3423,7 @@ func release_work() -> void:
 
 ## Assigns waiting batches to available qualified workers and free machines, shortest walk first.
 func assign_work(restrictions: Dictionary, room_tiles: Dictionary) -> void:
-	var candidates: Array = live_jobs().filter(func(j): return j.status=="Waiting" and not j.has("gate_due") and held_material_lots(j).is_empty())
+	var candidates: Array = floor_jobs().filter(func(j): return j.status=="Waiting" and not j.has("gate_due") and held_material_lots(j).is_empty())
 	if s.policy=="High value": candidates.sort_custom(func(a,b): return a.price>b.price if a.price!=b.price else a.id<b.id)
 	else: candidates.sort_custom(func(a,b): return a.due<b.due)
 	var roster=range(s.workers.size())
@@ -3626,6 +3662,13 @@ static func routed_state_valid(state: Dictionary) -> bool:
 	if not RouteModel.valid_state(state): return false
 	var definition: Dictionary=state.get(RouteModel.KEY,{})
 	var tasks: Array=definition.get("tasks",[])
+	var people: Array=tasks.filter(func(entry): return entry.status!="finished").map(func(entry): return str(entry.person))
+	for prep in definition.get("preps",[]):
+		if int(prep.last_progress_minute)>int(state.minute): return false
+		if prep.status!="running": continue
+		var found: Array=state.workers.filter(func(worker): return str(worker.name)==prep.person)
+		if found.size()!=1 or found[0].has("departed") or int(found[0].job)>=0 or prep.person in people: return false
+		people.append(prep.person)
 	if not tasks.any(func(entry): return entry.has("required_minutes")): return true
 	var active: Array=tasks.filter(func(entry): return entry.status!="finished")
 	var minute: int=int(state.minute)
@@ -3796,7 +3839,7 @@ func state_problem() -> String:
 		if s.jobs[id].status!="Blocked output" or s.jobs[id].stage!=station.kind or s.jobs[id].has("output_slot"): return "A station's blocked output does not match its job."
 		blocked_jobs[id]=true
 	for j in s.jobs:
-		if j.status=="Blocked output" and not blocked_jobs.has(j.id): return "A job waits on blocked output that no station holds."
+		if j.status=="Blocked output" and SiteMarket.takes(s,j) and not blocked_jobs.has(j.id): return "A job waits on blocked output that no station holds."
 		if j.status=="Delivered": delivered+=1
 		if j.has("payment_due"):
 			if j.has("paid_at"): collected+=j.price

@@ -736,7 +736,7 @@ func refresh_station_details() -> void:
 		if not main.model.shift_ended() and main.model.station_level(st)<3 and main.model.s.cash<main.model.equipment_upgrade_cost(st):
 			main.upgrade_button.tooltip_text+=". More cash is needed before upgrading."
 		if commissioning_left>0: main.upgrade_button.text="Commissioning · %dm" % commissioning_left
-		var waiting: int=main.model.s.jobs.filter(func(job): return job.status=="Waiting" and job.stage==st.kind).size()
+		var waiting: int=main.model.floor_jobs().filter(func(job): return job.status=="Waiting" and job.stage==st.kind).size()
 		main.station_queue_button.text="Work queue · %d waiting" % waiting
 		var state_word: String=Status.state_text(issue if Status.STATES.has(issue) else activity)
 		if not issue.is_empty(): state_word+=" · "+Status.severity_text(Status.severity_for(issue))
@@ -757,6 +757,9 @@ func refresh_station_details() -> void:
 			main.inspector.text+="\n"+cause[0]
 			main.inspector.tooltip_text=(main.inspector.tooltip_text+"\n" if not main.inspector.tooltip_text.is_empty() else "")+"\n".join(cause.slice(1))
 	else: main.inspector.text="Select a machine on the floor.\nIts front tile is the service point."
+	main.inspector.text=L.show(main.inspector.text)
+	main.inspector.tooltip_text=L.show(main.inspector.tooltip_text)
+	for button in [main.station_service_button,main.upgrade_button]: button.text=L.show(button.text)
 	refresh_production_button(has_station)
 	if main.hud!=null and main.hud.machine_actions!=null: main.hud.sync_worker_card()
 

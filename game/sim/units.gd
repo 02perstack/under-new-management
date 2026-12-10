@@ -104,6 +104,14 @@ static func valid_tile_tenths(site: Dictionary) -> bool:
 	if not site.has("tile_tenths"): return true
 	return whole(site.tile_tenths,2500,50000) and whole(site.get("tile_cm"),25,500) and roundi(float(site.tile_tenths)/100.0)==int(site.tile_cm)
 
+## #16: the plan image calibration saved with a scaled site: file name only, real size, tile offset and quarter turns.
+static func valid_underlay(site: Dictionary) -> bool:
+	if not site.has("underlay"): return true
+	var u=site.underlay
+	return whole(site.get("tile_cm"),25,500) and u is Dictionary and u.get("image") is String and not u.image.is_empty() and u.image.length()<=120 \
+		and u.image==u.image.get_file() and whole(u.get("width_tenths"),1,MAX_TENTHS) and whole(u.get("depth_tenths"),1,MAX_TENTHS) \
+		and u.get("offset") is Array and u.offset.size()==2 and u.offset.all(func(v): return whole(v,-24,24)) and whole(u.get("turns"),0,3)
+
 ## 32004 -> "3,200.4 mm"
 static func format_mm(tenths: int) -> String:
 	var whole_mm: String=str(tenths/TENTHS_PER_MM)

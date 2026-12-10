@@ -195,6 +195,7 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 
 
 func open_report() -> void:
+	host.report_text.text=L.show(host.report_text.text)
 	host.report_panel.show()
 	host.report_scroll.scroll_vertical=0
 	reset_report_scroll.call_deferred()
@@ -262,6 +263,7 @@ func report_links_changed() -> void:
 	# #327: the links sit in the narrow list column, so long names wrap there instead of widening the panel.
 	for link in host.report_links.get_children():
 		if link is Button:
+			link.text=L.show(link.text)
 			link.clip_text=true
 			link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if host.report_panel.visible:

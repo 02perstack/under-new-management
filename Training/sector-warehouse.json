@@ -1,0 +1,302 @@
+{
+  "version": 1,
+  "name": "Sector: Warehouse Pick Traffic",
+  "brief": "Pallets cross a pedestrian walkway to reach dispatch. Open Safety and quality desk, Quality gates: release a pick wave, run the clock and watch the pick rate. Then compare a separate walking route.",
+  "cash": 12000,
+  "wip_cap": 4,
+  "stock": [
+    20,
+    20,
+    20
+  ],
+  "site": {
+    "width": 16,
+    "height": 9,
+    "receiving": [
+      0,
+      4
+    ],
+    "dispatch": [
+      15,
+      4
+    ],
+    "tile_cm": 300
+  },
+  "stations": [
+    {
+      "name": "Panel saw",
+      "kind": 0,
+      "x": 11,
+      "y": 6
+    },
+    {
+      "name": "Kitting station",
+      "kind": 1,
+      "x": 11,
+      "y": 1
+    },
+    {
+      "name": "Final audit table",
+      "kind": 2,
+      "x": 13,
+      "y": 6
+    }
+  ],
+  "orders": [
+    {
+      "name": "Retail kit wave",
+      "material": 2,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        8,
+        4
+      ],
+      "due": 200,
+      "price": 1800,
+      "units": 2
+    }
+  ],
+  "workers": [
+    {
+      "name": "Bo",
+      "skills": [
+        1
+      ],
+      "x": 4,
+      "y": 8,
+      "hourly_wage": 30,
+      "licences": [
+        "forklift"
+      ]
+    },
+    {
+      "name": "Cy",
+      "skills": [
+        1
+      ],
+      "x": 5,
+      "y": 8,
+      "hourly_wage": 30,
+      "licences": [
+        "forklift"
+      ]
+    },
+    {
+      "name": "Dee",
+      "skills": [
+        1
+      ],
+      "x": 6,
+      "y": 8,
+      "hourly_wage": 30,
+      "licences": [
+        "forklift"
+      ]
+    },
+    {
+      "name": "Eli",
+      "skills": [
+        2
+      ],
+      "x": 7,
+      "y": 8,
+      "hourly_wage": 30,
+      "licences": [
+        "forklift"
+      ],
+      "role": "quality"
+    },
+    {
+      "name": "Fay",
+      "skills": [
+        2
+      ],
+      "x": 8,
+      "y": 8,
+      "hourly_wage": 30,
+      "licences": [
+        "forklift"
+      ]
+    },
+    {
+      "name": "Gus",
+      "skills": [
+        2
+      ],
+      "x": 9,
+      "y": 8,
+      "hourly_wage": 30,
+      "licences": [
+        "forklift"
+      ]
+    }
+  ],
+  "warehouse": {
+    "intake_capacity": 200,
+    "transfer_minutes": 3,
+    "opening_locations": [
+      0,
+      1,
+      2
+    ],
+    "locations": [
+      {
+        "name": "Aisle A",
+        "capacity": 120,
+        "cell": [
+          2,
+          1
+        ]
+      },
+      {
+        "name": "Aisle B",
+        "capacity": 120,
+        "cell": [
+          2,
+          3
+        ]
+      },
+      {
+        "name": "Aisle C",
+        "capacity": 120,
+        "cell": [
+          2,
+          5
+        ]
+      },
+      {
+        "name": "Aisle D",
+        "capacity": 120,
+        "cell": [
+          2,
+          7
+        ]
+      }
+    ]
+  },
+  "fleet": {
+    "units": [
+      {
+        "type": "h03",
+        "cell": [
+          4,
+          0
+        ],
+        "name": "Forklift 1"
+      },
+      {
+        "type": "h03",
+        "cell": [
+          5,
+          0
+        ],
+        "name": "Forklift 2"
+      },
+      {
+        "type": "h03",
+        "cell": [
+          6,
+          0
+        ],
+        "name": "Forklift 3"
+      },
+      {
+        "type": "h03",
+        "cell": [
+          7,
+          0
+        ],
+        "name": "Forklift 4"
+      }
+    ],
+    "docks": [
+      {
+        "name": "Dispatch door",
+        "cell": [
+          15,
+          5
+        ],
+        "direction": "out"
+      }
+    ],
+    "trucks": [],
+    "walkways": [
+      [
+        8,
+        0
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        8,
+        7
+      ],
+      [
+        8,
+        8
+      ]
+    ],
+    "crossings": [
+      [
+        8,
+        4
+      ]
+    ]
+  },
+  "quality_gates": {
+    "gauges": [
+      {
+        "name": "Scan check",
+        "interval": 10000
+      }
+    ],
+    "gates": [
+      {
+        "id": "G1",
+        "name": "Dispatch check",
+        "stage": 2,
+        "every": 1,
+        "gauge": "Scan check"
+      }
+    ],
+    "environment": {
+      "sector": "Distribution warehouse",
+      "crossing_wait": 6,
+      "pick_wave": 16,
+      "note": "Teaching assumption: pedestrians hold the shared crossing, so a forklift may enter it only every seventh minute. A separate walking route removes the wait; driving through pedestrians is never an option.",
+      "controls": [
+        {
+          "id": "segregate",
+          "name": "Separate walking route over the crossing",
+          "cost": 900,
+          "crossing": true
+        }
+      ]
+    }
+  }
+}

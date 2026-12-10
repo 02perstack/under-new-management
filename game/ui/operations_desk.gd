@@ -23,6 +23,7 @@ const Safety=preload("res://game/sim/safety_incidents.gd")
 const Hazards=preload("res://game/sim/hazards.gd")
 const Traffic=preload("res://game/sim/planner_traffic.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
+const SectorFloor=preload("res://game/sim/environment_pack.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
@@ -252,6 +253,8 @@ func show_reports() -> void:
 		var id: int=int(record.id)
 		lines.append("")
 		lines.append(L.f("Report %d · %s",[id,L.dynamic(Safety.report_status(record))]))
+		if record.stopped: lines.append("  "+L.f("Stopped: nobody worked at the hazard. Cost: held %dm, %dm of them with an order waiting.",[int(record.get("held",0)),int(record.get("lost",0))]))
+		else: lines.append("  "+L.f("Work continues: %dm worked at the hazard so far. Cost to output: none.",int(record.get("exposed",0))))
 		for step in record.escalations: lines.append("  "+L.f("Escalated at %dm to %s",[int(step.minute),L.dynamic(str(step.to))]))
 		if record.has("investigation"): lines.append("  "+L.f("Owner %s · check: %s",[worker_name(int(record.investigation.owner)),L.dynamic(record.investigation.check)]))
 		if record.has("action"): lines.append("  "+L.f("Action: %s",L.dynamic(record.action.text)))
@@ -425,9 +428,30 @@ func poka_yoke_block(lines: Array) -> void:
 		if int(device.bypassed_at)>=0: link(L.f("Reinstate the bypassed device at %s",L.dynamic(step.name)),func(): act(PokaYoke.reinstate(model(),step_id),show_quality))
 	lines.append("")
 
+## #155-#160: the sector floor's controls, picks and batch records, above its gates.
+func environment_block(lines: Array) -> void:
+	var environment: Dictionary=SectorFloor.book(model())
+	if environment.is_empty(): return
+	lines.append("")
+	lines.append(L.f("SECTOR FLOOR · %s",L.dynamic(environment.sector)))
+	lines.append("  "+L.dynamic(environment.note))
+	for entry in environment.controls:
+		var id: String=entry.id
+		var terms: String=L.f("%s · %s once · %d min per operation · %d min per changeover",[L.dynamic(entry.name),L.money(int(entry.get("cost",0))),int(entry.get("minutes",0)),int(entry.get("changeover",0))])
+		if id in environment.on: lines.append("  "+L.f("In place: %s",terms))
+		else:
+			lines.append("  "+L.f("NOT in place: %s",terms))
+			link(L.f("Put in place: %s",L.dynamic(entry.name)),func(): act(SectorFloor.put_in_place(model(),id),show_quality))
+	if int(environment.pick_wave)>0:
+		var rate: Dictionary=SectorFloor.pick_rate(model())
+		lines.append("  "+L.f("Pick rate: %d pallets/hour (%d in the last %d min) · %d waiting to move · %d minutes held in traffic",[rate.per_hour,rate.done,rate.window,rate.queued,rate.waits]))
+		link(L.f("Release a pick wave of %d pallets",int(environment.pick_wave)),func(): act(SectorFloor.release_picks(model()),show_quality))
+	lines.append("")
+
 func show_quality() -> void:
 	begin("QUALITY GATES","quality")
 	var lines: Array=[L.t("QUALITY GATES · sampling, calibration, nonconformance and prevention")]
+	environment_block(lines)
 	poka_yoke_block(lines)
 	var book: Dictionary=s().get(QualityGates.KEY,{})
 	if book.is_empty():
@@ -469,6 +493,9 @@ func show_quality() -> void:
 		var order: int=int(job.id)
 		lines.append("  "+L.f("Order %02d %s · at %s",[order+1,L.dynamic(job.name),L.dynamic(QualityGates.gate(model(),job.gate_due).get("name",""))]))
 		if job.has("ncr"): continue
+		if book.has("environment") and book.environment.batch_record and not SectorFloor.signed(model(),order):
+			link(L.f("Order %02d: complete the batch record",order+1),func(): act(SectorFloor.sign_record(model(),order,tester),show_quality))
+			continue
 		link(L.f("Order %02d: record a pass",order+1),func(): act(QualityGates.record_test(model(),order,tester,true,note("pass")),show_quality))
 		link(L.f("Order %02d: record a failure",order+1),func(): act(QualityGates.record_test(model(),order,tester,false,note("fail")),show_quality))
 	lines.append("")
@@ -820,6 +847,7 @@ func show_sites() -> void:
 	for entry in s().get(Sites.KEY,{}).get("list",[]):
 		if str(entry.id)==Sites.current(s()): continue
 		lines.append(L.f("Also yours: %s · %d × %d tiles · %s rent a shift",[L.dynamic(str(entry.name)),int(entry.width),int(entry.height),L.money(int(entry.rent))]))
+		lines.append(L.f("  It runs on the same clock: %d order(s) in production there, using its own stock first.",s().jobs.filter(func(job): return str(job.get("site",""))==str(entry.id) and not model().OrderStatus.is_unreleased(job) and job.status!="Delivered").size()))
 		link(L.f("Switch to %s",L.dynamic(str(entry.name))),func(): act(Sites.switch(model(),str(entry.id)),show_sites))
 	lines.append("")
 	lines.append(L.t("SITE MARKET"))

@@ -27,11 +27,11 @@ const MENU_TEXT_SIZES = [16, 20, 24]
 ## Remappable floor keys, stored as physical key codes (ACC-084). "floor" keeps its own F6/F8 setting.
 const SHORTCUTS={"run":KEY_SPACE,"routes":KEY_V,"rotate":KEY_R,"centre":KEY_HOME,"floor":KEY_F6,
 	"walls":KEY_W,"camera_left":KEY_Q,"camera_right":KEY_E,"move":KEY_M,"dismantle":KEY_DELETE,"narrow":KEY_BRACKETLEFT,"widen":KEY_BRACKETRIGHT,
-	"build":KEY_B,"crew":KEY_P,"orders":KEY_O,"business":KEY_U}
+	"build":KEY_B,"crew":KEY_P,"orders":KEY_O,"business":KEY_U,"ghost":KEY_G}
 ## English captions on the Controls page.
 const SHORTCUT_LABELS={"run":"Run","routes":"Routes","rotate":"Rotate","centre":"Centre","floor":"Floor",
 	"walls":"Cycle walls","camera_left":"Camera left","camera_right":"Camera right","move":"Move site item","dismantle":"Dismantle site item",
-	"narrow":"Narrow site tool","widen":"Widen site tool","build":"Build","crew":"Crew","orders":"Orders","business":"Business"}
+	"narrow":"Narrow site tool","widen":"Widen site tool","build":"Build","crew":"Crew","orders":"Orders","business":"Business","ghost":"Ghost layer"}
 const TITLE = "title"
 const PAUSE = "pause"
 const LANDING = "landing"
@@ -327,7 +327,7 @@ func open_seeded_challenge() -> void:
 		for row in rows:
 			lines.append("%d on time · %d delivered · $%d cash · %d tiles walked" % [row.on_time,row.completed,row.cash,row.travel])
 		if rows.is_empty(): lines.append("No completed results for this seed.")
-		scores.text="\n".join(lines)
+		scores.text=L.show("\n".join(lines))
 	seed_input.value_changed.connect(func(_value): show_scores.call())
 	show_scores.call()
 
@@ -721,7 +721,7 @@ func update_guide() -> void:
 	guide_replay.visible=guide_step==5
 	guide_goal.text=L.f("Goal: all %d orders on time. So far: %d.",[GUIDE_DUES.size(),game.model.on_time()])
 	game.hud.gate_guide()
-	guide_card.visible=not visible and game.active_drawer!="orders" and not game.report_panel.visible
+	guide_card.visible=not visible and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
 
 func open_campaign() -> void:
 	show_page("campaign","Manufacturing district")
@@ -891,7 +891,7 @@ func open_saved(slot: int) -> void:
 	var previous=game.model
 	game.load_game(slot)
 	if game.model==previous:
-		refuse("This save could not be loaded. The previous session was kept.")
+		refuse("This save could not be loaded. The previous session was kept. Choose another slot or import a portable save.")
 		return
 	enter_session()
 
@@ -943,6 +943,16 @@ func open_settings() -> void:
 		store_settings()
 		open_settings())
 	add_action("Translation packs…",func(): TranslationUi.open(self))
+	add_action(L.f("Lengths: %s",L.t("Feet and inches") if L.feet else L.t("Metres")),func():
+		settings.set_value("accessibility","feet",not L.feet)
+		store_settings()
+		open_settings())
+	var symbol: int=maxi(0,L.CURRENCIES.find(L.currency))
+	# Not through L.f: the formatter would replace the example symbols.
+	add_action(L.t("Currency symbol")+": "+L.currency,func():
+		settings.set_value("accessibility","currency",L.CURRENCIES[(symbol+1)%L.CURRENCIES.size()])
+		store_settings()
+		open_settings())
 	add_action("Save problem report…",open_problem_report)
 	var locale_note=Label.new()
 	locale_note.name="LocaleNote"
@@ -1049,6 +1059,9 @@ func save_settings() -> void:
 func apply_settings() -> void:
 	var locale: String=str(settings.get_value("accessibility","locale","en"))
 	if not L.select_locale(locale): TranslationServer.set_locale("en")
+	L.feet=bool(settings.get_value("accessibility","feet",false))
+	var currency: String=str(settings.get_value("accessibility","currency","$"))
+	L.currency=currency if currency in L.CURRENCIES else "$"
 	if DisplayServer.get_name()!="headless":
 		var mode=DisplayServer.WINDOW_MODE_FULLSCREEN if settings.get_value("display","fullscreen",false) else DisplayServer.WINDOW_MODE_WINDOWED
 		var vsync=DisplayServer.VSYNC_ENABLED if settings.get_value("display","vsync",true) else DisplayServer.VSYNC_DISABLED
@@ -1117,7 +1130,7 @@ func open_controls() -> void:
 			for other in SHORTCUTS:
 				if other!=action and shortcut(other)==key:
 					picker.select(picker.get_item_index(shortcut(action)))
-					refuse("That key is assigned to "+other+".")
+					refuse("That key is assigned to "+other+". Choose a different key.")
 					return
 			settings.set_value("controls",action,key)
 			save_settings()

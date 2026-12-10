@@ -214,7 +214,7 @@ func show_result(output: Dictionary) -> void:
 		var metrics: Dictionary=row.metrics
 		lines.append("%s: %d on time · %d open · $%d cash · %+d tiles" % [
 			row.name,metrics.on_time,metrics.open,metrics.cash,metrics.travel-base.travel])
-	result_label.text="\n\n".join(lines)
+	result_label.text=Localization.show("\n\n".join(lines))
 	adopt_picker.clear()
 	for row in result.plans: adopt_picker.add_item(row.name)
 	adopt_picker.show()

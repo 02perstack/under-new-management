@@ -689,6 +689,7 @@ func make_drawers() -> void:
 	station_buffer_button=button_at("Output buffer and tools",Rect2(1154,521,250,34),hud_panels.open_station_buffer)
 	station_relocate_button=button_at("Relocate machine  ·  $100",Rect2(1154,561,250,34),placement_tool.begin_move)
 	station_dismantle_button=button_at("Dismantle machine",Rect2(1154,601,250,34),placement_tool.dismantle_selected)
+	for cue in [station_dismantle_button.mouse_entered,station_dismantle_button.focus_entered]: cue.connect(placement_tool.preview_removal)
 	production_button=button_at("Production routing…",Rect2(1154,641,250,30),func(): production_surface.open(selected_station))
 	station_drawer=ui.get_children().slice(drawer_start)
 	for node in orders_drawer+station_drawer: node.hide()
@@ -1008,7 +1009,7 @@ func set_status_text(text: String) -> String:
 	return text
 
 func set_status(message: String) -> void:
-	status.text=message
+	status.text=L.show(message)
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
@@ -1114,7 +1115,7 @@ func refresh() -> void:
 	if tile_cm>0:
 		var width_m: float=model.site_width()*tile_cm/100.0
 		var height_m: float=model.site_height()*tile_cm/100.0
-		compare.text+=L.f("\nFloor %.1f × %.1f m (%.1f × %.1f ft) · %.1f m walked",[width_m,height_m,width_m/0.3048,height_m/0.3048,model.s.travel*tile_cm/100.0])
+		compare.text+=L.f("\nFloor %.1f × %.1f m · %.1f m walked",[width_m,height_m,model.s.travel*tile_cm/100.0])
 	if model.s.has("business"):
 		var b: Dictionary=model.s.business
 		game_menu.get_popup().set_item_text(4,"Friday Rush")
@@ -1707,7 +1708,7 @@ func portable_save_text() -> String:
 func export_portable_save() -> void:
 	var text=portable_save_text()
 	if parse_save_text(text).is_empty():
-		refuse("This shift cannot be exported because its saved state did not validate.")
+		refuse("This shift cannot be exported because its saved state did not validate. Load an earlier save and export that.")
 		return
 	Exchange.save_json(self,"work-in-motion-save.json",text,func(result: Dictionary):
 		if result.has("error"): refuse(result.error)

@@ -378,18 +378,18 @@ func goals_checks(game) -> void:
 	await settle(1)
 	check(hud.goals_box.is_visible_in_tree() and hud.goals_label.text.contains("Deliver 2 orders before mid-shift"),"the first shift goal shows on the floor: "+hud.goals_label.text)
 	var panel: Rect2=hud.goals_box.get_global_rect()
-	check(not panel.intersects(hud.notices_box.get_global_rect()) and not panel.intersects(hud.status_box.get_global_rect()),"the goals panel clears the notices and the status line")
+	check(not panel.intersects(hud.status_box.get_global_rect()),"the job ticket clears the notice line")
 	var orders: Array=model.s.jobs.filter(func(job): return not job.has("component_for"))
 	orders[0].finished=start+5
 	orders[1].finished=start+6
 	model.s.minute=start+(finish-start)*3/4
 	game.refresh()
 	await settle(1)
-	var lines: PackedStringArray=hud.goals_label.text.split("
-")
+	var lines: Array=Array(hud.goals_label.text.split("
+")).filter(func(line): return line.begins_with("["))
 	check(lines.size()==3 and lines[0].begins_with("[x] DONE · Deliver 2 orders"),"the last quarter shows three goals, the first marked done: "+hud.goals_label.text)
 	check(str(game.status.text).begins_with("New shift goal: Ship one more order"),"a new goal is announced on the status line: "+str(game.status.text))
-	check(not hud.goals_box.get_global_rect().intersects(hud.notices_box.get_global_rect()),"three goals still clear the notices")
+	check(not hud.goals_box.get_global_rect().intersects(hud.status_box.get_global_rect()),"three goals still clear the notice line")
 	L.select_locale("es")
 	game.refresh()
 	await settle(1)
@@ -398,7 +398,7 @@ func goals_checks(game) -> void:
 	model.s.mode="sandbox"
 	game.refresh()
 	await settle(1)
-	check(not hud.goals_box.visible,"Sandbox shows no shift goals")
+	check(not hud.goals_label.text.contains("[ ]"),"Sandbox shows no shift goals: "+hud.goals_label.text)
 	model.s=saved
 	game.refresh()
 	await settle(1)

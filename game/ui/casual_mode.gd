@@ -41,6 +41,12 @@ func open_workshop_library():
 		["Heavy Fabrication","showcase-heavy-fabrication","Cut, form and weld steel under an overhead crane in an L-shaped hall, with forklifts moving plate from the yard."],
 		["Food Packaging Plant","showcase-food-packaging","Run pouch and carton lines through washing, drying and leak testing, with checks at receiving and the QC lab."],
 		["Distribution Centre","showcase-distribution-centre","Unload trucks at two doors, put pallets away in racking, and pick, kit and ship retail waves."],
+		["Sector: Clean Electronics Assembly","sector-electronics","Control static and contamination, then test every board batch. Controls: game menu, Safety and quality desk, Quality gates."],
+		["Sector: Fabrication Hazards","sector-fabrication","Choose dust, noise and hot-work controls, or deal with near misses. Controls: game menu, Safety and quality desk, Hazards."],
+		["Sector: Food Allergen Changeover","sector-food","Run milk and plain batches on one line and decide when to clean. Controls: game menu, Safety and quality desk, Quality gates."],
+		["Sector: Moulding Dryer and Regrind","sector-moulding","Dry the resin and cap the regrind, or pay for bad parts. Controls: game menu, Safety and quality desk, Quality gates."],
+		["Sector: Cleanroom Line Clearance","sector-cleanroom","Clear the line between revisions and complete batch records. Controls: game menu, Safety and quality desk, Quality gates."],
+		["Sector: Warehouse Pick Traffic","sector-warehouse","Release a pick wave and watch a shared crossing slow it. Controls: game menu, Safety and quality desk, Quality gates."],
 		["Your First Shift Away","first-shift-away","Plan coverage and delegate purchasing. Compare delivery and cash through a kit shortage, a fit risk, and an Assembly outage."],
 		["Belt or walking aisle?","belt-clearance","Test a belt against a manual route. Check the output buffer and the detour around the belt."],
 		["The late kit","late-kit","Test whether buying ahead protects delivery when supply is delayed."],
@@ -57,6 +63,7 @@ func open_workshop_library():
 		["Two Loads, One Dock - Forklift Transfer","two-loads-forklift-transfer","Follow forklift clearance and freight custody from packing to the dock."],
 		["Two Loads, One Dock - Mixed Fleet","two-loads-mixed-fleet","Follow independent handling units as they collect and move different outbound loads."],
 		["Two Loads, One Dock - Staffed Fleet","two-loads-staffed-fleet","Balance qualified equipment operators against production and dock work."],
+		["Changeover floor","floors/changeover-floor","Share one saw between thick and thin panels. Assign a preparer while a batch runs and measure the stopped setup and the urgent order."],
 		["Fabrication Shop","fabrication-shop","Run brackets, panels and a pump frame through shared machines. Compare a short route with a return to Cutting."],
 		["Revisioned Parts","revisioned-parts","Release a revision-B order against approved stock and trace the parts issued."],
 		["Electrical Assembly Plant","electrical-reference","Receive and inspect drive kits, join harnesses and housings, and collect payment after test and dispatch."],
@@ -146,7 +153,7 @@ func casual_contract_minutes(offer: Dictionary) -> int:
 
 func casual_goal(challenge: String) -> String:
 	match challenge:
-		"Lean Start": return "Start with $1,400. Deliver three orders and reach $2,000 cash."
+		"Lean Start": return L.show("Start with $1,400. Deliver three orders and reach $2,000 cash.")
 		"Express Orders": return "Deliver three orders on time under shorter promises."
 		"Packaging Changeover": return "Deliver all three products on time through a scheduled line outage."
 		_: return "Deliver three orders and commission a Mk 2 machine."

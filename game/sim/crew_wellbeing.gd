@@ -74,6 +74,7 @@ static func fatigue_penalty_percent(fatigue: int) -> int:
 	return 0
 
 const VEHICLE_DUTY="Vehicle duty"   # vehicles.gd DUTY
+const HANDLING_DUTIES=["Dock duty","Inbound dock duty","Equipment duty"]
 const FATIGUE_POWERED_DRIVING=1      # seated or stand-on powered units
 
 ## Driving is work: walking a manual pallet jack or hand cart tires like carrying; riding a powered
@@ -101,6 +102,8 @@ static func advance(model) -> void:
 			delta=-FATIGUE_OFF_SHIFT_RECOVERY
 		elif worker.job>=0 and worker.task in ["To pickup","Carrying","Processing","Resuming"]:
 			delta=FATIGUE_WORK
+		elif worker.task in HANDLING_DUTIES:
+			delta=FATIGUE_WORK
 		elif worker.task==VEHICLE_DUTY:
 			delta=driving_fatigue(model,index)
 		elif worker.training>0:
@@ -122,7 +125,7 @@ static func advance(model) -> void:
 		elif ambition=="broaden" and worker.task=="Training": state.served=true
 		elif ambition.begins_with("process:") and worker.task=="Processing" and worker.station>=0 \
 				and int(s.stations[worker.station].kind)==int(ambition.split(":")[1]): state.served=true
-		if state.has("leaving") and not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
+		if state.has("leaving") and not on_duty(worker) and not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
 			depart(model,index)
 
 ## Extra processing minutes caused by fatigue, minus a familiar-handover saving. Traced on the order.
@@ -261,12 +264,16 @@ static func open_shift(model) -> void:
 		state.fatigue=maxi(0,int(state.fatigue)-OVERNIGHT_RECOVERY)
 		if state.has("notice") and shift>=int(state.notice.leave_shift):
 			state.leaving=true
-			if not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
+			if not on_duty(worker) and not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
 				depart(model,index)
 			else:
 				model.log_f("%s will leave after finishing their current assignment.",[worker.name])
 	People.open_shift_overtime(model)
 	raise_requests(model)
+
+## A worker holding a dock, equipment or vehicle duty still has the load; they leave once it is handed over.
+static func on_duty(worker: Dictionary) -> bool:
+	return worker.task==VEHICLE_DUTY or worker.task in HANDLING_DUTIES
 
 static func depart(model, index: int) -> void:
 	var s: Dictionary=model.s

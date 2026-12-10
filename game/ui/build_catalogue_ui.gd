@@ -8,6 +8,7 @@ extends PanelContainer
 ## Localisation (ACC-022): every label goes through localization.gd, catalogue rows keyed by id.
 
 const UiTheme=preload("res://game/ui/ui_theme.gd")
+const Capital=preload("res://game/sim/capital_plan.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Templates=preload("res://game/sim/planner_equipment_templates.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -723,7 +724,7 @@ static func field_value(row: Dictionary, field: String) -> String:
 		"direction": return L.catalogue("direction."+str(value),str(value).capitalize())
 		"format": return L.row_text(row,"format")
 	if value is bool: return L.t("Yes" if value else "No")
-	if value is Array: return " × ".join(value.map(func(item): return L.num(item)))+" m"
+	if value is Array: return L.show(" × ".join(value.map(func(item): return L.num(item)))+" m")
 	return L.num(value)
 
 
@@ -745,7 +746,7 @@ func show_detail() -> void:
 	detail_panel.visible=not entry.is_empty()
 	planner_button.visible=not entry.is_empty() and not entry.has("machine")
 	compare_button.visible=not entry.is_empty() and entry.has("machine")
-	compare_label.text=compare_text(compare_ids)
+	compare_label.text=compare_text(compare_ids,host.model)
 	compare_label.visible=compare_ids.size()>=1
 	if entry.is_empty():
 		place_button.disabled=true
@@ -944,12 +945,18 @@ static func compare_rows(ids: Array) -> Array:
 				"ports":{"work_face":1,"output_buffer":int(machine.output_buffer)}})
 	return rows
 
-static func compare_text(ids: Array) -> String:
+static func compare_text(ids: Array, model=null) -> String:
 	var lines: Array=[]
 	for row in compare_rows(ids):
 		lines.append(L.f("%s: %d min · %s · %s kW · 1 operator (tier %d) · %d × %d tiles · out %d",[
 			L.machine_name(Catalogue.machines().filter(func(m): return str(m.id)==row.id).front()),row.speed_minutes,
 			L.money(row.price),L.num(row.upkeep_kw),row.tier,row.footprint.x,row.footprint.y,row.ports.output_buffer]))
+		var machine: Dictionary=Catalogue.machines().filter(func(m): return str(m.id)==row.id).front()
+		lines[-1]+=" · "+L.f("%d clear tile(s) to service",int(machine.get("service_tiles",1)))
+		if model!=null:
+			var limit: Dictionary=Capital.constraint(model)
+			if not limit.is_empty():
+				lines[-1]+=" · "+(L.t("its stage is the bottleneck now: speed pays") if int(limit.kind)==int(machine.stage) else L.f("not the bottleneck now (%s is): extra speed waits",L.t(str(limit.stage))))
 	return "\n".join(lines)
 
 func toggle_compare() -> void:

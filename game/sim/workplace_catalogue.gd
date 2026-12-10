@@ -85,6 +85,7 @@ static func validate(cat: Dictionary) -> String:
 		for axis in 2:
 			if absf(float(footprint[axis])*float(cat.tile_m)-float(size[axis]))>float(cat.tile_m): return "%s footprint does not match its size." % machine.name
 		if not Units.whole(machine.get("minutes"),1,240) or not Units.whole(machine.get("max_kg"),1,100000) or not Units.whole(machine.get("max_cm"),1,2000): return "%s has invalid cycle or workpiece limits." % machine.name
+		if not Units.whole(machine.get("service_tiles",1),1,3): return "%s service clearance is 1 to 3 tiles." % machine.name
 		if not Units.whole(machine.get("output_buffer"),0,12) or not number(machine.get("power_kw"),0,500) or not Units.whole(machine.get("cost"),1,10000000) or not text(machine.get("capability"),120):
 			return "%s has invalid buffer, power, cost or capability." % machine.name
 		per_stage[int(machine.stage)]=int(per_stage.get(int(machine.stage),0))+1
@@ -132,5 +133,11 @@ static func game_price(machine: Dictionary) -> int:
 	return maxi(150,roundi(float(machine.cost)*0.25/50.0)*50)
 
 ## Planner template rows in the PROCESS format: [name, kind, w, h, minutes, kg, cm, output buffer, price].
+## Clear tiles a machine needs on one side for servicing (a game rule, not a manufacturer figure).
+static func service_tiles(name: String) -> int:
+	for machine in machines():
+		if str(machine.name)==name: return int(machine.get("service_tiles",1))
+	return 1
+
 static func process_templates() -> Array:
 	return machines().map(func(m): return [m.name,int(m.stage),int(m.footprint[0]),int(m.footprint[1]),int(m.minutes),int(m.max_kg),int(m.max_cm),int(m.output_buffer),game_price(m)])

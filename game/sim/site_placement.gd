@@ -353,9 +353,9 @@ static func floor_error(model, cells: Array, ignore_uid: int, allow_floor_marks:
 		if taken.has(cell) or doors.has(cell) or units.has(cell): return L.t("Another placed item is there.")
 		if racks.has(cell): return L.t("A warehouse rack face is there.")
 	for worker in model.s.workers:
-		if not worker.has("departed") and model.cell_vec(worker.cell) in cells: return L.t("A person is occupying that tile.")
+		if not worker.has("departed") and model.cell_vec(worker.cell) in cells: return L.t("A person is occupying that tile. Run the shift until they move, or choose another tile.")
 	for job in model.s.jobs:
-		if OrderStatus.is_on_floor(job) and model.cell_vec(job.cell) in cells: return L.t("Work in progress occupies that tile.")
+		if OrderStatus.is_on_floor(job) and model.cell_vec(job.cell) in cells: return L.t("Work in progress occupies that tile. Run the shift until it moves on, or choose another tile.")
 	return ""
 
 static func rect_overlaps(a: Array, b: Array) -> bool:
@@ -1009,7 +1009,7 @@ static func linked(state: Dictionary, item: Dictionary) -> bool:
 ## HF-21: a machine's body, work envelope, service clearance and installation route, checked
 ## separately so a player sees which one fails. Each check is {"ok","reason","cells"}; reasons are
 ## English keys translated by the caller. move_index ignores that station (relocation).
-static func machine_checks(model, cell: Vector2i, rotation: int=0, dims: Vector2i=Vector2i.ONE, move_index: int=-1) -> Dictionary:
+static func machine_checks(model, cell: Vector2i, rotation: int=0, dims: Vector2i=Vector2i.ONE, move_index: int=-1, depth: int=1) -> Dictionary:
 	var candidate: Dictionary={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dims.x,dims.y]}
 	if move_index>=0: candidate.footprint=model.s.stations[move_index].get("footprint",[1,1])
 	var body: Array=model.station_cells(candidate)
@@ -1031,15 +1031,17 @@ static func machine_checks(model, cell: Vector2i, rotation: int=0, dims: Vector2
 		if side==rotation%4: continue
 		var strip: Array=[]
 		var direction: Vector2i=SERVICE[side]
-		if direction==Vector2i.DOWN or direction==Vector2i.UP:
-			for x in size.x: strip.append(cell+Vector2i(x,size.y if direction==Vector2i.DOWN else -1))
-		else:
-			for y in size.y: strip.append(cell+Vector2i(size.x if direction==Vector2i.RIGHT else -1,y))
+		for step in depth:
+			if direction==Vector2i.DOWN or direction==Vector2i.UP:
+				for x in size.x: strip.append(cell+Vector2i(x,size.y+step if direction==Vector2i.DOWN else -1-step))
+			else:
+				for y in size.y: strip.append(cell+Vector2i(size.x+step if direction==Vector2i.RIGHT else -1-step,y))
 		sides.append(strip)
 	var clear: Array=sides.filter(func(strip): return strip.all(func(tile): return free.call(tile) and tile!=work))
 	var all_sides: Array=[]
 	for strip in sides: all_sides.append_array(strip)
-	result.service={"ok":not clear.is_empty(),"reason":"" if not clear.is_empty() else "No side of the machine stays clear for servicing its cabinet.","cells":clear[0] if not clear.is_empty() else all_sides}
+	var closed: String="No side of the machine stays clear for servicing its cabinet." if depth<=1 else "No side keeps %d clear tiles, which this machine needs for servicing." % depth
+	result.service={"ok":not clear.is_empty(),"depth":depth,"reason":"" if not clear.is_empty() else closed,"cells":clear[0] if not clear.is_empty() else all_sides}
 	result.install=install_route(model,body,size,move_index)
 	return result
 
@@ -1094,13 +1096,14 @@ static func install_route(model, body: Array, size: Vector2i, move_index: int=-1
 
 ## PX-034: what placing (or relocating) a machine would do, from the same rules that commit it:
 ## footprint, cost, connectivity, access and affected work. "error" is exactly what committing returns.
-static func machine_preview(model, kind: int, cell: Vector2i, rotation: int=0, dims: Vector2i=Vector2i.ONE, move_index: int=-1, unit_price: int=-1) -> Dictionary:
+static func machine_preview(model, kind: int, cell: Vector2i, rotation: int=0, dims: Vector2i=Vector2i.ONE, move_index: int=-1, unit_price: int=-1, machine_name: String="") -> Dictionary:
 	var error: String=model.place(kind,cell,move_index,rotation,true,dims,unit_price)
 	if error.is_empty(): error=machine_blocker(model,cell,rotation,dims,move_index)
 	var candidate: Dictionary={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dims.x,dims.y]}
 	if move_index>=0: candidate.footprint=model.s.stations[move_index].get("footprint",[1,1])
 	var footprint_size: Array=model.station_cells(candidate)
-	var checks: Dictionary=machine_checks(model,cell,rotation,dims,move_index)
+	if move_index>=0: machine_name=model.station_name(model.s.stations[move_index])
+	var checks: Dictionary=machine_checks(model,cell,rotation,dims,move_index,Catalogue.service_tiles(machine_name))
 	var cost: int=MOVE_COST if move_index>=0 else (unit_price if unit_price>=0 else int(model.PRICES[kind]))
 	var work: Vector2i=checks.envelope.cells[0]
 	var reach: Array=[]
@@ -1128,11 +1131,46 @@ static func preview_text(preview: Dictionary) -> String:
 	var parts: Array=[L.f("Preview %s",L.money(int(preview.cost)))]
 	for name in ["body","envelope","service","install"]:
 		parts.append(L.f("%s %s",[L.t(CHECK_NAMES[name]),L.t("ok") if preview.checks[name].ok else L.t("blocked")]))
+	if int(preview.checks.service.get("depth",1))>1: parts.append(L.f("needs %d clear tiles to service",int(preview.checks.service.depth)))
 	parts.append(L.t("connected") if preview.connectivity.ok else L.t("not connected"))
 	parts.append(L.f("%d affected",preview.affected.size()))
 	return " · ".join(parts)
 
 const CHECK_NAMES={"body":"Body","envelope":"Work position","service":"Service side","install":"Install route"}
+
+
+## #14: what removing a machine (station>=0) or placed item would do, run on a copy so it agrees with the commit.
+static func removal_preview(model, station: int, uid: int=-1) -> Dictionary:
+	var sample=model.copy_model()
+	var out: Dictionary={"ok":false,"reason":"","credit":0,"cells":[],"waiting":0,"remaining":0,"belts":0,"name":""}
+	if station>=0 and station<model.s.stations.size():
+		var entry: Dictionary=model.s.stations[station]
+		out.name=model.station_name(entry)
+		out.cells=model.station_cells(entry)
+		out.waiting=model.s.jobs.filter(func(job): return job.status=="Waiting" and int(job.stage)==int(entry.kind)).size()
+		out.remaining=model.s.stations.filter(func(other): return int(other.kind)==int(entry.kind)).size()-1
+		var face: Vector2i=model.service_cell(station)
+		out.belts=model.s.get("links",[]).filter(func(link): return model.cell_vec(link.from)==face or model.cell_vec(link.to)==face).size()
+		var result: String=sample.dismantle_station(station)
+		out.ok=result.begins_with("Dismantled")
+		if not out.ok: out.reason=result
+	else:
+		var index: int=find(model.s,uid)
+		if index<0:
+			out.reason="Select a station first."
+			return out
+		out.name=shown_label(model.s.site_items[index])
+		out.cells=item_cells(model.s.site_items[index])
+		var result: String=dismantle(sample,uid)
+		out.ok=succeeded(sample)
+		if not out.ok: out.reason=result
+	out.credit=roundi(float(sample.s.cash)-float(model.s.cash))
+	return out
+
+static func removal_text(preview: Dictionary) -> String:
+	if not preview.ok: return L.f("Cannot remove: %s",L.dynamic(str(preview.reason)))
+	return L.f("Removing %s: frees %d tile(s) · credit %s · %d order(s) wait for this process · %d such machine(s) remain · %d belt end(s) cut · Ctrl+Z undoes",
+		[L.dynamic(str(preview.name)),preview.cells.size(),L.money(int(preview.credit)),int(preview.waiting),int(preview.remaining),int(preview.belts)])
 
 
 ## PX-035: every selectable object projected on a floor tile, top first: machines, people, then placed

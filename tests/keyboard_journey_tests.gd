@@ -226,10 +226,10 @@ func remap_keys(game):
 	# B5: the site keys (M, Delete, [ and ]) are on the Controls page with the other shortcuts.
 	for caption in ["Move site item","Dismantle site item","Narrow site tool","Widen site tool"]:
 		check(picker_for(game.shell,caption)!=null,"the Controls page lists "+caption)
-	await choose_key(run_picker,KEY_G,"Run")
-	check(game.shell.shortcut("run")==KEY_G,"Run is remapped to G by keyboard")
+	await choose_key(run_picker,KEY_J,"Run")
+	check(game.shell.shortcut("run")==KEY_J,"Run is remapped to J by keyboard")
 	var walls: OptionButton=picker_for(game.shell,"Cycle walls")
-	await choose_key(walls,KEY_G,"Cycle walls")
+	await choose_key(walls,KEY_J,"Cycle walls")
 	check(game.shell.shortcut("walls")==KEY_W and game.shell.message.text.contains("assigned to run"),"a key already used is refused and the earlier choice kept: "+game.shell.message.text)
 	walls=picker_for(game.shell,"Cycle walls")
 	await choose_key(walls,KEY_N,"Cycle walls")
@@ -237,7 +237,7 @@ func remap_keys(game):
 	game.shell.enter_session()
 	game.refresh()
 	await settle()
-	check(game.play_button.text.contains("[G]"),"the Run button shows the new key: "+game.play_button.text)
+	check(game.play_button.text.contains("[J]"),"the Run button shows the new key: "+game.play_button.text)
 	game.hud.open_lens_menu()
 	var walls_tip: String=game.hud.lens_menu.get_item_tooltip(game.hud.lens_menu.get_item_index(101))
 	game.hud.lens_menu.hide()
@@ -249,11 +249,11 @@ func remap_keys(game):
 	game.shell.enter_session()
 	game.refresh()
 	await settle()
-	check(game.shell.shortcut("run")==KEY_G and game.play_button.text.contains("[G]"),"after relaunch the remap holds: "+game.play_button.text)
+	check(game.shell.shortcut("run")==KEY_J and game.play_button.text.contains("[J]"),"after relaunch the remap holds: "+game.play_button.text)
 	var running: bool=game.running
-	await press(KEY_G)
+	await press(KEY_J)
 	check(game.running!=running,"the remapped key runs the shift")
-	await press(KEY_G)
+	await press(KEY_J)
 	await press(KEY_SPACE)
 	check(game.running==running,"the old key no longer runs it")
 	game.running=false

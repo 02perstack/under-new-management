@@ -16,6 +16,7 @@ const Receipt=preload("res://game/sim/receiving.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Units=preload("res://game/sim/units.gd")
+const SectorFloor=preload("res://game/sim/environment_pack.gd")
 const KEY="quality_gates"
 const MAX_GATES=6
 const MAX_GAUGES=6
@@ -47,6 +48,10 @@ static func configure(model, spec) -> String:
 		ids.append(gate_row.id)
 		book.gates.append({"id":gate_row.id,"name":gate_row.name.strip_edges(),"stage":int(gate_row.stage),"every":int(gate_row.every),"gauge":gate_row.gauge})
 		book.counts[gate_row.id]=0
+	if spec.has("environment"):
+		var parsed: Dictionary=SectorFloor.parse(spec.environment,model.TYPES.size())
+		if parsed.has("error"): return parsed.error
+		book.environment=parsed.environment
 	model.s[KEY]=book
 	return ""
 
@@ -71,6 +76,7 @@ static func calibration_lines(model) -> Array:
 static func on_arrival(model, job: Dictionary) -> void:
 	if job.status!="Waiting" or job.has("gate_due"): return
 	var book: Dictionary=model.s[KEY]
+	if book.has("environment"): SectorFloor.on_arrival(model,job)
 	for entry in book.gates:
 		if int(entry.stage)!=int(job.stage): continue
 		var count: int=int(book.counts[entry.id])
@@ -157,6 +163,12 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 	if not in_calibration(model,meter): return "%s is out of calibration. Calibrate it before testing; results from it are not valid." % meter.name
 	if not can_test(model,by): return "A present quality or inspection worker records gate tests."
 	if not Safety.note_ok(evidence): return "Record what was measured in 1–160 characters."
+	if book.has("environment"):
+		if book.environment.batch_record and not SectorFloor.signed(model,order): return "Complete the batch record before the check."
+		var missed: Array=SectorFloor.failures(model,order)
+		if not missed.is_empty():
+			passed=false
+			evidence=("Scripted failure. Made without: "+", ".join(missed)).left(160)
 	if book.tests.size()>=MAX_TESTS: book.tests.pop_front()
 	var test: Dictionary={"id":int(book.next_test),"order":order,"gate":entry.id,"gauge":meter.name,"minute":int(model.s.minute),"by":by,"passed":passed,"evidence":evidence.strip_edges()}
 	book.next_test=int(book.next_test)+1
@@ -249,6 +261,7 @@ static func dispose(model, id: int, order: int, kind: String, by: int, note: Str
 		"use_as_is":
 			job.erase("gate_due")
 	job.erase("ncr")
+	SectorFloor.clear_order(model,order)
 	ncr.dispositions.append({"order":order,"kind":kind,"by":by,"minute":int(model.s.minute),"cost":cost,"capacity_minutes":capacity,
 		"note":note.strip_edges(),"allocations":allocations})
 	var text: String="NCR %d: order %02d %s by %s · cost %s · %dm capacity · %s" % [id,order+1,kind.replace("_"," "),model.s.workers[by].name,model.dollars(cost),capacity,note.strip_edges()]
@@ -478,7 +491,8 @@ static func valid_state(state: Dictionary) -> bool:
 		if job.has("gate_due") and (book==null or not job.gate_due is String or not book.gates.any(func(entry): return entry.id==job.gate_due)): return false
 		if job.has("ncr") and (book==null or not Units.whole(job.ncr,1,100000) or not job.has("gate_due")): return false
 	if book==null: return true
-	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc"))+int(book.has("adjustments")): return false
+	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc"))+int(book.has("adjustments"))+int(book.has("environment")): return false
+	if book.has("environment") and not SectorFloor.valid(book.environment,Catalogue.STAGES.size(),state.jobs.size()): return false
 	for key in ["gates","gauges","tests","ncrs"]:
 		if not book.get(key) is Array: return false
 	if not book.get("counts") is Dictionary or not Units.whole(book.get("next_test"),1,1000000) or not Units.whole(book.get("next_ncr"),1,100000): return false

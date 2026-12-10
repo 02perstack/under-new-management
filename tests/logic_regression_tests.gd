@@ -233,7 +233,7 @@ func work_status_lists_agree() -> void:
 		check(model.place(1,tile,-1,0,true).is_empty(),"%s: free tile accepts a preview" % status)
 		model.s.jobs[0].status=status
 		model.s.jobs[0].cell=[tile.x,tile.y]
-		check(model.place(1,tile,-1,0,true)=="Work in progress occupies that tile.","%s: placement names the work in progress" % status)
+		check(model.place(1,tile,-1,0,true)=="Work in progress occupies that tile. Run the shift until it moves on, or choose another tile.","%s: placement names the work in progress" % status)
 	var counted=Model.new()
 	var before: int=counted.active_count()
 	counted.s.jobs[0].status="Automated transfer"
