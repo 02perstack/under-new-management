@@ -5,6 +5,12 @@ extends PanelContainer
 const Board=preload("res://game/sim/debrief_data.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
+const Flow=preload("res://game/sim/flow_metrics.gd")
+const Record=preload("res://game/sim/learner_record.gd")
+const Report=preload("res://game/sim/experiment_report.gd")
+const DocumentExchange=preload("res://game/ui/document_exchange.gd")
+## shortcut: the page lists this many orders, late and open ones first, so it stays one page.
+const PAGE_ORDERS=18
 
 var main
 var grid: GridContainer
@@ -54,6 +60,11 @@ func setup(game) -> void:
 		hide()
 		main.show_report())
 	actions.add_child(close)
+	var save=Button.new()
+	save.name="ExportPage"
+	save.text=L.t("Save one-page debrief")
+	save.pressed.connect(export_page.bind(main))
+	actions.add_child(save)
 	main.ui.add_child(self)
 	hide()
 
@@ -126,3 +137,65 @@ func rebuild() -> void:
 				main.jump_to_event(target))
 			ghost_cell.add_child(link)
 		grid.add_child(ghost_cell)
+
+func export_page(game) -> void:
+	var note: String=str(game.model.s.get("workshop_guide",{}).get("notes",{}).get("prediction",""))
+	DocumentExchange.save_text(game,"shift_debrief.html",page(game.model,game.ghost,note),func(outcome: Dictionary):
+		game.set_status(outcome.get("error",L.t("Debrief page saved. Open it in a browser to print."))))
+
+## #63: the printable shift debrief, built only from the model's records and the Ghost's.
+static func page(model, ghost, prediction: String) -> String:
+	var start: int=model.shift_start()
+	var horizon: int=int(model.s.minute)
+	# Both branches are compared over the same period or not at all.
+	if ghost!=null and int(ghost.s.minute)!=horizon: ghost=null
+	var body: Array=["<p>Minute %d to %d (simulated).</p>" % [start,horizon]]
+	if not prediction.is_empty(): body.append("<p><strong>Prediction</strong> "+Report.escape(prediction)+"</p>")
+	body.append("<h2>Work in progress</h2>"+wip_chart(model,ghost,start,horizon))
+	body.append("<h2>Order timeline</h2>"+order_timeline(model,start,horizon))
+	body.append("<h2>Comparison with Ghost</h2>")
+	if ghost==null:
+		body.append("<p>No Ghost covering the same period was recorded.</p>")
+	else:
+		var rows: Array=Board.gather(model,ghost,prediction).rows.map(func(row): return [row.label,row.outcome_text,row.ghost_text])
+		body.append(Record.table(["Measure","Your shift","Ghost (unchanged)"],rows))
+	return Record.printable("Shift debrief",body)
+
+static func wip_chart(model, ghost, start: int, horizon: int) -> String:
+	var mine: Array=Flow.wip_series(model,horizon)
+	if mine.is_empty():
+		var average=Flow.capture(model).average_wip
+		return "<p>No minute-by-minute history was recorded.%s</p>" % ("" if average==null else " Average work in progress: %.1f." % average)
+	var theirs: Array=[] if ghost==null else Flow.wip_series(ghost,horizon)
+	var top: int=1
+	for point in mine+theirs: top=maxi(top,point[1])
+	var span: float=maxf(1.0,horizon-start)
+	var total: int=0
+	for point in mine: total+=point[1]
+	var out: String='<svg viewBox="0 0 600 130" role="img" aria-label="Work in progress by minute"><path d="M30 5V110H595" fill="none" stroke="#666"/><text x="2" y="12">%d</text><text x="2" y="112">0</text><text x="30" y="124">%dm</text><text x="565" y="124">%dm</text>' % [top,start,horizon]
+	for line in [[theirs,'stroke="#b4561f" stroke-dasharray="4 3"'],[mine,'stroke="#11615c"']]:
+		# A gap in the record lifts the pen: nothing is drawn across minutes nobody observed.
+		var d: String=""
+		var last: int=-2
+		for point in line[0]:
+			var at: String="%.1f %.1f" % [30.0+565.0*(point[0]-start)/span,110.0-105.0*point[1]/top]
+			d+=("L"+at) if point[0]==last+1 else ("M"+at+"h1")
+			last=point[0]
+		if not d.is_empty(): out+='<path d="%s" fill="none" stroke-width="2" %s/>' % [d,line[1]]
+	return out+"</svg><p>Solid: your shift. Dashed: Ghost. %d minutes recorded, average %.1f, highest %d." % [mine.size(),float(total)/mine.size(),mine.map(func(p): return p[1]).max()]+"</p>"
+
+static func order_timeline(model, start: int, horizon: int) -> String:
+	var orders: Array=model.s.jobs.filter(func(job): return not job.has("component_for"))
+	var trouble=func(job) -> bool: return int(job.finished)>int(job.due) or (int(job.finished)<0 and int(job.due)<=horizon)
+	orders.sort_custom(func(a,b):
+		if trouble.call(a)!=trouble.call(b): return trouble.call(a)
+		return int(a.due)<int(b.due))
+	var rows: Array=orders.slice(0,PAGE_ORDERS).map(func(job):
+		var finished: int=int(job.finished)
+		var done: bool=finished>=0 and finished<=horizon
+		var result: String=("on time" if finished<=int(job.due) else "late") if done else ("overdue" if int(job.due)<=horizon else "open")
+		return ["%02d %s" % [int(job.id)+1,job.name],"not released" if int(job.started)<0 else "%dm" % int(job.started),
+			"%dm" % int(job.due),"%dm" % finished if done else "-",result])
+	var out: String=Record.table(["Order","Released","Due","Delivered","Result"],rows)
+	if orders.size()>rows.size(): out+="<p>%d more orders are not listed.</p>" % (orders.size()-rows.size())
+	return out

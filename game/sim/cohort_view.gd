@@ -4,6 +4,9 @@ extends RefCounted
 ## Attempts are identified by (learner_id, attempt_id), so importing the same file twice changes nothing. Not a certificate.
 const POLICIES=["latest","best","first"]
 const RULE_FILE="res://Training/course-rule.json"
+const GhostVariants=preload("res://game/sim/ghost_variants.gd")
+const Experiment=preload("res://game/sim/experiment.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 
 ## One attempt per learner, case and rubric version, chosen by `policy` among that learner's assessed attempts.
 static func cohort(records: Array, policy: String="latest") -> Dictionary:
@@ -85,3 +88,52 @@ static func evaluate(record: Dictionary, rule: Dictionary, policy: String="lates
 		mean=total/rule.mandatory_cases.size()
 		if mean<rule.min_score: reasons.append("mean %.1f is below %.1f" % [mean,float(rule.min_score)])
 	return {"passes":reasons.is_empty() and mean!=null,"reasons":reasons,"mean":mean,"missing":missing}
+
+## #66: the team result file, in the comparison export's format. The menu's own export exists only in debug builds.
+static func team_export(model, ghost) -> String:
+	return JSON.stringify({"format_version":1,"record_type":"shift_snapshot","time_unit":"simulated minute","distance_unit":"tile",
+		"experiment":{},"current":model.s,"baseline":ghost.s})
+
+## One team's row, read from that team's comparison export (the team result file). Returns {error} instead of
+## guessing. The figures come from the exported factory itself, so they are the ones the team's own report shows.
+static func team_result(text: String) -> Dictionary:
+	if text.to_utf8_buffer().size()>GhostVariants.MAX_BYTES: return {"error":"The file is too large."}
+	var parser=JSON.new()
+	if parser.parse(text)!=OK or not parser.data is Dictionary or parser.data.get("format_version")!=1:
+		return {"error":"This is not a comparison export."}
+	var data: Dictionary=SaveValidation.normalize(parser.data)
+	if data.get("record_type")!="shift_snapshot": return {"error":"This is a Ghost trial. Export the shift's comparison instead."}
+	var saved: Dictionary=GhostVariants.restore_models({"plan":data.get("current"),"baseline":data.get("baseline")})
+	if saved.has("error"): return saved
+	var model=saved.plan
+	var orders: Array=model.s.jobs.filter(func(job): return not job.has("component_for"))
+	var due: Array=orders.filter(func(job): return int(job.due)<=int(model.s.minute))
+	var attempt=model.s.get("learner_attempt")
+	var quality: Dictionary=model.quality_metrics()
+	return {"attempt_id":str(attempt.id) if attempt is Dictionary and attempt.has("id") else JSON.stringify(data.current).sha256_text(),
+		"case":str(model.s.workplace.name) if model.is_workplace() else model.mode(),
+		"horizon":[model.shift_start(),int(model.s.minute)],
+		"due":due.size(),"on_time":due.filter(func(job): return int(job.finished)>=0 and int(job.finished)<=int(job.due)).size(),
+		"delivered":int(model.s.completed),"cash":int(model.s.cash),
+		"safety":model.s.get("safety_incidents",[]).size(),"first_passes":int(quality.first_passes),"first_checks":int(quality.first_checks),
+		"decisions":Experiment.compare_inputs(model,saved.baseline)}
+
+## "" when `result` can join `results`, else why not.
+static func team_problem(results: Array, result: Dictionary) -> String:
+	for other in results:
+		if other.attempt_id==result.attempt_id: return "This attempt is already in the class comparison."
+		if other.team==result.team: return "That team name is already used."
+		if other.case!=result.case: return "This file is for another case: %s." % result.case
+		if other.horizon!=result.horizon: return "This file covers minute %d to %d, not the same period as the others." % result.horizon
+	return ""
+
+## Rows in team-name order, or ranked by on-time orders. Equal teams share a rank and stay in name order.
+static func team_table(results: Array, ranked: bool) -> Array:
+	var rows: Array=results.duplicate(true)
+	rows.sort_custom(func(a,b):
+		if ranked and a.on_time!=b.on_time: return a.on_time>b.on_time
+		return a.team.naturalnocasecmp_to(b.team)<0)
+	for row in rows:
+		row.rank=1+rows.filter(func(other): return other.on_time>row.on_time).size() if ranked else 0
+		row.attainment=null if row.due==0 else 100.0*row.on_time/row.due
+	return rows

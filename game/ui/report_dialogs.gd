@@ -1031,6 +1031,7 @@ func show_learner_record() -> void:
 		lines.append("\n%s\nObjectives: %s\nPrerequisite: %s\nCannot claim: %s" % [n.title,"; ".join(n.learning_objectives),n.prerequisite,n.assessment_cannot_claim])
 	report_link(L.t("Set learner name"),edit_learner_name)
 	report_link(L.t("Export learner record"),export_learner_record)
+	report_link(L.t("Completion record"),func(): show_completion_record(record.data,show_learner_record))
 	report_link(L.t("Cohort and course view (instructor)"),show_cohort_view)
 	report_link(L.t("Curriculum tracks"),show_curriculum)
 	report_link(L.t("Calibration fit report"),show_calibration)
@@ -1115,9 +1116,103 @@ func show_cohort_view() -> void:
 			cohort_policy=policy
 			show_cohort_view())
 	report_link(L.t("Import a learner record"),import_cohort_record)
+	report_link(L.t("Team results (class comparison)"),show_team_results)
+	var printable:={} # one link per learner, however many times their file is read
+	for r in records:
+		if not r.attempts.is_empty(): printable[r.learner_id]=r
+	for r in printable.values():
+		var learner: Dictionary=r
+		report_link(L.f("Completion record for %s",r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)),func(): show_completion_record(learner,show_cohort_view))
 	report_link("Back to shift results",show_report)
 	main.report_text.text="
 ".join(lines)
+	open_detail_report()
+
+
+## #77: the one-page completion record, shown as text and saved as a printable page.
+func show_completion_record(record: Dictionary, back: Callable) -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("COMPLETION RECORD")
+	var page: Dictionary=LearnerRecord.completion_record(record)
+	report_link(L.t("Save printable page"),func():
+		DocumentExchange.save_text(main,"completion_record_%s.html" % str(record.learner_id).left(6).validate_filename(),page.html,func(outcome: Dictionary):
+			main.set_status(outcome.get("error",L.t("Completion record saved. Open it in a browser to print.")))))
+	report_link(L.t("Back"),back)
+	main.report_text.text=page.text
+	open_detail_report()
+
+
+## #66: the class comparison. Each file is a team's own comparison export, kept with the name the trainer typed.
+const TEAM_DIR="user://class_results"
+var teams_ranked: bool=false
+
+func team_results() -> Array:
+	var results: Array=[]
+	DirAccess.make_dir_recursive_absolute(TEAM_DIR)
+	for f in DirAccess.get_files_at(TEAM_DIR):
+		var stored=LearnerRecord.quiet_parse(FileAccess.get_file_as_string(TEAM_DIR+"/"+f))
+		if not stored is Dictionary or not stored.get("team") is String or not stored.get("export") is String: continue
+		var result: Dictionary=CohortView.team_result(stored.export)
+		if result.has("error"): continue
+		result.merge({"team":stored.team,"file":f})
+		results.append(result)
+	return results
+
+## "" when stored, else why the file was refused.
+func add_team_result(team: String, text: String) -> String:
+	if team.strip_edges().is_empty(): return "Type a team name."
+	var result: Dictionary=CohortView.team_result(text)
+	if result.has("error"): return result.error
+	result.team=team.strip_edges()
+	var problem: String=CohortView.team_problem(team_results(),result)
+	if not problem.is_empty(): return problem
+	return DocumentExchange.write_text(TEAM_DIR+"/"+result.team.sha256_text()+".json",JSON.stringify({"team":result.team,"export":text})).get("error","")
+
+func import_team_result() -> void:
+	DocumentExchange.open_json(main,CohortView.GhostVariants.MAX_BYTES,func(file: Dictionary):
+		if file.has("error"):
+			main.set_status(file.error)
+			return
+		var dialog=ConfirmationDialog.new()
+		dialog.name="TeamName"
+		dialog.title=L.t("Team name")
+		var field=LineEdit.new()
+		field.name="Name"
+		field.max_length=LearnerRecord.NAME_MAX
+		field.accessibility_name=L.t("Team name")
+		dialog.add_child(field)
+		dialog.register_text_enter(field)
+		dialog.confirmed.connect(func():
+			var problem: String=add_team_result(field.text,file.text)
+			main.set_status(L.t("Team result added.") if problem.is_empty() else problem)
+			dialog.queue_free()
+			show_team_results())
+		popup_work_dialog(dialog))
+
+func show_team_results() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("TEAM RESULTS")
+	var rows: Array=CohortView.team_table(team_results(),teams_ranked)
+	var lines: Array[String]=[L.t("Import each team's result file from the same case at the same minute."),
+		L.t("Ranked by on-time orders. Safety, quality and cash are not part of the rank.") if teams_ranked else L.t("Teams are listed by name, not ranked.")]
+	if not rows.is_empty(): lines.append(L.f("%s, minute %d to %d",[rows[0].case,rows[0].horizon[0],rows[0].horizon[1]]))
+	for row in rows:
+		lines.append("")
+		lines.append(("%d. " % row.rank if teams_ranked else "")+row.team)
+		lines.append(L.f("On time: %d of %d due (%s) · %d delivered · cash %s",[row.on_time,row.due,"-" if row.attainment==null else "%d%%" % roundi(row.attainment),row.delivered,L.money(row.cash)]))
+		lines.append(L.f("Safety incidents: %d · first-pass quality: %d of %d",[row.safety,row.first_passes,row.first_checks]))
+		lines.append(L.f("Changed from Ghost: %s","; ".join(row.decisions) if not row.decisions.is_empty() else L.t("nothing")))
+	report_link(L.t("Import a team result"),import_team_result)
+	report_link(L.t("Show names only, no ranking") if teams_ranked else L.t("Rank by on-time orders"),func():
+		teams_ranked=not teams_ranked
+		show_team_results())
+	for row in rows:
+		var file: String=row.file
+		report_link(L.f("Remove %s",row.team),func():
+			DirAccess.remove_absolute(TEAM_DIR+"/"+file)
+			show_team_results())
+	report_link(L.t("Back"),show_cohort_view)
+	main.report_text.text="\n".join(lines)
 	open_detail_report()
 
 
@@ -1328,6 +1423,10 @@ func show_report() -> void:
 	if main.ghost!=null:
 		report_navigation_link("Debrief board",show_report,func(): main.debrief_board.open())
 		report_navigation_link("Compare material routes",show_report,func(): main.layout_routes.open())
+		report_link(L.t("Save team result file"),func():
+			DocumentExchange.save_json(main,"team_result.json",CohortView.team_export(main.model,main.ghost),func(outcome: Dictionary):
+				main.set_status(outcome.get("error",L.t("Team result file saved.")))))
+	report_link(L.t("Save one-page debrief"),func(): main.debrief_board.export_page(main))
 	var chapter=Model.Chapters.brief(main.model)
 	if not chapter.is_empty() and not main.model.shift_ended():
 		lines.append("%s\n%s\n%s\nOptional mastery · %s" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery])

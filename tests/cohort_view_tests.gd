@@ -10,7 +10,56 @@ func rec(lid: String, attempts: Array) -> Dictionary:
 func att(id: String, case_name: String, score, finished: String="2026-12-01T09:00:00", status: String="completed") -> Dictionary:
 	return {"attempt_id":id,"scenario":case_name,"status":status,"process_score":score,"rubric_version":1 if score!=null else null,"finished":finished}
 
+const Model=preload("res://game/sim/simulation.gd")
+
+## #66: ten orders due; A delivers eight, six on time; B delivers nine, seven on time.
+func team(delivered: int, on_time: int, cap: int) -> String:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.minute=300
+	var orders: Array=model.s.jobs
+	while orders.size()<10:
+		var extra: Dictionary=orders[0].duplicate(true)
+		extra.id=orders.size()
+		orders.append(extra)
+	for index in orders.size():
+		orders[index].due=200 if index<10 else 900
+		if index<delivered: orders[index].merge({"status":"Delivered","started":10,"finished":150 if index<on_time else 250},true)
+	model.s.completed=delivered
+	model.s.late=delivered-on_time
+	var ghost=Model.new()
+	ghost.s=model.s.duplicate(true)
+	model.s.cap=cap
+	return Cohort.team_export(model,ghost)
+
+func team_results() -> void:
+	var a: Dictionary=Cohort.team_result(team(8,6,3))
+	var b: Dictionary=Cohort.team_result(team(9,7,4))
+	assert(not a.has("error") and not b.has("error"),str([a.get("error"),b.get("error")]))
+	assert(a.due==10 and a.on_time==6 and a.delivered==8 and b.on_time==7 and b.delivered==9)
+	assert(a.decisions.any(func(line): return line.begins_with("WIP cap")),str(a.decisions))
+	a.team="Alpha"
+	b.team="Bravo"
+	assert(Cohort.team_problem([a],b)=="")
+	var again: Dictionary=a.duplicate()
+	again.team="Copy"
+	assert(Cohort.team_problem([a],again).contains("already"))
+	var other: Dictionary=b.duplicate()
+	other.case="Another case"
+	assert(Cohort.team_problem([a],other).contains("another case"))
+	var plain: Array=Cohort.team_table([b,a],false)
+	assert(plain[0].team=="Alpha" and plain[0].attainment==60.0 and plain[0].rank==0)
+	var ranked: Array=Cohort.team_table([a,b],true)
+	assert(ranked[0].team=="Bravo" and ranked[0].rank==1 and ranked[0].attainment==70.0 and ranked[1].rank==2)
+	var tie: Dictionary=b.duplicate()
+	tie.team="Charlie"
+	assert(Cohort.team_table([tie,b],true).map(func(row): return [row.team,row.rank])==[["Bravo",1],["Charlie",1]])
+	assert(Cohort.team_result("{oops").has("error") and Cohort.team_result("{}").has("error"))
+	assert(Cohort.team_result('{"format_version":1,"record_type":"trial"}').error.contains("trial"))
+	assert(Cohort.team_result('{"format_version":1,"record_type":"shift_snapshot","current":{},"baseline":{}}').has("error"))
+
 func run() -> void:
+	team_results()
 	# fixture: 62.5 (5/8), 87.5 (7/8), unassessed -> mean 75, coverage 2 of 3
 	var a=rec("a",[att("a1","The Rush Order",62.5)])
 	var b=rec("b",[att("b1","The Rush Order",87.5)])
