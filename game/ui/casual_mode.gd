@@ -11,6 +11,7 @@ const L = preload("res://game/ui/localization.gd")
 const ContentPack=preload("res://game/sim/content_pack.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
+const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const SiteEditor=preload("res://game/planner/site_editor.gd")
@@ -73,6 +74,9 @@ func open_workshop_library():
 		["The fit check","fit-check","Compare containment, coaching, and a fixture against delivery pressure."],
 		["The cash commitment","cash-commitment","Test how purchasing decisions affect cash before customers pay."]
 	]
+	# Method practice floors, listed under the problem title: the method is named only once the learner passes.
+	for c in NameAfter.cases():
+		cases.append([c.title,c.scenario.get_basename(),c.problem+"\nAnswer it on this floor: Safety and quality desk, then Problems to solve on this floor."])
 	var installed: Array=ContentPack.scenarios()
 	for entry in installed:
 		cases.append([entry.name,"","Imported data-only case from "+entry.pack_id,JSON.stringify(entry.scenario)])

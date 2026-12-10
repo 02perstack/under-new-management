@@ -11465,7 +11465,9 @@
     "tests": [
       "tests/run_record_tests.gd"
     ],
-    "dependencies": ["ACC-317"],
+    "dependencies": [
+      "ACC-317"
+    ],
     "next_action": "Only finished runs are logged; abandoned runs, hints and reflections are not yet written; start time is the last shift reset, not a timed playthrough."
   },
   {
@@ -11484,7 +11486,10 @@
     "tests": [
       "tests/run_record_tests.gd"
     ],
-    "dependencies": ["ACC-318", "ACC-400"],
+    "dependencies": [
+      "ACC-318",
+      "ACC-400"
+    ],
     "next_action": "Levels only, no per-criterion evidence text on the screen; assessor identity is not captured; weights remain design assumptions; no human review."
   },
   {
@@ -11503,7 +11508,9 @@
       "tests/run_record_tests.gd",
       "tests/leadership_timing_tests.gd"
     ],
-    "dependencies": ["ACC-310"],
+    "dependencies": [
+      "ACC-310"
+    ],
     "next_action": "Simulated minutes only; no human wall-clock measurement; the debrief text is English apart from the title."
   },
   {
@@ -12141,22 +12148,6 @@
     "next_action": "Teaching parameters are fictional; the shared round clock and the #195 inventory policy are not wired in, and no money flows (no ledger entries)."
   },
   {
-    "id": "ACC-761",
-    "description": "A learner can pin the shift event behind a root-cause hypothesis and still read the exact evidence after the event log has rotated",
-    "release": "v1",
-    "owner": "Candidate acceptance",
-    "acceptance": "rca_evidence_tests.gd: shift events carry stable ids so two events in the same minute stay distinct; an event about another order (a machine outage) is refused as evidence for the order under investigation; after 321 later events the pinned original is out of the 320-row log yet its minute, text, order and id are kept, and it survives save and reload; a renamed or missing order is reported instead of opening another; the event log pins and the Root-cause evidence page reads it in English and Spanish, stating that a hypothesis is not a proven cause.",
-    "status": "implemented",
-    "sources": [
-      "game/sim/rca_evidence.gd",
-      "game/sim/shift_events.gd",
-      "game/ui/report_dialogs.gd"
-    ],
-    "tests": [
-      "tests/rca_evidence_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Separate intervention and verification states with a matched same-opening counterfactual, Five Whys and fishbone hypotheses linked to pins, A3 reuse of the pins, export and reimport, and structured template event ids (#83) are not built.",
     "id": "ACC-820",
     "description": "An instructor can follow a cohort's rubric scores by learner, case and period, with the counted attempt (latest, best or first) chosen and shown",
     "release": "v1",
@@ -12378,5 +12369,23 @@
     ],
     "dependencies": [],
     "next_action": "Independent review; demand allocation follows in #164."
+  },
+  {
+    "id": "ACC-900",
+    "description": "Every method practice floor can be started from the Workshop scenario library without naming its method first",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_floor_library_tests.gd: each Training/method-*.json file is listed under its case's problem title and starting it loads the floor with that case open; the library entry and the floor's name contain no method name; every case except 5S is then passed with the desk buttons.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd",
+      "Training/cases/name-after-cases.json",
+      "Training/method-the-kaizen-event.json"
+    ],
+    "tests": [
+      "tests/method_floor_library_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The 5S page does not open on its floor (no production definition), so 5S cannot be passed in play; desk pages and the campaign map still name some methods before the pass."
   }
 ]
