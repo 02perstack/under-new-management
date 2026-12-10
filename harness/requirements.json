@@ -12636,5 +12636,58 @@
     ],
     "dependencies": [],
     "next_action": "Reconcile with the #78 scope decisions."
+  },
+  {
+    "id": "ACC-980",
+    "description": "Inventory zone capacity is a hard limit on every path into a zone (#18)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "receiving_tests.gd: with a 10-unit quarantine, a 27-unit receipt with 12 held keeps 10 in quarantine, 2 blocked in receiving and 15 available; held units cannot be reserved; a release, supplier return, customer return or count gain that would overfill a zone is refused with no change; the waiting units move into quarantine when space frees. inventory_surface_tests.gd: zones are unchanged after save, reload and in the Ghost copy.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/receiving_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Ledger zones come from authored scenarios; planner floor areas do not create or resize them (#18)."
+  },
+  {
+    "id": "ACC-981",
+    "description": "A crane-assisted setup books one crane and one operator for its length (#22)",
+    "release": "v1",
+    "owner": "Placement and vehicles",
+    "acceptance": "site_placement_tests.gd: while one setup holds an overhead crane and the sole licensed operator, a second gets no assist; an operator on break, absent or busy cannot be booked; the booking ends with the setup or when the operator leaves, saves, copies into the Ghost, and a malformed booking is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crane_zones.gd",
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/site_placement_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-052"
+    ],
+    "next_action": "A paused setup does not extend its booking; the blocked job runs the full setup instead of waiting."
+  },
+  {
+    "id": "ACC-982",
+    "description": "Competing loads share one truck and operator, and an absent operator stops (#22)",
+    "release": "v1",
+    "owner": "Placement and vehicles",
+    "acceptance": "vehicles_tests.gd: with one forklift and one licensed operator, a 600 kg and a 450 kg load run one after the other; an operator who becomes absent mid-move leaves the controls, the load stays in custody and saves, and both finish later.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/vehicles_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A queued or running fleet move cannot be cancelled by the player (#22)."
   }
 ]

@@ -110,7 +110,7 @@ static func operator_free(model, worker: Dictionary) -> bool:
 static func operator_holds(model, worker: Dictionary) -> bool:
 	return (worker.job<0 and worker.task==DUTY and worker.training==0 and model.within_worker_calendar(worker)
 		and not model.calendar_break_active(worker) and worker.get("break_until",0)<=model.s.minute
-		and not model.worker_incident_active(worker))
+		and worker.get("trial_absence_until",0)<=model.s.minute and not model.worker_incident_active(worker))
 
 
 # --- Configuration -------------------------------------------------------------------------------
@@ -399,7 +399,22 @@ static func load_ready(model, job: Dictionary) -> bool:
 
 # --- Minute advance ------------------------------------------------------------------------------
 
+## Ends crane bookings (crane_zones.gd) that have run out or whose operator left.
+static func release_cranes(model) -> void:
+	for worker in model.s.workers:
+		if not worker.has("crane"): continue
+		if int(worker.crane.until)>int(model.s.minute) and (worker.task!=DUTY or operator_holds(model,worker)): continue
+		if worker.task==DUTY: worker.task="Available"
+		worker.erase("crane")
+
+static func valid_crane_booking(worker: Dictionary) -> bool:
+	if not worker.has("crane"): return true
+	var booking=worker.crane
+	return (booking is Dictionary and Units.whole(booking.get("until"),0,2147483647) and booking.get("bounds") is Array
+		and booking.bounds.size()==4 and booking.bounds.all(func(v): return Units.whole(v,-256,256)))
+
 static func advance(model) -> void:
+	release_cranes(model)
 	if not model.s.has("fleet"): return
 	var fleet: Dictionary=model.s.fleet
 	var minute: int=int(model.s.minute)
@@ -757,8 +772,9 @@ static func valid_state(state) -> bool:
 	if not state is Dictionary: return false
 	var workers=state.get("workers",[])
 	if not workers is Array or not valid_licences(workers): return false
+	if workers.any(func(worker): return worker is Dictionary and not valid_crane_booking(worker)): return false
 	if not state.has("fleet"):
-		return not workers.any(func(worker): return worker is Dictionary and worker.get("task")==DUTY)
+		return not workers.any(func(worker): return worker is Dictionary and worker.get("task")==DUTY and not worker.has("crane"))
 	var fleet=state.fleet
 	if not fleet is Dictionary: return false
 	var size: int=24 # simulation.gd MAX_SITE_SIZE; not preloaded to avoid a preload cycle.
@@ -830,7 +846,7 @@ static func valid_state(state) -> bool:
 	for move in moves:
 		if move.status in ["To pickup","Carrying"] and int(units[int(move.unit)].move)!=int(move.id): return false
 	for index in workers.size():
-		if workers[index] is Dictionary and workers[index].get("task")==DUTY and not operators.has(index): return false
+		if workers[index] is Dictionary and workers[index].get("task")==DUTY and not operators.has(index) and not workers[index].has("crane"): return false
 	var occupants: Dictionary={}
 	for index in docks.size():
 		var dock=docks[index]
