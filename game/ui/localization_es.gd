@@ -3914,4 +3914,9 @@ const RITUALS={
 	"Name the trade-off the commitment made against delivery":"Nombre el compromiso que el gasto impuso frente a las entregas",
 	"Compare two supply options on measured delivery and cash":"Compare dos opciones de suministro por entregas y caja medidas",
 	"State which assumption in the comparison is not measured":"Indique qué supuesto de la comparación no está medido",
+	"Save problem report…":"Guardar informe de problema…",
+	"Save problem report":"Guardar informe de problema",
+	"Save report…":"Guardar informe…",
+	"This file holds your factory and crew data, including names you typed. Read it before you share it. Nothing is sent anywhere.":"Este archivo contiene los datos de su fábrica y su equipo, incluidos los nombres que haya escrito. Léalo antes de compartirlo. No se envía nada a ningún sitio.",
+	"Problem report saved. Nothing was sent.":"Informe de problema guardado. No se ha enviado nada.",
 }
