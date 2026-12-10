@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "name": "Sector: Clean Electronics Assembly",
+  "cash": 14000,
+  "wip_cap": 6,
+  "stock": [
+    10,
+    24,
+    6
+  ],
+  "site": {
+    "width": 24,
+    "height": 12,
+    "receiving": [
+      0,
+      6
+    ],
+    "dispatch": [
+      23,
+      6
+    ],
+    "tile_cm": 150,
+    "mask": [
+      "####....................",
+      "####....................",
+      "####....................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "####....................",
+      "####....................",
+      "####...................."
+    ],
+    "rooms": [
+      {
+        "name": "Kitting area",
+        "kind": "r13",
+        "bounds": [
+          4,
+          1,
+          4,
+          4
+        ],
+        "capacity": 4,
+        "access": "qualified",
+        "purpose": "work",
+        "doors": [
+          [
+            4,
+            4,
+            "south"
+          ],
+          [
+            5,
+            4,
+            "south"
+          ],
+          [
+            6,
+            4,
+            "south"
+          ],
+          [
+            7,
+            4,
+            "south"
+          ]
+        ]
+      },
+      {
+        "name": "ESD cleanroom",
+        "kind": "r15",
+        "bounds": [
+          9,
+          1,
+          9,
+          4
+        ],
+        "capacity": 8,
+        "access": "qualified",
+        "purpose": "work",
+        "doors": [
+          [
+            9,
+            4,
+            "south"
+          ],
+          [
+            10,
+            4,
+            "south"
+          ],
+          [
+            11,
+            4,
+            "south"
+          ],
+          [
+            12,
+            4,
+            "south"
+          ],
+          [
+            13,
+            4,
+            "south"
+          ],
+          [
+            14,
+            4,
+            "south"
+          ],
+          [
+            15,
+            4,
+            "south"
+          ],
+          [
+            16,
+            4,
+            "south"
+          ],
+          [
+            17,
+            4,
+            "south"
+          ]
+        ]
+      },
+      {
+        "name": "QC lab",
+        "kind": "r08",
+        "bounds": [
+          19,
+          1,
+          4,
+          4
+        ],
+        "capacity": 4,
+        "access": "qualified",
+        "purpose": "work",
+        "doors": [
+          [
+            19,
+            4,
+            "south"
+          ],
+          [
+            20,
+            4,
+            "south"
+          ],
+          [
+            21,
+            4,
+            "south"
+          ],
+          [
+            22,
+            4,
+            "south"
+          ]
+        ]
+      },
+      {
+        "name": "Break room",
+        "kind": "r00",
+        "bounds": [
+          9,
+          9,
+          4,
+          2
+        ],
+        "capacity": 8,
+        "access": "qualified",
+        "purpose": "break",
+        "doors": [
+          [
+            9,
+            10,
+            "south"
+          ],
+          [
+            10,
+            10,
+            "south"
+          ],
+          [
+            11,
+            10,
+            "south"
+          ],
+          [
+            12,
+            10,
+            "south"
+          ]
+        ]
+      },
+      {
+        "name": "Locker room",
+        "kind": "r01",
+        "bounds": [
+          13,
+          9,
+          3,
+          2
+        ],
+        "capacity": 6,
+        "access": "qualified",
+        "purpose": "work",
+        "doors": [
+          [
+            13,
+            10,
+            "south"
+          ],
+          [
+            14,
+            10,
+            "south"
+          ],
+          [
+            15,
+            10,
+            "south"
+          ]
+        ]
+      },
+      {
+        "name": "Planning office",
+        "kind": "r04",
+        "bounds": [
+          16,
+          9,
+          4,
+          2
+        ],
+        "capacity": 4,
+        "access": "lead",
+        "purpose": "office",
+        "doors": [
+          [
+            16,
+            10,
+            "south"
+          ],
+          [
+            17,
+            10,
+            "south"
+          ],
+          [
+            18,
+            10,
+            "south"
+          ],
+          [
+            19,
+            10,
+            "south"
+          ]
+        ]
+      }
+    ]
+  },
+  "stations": [
+    {
+      "name": "CNC router",
+      "kind": 0,
+      "x": 5,
+      "y": 2,
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    {
+      "name": "Kitting station",
+      "kind": 1,
+      "x": 6,
+      "y": 4
+    },
+    {
+      "name": "Pick-and-place machine",
+      "kind": 7,
+      "x": 10,
+      "y": 2
+    },
+    {
+      "name": "Reflow oven",
+      "kind": 7,
+      "x": 12,
+      "y": 2,
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    {
+      "name": "Soldering station",
+      "kind": 7,
+      "x": 15,
+      "y": 2
+    },
+    {
+      "name": "Harness board",
+      "kind": 7,
+      "x": 10,
+      "y": 6,
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    {
+      "name": "Wire cut, strip and crimp",
+      "kind": 7,
+      "x": 13,
+      "y": 6
+    },
+    {
+      "name": "ESD bench",
+      "kind": 7,
+      "x": 16,
+      "y": 4
+    },
+    {
+      "name": "Assembly bench",
+      "kind": 1,
+      "x": 17,
+      "y": 6
+    },
+    {
+      "name": "Vision inspection station",
+      "kind": 2,
+      "x": 20,
+      "y": 2
+    },
+    {
+      "name": "Electrical test station",
+      "kind": 2,
+      "x": 21,
+      "y": 4
+    }
+  ],
+  "workers": [
+    {
+      "name": "Ada",
+      "skills": [
+        0,
+        1
+      ],
+      "x": 4,
+      "y": 6,
+      "hourly_wage": 34,
+      "role": "fabrication"
+    },
+    {
+      "name": "Bo",
+      "skills": [
+        7
+      ],
+      "x": 9,
+      "y": 6,
+      "hourly_wage": 32,
+      "role": "assembly"
+    },
+    {
+      "name": "Cy",
+      "skills": [
+        7,
+        1
+      ],
+      "x": 11,
+      "y": 7,
+      "hourly_wage": 34,
+      "role": "assembly"
+    },
+    {
+      "name": "Dee",
+      "skills": [
+        7
+      ],
+      "x": 14,
+      "y": 7,
+      "hourly_wage": 32,
+      "role": "assembly"
+    },
+    {
+      "name": "Eli",
+      "skills": [
+        1,
+        7
+      ],
+      "x": 15,
+      "y": 6,
+      "hourly_wage": 34,
+      "role": "assembly"
+    },
+    {
+      "name": "Fay",
+      "skills": [
+        2
+      ],
+      "x": 19,
+      "y": 6,
+      "hourly_wage": 32,
+      "role": "quality"
+    },
+    {
+      "name": "Gus",
+      "skills": [
+        2,
+        1
+      ],
+      "x": 20,
+      "y": 7,
+      "hourly_wage": 34,
+      "role": "quality"
+    },
+    {
+      "name": "Hana",
+      "skills": [
+        0,
+        7
+      ],
+      "x": 6,
+      "y": 7,
+      "hourly_wage": 34,
+      "role": "fabrication"
+    }
+  ],
+  "orders": [
+    {
+      "name": "Sensor boards",
+      "material": 1,
+      "units": 3,
+      "route": [
+        0,
+        7,
+        2
+      ],
+      "operation_minutes": [
+        6,
+        9,
+        4
+      ],
+      "due": 110,
+      "price": 2400,
+      "workpiece": {
+        "kg": 2,
+        "cm": 30
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 5,
+        "cm": 36,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Control panel",
+      "material": 1,
+      "units": 2,
+      "route": [
+        0,
+        7,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        8,
+        12,
+        10,
+        6
+      ],
+      "due": 150,
+      "price": 3600,
+      "workpiece": {
+        "kg": 9,
+        "cm": 60
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 12,
+        "cm": 66,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Cable harness set",
+      "material": 1,
+      "units": 3,
+      "route": [
+        7,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        10,
+        6,
+        4
+      ],
+      "due": 130,
+      "price": 2100,
+      "workpiece": {
+        "kg": 4,
+        "cm": 90
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 7,
+        "cm": 96,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Display module",
+      "material": 1,
+      "units": 2,
+      "route": [
+        7,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        9,
+        8,
+        5
+      ],
+      "due": 170,
+      "price": 2600,
+      "workpiece": {
+        "kg": 3,
+        "cm": 40
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 6,
+        "cm": 46,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Drive controller",
+      "material": 1,
+      "units": 2,
+      "route": [
+        0,
+        7,
+        1,
+        2
+      ],
+      "operation_minutes": [
+        7,
+        11,
+        9,
+        6
+      ],
+      "due": 200,
+      "price": 3900,
+      "workpiece": {
+        "kg": 12,
+        "cm": 70
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 15,
+        "cm": 76,
+        "slots": 1
+      }
+    }
+  ],
+  "shipping": {
+    "staging_slots": 4,
+    "carrier_slots": 3,
+    "first_pickup": 90,
+    "pickup_interval": 40,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 45,
+        "max_cm": 130,
+        "minutes": 5
+      }
+    ]
+  },
+  "input_sources": {
+    "site": "assumption",
+    "stations": "assumption",
+    "workers": "assumption",
+    "orders": "assumption",
+    "stock": "assumption"
+  },
+  "brief": "Protect static-sensitive boards. Open Safety and quality desk, Quality gates, and decide which controls to put in place before you run the shift. Then test each batch.",
+  "quality_gates": {
+    "gauges": [
+      {
+        "name": "Board tester",
+        "interval": 10000
+      }
+    ],
+    "gates": [
+      {
+        "id": "G1",
+        "name": "Board test",
+        "stage": 2,
+        "every": 1,
+        "gauge": "Board tester"
+      }
+    ],
+    "environment": {
+      "sector": "Electronics assembly",
+      "note": "Teaching assumption: a batch assembled without a listed control always fails its test here. Real static damage is not certain, and a wrist strap alone does not prevent it.",
+      "controls": [
+        {
+          "id": "ground",
+          "name": "Wrist straps and bench mats, checked",
+          "stage": 7,
+          "cost": 300,
+          "minutes": 1
+        },
+        {
+          "id": "gown",
+          "name": "Gowning and contamination check",
+          "stage": 7,
+          "cost": 200,
+          "minutes": 1
+        }
+      ]
+    }
+  }
+}

@@ -3,6 +3,7 @@ extends RefCounted
 ## deterministic policies and reports the economy numbers used by economy_balance_tests.gd.
 ## Policies only use public simulation actions a player can take.
 
+const SectorFloor=preload("res://game/sim/environment_pack.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const People=preload("res://game/sim/people.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
@@ -307,7 +308,19 @@ static func attend(model, event_log: Array) -> void:
 		if not incident.has("controlled_at") and int(incident.minute)<=model.s.minute and model.s.minute>=int(incident.minute)+int(incident.control_minutes):
 			var result: String=model.close_safety_incident(index,SAFETY_NOTE)
 			if not result.begins_with("Controls are being checked"): event_log.append("m%d %s" % [model.s.minute,result])
+	attend_gates(model,event_log)
 	maintain(model)
+
+## Gate checks (sector floors): complete the batch record and record the test for each waiting order.
+static func attend_gates(model, event_log: Array) -> void:
+	if not model.s.has("quality_gates"): return
+	for job in model.s.jobs:
+		if not job.has("gate_due") or job.has("ncr"): continue
+		for worker in model.s.workers.size():
+			if not Model.QualityGates.can_test(model,worker): continue
+			if SectorFloor.book(model).get("batch_record",false) and not SectorFloor.signed(model,int(job.id)): event_log.append(SectorFloor.sign_record(model,int(job.id),worker))
+			event_log.append("m%d %s" % [model.s.minute,Model.QualityGates.record_test(model,int(job.id),worker,true,"Measured at the gate.")])
+			break
 
 ## Revisioned parts: buy a short revision once, inspect and release held purchase lots, put intake away.
 static func attend_parts(model, event_log: Array) -> void:
@@ -388,6 +401,12 @@ static func run_authored(path: String, steps: Dictionary={}) -> Dictionary:
 ## Scenario-specific steps for lessons whose order book needs a decision, each the intervention the
 ## workshop notes name. opening: [step, action, text its result must contain]; supplier: purchasing terms.
 static func authored_steps(file: String) -> Dictionary:
+	if file.begins_with("sector-"):
+		# Every sector control goes in before the clock starts; hazards get their workflow control.
+		return {"opening":[["sector controls",func(m):
+			for entry in SectorFloor.book(m).get("controls",[]): SectorFloor.put_in_place(m,entry.id)
+			for area in m.s.get("hazards",{}).get("areas",[]): Model.Hazards.apply_control(m,int(area.id),Model.Hazards.KINDS[area.kind].controls.keys()[1])
+			return "Sector controls set.","Sector controls set."]]}
 	match file:
 		"fit-check.json":
 			# "Compare coaching or a fit fixture": the fixture stops complex-setup rework.

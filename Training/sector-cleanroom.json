@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "name": "Sector: Cleanroom Line Clearance",
+  "cash": 8500,
+  "wip_cap": 5,
+  "stock": [
+    18,
+    18,
+    8
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ],
+    "tile_cm": 150
+  },
+  "stations": [
+    {
+      "name": "Chassis preparation",
+      "kind": 0,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "name": "Controlled assembly",
+      "kind": 1,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "name": "Independent test bench",
+      "kind": 2,
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "orders": [
+    {
+      "name": "Trainer rev 1 batch",
+      "material": 1,
+      "operation_minutes": [
+        9,
+        7
+      ],
+      "route": [
+        1,
+        2
+      ],
+      "due": 110,
+      "price": 1450,
+      "units": 2,
+      "workpiece": {
+        "kg": 12,
+        "cm": 62
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 14,
+        "cm": 67,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Trainer rev 2 batch",
+      "material": 1,
+      "operation_minutes": [
+        9,
+        7
+      ],
+      "route": [
+        1,
+        2
+      ],
+      "due": 160,
+      "price": 1450,
+      "units": 2,
+      "workpiece": {
+        "kg": 12,
+        "cm": 62
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 14,
+        "cm": 67,
+        "slots": 1
+      }
+    },
+    {
+      "name": "Trainer rev 2 repeat",
+      "material": 1,
+      "operation_minutes": [
+        9,
+        7
+      ],
+      "route": [
+        1,
+        2
+      ],
+      "due": 200,
+      "price": 1450,
+      "units": 2,
+      "workpiece": {
+        "kg": 12,
+        "cm": 62
+      },
+      "package": {
+        "format": "Carton",
+        "kg": 14,
+        "cm": 67,
+        "slots": 1
+      }
+    }
+  ],
+  "workers": [
+    {
+      "name": "Ari",
+      "skills": [
+        0
+      ],
+      "x": 1,
+      "y": 6,
+      "hourly_wage": 32
+    },
+    {
+      "name": "Lee",
+      "skills": [
+        0,
+        1
+      ],
+      "x": 3,
+      "y": 6,
+      "hourly_wage": 32
+    },
+    {
+      "name": "Jay",
+      "skills": [
+        1,
+        2
+      ],
+      "x": 6,
+      "y": 6,
+      "hourly_wage": 32,
+      "role": "quality"
+    },
+    {
+      "name": "Nico",
+      "skills": [
+        2
+      ],
+      "x": 8,
+      "y": 6,
+      "hourly_wage": 32,
+      "incident_absences": [
+        [
+          34,
+          85
+        ]
+      ]
+    }
+  ],
+  "shipping": {
+    "staging_slots": 3,
+    "carrier_slots": 2,
+    "first_pickup": 60,
+    "pickup_interval": 35,
+    "stations": [
+      {
+        "format": "Carton",
+        "max_kg": 45,
+        "max_cm": 130,
+        "minutes": 5
+      }
+    ]
+  },
+  "brief": "Two revisions of a trainer assembly share one bench. Open Safety and quality desk, Quality gates, and set line clearance before you run the shift. Complete each batch record, then test.",
+  "quality_gates": {
+    "gauges": [
+      {
+        "name": "Release tester",
+        "interval": 10000
+      }
+    ],
+    "gates": [
+      {
+        "id": "G1",
+        "name": "Release test",
+        "stage": 2,
+        "every": 1,
+        "gauge": "Release tester"
+      }
+    ],
+    "environment": {
+      "sector": "Medical-device cleanroom (fictional, nonclinical)",
+      "batch_record": true,
+      "families": {
+        "Trainer rev 1 batch": "rev 1",
+        "Trainer rev 2 batch": "rev 2",
+        "Trainer rev 2 repeat": "rev 2"
+      },
+      "note": "Teaching assumption: a batch built after another revision without line clearance always fails its release test here. This is not ISO or medical regulatory compliance, and no cleanroom class or sterility is claimed.",
+      "controls": [
+        {
+          "id": "clearance",
+          "name": "Line clearance between revisions",
+          "stage": 1,
+          "changeover": 10
+        }
+      ]
+    }
+  }
+}
