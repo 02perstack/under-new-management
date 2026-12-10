@@ -4,7 +4,7 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 # Every pair sees the same extra delay on each outstanding purchase order.
 const SUPPLIER_DELAYS = [0, 8, 16, 24, 32]
 ## Bump when a change to the simulation or this file can alter results; stored results with another value are stale.
-const ENGINE_VERSION="ghost-engine-1"
+const ENGINE_VERSION="ghost-engine-2"
 const METRIC_KEYS=["on_time","open","cash","travel","quality","receivables"]
 
 ## Where each metric comes from: the plan branch is read from the simulated run (measured); the Ghost branch and
@@ -64,36 +64,44 @@ static func begin_run(current, baseline, title: String, hypothesis: String, minu
 		"demand_stress":cases.any(func(case): return case.rush_orders>0),
 		"equipment_stress":cases.any(func(case): return case.outage_minutes>0),
 		"supplier_stress":cases.any(func(case): return case.supplier_delay>0),
-		"changes":compare_inputs(current,baseline),"trials":[],
+		"changes":compare_inputs(current,baseline),"trials":[],"baseline_start":baseline.s.minute,
 		"starting_plan":metrics(current),"starting_baseline":metrics(baseline)}
 
 static func prepare_pair(current, baseline, case: Dictionary) -> Dictionary:
 	var planned=current.copy_model()
 	var reference_entry=baseline.copy_model()
+	var targets: Array[Dictionary]=[]
 	if case.outage_minutes>0:
-		apply_outage(planned,case.outage_minutes)
-		apply_outage(reference_entry,case.outage_minutes)
+		targets.append(matched_outage(planned,reference_entry,case.outage_minutes))
 	if case.supplier_delay>0:
 		apply_delay(planned,case.supplier_delay)
 		apply_delay(reference_entry,case.supplier_delay)
 	if case.staffing_minutes>0:
-		apply_absence(planned,case.staffing_minutes)
-		apply_absence(reference_entry,case.staffing_minutes)
+		targets.append(matched_absence(planned,reference_entry,case.staffing_minutes))
 	if case.rush_orders>0:
 		var commitments: Array=baseline.s.jobs.filter(func(job): return not job.has("component_for"))
 		if not commitments.is_empty():
 			add_rush_orders(planned,commitments.back(),case.rush_orders)
 			add_rush_orders(reference_entry,commitments.back(),case.rush_orders)
-	return {"plan":planned,"baseline":reference_entry}
+	return {"plan":planned,"baseline":reference_entry,"targets":targets}
 
 static func append_trial(result: Dictionary, case: Dictionary, pair: Dictionary) -> void:
 	var outcome=case.duplicate()
-	outcome.merge({"plan":metrics(pair.plan),"baseline":metrics(pair.baseline),"order_changes":compare_orders(pair.plan,pair.baseline)})
+	outcome.merge({"plan":metrics(pair.plan),"baseline":metrics(pair.baseline),"order_changes":compare_orders(pair.plan,pair.baseline),"targets":pair.targets})
+	# Minutes each branch actually ran: a shift close stops the clock before the requested horizon.
+	outcome.plan_minutes=int(pair.plan.s.minute)-int(result.start)
+	outcome.baseline_minutes=int(pair.baseline.s.minute)-int(result.baseline_start)
+	outcome.unmatched=outcome.plan_minutes!=outcome.baseline_minutes or int(result.start)!=int(result.baseline_start)
 	result.trials.append(outcome)
 
+## Only matched trials are ranged or ranked. `minutes` becomes the horizon actually run; `requested_minutes` keeps the ask.
 static func finish_run(result: Dictionary) -> Dictionary:
-	result.sensitivity=summarize(result.trials)
-	result.preference_changes=preference_changes(result.trials)
+	var comparable: Array=result.trials.filter(func(trial): return not trial.get("unmatched",false))
+	result.comparable_trials=comparable.size()
+	result.requested_minutes=result.minutes
+	if not comparable.is_empty(): result.minutes=comparable.map(func(trial): return trial.plan_minutes).max()
+	result.sensitivity=summarize(comparable)
+	result.preference_changes=preference_changes(comparable)
 	return result
 
 static func preference_changes(trials: Array) -> Array[String]:
@@ -119,11 +127,54 @@ static func preference_name(preference: int) -> String:
 	if preference<0: return "Ghost preferred"
 	return "tie"
 
-static func apply_outage(model, minutes: int) -> void:
-	for station in model.s.stations:
-		if station.kind==Catalogue.ASSEMBLY:
-			station.trial_outage_until=model.s.minute+minutes+1
-			break
+static func apply_outage(model, minutes: int, index: int=-1) -> void:
+	if index<0: index=first_assembly(model)
+	if index>=0: model.s.stations[index].trial_outage_until=model.s.minute+minutes+1
+
+static func first_assembly(model) -> int:
+	for index in model.s.stations.size():
+		if model.s.stations[index].kind==Catalogue.ASSEMBLY: return index
+	return -1
+
+## The branch's copy of one Assembly machine: same tile, else the same slot (a move keeps it). -1 when neither holds one.
+static func matching_assembly(model, cell: Vector2i, slot: int) -> int:
+	for index in model.s.stations.size():
+		var station: Dictionary=model.s.stations[index]
+		if station.kind==Catalogue.ASSEMBLY and model.cell_vec(station.cell)==cell: return index
+	return slot if slot<model.s.stations.size() and model.s.stations[slot].kind==Catalogue.ASSEMBLY else -1
+
+## One target is chosen on the Ghost (on the plan only if the Ghost has none) and found by identity on each branch.
+## A branch without it gets no stress and an empty label; nothing else is substituted.
+static func matched_outage(planned, reference, minutes: int) -> Dictionary:
+	var source=reference if first_assembly(reference)>=0 else planned
+	var slot: int=first_assembly(source)
+	var record: Dictionary={"stress":"outage","start":int(planned.s.minute),"minutes":minutes,"plan":"","baseline":""}
+	if slot<0: return record
+	var cell: Vector2i=source.cell_vec(source.s.stations[slot].cell)
+	for entry in [["plan",planned],["baseline",reference]]:
+		var index: int=matching_assembly(entry[1],cell,slot)
+		if index<0: continue
+		apply_outage(entry[1],minutes,index)
+		var tile: Vector2i=entry[1].cell_vec(entry[1].s.stations[index].cell)
+		record[entry[0]]="Assembly (%d, %d)" % [tile.x,tile.y]
+	return record
+
+static func present_workers(model) -> Array:
+	return model.s.workers.filter(func(worker): return not worker.has("departed"))
+
+## Workers are matched by name, so a reordered or longer roster still loses the same person.
+static func matched_absence(planned, reference, minutes: int) -> Dictionary:
+	var roster: Array=present_workers(reference)
+	if roster.is_empty(): roster=present_workers(planned)
+	var record: Dictionary={"stress":"absence","start":int(planned.s.minute),"minutes":minutes,"plan":"","baseline":""}
+	if roster.is_empty(): return record
+	var name: String=roster[0].name
+	for entry in [["plan",planned],["baseline",reference]]:
+		for worker in present_workers(entry[1]):
+			if worker.name!=name: continue
+			worker.trial_absence_until=entry[1].s.minute+minutes
+			record[entry[0]]=name
+	return record
 
 static func compare_orders(plan, baseline) -> Array[Dictionary]:
 	var changes: Array[Dictionary]=[]
@@ -164,10 +215,6 @@ static func add_rush_orders(model, design: Dictionary, count: int) -> void:
 		job.trial_order_key="rush-%d" % slot
 		job.due=model.s.minute+60+5*slot
 		model.s.jobs.append(job)
-
-static func apply_absence(model, minutes: int) -> void:
-	var worker: Dictionary=model.s.workers[0]
-	worker.trial_absence_until=model.s.minute+minutes
 
 static func compare_inputs(current, baseline) -> Array[String]:
 	var changes: Array[String]=[]
@@ -257,7 +304,7 @@ static func summarize(trials: Array) -> Dictionary:
 		var values: Array=[]
 		for trial in trials:
 			values.append(trial.plan[key]-trial.baseline[key])
-		ranges[key]={"min":values.min(),"max":values.max()}
+		ranges[key]={"min":0,"max":0} if values.is_empty() else {"min":values.min(),"max":values.max()}
 	return ranges
 
 static func apply_delay(model, delay: int) -> void:

@@ -15,6 +15,7 @@ func verify() -> void:
 	await process_frame
 	await verify_first_shift(game)
 	await verify_prediction_integrity(game)
+	await verify_misconception(game)
 	await verify_upgrade_trial(game)
 	await verify_changeover_practice(game)
 	var opening=FileAccess.get_file_as_string(AWAY)
@@ -219,6 +220,20 @@ func verify_upgrade_trial(game) -> void:
 		var exported=JSON.parse_string(FileAccess.get_file_as_string(path))
 		assert(exported.rows.size()==4 and exported.minutes==240 and exported.case=="The wrong bottleneck")
 	dialog.confirmed.emit()
+	await process_frame
+
+func verify_misconception(game) -> void:
+	assert(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/late-kit.json")).is_empty())
+	game.show_report()
+	var action=find_button(game.report_links,"Why the obvious move fails")
+	assert(action!=null,"the explanation is reachable from the case report")
+	var before: Dictionary=game.model.s.duplicate(true)
+	action.pressed.emit()
+	await process_frame
+	var results=game.find_child("Misconception",true,false).get_node("Results")
+	assert(results.text.contains("Why the instinct failed") and results.text.contains("What worked instead"))
+	assert(game.model.s==before,"explanation leaves the player's factory unchanged")
+	results.get_parent().get_parent().confirmed.emit()
 	await process_frame
 
 func verify_changeover_practice(game) -> void:

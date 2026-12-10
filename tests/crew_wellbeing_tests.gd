@@ -18,6 +18,7 @@ func run() -> void:
 	time_off_request_journey()
 	neglect_is_recoverable_over_a_long_campaign()
 	crafted_saves_are_rejected()
+	needs_follow_the_roster_not_names()
 	floor_walks_tie_to_operations()
 	await ui_surfaces_and_save_round_trip()
 	if failures.is_empty():
@@ -375,6 +376,43 @@ func crafted_saves_are_rejected() -> void:
 	model.s.business.customer_delivery={"Northline Service":{"on_time":1000000,"delivered":1000000}}
 	var base: int=Model.BID_CUSTOMERS[0].price
 	check(model.quoted_bid(0,false).price<=roundi(base*1.04),"long good history caps the premium at 4%")
+
+## ACC-1010 (#27): several rosters. Names change nothing, every roster gets the life events, illness costs
+## nothing, and a departed colleague no longer counts as teamwork.
+func needs_follow_the_roster_not_names() -> void:
+	var rosters: Dictionary={"default":[],"renamed":["Ana","Bo","Cy","Dee"],"swapped":["Sam","Ren","Jules","Mara"]}
+	var histories: Dictionary={}
+	for label in rosters:
+		var model=business()
+		for index in rosters[label].size(): model.s.workers[index].name=rosters[label][index]
+		var history: Array=[]
+		for shift in 5:
+			while not model.shift_ended(): model.tick()
+			model.next_business_shift()
+			history.append(model.s.workers.map(func(w): return [w.wellbeing.ambition,w.wellbeing.fatigue,w.wellbeing.morale,
+				w.wellbeing.get("request",{}).duplicate(),w.wellbeing.get("last_review",{}).get("change",0)]))
+		histories[label]=history
+		check(Save.check_state(model.s),label+" roster with an illness validates")
+		var sick: Array=model.s.workers.filter(func(w): return w.wellbeing.get("request",{}).get("status","")=="sick")
+		check(sick.size()==1,label+" roster gets the illness event at shift 6")
+		if sick.is_empty(): continue
+		var worker: Dictionary=sick[0]
+		check(not model.within_worker_calendar(worker) and Wellbeing.summary(model,worker).contains("Off ill"),label+": the effect and reason are visible")
+		check(worker.get("personal_leave",[]).all(func(leave): return int(leave[1])<=model.shift_start()),label+": illness is not unpaid leave")
+		worker.wellbeing.served=false
+		var unserved: int=int(worker.wellbeing.unserved_shifts)
+		Wellbeing.close_shift(model)
+		check(int(worker.wellbeing.unserved_shifts)<=unserved and "was off ill" in worker.wellbeing.last_review.reasons,label+": nothing is held against an ill worker")
+	check(histories.renamed==histories.default and histories.swapped==histories.default,"identical rosters under other names have identical fatigue, morale, requests and reviews")
+	# A smaller roster after a departure still receives events, and the departed no longer count as team.
+	var small=business()
+	small.tick()
+	Wellbeing.depart(small,1)
+	small.s.business.shift=2
+	Wellbeing.raise_requests(small)
+	check(small.s.workers.filter(func(w): return not w.has("departed") and not w.wellbeing.get("request",{}).is_empty()).size()==1,"a three-person roster still gets the shift-2 request")
+	small.s.crew_rapport={Wellbeing.pair_key(0,1):Wellbeing.RAPPORT_MAX}
+	check(Wellbeing.strongest_rapport(small,0)==0 and Wellbeing.rapport(small,0,1)==Wellbeing.RAPPORT_MAX,"rapport with a departed colleague is kept but is not current teamwork")
 
 ## Build 16A (ACC-254, PX-049): a floor walk uncovers a timely observation, explanation or crew
 ## concern tied to the current operation and the choice it informs; talking lifts morale once a shift.

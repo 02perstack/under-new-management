@@ -92,7 +92,8 @@ static func retry_deferred(model, policy: String, result: Dictionary) -> void:
 		if not build(model,int(entry[0]),entry[1],int(entry[2]),policy,result): result.catalogue_skipped-=1
 	result.catalogue_skipped=maxi(0,result.catalogue_skipped)
 
-static func run_campaign(origin: int, difficulty: int, policy: String, corner_fallback: bool=false) -> Dictionary:
+## `decide`, when given, takes one history's extra player actions at each shift opening.
+static func run_campaign(origin: int, difficulty: int, policy: String, corner_fallback: bool=false, decide: Callable=Callable()) -> Dictionary:
 	var model=Model.new()
 	model.start_business(origin,difficulty,true)
 	var result: Dictionary={"origin":origin,"difficulty":difficulty,"policy":policy,"start_cash":int(model.s.cash),
@@ -140,6 +141,8 @@ static func run_campaign(origin: int, difficulty: int, policy: String, corner_fa
 			if step==5:
 				build(model,0,Vector2i(2,5),0,policy,result); build(model,0,Vector2i(3,5),0,policy,result); build(model,0,Vector2i(4,5),0,policy,result)
 				model.s.cap=6
+		if decide.is_valid(): decide.call(model)
+		result.min_cash=mini(result.min_cash,int(model.s.cash))
 		while not model.shift_ended():
 			maintain(model)
 			model.tick()
@@ -362,6 +365,8 @@ static func run_authored(path: String, steps: Dictionary={}) -> Dictionary:
 	if steps.get("train_gaps",true): event_log.append("m0 trained %s" % str(staff_gaps(model)))
 	var guard: int=0
 	var min_cash: int=int(model.s.cash)
+	# Order-minutes spent waiting, by what the order waits for.
+	var waits: Dictionary={"stage":[0,0,0],"material":0,"slot":0}
 	while not model.shift_ended() and guard<Model.MINUTES_PER_WEEK+60:
 		min_cash=mini(min_cash,int(model.s.cash))
 		if steps.get("buy",true): buy_shortfall(model,supplier,event_log)
@@ -369,12 +374,16 @@ static func run_authored(path: String, steps: Dictionary={}) -> Dictionary:
 		for timed in steps.get("timed",[]):
 			if int(timed[0])==model.s.minute: event_log.append("m%d %s" % [model.s.minute,str(timed[1].call(model))])
 		model.tick(); guard+=1
+		for job in model.s.jobs:
+			if job.status=="Waiting" and int(job.stage)<3: waits.stage[int(job.stage)]+=1
+			elif job.status=="Backlog" and model.s.has("supply") and not model.material_shortage(job).is_empty(): waits.material+=1
+			elif job.status=="Backlog" and model.active_count()>=model.s.cap: waits.slot+=1
 	var customer: Array=model.s.jobs.filter(func(j): return not j.has("component_for"))
 	var delivered: Array=customer.filter(func(j): return j.status=="Delivered")
 	return {"path":path.get_file(),"orders":customer.size(),"delivered":delivered.size(),
 		"on_time":delivered.filter(func(j): return int(j.finished)<=int(j.due)).size(),
 		"undelivered":customer.filter(func(j): return j.status!="Delivered").map(func(j): return "%s (%s)" % [j.name,j.status]),
-		"start_cash":start_cash,"end_cash":int(model.s.cash),"min_cash":min_cash,"valid":model.validate_state(),"minutes":model.s.minute,"opening":opening,"log":event_log}
+		"start_cash":start_cash,"end_cash":int(model.s.cash),"min_cash":min_cash,"valid":model.validate_state(),"minutes":model.s.minute,"opening":opening,"log":event_log,"waits":waits}
 
 ## Scenario-specific steps for lessons whose order book needs a decision, each the intervention the
 ## workshop notes name. opening: [step, action, text its result must contain]; supplier: purchasing terms.

@@ -6,6 +6,7 @@ const CorrectiveAction=preload("res://game/sim/lot_corrective_action.gd")
 const GuideState=preload("res://game/sim/workshop_guide_state.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const WorkshopUpgradeTrial=preload("res://game/sim/workshop_upgrade_trial.gd")
+const Guide=preload("res://game/ui/workshop_guide.gd")
 const CORE=["rush-order.json","belt-clearance.json","late-kit.json","wrong-bottleneck.json","fit-check.json","cash-commitment.json","first-shift-away.json"]
 const MAX_TICKS=2000
 var failed=false
@@ -26,6 +27,7 @@ func _initialize() -> void:
 	roles_get_evidence_and_rubric()
 	tempting_upgrade_is_measured()
 	smed_preparer_is_assessed_from_the_model()
+	obvious_move_is_wrong()
 	if not failed: print("PASS: core case pairs, prediction review, setup reduction, rework repeat, design verification, incentive backfire and role rubrics.")
 	quit(1 if failed else 0)
 
@@ -229,3 +231,20 @@ func smed_preparer_is_assessed_from_the_model() -> void:
 	check(e.rows.size()==3 and e.rows[1].external_preparation=={"start":36,"finish":45} and e.rows[2].external_preparation=={"start":52,"finish":61},"assessment exposes exact modeled preparation intervals")
 	check(not prepared.has("question") and GuideState.smed_assessment(spec,1,true).question==spec.question,"learning question only when the trainer turns it on")
 	check(GuideState.smed_assessment(spec,7).status=="unassessed","an unknown choice is not scored")
+
+## ACC-1002: in two cases the obvious move measurably fails and the waiting evidence says why.
+func obvious_move_is_wrong() -> void:
+	var late: Dictionary=Guide.misconception_results("The late kit")
+	var wrong: Dictionary=Guide.misconception_results("The wrong bottleneck")
+	check(not late.is_empty() and not wrong.is_empty() and Guide.misconception_results("Other").is_empty(),"two misconception cases are authored")
+	if late.is_empty() or wrong.is_empty(): return
+	for row in late.rows+wrong.rows: check(row.valid,row.label+" ends in a valid state")
+	var release: Dictionary=late.rows[0]
+	var kits: Dictionary=late.rows[1]
+	var paced: Dictionary=late.rows[2]
+	check(release.delivered<kits.delivered and release.waits.slot==0 and release.waits.material>kits.waits.material,"releasing more cannot replace missing kits: "+str(release.waits))
+	check(paced.waits.slot>0 and paced.on_time>kits.on_time,"with kits in stock the release limit is a separate decision")
+	var upgrade: Dictionary=wrong.rows[0]
+	var capacity: Dictionary=wrong.rows[2]
+	check(capacity.on_time>upgrade.on_time and capacity.delivered>upgrade.delivered,"capacity at the queue beats a faster Cutting")
+	check(upgrade.waits.stage[1]>upgrade.waits.stage[0],"the queue is at Assembly: "+str(upgrade.waits))

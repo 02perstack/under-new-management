@@ -120,6 +120,8 @@ static func chapter_lines(game) -> Array[String]:
 	var unlocks: Array[String]=[L.t("AVAILABLE CAPABILITIES")]
 	for row in Model.Chapters.unlocks(model):
 		unlocks.append(L.f("· %s · %s · %s",[L.dynamic(row.label),L.t("available") if row.available else L.t("not yet needed"),L.dynamic(row.why)]))
+	for entry in Model.Chapters.unlock_history(model):
+		unlocks.append(L.f("· First needed at shift %d · %s · %s",[int(entry.shift),L.dynamic(entry.label),L.dynamic(entry.why)]))
 	lines.append("
 ".join(unlocks))
 	return lines

@@ -341,7 +341,7 @@ static func respond(model, record: Dictionary, who: Dictionary) -> void:
 	var actor: String=worker_name(model,int(who.index))
 	var detail: String=""
 	match record.kind:
-		"absence": detail="reassigned %s's work to qualified cover" % worker_name(model,int(record.worker))
+		"absence": detail="asked for qualified cover for %s's work" % worker_name(model,int(record.worker))
 		"injury": detail="gave first aid and made %s safe" % model.station_name(model.s.stations[int(record.station)])
 		"breakdown":
 			var text: String=model.service_station(int(record.station))
@@ -367,12 +367,9 @@ static func resume_ready(model, record: Dictionary) -> bool:
 		"absence":
 			var absent: Dictionary=model.s.workers[int(record.worker)]
 			if model.within_worker_calendar(absent): return true
-			for kind in absent.skills:
-				var covered: bool=false
-				for index in model.s.workers.size():
-					if index!=int(record.worker) and kind in model.s.workers[index].skills and model.within_worker_calendar(model.s.workers[index]): covered=true
-				if not covered: return false
-			return true
+			# Cover means someone free to take the work now, not merely qualified and on the premises.
+			return absent.skills.all(func(kind): return model.s.workers.any(func(other):
+				return not is_same(other,absent) and kind in other.skills and int(other.job)<0 and other.task!="Vehicle duty" and model.delegation_available(other)))
 		"injury": return minute>=int(record.responded_at)+SAFE_MINUTES
 		"breakdown": return not model.s.stations[int(record.station)].get("broken",false)
 		"supplier_delay": return minute>=int(record.get("delayed_until",minute))

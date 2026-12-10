@@ -22,8 +22,10 @@ extends "res://game/ui/desk_page.gd"
 ##                  profile, lift trucks and the crane against the route and the bay, journey time with
 ##                  turns, crossings and waits, clearance conflicts, re-route or pause, and the buy / lease /
 ##                  dock slot / route comparison with capacity, labour and cash; equipment units retained.
-##   HC-05 HC-20    OVERNIGHT HANDOVER: who led, lead actions and owner overrides this shift, cases waiting
-##                  for follow-up, what each person is doing now, fatigue and the safety controls in force.
+##   HC-05 HC-20    OVERNIGHT HANDOVER (morning report): who led, cash, stock, unfinished orders and who holds
+##                  them, lead actions and owner overrides with reasons, cases waiting for follow-up, what each
+##                  person is doing now, fatigue and the safety controls in force.
+##   HC-21          SITE CASES shows the imported case's brief above its scripted disruptions.
 
 const SkillsMatrix=preload("res://game/sim/skills_matrix.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
@@ -41,6 +43,8 @@ const FloorPainter=preload("res://game/render/floor_painter.gd")
 const LIMITS=[0,250,500,1500,5000]
 const ROLE_ACTIONS={"dock":["purchase"],"floor":["service","stop_work","overtime"],"quality":["quality_hold"],"gm":["purchase","stop_work","quality_hold"]}
 const ABSENCE_MINUTES=60
+const OVERRIDE_REASONS=["Checked on the floor: safe to continue","A customer promise is at risk","The hold is no longer needed"]
+const MAX_REPORT_ORDERS=12
 const CASE_LEAD=5
 ## Labour demand next shift, in minutes per person on the crew qualified for the role: a standard shift
 ## and a surge. A role nobody on this site is qualified for has no demand (the site does not staff it).
@@ -69,6 +73,7 @@ var handling_aid: String=""
 var bay_lift: int=0
 var station: int=-1             ## handling page machine
 var audit_role: String=""
+var override_reason: int=0
 var visit_origin: Vector2i=Vector2i(-1,-1)
 var visit_model
 var visit_serial: int=0
@@ -221,6 +226,10 @@ func show_delegation() -> void:
 	if not overrides.is_empty():
 		lines.append("")
 		lines.append(L.t("OWNER OVERRIDE"))
+		lines.append("  "+L.f("Reason recorded with an override: %s",L.t(OVERRIDE_REASONS[override_reason])))
+		link(L.f("Change override reason to: %s",L.t(OVERRIDE_REASONS[(override_reason+1)%OVERRIDE_REASONS.size()])),func():
+			override_reason=(override_reason+1)%OVERRIDE_REASONS.size()
+			show_delegation())
 	for option in overrides:
 		lines.append("  "+option.line)
 		var chosen: Dictionary=option
@@ -299,7 +308,7 @@ func override(option: Dictionary) -> String:
 	if not outcome.ok: return outcome.text
 	Delegation.audit(model(),{"role":option.role,"actor":"Owner","actor_index":-1,"authority":"owner override","action":option.action,
 		"target":Delegation.target_text(model(),option.action,int(option.target)),"before":outcome.before,"after":outcome.after,"amount":0,"result":"done",
-		"reason":"overrides decision #%d" % int(option.decision)})
+		"reason":"overrides decision #%d: %s" % [int(option.decision),OVERRIDE_REASONS[override_reason]]})
 	var text: String="Owner override of decision #%d: %s" % [int(option.decision),outcome.text]
 	model().log_event(text)
 	return text
@@ -321,6 +330,11 @@ func show_cases() -> void:
 	begin("SITE CASES","cases")
 	var cases: Array=model().s.get(Delegation.KEY,{}).get("cases",[])
 	var lines: Array=[L.f("SITE CASES · minute %d · %d case(s)",[int(model().s.minute),cases.size()])]
+	var brief: String=str(model().s.get("workplace",{}).get("brief",""))
+	if not brief.is_empty():
+		lines.append(L.t("CASE BRIEF"))
+		lines.append(brief)   # the author's own words, shown as written
+		lines.append("")
 	for record in cases: lines.append(case_line(record))
 	if cases.is_empty(): lines.append(L.t("No scripted cases. Script one below to rehearse a response."))
 	var at: int=int(model().s.minute)+CASE_LEAD
@@ -906,7 +920,11 @@ func show_overnight() -> void:
 	for role in Delegation.ROLE_ORDER:
 		if state.get("roles",{}).has(role): lines.append("  "+L.f("%s: %s",[role_title(role),acting_text(role)]))
 	if state.get("roles",{}).is_empty(): lines.append(L.t("  Nobody is appointed. Appoint leads on the delegation page before you leave the floor."))
-	var entries: Array=state.get("audit",[]).filter(func(entry): return int(entry.shift)==shift() and entry.action!="appoint")
+	money_and_orders(lines)
+	# Read before the new shift has run (or on the rolling casual clock), the shift just ended counts too.
+	var rolled: bool=int(model().s.minute)==model().shift_start() or model().s.get("casual_factory",false)
+	var since: int=shift()-1 if rolled else shift()
+	var entries: Array=state.get("audit",[]).filter(func(entry): return int(entry.shift)>=since and entry.action!="appoint")
 	lines.append(L.f("LEAD ACTIONS THIS SHIFT · %d",entries.filter(func(entry): return entry.authority!="owner override").size()))
 	for entry in entries.slice(maxi(0,entries.size()-8)):
 		if entry.authority!="owner override": lines.append("  "+audit_line(entry))
@@ -936,6 +954,28 @@ func show_overnight() -> void:
 	link(L.t("Site cases"),show_cases)
 	back_links()
 	finish(lines)
+
+## Cash, stock and every unfinished order with whoever holds it. people_surface.gd:money_and_orders
+func money_and_orders(lines: Array) -> void:
+	var s: Dictionary=model().s
+	var when: Dictionary=model().calendar_snapshot()
+	lines.append(L.f("Day %d · %02d:%02d",[when.day,when.hour,when.minute]))
+	var change: int=int(s.cash)-int(s.get("finance",{}).get("shift",{}).get("cash_open",s.cash))
+	lines.append(L.f("CASH %s · %s%s since the shift opened",[L.money(int(s.cash)),"-" if change<0 else "+",L.money(absi(change))]))
+	if s.has("supply"):
+		var stock: Array=[]
+		for kind in s.supply.stock.size():
+			stock.append(L.f("%s %d (%d incoming)",[L.t(model().MATERIALS[kind]),int(s.supply.stock[kind]),Delegation.incoming(model(),kind)]))
+		lines.append(L.f("STOCK · %s"," · ".join(stock)))
+	var open: Array=range(s.jobs.size()).filter(func(index): return s.jobs[index].status!="Delivered" and not s.jobs[index].has("component_for"))
+	lines.append(L.f("UNFINISHED ORDERS · %d",open.size()))
+	for index in open.slice(0,MAX_REPORT_ORDERS):
+		var job: Dictionary=s.jobs[index]
+		var held: String=L.t("no one holding it")
+		for worker in s.workers:
+			if int(worker.job)==index: held=L.f("held by %s",worker.name)
+		lines.append("  "+L.f("Order %02d · %s · %s · due %d · %s",[int(job.id)+1,L.dynamic(str(job.name)),L.t(str(job.status)),int(job.due),held]))
+	if open.size()>MAX_REPORT_ORDERS: lines.append("  "+L.f("and %d more",open.size()-MAX_REPORT_ORDERS))
 
 ## Follow the actual owner sprite path, then take a fresh observation on arrival.
 func visit_station(index: int) -> void:
