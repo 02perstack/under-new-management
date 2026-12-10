@@ -48,6 +48,9 @@ var wall_cache_key: int=0
 var wall_cache: Array=[]
 ## Station names, queue badges and floor tags drawn this frame; later captions move clear of them.
 var caption_rects: Array[Rect2]=[]
+## #62: progress bars and the worker names drawn this frame; names move down off these and the captions.
+var bar_rects: Array[Rect2]=[]
+var name_rects: Array[Rect2]=[]
 
 
 func _init(host) -> void:
@@ -248,6 +251,8 @@ func paused_key() -> int:
 
 func _draw() -> void:
 	caption_rects.clear()
+	bar_rects.clear()
+	name_rects.clear()
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	draw_receiving_and_docks()
@@ -384,7 +389,8 @@ func draw_floor_objects() -> void:
 				var w=main.model.s.workers[st.busy]
 				var total: int=w.get("processing_total",main.model.processing_time(main.model.s.jobs[w.job]))
 				var amount=clampf(1.0-float(w.remaining)/total,0.0,1.0) if w.task=="Processing" else 0.05
-				main.draw_rect(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46,4)*main.zoom),PROGRESS_TRACK)
+				bar_rects.append(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46,4)*main.zoom))
+				main.draw_rect(bar_rects.back(),PROGRESS_TRACK)
 				main.draw_rect(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46*amount,4)*main.zoom),c)
 				MotionArt.draw(main,p,main.zoom,st.kind,activity,amount,float(Time.get_ticks_msec())/1000.0,main.running and not main.reduced_motion,Time.get_ticks_msec()/120)
 			if st.get("service_left",0)>0 or st.get("fixture_ready",0)>main.model.s.minute:
@@ -399,8 +405,6 @@ func draw_floor_objects() -> void:
 				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion))
 			for skill in w.skills.size():
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
-			var name_alpha: float=main.floor_signals.alpha("worker:%d:name" % obj.index,str(w.name),main.floor_signals.worker_pinned(obj.index))
-			if name_alpha>0.0: main.draw_string(main.font,p+Vector2(-14,19)*main.zoom,w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,int(11*main.zoom)+floor_text_extra(),Color(LABEL_INK,name_alpha))
 			draw_crew_markers(main.font,p,obj.index)
 
 ## The owner, overhead walls, daylight, selection, tracked order, badges, overlays and placement preview.
@@ -415,6 +419,7 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 	draw_selected_worker()
 	draw_tracked_order(main.font)
 	draw_queue_badges()
+	draw_worker_names()
 	draw_floor_view()
 	if main.model.floor_has(main.hover) and (main.moving or main.build_kind>=0):
 		var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
@@ -529,11 +534,19 @@ func draw_workshop_sprite(texture: Texture2D, p: Vector2, size: float) -> void:
 func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
 	var title: String=main.model.station_name(station).to_upper()
 	var font_size: int=station_name_font_size()
-	var label_width: float=clampf(main.font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x,60*main.zoom,180*main.zoom)
-	var label_start=point+Vector2(-label_width/2.0,-60*main.zoom)
-	main.draw_string(main.font,label_start,title,HORIZONTAL_ALIGNMENT_LEFT,label_width,font_size,LABEL_INK)
-	var badge_at=label_start+Vector2(label_width+4*main.zoom,-9*main.zoom)
-	caption_rects.append(Rect2(label_start-Vector2(0,font_size),Vector2(label_width+33*main.zoom,font_size+4)))
+	# #62: a long name stacks one word per line, so it stays over its own machine.
+	var lines: PackedStringArray=[title]
+	if main.font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>68*main.zoom: lines=title.split(" ")
+	var width: float=29*main.zoom
+	for line in lines: width=maxf(width,main.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)
+	var step: float=font_size+2.0
+	var height: float=step*lines.size()+14*main.zoom+2.0
+	var plate=Rect2(point+Vector2(-width/2.0-3.0,-54*main.zoom-height),Vector2(width+6.0,height))
+	caption_rects.append(plate)
+	main.draw_rect(plate,Color(1,0.98,0.94,0.82))
+	for index in lines.size():
+		main.draw_string(main.font,plate.position+Vector2(3,step*index+font_size),lines[index],HORIZONTAL_ALIGNMENT_CENTER,width,font_size,LABEL_INK)
+	var badge_at=Vector2(point.x-14.5*main.zoom,plate.end.y-13*main.zoom)
 	main.draw_rect(Rect2(badge_at,Vector2(29,12)*main.zoom),Color("354b44"))
 	main.draw_string(main.font,badge_at+Vector2(3,9)*main.zoom,"MK %d" % level,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(8,int(8*main.zoom))+floor_text_extra(),Color("f3e2b0"))
 
@@ -719,11 +732,36 @@ func floor_tag(point: Vector2, caption: String) -> void:
 
 ## Moves a floor caption down until it clears the names and captions already drawn this frame.
 func reserve_caption(rect: Rect2) -> Rect2:
-	for attempt in 6:
-		if not caption_rects.any(func(other: Rect2): return other.intersects(rect)): break
-		rect.position.y+=rect.size.y+2
+	rect=below(rect,caption_rects)
 	caption_rects.append(rect)
 	return rect
+
+
+static func below(rect: Rect2, taken: Array) -> Rect2:
+	for attempt in 6:
+		if not taken.any(func(other: Rect2): return other.intersects(rect)): break
+		rect.position.y+=rect.size.y+2
+	return rect
+
+
+## #62: names sit under the selection ring and the fatigue bar, and are drawn after the progress bars
+## and waiting tags so they can move down off them.
+func draw_worker_names() -> void:
+	var size: int=int(11*main.zoom)+floor_text_extra()
+	var taken: Array=caption_rects+bar_rects
+	for index in main.model.s.workers.size():
+		var w: Dictionary=main.model.s.workers[index]
+		if w.has("departed"): continue
+		var alpha: float=main.floor_signals.alpha("worker:%d:name" % index,str(w.name),main.floor_signals.worker_pinned(index))
+		if alpha<=0.0: continue
+		var p: Vector2=main.floor_camera.worker_screen_position(w)
+		var extent: Vector2=main.font.get_string_size(w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
+		var top: float=maxf(25.0*main.zoom+floor_text_extra()*0.5,3.0+17.0*main.zoom)
+		var rect: Rect2=below(Rect2(p+Vector2(-extent.x/2.0,top+1.0),extent),taken)
+		taken.append(rect)
+		name_rects.append(rect)
+		main.draw_string_outline(main.font,rect.position+Vector2(0,main.font.get_ascent(size)),w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,Color(1,0.98,0.94,0.85*alpha))
+		main.draw_string(main.font,rect.position+Vector2(0,main.font.get_ascent(size)),w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(LABEL_INK,alpha))
 
 
 func draw_worker_routes() -> void:

@@ -12948,5 +12948,75 @@
     "dependencies": [],
     "notes": "Issue #69. Proved by: interface_audio_tests.gd:save_tick",
     "next_action": "Rewrite the remaining refusal messages as advice (#69)."
+  },
+  {
+    "id": "ACC-983",
+    "description": "Live, Build and Review keep the player's context and any unfinished edit (#37)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "hud_strip_tests.gd: a Live, Build, Review, Build journey keeps the selected station, zoom, pan, floor view, order filter, planned move, its rotation and its refusal; nothing is committed; a cancelled or replaced plan does not return, and no plan follows into a new session.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/hud_strip_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #37.",
+    "next_action": "Human check that the journey feels continuous in play."
+  },
+  {
+    "id": "ACC-984",
+    "description": "Business closes the order book, worker names clear other marks and long machine names stay over their machine (#62)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "hud_strip_tests.gd: opening Business closes the Orders drawer. floor_readability_tests.gd: a selected worker's name sits under the ring, names clear progress bars, waiting tags and each other, and a long machine name wraps within its machine's width.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/hud_strip_tests.gd",
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #62. Screenshots: harness/probes/ui_evidence.gd.",
+    "next_action": "Room name tags still overlap each other on a crowded site, and the workshop guidance card and stock toasts draw over the Business desk in small windows."
+  },
+  {
+    "id": "ACC-985",
+    "description": "Build controls stay on screen and uncovered in small windows on a crowded site (#43)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "proof_crowded_build_tests.gd: at 640x360, 800x600, 960x600 and 1440x900, with standard and larger floor text, every Build control and top-strip button is on screen and clear of the speed, camera, map, status, crew and alert controls; a machine is placed turned with the Rotate button, undone with Undo and a tool cancelled with Select.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/proof_crowded_build_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #43. Real-window screenshots: harness/probes/ui_evidence.gd.",
+    "next_action": "Moving a machine from its card in a small window (with no on-screen Rotate there) and a recorded keyboard focus path are not covered."
+  },
+  {
+    "id": "ACC-986",
+    "description": "The machine state shown follows the model (#40)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "floor_look_tests.gd: one station walked through idle, working, failed, serviced and stopped shows the matching state.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/floor_look_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #40. Same-camera capture: harness/probes/ui_evidence.gd.",
+    "next_action": "Held-up material has no test; a stopped (not broken) and a failed machine both draw a cross, differing in colour and fill; no player has checked recognition."
   }
 ]
