@@ -4642,10 +4642,10 @@
   },
   {
     "id": "MF-029",
-    "description": "Layout-linked utilities, infrastructure and waste routes where relevant.",
+    "description": "Layout-linked power circuits (v1 is power only).",
     "release": "v1",
     "owner": "People, safety and continuity",
-    "acceptance": "A power, compressed air or extraction outage takes only the affected assets offline. Waste staging consumes space and safe disposal changes cost.",
+    "acceptance": "A power outage takes only the affected assets offline. Compressed air, extraction and waste routes are outside v1 (owner decision, 2026-12-10, #78).",
     "status": "open",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
@@ -13691,7 +13691,23 @@
       "tests/crew_wellbeing_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "What evidence serves a mentor, broaden or priorities ambition is an owner decision."
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-1386",
+    "description": "A worker's wish is served only by the matching action: mentoring, training, or being in the crew plan or lead (#27)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "crew_wellbeing_tests.gd: a reviewed development goal alone serves neither mentor nor broaden; a crew plan serves priorities only when it names that worker.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crew_wellbeing.gd"
+    ],
+    "tests": [
+      "tests/crew_wellbeing_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   },
   {
     "id": "ACC-1384",
