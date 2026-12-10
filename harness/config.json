@@ -25,6 +25,7 @@
     "back_button_tests.gd",
     "bid_money_tests.gd",
     "board_pack_tests.gd",
+    "brand_pack_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "bullwhip_tests.gd",
@@ -297,6 +298,10 @@
     },
     "board_pack_tests.gd": {
       "pattern": "Board pack: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "brand_pack_tests.gd": {
+      "pattern": "PASS: a provider's name and logo appear",
       "count": 1
     },
     "budget_variance_tests.gd": {

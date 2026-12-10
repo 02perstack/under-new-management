@@ -1,5 +1,6 @@
 extends Control
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+const BrandPack=preload("res://game/ui/brand_pack.gd")
 const WorkshopSession=preload("res://game/ui/workshop_session_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -144,6 +145,7 @@ func setup(host) -> void:
 	margin.add_child(body)
 	menu_logo=make_logo(Vector2(315,110))
 	body.add_child(menu_logo)
+	BrandPack.attach(menu_logo)
 	back_button=Button.new()
 	back_button.name="Back"
 	back_button.text="Back"
@@ -202,6 +204,7 @@ func make_landing() -> void:
 	landing.add_child(body)
 	landing_logo=make_logo(Vector2(580,250))
 	body.add_child(landing_logo)
+	BrandPack.attach(landing_logo)
 	landing_button=Button.new()
 	landing_button.text="Enter workshop"
 	landing_button.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
@@ -281,6 +284,7 @@ func open_door(id: String) -> void:
 		"Create":
 			add_mode("Design a site (advanced)","Set the floor shape, machines and routes.",game.open_site_setup)
 			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)
+			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
 
 func open_casual_start() -> void:
 	show_page("casual_start","Casual Factory")

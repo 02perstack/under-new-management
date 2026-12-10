@@ -13137,5 +13137,22 @@
     ],
     "dependencies": [],
     "next_action": "A person has not run a session in a room. The timer is not shared between machines and permitted actions are not restricted."
+  },
+  {
+    "id": "ACC-1233",
+    "description": "A training provider's name and logo appear on the title (#150)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "brand_pack_tests.gd: a synthetic pack shows its name and logo on the title, removal restores the default, and unsupported formats, oversized images, links and extra keys are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/brand_pack.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/brand_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not judged the strip with a real logo at small window sizes. A logo cannot be chosen in the browser build; open a ready pack there."
   }
 ]
