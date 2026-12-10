@@ -9,7 +9,26 @@ const SaveValidation=preload("res://game/sim/save_validation.gd")
 func attempt(id: String, process=null) -> Dictionary:
 	return {"attempt_id":id,"scenario":"rush-order.json","scenario_version":1,"started":"2026-12-08T09:00:00","finished":"2026-12-08T09:30:00","status":"completed","outcome_score":40.0,"process_score":process,"rubric_version":1,"hints_used":1,"reflection":"I would check stock first.","achievements":["first-shift"]}
 
+## #77: two completed attempts of one case and one incomplete one.
+func completion_record() -> void:
+	var done: Dictionary=attempt("p1",80.0)
+	done.scenario="The Rush Order"
+	var second: Dictionary=done.duplicate()
+	second.attempt_id="p2"
+	second.process_score=null
+	var left: Dictionary=attempt("p3")
+	left.status="abandoned"
+	left.scenario="Unfinished case"
+	var page: Dictionary=Record.completion_record({"learner_id":"abc","display_name":"Sam <b>","attempts":[done,second,left]})
+	assert(page.text.contains("2 completed attempts of 1 different cases. 1 incomplete"),page.text)
+	assert(page.text.contains("completed 2026-12-08: game result 40/100, assessed score 80/100") and page.text.contains("assessed score not assessed"))
+	assert(not page.text.contains("Unfinished case") and page.text.contains("not proof of accreditation or competence"))
+	assert(not Record.concepts("The Rush Order").is_empty() and page.text.contains(Record.concepts("The Rush Order")[0]))
+	assert(Record.concepts("No such case").is_empty())
+	assert(page.html.contains("Sam &lt;b&gt;") and not page.html.contains("Sam <b>") and page.html.contains("80/100"))
+
 func run() -> void:
+	completion_record()
 	var path="user://learner_record_test.json"
 	for f in DirAccess.get_files_at("user://"): if f.begins_with("learner_record_test"): DirAccess.remove_absolute("user://"+f)
 	var r=Record.new(path)
