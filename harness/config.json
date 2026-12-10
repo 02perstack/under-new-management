@@ -48,6 +48,7 @@
     "case_pairs_tests.gd",
     "cash_slip_tests.gd",
     "casual_progress_tests.gd",
+    "changeover_live_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
     "cohort_view_tests.gd",
@@ -395,6 +396,10 @@
     },
     "cash_slip_tests.gd": {
       "pattern": "PASS: delivery slips, owed money",
+      "count": 1
+    },
+    "changeover_live_tests.gd": {
+      "pattern": "PASS: live changeover preparation",
       "count": 1
     },
     "casual_progress_tests.gd": {

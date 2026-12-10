@@ -2477,7 +2477,7 @@ func routed_tasks() -> Array:
 func routed_worker_reserved(worker: Dictionary) -> bool:
 	for entry in routed_tasks():
 		if entry.person==str(worker.name): return true
-	return false
+	return s.get(RouteModel.KEY,{}).get("preps",[]).any(func(prep): return prep.status=="running" and prep.person==str(worker.name))
 
 ## Match the existing authored machine overlay before considering derived IDs.
 static func routed_station_matches(state: Dictionary, machine_id: String) -> Array[int]:
@@ -2564,7 +2564,18 @@ func routed_task_available(entry: Dictionary) -> bool:
 	if station.kind==ASSEMBLY and s.get("quality_hold",false): return false
 	return not SafetyIncidents.restricted_tiles(s).has(service_cell(index))
 
+## #271: the preparer must stay free and present for a minute to count.
+func advance_preps() -> void:
+	var definition: Dictionary=s.get(RouteModel.KEY,{})
+	for prep in definition.get("preps",[]).filter(func(entry): return entry.status=="running"):
+		var found: Array=s.workers.filter(func(worker): return str(worker.name)==prep.person)
+		if found.size()!=1 or found[0].has("departed"):
+			prep.status="cancelled"
+			continue
+		RouteModel.advance_prep(definition,prep,int(s.minute),routed_worker_free(found[0]))
+
 func advance_routed_tasks() -> void:
+	advance_preps()
 	for entry in routed_tasks():
 		if entry.has("required_minutes") and entry.status=="running":
 			RouteModel.advance_timed_task(entry,int(s.minute),routed_task_available(entry))
@@ -2967,7 +2978,7 @@ func place_catalogue_machine(machine: Dictionary, cell: Vector2i, rotation: int=
 
 func dismantle_station(index: int) -> String:
 	if shift_ended(): return "Start a new shift to change the layout."
-	for entry in routed_tasks():
+	for entry in routed_tasks()+RouteModel.open_preps(s.get(RouteModel.KEY,{})):
 		if routed_station_index(str(entry.machine))>=index and index>=0:
 			return "Wait for the station's current work to finish."
 	if index<0 or index>=s.stations.size(): return "Select a station first."
@@ -3615,6 +3626,13 @@ static func routed_state_valid(state: Dictionary) -> bool:
 	if not RouteModel.valid_state(state): return false
 	var definition: Dictionary=state.get(RouteModel.KEY,{})
 	var tasks: Array=definition.get("tasks",[])
+	var people: Array=tasks.filter(func(entry): return entry.status!="finished").map(func(entry): return str(entry.person))
+	for prep in definition.get("preps",[]):
+		if int(prep.last_progress_minute)>int(state.minute): return false
+		if prep.status!="running": continue
+		var found: Array=state.workers.filter(func(worker): return str(worker.name)==prep.person)
+		if found.size()!=1 or found[0].has("departed") or int(found[0].job)>=0 or prep.person in people: return false
+		people.append(prep.person)
 	if not tasks.any(func(entry): return entry.has("required_minutes")): return true
 	var active: Array=tasks.filter(func(entry): return entry.status!="finished")
 	var minute: int=int(state.minute)

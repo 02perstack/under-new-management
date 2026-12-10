@@ -465,6 +465,54 @@ static func shortages(definition: Dictionary, op: Dictionary, quantity: int) -> 
 		missing.append({"item":line.item,"staged":staged,"needed":needed,"next_op":next_op,"text":text})
 	return missing
 
+# ---------------------------------------------------------------- external changeover preparation (#271)
+
+const PREP_STATES=["running","ready","used","cancelled"]
+
+## Preparations that still hold something: a running one holds its person, either holds the machine's preparation space.
+static func open_preps(definition: Dictionary) -> Array:
+	return definition.get("preps",[]).filter(func(prep): return prep.status in ["running","ready"])
+
+## Starts external setup for the next batch while another batch runs. The pool's people are reserved the
+## same way as for a task; the machine is not reserved, because the running batch already holds it.
+## request: {work_order, op, machine, family, minutes, qualification, minute}
+static func reserve_prep(definition: Dictionary, pool: Dictionary, request: Dictionary) -> Dictionary:
+	if int(request.minutes)<=0: return {"reason":"This operation has no external setup to prepare."}
+	if open_preps(definition).any(func(prep): return prep.machine==request.machine): return {"reason":"The machine already has a preparation."}
+	if not definition.tasks.any(func(task): return task.machine==request.machine and task.status in ["running","paused"] \
+		and (int(task.work_order)!=int(request.work_order) or task.op!=request.op)):
+		return {"reason":"Preparation is external only while another batch runs on the machine."}
+	for person in pool.people:
+		if person.get("busy",false) or (not str(request.qualification).is_empty() and request.qualification not in person.qualifications): continue
+		person.busy=true
+		if not definition.has("preps"): definition.preps=[]
+		var prep: Dictionary={"id":definition.preps.size(),"work_order":int(request.work_order),"op":str(request.op),"machine":str(request.machine),
+			"family":str(request.family),"person":person.id,"status":"running","required_minutes":int(request.minutes),"worked_minutes":0,
+			"started":int(request.minute),"last_progress_minute":int(request.minute)}
+		definition.preps.append(prep)
+		return {"prep":prep}
+	return {"reason":"Waiting for a free qualified preparer."}
+
+## One shared-clock minute of preparation; work that is no longer wanted releases the person.
+static func advance_prep(definition: Dictionary, prep: Dictionary, minute: int, available: bool) -> void:
+	var order_entry: Dictionary=definition.work_orders[int(prep.work_order)]
+	if order_entry.status!="released" or int(order_entry.done.get(prep.op,0))>=int(op_index(order_entry.definition.route)[prep.op].get("repeat",1)):
+		prep.status="cancelled"
+		return
+	advance_timed_task(prep,minute,available)
+	if prep.status=="running" and int(prep.worked_minutes)>=int(prep.required_minutes): prep.status="ready"
+
+## At the changeover: the finished preparation matching this batch is consumed once and returns the minutes
+## the machine no longer stops for. An unfinished or mismatched one for this batch is cancelled with no credit.
+static func take_prep(definition: Dictionary, work_order: int, op_id: String, machine_id: String, family: String) -> Dictionary:
+	for prep in open_preps(definition):
+		if int(prep.work_order)!=work_order or prep.op!=op_id: continue
+		if prep.status=="ready" and prep.machine==machine_id and prep.family==family:
+			prep.status="used"
+			return prep
+		prep.status="cancelled"
+	return {}
+
 # ---------------------------------------------------------------- tasks (HF-06)
 
 ## Reserves people, a machine, materials, a fixture and a destination slot together, or nothing.
@@ -588,7 +636,7 @@ static func receive_outside(task: Dictionary, minute: int) -> String:
 static func definition_issue(definition) -> String:
 	if not definition is Dictionary: return "The production definition must be an object."
 	for key in definition:
-		if key not in ["items","routes","machines","work_orders","staging","tasks","changes"]: return "Unknown production definition field %s." % key
+		if key not in ["items","routes","machines","work_orders","staging","tasks","changes","preps"]: return "Unknown production definition field %s." % key
 	var changes=definition.get("changes",[])
 	if not changes is Array or changes.size()>MAX_CHANGES: return "Engineering changes are invalid."
 	for entry in changes:
@@ -688,6 +736,17 @@ static func definition_issue(definition) -> String:
 			if not outside is Dictionary or outside.get("status") not in OUTSIDE_STATES or not Units.whole(outside.get("lead_minutes"),1,10080) or not Units.whole(outside.get("return_due"),-1,2147483647):
 				return "Task %d outside work is invalid." % (index+1)
 			if (outside.status=="not sent")!=(int(outside.return_due)<0): return "Task %d outside return time does not match its status." % (index+1)
+	var preps=definition.get("preps",[])
+	if not preps is Array or preps.size()>MAX_TASKS: return "Changeover preparations are invalid."
+	for index in preps.size():
+		var prep=preps[index]
+		if not prep is Dictionary or not Units.whole(prep.get("id"),index,index) or prep.get("status") not in PREP_STATES \
+			or not Units.whole(prep.get("work_order"),0,orders.size()-1) or not prep.get("op") is String or not prep.get("machine") is String \
+			or not prep.get("person") is String or not prep.get("family") is String or not Units.whole(prep.get("started"),0,2147483647) \
+			or not Units.whole(prep.get("required_minutes"),1,100000) or not Units.whole(prep.get("worked_minutes"),0,int(prep.required_minutes)) \
+			or not Units.whole(prep.get("last_progress_minute"),int(prep.started),2147483647) \
+			or (prep.status in ["ready","used"] and int(prep.worked_minutes)!=int(prep.required_minutes)):
+			return "Changeover preparation %d is invalid." % (index+1)
 	return ""
 
 static func valid_state(state) -> bool:

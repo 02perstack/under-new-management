@@ -395,7 +395,7 @@ func plan_batches(machine_id: String) -> Array:
 ## The same queued batches sequenced four ways on one machine. Each plan reports per-batch finish,
 ## lateness and machine/labour/elapsed minutes, plus the machine's setup and occupied totals.
 ## production_surface.gd:batch_plans
-func batch_plans(machine_id: String) -> Array[Dictionary]:
+func batch_plans(machine_id: String, preparer: bool=false) -> Array[Dictionary]:
 	var record: Dictionary=machine(machine_id)
 	var base: Array=plan_batches(machine_id)
 	var plans: Array[Dictionary]=[]
@@ -425,7 +425,7 @@ func batch_plans(machine_id: String) -> Array[Dictionary]:
 				var rest: Array=base.filter(func(batch): return batch!=big)
 				rest.sort_custom(func(a,b): return a.due<b.due)
 				batches=[first]+rest+[second]
-		var result: Dictionary=Routes.sequence(record,batches,minute())
+		var result: Dictionary=Routes.sequence(record,batches,minute(),"",preparer)
 		if result.has("error"): continue
 		var rows: Array=[]
 		var family: String=""
@@ -435,8 +435,9 @@ func batch_plans(machine_id: String) -> Array[Dictionary]:
 			var timing: Dictionary=Routes.occupancy(batch.op,record,int(batch.quantity),family,start-minute())
 			family=str(batch.op.get("family",""))
 			start=int(result.rows[index].finish)
+			var outside: int=int(result.rows[index].external_setup) # done while the batch before it runs
 			rows.append({"name":batch.name,"finish":int(result.rows[index].finish),"late":result.rows[index].late,"due":int(batch.due),
-				"machine":int(timing.machine_minutes),"labour":int(timing.labour_minutes),"elapsed":int(timing.elapsed_minutes),"setup":int(timing.setup_minutes),"profile":str(timing.profile)})
+				"machine":int(timing.machine_minutes)-outside,"labour":int(timing.labour_minutes),"elapsed":int(timing.elapsed_minutes)-outside,"setup":int(result.rows[index].internal_setup),"profile":str(timing.profile)})
 		plans.append({"name":name,"rows":rows,"setup":int(result.setup_minutes),"occupied":int(result.occupied_minutes),"late":rows.filter(func(row): return row.late).size()})
 	return plans
 
@@ -552,7 +553,53 @@ func reserve(order_id: int, op_id: String) -> Dictionary:
 		return {"wait":result.wait,"reason":L.dynamic(result.reason)}
 	for item in request.materials: definition().staging[item]=int(definition().staging.get(item,0))-int(request.materials[item])
 	result.task.reserved_at=minute()
+	if not op.has("outside"):
+		var setup: int=int(Routes.occupancy(op,machine(request.machine),int(order.quantity)).get("setup_minutes",0))
+		var prep: Dictionary=Routes.take_prep(definition(),order_id,op_id,request.machine,str(op.get("family","")))
+		var saved: int=0 if prep.is_empty() else mini(int(prep.required_minutes),setup)
+		result.task.required_minutes=maxi(0,int(result.task.required_minutes)-saved)
+		result.task.setup_minutes=setup-saved
+		result.task.prepared_minutes=saved
 	return result
+
+## Setup minutes of this operation on this machine that can be done while another batch runs.
+func external_minutes(op: Dictionary, record: Dictionary) -> int:
+	if record.is_empty() or op.has("outside"): return 0
+	return mini(int(Routes.resolve_time(op,record).values.get("external_setup",0)),int(Routes.occupancy(op,record,1).get("setup_minutes",0)))
+
+## #271: assigns a free qualified preparer to the next batch's external setup, on the factory clock.
+## production_surface.gd:prepare
+func prepare(order_id: int, op_id: String) -> Dictionary:
+	if order_id<0 or order_id>=orders().size(): return {"error":L.t("Unknown work order.")}
+	var order: Dictionary=orders()[order_id]
+	if order.status!="released" or op_id not in Routes.ready_ops(order_route(order),order.done): return {"error":L.f("%s is not ready on work order %d.",[op_id,order_id+1])}
+	if active_tasks().any(func(entry): return int(entry.work_order)==order_id and entry.op==op_id): return {"error":L.t("This operation already has a task.")}
+	var op: Dictionary=op_record(order,op_id)
+	var machine_id: String=str(choice(order,op_id).machine)
+	var record: Dictionary=machine(machine_id)
+	var qualification: String=str(op.get("qualification",""))
+	var floor_index: int=int(record.get("station",-1))
+	if qualification.is_empty() and floor_index>=0: qualification=station_capability(int(main.model.s.stations[floor_index].kind))
+	var pool: Dictionary=resource_pool()
+	var fixture: String=str(op.get("fixture",""))
+	if not fixture.is_empty() and int(pool.fixtures.get(fixture,0))<1:
+		return {"error":L.dynamic("Waiting for the %s fixture." % fixture)}
+	var result: Dictionary=Routes.reserve_prep(definition(),pool,{"work_order":order_id,"op":op_id,"machine":machine_id,
+		"family":str(op.get("family","")),"minutes":external_minutes(op,record),"qualification":qualification,"minute":minute()})
+	return result if result.has("prep") else {"error":L.dynamic(str(result.reason))}
+
+func prep_text(prep: Dictionary) -> String:
+	var state: String={"running":"preparing","ready":"ready for the changeover","used":"used at the changeover","cancelled":"cancelled, no minutes credited"}[prep.status]
+	return L.f("Changeover preparation by %s · %d of %d minutes · %s",[str(prep.person),int(prep.worked_minutes),int(prep.required_minutes),L.t(state)])
+
+## #272: what the changeover and the batch measured on the factory clock, apart from any forecast.
+func measured_text(record: Dictionary, order: Dictionary) -> String:
+	if record.status!="finished" or not record.has("setup_minutes"): return ""
+	var due: int=int(order.get("due",-1))
+	var text: String=L.f("Measured: machine held %dm · stopped setup %dm · prepared outside %dm · %d person-minutes",
+		[int(record.actual_finish)-int(record.actual_start),int(record.setup_minutes),int(record.prepared_minutes),int(record.worked_minutes)+int(record.prepared_minutes)])
+	if due>=0: text+=" · "+L.f("finished %dm, due %dm (%s)",[int(record.actual_finish),due,L.t("late" if int(record.actual_finish)>due else "on time")])
+	return text
 
 func task(id: int) -> Dictionary:
 	var tasks: Array=definition().get("tasks",[])
@@ -644,8 +691,12 @@ func timeline(order_id: int) -> Array[Dictionary]:
 		if record.has("required_minutes"):
 			text+=" · "+L.f("%d of %d working minutes",[int(record.worked_minutes),int(record.required_minutes)])
 		if record.has("outside"): text+=" · "+outside_text(record)
+		var measured: String=measured_text(record,order)
+		if not measured.is_empty(): text+=" · "+measured
 		if record.has("reopened"): text+=" · "+L.f("check failed; reopened %s",", ".join(record.reopened.map(func(id): return op_record(order,id).get("name",id))))
 		entries.append({"minute":at,"phase":"Production","kind":kind,"text":text})
+	for prep in definition().get("preps",[]):
+		if int(prep.work_order)==order_id: entries.append({"minute":int(prep.started),"phase":"Production","kind":"preparation","text":prep_text(prep)})
 	if order.status=="complete":
 		entries.append({"minute":minute(),"phase":"Dispatch","kind":"staged","text":L.f("%d good staged as %s for the next operation or dispatch",[int(order.get("good",0)),item_name(order.item)])})
 	var stable: Array=entries.duplicate()
@@ -860,6 +911,15 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 				steps.erase(order_id)
 				show_timeline(order_id,focus_station)
 			)
+			var picked: String=str(choice(order,id).get("machine",""))
+			if external_minutes(op_record(order,id),machine(picked))>0 and active_tasks().any(func(entry): return entry.machine==picked and entry.status!="reserved") \
+				and not Routes.open_preps(definition()).any(func(prep): return prep.machine==picked):
+				main.report_dialogs.report_link(L.f("Prepare the %s changeover (%dm outside the machine)",[op_record(order,id).name,external_minutes(op_record(order,id),machine(picked))]),func():
+					var result: Dictionary=prepare(order_id,id)
+					main.set_status(result.get("error",L.t("Preparer assigned. The minutes count on the factory clock.")))
+					steps.erase(order_id)
+					show_timeline(order_id,focus_station)
+				)
 	for record in definition().get("tasks",[]):
 		if int(record.work_order)!=order_id or record.status=="finished": continue
 		var task_id: int=int(record.id)
@@ -882,14 +942,17 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 
 ## Batch plans for one machine with a choose action each (HF-05, MF-013).
 ## production_surface.gd:show_plans
-func show_plans(machine_id: String, focus_station: int=-1) -> void:
+func show_plans(machine_id: String, focus_station: int=-1, preparer: bool=false) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("BATCH PLANS")
 	var lines: Array[String]=[L.f("%s · queued batches compared",machine(machine_id).get("name",machine_id)),""]
-	for plan in batch_plans(machine_id):
+	lines.append(L.t("Forecast with a preparer for each later changeover.") if preparer else L.t("Forecast with every setup stopping the machine."))
+	lines.append("")
+	main.report_dialogs.report_link(L.t("Forecast without a preparer") if preparer else L.t("Forecast with a preparer"),func(): show_plans(machine_id,focus_station,not preparer))
+	for plan in batch_plans(machine_id,preparer):
 		lines.append_array(plan_lines(machine_id,plan))
 		lines.append("")
 		var name: String=plan.name
-		main.report_dialogs.report_link(L.f("Use plan: %s",L.t(name)),func(): main.set_status(choose_plan(machine_id,name)); show_plans(machine_id,focus_station))
+		main.report_dialogs.report_link(L.f("Use plan: %s",L.t(name)),func(): main.set_status(choose_plan(machine_id,name)); show_plans(machine_id,focus_station,preparer))
 	main.report_text.text="\n".join(lines)
 	main.report_dialogs.report_link(L.t("Back to production routing"),func(): show_page(focus_station))

@@ -57,6 +57,7 @@ func open_workshop_library():
 		["Two Loads, One Dock - Forklift Transfer","two-loads-forklift-transfer","Follow forklift clearance and freight custody from packing to the dock."],
 		["Two Loads, One Dock - Mixed Fleet","two-loads-mixed-fleet","Follow independent handling units as they collect and move different outbound loads."],
 		["Two Loads, One Dock - Staffed Fleet","two-loads-staffed-fleet","Balance qualified equipment operators against production and dock work."],
+		["Changeover floor","cases/changeover-floor","Share one saw between thick and thin panels. Assign a preparer while a batch runs and measure the stopped setup and the urgent order."],
 		["Fabrication Shop","fabrication-shop","Run brackets, panels and a pump frame through shared machines. Compare a short route with a return to Cutting."],
 		["Revisioned Parts","revisioned-parts","Release a revision-B order against approved stock and trace the parts issued."],
 		["Electrical Assembly Plant","electrical-reference","Receive and inspect drive kits, join harnesses and housings, and collect payment after test and dispatch."],
