@@ -986,7 +986,7 @@ func accept_customer_return(id: int) -> String:
 
 func advance_logistics() -> void:
 	var next_job: Dictionary={}
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status=="In transit" and job.delivery_due<=s.minute:
 			deliver_order(job)
 		elif job.status=="Ready to dispatch" and SiteMarket.takes(s,job) and not job.has("outbound_handed") and held_material_lots(job).is_empty() and (next_job.is_empty() or job.due<next_job.due):
@@ -1205,7 +1205,7 @@ func lead_replenish() -> void:
 	var dock: Dictionary=s.supply.get("receiving",{}).get("dock",{})
 	if not dock.is_empty() and not dock.get("requires_inspection",false):
 		available[dock.kind]+=dock.units
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status!="Backlog": continue
 		var bill: Array=order_bill(job)
 		for kind in bill.size():
@@ -2708,7 +2708,7 @@ func constraint_release_plan() -> Dictionary:
 	var workload=[]
 	workload.resize(TYPES.size()); workload.fill(0)
 	var active=workload.duplicate()
-	for job in s.jobs:
+	for job in live_jobs():
 		if job.status not in ["Backlog","Waiting","Assigned","Automated transfer","Blocked output"]: continue
 		var committed: Array=[]
 		for kind in remaining_operations(job):
@@ -2738,9 +2738,20 @@ func constraint_release_plan() -> Dictionary:
 		best={"kind":kind,"limit":capacity+1,"active":active[kind]}
 	return best
 
-## #371: the orders on the floor in view. With one site, every order.
+## The orders that can still change: everything from the first one that is not settled. Every simulated
+## minute reads this, so a long game does not re-read its whole order history. A settled order never changes back.
+var settled_of: Array=[]
+var settled_count: int=0
+func live_jobs() -> Array:
+	if not is_same(settled_of,s.jobs) or settled_count>s.jobs.size():
+		settled_of=s.jobs
+		settled_count=0
+	while settled_count<s.jobs.size() and OrderStatus.is_settled(s.jobs[settled_count]): settled_count+=1
+	return s.jobs.slice(settled_count) if settled_count>0 else s.jobs
+
+## #371: of those, the orders on the floor in view. With one site, all of them.
 func floor_jobs() -> Array:
-	return s.jobs.filter(func(job): return SiteMarket.takes(s,job)) if s.has(SiteMarket.KEY) else s.jobs
+	return live_jobs().filter(func(job): return SiteMarket.takes(s,job)) if s.has(SiteMarket.KEY) else live_jobs()
 
 func active_count() -> int:
 	return floor_jobs().filter(OrderStatus.is_wip).size()
@@ -3205,7 +3216,7 @@ func advance_supply_and_costs() -> void:
 	Wellbeing.advance(self)
 	if s.has("finance"): advance_logistics()
 	else:
-		for job in s.jobs:
+		for job in live_jobs():
 			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty():
 				job.erase("output_slot")
 				deliver_order(job)

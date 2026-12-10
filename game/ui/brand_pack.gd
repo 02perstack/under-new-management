@@ -2,6 +2,7 @@ extends RefCounted
 ## Brand pack (#150): a training provider's name and logo beside the game's title. Data only: a name and a PNG,
 ## both bounded. It changes no colour, rule or file outside user://brand.json, and removing it restores the default.
 
+const Units=preload("res://game/sim/units.gd")
 const Pack=preload("res://game/sim/content_pack.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -19,7 +20,7 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK or not json.data is Dictionary: return {"error":"Brand pack is not valid JSON."}
 	var data: Dictionary=json.data
-	if not Pack.only_keys(data,["format","version","name","logo"]) or data.get("format")!=FORMAT or data.get("version")!=VERSION:
+	if not Pack.only_keys(data,["format","version","name","logo"]) or data.get("format")!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
 		return {"error":"Expected a version 1 brand pack with a name and a logo."}
 	if not Pack.valid_name(data.get("name")) or data.name.length()>60 or not Pack.data_only(data.name): return {"error":"The provider name is 1–60 characters without links."}
 	if not data.get("logo") is String or data.logo.is_empty() or data.logo.length()%4!=0 or RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$").search(data.logo)==null:
