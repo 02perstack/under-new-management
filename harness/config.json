@@ -258,6 +258,7 @@
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
     "workshop_guide_tests.gd",
+    "workshop_session_tests.gd",
     "workshop_template_tests.gd",
     "yard_contention_tests.gd"
   ],
@@ -1228,6 +1229,10 @@
     },
     "workshop_guide_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "workshop_session_tests.gd": {
+      "pattern": "PASS: two machines open identical timed sessions",
       "count": 1
     },
     "workshop_template_tests.gd": {

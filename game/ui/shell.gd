@@ -1,5 +1,6 @@
 extends Control
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+const WorkshopSession=preload("res://game/ui/workshop_session_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 ## Settings note on what the Spanish translation covers (ACC-030); kept in step with ACC-022/030.
@@ -276,6 +277,7 @@ func open_door(id: String) -> void:
 			add_mode("Market","Sell against three computer rivals.",func(): MarketPanel.open(self))
 		"Train others":
 			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
+			add_mode("Run a workshop","One case, its objectives and a timer.",func(): WorkshopSession.open(game))
 		"Create":
 			add_mode("Design a site (advanced)","Set the floor shape, machines and routes.",game.open_site_setup)
 			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)

@@ -13119,5 +13119,23 @@
     ],
     "dependencies": [],
     "next_action": "Measured quantities are delivered orders, units and on-time orders only. No client data has been used; tolerance stays a client decision."
+  },
+  {
+    "id": "ACC-1232",
+    "description": "A trainer runs a timed workshop session from the main menu (#65)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "workshop_session_tests.gd: two games given the same pack have the same code, opening state and Ghost baseline; the wall-clock limit stops the shift, keeps the result with unfinished work and lets no further minute run; bad packs are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/workshop_session.gd",
+      "game/ui/workshop_session_ui.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/workshop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not run a session in a room. The timer is not shared between machines and permitted actions are not restricted."
   }
 ]

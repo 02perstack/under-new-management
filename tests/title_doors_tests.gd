@@ -54,7 +54,7 @@ func run() -> void:
 	check(texts==["Learn","Play","Train others","Create","Load game","Settings","Credits","Quit"],"Tab order follows the doors: "+str(texts))
 	# Each door's contents.
 	var contents={"Learn":["Guided First Shift"],"Play":["Casual Factory","Campaign","Industry Circuit","Today's challenge","Sandbox practice","Market"],
-		"Train others":["Workshop scenarios"],"Create":["Design a site (advanced)","Scenario packs (advanced)"]}
+		"Train others":["Workshop scenarios","Run a workshop"],"Create":["Design a site (advanced)","Scenario packs (advanced)"]}
 	for door in contents:
 		shell.open_title()
 		await settle()
