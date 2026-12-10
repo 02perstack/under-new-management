@@ -254,8 +254,8 @@ func crew_and_customer_text() -> void:
 	found[Wellbeing.respond_request(life,jules,true)]=true
 	found[Wellbeing.respond_request(life,jules,true)]=true
 	for event in Wellbeing.LIFE_EVENTS:
-		var index: int=worker_index(life,event.worker)
-		if index<0 or index==jules: continue
+		var index: int=int(event.place)
+		if index==jules and not event.get("illness",false): continue
 		life.s.business.shift=int(event.shift)
 		Wellbeing.raise_requests(life)
 		found[Wellbeing.respond_request(life,index,false)]=true

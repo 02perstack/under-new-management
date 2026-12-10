@@ -26,25 +26,25 @@ const NOTICE_SHIFTS=2
 const RECOVERY_BREAK=20
 const RAPPORT_MAX=10
 const RAPPORT_FAMILIAR=4
-const AMBITIONS={
-	"Mara":"mentor","Avery":"mentor",
-	"Jules":"process:1","Dani":"process:2",
-	"Sam":"broaden","Ren":"priorities",
-	"Kit":"steady","Noor":"broaden","Tomas":"process:1","Lena":"mentor"
-}
+## Authored preferences by roster place, never by name: places 0-3 open the business, then hires in order.
+const AMBITIONS=["mentor","process:1","priorities","broaden","mentor","process:2","steady","broaden","process:1","mentor"]
+## Pre-format-3 saves are migrated by name alone (simulation.gd), so the original crew keep their places.
+const LEGACY_PLACES=["Mara","Jules","Ren","Sam","Avery","Dani","Kit","Noor","Tomas","Lena"]
 
 static func enabled(model) -> bool:
 	return model.is_business()
 
 static func ensure(model) -> void:
 	if not enabled(model): return
-	for worker in model.s.workers:
+	for index in model.s.workers.size():
+		var worker: Dictionary=model.s.workers[index]
 		if not worker.has("wellbeing"):
-			worker.wellbeing=default_record(worker.name)
+			worker.wellbeing=default_record(worker.name,index)
 	if not model.s.has("crew_rapport"): model.s.crew_rapport={}
 
-static func default_record(name: String) -> Dictionary:
-	return {"fatigue":0,"morale":MORALE_START,"ambition":AMBITIONS.get(name,"steady"),"served":false,"unserved_shifts":0}
+static func default_record(name: String, place: int=-1) -> Dictionary:
+	if place<0: place=LEGACY_PLACES.find(name)
+	return {"fatigue":0,"morale":MORALE_START,"ambition":AMBITIONS[place%AMBITIONS.size()] if place>=0 else "steady","served":false,"unserved_shifts":0}
 
 static func departed(worker: Dictionary) -> bool:
 	return worker.has("departed")
@@ -178,7 +178,7 @@ static func ambition_served_at_close(model, index: int) -> bool:
 static func strongest_rapport(model, index: int) -> int:
 	var best: int=0
 	for other in model.s.workers.size():
-		if other!=index: best=maxi(best,rapport(model,index,other))
+		if other!=index and not departed(model.s.workers[other]): best=maxi(best,rapport(model,index,other))
 	return best
 
 ## Shift close review: morale changes, notices, kept/broken retention commitments.
@@ -195,7 +195,8 @@ static func close_shift(model) -> void:
 		var reasons: Array[String]=[]
 		var change: int=0
 		var served: bool=ambition_served_at_close(model,index)
-		if state.ambition!="steady":
+		var ill: bool=state.get("request",{}).get("status","")=="sick" and int(state.request.shift)==shift
+		if state.ambition!="steady" and (served or not ill):
 			if served:
 				change+=6
 				state.unserved_shifts=0
@@ -234,7 +235,7 @@ static func close_shift(model) -> void:
 		elif state.morale<=NOTICE_MORALE[difficulty]:
 			var cause: String=reasons[0] if not reasons.is_empty() else "low morale"
 			for reason in reasons:
-				if reason!="ambition supported" and reason!="works well with the team":
+				if reason not in ["ambition supported","works well with the team","was off ill"]:
 					cause=reason
 					break
 			state.notice={"given_shift":shift,"leave_shift":shift+NOTICE_SHIFTS,"cause":cause}
@@ -320,7 +321,8 @@ static func summary(model, worker: Dictionary) -> String:
 	if not partners.is_empty(): lines.append("Working rapport: "+", ".join(partners))
 	var open_request: Dictionary=state.get("request",{})
 	if not open_request.is_empty() and int(open_request.shift)==int(model.s.business.get("shift",1)):
-		lines.append("Request: %dm–%dm away for %s · %s" % [int(open_request.start),int(open_request.end),open_request.text,open_request.status])
+		if open_request.status=="sick": lines.append("Off ill %dm–%dm · nothing is held against them" % [int(open_request.start),int(open_request.end)])
+		else: lines.append("Request: %dm–%dm away for %s · %s" % [int(open_request.start),int(open_request.end),open_request.text,open_request.status])
 	if state.has("notice"):
 		var notice: Dictionary=state.notice
 		lines.append("NOTICE · leaves at shift %d · %s%s" % [notice.leave_shift,notice.cause,
@@ -396,7 +398,7 @@ static func valid(state: Dictionary) -> bool:
 			if record.has("request"):
 				var request=record.request
 				if request is Dictionary and request.has("answered_at") and not Units.whole(request.answered_at,0,int(state.minute)): return false
-				if not request is Dictionary or not request.get("text") is String or request.get("status") not in ["pending","approved","declined","ignored"]: return false
+				if not request is Dictionary or not request.get("text") is String or request.get("status") not in ["pending","approved","declined","ignored","sick"]: return false
 				if not Units.whole(request.get("shift"),1,1000000) or not Units.whole(request.get("start"),0,2147483647) or not Units.whole(request.get("end"),int(request.get("start",0))+1,2147483647): return false
 			if record.has("notice"):
 				var notice=record.notice
@@ -445,13 +447,16 @@ static func customer_standing(model, customer: String) -> Dictionary:
 	return {"delivered":delivered,"on_time":on_time,"late":late,"revised":revised,
 		"price_percent":price_percent,"due_change":due_change,"label":label,"relaxed_only":late>=2 and late>on_time}
 
-## Personal requests and life events (HC-04): a named worker asks for time away; the owner's answer
-## changes coverage, wages and morale, and the reaction is reviewed at shift close.
+## Personal requests and life events (HC-04): a worker asks for time away; the owner's answer changes
+## coverage, wages and morale, and the reaction is reviewed at shift close. Illness is not a request: the
+## worker is away on pay and nothing is held against them. Events go to a roster place among the people
+## still employed, so any roster gets them and a name changes nothing.
 const LIFE_EVENTS=[
-	{"worker":"Jules","shift":2,"text":"my daughter's school play","minutes":40,"when":"end"},
-	{"worker":"Mara","shift":3,"text":"a medical appointment","minutes":45,"when":"start"},
-	{"worker":"Sam","shift":4,"text":"collecting keys for a new flat","minutes":30,"when":"end"},
-	{"worker":"Ren","shift":5,"text":"my father's hospital discharge","minutes":50,"when":"start"}
+	{"place":1,"shift":2,"text":"my daughter's school play","minutes":40,"when":"end"},
+	{"place":0,"shift":3,"text":"a medical appointment","minutes":45,"when":"start"},
+	{"place":3,"shift":4,"text":"collecting keys for a new flat","minutes":30,"when":"end"},
+	{"place":2,"shift":5,"text":"my father's hospital discharge","minutes":50,"when":"start"},
+	{"place":3,"shift":6,"text":"being unwell","minutes":60,"when":"start","illness":true}
 ]
 const REQUEST_APPROVED_MORALE=6
 const REQUEST_DECLINED_MORALE=-6
@@ -460,12 +465,18 @@ const REQUEST_IGNORED_MORALE=-3
 static func raise_requests(model) -> void:
 	var s: Dictionary=model.s
 	var shift: int=int(s.business.get("shift",1))
+	var crew: Array=s.workers.filter(func(worker): return not departed(worker))
+	if crew.is_empty(): return
 	for event in LIFE_EVENTS:
 		if int(event.shift)!=shift: continue
-		for worker in s.workers:
-			if worker.name!=event.worker or departed(worker): continue
-			var start: int=model.shift_start() if event.when=="start" else model.shift_limit()-int(event.minutes)
-			worker.wellbeing.request={"shift":shift,"text":event.text,"start":start,"end":start+int(event.minutes),"status":"pending"}
+		var worker: Dictionary=crew[int(event.place)%crew.size()]
+		var start: int=model.shift_start() if event.when=="start" else model.shift_limit()-int(event.minutes)
+		worker.wellbeing.request={"shift":shift,"text":event.text,"start":start,"end":start+int(event.minutes),"status":"pending"}
+		if event.get("illness",false):
+			worker.wellbeing.request.status="sick"
+			worker.get_or_add("incident_absences",[]).append([start,start+int(event.minutes)])
+			model.log_f("%s is unwell and away for the first %dm. Plan cover; nothing is held against them.",[worker.name,int(event.minutes)])
+		else:
 			model.log_f("%s asked for %dm away %s for %s.",[worker.name,int(event.minutes),"at the start of the shift" if event.when=="start" else "before close",event.text])
 
 static func respond_request(model, index: int, approve: bool) -> String:
@@ -492,6 +503,9 @@ static func close_requests(model, worker: Dictionary, reasons: Array[String]) ->
 	var request: Dictionary=worker.wellbeing.get("request",{})
 	if request.is_empty() or int(request.shift)!=int(model.s.business.get("shift",1)): return 0
 	match request.status:
+		"sick":
+			reasons.append("was off ill")
+			return 0
 		"approved":
 			reasons.append("time off for %s was approved" % request.text)
 			return 2

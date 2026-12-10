@@ -48,6 +48,7 @@ const Surface=preload("res://game/ui/people_surface.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const L=preload("res://game/ui/localization.gd")
+const Save=preload("res://game/sim/save_validation.gd")
 const FIT_WINDOWS=[Vector2i(640,360),Vector2i(800,600)]
 
 var failures: Array[String]=[]
@@ -95,6 +96,8 @@ func run() -> void:
 	await frame_cost(game)
 	await spanish(game)
 	await licensing(game)
+	await midnight(game)
+	await imported_case(game)
 	game.queue_free()
 	await settle()
 	finish()
@@ -123,9 +126,90 @@ func licensing(game) -> void:
 	check(page(game).contains("LICENCES · 1 forklift driver(s)"),"certifying adds a driver")
 	check(placed and Vehicles.find_operator(model,unit),"the forklift finds its certified driver")
 
+## ACC-991 (#28): one continuous run across midnight with delegation keeps assignment, cash and custody, and
+## a saved-and-resumed run reads the same morning report.
+func midnight(game) -> void:
+	L.select_locale("en")
+	var night: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://Training/night-shift-fabrication.json"))
+	night.workers[0].weekly_availability=[[480,700]]   # the cut finishes, so Ren is welding at midnight
+	check(game.start_workplace_case(JSON.stringify(night))=="","the night shift case loads")
+	await settle()
+	var model=game.model
+	while int(model.s.minute)<955: model.tick()
+	var quote: int=model.material_quote(0,0)
+	check(Delegation.appoint(model,"dock",2,3,quote*3).contains("backup"),"Ren runs the dock for the night")
+	check(Delegation.appoint(model,"floor",2,3,500).contains("backup"),"Ren runs the floor for the night")
+	check(Delegation.script_case(model,{"kind":"breakdown","minute":957,"owner":"floor","station":2}).contains("scheduled"),"a breakdown just before midnight")
+	while int(model.s.minute)<958: model.tick()
+	check(Delegation.act(model,"dock","purchase",0).ok,"a delegated purchase two minutes before midnight")
+	check(Delegation.act(model,"floor","stop_work",0).ok,"the floor lead holds the cutter")
+	game.selected_station=0
+	game.people_surface.show_delegation()
+	await settle()
+	check(await click_link(game,"Change override reason to: "),"the owner picks why")
+	check(await click_link(game,"Owner override: clear stop-work at "),"the owner overrides")
+	check(last_audit(game).reason.ends_with(Surface.OVERRIDE_REASONS[1]),"the override records the chosen reason: "+str(last_audit(game)))
+	game.report_panel.hide()
+	while int(model.s.minute)<959: model.tick()
+	var job: int=int(model.s.workers[2].job)
+	var station: int=int(model.s.workers[2].station)
+	check(job>=0 and station>=0 and model.calendar_snapshot().day==1,"Ren holds a batch at 23:59")
+	var resumed=model.get_script().new()
+	resumed.s=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.check_state(resumed.s),"the 23:59 save validates")
+	for minute in 2:
+		model.tick()
+		resumed.tick()
+	check(model.calendar_snapshot().day==2,"the run is past midnight")
+	check(model.s.delegation.cases[0].get("responder","")=="Ren","the delegated floor lead answered the breakdown: "+str(model.s.delegation.cases[0]))
+	check(int(model.s.workers[2].job)==job and int(model.s.workers[2].station)==station,"assignment and custody survive midnight")
+	check(Delegation.remaining(model,"dock")==quote*2,"the charge and the shift allowance carry over midnight")
+	game.people_surface.show_overnight()
+	await settle()
+	var report: String=page(game)
+	check(report.contains("Day 2 · 00:01") and report.contains("CASH ") and report.contains("STOCK · ") and report.contains("UNFINISHED ORDERS · "),"morning report: time, cash, stock and orders: "+report)
+	check(report.contains("held by Ren"),"morning report: load custody")
+	check(report.contains("purchase") and report.contains("OWNER OVERRIDES · 1") and report.contains(Surface.OVERRIDE_REASONS[1]),"morning report: delegated decisions and the override reason")
+	game.model=resumed
+	game.people_surface.show_overnight()
+	await settle()
+	check(page(game)==report and int(resumed.s.cash)==int(model.s.cash),"the resumed run reads the same report")
+	game.report_panel.hide()
+	proved.append("ACC-991 continuous midnight run keeps assignment, cash and custody; the morning report matches after reload")
+
+## ACC-992 (#29): an imported case from brief through disruption and recovery to recorded outcomes.
+func imported_case(game) -> void:
+	var data: Dictionary=JSON.parse_string(Scenario.template())
+	data.name="Trainer case"
+	data.brief="Mara is away for 30 minutes and the assembly bench fails. Keep the orders moving."
+	data.run_minutes=600
+	data.site_roles=[{"role":"floor","holder":"Jules","backup":"Ren","limit":500}]
+	data.site_cases=[{"kind":"absence","minute":15,"owner":"floor","worker":"Mara","duration":30},{"kind":"breakdown","minute":20,"owner":"floor","station":1}]
+	check(game.start_workplace_case(JSON.stringify(data))=="","the trainer's case file loads")
+	await settle()
+	var model=game.model
+	game.people_surface.show_cases()
+	await settle()
+	check(page(game).contains("CASE BRIEF") and page(game).contains(data.brief),"the brief is readable before anything happens")
+	game.report_panel.hide()
+	check(model.buy_spare().begins_with("Spare part ordered"),"the player orders a spare")
+	var cases: Array=model.s.delegation.cases
+	while int(model.s.minute)<200 and cases.any(func(record): return record.state!="resumed"):
+		if cases[1].state=="responded" and model.s.stations[1].get("broken",false) and int(model.s.stations[1].get("service_left",0))==0:
+			model.service_station(1)
+		model.tick()
+	check(cases.all(func(record): return record.state=="resumed"),"both disruptions are recovered: "+str(cases))
+	game.people_surface.show_cases()
+	await settle()
+	for record in cases: check(await click_link(game,"Verify %s as " % record.id),"%s is verified by mouse" % record.id)
+	check(cases.all(func(record): return record.state=="verified") and page(game).contains("COMPARE THE LATEST TWO"),"outcomes are recorded on the page")
+	var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.check_state(restored) and restored.delegation.cases.size()==2 and restored.workplace.brief==data.brief,"brief and outcomes survive save and reload")
+	proved.append("ACC-992 imported case: brief, disruption, recovery, verified outcomes")
+
 func finish() -> void:
 	L.select_locale("en")
-	for id in ["ACC-280","ACC-281","ACC-282","ACC-283","ACC-284","ACC-285","ACC-286","ACC-287","ACC-289"]:
+	for id in ["ACC-280","ACC-281","ACC-282","ACC-283","ACC-284","ACC-285","ACC-286","ACC-287","ACC-289","ACC-991","ACC-992"]:
 		check(proved.any(func(text): return text.begins_with(id)),"%s was proved (the run did not stop early)" % id)
 	if failures.is_empty():
 		print("PASS: people surface %d checks: %s." % [checks,"; ".join(proved)])
@@ -288,7 +372,7 @@ func delegation(game) -> void:
 	check(page(game).contains("OWNER OVERRIDE") and page(game).contains("Ren stopped work at %s (#%d, Floor lead)" % [station_name(game,2),int(stop.id)]),"HC-05 the owner sees the lead's decision to override")
 	check(await click_link(game,"Owner override: clear stop-work at "+station_name(game,2)),"the owner overrides by mouse")
 	var override: Dictionary=last_audit(game)
-	check(not model.s.stations[2].get("stop_work",false) and override.actor=="Owner" and override.authority=="owner override" and override.reason=="overrides decision #%d" % int(stop.id),"HC-05 the override reverses the decision and is audited against it: "+str(override))
+	check(not model.s.stations[2].get("stop_work",false) and override.actor=="Owner" and override.authority=="owner override" and override.reason=="overrides decision #%d: %s" % [int(stop.id),Surface.OVERRIDE_REASONS[0]],"HC-05 the override reverses the decision and is audited against it: "+str(override))
 	check(override.before=="stop-work on" and override.after=="stop-work off","the override records what changed")
 	check(await keyboard_link(game,"Full audit trail"),"the full audit trail opens by keyboard")
 	var text: String=page(game)

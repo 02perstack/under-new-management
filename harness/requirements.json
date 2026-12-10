@@ -12787,5 +12787,57 @@
     ],
     "dependencies": [],
     "next_action": "Facilitator rehearsal of both cases."
+  },
+  {
+    "id": "ACC-990",
+    "description": "Life events including illness and authored ambitions follow the roster place, not the worker's name, and illness carries no penalty (#27)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "crew_wellbeing_tests.gd: three rosters differing only in names have identical fatigue, morale, requests and reviews; each gets a paid illness absence with a visible reason; a roster with a departure still gets events; departed colleagues do not count as current teamwork.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crew_wellbeing.gd"
+    ],
+    "tests": [
+      "tests/crew_wellbeing_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Count dock and equipment duty as work in the fatigue model; decide what evidence serves a mentor, broaden or priorities ambition."
+  },
+  {
+    "id": "ACC-991",
+    "description": "An unattended run across midnight keeps assignments, cash and custody, and the morning report shows them with override reasons (#28)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "people_surface_tests.gd midnight: night shift case run past midnight with delegated purchase, breakdown response and owner override; same batch and station before and after; shift allowance unchanged; report lists time, cash, stock, unfinished orders, holder, decisions and reason; a save at 23:59 resumes to the same report.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/people_surface.gd",
+      "game/sim/delegation.gd"
+    ],
+    "tests": [
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner review of the preset override reasons."
+  },
+  {
+    "id": "ACC-992",
+    "description": "An imported workforce disruption case is read as a brief, disrupted, recovered and verified with recorded outcomes (#29)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "delegation_tests.gd: malformed briefs and overlapping contradictory cases are refused, two imports run identically, absence cover must be free. people_surface_tests.gd imported_case: brief on Site cases, absence and breakdown, recovery, verification by mouse, save and reload.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/scenario_io.gd",
+      "game/sim/delegation.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/delegation_tests.gd",
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No built-in case file carries a brief and disruptions, and briefs and site cases are authored as JSON only."
   }
 ]

@@ -12,6 +12,7 @@ const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
 const PlannerZones=preload("res://game/sim/planner_zones.gd")
 const Units=preload("res://game/sim/units.gd")
 const MAX_TEXT = 65536
+const MAX_BRIEF = 600
 ## Build 8 (ACC-019): mature workshops carry up to 50 people with roles, a fleet and crane zones.
 const MAX_WORKERS = 50
 
@@ -63,6 +64,10 @@ static func parse(text: String) -> Dictionary:
 	model.start_business(1)
 	model.s.workplace={"name":data.name}
 	model.s.mode="workplace"
+	if data.has("brief"):
+		if not data.brief is String or data.brief.strip_edges().is_empty() or data.brief.length()>MAX_BRIEF:
+			return {"error":"The case brief must be 1–%d characters of text." % MAX_BRIEF}
+		model.s.workplace.brief=data.brief.strip_edges()
 	if data.has("run_minutes"):
 		if not Units.whole(data.run_minutes,Model.SHIFT_LENGTH,Model.MINUTES_PER_WEEK):
 			return {"error":"Workplace run length must be 220–10,080 minutes."}
@@ -189,6 +194,7 @@ static func parse(text: String) -> Dictionary:
 	if not problem.is_empty(): return {"error":"Include all three station types and keep their access tiles connected to receiving in both directions. Check any one-way aisles. %s" % problem}
 	model.s.events.clear()
 	model.log_event("Workplace scenario loaded: "+data.name)
+	if data.has("brief"): model.log_event("Read the case brief on the People desk, Site cases page.")
 	return {"model":model}
 
 ## Validate and register one scenario machine.
@@ -541,7 +547,15 @@ static func apply_site_continuity(model, roles, cases) -> String:
 			spec.worker=int(names[entry.worker.strip_edges().to_lower()])
 		var result: String=Model.Delegation.script_case(model,spec)
 		if not result.contains(" scheduled: "): return "Site case: "+result
+		var added: Dictionary=model.s.delegation.cases.back()
+		if model.s.delegation.cases.slice(0,-1).any(func(other): return cases_contradict(added,other)):
+			return "Site case: two cases put the same person or machine out at the same time."
 	return ""
+
+static func cases_contradict(a: Dictionary, b: Dictionary) -> bool:
+	if a.minute>=b.minute+b.duration or b.minute>=a.minute+a.duration: return false
+	var away: Array=["absence","injury"]
+	return (a.kind in away and b.kind in away and a.worker==b.worker) or (a.kind=="breakdown" and b.kind=="breakdown" and a.station==b.station)
 
 ## Build 17A (MF-015, MF-016, MF-024, MF-025, MF-040): optional hazard areas, emergency route and floor
 ## items, quality gates, maintenance work orders and scripted disruptions. Each block uses the model's

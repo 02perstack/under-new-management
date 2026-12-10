@@ -15,6 +15,7 @@ const TEMPLATES=[
 	"%s will leave after finishing their current assignment.",
 	"%s has left the company (%s). Their assignments are released.",
 	"%s asked for %dm away %s for %s.",
+	"%s is unwell and away for the first %dm. Plan cover; nothing is held against them.",
 	"Agreed a lighter load with %s: finish this shift below 50%% fatigue to keep them.",
 	"Committed to %s's ambition (%s) before this shift closes.",
 	"Approved %s's unpaid time away (%dm–%dm). Plan cover for the gap.",
