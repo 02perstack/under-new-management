@@ -1271,7 +1271,7 @@ func fill_machine_readouts(index: int, issue: String) -> void:
 	var worker: Dictionary=model.s.workers[busy] if busy>=0 else {}
 	var job_index: int=int(worker.get("job",-1))
 	if job_index<0 or job_index>=model.s.jobs.size():
-		var waiting: int=model.s.jobs.filter(func(job): return job.status=="Waiting" and job.stage==station.kind).size()
+		var waiting: int=model.floor_jobs().filter(func(job): return job.status=="Waiting" and job.stage==station.kind).size()
 		worker_mood.text=L.f("No work running · %d waiting",waiting)
 		worker_mood_bar.hide()
 	else:

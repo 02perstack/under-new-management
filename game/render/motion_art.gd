@@ -87,7 +87,7 @@ static func job_cells(model) -> Dictionary:
 	for worker in model.s.workers:
 		if int(worker.job)>=0: carried[int(worker.job)]=true
 	var out: Dictionary={}
-	for job in model.s.jobs: out[int(job.id)]=[Vector2(model.cell_vec(job.cell)),carried.has(int(job.id))]
+	for job in model.floor_jobs(): out[int(job.id)]=[Vector2(model.cell_vec(job.cell)),carried.has(int(job.id))]
 	return out
 
 ## Adds a handoff for every order that moved cell with nobody carrying it before or after, and drops
@@ -98,7 +98,7 @@ static func record_handoffs(before: Dictionary, model, now_s: float, into: Dicti
 	var carried: Dictionary={}
 	for worker in model.s.workers:
 		if int(worker.job)>=0: carried[int(worker.job)]=true
-	for job in model.s.jobs:
+	for job in model.floor_jobs():
 		var id: int=int(job.id)
 		if not before.has(id) or before[id][1] or carried.has(id): continue
 		var cell: Vector2=Vector2(model.cell_vec(job.cell))

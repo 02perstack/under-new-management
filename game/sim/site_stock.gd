@@ -3,9 +3,9 @@ extends RefCounted
 ## material store, and stock moves between those stores and the central store. One order book (state.jobs) is read
 ## against every store. A transfer is internal: its carrying value stays in raw_inventory (ledger.gd:custody), with no
 ## cash, revenue or payable. Whole units; optional state.site_stock section. This is separate from the regional supplier
-## depot. The central store is the supply lots every floor draws on.
-## shortcut: a site store only holds stock, no floor draws from it; not offered with a located warehouse (lots there
-## need a rack); no partial receipts.
+## depot. The central store is the supply lots. A floor issues its own site's store first and the central store makes up
+## the rest (the main site's store is the central one).
+## shortcut: not offered with a located warehouse (lots there need a rack); no partial receipts.
 const Units=preload("res://game/sim/units.gd")
 const SiteMarket=preload("res://game/sim/site_market.gd")
 const KEY="site_stock"
@@ -42,6 +42,17 @@ static func book(model) -> Dictionary:
 static func on_hand(model, site: String, kind: int) -> int:
 	if site==CENTRAL: return model.usable_stock(kind) if model.s.has("supply") else 0
 	return int(book(model).stock.get(site,[0,0,0])[kind])
+
+## #121 (ACC-1381): what the floor in view can issue from its own site's store.
+static func own(model, kind: int) -> int:
+	return int(book(model).stock.get(SiteMarket.current(model.s),[0,0,0])[kind])
+
+## Brings the units an order is about to issue from this site's store into the lots, value and all.
+static func draw_own(model, bill: Array) -> void:
+	var site: String=SiteMarket.current(model.s)
+	for kind in mini(bill.size(),KINDS):
+		var units: int=mini(int(bill[kind]),own(model,kind))
+		if units>0: deposit(model,CENTRAL,kind,units,withdraw(model,site,kind,units),title(site))
 
 ## Units travelling to or waiting for inspection at a store.
 static func pending(model, site: String, kind: int, status: String) -> int:

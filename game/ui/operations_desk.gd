@@ -252,6 +252,8 @@ func show_reports() -> void:
 		var id: int=int(record.id)
 		lines.append("")
 		lines.append(L.f("Report %d · %s",[id,L.dynamic(Safety.report_status(record))]))
+		if record.stopped: lines.append("  "+L.f("Stopped: nobody worked at the hazard. Cost: held %dm, %dm of them with an order waiting.",[int(record.get("held",0)),int(record.get("lost",0))]))
+		else: lines.append("  "+L.f("Work continues: %dm worked at the hazard so far. Cost to output: none.",int(record.get("exposed",0))))
 		for step in record.escalations: lines.append("  "+L.f("Escalated at %dm to %s",[int(step.minute),L.dynamic(str(step.to))]))
 		if record.has("investigation"): lines.append("  "+L.f("Owner %s · check: %s",[worker_name(int(record.investigation.owner)),L.dynamic(record.investigation.check)]))
 		if record.has("action"): lines.append("  "+L.f("Action: %s",L.dynamic(record.action.text)))
@@ -820,6 +822,7 @@ func show_sites() -> void:
 	for entry in s().get(Sites.KEY,{}).get("list",[]):
 		if str(entry.id)==Sites.current(s()): continue
 		lines.append(L.f("Also yours: %s · %d × %d tiles · %s rent a shift",[L.dynamic(str(entry.name)),int(entry.width),int(entry.height),L.money(int(entry.rent))]))
+		lines.append(L.f("  It runs on the same clock: %d order(s) in production there, using its own stock first.",s().jobs.filter(func(job): return str(job.get("site",""))==str(entry.id) and job.status not in ["Backlog","Scheduled","Delivered"]).size()))
 		link(L.f("Switch to %s",L.dynamic(str(entry.name))),func(): act(Sites.switch(model(),str(entry.id)),show_sites))
 	lines.append("")
 	lines.append(L.t("SITE MARKET"))

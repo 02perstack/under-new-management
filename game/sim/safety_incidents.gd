@@ -209,9 +209,23 @@ static func escalation_owner(model, level: int) -> String:
 	var who: Dictionary=Delegation.acting(model,ESCALATION[level])
 	return str(model.s.workers[int(who.index)].name) if not who.is_empty() else ""
 
+## ACC-1385 (#109): what each open report's choice protected and cost, counted minute by minute. `exposed` is work done
+## at the machine while the concern stood; `held` is time it was stopped, `lost` the part with an order waiting for it.
+## These are exposure minutes, not predicted injuries.
+static func count_exposure(model) -> void:
+	for record in reports(model.s):
+		if record.has("restart"): continue
+		var machine: Dictionary=model.s.stations[int(record.station)]
+		if record.stopped:
+			record.held=int(record.get("held",0))+1
+			if model.floor_jobs().any(func(job): return job.status=="Waiting" and int(job.stage)==int(machine.kind)): record.lost=int(record.get("lost",0))+1
+		elif int(machine.busy)>=0 and model.s.workers[int(machine.busy)].task=="Processing" and not machine.has("holds"):
+			record.exposed=int(record.get("exposed",0))+1
+
 ## Tick: a report nobody owns climbs the role ladder every ESCALATE_MINUTES, at once when the
 ## current level has nobody acting.
 static func advance_reports(model) -> void:
+	count_exposure(model)
 	var minute: int=int(model.s.minute)
 	for record in model.s[REPORTS].reports:
 		if record.has("investigation") or int(record.level)>=2: continue
@@ -363,6 +377,8 @@ static func valid_reports(state: Dictionary, max_size: int) -> bool:
 		if not Units.whole(record.get("by"),0,workers-1) or not Units.whole(record.get("station"),0,state.stations.size()-1): return false
 		if record.get("hazard") not in REPORT_HAZARDS or record.get("kind") not in REPORT_KINDS or not note_ok(record.get("note")): return false
 		if not Units.whole(record.get("minute"),0,minute) or not record.get("stopped") is bool or not Units.whole(record.get("level"),0,2): return false
+		for key in ["exposed","held","lost"]:
+			if not Units.whole(record.get(key,0),0,minute): return false
 		if not valid_zone(record.get("zone",[]),max_size) or not record.get("escalations") is Array or not record.get("history") is Array: return false
 		if record.escalations.size()!=int(record.level): return false
 		for step in record.escalations:

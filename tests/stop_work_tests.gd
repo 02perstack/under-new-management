@@ -52,5 +52,26 @@ func _initialize() -> void:
 	check(Safety.authorise_restart(model,id,1).contains("authorised restart") and not model.s.stations[0].has("holds"),"restart clears only after the conditions")
 	check(Save.check_state(Save.normalize(JSON.parse_string(JSON.stringify(model.s)))),"the state survives save and reload")
 	print("Stop work: %d checks, %d failures." % [checks,failures.size()])
-	if failures.is_empty(): print("PASS: stop work %d checks: ACC-300 supervisor stop-work, no financial restart, no reporting penalty." % checks)
+	compare_stop_with_continue()
+	if failures.is_empty(): print("PASS: stop work %d checks: ACC-300 supervisor stop-work, no financial restart, no reporting penalty; ACC-1385 stopping and continuing trace different exposure and output." % checks)
 	quit(0 if failures.is_empty() else 1)
+
+## ACC-1385 (#109 criteria 2 and 3): the same shift, one choice apart.
+func compare_stop_with_continue() -> void:
+	var base=Model.new()
+	base.start_business(1)
+	for minute in 12: base.tick()
+	var machine: int=0
+	var stopped=base.copy_model()
+	var running=base.copy_model()
+	Safety.report(stopped,1,machine,"Guard fault","Guard loose","concern",true)
+	Safety.report(running,1,machine,"Guard fault","Guard loose","concern",false)
+	for minute in 30:
+		stopped.tick()
+		running.tick()
+	var held: Dictionary=Safety.reports(stopped.s)[0]
+	var open: Dictionary=Safety.reports(running.s)[0]
+	check(int(held.get("exposed",0))==0 and int(open.get("exposed",0))>0,"only continuing puts anyone at the hazard: %s / %s" % [str(held),str(open)])
+	check(int(held.get("held",0))==30 and int(held.get("lost",0))>0 and int(open.get("held",0))==0,"only stopping holds the machine with work waiting: "+str(held))
+	check(int(stopped.s.stations[machine].worked)<int(running.s.stations[machine].worked),"the stop costs output")
+	check(stopped.state_problem()=="" and running.state_problem()=="","both runs stay valid")

@@ -9,8 +9,9 @@ const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
 	conserve()
+	site_draws_its_own()
 	await desk()
-	if failures.is_empty(): print("PASS: %d site checks: transfers, conservation, value, reload, order book page." % checks)
+	if failures.is_empty(): print("PASS: %d site checks: transfers, conservation, value, reload, a site issues its own stock first, order book page ACC-1265 ACC-1381." % checks)
 	else: print("FAIL: %d of %d checks: %s" % [failures.size(),checks,"; ".join(failures)])
 	quit(1 if not failures.is_empty() else 0)
 
@@ -66,6 +67,25 @@ func conserve() -> void:
 	var old=Model.new()
 	old.start_sandbox(0)
 	check(not old.s.has(Sites.KEY) and old.state_problem()=="","a save without sites is valid")
+
+## ACC-1381: a floor issues its own site's store first, and an order can start on that stock alone.
+func site_draws_its_own() -> void:
+	var model=Model.new()
+	model.start_sandbox(0)
+	SiteMarket.open_site(model,"canal")
+	set_stock(model,0,10)
+	Sites.send(model,"central","canal",0,10)
+	model.s.minute+=Sites.LEAD
+	Sites.advance(model)
+	Sites.release(model,1)
+	var job: Dictionary=model.s.jobs[0]
+	job.bom=[4,0,0]
+	check(model.material_shortage(job)=="Sheet stock","the main site cannot use Canal Road's stock")
+	SiteMarket.switch(model,"canal")
+	check(model.material_shortage(job)=="","Canal Road can")
+	model.issue_material(job)
+	check(Sites.on_hand(model,"canal",0)==6 and Sites.total(model,0)==6 and model.s.supply.stock[0]==0,"it issued 4 from its own store and none was made or lost")
+	check(model.valid_material_lots() and Ledger.custody_problem(model.s)=="","lots and books agree: "+Ledger.custody_problem(model.s))
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame

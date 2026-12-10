@@ -302,7 +302,7 @@ func draw_links_and_batches() -> void:
 		var route: Array=link.get("route",[])
 		if route.is_empty():
 			main.draw_dashed_line(start,end,stripe,2*main.zoom,7*main.zoom)
-			for job in main.model.s.jobs:
+			for job in main.model.floor_jobs():
 				if job.status=="Automated transfer" and job.transfer_link==index:
 					draw_workshop_sprite(main.workshop_art.crate,start.lerp(end,clampf(1.0-float(job.transfer_remaining)/float(maxi(1,int(link.minutes))),0,1)),38.0)
 		else:
@@ -312,7 +312,7 @@ func draw_links_and_batches() -> void:
 				main.draw_line(a,b,Color("303a3a"),12*main.zoom,true)
 				main.draw_line(a,b,stripe,7*main.zoom,true)
 				main.draw_dashed_line(a,b,Color("455456"),3*main.zoom,4*main.zoom)
-			for job in main.model.s.jobs:
+			for job in main.model.floor_jobs():
 				if job.status!="Automated transfer" or job.transfer_link!=index: continue
 				var progress=clampf(1.0-float(job.transfer_remaining)/float(link.minutes),0,1)*(route.size()-1)
 				var segment=mini(int(progress),route.size()-2)
@@ -325,7 +325,7 @@ func draw_links_and_batches() -> void:
 	if main.ghost!=null:
 		for st in main.ghost.s.stations:
 			diamond(main.floor_camera.iso(Vector2(st.cell[0],st.cell[1])),Color(0.4,0.85,0.8,0.04),Color(0.4,0.85,0.8,0.55))
-	for j in main.model.s.jobs:
+	for j in main.model.floor_jobs():
 		if j.status in ["Waiting","Blocked output","Ready to dispatch"] or (j.status=="Assigned" and main.model.s.workers.any(func(worker): return worker.job==j.id and worker.task=="To pickup")):
 			var p=main.floor_camera.iso(Vector2(j.cell[0],j.cell[1]))+Vector2((j.id%3-1)*8,-j.id%2*5)
 			if main.handoffs.has(int(j.id)):
@@ -676,7 +676,7 @@ func draw_floor_view() -> void:
 				floor_tag(point,main.model.station_activity(index)+" · "+output)
 		3:
 			var marked: Dictionary={}
-			for job in main.model.s.jobs:
+			for job in main.model.floor_jobs():
 				if job.status not in ["Waiting","Assigned","Blocked output","Ready to dispatch","Automated transfer"]: continue
 				var held: bool=not main.model.held_material_lots(job).is_empty()
 				if not held and not job.get("reworked",false): continue
@@ -699,7 +699,7 @@ func draw_floor_view() -> void:
 			for index in links.size():
 				var state: String=main.model.link_diagnostic(index).split(":")[0]
 				floor_tag(main.floor_camera.iso(Vector2(main.model.cell_vec(links[index].to)))+Vector2(10,-28),state)
-			for job in main.model.s.jobs:
+			for job in main.model.floor_jobs():
 				if internal_dispatch(job): floor_tag(dispatch_batch_position(job)+Vector2(10,-30),"DISPATCH %02d" % (job.id+1))
 
 
@@ -784,7 +784,7 @@ func draw_queue_badges() -> void:
 	main.queue_badges.clear()
 	var counts: Array=[]
 	counts.resize(Model.TYPES.size()); counts.fill(0)
-	for job in main.model.s.jobs:
+	for job in main.model.floor_jobs():
 		if job.status=="Waiting" and job.stage<counts.size(): counts[job.stage]+=1
 	for index in main.model.s.stations.size():
 		var kind: int=main.model.s.stations[index].kind
