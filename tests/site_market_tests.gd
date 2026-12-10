@@ -19,10 +19,11 @@ func run() -> void:
 	relocation_quote_refusals()
 	relocation_costs_closes_the_floor_and_moves_everything()
 	second_site_switch_and_orders()
+	both_sites_run()
 	save_rules()
 	await sites_desk()
 	if failures.is_empty():
-		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 (%d checks)" % checks)
+		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, both run on the shared clock, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 ACC-1380 (%d checks)" % checks)
 	quit(1 if not failures.is_empty() else 0)
 
 
@@ -145,13 +146,9 @@ func second_site_switch_and_orders() -> void:
 	check(Sites.send_order(model,backlog[0],"canal").contains("will be made at") and model.s.jobs[backlog[0]].site=="canal","an order is sent to the second site")
 	check(not Sites.send_order(model,backlog[0],"nowhere").is_empty() and Sites.send_order(model,999,"canal")!="","bad routing is refused")
 	var held: int=backlog[0]
-	var hq_jobs: int=model.s.jobs.size()
 	run_until(model,int(model.s.minute)+30)
 	check(model.s.jobs[held].status=="Backlog","the order stays unreleased on the first site")
 	check(not Sites.switch(model,"hq").is_empty(),"switching to the site you are in is refused")
-	var running=owner(90000,30)
-	Sites.open_site(running,"canal")
-	check(Sites.switch_blocker(running,"canal").contains("in production"),"orders in production block a switch and say so")
 	model=owner(90000,0)
 	Sites.open_site(model,"canal")
 	held=Sites.routable(model)[0]
@@ -171,10 +168,61 @@ func second_site_switch_and_orders() -> void:
 		check(Save.problem(round_trip.s)=="" and Sites.count(round_trip.s)==2,"two sites survive save and reload: "+Save.problem(round_trip.s))
 	else:
 		check(false,"the floor could not be quieted: "+Sites.switch_blocker(model,"canal"))
-	hq_jobs+=0
+
+
+## #371 ACC-1380: the site out of view keeps working on the shared clock, and a switch does not wait for it.
+func both_sites_run() -> void:
+	var model=owner(90000,30)
+	var busy: Array=model.s.jobs.filter(func(job): return job.status not in ["Backlog","Delivered"])
+	check(not busy.is_empty(),"orders are in production at the main site")
+	var ids: Array=busy.map(func(job): return int(job.id))
+	Sites.open_site(model,"canal")
+	var switched: String=Sites.switch(model,"canal")
+	check(switched.contains("Now running"),"switching works with orders in production: "+switched)
+	check(ids.all(func(id): return model.s.jobs[id].site=="hq") and model.floor_jobs().all(func(job): return int(job.id) not in ids),"those orders stay with the site that has them")
+	var cash: float=model.s.cash
+	var parked: Dictionary=model.s[Sites.KEY].parked.hq.floor
+	var worked: int=parked.stations.reduce(func(total,station): return total+int(station.worked),0)
+	var clean: bool=true
+	for minute in 120:
+		model.tick()
+		clean=clean and model.state_problem()==""
+	parked=model.s[Sites.KEY].parked.hq.floor
+	check(clean and healthy(model),"every minute with both floors running is a valid state")
+	check(parked.stations.reduce(func(total,station): return total+int(station.worked),0)>worked,"the main site's machines kept working while out of view")
+	check(ids.any(func(id): return model.s.jobs[id].status in ["Ready to dispatch","In transit","Delivered"]),"an order in production was finished there")
+	check(model.s.cash!=cash and refs_unique(model),"the money of both sites reaches one set of books")
+	# The second site gets its own machine and order, then runs while the owner looks at the first.
+	var kind: int=int(model.s.workers[0].skills[0])
+	for index in Sites.routable(model): Sites.send_order(model,index,"hq") # keep the canal queue to the one order below
+	var built: String=model.place(kind,Vector2i(6,4))
+	var order: int=model.s.jobs.size()
+	model.s.jobs.append(model.new_order(order,0))
+	model.s.jobs[order].stage=kind
+	model.s.jobs[order].bom=[0,0,0]
+	Sites.send_order(model,order,"canal")
+	run_until(model,int(model.s.minute)+2)
+	check(model.s.jobs[order].status!="Backlog","an order is released at the second site: "+built)
+	check(Sites.switch(model,"hq").contains("Now running"),"switching back with an order in production")
+	check(model.s.sites.parked.canal.floor.stations.size()==1,"a machine at the second site: "+built)
+	var done: int=int(model.s.sites.parked.canal.floor.stations[0].worked)
+	var round_trip=Model.new()
+	round_trip.s=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.problem(round_trip.s)=="" and round_trip.state_problem()=="","two busy sites survive save and reload: "+Save.problem(round_trip.s)+round_trip.state_problem())
+	run_until(model,int(model.s.minute)+60)
+	run_until(round_trip,int(model.s.minute))
+	check(int(model.s.sites.parked.canal.floor.stations[0].worked)>done and healthy(model),"the second site worked its order while the first was in view")
+	check(JSON.stringify(round_trip.s.sites,"",true)==JSON.stringify(model.s.sites,"",true),"a reloaded save runs both sites the same way")
 
 
 func save_rules() -> void:
+	var led=owner()
+	led.s.business.lead=2
+	Sites.open_site(led,"canal")
+	Sites.switch(led,"canal")
+	check(int(led.s.business.lead)==-1 and Save.problem(Save.normalize(JSON.parse_string(JSON.stringify(led.s))))=="","the dispatch lead stays with their own site and the save loads")
+	Sites.switch(led,"hq")
+	check(int(led.s.business.lead)==2 and led.state_problem()=="","and leads it again on return")
 	var model=owner()
 	Sites.open_site(model,"canal")
 	var good: Dictionary=JSON.parse_string(JSON.stringify(model.s))

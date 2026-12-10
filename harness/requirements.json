@@ -10497,7 +10497,7 @@
       "tests/stop_work_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Protected-risk versus lost-output comparison (#109 criteria 2 and 3) needs emergent exposure from #199."
+    "next_action": "The comparison is ACC-1385; emergent incidents from exposure stay with #199."
   },
   {
     "id": "ACC-297",
@@ -12337,7 +12337,7 @@
       "tests/site_market_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+    "next_action": "Owner review of the site market prices."
   },
   {
     "id": "ACC-741",
@@ -12355,14 +12355,14 @@
       "tests/site_market_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+    "next_action": "Owner review of the site market prices."
   },
   {
     "id": "ACC-742",
     "description": "A player can open an additional site, switch between sites from the HUD and choose which site takes each order, with each site keeping its own layout and crew (#294)",
     "release": "v1",
     "owner": "Candidate acceptance",
-    "acceptance": "site_market_tests.gd: a second site is bought with a deposit or price and fit-out, takes one free crew member and holds its own floor; orders in production block a switch and say so; an unreleased order sent to the second site is released only there; two sites survive save and reload and tampered records are refused; the HUD Sites button opens the page that opens and switches sites. Not built: raw stock and racked warehouses per site (raw stock is shared), a parked site's clock running, and transfers between sites (#121).",
+    "acceptance": "site_market_tests.gd: a second site is bought with a deposit or price and fit-out, takes one free crew member and holds its own floor; an unreleased order sent to the second site is released only there; two sites survive save and reload and tampered records are refused; the HUD Sites button opens the page that opens and switches sites. Racked warehouses per site are not built; running both sites is ACC-1380 and site stock ACC-1265 and ACC-1381.",
     "status": "implemented",
     "sources": [
       "game/sim/site_market.gd",
@@ -12374,7 +12374,7 @@
       "tests/site_market_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+    "next_action": "Owner review of the site market prices."
   },
   {
     "id": "ACC-930",
@@ -12802,7 +12802,7 @@
       "tests/crew_wellbeing_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Count dock and equipment duty as work in the fatigue model; decide what evidence serves a mentor, broaden or priorities ambition."
+    "next_action": "Decide what evidence serves a mentor, broaden or priorities ambition."
   },
   {
     "id": "ACC-1011",
@@ -12838,7 +12838,7 @@
       "tests/people_surface_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No built-in case file carries a brief and disruptions, and briefs and site cases are authored as JSON only."
+    "next_action": "No built-in case file carries a brief and disruptions."
   },
   {
     "id": "ACC-974",
@@ -13624,6 +13624,108 @@
     ],
     "dependencies": [],
     "next_action": "A person has not looked at the chart in play."
+  },
+  {
+    "id": "ACC-1380",
+    "description": "Both sites run on the shared clock and the owner can switch with orders in production (#371)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "site_market_tests.gd: with orders in production a switch succeeds; the site out of view keeps working and finishes an order; a second-site order progresses while the first is in view; the state is valid every minute, saves and reloads and runs the same afterwards; the dispatch lead stays with their own site.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_market.gd",
+      "game/sim/simulation.gd",
+      "game/sim/save_validation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. Dispatch, cash and the order book are shared; scripted cases, delegation and routed work orders stay with the site in view; physical freight and racked warehouses refuse a second site."
+  },
+  {
+    "id": "ACC-1381",
+    "description": "A site issues its own material store before the central store (#121)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "site_stock_tests.gd: stock held at a second site lets only that site start an order, is issued there first, and units and carrying value are neither made nor lost.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_stock.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/site_stock_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest."
+  },
+  {
+    "id": "ACC-1382",
+    "description": "The player writes absences and breakdowns into a case on the scenario planner's Case page (#29)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "case_builder_tests.gd: two disruptions authored on the page are written to the draft, a contradicting one is refused with the draft kept, and the started case fires both.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/scenario_case_editor.gd"
+    ],
+    "tests": [
+      "tests/case_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "One disruption per Apply; absence and breakdown only. Human playtest review."
+  },
+  {
+    "id": "ACC-1383",
+    "description": "Dock and equipment duty tire a worker like other work, and nobody leaves while holding such a duty (#27)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "crew_wellbeing_tests.gd: ten minutes of equipment duty add work fatigue; a worker under notice stays until the duty ends.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crew_wellbeing.gd"
+    ],
+    "tests": [
+      "tests/crew_wellbeing_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "What evidence serves a mentor, broaden or priorities ambition is an owner decision."
+  },
+  {
+    "id": "ACC-1384",
+    "description": "Dismantling a machine keeps every power circuit on its own machines (#23)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "utility_interruption_tests.gd: after a wired machine is dismantled the later machines keep their circuits, the save loads, undo restores the wiring, and dismantling is refused during an open outage.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/utility_interruption.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/utility_interruption_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A saved circuit still cannot be rewired."
+  },
+  {
+    "id": "ACC-1385",
+    "description": "Each open safety report shows what stopping or continuing protected and cost (#109)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "stop_work_tests.gd: from one opening state, continuing traces minutes worked at the hazard and stopping traces none, held minutes with an order waiting and lower machine output.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_incidents.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/stop_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Exposure minutes only, no injury prediction (#199). Human playtest review."
   },
   {
     "id": "ACC-1277",

@@ -71,7 +71,7 @@ static func machine_card(game, index: int) -> Dictionary:
 	result.centre=model.cell_vec(station.cell)
 	var affected: int=int(station.get("blocked_job",-1))
 	if affected<0 and station.busy>=0: affected=int(model.s.workers[station.busy].job)
-	var waiting: Array=model.s.jobs.filter(func(job): return job.status=="Waiting" and job.stage==station.kind)
+	var waiting: Array=model.floor_jobs().filter(func(job): return job.status=="Waiting" and job.stage==station.kind)
 	waiting.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
 	if affected<0 and not waiting.is_empty(): affected=int(waiting[0].id)
 	if affected<0: affected=next_order_for(model,int(station.kind))

@@ -50,6 +50,19 @@ static func define_circuit(model, name: String, stations: Array) -> String:
 	data.circuits[name]=stations.duplicate()
 	return "Circuit %s feeds %s." % [name,", ".join(stations.map(func(i): return model.station_name(model.s.stations[i])))]
 
+static func open_outage(state: Dictionary) -> bool:
+	return state.get(KEY,{}).get("outages",[]).any(func(outage): return outage.state!="restored")
+
+## A dismantled machine leaves its circuit and the later machines move down one (only called with every outage restored).
+static func drop_station(state: Dictionary, index: int) -> void:
+	if not state.has(KEY): return
+	var data: Dictionary=state[KEY]
+	for name in data.circuits.keys():
+		data.circuits[name]=data.circuits[name].filter(func(i): return int(i)!=index).map(func(i): return int(i)-1 if int(i)>index else int(i))
+		if data.circuits[name].is_empty(): data.circuits.erase(name)
+	data.outages=data.outages.filter(func(outage): return data.circuits.has(outage.circuit))
+	for outage in data.outages: outage.stations=data.circuits[outage.circuit].duplicate()
+
 ## Schedule a power loss on a circuit from `start` (inclusive) for `duration` minutes. Refused with no change on any overlap.
 static func schedule(model, circuit: String, start: int, duration: int) -> Dictionary:
 	var data: Dictionary=section(model)

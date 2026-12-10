@@ -1,6 +1,6 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
-## Case page of the scenario planner (#148): the brief, one measured objective and the learner's hints.
-## Events, absences and rosters have their own planner buttons; this edits the same draft.
+## Case page of the scenario planner (#148): the brief, one measured objective, the learner's hints and the workforce
+## disruptions the learner must recover from (#29). Events and rosters have their own planner buttons; this edits the same draft.
 
 const Goals=preload("res://game/planner/scenario_planner.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -15,6 +15,10 @@ var source_pickers: Dictionary={}
 ## #20: the inputs the importer lets an author label, and what each label means.
 const INPUTS=["cash","wip_cap","stock","stations","orders","workers","process_minutes","site","links","timeline"]
 const SOURCES=["not stated","measured","estimate","assumption"]
+var disruption: OptionButton
+var minute_input: SpinBox
+var minutes_input: SpinBox
+var clear_input: CheckBox
 
 static func open(host, button: Control) -> void:
 	var data: Dictionary=host.read_draft(false)
@@ -33,8 +37,15 @@ func setup(host, button: Control, data: Dictionary) -> void:
 	title="Case objective and hints"
 	ok_button_text="Apply case"
 	dialog_hide_on_ok=false
+	# The sources and disruption sections together are taller than the window, so the page scrolls.
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(500,500)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
+	add_child(scroll)
 	var body=VBoxContainer.new()
-	add_child(body)
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
 	brief_input=area(body,"CaseBrief","Case brief",str(draft.get("brief","")))
 	var row=HBoxContainer.new()
 	body.add_child(row)
@@ -80,6 +91,31 @@ func setup(host, button: Control, data: Dictionary) -> void:
 		picker.select(maxi(0,SOURCES.find(sources.get(key,""))) if sources is Dictionary else 0)
 		grid.add_child(picker)
 		source_pickers[key]=picker
+	# ACC-1382: one disruption per Apply; reopen to add another. The shared scenario check refuses contradictions.
+	var count: int=draft.get("site_cases",[]).size()
+	var caption=Label.new()
+	caption.text=L.f("Add a disruption (%d in this case)",count)
+	body.add_child(caption)
+	disruption=OptionButton.new()
+	disruption.name="CaseDisruption"
+	disruption.accessibility_name="Disruption to add"
+	disruption.add_item("None")
+	for worker in draft.get("workers",[]):
+		disruption.add_item(L.f("%s is absent",str(worker.name)))
+		disruption.set_item_metadata(disruption.item_count-1,{"kind":"absence","worker":str(worker.name)})
+	for index in draft.get("stations",[]).size():
+		disruption.add_item(L.f("Machine %d (%s) breaks down",[index+1,L.t(Scenario.Model.TYPES[int(draft.stations[index].kind)])]))
+		disruption.set_item_metadata(disruption.item_count-1,{"kind":"breakdown","station":index})
+	body.add_child(disruption)
+	var timing=HBoxContainer.new()
+	body.add_child(timing)
+	minute_input=spin(timing,"CaseMinute","At minute",15,1,int(draft.get("run_minutes",Scenario.Model.SHIFT_LENGTH))-1)
+	minutes_input=spin(timing,"CaseDuration","Lasting minutes",30,1,Scenario.Model.MINUTES_PER_DAY)
+	clear_input=CheckBox.new()
+	clear_input.name="CaseClear"
+	clear_input.text="Remove the disruptions already in this case"
+	clear_input.visible=count>0
+	body.add_child(clear_input)
 	feedback=Label.new()
 	feedback.name="CaseFeedback"
 	feedback.custom_minimum_size.x=460
@@ -88,6 +124,19 @@ func setup(host, button: Control, data: Dictionary) -> void:
 	confirmed.connect(apply)
 	canceled.connect(close)
 	close_requested.connect(close)
+
+func spin(parent: Control, key: String, caption: String, value: int, minimum: int, maximum: int) -> SpinBox:
+	var label=Label.new()
+	label.text=caption
+	parent.add_child(label)
+	var control=SpinBox.new()
+	control.name=key
+	control.get_line_edit().accessibility_name=caption
+	control.min_value=minimum
+	control.max_value=maximum
+	control.value=value
+	parent.add_child(control)
+	return control
 
 func area(parent: Control, key: String, caption: String, text: String) -> TextEdit:
 	var label=Label.new()
@@ -121,4 +170,9 @@ func apply() -> void:
 	else: candidate.input_sources=labelled
 	var hints: Array=Array(hints_input.text.split("\n")).map(func(line): return line.strip_edges()).filter(func(line): return not line.is_empty())
 	if not hints.is_empty(): candidate.hints=hints
+	var cases: Array=[] if clear_input.button_pressed else candidate.get("site_cases",[]).duplicate()
+	if disruption.selected>0:
+		cases.append(disruption.get_item_metadata(disruption.selected).merged({"minute":int(minute_input.value),"duration":int(minutes_input.value),"owner":"floor"}))
+	if cases.is_empty(): candidate.erase("site_cases")
+	else: candidate.site_cases=cases
 	commit_draft(candidate)

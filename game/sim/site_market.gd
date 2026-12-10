@@ -6,8 +6,9 @@ extends RefCounted
 ##            parked {site id: {floor: {key: value}}}, move {offer, start, finish, ...}?}
 ## The live floor is always the current site. Another owned site is parked: its layout, crew, stock and floor systems
 ## (FLOOR_KEYS) are set aside whole and swapped in by switch(), so each site keeps its own. Cash, the ledger, the order
-## book and the business record are shared. Every order carries an optional `site`; release_work only releases an order
-## at the site that takes it. A parked site waits (its clock does not run) but its rent is still due.
+## book and the business record are shared. Every order carries an optional `site`, stamped on release; a floor only
+## works its own orders. #371: a parked site runs on the shared clock (run_parked): each minute its floor is swapped in,
+## takes the same floor steps as the one in view, and is set aside again. An unrouted order waits for the site in view.
 ##
 ## Money moves through Ledger.move with unique refs (kind "site", ref "<what>:<site>:<minute>"): deposits, prices and
 ## fit-out are capitalised to `equipment`; moving costs, agent fees and rent are expenses. Returned deposits and sale
@@ -19,6 +20,15 @@ extends RefCounted
 const Ledger=preload("res://game/sim/ledger.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
+const Maintenance=preload("res://game/sim/maintenance.gd")
+const Outage=preload("res://game/sim/utility_interruption.gd")
+const Equipment=preload("res://game/sim/equipment_profiles.gd")
+const Vehicles=preload("res://game/sim/vehicles.gd")
+const RoomWorks=preload("res://game/sim/room_works.gd")
+const Practice=preload("res://game/sim/supervised_practice.gd")
+const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const KEY="sites"
@@ -42,7 +52,9 @@ const BLOCKING_EFFECTS=["dock","wall","leveller"]
 ## is not checked by switch(); add its key here (and to the test) when a system binds to stations or workers.
 const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","site_base","links","shipping",
 	"equipment","five_s","hazards","maintenance","continuity","quality_gates","poka_yoke","outbound","utility_interruption",
-	"safety_incidents","safety_reports","room_works","packaging","item_store_cell"]
+	"safety_incidents","safety_reports","room_works","packaging","item_store_cell","crew_plan","roles"]
+## Business fields that are crew numbers on one floor; they travel with it as its "roles".
+const ROLES=["lead","purchasing_backup"]
 const MARKET=[
 	{"id":"canal","name":"Unit 4, Canal Road","width":16,"height":12,"tenure":"lease","deposit":4000,"price":0,"rent":450},
 	{"id":"mill","name":"Mill Lane Hall","width":20,"height":14,"tenure":"lease","deposit":8000,"price":0,"rent":900},
@@ -86,9 +98,74 @@ static func moving(state: Dictionary) -> bool:
 	return data(state).has("move")
 
 
-## True when `job` may be released here: it names no site, or this one.
+## True when `job` belongs to the floor in view: it names this site, or none (never true for a parked floor mid-step).
 static func takes(state: Dictionary, job: Dictionary) -> bool:
-	return not job.has("site") or str(job.site)==current(state)
+	return str(job.site)==current(state) if job.has("site") else not data(state).has("away")
+
+
+## The floor record that holds `job`: the live state, or its parked site's floor.
+static func floor_of(state: Dictionary, job: Dictionary) -> Dictionary:
+	var parked: Dictionary=data(state).get("parked",{})
+	var id: String=str(job.get("site",""))
+	return parked[id].get("floor",{}) if parked.get(id) is Dictionary else state
+
+
+## Orders already on the floor in view belong to it from now on.
+static func stamp(model) -> void:
+	for job in model.s.jobs:
+		if not job.has("site") and not OrderStatus.is_unreleased(job): job.site=current(model.s)
+
+
+## Sets the floor in view aside and brings in parked site `id`.
+static func swap(model, id: String) -> void:
+	var section: Dictionary=model.s[KEY]
+	var leaving: String=str(section.current)
+	var set_aside: Dictionary={}
+	var business: Dictionary=model.s.get("business",{})
+	var roles: Dictionary={}
+	for role in ROLES:
+		if business.has(role): roles[role]=business[role]
+	if not roles.is_empty(): model.s.roles=roles
+	for key in FLOOR_KEYS:
+		if model.s.has(key): set_aside[key]=model.s[key]
+		model.s.erase(key)
+	var incoming: Dictionary=section.parked[id].floor
+	for key in incoming: model.s[key]=incoming[key]
+	for role in ROLES:
+		if business.has(role): business[role]=int(model.s.get("roles",{}).get(role,-1))
+	model.s.erase("roles")
+	section.parked.erase(id)
+	section.parked[leaving]={"floor":set_aside}
+	section.current=id
+
+
+## #371: one minute on every parked floor, in the order the viewed floor takes its own (Simulation.tick).
+## shortcut: orders, dispatch bay and cash are shared; scripted cases, delegation and routed work orders stay with the floor in view.
+static func run_parked(model) -> void:
+	var section: Dictionary=model.s[KEY]
+	var home: String=str(section.current)
+	for id in section.parked.keys():
+		swap(model,id)
+		section.away=true
+		if model.s.has(Safety.REPORTS): Safety.advance_reports(model)
+		if model.s.has(Maintenance.CONTINUITY): Maintenance.advance_continuity(model)
+		if model.s.has(Outage.KEY): Outage.advance(model)
+		if model.s.has("safety_incidents"): model.advance_incidents()
+		for station in model.s.stations: model.advance_station_service(station)
+		if model.s.has(Maintenance.KEY): Maintenance.advance(model)
+		model.pay_crew()
+		Wellbeing.advance(model)
+		if model.s.has("finance"): model.advance_logistics()
+		model.unload_blocked_batches()
+		Vehicles.advance(model)
+		Practice.advance(model)
+		var rules: Dictionary=model.advance_crew()
+		model.release_work()
+		model.assign_work(rules.restrictions,rules.room_tiles)
+		if model.s.has(Equipment.KEY): Equipment.advance(model)
+		if model.s.has(RoomWorks.KEY): RoomWorks.advance(model)
+		section.erase("away")
+		swap(model,home)
 
 
 static func offer(id: String) -> Dictionary:
@@ -235,6 +312,7 @@ static func advance(model) -> void:
 		if minute>0 and minute%RENT_MINUTES==0:
 			for entry in section.list:
 				if int(entry.rent)>0: post(model,float(entry.rent),"upkeep","cash","rent",str(entry.id))
+		run_parked(model)
 	if int(model.s.minute)%30==0 and not moving(model.s):
 		var full: bool=nearly_full(model)
 		if full and not model.s.get("site_full_warned",false): model.log_event(warning(model))
@@ -300,6 +378,7 @@ static func crew_to_send(model) -> int:
 
 static func stock_blocker(model) -> String:
 	if model.s.get("supply",{}).has("warehouse") or model.s.has("warehouse"): return L.t("Racked warehouse stock is held per site and cannot be split between sites yet.")
+	if model.s.has("shipping"): return L.t("Physical freight is wired to one building and cannot run beside a second site yet.")
 	return ""
 
 
@@ -309,6 +388,8 @@ static func open_site(model, offer_id: String) -> String:
 	var section: Dictionary=ensure(model)
 	var entry: Dictionary=offer(offer_id)
 	var worker: Dictionary=model.s.workers.pop_back()
+	for role in ROLES:
+		if int(model.s.get("business",{}).get(role,-1))==model.s.workers.size(): model.s.business[role]=-1
 	var receiving: Array=[0,int(entry.height)/2]
 	for key in ["cell","previous"]: worker[key]=receiving.duplicate()
 	worker.path=[]
@@ -316,6 +397,7 @@ static func open_site(model, offer_id: String) -> String:
 	for other in model.s.workers:
 		if other.get("mentoring_partner",-1)==model.s.workers.size(): other.erase("mentoring_partner")
 	var floor: Dictionary={"stations":[],"workers":[worker],"site":{"width":int(entry.width),"height":int(entry.height),"receiving":receiving}}
+	stamp(model)
 	section.parked[str(entry.id)]={"floor":floor}
 	var fresh: Dictionary=entry.duplicate()
 	fresh.opened=int(model.s.minute)
@@ -333,26 +415,15 @@ static func switch_blocker(model, id: String) -> String:
 	if moving(model.s): return L.t("A move is already under way.")
 	if model.shift_ended(): return L.t("Start a new shift to change the layout.")
 	if not stock_blocker(model).is_empty(): return stock_blocker(model)
-	var busy: int=model.s.jobs.filter(func(job): return job.status not in ["Backlog","Delivered"]).size()
-	if busy>0: return L.f("Finish the %d order(s) in production before switching site.",busy)
-	if model.s.stations.any(func(station): return int(station.busy)>=0) or not model.routed_tasks().is_empty(): return L.t("Wait for the machines to finish before switching site.")
+	if not model.routed_tasks().is_empty(): return L.t("Wait for the machines to finish before switching site.")
 	return ""
 
 
 static func switch(model, id: String) -> String:
 	var refused: String=switch_blocker(model,id)
 	if not refused.is_empty(): return refused
-	var section: Dictionary=model.s[KEY]
-	var leaving: String=str(section.current)
-	var set_aside: Dictionary={}
-	for key in FLOOR_KEYS:
-		if model.s.has(key): set_aside[key]=model.s[key]
-		model.s.erase(key)
-	var incoming: Dictionary=section.parked[id].floor
-	for key in incoming: model.s[key]=incoming[key]
-	section.parked.erase(id)
-	section.parked[leaving]={"floor":set_aside}
-	section.current=id
+	stamp(model)
+	swap(model,id)
 	model.layout_history.clear()
 	model.layout_redo.clear()
 	for meta in ["site_history","site_redo"]: model.remove_meta(meta)
@@ -416,8 +487,13 @@ static func valid_state(state: Dictionary) -> bool:
 		if not Units.whole(move.get("start"),0,int(state.get("minute",0))) or not Units.whole(move.get("finish"),int(move.start)+1,2147483647): return false
 		for field in ["cost","machines","sold"]:
 			if not Units.whole(move.get(field),0,100000000): return false
-	for job in state.get("jobs",[]):
-		if job.has("site"):
-			if not job.site is String or not ids.has(job.site): return false
-			if job.site!=section.current and job.status not in ["Backlog","Delivered"]: return false
+	var jobs: Array=state.get("jobs",[])
+	for job in jobs:
+		if job.has("site") and (not job.site is String or not ids.has(job.site)): return false
+	for id in section.parked:
+		var floor: Dictionary=section.parked[id].floor
+		for index in floor.workers.size():
+			var worker=floor.workers[index]
+			if not worker is Dictionary or not Units.whole(worker.get("job"),-1,jobs.size()-1) or not Units.whole(worker.get("station"),-1,floor.stations.size()-1): return false
+			if int(worker.job)>=0 and (int(worker.station)<0 or int(floor.stations[int(worker.station)].busy)!=index or str(jobs[int(worker.job)].get("site",""))!=id): return false
 	return true
