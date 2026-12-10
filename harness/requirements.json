@@ -13624,5 +13624,126 @@
     ],
     "dependencies": [],
     "next_action": "A person has not looked at the chart in play."
+  },
+  {
+    "id": "ACC-1360",
+    "description": "A clean electronics floor: static and contamination controls decide whether boards pass (#155)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: with both controls every tested batch passes; without them batches fail.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-electronics.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Clean-room visuals and sound, and the WIM-ESD-REF-001 lot fixture, are not built; not played by a person."
+  },
+  {
+    "id": "ACC-1361",
+    "description": "A fabrication floor: uncontrolled dust, noise and hot work cause near misses that stop the machine (#156)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: uncontrolled hazards raise near-miss reports and hold the machine; controlled ones raise none.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-fabrication.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The WIM-FAB-REF-001 crane reservation fixture is not built; not played by a person."
+  },
+  {
+    "id": "ACC-1362",
+    "description": "A food floor: a missed allergen changeover fails the next plain batch and traces to its lots (#157)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: only the plain batch after milk fails without the clean, with a nonconformance tracing its lots.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-food.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Food-plant visuals and sound are not built; not played by a person."
+  },
+  {
+    "id": "ACC-1363",
+    "description": "A moulding floor: drying and the regrind cap decide whether parts pass (#158)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: with both controls every tested batch passes; without them batches fail.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-moulding.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Moulding visuals and sound, and the kilogram balance of WIM-PLASTICS-REF-001, are not built; not played by a person."
+  },
+  {
+    "id": "ACC-1364",
+    "description": "A cleanroom floor: batch records and line clearance; a skipped clearance fails a traced batch (#159)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: a check is refused without its batch record; a skipped clearance fails one batch with a nonconformance.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-cleanroom.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Cleanroom visuals and sound, and unit-level release of WIM-MED-REF-001, are not built; not played by a person."
+  },
+  {
+    "id": "ACC-1365",
+    "description": "A warehouse floor: a pedestrian crossing shared with forklifts lowers the pick rate (#160)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: the same pick wave delivers fewer pallets in an hour on the shared crossing than with a separate route.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/casual_mode.gd",
+      "Training/sector-warehouse.json",
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The wait is a scripted crossing rule; named pick-face custody (WIM-DIST-REF-001) is not built; not played by a person."
   }
 ]

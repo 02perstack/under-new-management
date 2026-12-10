@@ -6,6 +6,15 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	# Sector floors (#155-#160).
+	"SECTOR FLOOR · %s":"PLANTA DE SECTOR · %s",
+	"%s · %s once · %d min per operation · %d min per changeover":"%s · %s una vez · %d min por operación · %d min por cambio",
+	"In place: %s":"Implantado: %s",
+	"NOT in place: %s":"SIN implantar: %s",
+	"Put in place: %s":"Implantar: %s",
+	"Pick rate: %d pallets/hour (%d in the last %d min) · %d waiting to move · %d minutes held in traffic":"Ritmo de preparación: %d palés/hora (%d en los últimos %d min) · %d por mover · %d minutos retenidos en el tráfico",
+	"Release a pick wave of %d pallets":"Lanzar una oleada de %d palés",
+	"Order %02d: complete the batch record":"Pedido %02d: completar el registro de lote",
 	"Start with $1,400. Deliver three orders and reach $2,000 cash.":"Empieza con 1.400 $. Entrega tres pedidos y llega a 2.000 $ en caja.",
 	"Deliver three orders on time under shorter promises.":"Entrega tres pedidos a tiempo con plazos más cortos.",
 	"Deliver all three products on time through a scheduled line outage.":"Entrega los tres productos a tiempo durante una parada programada de la línea.",

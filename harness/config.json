@@ -224,6 +224,7 @@
     "scenario_timeline_tests.gd",
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
+    "sector_floor_tests.gd",
     "seeded_challenge_tests.gd",
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
@@ -1107,6 +1108,10 @@
     },
     "seeded_challenge_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "sector_floor_tests.gd": {
+      "pattern": "PASS: sector floors \\d+ checks: ACC-1360 .*ACC-1365 ",
       "count": 1
     },
     "session_panels_tests.gd": {

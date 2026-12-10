@@ -13,6 +13,7 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Units=preload("res://game/sim/units.gd")
+const SectorFloor=preload("res://game/sim/environment_pack.gd")
 const LICENCES=["forklift","crane"]
 const DRIVEN_KINDS=["cart","vehicle"]
 const HAND_CART="h00"
@@ -642,6 +643,12 @@ static func drive(model, rules: Dictionary, index: int) -> void:
 			unit.progress=0
 			return
 		var next: Vector2i=path[0]
+		# Sector floors (#160): pedestrians have the shared crossing; vehicles enter only on its turn.
+		var wait: int=SectorFloor.crossing_wait(model)
+		if wait>0 and rules.crossings.has(next) and not rules.crossings.has(here) and int(model.s.minute)%(wait+1)!=0:
+			unit.waits=int(unit.waits)+1
+			unit.progress=int(entry.minutes_per_tile)-1
+			return
 		if others.has(next) and not nudge(model,rules,fleet.units[int(others[next])],others,here,give_way(fleet,move,fleet.units[int(others[next])])):
 			unit.waits=int(unit.waits)+1
 			unit.progress=int(entry.minutes_per_tile)-1
