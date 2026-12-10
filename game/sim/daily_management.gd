@@ -130,6 +130,9 @@ static func set_limit(model, amount: int) -> String:
 	model.s.business.delegation_limit=amount
 	return "Routine responses up to $%d are delegated." % amount
 
+## An unreleased (Backlog) order is held by a shortage as much as a Waiting one: without stock it never starts.
+const BLOCKABLE=["Backlog","Waiting"]
+
 static func meeting(model) -> Dictionary:
 	var items: Array=[]
 	var cap: int=limit(model)
@@ -158,7 +161,7 @@ static func meeting(model) -> Dictionary:
 			add.call("service_due","station:%d" % index,"%s wear %d is above the service interval" % [name,int(station.wear)],owner_for(model,"maintenance",int(station.kind)),
 				model.service_deadline(),"Plan preventive service in an idle window",model.SERVICE_COST,true)
 	for job in model.s.jobs:
-		if job.status!="Waiting" or not model.s.has("supply"): continue
+		if job.status not in BLOCKABLE or not model.s.has("supply"): continue
 		var shortage: String=model.material_shortage(job)
 		if shortage.is_empty(): continue
 		var kind: int=model.material_kind(job)
@@ -201,7 +204,7 @@ static func condition_holds(model, action: Dictionary) -> bool:
 			return false
 		"material":
 			if target<0 or target>=model.s.jobs.size(): return false
-			return model.s.jobs[target].status=="Waiting" and not model.material_shortage(model.s.jobs[target]).is_empty()
+			return model.s.jobs[target].status in BLOCKABLE and not model.material_shortage(model.s.jobs[target]).is_empty()
 		"breakdown": return target<model.s.stations.size() and model.s.stations[target].get("broken",false)
 		"service_due": return target<model.s.stations.size() and int(model.s.stations[target].get("wear",0))>=model.SERVICE_INTERVAL
 		"safety": return target<model.s.stations.size() and (not model.active_safety_hold(model.s.stations[target]).is_empty() or model.s.stations[target].get("holds",{}).has("report"))
@@ -210,6 +213,23 @@ static func condition_holds(model, action: Dictionary) -> bool:
 			var cash: Dictionary=CashOutlook.forecast(model)
 			return not cash.is_empty() and not cash.shortage.is_empty()
 	return false
+
+## Actions the game can carry out with one real command. Safety, quality, cash and late orders need a judgement on their own pages.
+const CARRIES=["material","breakdown","service_due"]
+
+## The owner does the work: the same command the player could run, so the shift changes only if it succeeds.
+static func carry_out(model, id: String) -> String:
+	for action in model.s.get("business",{}).get("daily_actions",[]):
+		if action.id!=id: continue
+		if action.state=="closed" or action.has("done_at") or action.kind not in CARRIES or not condition_holds(model,action): break
+		var target: int=str(action.ref).get_slice(":",1).to_int()
+		var before: int=model.s.hash()
+		var result: String=model.buy_material(model.material_kind(model.s.jobs[target])) if action.kind=="material" else model.service_station(target)
+		if model.s.hash()!=before:
+			action.done_at=int(model.s.minute)
+			model.log_event("%s carried out %s." % [action.owner,id])
+		return result
+	return "There is nothing left to carry out for %s." % id
 
 ## Review the open actions: cleared conditions close; still-open ones from an earlier shift carry.
 static func review_actions(model) -> Array:
@@ -226,7 +246,8 @@ static func review_actions(model) -> Array:
 		var target: int=action.ref.get_slice(":",1).to_int()
 		if action.ref.begins_with("job:") and target<model.s.jobs.size(): trace="Order %02d %s (%s)" % [target+1,model.s.jobs[target].name,model.s.jobs[target].status]
 		elif action.ref.begins_with("station:") and target<model.s.stations.size(): trace=model.station_name(model.s.stations[target])
-		rows.append({"id":action.id,"owner":action.owner,"assignee":action.assignee,"action":action.action,"state":action.state,"trace":trace,"due":action.due})
+		rows.append({"id":action.id,"owner":action.owner,"assignee":action.assignee,"action":action.action,"state":action.state,"trace":trace,"due":action.due,
+			"can_carry":action.state!="closed" and action.kind in CARRIES and not action.has("done_at")})
 	return rows
 
 static func valid_actions(state: Dictionary) -> bool:

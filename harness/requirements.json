@@ -13084,5 +13084,545 @@
     ],
     "dependencies": [],
     "next_action": "Owner chooses full simulation or an aggregated firm model on #100."
+  },
+  {
+    "id": "ACC-1100",
+    "description": "A strategy objective links its target to a named owner, an action, a measure and a dated review",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "hoshin_tests.gd: a review is refused without an action; blank, long and crafted actions are refused; the action is typed on the Balanced review page, shown, and survives a save round trip.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hoshin.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/hoshin_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Actions are typed text, not checked against what happens on the floor. No human playtest or facilitator evidence (#33)."
+  },
+  {
+    "id": "ACC-1101",
+    "description": "Passing the strategy case puts strategy deployment on the learner's own Balanced review",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_cases_tests.gd: a pass enables the page on the current factory; other cases and failed attempts do not.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_cases.gd"
+    ],
+    "tests": [
+      "tests/method_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Actions are typed text, not checked against what happens on the floor. No human playtest or facilitator evidence (#33)."
+  },
+  {
+    "id": "ACC-1160",
+    "description": "Storage zones have material eligibility and a location hierarchy with hard limits, and the player sets what a zone takes (#18)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "plant_gap_tests.gd: drive and harness bays refuse the other item, the stores location caps both bays, a rule that would strand stock is refused, rules and stock survive save and Ghost on Revisioned Parts, and a location loop is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "Training/revisioned-parts.json"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Zones come from the scenario; planner floor areas do not create or resize them."
+  },
+  {
+    "id": "ACC-1161",
+    "description": "One operator cannot hold floor, dock and outbound equipment at once (#22)",
+    "release": "v1",
+    "owner": "Placement and vehicles",
+    "acceptance": "plant_gap_tests.gd: an operator on dock or outbound equipment duty cannot take a floor truck, and a floor truck operator is not available for outbound work.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Dock trucks create the only floor moves, so there is no player move to cancel."
+  },
+  {
+    "id": "ACC-1162",
+    "description": "A changed process releases only with tooling, skills and materials ready, then gets a dated review (#24)",
+    "release": "v1",
+    "owner": "Production",
+    "acceptance": "plant_gap_tests.gd: each missing condition refuses release with the order list unchanged, the old order keeps revision 1, the review is refused before its date and survives a save; the routing page lists the change.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd",
+      "Training/revisioned-parts.json"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Materials from the bill are checked only on sites with an inventory ledger."
+  },
+  {
+    "id": "ACC-1163",
+    "description": "A scripted or supplier-triggered recall holds affected stock, reconciles component units and gates the supplier (#25)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "plant_gap_tests.gd: the 100 affected and 50 unaffected fixture reconciles across stock, process, products, customers and returns; held work cannot ship or finish; the supplier is refused at order creation until requalified with evidence; an inspection rejection of a lot in production opens the recall.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Recalls cover ledger stock; floors without a ledger use quality gate containment."
+  },
+  {
+    "id": "ACC-1164",
+    "description": "Energy, carbon and waste are compared against cost and time with labelled assumptions (#26)",
+    "release": "v1",
+    "owner": "Executive desk",
+    "acceptance": "plant_gap_tests.gd: the current floor and a plan run the same hour without changing the live floor, machines use the assumed rating, carbon follows the stated factor and the page labels the assumptions.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_rollup.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Machine power is one assumed rating; no rated power per machine."
+  },
+  {
+    "id": "ACC-1165",
+    "description": "Energy, carbon and scrap carry their site and add up to the business total (#127)",
+    "release": "v1",
+    "owner": "Executive desk",
+    "acceptance": "plant_gap_tests.gd: two sites' energy and scrap sum exactly to the totals and rows without a site still load.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_rollup.gd",
+      "game/sim/ledger.gd"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Electricity only; not a full footprint."
+  },
+  {
+    "id": "ACC-1120",
+    "description": "A huddle's owned action can be carried out by its owner through the real command; an order held in the backlog by a stock shortage is on the board (#108)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "huddle_tests.gd: with all raw stock gone, a huddle plus the carried-out purchase works more station-minutes than no huddle or a huddle alone; the purchase cannot be repeated.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/daily_management.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/shift_rituals.gd"
+    ],
+    "tests": [
+      "tests/huddle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Playtest the action review page.",
+    "evidence_leads": []
+  },
+  {
+    "id": "ACC-1121",
+    "description": "Plant control chart: p-chart of first-pass failures per shift and for the running shift, with a baseline that never moves, on the performance page (#114)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "performance_trend_tests.gd chart(): no limits without enough checks and a failure; twelve stable shifts raise no signal; an injected change signals in the running shift and after it closes; survives reload.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/performance_trend.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/performance_trend_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Playtest the chart text.",
+    "evidence_leads": []
+  },
+  {
+    "id": "ACC-1122",
+    "description": "Pinned shift events can be added to an A3 project, which lists them as evidence and opens them and their order again (#115)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "rca_evidence_tests.gd: a seeded fault event is pinned, added to an A3, shown on its current-condition page, reopened from the A3 and followed to its order.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/rca_evidence_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Playtest the tracing journey.",
+    "evidence_leads": []
+  },
+  {
+    "id": "ACC-1123",
+    "description": "The risk page records supplier, key-person and power outage risks, each with its mitigation (#126)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "executive_desk_tests.gd: each risk is recorded once from the page and its control put in force.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Playtest the risk page.",
+    "evidence_leads": []
+  },
+  {
+    "id": "ACC-1140",
+    "description": "The guided shift shows only the controls it uses, states its goal and blocks shift replacement (#57)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: only Select stays on the tool rail, Crew, Orders, Business, overlays and shift-replacing actions are hidden and return after the guide; the goal names eight orders on time; the landing screen shows once.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/floor_hud.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not completed the guided shift by keyboard and mouse."
+  },
+  {
+    "id": "ACC-1141",
+    "description": "The shift report opens with an on-time headline, a Ghost bar and one experiment (#58)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: eight due orders with two on time, three late and three open read 2 of 8; Ghost is compared only at an equal minute; details stay below.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not judged the report."
+  },
+  {
+    "id": "ACC-1142",
+    "description": "Each report figure shows its arithmetic, units, period and source (#70)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: the arithmetic page gives each figure units, period and source, and the report links to it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A learner has not tested the explanations."
+  },
+  {
+    "id": "ACC-1143",
+    "description": "Controls and sessions name the management concept they practise (#64)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: the WIP limit is labelled as a limit, not Kanban; a workshop scenario's job ticket lists what it practises.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/concept_index.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/hud_panels.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Concepts are read from scenario contents, not authored per scenario; campaign shifts list none."
+  },
+  {
+    "id": "ACC-1144",
+    "description": "A button says what is happening on the floor from live state (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: three orders waiting for Assembly read as such, with the recorded reason and a link to the station.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Changed numbers are not highlighted, words are not unified and older screens still show plain minutes."
+  },
+  {
+    "id": "ACC-1260",
+    "description": "A sandbox firm borrows, draws a credit line and takes equity under a loan covenant (#139)",
+    "release": "post-v1",
+    "owner": "Finance",
+    "acceptance": "financing_tests.gd: $10,000 in, $1,000 principal back and $100 interest leave $9,000 debt and $8,900 more cash; principal and equity post to loans and equity, only interest to expense; current assets at least 1.5 times current liabilities is tested each 220-minute period; a breach stops new borrowing and doubles the next period's interest; a recorded waiver lifts it; books reconcile, saves without the section load, and the finance desk page drives it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/financing.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/financing_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Human playtest review."
+  },
+  {
+    "id": "ACC-1265",
+    "description": "Each extra premises holds its own material store and stock transfers between stores (#121)",
+    "release": "post-v1",
+    "owner": "Operations",
+    "acceptance": "site_stock_tests.gd: a transfer leaves the source at once, waits on the road, is held for inspection and then becomes usable; the #121 fixture keeps 120 units and their carrying value through dispatch, receipt, cancellation and return; two requests cannot take the same units; no cash or journal entry; a save mid-transfer loads and saves without the section load; the Sites and stock page reads the one order book against every store.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_stock.gd",
+      "game/ui/sites_page.gd",
+      "game/sim/ledger.gd"
+    ],
+    "tests": [
+      "tests/site_stock_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Human playtest review."
+  },
+  {
+    "id": "ACC-1270",
+    "description": "Reporting lines and decide-alone authority set how long a floor decision takes (#124)",
+    "release": "post-v1",
+    "owner": "People",
+    "acceptance": "organisation_tests.gd: each review takes 5 minutes plus 2 for each direct report over two; the same scripted breakdown is answered after 0, 10 and 5 minutes with no chart, a two-level line and delegated authority; reporting loops are refused and rejected on load; saves without a chart keep instant decisions; the Organisation chart page edits the lines.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/organisation.gd",
+      "game/sim/delegation.gd",
+      "game/ui/organisation_page.gd"
+    ],
+    "tests": [
+      "tests/organisation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Human playtest review."
+  },
+  {
+    "id": "ACC-1275",
+    "description": "Culture measures are counted from recorded crew events and open to them (#125)",
+    "release": "post-v1",
+    "owner": "People",
+    "acceptance": "culture_tests.gd: retention promises kept, time-off requests granted, absences, notices and departures come from the events crew wellbeing records, safety concerns closed from the report book; eight of ten kept reads 80% and nothing to count reads no data; the shift review states the morale change that happened; the Culture page opens each measure to its events.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/culture.gd",
+      "game/sim/crew_wellbeing.gd",
+      "game/ui/culture_page.gd"
+    ],
+    "tests": [
+      "tests/culture_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Human playtest review."
+  },
+  {
+    "id": "ACC-1230",
+    "description": "A training provider builds a case on the planner pages without editing files (#148)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "case_builder_tests.gd: the Case page writes an objective and hints, a 15-minute absence and the objective survive save, reopen and play, and invalid input is refused without losing the draft.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/scenario_case_editor.gd",
+      "game/sim/scenario_io.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/case_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not yet authored a case with a keyboard."
+  },
+  {
+    "id": "ACC-1231",
+    "description": "A training provider enters measured output and sees how closely the case reproduces it (#149)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "case_calibration_tests.gd: the planner Calibrate page runs the case, reports fit and holdout error apart for known differences, counts missing values, refuses unequal windows and bad rows, and marks an edited case as not assessed.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/calibration_fit.gd",
+      "game/planner/scenario_calibration_editor.gd"
+    ],
+    "tests": [
+      "tests/case_calibration_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Measured quantities are delivered orders, units and on-time orders only. No client data has been used; tolerance stays a client decision."
+  },
+  {
+    "id": "ACC-1232",
+    "description": "A trainer runs a timed workshop session from the main menu (#65)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "workshop_session_tests.gd: two games given the same pack have the same code, opening state and Ghost baseline; the wall-clock limit stops the shift, keeps the result with unfinished work and lets no further minute run; bad packs are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/workshop_session.gd",
+      "game/ui/workshop_session_ui.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/workshop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not run a session in a room. The timer is not shared between machines and permitted actions are not restricted."
+  },
+  {
+    "id": "ACC-1233",
+    "description": "A training provider's name and logo appear on the title (#150)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "brand_pack_tests.gd: a synthetic pack shows its name and logo on the title, removal restores the default, and unsupported formats, oversized images, links and extra keys are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/brand_pack.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/brand_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not judged the strip with a real logo at small window sizes. A logo cannot be chosen in the browser build; open a ready pack there."
+  },
+  {
+    "id": "ACC-1234",
+    "description": "A training provider adds a learner language with a data-only translation pack (#154)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "translation_pack_tests.gd: an installed pack translates interface and case text, missing messages stay English, a case plays to the same final state as in English, Settings offers the language, and bad placeholders, links and oversized or malformed packs are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/translation_pack.gd",
+      "game/ui/translation_pack_ui.gd",
+      "game/ui/localization.gd"
+    ],
+    "tests": [
+      "tests/translation_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No pack has had native human review. Composed event messages and number formats stay English; non-Latin scripts and screen readers are untested."
+  },
+  {
+    "id": "ACC-1200",
+    "description": "A student decides once for a quarter or a year and the round replays identically (#130)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: a quarter is 65 shifts and a year 260; the same round with the same decisions gives the same state and result; a refused round runs nothing; the screen plays a round shift by shift, can stop it, and its result equals a replay.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_round.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Every shift runs the full factory model, so a quarter takes minutes and a year far longer. The market is not saved."
+  },
+  {
+    "id": "ACC-1201",
+    "description": "One class seed sets demand swings and late suppliers for every firm (#131)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: a seed gives the same schedule again and another seed another; markets whose firms decide differently see identical events at every step; two firms are delayed by the same minutes.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Swing size, late chance and delay are first values."
+  },
+  {
+    "id": "ACC-1202",
+    "description": "An executive picks which customer markets to pursue and sees demand and contribution change (#123)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: demand splits 3:2 between two markets; dropping one stops new orders, keeps taken orders and changes demand and contribution computed from delivered sales and their cost; bad choices are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Two customer markets share one product and one base price; sectors and products are not separate choices."
+  },
+  {
+    "id": "ACC-1203",
+    "description": "A student sees the league table of the firms in the market (#133)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: ranks follow the chosen measure, equal scores share a rank, missing or unfinished results are unranked, and the screen lists the ranked firms with profit, cash, delivery and quality.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_standings.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The course weighting is not decided; ranking is on one measure. Teams on other machines wait for hosted play (#132)."
+  },
+  {
+    "id": "ACC-1204",
+    "description": "The supply chain page draws demand and each tier's orders as curves (#134)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: the chain page holds a drawn chart with customer demand and four tiers of orders from the chain's own run.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/bullwhip_chart.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not looked at the chart in play."
   }
 ]

@@ -19,11 +19,13 @@ const PILOT={
 	"Start":"Comenzar","Back to floor":"Volver a la fábrica",
 	"Export portable save…":"Exportar partida portátil…","Import portable save…":"Importar partida portátil…"
 }
+const Packs=preload("res://game/ui/translation_pack.gd")
 const Learning=preload("res://game/ui/learning_es.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const TABLES=[PILOT,Es.UI,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION,Es.STATEMENTS,Es.RITUALS,Learning.TEXT]
 
 static var installed: Translation
+static var pack_translations: Array=[]
 static var compiled: Array=[]
 
 static func install() -> void:
@@ -34,9 +36,25 @@ static func install() -> void:
 		for key in table: translation.add_message(key,table[key])
 	TranslationServer.add_translation(translation)
 	installed=translation
+	load_packs()
+
+## #154: installed translation packs, each in its own locale.
+static func load_packs() -> void:
+	for translation in pack_translations: TranslationServer.remove_translation(translation)
+	pack_translations.clear()
+	for pack in Packs.installed():
+		var translation=Translation.new()
+		translation.locale=pack.locale
+		for key in pack.messages: translation.add_message(key,pack.messages[key])
+		TranslationServer.add_translation(translation)
+		pack_translations.append(translation)
+
+## [locale, name] for every language the player can choose.
+static func languages() -> Array:
+	return [["en","English"],["es","Español"]]+Packs.installed().map(func(pack): return [pack.locale,pack.name])
 
 static func select_locale(locale: String) -> bool:
-	if locale not in ["en","es"]: return false
+	if not languages().any(func(row): return row[0]==locale): return false
 	TranslationServer.set_locale(locale)
 	return true
 
@@ -139,7 +157,7 @@ static func job(name: String) -> String:
 	return t(name)
 
 static func dynamic(text: String) -> String:
-	if text.is_empty() or not spanish(): return text
+	if text.is_empty() or TranslationServer.get_locale().begins_with("en"): return text
 	var lines: PackedStringArray=text.split("\n")
 	for index in lines.size(): lines[index]=line(lines[index])
 	return "\n".join(lines)
@@ -182,6 +200,8 @@ static func line(text: String, depth: int=0, misses=null) -> String:
 		if not spanish.is_empty() and spanish!=event[0]:
 			var values: Array=event[1].map(func(value): return line(value,depth+1,misses) if value is String else value)
 			return spanish % values
+	# The composed-message patterns are Spanish; another language keeps the English line.
+	if misses==null and not spanish(): return text
 	if compiled.is_empty():
 		for pattern in Es.PATTERNS: compiled.append([RegEx.create_from_string(pattern[0]),pattern[1]])
 	for pattern in compiled:

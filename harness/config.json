@@ -11,6 +11,7 @@
   "suite_timeouts": {
     "controller_tests.gd": 30,
     "market_demand_tests.gd": 300,
+    "market_round_tests.gd": 300,
     "economy_balance_tests.gd": 300,
     "proof_crowded_build_tests.gd": 240,
     "proof_save_tests.gd": 240
@@ -25,6 +26,7 @@
     "back_button_tests.gd",
     "bid_money_tests.gd",
     "board_pack_tests.gd",
+    "brand_pack_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "bullwhip_tests.gd",
@@ -41,6 +43,8 @@
     "campaign_tests.gd",
     "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",
+    "case_builder_tests.gd",
+    "case_calibration_tests.gd",
     "case_pairs_tests.gd",
     "cash_slip_tests.gd",
     "casual_progress_tests.gd",
@@ -62,6 +66,7 @@
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
     "crew_wellbeing_tests.gd",
+    "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
     "debrief_board_tests.gd",
     "delegation_tests.gd",
@@ -82,6 +87,7 @@
     "fabrication_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
+    "financing_tests.gd",
     "five_s_tests.gd",
     "floor_art_tests.gd",
     "floor_look_tests.gd",
@@ -136,6 +142,7 @@
     "maintenance_tests.gd",
     "market_demand_tests.gd",
     "market_performance_tests.gd",
+    "market_round_tests.gd",
     "market_screen_tests.gd",
     "market_tests.gd",
     "material_lot_tests.gd",
@@ -147,6 +154,7 @@
     "new_stage_content_tests.gd",
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
+    "organisation_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
     "panel_figures_tests.gd",
@@ -163,6 +171,7 @@
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
     "planner_terrain_ui_tests.gd",
+    "plant_gap_tests.gd",
     "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
@@ -219,6 +228,7 @@
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
     "shell_navigation_tests.gd",
+    "shift_glance_tests.gd",
     "shift_goals_tests.gd",
     "shift_plan_tests.gd",
     "shift_rituals_tests.gd",
@@ -227,6 +237,7 @@
     "site_market_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
+    "site_stock_tests.gd",
     "skills_matrix_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
@@ -246,6 +257,7 @@
     "title_doors_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
+    "translation_pack_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
     "utility_interruption_tests.gd",
@@ -256,10 +268,15 @@
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
     "workshop_guide_tests.gd",
+    "workshop_session_tests.gd",
     "workshop_template_tests.gd",
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "shift_glance_tests.gd": {
+      "pattern": "PASS: shift glance",
+      "count": 1
+    },
     "a3_method_tests.gd": {
       "pattern": "PASS: A3",
       "count": 1
@@ -294,6 +311,10 @@
     },
     "board_pack_tests.gd": {
       "pattern": "Board pack: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "brand_pack_tests.gd": {
+      "pattern": "PASS: a provider's name and logo appear",
       "count": 1
     },
     "budget_variance_tests.gd": {
@@ -358,6 +379,14 @@
     },
     "caption_soundscape_tests.gd": {
       "pattern": "PASS: caption and soundscape \\d+ checks: ACC-238 .*ACC-239 ",
+      "count": 1
+    },
+    "case_builder_tests.gd": {
+      "pattern": "PASS: a case authored on the planner pages",
+      "count": 1
+    },
+    "case_calibration_tests.gd": {
+      "pattern": "PASS: a calibration run reports known",
       "count": 1
     },
     "case_pairs_tests.gd": {
@@ -444,6 +473,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "culture_tests.gd": {
+      "pattern": "PASS: [0-9]+ culture checks",
+      "count": 1
+    },
     "curriculum_catalogue_tests.gd": {
       "pattern": "PASS: curriculum catalogue tags",
       "count": 1
@@ -522,6 +555,10 @@
     },
     "finance_tests.gd": {
       "pattern": "Finance and fulfilment: 0 failures\\.",
+      "count": 1
+    },
+    "financing_tests.gd": {
+      "pattern": "PASS: [0-9]+ financing checks",
       "count": 1
     },
     "five_s_tests.gd": {
@@ -740,6 +777,10 @@
       "pattern": "PASS: market performance \\d+ firm minutes per firm: ACC-965 ",
       "count": 1
     },
+    "market_round_tests.gd": {
+      "pattern": "PASS: market rounds \\d+ checks: ACC-1200 ACC-1201 ACC-1202 ACC-1203 ACC-1204 ",
+      "count": 1
+    },
     "market_screen_tests.gd": {
       "pattern": "PASS: market screen \\d+ checks: ACC-964 ",
       "count": 1
@@ -782,6 +823,10 @@
     },
     "operations_effects_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "organisation_tests.gd": {
+      "pattern": "PASS: [0-9]+ organisation checks",
       "count": 1
     },
     "owner_observation_tests.gd": {
@@ -846,6 +891,10 @@
     },
     "planner_terrain_ui_tests.gd": {
       "pattern": "PASS:\\ terrain\\ UI\\ authors,\\ rejects,\\ edits,\\ saves\\ and\\ reopens",
+      "count": 1
+    },
+    "plant_gap_tests.gd": {
+      "pattern": "PASS: plant gaps",
       "count": 1
     },
     "poka_yoke_tests.gd": {
@@ -1104,6 +1153,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "site_stock_tests.gd": {
+      "pattern": "PASS: [0-9]+ site checks",
+      "count": 1
+    },
     "skills_matrix_tests.gd": {
       "pattern": "Skills matrix: \\d+ checks, 0 failures\\.",
       "count": 1
@@ -1180,6 +1233,10 @@
       "pattern": "complete; \\d+ on time",
       "count": 7
     },
+    "translation_pack_tests.gd": {
+      "pattern": "PASS: a case plays end to end in an installed translation pack",
+      "count": 1
+    },
     "ui_restyle_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1218,6 +1275,10 @@
     },
     "workshop_guide_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "workshop_session_tests.gd": {
+      "pattern": "PASS: two machines open identical timed sessions",
       "count": 1
     },
     "workshop_template_tests.gd": {

@@ -22,6 +22,7 @@ extends RefCounted
 ##                 component and its next operation.
 
 const Model=preload("res://game/sim/simulation.gd")
+const Inventory=preload("res://game/sim/inventory_policy.gd")
 const Routes=preload("res://game/sim/route_model.gd")
 const Items=preload("res://game/sim/item_master.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -674,13 +675,48 @@ func outside_text(record: Dictionary) -> String:
 func set_default(item_id: String, revision: int) -> String:
 	var item: Dictionary=Items.find(definition().get("items",[]),item_id)
 	if item.is_empty(): return L.t("Unknown item.")
-	var issue: String=Items.set_default_revision(item,revision)
+	var issue: String=Routes.change_default(definition(),item_id,revision,minute())
 	if not issue.is_empty(): return L.dynamic(issue)
 	return L.f("%s: future work orders use rev %d. Released orders keep their approved revision.",[item.name,revision])
 
+## Engineering changes (MF-035): what a changed revision still needs before its first release, and its dated review.
+func change_block(lines: Array, reopen: Callable) -> void:
+	var changes: Array=definition().get("changes",[])
+	if changes.is_empty(): return
+	lines.append(L.t("ENGINEERING CHANGES"))
+	for index in changes.size():
+		var change: Dictionary=changes[index]
+		var item: Dictionary=Items.find(definition().items,change.item)
+		var head: String=L.f("%s rev %d to rev %d",[item.get("name",change.item),int(change.from),int(change.revision)])
+		if int(change.released)<0:
+			var record: Dictionary=Items.revision(item,int(change.revision))
+			var check: Dictionary=Routes.readiness(definition(),record,Routes.find_route(definition(),record.route),1,operators(),bill_stock())
+			lines.append("  "+L.f("%s · not released · for one piece: tooling %s · skills %s · materials %s",[head,ready_text(check.tooling),ready_text(check.skills),ready_text(check.materials)]))
+		elif change.has("review"):
+			lines.append("  "+L.f("%s · released at %dm · reviewed at %dm by %s: %s",[head,int(change.released),int(change.review.minute),change.review.by,L.dynamic(change.review.note)]))
+		else:
+			lines.append("  "+L.f("%s · released at %dm · review due at %dm",[head,int(change.released),int(change.review_due)]))
+			var row: int=index
+			main.report_dialogs.report_link(L.f("Review the change to %s",item.get("name",change.item)),func():
+				var worker: String=str(main.model.s.workers[0].name) if not main.model.s.workers.is_empty() else L.t("Quality lead")
+				var issue: String=Routes.review_change(definition(),row,worker,"Output, time and cost checked against the old revision.",minute())
+				main.set_status(L.dynamic(issue) if not issue.is_empty() else L.t("Review recorded."))
+				reopen.call())
+
+## Usable ledger stock of each item's default revision, or null on a site without a ledger.
+func bill_stock():
+	if not main.model.s.has(Inventory.KEY): return null
+	var book: Dictionary=main.model.s[Inventory.KEY]
+	var stock: Dictionary={}
+	for item in definition().items: stock[item.id]=Inventory.on_hand(book,"%s@%d" % [item.id,int(item.default_revision)],minute())
+	return stock
+
+func ready_text(missing: Array) -> String:
+	return L.t("ready") if missing.is_empty() else "; ".join(missing.map(func(text): return L.dynamic(text)))
+
 ## production_surface.gd:release
 func release(item_id: String, quantity: int, due: int=-1) -> Dictionary:
-	var order: Dictionary=Routes.release_work_order(definition(),item_id,quantity)
+	var order: Dictionary=Routes.release_work_order(definition(),item_id,quantity,-1,operators(),minute(),bill_stock())
 	if order.has("error"): return {"error":L.dynamic(order.error)}
 	order.due=due if due>=0 else minute()+DEFAULT_LEAD
 	return order
@@ -712,6 +748,7 @@ func show_page(focus_station: int=-1) -> void:
 			var id: String=record.id
 			main.report_dialogs.report_navigation_link(L.f("Compare batch plans on %s",record.name),reopen,func(): show_plans(id,focus_station))
 		lines.append("")
+	change_block(lines,reopen)
 	lines.append(L.t("ITEMS AND REVISIONS"))
 	for item in definition().items:
 		lines.append_array(item_lines(item))

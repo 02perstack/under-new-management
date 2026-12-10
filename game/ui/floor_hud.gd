@@ -8,6 +8,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L=preload("res://game/ui/localization.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
@@ -221,6 +222,7 @@ var ticket_toggle: Button  ## #317: collapses the job ticket to its header and b
 var ticket_open: bool=true
 var goal_states: Dictionary={}  ## goal id -> state last shown, so a change is announced once
 var goals_model=null  ## the model goal_states belongs to; a new game or a load starts afresh
+var happening_button: Button
 var catalogue_button: Button
 var rotate_button: Button
 var caption_box: Control  ## AlertCaption: the stack of caption rows
@@ -578,6 +580,8 @@ func build_map_and_status() -> void:
 	caption_box.visible=false
 	root.add_child(caption_box)
 	host.workshop_audio.cue_caption.connect(show_caption)
+	happening_button=host.button_at(L.t("What is happening?"),Rect2(0,0,10,10),func(): host.open_floor_report(host.report_dialogs.show_happening))
+	happening_button.name="WhatIsHappening"
 	for label in [host.mission,host.event_label]: label.add_theme_color_override("font_color",UiTheme.CREAM)
 	host.status.add_theme_color_override("font_color",UiTheme.INK)
 	catalogue_button=host.button_at(L.t("Catalogue…"),Rect2(0,0,10,10),func(): host.open_build_catalogue())
@@ -985,6 +989,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	place(host.rush_promise_button,Rect2(left+10+notice_width,status_top-target-10,(330 if compact else 260),target),body-1)
 	# Alerts (ACC-120): the stoppage list sits above the pinned promise, both beside the notices.
 	place(host.alerts_button,Rect2(left+10+notice_width,status_top-2*target-18,(330 if compact else 260),target),body-1)
+	place(happening_button,Rect2(left+10+notice_width,status_top-3*target-26,(330 if compact else 260),target),body-1)
 	# Captions (PX-087) stack upward from the status line to the right edge, clear of the mini-map, and wrap.
 	var caption_left: float=left+10+notice_width+(340 if compact else 270)
 	caption_area=Rect2(caption_left,minf(status_top-10,bottom-map_size.y-8),1420-caption_left,body)
@@ -1365,8 +1370,50 @@ func sync() -> void:
 	sync_crew()
 	sync_worker_card()
 	minimap.refresh()
+	if happening_button!=null:
+		happening_button.text=L.t("What is happening?")
+		happening_button.visible=notices_box.visible
+	gate_guide()
 	update_focus_chain()
 	hint_shortcuts()
+
+
+## #57: the first shift starts with Run, Select and Build; Business appears, marked new, when the foreman
+## reaches it. Everything returns when the guide ends or is closed.
+var gated: Array[Control]=[]
+var new_mark: Label
+
+func gate_guide() -> void:
+	if host==null or host.shell==null or happening_button==null: return
+	var guiding: bool=host.shell.guiding()
+	var business: Button=host.optional_toolbar[0]
+	var hide: Array=[]
+	if guiding:
+		hide=[host.crew_toggle,host.orders_toggle,overlay_box,crew_box,happening_button]
+		hide.append_array(rail.filter(func(button): return button.get_meta("tool")!="Select"))
+		hide.append_array(host.replacing_actions)
+		if host.shell.guide_step<4: hide.append(business)
+	var previous: Array=gated.duplicate()
+	for control in previous:
+		if not control in hide: control.visible=true
+	gated.clear()
+	for control in hide:
+		if control.visible or control in previous:
+			control.visible=false
+			gated.append(control)
+	var menu: PopupMenu=host.game_menu.get_popup()
+	for id in host.shell.GUIDE_BLOCKED_MENU: menu.set_item_disabled(menu.get_item_index(id),guiding)
+	var fresh: bool=guiding and host.shell.guide_step==4
+	if fresh and new_mark==null:
+		new_mark=Label.new()
+		new_mark.name="NewTool"
+		new_mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		new_mark.add_theme_color_override("font_color",UiTheme.INK)
+		new_mark.add_theme_stylebox_override("normal",UiTheme.button_style(UiTheme.BUTTER,"normal",4))
+		business.add_child(new_mark)
+	if new_mark!=null:
+		new_mark.visible=fresh
+		new_mark.text=L.t("NEW")
 
 
 ## #72: the shift's goals above the notices, shown with the notices. A goal that appears, or is met or missed,
@@ -1375,6 +1422,9 @@ func sync_goals() -> void:
 	var goals: Array=JobTicket.objectives(host)
 	var lines: Array[String]=[]
 	for goal in goals: lines.append(JobTicket.line(goal))
+	# #64: the scenario opens with what it practises.
+	var practised: Array=ConceptIndex.for_session(host.model)
+	if not practised.is_empty(): lines.append(L.f("Practising: %s",", ".join(practised)))
 	var header: String=L.t("JOB TICKET")
 	goals_label.text="
 ".join(lines)

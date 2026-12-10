@@ -706,6 +706,11 @@ func show_ledger(focus_zone: String="") -> void:
 		lines.append("  %s · %s%s" % [row.text,L.t(row.kind)," · "+L.t("FULL") if row.full else ""])
 		var id: String=row.id
 		main.report_dialogs.report_link(L.f("Count stock in %s…",id),func(): open_count(id,reopen))
+		var rule: Dictionary=Ledger.zone(book,id)
+		if rule.has("items") or rule.has("parent"):
+			lines.append("    "+L.f("Takes %s%s",[", ".join(rule.get("items",[])) if rule.has("items") else L.t("any item")," · "+L.f("inside %s",rule.parent) if rule.has("parent") else ""]))
+		main.report_dialogs.report_link(L.f("Set what %s takes…",id),func(): open_zone_rule(id,reopen))
+	recall_block(lines,reopen)
 	lines.append("")
 	lines.append(L.t("LOTS"))
 	for entry in book.lots:
@@ -729,6 +734,55 @@ func show_ledger(focus_zone: String="") -> void:
 		for text in decisions: lines.append("  "+text)
 	main.report_dialogs.report_link(L.t("Dock appointments"),show_dock)
 	main.report_text.text="\n".join(lines)
+
+func open_zone_rule(zone_id: String, reopen: Callable) -> ConfirmationDialog:
+	var keys: Array=ledger().items.keys()
+	return ask(L.f("What %s takes",zone_id),[{"name":L.t("Item"),"options":[L.t("any item")]+keys}],func(values):
+		var choice: int=int(values[0])
+		var issue: String=Ledger.assign_zone(ledger(),zone_id,[] if choice==0 else [keys[choice-1]])
+		act(L.dynamic(issue) if not issue.is_empty() else L.f("%s now takes %s.",[zone_id,L.t("any item") if choice==0 else keys[choice-1]]),reopen))
+
+## The person who owns a recall: the selected worker, else the first.
+func recall_owner() -> String:
+	var workers: Array=main.model.s.workers
+	if workers.is_empty(): return L.t("Quality lead")
+	return str(workers[main.selected_worker if main.selected_worker>=0 and main.selected_worker<workers.size() else 0].name)
+
+## Supplier lots that can be recalled and each open recall with its reason, owner and reconciled quantities (MF-039).
+func recall_block(lines: Array, reopen: Callable) -> void:
+	var book: Dictionary=ledger()
+	lines.append("")
+	lines.append(L.t("SUPPLIER RECALLS"))
+	for entry in book.get("recalls",[]):
+		var id: int=int(entry.id)
+		lines.append("  "+L.f("%s lot %s · %s · %s · owner %s",[entry.supplier if not entry.supplier.is_empty() else L.t("Opening stock"),entry.supplier_lot,
+			L.t("drill") if entry.trigger=="drill" else L.t("supplier failure"),L.dynamic(entry.reason),entry.owner]))
+		var where: Dictionary=Ledger.recall_custody(book,entry)
+		lines.append("    "+L.f("Held stock %d · in process %d · in products %d · with customers %d · returned %d · sent back %d · scrapped %d",
+			[roundi(where.stock),roundi(where.wip),roundi(where.products),roundi(where.external),roundi(where.returned),roundi(where.sent_back),roundi(where.scrapped)]))
+		lines.append("    "+L.f("%d of %d received units accounted for · %d unaffected%s",[roundi(where.total),roundi(where.expected),int(where.unaffected),
+			" · "+L.t("mixed batches held whole") if where.mixed else ""]))
+		if entry.has("requalified"):
+			lines.append("    "+L.f("Supplier requalified by %s: %s",[entry.requalified.by,L.dynamic(entry.requalified.evidence)]))
+		elif entry.trigger=="supplier":
+			main.report_dialogs.report_link(L.f("Requalify %s after a verified lot",entry.supplier),func():
+				var issue: String=Ledger.requalify(ledger(),id,recall_owner(),"Corrective action and a first-article sample checked.",minute())
+				act(L.dynamic(issue) if not issue.is_empty() else L.t("Supplier requalified."),reopen))
+	var seen: Array=[]
+	for lot in book.lots:
+		var key: String=str(lot.supplier)+"|"+str(lot.supplier_lot)
+		if lot.origin not in ["receipt","opening"] or str(lot.supplier_lot).is_empty() or key in seen or Ledger.recalled(book,lot): continue
+		seen.append(key)
+		var supplier: String=lot.supplier
+		var supplier_lot: String=lot.supplier_lot
+		main.report_dialogs.report_link(L.f("Recall drill on lot %s",supplier_lot),func(): act(start_recall(supplier,supplier_lot,"drill"),reopen))
+		if not supplier.is_empty():
+			main.report_dialogs.report_link(L.f("Recall lot %s for a supplier failure",supplier_lot),func(): act(start_recall(supplier,supplier_lot,"supplier"),reopen))
+
+func start_recall(supplier: String, supplier_lot: String, trigger: String) -> String:
+	var result: Dictionary=Ledger.open_recall(ledger(),supplier,supplier_lot,"Traceability drill." if trigger=="drill" else "Supplier quality failure.",recall_owner(),trigger,minute())
+	if result.has("error"): return L.dynamic(result.error)
+	return L.f("Lot %s recalled: affected stock is held.",supplier_lot)
 
 func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 	var id: int=int(entry.id)

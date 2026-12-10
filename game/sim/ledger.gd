@@ -3,7 +3,9 @@ extends RefCounted
 ## #167: the double-entry money journal on `model.s.ledger`. Every cash and receivable movement posts here as a
 ## balanced entry in whole cents; `accounts` is the signed snapshot (debit positive) the entries sum to.
 ## Inventory follows accrual (owner decision on #169): raw_inventory -> wip -> finished_goods -> cost_of_sales.
+const EnvironmentRollup=preload("res://game/sim/environment_rollup.gd")
 const Units=preload("res://game/sim/units.gd")
+const SiteStock=preload("res://game/sim/site_stock.gd")
 const KEY="ledger"
 const ACCOUNTS=["cash","receivables","raw_inventory","wip","finished_goods","equipment","payables","loans","equity",
 	"revenue","cost_of_sales","materials","wages","upkeep","carrying","site_items","interest"]
@@ -136,6 +138,7 @@ static func move(model, amount: float, debit: String, credit: String, kind: Stri
 		if not refused.is_empty():
 			push_error(refused)
 			return refused
+		if kind=="scrap" and debit=="materials": EnvironmentRollup.record_scrap(model,cents)
 	if cash_side!=0:
 		ledger.residual=roundi((exact-cents)*cash_side*MICRO)
 		model.s.cash+=amount*cash_side
@@ -211,7 +214,7 @@ static func custody_problem(state: Dictionary) -> String:
 
 ## The cents the custody records hold in raw_inventory, wip and finished_goods.
 static func custody(state: Dictionary) -> Dictionary:
-	var raw: int=0
+	var raw: int=SiteStock.carried_cents(state) # stock at other sites and on the road (#121)
 	var supply: Dictionary=state.get("supply",{})
 	for lot in supply.get("lots",[]): raw+=int(lot.get("value_cents",0))
 	var paid_loads: Array=supply.get("incoming",[]).duplicate()

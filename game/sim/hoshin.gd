@@ -93,6 +93,15 @@ static func assign(model, id: String, owner: String, measure: String) -> String:
 		if now.data and not better(measure,int(objective.target),int(now.value)): return "Measure set, but the target no longer improves on today's %d: revise it by catch-ball." % int(now.value)
 	return ""
 
+## The action the owner will take towards the target (#245). Optional key, so earlier saves stay valid.
+static func set_action(model, id: String, text: String) -> String:
+	if not model.s.has(KEY): return "Hoshin Kanri is not enabled."
+	var objective: Dictionary=find(model.s[KEY],id)
+	if objective.is_empty() or objective.status!="active": return "No open objective %s." % id
+	if text.strip_edges().is_empty() or text.length()>120: return "Describe the action in up to 120 characters."
+	objective["action"]=text.strip_edges()
+	return ""
+
 ## Catch-ball with one level: a proposal and an agreed target. A changed target is kept in history, a lowered one is flagged.
 static func catchball(model, id: String, level: String, agreed: int, note: String) -> String:
 	if not model.s.has(KEY): return "Hoshin Kanri is not enabled."
@@ -127,6 +136,7 @@ static func review(model, id: String) -> String:
 	var objective: Dictionary=find(book,id)
 	if objective.is_empty() or objective.status!="active": return "No open objective %s." % id
 	if objective.owner.is_empty() or objective.measure.is_empty(): return "%s has no %s: name one before reviewing it." % [id,"owner" if objective.owner.is_empty() else "measure"]
+	if not objective.has("action"): return "%s has no action: record what the owner will do before reviewing it." % id
 	var now: Dictionary=read_now(model,objective.measure)
 	var guard: Dictionary=read_now(model,GUARD)
 	var state: String=judge(objective,int(now.value),bool(now.data),int(guard.value),bool(guard.data),int(model.s.minute))
@@ -181,6 +191,7 @@ static func page_lines(state: Dictionary) -> Array[String]:
 			if row.id==objective.id: last="last review minute %d: %s (%s vs target %d)" % [int(row.minute),str(row.state).replace("_"," "),"no data" if int(row.value)<0 else str(int(row.value)),int(row.target)]
 		lines.append("  %s %s · owner %s · measure %s · target %d (baseline %s) · review minute %d · %s · %s" % [objective.id,objective.title,objective.owner if not objective.owner.is_empty() else "NONE",
 			objective.measure if not objective.measure.is_empty() else "NONE",int(objective.target),"unknown" if int(objective.baseline)<0 else str(int(objective.baseline)),int(objective.review_at),objective.status,last])
+		lines.append("    action: %s" % objective.get("action","NONE"))
 	for flag in audit(state): lines.append("! "+flag)
 	return lines
 
@@ -192,9 +203,10 @@ static func valid_state(state: Dictionary) -> bool:
 	var ids: Array=[]
 	var open: int=0
 	for o in book.objectives:
-		if not o is Dictionary or o.size()!=13 or not o.get("id") is String or o.id in ids or not o.get("title") is String or o.title.is_empty() or not o.get("owner") is String or not o.get("measure") is String: return false
+		if not o is Dictionary or o.size()!=(14 if o.has("action") else 13) or not o.get("id") is String or o.id in ids or not o.get("title") is String or o.title.is_empty() or not o.get("owner") is String or not o.get("measure") is String: return false
 		ids.append(o.id)
 		if not o.measure.is_empty() and not MEASURES.has(o.measure): return false
+		if o.has("action") and (not o.action is String or o.action.is_empty() or o.action.length()>120): return false
 		if o.get("status") not in STATUSES or not o.get("catchball") is Array or o.catchball.size()>MAX_NOTES or not o.get("history") is Array or o.history.size()>MAX_NOTES: return false
 		open+=int(o.status=="active")
 		for field in ["target","first_target"]:

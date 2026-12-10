@@ -31,8 +31,10 @@ const Kaizen=preload("res://game/sim/kaizen_event.gd")
 const Gemba=preload("res://game/sim/gemba_walk.gd")
 const Trend=preload("res://game/sim/performance_trend.gd")
 const Sites=preload("res://game/sim/site_market.gd")
+const EnvRollup=preload("res://game/sim/environment_rollup.gd")
 
 const Bullwhip=preload("res://game/sim/bullwhip.gd")
+const BullwhipChart=preload("res://game/ui/bullwhip_chart.gd")
 
 const COMPARE_MINUTES=60
 const HORIZON_SHIFTS=3
@@ -161,6 +163,7 @@ func open_desk() -> void:
 		for index in stops: lines.append("  "+hold_text(index))
 	link(L.t("Performance trend"),show_performance)
 	link(L.t("Sites"),show_sites)
+	link(L.t("Environment against cost"),show_environment)
 
 	link(L.t("Supply chain: order amplification"),show_bullwhip)
 	link(L.t("Safety reports"),show_reports)
@@ -175,6 +178,43 @@ func open_desk() -> void:
 	if s().has(Gemba.KEY): link(L.t("Gemba walk"),show_gemba)
 	back_links()
 	finish(lines)
+
+# ---------------------------------------------------------------- environment against cost (#26, #127)
+
+func show_environment() -> void:
+	begin("ENVIRONMENT AGAINST COST","environment")
+	var lines: Array=[L.t("ENVIRONMENT AGAINST COST · energy, carbon and waste beside cost and time")]
+	lines.append(L.f("Assumptions: electricity only, from machines at an assumed %.1f kW while processing and from working equipment; %d g CO2e per kWh (an assumed teaching factor, not a measured grid factor); waste is material written off and rework time. Not a full footprint.",[EnvRollup.MACHINE_KW,EnvRollup.GRAMS_PER_KWH]))
+	lines.append("")
+	lines.append(L.t("SO FAR, BY SITE"))
+	var names: Dictionary={}
+	for site in s().get(Sites.KEY,{}).get("list",[]): names[site.id]=site.name
+	for site in EnvRollup.sites(model()):
+		lines.append("  "+environment_line(names.get(site,L.t("Main site")),EnvRollup.totals(model(),-1,site)))
+	lines.append("  "+environment_line(L.t("All sites"),EnvRollup.totals(model())))
+	if main.ghost!=null and main.ghost!=main.model:
+		link(L.t("Compare with the Ghost plan"),func():
+			last_result=environment_comparison(main.ghost)
+			show_environment())
+	else: lines.append(L.t("Open Plan mode and change something to compare it with the way you work now."))
+	back_links()
+	finish(lines)
+
+func environment_line(name: String, row: Dictionary) -> String:
+	return L.f("%s: %.1f kWh · %.1f kg CO2e · %s scrap",[name,float(row.energy_kwh),float(row.carbon_kg),L.money(int(row.scrap_cents)/100)])
+
+func environment_comparison(plan) -> Array:
+	var result: Dictionary=EnvRollup.compare(model(),plan,COMPARE_MINUTES)
+	var rows: Array=[L.f("TRADE-OFF · same orders over %dm from the same start",COMPARE_MINUTES)]
+	for entry in [["Now",result.current],["Ghost plan",result.option]]:
+		var row: Dictionary=entry[1]
+		rows.append("  "+environment_line(L.t(entry[0]),row))
+		rows.append("    "+L.f("%dm rework · %dm machine time · %d delivered · %d on time · cash %s",[int(row.rework_minutes),int(row.machine_minutes),int(row.delivered),int(row.on_time),L.signed_money(roundi(row.cash))]))
+	var now: Dictionary=result.current
+	var other: Dictionary=result.option
+	rows.append("  "+L.f("Ghost change: %+.1f kWh · %+.1f kg CO2e · %+dm rework · %+d delivered · cash %s",[float(other.energy_kwh-now.energy_kwh),float(other.carbon_kg-now.carbon_kg),
+		int(other.rework_minutes-now.rework_minutes),int(other.delivered-now.delivered),L.signed_money(roundi(other.cash-now.cash))]))
+	return rows
 
 # ---------------------------------------------------------------- reports (MF-026, MF-028)
 
@@ -742,6 +782,15 @@ func show_performance() -> void:
 		if not past.is_empty(): lines.append("    "+L.f("Recent shifts, oldest first: %s",", ".join(past)))
 	lines.append("")
 	lines.append(L.f("%d delivered · %d orders due, %d on time · %d machine-minutes planned, %d worked",[int(now.deliveries),int(now.due),int(now.met),int(now.planned),int(now.run)]))
+	lines.append("")
+	lines.append(L.t("CONTROL CHART · share of orders failing their first inspection"))
+	var chart: Dictionary=Trend.chart(model())
+	if not chart.valid: lines.append(L.f("No limits yet: finish shifts until at least %d first inspections include some failures.",int(chart.need)))
+	else:
+		lines.append(L.f("Baseline %s (%d of %d, up to shift %d). A point outside its limits is a signal to look for a cause; inside them is noise.",[Trend.percent(chart.center),int(chart.base.fails),int(chart.base.checks),int(chart.base.shift)]))
+		for point in chart.points:
+			lines.append("  "+L.f("%s: %d of %d = %s · limits %s to %s · %s",[L.f("Shift %d",int(point.shift)) if int(point.shift)>0 else L.t("This shift so far"),int(point.fails),int(point.checks),
+				Trend.percent(point.proportion),Trend.percent(point.lower),Trend.percent(point.upper),L.t("inside limits") if point.signal=="none" else L.t("SIGNAL above") if point.signal=="above" else L.t("SIGNAL below")]))
 	back_links()
 	finish(lines)
 
@@ -828,6 +877,7 @@ func show_bullwhip() -> void:
 		lines.append(L.f("%s: order variance %.0f, amplification vs customer %s · orders %s",[L.t(Bullwhip.TIERS[i]),Bullwhip.variance(series),L.t(Bullwhip.ratio_text(Bullwhip.ratio(series,demand))),", ".join(series.map(func(v): return str(v)))]))
 	lines.append("")
 	lines.append(L.f("Units held (stock plus in transit) reconcile every period: %s. Largest backlog: %d.",[L.t("yes") if run.reconciled else L.t("NO"),run.peak_backlog.max()]))
+	main.report_links.add_child(BullwhipChart.new(demand,run.orders,Bullwhip.TIERS))
 	link(L.t("Switch customer demand"),func(): bullwhip_pattern="constant" if bullwhip_pattern=="alternating" else "alternating"; show_bullwhip())
 	link(L.t("Switch ordering rule"),func(): bullwhip_policy="fixed" if bullwhip_policy=="adaptive" else "adaptive"; show_bullwhip())
 	back_links()

@@ -28,6 +28,7 @@ const Quote=preload("res://game/sim/quote_model.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
 const Hoshin=preload("res://game/sim/hoshin.gd")
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
@@ -41,6 +42,9 @@ const BoardPack=preload("res://game/sim/board_pack.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Statements=preload("res://game/sim/statements.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
+const Financing=preload("res://game/sim/financing.gd")
+const SitesPage=preload("res://game/ui/sites_page.gd")
+var sites_page
 const LIMITS=[0,300,500,1500]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
@@ -85,6 +89,11 @@ func open_desk() -> void:
 	link(L.t("Quotes and bids"),func(): show_quotes())
 	link(L.t("Cash forecast"),show_cash)
 	link(L.t("Statements"),show_statements)
+	link(L.t("Loans and covenants"),show_financing)
+	link(L.t("Sites and stock"),func():
+		if sites_page==null: sites_page=SitesPage.new(main)
+		sites_page.back=open_desk
+		sites_page.open())
 	link(L.t("Capital plan"),show_capital)
 	link(L.t("Daily management"),show_daily)
 	link(L.t("Balanced review"),show_review)
@@ -283,6 +292,32 @@ func show_statements() -> void:
 	if index<current: link(L.t("Next week"),func():
 		statement_week=index+1
 		show_statements())
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- loans, credit line and equity (#139)
+
+## LOANS AND COVENANTS: the debt, the covenant now and at each period end, the consequence and the actions.
+func show_financing() -> void:
+	begin("LOANS AND COVENANTS","financing")
+	var b: Dictionary=Financing.book(model())
+	var now: Dictionary=Financing.position(model())
+	var lines: Array=[L.f("A fictional lender. Loan %s at %d%% a period; credit line up to %s at %d%% a period; one period is one shift.",[L.money(Financing.LOAN),Financing.LOAN_PERCENT,L.money(Financing.LINE_LIMIT),Financing.LINE_PERCENT]),
+		L.t("Covenant: current assets at least 1.5 times current liabilities (all debt counts as current), tested at the end of each period."),
+		L.t("If broken: no new borrowing and double interest for the next period, or pay for a waiver."),
+		L.f("Loan owed %s · line drawn %s · equity added %s",[L.money(int(b.loan)),L.money(int(b.line)),L.money(int(b.equity))]),
+		L.f("Now: current assets %s, current liabilities %s",[L.money_cents(now.assets/100.0),L.money_cents(now.liabilities/100.0)])]
+	if b.breach: lines.append(L.t("IN BREACH: borrowing is stopped and interest is doubled this period."))
+	for c in b.checks:
+		lines.append(L.f("  minute %d · assets %s · liabilities %s · %s",[int(c.minute),L.money_cents(c.assets/100.0),L.money_cents(c.liabilities/100.0),
+			L.t("breach, waived") if c.waived else (L.t("breach") if c.breach else L.t("passed"))]))
+	if Financing.available(model()):
+		for action in [["Borrow $10,000",Financing.take_loan],["Repay $1,000 of the loan",Financing.repay_loan],["Draw $1,000 on the credit line",Financing.draw_line],
+				["Repay $1,000 of the credit line",Financing.repay_line],["Add $5,000 of owner equity",Financing.invest]]:
+			var run: Callable=action[1]
+			link(L.t(action[0]),func(): act(run.call(model()),show_financing))
+		if b.breach: link(L.t("Pay $100 for a one-period waiver"),func(): act(Financing.waive(model()),show_financing))
+	else: lines.append(L.t("The lender serves sandbox businesses."))
 	back_links()
 	finish(lines)
 
@@ -514,6 +549,9 @@ func show_actions() -> void:
 	var lines: Array=[L.f("ACTION REVIEW · shift %d · minute %d",[int(model().s.business.shift),int(model().s.minute)])]
 	for row in Daily.review_actions(model()):
 		lines.append(L.f("%s · %s · owner %s (%s) · traced to %s · due %d · %s",[row.id,L.dynamic(row.action),row.owner,row.assignee,L.dynamic(row.trace),int(row.due),L.t(row.state)]))
+		if row.can_carry:
+			var id: String=row.id
+			link(L.f("%s carries out %s: %s",[row.owner,id,L.dynamic(row.action)]),func(): act(Daily.carry_out(model(),id),show_actions))
 	link(L.t("Daily management"),show_daily)
 	back_links()
 	finish(lines)
@@ -549,6 +587,9 @@ func hoshin_block(lines: Array) -> void:
 		for level in Hoshin.LEVELS:
 			var with: String=level
 			link(L.f("%s: catch-ball with %s (agree the target)",[id,L.dynamic(with)]),func(): act(Hoshin.catchball(model(),id,with,int(objective.target),"Target discussed and agreed with "+with),show_review))
+		var action: LineEdit=ProjectPanel.add_input(main,"action_"+id,L.f("%s: action the owner will take",id))
+		action.max_length=120
+		link(L.f("%s: record the action",id),func(): act(Hoshin.set_action(model(),id,action.text),show_review))
 		link(L.f("%s: review against the scorecard",id),func(): act(Hoshin.review(model(),id),show_review))
 
 ## BALANCED REVIEW. finance_surface.gd:show_review
@@ -599,6 +640,18 @@ func show_appraisal() -> void:
 	back_links()
 	finish(lines)
 
+## The three operating risks of #126, each [link text, register entry]; probabilities and dollars are fictional.
+const RISK_PRESETS=[
+	["Record supplier delay risk",{"title":"Supplier delay","cause":"Single supplier","event":"a delivery arrives late","consequence":"stages wait for material",
+		"controls":["Second supplier"],"likelihood":4,"impact":4,"residual_likelihood":2,"residual_impact":4,"link":{"kind":"supplier","ref":"Standard"},
+		"probability_pct":20,"impact_dollars":1500,"residual_probability_pct":10,"residual_impact_dollars":1500,"mitigation_cost":40}],
+	["Record key-person risk",{"title":"Key person away","cause":"One person holds a skill","event":"that person is absent","consequence":"their station stops",
+		"controls":["Cross-train a second person"],"likelihood":3,"impact":4,"residual_likelihood":3,"residual_impact":2,"link":{"kind":"none","ref":""},
+		"probability_pct":15,"impact_dollars":2000,"residual_probability_pct":15,"residual_impact_dollars":500,"mitigation_cost":60}],
+	["Record power outage risk",{"title":"Power outage","cause":"One grid feed","event":"the power fails","consequence":"powered stations stop",
+		"controls":["Standby generator"],"likelihood":2,"impact":5,"residual_likelihood":2,"residual_impact":2,"link":{"kind":"none","ref":""},
+		"probability_pct":10,"impact_dollars":3000,"residual_probability_pct":10,"residual_impact_dollars":400,"mitigation_cost":90}]]
+
 ## RISK REGISTER: ordinal ratings with the linked supplier, hazard or maintenance evidence read from the live state.
 func show_risks() -> void:
 	begin("RISK REGISTER","risks")
@@ -622,9 +675,11 @@ func show_risks() -> void:
 	lines.append(L.t("PAIRED TRIAL: a fictional risk, 10% a period, $2,000 impact; a $60 a period mitigation cuts it to $500. Same seeded draws both ways."))
 	lines.append(L.f("40 periods: %d event(s) occurred; without mitigation %s lost, with it %s (mitigation cost included), difference %s. Expected %s vs %s per period: an average, not a promise.",[
 		trial.events.size(),L.money(int(trial.unmitigated_loss)),L.money(int(trial.mitigated_loss)),L.signed_money(int(trial.saved)),L.money(roundi(trial.expected.expected)),L.money(roundi(trial.expected.combined))]))
-	link(L.t("Record supplier delay risk"),func(): act(Risks.add(model(),{"title":"Supplier delay","cause":"Single supplier","event":"a delivery arrives late","consequence":"stages wait for material",
-		"owner":owner,"controls":["Second supplier"],"likelihood":4,"impact":4,"residual_likelihood":2,"residual_impact":4,"link":{"kind":"supplier","ref":"Standard"},
-		"probability_pct":20,"impact_dollars":1500,"residual_probability_pct":10,"residual_impact_dollars":1500,"mitigation_cost":40}),show_risks))
+	for preset in RISK_PRESETS:
+		if entries.any(func(e): return e.title==preset[1].title): continue
+		var entry: Dictionary=preset[1].duplicate(true)
+		entry.owner=owner
+		link(L.t(preset[0]),func(): act(Risks.add(model(),entry),show_risks))
 	back_links()
 	finish(lines)
 
@@ -641,7 +696,7 @@ func show_board(drill: bool=false) -> void:
 	else:
 		lines.append(L.f("Frozen targets: revenue %s, on time %d%% · revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
 		if p.has("on_time_gap_points"): lines.append(L.f("On-time gap: %.1f points",float(p.on_time_gap_points)))
-	lines.append(L.f("Environment (electricity of working equipment only, assumed %d g CO2e per kWh): energy %.1f kWh, carbon %.1f kg, scrap written off %s",[int(p.carbon_factor_g_per_kwh),float(p.energy_kwh),float(p.carbon_kg),L.money(int(p.scrap_cents)/100)]))
+	lines.append(L.f("Environment (electricity of machines and working equipment only, assumed %d g CO2e per kWh): energy %.1f kWh, carbon %.1f kg, scrap written off %s",[int(p.carbon_factor_g_per_kwh),float(p.energy_kwh),float(p.carbon_kg),L.money(int(p.scrap_cents)/100)]))
 	if p.has("carbon_kg_per_order"): lines.append(L.f("Trade-off per delivered order: %.2f kg CO2e, %s scrap. Expenses of %s per kg CO2e this quarter.",[float(p.carbon_kg_per_order),L.money(int(p.scrap_cents_per_order)/100),L.money(roundi(float(p.get("expense_cents_per_kg_carbon",0.0))/100.0))]))
 	else: lines.append(L.t("Trade-off per delivered order: no completed orders, so no intensity is shown."))
 	for c in p.conflicts: lines.append(L.dynamic(c))

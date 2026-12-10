@@ -67,7 +67,11 @@ func run() -> void:
 	var q1: Dictionary=Pack.pack(eq,1)
 	check(site_minutes>0 and EnvRollup.quarter_row(eq,0).minutes+EnvRollup.quarter_row(eq,1).minutes==site_minutes,"quarter minutes sum to the units' own minutes")
 	check(EnvRollup.quarter_row(eq,0).wh60+EnvRollup.quarter_row(eq,1).wh60==site_wh60,"rolled-up energy equals the sum of site-level unit energy exactly")
-	check(absf((q0.energy_kwh+q1.energy_kwh)*60000.0-site_wh60)<1e-6 and absf(q0.carbon_kg+q1.carbon_kg-(q0.energy_kwh+q1.energy_kwh)*0.5)<1e-9,"pack energy and carbon (assumed 0.5 kg/kWh) follow from the same minutes")
+	var machine_wh60: int=0
+	for row in eq.s[EnvRollup.KEY].quarters: machine_wh60+=int(row.get("machine_wh60",0))
+	var worked: int=eq.s.stations.reduce(func(sum, station): return sum+int(station.worked),0)
+	check(worked>0 and machine_wh60==worked*roundi(EnvRollup.MACHINE_KW*1000.0),"machine energy is the processing minutes at the assumed rating")
+	check(absf((q0.energy_kwh+q1.energy_kwh)*60000.0-site_wh60-machine_wh60)<1e-6 and absf(q0.carbon_kg+q1.carbon_kg-(q0.energy_kwh+q1.energy_kwh)*0.5)<1e-9,"pack energy and carbon (assumed 0.5 kg/kWh) follow from the same minutes")
 	check(q0.carbon_scope.contains("only") and Pack.pack(m,5).energy_kwh==0.0 and not Pack.pack(m,5).has("expense_cents_per_kg_carbon"),"partial scope is stated; an empty quarter shows zero, no invented ratio")
 	var scrapped: int=0
 	for e in eq.s.ledger.entries: if e.kind=="scrap": for line in e.lines: if line.account=="materials": scrapped+=int(line.debit_cents)

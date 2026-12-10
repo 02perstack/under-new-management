@@ -60,6 +60,14 @@ func run() -> void:
 		spanish_link.pressed.emit()
 		check(game.report_text.text.contains("Seis días para un trabajo"),"the Spanish list is translated")
 		L.select_locale("en")
+	check(not game.model.s.has("hoshin"),"ACC-1101: passing another case leaves strategy deployment off")
+	for choice in pick("seventy_to_ninety",true): check(Cases.answer(game.model,"seventy_to_ninety",choice).is_empty(),"strategy case answered")
+	game.finance_surface.show_review()
+	check(game.report_text.text.contains("STRATEGY DEPLOYMENT") and game.model.validate_state(),"ACC-1101: a pass puts strategy deployment on the Balanced review of the learner's own factory")
+	var failed=Model.new()
+	failed.start_business(1)
+	play(failed,"seventy_to_ninety",pick("seventy_to_ninety",false))
+	check(not failed.s.has("hoshin"),"ACC-1101: a failed attempt does not")
 	var needed={"toc":236,"vsm":237,"tpm":239,"dmaic":232,"a3":233,"8d":234,"pdca":32,"hoshin":245}
 	var seen: Dictionary={}
 	var map_text: String=JSON.stringify(ConceptIndex.build())

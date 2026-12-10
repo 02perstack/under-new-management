@@ -1,5 +1,8 @@
 extends Control
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+const TranslationUi=preload("res://game/ui/translation_pack_ui.gd")
+const BrandPack=preload("res://game/ui/brand_pack.gd")
+const WorkshopSession=preload("res://game/ui/workshop_session_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 ## Settings note on what the Spanish translation covers (ACC-030); kept in step with ACC-022/030.
@@ -104,6 +107,7 @@ var page_center: CenterContainer
 var shell_panel: PanelContainer
 var settings: ConfigFile=ConfigFile.new()
 var guide_card: PanelContainer
+var guide_goal: Label
 var guide_text: Label
 var guide_replay: Button
 var guide_prediction: Button
@@ -143,6 +147,7 @@ func setup(host) -> void:
 	margin.add_child(body)
 	menu_logo=make_logo(Vector2(315,110))
 	body.add_child(menu_logo)
+	BrandPack.attach(menu_logo)
 	back_button=Button.new()
 	back_button.name="Back"
 	back_button.text="Back"
@@ -201,6 +206,7 @@ func make_landing() -> void:
 	landing.add_child(body)
 	landing_logo=make_logo(Vector2(580,250))
 	body.add_child(landing_logo)
+	BrandPack.attach(landing_logo)
 	landing_button=Button.new()
 	landing_button.text="Enter workshop"
 	landing_button.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
@@ -215,6 +221,15 @@ func open_landing() -> void:
 	session_open=false
 	show_page(LANDING,"Under New Management: A Matter of Process")
 	landing_button.grab_focus.call_deferred()
+
+## #57: the landing screen is for the first launch only; a player with a save or an earlier launch gets the title.
+func open_start() -> void:
+	var returning: bool=latest_slot()>=0 or settings.get_value("player","seen_landing",false)
+	if not returning:
+		settings.set_value("player","seen_landing",true)
+		save_settings()
+		open_landing()
+	else: open_title()
 
 func is_open() -> bool:
 	return visible
@@ -276,9 +291,11 @@ func open_door(id: String) -> void:
 			add_mode("Market","Sell against three computer rivals.",func(): MarketPanel.open(self))
 		"Train others":
 			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
+			add_mode("Run a workshop","One case, its objectives and a timer.",func(): WorkshopSession.open(game))
 		"Create":
 			add_mode("Design a site (advanced)","Set the floor shape, machines and routes.",game.open_site_setup)
 			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)
+			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
 
 func open_casual_start() -> void:
 	show_page("casual_start","Casual Factory")
@@ -563,6 +580,13 @@ func add_mode(title: String, description: String, action: Callable) -> void:
 	card.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	card.custom_minimum_size.y=theme.default_font_size*2+18
 
+## Restart, Friday Rush and Simple guided mode all replace the guided shift.
+const GUIDE_BLOCKED_MENU=[2,4,18]
+
+## True while the guided shift is still teaching (#57).
+func guiding() -> bool:
+	return guide_step>=0 and guide_step<5 and guided_model==game.model
+
 ## First Shift promises, set between the untouched floor and a shorter Assembly handoff, so the lesson shows:
 ## doing nothing keeps two promises and the taught move keeps all eight.
 const GUIDE_DUES=[75,105,130,155,185,215,240,270]
@@ -585,6 +609,11 @@ func make_guide_card() -> void:
 	game.ui.add_child(guide_card)
 	var content=VBoxContainer.new()
 	guide_card.add_child(content)
+	guide_goal=Label.new()
+	guide_goal.name="GuideGoal"
+	guide_goal.custom_minimum_size.x=240
+	guide_goal.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(guide_goal)
 	guide_text=Label.new()
 	guide_text.custom_minimum_size.x=240
 	guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -625,6 +654,7 @@ func stop_guide() -> void:
 	guide_edit_minute=-1
 	guided_model=null
 	if guide_card!=null: guide_card.hide()
+	if game!=null and game.hud!=null: game.hud.gate_guide()
 
 func _process(_delta: float) -> void:
 	if guide_step<0: return
@@ -689,6 +719,8 @@ func update_guide() -> void:
 	guide_baseline.visible=guide_step==1
 	guide_prediction.visible=guide_step==2
 	guide_replay.visible=guide_step==5
+	guide_goal.text=L.f("Goal: all %d orders on time. So far: %d.",[GUIDE_DUES.size(),game.model.on_time()])
+	game.hud.gate_guide()
 	guide_card.visible=not visible and game.active_drawer!="orders" and not game.report_panel.visible
 
 func open_campaign() -> void:
@@ -904,10 +936,13 @@ func open_settings() -> void:
 	add_action(L.f("Interface: %s",L.t("Simple guided mode") if SimpleMode.enabled(game) else L.t("Full interface")),func():
 		SimpleMode.toggle(game)
 		open_settings())
-	add_action(L.f("Language: %s","Español" if TranslationServer.get_locale().begins_with("es") else "English"),func():
-		settings.set_value("accessibility","locale","en" if TranslationServer.get_locale().begins_with("es") else "es")
+	var languages: Array=L.languages()
+	var at: int=maxi(0,languages.map(func(row): return row[0]).find(TranslationServer.get_locale()))
+	add_action(L.f("Language: %s",languages[at][1]),func():
+		settings.set_value("accessibility","locale",languages[(at+1)%languages.size()][0])
 		store_settings()
 		open_settings())
+	add_action("Translation packs…",func(): TranslationUi.open(self))
 	add_action("Save problem report…",open_problem_report)
 	var locale_note=Label.new()
 	locale_note.name="LocaleNote"

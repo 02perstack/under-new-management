@@ -5,6 +5,8 @@ extends RefCounted
 const Market=preload("res://game/sim/market.gd")
 const Rivals=preload("res://game/sim/market_rivals.gd")
 const Model=preload("res://game/sim/simulation.gd")
+const Round=preload("res://game/sim/market_round.gd")
+const Standings=preload("res://game/sim/market_standings.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const NAMES=["Your firm","Price cutter","Quality leader","Steady follower"]
@@ -12,19 +14,27 @@ const COLUMNS=["Firm","Price","New orders","Share","Delivered","Open","Cash"]
 const STUDENT=0
 const MAX_LOTS=8
 
-static func opening() -> RefCounted:
+const MEASURE_NAMES={"profit":"Profit","cash":"Cash","delivery":"On time","quality":"First pass"}
+
+static func opening(class_seed: int=0) -> RefCounted:
 	var market=Market.new()
+	market.class_seed=class_seed
 	market.add_firm(1)
 	for policy in Rivals.POLICIES: market.add_firm(1,1,policy)
 	return market
 
 ## The market lives on the shell, so leaving the page and coming back keeps it.
-## shortcut: not written to disk, add save and load when quarter rounds (#130) make a market long-lived.
-static func open(shell, restart: bool=false, notice: String="") -> void:
-	if restart or not shell.has_meta("market"): shell.set_meta("market",opening())
+## shortcut: not written to disk (a restart and the same decisions replay it), add save and load with hosted play (#132).
+static func open(shell, restart: bool=false, notice: String="", class_seed: int=0) -> void:
+	if restart or not shell.has_meta("market"):
+		shell.set_meta("market",opening(class_seed))
+		shell.remove_meta("market_round")
 	var market=shell.get_meta("market")
 	var model=market.firms[STUDENT].model
 	shell.show_page("market",L.t("Market"),L.f("Step %d · the market asks for %d orders each shift.",[market.step+1,market.demand]))
+	var busy: bool=shell.has_meta("market_busy")
+	# At the top, so a round left running can be stopped after coming back to the page.
+	if busy: shell.add_action(L.t("Stop the round after this shift"),func(): shell.set_meta("market_stop",true))
 	var table=GridContainer.new()
 	table.name="MarketTable"
 	table.columns=COLUMNS.size()
@@ -40,6 +50,11 @@ static func open(shell, restart: bool=false, notice: String="") -> void:
 		cell(table,str(row.get("open",market.firms[index].model.open_orders())))
 		cell(table,money(row.get("cash",market.firms[index].model.s.cash)))
 	shell.menu_box.add_child(table)
+	if market.report.has("events"):
+		var world: Dictionary=market.report.events
+		var late: String=", ".join(world.late.map(func(supplier): return L.t(supplier)))
+		if market.class_seed!=0: label(shell,L.f("Class seed %d · last shift: demand %d%% of normal, late suppliers: %s.",[market.class_seed,world.demand_percent,L.t("none") if late.is_empty() else late]))
+	if shell.has_meta("market_round"): round_table(shell,shell.get_meta("market_round"))
 	var stopped: String=market.report.get("firms",[{}])[STUDENT].get("stopped","")
 	for text in [notice,stopped]:
 		if not text.is_empty(): label(shell,L.dynamic(text))
@@ -68,15 +83,109 @@ static func open(shell, restart: bool=false, notice: String="") -> void:
 			upgrade.add_item(L.f("Upgrade %s (%s)",[L.dynamic(model.station_name(station)),money(model.equipment_upgrade_cost(station))]))
 			upgrade.set_item_metadata(upgrade.item_count-1,index)
 	shell.menu_box.add_child(upgrade)
+	label(shell,L.t("Customer markets to pursue. Dropping one stops new orders; orders already taken stay."))
+	var results: Array=Market.market_results(model)
+	var boxes: Array=[]
+	for m in range(Market.MARKETS.size()):
+		var terms: Dictionary=Market.MARKETS[m]
+		var box=CheckBox.new()
+		box.text=L.f("%s · pays %d%% of your price",[L.t(terms.name),terms.percent])
+		box.button_pressed=m in market.firms[STUDENT].markets
+		boxes.append(box)
+		shell.menu_box.add_child(box)
+	var strategy=grid(shell,"MarketChoices",["Customer market","Demand last shift","Your orders","Delivered","Sales value","Cost of sales","Contribution"])
+	for m in range(Market.MARKETS.size()):
+		var row: Dictionary=results[m]
+		for text in [L.t(Market.MARKETS[m].name),str(market.report.markets[m].demand) if market.report.has("markets") else "–",str(row.orders),str(row.sold),money(row.revenue),money(row.cost),money(row.contribution)]:
+			cell(strategy,text)
+	label(shell,L.t("Supplier for a quarter or year round (each shift orders the stock the open orders need)"))
+	var supplier=OptionButton.new()
+	supplier.accessibility_name=L.t("Supplier for rounds")
+	for terms in Model.SUPPLIERS: supplier.add_item(L.t(terms.name))
+	shell.menu_box.add_child(supplier)
+	# Read the controls when a button is pressed, not now.
+	var choices=func() -> Dictionary:
+		var chosen: Dictionary={"price":price.text.to_int() if price.text.is_valid_int() else price.text,"quality_spend":Model.FIXTURE_COST if fixture.button_pressed else 0,
+			"capacity_change":[],"markets":range(boxes.size()).filter(func(m): return boxes[m].button_pressed)}
+		if upgrade.selected>0: chosen.capacity_change.append({"action":"upgrade","station":upgrade.get_selected_metadata()})
+		return chosen
 	shell.add_action(L.t("Run next shift"),func():
-		var decision: Dictionary={"price":price.text.to_int() if price.text.is_valid_int() else price.text,"quality_spend":Model.FIXTURE_COST if fixture.button_pressed else 0,
-			"capacity_change":[],"material_orders":[]}
-		if upgrade.selected>0: decision.capacity_change.append({"action":"upgrade","station":upgrade.get_selected_metadata()})
+		var decision: Dictionary=choices.call()
+		decision.material_orders=[]
 		for lot in range(lots.selected): decision.material_orders.append({"material":0,"supplier":0})
 		var refusal: String=market.submit(STUDENT,market.step,decision)
-		if refusal.is_empty(): market.advance(Model.SHIFT_LENGTH)
-		open(shell,false,refusal))
-	shell.add_action(L.t("Restart from the same opening"),func(): open(shell,true))
+		if refusal.is_empty():
+			shell.remove_meta("market_round")
+			market.advance(Model.SHIFT_LENGTH)
+		open(shell,false,refusal),busy)
+	for round_kind in [["Play a quarter (%d shifts)",Round.QUARTER_SHIFTS],["Play a year (%d shifts)",Round.YEAR_SHIFTS]]:
+		shell.add_action(L.f(round_kind[0],round_kind[1]),func():
+			var chosen: Dictionary=choices.call()
+			chosen.supplier=supplier.selected
+			play_round(shell,market,chosen,round_kind[1]),busy)
+	shell.add_action(L.t("League table"),func(): standings(shell,"profit"),busy)
+	label(shell,L.t("Class seed for the next restart (0: no demand swings or late suppliers)"))
+	var seed_field=LineEdit.new()
+	seed_field.accessibility_name=L.t("Class seed")
+	seed_field.text=str(market.class_seed)
+	shell.menu_box.add_child(seed_field)
+	shell.add_action(L.t("Restart from the same opening"),func(): open(shell,true,"",seed_field.text.to_int()),busy)
+
+## One shift a frame, so the screen stays live while a round plays.
+static func play_round(shell, market, choices: Dictionary, shifts: int) -> void:
+	shell.set_meta("market_busy",true)
+	shell.remove_meta("market_round")
+	shell.remove_meta("market_stop")
+	open(shell)
+	var progress: Label=label(shell,"")
+	var before: Array=Round.totals(market)
+	var orders: Array=market.firms.map(func(_firm): return 0)
+	var asked: int=0
+	var refusal: String=""
+	var played: int=0
+	for n in range(shifts):
+		refusal=Round.shift(market,STUDENT,choices,n==0)
+		if not refusal.is_empty(): break
+		asked+=Round.count(market,orders)
+		played=n+1
+		if is_instance_valid(progress): progress.text=L.f("Playing the round: shift %d of %d.",[n+1,shifts])
+		await shell.get_tree().process_frame
+		if shell.has_meta("market_stop"): break
+	shell.remove_meta("market_busy")
+	if refusal.is_empty(): shell.set_meta("market_round",Round.result(market,before,orders,asked,played))
+	if shell.screen=="market": open(shell,false,refusal)
+
+static func round_table(shell, round: Dictionary) -> void:
+	label(shell,L.f("Result of the last round, %d shifts:",round.shifts))
+	var table=grid(shell,"MarketRound",["Firm","Orders won","Share","Delivered","On time","Sales value","Cost of sales","Cash"])
+	for i in range(round.firms.size()):
+		var row: Dictionary=round.firms[i]
+		for text in [L.t(NAMES[i]),str(row.orders),percent(row.share),str(row.sales),percent(row.on_time),money(row.revenue),money(row.cost),money(row.cash)]:
+			cell(table,text)
+
+## The league table (#133): ranked on the measure the course picks, with the others beside it.
+static func standings(shell, measure: String) -> void:
+	var market=shell.get_meta("market")
+	shell.show_page("market_standings",L.t("League table"),L.f("Ranked on %s after %d shifts, rules version %d, class seed %d. Equal results share a rank.",[L.t(MEASURE_NAMES[measure]),market.step,Market.RULES,market.class_seed]))
+	var table=grid(shell,"MarketStandings",["Rank","Firm","Profit","Cash","On time","First pass"])
+	for row in Standings.rank(Standings.rows(market),measure):
+		for text in [str(row.rank) if row.rank>0 else "–",L.t(NAMES[row.firm]),money(row.profit),money(row.cash),percent(row.delivery),percent(row.quality)]:
+			cell(table,text)
+	for other in Standings.MEASURES:
+		shell.add_action(L.f("Rank by %s",L.t(MEASURE_NAMES[other]).to_lower()),func(): standings(shell,other),other==measure)
+	shell.add_action(L.t("Back to the market"),func(): open(shell))
+
+static func percent(value) -> String:
+	return "–" if value==null else "%d%%" % roundi(value*100)
+
+static func grid(shell, name: String, columns: Array) -> GridContainer:
+	var table=GridContainer.new()
+	table.name=name
+	table.columns=columns.size()
+	table.add_theme_constant_override("h_separation",14)
+	for column in columns: cell(table,L.t(column))
+	shell.menu_box.add_child(table)
+	return table
 
 static func money(amount) -> String:
 	return L.dynamic(Model.dollars(int(amount)))
@@ -86,8 +195,9 @@ static func cell(table: GridContainer, text: String) -> void:
 	item.text=text
 	table.add_child(item)
 
-static func label(shell, text: String) -> void:
+static func label(shell, text: String) -> Label:
 	var item=Label.new()
 	item.text=text
 	item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	shell.menu_box.add_child(item)
+	return item

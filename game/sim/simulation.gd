@@ -29,6 +29,10 @@ const ActivityCosting=preload("res://game/sim/activity_costing.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
 const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
 const RiskRegister=preload("res://game/sim/risk_register.gd")
+const Financing=preload("res://game/sim/financing.gd")
+const SiteStock=preload("res://game/sim/site_stock.gd")
+const Organisation=preload("res://game/sim/organisation.gd")
+const Culture=preload("res://game/sim/culture.gd")
 const EnvironmentRollup=preload("res://game/sim/environment_rollup.gd")
 const DailyManagement=preload("res://game/sim/daily_management.gd")
 const Crew=preload("res://game/sim/people.gd")
@@ -1417,6 +1421,8 @@ func valid_material_lots() -> bool:
 		if not Units.whole(returned,0,lot.received-lot.remaining-int(scrap)): return false
 		var split_out=lot.get("split_out",0)
 		if not Units.whole(split_out,0,lot.received-lot.remaining-int(scrap)-int(returned)): return false
+		var sent=lot.get("sent",0) # moved to another site (sites.gd)
+		if not Units.whole(sent,0,lot.received-lot.remaining-int(scrap)-int(returned)-int(split_out)): return false
 		if not Units.whole(lot.get("return_credit",0),0,1000000): return false
 		if lot.has("split_from"):
 			if not s.supply.has("warehouse") or not Units.whole(lot.split_from,0,index-1): return false
@@ -1446,7 +1452,7 @@ func valid_material_lots() -> bool:
 			if not cursor is int or cursor<0 or cursor>lot.received: return false
 			if not lot.get("simulated_sample_failed",false) is bool: return false
 			if lot.get("simulated_sample_failed",false) and (not lot.get("held",false) or cursor<1): return false
-		discarded[lot.kind]+=scrap+returned
+		discarded[lot.kind]+=scrap+returned+int(sent)
 		balances[lot.kind]+=lot.remaining
 		assigned.append(0)
 	if s.supply.has("lots") and balances!=s.supply.stock: return false
@@ -1460,7 +1466,7 @@ func valid_material_lots() -> bool:
 			if not allocations is Array or allocations.is_empty() or not account_material_allocations(job,allocations,lots,assigned): return false
 	for index in lots.size():
 		if split_totals[index]!=lots[index].get("split_out",0): return false
-		if assigned[index]!=lots[index].received-lots[index].remaining-lots[index].get("scrapped",0)-lots[index].get("returned",0)-split_totals[index]: return false
+		if assigned[index]!=lots[index].received-lots[index].remaining-lots[index].get("scrapped",0)-lots[index].get("returned",0)-int(lots[index].get("sent",0))-split_totals[index]: return false
 	for kind in MATERIALS.size():
 		if s.supply.stock[kind]+s.supply.used[kind]+discarded[kind]!=s.supply.received[kind]: return false
 	return true
@@ -3321,6 +3327,7 @@ func advance_crew() -> Dictionary:
 			w.direct_paid=s.minute
 			w.direct_job=w.job
 			s.stations[w.station].worked+=1
+			EnvironmentRollup.record_machine(self)
 			if s.has("supply"):
 				var station: Dictionary=s.stations[w.station]
 				station.wear=station.get("wear",0)+1
@@ -3708,6 +3715,10 @@ static func systems() -> Array[Dictionary]:
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
+		{name="financing",valid=func(st): return Financing.valid_state(st),advance=func(sim): if sim.s.has(Financing.KEY): Financing.advance(sim)},
+		{name="site stock",valid=func(st): return SiteStock.valid_state(st),advance=func(sim): if sim.s.has(SiteStock.KEY): SiteStock.advance(sim)},
+		{name="organisation",valid=func(st): return Organisation.valid_state(st)},
+		{name="culture",valid=func(st): return Culture.valid_state(st)},
 		{name="environment",valid=func(st): return EnvironmentRollup.valid_state(st)},
 		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
 		{name="performance trend",valid=func(st): return PerformanceTrend.valid(st)},
