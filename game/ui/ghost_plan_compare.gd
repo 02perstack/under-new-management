@@ -1,5 +1,6 @@
 extends ConfirmationDialog
 
+const Units=preload("res://game/sim/units.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
@@ -68,7 +69,7 @@ static func replay(payload) -> Dictionary:
 	return compare(restored.baseline,restored.plans,restored.minutes)
 
 static func restore_comparison(payload) -> Dictionary:
-	if not payload is Dictionary or payload.get("format_version")!=1 or payload.get("record_type")!="named_plan_comparison":
+	if not payload is Dictionary or not Units.whole(payload.get("format_version"),1,1) or payload.get("record_type")!="named_plan_comparison":
 		return {"error":"Open a named plan comparison JSON file."}
 	var plans=payload.get("plans")
 	if not plans is Array or plans.size()<2 or plans.size()>6:

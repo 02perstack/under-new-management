@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Units=preload("res://game/sim/units.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const FORMAT="work-in-motion-content-pack"
 const VERSION=1
@@ -48,7 +49,7 @@ static func parse(text: String) -> Dictionary:
 
 static func validate_pack(value) -> Dictionary:
 	if not value is Dictionary or not only_keys(value,["format","version","id","name","scenarios"]): return {"error":"Expected a data-only content pack manifest."}
-	if value.get("format")!=FORMAT or value.get("version")!=VERSION: return {"error":"Unsupported content pack format or version."}
+	if value.get("format")!=FORMAT or not Units.whole(value.get("version"),VERSION,VERSION): return {"error":"Unsupported content pack format or version."}
 	if not valid_id(value.get("id")) or not valid_name(value.get("name")): return {"error":"Pack needs a safe lowercase identifier and a readable name."}
 	var entries=value.get("scenarios")
 	if not entries is Array or entries.is_empty() or entries.size()>MAX_SCENARIOS: return {"error":"A pack must contain 1–16 scenarios."}
@@ -75,7 +76,7 @@ static func load_installed() -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text)!=OK or not json.data is Dictionary: return {"packs":[],"errors":["Installed content pack library is damaged."]}
 	var library: Dictionary=json.data
-	if not only_keys(library,["version","packs"]) or library.get("version")!=VERSION or not library.get("packs") is Array or library.packs.size()>MAX_PACKS:
+	if not only_keys(library,["version","packs"]) or not Units.whole(library.get("version"),VERSION,VERSION) or not library.get("packs") is Array or library.packs.size()>MAX_PACKS:
 		return {"packs":[],"errors":["Installed content pack library has an unsupported format."]}
 	var packs: Array=[]
 	var ids: Dictionary={}

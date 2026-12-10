@@ -25,3 +25,10 @@ static func is_on_floor(job: Dictionary) -> bool: return job.status in ON_FLOOR
 static func is_resting(job: Dictionary) -> bool: return job.status in RESTING
 static func is_finished(job: Dictionary) -> bool: return job.status in FINISHED
 static func is_outbound(job: Dictionary) -> bool: return job.status in OUTBOUND
+
+## Nothing more will ever happen to this order: gone, fully paid and not standing at a machine.
+static func is_settled(job: Dictionary) -> bool:
+	if job.status=="Consumed": return not job.has("output_slot")
+	if job.status!="Delivered" or job.has("output_slot"): return false
+	if job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at"): return false
+	return job.get("shipments",[]).all(func(shipment): return shipment.has("paid_at"))

@@ -1374,7 +1374,10 @@ func sync() -> void:
 	# #327: the Ghost comparison lives in the shift report's figures, not on the floor.
 	host.compare.visible=false
 	sync_figures()
-	var floor_cards: bool=not host.build_mode and not drawer_open
+	covered=[host.business_panel.visible,crowded()]
+	var floor_cards: bool=not host.build_mode and not drawer_open and not host.business_panel.visible
+	# #62: a small window's second-row speed buttons would draw over the Business desk.
+	if speed_box!=null: speed_box.visible=not (compact and host.business_panel.visible)
 	# #317: the ticket carries the case title and targets; events show as fading notices.
 	host.event_label.visible=false
 	host.mission.visible=false
@@ -1453,7 +1456,7 @@ func sync_goals() -> void:
 	if not practised.is_empty(): lines.append(L.f("Practising: %s",", ".join(practised)))
 	var header: String=L.t("JOB TICKET")
 	# A small window cannot hold the open ticket under a guidance card, so it folds to its icon.
-	if not ticket_chosen: ticket_open=not (compact and ((host.workshop_guide!=null and host.workshop_guide.visible) or host.shell.guiding()))
+	if not ticket_chosen: ticket_open=not crowded()
 	goals_label.text="
 ".join(lines)
 	goals_label.visible=ticket_open
@@ -1723,6 +1726,13 @@ func visible_captions() -> Array:
 func _process(_delta: float) -> void:
 	sync_caption(Time.get_ticks_msec())
 	sync_notice(Time.get_ticks_msec())
+	# The Business desk and the guidance card open and close without a refresh.
+	if host!=null and happening_button!=null and [host.business_panel.visible,crowded()]!=covered: sync()
+
+var covered: Array=[false,false]
+
+func crowded() -> bool:
+	return compact and ((host.workshop_guide!=null and host.workshop_guide.visible) or host.shell.guiding())
 
 ## #320: the cash chip shows what is owed but unpaid, the next slips from the ledger's own timing, and the last hour on hover.
 func sync_cash_slip() -> void:

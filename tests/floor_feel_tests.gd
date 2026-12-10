@@ -134,7 +134,6 @@ func job_ticket() -> void:
 	hud.ticket_chosen=false
 	root.size=Vector2i(800,600)
 	await settle(4)
-	game.refresh()
 	check(not hud.ticket_open,"a small window with the guidance card folds the ticket")
 	root.size=Vector2i(1440,900)
 	await settle(4)
@@ -174,9 +173,12 @@ func clear_business() -> void:
 	game.hud_panels.open_business()
 	await settle(4)
 	check(not game.workshop_guide.visible,"the guidance card leaves the Business desk clear")
+	check(not game.hud.happening_button.visible and not game.hud.ghost_button.visible,"the floor shortcuts leave the Business desk clear")
 	var toasts: Node=game.hud.root.get_node_or_null("AlertToasts")
 	check(toasts==null or not toasts.visible,"stock notices leave the Business desk clear")
 	game.business_panel.hide()
+	await settle()
+	check(game.hud.happening_button.visible and game.hud.speed_box.visible,"closing the desk brings them back")
 
 func refusals() -> void:
 	var dialog:=ConfirmationDialog.new()

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Units=preload("res://game/sim/units.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
@@ -59,7 +60,7 @@ static func read_file(path: String) -> Dictionary:
 	var parser=JSON.new()
 	if parser.parse(file.get_as_text())!=OK: return {}
 	var payload=parser.data
-	if not payload is Dictionary or payload.get("version")!=1: return {}
+	if not payload is Dictionary or not Units.whole(payload.get("version"),1,1): return {}
 	var title=payload.get("title")
 	if not title is String or not valid_title(title): return {}
 	var models=restore_models(payload)
@@ -99,7 +100,7 @@ static func read_comparison(source: String) -> Dictionary:
 	var parser=JSON.new()
 	if parser.parse(source)!=OK: return {"error":"Expected a Under New Management comparison export."}
 	var data=parser.data
-	if not data is Dictionary or data.get("format_version")!=1: return {"error":"Expected a Under New Management comparison export."}
+	if not data is Dictionary or not Units.whole(data.get("format_version"),1,1): return {"error":"Expected a Under New Management comparison export."}
 	var stale: bool=Experiment.is_stale(data)
 	data=SaveValidation.normalize(data)
 	var saved=restore_models({"plan":data.get("current"),"baseline":data.get("baseline")})

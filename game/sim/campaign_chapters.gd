@@ -227,7 +227,7 @@ static func valid_state(state: Dictionary) -> bool:
 	if state.get("mode") in ["workplace","sandbox"]: return false
 	if not Units.whole(business.get("origin"),0,STAGES.size()-1): return false
 	var progress=business.chapters
-	if not progress is Dictionary or progress.get("version")!=1 or not progress.get("best") is Dictionary: return false
+	if not progress is Dictionary or not Units.whole(progress.get("version"),1,1) or not progress.get("best") is Dictionary: return false
 	if not progress.get("finale_ready") is bool or not progress.get("finished") is bool: return false
 	if progress.has("finale_record"):
 		var record=progress.finale_record

@@ -456,6 +456,10 @@ func draw_floor_objects() -> void:
 			var step: int=floori(Time.get_ticks_msec()/190.0)+obj.index if taking_steps else 0
 			CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
 				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion))
+			# #73: a carried batch shows the same product label as one standing on the floor.
+			if w.task=="Carrying" and int(w.job)>=0:
+				var look: Dictionary=product_look(main.model.s.jobs[w.job])
+				if not look.is_empty(): draw_marker_shape(p+Vector2(0,-15)*main.zoom,4.0*main.zoom,look.shape,look.colour)
 			for skill in w.skills.size():
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
 			draw_crew_markers(main.font,p,obj.index)
