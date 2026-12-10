@@ -142,6 +142,8 @@ static func show_project(dialogs, main, id: int) -> void:
 		for f in specs:
 			if f[2]=="choice": inputs[f[0]]=add_choice(main,f[0],f[1],f[3])
 			elif f[2]!="fixed": inputs[f[0]]=add_input(main,f[0],f[1])
+		var events: Array=p.evidence.filter(func(e): return e.kind=="event").map(func(e): return str(e.ref).replace(";",","))
+		if inputs.has("evidence"): inputs.evidence.text="; ".join(events)
 		dialogs.report_link("Record %s" % step_name,func():
 			var data: Dictionary={}
 			var error:=""
@@ -160,5 +162,6 @@ static func show_project(dialogs, main, id: int) -> void:
 		var error: String=R.link(main.model,id,str(kind.get_selected_metadata()),ref.text)
 		if error.is_empty(): show_project(dialogs,main,id)
 		else: main.report_text.text=error+"\n\n"+detail(p))
+	if p.evidence.any(func(e): return e.kind=="event"): dialogs.report_navigation_link("Open the pinned events",func(): show_project(dialogs,main,id),dialogs.show_rca_evidence)
 	main.report_text.text=detail(p)
 	dialogs.open_detail_report()

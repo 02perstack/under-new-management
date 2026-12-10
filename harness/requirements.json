@@ -13220,5 +13220,77 @@
     ],
     "dependencies": [],
     "next_action": "Electricity only; not a full footprint."
+  },
+  {
+    "id": "ACC-1120",
+    "description": "A huddle's owned action can be carried out by its owner through the real command; an order held in the backlog by a stock shortage is on the board (#108)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "huddle_tests.gd: with all raw stock gone, a huddle plus the carried-out purchase works more station-minutes than no huddle or a huddle alone; the purchase cannot be repeated.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/daily_management.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/shift_rituals.gd"
+    ],
+    "tests": [
+      "tests/huddle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Playtest the action review page.",
+    "evidence_leads": []
+  },
+  {
+    "id": "ACC-1121",
+    "description": "Plant control chart: p-chart of first-pass failures per shift and for the running shift, with a baseline that never moves, on the performance page (#114)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "performance_trend_tests.gd chart(): no limits without enough checks and a failure; twelve stable shifts raise no signal; an injected change signals in the running shift and after it closes; survives reload.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/performance_trend.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/performance_trend_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Playtest the chart text.",
+    "evidence_leads": []
+  },
+  {
+    "id": "ACC-1122",
+    "description": "Pinned shift events can be added to an A3 project, which lists them as evidence and opens them and their order again (#115)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "rca_evidence_tests.gd: a seeded fault event is pinned, added to an A3, shown on its current-condition page, reopened from the A3 and followed to its order.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/rca_evidence_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Playtest the tracing journey.",
+    "evidence_leads": []
+  },
+  {
+    "id": "ACC-1123",
+    "description": "The risk page records supplier, key-person and power outage risks, each with its mitigation (#126)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "executive_desk_tests.gd: each risk is recorded once from the page and its control put in force.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Playtest the risk page.",
+    "evidence_leads": []
   }
 ]

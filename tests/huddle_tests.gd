@@ -70,6 +70,21 @@ func run() -> void:
 	Huddle.hold(quiet,[0,1,2],[ITEM],5,true)
 	check(quiet.s.stations[2].broken and float(quiet.s.cash)==cash and int(quiet.s.supply.get("spares",0))==int(fixture().s.supply.get("spares",0)),"the huddle repairs, buys and pays for nothing")
 
+	# ACC-1120: a huddle's assigned shortage action changes the shift only when its owner carries it out (paired runs).
+	var base_run=short_run()
+	var talked=short_run()
+	var worked_on=short_run()
+	check(not Huddle.board(talked).items.is_empty() and Huddle.board(talked).items[0].kind=="material","the shortage is on the board: %s" % str(Huddle.board(talked).items))
+	for run_model in [talked,worked_on]: Huddle.hold(run_model,[0,1,2],Huddle.keys(Huddle.board(run_model)),5,true)
+	var owned: String=worked_on.s.business.daily_actions[0].id
+	Daily.carry_out(worked_on,owned)
+	check(worked_on.s.business.daily_actions[0].has("done_at") and worked_on.s.supply.incoming.size()==talked.s.supply.incoming.size()+1,"carrying it out places the real purchase")
+	check(Daily.carry_out(worked_on,owned).contains("nothing left") and worked_on.s.supply.incoming.size()==talked.s.supply.incoming.size()+1,"it cannot be bought twice")
+	var made_base: int=produced(base_run,120)
+	var made_talk: int=produced(talked,120)
+	var made_done: int=produced(worked_on,120)
+	check(made_done>made_base and made_done>made_talk,"worked station-minutes over 120: no huddle %d, huddle only %d, action carried out %d" % [made_base,made_talk,made_done])
+
 	# Information: clarity only from shared accurate items; voice only when someone listens.
 	var info=fixture()
 	Huddle.hold(info,[0],[ITEM],3,true)
@@ -103,6 +118,15 @@ func run() -> void:
 		check(not Save.check_state(Save.normalize(bad)),"a crafted huddle record is rejected")
 	if failures.is_empty(): print("PASS: huddle %d checks: ACC-360 pure board, committed huddle with person-minute cost, one open action per problem, information and listening effects, overlong huddle cost." % checks)
 	quit(0 if failures.is_empty() else 1)
+
+## Business 1 with every raw material gone, so orders wait on stock.
+func short_run() -> Model:
+	var model=Model.new()
+	model.start_business(1)
+	for kind in model.s.supply.stock.size(): model.s.supply.stock[kind]=0
+	model.s.supply.incoming.clear()
+	for m in 30: model.tick()   # orders release and then wait on stock
+	return model
 
 func huddle_run(minutes: int) -> Model:
 	var model=fixture(false)

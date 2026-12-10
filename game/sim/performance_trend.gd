@@ -7,6 +7,7 @@ const KEY="performance_trend"
 const KEEP=12
 const Flow=preload("res://game/sim/flow_metrics.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
+const Gates=preload("res://game/sim/quality_gates.gd")
 
 ## Running totals the next window is measured against.
 static func totals(model) -> Dictionary:
@@ -51,9 +52,50 @@ static func record(model, shift: int) -> void:
 	var row: Dictionary=measure(model)
 	row.shift=shift
 	row.totals=totals(model)
+	var counts: Dictionary=open_counts(model)
+	row.checks=counts.checks
+	row.fails=counts.fails
+	var base: Dictionary=chart_base(book+[row])
+	if not base.is_empty(): row.base=base
 	book.append(row)
 	if book.size()>KEEP: book.pop_front()
 	model.s[KEY]=book
+
+## First inspections, and how many failed, since the last recorded shift.
+static func open_counts(model) -> Dictionary:
+	var now: Dictionary=totals(model)
+	var was: Dictionary=baseline(model)
+	var checks: int=int(now.checks)-int(was.checks)
+	return {"checks":checks,"fails":checks-(int(now.passes)-int(was.passes))}
+
+## Control chart baseline (#114): the first shifts that together hold enough checks with some, not all, failing.
+## Every later row carries it, so it never moves, even after old shifts drop out of the book.
+static func chart_base(rows: Array) -> Dictionary:
+	if rows.size()>1 and rows[-2].has("base"): return rows[-2].base.duplicate()
+	var checks: int=0
+	var fails: int=0
+	for row in rows:
+		checks+=int(row.get("checks",0))
+		fails+=int(row.get("fails",0))
+	# shortcut: a floor with no failures yet has no spread, so the baseline waits; a first change there is absorbed.
+	if checks<Gates.MIN_BASELINE or fails<=0 or fails>=checks: return {}
+	return {"checks":checks,"fails":fails,"shift":int(rows[-1].shift)}
+
+## p-chart of first-pass failures (#244 limits): one point per shift after the baseline, plus this shift so far.
+static func chart(model) -> Dictionary:
+	var book: Array=model.s.get(KEY,[])
+	var base: Dictionary=book.back().get("base",{}) if not book.is_empty() else {}
+	if base.is_empty(): return {"valid":false,"need":Gates.MIN_BASELINE}
+	var center: float=float(base.fails)/float(base.checks)
+	var live: Dictionary=open_counts(model)
+	live.shift=0
+	var points: Array=[]
+	for row in book.filter(func(r): return int(r.shift)>int(base.shift))+[live]:
+		if int(row.get("checks",0))<=0: continue
+		var point: Dictionary=Gates.p_chart(int(row.checks),int(row.fails),center)
+		point.merge({"shift":int(row.shift),"checks":int(row.checks),"fails":int(row.fails)})
+		points.append(point)
+	return {"valid":true,"center":center,"base":base,"points":points}
 
 static func valid(state: Dictionary) -> bool:
 	if not state.has(KEY): return true

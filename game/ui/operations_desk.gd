@@ -781,6 +781,15 @@ func show_performance() -> void:
 		if not past.is_empty(): lines.append("    "+L.f("Recent shifts, oldest first: %s",", ".join(past)))
 	lines.append("")
 	lines.append(L.f("%d delivered · %d orders due, %d on time · %d machine-minutes planned, %d worked",[int(now.deliveries),int(now.due),int(now.met),int(now.planned),int(now.run)]))
+	lines.append("")
+	lines.append(L.t("CONTROL CHART · share of orders failing their first inspection"))
+	var chart: Dictionary=Trend.chart(model())
+	if not chart.valid: lines.append(L.f("No limits yet: finish shifts until at least %d first inspections include some failures.",int(chart.need)))
+	else:
+		lines.append(L.f("Baseline %s (%d of %d, up to shift %d). A point outside its limits is a signal to look for a cause; inside them is noise.",[Trend.percent(chart.center),int(chart.base.fails),int(chart.base.checks),int(chart.base.shift)]))
+		for point in chart.points:
+			lines.append("  "+L.f("%s: %d of %d = %s · limits %s to %s · %s",[L.f("Shift %d",int(point.shift)) if int(point.shift)>0 else L.t("This shift so far"),int(point.fails),int(point.checks),
+				Trend.percent(point.proportion),Trend.percent(point.lower),Trend.percent(point.upper),L.t("inside limits") if point.signal=="none" else L.t("SIGNAL above") if point.signal=="above" else L.t("SIGNAL below")]))
 	back_links()
 	finish(lines)
 

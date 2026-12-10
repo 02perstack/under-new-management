@@ -39,5 +39,32 @@ func _initialize() -> void:
 	var next: Dictionary=Trend.measure(model)
 	assert(next.run==30*n and next.yield==null and next.due==0 and next.adherence==null and is_equal_approx(next.oee.quality,1.0))
 	assert(Trend.trend(next,m,"oee")=="better" and Trend.trend(next,m,"lead")=="flat")
+	chart()
 	print("PASS: performance trend measures match the hand-calculated reference (ACC-700).")
 	quit()
+
+## One shift of first inspections through the call the floor makes, then the shift-end record.
+func shift(model, number: int, checks: int, fails: int) -> void:
+	for i in checks: model.record_inspection({},i<fails)
+	Trend.record(model,number)
+
+## ACC-1121 (#114): the chart stays quiet on a stable plant and signals on an injected shift.
+func chart() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	shift(model,1,10,0)
+	assert(not Trend.chart(model).valid,"Too few checks and no failure yet: no limits.")
+	shift(model,2,10,2)
+	assert(Trend.chart(model).valid and is_equal_approx(Trend.chart(model).center,0.1),"Baseline 2 of 20.")
+	for number in range(3,17): shift(model,number,20,1+number%3)
+	var stable: Dictionary=Trend.chart(model)
+	assert(stable.points.size()==Trend.KEEP and stable.points.all(func(p): return p.signal=="none"),"Ordinary variation raises no signal.")
+	assert(is_equal_approx(stable.center,0.1) and int(stable.base.shift)==2,"The baseline survives old shifts dropping out.")
+	for i in 20: model.record_inspection({},i<10)
+	var live: Dictionary=Trend.chart(model).points.back()
+	assert(live.shift==0 and live.signal=="above","An injected change signals in the running shift, before it closes.")
+	Trend.record(model,17)
+	assert(Trend.chart(model).points.back().signal=="above" and Trend.valid(model.s) and model.state_problem().is_empty(),model.state_problem())
+	var copy=Model.new()
+	copy.s=JSON.parse_string(JSON.stringify(model.s))
+	assert(Trend.chart(copy).points.back().signal=="above","The chart survives save and reload.")
