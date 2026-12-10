@@ -377,7 +377,7 @@ func crafted_saves_are_rejected() -> void:
 	var base: int=Model.BID_CUSTOMERS[0].price
 	check(model.quoted_bid(0,false).price<=roundi(base*1.04),"long good history caps the premium at 4%")
 
-## ACC-990 (#27): several rosters. Names change nothing, every roster gets the life events, illness costs
+## ACC-1010 (#27): several rosters. Names change nothing, every roster gets the life events, illness costs
 ## nothing, and a departed colleague no longer counts as teamwork.
 func needs_follow_the_roster_not_names() -> void:
 	var rosters: Dictionary={"default":[],"renamed":["Ana","Bo","Cy","Dee"],"swapped":["Sam","Ren","Jules","Mara"]}

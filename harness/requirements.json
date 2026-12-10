@@ -12789,7 +12789,7 @@
     "next_action": "Facilitator rehearsal of both cases."
   },
   {
-    "id": "ACC-990",
+    "id": "ACC-1010",
     "description": "Life events including illness and authored ambitions follow the roster place, not the worker's name, and illness carries no penalty (#27)",
     "release": "v1",
     "owner": "Candidate acceptance",
@@ -12805,7 +12805,7 @@
     "next_action": "Count dock and equipment duty as work in the fatigue model; decide what evidence serves a mentor, broaden or priorities ambition."
   },
   {
-    "id": "ACC-991",
+    "id": "ACC-1011",
     "description": "An unattended run across midnight keeps assignments, cash and custody, and the morning report shows them with override reasons (#28)",
     "release": "v1",
     "owner": "Candidate acceptance",
@@ -12822,7 +12822,7 @@
     "next_action": "Owner review of the preset override reasons."
   },
   {
-    "id": "ACC-992",
+    "id": "ACC-1012",
     "description": "An imported workforce disruption case is read as a brief, disrupted, recovered and verified with recorded outcomes (#29)",
     "release": "v1",
     "owner": "Candidate acceptance",

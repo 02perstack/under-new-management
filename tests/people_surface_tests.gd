@@ -126,7 +126,7 @@ func licensing(game) -> void:
 	check(page(game).contains("LICENCES · 1 forklift driver(s)"),"certifying adds a driver")
 	check(placed and Vehicles.find_operator(model,unit),"the forklift finds its certified driver")
 
-## ACC-991 (#28): one continuous run across midnight with delegation keeps assignment, cash and custody, and
+## ACC-1011 (#28): one continuous run across midnight with delegation keeps assignment, cash and custody, and
 ## a saved-and-resumed run reads the same morning report.
 func midnight(game) -> void:
 	L.select_locale("en")
@@ -175,9 +175,9 @@ func midnight(game) -> void:
 	await settle()
 	check(page(game)==report and int(resumed.s.cash)==int(model.s.cash),"the resumed run reads the same report")
 	game.report_panel.hide()
-	proved.append("ACC-991 continuous midnight run keeps assignment, cash and custody; the morning report matches after reload")
+	proved.append("ACC-1011 continuous midnight run keeps assignment, cash and custody; the morning report matches after reload")
 
-## ACC-992 (#29): an imported case from brief through disruption and recovery to recorded outcomes.
+## ACC-1012 (#29): an imported case from brief through disruption and recovery to recorded outcomes.
 func imported_case(game) -> void:
 	var data: Dictionary=JSON.parse_string(Scenario.template())
 	data.name="Trainer case"
@@ -205,11 +205,11 @@ func imported_case(game) -> void:
 	check(cases.all(func(record): return record.state=="verified") and page(game).contains("COMPARE THE LATEST TWO"),"outcomes are recorded on the page")
 	var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	check(Save.check_state(restored) and restored.delegation.cases.size()==2 and restored.workplace.brief==data.brief,"brief and outcomes survive save and reload")
-	proved.append("ACC-992 imported case: brief, disruption, recovery, verified outcomes")
+	proved.append("ACC-1012 imported case: brief, disruption, recovery, verified outcomes")
 
 func finish() -> void:
 	L.select_locale("en")
-	for id in ["ACC-280","ACC-281","ACC-282","ACC-283","ACC-284","ACC-285","ACC-286","ACC-287","ACC-289","ACC-991","ACC-992"]:
+	for id in ["ACC-280","ACC-281","ACC-282","ACC-283","ACC-284","ACC-285","ACC-286","ACC-287","ACC-289","ACC-1011","ACC-1012"]:
 		check(proved.any(func(text): return text.begins_with(id)),"%s was proved (the run did not stop early)" % id)
 	if failures.is_empty():
 		print("PASS: people surface %d checks: %s." % [checks,"; ".join(proved)])

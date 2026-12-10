@@ -211,7 +211,7 @@ func scenario_cases() -> void:
 	data.site_roles=[{"role":"quality","holder":"Mara","backup":"Sam","limit":0}]
 	check(ScenarioIO.parse(JSON.stringify(data)).get("error","").begins_with("Site role:"),"an unqualified role holder is refused")
 
-## ACC-992 (#29): an absence is not recovered while the only qualified cover is committed elsewhere.
+## ACC-1012 (#29): an absence is not recovered while the only qualified cover is committed elsewhere.
 func cover_must_be_free() -> void:
 	var model=business()
 	roles(model)
@@ -226,7 +226,7 @@ func cover_must_be_free() -> void:
 	model.tick()
 	check(record.state=="resumed" and record.resume_condition.contains("covered"),"free cover resumes the case: "+str(record))
 
-## ACC-992 (#29): the brief is validated, contradictory cases are refused and two imports run identically.
+## ACC-1012 (#29): the brief is validated, contradictory cases are refused and two imports run identically.
 func case_files() -> void:
 	var data: Dictionary=JSON.parse_string(ScenarioIO.template())
 	data.brief="Mara is away from minute 15 while the cutter fails."
