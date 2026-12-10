@@ -15,6 +15,7 @@ func run() -> void:
 	catalogue_units()
 	loads_need_suitable_units()
 	licences_and_operators()
+	competing_loads_share_one_truck()
 	aisles_walkways_and_lanes()
 	room_delivery()
 	dock_doors_and_trucks()
@@ -125,6 +126,23 @@ func licences_and_operators() -> void:
 	check(not Vehicles.valid_state(state),"unknown licence rejected in saves")
 	state.workers[1].licences="forklift"
 	check(not Vehicles.valid_state(state),"licences must be a list")
+
+# ACC-982: one forklift and one licensed operator take two loads one after the other.
+func competing_loads_share_one_truck() -> void:
+	var model=fleet_model([{"type":"h03","cell":[3,5],"name":"FLT 1"}])
+	model.s.workers[2].licences=["forklift"]
+	check(Vehicles.request_move(model,{"kind":"receiving"},{"kind":"station","index":1},600).is_empty(),"first load queued")
+	check(Vehicles.request_move(model,{"kind":"receiving"},{"kind":"station","index":2},450).is_empty(),"second load queued")
+	model.tick()
+	var moves: Array=model.s.fleet.moves
+	check(moves[0].status!="Queued" and moves[1].status=="Queued" and int(moves[1].unit)<0,"the second load waits for the one truck")
+	var worker: Dictionary=model.s.workers[2]
+	worker.trial_absence_until=model.s.minute+3
+	model.tick()
+	check(int(model.s.fleet.units[0].operator)==-1 and worker.task=="Available" and moves[0].status!="Done","an absent operator leaves the controls and the load stays in custody")
+	check(model.validate_state() and Save.check_state(model.s),"the interrupted move saves")
+	check(run_until(model,80,func(): return moves.all(func(m): return m.status=="Done")),"both finish after the operator returns")
+	check(int(moves[1].picked)>=int(moves[0].finished),"the second pickup follows the first delivery")
 
 func aisles_walkways_and_lanes() -> void:
 	var model=Model.new()

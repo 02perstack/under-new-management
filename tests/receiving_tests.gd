@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	ledger_receiving_acceptance()
+	zone_capacity_is_hard()
 	var source=FileAccess.get_file_as_string("res://Training/short-delivery.json")
 	var parsed=Scenario.parse(source)
 	assert(parsed.has("model"),str(parsed.get("error","")))
@@ -139,6 +140,37 @@ static func new_ledger() -> Dictionary:
 	model.start_business(1)
 	assert(Ledger.configure(model,ledger_fixture()).is_empty(),"the ledger fixture configures")
 	return model.s[Ledger.KEY]
+
+# ACC-980: no path overfills a zone; held units that do not fit wait unusable.
+func zone_capacity_is_hard() -> void:
+	var ledger: Dictionary=Ledger.empty_ledger()
+	ledger.items={"P@1":{"unit":"ea"}}
+	for spec in [["Dock","receiving",30],["Hold","quarantine",10],["Rack","raw",10],["Back","returns",1]]:
+		ledger.zones.append({"id":spec[0],"kind":spec[1],"capacity":spec[2],"cell":[0,0]})
+	Ledger.add_order(ledger,{"supplier":"S","item":"P@1","ordered":27,"unit_cost":1,"window":[0,9]})
+	assert(Ledger.receive(ledger,0,27,0,{"damaged":12}).has("lot"))
+	assert(Ledger.zone_used(ledger,"Hold")==10 and Ledger.zone_used(ledger,"Dock")==17)
+	assert(Ledger.balances(ledger,"P@1").blocked==2 and Ledger.balances(ledger,"P@1").available==15)
+	assert(Ledger.order_status(ledger,0).held==12 and Ledger.order_status(ledger,0).rejected==0)
+	assert(Ledger.reserve(ledger,"J","P@1",16,0).has("error"),"held units are never free")
+	assert(Ledger.ledger_issue(JSON.parse_string(JSON.stringify(ledger))).is_empty(),"the waiting hold saves")
+	var held: Dictionary=ledger.lots.filter(func(r): return r.state=="quarantined")[0]
+	var before: String=JSON.stringify(ledger)
+	Ledger.zone(ledger,"Dock").capacity=17
+	assert(Ledger.disposition(ledger,int(held.id),10,0,1).error.contains("Dock is full"))
+	Ledger.zone(ledger,"Rack").capacity=9
+	assert(Ledger.disposition(ledger,int(held.id),10,0,1,"Rack").error.contains("Rack is full"))
+	assert(Ledger.return_to_supplier(ledger,int(held.id),1).error.contains("Back is full"))
+	assert(Ledger.customer_return(ledger,"X","P@1",2,1,"Back").error.contains("Back is full"))
+	assert(Ledger.cycle_count(ledger,"Hold","P@1",11,1).error.contains("cannot hold 1 more"))
+	Ledger.zone(ledger,"Dock").capacity=30
+	Ledger.zone(ledger,"Rack").capacity=10
+	assert(JSON.stringify(ledger)==before,"refusals change nothing")
+	assert(Ledger.disposition(ledger,int(held.id),10,0,2,"Rack").has("accepted"),"a release that fits is allowed")
+	Ledger.advance(ledger,3)
+	assert(Ledger.zone_used(ledger,"Hold")==2 and Ledger.balances(ledger,"P@1").quarantined==2 and Ledger.balances(ledger,"P@1").blocked==0)
+	assert(Ledger.reconcile(ledger).is_empty(),str(Ledger.reconcile(ledger)))
+	print("zone capacity checked")
 
 func ledger_receiving_acceptance():
 	var ledger: Dictionary=new_ledger()
