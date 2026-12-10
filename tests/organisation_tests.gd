@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Org=preload("res://game/sim/organisation.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
@@ -29,6 +30,8 @@ func paths() -> void:
 	var loaded=Model.new()
 	loaded.s=JSON.parse_string(JSON.stringify(model.s))
 	check(Org.valid_state(loaded.s) and model.state_problem()=="","the chart survives a save")
+	var file: Dictionary=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(SaveValidation.problem(file)=="","the save loads: "+SaveValidation.problem(file))
 	model.s.organisation.manager.floor="dock"
 	model.s.organisation.manager.dock="floor"
 	check(not Org.valid_state(model.s),"a saved loop is rejected")

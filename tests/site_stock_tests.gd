@@ -4,6 +4,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const Sites=preload("res://game/sim/site_stock.gd")
 const SiteMarket=preload("res://game/sim/site_market.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
@@ -60,6 +61,8 @@ func conserve() -> void:
 	check(Sites.on_hand(model,"central",0)==120 and Sites.total(model,0)==120,"all 120 units are home again")
 	check(model.s.cash==cash and model.s.ledger.entries.size()==entries and Ledger.custody(model.s).raw_inventory==held,"no cash, journal entry or value change")
 	check(Ledger.custody_problem(model.s)==books and model.valid_material_lots() and model.state_problem()=="","books and lots agree: "+model.state_problem())
+	var file: Dictionary=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(SaveValidation.problem(file)=="","the save loads: "+SaveValidation.problem(file))
 	var old=Model.new()
 	old.start_sandbox(0)
 	check(not old.s.has(Sites.KEY) and old.state_problem()=="","a save without sites is valid")

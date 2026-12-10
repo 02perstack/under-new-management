@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Culture=preload("res://game/sim/culture.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const L=preload("res://game/ui/localization.gd")
 
 func business():
@@ -48,6 +49,8 @@ func events() -> void:
 	var loaded=Model.new()
 	loaded.s=JSON.parse_string(JSON.stringify(model.s))
 	check(Culture.valid_state(loaded.s),"events survive a save")
+	var file: Dictionary=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(SaveValidation.problem(file)=="","the save loads: "+SaveValidation.problem(file))
 	check(not business().s.has(Culture.KEY),"a save without events has no section")
 
 func settle(frames: int=3) -> void:

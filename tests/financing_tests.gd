@@ -5,6 +5,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const Financing=preload("res://game/sim/financing.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const Statements=preload("res://game/sim/statements.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 const L=preload("res://game/ui/localization.gd")
 
 func sandbox():
@@ -65,6 +66,8 @@ func breach() -> void:
 	check(Ledger.balance(model,"interest")-interest==24000,"the period after a breach charges double interest")
 	check(Financing.waive(model).begins_with("Waiver") and not model.s.financing.breach and model.s.financing.checks[-1].waived,"a waiver is recorded and lifts the consequence")
 	check(model.state_problem()=="" and Ledger.valid_journal(model.s),"the books still reconcile: "+model.state_problem())
+	var file: Dictionary=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(SaveValidation.problem(file)=="","the save loads: "+SaveValidation.problem(file))
 	var old=sandbox()
 	check(not old.s.has(Financing.KEY) and old.state_problem()=="","a save without financing is valid")
 	model.s.financing.loan=1000000
