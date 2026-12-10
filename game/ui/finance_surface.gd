@@ -273,6 +273,9 @@ func show_statements() -> void:
 		lines.append(L.t("The three statements agree: assets equal liabilities plus equity, and cash flow ends at the cash balance.") if report.agrees else L.t("The statements do not agree. Check the journal."))
 		lines.append(L.t("Spending is counted in the week that earned it."))
 		lines.append(L.f("Straight-line depreciation: each machine loses 1/%d of its cost per full week after it is bought, with no salvage value.",[Statements.LIFE_WEEKS]))
+	if report.available:
+		lines.append(L.t("The export holds each week's statement lines and operating measures, dated on the simulation calendar (day 1 is Monday 2001-01-01)."))
+		link(L.t("Trace a figure to its entries"),func(): show_figures(index))
 	link(L.t("Export period observations (CSV)"),func(): export_observations(index))
 	if index>0: link(L.t("Previous week"),func():
 		statement_week=index-1
@@ -282,6 +285,122 @@ func show_statements() -> void:
 		show_statements())
 	back_links()
 	finish(lines)
+
+# ---------------------------------------------------------------- drill-down from a statement figure (#136)
+
+const INCOME_ACCOUNTS=["revenue","cost_of_sales","materials","wages","upkeep","carrying","site_items","interest"]
+## Statement path, label, the sign the statements page shows it with, accounts, scope ("week" movement, balance "upto"
+## the week's end, cash "before" it), depreciation included ("week" or "upto") and cash-flow class.
+const FIGURES=[
+	["income.revenue","Revenue",1,["revenue"],"week","",""],["income.cost_of_sales","Cost of sales",-1,["cost_of_sales"],"week","",""],
+	["income.gross_profit","Gross profit",1,["revenue","cost_of_sales"],"week","",""],
+	["income.expenses.wages","Wages",-1,["wages"],"week","",""],["income.expenses.materials","Materials",-1,["materials"],"week","",""],
+	["income.expenses.upkeep","Upkeep",-1,["upkeep"],"week","",""],["income.expenses.carrying","Carrying cost",-1,["carrying"],"week","",""],
+	["income.expenses.site_items","Site items",-1,["site_items"],"week","",""],["income.expenses.interest","Interest",-1,["interest"],"week","",""],
+	["income.depreciation","Depreciation",-1,[],"week","week",""],["income.profit","Profit",1,INCOME_ACCOUNTS,"week","week",""],
+	["balance.assets.cash","Cash",1,["cash"],"upto","",""],["balance.assets.receivables","Receivables",1,["receivables"],"upto","",""],
+	["balance.assets.raw_inventory","Raw materials",1,["raw_inventory"],"upto","",""],["balance.assets.wip","Work in progress",1,["wip"],"upto","",""],
+	["balance.assets.finished_goods","Finished goods",1,["finished_goods"],"upto","",""],["balance.assets.equipment","Equipment, net",1,["equipment"],"upto","upto",""],
+	["balance.total_assets","Total assets",1,["cash","receivables","raw_inventory","wip","finished_goods","equipment"],"upto","upto",""],
+	["balance.liabilities.payables","Payables",1,["payables"],"upto","",""],["balance.liabilities.loans","Loans",1,["loans"],"upto","",""],
+	["balance.equity.contributed","Owner contributions",1,["equity"],"upto","",""],["balance.equity.retained","Retained profit",1,INCOME_ACCOUNTS,"upto","upto",""],
+	["balance.total_claims","Total liabilities and equity",1,["payables","loans","equity","revenue","cost_of_sales","materials","wages","upkeep","carrying","site_items","interest"],"upto","upto",""],
+	["cash_flow.opening","Opening cash",1,["cash"],"before","",""],["cash_flow.operating","Operating",1,["cash"],"week","","operating"],
+	["cash_flow.investing","Investing",1,["cash"],"week","","investing"],["cash_flow.financing","Financing",1,["cash"],"week","","financing"],
+	["cash_flow.net","Net change",1,["cash"],"week","",""],["cash_flow.closing","Closing cash",1,["cash"],"upto","",""]]
+
+static func figure(path: String) -> Array:
+	for row in FIGURES:
+		if row[0]==path: return row
+	return []
+
+## The journal entries (and unposted accruals, and depreciation of purchases) behind one figure of week `index`, as
+## {minute,kind,ref,cents}; the cents add up to the figure as the statements page shows it. Same week assignment and
+## cash-flow classes as statements.gd; statement_drilldown_tests.gd holds every figure to that sum.
+static func trace(state: Dictionary, index: int, path: String) -> Array:
+	var spec: Array=figure(path)
+	var out: Array=[]
+	if spec.is_empty() or not state.has(Ledger.KEY): return out
+	var entries: Array=state[Ledger.KEY].entries.duplicate()
+	if index==Statements.week_of(maxi(int(state.get("minute",0))-1,0)):
+		entries.append({"kind":"pending","minute":int(state.get("minute",0)),"ref":"","lines":Statements.pending_lines(state)})
+	# Assets and cash are shown as debit balances; income, liabilities and equity as credit balances.
+	var debit: bool=path.begins_with("balance.assets") or path=="balance.total_assets" or path.begins_with("cash_flow")
+	for entry in entries:
+		var carried: bool=entry.kind=="opening" or entry.kind=="migration"
+		var at: int=-1 if carried else Statements.week_of(Statements.earned_minute(entry))
+		var cents: int=0
+		var kind: String="operating"
+		var bought: int=0
+		for line in entry.lines:
+			var delta: int=int(line.debit_cents)-int(line.credit_cents)
+			if line.account in spec[3]: cents+=delta if debit else -delta
+			if line.account in ["equity","loans"]: kind="financing"
+			elif line.account=="equipment":
+				if kind!="financing": kind="investing"
+				if delta>0 and not carried: bought+=delta
+		var inside: bool=at==index if spec[4]=="week" else (at<index if spec[4]=="before" else at<=index)
+		if inside and cents!=0 and (spec[6]=="" or spec[6]==kind): out.append({"minute":int(entry.minute),"kind":entry.kind,"ref":entry.ref,"cents":cents})
+		if spec[5]!="" and bought>0 and at<=index:
+			var share: int=Statements.accumulated([[at,bought]],index)
+			if spec[5]=="week": share-=Statements.accumulated([[at,bought]],index-1)
+			if share!=0: out.append({"minute":int(entry.minute),"kind":"depreciation","ref":"%s %s" % [entry.kind,entry.ref],"cents":-share})
+	return out
+
+## The game record an entry came from, read from its stable kind and ref (never from the rotating event log).
+func source(row: Dictionary) -> String:
+	var parts: PackedStringArray=str(row.ref).split(":")
+	if row.kind=="pending": return L.t("spending accrued, not yet posted")
+	if row.kind=="depreciation": return L.t("straight-line share of this equipment purchase")
+	if row.kind=="opening" or row.kind=="migration": return L.t("balances when the journal opened")
+	if parts.size()>1 and parts[0]=="order" and parts[1].is_valid_int() and int(parts[1])>=0 and int(parts[1])<model().s.jobs.size():
+		var job: Dictionary=model().s.jobs[int(parts[1])]
+		return L.f("Order %02d %s",[int(job.id)+1,job.name])
+	if parts.size()==3 and parts[0] in ["period","week"] and parts[1].is_valid_int():
+		return L.f("routine spending up to minute %d",[Statements.earned_minute(row)])
+	if parts.size()>1 and parts[0]=="shift" and parts[1].is_valid_int(): return L.f("close of shift %d",[int(parts[1])])
+	if str(row.ref).is_valid_int(): return L.t("no source record named on this entry")
+	return L.dynamic(str(row.ref))
+
+## TRACE A FIGURE: every statement figure of the week as a button.
+func show_figures(index: int) -> void:
+	begin("TRACE A FIGURE","figures")
+	var report: Dictionary=Statements.week(model().s,index)
+	var lines: Array=[L.f("Week %d. Choose a figure to see the journal entries and game records behind it.",[index+1])]
+	if report.available:
+		for row in FIGURES:
+			var path: String=row[0]
+			link("%s · %s" % [L.t(row[1]),L.money_cents(int(row[2])*Observations.pick(report,path)/100.0)],func(): show_figure(index,path))
+	link(L.t("Statements"),show_statements)
+	back_links()
+	finish(lines)
+
+## One figure's entries, the newest 20 on the page; the CSV holds them all.
+func show_figure(index: int, path: String) -> void:
+	begin("TRACE A FIGURE","figure")
+	var rows: Array=trace(model().s,index,path)
+	var sum: int=0
+	for row in rows: sum+=int(row.cents)
+	var lines: Array=[L.f("%s, week %d: %s from %d entries",[L.t(figure(path)[1]),index+1,L.money_cents(sum/100.0),rows.size()])]
+	if rows.size()>20:
+		var earlier: int=0
+		for row in rows.slice(0,rows.size()-20): earlier+=int(row.cents)
+		lines.append(L.f("  %d earlier entries, %s in all (export to list them)",[rows.size()-20,L.money_cents(earlier/100.0)]))
+	for row in rows.slice(-20):
+		lines.append(L.f("  minute %d · %s %s · %s · %s",[int(row.minute),L.dynamic(str(row.kind)),str(row.ref),L.money_cents(int(row.cents)/100.0),source(row)]))
+	link(L.t("Export these entries (CSV)"),func(): export_trace(index,path))
+	link(L.t("Choose another figure"),func(): show_figures(index))
+	back_links()
+	finish(lines)
+
+func trace_csv(index: int, path: String) -> String:
+	var out: Array=trace(model().s,index,path).map(func(row): return ["week-%d" % (index+1),path,int(row.minute),Observations.safe(str(row.kind)),
+		Observations.safe(str(row.ref)),Observations.money(int(row.cents)),Observations.safe(source(row))])
+	return Observations.csv_text(out,["period","figure","minute","kind","ref","amount_usd","source"])
+
+func export_trace(index: int, path: String) -> void:
+	DocumentExchange.save_text(main,"%s_week_%d.csv" % [path.replace(".","_"),index+1],trace_csv(index,path),func(outcome: Dictionary):
+		main.set_status(L.dynamic(outcome.get("error","Entries exported."))),true)
 
 # ---------------------------------------------------------------- capital plan (PX-056, MF-038, PX-060)
 
@@ -590,24 +709,55 @@ func show_standard() -> void:
 	back_links()
 	finish(lines)
 
-## ACTIVITY COSTING: setup and inspection pools spread over the drivers counted, beside variable contribution.
+## ACTIVITY COSTING: setup and inspection pools spread over the drivers counted, beside variable contribution,
+## for each product and each customer.
 func show_activity() -> void:
 	begin("ACTIVITY COSTING","activity")
 	var week: int=int(model().s.minute)/Ledger.WEEK_MINUTES
 	var r: Dictionary=Activity.report(model(),week)
 	var lines: Array=[L.f("Week %d. Contribution is revenue less the order's own materials and direct labour. Activity pools are spread over the setups and inspections counted this week, then shown as a separate step.",[week+1])]
-	if r.status=="no_pools": lines.append(L.t("No activity pools were declared for this week. Declare them below."))
+	if r.status=="no_pools":
+		lines.append(L.t("No activity pools were declared for this week. Declare them below."))
+		var setups: SpinBox=pool_field("Setup pool, whole dollars",600)
+		var inspections: SpinBox=pool_field("Inspection pool, whole dollars",400)
+		link(L.t("Declare this week's pools"),func(): act(Activity.declare(model(),week,int(setups.value),int(inspections.value)),show_activity))
 	else:
 		lines.append(L.f("Pools: setups %s, inspections %s.",[L.money(int(r.pools.setups)),L.money(int(r.pools.inspections))]))
 		if r.status=="no_orders": lines.append(L.t("No order was delivered this week, so nothing is allocated."))
-		for row in r.rows:
-			lines.append(L.f("%s: contribution %s (revenue %s less variable %s) · allocated setups %s, inspections %s · profit after allocation %s",[L.dynamic(str(row.product)),L.money_cents(float(row.contribution_cents)/100.0),
-				L.money_cents(float(row.revenue_cents)/100.0),L.money_cents(float(row.variable_cents)/100.0),L.money_cents(float(row.setup_cents)/100.0),L.money_cents(float(row.inspection_cents)/100.0),L.money_cents(float(row.profit_cents)/100.0)]))
+		else:
+			margin_lines(lines,"BY PRODUCT",r.rows)
+			margin_lines(lines,"BY CUSTOMER",Activity.report(model(),week,"customer").rows)
 		for driver in r.unallocated: lines.append(L.f("Unallocated %s pool: %s (no driver was counted, so no rate is invented).",[L.t(str(driver)),L.money_cents(float(r.unallocated[driver])/100.0)]))
 		if not r.rows.is_empty(): lines.append(L.f("Allocated %s · profit after allocation %s, before other costs.",[L.money_cents(float(r.allocated_cents)/100.0),L.money_cents(float(r.profit_cents)/100.0)]))
-	if r.status=="no_pools": link(L.t("Declare this week's pools: setups $600, inspections $400"),func(): act(Activity.declare(model(),week,600,400),show_activity))
 	back_links()
 	finish(lines)
+
+## One margin view: each row's contribution, allocation and the share of each activity's drivers behind it.
+func margin_lines(lines: Array, heading: String, rows: Array) -> void:
+	lines.append(L.t(heading))
+	var setups: int=0
+	var inspections: int=0
+	for row in rows:
+		setups+=int(row.setups)
+		inspections+=int(row.inspections)
+	for row in rows:
+		var name: String=L.t("No named customer") if row.name=="" else L.dynamic(str(row.name))
+		lines.append(L.f("%s: contribution %s (revenue %s less variable %s) · allocated setups %s, inspections %s · profit after allocation %s",[name,L.money_cents(float(row.contribution_cents)/100.0),
+			L.money_cents(float(row.revenue_cents)/100.0),L.money_cents(float(row.variable_cents)/100.0),L.money_cents(float(row.setup_cents)/100.0),L.money_cents(float(row.inspection_cents)/100.0),L.money_cents(float(row.profit_cents)/100.0)]))
+		lines.append(L.f("  drivers: %d of %d setups, %d of %d inspections",[int(row.setups),setups,int(row.inspections),inspections]))
+
+## A labelled whole-dollar field among the page's links.
+func pool_field(label: String, value: int) -> SpinBox:
+	var caption=Label.new()
+	caption.text=L.t(label)
+	var field=SpinBox.new()
+	field.max_value=100000000
+	field.value=value
+	field.prefix="$"
+	field.accessibility_name=L.t(label)
+	main.report_links.add_child(caption)
+	main.report_links.add_child(field)
+	return field
 
 ## Period observations as CSV through the same save dialog as the other exports.
 func export_observations(index: int) -> void:

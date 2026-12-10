@@ -6,6 +6,7 @@ extends RefCounted
 ## no drivers is shown as unallocated rather than given an invented rate. Contribution (revenue less the order's
 ## own material and direct labour) is reported first; profit after allocation is a second, separate line, and the
 ## pools are assumed not to contain cost already counted as variable. Optional section `state.activity_pools`.
+## The same orders are grouped by product or by customer (ACC-951).
 const Ledger=preload("res://game/sim/ledger.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="activity_pools"
@@ -51,7 +52,7 @@ static func spread(cents: int, drivers: Dictionary) -> Dictionary:
 	return shares
 
 ## Pure comparison of contribution and allocated profit from per-product facts:
-## products {name:{revenue_cents,variable_cents,setups,inspections}}, pools {setups,inspections} in cents.
+## products (or customers) {name:{revenue_cents,variable_cents,setups,inspections}}, pools {setups,inspections} in cents.
 static func compare(products: Dictionary, pools: Dictionary) -> Dictionary:
 	var shares: Dictionary={}
 	var unallocated: Dictionary={}
@@ -68,21 +69,22 @@ static func compare(products: Dictionary, pools: Dictionary) -> Dictionary:
 		var p: Dictionary=products[name]
 		var contribution: int=int(p.revenue_cents)-int(p.variable_cents)
 		var allocated: int=int(shares.setups.get(name,0))+int(shares.inspections.get(name,0))
-		rows.append({"product":name,"revenue_cents":int(p.revenue_cents),"variable_cents":int(p.variable_cents),"contribution_cents":contribution,
+		rows.append({"name":name,"setups":int(p.get("setups",0)),"inspections":int(p.get("inspections",0)),"revenue_cents":int(p.revenue_cents),"variable_cents":int(p.variable_cents),"contribution_cents":contribution,
 			"setup_cents":int(shares.setups.get(name,0)),"inspection_cents":int(shares.inspections.get(name,0)),"allocated_cents":allocated,"profit_cents":contribution-allocated})
 		allocated_total+=allocated
 		profit_total+=contribution-allocated
 	return {"rows":rows,"allocated_cents":allocated_total,"profit_cents":profit_total,"unallocated":unallocated}
 
 ## The week's report from delivered orders, or why there is none.
-static func report(model, week: int) -> Dictionary:
+## `by` is the order field margins group on: "name" (product) or "customer" (orders without one group under "").
+static func report(model, week: int, by: String="name") -> Dictionary:
 	var e: Dictionary=entry(model,week)
 	if e.is_empty(): return {"status":"no_pools","week":week}
 	var span: Array=window(week)
 	var products: Dictionary={}
 	for job in model.s.jobs:
 		if job.status!="Delivered" or int(job.finished)<span[0] or int(job.finished)>span[1]: continue
-		var p: Dictionary=products.get_or_add(str(job.name),{"revenue_cents":0,"variable_cents":0,"setups":0,"inspections":0,"orders":0})
+		var p: Dictionary=products.get_or_add(str(job.get(by,"")),{"revenue_cents":0,"variable_cents":0,"setups":0,"inspections":0,"orders":0})
 		p.revenue_cents+=int(job.price)*100
 		p.variable_cents+=int(job.get("cogs_cents",job.get("cost_cents",0)))
 		p.setups+=int(job.get("setups",0))

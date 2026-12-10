@@ -12406,5 +12406,61 @@
     ],
     "dependencies": [],
     "next_action": "The 5S page does not open on its floor (no production definition), so 5S cannot be passed in play; desk pages and the campaign map still name some methods before the pass."
+  },
+  {
+    "id": "ACC-950",
+    "description": "A learner can open any figure of the weekly statements and see the journal entries and game records that add up to it, and export them (non-v1, #136)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "statement_drilldown_tests.gd: for every statement figure the traced entries add up to the figure, before and after a reload, with depreciation, loans and unposted accruals; the $3,500 invoice traces to its order, collection changes cash only and the CSV keeps the kind and ref. executive_desk_tests.gd: the Statements page opens a figure's entries.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/statement_drilldown_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Purchases, material issue, finishing, cost of sales and scrap entries carry only a sequence number as their ref, so they name no order or lot; routine spending is one entry per account and shift. Naming them needs a ref passed from simulation.gd and item_inventory.gd."
+  },
+  {
+    "id": "ACC-951",
+    "description": "A manager can declare their own setup and inspection pool amounts and see contribution and allocated profit for each product and each customer, with each row's share of the drivers (non-v1, #138)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "activity_costing_tests.gd: customer and product groupings agree on revenue, contribution, drivers, allocated cost and profit. executive_desk_tests.gd: the page declares an edited pool amount.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/activity_costing.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/activity_costing_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Only orders with a booked or quoted customer are named; the rest share one row. The page shows the current week."
+  },
+  {
+    "id": "ACC-952",
+    "description": "The weekly CSV export holds every statement line and operating measure, each with unit, aggregation and simulation-calendar dates, matching the statements (non-v1, #140)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "period_observations_tests.gd: every money row equals the statement figure it names, net cash flow adds to closing cash and profit to retained profit, rows carry ISO dates, and operating measures follow the week's order records with a reason for any blank.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/period_observations.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/period_observations_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Dates are a fictional calendar starting Monday 2001-01-01. Firm and site remain fixed labels."
   }
 ]
