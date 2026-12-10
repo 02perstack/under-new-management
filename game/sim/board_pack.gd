@@ -101,7 +101,7 @@ static func environment(model, quarter: int, sums: Dictionary, delivered_orders:
 		for line in entry.lines: if line.account=="materials": scrap+=int(line.debit_cents)-int(line.credit_cents)
 	var env: Dictionary=EnvRollup.totals(model,quarter)
 	var out: Dictionary={"energy_kwh":env.energy_kwh,"carbon_kg":env.carbon_kg,"carbon_factor_g_per_kwh":EnvRollup.GRAMS_PER_KWH,"scrap_cents":scrap,
-		"carbon_scope":"electricity of working equipment only"}
+		"carbon_scope":"electricity of machines (assumed rating) and working equipment only"}
 	if delivered_orders>0:
 		out.carbon_kg_per_order=env.carbon_kg/delivered_orders
 		out.scrap_cents_per_order=scrap/delivered_orders

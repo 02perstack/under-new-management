@@ -48,7 +48,7 @@ func run() -> void:
 	check(page(game).contains("Frozen targets"),"committing freezes the targets on the page")
 	await press(game,"Show evidence")
 	check(page(game).contains("EVIDENCE"),"drill-down shows the ledger evidence")
-	check(page(game).contains("Environment (electricity of working equipment only") and page(game).contains("Trade-off per delivered order"),"energy, carbon and scrap sit next to cost and delivery, with the partial scope stated")
+	check(page(game).contains("Environment (electricity of machines and working equipment only") and page(game).contains("Trade-off per delivered order"),"energy, carbon and scrap sit next to cost and delivery, with the partial scope stated")
 	check(find_link(game,"Export board pack")!=null,"an export link is offered")
 	var exported: String=game.finance_surface.BoardPack.export_text(game.model,0)
 	check(JSON.parse_string(exported).quarter==0 and JSON.parse_string(exported).has("energy_kwh"),"the export is the pack as JSON, environment included")

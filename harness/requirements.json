@@ -13084,5 +13084,108 @@
     ],
     "dependencies": [],
     "next_action": "Owner chooses full simulation or an aggregated firm model on #100."
+  },
+  {
+    "id": "ACC-1160",
+    "description": "Storage zones have material eligibility and a location hierarchy with hard limits, and the player sets what a zone takes (#18)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "plant_gap_tests.gd: drive and harness bays refuse the other item, the stores location caps both bays, a rule that would strand stock is refused, rules and stock survive save and Ghost on Revisioned Parts, and a location loop is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "Training/revisioned-parts.json"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Zones come from the scenario; planner floor areas do not create or resize them."
+  },
+  {
+    "id": "ACC-1161",
+    "description": "One operator cannot hold floor, dock and outbound equipment at once (#22)",
+    "release": "v1",
+    "owner": "Placement and vehicles",
+    "acceptance": "plant_gap_tests.gd: an operator on dock or outbound equipment duty cannot take a floor truck, and a floor truck operator is not available for outbound work.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Dock trucks create the only floor moves, so there is no player move to cancel."
+  },
+  {
+    "id": "ACC-1162",
+    "description": "A changed process releases only with tooling, skills and materials ready, then gets a dated review (#24)",
+    "release": "v1",
+    "owner": "Production",
+    "acceptance": "plant_gap_tests.gd: each missing condition refuses release with the order list unchanged, the old order keeps revision 1, the review is refused before its date and survives a save; the routing page lists the change.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd",
+      "Training/revisioned-parts.json"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Materials from the bill are checked only on sites with an inventory ledger."
+  },
+  {
+    "id": "ACC-1163",
+    "description": "A scripted or supplier-triggered recall holds affected stock, reconciles component units and gates the supplier (#25)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "plant_gap_tests.gd: the 100 affected and 50 unaffected fixture reconciles across stock, process, products, customers and returns; held work cannot ship or finish; the supplier is refused at order creation until requalified with evidence; an inspection rejection of a lot in production opens the recall.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Recalls cover ledger stock; floors without a ledger use quality gate containment."
+  },
+  {
+    "id": "ACC-1164",
+    "description": "Energy, carbon and waste are compared against cost and time with labelled assumptions (#26)",
+    "release": "v1",
+    "owner": "Executive desk",
+    "acceptance": "plant_gap_tests.gd: the current floor and a plan run the same hour without changing the live floor, machines use the assumed rating, carbon follows the stated factor and the page labels the assumptions.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_rollup.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Machine power is one assumed rating; no rated power per machine."
+  },
+  {
+    "id": "ACC-1165",
+    "description": "Energy, carbon and scrap carry their site and add up to the business total (#127)",
+    "release": "v1",
+    "owner": "Executive desk",
+    "acceptance": "plant_gap_tests.gd: two sites' energy and scrap sum exactly to the totals and rows without a site still load.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_rollup.gd",
+      "game/sim/ledger.gd"
+    ],
+    "tests": [
+      "tests/plant_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Electricity only; not a full footprint."
   }
 ]
