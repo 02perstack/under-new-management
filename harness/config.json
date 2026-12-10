@@ -82,6 +82,7 @@
     "fabrication_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
+    "financing_tests.gd",
     "five_s_tests.gd",
     "floor_art_tests.gd",
     "floor_look_tests.gd",
@@ -522,6 +523,10 @@
     },
     "finance_tests.gd": {
       "pattern": "Finance and fulfilment: 0 failures\\.",
+      "count": 1
+    },
+    "financing_tests.gd": {
+      "pattern": "PASS: [0-9]+ financing checks",
       "count": 1
     },
     "five_s_tests.gd": {

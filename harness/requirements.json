@@ -13084,5 +13084,22 @@
     ],
     "dependencies": [],
     "next_action": "Owner chooses full simulation or an aggregated firm model on #100."
-  }
+  },
+ {
+  "id": "ACC-1260",
+  "description": "A sandbox firm borrows, draws a credit line and takes equity under a loan covenant (#139)",
+  "release": "post-v1",
+  "owner": "Finance",
+  "acceptance": "financing_tests.gd: $10,000 in, $1,000 principal back and $100 interest leave $9,000 debt and $8,900 more cash; principal and equity post to loans and equity, only interest to expense; current assets at least 1.5 times current liabilities is tested each 220-minute period; a breach stops new borrowing and doubles the next period's interest; a recorded waiver lifts it; books reconcile, saves without the section load, and the finance desk page drives it.",
+  "status": "implemented",
+  "sources": [
+   "game/sim/financing.gd",
+   "game/ui/finance_surface.gd"
+  ],
+  "tests": [
+   "tests/financing_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Human playtest review."
+ }
 ]
