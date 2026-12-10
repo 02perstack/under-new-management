@@ -189,6 +189,10 @@ func show_delegation() -> void:
 	begin("DELEGATION","delegation")
 	var lines: Array=[L.f("DELEGATION · shift %d · minute %d",[shift(),int(model().s.minute)])]
 	var roles: Dictionary=model().s.get(Delegation.KEY,{}).get("roles",{})
+	link(L.t("Organisation chart"),func():
+		var chart=load("res://game/ui/organisation_page.gd").new(main)
+		chart.back=show_delegation
+		chart.open())
 	for role in Delegation.ROLE_ORDER:
 		var entry: Dictionary=roles.get(role,{})
 		var scope: String=", ".join(Delegation.ROLES[role].scope.map(func(action): return L.t(action)))

@@ -148,6 +148,7 @@
     "new_stage_content_tests.gd",
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
+    "organisation_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
     "panel_figures_tests.gd",
@@ -788,6 +789,10 @@
     },
     "operations_effects_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "organisation_tests.gd": {
+      "pattern": "PASS: [0-9]+ organisation checks",
       "count": 1
     },
     "owner_observation_tests.gd": {

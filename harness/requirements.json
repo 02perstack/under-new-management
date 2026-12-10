@@ -13119,5 +13119,23 @@
   ],
   "dependencies": [],
   "next_action": "Human playtest review."
+ },
+ {
+  "id": "ACC-1270",
+  "description": "Reporting lines and decide-alone authority set how long a floor decision takes (#124)",
+  "release": "post-v1",
+  "owner": "People",
+  "acceptance": "organisation_tests.gd: each review takes 5 minutes plus 2 for each direct report over two; the same scripted breakdown is answered after 0, 10 and 5 minutes with no chart, a two-level line and delegated authority; reporting loops are refused and rejected on load; saves without a chart keep instant decisions; the Organisation chart page edits the lines.",
+  "status": "implemented",
+  "sources": [
+   "game/sim/organisation.gd",
+   "game/sim/delegation.gd",
+   "game/ui/organisation_page.gd"
+  ],
+  "tests": [
+   "tests/organisation_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Human playtest review."
  }
 ]
