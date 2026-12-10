@@ -161,6 +161,8 @@ func _initialize() -> void:
 	resale.start_business(1)
 	resale.s.workers[0].station=1
 	resale.s.workers[0].job=0
+	# #341: the validator refuses unqualified work, so the fixture worker is trained for this machine.
+	if int(resale.s.stations[1].kind) not in resale.s.workers[0].skills: resale.s.workers[0].skills.append(int(resale.s.stations[1].kind))
 	resale.s.stations[1].busy=0
 	var cash_before_resale: float=resale.s.cash
 	resale.dismantle_station(0)

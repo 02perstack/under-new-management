@@ -143,6 +143,7 @@ const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
 const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
+const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const CHANGEOVER_TIME=3
 
 func _init() -> void:
@@ -2514,8 +2515,14 @@ func routed_worker_free(worker: Dictionary) -> bool:
 		return false
 	return worker.job<0 and worker.task=="Available" and worker.training==0 and worker.get("role","") not in SUPPORT_ROLES and not Practice.is_active(worker) and worker.get("break_until",0)<=s.minute and worker.get("trial_absence_until",0)<=s.minute and within_worker_calendar(worker)
 
+## #341: whether a worker holds the process skill, read safely from saves whose numbers are still floats.
+static func qualified_for(worker: Dictionary, kind: int) -> bool:
+	return worker.get("skills",[]).any(func(skill): return int(skill)==kind)
+
 func routed_task_available(entry: Dictionary) -> bool:
 	var worker_found: bool=false
+	var authored_qualification: bool=false
+	var person: Dictionary={}
 	for worker in s.workers:
 		if str(worker.name)!=entry.person: continue
 		if worker_found or not routed_worker_free(worker): return false
@@ -2532,7 +2539,9 @@ func routed_task_available(entry: Dictionary) -> bool:
 					if int(skill)>=0 and int(skill)<TYPES.size() and TYPES[int(skill)].to_lower()==qualification:
 						qualified=true
 				if not qualified: return false
+				authored_qualification=true
 		worker_found=true
+		person=worker
 	if not worker_found: return false
 	if routed_station_matches(s,str(entry.machine)).size()>1: return false
 	var index: int=routed_station_index(str(entry.machine))
@@ -2543,6 +2552,8 @@ func routed_task_available(entry: Dictionary) -> bool:
 		authored_machine=true
 	if index<0: return authored_machine
 	var station: Dictionary=s.stations[index]
+	# #341: an operation with no authored qualification still needs the floor machine's process skill.
+	if not authored_qualification and not qualified_for(person,int(station.kind)): return false
 	if not station_open_for_work(station) or not shared_tool_available(station,true): return false
 	if station.kind==ASSEMBLY and s.get("quality_hold",false): return false
 	return not SafetyIncidents.restricted_tiles(s).has(service_cell(index))
@@ -3196,6 +3207,7 @@ func advance_crew() -> Dictionary:
 		w.previous=w.cell.duplicate()
 		w.erase("aisle_wait_tile")
 		w.erase("aisle_queue_since")
+		IdleDuties.release(self,w)
 		if w.has("weekly_availability"):
 			var on_shift: bool=roster_window_active(w)
 			if on_shift!=roster_window_active(w,s.minute-1):
@@ -3239,7 +3251,9 @@ func advance_crew() -> Dictionary:
 				s.training+=1
 				log_event("%s qualified for %s." % [w.name,TYPES[w.train_kind]])
 			continue
-		if w.job<0: continue
+		if w.job<0:
+			IdleDuties.advance(self,w,index,restrictions,room_tiles)
+			continue
 		if station_outage_active(s.stations[w.station]): continue
 		var job = s.jobs[w.job]
 		if w.task=="To pickup" and job.has("warehouse_pickups") and not held_material_lots(job).is_empty():
@@ -3749,6 +3763,8 @@ func state_problem() -> String:
 			if occupied_jobs.has(w.job): return "Two workers hold the same job."
 			occupied_jobs[w.job]=true
 			if s.stations[w.station].busy!=s.workers.find(w): return "A working station does not record its worker."
+			# #341: nobody works a process they are not qualified and trained for.
+			if not qualified_for(w,int(s.stations[w.station].kind)): return "%s holds work at a process they are not qualified for." % w.name
 	var blocked_jobs: Dictionary={}
 	for station in s.stations:
 		if not valid_station_record(station): return "A station record is invalid."

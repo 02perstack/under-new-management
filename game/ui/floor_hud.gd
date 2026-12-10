@@ -14,6 +14,7 @@ const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
 const CashTiming=preload("res://game/sim/cash_timing.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
+const IdleDuties=preload("res://game/sim/idle_duties.gd")
 ## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
 ## and a kind word carry the meaning, so it never depends on colour; urgent cues hold longest.
 const CAPTION_MARKS={"urgent":["(!!)","URGENT"],"warning":["(!)","WARNING"],"success":["(+)","DONE"],"info":["(i)","NOTE"],"interface":["(>)","INTERFACE"]}
@@ -136,7 +137,7 @@ class MiniMap extends Button:
 		for index in game.model.s.workers.size():
 			var worker: Dictionary=game.model.s.workers[index]
 			if worker.has("departed"): continue
-			var p=point(Vector2(game.model.cell_vec(worker.cell)),scale_factor,offset)
+			var p=point(Vector2(game.model.cell_vec(IdleDuties.shown_cell(worker))),scale_factor,offset)
 			canvas.draw_circle(p,2.5 if index!=game.selected_worker else 4.0,UiTheme.TEAL_DARK if index!=game.selected_worker else UiTheme.TANGERINE)
 		var centre_cell: Vector2=Vector2(game.from_screen(Vector2(720,470)))
 		var c=point(centre_cell,scale_factor,offset)
@@ -1063,6 +1064,8 @@ func worker_state(worker: Dictionary) -> String:
 
 func worker_activity(worker: Dictionary) -> String:
 	var task: String=str(worker.get("task","Idle"))
+	# #341: an idle worker's routine duty, such as cleaning or calibrating.
+	if not IdleDuties.label(worker).is_empty(): return IdleDuties.label(worker)
 	if worker.get("job",-1)>=0 and worker.job<host.model.s.jobs.size():
 		return "%s · order %02d %s" % [task,worker.job+1,host.model.s.jobs[worker.job].name]
 	return task

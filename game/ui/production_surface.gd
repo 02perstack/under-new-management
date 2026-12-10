@@ -541,6 +541,9 @@ func reserve(order_id: int, op_id: String) -> Dictionary:
 			return {"wait":"machine","reason":text}
 		request.machine=picked.machine
 		request.required_minutes=int(picked.options[0].minutes)+Model.FiveS.charge(main.model.s) # five_s.gd hook: search minutes, 0 without s.five_s
+		# #341: a floor machine needs an operator qualified for its process even when the operation names none.
+		var floor_index: int=main.model.routed_station_index(str(picked.machine))
+		if request.qualification.is_empty() and floor_index>=0: request.qualification=station_capability(int(main.model.s.stations[floor_index].kind))
 	request.destination=destination_for(request.machine)
 	var result: Dictionary=Routes.reserve_task(definition(),pool,request)
 	if result.has("wait"):
