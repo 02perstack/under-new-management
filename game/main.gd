@@ -328,6 +328,8 @@ func _ready() -> void:
 	get_window().size_changed.connect(layout_floor_toolbar)
 	layout_floor_toolbar()
 	refresh()
+	for opened in [help_panel,report_panel,business_panel,inventory_panel,save_panel,product_panel,experiment_panel,people_panel]:
+		if opened!=null: workshop_audio.wire_panel(opened)
 	add_child(shell)
 	shell.setup(self)
 	session_panels=SessionPanels.install(self)
@@ -469,7 +471,6 @@ func button_at(text: String, rect: Rect2, action: Callable, accent: bool = false
 	b.tooltip_text=tool_tip(text)
 	b.set_meta("source_text",text)
 	if accent: b.theme_type_variation="AccentButton"
-	b.pressed.connect(func(): workshop_audio.play_cue("ui"))
 	b.pressed.connect(action)
 	ui.add_child(b)
 	controls.append(b)
@@ -675,7 +676,7 @@ func make_drawers() -> void:
 	station_order_button=button_at("Inspect current batch",Rect2(1154,361,250,34),hud_panels.open_selected_batch)
 	station_safety_button=button_at("Review safety stop",Rect2(1154,401,250,34),hud_panels.open_selected_safety)
 	handover_button=button_at("Assign qualified cover",Rect2(1154,401,250,34),func():
-		set_status(model.handover_incident(selected_station))
+		report_action(model.handover_incident.bind(selected_station))
 		refresh()
 	)
 	station_service_button=button_at("Maintenance…",Rect2(1154,441,250,34),hud_panels.open_station_maintenance)
@@ -839,7 +840,7 @@ func make_business_panel() -> void:
 		["Change lead purchasing limit",func(): business_action("change_purchase_limit")],
 		["Coach the Assembly setup · 18m",func(): business_action("coach_setup")],
 		["Plan quick-change tooling for selected machine…",experiment_ui.open_tooling_project],
-		["Fit fixture on selected Assembly · %s",func(): set_status(model.install_fixture(selected_station)); refresh(),func(): return L.f("Fit fixture on selected Assembly · %s",L.money(Model.FIXTURE_COST))],
+		["Fit fixture on selected Assembly · %s",func(): report_action(model.install_fixture.bind(selected_station)); refresh(),func(): return L.f("Fit fixture on selected Assembly · %s",L.money(Model.FIXTURE_COST))],
 		["Qualified lead: stop or release selected machine",hud_panels.toggle_selected_stop_work],
 		["Toggle Assembly quality hold",func(): business_action("toggle_quality_hold")],
 		["Review and clear quality hold",func(): business_action("review_quality_hold")],
@@ -880,7 +881,7 @@ func make_inventory_panel() -> void:
 		var purchase=Button.new()
 		purchase.focus_mode=Control.FOCUS_ALL
 		purchase.text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(Model.SUPPLY_LOT*Model.MATERIAL_PRICES[kind])])
-		purchase.pressed.connect(func(): set_status(model.buy_material(kind,supplier_picker.selected)); hud_panels.refresh_inventory())
+		purchase.pressed.connect(func(): report_action(model.buy_material.bind(kind,supplier_picker.selected)); hud_panels.refresh_inventory())
 		inventory_content.add_child(purchase)
 		material_buttons.append(purchase)
 	var compare_suppliers=Button.new()
@@ -902,7 +903,7 @@ func make_inventory_panel() -> void:
 	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))
 	spare.text=spare_label.call()
 	money_labels.append([spare,spare_label])
-	spare.pressed.connect(func(): set_status(model.buy_spare()); hud_panels.refresh_inventory())
+	spare.pressed.connect(func(): report_action(model.buy_spare); hud_panels.refresh_inventory())
 	inventory_content.add_child(spare)
 	var back=Button.new()
 	back.name="InventoryBack"
@@ -971,7 +972,7 @@ func business_action(method: String) -> void:
 	if not model.s.has("business"): return
 	var previous_shift: int=model.s.business.shift
 	var previous_sector: int=model.s.business.sector
-	set_status(model.call(method))
+	report_action(Callable(model,method))
 	if model.s.business.shift!=previous_shift:
 		run_started=Time.get_datetime_string_from_system()
 		ghost=model.copy_model()
@@ -995,6 +996,18 @@ func set_status_text(text: String) -> String:
 
 func set_status(message: String) -> void:
 	status.text=message
+
+## A refusal: the reason on the status line with the refusal sound (ACC-970).
+func refuse(message: String) -> void:
+	set_status(message)
+	workshop_audio.feedback("refuse")
+
+## Runs a model action that answers with a message; one that changed nothing was refused.
+func report_action(action: Callable) -> void:
+	var before: int=model.s.hash()
+	var message: String=action.call()
+	if model.s.hash()==before: refuse(message)
+	else: set_status(message)
 
 func open_floor_drawer(drawer: String) -> void:
 	if keyboard_floor: floor_camera.set_keyboard_floor(false,false)
@@ -1338,7 +1351,7 @@ func toggle_run() -> void:
 	# An empty campaign floor runs a whole shift with nothing to do: send the player to Build once, then honour a second Run.
 	if not running and not empty_floor_warned and model.is_campaign() and model.s.stations.is_empty() and not session_ended():
 		empty_floor_warned=true
-		set_status(EMPTY_FLOOR_PROMPT+" Press Run again to run it empty anyway.")
+		refuse(EMPTY_FLOOR_PROMPT+" Press Run again to run it empty anyway.")
 		open_build_catalogue()
 		return
 	if not running and model.s.get("casual_factory",false) and model.open_orders()==0 and not session_ended():
@@ -1414,7 +1427,7 @@ func confirm_restart() -> void:
 func restart() -> void:
 	if model.s.has("business"):
 		if opening_shift.is_empty():
-			set_status("This save has no shift opening snapshot. Load an earlier save or start a new session.")
+			refuse("This save has no shift opening snapshot. Load an earlier save or start a new session.")
 			return
 		var snapshot=opening_shift.duplicate(true)
 		reset_shift(false)
@@ -1591,25 +1604,25 @@ func save_game(slot: int=0, item_name: String="") -> void:
 	var paths=slot_paths(slot)
 	var f=FileAccess.open(paths[2],FileAccess.WRITE)
 	if f==null:
-		set_status("Save failed: could not open local save file.")
+		refuse("Save failed: could not open local save file.")
 		return
 	f.store_string(JSON.stringify({"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"name":item_name,"current":model.s,"ghost":ghost.s if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}))
 	f.flush()
 	var write_error=f.get_error()
 	f.close()
 	if write_error!=OK:
-		set_status("Save failed while writing. Previous save retained.")
+		refuse("Save failed while writing. Previous save retained.")
 		return
 	if read_candidate(paths[2]).is_empty():
-		set_status("Save failed validation. Previous save retained.")
+		refuse("Save failed validation. Previous save retained.")
 		return
 	if not read_candidate(paths[0]).is_empty():
 		var backup_error=DirAccess.copy_absolute(ProjectSettings.globalize_path(paths[0]),ProjectSettings.globalize_path(paths[1]))
 		if backup_error!=OK:
-			set_status("Could not back up the previous save. Previous save retained.")
+			refuse("Could not back up the previous save. Previous save retained.")
 			return
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(paths[2]),ProjectSettings.globalize_path(paths[0]))!=OK:
-		set_status("Could not replace the save. Previous save retained.")
+		refuse("Could not replace the save. Previous save retained.")
 		return
 	if slot!=3: set_status("Saved both timelines to "+slot_label(slot,item_name)+".")
 
@@ -1676,20 +1689,21 @@ func portable_save_text() -> String:
 func export_portable_save() -> void:
 	var text=portable_save_text()
 	if parse_save_text(text).is_empty():
-		set_status("This shift cannot be exported because its saved state did not validate.")
+		refuse("This shift cannot be exported because its saved state did not validate.")
 		return
 	Exchange.save_json(self,"work-in-motion-save.json",text,func(result: Dictionary):
-		set_status(result.get("error","Portable save exported. Keep a copy outside browser storage.")))
+		if result.has("error"): refuse(result.error)
+		else: set_status("Portable save exported. Keep a copy outside browser storage."))
 
 func import_portable_save() -> void:
 	running=false
 	Exchange.open_json(self,4194304,func(result: Dictionary):
 		if result.has("error"):
-			set_status(result.error)
+			refuse(result.error)
 			return
 		var data=parse_save_text(result.get("text",""))
 		if data.is_empty():
-			set_status("Portable save is incompatible or invalid. Current shift retained." if save_problem.is_empty() else "Portable save is incompatible or invalid: %s Current shift retained." % save_problem)
+			refuse("Portable save is incompatible or invalid. Current shift retained." if save_problem.is_empty() else "Portable save is incompatible or invalid: %s Current shift retained." % save_problem)
 			return
 		var dialog=ConfirmationDialog.new()
 		dialog.title="Import portable save"
@@ -1719,7 +1733,7 @@ func load_game(slot: int=0) -> void:
 	product_panel.hide()
 	var data=read_slot(slot)
 	if data.is_empty():
-		set_status("No readable save in this slot. Current shift retained." if save_problem.is_empty() else "No readable save in this slot: %s Current shift retained." % save_problem)
+		refuse("No readable save in this slot. Current shift retained." if save_problem.is_empty() else "No readable save in this slot: %s Current shift retained." % save_problem)
 		return
 	restore_save_data(data)
 
@@ -1775,12 +1789,24 @@ func measure_floor_pressure() -> Dictionary:
 	return {"overdue":overdue,"rush":rush,"waiting":waiting,"open":model.open_orders(),
 		"hold":bool(model.s.get("quality_hold",false)),"outage":model.s.stations.any(func(station): return model.station_outage_active(station))}
 
+## The success music (ACC-972): something shipped, nothing shipped late and nothing is overdue.
+func shift_succeeded() -> bool:
+	var shipped: bool=false
+	for job in model.s.jobs:
+		if job.has("component_for"): continue
+		if job.status=="Delivered":
+			if job.finished>job.due: return false
+			shipped=true
+		elif job.due<model.s.minute: return false
+	return shipped
+
 func _process(delta) -> void:
 	workshop_audio.set_active(running)
 	var music_base="shift"
 	if shell.is_open(): music_base="menu"
-	elif session_ended(): music_base="results"
-	workshop_audio.set_music_context(workshop_audio.choose_context(music_base,floor_pressure() if music_base=="shift" and running else {},delta))
+	elif session_ended(): music_base="success" if shift_succeeded() else "results"
+	elif not running: music_base="planning"
+	workshop_audio.set_music_context(workshop_audio.choose_context(music_base,floor_pressure() if music_base=="shift" else {},delta))
 	if running:
 		accumulator+=MAX_TICKS_PER_FRAME*SECONDS_PER_TICK if advance_until>=0 else delta*speed
 	# Most frames advance no tick; the alert and sound snapshots are taken only when one is due.

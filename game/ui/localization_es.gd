@@ -3204,7 +3204,7 @@ const PRODUCTION={
 	"Takt 6 min. Overlap the work and hold 6 units to be safe.":"Takt 6 min. Solapa el trabajo y mantén 6 unidades por seguridad.",
 	"Why is every task six minutes longer?":"¿Por qué cada tarea dura seis minutos más?",
 	"5S (workplace organisation)":"5S (organización del puesto de trabajo)",
-	"Every Assembly task starts with a hunt for tools among things nobody uses. Work the bench: decide what is needed, put needed tools where they are used, clean and look for faults, record the standard, then check it still holds later. Open the 5S page from the production desk to do it.":"Cada tarea de montaje empieza buscando herramientas entre cosas que nadie usa. Trabaja el banco: decide qué hace falta, coloca las herramientas necesarias donde se usan, limpia y busca fallos, registra el estándar y comprueba más tarde que se mantiene. Abre la página de 5S en el escritorio de producción.",
+	"Every Assembly task starts with a hunt for tools among things nobody uses. Work the bench: decide what is needed, put needed tools where they are used, clean and look for faults, record the standard, then check it still holds later. Open the workplace organisation page from the production desk to do it.":"Cada tarea de montaje empieza buscando herramientas entre cosas que nadie usa. Trabaja el banco: decide qué hace falta, coloca las herramientas necesarias donde se usan, limpia y busca fallos, registra el estándar y comprueba más tarde que se mantiene. Abre la página de organización del puesto en el escritorio de producción.",
 	"Hiroyuki Hirano, 5 Pillars of the Visual Workplace (1995) and the Lean Enterprise Institute lexicon: organise the workplace for standard work and ownership, not cosmetic tidiness. The English names are the common convention.":"Hiroyuki Hirano, 5 Pillars of the Visual Workplace (1995) y el léxico del Lean Enterprise Institute: organizar el puesto para el trabajo estándar y la responsabilidad, no para un orden cosmético. Los nombres en inglés son la convención habitual.",
 	"Why does the same mistake keep slipping through?":"¿Por qué el mismo error sigue pasando?",
 	"Poka-yoke (error-proofing)":"Poka-yoke (a prueba de errores)",
@@ -3914,4 +3914,9 @@ const RITUALS={
 	"Name the trade-off the commitment made against delivery":"Nombre el compromiso que el gasto impuso frente a las entregas",
 	"Compare two supply options on measured delivery and cash":"Compare dos opciones de suministro por entregas y caja medidas",
 	"State which assumption in the comparison is not measured":"Indique qué supuesto de la comparación no está medido",
+	"Save problem report…":"Guardar informe de problema…",
+	"Save problem report":"Guardar informe de problema",
+	"Save report…":"Guardar informe…",
+	"This file holds your factory and crew data, including names you typed. Read it before you share it. Nothing is sent anywhere.":"Este archivo contiene los datos de su fábrica y su equipo, incluidos los nombres que haya escrito. Léalo antes de compartirlo. No se envía nada a ningún sitio.",
+	"Problem report saved. Nothing was sent.":"Informe de problema guardado. No se ha enviado nada.",
 }

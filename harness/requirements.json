@@ -10674,7 +10674,26 @@
       "tests/project_record_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Evidence references are typed text, not checked against Ghost, adoption or NCR records; the eight-project limit has no archive action."
+  },
+  {
+    "id": "ACC-910",
+    "description": "A player completes PDCA, DMAIC, A3 and 8D projects from the improvement-projects screen and links evidence",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "project_panel_tests.gd: all four methods are completed through the screen's inputs and buttons; a mistyped number is refused and the entry kept; evidence is linked; the closed projects survive save and reload.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/project_panel.gd",
+      "game/sim/project_record.gd"
+    ],
+    "tests": [
+      "tests/project_panel_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-301"
+    ],
+    "next_action": "Evidence references are typed text, not picked from game records; no human playtest of the forms."
   },
   {
     "id": "ACC-330",
@@ -10690,7 +10709,7 @@
       "tests/project_record_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-331",
@@ -10706,7 +10725,7 @@
       "tests/dmaic_method_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-332",
@@ -10722,7 +10741,7 @@
       "tests/a3_method_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Link to the real investigation cards (game/ui/investigation.gd) instead of authored case evidence. Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Link to the real investigation cards (game/ui/investigation.gd) instead of authored case evidence. Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-333",
@@ -10738,7 +10757,7 @@
       "tests/eightd_method_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Bind D2/D3 to the NCR in quality_gates.gd and use its bounded counters for the D6 window (#244). Screen: Review > Improvement projects lists and starts projects; step-entry forms are not built, so this stays open."
+    "next_action": "Bind D2/D3 to the NCR in quality_gates.gd and use its bounded counters for the D6 window (#244). Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-308",
@@ -11465,7 +11484,9 @@
     "tests": [
       "tests/run_record_tests.gd"
     ],
-    "dependencies": ["ACC-317"],
+    "dependencies": [
+      "ACC-317"
+    ],
     "next_action": "Only finished runs are logged; abandoned runs, hints and reflections are not yet written; start time is the last shift reset, not a timed playthrough."
   },
   {
@@ -11484,7 +11505,10 @@
     "tests": [
       "tests/run_record_tests.gd"
     ],
-    "dependencies": ["ACC-318", "ACC-400"],
+    "dependencies": [
+      "ACC-318",
+      "ACC-400"
+    ],
     "next_action": "Levels only, no per-criterion evidence text on the screen; assessor identity is not captured; weights remain design assumptions; no human review."
   },
   {
@@ -11503,7 +11527,9 @@
       "tests/run_record_tests.gd",
       "tests/leadership_timing_tests.gd"
     ],
-    "dependencies": ["ACC-310"],
+    "dependencies": [
+      "ACC-310"
+    ],
     "next_action": "Simulated minutes only; no human wall-clock measurement; the debrief text is English apart from the title."
   },
   {
@@ -12141,22 +12167,6 @@
     "next_action": "Teaching parameters are fictional; the shared round clock and the #195 inventory policy are not wired in, and no money flows (no ledger entries)."
   },
   {
-    "id": "ACC-761",
-    "description": "A learner can pin the shift event behind a root-cause hypothesis and still read the exact evidence after the event log has rotated",
-    "release": "v1",
-    "owner": "Candidate acceptance",
-    "acceptance": "rca_evidence_tests.gd: shift events carry stable ids so two events in the same minute stay distinct; an event about another order (a machine outage) is refused as evidence for the order under investigation; after 321 later events the pinned original is out of the 320-row log yet its minute, text, order and id are kept, and it survives save and reload; a renamed or missing order is reported instead of opening another; the event log pins and the Root-cause evidence page reads it in English and Spanish, stating that a hypothesis is not a proven cause.",
-    "status": "implemented",
-    "sources": [
-      "game/sim/rca_evidence.gd",
-      "game/sim/shift_events.gd",
-      "game/ui/report_dialogs.gd"
-    ],
-    "tests": [
-      "tests/rca_evidence_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Separate intervention and verification states with a matched same-opening counterfactual, Five Whys and fishbone hypotheses linked to pins, A3 reuse of the pins, export and reimport, and structured template event ids (#83) are not built.",
     "id": "ACC-820",
     "description": "An instructor can follow a cohort's rubric scores by learner, case and period, with the counted attempt (latest, best or first) chosen and shown",
     "release": "v1",
@@ -12348,6 +12358,56 @@
     "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
   },
   {
+    "id": "ACC-930",
+    "description": "A headless market holds one factory model per firm and advances them together in a fixed order, across shift boundaries, without shared state (#161)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "market_tests.gd: each of three firms advances by exactly the requested minutes from its opening minute across two shift boundaries; a firm that cannot continue says why while the others run; changing one firm's layout or cash leaves the others unchanged; two runs from the same start give identical state and event order.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Independent review; demand allocation follows in #164."
+  },
+  {
+    "id": "ACC-931",
+    "description": "Each firm submits one decision per step; the market applies it only through the firm model's commands, or rejects the whole of it with a reason (#163)",
+    "release": "post-v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "market_tests.gd: a valid decision sets price, buys a machine, a fit fixture and material and is recorded with its step; each refusal (unknown firm, closed step, second decision, shape, price, quality spend, capacity change, material order, the model's own refusals) leaves state and record unchanged, including a late refusal after an affordable order; a retried accepted decision does not repeat purchases. Price is held by the market until demand allocation (#164) uses it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Independent review; demand allocation follows in #164."
+  },
+  {
+    "id": "ACC-900",
+    "description": "Every method practice floor can be started from the Workshop scenario library without naming its method first",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_floor_library_tests.gd: each Training/method-*.json file is listed under its case's problem title and starting it loads the floor with that case open; the library entry and the floor's name contain no method name; every case except 5S is then passed with the desk buttons.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd",
+      "Training/cases/name-after-cases.json",
+      "Training/method-the-kaizen-event.json"
+    ],
+    "tests": [
+      "tests/method_floor_library_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The 5S page does not open on its floor (no production definition), so 5S cannot be passed in play; desk pages and the campaign map still name some methods before the pass."
+  },
+  {
     "id": "ACC-950",
     "description": "A learner can open any figure of the weekly statements and see the journal entries and game records that add up to it, and export them (non-v1, #136)",
     "release": "post-v1",
@@ -12402,5 +12462,126 @@
     ],
     "dependencies": [],
     "next_action": "Dates are a fictional calendar starting Monday 2001-01-01. Firm and site remain fixed labels."
+  },
+  {
+    "id": "ACC-970",
+    "description": "A player hears one consistent sound each for buttons, panels, confirmations and refusals (#226)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: floor and menu buttons sound the click; a panel or dialog opening, a confirmation, a disabled button, a refused purchase and an empty-slot load each sound only their own cue.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/main.gd",
+      "game/ui/shell.gd",
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Refusals raised inside the desks and planner screens and a refused machine placement click (floor_camera.gd) have no refusal sound yet. Human listening check open."
+  },
+  {
+    "id": "ACC-971",
+    "description": "Interface sounds follow the UI volume setting (#226)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: all four interface cues play on the UI bus and UI volume zero mutes that bus.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Human listening check open."
+  },
+  {
+    "id": "ACC-972",
+    "description": "The score has planning and success states as well as running and risk (#74)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: planning and success are their own score states; a shift with every order on time ends on success and one with a late order ends on results.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Both reuse shipped tracks at another pitch and level; score loops are 5 to 9 seconds. Human listening check open."
+  },
+  {
+    "id": "ACC-973",
+    "description": "A scripted session records and checks the score transitions (#74)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: the game's music log reads menu, planning, busy, pressure, success and is printed in the suite log.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Listen to the transitions on Windows and Web."
+  },
+  {
+    "id": "ACC-975",
+    "description": "A player can start a problem report from Settings or the pause menu and read it before saving (#76)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "problem_report_tests.gd: both pages offer the button; the preview lists the contents and shows the save; nothing is written until the player agrees.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/document_exchange.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/problem_report_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Visible check of the preview dialog on Windows and Web."
+  },
+  {
+    "id": "ACC-976",
+    "description": "The problem report is one local file with the save, the recent log and the build version; an invalid save is labelled (#76)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "problem_report_tests.gd: the saved file has the build version, a loadable current save and the log tail; an unreadable save is included and labelled not loadable.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/document_exchange.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/problem_report_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A browser build keeps no log file; the report says so."
+  },
+  {
+    "id": "ACC-977",
+    "description": "The problem report holds only what it lists and is never sent (#76)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "problem_report_tests.gd: the file keys equal the listed keys, sentinel secrets outside the save and log are absent, account names are removed from log paths and the report code has no network call.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/document_exchange.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/problem_report_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

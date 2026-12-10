@@ -10,6 +10,7 @@ const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
+const Exchange=preload("res://game/ui/document_exchange.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
@@ -380,6 +381,7 @@ func open_pause() -> void:
 	)
 	add_action("Load game",open_load)
 	add_action("Settings",open_settings)
+	add_action("Save problem report…",open_problem_report)
 	add_action("Restart shift",func():
 		confirm_discard("Restart from the beginning of this shift?",func(): close_menu(); game.restart())
 	)
@@ -804,7 +806,11 @@ func launch_campaign_selection() -> void:
 		return
 	var scenario=FileAccess.get_file_as_string("res://Training/rush-order.json")
 	var error: String=game.start_workplace_case(scenario)
-	if not error.is_empty(): message.text=error
+	if not error.is_empty(): refuse(error)
+
+func refuse(text: String) -> void:
+	message.text=text
+	game.workshop_audio.feedback("refuse")
 
 func launch(origin: int, sandbox: bool) -> void:
 	enter_session()
@@ -851,7 +857,7 @@ func open_saved(slot: int) -> void:
 	var previous=game.model
 	game.load_game(slot)
 	if game.model==previous:
-		message.text="This save could not be loaded. The previous session was kept."
+		refuse("This save could not be loaded. The previous session was kept.")
 		return
 	enter_session()
 
@@ -900,6 +906,7 @@ func open_settings() -> void:
 		settings.set_value("accessibility","locale","en" if TranslationServer.get_locale().begins_with("es") else "es")
 		store_settings()
 		open_settings())
+	add_action("Save problem report…",open_problem_report)
 	var locale_note=Label.new()
 	locale_note.name="LocaleNote"
 	locale_note.text=L.t(LOCALE_NOTE)
@@ -1073,7 +1080,7 @@ func open_controls() -> void:
 			for other in SHORTCUTS:
 				if other!=action and shortcut(other)==key:
 					picker.select(picker.get_item_index(shortcut(action)))
-					message.text="That key is assigned to "+other+"."
+					refuse("That key is assigned to "+other+".")
 					return
 			settings.set_value("controls",action,key)
 			save_settings()
@@ -1101,6 +1108,52 @@ func floor_shortcut() -> int:
 func menu_text_size() -> int:
 	var box_size: int=int(settings.get_value("accessibility","menu_text_size",MENU_TEXT_SIZES[0]))
 	return box_size if box_size in MENU_TEXT_SIZES else MENU_TEXT_SIZES[0]
+
+## The save a problem report carries (#76): the shift in play, else the newest save file on disk, readable or not.
+func report_save() -> Dictionary:
+	var text: String=""
+	if session_open: text=game.portable_save_text()
+	else:
+		var newest: int=-1
+		for slot in range(4):
+			for path in game.slot_paths(slot).slice(0,2):
+				if FileAccess.file_exists(path) and int(FileAccess.get_modified_time(path))>newest:
+					newest=FileAccess.get_modified_time(path)
+					text=FileAccess.get_file_as_string(path)
+	if text.is_empty(): return {"text":"","status":"No save was available."}
+	if game.parse_save_text(text).is_empty():
+		return {"text":text,"status":("Invalid. This save cannot be loaded; it is here for diagnosis only. "+game.save_problem).strip_edges()}
+	return {"text":text,"status":"Readable by this build."}
+
+## Shows everything the report holds before anything is written. The file goes only where the player puts it.
+func open_problem_report() -> void:
+	var save: Dictionary=report_save()
+	var text: String=Exchange.problem_report(str(ProjectSettings.get_setting("application/config/version")),save.text,save.status,Exchange.recent_log())
+	var dialog=ConfirmationDialog.new()
+	dialog.name="ProblemReport"
+	dialog.title=L.t("Save problem report")
+	dialog.ok_button_text=L.t("Save report…")
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var warning=Label.new()
+	warning.text=L.t("This file holds your factory and crew data, including names you typed. Read it before you share it. Nothing is sent anywhere.")
+	warning.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	warning.custom_minimum_size.x=640
+	body.add_child(warning)
+	var preview=TextEdit.new()
+	preview.name="Preview"
+	preview.text=Exchange.report_preview(text)
+	preview.editable=false
+	preview.custom_minimum_size=Vector2(640,340)
+	body.add_child(preview)
+	dialog.confirmed.connect(func():
+		Exchange.save_json(self,"under-new-management-problem-report.json",text,func(result: Dictionary):
+			message.text=result.get("error",L.t("Problem report saved. Nothing was sent.")))
+		dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(680,480))
 
 func open_credits() -> void:
 	show_page("credits","Credits","Under New Management: A Matter of Process\nBuilt with Godot Engine. See the accompanying licence and third-party notices.")
