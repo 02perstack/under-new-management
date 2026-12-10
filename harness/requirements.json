@@ -11085,7 +11085,26 @@
       "tests/operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Power only: compressed air, water and waste are out of scope for V1 (owner decision, issue #5). The desk drill puts every machine on one circuit Main and cuts it for a fixed 20 minutes; custom circuits and seeded outage timing exist in the sim but have no screen. Only one outage per circuit and no overlap with a maintenance continuity utilities event. The machine-minutes cost is unpriced; no human playtest."
+    "next_action": "Power only: compressed air, water and waste are out of scope for V1 (owner decision, issue #5). The desk drill cuts a circuit for a fixed 20 minutes (circuit wiring screen: ACC-940); seeded outage timing exists in the sim but has no screen. Only one outage per circuit and no overlap with a maintenance continuity utilities event. The machine-minutes cost is unpriced; no human playtest."
+  },
+  {
+    "id": "ACC-940",
+    "description": "Power circuit wiring screen (#23): the player picks machines for a circuit on the desk, saves it, cuts it and sees those machines stop while the others keep working",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "operations_desk_tests.gd circuits(): driven by the page's link buttons; picks can be undone and an empty circuit cannot be saved; two circuits are wired and a wired machine is not offered again; cutting circuit A stops Assembly and Inspection while Cutting keeps accruing worked minutes; the page states each machine's circuit and stop; the safe restart restores the circuit with valid state; the controls render in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-362"
+    ],
+    "next_action": "A saved circuit cannot be rewired (the sim has no operation for it), and dismantling a machine does not renumber circuit members. No human playtest."
   },
   {
     "id": "ACC-380",
