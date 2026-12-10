@@ -1086,7 +1086,8 @@
       "count": 1
     },
     "market_tests.gd": {
-      "pattern": "PASS: market \\d+ checks: ACC-930 ACC-931 "
+      "pattern": "PASS: market \\d+ checks: ACC-930 ACC-931 ",
+      "count": 1
     },
     "site_market_tests.gd": {
       "pattern": "PASS: site market: .*ACC-740 ACC-741 ACC-742 ",
