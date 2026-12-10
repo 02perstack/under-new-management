@@ -132,6 +132,8 @@
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
     "maintenance_tests.gd",
+    "market_demand_tests.gd",
+    "market_screen_tests.gd",
     "market_tests.gd",
     "material_lot_tests.gd",
     "measured_planner_tests.gd",
@@ -726,6 +728,12 @@
     "maintenance_tests.gd": {
       "pattern": "PASS: maintenance \\d+ checks: ACC-277 .*ACC-278 ",
       "count": 1
+    },
+    "market_demand_tests.gd": {
+      "pattern": "PASS: market demand \\d+ checks: ACC-962 ACC-963 "
+    },
+    "market_screen_tests.gd": {
+      "pattern": "PASS: market screen \\d+ checks: ACC-964 "
     },
     "market_tests.gd": {
       "pattern": "PASS: market \\d+ checks: ACC-930 ACC-931 ",

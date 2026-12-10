@@ -12732,5 +12732,55 @@
     "dependencies": [],
     "notes": "Issue #341. Proved by: crew_duties_tests.gd:qualification_paths, crew_duties_tests.gd:every_mode",
     "next_action": "Crane moves check for a licensed operator on the roster, not a named operator; bind a crane operator when crane lifts gain a worker."
+  },
+  {
+    "id": "ACC-962",
+    "description": "Market demand is shared between firms by price, first-pass yield and on-time rate, and booked into each firm's own order book (#164)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_demand_tests.gd: 101 over three equal weights is 34, 34, 33; shares always add up to demand; zero and invalid weights get nothing and untaken demand is recorded as unmet apart from sales; a lower price, higher yield or better on-time rate raises attraction; allocated orders are in the firm's book at its price; a shift change with no demand creates no order.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_demand_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner review of the share formula, 6 orders per firm per step and the routine-maintenance rule."
+  },
+  {
+    "id": "ACC-963",
+    "description": "Computer-run rivals decide through the same validation as a student (#165)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_demand_tests.gd: three named policies run ten steps twice with identical decisions and outcomes and different average prices; another firm's private stock does not change a decision; a refused purchase leaves a price-only decision with no free stock or cash.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_rivals.gd",
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_demand_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner review of the policy parameters."
+  },
+  {
+    "id": "ACC-964",
+    "description": "A student runs a firm against three rivals from the main menu, offline (#166)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_screen_tests.gd: the Play door opens the market with one learner and three rivals; the table shows the market's own result; the same decisions replay to the same result; a lower price raises the student's share; refused decisions show the reason; Tab reaches the controls and Enter runs a step; the screen is in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/market_panel.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/market_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not yet played it with a keyboard. The market is not saved; buying and selling machines is not on the screen."
   }
 ]
