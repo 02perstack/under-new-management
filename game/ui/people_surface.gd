@@ -349,7 +349,9 @@ func show_cases() -> void:
 	var hints=model().s.get("workplace",{}).get("hints",[])
 	if hints is Array:
 		for hint in hints: lines.append(L.f("Hint: %s",L.t(str(hint))))
-	if not goal.is_empty() or (hints is Array and not hints.is_empty()): lines.append("")
+	var sources: Dictionary=model().s.get("workplace",{}).get("input_sources",{})
+	if not sources.is_empty(): lines.append(L.f("ASSUMPTIONS · %s",", ".join(sources.keys().map(func(key): return L.f("%s: %s",[L.t(str(key).replace("_"," ")),L.t(str(sources[key]))])))))
+	if not goal.is_empty() or (hints is Array and not hints.is_empty()) or not sources.is_empty(): lines.append("")
 	for record in cases: lines.append(case_line(record))
 	if cases.is_empty(): lines.append(L.t("No scripted cases. Script one below to rehearse a response."))
 	var at: int=int(model().s.minute)+CASE_LEAD

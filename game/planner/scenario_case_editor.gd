@@ -11,6 +11,10 @@ var brief_input: TextEdit
 var goal_picker: OptionButton
 var target_input: SpinBox
 var hints_input: TextEdit
+var source_pickers: Dictionary={}
+## #20: the inputs the importer lets an author label, and what each label means.
+const INPUTS=["cash","wip_cap","stock","stations","orders","workers","process_minutes","site","links","timeline"]
+const SOURCES=["not stated","measured","estimate","assumption"]
 
 static func open(host, button: Control) -> void:
 	var data: Dictionary=host.read_draft(false)
@@ -18,7 +22,7 @@ static func open(host, button: Control) -> void:
 	var dialog=new()
 	host.add_child(dialog)
 	dialog.setup(host,button,data)
-	dialog.popup_centered(Vector2i(520,430))
+	dialog.popup_centered(Vector2i(520,600))
 	dialog.brief_input.grab_focus()
 
 func setup(host, button: Control, data: Dictionary) -> void:
@@ -57,6 +61,25 @@ func setup(host, button: Control, data: Dictionary) -> void:
 		if index>0: target_input.value=Goals.GOAL_PRESETS[goal_picker.get_item_metadata(index)].target)
 	var hints=draft.get("hints",[])
 	hints_input=area(body,"CaseHints","Hints, one per line (up to five)","\n".join(hints) if hints is Array else "")
+	var heading=Label.new()
+	heading.text="Where each input comes from"
+	body.add_child(heading)
+	var grid=GridContainer.new()
+	grid.columns=4
+	body.add_child(grid)
+	var sources=draft.get("input_sources",{})
+	for key in INPUTS:
+		if not draft.has(key): continue
+		var label=Label.new()
+		label.text=key.replace("_"," ").capitalize()
+		grid.add_child(label)
+		var picker=OptionButton.new()
+		picker.name="Source_"+key
+		picker.accessibility_name="Source of "+key.replace("_"," ")
+		for source in SOURCES: picker.add_item(source)
+		picker.select(maxi(0,SOURCES.find(sources.get(key,""))) if sources is Dictionary else 0)
+		grid.add_child(picker)
+		source_pickers[key]=picker
 	feedback=Label.new()
 	feedback.name="CaseFeedback"
 	feedback.custom_minimum_size.x=460
@@ -86,7 +109,16 @@ func apply() -> void:
 	var candidate=draft.duplicate(true)
 	for key in ["brief","objective","hints"]: candidate.erase(key)
 	if not brief_input.text.strip_edges().is_empty(): candidate.brief=brief_input.text.strip_edges()
-	if goal_picker.selected>0: candidate.objective={"preset":goal_picker.get_item_metadata(goal_picker.selected),"target":target_input.value}
+	if goal_picker.selected>0:
+		candidate.objective={"preset":goal_picker.get_item_metadata(goal_picker.selected),"target":target_input.value}
+		# An imported goal keeps its own name while it measures the same thing.
+		var previous=draft.get("objective")
+		if previous is Dictionary and previous.get("preset")==candidate.objective.preset and previous.has("name"): candidate.objective.name=previous.name
+	var labelled: Dictionary={}
+	for key in source_pickers:
+		if source_pickers[key].selected>0: labelled[key]=SOURCES[source_pickers[key].selected]
+	if labelled.is_empty(): candidate.erase("input_sources")
+	else: candidate.input_sources=labelled
 	var hints: Array=Array(hints_input.text.split("\n")).map(func(line): return line.strip_edges()).filter(func(line): return not line.is_empty())
 	if not hints.is_empty(): candidate.hints=hints
 	commit_draft(candidate)
