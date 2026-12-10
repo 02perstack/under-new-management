@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## ACC-1342 and ACC-1343: lengths, money and durations follow the player's display choices (#75, #71),
+## ACC-1342: lengths and money follow the player's display choices (#75),
 ## and those choices never reach the save.
 
 const L=preload("res://game/ui/localization.gd")
@@ -20,8 +20,7 @@ func run() -> void:
 	check(L.show("110 × 80 × 15 cm")=="3.61 × 2.62 × 0.49 ft",L.show("110 × 80 × 15 cm"))
 	check(L.show("25 cm")=="9.84 in",L.show("25 cm"))
 	check(L.show("lift 1.6 m")=="lift 5.25 ft",L.show("lift 1.6 m"))
-	check(L.show("45m packing, 12 min, minute 90")=="45m packing, 12 min, minute 90","short times are not lengths")
-	check(L.f("%dm",125)=="2h 5m" and L.show("due 480m")=="due 8h 0m","an hour and over reads as hours and minutes")
+	check(L.show("45m packing, 125 min, minute 90")=="45m packing, 125 min, minute 90","times are not lengths")
 	check(L.show(L.show("12 m · 125m"))==L.show("12 m · 125m"),"formatting twice changes nothing")
 
 	L.currency="€"
@@ -45,8 +44,8 @@ func run() -> void:
 	game.refresh()
 	game.show_report()
 	check(game.report_text.text.contains("£") and not game.report_text.text.contains("$"),"the report shows the chosen symbol")
-	game.set_status("Costs $100 after 90m.")
-	check(game.status.text=="Costs £100 after 1h 30m.",game.status.text)
+	game.set_status("Costs $100.")
+	check(game.status.text=="Costs £100.",game.status.text)
 	check(JSON.stringify(game.model.s)==before,"changing the display never changes the factory")
 	game.shell.open_settings()
 	var buttons: Array=game.shell.menu_box.get_children().filter(func(node): return node is Button).map(func(node): return node.text)
@@ -75,7 +74,7 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	if failures.is_empty():
-		print("PASS: display units %d checks: feet, currency symbol and hours apply to shown text only." % checks)
+		print("PASS: display units %d checks: feet and currency symbol apply to shown text only." % checks)
 		quit(0)
 	else:
 		print("FAIL: %d of %d display unit checks failed." % [failures.size(),checks])

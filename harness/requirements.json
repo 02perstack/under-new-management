@@ -13676,23 +13676,6 @@
     "next_action": "Scenario editor number boxes still take centimetres."
   },
   {
-    "id": "ACC-1343",
-    "description": "Times of an hour or more read as hours and minutes in composed text (#71)",
-    "release": "v1",
-    "owner": "Learning",
-    "acceptance": "display_units_tests.gd: '%dm' of 125 reads 2h 5m on the status line and formatting twice changes nothing.",
-    "status": "implemented",
-    "sources": [
-      "game/ui/localization.gd",
-      "game/ui/session_panels.gd"
-    ],
-    "tests": [
-      "tests/display_units_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Highlighting changed numbers and unifying order, batch, job and promise are not done."
-  },
-  {
     "id": "ACC-1344",
     "description": "Every authored case and campaign shift lists the concepts it practises (#64)",
     "release": "v1",

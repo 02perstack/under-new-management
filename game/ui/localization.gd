@@ -65,24 +65,19 @@ static func spanish() -> bool:
 const CURRENCIES=["$","€","£"]
 static var currency: String="$"
 static var feet: bool=false
-static var duration_pattern: RegEx
 static var length_pattern: RegEx
 static var amount_pattern: RegEx
 
-## The one formatter for composed text (#71, #75): the chosen currency symbol, minutes from an hour up as
-## hours and minutes, and metric lengths in feet or inches when asked. Safe to apply twice.
+## The one formatter for composed text (#75): the chosen currency symbol, and metric lengths in feet or
+## inches when asked. By default the text is returned unchanged. Safe to apply twice.
 ## shortcut: reads the measurements out of finished text, so a new unit spelling needs adding here.
 static func show(text: String) -> String:
 	if currency!="$": text=text.replace("$",currency)
-	if duration_pattern==null:
-		duration_pattern=RegEx.create_from_string("(?<![\\d.,])(\\d{2,6})(?:m| min)(?![A-Za-z0-9²³])")
+	if not feet: return text
+	if length_pattern==null:
 		length_pattern=RegEx.create_from_string("(?<![\\d.,])(\\d+(?:[.,]\\d+)*(?:\\s*[×–]\\s*\\d+(?:[.,]\\d+)*)*) (mm|cm|m)(?![A-Za-z0-9²³/])")
 		amount_pattern=RegEx.create_from_string("\\d+(?:[.,]\\d+)*")
-	var found: Array[RegExMatch]=duration_pattern.search_all(text)
-	for index in range(found.size()-1,-1,-1):
-		var minutes: int=int(found[index].get_string(1))
-		if minutes>=60: text=text.substr(0,found[index].get_start())+duration(minutes)+text.substr(found[index].get_end())
-	if not feet: return text
+	var found: Array[RegExMatch]=[]
 	found=length_pattern.search_all(text)
 	for index in range(found.size()-1,-1,-1):
 		text=text.substr(0,found[index].get_start())+imperial(found[index].get_string(1),found[index].get_string(2))+text.substr(found[index].get_end())
