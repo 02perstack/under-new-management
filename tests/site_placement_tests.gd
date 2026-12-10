@@ -44,6 +44,7 @@ func run() -> void:
 	fleet_units_join_vehicles()
 	rooms_activate_abilities()
 	crane_rule_direction()
+	crane_is_booked()
 	packing_staging_and_own_vehicles()
 	walkways_lanes_and_walls()
 	leveller_rule_direction()
@@ -265,6 +266,40 @@ func crane_rule_direction() -> void:
 	scenario.s.workplace={"overhead_cranes":[{"name":"Bay crane","bounds":[7,1,3,3],"capacity_kg":5000,"hook_cm":700}]}
 	scenario.s.mode="workplace"
 	check(Rooms.setup_minutes(scenario,scenario.s.jobs[0],3)==2,"scenario crane zones follow the same rule")
+
+
+# ACC-981: one crane and one licensed operator serve one setup at a time.
+func crane_is_booked() -> void:
+	var model=crane_model()
+	var second: Dictionary=model.s.workers[0]
+	second.job=1
+	second.station=1
+	var operator: Dictionary=model.s.workers[2]
+	operator.licences=["crane"]
+	Placement.place(model,"h07",Vector2i(6,0),0,Vector2i(6,9))
+	check(Rooms.setup_minutes(model,model.s.jobs[0],4)==2 and operator.task==Vehicles.DUTY,"the licensed operator is booked with the crane")
+	check(not model.available_for_assignment(operator,0),"a booked operator takes no other work")
+	check(Rooms.setup_minutes(model,model.s.jobs[1],4)==4,"a second job gets no assist while the crane is booked")
+	check(Vehicles.valid_state(model.s) and Vehicles.valid_state(Save.normalize(JSON.parse_string(JSON.stringify(model.s)))),"an active booking saves")
+	var copy=model.copy_model()
+	check(Rooms.setup_minutes(copy,copy.s.jobs[1],4)==4,"a Ghost copy keeps the booking")
+	model.s.minute+=2
+	Vehicles.advance(model)
+	check(not operator.has("crane") and operator.task=="Available","the booking ends with the setup")
+	check(Rooms.setup_minutes(model,model.s.jobs[1],4)==2,"then the next job may use the crane")
+	operator.break_until=model.s.minute+30
+	Vehicles.advance(model)
+	check(not operator.has("crane") and operator.task=="Available","an operator who leaves drops the booking")
+	check(Rooms.setup_minutes(model,model.s.jobs[0],4)==4,"an operator on break cannot be booked")
+	operator.break_until=0
+	operator.trial_absence_until=model.s.minute+30
+	check(Rooms.setup_minutes(model,model.s.jobs[0],4)==4,"nor can an absent one")
+	operator.erase("trial_absence_until")
+	operator.job=2
+	check(Rooms.setup_minutes(model,model.s.jobs[0],4)==4,"nor a busy one")
+	var broken: Dictionary=model.s.duplicate(true)
+	broken.workers[2].crane={"until":"soon"}
+	check(not Vehicles.valid_state(broken),"a malformed booking is rejected")
 
 
 func shipping_model() -> Object:

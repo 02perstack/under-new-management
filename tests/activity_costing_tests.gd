@@ -44,9 +44,26 @@ func live_week() -> void:
 	for row in r.rows: driven+=row.setup_cents
 	check(driven==60000 or r.unallocated.has("setups"),"the setup pool is fully allocated or shown unallocated")
 	check(r.allocated_cents+int(r.unallocated.get("setups",0))+int(r.unallocated.get("inspections",0))==100000,"allocated plus unallocated equals both pools")
-	for row in r.rows: check(row.profit_cents==row.contribution_cents-row.allocated_cents,"%s profit = contribution - allocated" % row.product)
+	for row in r.rows: check(row.profit_cents==row.contribution_cents-row.allocated_cents,"%s profit = contribution - allocated" % row.name)
+	by_customer(m)
 	var copy: Dictionary=JSON.parse_string(JSON.stringify(m.s))
 	check(m.validate_state() and Act.valid_state(copy) and Save.check_state(Save.normalize(copy)),"the section survives a save")
 	var bad: Dictionary=copy.duplicate(true)
 	bad.activity_pools.weeks.append(bad.activity_pools.weeks[0].duplicate(true))
 	check(not Act.valid_state(bad),"a duplicate week is rejected")
+
+## ACC-951: the same orders grouped by customer carry the same revenue and the same allocated pools.
+func by_customer(m) -> void:
+	var delivered: Array=m.s.jobs.filter(func(job): return job.status=="Delivered" and int(job.finished)<10080)
+	var had: Variant=delivered[0].get("customer")
+	delivered[0].customer="Acme"
+	var products: Dictionary=Act.report(m,0)
+	var customers: Dictionary=Act.report(m,0,"customer")
+	var names: Array=customers.rows.map(func(row): return row.name)
+	check("Acme" in names and "" in names,"a named customer has a row and orders without one share another: "+str(names))
+	for field in ["revenue_cents","contribution_cents","setups","inspections"]:
+		var sums: Array=[products,customers].map(func(report): return report.rows.reduce(func(sum, row): return sum+int(row[field]),0))
+		check(sums[0]==sums[1],"customer and product totals agree on "+field)
+	check(customers.allocated_cents==products.allocated_cents and customers.profit_cents==products.profit_cents,"customer margins allocate the same pools")
+	if had==null: delivered[0].erase("customer")
+	else: delivered[0].customer=had

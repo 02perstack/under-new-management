@@ -4,7 +4,9 @@ import json
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
+from unittest import mock
 
 from harness import integrate, release
 
@@ -171,6 +173,57 @@ class ReleaseTests(unittest.TestCase):
         p = release.Plan(12, 't', root=self.base / 'work' / 'repo', outputs=self.base / 'outputs', verify_run=self.base / 'r',
                          templates=self.base / 'nope')
         with self.assertRaisesRegex(FileNotFoundError, 'Export templates not found'): release.execute(p)
+
+
+class ReleaseExecuteTests(unittest.TestCase):
+    """execute() on a temporary repo; the engine and artifact check are faked, git is real."""
+    def setUp(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
+        self.base = Path(t.name); self.repo = self.base / 'repo'; self.repo.mkdir()
+        sh(self.repo, 'init', '-b', 'main')
+        sh(self.repo, 'config', 'core.autocrlf', 'false')
+        for name in release.NOTICES: put(self.repo, name, name + '\n')
+        put(self.repo, '.gitignore', '/harness/runtime/\n/harness/evidence/\n')
+        sh(self.repo, 'add', '-A'); sh(self.repo, 'commit', '-m', 'base'); sh(self.repo, '-c', 'tag.gpgSign=false', '-c', 'tag.forceSignAnnotated=false', 'tag', 'candidate')
+        put(self.repo, 'harness/evidence/current-acceptance.json', '{}')
+        put(self.base, 'run1/report.json', '{}')
+        put(self.base, 'templates/t', 'x')
+        self.plan = release.Plan(1, 'candidate', root=self.repo, outputs=self.base / 'out', work=self.base / 'build',
+                                 verify_run=self.base / 'run1', templates=self.base / 'templates')
+
+    def fake_run(self, cmd, env=None, log=None, cwd=None):
+        if log: put(log.parent, log.name, 'log')
+        if '--export-release' in cmd: put(Path(cmd[-1]).parent, Path(cmd[-1]).name, 'exported')
+        elif 'harness.artifacts' in cmd: put(self.plan.evidence, 'report.json', '{}')
+        elif cmd[0] == 'git': subprocess.run(cmd, cwd=cwd, check=True)
+
+    def execute(self):
+        with mock.patch.object(release, 'run', self.fake_run), contextlib.redirect_stdout(io.StringIO()):
+            release.execute(self.plan)
+
+    def test_packages_carry_notices_manifest_and_checksums(self):
+        self.execute()
+        manifest = json.loads(self.plan.manifest.read_text(encoding='utf-8'))
+        self.assertEqual(manifest['commit'], sh(self.repo, 'rev-parse', 'HEAD').strip())
+        for kind, prefix in (('Source', 'WorkInMotion-Build1/'), ('Windows', ''), ('Web', '')):
+            listed = manifest['packages'][self.plan.zips[kind].name]['files']
+            self.assertEqual([n for n in release.NOTICES if prefix + n not in listed], [], kind)
+        self.assertEqual(release.verify_checksums(self.plan.sums), 5)
+
+    def test_dirty_source_fails(self):
+        put(self.repo, 'untracked.gd', 'x')
+        with self.assertRaisesRegex(ValueError, 'not clean'): self.execute()
+        self.assertFalse(self.plan.outputs.exists())
+
+    def test_mismatched_tag_fails(self):
+        put(self.repo, 'later.txt', 'x'); sh(self.repo, 'add', '-A'); sh(self.repo, 'commit', '-m', 'later')
+        with self.assertRaisesRegex(ValueError, 'checkout is'): self.execute()
+        self.assertFalse(self.plan.outputs.exists())
+
+    def test_missing_or_changed_notice_is_rejected(self):
+        archive = self.base / 'p.zip'
+        with zipfile.ZipFile(archive, 'w') as z: z.writestr('LICENSE', 'other')
+        with self.assertRaisesRegex(ValueError, 'Notice missing or changed'): release.check_notices(archive, self.repo)
 
 
 ROADMAP = {'builds': [{'build': 12, 'sessions': [

@@ -120,6 +120,44 @@ func _exit_tree() -> void:
 		if browser_previous_focus!=null and browser_previous_focus.isConnected:
 			browser_previous_focus.focus()
 
+## Problem report (#76). These keys are the whole file; "contains" says what each one is.
+const REPORT_CONTENTS={
+	"contains":"This list.",
+	"build":"The game build version.",
+	"save_status":"Whether the save below can be loaded.",
+	"save":"The save: factory layout, orders, money, crew and any names you typed.",
+	"log":"The last lines of this game's own log, with your home folder name removed."
+}
+const LOG_TAIL_LINES=200
+
+static func problem_report(build: String, save: String, save_status: String, log_text: String) -> String:
+	return JSON.stringify({"contains":REPORT_CONTENTS,"build":build,"save_status":save_status,"save":save,"log":log_text},"\t",false)
+
+## The report as the player reads it before saving: the same values, with the save laid out line by line.
+static func report_preview(report: String) -> String:
+	var data: Dictionary=JSON.parse_string(report)
+	var lines: Array[String]=[]
+	for key in data.contains: lines.append("%s: %s" % [key,data.contains[key]])
+	for key in ["build","save_status","log"]: lines.append("\n[%s]\n%s" % [key,data[key]])
+	var parser=JSON.new()
+	lines.append("\n[save]\n"+(JSON.stringify(parser.data,"  ",false) if parser.parse(data.save)==OK else str(data.save)))
+	return "\n".join(lines)
+
+## The tail of Godot's log file. A browser build keeps none.
+static func recent_log(path: String="") -> String:
+	if path.is_empty(): path=str(ProjectSettings.get_setting("debug/file_logging/log_path","user://logs/godot.log"))
+	if not FileAccess.file_exists(path): return "No log file on this platform."
+	var lines: PackedStringArray=FileAccess.get_file_as_string(path).split("\n")
+	return redact("\n".join(lines.slice(maxi(0,lines.size()-LOG_TAIL_LINES))))
+
+## Removes the account name that file paths in a log would otherwise carry.
+static func redact(text: String) -> String:
+	for variable in ["USERPROFILE","HOME"]:
+		var home: String=OS.get_environment(variable).replace("\\","/")
+		if home.length()>3: text=text.replace(home,"<home>").replace(home.replace("/","\\"),"<home>")
+	var pattern=RegEx.create_from_string("(?i)([a-z]:)?[\\\\/]+(users|home)[\\\\/]+[^\\\\/\\n\"']+")
+	return pattern.sub(text,"<home>",true)
+
 static func read_text(path: String, limit: int) -> Dictionary:
 	var file=FileAccess.open(path,FileAccess.READ)
 	if file==null: return {"error":"Could not open the selected file."}
