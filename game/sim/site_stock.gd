@@ -45,6 +45,7 @@ static func on_hand(model, site: String, kind: int) -> int:
 
 ## #121 (ACC-1381): what the floor in view can issue from its own site's store.
 static func own(model, kind: int) -> int:
+	if not model.s.has(KEY): return 0 # asked for every waiting order each minute
 	return int(book(model).stock.get(SiteMarket.current(model.s),[0,0,0])[kind])
 
 ## Brings the units an order is about to issue from this site's store into the lots, value and all.

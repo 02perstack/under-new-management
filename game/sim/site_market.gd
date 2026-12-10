@@ -20,6 +20,7 @@ extends RefCounted
 const Ledger=preload("res://game/sim/ledger.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
@@ -112,7 +113,7 @@ static func floor_of(state: Dictionary, job: Dictionary) -> Dictionary:
 ## Orders already on the floor in view belong to it from now on.
 static func stamp(model) -> void:
 	for job in model.s.jobs:
-		if not job.has("site") and job.status not in ["Backlog","Scheduled"]: job.site=current(model.s)
+		if not job.has("site") and not OrderStatus.is_unreleased(job): job.site=current(model.s)
 
 
 ## Sets the floor in view aside and brings in parked site `id`.

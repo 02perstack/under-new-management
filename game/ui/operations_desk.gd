@@ -822,7 +822,7 @@ func show_sites() -> void:
 	for entry in s().get(Sites.KEY,{}).get("list",[]):
 		if str(entry.id)==Sites.current(s()): continue
 		lines.append(L.f("Also yours: %s · %d × %d tiles · %s rent a shift",[L.dynamic(str(entry.name)),int(entry.width),int(entry.height),L.money(int(entry.rent))]))
-		lines.append(L.f("  It runs on the same clock: %d order(s) in production there, using its own stock first.",s().jobs.filter(func(job): return str(job.get("site",""))==str(entry.id) and job.status not in ["Backlog","Scheduled","Delivered"]).size()))
+		lines.append(L.f("  It runs on the same clock: %d order(s) in production there, using its own stock first.",s().jobs.filter(func(job): return str(job.get("site",""))==str(entry.id) and not model().OrderStatus.is_unreleased(job) and job.status!="Delivered").size()))
 		link(L.f("Switch to %s",L.dynamic(str(entry.name))),func(): act(Sites.switch(model(),str(entry.id)),show_sites))
 	lines.append("")
 	lines.append(L.t("SITE MARKET"))
