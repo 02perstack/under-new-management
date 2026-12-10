@@ -932,7 +932,7 @@ func make_inventory_panel() -> void:
 	inventory_panel.hide()
 
 func supplier_label(supplier: Dictionary) -> String:
-	return L.f("%s supplier · %dm delivery",[L.t(str(supplier.name)),int(supplier.lead)])
+	return L.f("%s supplier · %s delivery",[L.t(str(supplier.name)),L.duration(int(supplier.lead))])
 
 func difficulty_label() -> String:
 	return L.f("New campaign difficulty: %s",L.t(Model.DIFFICULTIES[next_difficulty]))

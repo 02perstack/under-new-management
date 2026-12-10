@@ -77,7 +77,7 @@ func setup(host, scenario: Dictionary, button: Control) -> void:
 	add_order_button=action(selection,"AddOrder","Add order",add_order)
 	remove_order_button=action(selection,"RemoveOrder","Remove order",remove_order)
 	caption(selection,"Work")
-	component_picker=choice(selection,"OrderWork","Customer job or component")
+	component_picker=choice(selection,"OrderWork","Customer order or component")
 	component_picker.item_selected.connect(switch_component)
 	add_component_button=action(selection,"AddComponent","Add component",add_component)
 	remove_component_button=action(selection,"RemoveComponent","Remove component",remove_component)
@@ -85,7 +85,7 @@ func setup(host, scenario: Dictionary, button: Control) -> void:
 	var tabs=TabContainer.new()
 	tabs.custom_minimum_size=Vector2(520,265)
 	body.add_child(tabs)
-	build_details(page(tabs,"Job details"))
+	build_details(page(tabs,"Order details"))
 	build_operations(page(tabs,"Operation sequence"))
 	build_catalogue(page(tabs,"Recipe catalogue"))
 	feedback=caption(body,"")
@@ -256,7 +256,7 @@ func refresh_pickers() -> void:
 		order_picker.set_item_tooltip(index,label)
 	order_picker.select(order_index)
 	component_picker.clear()
-	component_picker.add_item("Customer job")
+	component_picker.add_item("Customer order")
 	var components=current_components()
 	for index in components.size():
 		var label="%d · %s" % [index+1,components[index].get("name","Unnamed component")]
@@ -282,10 +282,10 @@ func load_current() -> void:
 	due.set_value_no_signal(integer(orders[order_index],"due",1,int(due.max_value),120))
 	price.set_value_no_signal(integer(record,"price",0,100000,0))
 	if is_customer:
-		detail_note.text=L.f("%d of %d components. They are produced and staged before this customer job starts.",[current_components().size(),MAX_COMPONENTS])
+		detail_note.text=L.f("%d of %d components. They are produced and staged before this customer order starts.",[current_components().size(),MAX_COMPONENTS])
 		if draft.has("shipping"): detail_note.text+=" Edit its outbound package in Shipping."
 	else:
-		detail_note.text=L.f("This component is due with its customer job at minute %d.",int(due.value))
+		detail_note.text=L.f("This component is due with its customer order at minute %d.",int(due.value))
 	var workpiece=record.get("workpiece")
 	var has_size: bool=Scenario.Model.Parts.valid_size(workpiece)
 	size_enabled.set_pressed_no_signal(has_size)

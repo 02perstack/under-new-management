@@ -4,6 +4,7 @@ extends Node
 ## camera controls, a compact crew avatar bar with department rings and status markers, a selected
 ## worker inspector and a mini-map. Existing main.gd controls are re-homed here, never removed.
 
+const ChangeMarker=preload("res://game/ui/change_marker.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
@@ -174,6 +175,7 @@ var cash_value: Label
 var cash_slip: Label  ## #320: the next unpaid delivery's "+$900 · paid in 25 min"
 var ontime_caption: Label
 var ontime_value: Label
+var change_marker: ChangeMarker
 var chips: Array[PanelContainer]=[]
 var rail: Array[Button]=[]
 var overlay_box: PanelContainer
@@ -1214,8 +1216,8 @@ func worker_status_lines(worker: Dictionary) -> PackedStringArray:
 	if fatigue>=Wellbeing.EXHAUSTED: lines.append(L.t("Exhausted · works 30% slower. Send them on a break."))
 	elif fatigue>=Wellbeing.TIRED: lines.append(L.t("Tired · works 15% slower. A break restores energy."))
 	var break_left: int=int(worker.get("break_until",0))-int(model.s.minute)
-	if break_left>0: lines.append(L.f("On break · back in %dm.",break_left))
-	if int(worker.get("training",0))>0: lines.append(L.f("Training · %dm left before they can work.",int(worker.training)))
+	if break_left>0: lines.append(L.f("On break · back in %s.",L.duration(int(break_left))))
+	if int(worker.get("training",0))>0: lines.append(L.f("Training · %s left before they can work.",L.duration(int(worker.training))))
 	if worker.has("aisle_wait_tile"): lines.append(L.t("Waiting in an aisle · clear the route so they can pass."))
 	var morale: int=int(wellbeing.get("morale",Wellbeing.MORALE_START))
 	if wellbeing.has("ambition"):
@@ -1273,12 +1275,12 @@ func fill_machine_readouts(index: int, issue: String) -> void:
 	worker_energy_bar.visible=model.s.has("supply")
 	if not model.s.has("supply"): worker_energy.text=L.t("Condition is not tracked on this floor")
 	elif station.get("service_left",0)>0:
-		worker_energy.text=L.f("Repair · %dm left" if station.get("broken",false) else "Maintenance · %dm left",int(station.service_left))
+		worker_energy.text=L.f("Repair · %s left" if station.get("broken",false) else "Maintenance · %s left",L.duration(int(station.service_left)))
 	elif station.get("broken",false):
 		health=0
 		worker_energy.text=L.t("Broken · a spare part is needed")
 	elif wear>=interval: worker_energy.text=L.f("Health %d%% · worn, work runs 8m slower",health)
-	else: worker_energy.text=L.f("Health %d%% · service due in %dm",[health,interval-wear])
+	else: worker_energy.text=L.f("Health %d%% · service due in %s",[health,L.duration(int(interval-wear))])
 	worker_energy_bar.value=health
 	var busy: int=int(station.busy)
 	var worker: Dictionary=model.s.workers[busy] if busy>=0 else {}
@@ -1349,6 +1351,10 @@ func sync() -> void:
 	if light!="day" and not compact: clock_caption.text+=" · "+L.t({"night":"NIGHT","dusk":"EVENING","dawn":"DAWN"}[light])
 	clock_value.get_parent().get_parent().tooltip_text=L.f("%s · %s",[L.date_label(clock),L.t("Shift clock")])
 	cash_value.text=L.money(int(host.model.s.cash))
+	if change_marker==null:
+		change_marker=ChangeMarker.new(host)
+		host.ui.add_child(change_marker)
+	change_marker.sync()
 	sync_cash_slip()
 	ontime_caption.text=L.t("ON TIME") if compact else L.f("ON TIME · %d OPEN",host.model.open_orders())
 	ontime_value.text="%d / %d" % [host.model.on_time(),host.model.s.completed]
@@ -1463,9 +1469,9 @@ func sync_goals() -> void:
 	# Collapsed, the ticket is a clipboard icon with the number of goals.
 	ticket_toggle.icon=hud_icon("Orders",18)
 	ticket_toggle.text=("v " if ticket_open else "> ")+(header if ticket_open else str(goals.size()))
-	UiTheme.set_accessible(ticket_toggle,L.t("Job ticket"),L.t("Show or hide the current objectives."))
+	UiTheme.set_accessible(ticket_toggle,L.t("Order ticket"),L.t("Show or hide the current objectives."))
 	goals_box.visible=not host.build_mode and host.active_drawer!="orders"
-	UiTheme.set_accessible(goals_box,L.t("Job ticket"),"
+	UiTheme.set_accessible(goals_box,L.t("Order ticket"),"
 ".join(lines))
 	announce_goals(ShiftGoals.goals(host.model))
 	place_goals()

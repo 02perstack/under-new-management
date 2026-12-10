@@ -14,6 +14,8 @@ func run() -> void:
 	await site_screen()
 	units()
 	await currency_labels()
+	await changed_numbers()
+	wording()
 	if failures.is_empty(): print("PASS: message gaps.")
 	quit(0 if failures.is_empty() else 1)
 
@@ -95,3 +97,35 @@ func currency_labels() -> void:
 	check(game.station_relocate_button.text.contains("€"),"ACC-1441 the relocate button follows: "+game.station_relocate_button.text)
 	L.currency="$"
 	game.queue_free()
+
+## ACC-1442 (#71): a changed delivery figure marks the station behind it.
+func changed_numbers() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.reset_shift(false)
+	game.hud.sync()
+	var marker=game.hud.change_marker
+	check(not marker.visible,"ACC-1442 nothing is marked before a figure changes")
+	for minute in 220:
+		game.model.tick()
+		if game.model.s.completed>0: break
+	game.hud.sync()
+	check(game.model.s.completed>0 and marker.visible and marker.station>=0 and marker.text.contains("delivered"),"ACC-1442 the delivering station is marked: "+marker.text)
+	game.reset_shift(false)
+	marker.hide()
+	game.hud.sync()
+	check(not marker.visible,"ACC-1442 a new shift is not a change")
+	game.queue_free()
+
+## ACC-1443 (#71): a customer order is never called a "job", and long durations in hours.
+func wording() -> void:
+	var job=RegEx.create_from_string("\"[^\"\\n]*\\b[Cc]ustomer jobs?\\b[^\"\\n]*\"|\"Job (ticket|details)\"")
+	for path in ["res://game/planner/scenario_parts_editor.gd","res://game/ui/floor_hud.gd"]:
+		check(job.search(FileAccess.get_file_as_string(path))==null,"ACC-1443 no job wording in "+path)
+	L.install()
+	L.select_locale("en")
+	check(L.f("On break · back in %s.",L.duration(125))=="On break · back in 2h 5m.","ACC-1443 long waits read in hours")
+	L.select_locale("es")
+	check(L.f("%s waiting before assignment",L.duration(125))=="2h 5m de espera antes de la asignación","ACC-1443 and in Spanish: "+L.f("%s waiting before assignment",L.duration(125)))
+	L.select_locale("en")

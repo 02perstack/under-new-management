@@ -140,7 +140,7 @@ static func job_card(game, id: int) -> Dictionary:
 			break
 	result.centre=location
 	if entity=="batch": result.evidence.append(L.f("Location · tile %d, %d · %s",[location.x,location.y,L.t(str(job.status))]))
-	result.evidence.append(L.f("%d minutes waiting before assignment",int(job.get("wait",0))))
+	result.evidence.append(L.f("%s waiting before assignment",L.duration(int(job.get("wait",0)))))
 	var history: Array=job.get("trace",[])
 	if not history.is_empty(): result.evidence.append(L.dynamic(str(history.back())))
 	var business: Dictionary=model.s.get("business",{})

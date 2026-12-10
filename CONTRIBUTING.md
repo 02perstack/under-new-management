@@ -48,3 +48,7 @@ Learned from running many parallel branches; follow these before opening or refr
 - Run Godot suites with an isolated profile: `APPDATA="$PWD/harness/runtime/t" godot --headless --path . --script tests/NAME.gd`. Run the full gate with `python -m harness verify --jobs 2` in the background; CI runs the same verify on every PR, so a green PR check is the merge gate.
 - After a merge, delete the merged branch (remote and local) and remove its worktree. On Windows, long paths and file locks can block folder deletion; remove leftovers after closing the session that used them.
 - Only close an issue when it has a screen or control, a passing test and a caller in the running game and its acceptance is met; otherwise comment the exact remaining gap and leave it open.
+
+## Words on screen
+
+An **order** is what a customer asks for (never a "job"). A **batch** is the parts of an order worked and moved together. A **promise** is the order's due minute. Show long durations with `L.duration`.
