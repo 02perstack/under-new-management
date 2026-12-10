@@ -50,7 +50,7 @@ Three half-wired sweep modules were cut. Their requirements stay open.
 - Screen reader, native Spanish review, real devices and touch, physical controller, minimum hardware, 50-worker Web performance.
 - Exact Windows ZIP on a clean system through real controls (PX-096); frozen Web export parity (PX-097); maximum-site FPS (PX-099).
 - Visible (not emulated) supported window sizes; crowded Build controls (PX-095).
-- Utility loss is power-only in V1 by owner decision ([#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541)); the MF-029 ledger row still carries the older broader wording, to be reconciled under #78.
+- Utility loss is power-only in V1 by owner decision ([#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541)); the MF-029 ledger row now says the same (#78).
 
 ### Known gaps in the game — reconciled source snapshot, 5 December 2026 (counts re-checked 8 December 2026)
 
