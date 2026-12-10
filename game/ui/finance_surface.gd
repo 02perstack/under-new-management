@@ -42,6 +42,9 @@ const BoardPack=preload("res://game/sim/board_pack.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Statements=preload("res://game/sim/statements.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
+const Financing=preload("res://game/sim/financing.gd")
+const SitesPage=preload("res://game/ui/sites_page.gd")
+var sites_page
 const LIMITS=[0,300,500,1500]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
@@ -86,6 +89,11 @@ func open_desk() -> void:
 	link(L.t("Quotes and bids"),func(): show_quotes())
 	link(L.t("Cash forecast"),show_cash)
 	link(L.t("Statements"),show_statements)
+	link(L.t("Loans and covenants"),show_financing)
+	link(L.t("Sites and stock"),func():
+		if sites_page==null: sites_page=SitesPage.new(main)
+		sites_page.back=open_desk
+		sites_page.open())
 	link(L.t("Capital plan"),show_capital)
 	link(L.t("Daily management"),show_daily)
 	link(L.t("Balanced review"),show_review)
@@ -284,6 +292,32 @@ func show_statements() -> void:
 	if index<current: link(L.t("Next week"),func():
 		statement_week=index+1
 		show_statements())
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- loans, credit line and equity (#139)
+
+## LOANS AND COVENANTS: the debt, the covenant now and at each period end, the consequence and the actions.
+func show_financing() -> void:
+	begin("LOANS AND COVENANTS","financing")
+	var b: Dictionary=Financing.book(model())
+	var now: Dictionary=Financing.position(model())
+	var lines: Array=[L.f("A fictional lender. Loan %s at %d%% a period; credit line up to %s at %d%% a period; one period is one shift.",[L.money(Financing.LOAN),Financing.LOAN_PERCENT,L.money(Financing.LINE_LIMIT),Financing.LINE_PERCENT]),
+		L.t("Covenant: current assets at least 1.5 times current liabilities (all debt counts as current), tested at the end of each period."),
+		L.t("If broken: no new borrowing and double interest for the next period, or pay for a waiver."),
+		L.f("Loan owed %s · line drawn %s · equity added %s",[L.money(int(b.loan)),L.money(int(b.line)),L.money(int(b.equity))]),
+		L.f("Now: current assets %s, current liabilities %s",[L.money_cents(now.assets/100.0),L.money_cents(now.liabilities/100.0)])]
+	if b.breach: lines.append(L.t("IN BREACH: borrowing is stopped and interest is doubled this period."))
+	for c in b.checks:
+		lines.append(L.f("  minute %d · assets %s · liabilities %s · %s",[int(c.minute),L.money_cents(c.assets/100.0),L.money_cents(c.liabilities/100.0),
+			L.t("breach, waived") if c.waived else (L.t("breach") if c.breach else L.t("passed"))]))
+	if Financing.available(model()):
+		for action in [["Borrow $10,000",Financing.take_loan],["Repay $1,000 of the loan",Financing.repay_loan],["Draw $1,000 on the credit line",Financing.draw_line],
+				["Repay $1,000 of the credit line",Financing.repay_line],["Add $5,000 of owner equity",Financing.invest]]:
+			var run: Callable=action[1]
+			link(L.t(action[0]),func(): act(run.call(model()),show_financing))
+		if b.breach: link(L.t("Pay $100 for a one-period waiver"),func(): act(Financing.waive(model()),show_financing))
+	else: lines.append(L.t("The lender serves sandbox businesses."))
 	back_links()
 	finish(lines)
 

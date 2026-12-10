@@ -17,6 +17,7 @@ const Receipt=preload("res://game/sim/receiving.gd")
 const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const People=preload("res://game/sim/people.gd")
 const Units=preload("res://game/sim/units.gd")
+const Organisation=preload("res://game/sim/organisation.gd")
 const KEY="delegation"
 const MAX_AUDIT=200
 const MAX_CASES=32
@@ -320,8 +321,8 @@ static func case_subject(model, record: Dictionary) -> String:
 static func respond_or_escalate(model, record: Dictionary) -> void:
 	var authorised: bool=record.kind in ROLES[record.owner].recovery
 	var who: Dictionary=acting(model,record.owner) if authorised else {}
-	if not who.is_empty():
-		respond(model,record,who)
+	if not who.is_empty() and not Organisation.blocked(model,record.owner):
+		if Organisation.ready(model,record): respond(model,record,who) # the reporting line takes time (#124)
 		return
 	if record.owner=="gm": return
 	if not authorised or int(model.s.minute)>=int(record.fired_at)+int(record.respond_within):
@@ -335,7 +336,7 @@ static func respond_or_escalate(model, record: Dictionary) -> void:
 		model.log_event(text)
 		ShiftEvents.append(model.s,text)
 		var gm: Dictionary=acting(model,"gm")
-		if not gm.is_empty(): respond(model,record,gm)
+		if not gm.is_empty() and Organisation.ready(model,record): respond(model,record,gm)
 
 static func respond(model, record: Dictionary, who: Dictionary) -> void:
 	var actor: String=worker_name(model,int(who.index))

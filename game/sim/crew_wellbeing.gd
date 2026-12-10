@@ -3,6 +3,7 @@ const Vehicles=preload("res://game/sim/vehicles.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const People=preload("res://game/sim/people.gd")
 const Units=preload("res://game/sim/units.gd")
+const Culture=preload("res://game/sim/culture.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
 ## Living crew model: fatigue, ambitions, morale, working rapport, notice and retention.
@@ -194,6 +195,7 @@ static func close_shift(model) -> void:
 		var state: Dictionary=worker.wellbeing
 		var reasons: Array[String]=[]
 		var change: int=0
+		var start: int=int(state.morale)
 		var served: bool=ambition_served_at_close(model,index)
 		var ill: bool=state.get("request",{}).get("status","")=="sick" and int(state.request.shift)==shift
 		if state.ambition!="steady" and (served or not ill):
@@ -214,17 +216,19 @@ static func close_shift(model) -> void:
 		else:
 			change+=1
 		change+=close_requests(model,worker,reasons)
+		if ill: Culture.record(model,worker.name,"sick")
 		if strongest_rapport(model,index)>=RAPPORT_FAMILIAR:
 			change+=2
 			reasons.append("works well with the team")
 		state.morale=clampi(int(state.morale)+change,0,100)
-		state.last_review={"shift":shift,"change":change,"reasons":reasons}
 		state.served=false
 		if state.has("notice"):
 			var notice: Dictionary=state.notice
 			if notice.has("commitment") and int(notice.committed_shift)==shift:
 				var kept: bool=served if notice.commitment=="ambition" else state.fatigue<500
 				notice.commitment_kept=kept
+				Culture.record(model,worker.name,"kept" if kept else "broken")
+				reasons.append("retention commitment kept" if kept else "retention commitment broken")
 				if kept:
 					state.morale=clampi(state.morale+8,0,100)
 					state.erase("notice")
@@ -239,7 +243,10 @@ static func close_shift(model) -> void:
 					cause=reason
 					break
 			state.notice={"given_shift":shift,"leave_shift":shift+NOTICE_SHIFTS,"cause":cause}
+			Culture.record(model,worker.name,"notice",cause)
 			model.log_f("%s handed in notice (%s). Talk to them before shift %d.",[worker.name,cause,shift+NOTICE_SHIFTS])
+		# The review records what morale actually did, including the commitment and the 0-100 limit (#125).
+		state.last_review={"shift":shift,"change":int(state.morale)-start,"reasons":reasons}
 
 ## New shift: overnight recovery and departures that are now due.
 static func open_shift(model) -> void:
@@ -267,6 +274,7 @@ static func depart(model, index: int) -> void:
 	worker.wellbeing.erase("leaving")
 	worker.departed={"minute":s.minute,"shift":int(s.business.get("shift",1)),"cause":str(worker.wellbeing.get("notice",{}).get("cause","left the company"))}
 	worker.task="Left the company"
+	Culture.record(model,worker.name,"left",worker.departed.cause)
 	worker.path=[]
 	if int(s.business.get("lead",-1))==index: s.business.lead=-1
 	if int(s.business.get("purchasing_backup",-1))==index: s.business.purchasing_backup=-1
@@ -489,6 +497,7 @@ static func respond_request(model, index: int, approve: bool) -> String:
 	if approve and int(request.end)<=model.s.minute: return "That time has already passed."
 	request.status="approved" if approve else "declined"
 	request.answered_at=model.s.minute
+	Culture.record(model,worker.name,request.status,request.text)
 	var change: int=REQUEST_APPROVED_MORALE if approve else REQUEST_DECLINED_MORALE
 	worker.wellbeing.morale=clampi(int(worker.wellbeing.morale)+change,0,100)
 	if approve:
@@ -514,5 +523,6 @@ static func close_requests(model, worker: Dictionary, reasons: Array[String]) ->
 			return -2
 		_:
 			request.status="ignored"
+			Culture.record(model,worker.name,"ignored",request.text)
 			reasons.append("request about %s went unanswered" % request.text)
 			return REQUEST_IGNORED_MORALE

@@ -5,6 +5,7 @@ extends RefCounted
 ## Inventory follows accrual (owner decision on #169): raw_inventory -> wip -> finished_goods -> cost_of_sales.
 const EnvironmentRollup=preload("res://game/sim/environment_rollup.gd")
 const Units=preload("res://game/sim/units.gd")
+const SiteStock=preload("res://game/sim/site_stock.gd")
 const KEY="ledger"
 const ACCOUNTS=["cash","receivables","raw_inventory","wip","finished_goods","equipment","payables","loans","equity",
 	"revenue","cost_of_sales","materials","wages","upkeep","carrying","site_items","interest"]
@@ -213,7 +214,7 @@ static func custody_problem(state: Dictionary) -> String:
 
 ## The cents the custody records hold in raw_inventory, wip and finished_goods.
 static func custody(state: Dictionary) -> Dictionary:
-	var raw: int=0
+	var raw: int=SiteStock.carried_cents(state) # stock at other sites and on the road (#121)
 	var supply: Dictionary=state.get("supply",{})
 	for lot in supply.get("lots",[]): raw+=int(lot.get("value_cents",0))
 	var paid_loads: Array=supply.get("incoming",[]).duplicate()
