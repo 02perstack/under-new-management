@@ -70,8 +70,10 @@ jobs:
           printf '%s  %s\n' \
             731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953 Godot_v4.7.2-stable_win64.exe.zip \
             f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011 Godot_v4.7.2-stable_export_templates.tpz | sha256sum -c -
-          unzip -q Godot_v4.7.2-stable_win64.exe.zip
-          unzip -q -j Godot_v4.7.2-stable_export_templates.tpz templates/windows_release_x86_64.exe templates/web_nothreads_release.zip -d "$tmp/templates/4.7.2.stable"
+          # Python, not unzip: some windows-2025 runners do not have it.
+          python -m zipfile -e Godot_v4.7.2-stable_win64.exe.zip .
+          python -c 'import sys,zipfile,pathlib; z=zipfile.ZipFile(sys.argv[1]); [pathlib.Path(sys.argv[2],n).write_bytes(z.read("templates/"+n)) for n in sys.argv[3:]]' \
+            Godot_v4.7.2-stable_export_templates.tpz "$tmp/templates/4.7.2.stable" windows_release_x86_64.exe web_nothreads_release.zip
       - name: Build candidate packages from this commit
         shell: bash
         run: |
