@@ -360,7 +360,8 @@ func draw_floor_objects() -> void:
 	for i in main.model.s.workers.size():
 		var w=main.model.s.workers[i]
 		if w.has("departed"): continue
-		objects.append({"depth":main.wall_view.depth(Vector2(w.cell[0],w.cell[1]))+0.2,"type":"worker","index":i})
+		var shown: Array=Model.IdleDuties.shown_cell(w)
+		objects.append({"depth":main.wall_view.depth(Vector2(shown[0],shown[1]))+0.2,"type":"worker","index":i})
 	objects.sort_custom(func(a,b):return a.depth<b.depth)
 	for obj in objects:
 		if obj.type=="station":
@@ -392,7 +393,7 @@ func draw_floor_objects() -> void:
 			var w=main.model.s.workers[obj.index]
 			var p=main.floor_camera.worker_screen_position(w)
 			main.draw_circle(p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
-			var taking_steps: bool=main.running and not main.reduced_motion and not w.path.is_empty() and not w.has("aisle_wait_tile") and main.model.within_worker_calendar(w)
+			var taking_steps: bool=main.running and not main.reduced_motion and (not w.path.is_empty() or Model.IdleDuties.walking(w)) and not w.has("aisle_wait_tile") and main.model.within_worker_calendar(w)
 			var step: int=floori(Time.get_ticks_msec()/190.0)+obj.index if taking_steps else 0
 			CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
 				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion))

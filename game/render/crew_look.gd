@@ -2,6 +2,8 @@ extends "res://game/sim/crew_profile.gd"
 ## The procedural crew figure, drawn by department and appearance (after work/design-renderer/people.py).
 ## Departments and appearance rules are inherited from game/sim/crew_profile.gd.
 
+const IdleDuties=preload("res://game/sim/idle_duties.gd")
+
 # --- Procedural figure ------------------------------------------------------------------------
 
 static func look_key(worker: Dictionary) -> String:
@@ -257,7 +259,8 @@ static func draw_worker(canvas: CanvasItem, point: Vector2, zoom: float, worker:
 	if texture==null or procedural:
 		var scale: float=zoom*REAL_SCALE
 		canvas.draw_set_transform(point+Vector2(0,3)*zoom,0.0,Vector2(scale,scale))
-		canvas.draw_mesh(figure_mesh(worker,pose_for(str(worker.get("task",""))),motion,scale),null)
+		# #341: a worker at an idle duty (cleaning, calibrating, tidying) uses the working pose.
+		canvas.draw_mesh(figure_mesh(worker,pose_for("Processing" if IdleDuties.working(worker) else str(worker.get("task",""))),motion,scale),null)
 		canvas.draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 		return
 	canvas.draw_texture_rect(texture,Rect2(point-Vector2(0.5,0.672)*91.0*zoom,Vector2.ONE*91.0*zoom),false)

@@ -494,6 +494,7 @@ const HUD={
 	"Equipment duty":"Turno de equipos","Inbound dock duty":"Turno de muelle de entrada","Left the company":"Dejó la empresa","Mentoring":"Mentoría",
 	"Processing":"Procesando","Resuming":"Reanudando","To break room":"Hacia la sala de descanso","To pickup":"Hacia la recogida",
 	"To purchasing office":"Hacia la oficina de compras","Training":"Formación","Vehicle duty":"Turno de vehículo",
+	"Cleaning":"Limpiando","Calibrating":"Calibrando","Tidying stores":"Ordenando el almacén","Informal break":"Pausa breve",
 	# Crew roster status (people.gd) and development goals
 	"Changing for shift":"Cambiándose para el turno","Away":"Ausente","approved time off":"permiso aprobado","Unavailable":"No disponible",
 	"scripted incident":"incidente programado","Off shift":"Fuera de turno","Break":"Descanso",

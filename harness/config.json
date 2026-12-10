@@ -58,6 +58,7 @@
     "core_model_tests.gd",
     "crew_access_tests.gd",
     "crew_development_tests.gd",
+    "crew_duties_tests.gd",
     "crew_wellbeing_tests.gd",
     "curriculum_catalogue_tests.gd",
     "debrief_board_tests.gd",
@@ -502,6 +503,10 @@
     },
     "crew_development_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "crew_duties_tests.gd": {
+      "pattern": "PASS: crew duties \\d+ checks",
       "count": 1
     },
     "crew_wellbeing_tests.gd": {

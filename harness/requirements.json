@@ -12346,5 +12346,48 @@
     ],
     "dependencies": [],
     "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+  },
+  {
+    "id": "ACC-920",
+    "description": "Idle workers do routine workshop duties on the floor: cleaning, calibrating machines of their own process, tidying the stores and informal breaks in a break room",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "crew_duties_tests.gd: an idle crew cleans and calibrates nearby machines, and with a break room close by takes informal breaks inside it; only a qualified worker calibrates a machine; no duty reserves a machine; a worker's model cell never moves for a duty (the floor draws the duty spot), so travel stays 0 and a full training shift gives the same cash, travel, shipped, late, order and worker results as a crew that never does duties; a released order takes a worker off a duty at once and the duty record clears; Plan and Ghost copies stay in step; saves with duties validate and an unknown duty is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/idle_duties.gd",
+      "game/sim/simulation.gd",
+      "game/sim/save_validation.gd",
+      "game/render/crew_look.gd",
+      "game/render/floor_painter.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/crew_duties_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #341. Proved by: crew_duties_tests.gd:idle_duties, crew_duties_tests.gd:gives_way, crew_duties_tests.gd:break_room, crew_duties_tests.gd:every_mode",
+    "next_action": "Give each duty its own floor art (broom, gauge, tea cup) once crew sprites gain duty poses."
+  },
+  {
+    "id": "ACC-921",
+    "description": "No worker takes work or operates a machine they are not qualified and trained for, on any path or in any mode",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "crew_duties_tests.gd: with nobody qualified for Cutting, dispatch starts no Cutting work and every minute passes the validator; the crew plan and delegation refuse an unqualified pick with a status message; an unlicensed worker cannot drive; a routed task on a floor machine refuses an operator without its process skill even when the operation names no qualification; state_problem() names unqualified work, and saves, adopted plans and Ghost restores holding it are refused; training, sandbox, campaign and casual runs with a Ghost copy keep every worker on qualified work for 240 minutes.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/save_validation.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/crew_duties_tests.gd"
+    ],
+    "dependencies": [],
+    "notes": "Issue #341. Proved by: crew_duties_tests.gd:qualification_paths, crew_duties_tests.gd:every_mode",
+    "next_action": "Crane moves check for a licensed operator on the roster, not a named operator; bind a crane operator when crane lifts gain a worker."
   }
 ]
