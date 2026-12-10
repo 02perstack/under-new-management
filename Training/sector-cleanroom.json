@@ -179,7 +179,7 @@
       }
     ]
   },
-  "brief": "Two revisions of a trainer assembly share one bench. Open Safety and quality desk, Quality gates, and set line clearance before you run the shift. Complete each batch record, then test.",
+  "brief": "Two revisions of a trainer assembly share one bench. Open Safety and quality desk, Quality gates, and set line clearance before you run the shift. Complete each batch record, then test. A failed batch is held whole until you correct the cause and sort it.",
   "quality_gates": {
     "gauges": [
       {
@@ -212,7 +212,21 @@
           "stage": 1,
           "changeover": 10
         }
-      ]
+      ],
+      "pieces": {
+        "Trainer rev 1 batch": [
+          30,
+          0
+        ],
+        "Trainer rev 2 batch": [
+          30,
+          1
+        ],
+        "Trainer rev 2 repeat": [
+          30,
+          0
+        ]
+      }
     }
   }
 }

@@ -1146,7 +1146,7 @@
       "count": 1
     },
     "sector_floor_tests.gd": {
-      "pattern": "PASS: sector floors \\d+ checks: ACC-1360 .*ACC-1365 ",
+      "pattern": "PASS: sector floors \\d+ checks: ACC-1360 .*ACC-1365 .*ACC-1405 ",
       "count": 1
     },
     "session_panels_tests.gd": {

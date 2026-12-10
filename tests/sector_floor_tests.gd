@@ -52,8 +52,11 @@ func compare_controls(name: String) -> Array:
 	var bad: Dictionary=play(skipped)
 	var good: Dictionary=play(controlled)
 	print(name,": skipped ",bad," controlled ",good)
+	# The cleanroom has one scripted bad piece in its rev 2 batch whatever the controls (ACC-1401).
+	var scripted: int=1 if name=="cleanroom" else 0
+	# Skipped, the cleanroom's one failure is the same batch, now also made without its clearance.
 	check(bad.failed>0,name+": skipping the controls fails batches")
-	check(good.failed==0 and good.passed>0,name+": with the controls every checked batch passes")
+	check(good.failed==scripted and good.passed>0,name+": with the controls only a scripted bad piece fails a batch")
 	round_trip(skipped,name+" skipped")
 	round_trip(controlled,name+" controlled")
 	return [skipped,controlled]
@@ -69,16 +72,24 @@ func run() -> void:
 	var food: Array=compare_controls("food")
 	if not food.is_empty():
 		traced(food[0],"food")
-		var missed: Dictionary=food[0].s.quality_gates.environment.missed
-		check(missed.keys().size()==1 and food[0].s.jobs[int(missed.keys()[0])].name.begins_with("Plain"),"food: only the plain batch after milk is affected")
+		var missed: Dictionary={}
+		for order in food[0].s.quality_gates.environment.missed: missed[food[0].s.jobs[int(order)].name]=food[0].s.quality_gates.environment.missed[order]
+		check(missed.get("Plain pouches N1",[])==["clean","label"] and missed.get("Milk pouches A2",[])==["label"] and missed.size()==2,
+			"ACC-1402: the plain batch after milk misses clean and label, the milk batch after plain only the label: "+str(missed))
 	compare_controls("moulding")
 	var clean: Array=compare_controls("cleanroom")
 	if not clean.is_empty(): traced(clean[0],"cleanroom")
+	excursion()
+	sort_release()
+	label_record()
+	resin()
+	lifts()
+	pick_face()
 	hazards()
 	warehouse()
 	for name in ["electronics","moulding","food","cleanroom"]: recovery(name)
 	if failures.is_empty():
-		print("PASS: sector floors %d checks: ACC-1360 electronics controls, ACC-1361 fabrication near misses, ACC-1362 allergen changeover traced, ACC-1363 moulding material controls, ACC-1364 cleanroom clearance and batch records, ACC-1365 warehouse pick rate under traffic." % checks)
+		print("PASS: sector floors %d checks: ACC-1360 electronics controls, ACC-1361 fabrication near misses, ACC-1362 allergen changeover traced, ACC-1363 moulding material controls, ACC-1364 cleanroom clearance and batch records, ACC-1365 warehouse pick rate under traffic, ACC-1400 excursion lot split, ACC-1401 sorted release, ACC-1402 label check and batch record, ACC-1403 resin balance, ACC-1404 crane queue, ACC-1405 pick face." % checks)
 	quit(1 if not failures.is_empty() else 0)
 
 func hazards() -> void:
@@ -144,7 +155,7 @@ func press(game, prefix: String) -> void:
 ## The way in: every floor is in the workshop library, and the desk shows and works its controls.
 func desk() -> void:
 	var library: String=FileAccess.get_file_as_string("res://game/ui/casual_mode.gd")
-	for name in ["electronics","fabrication","food","moulding","cleanroom","warehouse"]:
+	for name in ["electronics","esd-excursion","fabrication","food","moulding","cleanroom","warehouse"]:
 		check(library.contains('"sector-%s"' % name),name+" is in the workshop library")
 	L.install()
 	L.select_locale("en")
@@ -160,5 +171,161 @@ func desk() -> void:
 	press(game,"Put in place")
 	check(game.report_text.text.contains("In place:") and game.report_text.text.contains("Pick rate:"),"the desk shows the control in place and the pick rate")
 	check(SectorFloor.crossing_wait(game.model)==0,"the desk link removes the crossing wait")
+	press(game,"Replenish the pick face")
+	press(game,"Pick order 01")
+	check(game.report_text.text.contains("Pick face 6 of 12") or game.report_text.text.contains("Pick face 2 of 12"),"the desk picks and replenishes")
+	game.model=floor_model("fabrication")
+	game.refresh()
+	game.operations_desk.show_quality()
+	press(game,"Book the crane for Skid frame")
+	check(game.report_text.text.contains("Lift booked from 0m to 12m"),"the desk books the crane")
+	game.model=floor_model("moulding")
+	SectorFloor.put_in_place(game.model,"dry")
+	SectorFloor.blend(game.model,game.model.s.jobs[0])
+	game.refresh()
+	game.operations_desk.show_quality()
+	press(game,"Inspect and release")
 	game.queue_free()
 	await process_frame
+
+func order_named(model, title: String) -> int:
+	for job in model.s.jobs:
+		if job.name==title: return int(job.id)
+	return -1
+
+func controlled_floor(name: String):
+	var model=floor_model(name)
+	if model!=null:
+		for entry in SectorFloor.book(model).controls: SectorFloor.put_in_place(model,entry.id)
+	return model
+
+func quality_lead(model) -> int:
+	for index in model.s.workers.size():
+		if Gates.has_authority(model,index): return index
+	return -1
+
+## Contain, correct and sort the one open nonconformance; returns the order it was on.
+func sort_open_ncr(model) -> int:
+	var ncr: Dictionary=model.s.quality_gates.ncrs[0]
+	var order: int=int(ncr.order)
+	var lead: int=quality_lead(model)
+	Gates.contain(model,int(ncr.id),"order",lead)
+	check(Gates.dispose(model,int(ncr.id),order,"sort",lead,"Sorted.").begins_with("Record the correction"),"no sorted release before the correction")
+	Gates.correct(model,int(ncr.id),"Station checked and the cause removed.")
+	check(Gates.dispose(model,int(ncr.id),order,"sort",lead,"Sorted.").begins_with("NCR"),"the held batch is sorted")
+	check(Gates.dispose(model,int(ncr.id),order,"sort",lead,"Sorted.").begins_with("This order already"),"a second release creates nothing")
+	return order
+
+## WIM-ESD-REF-001: 58 of 60 pass first time, 40 release at once, B2's 20 are held.
+func excursion() -> void:
+	var model=controlled_floor("esd-excursion")
+	if model==null: return
+	var b2: int=order_named(model,"Control boards B2")
+	var price: int=int(model.s.jobs[b2].price)
+	var first: Dictionary=play(model,130)
+	check(first.passed==1 and first.failed==1 and model.s.jobs[b2].has("gate_due"),"ACC-1400: B1 releases and the alarmed batch is held: "+str(first))
+	if first.failed!=1: return
+	round_trip(model,"excursion held")
+	check(sort_open_ncr(model)==b2 and int(model.s.jobs[b2].price)==price*18/20 and SectorFloor.book(model).sorted[str(b2)]==[18,2],"ACC-1400: 18 are released and paid for, 2 scrapped")
+	var rest: Dictionary=play(model,90)
+	var evidence: String=" | ".join(model.s.quality_gates.tests.map(func(test): return "%d %s" % [int(test.order),test.evidence]))
+	check(rest.failed==0 and evidence.contains("18 of 20") and evidence.contains("Monitor alarm") and evidence.count("20 of 20 pieces passed.")>=2,"ACC-1400: unit counts are recorded and B3 releases: "+evidence)
+	check(model.s.jobs[b2].status in ["Delivered","Ready to dispatch","In transit"],"ACC-1400: the sorted batch moves on: "+model.s.jobs[b2].status)
+	round_trip(model,"excursion sorted")
+
+## WIM-MED-REF-001: 29 of 30 release after correction and record review.
+func sort_release() -> void:
+	var model=controlled_floor("cleanroom")
+	if model==null: return
+	var m2: int=order_named(model,"Trainer rev 2 batch")
+	play(model)
+	check(model.s.jobs[m2].has("gate_due") and model.s.quality_gates.tests.any(func(test): return int(test.order)==m2 and test.evidence.contains("29 of 30")),"ACC-1401: the whole batch waits on its one failed piece")
+	if model.s.quality_gates.ncrs.is_empty(): return
+	check(sort_open_ncr(model)==m2 and SectorFloor.book(model).sorted[str(m2)]==[29,1],"ACC-1401: 29 released, 1 scrapped")
+	round_trip(model,"cleanroom sorted")
+
+func label_record() -> void:
+	var model=controlled_floor("food")
+	if model==null: return
+	play(model)
+	var events: String=str(model.s.quality_gates.environment.get("done",{}))
+	var plain: int=order_named(model,"Plain pouches N1")
+	check(model.s.quality_gates.environment.done.get(str(plain),[])==["clean","label"],"ACC-1402: the record holds this batch's clearance: "+events)
+	check(model.s.quality_gates.environment.done.get(str(order_named(model,"Plain pouches N2")),[]).is_empty(),"ACC-1402: an earlier clearance is not carried to a later batch")
+
+## WIM-PLASTICS-REF-001: 180 kg virgin and 10 kg regrind through two batches.
+func resin() -> void:
+	var model=controlled_floor("moulding")
+	if model==null: return
+	SectorFloor.book(model).resin.virgin=180
+	var by: int=tester(model)
+	SectorFloor.blend(model,model.s.jobs[0])
+	var kg=func(): return [int(SectorFloor.silo(model).virgin),SectorFloor.regrind_kg(model,true),SectorFloor.regrind_kg(model,false),int(SectorFloor.silo(model).accepted),int(SectorFloor.silo(model).waste)]
+	check(kg.call()==[90,0,12,80,8],"ACC-1403: after batch 1 "+str(kg.call()))
+	SectorFloor.release_regrind(model,by)
+	check(SectorFloor.release_regrind(model,by).begins_with("No recovered"),"ACC-1403: a repeated release changes nothing")
+	check(kg.call()==[90,12,0,80,8],"ACC-1403: inspected sprue is released "+str(kg.call()))
+	SectorFloor.blend(model,model.s.jobs[1])
+	check(kg.call()==[0,2,12,160,16],"ACC-1403: batch 2 takes 10 of the 12 kg "+str(kg.call()))
+	round_trip(model,"resin")
+	var uncapped=floor_model("moulding")
+	SectorFloor.book(uncapped).on.append("dry")
+	check(not SectorFloor.blend(uncapped,uncapped.s.jobs[0]),"ACC-1403: 10 kg of opening regrind is within the cap")
+	SectorFloor.release_regrind(uncapped,by)
+	check(SectorFloor.blend(uncapped,uncapped.s.jobs[1]),"ACC-1403: blending all 12 kg recovered goes over the cap")
+
+## WIM-FAB-REF-001: one crane, one licensed operator, F2 waits 12 minutes for F1.
+func lifts() -> void:
+	var model=floor_model("fabrication")
+	if model==null: return
+	var crane: Dictionary=model.s.workplace.overhead_cranes[0]
+	crane.capacity_kg=1000
+	SectorFloor.lift_job(model,"F1").kg=1001
+	check(SectorFloor.book_lift(model,"F1").begins_with("Lift refused") and not SectorFloor.book(model).has("lifted"),"ACC-1404: 1001 kg is refused before pickup")
+	SectorFloor.lift_job(model,"F1").kg=600
+	SectorFloor.lift_job(model,"F2").cell=[0,0]
+	check(SectorFloor.book_lift(model,"F2").begins_with("Lift refused"),"ACC-1404: a destination off the runway is refused")
+	SectorFloor.lift_job(model,"F2").cell=[14,7]
+	SectorFloor.book_lift(model,"F1")
+	SectorFloor.book_lift(model,"F2")
+	var lifted: Dictionary=SectorFloor.book(model).lifted
+	check(lifted.F1.start==0 and lifted.F1.finish==12 and lifted.F2.start==12 and lifted.F2.finish==20,"ACC-1404: F2 queues behind F1: "+str(lifted))
+	check(SectorFloor.book_lift(model,"F1").begins_with("This lift is already"),"ACC-1404: a lift books once")
+	var by: int=int(lifted.F1.by)
+	for minute in 6: model.tick()
+	round_trip(model,"lift in flight")
+	check(model.s.workers[by].has("crane") and not model.Vehicles.operator_free(model,model.s.workers[by]),"ACC-1404: the operator is still claimed at minute 6")
+	for minute in 15: model.tick()
+	check(not model.s.workers[by].has("crane"),"ACC-1404: the claim ends with the last lift")
+	var absent=floor_model("fabrication")
+	for worker in absent.s.workers: worker.erase("licences")
+	check(SectorFloor.book_lift(absent,"F1").begins_with("No licensed"),"ACC-1404: no qualified operator, no booking")
+
+## WIM-DIST-REF-001: two orders share one pick face; each takes its pallets for itself.
+func pick_face() -> void:
+	var model=controlled_floor("warehouse")
+	if model==null: return
+	var p1: int=order_named(model,"Store order P1")
+	var p2: int=order_named(model,"Store order P2")
+	var counts=func():
+		var now: Dictionary=SectorFloor.pick_face(model)
+		return [now.face,now.reserve,now.coming,now.staged]
+	check(counts.call()==[8,8,0,0],"ACC-1405: opening "+str(counts.call()))
+	SectorFloor.replenish(model)
+	check(counts.call()==[8,4,4,0],"ACC-1405: replenishment on the way "+str(counts.call()))
+	check(SectorFloor.replenish(model).begins_with("The pick face has no room"),"ACC-1405: incoming pallets hold their room")
+	check(SectorFloor.pick(model,p1).begins_with("Order"),"ACC-1405: P1 takes six")
+	check(SectorFloor.pick(model,p2).begins_with("Only 2") and counts.call()[0]==2,"ACC-1405: P2 cannot claim before the receipt; 2 stay")
+	for minute in 120:
+		model.tick()
+		if counts.call()[2]==0: break
+	check(counts.call()[0]==6 and counts.call()[2]==0,"ACC-1405: received once "+str(counts.call()))
+	round_trip(model,"pick face")
+	check(SectorFloor.pick(model,p2).begins_with("Order") and counts.call()[0]==0,"ACC-1405: P2 takes six")
+	var delivered=func(): return model.s.jobs.filter(func(job): return job.status=="Delivered").size()
+	var blocked=floor_model("warehouse")
+	play(blocked,120)
+	check(blocked.s.jobs.all(func(job): return job.status!="Delivered"),"ACC-1405: an unpicked order does not ship")
+	play(model,200)
+	check(delivered.call()==2 and counts.call()==[0,4,0,12],"ACC-1405: both picked orders ship: %d %s" % [delivered.call(),str(counts.call())])
+	round_trip(model,"picked and shipped")

@@ -14232,7 +14232,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Clean-room visuals and sound, and the WIM-ESD-REF-001 lot fixture, are not built; not played by a person."
+    "next_action": "Clean-room visuals and sound are not built; the lot fixture is ACC-1400; not played by a person."
   },
   {
     "id": "ACC-1361",
@@ -14252,7 +14252,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The WIM-FAB-REF-001 crane reservation fixture is not built; not played by a person."
+    "next_action": "The crane reservation is ACC-1404; not played by a person."
   },
   {
     "id": "ACC-1362",
@@ -14272,7 +14272,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Food-plant visuals and sound are not built; not played by a person."
+    "next_action": "Food-plant visuals and sound are not built; label check and batch record are ACC-1402; not played by a person."
   },
   {
     "id": "ACC-1363",
@@ -14292,7 +14292,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Moulding visuals and sound, and the kilogram balance of WIM-PLASTICS-REF-001, are not built; not played by a person."
+    "next_action": "Moulding visuals and sound are not built; the kilogram balance is ACC-1403; not played by a person."
   },
   {
     "id": "ACC-1364",
@@ -14312,7 +14312,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Cleanroom visuals and sound, and unit-level release of WIM-MED-REF-001, are not built; not played by a person."
+    "next_action": "Cleanroom visuals and sound are not built; unit-level release is ACC-1401; not played by a person."
   },
   {
     "id": "ACC-1365",
@@ -14333,6 +14333,126 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The wait is a scripted crossing rule; named pick-face custody (WIM-DIST-REF-001) is not built; not played by a person."
+    "next_action": "The wait is a scripted crossing rule; pick-face custody is ACC-1405; not played by a person."
+  },
+  {
+    "id": "ACC-1400",
+    "description": "A scripted monitor alarm holds one batch with its unit counts; the other batches release (#155, WIM-ESD-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: on the excursion floor B1 releases, B2 is held with 18 of 20 passed, sorting releases 18 at 18/20 of the price, B3 releases.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-esd-excursion.json",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The 60/60/120 component list and station approval invalidation of the fixture are not modelled; cleanroom visuals and sound are separate; not played by a person."
+  },
+  {
+    "id": "ACC-1401",
+    "description": "A held batch with a unit count is sorted after correction and record review: good units release, failed units are scrapped, once (#159, WIM-MED-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: the rev 2 batch is held at 29 of 30, release is refused before the correction, 29 release and 1 is scrapped, a second release is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-cleanroom.json",
+      "game/sim/economy_balance.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Calibration expiry and label revision stock of the fixture are not modelled beyond the existing gauge rule; visuals and sound are separate; not played by a person."
+  },
+  {
+    "id": "ACC-1402",
+    "description": "A label change is checked separately from cleaning and each batch keeps its own clearance record (#157)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: skipped controls miss clean and label on the plain batch and only the label on the next milk batch; a clearance recorded for one batch is not on a later one.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-food.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Start is not refused without clearance; the batch is made and fails its check. Visuals and sound are separate; not played by a person."
+  },
+  {
+    "id": "ACC-1403",
+    "description": "The moulding floor keeps a kilogram balance and regrind lot custody; held sprue is never blended (#158, WIM-PLASTICS-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: 180 kg virgin and 10 kg regrind follow the fixture checkpoints over two batches, a repeated release changes nothing, blending all 12 kg recovered goes over the cap.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-moulding.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Resin is issued and booked when a batch leaves the press, so no in-press quantity is shown; visuals and sound are separate; not played by a person."
+  },
+  {
+    "id": "ACC-1404",
+    "description": "Two lifts share one crane and licensed operator; the second waits for the first (#156, WIM-FAB-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: F1 books 0-12, F2 12-20; overload, off-runway destination and no licensed operator are refused; the claim survives a save at minute 6.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-fabrication.json",
+      "game/sim/crane_zones.gd",
+      "game/sim/equipment_profiles.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The lift is a booking with a finish time: no load is drawn or moved and it cannot be cancelled; the ventilation hold is the existing hot-work near miss; not played by a person."
+  },
+  {
+    "id": "ACC-1405",
+    "description": "Customer orders ship only after their own pick from a shared pick face with capacity-checked replenishment (#160, WIM-DIST-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: the fixture quantities at each checkpoint, the second pick refused before receipt, a second replenishment refused for room, an unpicked order does not ship.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-warehouse.json",
+      "game/sim/economy_balance.gd",
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "One unit is one pallet moved by forklift, so the fixture's minute figures are not reproduced; not played by a person."
   }
 ]

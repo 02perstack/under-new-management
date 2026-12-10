@@ -314,12 +314,31 @@ static func attend(model, event_log: Array) -> void:
 ## Gate checks (sector floors): complete the batch record and record the test for each waiting order.
 static func attend_gates(model, event_log: Array) -> void:
 	if not model.s.has("quality_gates"): return
+	sort_held_batches(model,event_log)
 	for job in model.s.jobs:
 		if not job.has("gate_due") or job.has("ncr"): continue
+		if not SectorFloor.staged(model,int(job.id)):
+			var picked: String=SectorFloor.pick(model,int(job.id))
+			if picked.begins_with("Only "): picked=SectorFloor.replenish(model)
+			if picked.begins_with("Order ") or picked.begins_with("Replenishment"): event_log.append(picked)
+			continue
 		for worker in model.s.workers.size():
 			if not Model.QualityGates.can_test(model,worker): continue
 			if SectorFloor.book(model).get("batch_record",false) and not SectorFloor.signed(model,int(job.id)): event_log.append(SectorFloor.sign_record(model,int(job.id),worker))
 			event_log.append("m%d %s" % [model.s.minute,Model.QualityGates.record_test(model,int(job.id),worker,true,"Measured at the gate.")])
+			break
+
+## A held batch with a unit count is contained, corrected and sorted so its good units still ship.
+static func sort_held_batches(model, event_log: Array) -> void:
+	for ncr in model.s.quality_gates.ncrs:
+		var order: int=int(ncr.order)
+		if not model.s.jobs[order].has("ncr") or SectorFloor.piece_result(model,order).is_empty(): continue
+		for worker in model.s.workers.size():
+			if not Model.QualityGates.has_authority(model,worker): continue
+			if not ncr.has("containment"): Model.QualityGates.contain(model,int(ncr.id),"order",worker)
+			if not ncr.has("correction"): Model.QualityGates.correct(model,int(ncr.id),"Cause found at the station and removed.")
+			if SectorFloor.book(model).batch_record: SectorFloor.sign_record(model,order,worker)
+			event_log.append("m%d %s" % [model.s.minute,Model.QualityGates.dispose(model,int(ncr.id),order,"sort",worker,"Every piece inspected.")])
 			break
 
 ## Revisioned parts: buy a short revision once, inspect and release held purchase lots, put intake away.

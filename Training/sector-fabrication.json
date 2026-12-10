@@ -784,7 +784,34 @@
     "environment": {
       "sector": "Heavy fabrication",
       "near_miss": true,
-      "note": "Teaching assumption: a batch run at a hazard with no control always causes a near miss that stops that machine. Real incidents are not certain. This is not a lifting or welding safety qualification."
+      "note": "Teaching assumption: a batch run at a hazard with no control always causes a near miss that stops that machine. Real incidents are not certain. This is not a lifting or welding safety qualification.",
+      "lifts": {
+        "crane": "Weld bay crane",
+        "jobs": [
+          {
+            "id": "F1",
+            "name": "Skid frame to the weld booth",
+            "kg": 600,
+            "minutes": 12,
+            "due": 15,
+            "cell": [
+              12,
+              5
+            ]
+          },
+          {
+            "id": "F2",
+            "name": "Cradle to the robot cell",
+            "kg": 450,
+            "minutes": 8,
+            "due": 25,
+            "cell": [
+              14,
+              7
+            ]
+          }
+        ]
+      }
     }
   }
 }
