@@ -233,13 +233,6 @@ func open_casual_orders() -> void:
 	body.add_child(outcome_row)
 	feedback.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	outcome_row.add_child(feedback)
-	var stamp=Label.new()
-	stamp.name="OnTimeStamp"
-	stamp.text=L.t("ON TIME")
-	stamp.add_theme_font_size_override("font_size",30)
-	stamp.add_theme_color_override("font_color",Color("2e8b57"))
-	stamp.hide()
-	outcome_row.add_child(stamp)
 	var replay=Button.new()
 	replay.text="Replay challenge"
 	replay.custom_minimum_size.y=target_height
@@ -250,6 +243,13 @@ func open_casual_orders() -> void:
 	rating.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	rating.hide()
 	outcome_row.add_child(rating)
+	var stamp=Label.new()
+	stamp.name="OnTimeStamp"
+	stamp.text=L.t("ON TIME")
+	stamp.add_theme_font_size_override("font_size",30)
+	stamp.add_theme_color_override("font_color",Color("2e8b57"))
+	stamp.hide()
+	outcome_row.add_child(stamp)
 	replay.pressed.connect(func():
 		dialog.hide()
 		dialog.queue_free()
