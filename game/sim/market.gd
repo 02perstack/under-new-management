@@ -16,6 +16,16 @@ const UNKNOWN_RATE=0.8
 const MAX_PRICE=100000
 const MAX_ENTRIES=32
 const FIELDS=["price","quality_spend","capacity_change","material_orders"]
+const Draws=preload("res://game/sim/draws.gd")
+## The customer markets (#123). Allocation rule: the step's demand splits between markets by weight, then each
+## market's orders are shared only among the firms that pursue it. A customer pays the firm's price times
+## `percent` and wants delivery `sooner` minutes before a normal due time.
+const MARKETS=[{"name":"Trade accounts","weight":3,"percent":100,"sooner":0},{"name":"Urgent buyers","weight":2,"percent":120,"sooner":40}]
+## Shared outside events (#131). A new RULES number means two results are not comparable.
+const RULES=1
+const SWING_PERCENT=25
+const LATE_CHANCE=0.1
+const LATE_MINUTES=110
 
 ## Fixed firm order. Each: model, opening (the minute setup left it at), price, decisions by step,
 ## policy ("" for a student), checks and passes (inspections of closed shifts).
@@ -25,6 +35,8 @@ var step: int=0
 var demand: int=0
 ## Public result of the last step: demand, unmet (orders no firm could take) and one row per firm.
 var report: Dictionary={}
+## One seed for the class sets demand swings and late suppliers. 0: none.
+var class_seed: int=0
 
 func add_firm(origin: int, difficulty: int=1, policy: String="") -> int:
 	var model=Model.new()
@@ -32,21 +44,50 @@ func add_firm(origin: int, difficulty: int=1, policy: String="") -> int:
 	# Demand comes from the market only. A turnaround has already released its opening orders, so it
 	# keeps them as existing commitments.
 	if model.s.minute==0: model.s.jobs.clear()
-	firms.append({"model":model,"opening":model.s.minute,"price":LIST_PRICE,"decisions":{},"policy":policy,"checks":0,"passes":0})
+	firms.append({"model":model,"opening":model.s.minute,"price":LIST_PRICE,"markets":range(MARKETS.size()),"decisions":{},"policy":policy,"checks":0,"passes":0})
 	demand+=ORDERS_PER_FIRM
 	return firms.size()-1
 
-## One step: rivals decide, demand is shared once, then every firm advances by `minutes` across shift
-## boundaries. Returns one entry per firm: "" when it ran the whole span, or why it could not continue.
+## What the world does to every firm at one step. It reads only the seed and the step, so no firm's decision
+## can change it, and the same seed gives the same schedule again.
+static func events(seed_value: int, at_step: int) -> Dictionary:
+	var result: Dictionary={"demand_percent":100,"late":[]}
+	if seed_value==0: return result
+	result.demand_percent=100-SWING_PERCENT+int(Draws.unit(seed_value,"market demand","market",at_step)*(2*SWING_PERCENT+1))
+	for supplier in Model.SUPPLIERS:
+		if Draws.chance(LATE_CHANCE,seed_value,"market supplier",supplier.name,at_step): result.late.append(supplier.name)
+	return result
+
+static func delay(model, late: Array) -> void:
+	var incoming: Array=model.s.supply.incoming
+	for delivery in incoming:
+		if delivery.get("supplier","") in late: delivery.arrival+=LATE_MINUTES
+	incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
+
+## One step: rivals decide, outside events land, demand is shared once, then every firm advances by `minutes`
+## across shift boundaries. Returns one entry per firm: "" when it ran the whole span, or why it could not continue.
 func advance(minutes: int) -> Array[String]:
 	for index in range(firms.size()):
 		if not firms[index].policy.is_empty(): Rivals.play(self,index)
-	var weights: Array=firms.map(func(firm): return 0.0 if firm.model.shift_ended() else attraction(firm.price,first_pass_yield(firm),on_time_rate(firm.model)))
-	var shares: Array[int]=share(demand,weights)
+	var world: Dictionary=events(class_seed,step)
+	if not world.late.is_empty():
+		for firm in firms: delay(firm.model,world.late)
+	var asked: int=roundi(demand*world.demand_percent/100.0)
+	var pull: Array=firms.map(func(firm): return 0.0 if firm.model.shift_ended() else attraction(firm.price,first_pass_yield(firm),on_time_rate(firm.model)))
+	var by_market: Array[int]=share(asked,MARKETS.map(func(m): return float(m.weight)))
+	var won: Array=firms.map(func(_firm): return [])
+	var markets: Array=[]
+	for m in range(MARKETS.size()):
+		var shares: Array[int]=share(by_market[m],range(firms.size()).map(func(i): return pull[i] if m in firms[i].markets else 0.0))
+		var taken: int=0
+		for i in range(firms.size()):
+			won[i].append(shares[i])
+			taken+=shares[i]
+		markets.append({"demand":by_market[m],"unmet":by_market[m]-taken})
 	var delivered: Array[int]=[]
 	for index in range(firms.size()):
 		delivered.append(delivered_orders(firms[index].model))
-		book(firms[index],shares[index])
+		book(firms[index],won[index])
 	var stopped: Array[String]=[]
 	for firm in firms:
 		stopped.append(run(firm,minutes))
@@ -54,10 +95,11 @@ func advance(minutes: int) -> Array[String]:
 	var allocated: int=0
 	for index in range(firms.size()):
 		var firm: Dictionary=firms[index]
-		allocated+=shares[index]
-		rows.append({"price":firm.price,"orders":shares[index],"share":0.0 if demand==0 else float(shares[index])/demand,
+		var orders: int=won[index].reduce(func(a,b): return a+b,0)
+		allocated+=orders
+		rows.append({"price":firm.price,"orders":orders,"market_orders":won[index],"share":0.0 if asked==0 else float(orders)/asked,
 			"sales":delivered_orders(firm.model)-delivered[index],"open":firm.model.open_orders(),"cash":firm.model.s.cash,"stopped":stopped[index]})
-	report={"step":step,"demand":demand,"unmet":demand-allocated,"firms":rows}
+	report={"step":step,"seed":class_seed,"rules":RULES,"events":world,"demand":asked,"unmet":asked-allocated,"markets":markets,"firms":rows}
 	step+=1
 	return stopped
 
@@ -91,8 +133,8 @@ static func first_pass_yield(firm: Dictionary) -> float:
 	var checks: int=firm.checks+int(open.first_checks)
 	return UNKNOWN_RATE if checks==0 else float(firm.passes+int(open.first_passes))/checks
 
-## Eligible orders are those already delivered or past their due minute.
-static func on_time_rate(model) -> float:
+## [orders delivered by their due minute, orders delivered or past due]
+static func on_time_counts(model) -> Array[int]:
 	var eligible: int=0
 	var met: int=0
 	for job in model.s.jobs:
@@ -100,19 +142,46 @@ static func on_time_rate(model) -> float:
 		if job.has("component_for") or (not delivered and job.due>=model.s.minute): continue
 		eligible+=1
 		if delivered and job.finished<=job.due: met+=1
-	return UNKNOWN_RATE if eligible==0 else float(met)/eligible
+	return [met,eligible]
+
+static func on_time_rate(model) -> float:
+	var counts: Array[int]=on_time_counts(model)
+	return UNKNOWN_RATE if counts[1]==0 else float(counts[0])/counts[1]
 
 static func delivered_orders(model) -> int:
 	return int(model.s.completed)+int(model.s.get("completed_before_shift",0))
 
+## Per customer market, from what was actually delivered: revenue less the material and direct labour the
+## order carried into cost of sales. Orders from before the market (a turnaround's) belong to none.
+static func market_results(model) -> Array:
+	var rows: Array=MARKETS.map(func(_m): return {"orders":0,"sold":0,"revenue":0.0,"cost":0.0,"contribution":0.0})
+	for job in model.s.jobs:
+		if not job.has("market"): continue
+		var row: Dictionary=rows[job.market]
+		row.orders+=1
+		if job.status!="Delivered": continue
+		row.sold+=1
+		row.revenue+=job.price
+		row.cost+=int(job.get("cogs_cents",0))/100.0
+		row.contribution=row.revenue-row.cost
+	return rows
+
 ## new_order only builds a record, so append it and then price it the way configure_contract does.
-static func book(firm: Dictionary, count: int) -> void:
+static func book(firm: Dictionary, counts: Array) -> void:
+	var count: int=counts.reduce(func(a,b): return a+b,0)
 	if count<=0: return
 	var model=firm.model
 	var first: int=model.s.jobs.size()
 	for slot in range(count): model.s.jobs.append(model.new_order(first+slot,slot))
 	model.configure_contract(first,count)
-	for slot in range(count): model.s.jobs[first+slot].price=firm.price
+	var slot: int=first
+	for m in range(counts.size()):
+		for n in range(counts[m]):
+			var job: Dictionary=model.s.jobs[slot]
+			job.market=m
+			job.price=roundi(firm.price*MARKETS[m].percent/100.0)
+			job.due-=MARKETS[m].sooner
+			slot+=1
 
 static func run(firm: Dictionary, minutes: int) -> String:
 	var model=firm.model
@@ -151,6 +220,8 @@ static func next_shift(firm: Dictionary) -> String:
 ##   quality_spend: money for fit fixtures, in multiples of the fixture cost
 ##   capacity_change: [{"action":"buy","kind":stage,"cell":[x,y]} | {"action":"upgrade"|"sell","station":index}]
 ##   material_orders: [{"material":index,"supplier":index}], one supplier lot each
+##   markets (optional): the customer markets to pursue from this step on; left out, the choice stands.
+##     Dropping one stops new orders only: orders already taken stay, with their costs.
 func submit(index: int, at_step: int, decision) -> String:
 	if index<0 or index>=firms.size(): return "Choose a firm in this market."
 	var firm: Dictionary=firms[index]
@@ -165,12 +236,16 @@ func submit(index: int, at_step: int, decision) -> String:
 	if not problem.is_empty(): return problem
 	apply(firm.model,decision)
 	firm.price=int(decision.price)
+	if decision.has("markets"): firm.markets=decision.markets.map(func(m): return int(m))
 	firm.decisions[at_step]=decision.duplicate(true)
 	return ""
 
 static func shape_problem(decision) -> String:
-	if not decision is Dictionary or decision.size()!=FIELDS.size() or not decision.has_all(FIELDS):
+	if not decision is Dictionary or decision.size()!=FIELDS.size()+int(decision.has("markets")) or not decision.has_all(FIELDS):
 		return "A decision needs exactly: %s." % ", ".join(FIELDS)
+	var chosen=decision.get("markets",[])
+	if not chosen is Array or chosen.size()>MARKETS.size() or chosen.any(func(m): return not Units.whole(m,0,MARKETS.size()-1) or chosen.count(m)>1):
+		return "Choose each market once, from the list."
 	if not Units.whole(decision.price,1,MAX_PRICE): return "Price must be a whole amount from 1 to %d." % MAX_PRICE
 	if not Units.whole(decision.quality_spend,0,Model.FIXTURE_COST*MAX_ENTRIES) or int(decision.quality_spend)%Model.FIXTURE_COST!=0:
 		return "Quality spend must be a multiple of the %s fit fixture." % Model.dollars(Model.FIXTURE_COST)

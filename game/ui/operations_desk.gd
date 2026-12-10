@@ -34,6 +34,7 @@ const Sites=preload("res://game/sim/site_market.gd")
 const EnvRollup=preload("res://game/sim/environment_rollup.gd")
 
 const Bullwhip=preload("res://game/sim/bullwhip.gd")
+const BullwhipChart=preload("res://game/ui/bullwhip_chart.gd")
 
 const COMPARE_MINUTES=60
 const HORIZON_SHIFTS=3
@@ -876,6 +877,7 @@ func show_bullwhip() -> void:
 		lines.append(L.f("%s: order variance %.0f, amplification vs customer %s · orders %s",[L.t(Bullwhip.TIERS[i]),Bullwhip.variance(series),L.t(Bullwhip.ratio_text(Bullwhip.ratio(series,demand))),", ".join(series.map(func(v): return str(v)))]))
 	lines.append("")
 	lines.append(L.f("Units held (stock plus in transit) reconcile every period: %s. Largest backlog: %d.",[L.t("yes") if run.reconciled else L.t("NO"),run.peak_backlog.max()]))
+	main.report_links.add_child(BullwhipChart.new(demand,run.orders,Bullwhip.TIERS))
 	link(L.t("Switch customer demand"),func(): bullwhip_pattern="constant" if bullwhip_pattern=="alternating" else "alternating"; show_bullwhip())
 	link(L.t("Switch ordering rule"),func(): bullwhip_policy="fixed" if bullwhip_policy=="adaptive" else "adaptive"; show_bullwhip())
 	back_links()

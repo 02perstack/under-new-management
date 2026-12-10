@@ -11,6 +11,7 @@
   "suite_timeouts": {
     "controller_tests.gd": 30,
     "market_demand_tests.gd": 300,
+    "market_round_tests.gd": 300,
     "economy_balance_tests.gd": 300,
     "proof_crowded_build_tests.gd": 240,
     "proof_save_tests.gd": 240
@@ -141,6 +142,7 @@
     "maintenance_tests.gd",
     "market_demand_tests.gd",
     "market_performance_tests.gd",
+    "market_round_tests.gd",
     "market_screen_tests.gd",
     "market_tests.gd",
     "material_lot_tests.gd",
@@ -773,6 +775,10 @@
     },
     "market_performance_tests.gd": {
       "pattern": "PASS: market performance \\d+ firm minutes per firm: ACC-965 ",
+      "count": 1
+    },
+    "market_round_tests.gd": {
+      "pattern": "PASS: market rounds \\d+ checks: ACC-1200 ACC-1201 ACC-1202 ACC-1203 ACC-1204 ",
       "count": 1
     },
     "market_screen_tests.gd": {

@@ -48,7 +48,7 @@ func orders() -> void:
 	check(rows[0].orders>rows[1].orders and market.report.unmet==0,"The cheaper firm is allocated more.")
 	for i in 3:
 		var jobs: Array=market.firms[i].model.s.jobs
-		check(jobs.size()==rows[i].orders and jobs.all(func(job): return job.price==market.firms[i].price),"Each allocated order is in the firm's book at its price (firm %d)." % i)
+		check(jobs.size()==rows[i].orders and jobs.all(func(job): return job.price==roundi(market.firms[i].price*Market.MARKETS[job.market].percent/100.0)),"Each allocated order is in the firm's book at its market's price (firm %d)." % i)
 		check(rows[i].sales==0,"An order is not a sale before delivery (firm %d)." % i)
 	market.demand=0
 	market.advance(Model.SHIFT_LENGTH)
