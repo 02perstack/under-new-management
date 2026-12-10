@@ -29,6 +29,16 @@ const TEMPLATES=[
 	"Include all three station types and keep their access tiles connected to receiving in both directions. Check any one-way aisles. %s",
 	"The plan or baseline has an invalid factory state: %s",
 	"%s stock is negative.",
+	"%s arrived at the inbound yard gate.",
+	"%s assigned to unload %s.",
+	"%s finished unloading %s. Ready for check-in.",
+	"Carrier pickup cancelled. Next planned departure at minute %d.",
+	"Carrier reached the yard gate for the minute %d collection.",
+	"Leading indicator: concern raised at %s (%s).",
+	"Report %d corrective action: %s",
+	"Report %d evidence: %s",
+	"Report %d correction verified by %s: %s",
+	"Report %d correction did not hold: %s Work stopped again at %s.",
 ]
 
 static var compiled: Array=[]

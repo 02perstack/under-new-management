@@ -74,6 +74,7 @@
     "demand_tests.gd",
     "difficult_conversation_tests.gd",
     "dispatch_route_tests.gd",
+    "display_units_tests.gd",
     "dmaic_method_tests.gd",
     "dock_truck_art_tests.gd",
     "document_exchange_tests.gd",
@@ -107,6 +108,7 @@
     "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
     "glossary_tests.gd",
+    "guided_journey_tests.gd",
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "handover_tests.gd",
@@ -526,6 +528,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "display_units_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "dmaic_method_tests.gd": {
       "pattern": "PASS: DMAIC",
       "count": 1
@@ -651,6 +657,10 @@
       "count": 1
     },
     "guided_shift_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "guided_journey_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },

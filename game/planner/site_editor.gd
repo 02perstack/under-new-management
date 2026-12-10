@@ -1880,6 +1880,7 @@ func measure_tile(site: Dictionary, cell: Vector2i) -> void:
 
 func physical_distance(tiles: float, tile_cm: int) -> String:
 	var metres=tiles*tile_cm/100.0
+	if Localization.feet: return Localization.show("%.2f m" % metres)
 	return "%.2f m (%.2f ft)" % [metres,metres/0.3048]
 
 

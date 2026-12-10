@@ -1,4 +1,5 @@
 extends RefCounted
+const L=preload("res://game/ui/localization.gd")
 ## Screens for the regional network: the dispatch line in the receiving report and its dialog.
 
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
@@ -32,7 +33,7 @@ static func open_dispatch(game, maximum: int) -> void:
 	body.add_child(units)
 	var update=func(value: float):
 		var network: Dictionary=game.model.s.regional_network
-		note.text="%d units for $%d · arrival minute %d" % [int(value),int(value)*int(network.price),game.model.s.minute+network.lead]
+		note.text=L.show("%d units for $%d · arrival minute %d" % [int(value),int(value)*int(network.price),game.model.s.minute+network.lead])
 	units.value_changed.connect(update)
 	update.call(units.value)
 	var original=game.model

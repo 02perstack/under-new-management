@@ -757,6 +757,9 @@ func refresh_station_details() -> void:
 			main.inspector.text+="\n"+cause[0]
 			main.inspector.tooltip_text=(main.inspector.tooltip_text+"\n" if not main.inspector.tooltip_text.is_empty() else "")+"\n".join(cause.slice(1))
 	else: main.inspector.text="Select a machine on the floor.\nIts front tile is the service point."
+	main.inspector.text=L.show(main.inspector.text)
+	main.inspector.tooltip_text=L.show(main.inspector.tooltip_text)
+	for button in [main.station_service_button,main.upgrade_button]: button.text=L.show(button.text)
 	refresh_production_button(has_station)
 	if main.hud!=null and main.hud.machine_actions!=null: main.hud.sync_worker_card()
 

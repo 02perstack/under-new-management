@@ -97,19 +97,21 @@ func target() -> Dictionary:
 			return found
 	return {"kind":"none"}
 
-## A clear tile beside Cutting for the Move step (nearest to it, never on a machine), or Vector2i(-1,-1) when none is free.
+## The tile for the Move step: two tiles from Cutting towards Assembly, which keeps the machine's service tile
+## clear of Cutting (a tile right beside it keeps no more promises than not moving). Vector2i(-1,-1) when none is free.
 func move_tile() -> Vector2i:
 	var cutting: int=station_index("Cutting")
 	var assembly: int=station_index("Assembly")
 	if cutting<0 or assembly<0: return Vector2i(-1,-1)
 	var from: Vector2i=main.model.cell_vec(main.model.s.stations[cutting].cell)
+	var aim: Vector2i=from+(main.model.cell_vec(main.model.s.stations[assembly].cell)-from).sign()*2
 	var best: Vector2i=Vector2i(-1,-1)
 	var best_distance: int=999
 	for dx in range(-3,4):
 		for dy in range(-3,4):
-			var cell: Vector2i=from+Vector2i(dx,dy)
+			var cell: Vector2i=aim+Vector2i(dx,dy)
 			var distance: int=absi(dx)+absi(dy)
-			if distance==0 or distance>=best_distance or main.model.blocked(cell,assembly): continue
+			if distance>=best_distance or cell==from or main.model.blocked(cell,assembly): continue
 			best=cell
 			best_distance=distance
 	return best

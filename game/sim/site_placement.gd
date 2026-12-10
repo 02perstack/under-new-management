@@ -353,9 +353,9 @@ static func floor_error(model, cells: Array, ignore_uid: int, allow_floor_marks:
 		if taken.has(cell) or doors.has(cell) or units.has(cell): return L.t("Another placed item is there.")
 		if racks.has(cell): return L.t("A warehouse rack face is there.")
 	for worker in model.s.workers:
-		if not worker.has("departed") and model.cell_vec(worker.cell) in cells: return L.t("A person is occupying that tile.")
+		if not worker.has("departed") and model.cell_vec(worker.cell) in cells: return L.t("A person is occupying that tile. Run the shift until they move, or choose another tile.")
 	for job in model.s.jobs:
-		if OrderStatus.is_on_floor(job) and model.cell_vec(job.cell) in cells: return L.t("Work in progress occupies that tile.")
+		if OrderStatus.is_on_floor(job) and model.cell_vec(job.cell) in cells: return L.t("Work in progress occupies that tile. Run the shift until it moves on, or choose another tile.")
 	return ""
 
 static func rect_overlaps(a: Array, b: Array) -> bool:

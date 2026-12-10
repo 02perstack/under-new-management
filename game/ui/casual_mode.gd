@@ -147,7 +147,7 @@ func casual_contract_minutes(offer: Dictionary) -> int:
 
 func casual_goal(challenge: String) -> String:
 	match challenge:
-		"Lean Start": return "Start with $1,400. Deliver three orders and reach $2,000 cash."
+		"Lean Start": return L.show("Start with $1,400. Deliver three orders and reach $2,000 cash.")
 		"Express Orders": return "Deliver three orders on time under shorter promises."
 		"Packaging Changeover": return "Deliver all three products on time through a scheduled line outage."
 		_: return "Deliver three orders and commission a Mk 2 machine."

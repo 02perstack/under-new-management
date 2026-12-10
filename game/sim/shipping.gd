@@ -377,7 +377,7 @@ static func advance(model) -> void:
 	var queue: Array=model.s.jobs.filter(func(job): return job.status=="Ready to dispatch" and not job.has("outbound_handed"))
 	queue.sort_custom(func(a,b): return a.id<b.id if a.due==b.due else a.due<b.due)
 	if model.s.minute in config.get("cancelled_pickups",[]):
-		model.log_event("Carrier pickup cancelled. Next planned departure at minute %d." % next_pickup(config,model.s.minute+1))
+		model.log_f("Carrier pickup cancelled. Next planned departure at minute %d.",[next_pickup(config,model.s.minute+1)])
 	if queue.is_empty():
 		release_dock_handler(model)
 		mark_yard_departure(model)
@@ -757,7 +757,7 @@ static func advance_yard_truck(model) -> void:
 		var approach: Array=yard_route(model,gate,dock,Vector2i.ZERO,{})
 		if approach.is_empty() or model.s.minute<departure-dwell-approach.size(): return
 		config.yard_truck={"phase":"Approaching","departure":departure,"cell":[gate.x,gate.y]}
-		model.log_event("Carrier reached the yard gate for the minute %d collection." % departure)
+		model.log_f("Carrier reached the yard gate for the minute %d collection.",[departure])
 	var truck: Dictionary=config.yard_truck
 	var target: Vector2i=gate if truck.phase=="Departing" else dock
 	var origin: Vector2i=model.cell_vec(truck.cell)

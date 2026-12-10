@@ -35,14 +35,14 @@ static func build() -> Array:
 	for concept in read(CONCEPTS).get("concepts",[]):
 		var names: Array=[]
 		for name in all:
-			for key in concept.scenario_keys:
-				if key in all[name]:
-					names.append(name)
-					break
+			if practises(concept,name,all[name]): names.append(name)
 		names.sort()
 		var cases: Array=concept.case_keys.filter(func(key): return key in case_keys).map(func(key): return key.replace("_"," ").capitalize())
 		rows.append({"id":concept.id,"name":concept.name,"scenarios":names,"cases":cases})
 	return rows
+
+static func practises(concept: Dictionary, name: String, keys: Array) -> bool:
+	return name in concept.get("scenario_names",[]) or concept.scenario_keys.any(func(key): return key in keys)
 
 ## #64: controls that already work as the concept they name. The cap is a work-in-progress limit, not Kanban:
 ## it holds back release but sends no replenishment signal.
@@ -65,8 +65,14 @@ static var practised: Dictionary={}
 static func for_scenario(name: String) -> Array:
 	if not practised.has(name):
 		var keys: Array=scenarios().get(name,[])
-		practised[name]=read(CONCEPTS).get("concepts",[]).filter(func(concept): return concept.scenario_keys.any(func(key): return key in keys)).map(func(concept): return concept.name)
+		practised[name]=read(CONCEPTS).get("concepts",[]).filter(func(concept): return practises(concept,name,keys)).map(func(concept): return concept.name)
 	return practised[name]
+
+## #64: the mechanisms each campaign chapter is built around, by sector; the finale has its own.
+const CAMPAIGN=[["Layout and walking distance","Cash timing and commitments"],
+	["Material receiving and flow","Constraint and bottleneck"],
+	["Constraint and bottleneck","Cash timing and commitments"]]
+const CAMPAIGN_FINALE=["People, cover and cross-training","Constraint and bottleneck"]
 
 ## #64: what this session practises, for its opening and its end. Workshop scenarios read the index above;
 ## the built-in shifts name the mechanisms they are built around.
@@ -74,6 +80,9 @@ static func for_session(model) -> Array:
 	var names: Array=[]
 	if model.is_workplace():
 		names=for_scenario(String(model.s.workplace.get("name","")))
+	elif model.is_campaign():
+		var finale: bool=model.s.business.get("chapters",{}).get("current",{}).get("kind","")=="finale"
+		names=CAMPAIGN_FINALE if finale else CAMPAIGN[int(model.s.business.sector)]
 	elif model.s.get("friday",false): names=["Delivery priorities under a rush order","First-pass quality and rework"]
 	elif model.s.get("workshop_guide",{}).get("kind","")=="first_shift": names=["Layout and walking distance","Controlled comparison against a baseline"]
 	return names.map(func(name): return L.t(name))
