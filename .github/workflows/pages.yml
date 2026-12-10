@@ -56,6 +56,7 @@ jobs:
           for asset in index.html index.js index.pck index.wasm; do
             test -s "$export_dir/$asset"
           done
+          python3 -c 'import sys; from harness.release import stage_notices; stage_notices(".", sys.argv[1])' "$export_dir"
           touch "$export_dir/.nojekyll"
       - name: Upload website
         if: github.ref == 'refs/heads/main'

@@ -12346,5 +12346,39 @@
     ],
     "dependencies": [],
     "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+  },
+  {
+    "id": "ACC-960",
+    "description": "Windows, browser and source packages come from one clean commit with notices, a content manifest and checksums (#44)",
+    "release": "v1",
+    "owner": "harness",
+    "acceptance": "test_integrator_scripts.py: a dirty tree or a ref other than HEAD stops the build before any package; Source, Windows and Web zips carry the licence, notices, font licences and launch and support guides; the manifest lists every member and SHA256SUMS covers the packages and manifest. The CI package job runs harness.release on every verification run.",
+    "status": "implemented",
+    "sources": [
+      "harness/release.py",
+      ".github/workflows/harness.yml",
+      ".github/workflows/pages.yml"
+    ],
+    "tests": [
+      "harness/tests/test_integrator_scripts.py"
+    ],
+    "dependencies": [],
+    "next_action": "Check notices embedded in the PCK and an in-game notice access path; menu-art rights and font source revisions stay unconfirmed."
+  },
+  {
+    "id": "ACC-961",
+    "description": "The acceptance plan records which backlogs are retired and what is current (#84)",
+    "release": "v1",
+    "owner": "harness",
+    "acceptance": "test_plan_retirement.py: the retired documents are in docs/archive, the current ledgers exist and plan targets and statuses still match review-targets.json.",
+    "status": "implemented",
+    "sources": [
+      "harness/acceptance-plan.json"
+    ],
+    "tests": [
+      "harness/tests/test_plan_retirement.py"
+    ],
+    "dependencies": [],
+    "next_action": "Reconcile with the #78 scope decisions."
   }
 ]
