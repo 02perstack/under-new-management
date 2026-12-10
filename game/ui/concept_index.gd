@@ -59,15 +59,21 @@ const CONTROLS={
 static func label(control: String) -> String:
 	return L.f("Concept: %s",L.t(CONTROLS[control][1]))
 
+## The HUD asks on every sync, so the Training folder is read once per scenario.
+static var practised: Dictionary={}
+
+static func for_scenario(name: String) -> Array:
+	if not practised.has(name):
+		var keys: Array=scenarios().get(name,[])
+		practised[name]=read(CONCEPTS).get("concepts",[]).filter(func(concept): return concept.scenario_keys.any(func(key): return key in keys)).map(func(concept): return concept.name)
+	return practised[name]
+
 ## #64: what this session practises, for its opening and its end. Workshop scenarios read the index above;
 ## the built-in shifts name the mechanisms they are built around.
 static func for_session(model) -> Array:
 	var names: Array=[]
 	if model.is_workplace():
-		var all: Dictionary=scenarios()
-		var keys: Array=all.get(String(model.s.workplace.get("name","")),[])
-		for concept in read(CONCEPTS).get("concepts",[]):
-			if concept.scenario_keys.any(func(key): return key in keys): names.append(concept.name)
+		names=for_scenario(String(model.s.workplace.get("name","")))
 	elif model.s.get("friday",false): names=["Delivery priorities under a rush order","First-pass quality and rework"]
 	elif model.s.get("workshop_guide",{}).get("kind","")=="first_shift": names=["Layout and walking distance","Controlled comparison against a baseline"]
 	return names.map(func(name): return L.t(name))

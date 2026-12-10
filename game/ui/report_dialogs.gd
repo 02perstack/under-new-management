@@ -1429,6 +1429,7 @@ func show_report() -> void:
 			DocumentExchange.save_json(main,"team_result.json",CohortView.team_export(main.model,main.ghost),func(outcome: Dictionary):
 				main.set_status(outcome.get("error",L.t("Team result file saved.")))))
 	report_link(L.t("Save one-page debrief"),func(): main.debrief_board.export_page(main))
+	var opening: String=lines[0]
 	var chapter=Model.Chapters.brief(main.model)
 	if not chapter.is_empty() and not main.model.shift_ended():
 		lines.append("%s\n%s\n%s\nOptional mastery · %s" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery])
@@ -1514,7 +1515,9 @@ func show_report() -> void:
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
 	var head: Array[String]=[Insights.headline(main.model),Insights.comparison(main.model,main.ghost),Insights.suggestion(main.model),L.t("DETAILS")]
-	main.report_text.text="\n\n".join(head+lines)
+	# A special lead (cash shortfall, workshop debrief) stays first; the figures follow it.
+	var lead: int=0 if lines[0]==opening else 1
+	main.report_text.text="\n\n".join(lines.slice(0,lead)+head+lines.slice(lead))
 	main.refresh()
 	main.session_panels.open_report()
 

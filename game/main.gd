@@ -776,6 +776,7 @@ func make_report_panel() -> void:
 ## #57: hidden while the guided shift runs, because each one replaces the shift.
 const SHIFT_REPLACING=["Advance to next shift","Workplace scenario import","Workshop scenario library"]
 var replacing_actions: Array[Button]=[]
+var concept_buttons: Array=[]
 
 func make_business_panel() -> void:
 	business_panel=PanelContainer.new()
@@ -860,7 +861,7 @@ func make_business_panel() -> void:
 		action.focus_mode=Control.FOCUS_ALL
 		action.text=entry[2].call() if entry.size()>2 else entry[0]
 		for concept in [["Plan quick-change","tooling"],["Coach the Assembly","coaching"],["quality hold","hold"]]:
-			if entry[0].contains(concept[0]): action.tooltip_text=ConceptIndex.label(concept[1])
+			if entry[0].contains(concept[0]): concept_buttons.append([action,concept[1]])
 		if entry[0] in SHIFT_REPLACING: replacing_actions.append(action)
 		if entry.size()>2: money_labels.append([action,entry[2]])
 		action.pressed.connect(entry[1])
@@ -1048,6 +1049,7 @@ func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
 func refresh() -> void:
 	game_menu.get_popup().set_item_disabled(7,running or next_scheduled_order()<0)
 	cash_outlook_button.visible=model.s.has("finance")
+	for pair in concept_buttons: pair[0].tooltip_text=ConceptIndex.label(pair[1])
 	finance_desk_button.visible=finance_surface.available()
 	campaign_progress_button.visible=CampaignProgressUI.available(model)
 	if campaign_progress_button.visible:
