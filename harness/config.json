@@ -130,6 +130,7 @@
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
     "maintenance_tests.gd",
+    "market_tests.gd",
     "material_lot_tests.gd",
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
@@ -1083,6 +1084,9 @@
     "site_operations_editor_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
+    },
+    "market_tests.gd": {
+      "pattern": "PASS: market \\d+ checks: ACC-930 ACC-931 "
     },
     "site_market_tests.gd": {
       "pattern": "PASS: site market: .*ACC-740 ACC-741 ACC-742 ",
