@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const LengthBox=preload("res://game/ui/length_box.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const Units=preload("res://game/sim/units.gd")
@@ -168,8 +169,8 @@ func build_details(body: VBoxContainer) -> void:
 	body.add_child(dimensions)
 	caption(dimensions,"Weight (kg)")
 	weight=number(dimensions,"WorkpieceKg","Workpiece weight in kilograms",1,10000)
-	caption(dimensions,"Length (cm)")
-	dimension=number(dimensions,"WorkpieceCm","Longest workpiece dimension in centimetres",1,2000)
+	caption(dimensions,LengthBox.caption("Length (cm)"))
+	dimension=LengthBox.apply(number(dimensions,"WorkpieceCm",LengthBox.caption("Longest workpiece dimension in centimetres"),1,2000))
 	weight.value_changed.connect(func(_value): refresh_fit())
 	dimension.value_changed.connect(func(_value): refresh_fit())
 	detail_note=caption(body,"")
@@ -289,7 +290,7 @@ func load_current() -> void:
 	var has_size: bool=Scenario.Model.Parts.valid_size(workpiece)
 	size_enabled.set_pressed_no_signal(has_size)
 	weight.set_value_no_signal(int(workpiece.kg) if has_size else 1)
-	dimension.set_value_no_signal(int(workpiece.cm) if has_size else 1)
+	LengthBox.set_cm(dimension,int(workpiece.cm) if has_size else 1)
 	var existing=record.get("route")
 	var has_route: bool=existing is Array
 	custom_route.set_pressed_no_signal(has_route)
@@ -323,7 +324,7 @@ func write_current() -> void:
 	if size_enabled.button_pressed:
 		var previous=record.get("workpiece",{})
 		var workpiece: Dictionary=previous.duplicate(true) if previous is Dictionary else {}
-		workpiece.merge({"kg":int(weight.value),"cm":int(dimension.value)},true)
+		workpiece.merge({"kg":int(weight.value),"cm":LengthBox.cm(dimension)},true)
 		record.workpiece=workpiece
 	else:
 		record.erase("workpiece")
@@ -467,7 +468,7 @@ func refresh_fit() -> void:
 	var missing: Array[String]=[]
 	var stations=draft.get("stations",[])
 	if not stations is Array: return
-	var workpiece={"workpiece":{"kg":int(weight.value),"cm":int(dimension.value)}}
+	var workpiece={"workpiece":{"kg":int(weight.value),"cm":LengthBox.cm(dimension)}}
 	for kind in Scenario.Model.TYPES.size():
 		if kind not in sequence: continue
 		var supported=stations.any(func(machine):

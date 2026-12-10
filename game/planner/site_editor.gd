@@ -1,4 +1,5 @@
 extends VBoxContainer
+const LengthBox=preload("res://game/ui/length_box.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const Scenario=preload("res://game/sim/scenario_io.gd")
@@ -106,6 +107,8 @@ func build_tool_rows(controls: HBoxContainer) -> void:
 	tile_units.accessibility_name="Tile size units"
 	tile_units.add_item("cm")
 	tile_units.add_item("ft")
+	imperial_tiles=Localization.feet
+	tile_units.select(1 if imperial_tiles else 0)
 	tile_units.item_selected.connect(change_tile_units)
 	layout_tools.add_child(tile_units)
 	tile_length_input=LineEdit.new()
@@ -1061,6 +1064,7 @@ func check_clearance() -> void:
 	width_input_cm.min_value=0
 	width_input_cm.max_value=1200
 	width_input_cm.suffix="cm"
+	LengthBox.apply(width_input_cm)
 	width_input_cm.custom_minimum_size.x=115
 	var width_row=HBoxContainer.new()
 	width_row.visible=scale_factor>0
@@ -1094,13 +1098,13 @@ func check_clearance() -> void:
 		if tile_cm>0 and (not primary.is_empty() or start==finish):
 			summary.text+="\nShortest walk: "+physical_distance(primary.size(),tile_cm)
 			if not alternate.is_empty(): summary.text+=" · Detour: "+physical_distance(alternate.size(),tile_cm)
-		if scale_factor>0 and width_input_cm.value>0 and not primary.is_empty():
+		if scale_factor>0 and LengthBox.cm(width_input_cm)>0 and not primary.is_empty():
 			var bottleneck=route_cross_section(model,start,primary)
 			var clearance_cm: int=bottleneck.span*scale_factor
 			var spot: Vector2i=bottleneck.tile
 			summary.text+="\nStraight clearance at (%d, %d): %s. %s Turns and swept paths require separate checks." % [
 				spot.x,spot.y,physical_distance(bottleneck.span,scale_factor),
-				"Below requirement." if clearance_cm<width_input_cm.value else "Meets width requirement."
+				"Below requirement." if clearance_cm<LengthBox.cm(width_input_cm) else "Meets width requirement."
 			]
 		Nodes.clear_children(tiles)
 		for y in model.site_height():
@@ -1162,7 +1166,7 @@ func check_handling_route() -> void:
 	var run=func():
 		var start=Vector2i(int(inputs.start_x.value),int(inputs.start_y.value))
 		var finish=Vector2i(int(inputs.finish_x.value),int(inputs.finish_y.value))
-		var route=VehicleRoute.find_route(model,start,finish,int(inputs.load_width.value),int(inputs.load_length.value))
+		var route=VehicleRoute.find_route(model,start,finish,LengthBox.cm(inputs.load_width),LengthBox.cm(inputs.load_length))
 		summary.text="No handling route fits. Try an interior start or finish, clear obstructions, or use smaller equipment."
 		if not route.is_empty():
 			summary.text=L.t("Route fits this grid check. Travel: ")+physical_distance(route.size()-1,pitch)+"."
@@ -1598,7 +1602,8 @@ func add_number(fields: GridContainer,controls: Dictionary,key: String,label: St
 	number.min_value=minimum
 	number.max_value=maximum
 	number.value=value
-	add_equipment_field(fields,label,number)
+	if label.contains("(cm"): LengthBox.apply(number)
+	add_equipment_field(fields,LengthBox.caption(label),number)
 	controls[key]=number
 
 func update_equipment(draft: Dictionary,kind: String,index: int,controls: Dictionary,remove: bool) -> String:
@@ -1633,7 +1638,7 @@ func update_equipment(draft: Dictionary,kind: String,index: int,controls: Dictio
 		if controls.has("tool_pool"): item.tool_pool=int(controls.tool_pool.value)
 		if controls.has("max_workpiece_kg") and controls.has("max_workpiece_cm"):
 			var kg: int=int(controls.max_workpiece_kg.value)
-			var cm: int=int(controls.max_workpiece_cm.value)
+			var cm: int=LengthBox.cm(controls.max_workpiece_cm)
 			if (kg==0)!=(cm==0): return "Provide both workpiece limits, or set both to zero."
 			if kg==0: item.erase("max_workpiece")
 			else: item.max_workpiece={"kg":kg,"cm":cm}

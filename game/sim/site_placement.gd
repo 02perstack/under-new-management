@@ -1139,10 +1139,49 @@ static func preview_text(preview: Dictionary) -> String:
 const CHECK_NAMES={"body":"Body","envelope":"Work position","service":"Service side","install":"Install route"}
 
 
+## #14: the connections, access and affected work of placing or moving a site item, from the rules check() uses.
+static func site_preview(model, id: String, cell: Vector2i, rotation: int=0, size: Vector2i=Vector2i.ZERO, move_uid: int=-1) -> Dictionary:
+	var dims: Vector2i=dims_for(model,id,cell,rotation,size)
+	var cells: Array=cells_of(cell,dims)
+	var kind: String=layer(id)
+	var out: Dictionary={"effect":effect_text(model.s,id),"access":null,"steps":-1,"door":"","machines":-1,"orders":0,"people":0}
+	var blocked: Dictionary=obstacles(model.s,move_uid)
+	if kind in ["object","wall"]:
+		for tile in cells: blocked[tile]=true
+		for worker in model.s.workers:
+			if not worker.has("departed") and worker.get("path",[]).any(func(step): return model.cell_vec(step) in cells): out.people+=1
+	if kind=="object": out.access=access_tile(cell,dims,rotation)
+	elif kind in ["door","unit"]: out.access=cell
+	if out.access!=null:
+		var entry: Vector2i=model.receiving_cell()
+		var path: Array=model.path_between(entry,out.access,Vector2i(-1,-1),blocked)
+		if out.access==entry: out.steps=0
+		elif not path.is_empty(): out.steps=path.size()
+	if kind=="truck": out.door=str(door_tiles(model).get(cell,""))
+	elif id=="y03": out.door=leveller_door(model,cells,door_tiles(model,move_uid))
+	if kind=="overhead":
+		var served: Array=model.s.stations.filter(func(station): return model.station_cells(station).any(func(tile): return tile in cells))
+		var kinds: Array=served.map(func(station): return int(station.kind))
+		out.machines=served.size()
+		out.orders=model.s.jobs.filter(func(job): return OrderStatus.is_wip(job) and int(job.stage) in kinds).size()
+	elif effect_for(model.s,id) in ["staging","packing","carrier"]:
+		out.orders=model.s.jobs.filter(func(job): return OrderStatus.is_on_floor(job) or OrderStatus.is_unreleased(job)).size()
+	return out
+
+static func site_preview_text(preview: Dictionary) -> String:
+	var parts: Array=[str(preview.effect)]
+	if preview.access!=null: parts.append(L.f("access %d steps from receiving",int(preview.steps)) if preview.steps>=0 else L.t("access cannot be reached from receiving"))
+	if not str(preview.door).is_empty(): parts.append(L.f("serves %s",str(preview.door)))
+	if preview.machines>=0: parts.append(L.f("%d machine(s) under it",int(preview.machines)))
+	parts.append(L.f("%d order(s) affected",int(preview.orders)))
+	parts.append(L.f("%d person(s) rerouted",int(preview.people)))
+	return " · ".join(parts)
+
+
 ## #14: what removing a machine (station>=0) or placed item would do, run on a copy so it agrees with the commit.
 static func removal_preview(model, station: int, uid: int=-1) -> Dictionary:
 	var sample=model.copy_model()
-	var out: Dictionary={"ok":false,"reason":"","credit":0,"cells":[],"waiting":0,"remaining":0,"belts":0,"name":""}
+	var out: Dictionary={"ok":false,"reason":"","credit":0,"cells":[],"waiting":0,"remaining":0,"belts":0,"name":"","effect":""}
 	if station>=0 and station<model.s.stations.size():
 		var entry: Dictionary=model.s.stations[station]
 		out.name=model.station_name(entry)
@@ -1161,6 +1200,7 @@ static func removal_preview(model, station: int, uid: int=-1) -> Dictionary:
 			return out
 		out.name=shown_label(model.s.site_items[index])
 		out.cells=item_cells(model.s.site_items[index])
+		out.effect=effect_text(model.s,str(model.s.site_items[index].id))
 		var result: String=dismantle(sample,uid)
 		out.ok=succeeded(sample)
 		if not out.ok: out.reason=result
@@ -1169,6 +1209,8 @@ static func removal_preview(model, station: int, uid: int=-1) -> Dictionary:
 
 static func removal_text(preview: Dictionary) -> String:
 	if not preview.ok: return L.f("Cannot remove: %s",L.dynamic(str(preview.reason)))
+	if not str(preview.effect).is_empty(): return L.f("Removing %s: frees %d tile(s) · credit %s · the site loses what it does (%s) · Ctrl+Z undoes",
+		[L.dynamic(str(preview.name)),preview.cells.size(),L.money(int(preview.credit)),str(preview.effect)])
 	return L.f("Removing %s: frees %d tile(s) · credit %s · %d order(s) wait for this process · %d such machine(s) remain · %d belt end(s) cut · Ctrl+Z undoes",
 		[L.dynamic(str(preview.name)),preview.cells.size(),L.money(int(preview.credit)),int(preview.waiting),int(preview.remaining),int(preview.belts)])
 

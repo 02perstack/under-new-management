@@ -707,6 +707,10 @@ func open_station_maintenance() -> void:
 func refresh_station_details() -> void:
 	var has_station: bool=main.selected_station>=0 and main.selected_station<main.model.s.stations.size()
 	var in_drawer: bool=main.active_drawer=="machine"
+	# #75: Godot translates button text itself, which would keep "$".
+	var relocate: String=main.station_relocate_button.get_meta("source_text")
+	main.station_relocate_button.text=L.t(relocate)
+	main.station_relocate_button.tooltip_text=main.tool_tip(relocate)
 	for action in [main.station_queue_button,main.station_service_button,main.station_buffer_button,main.station_relocate_button,main.station_dismantle_button]:
 		action.disabled=not has_station
 	main.station_order_button.disabled=selected_batch()<0
@@ -720,7 +724,7 @@ func refresh_station_details() -> void:
 		var issue: String=machine_issue(main.selected_station)
 		var activity: String=main.model.station_activity(main.selected_station)
 		var safety_hold: Dictionary=main.model.active_safety_hold(st)
-		if st.has("max_workpiece"): main.inspector.tooltip_text="Workpiece limit · %d kg · %d cm" % [st.max_workpiece.kg,st.max_workpiece.cm]
+		if st.has("max_workpiece"): main.inspector.tooltip_text=L.show("Workpiece limit · %d kg · %d cm" % [st.max_workpiece.kg,st.max_workpiece.cm])
 		else: main.inspector.tooltip_text=""
 		main.station_safety_button.visible=in_drawer and not safety_hold.is_empty()
 		main.handover_button.visible=in_drawer and safety_hold.is_empty() and st.busy>=0 and not main.model.within_worker_calendar(main.model.s.workers[st.busy])

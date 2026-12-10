@@ -1,0 +1,97 @@
+extends "res://tests/test_case.gd"
+## ACC-1440 (#14): a placed site item previews its connections, access and affected work; the commit matches it and one undo restores it.
+## ACC-1441 (#75): editor length boxes and engine-translated labels follow the unit settings.
+
+const Model=preload("res://game/sim/simulation.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
+const Warehouse=preload("res://game/sim/warehouse.gd")
+const L=preload("res://game/ui/localization.gd")
+const LengthBox=preload("res://game/ui/length_box.gd")
+const ShippingEditor=preload("res://game/planner/scenario_shipping_editor.gd")
+
+func run() -> void:
+	site_preview()
+	await site_screen()
+	units()
+	await currency_labels()
+	if failures.is_empty(): print("PASS: message gaps.")
+	quit(0 if failures.is_empty() else 1)
+
+func site_preview() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	Warehouse.configure(model,{"intake_capacity":40,"transfer_minutes":4,"opening_locations":[-1,-1,-1],"locations":[{"name":"Rack A","cell":[5,8],"capacity":20}]})
+	set_cash(model,60000)
+	var cell=Vector2i(4,1)
+	var before: Dictionary=model.s.duplicate(true)
+	var preview: Dictionary=Placement.site_preview(model,"s00",cell)
+	var text: String=Placement.site_preview_text(preview)
+	check(model.s==before,"ACC-1440 previewing changes nothing")
+	check(preview.access==Vector2i(4,2) and preview.steps>=0 and text.contains("64-unit") and text.contains("steps from receiving") and text.contains("rerouted"),"ACC-1440 connections, access and affected work: "+text)
+	var cash: float=model.s.cash
+	check(Placement.place(model,"s00",cell).begins_with("Placed") and model.s.supply.warehouse.locations.back().cell==[4,2],"ACC-1440 the commit uses the previewed access tile")
+	var uid: int=int(model.s.site_items[0].uid)
+	var removal: String=Placement.removal_text(Placement.removal_preview(model,-1,uid))
+	check(removal.contains("64-unit") and removal.contains("credit") and not removal.contains("such machine"),"ACC-1440 removing it names what the site loses: "+removal)
+	check(Placement.undo(model)=="Layout change undone." and model.s.cash==cash and not model.s.has("site_items"),"ACC-1440 one undo restores floor and cash")
+	model.s.workers[0].path=[[4,1]]
+	check(Placement.site_preview(model,"s00",cell).people==1,"ACC-1440 a person walking through the footprint is counted")
+	var crane: Dictionary=Placement.site_preview(model,"h07",model.cell_vec(model.s.stations[0].cell),0,Vector2i(3,3))
+	check(crane.machines>=1 and Placement.site_preview_text(crane).contains("under it"),"ACC-1440 a crane bay names the machines under it")
+
+func site_screen() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.restart()
+	set_cash(game.model,60000)
+	game.begin_site_build("s00")
+	game.hover=Vector2i(4,1)
+	game.update_placement()
+	check(game.status.text.contains("steps from receiving"),"ACC-1440 the floor tool shows it: "+game.status.text)
+
+## ACC-1441 (#75): editor length boxes and engine-translated labels follow the unit settings.
+func units() -> void:
+	L.feet=true
+	var box=SpinBox.new()
+	box.max_value=2000
+	box.value=120
+	LengthBox.apply(box)
+	check(box.suffix=="ft" and is_equal_approx(box.value,3.94) and LengthBox.cm(box)==120,"ACC-1441 120 cm shows as 3.94 ft and reads back 120 cm: %f" % box.value)
+	for value in range(1,2001):
+		LengthBox.set_cm(box,value)
+		if LengthBox.cm(box)!=value:
+			check(false,"ACC-1441 %d cm does not survive the box" % value)
+			break
+	box.free()
+	# A whole editor read back in feet gives the same stored centimetres as in metres.
+	var forms: Array=[]
+	for feet in [false,true]:
+		L.feet=feet
+		var editor=ShippingEditor.new()
+		root.add_child(editor)
+		var scenario: Dictionary={"orders":[{"name":"Frame","product":0}],"timeline":[]}
+		scenario.shipping=ShippingEditor.DEFAULT_CONFIG.duplicate(true)
+		scenario.shipping.carrier={"deck_length_cm":240,"door_width_cm":110,"door_height_cm":130,"payload_kg":500}
+		editor.setup(null,scenario,null)
+		forms.append(editor.config_from_form())
+		editor.free()
+	check(forms[0]==forms[1] and int(forms[1].carrier.door_width_cm)==110,"ACC-1441 the shipping editor saves the same lengths in feet: "+str(forms))
+	L.feet=false
+
+func currency_labels() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	L.currency="€"
+	game.selected_station=0
+	game.refresh()
+	var left: Array=[]
+	for node in game.find_children("*","Control",true,false):
+		if not node.is_visible_in_tree(): continue
+		for text in [str(node.get("text")) if node.get("text")!=null else "",node.tooltip_text]:
+			if text.contains("$"): left.append(text)
+	check(left.is_empty(),"ACC-1441 no visible floor label keeps the dollar sign: "+str(left))
+	check(game.station_relocate_button.text.contains("€"),"ACC-1441 the relocate button follows: "+game.station_relocate_button.text)
+	L.currency="$"
+	game.queue_free()
