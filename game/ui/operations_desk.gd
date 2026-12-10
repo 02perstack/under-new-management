@@ -67,6 +67,7 @@ var disruption: int=0
 var response: int=0
 var bullwhip_pattern: String="alternating"
 var bullwhip_policy: String="adaptive"
+var wiring: Array=[]           ## machines picked for the next power circuit, in restart order
 var last_result: Array=[]      ## comparison lines shown once on the page that ran them
 
 func s() -> Dictionary:
@@ -115,10 +116,19 @@ func stopped_machines() -> Array:
 	return found
 
 func hold_text(index: int) -> String:
+	return L.f("%s · stopped by %s",[station_name(index),hold_causes(index)])
+
+func hold_causes(index: int) -> String:
 	var parts: Array=[]
 	for key in s().stations[index].holds:
 		parts.append({"report":L.t("safety report"),"obstruction":L.t("blocked access"),"maintenance":L.t("work order"),"utility":L.t("utility loss")}.get(key,key))
-	return L.f("%s · stopped by %s",[station_name(index),", ".join(parts)])
+	return ", ".join(parts)
+
+## Two machines can share a name; wiring must say which one.
+func power_name(index: int) -> String:
+	var own: String=station_name(index)
+	var twin: bool=range(s().stations.size()).any(func(i): return i!=index and station_name(i)==own)
+	return "%s #%d" % [own,index+1] if twin else own
 
 # ---------------------------------------------------------------- desk index
 
@@ -576,10 +586,17 @@ func show_power() -> void:
 	if data.circuits.is_empty():
 		link(L.t("Put every machine on circuit Main"),func(): act(Outage.define_circuit(model(),"Main",range(s().stations.size())),show_power))
 	for circuit in data.circuits:
-		var fed: Array=data.circuits[circuit].map(func(i): return station_name(int(i)))
+		var fed: Array=data.circuits[circuit].map(func(i): return power_name(int(i)))
 		lines.append(L.f("Circuit %s feeds %s",[circuit,", ".join(fed)]))
 		link(L.f("Cut power on %s now for %dm",[circuit,POWER_DRILL_MINUTES]),func(): act(Outage.schedule(model(),circuit,int(s().minute),POWER_DRILL_MINUTES).text,show_power))
 	if data.circuits.is_empty(): lines.append(L.t("No circuits yet."))
+	lines.append("")
+	var fed_by: Dictionary={}
+	for circuit in data.circuits:
+		for i in data.circuits[circuit]: fed_by[int(i)]=circuit
+	for index in s().stations.size():
+		var state: String=L.t("not stopped") if s().stations[index].get("holds",{}).is_empty() else L.f("stopped by %s",hold_causes(index))
+		lines.append("  "+L.f("%s · %s · %s",[power_name(index),L.f("circuit %s",fed_by[index]) if fed_by.has(index) else L.t("not wired"),state]))
 	lines.append("")
 	if data.outages.is_empty(): lines.append(L.t("No power losses recorded."))
 	for outage in data.outages:
@@ -591,8 +608,24 @@ func show_power() -> void:
 		if step.is_empty(): continue
 		var by: int=person(func(index): return true if step=="inspect_machines" else Safety.has_authority(model(),index))
 		link(L.f("Power loss %d: %s (%s)",[id,L.t(STEP_NAMES[step]),worker_name(by)]),func(): act(Outage.restart_step(model(),id,step,by).text,show_power))
+	wiring_links(data.circuits,fed_by)
 	back_links()
 	finish(lines)
+
+## Map machines to circuits: pick unwired machines, then save. The sim never rewires a saved circuit.
+func wiring_links(circuits: Dictionary, fed_by: Dictionary) -> void:
+	var free: Array=range(s().stations.size()).filter(func(i): return not fed_by.has(i))
+	wiring=wiring.filter(func(i): return i in free)
+	if free.is_empty() or circuits.size()>=Outage.MAX_CIRCUITS: return
+	var spare: Array=Array("ABCDEFGHI".split("")).filter(func(letter): return not circuits.has(letter))
+	var name: String=spare[0]
+	for index in free:
+		link(L.f("Take %s off circuit %s" if index in wiring else "Add %s to circuit %s",[power_name(index),name]),func():
+			if index in wiring: wiring.erase(index)
+			else: wiring.append(index)
+			show_power())
+	if not wiring.is_empty():
+		link(L.f("Save circuit %s with %d machine(s); its wiring is then fixed",[name,wiring.size()]),func(): act(Outage.define_circuit(model(),name,wiring),show_power))
 
 func disruption_plan(kind: String) -> Dictionary:
 	var stations: Array=[]
