@@ -12346,5 +12346,126 @@
     ],
     "dependencies": [],
     "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+  },
+  {
+    "id": "ACC-970",
+    "description": "A player hears one consistent sound each for buttons, panels, confirmations and refusals (#226)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: floor and menu buttons sound the click; a panel or dialog opening, a confirmation, a disabled button, a refused purchase and an empty-slot load each sound only their own cue.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/main.gd",
+      "game/ui/shell.gd",
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Refusals raised inside the desks and planner screens and a refused machine placement click (floor_camera.gd) have no refusal sound yet. Human listening check open."
+  },
+  {
+    "id": "ACC-971",
+    "description": "Interface sounds follow the UI volume setting (#226)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: all four interface cues play on the UI bus and UI volume zero mutes that bus.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Human listening check open."
+  },
+  {
+    "id": "ACC-972",
+    "description": "The score has planning and success states as well as running and risk (#74)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: planning and success are their own score states; a shift with every order on time ends on success and one with a late order ends on results.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Both reuse shipped tracks at another pitch and level; score loops are 5 to 9 seconds. Human listening check open."
+  },
+  {
+    "id": "ACC-973",
+    "description": "A scripted session records and checks the score transitions (#74)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "interface_audio_tests.gd: the game's music log reads menu, planning, busy, pressure, success and is printed in the suite log.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Listen to the transitions on Windows and Web."
+  },
+  {
+    "id": "ACC-975",
+    "description": "A player can start a problem report from Settings or the pause menu and read it before saving (#76)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "problem_report_tests.gd: both pages offer the button; the preview lists the contents and shows the save; nothing is written until the player agrees.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/document_exchange.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/problem_report_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Visible check of the preview dialog on Windows and Web."
+  },
+  {
+    "id": "ACC-976",
+    "description": "The problem report is one local file with the save, the recent log and the build version; an invalid save is labelled (#76)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "problem_report_tests.gd: the saved file has the build version, a loadable current save and the log tail; an unreadable save is included and labelled not loadable.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/document_exchange.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/problem_report_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A browser build keeps no log file; the report says so."
+  },
+  {
+    "id": "ACC-977",
+    "description": "The problem report holds only what it lists and is never sent (#76)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "problem_report_tests.gd: the file keys equal the listed keys, sentinel secrets outside the save and log are absent, account names are removed from log paths and the report code has no network call.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/document_exchange.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/problem_report_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

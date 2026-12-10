@@ -107,6 +107,7 @@
     "industry_tests.gd",
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
+    "interface_audio_tests.gd",
     "inventory_posting_tests.gd",
     "inventory_screen_tests.gd",
     "inventory_surface_tests.gd",
@@ -157,6 +158,7 @@
     "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
+    "problem_report_tests.gd",
     "product_tests.gd",
     "production_parts_tests.gd",
     "production_surface_tests.gd",
@@ -878,6 +880,14 @@
     },
     "polish_ui_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "interface_audio_tests.gd": {
+      "pattern": "PASS: interface sounds and score journey",
+      "count": 1
+    },
+    "problem_report_tests.gd": {
+      "pattern": "PASS: problem report",
       "count": 1
     },
     "portable_save_tests.gd": {

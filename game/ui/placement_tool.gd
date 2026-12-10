@@ -61,19 +61,23 @@ func dismantle_selected() -> void:
 			RoomWorksUi.open(main,main.selected_item)
 			return
 		var item_result: String=SitePlacement.dismantle(main.model,main.selected_item)
-		if SitePlacement.succeeded(main.model): main.selected_item=-1
-		main.set_status(item_result)
+		if SitePlacement.succeeded(main.model):
+			main.selected_item=-1
+			main.set_status(item_result)
+		else: main.refuse(item_result)
 		main.refresh()
 		return
 	var result: String=main.model.dismantle_station(main.selected_station)
-	if result.begins_with("Dismantled"): main.selected_station=-1
-	main.set_status(result)
+	if result.begins_with("Dismantled"):
+		main.selected_station=-1
+		main.set_status(result)
+	else: main.refuse(result)
 	main.refresh()
 
 
 func begin_move() -> void:
 	if main.selected_station<0:
-		main.set_status("Select a station on the factory floor first.")
+		main.refuse("Select a station on the factory floor first.")
 		return
 	main.running=false
 	main.walking=false
@@ -208,7 +212,8 @@ func place_site_item(cell: Vector2i) -> void:
 	if SitePlacement.succeeded(main.model):
 		main.workshop_audio.play_cue("placement")
 		cancel_tool()
-	main.set_status(message)
+		main.set_status(message)
+	else: main.refuse(message)
 	main.refresh()
 
 
@@ -282,7 +287,9 @@ func begin_paste(blueprint: Dictionary) -> String:
 func paste_at(cell: Vector2i) -> String:
 	var blueprint: Dictionary=main.pending_paste
 	var error: String=LayoutTools.paste_at(main.model,blueprint,cell)
-	if not error.is_empty(): return main.set_status_text(L.dynamic(error))
+	if not error.is_empty():
+		main.refuse(L.dynamic(error))
+		return main.status.text
 	cancel_tool()
 	main.workshop_audio.play_cue("placement")
 	main.refresh()
