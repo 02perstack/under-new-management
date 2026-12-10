@@ -5,6 +5,7 @@ const Model=preload("res://game/sim/simulation.gd")
 
 func _initialize() -> void:
 	timed_open_wip()
+	wip_history()
 	var model=Model.new()
 	model.start_business(1)
 	model.s.business.shift_start=220
@@ -83,3 +84,32 @@ func timed_open_wip() -> void:
 	var tasks: Array=[{"id":0,"actual_start":10,"actual_finish":-1,"pauses":[{"from":20,"to":25,"reason":"Die change"},{"from":30,"to":-1,"reason":"No operator"}]}]
 	var from_tasks: Dictionary=Flow.timed_flow(Flow.batches_from_tasks(tasks),40)
 	assert(from_tasks.open_ids==["task 1"] and from_tasks.batches[0].processing==15 and from_tasks.batches[0].queue==15 and from_tasks.reconciled,"route-model tasks feed the measure: "+str(from_tasks.batches))
+
+## #63: the recorded series equals what was on the floor, gaps stay gaps and older saves invent nothing.
+func wip_history() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.minute=model.shift_start()
+	var base: int=model.s.minute
+	var wip: Array=[2,4,3,1]
+	for step in wip.size():
+		model.s.minute=base+step+1
+		for index in model.s.jobs.size(): model.s.jobs[index].status="Waiting" if index<wip[step] else "Backlog"
+		Flow.observe(model)
+	var points: Array=Flow.wip_series(model,model.s.minute)
+	assert(points==[[base+1,2],[base+2,4],[base+3,3],[base+4,1]],str(points))
+	assert(is_equal_approx(Flow.capture(model).average_wip,2.5))
+	assert(Flow.valid_observation(model.s,model.shift_start()))
+	model.s.minute=base+7
+	Flow.observe(model)
+	assert(Flow.wip_series(model,model.s.minute).map(func(p): return p[0]-base)==[1,2,3,4,7],"unobserved minutes are gaps")
+	assert(Flow.valid_observation(model.s,model.shift_start()))
+	assert(model.s[Flow.STATE_KEY].series.size()==12,"only changes and the gap are stored: "+str(model.s[Flow.STATE_KEY].series))
+	model.s[Flow.STATE_KEY].series.pop_back()
+	assert(not Flow.valid_observation(model.s,model.shift_start()),"a series that disagrees with the sample is refused")
+	var old: Dictionary=model.s[Flow.STATE_KEY]
+	old.erase("series")
+	assert(Flow.valid_observation(model.s,model.shift_start()) and Flow.wip_series(model,model.s.minute).is_empty(),"an older save has no history")
+	model.s.minute=base+8
+	Flow.observe(model)
+	assert(Flow.wip_series(model,model.s.minute)==[[base+8,1]] and Flow.valid_observation(model.s,model.shift_start()))

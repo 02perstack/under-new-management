@@ -25,7 +25,8 @@ static func save_json(parent: Node, filename: String, text: String, callback: Ca
 ## Saves text under a name; `csv` swaps the file type of the dialog and download (#140).
 static func save_text(parent: Node, filename: String, text: String, callback: Callable, csv: bool=false) -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.download_buffer(text.to_utf8_buffer(),filename,"text/csv" if csv else "application/json")
+		var mime: String="text/html" if filename.ends_with(".html") else ("text/csv" if csv else "application/json")
+		JavaScriptBridge.download_buffer(text.to_utf8_buffer(),filename,mime)
 		callback.call({"saved":true})
 		return
 	var exchange=new()
@@ -41,6 +42,9 @@ func open_desktop(save: bool, filename: String="", text: String="") -> void:
 	dialog.access=FileDialog.ACCESS_FILESYSTEM
 	dialog.use_native_dialog=DisplayServer.get_name()!="headless"
 	dialog.filters=PackedStringArray(["*.csv ; CSV files"] if csv else ["*.json ; JSON files"])
+	if save and filename.ends_with(".html"):
+		dialog.title="Save printable page"
+		dialog.filters=PackedStringArray(["*.html ; Web pages"])
 	add_child(dialog)
 	if save:
 		dialog.current_file=filename
