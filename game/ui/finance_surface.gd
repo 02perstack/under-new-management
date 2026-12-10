@@ -42,6 +42,8 @@ const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Statements=preload("res://game/sim/statements.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const Financing=preload("res://game/sim/financing.gd")
+const SitesPage=preload("res://game/ui/sites_page.gd")
+var sites_page
 const LIMITS=[0,300,500,1500]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
@@ -87,6 +89,10 @@ func open_desk() -> void:
 	link(L.t("Cash forecast"),show_cash)
 	link(L.t("Statements"),show_statements)
 	link(L.t("Loans and covenants"),show_financing)
+	link(L.t("Sites and stock"),func():
+		if sites_page==null: sites_page=SitesPage.new(main)
+		sites_page.back=open_desk
+		sites_page.open())
 	link(L.t("Capital plan"),show_capital)
 	link(L.t("Daily management"),show_daily)
 	link(L.t("Balanced review"),show_review)

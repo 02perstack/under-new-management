@@ -228,6 +228,7 @@
     "site_market_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
+    "site_stock_tests.gd",
     "skills_matrix_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
@@ -1107,6 +1108,10 @@
     },
     "site_placement_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "site_stock_tests.gd": {
+      "pattern": "PASS: [0-9]+ site checks",
       "count": 1
     },
     "skills_matrix_tests.gd": {

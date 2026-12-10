@@ -13101,5 +13101,23 @@
   ],
   "dependencies": [],
   "next_action": "Human playtest review."
+ },
+ {
+  "id": "ACC-1265",
+  "description": "Each extra premises holds its own material store and stock transfers between stores (#121)",
+  "release": "post-v1",
+  "owner": "Operations",
+  "acceptance": "site_stock_tests.gd: a transfer leaves the source at once, waits on the road, is held for inspection and then becomes usable; the #121 fixture keeps 120 units and their carrying value through dispatch, receipt, cancellation and return; two requests cannot take the same units; no cash or journal entry; a save mid-transfer loads and saves without the section load; the Sites and stock page reads the one order book against every store.",
+  "status": "implemented",
+  "sources": [
+   "game/sim/site_stock.gd",
+   "game/ui/sites_page.gd",
+   "game/sim/ledger.gd"
+  ],
+  "tests": [
+   "tests/site_stock_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Human playtest review."
  }
 ]
