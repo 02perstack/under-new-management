@@ -13084,5 +13084,89 @@
     ],
     "dependencies": [],
     "next_action": "Owner chooses full simulation or an aggregated firm model on #100."
+  },
+  {
+    "id": "ACC-1200",
+    "description": "A student decides once for a quarter or a year and the round replays identically (#130)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: a quarter is 65 shifts and a year 260; the same round with the same decisions gives the same state and result; a refused round runs nothing; the screen plays a round shift by shift, can stop it, and its result equals a replay.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_round.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Every shift runs the full factory model, so a quarter takes minutes and a year far longer. The market is not saved."
+  },
+  {
+    "id": "ACC-1201",
+    "description": "One class seed sets demand swings and late suppliers for every firm (#131)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: a seed gives the same schedule again and another seed another; markets whose firms decide differently see identical events at every step; two firms are delayed by the same minutes.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Swing size, late chance and delay are first values."
+  },
+  {
+    "id": "ACC-1202",
+    "description": "An executive picks which customer markets to pursue and sees demand and contribution change (#123)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: demand splits 3:2 between two markets; dropping one stops new orders, keeps taken orders and changes demand and contribution computed from delivered sales and their cost; bad choices are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Two customer markets share one product and one base price; sectors and products are not separate choices."
+  },
+  {
+    "id": "ACC-1203",
+    "description": "A student sees the league table of the firms in the market (#133)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: ranks follow the chosen measure, equal scores share a rank, missing or unfinished results are unranked, and the screen lists the ranked firms with profit, cash, delivery and quality.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_standings.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The course weighting is not decided; ranking is on one measure. Teams on other machines wait for hosted play (#132)."
+  },
+  {
+    "id": "ACC-1204",
+    "description": "The supply chain page draws demand and each tier's orders as curves (#134)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: the chain page holds a drawn chart with customer demand and four tiers of orders from the chain's own run.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/bullwhip_chart.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not looked at the chart in play."
   }
 ]
