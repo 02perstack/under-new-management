@@ -13137,5 +13137,23 @@
   ],
   "dependencies": [],
   "next_action": "Human playtest review."
+ },
+ {
+  "id": "ACC-1275",
+  "description": "Culture measures are counted from recorded crew events and open to them (#125)",
+  "release": "post-v1",
+  "owner": "People",
+  "acceptance": "culture_tests.gd: retention promises kept, time-off requests granted, absences, notices and departures come from the events crew wellbeing records, safety concerns closed from the report book; eight of ten kept reads 80% and nothing to count reads no data; the shift review states the morale change that happened; the Culture page opens each measure to its events.",
+  "status": "implemented",
+  "sources": [
+   "game/sim/culture.gd",
+   "game/sim/crew_wellbeing.gd",
+   "game/ui/culture_page.gd"
+  ],
+  "tests": [
+   "tests/culture_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Human playtest review."
  }
 ]

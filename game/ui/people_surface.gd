@@ -111,6 +111,10 @@ func open_desk() -> void:
 	link(L.t("Floor walk"),func(): show_walk())
 	link(L.t("Crew advice"),show_advice)
 	link(L.t("Skills matrix"),show_skills)
+	link(L.t("Culture"),func():
+		var culture=load("res://game/ui/culture_page.gd").new(main)
+		culture.back=open_desk
+		culture.open())
 	link(L.t("Monthly capacity"),show_capacity)
 	link(L.t("Handling and equipment"),func(): show_handling(main.selected_station))
 	link(L.t("Overnight handover"),show_overnight)

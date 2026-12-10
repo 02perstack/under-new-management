@@ -62,6 +62,7 @@
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
     "crew_wellbeing_tests.gd",
+    "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
     "debrief_board_tests.gd",
     "delegation_tests.gd",
@@ -445,6 +446,10 @@
     },
     "crew_wellbeing_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "culture_tests.gd": {
+      "pattern": "PASS: [0-9]+ culture checks",
       "count": 1
     },
     "curriculum_catalogue_tests.gd": {
