@@ -412,7 +412,8 @@ func dock(opened: Control) -> void:
 	if not opened.visible: return
 	for panel in dock_panels():
 		if panel!=opened and panel.visible: panel.hide()
-	if not host.active_drawer.is_empty(): host.set_floor_drawer("",false)
+	# #62: only Business closes the drawer; Back restores a drawer under the report.
+	if opened==host.business_panel and not host.active_drawer.is_empty(): host.set_floor_drawer("",false)
 	if host.selected_worker>=0:
 		host.selected_worker=-1
 		sync_worker_card()
@@ -899,10 +900,14 @@ func layout(is_compact: bool, extra: int) -> void:
 	for button in top_buttons: strip_height=maxf(strip_height,button.size.y)
 	for control in chips.slice(1)+top_buttons+[host.play_button,speed_box,host.speed_picker]: control.size.y=strip_height
 	for button in speed_buttons: button.custom_minimum_size.y=strip_height
-	# #43: in a very small window the strip is too narrow, so Run and speed take a second row.
-	var second_row: bool=centre_left<x or speed_box.position.x+speed_size>top_buttons[0].position.x-6.0
-	if second_row:
-		for control in [host.play_button,speed_box,host.speed_picker]: control.position.y=top+strip_height+8.0
+	# #43: Run and speed shift left of the icon buttons; a window too narrow for that gives them a second row.
+	var group: float=run_width+6.0+speed_size
+	var fitted: float=minf(centre_left,top_buttons[0].position.x-6.0-group)
+	var second_row: bool=fitted<x
+	if second_row: fitted=centre_left
+	host.play_button.position=Vector2(fitted,top+(strip_height+8.0 if second_row else 0.0))
+	speed_box.position=host.play_button.position+Vector2(run_width+6.0,0)
+	host.speed_picker.position=speed_box.position
 	for button in host.optional_toolbar: button.visible=true
 	host.floor_tools.visible=false
 	host.floor_caption.visible=false
@@ -1547,18 +1552,25 @@ func free_caption_slot(showing: Array) -> Dictionary:
 	var choices: Array=[[left,bottom,caption_area.size.x],[left,bottom,1130.0-left],[1134.0,bottom,286.0],[left,tools_bottom,caption_area.size.x],
 		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,(goals_box.position.y if goals_box.visible else notices_box.position.y)-8.0,212.0]]
 	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]
+	var stack: Rect2=Rect2()
 	for choice in choices:
 		var tall: float=0.0
 		for row in showing:
 			if row.kind!="interface": tall+=maxf(float(UiTheme.TARGET),ceilf(caption_text_height(row.label.text,choice[2]-28.0,font_size))+24.0)+CAPTION_GAP
 		var area: Rect2=Rect2(choice[0],choice[1]-tall,choice[2],tall)
+		if choice==chosen: stack=area
 		if not blocked.any(func(rect): return rect.intersects(area)):
 			chosen=choice
+			stack=area
 			break
 	# #68: the lens tabs are gone, so interface captions take the row under the top strip.
 	var chip_list: Rect2=Rect2(310.0,strip_under,0.0,UiTheme.TARGET)
 	var strips: Array=[Rect2(chip_list.end.x+10.0,chip_list.position.y,maxf(190.0,1128.0-chip_list.end.x-10.0),UiTheme.TARGET),
 		Rect2(1134,chip_list.position.y,286,UiTheme.TARGET),Rect2(100,chip_list.position.y,212,UiTheme.TARGET)]
+	# A tall caption stack can reach the strip row (a lowered strip, #43), so the strip stops short of it.
+	if stack.size.y>0.0:
+		if stack.intersects(strips[0]): strips[0].size.x=maxf(190.0,stack.position.x-10.0-strips[0].position.x)
+		blocked.append(stack)
 	var strip: Rect2=strips[0]
 	for candidate in strips:
 		if not blocked.any(func(rect): return rect.intersects(candidate)):
