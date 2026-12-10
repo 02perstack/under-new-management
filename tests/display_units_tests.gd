@@ -1,0 +1,82 @@
+extends "res://tests/test_case.gd"
+## ACC-1342 and ACC-1343: lengths, money and durations follow the player's display choices (#75, #71),
+## and those choices never reach the save.
+
+const L=preload("res://game/ui/localization.gd")
+const Units=preload("res://game/sim/units.gd")
+
+func run() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	L.select_locale("en")
+
+	# Fixtures from the issue.
+	check(is_equal_approx(Units.parse_length("10 ft 6 in").mm,3200.4),"10 ft 6 in is exactly 3,200.4 mm")
+	check(L.show("12,000 mm")=="12,000 mm","metres stay as written by default")
+	L.feet=true
+	check(L.show("12,000 mm")=="39.37 ft",L.show("12,000 mm"))
+	check(L.show("12000 mm")=="39.37 ft",L.show("12000 mm"))
+	check(L.show("110 × 80 × 15 cm")=="3.61 × 2.62 × 0.49 ft",L.show("110 × 80 × 15 cm"))
+	check(L.show("25 cm")=="9.84 in",L.show("25 cm"))
+	check(L.show("lift 1.6 m")=="lift 5.25 ft",L.show("lift 1.6 m"))
+	check(L.show("45m packing, 12 min, minute 90")=="45m packing, 12 min, minute 90","short times are not lengths")
+	check(L.f("%dm",125)=="2h 5m" and L.show("due 480m")=="due 8h 0m","an hour and over reads as hours and minutes")
+	check(L.show(L.show("12 m · 125m"))==L.show("12 m · 125m"),"formatting twice changes nothing")
+
+	L.currency="€"
+	check(L.money(12000)=="€12,000" and L.show("costs $360")=="costs €360",L.money(12000))
+	L.select_locale("es")
+	check(L.money(12000)=="12.000 €",L.money(12000))
+	check(L.show("3,5 m")=="11,48 ft",L.show("3,5 m"))
+	L.select_locale("en")
+
+	# The floor, an inspector and a report use the choices; the save does not.
+	L.feet=false
+	L.currency="$"
+	game.reset_shift(false)
+	for minute in range(60): game.model.tick()
+	var before: String=JSON.stringify(game.model.s)
+	game.shell.settings.set_value("accessibility","feet",true)
+	game.shell.settings.set_value("accessibility","currency","£")
+	game.shell.settings.set_value("accessibility","locale","es")
+	game.shell.apply_settings()
+	check(L.feet and L.currency=="£" and L.spanish(),"settings apply the choices")
+	game.refresh()
+	game.show_report()
+	check(game.report_text.text.contains("£") and not game.report_text.text.contains("$"),"the report shows the chosen symbol")
+	game.set_status("Costs $100 after 90m.")
+	check(game.status.text=="Costs £100 after 1h 30m.",game.status.text)
+	check(JSON.stringify(game.model.s)==before,"changing the display never changes the factory")
+	game.shell.open_settings()
+	var buttons: Array=game.shell.menu_box.get_children().filter(func(node): return node is Button).map(func(node): return node.text)
+	check(buttons.any(func(text): return text.ends_with(": £")),"the currency choice is on the Settings page: "+str(buttons))
+	game.shell.settings.set_value("accessibility","currency","XX")
+	game.shell.apply_settings()
+	check(L.currency=="$","an unknown symbol falls back")
+	game.shell.settings.set_value("accessibility","feet",false)
+	game.shell.settings.set_value("accessibility","locale","en")
+	game.shell.apply_settings()
+	# ACC-1346: the converted events log from templates and need no hand-written Spanish pattern.
+	for line in ["Acme assigned to unload Steel Co.","Carrier reached the yard gate for the minute 90 collection.",
+			"Report 3 evidence: photo taken","Report 3 correction verified by Sam: guard fitted","Report 3 escalated to the owner."]:
+		check(L.untranslated_parts(line).filter(func(part): return part.begins_with("Report") or part.begins_with("Carrier")).is_empty(),"Spanish covers: "+line)
+
+	# ACC-1347: the reflection dialog works with a bare node and two callbacks, no main scene.
+	var said: Array=[]
+	var holder:=Control.new()
+	root.add_child(holder)
+	var dialog=load("res://game/ui/reflection_prompt.gd").open(game.model,holder,func(): said.append("saved"),func(text: String): said.append(text))
+	dialog.find_child("ReflectionText",true,false).text="Shorter walks helped."
+	dialog.confirmed.emit()
+	check(said.size()==2 and said[0]=="saved" and game.model.s.reflection.text=="Shorter walks helped.",str(said))
+	holder.queue_free()
+	game.queue_free()
+	await process_frame
+	await process_frame
+	if failures.is_empty():
+		print("PASS: display units %d checks: feet, currency symbol and hours apply to shown text only." % checks)
+		quit(0)
+	else:
+		print("FAIL: %d of %d display unit checks failed." % [failures.size(),checks])
+		quit(1)

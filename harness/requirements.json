@@ -13624,5 +13624,143 @@
     ],
     "dependencies": [],
     "next_action": "A person has not looked at the chart in play."
+  },
+  {
+    "id": "ACC-1340",
+    "description": "A fresh player reaches the guided shift's goal by mouse and keyboard (#57)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "guided_journey_tests.gd: pushed events go from the title to eight on-time orders and a completed guide; the marked move tile keeps all eight and the tutorial card does not cover Review.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/foreman_guide.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/guided_journey_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not played the journey."
+  },
+  {
+    "id": "ACC-1341",
+    "description": "Receiving, previous shift, follow-up, rush and campaign figures show their arithmetic (#70)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "shift_glance_tests.gd: each figure appears on the arithmetic page with units, period and source.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A learner has not read the page."
+  },
+  {
+    "id": "ACC-1342",
+    "description": "The player chooses metres or feet and a currency symbol, and the save is unaffected (#75)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "display_units_tests.gd: the issue's fixtures convert, the report shows the chosen symbol and the model's state is byte-identical.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenario editor number boxes still take centimetres."
+  },
+  {
+    "id": "ACC-1343",
+    "description": "Times of an hour or more read as hours and minutes in composed text (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "display_units_tests.gd: '%dm' of 125 reads 2h 5m on the status line and formatting twice changes nothing.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Highlighting changed numbers and unifying order, batch, job and promise are not done."
+  },
+  {
+    "id": "ACC-1344",
+    "description": "Every authored case and campaign shift lists the concepts it practises (#64)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "concept_index_tests.gd: the five unindexed scenarios and a campaign shift list concepts.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/concept_index.gd",
+      "Training/concepts.json"
+    ],
+    "tests": [
+      "tests/concept_index_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner to check the campaign chapter concept list."
+  },
+  {
+    "id": "ACC-1345",
+    "description": "Floor and save refusals say what to do next (#69)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "logic_regression_tests.gd: the placement refusal carries its advice.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/site_placement.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/logic_regression_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Most other refusal messages are not yet rewritten as advice."
+  },
+  {
+    "id": "ACC-1346",
+    "description": "Receiving, carrier and safety report events log from templates (#83)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "display_units_tests.gd: the converted lines have Spanish without their former patterns.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/event_text.gd",
+      "game/sim/safety_incidents.gd",
+      "game/sim/receiving.gd",
+      "game/sim/shipping.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd",
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Several hundred patterns remain."
+  },
+  {
+    "id": "ACC-1347",
+    "description": "The reflection dialog takes the model and its callbacks, not the main scene (#80)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "display_units_tests.gd: the dialog saves with a bare node and two callbacks.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/reflection_prompt.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The other panels still take the main scene."
   }
 ]

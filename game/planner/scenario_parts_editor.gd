@@ -151,7 +151,7 @@ func build_details(body: VBoxContainer) -> void:
 	units=number(form,"WorkUnits","Batch quantity",1,100)
 	due_label=caption(form,"Due minute")
 	due=number(form,"WorkDue","Due minute",1,int(draft.get("run_minutes",Scenario.Model.SHIFT_LENGTH)))
-	price_label=caption(form,"Order value ($)")
+	price_label=caption(form,L.show("Order value ($)"))
 	price=number(form,"WorkPrice","Order value in dollars",0,100000)
 	caption(form,"Setup complexity")
 	setup_level=choice(form,"WorkSetup","Setup complexity")

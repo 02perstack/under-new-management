@@ -135,7 +135,7 @@ static func approach_ready(model, receiving: Dictionary, incoming: Array) -> boo
 		if outbound.get("cell",[])==receiving.yard_gate: return false
 		if not model.Shipping.yard_entry_available(model,true): return false
 		receiving.yard_truck={"cell":receiving.yard_gate.duplicate(),"phase":"Approaching"}
-		model.log_event("%s arrived at the inbound yard gate." % incoming[0].get("supplier","Supplier truck"))
+		model.log_f("%s arrived at the inbound yard gate.",[incoming[0].get("supplier","Supplier truck")])
 	var truck: Dictionary=receiving.yard_truck
 	var returning: bool=truck.phase in ["At dock","Departing"]
 	if returning: truck.phase="Departing"
@@ -179,7 +179,7 @@ static func advance_unload(model, receiving: Dictionary) -> void:
 			if origin!=destination and model.operational_path(origin,destination).is_empty(): continue
 			receiving.handler=index
 			worker.task="Inbound dock duty"
-			model.log_event("%s assigned to unload %s." % [worker.name,delivery.supplier])
+			model.log_f("%s assigned to unload %s.",[worker.name,delivery.supplier])
 			return
 	if not receiving.has("handler"): return
 	var handler: Dictionary=model.s.workers[receiving.handler]
@@ -195,7 +195,7 @@ static func advance_unload(model, receiving: Dictionary) -> void:
 	delivery.unload_left-=1
 	if delivery.unload_left==0:
 		delivery.unloaded_at=model.s.minute
-		model.log_event("%s finished unloading %s. Ready for check-in." % [handler.name,delivery.supplier])
+		model.log_f("%s finished unloading %s. Ready for check-in.",[handler.name,delivery.supplier])
 		release_handler(model,receiving)
 
 static func release_handler(model, receiving: Dictionary) -> void:

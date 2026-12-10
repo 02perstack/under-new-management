@@ -61,14 +61,64 @@ static func select_locale(locale: String) -> bool:
 static func spanish() -> bool:
 	return TranslationServer.get_locale().begins_with("es")
 
-## Translates an English source string; English (the key itself) when no translation exists.
-static func t(english: String) -> String:
+## #75: display preferences. Neither is ever written to a save or read by the simulation.
+const CURRENCIES=["$","€","£"]
+static var currency: String="$"
+static var feet: bool=false
+static var duration_pattern: RegEx
+static var length_pattern: RegEx
+static var amount_pattern: RegEx
+
+## The one formatter for composed text (#71, #75): the chosen currency symbol, minutes from an hour up as
+## hours and minutes, and metric lengths in feet or inches when asked. Safe to apply twice.
+## shortcut: reads the measurements out of finished text, so a new unit spelling needs adding here.
+static func show(text: String) -> String:
+	if currency!="$": text=text.replace("$",currency)
+	if duration_pattern==null:
+		duration_pattern=RegEx.create_from_string("(?<![\\d.,])(\\d{2,6})(?:m| min)(?![A-Za-z0-9²³])")
+		length_pattern=RegEx.create_from_string("(?<![\\d.,])(\\d+(?:[.,]\\d+)*(?:\\s*[×–]\\s*\\d+(?:[.,]\\d+)*)*) (mm|cm|m)(?![A-Za-z0-9²³/])")
+		amount_pattern=RegEx.create_from_string("\\d+(?:[.,]\\d+)*")
+	var found: Array[RegExMatch]=duration_pattern.search_all(text)
+	for index in range(found.size()-1,-1,-1):
+		var minutes: int=int(found[index].get_string(1))
+		if minutes>=60: text=text.substr(0,found[index].get_start())+duration(minutes)+text.substr(found[index].get_end())
+	if not feet: return text
+	found=length_pattern.search_all(text)
+	for index in range(found.size()-1,-1,-1):
+		text=text.substr(0,found[index].get_start())+imperial(found[index].get_string(1),found[index].get_string(2))+text.substr(found[index].get_end())
+	return text
+
+## "2h 5m", "45m".
+static func duration(minutes: int) -> String:
+	return "%dh %dm" % [minutes/60,minutes%60] if minutes>=60 else "%dm" % minutes
+
+## "12 × 8", "m" -> "39.37 × 26.25 ft"; under a foot throughout, inches.
+static func imperial(amounts: String, unit: String) -> String:
+	var found: Array[RegExMatch]=amount_pattern.search_all(amounts)
+	var inches: Array=found.map(func(match_): return metric_value(match_.get_string())*{"mm":1.0,"cm":10.0,"m":1000.0}[unit]/25.4)
+	var small: bool=inches.all(func(value): return value<12.0)
+	for index in range(found.size()-1,-1,-1):
+		amounts=amounts.substr(0,found[index].get_start())+num(snappedf(inches[index] if small else inches[index]/12.0,0.01))+amounts.substr(found[index].get_end())
+	return amounts+(" in" if small else " ft")
+
+## A separator before exactly three digits groups thousands; otherwise it is the decimal sign.
+static func metric_value(amount: String) -> float:
+	var parts: PackedStringArray=amount.replace(",",".").split(".")
+	if parts.size()>1 and parts[-1].length()==3 and parts[0]!="0": return float("".join(parts))
+	if parts.size()>1: return float("".join(parts.slice(0,-1))+"."+parts[-1])
+	return float(amount)
+
+static func raw(english: String) -> String:
 	if english.is_empty(): return english
 	return String(TranslationServer.translate(english))
 
+## Translates an English source string; English (the key itself) when no translation exists.
+static func t(english: String) -> String:
+	return show(raw(english))
+
 ## Translates a format template, then fills it. Spanish templates keep the placeholder order.
 static func f(template: String, values) -> String:
-	return t(template) % values
+	return show(raw(template) % values)
 
 ## Whole number with the locale's digit grouping (ACC-031). English: comma groups of three
 ## (12,000). Spanish follows CLDR "es": a full stop groups thousands, but only from five digits
@@ -98,8 +148,8 @@ static func num(value) -> String:
 ## symbol after the amount with a non-breaking space, as Spanish style guides and CLDR "es" do for
 ## every currency: "12.000 $", "-1500 $". Saves and simulation text keep plain numbers.
 static func money(value: int) -> String:
-	if spanish(): return number(value)+" $"
-	return "$"+number(value)
+	if spanish(): return number(value)+" "+currency
+	return currency+number(value)
 
 ## Signed difference (ACC-062): "+$1,200" / "-$300" in English, "+1200 $" / "-300 $" in Spanish.
 static func signed_money(value: int) -> String:
@@ -110,7 +160,7 @@ static func money_cents(value: float) -> String:
 	var cents: int=roundi(absf(value)*100.0)
 	var whole: String=number(cents/100)
 	var text: String=whole+("," if spanish() else ".")+"%02d" % (cents%100)
-	return ("-" if value<0 else "")+(text+"\u00a0$" if spanish() else "$"+text)
+	return ("-" if value<0 else "")+(text+"\u00a0"+currency if spanish() else currency+text)
 
 ## Spanish text exists for this key in the shipped tables (used by coverage tests).
 static func has_spanish(key: String) -> bool:
@@ -157,10 +207,10 @@ static func job(name: String) -> String:
 	return t(name)
 
 static func dynamic(text: String) -> String:
-	if text.is_empty() or TranslationServer.get_locale().begins_with("en"): return text
+	if text.is_empty() or TranslationServer.get_locale().begins_with("en"): return show(text)
 	var lines: PackedStringArray=text.split("\n")
 	for index in lines.size(): lines[index]=line(lines[index])
-	return "\n".join(lines)
+	return show("\n".join(lines))
 
 
 const SHORT_DAYS_ES={"Monday":"Lun","Tuesday":"Mar","Wednesday":"Mié","Thursday":"Jue","Friday":"Vie","Saturday":"Sáb","Sunday":"Dom"}
@@ -192,11 +242,11 @@ static func untranslated_parts(text: String) -> Array[String]:
 ## records each fragment that has no entry or pattern.
 static func line(text: String, depth: int=0, misses=null) -> String:
 	if text.is_empty() or depth>6: return text
-	var exact: String=spanish_entry(text) if misses!=null else t(text)
+	var exact: String=spanish_entry(text) if misses!=null else raw(text)
 	if not exact.is_empty() and exact!=text: return exact
 	var event: Array=EventText.parse(text)
 	if not event.is_empty():
-		var spanish: String=spanish_entry(event[0]) if misses!=null else t(event[0])
+		var spanish: String=spanish_entry(event[0]) if misses!=null else raw(event[0])
 		if not spanish.is_empty() and spanish!=event[0]:
 			var values: Array=event[1].map(func(value): return line(value,depth+1,misses) if value is String else value)
 			return spanish % values

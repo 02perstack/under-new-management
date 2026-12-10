@@ -71,7 +71,7 @@ func run() -> void:
 	model.s.late=0
 	for job in model.s.jobs: job.finished=mini(job.finished,90)
 	assert(Insights.suggestion(model).contains("No order is late"))
-	assert(Insights.duration(125)=="2h 5m" and Insights.duration(45)=="45m")
+	assert(L.duration(125)=="2h 5m" and L.duration(45)=="45m")
 
 	# ACC-1141 and ACC-1142: the report opens with the headline, keeps details below and links the arithmetic.
 	game.reset_shift(false)
@@ -90,6 +90,18 @@ func run() -> void:
 	game.report_dialogs.show_arithmetic()
 	assert(game.report_text.text==Insights.arithmetic(game.model,game.ghost))
 
+	# ACC-1341: receiving, previous shift, follow-up, rush and campaign figures have arithmetic too.
+	game.model.start_business(0,1)
+	game.model.s.business.history=[{"shift":1,"sector":0,"on_time":3,"shipped":4,"cash":500.0,"defects":0}]
+	game.model.s.plan_adoption={"name":"A","minute":0,"review_at":10,"observed_on_time":1,"observed_cash":10,"expected_on_time":2,"expected_cash":20}
+	var more: String=Insights.arithmetic(game.model,null)
+	for name in ["Previous shift","Adopted plan follow-up","Customer promise"]: assert(more.contains(name+"\n  "),name)
+	game.reset_shift(true)
+	assert(Insights.arithmetic(game.model,null).contains("Rush\n  "))
+	assert(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/two-loads-staffed-receiving.json"))=="")
+	assert(Insights.arithmetic(game.model,null).contains("Receiving\n  "))
+	game.reset_shift(false)
+
 	# ACC-1143: concept names on controls, on the job ticket and at the end of a scenario.
 	assert(ConceptIndex.label("wip")=="Concept: Work-in-progress limit")
 	assert(not ConceptIndex.CONTROLS.values().any(func(row): return row[1].contains("Kanban")))
@@ -97,7 +109,6 @@ func run() -> void:
 	assert(game.cap_button.tooltip_text.ends_with(ConceptIndex.label("wip")))
 	game.reset_shift(true)
 	assert(ConceptIndex.for_session(game.model).has("First-pass quality and rework"))
-	# Known gap: five authored scenarios carry no indexed concept key, so #64 stays open.
 	assert(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/assurance-release.json"))=="")
 	assert(not ConceptIndex.for_session(game.model).is_empty())
 	game.hud.sync_goals()

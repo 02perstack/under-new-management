@@ -195,7 +195,7 @@ static func stop_work(model, worker: int, station: int, hazard: String, note: St
 	var before: int=reports(model.s).size()
 	var text: String=report(model,worker,station,hazard,note,"concern",true)
 	if reports(model.s).size()==before: return text
-	model.log_event("Leading indicator: concern raised at %s (%s)." % [model.station_name(model.s.stations[station]),hazard])
+	model.log_f("Leading indicator: concern raised at %s (%s).",[model.station_name(model.s.stations[station]),hazard])
 	return text
 
 ## Leading (concerns raised, stops) against lagging (incidents that happened) safety measures.
@@ -249,7 +249,7 @@ static func correct(model, id: int, action: String) -> String:
 	if record.has("restart"): return "This report has already been restarted."
 	if not note_ok(action): return "Describe the corrective action in 1–160 characters."
 	record.action={"text":action.strip_edges(),"minute":int(model.s.minute)}
-	model.log_event("Report %d corrective action: %s" % [id,record.action.text])
+	model.log_f("Report %d corrective action: %s",[id,record.action.text])
 	return "Corrective action recorded for report %d." % id
 
 static func record_evidence(model, id: int, by: int, evidence: String) -> String:
@@ -260,7 +260,7 @@ static func record_evidence(model, id: int, by: int, evidence: String) -> String
 	if not present(model,by): return "The investigation owner must be at work."
 	if not note_ok(evidence): return "Describe the evidence in 1–160 characters."
 	record.evidence={"text":evidence.strip_edges(),"minute":int(model.s.minute),"by":by}
-	model.log_event("Report %d evidence: %s" % [id,record.evidence.text])
+	model.log_f("Report %d evidence: %s",[id,record.evidence.text])
 	return "Evidence recorded for report %d." % id
 
 ## Conditions still missing before restart (empty when the stop may be lifted).
@@ -298,14 +298,14 @@ static func verify_report(model, id: int, by: int, held: bool, note: String) -> 
 	var machine: Dictionary=model.s.stations[int(record.station)]
 	if held:
 		record.verified={"by":by,"minute":int(model.s.minute),"note":note.strip_edges()}
-		model.log_event("Report %d correction verified by %s: %s" % [id,model.s.workers[by].name,record.verified.note])
+		model.log_f("Report %d correction verified by %s: %s",[id,model.s.workers[by].name,record.verified.note])
 		return "Correction held. Report %d closed and kept on record." % id
 	record.history.append({"investigation":record.investigation,"action":record.action,"evidence":record.evidence,"restart":record.restart,
 		"failed":{"by":by,"minute":int(model.s.minute),"note":note.strip_edges()}})
 	for key in ["action","evidence","restart"]: record.erase(key)
 	refresh_hold(model,int(record.station))
 	if record.has("zone"): model.replan_travel()
-	model.log_event("Report %d correction did not hold: %s Work stopped again at %s." % [id,note.strip_edges(),model.station_name(machine)])
+	model.log_f("Report %d correction did not hold: %s Work stopped again at %s.",[id,note.strip_edges(),model.station_name(machine)])
 	return "Correction did not hold. The machine is stopped until a new action and evidence are recorded."
 
 static func report_status(record: Dictionary) -> String:

@@ -1495,7 +1495,7 @@ func show_report() -> void:
 		report_link(L.t("Trainer: reflection prompt is on (turn off)") if on else L.t("Trainer: reflection prompt is off (turn on)"),func():
 			Reflection.set_enabled(main.model,not on)
 			show_report())
-	if Reflection.offered(main.model): report_link(L.t("Write a reflection (optional)"),func(): ReflectionPrompt.open(main))
+	if Reflection.offered(main.model): report_link(L.t("Write a reflection (optional)"),func(): ReflectionPrompt.open(main.model,main,main.save_game.bind(3),main.set_status))
 	if main.model.shift_ended() and main.model.s.has("reflection"): lines.append(L.f("Reflection (minute %d): %s",[int(main.model.s.reflection.minute),main.model.s.reflection.text]))
 	main.workshop_guide.append_debrief(lines)
 	if main.session_ended():

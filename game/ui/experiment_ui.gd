@@ -248,7 +248,7 @@ func open_tooling_project() -> void:
 	var trial: Dictionary=station.get("tooling_trial",{})
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Quick-change tooling · "+main.model.station_name(station)
-	dialog.dialog_text="Observed baseline: %d changes, %dm total.\nInstallation costs $360 and takes the machine offline for 12m.\nFollow-up measures changeovers from the next shift." % [measured.get("count",0),measured.get("minutes",0)]
+	dialog.dialog_text=L.show("Observed baseline: %d changes, %dm total.\nInstallation costs $360 and takes the machine offline for 12m.\nFollow-up measures changeovers from the next shift." % [measured.get("count",0),measured.get("minutes",0)])
 	if not trial.is_empty():
 		dialog.dialog_text+=L.f("\nGhost tested %dm from minute %d: %+d on-time deliveries, %s closing cash.",[trial.minutes,trial.start,trial.on_time_delta,L.signed_money(int(trial.cash_delta))])
 	var compare_action=dialog.add_button("Trial against Ghost",true,"trial")

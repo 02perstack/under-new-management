@@ -117,7 +117,7 @@ func setup(host, scenario: Dictionary, button: Control):
 	arrival=number(details,"ShipmentArrival","Arrival (scenario minute)",1,last_arrival,20)
 	expected=number(details,"ShipmentExpected","Expected quantity",1,Receiving.MAX_UNITS,Scenario.Model.SUPPLY_LOT)
 	actual=number(details,"ShipmentActual","Quantity delivered",1,Receiving.MAX_UNITS,Scenario.Model.SUPPLY_LOT)
-	credit=number(details,"ShipmentCredit","Full shipment return credit ($)",0,1000000,0)
+	credit=number(details,"ShipmentCredit",L.show("Full shipment return credit ($)"),0,1000000,0)
 	credit.tooltip_text="The credit is prorated for any unissued portion of the shipment that is returned. Zero disables returns."
 	caption(details,"Incoming inspection")
 	inspection=CheckBox.new()

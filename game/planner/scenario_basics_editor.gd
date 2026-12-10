@@ -62,7 +62,7 @@ func setup(host, button: Control, data: Dictionary) -> void:
 	title_input.text=str(draft.get("name",DEFAULTS.name))
 	title_input.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	form.add_child(title_input)
-	cash=number(form,"OpeningCash","Starting cash ($)",0,1000000,draft.get("cash"),DEFAULTS.cash)
+	cash=number(form,"OpeningCash",L.show("Starting cash ($)"),0,1000000,draft.get("cash"),DEFAULTS.cash)
 	wip=number(form,"OpeningWip","Work-in-progress limit",1,8,draft.get("wip_cap"),DEFAULTS.wip_cap)
 	run_minutes=number(form,"RunMinutes","Operating horizon (min)",Scenario.Model.SHIFT_LENGTH,
 		Scenario.Model.MINUTES_PER_WEEK,draft.get("run_minutes"),Scenario.Model.SHIFT_LENGTH)

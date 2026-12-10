@@ -723,7 +723,7 @@ static func field_value(row: Dictionary, field: String) -> String:
 		"direction": return L.catalogue("direction."+str(value),str(value).capitalize())
 		"format": return L.row_text(row,"format")
 	if value is bool: return L.t("Yes" if value else "No")
-	if value is Array: return " × ".join(value.map(func(item): return L.num(item)))+" m"
+	if value is Array: return L.show(" × ".join(value.map(func(item): return L.num(item)))+" m")
 	return L.num(value)
 
 

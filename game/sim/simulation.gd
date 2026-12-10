@@ -757,7 +757,7 @@ func move_stock_lot(id: int, destination: int, units: int=-1) -> String:
 	if warehouse_free_space(destination)<units:
 		return "%s does not have room for %d units." % [warehouse_location_name(destination),units]
 	var path: Array=operational_path(warehouse_location_cell(lot.location),warehouse_location_cell(destination))
-	if path.is_empty(): return "There is no path to that stock location."
+	if path.is_empty(): return "There is no path to that stock location. Clear a walkway to it first."
 	var ready: int=s.minute+warehouse.transfer_minutes+path.size()
 	warehouse.move={"lot":id,"from":lot.location,"to":destination,"ready_at":ready,"units":units}
 	var result="Moving lot %d to %s · ready at minute %d." % [id+1,warehouse_location_name(destination),ready]
@@ -2924,9 +2924,9 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 	for tile in footprint:
 		if blocked(tile,move_index) or tile==receiving_cell() or tile==dispatch_cell(): return "Choose free floor tiles away from receiving and dispatch."
 	for w in s.workers:
-		if footprint.has(cell_vec(w.cell)): return "A person is occupying that tile."
+		if footprint.has(cell_vec(w.cell)): return "A person is occupying that tile. Run the shift until they move, or choose another tile."
 	for j in s.jobs:
-		if OrderStatus.is_on_floor(j) and footprint.has(cell_vec(j.cell)): return "Work in progress occupies that tile."
+		if OrderStatus.is_on_floor(j) and footprint.has(cell_vec(j.cell)): return "Work in progress occupies that tile. Run the shift until it moves on, or choose another tile."
 	if move_index>=0 and (not station_available(s.stations[move_index]) or station_output_count(move_index)>0): return "Wait until this station is idle before relocating it."
 	var cost = 100 if move_index>=0 else (price if price>=0 else PRICES[kind])
 	if s.cash<cost: return "Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
@@ -3044,7 +3044,7 @@ func apply_layout_history(edit: Dictionary, forward: bool) -> String:
 	if not valid_layout():
 		s.stations=previous
 		restore_layout_context(previous_context)
-		return "The edit would block a worker, batch, or station access."
+		return "The edit would block a worker, batch, or station access. Leave a clear path, or choose another tile."
 	if edit.removed>=0:
 		for worker in s.workers:
 			if forward and worker.station>edit.removed: worker.station-=1
