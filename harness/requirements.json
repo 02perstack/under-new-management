@@ -13624,5 +13624,149 @@
     ],
     "dependencies": [],
     "next_action": "A person has not looked at the chart in play."
+  },
+  {
+    "id": "ACC-1300",
+    "description": "A preparer does external changeover work on the factory clock while a batch runs (#270, #271)",
+    "release": "v1",
+    "owner": "Production",
+    "acceptance": "changeover_live_tests.gd: on the bundled floor the second person is reserved, preparation counts only worked minutes, is consumed once, and the three-batch run finishes at 45/61/97 minutes against 45/70/115 without it, with 115 person-minutes in both.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_model.gd",
+      "game/sim/simulation.gd",
+      "game/ui/production_surface.gd",
+      "Training/cases/changeover-floor.json"
+    ],
+    "tests": [
+      "tests/changeover_live_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not played the floor. Preparation space is one per machine and has no floor tile."
+  },
+  {
+    "id": "ACC-1301",
+    "description": "Preparation is refused or earns nothing when it is not valid, and smaller batches ship the urgent order sooner (#271, #116)",
+    "release": "v1",
+    "owner": "Production",
+    "acceptance": "changeover_live_tests.gd: no preparation before a batch runs or without a free qualified person, none for wrong-family tools or unfinished work, a break earns no minutes, and one 20-piece batch ships the urgent order at 91 against 61 when split.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/changeover_live_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The player releases the split batches; the chosen batch plan does not split orders by itself."
+  },
+  {
+    "id": "ACC-1302",
+    "description": "The plant manager sees forecast and measured changeover results, and preparation survives save and copy (#272)",
+    "release": "v1",
+    "owner": "Production",
+    "acceptance": "changeover_live_tests.gd: the order timeline reports measured stopped setup, preparation, person-minutes and due result; a save during preparation validates and continues identically; a copy cannot move the original.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/production_surface.gd",
+      "game/sim/route_model.gd"
+    ],
+    "tests": [
+      "tests/changeover_live_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not read the screen or used it by keyboard."
+  },
+  {
+    "id": "ACC-1303",
+    "description": "Removing a machine is previewed, matches the commit and undoes (#14)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "factory_edit_tests.gd: preview shows footprint, credit and lost capacity without changing state; commit pays that credit; one undo restores machines and cash; a stale preview is refused; records naming machines by position block removal; focusing Dismantle shows the preview.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_placement.gd",
+      "game/sim/simulation.gd",
+      "game/ui/placement_tool.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/factory_edit_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The Delete key removes without showing the line first; undo restores it."
+  },
+  {
+    "id": "ACC-1304",
+    "description": "Two machines that fit the same space show different service access (#17)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "factory_edit_tests.gd: a band saw and a guillotine share footprint and stage, and in all four rotations only the first keeps its service side; the comparison names the clear tiles needed and whether the stage is the bottleneck.",
+    "status": "implemented",
+    "sources": [
+      "Catalogue/workplace_catalogue.json",
+      "game/sim/workplace_catalogue.gd",
+      "game/sim/site_placement.gd",
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/factory_edit_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Clearance depths are game rules on three machines, not manufacturer figures; the finding warns and does not block placement."
+  },
+  {
+    "id": "ACC-1305",
+    "description": "A measured workplace keeps its shape, scale and underlay calibration after reload (#16)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "measured_floor_tests.gd: 12 m x 8 m at 0.5 m tiles is 24 x 16; a 12 m plan image spans 24 tiles; scale, origin, quarter turn and geometry return after reload and in the saved game; an off-grid length states its rounding.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/sim/units.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/measured_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The image itself stays on this computer; orientation is quarter turns only."
+  },
+  {
+    "id": "ACC-1306",
+    "description": "Every wait in the route study opens its record and any service failure (#19)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "route_wait_tests.gd: aisle, output, belt and service-failure minutes all belong to records with order, minutes, place, the order's earlier event and the cause, and the planner study lists and opens them.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/planner_traffic.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/route_wait_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An aisle wait has no simulation event of its own; the study record is the evidence."
+  },
+  {
+    "id": "ACC-1307",
+    "description": "A custom scenario keeps its goal and assumptions through export and import (#20)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "case_builder_tests.gd: the Case page labels each input measured, estimate or assumption, reapplying keeps the goal name, the exported file plays back the same state, and the case page shows the assumptions.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/scenario_case_editor.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/case_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Goals are the five presets with a target; no free-form metric."
   }
 ]
