@@ -163,6 +163,7 @@
     "production_parts_tests.gd",
     "production_surface_tests.gd",
     "project_methods_tests.gd",
+    "project_panel_tests.gd",
     "project_record_tests.gd",
     "proof_art_capture_tests.gd",
     "proof_campaign_tests.gd",
@@ -328,6 +329,10 @@
     },
     "eightd_method_tests.gd": {
       "pattern": "PASS: 8D",
+      "count": 1
+    },
+    "project_panel_tests.gd": {
+      "pattern": "PASS: improvement project screens",
       "count": 1
     },
     "project_methods_tests.gd": {
