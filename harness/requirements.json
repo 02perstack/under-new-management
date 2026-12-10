@@ -13154,5 +13154,23 @@
     ],
     "dependencies": [],
     "next_action": "A person has not judged the strip with a real logo at small window sizes. A logo cannot be chosen in the browser build; open a ready pack there."
+  },
+  {
+    "id": "ACC-1234",
+    "description": "A training provider adds a learner language with a data-only translation pack (#154)",
+    "release": "v1",
+    "owner": "Case authoring",
+    "acceptance": "translation_pack_tests.gd: an installed pack translates interface and case text, missing messages stay English, a case plays to the same final state as in English, Settings offers the language, and bad placeholders, links and oversized or malformed packs are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/translation_pack.gd",
+      "game/ui/translation_pack_ui.gd",
+      "game/ui/localization.gd"
+    ],
+    "tests": [
+      "tests/translation_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No pack has had native human review. Composed event messages and number formats stay English; non-Latin scripts and screen readers are untested."
   }
 ]

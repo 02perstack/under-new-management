@@ -249,6 +249,7 @@
     "title_doors_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
+    "translation_pack_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
     "utility_interruption_tests.gd",
@@ -1195,6 +1196,10 @@
     "training_tests.gd": {
       "pattern": "complete; \\d+ on time",
       "count": 7
+    },
+    "translation_pack_tests.gd": {
+      "pattern": "PASS: a case plays end to end in an installed translation pack",
+      "count": 1
     },
     "ui_restyle_tests.gd": {
       "pattern": "\\bPASS\\b",

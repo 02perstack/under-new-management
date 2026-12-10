@@ -1,5 +1,6 @@
 extends Control
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
+const TranslationUi=preload("res://game/ui/translation_pack_ui.gd")
 const BrandPack=preload("res://game/ui/brand_pack.gd")
 const WorkshopSession=preload("res://game/ui/workshop_session_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -910,10 +911,13 @@ func open_settings() -> void:
 	add_action(L.f("Interface: %s",L.t("Simple guided mode") if SimpleMode.enabled(game) else L.t("Full interface")),func():
 		SimpleMode.toggle(game)
 		open_settings())
-	add_action(L.f("Language: %s","Español" if TranslationServer.get_locale().begins_with("es") else "English"),func():
-		settings.set_value("accessibility","locale","en" if TranslationServer.get_locale().begins_with("es") else "es")
+	var languages: Array=L.languages()
+	var at: int=maxi(0,languages.map(func(row): return row[0]).find(TranslationServer.get_locale()))
+	add_action(L.f("Language: %s",languages[at][1]),func():
+		settings.set_value("accessibility","locale",languages[(at+1)%languages.size()][0])
 		store_settings()
 		open_settings())
+	add_action("Translation packs…",func(): TranslationUi.open(self))
 	add_action("Save problem report…",open_problem_report)
 	var locale_note=Label.new()
 	locale_note.name="LocaleNote"

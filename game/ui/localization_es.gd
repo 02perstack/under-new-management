@@ -4121,4 +4121,12 @@ const RITUALS={
 	"Default title restored.":"Título predeterminado restaurado.",
 	"The logo file is over 256 KiB.":"El logotipo supera los 256 KiB.",
 	"Logo of %s":"Logotipo de %s",
+	"Translation packs…":"Paquetes de traducción…",
+	"Translation packs":"Paquetes de traducción",
+	"Installed languages":"Idiomas instalados",
+	"Remove selected language":"Quitar el idioma seleccionado",
+	"Open translation pack…":"Abrir paquete de traducción…",
+	"Save translation template…":"Guardar plantilla de traducción…",
+	"Template saved.":"Plantilla guardada.",
+	"%s installed. Choose it with the Language button.":"%s instalado. Elígelo con el botón Idioma.",
 }
