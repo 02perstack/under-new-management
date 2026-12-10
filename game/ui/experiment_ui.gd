@@ -365,8 +365,20 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 			trial.supplier_delay,trial.staffing_minutes,trial.outage_minutes,trial.rush_orders,trial.plan.on_time,trial.baseline.on_time,trial.plan.open,trial.baseline.open,L.signed_money(int(trial.plan.cash-trial.baseline.cash))])
 	var sensitivity: Dictionary=main.experiment_result.sensitivity
 	if main.experiment_result.equipment_stress: lines.append("Assembly delay blocks new assignments. Active batches continue.")
-	lines.append(L.f("%d differences · On-time range %+d to %+d · Cash range %s to %s",[
-		main.experiment_result.changes.size(),sensitivity.on_time.min,sensitivity.on_time.max,L.signed_money(int(sensitivity.cash.min)),L.signed_money(int(sensitivity.cash.max))]))
+	var shown: Array[String]=[]
+	for trial in main.experiment_result.trials:
+		for target in trial.targets:
+			var line: String=L.f("Absent worker · plan %s · Ghost %s" if target.stress=="absence" else "Delayed machine · plan %s · Ghost %s",[
+				target.plan if not target.plan.is_empty() else L.t("no matching target"),target.baseline if not target.baseline.is_empty() else L.t("no matching target")])
+			if line not in shown: shown.append(line)
+	lines.append_array(shown)
+	if main.experiment_result.requested_minutes!=main.experiment_result.minutes:
+		lines.append(L.f("Asked for %dm; both timelines ran %dm before the shift closed.",[main.experiment_result.requested_minutes,main.experiment_result.minutes]))
+	var unmatched: int=main.experiment_result.trials.size()-main.experiment_result.comparable_trials
+	if unmatched>0: lines.append(L.f("%d trial(s) not comparable: the two timelines ran for different lengths.",[unmatched]))
+	if main.experiment_result.comparable_trials>0:
+		lines.append(L.f("%d differences · On-time range %+d to %+d · Cash range %s to %s",[
+			main.experiment_result.changes.size(),sensitivity.on_time.min,sensitivity.on_time.max,L.signed_money(int(sensitivity.cash.min)),L.signed_money(int(sensitivity.cash.max))]))
 	if not main.experiment_result.preference_changes.is_empty():
 		lines.append("Preference changes · compare on-time deliveries first, then closing cash")
 		lines.append_array(main.experiment_result.preference_changes)

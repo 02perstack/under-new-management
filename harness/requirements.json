@@ -12346,5 +12346,60 @@
     ],
     "dependencies": [],
     "next_action": "Owner review of the site market prices and the switch-only-when-quiet rule."
+  },
+  {
+    "id": "ACC-1000",
+    "description": "An ordinary paired Ghost trial records the minutes each branch ran and applies a staffing or Assembly stress to the same named target on both branches (#31)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "configured_experiment_tests.gd: a run cut by shift close reports requested and actual minutes; unmatched branches give no range or preference; a reordered roster and a second Assembly machine keep the same target; a missing target is labelled and not replaced; inputs are unchanged. Not built: supplier lateness and shortage draws are still keyed by purchase order number, and the HTML report still describes the target as the first worker and first Assembly station.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/experiment.gd",
+      "game/ui/experiment_ui.gd"
+    ],
+    "tests": [
+      "tests/configured_experiment_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Key supplier draws to a stable event and update the HTML report wording (#31)."
+  },
+  {
+    "id": "ACC-1001",
+    "description": "Each business origin has a cash-preserving and a capacity history with different finales, and each unlock is kept with the shift and reason it appeared (#35)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "strategy_policy_tests.gd: for the three origins at difficulty 1 both histories reach the finale, the finale text and cash differ and the finale names each unlock reason; campaign_chapters_tests.gd: unlock history is recorded once, survives save and rejects tampering, and the finale reports the outage actually scheduled. Not built: the unique-order service measure and command-time cash low for the strategy comparison.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/sim/economy_balance.gd"
+    ],
+    "tests": [
+      "tests/strategy_policy_tests.gd",
+      "tests/campaign_chapters_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner review of the two histories and the measurement comments on #35."
+  },
+  {
+    "id": "ACC-1002",
+    "description": "In the Late Kit and Wrong Bottleneck cases a learner can see the obvious move fail, why it failed and what worked instead (#217)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "case_pairs_tests.gd: raising the WIP limit without kits delivers less while orders wait for material, the release limit matters once kits are in stock, and capacity at the queue beats a faster Cutting; workshop_guide_tests.gd: the explanation opens from the case report and leaves the factory unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/workshop_guide.gd",
+      "Training/cases/core-cases.json",
+      "game/sim/economy_balance.gd"
+    ],
+    "tests": [
+      "tests/case_pairs_tests.gd",
+      "tests/workshop_guide_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Facilitator rehearsal of both cases."
   }
 ]

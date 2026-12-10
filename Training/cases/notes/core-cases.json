@@ -42,7 +42,7 @@
     },
     "late-kit.json": {
       "objective": "Separate material availability from supplier lead time and justify a purchase with delivery evidence and cash exposure.",
-      "watch_for": "Learners who equate arrived stock with usable stock, or who pick express because it is fastest without quantifying the premium.",
+      "watch_for": "Learners who release more work when the orders are waiting for kits, who equate arrived stock with usable stock, or who pick express because it is fastest without quantifying the premium. Use 'Why the obvious move fails' in the report after the learner has committed to a choice.",
       "questions": [
         "Which order waits first for kits, and what receipt date would release it?",
         "What did the express premium buy, and what did it do to the lowest cash?"
@@ -51,7 +51,7 @@
     },
     "wrong-bottleneck.json": {
       "objective": "Find the resource that limits output from waiting evidence before paying for capacity.",
-      "watch_for": "Learners who upgrade the busiest-looking station, Cutting, because its queue of raw stock is the most visible.",
+      "watch_for": "Learners who upgrade the busiest-looking station, Cutting, because its queue of raw stock is the most visible. Use 'Why the obvious move fails' in the report after the learner has committed to a choice.",
       "questions": [
         "Where do orders actually wait, by stage?",
         "What would have to change for the constraint to move?"

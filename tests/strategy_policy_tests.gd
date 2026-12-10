@@ -3,6 +3,7 @@ extends SceneTree
 ## reported as service, cash and risk, with dominant play flagged and investigated.
 
 const Balance=preload("res://game/sim/economy_balance.gd")
+const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const FILE="res://Training/cases/strategy-policies.json"
 var failures: Array[String]=[]
 var checks: int=0
@@ -16,6 +17,7 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	dominance_rule()
 	two_policies_per_origin()
+	two_histories_per_origin()
 	if failures.is_empty(): print("PASS: strategy policies %d checks: ACC-291 two credible plans per origin compared on service, cash and risk, dominant play flagged and investigated." % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -91,3 +93,33 @@ func two_policies_per_origin() -> void:
 	for cell in parsed.investigations:
 		check(flagged.has(cell),"%s: an investigation exists only for a flagged dominant plan" % cell)
 	print("STRATEGY flagged cells: ",flagged)
+
+## One history's opening decisions; `invest` buys a third Assembly machine once cash allows.
+static func decide(model, seen: Array, invest: bool) -> void:
+	seen.clear()
+	seen.append(model)
+	if not invest or model.s.cash<6000 or model.s.stations.filter(func(st): return int(st.kind)==1).size()>=3: return
+	for cell in [Vector2i(6,3),Vector2i(7,3),Vector2i(7,5),Vector2i(8,3)]:
+		if model.place(1,cell).begins_with("Layout updated"): return
+
+## ACC-1001: per origin, a cash-preserving and a capacity history from the same opening end in different finales.
+func two_histories_per_origin() -> void:
+	for origin in 3:
+		var histories: Array=[]
+		for invest in [false,true]:
+			var seen: Array=[]
+			var run: Dictionary=Balance.run_campaign(origin,1,"sensible",false,decide.bind(seen,invest))
+			var model=seen[0]
+			Chapters.record_close(model)
+			var late: int=0
+			for record in model.s.business.get("customer_delivery",{}).values(): late+=int(record.delivered)-int(record.on_time)
+			var history: Dictionary={"finale":Chapters.finale_summary(model),"unlocks":Chapters.unlock_history(model),"end_cash":run.end_cash,"min_cash":run.min_cash,
+				"machines":model.s.stations.size(),"crew":model.s.workers.size(),"late":late,"stock":model.s.supply.stock}
+			print("HISTORY %d %s | %s" % [origin,"capacity" if invest else "cash",JSON.stringify(history)])
+			check(run.goal and not run.invalid and model.s.business.chapters.finished,"origin %d: the history reaches its finale" % origin)
+			check(not history.unlocks.is_empty() and history.unlocks.all(func(entry): return history.finale.contains(entry.why)),"origin %d: the finale traces each unlock to its reason" % origin)
+			histories.append(history)
+		var lean: Dictionary=histories[0]
+		var built: Dictionary=histories[1]
+		check(built.machines>lean.machines and built.end_cash!=lean.end_cash,"origin %d: the decision changes capacity and cash" % origin)
+		check(lean.finale.contains("2 Assembly machine(s)") and built.finale.contains("3 Assembly machine(s)"),"origin %d: the finale text follows the decision" % origin)

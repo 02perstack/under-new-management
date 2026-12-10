@@ -99,6 +99,9 @@ static func apply_finale_disruption(model, current: Dictionary) -> void:
 	windows.sort_custom(func(a,b): return a[0]<b[0])
 	station.outages=windows
 	current.outage_minutes=duration
+	# What was actually scheduled, kept apart from conditions that can change later.
+	current.outage_target=model.station_name(station)
+	current.outage_from=start_at
 	model.log_event("District recovery: %s scheduled offline for %dm at minute %d. %s" % [
 		model.station_name(station),duration,start_at,"Earlier electrical mastery reduced downtime." if qualified else "Prepare alternate Assembly coverage."])
 
@@ -181,6 +184,7 @@ static func on_time(job: Dictionary) -> bool:
 
 static func record_close(model) -> void:
 	if not enabled(model) or not model.shift_ended(): return
+	record_unlocks(model)
 	var outcome=result(model)
 	if not outcome.complete: return
 	var progress: Dictionary=model.s.business.chapters
@@ -195,6 +199,8 @@ static func record_close(model) -> void:
 				progress.finale_record={"shift":model.s.business.shift,"delivered_at":order.finished,
 					"due":order.due,"on_time":model.on_time(),"cash":int(model.s.cash),"mastered":outcome.mastered,
 					"conditions":finale_conditions(model).map(func(condition): return condition.effect)}
+				if progress.current.has("outage_target"):
+					progress.finale_record.outage={"target":progress.current.outage_target,"from":progress.current.outage_from,"minutes":progress.current.outage_minutes}
 
 static func finale_summary(model) -> String:
 	if not enabled(model): return ""
@@ -205,6 +211,10 @@ static func finale_summary(model) -> String:
 	var summary: String="District contract %s on shift %d. Emergency drive delivered at minute %d, due at %d. Closed with %d on-time deliveries and $%d cash. The shop remains open." % [
 		"mastered" if record.mastered else "fulfilled",record.shift,record.delivered_at,record.due,record.on_time,record.cash]
 	for line in record.get("conditions",[]): summary+=" "+str(line)
+	var outage: Dictionary=record.get("outage",{})
+	if not outage.is_empty(): summary+=" Outage scheduled: %s from minute %d for %dm." % [str(outage.get("target","")),int(outage.get("from",0)),int(outage.get("minutes",0))]
+	for entry in progress.get("unlocks",[]):
+		if int(entry.shift)<=int(record.shift): summary+=" %s needed from shift %d: %s" % [entry.label,int(entry.shift),entry.why]
 	return summary
 
 static func goal_met(model) -> bool:
@@ -234,6 +244,8 @@ static func valid_state(state: Dictionary) -> bool:
 	elif current.get("kind") not in [SECTORS[sector],FINALE]: return false
 	if progress.has("replay_next") and (progress.replay_next not in SECTORS or not progress.best.has(progress.replay_next)): return false
 	if progress.has("milestones") and not valid_milestones(progress.milestones,int(business.shift)): return false
+	if progress.has("unlocks") and not valid_unlocks(progress.unlocks,int(business.shift)): return false
+	if progress.has("finale_record") and not progress.finale_record.get("outage",{}) is Dictionary: return false
 	if not Units.whole(current.get("first_order"),0,state.jobs.size()-2): return false
 	if current.has("mastery_rule") and current.mastery_rule!=MASTERY_RULES[int(business.origin)]: return false
 	if current.kind==FINALE:
@@ -330,7 +342,10 @@ static func finale_conditions(model) -> Array:
 	var business: Dictionary=model.s.business
 	var rows: Array=[]
 	var mastered: bool=business.chapters.best.get("electrical",0)==2
-	rows.append({"choice":"quality","effect":"Earlier electrical mastery shortens the outage to 30m." if mastered else "Without electrical mastery the outage runs 40m."})
+	var current: Dictionary=business.chapters.current
+	# Once the finale has opened, report what was scheduled, not what today's mastery would schedule.
+	var scheduled: int=int(current.outage_minutes) if current.kind==FINALE else (30 if mastered else 40)
+	rows.append({"choice":"quality","effect":"No working Assembly machine at the opening, so no outage was scheduled." if scheduled==0 else ("Earlier electrical mastery shortens the outage to 30m." if scheduled==30 else "Without electrical mastery the outage runs 40m.")})
 	var cover: Array=model.s.workers.filter(func(worker): return not worker.has("departed") and 1 in worker.skills)
 	rows.append({"choice":"staffing","effect":"%d people are qualified to cover Assembly." % cover.size() if cover.size()>=2 else "Only %d person is qualified for Assembly: route work or wait." % cover.size()})
 	var assembly: int=model.s.stations.filter(func(station): return int(station.kind)==1).size()
@@ -352,7 +367,32 @@ static func unlocks(model) -> Array:
 	var busy: bool=float(limit.get("per_machine",0.0))>float(model.SHIFT_LENGTH)
 	rows.append({"id":"second_machine","label":"Second %s machine" % limit.get("stage",""),"available":busy,"constraint":"capacity",
 		"why":"%s carries %dm of committed work on %d machine(s), more than a shift." % [limit.get("stage",""),int(limit.get("committed",0)),int(limit.get("machines",0))] if busy else "No stage carries more than a shift of work."})
-	var starved: Array=model.s.jobs.filter(func(job): return job.status=="Waiting" and model.s.has("supply") and not model.material_shortage(job).is_empty())
+	# Unreleased orders are the ones that wait for material; released work has already drawn it.
+	var starved: Array=model.s.jobs.filter(func(job): return job.status=="Backlog" and model.s.has("supply") and not model.material_shortage(job).is_empty())
 	rows.append({"id":"purchasing_authority","label":"Purchasing authority","available":not starved.is_empty(),"constraint":"material",
 		"why":"Order %02d waits for material." % (int(starved[0].id)+1) if not starved.is_empty() else "No order waits for material."})
 	return rows
+
+const UNLOCK_IDS=["fixture","second_machine","purchasing_authority"]
+
+## The first shift close at which each constraint appeared, with the reason seen then (#35).
+static func record_unlocks(model) -> void:
+	var progress: Dictionary=model.s.business.chapters
+	var history: Array=progress.get("unlocks",[])
+	for row in unlocks(model):
+		if row.available and not history.any(func(entry): return entry.id==row.id):
+			history.append({"id":row.id,"label":row.label,"why":row.why,"shift":int(model.s.business.shift)})
+	if not history.is_empty(): progress.unlocks=history
+
+static func unlock_history(model) -> Array:
+	return model.s.business.chapters.get("unlocks",[]) if enabled(model) else []
+
+static func valid_unlocks(history, shift: int) -> bool:
+	if not history is Array or history.size()>UNLOCK_IDS.size(): return false
+	var seen: Array=[]
+	for entry in history:
+		if not entry is Dictionary or entry.get("id") not in UNLOCK_IDS or entry.id in seen or not Units.whole(entry.get("shift"),1,shift): return false
+		for key in ["label","why"]:
+			if not entry.get(key) is String or entry[key].is_empty() or entry[key].length()>200: return false
+		seen.append(entry.id)
+	return true
