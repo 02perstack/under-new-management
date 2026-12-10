@@ -1,4 +1,5 @@
 extends ConfirmationDialog
+const Sound=preload("res://game/audio/workshop_audio.gd")
 ## Measured yard/ramp authoring uses the same site record and validation as scenario/save import.
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Terrain=preload("res://game/sim/planner_terrain.gd")
@@ -32,10 +33,10 @@ static func open(host, button: Control) -> void:
 	if data.is_empty(): return
 	var parsed=Scenario.parse(JSON.stringify(data))
 	if parsed.has("error"):
-		host.feedback.text=L.dynamic(parsed.error)
+		host.feedback.text=Sound.refused(host,L.dynamic(parsed.error))
 		return
 	if int(data.site.get("tile_cm",0))<=0:
-		host.feedback.text=L.t("Set a measured tile size before adding yards or ramps.")
+		host.feedback.text=Sound.refused(host,L.t("Set a measured tile size before adding yards or ramps."))
 		return
 	var dialog=new()
 	host.add_child(dialog)
@@ -217,16 +218,16 @@ func load_region(index: int) -> void:
 func keep_region() -> void:
 	var record=record_from_form()
 	if record.has("error"):
-		feedback.text=record.error
+		feedback.text=Sound.refused(self,record.error)
 		return
 	var candidate=draft.duplicate(true)
 	var error=Terrain.set_region(candidate.site,record,selected_index)
 	if not error.is_empty():
-		feedback.text=L.dynamic(error)
+		feedback.text=Sound.refused(self,L.dynamic(error))
 		return
 	var parsed=Scenario.parse(JSON.stringify(candidate))
 	if parsed.has("error"):
-		feedback.text=L.dynamic(parsed.error)
+		feedback.text=Sound.refused(self,L.dynamic(parsed.error))
 		return
 	draft=candidate
 	if selected_index<0: selected_index=draft.site.terrain.size()-1
@@ -246,7 +247,7 @@ func remove_region() -> void:
 func assess_route() -> void:
 	var parsed=Scenario.parse(JSON.stringify(draft))
 	if parsed.has("error"):
-		route_summary.text=L.dynamic(parsed.error)
+		route_summary.text=Sound.refused(self,L.dynamic(parsed.error))
 		return
 	var model=parsed.model
 	last_assessment=Terrain.assess(model,vehicle_ids[vehicle.selected],model.service_cell(machine.selected),int(fields.kg.value),int(fields.cm.value),int(fields.width_cm.value))
@@ -266,11 +267,11 @@ func assess_route() -> void:
 
 func apply() -> void:
 	if editor.source.text!=starting_text:
-		feedback.text=L.t("The scenario changed. Reopen yards and ramps to edit the current draft.")
+		feedback.text=Sound.refused(self,L.t("The scenario changed. Reopen yards and ramps to edit the current draft."))
 		return
 	var parsed=Scenario.parse(JSON.stringify(draft))
 	if parsed.has("error"):
-		feedback.text=L.dynamic(parsed.error)
+		feedback.text=Sound.refused(self,L.dynamic(parsed.error))
 		return
 	editor.write_draft(draft)
 	close()

@@ -81,6 +81,7 @@ var feedback_ms: int=-1000
 const MUSIC_LOG_MAX = 64
 ## A click that opens a panel, confirms or is refused sounds only that, not the plain click too.
 const CLICK_QUIET_MS = 150
+const GROUP = "workshop_audio"
 var duck_until_ms: int=0
 var layer_state: Dictionary={"zoom":1.0,"machines":0,"vehicles":0,"location":Vector2i(-1,-1)}
 var levels: Dictionary=layer_levels(1.0,0,0)
@@ -88,6 +89,7 @@ signal cue_caption(cue: String, text: String, kind: String)
 
 func _ready() -> void:
 	for channel in CHANNELS: ensure_bus(channel)
+	add_to_group(GROUP)
 	get_tree().node_added.connect(wire_control)
 	if DisplayServer.get_name()=="headless": return
 	ambience=make_player("Workshop",make_wave(2.0,55.0,0.055,true))
@@ -131,6 +133,12 @@ func menu_pick(_id: int) -> void:
 func feedback(cue: String) -> void:
 	feedback_ms=Time.get_ticks_msec()
 	play_cue(cue)
+
+## An inline refusal in a screen that has no reference to the game (the planner editors, #226): sounds it and
+## passes the reason through, so the call wraps the text being shown. play_cue's spacing absorbs a double.
+static func refused(from: Node, text: String) -> String:
+	if from.is_inside_tree(): from.get_tree().call_group(GROUP,"feedback","refuse")
+	return text
 
 ## A dialog that keeps itself open after OK has refused it. Checked after the dialog's own handler.
 func confirm_or_refuse(dialog: ConfirmationDialog) -> void:

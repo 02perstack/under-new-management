@@ -48,7 +48,7 @@ static func open(host, scenario: Dictionary, button: Control) -> void:
 	var entries=scenario.get("orders")
 	if not entries is Array or entries.is_empty() or entries.size()>MAX_ORDERS or entries.any(
 		func(order): return not order is Dictionary or not order.get("components",[]) is Array or order.get("components",[]).any(func(child): return not child is Dictionary)):
-		host.feedback.text="Provide an opening order list with component records before editing orders."
+		host.feedback.text=Sound.refused(host,"Provide an opening order list with component records before editing orders.")
 		return
 	var dialog=new()
 	host.add_child(dialog)
@@ -117,7 +117,7 @@ func build_catalogue(body: VBoxContainer) -> void:
 	describe.call(0)
 	action(body,"AddReferenceRecipe","Add recipe as opening order",func():
 		if orders.size()>=MAX_ORDERS:
-			feedback.text="This scenario already has the maximum number of orders."
+			feedback.text=Sound.refused(self,"This scenario already has the maximum number of orders.")
 			return
 		var recipe: Dictionary=catalogue.recipes[picker.selected]
 		var order: Dictionary=ReferenceCatalogue.opening_order(recipe)

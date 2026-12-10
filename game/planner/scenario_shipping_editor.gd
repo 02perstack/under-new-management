@@ -45,11 +45,11 @@ var pickup_status: Label
 static func open(host, scenario: Dictionary, button: Control) -> void:
 	var order_rows=collect_orders(scenario)
 	if order_rows.has("error"):
-		host.feedback.text=order_rows.error
+		host.feedback.text=Sound.refused(host,order_rows.error)
 		return
 	var existing=scenario.get("shipping")
 	if scenario.has("shipping") and not Shipping.valid_config(existing,Scenario.Model.SHIFT_LENGTH):
-		host.feedback.text="Correct the shipping settings in the scenario JSON before opening this editor."
+		host.feedback.text=Sound.refused(host,"Correct the shipping settings in the scenario JSON before opening this editor.")
 		return
 	var dialog=new()
 	host.add_child(dialog)
@@ -521,7 +521,7 @@ func apply() -> void:
 		var scheduled=scheduled_pickups()
 		if cancelled_pickups.any(func(minute): return minute not in scheduled):
 			tabs.current_tab=2
-			feedback.text="Restore cancellations outside the current pickup schedule before applying."
+			feedback.text=Sound.refused(self,"Restore cancellations outside the current pickup schedule before applying.")
 			return
 		candidate.shipping=config_from_form()
 	else:
@@ -529,7 +529,7 @@ func apply() -> void:
 		for row in collect_orders(candidate).orders: row.order.erase("package")
 	var result=Scenario.parse(JSON.stringify(candidate))
 	if result.has("error"):
-		feedback.text=result.error
+		feedback.text=Sound.refused(self,result.error)
 		return
 	editor.write_draft(candidate)
 	close()

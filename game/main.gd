@@ -1821,6 +1821,10 @@ func shift_succeeded() -> bool:
 
 func _process(delta) -> void:
 	floor_signals.watch()
+	var tool_cue: String=equipment_audio.floor_change(model)
+	if not tool_cue.is_empty():
+		equipment_audio.enabled=equipment_sound_enabled()
+		equipment_audio.play(tool_cue)
 	workshop_audio.set_active(running)
 	var music_base="shift"
 	if shell.is_open(): music_base="menu"
@@ -1985,11 +1989,12 @@ const TRUCK_SOUND_EVENTS={"Yard":"truck_arrive","At door":"dock_door","Departed"
 func sound_equipment(before: Dictionary) -> Array[String]:
 	var played: Array[String]=[]
 	equipment_audio.enabled=equipment_sound_enabled()
+	equipment_audio.floor_change(model)
 	var worked: Array=before.get("worked",[])
 	for index in mini(worked.size(),model.s.stations.size()):
 		var station: Dictionary=model.s.stations[index]
 		if int(station.get("worked",0))>int(worked[index]) and equipment_audio.on_station_cycle(station):
-			played.append(EquipmentAudioCue.cue_for_station(station))
+			played.append(equipment_audio.station_cue(station))
 	var fleet: Dictionary=model.s.get("fleet",{})
 	var is_moving: Array=before.get("moving",[])
 	var units: Array=fleet.get("units",[])

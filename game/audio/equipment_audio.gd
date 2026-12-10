@@ -6,6 +6,7 @@ extends Node
 
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
+const SectorArt=preload("res://game/render/sector_art.gd")
 const BUS="Effects"
 const DIR="res://Audio/SFX/"
 const MAX_VOICES=6
@@ -18,7 +19,12 @@ static var STAGE_CUES: Array=WorkplaceCatalogue.stage_column("cue")
 const COOLDOWN_MS={
 	"saw":1800,"press":1500,"weld":2200,"grinder":2200,"drill":2000,"bench":1700,"inspect":1400,"hum":3000,
 	"forklift_drive":2500,"forklift_reverse":1700,"pallet_jack":2200,"truck_arrive":4000,"air_brake":3000,
-	"dock_door":3500,"crane_hum":3000,"crane_clank":1500,"rack_clunk":900,"tape":1500}
+	"dock_door":3500,"crane_hum":3000,"crane_clank":1500,"rack_clunk":900,"tape":1500,
+	"pick_place":1800,"filler":1700,"mould_press":2600,"clean_air":3000,"strap_check":900,"washdown":2500,"dryer":2500,"clearance":1500}
+## #155 #157-#159: what a sector pack's own process sounds like (by stage), and its tool, heard when a
+## control is put in place or a changeover clean or clearance starts.
+const SECTOR_STAGE_CUES={"electronics":{7:"pick_place"},"food":{1:"filler"},"moulding":{0:"mould_press"},"cleanroom":{1:"clean_air"}}
+const SECTOR_TOOL_CUES={"electronics":"strap_check","food":"washdown","moulding":"dryer","cleanroom":"clearance"}
 const VEHICLE_EVENTS={
 	"drive":"forklift_drive","forklift":"forklift_drive","reverse":"forklift_reverse","back":"forklift_reverse",
 	"pallet_jack":"pallet_jack","cart":"pallet_jack","jack":"pallet_jack","crane":"crane_hum","crane_travel":"crane_hum",
@@ -39,6 +45,10 @@ var enabled: bool=true
 var silent: bool=false  ## tests: build and route players without starting playback
 var clock_ms: int=-1  ## tests may set this; -1 uses the real clock
 var played: Dictionary={}
+var sector: String=""  ## SectorArt.environment_of the floor being heard
+var _watched: Dictionary={}
+var _controls: int=0
+var _until: int=0
 
 
 static func all_cues() -> Array:
@@ -97,8 +107,28 @@ func now() -> int:
 	return clock_ms if clock_ms>=0 else Time.get_ticks_msec()
 
 
+func station_cue(station: Dictionary) -> String:
+	var stage: int=int(station.get("kind",station.get("stage",-1)))
+	return SECTOR_STAGE_CUES.get(sector,{}).get(stage,cue_for_station(station))
+
+
 func on_station_cycle(station: Dictionary) -> bool:
-	return play(cue_for_station(station))
+	return play(station_cue(station))
+
+
+## Call every frame: returns the sector's tool cue when a control went in or a changeover started since the
+## last call on this state, else "". A newly loaded floor is only remembered.
+func floor_change(model) -> String:
+	sector=SectorArt.environment_of(model)
+	if sector.is_empty(): return ""
+	var controls: int=model.s.quality_gates.environment.on.size()
+	var until: int=0
+	for station in model.s.stations: until=maxi(until,int(station.get("control_until",0)))
+	var changed: bool=is_same(_watched,model.s) and (controls>_controls or until>_until)
+	_watched=model.s
+	_controls=controls
+	_until=until
+	return SECTOR_TOOL_CUES[sector] if changed else ""
 
 
 func on_vehicle(event) -> bool:

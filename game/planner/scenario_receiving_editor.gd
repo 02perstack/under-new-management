@@ -34,7 +34,7 @@ static func open(host, scenario: Dictionary, button: Control) -> void:
 	var existing=scenario.get("receiving",{})
 	var entries=existing.get("shipments",[]) if existing is Dictionary else null
 	if not entries is Array or entries.size()>MAX_SHIPMENTS or entries.any(func(shipment): return not shipment is Dictionary):
-		host.feedback.text="Provide a receiving object with up to 16 shipment records."
+		host.feedback.text=Sound.refused(host,"Provide a receiving object with up to 16 shipment records.")
 		return
 	var dialog=new()
 	host.add_child(dialog)
@@ -269,5 +269,5 @@ func apply():
 
 func show_error(index: int, message: String):
 	select_shipment(index)
-	feedback.text=L.f("Shipment %d · %s",[index+1,message])
+	feedback.text=Sound.refused(self,L.f("Shipment %d · %s",[index+1,message]))
 

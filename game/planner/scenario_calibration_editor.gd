@@ -67,11 +67,11 @@ func saved_note() -> String:
 func apply() -> void:
 	var limit: String=tolerance.text.strip_edges()
 	if not limit.is_empty() and not (limit.is_valid_float() and float(limit)>=0):
-		feedback.text="The error limit is a number of zero or more."
+		feedback.text=Sound.refused(self,"The error limit is a number of zero or more.")
 		return
 	var result: Dictionary=Fit.calibrate(editor.source.text,rows.text,metric.get_item_metadata(metric.selected),float(limit) if not limit.is_empty() else -1.0)
 	if result.has("error"):
-		feedback.text=result.error
+		feedback.text=Sound.refused(self,result.error)
 		return
 	var file=FileAccess.open(Fit.FILE,FileAccess.WRITE)
 	if file!=null: file.store_string(JSON.stringify(result.data,"\t"))
