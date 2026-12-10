@@ -33,6 +33,8 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	var model=market.firms[STUDENT].model
 	shell.show_page("market",L.t("Market"),L.f("Step %d · the market asks for %d orders each shift.",[market.step+1,market.demand]))
 	var busy: bool=shell.has_meta("market_busy")
+	# At the top, so a round left running can be stopped after coming back to the page.
+	if busy: shell.add_action(L.t("Stop the round after this shift"),func(): shell.set_meta("market_stop",true))
 	var table=GridContainer.new()
 	table.name="MarketTable"
 	table.columns=COLUMNS.size()
@@ -135,7 +137,6 @@ static func play_round(shell, market, choices: Dictionary, shifts: int) -> void:
 	shell.remove_meta("market_round")
 	shell.remove_meta("market_stop")
 	open(shell)
-	shell.add_action(L.t("Stop the round after this shift"),func(): shell.set_meta("market_stop",true))
 	var progress: Label=label(shell,"")
 	var before: Array=Round.totals(market)
 	var orders: Array=market.firms.map(func(_firm): return 0)
