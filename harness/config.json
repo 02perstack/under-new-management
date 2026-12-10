@@ -222,6 +222,7 @@
     "standard_cost_tests.gd",
     "standard_work_tests.gd",
     "state_invariant_tests.gd",
+    "statement_drilldown_tests.gd",
     "statements_tests.gd",
     "station_buffer_tests.gd",
     "stop_work_tests.gd",
@@ -1102,6 +1103,10 @@
     },
     "state_invariant_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "statement_drilldown_tests.gd": {
+      "pattern": "Statement drill-down: [0-9]+ checks, 0 failures.",
       "count": 1
     },
     "statements_tests.gd": {
