@@ -645,7 +645,7 @@ func show_board(drill: bool=false) -> void:
 	else:
 		lines.append(L.f("Frozen targets: revenue %s, on time %d%% · revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
 		if p.has("on_time_gap_points"): lines.append(L.f("On-time gap: %.1f points",float(p.on_time_gap_points)))
-	lines.append(L.f("Environment (electricity of working equipment only, assumed %d g CO2e per kWh): energy %.1f kWh, carbon %.1f kg, scrap written off %s",[int(p.carbon_factor_g_per_kwh),float(p.energy_kwh),float(p.carbon_kg),L.money(int(p.scrap_cents)/100)]))
+	lines.append(L.f("Environment (electricity of machines and working equipment only, assumed %d g CO2e per kWh): energy %.1f kWh, carbon %.1f kg, scrap written off %s",[int(p.carbon_factor_g_per_kwh),float(p.energy_kwh),float(p.carbon_kg),L.money(int(p.scrap_cents)/100)]))
 	if p.has("carbon_kg_per_order"): lines.append(L.f("Trade-off per delivered order: %.2f kg CO2e, %s scrap. Expenses of %s per kg CO2e this quarter.",[float(p.carbon_kg_per_order),L.money(int(p.scrap_cents_per_order)/100),L.money(roundi(float(p.get("expense_cents_per_kg_carbon",0.0))/100.0))]))
 	else: lines.append(L.t("Trade-off per delivered order: no completed orders, so no intensity is shown."))
 	for c in p.conflicts: lines.append(L.dynamic(c))

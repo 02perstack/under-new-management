@@ -3321,6 +3321,7 @@ func advance_crew() -> Dictionary:
 			w.direct_paid=s.minute
 			w.direct_job=w.job
 			s.stations[w.station].worked+=1
+			EnvironmentRollup.record_machine(self)
 			if s.has("supply"):
 				var station: Dictionary=s.stations[w.station]
 				station.wear=station.get("wear",0)+1

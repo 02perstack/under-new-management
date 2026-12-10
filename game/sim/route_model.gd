@@ -9,7 +9,8 @@ extends RefCounted
 ##                   tolerance_class, batch, available, hourly_cost],
 ##   "work_orders": released orders, each holding a frozen copy of its item revision and route,
 ##   "staging":     {item id: staged good quantity},
-##   "tasks":       reservations with actual start, finish, pauses, counts and material location }
+##   "tasks":       reservations with actual start, finish, pauses, counts and material location,
+##   "changes":     optional engineering changes {item, from, revision, raised, released, review_due, review} }
 ##
 ## Operation: id, name, capability, predecessors, optional, check, rework_to, repeat, family,
 ## time {setup, cleanup, first_piece, load, unload, cycle, external_setup, per, source}, overrides {machine id or
@@ -326,7 +327,9 @@ static func sequence(machine: Dictionary, batches: Array, start_minute: int=0, p
 
 ## Releases a work order for the item's default revision. The order keeps a frozen copy of that
 ## revision and its route, so a later revision or default change affects only future orders.
-static func release_work_order(definition: Dictionary, item_id: String, quantity: int, parent: int=-1) -> Dictionary:
+## `operators` lists each person's qualification ids, `minute` dates the review and `stock` maps a bill item to its
+## usable quantity (null when the site keeps no inventory ledger): all three matter only for a changed process.
+static func release_work_order(definition: Dictionary, item_id: String, quantity: int, parent: int=-1, operators: Array=[], minute: int=0, stock=null) -> Dictionary:
 	var item: Dictionary=Items.find(definition.items,item_id)
 	if item.is_empty(): return {"error":"Unknown item %s." % item_id}
 	if item.kind!="manufactured": return {"error":"%s is %s; it is received, not made." % [item.name,item.kind]}
@@ -335,11 +338,77 @@ static func release_work_order(definition: Dictionary, item_id: String, quantity
 	var route: Dictionary=find_route(definition,record.route)
 	if route.is_empty(): return {"error":"%s revision %d has no route." % [item.name,int(record.revision)]}
 	if definition.work_orders.size()>=MAX_WORK_ORDERS: return {"error":"The work order list is full."}
+	var change: Dictionary=pending_change(definition,item_id,int(record.revision))
+	if not change.is_empty():
+		var check: Dictionary=readiness(definition,record,route,quantity,operators,stock)
+		if not check.ready: return {"error":"%s revision %d is not ready: %s" % [item.name,int(record.revision),"; ".join(check.tooling+check.skills+check.materials)],"readiness":check}
+		change.released=minute
+		change.review_due=minute+REVIEW_AFTER
 	var order_entry: Dictionary={"id":definition.work_orders.size(),"item":item_id,"revision":int(record.revision),"quantity":quantity,
 		"definition":{"item":record.duplicate(true),"route":route.duplicate(true)},"done":{},"status":"released"}
 	if parent>=0: order_entry.parent=parent
 	definition.work_orders.append(order_entry)
 	return order_entry
+
+# ---------------------------------------------------------------- engineering change (MF-035)
+
+const MAX_CHANGES=64
+const REVIEW_AFTER=220 ## one shift after the first release
+
+## Makes another revision the default and records the change: its first release needs readiness. A revision that
+## was already released once (or the one the item left) is not a new change. Released orders keep their frozen copy.
+static func change_default(definition: Dictionary, item_id: String, revision: int, minute: int) -> String:
+	var item: Dictionary=Items.find(definition.get("items",[]),item_id)
+	if item.is_empty(): return "Unknown item %s." % item_id
+	var from: int=int(item.default_revision)
+	var changes: Array=definition.get("changes",[])
+	var known: bool=changes.any(func(entry): return entry.item==item_id and (int(entry.revision)==revision or int(entry.from)==revision))
+	if from!=revision and not known and changes.size()>=MAX_CHANGES: return "The engineering change log is full."
+	var issue: String=Items.set_default_revision(item,revision)
+	if not issue.is_empty(): return issue
+	if from!=revision and not known:
+		changes.append({"item":item_id,"from":from,"revision":revision,"raised":minute,"released":-1,"review_due":-1})
+		definition.changes=changes
+	return ""
+
+static func pending_change(definition: Dictionary, item_id: String, revision: int) -> Dictionary:
+	for entry in definition.get("changes",[]):
+		if entry.item==item_id and int(entry.revision)==revision and int(entry.released)<0: return entry
+	return {}
+
+## Tooling (a capable machine with the fixture and tool), skills (a qualified person) and materials (staged
+## components, and bill items against usable stock) for the whole route; each list names what is missing.
+static func readiness(definition: Dictionary, record: Dictionary, route: Dictionary, quantity: int, operators: Array, stock=null) -> Dictionary:
+	var out: Dictionary={"tooling":[],"skills":[],"materials":[]}
+	var needed: Dictionary={}
+	var done: Array=[]
+	for id in order(route):
+		var op: Dictionary=op_index(route)[id]
+		if not op.has("outside") and eligible(definition.machines,op,Items.geometry_after(record,done),quantity).machine.is_empty():
+			out.tooling.append("no machine is tooled for %s" % op.name)
+		if op.has("qualification") and not operators.any(func(list): return op.qualification in list):
+			out.skills.append("nobody is qualified for %s" % op.qualification)
+		for line in op.get("consumes",[]): needed[line.item]=int(needed.get(line.item,0))+int(line.qty)*quantity
+		done.append(id)
+	for item in needed:
+		var have: int=int(definition.staging.get(item,0))
+		if have<int(needed[item]): out.materials.append("%s: %d of %d staged" % [item,have,int(needed[item])])
+	for line in record.get("bom",[]) if stock is Dictionary else []:
+		if needed.has(line.item): continue
+		var usable: int=int(stock.get(line.item,0))+int(definition.staging.get(line.item,0))
+		for other in record.get("substitutes",{}).get(line.item,[]): usable+=int(stock.get(other,0))
+		if usable<int(line.qty)*quantity: out.materials.append("%s: %d of %d in stock" % [line.item,usable,int(line.qty)*quantity])
+	out.ready=out.tooling.is_empty() and out.skills.is_empty() and out.materials.is_empty()
+	return out
+
+## The dated review of a released change.
+static func review_change(definition: Dictionary, index: int, by: String, note: String, minute: int) -> String:
+	var changes: Array=definition.get("changes",[])
+	if index<0 or index>=changes.size() or int(changes[index].released)<0 or changes[index].has("review"): return "Choose a released change awaiting review."
+	if minute<int(changes[index].review_due): return "The review is due at minute %d." % int(changes[index].review_due)
+	if not Items.valid_name(by) or note.strip_edges().is_empty() or note.length()>160: return "A review needs a reviewer and a finding."
+	changes[index].review={"by":by,"note":note.strip_edges(),"minute":minute}
+	return ""
 
 static func find_route(definition: Dictionary, id: String) -> Dictionary:
 	for route in definition.get("routes",[]):
@@ -519,7 +588,14 @@ static func receive_outside(task: Dictionary, minute: int) -> String:
 static func definition_issue(definition) -> String:
 	if not definition is Dictionary: return "The production definition must be an object."
 	for key in definition:
-		if key not in ["items","routes","machines","work_orders","staging","tasks"]: return "Unknown production definition field %s." % key
+		if key not in ["items","routes","machines","work_orders","staging","tasks","changes"]: return "Unknown production definition field %s." % key
+	var changes=definition.get("changes",[])
+	if not changes is Array or changes.size()>MAX_CHANGES: return "Engineering changes are invalid."
+	for entry in changes:
+		if not entry is Dictionary or not entry.get("item") is String or not Units.whole(entry.get("from"),1,100000) or not Units.whole(entry.get("revision"),1,100000) \
+			or not Units.whole(entry.get("raised"),0,2147483647) or not Units.whole(entry.get("released"),-1,2147483647) or not Units.whole(entry.get("review_due"),-1,2147483647) \
+			or (entry.has("review") and (not entry.review is Dictionary or not entry.review.get("by") is String or not entry.review.get("note") is String)):
+			return "Engineering changes are invalid."
 	for key in ["items","routes","machines","work_orders","tasks"]:
 		if not definition.get(key,[]) is Array: return "Production %s must be a list." % key
 	var routes: Array=definition.get("routes",[])

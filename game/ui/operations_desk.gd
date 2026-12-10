@@ -31,6 +31,7 @@ const Kaizen=preload("res://game/sim/kaizen_event.gd")
 const Gemba=preload("res://game/sim/gemba_walk.gd")
 const Trend=preload("res://game/sim/performance_trend.gd")
 const Sites=preload("res://game/sim/site_market.gd")
+const EnvRollup=preload("res://game/sim/environment_rollup.gd")
 
 const Bullwhip=preload("res://game/sim/bullwhip.gd")
 
@@ -161,6 +162,7 @@ func open_desk() -> void:
 		for index in stops: lines.append("  "+hold_text(index))
 	link(L.t("Performance trend"),show_performance)
 	link(L.t("Sites"),show_sites)
+	link(L.t("Environment against cost"),show_environment)
 
 	link(L.t("Supply chain: order amplification"),show_bullwhip)
 	link(L.t("Safety reports"),show_reports)
@@ -175,6 +177,43 @@ func open_desk() -> void:
 	if s().has(Gemba.KEY): link(L.t("Gemba walk"),show_gemba)
 	back_links()
 	finish(lines)
+
+# ---------------------------------------------------------------- environment against cost (#26, #127)
+
+func show_environment() -> void:
+	begin("ENVIRONMENT AGAINST COST","environment")
+	var lines: Array=[L.t("ENVIRONMENT AGAINST COST · energy, carbon and waste beside cost and time")]
+	lines.append(L.f("Assumptions: electricity only, from machines at an assumed %.1f kW while processing and from working equipment; %d g CO2e per kWh (an assumed teaching factor, not a measured grid factor); waste is material written off and rework time. Not a full footprint.",[EnvRollup.MACHINE_KW,EnvRollup.GRAMS_PER_KWH]))
+	lines.append("")
+	lines.append(L.t("SO FAR, BY SITE"))
+	var names: Dictionary={}
+	for site in s().get(Sites.KEY,{}).get("list",[]): names[site.id]=site.name
+	for site in EnvRollup.sites(model()):
+		lines.append("  "+environment_line(names.get(site,L.t("Main site")),EnvRollup.totals(model(),-1,site)))
+	lines.append("  "+environment_line(L.t("All sites"),EnvRollup.totals(model())))
+	if main.ghost!=null and main.ghost!=main.model:
+		link(L.t("Compare with the Ghost plan"),func():
+			last_result=environment_comparison(main.ghost)
+			show_environment())
+	else: lines.append(L.t("Open Plan mode and change something to compare it with the way you work now."))
+	back_links()
+	finish(lines)
+
+func environment_line(name: String, row: Dictionary) -> String:
+	return L.f("%s: %.1f kWh · %.1f kg CO2e · %s scrap",[name,float(row.energy_kwh),float(row.carbon_kg),L.money(int(row.scrap_cents)/100)])
+
+func environment_comparison(plan) -> Array:
+	var result: Dictionary=EnvRollup.compare(model(),plan,COMPARE_MINUTES)
+	var rows: Array=[L.f("TRADE-OFF · same orders over %dm from the same start",COMPARE_MINUTES)]
+	for entry in [["Now",result.current],["Ghost plan",result.option]]:
+		var row: Dictionary=entry[1]
+		rows.append("  "+environment_line(L.t(entry[0]),row))
+		rows.append("    "+L.f("%dm rework · %dm machine time · %d delivered · %d on time · cash %s",[int(row.rework_minutes),int(row.machine_minutes),int(row.delivered),int(row.on_time),L.signed_money(roundi(row.cash))]))
+	var now: Dictionary=result.current
+	var other: Dictionary=result.option
+	rows.append("  "+L.f("Ghost change: %+.1f kWh · %+.1f kg CO2e · %+dm rework · %+d delivered · cash %s",[float(other.energy_kwh-now.energy_kwh),float(other.carbon_kg-now.carbon_kg),
+		int(other.rework_minutes-now.rework_minutes),int(other.delivered-now.delivered),L.signed_money(roundi(other.cash-now.cash))]))
+	return rows
 
 # ---------------------------------------------------------------- reports (MF-026, MF-028)
 
