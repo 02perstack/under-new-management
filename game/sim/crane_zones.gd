@@ -10,6 +10,10 @@ extends RefCounted
 ## worker holding a crane licence on the roster; a jib crane needs no licence. The order trace records the
 ## cut. Without a crane, or for lighter machines, the setup time is unchanged.
 ##
+## The assisted setup books the crane and one operator for its length: the person setting up when they
+## may drive it, otherwise a free licensed worker (put on vehicle duty). One booking per crane and per
+## operator; when neither is free the setup runs at full length. vehicles.gd releases the booking.
+##
 ## All arithmetic is integer and minute-based (saves, Ghost copies and replays stay deterministic).
 
 const HEAVY_KG=100
@@ -72,31 +76,57 @@ static func licensed_operator(state: Dictionary) -> bool:
 ## The crane zone serving a station ({} when none). Heavy-rated machines only; the crane must lift the
 ## machine's workpiece rating and, for an overhead crane, a licensed operator must be on the roster.
 static func serving(state: Dictionary, station: Dictionary) -> Dictionary:
+	var found: Array=serving_zones(state,station)
+	return {} if found.is_empty() else found[0]
+
+
+static func serving_zones(state: Dictionary, station: Dictionary) -> Array:
 	var kg: int=workpiece_kg(station)
-	if kg<HEAVY_KG: return {}
+	if kg<HEAVY_KG: return []
 	var cells: Array=station_cells(station)
-	for zone in zones(state):
-		if int(zone.capacity_kg)<kg: continue
-		if zone.licence and not licensed_operator(state): continue
-		if cells.any(func(cell): return covers(zone.bounds,cell)): return zone
+	return zones(state).filter(func(zone): return int(zone.capacity_kg)>=kg and (not zone.licence or licensed_operator(state)) \
+		and cells.any(func(cell): return covers(zone.bounds,cell)))
+
+
+static func booked(model, zone: Dictionary) -> bool:
+	return model.s.workers.any(func(worker): return worker.has("crane") and int(worker.crane.until)>int(model.s.minute) \
+		and worker.crane.bounds.map(func(v): return int(v))==zone.bounds)
+
+
+## Who can work this crane now, or {}. The person setting up comes first.
+static func free_operator(model, setter: Dictionary, zone: Dictionary) -> Dictionary:
+	if not setter.has("crane") and (not zone.licence or "crane" in setter.get("licences",[])): return setter
+	if not zone.licence: return {}
+	for worker in model.s.workers:
+		if not worker.has("crane") and not worker.has("departed") and "crane" in worker.get("licences",[]) \
+			and model.Vehicles.operator_free(model,worker): return worker
 	return {}
 
 
-## Station the job is being set up on: the worker holding the job stands at it.
-static func job_station(model, job: Dictionary) -> Dictionary:
+## The worker holding the job; they stand at the station being set up.
+static func job_worker(model, job: Dictionary) -> Dictionary:
 	for worker in model.s.workers:
 		if int(worker.get("job",-1))==int(job.get("id",-2)) and int(worker.get("station",-1))>=0 and int(worker.station)<model.s.stations.size():
-			return model.s.stations[int(worker.station)]
+			return worker
 	return {}
 
 
 ## room_abilities.setup_minutes hook: halves a changeover at a crane-served heavy machine.
 static func setup_minutes(model, job: Dictionary, base: int) -> int:
 	if base<=1: return base
-	var station: Dictionary=job_station(model,job)
-	if station.is_empty(): return base
-	var zone: Dictionary=serving(model.s,station)
-	if zone.is_empty(): return base
-	var minutes: int=maxi(1,ceili(base/2.0))
-	if minutes<base: model.trace_order(job,"%s: heavy tooling lifted by crane, setup cut from %dm to %dm." % [zone.name,base,minutes])
-	return minutes
+	var setter: Dictionary=job_worker(model,job)
+	if setter.is_empty(): return base
+	var found: Array=serving_zones(model.s,model.s.stations[int(setter.station)])
+	if found.is_empty(): return base
+	var minutes: int=ceili(base/2.0)
+	for zone in found:
+		if booked(model,zone): continue
+		var operator: Dictionary=free_operator(model,setter,zone)
+		if operator.is_empty(): continue
+		# shortcut: the booking lasts the planned setup minutes; a paused setup does not extend it.
+		operator.crane={"bounds":zone.bounds.duplicate(),"until":int(model.s.minute)+minutes}
+		if int(operator.get("job",-1))<0: operator.task=model.Vehicles.DUTY
+		model.trace_order(job,"%s: heavy tooling lifted by crane, setup cut from %dm to %dm." % [zone.name,base,minutes])
+		return minutes
+	model.trace_order(job,"%s: crane or licensed operator busy, setup takes %dm." % [found[0].name,base])
+	return base

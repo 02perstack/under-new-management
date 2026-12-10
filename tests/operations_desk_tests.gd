@@ -76,6 +76,7 @@ func run() -> void:
 	order_amplification()
 	continuity()
 	power()
+	circuits()
 	await lot_corrective_action()
 	supplier_page()
 	if failures.is_empty():
@@ -224,6 +225,43 @@ func power() -> void:
 	L.select_locale("es")
 	game.operations_desk.show_power()
 	check(page().contains("CORTE DE LUZ"),"the power page is in Spanish")
+	L.select_locale("en")
+
+## #23: the player maps some machines to a circuit; cutting it stops those while the unwired one keeps working.
+func circuits() -> void:
+	fresh()
+	game.model.s.business.lead=0
+	var stations: Array=game.model.s.stations
+	game.operations_desk.show_power()
+	check(not has_link("Save circuit"),"an empty circuit cannot be saved")
+	press("Add Cutting to circuit A")
+	press("Take Cutting off circuit A")
+	press("Add Assembly to circuit A")
+	press("Add Inspection to circuit A")
+	press("Save circuit A with 2")
+	check(game.model.s.utility_interruption.circuits=={"A":[1,2]},"exactly the picked machines are on circuit A")
+	check(page().contains("Cutting · not wired") and page().contains("Assembly · circuit A") and not has_link("Add Assembly"),"the page shows the wiring and offers only unwired machines")
+	press("Add Cutting to circuit B")
+	press("Save circuit B with 1")
+	check(game.model.s.utility_interruption.circuits.get("B")==[0] and game.model.validate_state(),"a second circuit is wired")
+	var worked: Array=stations.map(func(station): return int(station.worked))
+	press("Cut power on A now")
+	tick(15)
+	game.operations_desk.show_power()
+	check(not stations[0].get("holds",{}).has("utility") and int(stations[0].worked)>worked[0],"Cutting keeps working during the outage")
+	check([1,2].all(func(i): return stations[i].holds.has("utility") and int(stations[i].worked)==worked[i]),"the wired machines stand still")
+	check(page().contains("Cutting · circuit B · not stopped") and page().contains("Assembly · circuit A · stopped by utility loss"),"the page says which machines stopped")
+	tick(10)
+	game.operations_desk.show_power()
+	press("Power loss 1: Verify supply")
+	press("Power loss 1: Inspect machines")
+	press("Power loss 1: Energise")
+	tick(5)
+	check(game.model.s.utility_interruption.outages[0].state=="restored" and not stations[1].get("holds",{}).has("utility") and game.model.validate_state(),"the circuit restarts from the desk")
+	fresh()
+	L.select_locale("es")
+	game.operations_desk.show_power()
+	check(page().contains("sin circuito · sin paradas") and has_link("Añadir "),"the wiring controls are in Spanish")
 	L.select_locale("en")
 
 func continuity() -> void:

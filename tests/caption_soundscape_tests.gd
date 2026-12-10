@@ -96,7 +96,7 @@ func captions(game) -> void:
 	game.model.s.training-=1
 	# An interface event arrives as a pushed mouse click on a real button.
 	OS.delay_msec(200)
-	var button: Button=game.crew_toggle
+	var button: Button=game.mode_button # opens no panel, so it sounds the plain click (ACC-970)
 	var centre: Vector2=button.get_global_rect().get_center()
 	for pressed in [true,false]:
 		var click=InputEventMouseButton.new()
@@ -108,6 +108,7 @@ func captions(game) -> void:
 	await settle(2)
 	var shown: Dictionary=game.hud.captions_shown.back()
 	check(shown.cue=="ui" and shown.text=="(>) INTERFACE · Selected." and shown.ms==game.workshop_audio.cue_log.back().ms,"a pushed click on an interface button is captioned at the moment it sounds: "+str(shown))
+	game.placement_tool.set_build_mode(false)
 	# Distinct meaning without colour: every captioned kind has its own mark and word.
 	var marks: Array=FloorHud.CAPTION_MARKS.values().map(func(pair): return pair[0])
 	var words: Array=FloorHud.CAPTION_MARKS.values().map(func(pair): return pair[1])

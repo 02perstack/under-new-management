@@ -407,7 +407,9 @@ func receive(po: int, quantity: int, pack: String="", damaged: int=0, delivered:
 
 func hold(lot_id: int, quantity: int, reason: String="Held for review.") -> String:
 	var result: Dictionary=Ledger.hold(ledger(),lot_id,quantity,reason,minute())
-	return done(result.error) if result.has("error") else L.f("Held %d of %s in %s.",[quantity,lot_name(lot_id),result.lot.zone])
+	if result.has("error"): return done(result.error)
+	if int(result.waiting)>0: return L.f("Held %d of %s in %s; %d more wait unusable in %s until there is space.",[int(result.held),lot_name(lot_id),result.quarantine,int(result.waiting),result.waits_in])
+	return L.f("Held %d of %s in %s.",[quantity,lot_name(lot_id),result.lot.zone])
 
 ## inventory_surface.gd:inspect_lot
 func inspect_lot(lot_id: int, accepted: int, rejected: int) -> String:

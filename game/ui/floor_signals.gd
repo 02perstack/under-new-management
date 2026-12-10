@@ -9,6 +9,7 @@ extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const IdleDuties=preload("res://game/sim/idle_duties.gd")
 
 const FADE_SECONDS=3.0
 const ICON_SIZE=24.0
@@ -65,7 +66,7 @@ func alpha(key: String, text: String, pinned: bool) -> float:
 	return 1.0 if main.reduced_motion else 1.0-age/FADE_SECONDS
 
 func worker_hovered(w: Dictionary) -> bool:
-	return main.hover==main.model.cell_vec(w.cell)
+	return main.hover==main.model.cell_vec(IdleDuties.shown_cell(w))
 
 func worker_pinned(index: int) -> bool:
 	return main.selected_worker==index or worker_hovered(main.model.s.workers[index])

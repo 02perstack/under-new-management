@@ -80,6 +80,15 @@ func set_assessment(attempt_id: String, levels: Dictionary, result: Dictionary) 
 		return "" if save_record() else "could not save"
 	return "no such attempt"
 
+## Instructor side: keeps an exported record in the cohort folder, one file per learner, so a newer export replaces it.
+static func add_to_cohort(text: String, folder: String="user://cohort") -> bool:
+	var parsed=quiet_parse(text)
+	if not parsed is Dictionary or not validate(parsed).is_empty(): return false
+	if DirAccess.make_dir_recursive_absolute(folder)!=OK: return false
+	var copy=new(folder.path_join(parsed.learner_id.sha256_text()+".json")) # hashed: the id comes from the file
+	copy.data=parsed
+	return copy.save_record()
+
 ## Export for the instructor and import of such a file: attempts are merged by attempt_id; the learner id and name
 ## of the importing record are kept. Returns the number of attempts added, or -1 if the text is not a valid record.
 func export_text() -> String:

@@ -53,6 +53,8 @@ func run() -> void:
 	var surface=game.production_surface
 	check(surface.has_definition(),"the scenario's production block reaches the game state")
 	surface.definition().staging={"tube":100}
+	# #341: only a person trained on the press brakes may run them; train the second crew member.
+	game.model.s.workers[1].skills.append(3)
 	routed_clock_and_ownership(game,surface)
 	game.model.s.release_paused=true
 	await revisions(game,surface)

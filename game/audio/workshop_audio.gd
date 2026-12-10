@@ -11,12 +11,14 @@ const SCORE = {
 	"pressure": PressureAsset,
 	"results": ResultsAsset
 }
-## Adaptive score (ACC-089). Contexts and the track, pitch and level each plays. "shift" stays for older callers.
+## Adaptive score (ACC-089, ACC-972). Contexts and the track, pitch and level each plays. "shift" stays for older callers.
 ## The shift music follows floor pressure: calm, then busy, then pressure (an overdue order, the rush order,
 ## an outage or a quality hold). All music uses the plain non-positional Music bus players.
 const LAYERS = {
 	"menu": {"track":"menu","pitch":1.0,"db":0.0},
 	"results": {"track":"results","pitch":1.0,"db":0.0},
+	"planning": {"track":"menu","pitch":0.94,"db":-4.0},
+	"success": {"track":"results","pitch":1.12,"db":0.0},
 	"shift": {"track":"shift","pitch":1.0,"db":0.0},
 	"calm": {"track":"shift","pitch":1.0,"db":-2.0},
 	"busy": {"track":"shift","pitch":1.08,"db":0.0},
@@ -42,7 +44,11 @@ const EVENT_CUES = {
 	"placement": {"text":"Placed.","kind":"info","notes":[[125,0.12]],"gain":0.12},
 	"ui": {"text":"Selected.","kind":"interface","notes":[[620,0.08]],"gain":0.1},
 	"action": {"text":"Action.","kind":"ambient","notes":[[480,0.09]],"gain":0.13},
-	"cycle": {"text":"Machine cycle.","kind":"ambient","notes":[[170,0.1]],"gain":0.05}
+	"cycle": {"text":"Machine cycle.","kind":"ambient","notes":[[170,0.1]],"gain":0.05},
+	# Interface sounds (ACC-970). Uncaptioned: the panel, the dialog or the status line is the visible equivalent.
+	"panel": {"text":"Panel opened.","kind":"ambient","bus":"UI","notes":[[392,0.04],[587.33,0.06]],"gain":0.09},
+	"confirm": {"text":"Confirmed.","kind":"ambient","bus":"UI","notes":[[587.33,0.05],[880,0.07]],"gain":0.1},
+	"refuse": {"text":"Refused.","kind":"ambient","bus":"UI","notes":[[220,0.08],[165,0.1]],"gain":0.14}
 }
 ## Older callers say "alert"; it keeps the urgent fault sound and caption.
 const CUE_ALIASES = {"alert":"fault"}
@@ -66,6 +72,12 @@ var audio_unlocked: bool=false
 var cues: Dictionary={}
 var layer_players: Dictionary={}
 var cue_log: Array=[]  ## recent {"cue","text","kind","ms"}: the visible equivalent of what was heard
+var interface_log: Array=[]  ## recent interface-bus cue names, captioned or not
+var music_log: Array=[]  ## recent {"context","ms"}: every score transition, headless included
+var feedback_ms: int=-1000
+const MUSIC_LOG_MAX = 64
+## A click that opens a panel, confirms or is refused sounds only that, not the plain click too.
+const CLICK_QUIET_MS = 150
 var duck_until_ms: int=0
 var layer_state: Dictionary={"zoom":1.0,"machines":0,"vehicles":0,"location":Vector2i(-1,-1)}
 var levels: Dictionary=layer_levels(1.0,0,0)
@@ -73,6 +85,7 @@ signal cue_caption(cue: String, text: String, kind: String)
 
 func _ready() -> void:
 	for channel in CHANNELS: ensure_bus(channel)
+	get_tree().node_added.connect(wire_control)
 	if DisplayServer.get_name()=="headless": return
 	ambience=make_player("Workshop",make_wave(2.0,55.0,0.055,true))
 	for index in 2:
@@ -83,6 +96,43 @@ func _ready() -> void:
 	layer_players.machines=make_player("Workshop",make_wave(1.6,110.0,0.05,true))
 	layer_players.movement=make_player("Workshop",make_wave(1.2,72.0,0.05,true))
 	for layer in layer_players: layer_players[layer].volume_db=-60.0
+
+## One place gives every control under the game its interface sound, so no screen has to remember to.
+func wire_control(node: Node) -> void:
+	if not get_parent().is_ancestor_of(node): return
+	if node is BaseButton and not node.pressed.is_connected(click):
+		node.pressed.connect(click)
+		node.gui_input.connect(refuse_disabled.bind(node))
+	elif node is PopupMenu and not node.id_pressed.is_connected(menu_pick):
+		node.id_pressed.connect(menu_pick)
+	elif node is AcceptDialog or node is PopupPanel: wire_panel(node)
+	if node is ConfirmationDialog and not node.confirmed.is_connected(feedback):
+		node.confirmed.connect(feedback.bind("confirm"))
+
+## A panel, popup or dialog sounds when it opens. Tooltips are popups too and stay silent.
+func wire_panel(node: Node) -> void:
+	if node is PopupPanel and node.theme_type_variation=="TooltipPanel": return
+	node.visibility_changed.connect(func():
+		if node.visible: feedback("panel"))
+
+func click() -> void:
+	play_click.call_deferred()
+
+func play_click() -> void:
+	if Time.get_ticks_msec()-feedback_ms>=CLICK_QUIET_MS: play_cue("ui")
+
+func menu_pick(_id: int) -> void:
+	click()
+
+## "panel", "confirm" or "refuse".
+func feedback(cue: String) -> void:
+	feedback_ms=Time.get_ticks_msec()
+	play_cue(cue)
+
+func refuse_disabled(event: InputEvent, button: BaseButton) -> void:
+	if not button.disabled: return
+	if (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT) or event.is_action_pressed("ui_accept"):
+		feedback("refuse")
 
 static func ensure_bus(channel: String) -> int:
 	var index=AudioServer.get_bus_index(channel)
@@ -117,6 +167,9 @@ func play_cue(cue: String) -> void:
 	if now-int(cue_times.get(cue,-spacing))<spacing: return
 	cue_times[cue]=now
 	var info: Dictionary=EVENT_CUES[cue]
+	if cue_bus(cue)=="UI":
+		interface_log.append(cue)
+		if interface_log.size()>CAPTION_LOG_MAX: interface_log.pop_front()
 	if info.kind!="ambient":
 		cue_log.append({"cue":cue,"text":caption(cue),"kind":info.kind,"ms":now})
 		if cue_log.size()>CAPTION_LOG_MAX: cue_log.pop_front()
@@ -129,6 +182,7 @@ static func caption(cue: String) -> String:
 	return str(TranslationServer.translate(str(info.get("text","")))) if not info.is_empty() else ""
 
 static func cue_bus(cue: String) -> String:
+	if EVENT_CUES[cue].has("bus"): return str(EVENT_CUES[cue].bus)
 	var kind: String=str(EVENT_CUES[cue].kind)
 	if kind in ["urgent","warning","success"]: return "Alerts"
 	return "UI" if kind=="interface" else "Effects"
@@ -191,10 +245,10 @@ static func intensity_for(reading: Dictionary) -> String:
 	if int(reading.get("waiting",0))>=BUSY_WAITING or int(reading.get("open",0))>=BUSY_OPEN: return "busy"
 	return "calm"
 
-## Next music context. Menu and results override the floor; on the floor the intensity rises at once and
+## Next music context. Menu, planning (paused or building), results and success override the floor; on the floor the intensity rises at once and
 ## falls only after RELAX_SECONDS of a calmer reading. `delta` is the frame time.
 func choose_context(base: String, reading: Dictionary, delta: float) -> String:
-	if base in ["menu","results"]:
+	if base in ["menu","planning","results","success"]:
 		relax_timer=0.0
 		return base
 	var wanted: String=intensity_for(reading)
@@ -209,11 +263,14 @@ func choose_context(base: String, reading: Dictionary, delta: float) -> String:
 	return intensity
 
 func set_music_context(context: String) -> void:
-	if context==music_context or not LAYERS.has(context) or score_players.is_empty(): return
+	if context==music_context or not LAYERS.has(context): return
 	if OS.has_feature("web") and not audio_unlocked:
 		pending_web_context=context
 		return
 	music_context=context
+	music_log.append({"context":context,"ms":Time.get_ticks_msec()})
+	if music_log.size()>MUSIC_LOG_MAX: music_log.pop_front()
+	if score_players.is_empty(): return
 	if transition!=null and transition.is_running(): transition.kill()
 	var incoming=score_players[next_player]
 	var outgoing=score_players[1-next_player]

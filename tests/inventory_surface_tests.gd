@@ -406,6 +406,9 @@ func purchasing(ledger: Dictionary) -> Array:
 	for index in ledger.orders.size(): rows.append(JSON.stringify(Ledger.order_status(ledger,index)))
 	return rows
 
+func zone_map(ledger: Dictionary) -> String:
+	return str(ledger.zones.map(func(place): return "%s %s %d %d,%d" % [place.id,place.kind,int(place.capacity),int(place.cell[0]),int(place.cell[1])]))
+
 func trace_and_save(game) -> void:
 	var surface=game.inventory_surface
 	var receipt_lot: int=int(book(game).orders[0].receipts[0])
@@ -431,6 +434,7 @@ func trace_and_save(game) -> void:
 	var before_custody: Array=custody(book(game))
 	var before_orders: Array=purchasing(book(game))
 	var before_trace: Dictionary=Ledger.trace_backward(book(game),returned)
+	var before_zones: String=zone_map(book(game))
 	check(Ledger.reconcile(book(game)).is_empty(),"custody reconciles before saving: "+str(Ledger.reconcile(book(game))))
 	game.fork_baseline()
 	game.save_game(1)
@@ -439,6 +443,7 @@ func trace_and_save(game) -> void:
 	var loaded: Dictionary=book(game)
 	check(Ledger.reconcile(loaded).is_empty() and custody(loaded)==before_custody and purchasing(loaded)==before_orders,"custody and purchasing reconcile after save and reload")
 	check(JSON.stringify(Ledger.trace_backward(loaded,returned))==JSON.stringify(before_trace),"the trace is unchanged after reload")
+	check(zone_map(loaded)==before_zones and zone_map(game.ghost.s[Ledger.KEY])==before_zones,"zones are unchanged after reload and in the Ghost copy")
 	game.inventory_surface.open_dock()
 	check(page(game).contains("DOCK APPOINTMENTS") and game.inventory_surface.trucks().any(func(row): return row.id=="PO 1" and int(row.units)==30),"the partial receipt's outstanding truck is still on the dock plan")
 	check(game.ghost!=null and game.ghost.s.has(Ledger.KEY),"the Ghost baseline keeps the ledger")
