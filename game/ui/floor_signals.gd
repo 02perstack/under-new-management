@@ -282,7 +282,7 @@ func update_notice() -> void:
 		notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		notice.vertical_alignment=VERTICAL_ALIGNMENT_BOTTOM
 		notice.grow_vertical=Control.GROW_DIRECTION_BEGIN
-		notice.position=Vector2(470,760)
+		notice.position=Vector2(470,690)
 		notice.size=Vector2(500,90)
 		notice.add_theme_font_size_override("font_size",20)
 		notice.add_theme_color_override("font_color",Color("fffaf0"))
@@ -291,7 +291,7 @@ func update_notice() -> void:
 		main.ui.add_child(notice)
 	notice.visible=not good.is_empty()
 	if good.is_empty(): return
-	notice.text="\n".join(good.slice(-3).map(func(event): return event.text))
+	notice.text="\n".join(good.slice(-2).map(func(event): return event.text))
 	notice.modulate.a=news_alpha(good.back())
 
 ## The truck leaving, the ON TIME stamp and cash at dispatch; the at-risk sign over the order's machine.
