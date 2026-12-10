@@ -20,7 +20,7 @@ static func open(host, button: Control) -> void:
 	var data: Dictionary=host.read_draft(false)
 	if data.is_empty(): return
 	if not data.get("workers") is Array or data.workers.is_empty() or data.workers.any(func(worker_entry): return not worker_entry is Dictionary):
-		host.feedback.text="The roster needs an authored list of workers. Start with the starter workshop or add worker records in the scenario text."
+		host.feedback.text=Sound.refused(host,"The roster needs an authored list of workers. Start with the starter workshop or add worker records in the scenario text.")
 		return
 	var dialog=new()
 	host.add_child(dialog)
@@ -156,12 +156,12 @@ func add_window() -> void:
 	var first:int=parse_time(start_time.text)
 	var last:int=parse_time(end_time.text,true)
 	if first<0 or last<0 or first==last:
-		feedback.text="Enter different valid start and end times."
+		feedback.text=Sound.refused(self,"Enter different valid start and end times.")
 		return
 	var key: String=active_key()
 	var shifts=worker().get(key,[])
 	if not Model.valid_weekly_availability(shifts):
-		feedback.text="Clear the invalid roster before adding windows."
+		feedback.text=Sound.refused(self,"Clear the invalid roster before adding windows.")
 		return
 	var start:int=weekday.selected*Model.MINUTES_PER_DAY+first
 	var finish:int=weekday.selected*Model.MINUTES_PER_DAY+last
@@ -171,12 +171,12 @@ func add_window() -> void:
 	if finish>Model.MINUTES_PER_WEEK: candidate.append([0,finish-Model.MINUTES_PER_WEEK])
 	candidate.sort_custom(func(a,b): return a[0]<b[0])
 	if not Model.valid_weekly_availability(candidate):
-		feedback.text="Windows cannot overlap. Use up to 16 windows per worker."
+		feedback.text=Sound.refused(self,"Windows cannot overlap. Use up to 16 windows per worker.")
 		return
 	var updated=worker().duplicate()
 	updated[key]=candidate
 	if not Model.valid_roster_breaks(updated):
-		feedback.text="Breaks must fit inside scheduled work hours and cannot overlap."
+		feedback.text=Sound.refused(self,"Breaks must fit inside scheduled work hours and cannot overlap.")
 		return
 	worker()[key]=candidate
 	refresh()
@@ -190,18 +190,18 @@ func remove_selected() -> void:
 func apply() -> void:
 	if live_game!=null:
 		if live_game.model!=live_model:
-			feedback.text="The active session changed. Reopen the roster."
+			feedback.text=Sound.refused(self,"The active session changed. Reopen the roster.")
 			return
 		var issue: String=live_model.apply_weekly_roster(draft.workers)
 		if not issue.is_empty():
-			feedback.text=issue
+			feedback.text=Sound.refused(self,issue)
 			return
 		live_game.set_status("Weekly crew roster updated.")
 		live_game.refresh()
 		close()
 		return
 	if editor.source.text!=starting_text:
-		feedback.text="The draft changed. Reopen Weekly roster to edit the current draft."
+		feedback.text=Sound.refused(self,"The draft changed. Reopen Weekly roster to edit the current draft.")
 		return
 	var original: Dictionary=JSON.parse_string(starting_text)
 	if draft.workers!=original.workers and draft.get("input_sources") is Dictionary and draft.input_sources.has("workers"):

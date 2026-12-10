@@ -17,7 +17,7 @@ var remove_event: Button
 static func open(source_editor, scenario: Dictionary, button: Control=null) -> void:
 	var validation_error=timeline_error(scenario.get("timeline",[]),scenario.get("shipping"))
 	if not validation_error.is_empty():
-		source_editor.feedback.text=validation_error+" Correct the timeline in the scenario JSON before opening this editor."
+		source_editor.feedback.text=Sound.refused(source_editor,validation_error+" Correct the timeline in the scenario JSON before opening this editor.")
 		return
 	var dialog=new()
 	source_editor.add_child(dialog)
@@ -189,6 +189,7 @@ static func timeline_error(candidate, shipping=null) -> String:
 
 func validate(candidate: Array) -> bool:
 	feedback.text=timeline_error(candidate,draft.get("shipping"))
+	if not feedback.text.is_empty(): Sound.refused(self,feedback.text)
 	return feedback.text.is_empty()
 
 func apply() -> void:

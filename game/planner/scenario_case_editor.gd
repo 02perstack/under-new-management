@@ -153,7 +153,7 @@ func area(parent: Control, key: String, caption: String, text: String) -> TextEd
 
 func apply() -> void:
 	if starting_text!=editor.source.text:
-		feedback.text="The scenario changed. Reopen Case to edit the current draft."
+		feedback.text=Sound.refused(self,"The scenario changed. Reopen Case to edit the current draft.")
 		return
 	var candidate=draft.duplicate(true)
 	for key in ["brief","objective","hints"]: candidate.erase(key)

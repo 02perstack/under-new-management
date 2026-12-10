@@ -232,6 +232,7 @@
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
     "sector_floor_tests.gd",
+    "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
@@ -1143,6 +1144,10 @@
     },
     "seeded_challenge_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "sector_look_tests.gd": {
+      "pattern": "PASS: sector looks \\d+ checks: ACC-1420 .*ACC-1425 ",
       "count": 1
     },
     "sector_floor_tests.gd": {

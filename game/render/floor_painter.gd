@@ -286,7 +286,7 @@ func backdrop_key() -> int:
 	var site: Dictionary=main.model.s.get("site",{})
 	return hash([main.size,main.origin,main.pan,main.zoom,main.wall_view.turn,main.wall_view.mode,main.floor_camera.wall_focus_cell(),
 		main.build_mode,main.strong_grid,floor_text_extra(),main.model.site_width(),main.model.site_height(),site,main.model.s.get("factory_finish",0),
-		SectorArt.sector_of(main.model),Model.SafetyIncidents.restricted_tiles(main.model.s),main.font,TranslationServer.get_locale()])
+		SectorArt.dressing_of(main.model),Model.SafetyIncidents.restricted_tiles(main.model.s),main.font,TranslationServer.get_locale()])
 
 ## While the shift is paused nothing on the floor animates, so the floor is redrawn only when this changes.
 ## Changes made through the interface also ask for a redraw directly; this catches the rest.
@@ -429,7 +429,9 @@ func draw_floor_objects() -> void:
 			for tile in main.model.station_cells(st):
 				diamond(main.floor_camera.iso(Vector2(tile)),Color("466151") if obj.index==main.selected_station else Color("96998d"),FLOOR_GOLD if obj.index==main.selected_station else Color("797f74"))
 			diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
+			SectorArt.draw_mat(main,main.model,st,main.zoom)
 			if not draw_catalogue_machine(st): draw_machine(p,st.kind,c,main.model.station_level(st))
+			SectorArt.draw_topper(main,main.model,st,main.zoom)
 			var activity: String=main.model.station_activity(obj.index)
 			draw_station_status(p+Vector2(20,-21)*main.zoom,activity,machine_state(obj.index))
 			draw_stack_light(p+Vector2(-27,-22)*main.zoom,machine_state(obj.index))

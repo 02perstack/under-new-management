@@ -14454,5 +14454,124 @@
     ],
     "dependencies": [],
     "next_action": "One unit is one pallet moved by forklift, so the fixture's minute figures are not reproduced; not played by a person."
+  },
+  {
+    "id": "ACC-1420",
+    "description": "The clean electronics floor shows static and gowning gear and sounds its process and static check (#155)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1420 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd",
+      "game/audio/equipment_audio.gd",
+      "game/main.gd",
+      "Audio/render_sfx.py",
+      "Training/sector-electronics.json"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1421",
+    "description": "The food floor shows washdown gear and filler heads and sounds filling and washdown (#157)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1421 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd",
+      "game/audio/equipment_audio.gd",
+      "game/main.gd",
+      "Audio/render_sfx.py",
+      "Training/sector-food.json"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1422",
+    "description": "The moulding floor shows dryer, granulator, resin and hoppers and sounds the presses and dryer (#158)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1422 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd",
+      "game/audio/equipment_audio.gd",
+      "game/main.gd",
+      "Audio/render_sfx.py",
+      "Training/sector-moulding.json"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1423",
+    "description": "The cleanroom floor shows clean-air furniture and canopies and sounds air flow and line clearance (#159)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1423 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd",
+      "game/audio/equipment_audio.gd",
+      "game/main.gd",
+      "Audio/render_sfx.py",
+      "Training/sector-cleanroom.json"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1424",
+    "description": "A sector machine's mat shows, by shape as well as colour, whether its controls are in place (#155 #157 #158 #159)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1424 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1425",
+    "description": "An inline refusal in a scenario planner editor sounds the interface refusal (#226)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1425 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/planner/site_editor.gd",
+      "game/planner/scenario_editor_dialog.gd"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
   }
 ]

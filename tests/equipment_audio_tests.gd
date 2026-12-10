@@ -35,7 +35,8 @@ func run() -> void:
 		check(stream_ok.has(EquipmentAudio.cue_for_site(name)) and stream_ok.has(EquipmentAudio.cue_for_site({"event":name})),"site event %s maps" % name)
 	check(EquipmentAudio.cue_for_vehicle("nonsense")=="" and EquipmentAudio.cue_for_site({})=="","unknown events are silent")
 	for cue in EquipmentAudio.all_cues():
-		var found=EquipmentAudio.STAGE_CUES.has(cue) or EquipmentAudio.VEHICLE_EVENTS.values().has(cue) or EquipmentAudio.SITE_EVENTS.values().has(cue)
+		var found=EquipmentAudio.STAGE_CUES.has(cue) or EquipmentAudio.VEHICLE_EVENTS.values().has(cue) or EquipmentAudio.SITE_EVENTS.values().has(cue) \
+			or EquipmentAudio.SECTOR_TOOL_CUES.values().has(cue) or EquipmentAudio.SECTOR_STAGE_CUES.values().any(func(stages): return stages.values().has(cue))
 		check(found,"cue %s is reachable" % cue)
 	burst()
 	await bus_routing()

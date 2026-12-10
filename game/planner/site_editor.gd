@@ -1,4 +1,5 @@
 extends VBoxContainer
+const Sound=preload("res://game/audio/workshop_audio.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const Scenario=preload("res://game/sim/scenario_io.gd")
@@ -294,7 +295,7 @@ func open_underlay_settings() -> void:
 	pick.pressed.connect(func(): picker.popup_centered_ratio(0.65))
 	picker.file_selected.connect(func(path):
 		var error=load_underlay(path)
-		if not error.is_empty(): hint.text=error
+		if not error.is_empty(): hint.text=Sound.refused(self,error)
 		else: dialog.hide(); dialog.queue_free()
 	)
 	var clear=Button.new()
@@ -325,8 +326,8 @@ func calibrate_underlay(text: String) -> String:
 	var draft=read_draft()
 	var tile: int=0 if draft.is_empty() else site_tile_tenths(draft.site)
 	var parsed: Dictionary=Units.parse_length(text)
-	if parsed.has("error"): return Localization.t(parsed.error)
-	if tile<=0 or underlay==null or int(parsed.tenths)<=0: return "Load an image and set the tile size first."
+	if parsed.has("error"): return Sound.refused(self,Localization.t(parsed.error))
+	if tile<=0 or underlay==null or int(parsed.tenths)<=0: return Sound.refused(self,"Load an image and set the tile size first.")
 	var across: float=float(parsed.tenths)/tile
 	underlay_span=Vector2(across,across*underlay.get_height()/underlay.get_width())
 	grid.queue_redraw()
@@ -336,15 +337,15 @@ func calibrate_underlay(text: String) -> String:
 func set_floor_size(width_text: String, depth_text: String) -> String:
 	var draft=read_draft()
 	var tile: int=0 if draft.is_empty() else site_tile_tenths(draft.site)
-	if tile<=0: return "Set the tile size and apply it first."
+	if tile<=0: return Sound.refused(self,"Set the tile size and apply it first.")
 	var tiles: Array=[]
 	var over: Array=[]
 	for text in [width_text,depth_text]:
 		var parsed: Dictionary=Units.parse_length(text)
-		if parsed.has("error"): return Localization.t(parsed.error)
+		if parsed.has("error"): return Sound.refused(self,Localization.t(parsed.error))
 		var count: int=ceili(float(parsed.tenths)/tile)
 		if count<Scenario.Model.MIN_SITE_SIZE or count>Scenario.Model.MAX_SITE_SIZE:
-			return L.f("Each side must be %d to %d tiles; choose another tile size.",[Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE])
+			return Sound.refused(self,L.f("Each side must be %d to %d tiles; choose another tile size.",[Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE]))
 		tiles.append(count)
 		over.append(count*tile-int(parsed.tenths))
 	width_input.value=tiles[0]
@@ -357,7 +358,7 @@ func store_underlay() -> void:
 	if draft.is_empty() or underlay==null or underlay_file.is_empty(): return
 	var tile: int=site_tile_tenths(draft.site)
 	if tile<=0:
-		feedback.text="Set a tile size to save the underlay with the site."
+		feedback.text=Sound.refused(self,"Set a tile size to save the underlay with the site.")
 		return
 	draft.site.underlay={"image":underlay_file,"width_tenths":roundi(underlay_span.x*tile),"depth_tenths":roundi(underlay_span.y*tile),
 		"offset":[int(underlay_offset.x),int(underlay_offset.y)],"turns":underlay_turns}
@@ -420,7 +421,7 @@ func open_area_templates() -> void:
 		var spot=Vector2i(int(inputs.anchor_x.value),int(inputs.anchor_y.value))
 		var result=AreaTemplates.apply(draft,picker.selected,spot,rotate.button_pressed)
 		if result.has("error"):
-			note.text=result.error
+			note.text=Sound.refused(self,result.error)
 			return
 		write_draft(result.draft)
 		dialog.queue_free()
@@ -477,7 +478,7 @@ func open_equipment_templates() -> void:
 		var cell=Vector2i(int(inputs.anchor_x.value),int(inputs.anchor_y.value))
 		var result=EquipmentTemplates.apply(draft,picker.selected,category.selected==1,cell,turn.selected)
 		if result.has("error"):
-			note.text=result.error
+			note.text=Sound.refused(self,result.error)
 			return
 		write_draft(result.draft)
 		dialog.queue_free()
@@ -541,14 +542,14 @@ func open_work_rooms() -> void:
 	)
 	var save_rooms=func(updated: Array):
 		if source.text!=original:
-			note.text="The plan changed. Reopen Work rooms to edit the current plan."
+			note.text=Sound.refused(self,"The plan changed. Reopen Work rooms to edit the current plan.")
 			return
 		var candidate=opening.duplicate(true)
 		if updated.is_empty(): candidate.site.erase("rooms")
 		else: candidate.site.rooms=updated
 		var result=Scenario.parse(JSON.stringify(candidate))
 		if result.has("error"):
-			note.text=result.error
+			note.text=Sound.refused(self,result.error)
 			return
 		write_draft(candidate)
 		dialog.queue_free()
@@ -673,11 +674,11 @@ func open_aisle_rules(opener: Control=null) -> void:
 	var site: Dictionary=draft.site
 	var parsed=Zones.parse(site)
 	if parsed.has("error"):
-		feedback.text=parsed.error
+		feedback.text=Sound.refused(self,parsed.error)
 		return
 	var aisles: Array=parsed.zones.get("aisle",[])
 	if aisles.is_empty():
-		feedback.text="Choose Paint aisle and mark floor tiles before setting their rules."
+		feedback.text=Sound.refused(self,"Choose Paint aisle and mark floor tiles before setting their rules.")
 		return
 	if parsed.aisle_rules.is_empty(): site.erase("aisle_rules")
 	else: site.aisle_rules=parsed.aisle_rules
@@ -795,7 +796,7 @@ func open_aisle_rules(opener: Control=null) -> void:
 	dialog.confirmed.connect(func():
 		var result=Scenario.parse(JSON.stringify(draft))
 		if result.has("error"):
-			error.text=result.error
+			error.text=Sound.refused(self,result.error)
 			if result.error.contains("connected") or result.error.contains("unreachable"):
 				error.text+=" Reset a one-way tile or leave a return route."
 			return
@@ -814,7 +815,7 @@ func open_aisle_rules(opener: Control=null) -> void:
 func refresh_zones(site: Dictionary) -> bool:
 	var zone_result=Zones.parse(site)
 	if zone_result.has("error"):
-		feedback.text=zone_result.error
+		feedback.text=Sound.refused(self,zone_result.error)
 		return false
 	if not zone_result.zones.is_empty(): site.zones=zone_result.zones
 	else: site.erase("zones")
@@ -825,7 +826,7 @@ func open_traffic_study() -> void:
 	if draft.is_empty(): return
 	var result=Scenario.parse(JSON.stringify(draft))
 	if result.has("error"):
-		feedback.text=result.error
+		feedback.text=Sound.refused(self,result.error)
 		return
 	var model=result.model
 	var dialog=AcceptDialog.new()
@@ -1039,7 +1040,7 @@ func check_clearance() -> void:
 	if draft.is_empty(): return
 	var result=Scenario.parse(JSON.stringify(draft))
 	if result.has("error"):
-		feedback.text=result.error
+		feedback.text=Sound.refused(self,result.error)
 		return
 	var model=result.model
 	feedback.text=model.clearance_summary()
@@ -1127,12 +1128,12 @@ func check_handling_route() -> void:
 	if draft.is_empty(): return
 	var parsed=Scenario.parse(JSON.stringify(draft))
 	if parsed.has("error"):
-		feedback.text=parsed.error
+		feedback.text=Sound.refused(self,parsed.error)
 		return
 	var model=parsed.model
 	var pitch: int=model.s.site.get("tile_cm",0)
 	if pitch<=0:
-		feedback.text="Set a physical tile size before checking handling clearance."
+		feedback.text=Sound.refused(self,"Set a physical tile size before checking handling clearance.")
 		return
 	var dialog=AcceptDialog.new()
 	dialog.title="Handling route"
@@ -1293,14 +1294,14 @@ func open_event_editor() -> void:
 		var old=target.record.get(target.key,[])
 		var parsed=Scenario.parse_windows(old,target.label)
 		if parsed.has("error"):
-			status.text=parsed.error
+			status.text=Sound.refused(self,parsed.error)
 			return
 		var windows: Array=parsed.windows
 		windows.append([int(numbers.start.value),int(numbers.end.value)])
 		windows.sort_custom(func(a,b): return a[0]<b[0])
 		parsed=Scenario.parse_windows(windows,target.label)
 		if parsed.has("error"):
-			status.text=parsed.error
+			status.text=Sound.refused(self,parsed.error)
 			return
 		target.record[target.key]=parsed.windows
 		status.text=""
@@ -1328,11 +1329,11 @@ func open_event_editor() -> void:
 func read_draft(normalize_layout: bool=true) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(source.text)!=OK:
-		feedback.text="Fix the scenario JSON before editing."
+		feedback.text=Sound.refused(self,"Fix the scenario JSON before editing.")
 		return {}
 	var draft=json.data
 	if not draft is Dictionary or not draft.get("site") is Dictionary:
-		feedback.text="Restore a valid site object in the scenario text before editing the grid."
+		feedback.text=Sound.refused(self,"Restore a valid site object in the scenario text before editing the grid.")
 		return {}
 	if not normalize_layout: return draft
 	var site: Dictionary=draft.site
@@ -1342,7 +1343,7 @@ func read_draft(normalize_layout: bool=true) -> Dictionary:
 	if not site.has("dispatch") and site.get("receiving") is Array:
 		site.dispatch=site.receiving.duplicate()
 	if not site.get("mask") is Array or not site.get("receiving") is Array or not site.get("dispatch") is Array:
-		feedback.text="The editor needs a mask and receiving and dispatch coordinates."
+		feedback.text=Sound.refused(self,"The editor needs a mask and receiving and dispatch coordinates.")
 		return {}
 	return draft
 
@@ -1351,7 +1352,7 @@ func open_equipment_editor(kind: String, preferred: int=-1) -> void:
 	if draft.is_empty(): return
 	var items=draft.get(kind,[])
 	if not items is Array or items.any(func(item): return not item is Dictionary):
-		feedback.text="Restore a valid list before editing this section."
+		feedback.text=Sound.refused(self,"Restore a valid list before editing this section.")
 		return
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Machine editor" if kind=="stations" else "Belts and handoffs"
@@ -1396,7 +1397,7 @@ func open_equipment_editor(kind: String, preferred: int=-1) -> void:
 		if latest.is_empty(): return
 		var updated=update_equipment(latest,kind,picker.selected,controls,remove.button_pressed)
 		if not updated.is_empty():
-			status.text=updated
+			status.text=Sound.refused(self,updated)
 			return
 		write_draft(latest)
 		dialog.queue_free()
@@ -1675,10 +1676,10 @@ func change_tile_units(index: int) -> void:
 func type_tile_length(text: String) -> void:
 	var parsed: Dictionary=Units.parse_length(text)
 	if parsed.has("error"):
-		feedback.text=Localization.t(parsed.error)
+		feedback.text=Sound.refused(self,Localization.t(parsed.error))
 		return
 	if int(parsed.tenths)<2500 or int(parsed.tenths)>50000:
-		feedback.text=Localization.t("Enter a tile from 25 to 500 cm (0.82 to 16.41 ft).")
+		feedback.text=Sound.refused(self,Localization.t("Enter a tile from 25 to 500 cm (0.82 to 16.41 ft)."))
 		return
 	show_tile_scale(roundi(float(parsed.tenths)/100.0),int(parsed.tenths))
 	feedback.text=Localization.f("Tile size %s. Apply the site size to keep it.",Units.format_mm(int(parsed.tenths)))
@@ -1703,10 +1704,10 @@ func resize_site() -> void:
 	if not refresh_zones(site): return
 	var tile_cm:=tile_centimetres()
 	if tile_size_input.value>0 and tile_cm<25:
-		feedback.text="Enter at least 0.82 ft, or zero for an unscaled plan." if imperial_tiles else "Enter at least 25 cm, or zero for an unscaled plan."
+		feedback.text=Sound.refused(self,"Enter at least 0.82 ft, or zero for an unscaled plan." if imperial_tiles else "Enter at least 25 cm, or zero for an unscaled plan.")
 		return
 	if tile_cm==0 and not site.get("terrain",[]).is_empty():
-		feedback.text=Localization.t("Remove yards and ramps before clearing the measured tile size.")
+		feedback.text=Sound.refused(self,Localization.t("Remove yards and ramps before clearing the measured tile size."))
 		return
 	if tile_cm==0: site.erase("tile_cm")
 	else: site.tile_cm=tile_cm
@@ -1724,7 +1725,7 @@ func resize_site() -> void:
 	Terrain.crop(site)
 	var terrain_result=Terrain.parse(site)
 	if terrain_result.has("error"):
-		feedback.text=Localization.dynamic(terrain_result.error)
+		feedback.text=Sound.refused(self,Localization.dynamic(terrain_result.error))
 		return
 	write_draft(draft)
 	feedback.text="Check machine and worker coordinates after resizing."
@@ -1742,13 +1743,13 @@ func edit_tile(cell: Vector2i) -> void:
 	var at=[cell.x,cell.y]
 	var structure=Structure.parse(site)
 	if structure.has("error"):
-		feedback.text=structure.error
+		feedback.text=Sound.refused(self,structure.error)
 		return
 	var structural_brush=brush.get_item_metadata(brush.selected)
 	if structural_brush is String:
 		var wants_floor: bool=structural_brush=="door"
 		if not wants_floor and (at==site.receiving or at==site.dispatch):
-			feedback.text="Move the entry or exit before blocking this tile."
+			feedback.text=Sound.refused(self,"Move the entry or exit before blocking this tile.")
 			return
 		if not wants_floor: Zones.set_tile(site,cell,"")
 		Structure.set_tile(site,cell,structural_brush)
@@ -1759,7 +1760,7 @@ func edit_tile(cell: Vector2i) -> void:
 	match brush.selected:
 		0:
 			if at==site.receiving or at==site.dispatch:
-				feedback.text="Move the entry or exit before removing this tile."
+				feedback.text=Sound.refused(self,"Move the entry or exit before removing this tile.")
 				return
 			Structure.set_tile(site,cell,"")
 			site.mask[cell.y]=row.left(cell.x)+("#" if row[cell.x]=="." else ".")+row.substr(cell.x+1)
@@ -1770,7 +1771,7 @@ func edit_tile(cell: Vector2i) -> void:
 			if row[cell.x]!="#" and at!=site.receiving: site.dispatch=at
 		_:
 			if row[cell.x]=="#":
-				feedback.text="Choose a floor tile for the zone."
+				feedback.text=Sound.refused(self,"Choose a floor tile for the zone.")
 				return
 			var zone_index=brush.selected-3
 			Zones.set_tile(site,cell,Zones.KINDS[zone_index] if zone_index<Zones.KINDS.size() else "")

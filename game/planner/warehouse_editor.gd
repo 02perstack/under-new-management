@@ -26,18 +26,18 @@ static func open(host, source: Dictionary, button: Control) -> void:
 	if geometry.get("input_sources") is Dictionary: geometry.input_sources.erase("warehouse")
 	var result=Scenario.parse(JSON.stringify(geometry))
 	if not result.has("model"):
-		host.feedback.text=result.get("error","Could not load the floor geometry.")
+		host.feedback.text=Sound.refused(host,result.get("error","Could not load the floor geometry."))
 		return
 	var existing=source.get("warehouse",{})
 	if not existing is Dictionary or not existing.get("locations",[]) is Array or not existing.get("opening_locations",[]) is Array:
-		host.feedback.text="Repair the warehouse object in the scenario JSON before editing it."
+		host.feedback.text=Sound.refused(host,"Repair the warehouse object in the scenario JSON before editing it.")
 		return
 	for location in existing.get("locations",[]):
 		if not location is Dictionary or not location.get("name") is String or not location.get("cell") is Array:
-			host.feedback.text="Repair the rack name and tile records before editing the warehouse."
+			host.feedback.text=Sound.refused(host,"Repair the rack name and tile records before editing the warehouse.")
 			return
 		if location.cell.size()!=2 or location.cell.any(func(value): return not (value is int or value is float)):
-			host.feedback.text="Repair the rack tile coordinates before editing the warehouse."
+			host.feedback.text=Sound.refused(host,"Repair the rack tile coordinates before editing the warehouse.")
 			return
 	var dialog=new()
 	host.add_child(dialog)
@@ -224,22 +224,22 @@ func refresh_map() -> void:
 func keep_rack() -> void:
 	if save_rack.disabled: return
 	if layout.path_between(layout.receiving_cell(),selected_tile).is_empty():
-		feedback.text="Choose a rack tile reachable from Receiving."
+		feedback.text=Sound.refused(self,"Choose a rack tile reachable from Receiving.")
 		return
 	var title_text=name_input.text.strip_edges()
 	if not Scenario.valid_name(title_text):
-		feedback.text="Enter a rack name from 1 to 60 characters."
+		feedback.text=Sound.refused(self,"Enter a rack name from 1 to 60 characters.")
 		return
 	var index: int=racks.selected-1
 	if index<0 and warehouse.locations.size()>=MAX_RACKS:
-		feedback.text="A warehouse supports up to eight racks."
+		feedback.text=Sound.refused(self,"A warehouse supports up to eight racks.")
 		return
 	var point=[selected_tile.x,selected_tile.y]
 	for other in warehouse.locations.size():
 		if other==index: continue
 		var existing: Dictionary=warehouse.locations[other]
 		if existing.cell==point or existing.name.nocasecmp_to(title_text)==0:
-			feedback.text="Choose a different rack name and tile."
+			feedback.text=Sound.refused(self,"Choose a different rack name and tile.")
 			return
 	var record={"name":title_text,"cell":point,"capacity":int(rack_capacity.value)}
 	if index<0:
@@ -267,12 +267,12 @@ func apply() -> void:
 	var index: int=racks.selected-1
 	if index<0:
 		if not name_input.text.strip_edges().is_empty() or tiles.has(selected_tile):
-			feedback.text="Add the new rack before applying the warehouse."
+			feedback.text=Sound.refused(self,"Add the new rack before applying the warehouse.")
 			return
 	else:
 		var current: Dictionary=warehouse.locations[index]
 		if current.name!=name_input.text.strip_edges() or current.cell!=[selected_tile.x,selected_tile.y] or current.get("capacity")!=int(rack_capacity.value):
-			feedback.text="Update the selected rack before applying the warehouse."
+			feedback.text=Sound.refused(self,"Update the selected rack before applying the warehouse.")
 			return
 	if warehouse.locations.is_empty():
 		draft.erase("warehouse")

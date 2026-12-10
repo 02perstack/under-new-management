@@ -4,6 +4,7 @@ const Units=preload("res://game/sim/units.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Partial=preload("res://game/sim/partial_blueprints.gd")
 const L=preload("res://game/ui/localization.gd")
+const Sound=preload("res://game/audio/workshop_audio.gd")
 const BLUEPRINT_PATH="user://factory_blueprint.json"
 const LIBRARY_PATH="user://factory_blueprints.json"
 const LIBRARY_LIMIT=32
@@ -100,7 +101,7 @@ func restore_focus() -> void:
 func receive_region(area: Rect2i) -> void:
 	captured_region=Partial.capture(game.model,"Selection",area)
 	if captured_region.is_empty():
-		game.set_status(L.t("The rectangle has no complete machines or zones. Select both corners around the entire footprint."))
+		game.refuse(L.t("The rectangle has no complete machines or zones. Select both corners around the entire footprint."))
 		return
 	blueprints=load_library()
 	refresh_selector(0)
@@ -112,7 +113,7 @@ func receive_region(area: Rect2i) -> void:
 func save_region() -> void:
 	var chosen_name=blueprint_name.text.strip_edges()
 	if chosen_name.is_empty():
-		update_summary(L.t("Enter a blueprint name."))
+		update_summary(Sound.refused(self,L.t("Enter a blueprint name.")))
 		return
 	if captured_region.is_empty(): return
 	var blueprint=captured_region.duplicate(true)
@@ -120,10 +121,10 @@ func save_region() -> void:
 	var updated=blueprints.duplicate(true)
 	var index=upsert(updated,blueprint)
 	if index<0:
-		update_summary(L.t("Library is full. Reuse a name to replace an existing blueprint."))
+		update_summary(Sound.refused(self,L.t("Library is full. Reuse a name to replace an existing blueprint.")))
 		return
 	if not write_library(updated):
-		update_summary(L.t("Could not save the library. Existing blueprints were retained."))
+		update_summary(Sound.refused(self,L.t("Could not save the library. Existing blueprints were retained.")))
 		return
 	blueprints=updated
 	captured_region={}
@@ -173,19 +174,19 @@ func update_summary(message: String="") -> void:
 
 func capture() -> void:
 	if game.model.s.stations.is_empty():
-		update_summary("Build a floor before saving it.")
+		update_summary(Sound.refused(self,"Build a floor before saving it."))
 		return
 	var item_name=blueprint_name.text.strip_edges()
 	if item_name.is_empty():
-		update_summary("Enter a blueprint name.")
+		update_summary(Sound.refused(self,"Enter a blueprint name."))
 		return
 	var updated=blueprints.duplicate()
 	var index=upsert(updated,from_model(game.model,item_name))
 	if index<0:
-		update_summary("Library is full. Reuse a name to replace an existing blueprint.")
+		update_summary(Sound.refused(self,"Library is full. Reuse a name to replace an existing blueprint."))
 		return
 	if not write_library(updated):
-		update_summary("Could not save the library. Existing blueprints were retained.")
+		update_summary(Sound.refused(self,"Could not save the library. Existing blueprints were retained."))
 		return
 	blueprints=updated
 	refresh_selector(index)
@@ -194,7 +195,7 @@ func capture() -> void:
 func apply_saved() -> void:
 	var error=apply_to(game.model,selected_blueprint())
 	if not error.is_empty():
-		update_summary(error)
+		update_summary(Sound.refused(self,error))
 		return
 	game.set_status("Blueprint built. Ctrl+Z undoes the whole layout before time advances.")
 	game.refresh()
