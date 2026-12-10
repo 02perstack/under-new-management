@@ -92,6 +92,7 @@
     "financing_tests.gd",
     "five_s_tests.gd",
     "floor_art_tests.gd",
+    "floor_feel_tests.gd",
     "floor_look_tests.gd",
     "floor_pictogram_tests.gd",
     "floor_readability_tests.gd",
@@ -277,6 +278,10 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "floor_feel_tests.gd": {
+      "pattern": "PASS: floor feel",
+      "count": 1
+    },
     "shift_glance_tests.gd": {
       "pattern": "PASS: shift glance",
       "count": 1

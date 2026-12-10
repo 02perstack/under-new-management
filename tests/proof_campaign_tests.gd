@@ -104,7 +104,7 @@ func floor_opens_clear() -> void:
 	check(game.active_drawer=="" and not game.build_mode,"no drawer or build catalogue open")
 	check(game.floor_view==0,"no overlay hides the floor")
 	var viewport=Rect2(Vector2.ZERO,game.ui.size)
-	var essentials: Dictionary={"time and cash chip":game.hud.clock_value,"cash":game.hud.cash_value,"on time":game.hud.ontime_value,"main promise":game.mission,"play":game.play_button}
+	var essentials: Dictionary={"time and cash chip":game.hud.clock_value,"cash":game.hud.cash_value,"on time":game.hud.ontime_value,"main promise":game.hud.goals_label,"play":game.play_button}
 	for name in essentials:
 		var control: Control=essentials[name]
 		check(control.is_visible_in_tree() and viewport.grow(1).encloses(control.get_global_rect()),"%s is visible and on screen" % name)

@@ -39,6 +39,12 @@ const WARNING_RED=Color("fa8d78")
 const NOTICE_RED=Color("c9503c")
 const PROGRESS_TRACK=Color("18272e")
 const SCREEN_DARK=Color("17313b")
+const YARD=Color("b9bfae")
+const ROAD=Color("777d76")
+const SECTOR_TINTS=[Color.WHITE,Color("a8e0d8"),Color("d6bdf0")]
+const LABEL_COLOURS=[Color("e8743b"),Color("2e9c90"),Color("7a5cc2"),Color("c9503c")]
+const GHOST_TINT=Color(0.55,0.95,0.9)
+const GHOST_LINE=Color("0f6f66")
 
 var main
 ## Sweep (HC-32, AUD-12): wall segments depend only on the site outline, rooms and the two openings,
@@ -51,6 +57,8 @@ var caption_rects: Array[Rect2]=[]
 ## #62: progress bars and the worker names drawn this frame; names move down off these and the captions.
 var bar_rects: Array[Rect2]=[]
 var name_rects: Array[Rect2]=[]
+## #59: the Ghost baseline's people and work drawn over the floor. Reads main.ghost, never writes it.
+var show_ghost: bool=false
 
 
 func _init(host) -> void:
@@ -197,6 +205,7 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 	canvas.draw_rect(Rect2(Vector2.ZERO,main.size),UiTheme.GROUND)
 	main.wall_view.set_site(main.model.site_width(),main.model.site_height())
 	main.floor_geometry.prepare(main.model.site_width(),main.model.site_height(),main.model.s.get("site",{}).get("mask",[]),main.wall_view.turn,int(main.model.s.get("factory_finish",0)))
+	draw_yard(canvas)
 	canvas.draw_set_transform(main.origin+main.pan,0.0,Vector2.ONE*main.zoom)
 	canvas.draw_mesh(main.floor_geometry.mesh,null)
 	canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
@@ -233,6 +242,45 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 		canvas.draw_line(p+Vector2(-9,0),p+Vector2(0,5),FLOOR_GOLD.darkened(0.3),3,true)
 
 
+## #73: the yard around the building, with a road beyond the dispatch end.
+func draw_yard(canvas: CanvasItem) -> void:
+	var width: float=main.model.site_width()
+	var height: float=main.model.site_height()
+	var quad=func(a: Vector2, b: Vector2, colour: Color):
+		canvas.draw_colored_polygon(PackedVector2Array([main.floor_camera.iso(a),main.floor_camera.iso(Vector2(b.x,a.y)),main.floor_camera.iso(b),main.floor_camera.iso(Vector2(a.x,b.y))]),colour)
+	quad.call(Vector2(-3.5,-1.5),Vector2(width+4.5,height+1.5),YARD)
+	quad.call(Vector2(width+1.5,-1.5),Vector2(width+3.5,height+1.5),ROAD)
+	var dock: float=main.model.dispatch_cell().y
+	quad.call(Vector2(width-0.5,dock-0.6),Vector2(width+1.5,dock+0.6),ROAD)
+	canvas.draw_dashed_line(main.floor_camera.iso(Vector2(width+2.5,-1.5)),main.floor_camera.iso(Vector2(width+2.5,height+1.5)),YARD,maxf(1.0,2.0*main.zoom),9.0*main.zoom)
+
+
+## Trucks for sites that model no carrier yard: they follow the orders waiting or leaving and the next
+## supplier delivery. A site with its own shipping or yard truck keeps that one only.
+static func yard_trucks(model, minute: float) -> Array[Dictionary]:
+	var trucks: Array[Dictionary]=[]
+	if model.s.get("shipping",{}).is_empty():
+		var loads: int=0
+		var gone: float=INF
+		for job in model.s.jobs:
+			if job.status=="Ready to dispatch": loads+=1
+			elif job.status=="In transit":
+				var left: float=minute-(int(job.delivery_due)-Model.TRANSIT_TIME)
+				if left>=0.0 and left<DockTruckArt.EXIT_MINUTES: gone=minf(gone,left)
+		var dispatch:=Vector2(model.dispatch_cell())
+		var edge: float=model.site_width()-dispatch.x
+		if gone<INF: trucks.append({"at":dispatch+Vector2(lerpf(edge,edge+4.0,gone/DockTruckArt.EXIT_MINUTES),0),"label":"DEPARTING","loads":1})
+		elif loads>0: trucks.append({"at":dispatch+Vector2(edge+0.8,0),"label":"AT DOCK","loads":loads})
+	var supply: Dictionary=model.s.get("supply",{})
+	var incoming: Array=supply.get("incoming",[])
+	if not incoming.is_empty() and supply.get("receiving",{}).get("yard_truck",{}).is_empty():
+		var wait: float=float(incoming[0].arrival)-minute
+		if wait<=DockTruckArt.APPROACH_MINUTES:
+			var receiving:=Vector2(model.receiving_cell())
+			trucks.append({"at":receiving+Vector2(-receiving.x-1.8-clampf(wait/DockTruckArt.APPROACH_MINUTES,0.0,1.0)*2.0,0),"label":"ARRIVING","loads":0,"inbound":true})
+	return trucks
+
+
 ## Everything draw_backdrop() shows. Room walls follow the selected worker; the rest follows the camera and layout.
 func backdrop_key() -> int:
 	var site: Dictionary=main.model.s.get("site",{})
@@ -247,7 +295,7 @@ func paused_key() -> int:
 	return hash([backdrop_key(),main.model.s,main.ghost.s if main.ghost!=null else null,main.hover,main.selected_station,main.selected_worker,
 		main.tracked_order,main.build_kind,main.moving,main.floor_view,main.keyboard_floor,main.placement_rotation,main.placement_error,
 		main.placement_preview,main.placement_findings,main.pending_paste,main.owner_pos,main.walking,main.reduced_motion,main.active_drawer,
-		tool.selecting_region if "selecting_region" in tool else null,main.running])
+		tool.selecting_region if "selecting_region" in tool else null,main.running,show_ghost])
 
 func _draw() -> void:
 	caption_rects.clear()
@@ -288,6 +336,10 @@ func draw_receiving_and_docks() -> void:
 		if not truck_pose.is_empty():
 			var truck_cell=Vector2(main.model.cell_vec(truck_pose.cell)) if truck_pose.has("cell") else Vector2(main.model.dispatch_cell())+Vector2(truck_pose.offset,0)
 			truck_art.draw_at(main,main.floor_camera.iso(truck_cell),main.zoom,main.font,truck_pose)
+	var yard_minute: float=float(main.model.s.minute)
+	if main.running and not main.reduced_motion: yard_minute+=clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0)
+	for truck in yard_trucks(main.model,yard_minute):
+		DockTruckArt.draw_at(main,main.floor_camera.iso(truck.at),main.zoom,main.font,truck)
 	FloorArt.draw_fixtures(main,main.model,main.zoom)
 	VehicleArt.draw_fleet(main,main.model,main.zoom,main.font)
 
@@ -304,7 +356,7 @@ func draw_links_and_batches() -> void:
 			main.draw_dashed_line(start,end,stripe,2*main.zoom,7*main.zoom)
 			for job in main.model.floor_jobs():
 				if job.status=="Automated transfer" and job.transfer_link==index:
-					draw_workshop_sprite(main.workshop_art.crate,start.lerp(end,clampf(1.0-float(job.transfer_remaining)/float(maxi(1,int(link.minutes))),0,1)),38.0)
+					draw_batch(start.lerp(end,clampf(1.0-float(job.transfer_remaining)/float(maxi(1,int(link.minutes))),0,1)),38.0,job)
 		else:
 			for tile_index in range(1,route.size()):
 				var a=main.floor_camera.iso(Vector2(main.model.cell_vec(route[tile_index-1])))
@@ -318,7 +370,7 @@ func draw_links_and_batches() -> void:
 				var segment=mini(int(progress),route.size()-2)
 				var a=main.floor_camera.iso(Vector2(main.model.cell_vec(route[segment])))
 				var b=main.floor_camera.iso(Vector2(main.model.cell_vec(route[segment+1])))
-				draw_workshop_sprite(main.workshop_art.crate,a.lerp(b,progress-segment),38.0)
+				draw_batch(a.lerp(b,progress-segment),38.0,job)
 		main.draw_circle(end,3*main.zoom,stripe)
 	if main.keyboard_floor:
 		diamond(main.floor_camera.iso(Vector2(main.hover)),Color(1,1,1,0.16),Color.WHITE)
@@ -335,11 +387,11 @@ func draw_links_and_batches() -> void:
 			if j.has("outbound_cart_progress") and not j.get("outbound_cart_empty",false):
 				draw_outbound_cart(p)
 				p.y-=5*main.zoom
-			draw_workshop_sprite(main.workshop_art.crate,p,54.0)
+			draw_batch(p,54.0,j)
 		elif internal_dispatch(j):
 			var p=dispatch_batch_position(j)
 			main.draw_circle(p+Vector2(0,3)*main.zoom,9*main.zoom,Color(0.12,0.16,0.15,0.35))
-			draw_workshop_sprite(main.workshop_art.crate,p,47.0)
+			draw_batch(p,47.0,j)
 	var shipping: Dictionary=main.model.s.get("shipping",{})
 	if shipping.has("cart_cell") and not main.model.s.jobs.any(func(job): return job.has("outbound_cart_progress") and not job.get("outbound_cart_empty",false)):
 		draw_outbound_cart(main.floor_camera.iso(Vector2(main.model.cell_vec(shipping.cart_cell))))
@@ -380,6 +432,7 @@ func draw_floor_objects() -> void:
 			if not draw_catalogue_machine(st): draw_machine(p,st.kind,c,main.model.station_level(st))
 			var activity: String=main.model.station_activity(obj.index)
 			draw_station_status(p+Vector2(20,-21)*main.zoom,activity,machine_state(obj.index))
+			draw_stack_light(p+Vector2(-27,-22)*main.zoom,machine_state(obj.index))
 			var level: int=main.model.station_level(st)
 			for tier in range(1,level):
 				main.draw_rect(Rect2(p+Vector2(-20+tier*7,-24)*main.zoom,Vector2(5,4)*main.zoom),FLOOR_GOLD)
@@ -403,6 +456,10 @@ func draw_floor_objects() -> void:
 			var step: int=floori(Time.get_ticks_msec()/190.0)+obj.index if taking_steps else 0
 			CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
 				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion))
+			# #73: a carried batch shows the same product label as one standing on the floor.
+			if w.task=="Carrying" and int(w.job)>=0:
+				var look: Dictionary=product_look(main.model.s.jobs[w.job])
+				if not look.is_empty(): draw_marker_shape(p+Vector2(0,-15)*main.zoom,4.0*main.zoom,look.shape,look.colour)
 			for skill in w.skills.size():
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
 			draw_crew_markers(main.font,p,obj.index)
@@ -416,6 +473,7 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 	FloorArt.draw_overhead(main,main.model,main.zoom)
 	main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus,main.font)
 	draw_daylight()
+	draw_ghost_layer()
 	draw_selected_worker()
 	draw_tracked_order(main.font)
 	draw_queue_badges()
@@ -515,6 +573,89 @@ func dispatch_batch_position(job: Dictionary) -> Vector2:
 	if main.reduced_motion or not main.running or main.speed>4: return start
 	var finish=main.floor_camera.iso(Vector2(main.model.cell_vec(route[step+1])))
 	return start.lerp(finish,clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0))
+
+
+## #73: each product type has its own look: the crate is tinted by sector and carries its module's label.
+static func product_look(job: Dictionary) -> Dictionary:
+	if not job.has("product"): return {}
+	var module: int=int(job.product.module)
+	return {"tint":SECTOR_TINTS[int(job.get("sector",0))%SECTOR_TINTS.size()],"shape":MARKER_SHAPES.values()[module%4],"colour":LABEL_COLOURS[(module/4)%LABEL_COLOURS.size()]}
+
+
+## #40: a batch is waiting, busy (someone is coming for it) or held up (no room to leave, or stock on hold).
+static func material_state(model, job: Dictionary) -> String:
+	if job.status=="Blocked output" or (job.has("material_lots") and not model.held_material_lots(job).is_empty()): return "held"
+	return "busy" if job.status in ["Assigned","Automated transfer","In transit"] else "waiting"
+
+
+func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
+	var look: Dictionary=product_look(job)
+	var texture: Texture2D=main.workshop_art.crate
+	if texture!=null:
+		main.draw_texture_rect(texture,Rect2(point-Vector2(0.5,0.672)*size*main.zoom,Vector2.ONE*size*main.zoom),false,look.get("tint",Color.WHITE))
+	if not look.is_empty(): draw_marker_shape(point+Vector2(0,-size*0.2)*main.zoom,size*0.09*main.zoom,look.shape,look.colour)
+	match material_state(main.model,job):
+		"held":
+			var at: Vector2=point+Vector2(size*0.22,-size*0.42)*main.zoom
+			main.draw_circle(at,6.0*main.zoom,LABEL_INK)
+			for side in [-1.8,1.8]: main.draw_line(at+Vector2(side,-3)*main.zoom,at+Vector2(side,3)*main.zoom,FLOOR_GOLD,1.8*main.zoom,true)
+		"busy":
+			var at: Vector2=point+Vector2(size*0.22,-size*0.42)*main.zoom
+			main.draw_circle(at,5.0*main.zoom,LABEL_INK)
+			main.draw_polyline(PackedVector2Array([at+Vector2(-3,1)*main.zoom,at+Vector2(0,-2.5)*main.zoom,at+Vector2(3,1)*main.zoom]),FLOOR_INK,1.5*main.zoom,true)
+
+
+## #73: a three-lamp stack light on every machine. Lamp 0 is the bottom (green), 2 the top (red); each of the
+## five states lights its own lamps, so position alone tells them apart, paused or without colour.
+const STACK_LAMPS={"working":[0],"starved":[1],"blocked":[1,2],"failed":[2],"serviced":[0,1]}
+const LAMP_COLOURS=[Color("4cb050"),Color("ffc23d"),Color("e0533c")]
+
+func draw_stack_light(point: Vector2, state: String) -> void:
+	var zoom: float=main.zoom
+	main.draw_line(point,point+Vector2(0,10)*zoom,LABEL_INK,2.0*zoom,true)
+	for lamp in 3:
+		var rect=Rect2(point+Vector2(-3,-5.0*(lamp+1))*zoom,Vector2(6,4.4)*zoom)
+		main.draw_rect(rect.grow(0.8*zoom),LABEL_INK)
+		main.draw_rect(rect,LAMP_COLOURS[lamp] if lamp in STACK_LAMPS[state] else Color("55605c"))
+
+
+## #59: what the Ghost layer shows: the baseline's people and the batches on its floor, by the same rules
+## as the player's own. Read-only.
+static func ghost_figures(ghost) -> Dictionary:
+	var figures: Dictionary={"workers":[],"work":[]}
+	if ghost==null: return figures
+	for worker in ghost.s.workers:
+		if not worker.has("departed"): figures.workers.append({"cell":Model.IdleDuties.shown_cell(worker),"worker":worker})
+	for job in ghost.s.jobs:
+		if job.status in ["Waiting","Assigned","Blocked output","Ready to dispatch"]: figures.work.append({"cell":job.cell,"job":job})
+	return figures
+
+
+func toggle_ghost() -> void:
+	if main.ghost==null:
+		main.refuse(L.t("Fork a Ghost baseline first (Menu, Manage)."))
+		return
+	show_ghost=not show_ghost
+	main.set_status(L.t("Ghost layer on: the baseline's people and work are see-through." if show_ghost else "Ghost layer off."))
+	main.refresh()
+	main.queue_redraw()
+
+
+func draw_ghost_layer() -> void:
+	if not show_ghost or main.ghost==null: return
+	var zoom: float=main.zoom
+	var alpha: float=0.75 if main.strong_grid else 0.5
+	var figures: Dictionary=ghost_figures(main.ghost)
+	for entry in figures.work:
+		var point: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(entry.cell)))+Vector2(-12,6)*zoom
+		var texture: Texture2D=main.workshop_art.crate
+		if texture!=null: main.draw_texture_rect(texture,Rect2(point-Vector2(0.5,0.672)*44.0*zoom,Vector2.ONE*44.0*zoom),false,Color(GHOST_TINT,alpha))
+		diamond(point,Color.TRANSPARENT,Color(GHOST_LINE,alpha+0.25))
+	for entry in figures.workers:
+		var point: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(entry.cell)))+Vector2(-12,6)*zoom
+		main.draw_arc(point+Vector2(0,3)*zoom,10*zoom,0,TAU,24,Color(GHOST_LINE,alpha+0.25),2.0,true)
+		CrewLook.draw_worker(main,point,zoom,entry.worker,null,true,{},Color(GHOST_TINT,alpha))
+		main.draw_string(main.font,point+Vector2(-16,18)*zoom,L.t("GHOST"),HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(9,int(9*zoom))+floor_text_extra(),Color(GHOST_LINE,1.0))
 
 
 ## Real-scale catalogue machine sprite on the station footprint (rotation and camera turn aware).
@@ -632,8 +773,9 @@ func draw_station_status(point: Vector2, activity: String, state: String="") -> 
 		"Blocked output":
 			main.draw_line(point-Vector2(radius,0),point+Vector2(radius,0),FLOOR_GOLD,2*main.zoom,true)
 		"Offline":
-			main.draw_line(point-diagonal,point+diagonal,FLOOR_GOLD,1.7*main.zoom,true)
-			main.draw_line(point+Vector2(-diagonal.x,diagonal.y),point+Vector2(diagonal.x,-diagonal.y),FLOOR_GOLD,1.7*main.zoom,true)
+			# #40: stopped is a power sign; only a failed machine shows a cross.
+			main.draw_arc(point,radius*0.7,-PI*0.25,PI*1.25,16,FLOOR_GOLD,1.7*main.zoom,true)
+			main.draw_line(point+Vector2.UP*radius,point,FLOOR_GOLD,1.7*main.zoom,true)
 		_: main.draw_arc(point,radius*0.62,0.0,TAU,16,FLOOR_INK,1.4*main.zoom,true)
 
 

@@ -681,6 +681,7 @@ const CREW={
 }
 
 const PATTERNS=[
+	["^Deliver (.+) by shift minute (-?\\d+), with (\\d+) orders on time\\.$","Entrega {t1} antes del minuto {2} del turno, con {3} pedidos a tiempo."],
 	# #108/#110 huddle and handover facts and results
 	["^(.+) is broken and unrepaired$","{t1} está averiada y sin reparar"],
 	["^(.+) is stopped for a safety concern; only the named restart conditions clear it$","{t1} está parada por un problema de seguridad; solo las condiciones de reinicio nombradas la liberan"],
@@ -4531,4 +4532,10 @@ const RITUALS={
 	"Order amplification chart: customer demand and each tier's orders, by period.":"Gráfico de amplificación: demanda del cliente y pedidos de cada nivel, por periodo.",
 	"Customer demand":"Demanda del cliente",
 	"Stop the round after this shift":"Detener la ronda tras este turno",
+	"Cancel move":"Cancelar traslado",
+	"Ghost layer":"Capa Ghost",
+	"GHOST":"GHOST",
+	"Fork a Ghost baseline first (Menu, Manage).":"Primero crea una referencia Ghost (Menú, Gestionar).",
+	"Ghost layer on: the baseline's people and work are see-through.":"Capa Ghost activada: las personas y el trabajo de la referencia se ven translúcidos.",
+	"Ghost layer off.":"Capa Ghost desactivada.",
 }

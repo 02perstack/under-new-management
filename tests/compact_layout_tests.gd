@@ -15,7 +15,7 @@ func screen(length: float) -> float:
 	return length*minf(1.0,UiTheme.window_scale(root.size))
 
 func parts(hud) -> Dictionary:
-	var found: Dictionary={"run":game.play_button,"speed":hud.speed_box,"notices":hud.notices_box,"goals":hud.goals_box,"alerts":game.alerts_button,
+	var found: Dictionary={"run":game.play_button,"speed":hud.speed_box,"goals":hud.goals_box,"alerts":game.alerts_button,
 		"promise":game.rush_promise_button,"status":hud.status_box,"crew":hud.crew_box,"map":hud.minimap,"camera":hud.camera_box}
 	for index in hud.chips.size(): found["chip %d" % index]=hud.chips[index]
 	for button in hud.top_buttons: found["top "+button.name]=button
@@ -31,12 +31,13 @@ func check_window(window: Vector2i, compact: bool) -> void:
 	for button in targets:
 		if not button.is_visible_in_tree(): continue
 		check(screen(button.size.y)>=43.5 and screen(button.size.x)>=43.5,"%s: %s is at least 44 pixels on screen (%.1f × %.1f)" % [window,button.name,screen(button.size.x),screen(button.size.y)])
-	for label in [game.status,game.mission]:
+	for label in [game.status,hud.goals_label]:
 		check(screen(label.get_theme_font_size("font_size"))>=13.5,"%s: %s text is at least 14 pixels on screen (%.1f)" % [window,label.name,screen(label.get_theme_font_size("font_size"))])
 	var found: Dictionary=parts(hud)
 	var names: Array=found.keys().filter(func(name): return found[name].is_visible_in_tree())
 	for i in names.size():
 		for j in range(i+1,names.size()):
+			if names[i]=="goals" and names[j]=="promise": continue  # #317: the promise is pinned on the ticket
 			var a: Rect2=found[names[i]].get_global_rect().grow(-1.0)
 			var b: Rect2=found[names[j]].get_global_rect().grow(-1.0)
 			check(not a.intersects(b),"%s: %s and %s do not overlap (%s, %s)" % [window,names[i],names[j],a,b])

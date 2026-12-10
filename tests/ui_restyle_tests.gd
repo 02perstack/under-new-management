@@ -314,7 +314,7 @@ func layout_overlaps(game, label: String):
 	var logical: Vector2=game.ui.size
 	var groups: Array=[game.play_button,game.speed_picker,game.mode_button,game.crew_toggle,game.orders_toggle,game.floor_tools,game.game_menu,
 		game.station_toggle,game.release_rule_button,game.clearance_button,game.priorities_button,game.receiving_button,game.warehouse_button,game.shipping_button,game.safety_button,
-		game.hud.overlay_box,game.hud.walls_box,game.hud.camera_box,game.hud.crew_box,game.hud.minimap,game.hud.status_box,game.hud.notices_box]+game.optional_toolbar+game.hud.rail+game.hud.chips
+		game.hud.overlay_box,game.hud.walls_box,game.hud.camera_box,game.hud.crew_box,game.hud.minimap,game.hud.status_box]+game.optional_toolbar+game.hud.rail+game.hud.chips
 	var shown: Array=groups.filter(func(item): return item.is_visible_in_tree())
 	for item in shown:
 		check(Rect2(Vector2.ZERO,logical).grow(1).encloses(item.get_rect()),"%s stays on screen at %s: %s" % [item.name,label,item.get_rect()])

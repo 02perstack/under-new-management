@@ -18,13 +18,18 @@ func link(label: String, action: Callable) -> Button:
 	button.focus_mode=Control.FOCUS_ALL
 	return button
 
+var shown_state: int=0
+
 func act(message: String, reopen: Callable) -> void:
-	main.set_status(L.dynamic(message))
+	# An action that changed nothing was refused (ACC-970).
+	if main.model.s.hash()==shown_state: main.refuse(L.dynamic(message))
+	else: main.set_status(L.dynamic(message))
 	main.refresh()
 	reopen.call()
 
 func begin(title: String, name: String) -> void:
 	page=name
+	shown_state=main.model.s.hash()
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style(title)
 

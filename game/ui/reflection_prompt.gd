@@ -31,6 +31,7 @@ static func open(main) -> ConfirmationDialog:
 		var error: String=Reflection.record(main.model,field.text)
 		if not error.is_empty():
 			feedback.text=L.t(error)
+			main.workshop_audio.feedback.call_deferred("refuse")
 			dialog.show.call_deferred()
 			return
 		main.save_game(3)

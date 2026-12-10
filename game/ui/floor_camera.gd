@@ -462,6 +462,7 @@ func _unhandled_key_input(event) -> void:
 		if not main.shell.SHORTCUTS.keys().any(func(action): return action!="floor" and main.shell.shortcut(action)==key): return
 	match key:
 		KEY_V: toggle_routes()
+		KEY_G: main.floor_painter.toggle_ghost()
 		KEY_C:
 			pick_backwards=event.shift_pressed
 			if main.model.floor_has(pick_cell): pick_next(pick_cell)

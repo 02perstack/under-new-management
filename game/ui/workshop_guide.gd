@@ -100,7 +100,7 @@ func after_tick() -> bool:
 func _process(_delta: float) -> void:
 	var exercise=guide()
 	visible=exercise.get("kind")==GuideState.FIRST_SHIFT_AWAY and suppressed_model!=game.model and not game.shell.is_open() and game.active_drawer!="orders" \
-		and not game.report_panel.visible and not game.model.shift_ended()
+		and not game.report_panel.visible and not game.business_panel.visible and not game.model.shift_ended()
 	if not visible: return
 	var minute: int=game.model.s.minute
 	var first: Dictionary=game.model.s.jobs[exercise.orders[0]]
