@@ -12,6 +12,7 @@ const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
+const MarketPanel=preload("res://game/ui/market_panel.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
 const CASUAL_PROGRESS_PATH="user://casual_progress.cfg"
@@ -272,6 +273,7 @@ func open_door(id: String) -> void:
 			var today: Dictionary=Time.get_date_dict_from_system()
 			add_mode("Today's challenge",L.t("One seeded factory for everyone today.")+" %04d-%02d-%02d" % [today.year,today.month,today.day],func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
 			add_mode("Sandbox practice","Experiment in a working shop.",func(): launch(1,true))
+			add_mode("Market","Sell against three computer rivals.",func(): MarketPanel.open(self))
 		"Train others":
 			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
 		"Create":

@@ -445,6 +445,28 @@ const UI={
 	"Open Build and place a machine first.":"Abre Construir y coloca primero una máquina.",
 	"Press Run to start the shift clock.":"Pulsa Ejecutar para poner en marcha el reloj del turno.",
 	"Watch the floor. Pause any time to plan.":"Observa la planta. Pausa cuando quieras para planificar.",
+	# Market screen (#166).
+	"Market":"Mercado",
+	"Sell against three computer rivals.":"Venda frente a tres rivales controlados por el ordenador.",
+	"Step %d · the market asks for %d orders each shift.":"Paso %d · el mercado pide %d pedidos cada turno.",
+	"Your firm":"Su empresa",
+	"Price cutter":"Rebajador de precios",
+	"Quality leader":"Líder en calidad",
+	"Steady follower":"Seguidor prudente",
+	"Firm":"Empresa",
+	"New orders":"Pedidos nuevos",
+	"Share":"Cuota",
+	"Delivered":"Entregados",
+	"Open":"Abiertos",
+	"Your price per order":"Su precio por pedido",
+	"Sheet stock to order, in lots of %d (in stock: %d)":"Chapa a pedir, en lotes de %d (en existencias: %d)",
+	"Lots of sheet stock":"Lotes de chapa",
+	"Fit a fixture at Assembly (%s)":"Instalar un utillaje en Montaje (%s)",
+	"Machine upgrade":"Mejora de máquina",
+	"No machine upgrade":"Sin mejora de máquina",
+	"Upgrade %s (%s)":"Mejorar %s (%s)",
+	"Run next shift":"Ejecutar el siguiente turno",
+	"Restart from the same opening":"Reiniciar desde la misma apertura",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
