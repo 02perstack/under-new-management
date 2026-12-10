@@ -2,6 +2,7 @@ extends RefCounted
 
 const ARCHIVE = "user://ghost_experiments"
 const Experiment=preload("res://game/sim/experiment.gd")
+const Observations=preload("res://game/sim/period_observations.gd")
 
 static func capture(plan, baseline, experiment: Dictionary) -> Dictionary:
 	var study=experiment.duplicate(true)
@@ -196,7 +197,7 @@ static func write_csv(path: String, report: Dictionary) -> bool:
 static func write_metrics(file: FileAccess, snapshot: String, delay: String, timeline: String, metrics: Dictionary, trial: Dictionary={}) -> void:
 	file.store_csv_line(PackedStringArray([snapshot,delay,timeline,str(metrics.on_time),str(metrics.open),
 		str(metrics.cash),str(metrics.travel),str(metrics.quality.first_checks),str(metrics.quality.first_passes),
-		str(metrics.get("receivables","")),str(trial.get("rush_orders","")),str(trial.get("case_name","")),
+		str(metrics.get("receivables","")),str(trial.get("rush_orders","")),Observations.safe(str(trial.get("case_name",""))),
 		str(trial.get("staffing_minutes","")),str(trial.get("outage_minutes",""))]))
 
 static func archive(report: Dictionary) -> String:

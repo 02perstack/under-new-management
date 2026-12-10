@@ -1,6 +1,9 @@
 extends "res://tests/test_case.gd"
 
 const Record=preload("res://game/sim/learner_record.gd")
+const Model=preload("res://game/sim/simulation.gd")
+const Dialogs=preload("res://game/ui/report_dialogs.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 
 func attempt(id: String, process=null) -> Dictionary:
 	return {"attempt_id":id,"scenario":"rush-order.json","scenario_version":1,"started":"2026-12-08T09:00:00","finished":"2026-12-08T09:30:00","status":"completed","outcome_score":40.0,"process_score":process,"rubric_version":1,"hints_used":1,"reflection":"I would check stock first.","achievements":["first-shift"]}
@@ -39,5 +42,25 @@ func run() -> void:
 	for f in DirAccess.get_files_at("user://"): if f.begins_with("learner_record_test.json.corrupt-"): quarantined+=1
 	assert(quarantined==1)
 	for f in DirAccess.get_files_at("user://"): if f.begins_with("learner_record_test"): DirAccess.remove_absolute("user://"+f)
+	# one attempt per shift: reopening and reloading add nothing, the next shift on the same model does
+	DirAccess.remove_absolute("user://learner_record.json")
+	var model=Model.new()
+	model.start_business(1)
+	var dialogs=Dialogs.new({})
+	dialogs.main={"model":model,"run_started":"2026-12-09T09:00:00"}
+	dialogs.record_finished_run()
+	var first: String=dialogs.recorded_attempt
+	dialogs.record_finished_run()
+	var reloaded=Model.new()
+	reloaded.s=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s))) # as a real load does
+	dialogs.main.model=reloaded
+	dialogs.record_finished_run()
+	assert(not first.is_empty() and dialogs.recorded_attempt==first)
+	reloaded.s.business.shift+=1
+	dialogs.record_finished_run()
+	var saved=Record.new()
+	saved.load_record()
+	assert(saved.data.attempts.size()==2 and dialogs.recorded_attempt!=first)
+	DirAccess.remove_absolute("user://learner_record.json")
 	print("PASS: learner record persists, separates, imports once and quarantines corrupt files")
 	quit(0)
