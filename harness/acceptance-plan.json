@@ -3,6 +3,22 @@
   "input": "harness/review-targets.json",
   "input_sha256": "195af3464daa08b53ec84b4abefdb0849fc2809a51edadd6e1ee0dd5ad8c2841",
   "method": "Static audit of every target plus top-level GDScript/project/UI/exchange code search and relevant test inventory. Provisional work classification is not execution evidence or feature-completeness proof.",
+  "backlog_retirement": {
+    "recorded_for": "#84",
+    "note": "Hand-added metadata; no generator for this plan is in the repository. Per-target source_files naming a retired document are historical provenance, not live backlogs. Targets and statuses are unchanged.",
+    "retired": [
+      "docs/archive/DESIGN_BACKLOG.md",
+      "docs/archive/IMPLEMENTATION_BACKLOG.md",
+      "docs/archive/PLAY_EXPERIENCE_BACKLOG.md",
+      "docs/archive/MANUFACTURING_OPERATIONS_BACKLOG.md",
+      "docs/archive/PLAYTEST_CHECKLIST.md"
+    ],
+    "current": {
+      "development_backlog": "Native GitHub issues in 02perstack/under-new-management; docs/BACKLOG.md is a historical reference",
+      "human_release_gates": "docs/V1_RELEASE_CHECKLIST.md",
+      "requirement_status": "harness/requirements.json"
+    }
+  },
   "review_targets": 1435,
   "open_targets": 1324,
   "preserved_nonopen_targets": 111,

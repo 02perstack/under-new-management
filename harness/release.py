@@ -1,4 +1,4 @@
-"""Build candidate release: export, provenance, artifact check, packages, checksums. Never overwrites packages."""
+"""Build candidate release: export, provenance, artifact check, packages, manifest, checksums. Never overwrites packages."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -15,6 +15,9 @@ TEMPLATE_VERSION = '4.7.2.stable'
 PRESETS = (('Windows Desktop', 'windows/WorkInMotion.exe'), ('Web', 'web/work-in-motion/index.html'))
 WEB_DIR = 'web/work-in-motion'  # the folder the Web preset exports into; the artifact check and Web zip use exactly this
 KINDS = ('Source', 'Windows', 'Web', 'Evidence')
+# Shipped in every payload at the same relative path, so the links inside THIRD_PARTY_NOTICES.md resolve.
+NOTICES = ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/GODOT-LICENSE.txt', 'licenses/GODOT-COPYRIGHT.txt',
+           'Art/Fonts/Baloo2-OFL.txt', 'Art/Fonts/Nunito-OFL.txt', 'docs/LAUNCH_GUIDE.md', 'docs/SUPPORT_GUIDE.md')
 
 
 def sha256_file(path):
@@ -22,6 +25,34 @@ def sha256_file(path):
     with open(path, 'rb') as f:
         for chunk in iter(lambda: f.read(1 << 20), b''): h.update(chunk)
     return h.hexdigest()
+
+
+def stage_notices(root, dest):
+    for name in NOTICES:
+        (Path(dest) / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(root) / name, Path(dest) / name)
+
+
+def check_notices(archive, root, prefix=''):
+    with zipfile.ZipFile(archive) as z:
+        names = set(z.namelist())
+        for name in NOTICES:
+            if prefix + name not in names or z.read(prefix + name) != (Path(root) / name).read_bytes():
+                raise ValueError(f'Notice missing or changed in {Path(archive).name}: {name}')
+
+
+def require_candidate(root, ref):
+    """The export reads the working tree and the source zip reads the ref, so both must be one clean commit."""
+    def git(*args):
+        r = subprocess.run(['git', *args], cwd=root, capture_output=True, text=True)
+        if r.returncode: raise ValueError(f'git {" ".join(args)} failed: {r.stderr.strip()}')
+        return r.stdout.strip()
+    commit, head = git('rev-parse', '--verify', ref + '^{commit}'), git('rev-parse', 'HEAD')
+    if commit != head: raise ValueError(f'Candidate {ref} is {commit} but the checkout is {head}')
+    # shortcut: ignored files are not seen here and could reach an export; release from a fresh checkout (CI does).
+    dirty = git('status', '--porcelain', '--untracked-files=all')
+    if dirty: raise ValueError('Working tree is not clean:\n' + dirty)
+    return commit
 
 
 class Plan:
@@ -38,6 +69,7 @@ class Plan:
         self.evidence = self.root / 'harness' / 'evidence' / f'artifact-build{build}'
         self.zips = {k: self.outputs / f'Work-in-Motion-{k}-Build{build}-Candidate.zip' for k in KINDS}
         self.sums = self.outputs / f'Build{build}-Candidate-SHA256SUMS.txt'
+        self.manifest = self.outputs / f'Build{build}-Candidate-MANIFEST.json'
 
     def profile_env(self):
         p = self.profile
@@ -46,6 +78,9 @@ class Plan:
 
     def template_dir(self):
         return self.profile / 'APPDATA' / 'Godot' / 'export_templates' / TEMPLATE_VERSION
+
+    def import_cmd(self):
+        return [self.godot, '--headless', '--path', str(self.root), '--import']
 
     def export_cmd(self, preset, rel):
         return [self.godot, '--headless', '--path', str(self.root), '--export-release', preset, str(self.work / rel)]
@@ -59,7 +94,7 @@ class Plan:
                 str(self.zips['Source']), self.tag]
 
     def existing(self):
-        return [p for p in list(self.zips.values()) + [self.sums] if p.exists()]
+        return [p for p in list(self.zips.values()) + [self.sums, self.manifest] if p.exists()]
 
     def evidence_members(self):
         items = [self.verify_run] + ([self.rereview_run] if self.rereview_run else []) + [
@@ -68,6 +103,8 @@ class Plan:
         return items
 
     def dry_run(self):
+        yield f'require clean tree and {self.tag} == HEAD (before and after export)'
+        yield ' '.join(self.import_cmd())
         yield 'source digest: harness.core.source_digest(root)'
         yield f'copy export templates {self.templates} -> {self.template_dir()} (fail if source missing)'
         yield 'isolated env: ' + ', '.join(f'{k}={v}' for k, v in self.profile_env().items())
@@ -75,9 +112,11 @@ class Plan:
         yield 'digest unchanged? write ' + str(self.work / 'provenance.json') + ' (source_sha256, unchanged, tag, commit)'
         yield ' '.join(self.artifact_cmd())
         yield ' '.join(self.archive_cmd())
+        yield 'add to Windows and Web payloads: ' + ', '.join(NOTICES)
         yield f"zip {self.work / 'windows'} -> {self.zips['Windows']}"
         yield f"zip {self.work / WEB_DIR} -> {self.zips['Web']}"
         yield f"zip evidence ({', '.join(q.name for q in self.evidence_members())}) -> {self.zips['Evidence']}"
+        yield f'check notices in the Source, Windows and Web zips; write {self.manifest}'
         yield f'write + self-check {self.sums}'
 
 
@@ -120,8 +159,18 @@ def verify_checksums(sums):
     return n
 
 
-def run(cmd, env=None, log=None):
-    r = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
+def write_manifest(p, commit, digest):
+    packages = {}
+    for archive in p.zips.values():
+        with zipfile.ZipFile(archive) as z:
+            members = {n: hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not n.endswith('/')}
+        packages[archive.name] = {'sha256': sha256_file(archive), 'files': members}
+    with open(p.manifest, 'x', encoding='utf-8', newline='') as f:
+        json.dump({'build': p.build, 'tag': p.tag, 'commit': commit, 'source_sha256': digest, 'packages': packages}, f, indent=1)
+
+
+def run(cmd, env=None, log=None, cwd=ROOT):
+    r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if log is not None:
         Path(log).parent.mkdir(parents=True, exist_ok=True)
         Path(log).write_text(f'$ {" ".join(map(str, cmd))}\n{r.stdout}\n{r.stderr}\nexit {r.returncode}\n', encoding='utf-8')
@@ -130,11 +179,13 @@ def run(cmd, env=None, log=None):
 
 
 def execute(p):
+    from .artifacts import files, verify_zip
     from .core import source_digest
     refuse_overwrite(p)
     if not (p.templates).is_dir(): raise FileNotFoundError(f'Export templates not found: {p.templates}. Set --templates.')
-    digest = source_digest(p.root)
-    print('source digest', digest)
+    commit = require_candidate(p.root, p.tag)
+    for d in (p.work / 'windows', p.work / WEB_DIR):
+        if d.exists() and any(d.iterdir()): raise FileExistsError(f'Stale export folder would be packaged: {d}')
     for d in p.profile_env().values(): Path(d).mkdir(parents=True, exist_ok=True)
     tdir = p.template_dir()
     if not tdir.is_dir():
@@ -142,22 +193,29 @@ def execute(p):
         shutil.copytree(src, tdir)
     if not any(tdir.iterdir()): raise FileNotFoundError(f'Export templates empty: {tdir}')
     env = dict(os.environ, **{k: str(v) for k, v in p.profile_env().items()})
+    run(p.import_cmd(), env, p.work / 'import.log', p.root)
+    digest = source_digest(p.root)
+    print('source digest', digest)
     for preset, rel in PRESETS:
         (p.work / rel).parent.mkdir(parents=True, exist_ok=True)
-        run(p.export_cmd(preset, rel), env, p.work / (rel.split('/')[0] + '-export.log'))
+        run(p.export_cmd(preset, rel), env, p.work / (rel.split('/')[0] + '-export.log'), p.root)
     unchanged = source_digest(p.root) == digest
-    commit = subprocess.run(['git', 'rev-parse', '--short', p.tag], cwd=p.root, capture_output=True, text=True).stdout.strip()
     with open(p.work / 'provenance.json', 'w', encoding='utf-8', newline='') as f:
         json.dump({'source_sha256': digest, 'unchanged': unchanged, 'tag': p.tag, 'commit': commit}, f, indent=1)
     if not unchanged: raise RuntimeError('Source digest changed during export')
-    run(p.artifact_cmd(digest))
+    require_candidate(p.root, commit)
+    run(p.artifact_cmd(digest), cwd=p.root)
     p.outputs.mkdir(parents=True, exist_ok=True)
-    run(p.archive_cmd())
-    notices = [p.root / 'THIRD_PARTY_NOTICES.md', p.root / 'licenses']  # the packages ship the Godot runtime, so its licences ship too
-    zip_tree([p.work / 'windows', *notices], p.zips['Windows'], flat=True)
-    zip_tree([p.work / WEB_DIR, *notices], p.zips['Web'], flat=True)
+    run(p.archive_cmd(), cwd=p.root)
+    check_notices(p.zips['Source'], p.root, f'WorkInMotion-Build{p.build}/')
+    for kind, folder in (('Windows', p.work / 'windows'), ('Web', p.work / WEB_DIR)):
+        stage_notices(p.root, folder)
+        zip_tree([folder], p.zips[kind], flat=True)
+        verify_zip(p.zips[kind], files(folder))
+        check_notices(p.zips[kind], p.root)
     zip_tree(p.evidence_members(), p.zips['Evidence'])
-    print('checksums verified:', write_checksums(list(p.zips.values()), p.sums))
+    write_manifest(p, commit, digest)
+    print('checksums verified:', write_checksums([*p.zips.values(), p.manifest], p.sums))
 
 
 def main(argv=None):
