@@ -6767,7 +6767,7 @@
     "description": "Save, load, size and memory regression budgets",
     "release": "v1",
     "owner": "Simulation and saves",
-    "acceptance": "The suite times main.gd save_game and read_slot plus restore_save_data on the end-of-shift state, reports the save size against the 4 MiB load limit, samples Performance and OS memory monitors at load, after the shift and after save/load, and fails when time, size or peak static memory exceeds its budget.",
+    "acceptance": "The suite times main.gd save_game and read_slot plus restore_save_data on the end-of-shift state, reports the save size against the 64 MiB load limit, samples Performance and OS memory monitors at load, after the shift and after save/load, and fails when time, size or peak static memory exceeds its budget.",
     "status": "implemented",
     "sources": [
       "performance_tests.gd"
@@ -13624,6 +13624,76 @@
     ],
     "dependencies": [],
     "next_action": "A person has not looked at the chart in play."
+  },
+  {
+    "id": "ACC-1277",
+    "description": "A long game can still be saved and loaded",
+    "owner": "Save",
+    "acceptance": "proof_save_tests.gd: a 70-shift save with all three copies, past 4 MiB and past 16 energy quarters, is accepted; a file over the size limit is refused.",
+    "sources": [
+      "game/main.gd",
+      "game/sim/environment_rollup.gd"
+    ],
+    "next_action": "Saving slows as history grows; trimming old history is not built.",
+    "release": "v1",
+    "status": "implemented",
+    "tests": [
+      "tests/proof_save_tests.gd"
+    ],
+    "dependencies": []
+  },
+  {
+    "id": "ACC-1278",
+    "description": "A file whose version is written as text is refused with an error",
+    "owner": "Save",
+    "acceptance": "proof_save_tests.gd: scenario, translation, brand, team result and learner record files with a text version are refused, and a refused scenario keeps the current shift.",
+    "sources": [
+      "game/sim/scenario_io.gd",
+      "game/ui/translation_pack.gd",
+      "game/ui/brand_pack.gd",
+      "game/sim/cohort_view.gd",
+      "game/sim/learner_record.gd"
+    ],
+    "next_action": "Other wrong value types in saves are still not all checked.",
+    "release": "v1",
+    "status": "implemented",
+    "tests": [
+      "tests/proof_save_tests.gd"
+    ],
+    "dependencies": []
+  },
+  {
+    "id": "ACC-1276",
+    "description": "A simulated minute does not re-read settled orders, so a long market round slows far less (#130)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_tests.gd: delivered and fully paid orders at the front of the list are skipped; an unpaid, part-invoiced, parked or open order is still read.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/order_status.gd"
+    ],
+    "tests": [
+      "tests/market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Firms with a growing unstarted queue still slow a little."
+  },
+  {
+    "id": "ACC-1279",
+    "description": "A market round waits while the market page is not showing, so the rest of the game stays responsive (#130)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_round_tests.gd: after leaving the page mid-round no shift runs; the round carries on when the page is back.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The screen still updates once a shift while the market page is showing."
   },
   {
     "id": "ACC-1360",

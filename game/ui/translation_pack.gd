@@ -3,6 +3,7 @@ extends RefCounted
 ## exactly as for Spanish; anything absent or empty stays English. Saves and measurements are never translated.
 ## Imported packs are untrusted: bounded, and format placeholders must match the English so no screen can break.
 
+const Units=preload("res://game/sim/units.gd")
 const Pack=preload("res://game/sim/content_pack.gd")
 const Es=preload("res://game/ui/localization_es.gd")
 const FORMAT="work-in-motion-translation"
@@ -26,7 +27,7 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK or not json.data is Dictionary: return {"error":"Translation pack is not valid JSON."}
 	var data: Dictionary=json.data
-	if not Pack.only_keys(data,["format","version","locale","name","messages"]) or data.get("format")!=FORMAT or data.get("version")!=VERSION:
+	if not Pack.only_keys(data,["format","version","locale","name","messages"]) or data.get("format")!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
 		return {"error":"Expected a version 1 translation pack."}
 	var locale=data.get("locale")
 	if not locale is String or RegEx.create_from_string("^[a-z]{2,3}(_[A-Z]{2})?$").search(locale)==null or locale.left(2) in ["en","es"]:
