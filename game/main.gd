@@ -1,4 +1,5 @@
 extends Control
+const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
 const Units=preload("res://game/sim/units.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
 const Model = preload("res://game/sim/simulation.gd")
@@ -1013,7 +1014,7 @@ func set_status(message: String) -> void:
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
-	set_status(message)
+	set_status(RefusalAdvice.add(message))
 	workshop_audio.feedback("refuse")
 
 ## Runs a model action that answers with a message; one that changed nothing was refused.

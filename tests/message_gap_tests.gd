@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Warehouse=preload("res://game/sim/warehouse.gd")
+const Advice=preload("res://game/ui/refusal_advice.gd")
 const L=preload("res://game/ui/localization.gd")
 const LengthBox=preload("res://game/ui/length_box.gd")
 const ShippingEditor=preload("res://game/planner/scenario_shipping_editor.gd")
@@ -16,6 +17,7 @@ func run() -> void:
 	await currency_labels()
 	await changed_numbers()
 	wording()
+	await advice()
 	if failures.is_empty(): print("PASS: message gaps.")
 	quit(0 if failures.is_empty() else 1)
 
@@ -129,3 +131,22 @@ func wording() -> void:
 	L.select_locale("es")
 	check(L.f("%s waiting before assignment",L.duration(125))=="2h 5m de espera antes de la asignación","ACC-1443 and in Spanish: "+L.f("%s waiting before assignment",L.duration(125)))
 	L.select_locale("en")
+
+## ACC-1444 (#69): floor, build, crew and bid refusals say what to do, in both languages.
+func advice() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	L.install()
+	L.select_locale("en")
+	game.refuse("Rooms may not overlap.")
+	check(game.status.text=="Rooms may not overlap. Move it, or press [ to make it smaller.","ACC-1444 "+game.status.text)
+	check(Advice.add("The site already has 8 dock doors.").ends_with("Dismantle a door first."),"ACC-1444 a filled-in reason is recognised")
+	check(Advice.add("Door 1 is in use.").ends_with("try again."),"ACC-1444 a reason that starts with a name is recognised")
+	check(Advice.add("Placed it.")=="Placed it.","ACC-1444 other messages pass unchanged")
+	L.select_locale("es")
+	for reason in Advice.NEXT:
+		check(L.t(Advice.NEXT[reason])!=Advice.NEXT[reason],"ACC-1444 Spanish advice for "+reason)
+	check(Advice.add(L.t("Rooms may not overlap.")).ends_with(L.t(Advice.NEXT["Rooms may not overlap."])),"ACC-1444 a translated reason is recognised")
+	L.select_locale("en")
+	game.queue_free()
