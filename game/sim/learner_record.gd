@@ -182,6 +182,15 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	body.append("<h2>Concepts practised</h2><ul>"+"".join(practised.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
 	return {"text":"\n".join(lines),"html":printable(title,body)}
 
+## #144: only for a level the caller has already evaluated as passed. Says what it is not.
+static func certificate(record: Dictionary, level: String, mean: float, rule: Dictionary) -> Dictionary:
+	var who: String=record.display_name if not record.display_name.is_empty() else "learner "+str(record.learner_id).left(6)
+	var title: String="Provisional certificate · %s level" % level
+	var lines: Array=["%s passed the %s level with a mean assessed score of %d/100 (pass mark %d)." % [who,level,roundi(mean),int(rule.min_score)],
+		"Cases: %s." % ", ".join(rule.mandatory_cases),
+		"The pass mark is a proposal awaiting course-owner agreement. This is not an accreditation or proof of competence."]
+	return {"text":"\n".join([title]+lines),"html":printable(title,lines.map(func(line): return "<p>"+Report.escape(line)+"</p>"))}
+
 static func table(heads: Array, rows: Array) -> String:
 	var out: String="<table><thead><tr>"+"".join(heads.map(func(h): return '<th scope="col">'+Report.escape(h)+"</th>"))+"</tr></thead><tbody>"
 	for row in rows: out+="<tr>"+"".join(row.map(func(c): return "<td>"+Report.escape(c)+"</td>"))+"</tr>"

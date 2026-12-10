@@ -130,7 +130,8 @@ static func move(model, amount: float, debit: String, credit: String, kind: Stri
 		exact+=float(ledger.residual)/MICRO*cash_side
 		cents=int(exact)
 	else: exact=cents+float(ledger.residual)/MICRO*cash_side
-	if ref.is_empty(): ref=str(ledger.entries.size())
+	# A ref ending in ":" names its record (order, lot, purchase order); the sequence number keeps it unique.
+	if ref.is_empty() or ref.ends_with(":"): ref+=str(ledger.entries.size())
 	if cents!=0:
 		var lines: Array=[{"account":debit,"debit_cents":absi(cents),"credit_cents":0},{"account":credit,"debit_cents":0,"credit_cents":absi(cents)}]
 		if cents<0: lines=[{"account":credit,"debit_cents":-cents,"credit_cents":0},{"account":debit,"debit_cents":0,"credit_cents":-cents}]

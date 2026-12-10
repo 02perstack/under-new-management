@@ -14334,5 +14334,128 @@
     ],
     "dependencies": [],
     "next_action": "The wait is a scripted crossing rule; named pick-face custody (WIM-DIST-REF-001) is not built; not played by a person."
+  },
+  {
+    "id": "ACC-1460",
+    "description": "A released revision's finished units are stocked, shipped in parts and invoiced to an unstarted floor order from the stock terminal (#21)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/inventory_surface.gd",
+      "game/sim/shipping.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Floor production and the route work order are still separate records matched by number (WO n); packing of stocked units is on the outbound desk and not joined; not played by a person."
+  },
+  {
+    "id": "ACC-1461",
+    "description": "A supplier's late and short draws follow the order number for that supplier and material, so an unrelated extra purchase moves nothing (#31)",
+    "release": "v1",
+    "owner": "Simulation",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/supplier_performance.gd",
+      "game/sim/experiment_report.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person's explanation and the comparison have not been reviewed by a person."
+  },
+  {
+    "id": "ACC-1462",
+    "description": "A forecast cash shortage names, from the journal, what is owed, tied in stock and work in progress and payable (#34)",
+    "release": "v1",
+    "owner": "Finance",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cash_outlook.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Payables stay zero until supplier credit is modelled."
+  },
+  {
+    "id": "ACC-1463",
+    "description": "The Rush Order states both due minutes on the map brief and results, traces the rush batch and shows the earlier run on a replay (#36)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not played by a person."
+  },
+  {
+    "id": "ACC-1464",
+    "description": "Journal entries for purchases, material issue, finishing, cost of sales, returns, scrap and funding name their order, lot, item or purchase order (#136)",
+    "release": "non-v1",
+    "owner": "Finance",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/ledger.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Routine period spending is one entry per account and period; not played by a person."
+  },
+  {
+    "id": "ACC-1465",
+    "description": "Each course track has a proposed pass mark; a provisional certificate is offered only to a learner who passes it (#144)",
+    "release": "non-v1",
+    "owner": "Learning",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/course-rule.json",
+      "game/sim/cohort_view.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The course owner has not agreed the pass marks."
+  },
+  {
+    "id": "ACC-1466",
+    "description": "An instructor opens one level track and sees its cases by name (#146)",
+    "release": "non-v1",
+    "owner": "Learning",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/curriculum_catalogue.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Only the eight catalogued cases are tagged."
   }
 ]

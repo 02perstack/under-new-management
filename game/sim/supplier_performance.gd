@@ -12,7 +12,7 @@ const Units=preload("res://game/sim/units.gd")
 const MAX_PURCHASES := 128
 const PROFILE_KEYS := ["late_percent","late_minutes","short_percent","short_units"]
 
-## Deterministic 0–99 roll from the purchase number, supplier and a salt.
+## Deterministic 0–99 roll from the order number for that supplier and material, the supplier key and a salt.
 static func roll(index: int, supplier: String, salt: String) -> int:
 	return absi(hash("%d|%s|%s" % [index,supplier,salt]))%100
 
@@ -39,8 +39,14 @@ static func place(model, delivery: Dictionary, promised: int) -> Dictionary:
 	var name: String=str(delivery.get("supplier",""))
 	var profile: Dictionary=supply.get("supplier_profiles",{}).get(name,{})
 	if not profile.is_empty():
-		if roll(index,name,"late")<int(profile.late_percent): delivery.arrival=int(delivery.arrival)+int(profile.late_minutes)
-		if roll(index,name,"short")<int(profile.short_percent) and int(profile.short_units)>0:
+		# #31: keyed to this supplier and material, so an unrelated extra purchase cannot move a later order's draw.
+		var counts: Dictionary=supply.get("supplier_orders",{})
+		var key: String="%s|%d" % [name,int(delivery.kind)]
+		var nth: int=int(counts.get(key,0))
+		counts[key]=nth+1
+		supply.supplier_orders=counts
+		if roll(nth,key,"late")<int(profile.late_percent): delivery.arrival=int(delivery.arrival)+int(profile.late_minutes)
+		if roll(nth,key,"short")<int(profile.short_percent) and int(profile.short_units)>0:
 			delivery.expected_units=int(delivery.units)
 			delivery.units=maxi(1,int(delivery.units)-int(profile.short_units))
 	delivery.po=index

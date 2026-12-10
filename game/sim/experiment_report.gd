@@ -68,7 +68,7 @@ static func html(report: Dictionary) -> String:
 		for change in report.changes: parts.append("<li>"+escape(change)+"</li>")
 		parts.append("</ul></section>")
 	if not report.trials.is_empty():
-		parts.append("<section><h2>Paired stress trials</h2><p>Both timelines run for %d simulated minutes. Each pair receives the same enabled stresses.</p>" % report.minutes)
+		parts.append("<section><h2>Paired stress trials</h2><p>Each pair receives the same enabled stresses. Matched pairs ran %d of the %d minutes asked for; a pair marked unmatched ran its branches for different times and is not ranked.</p>" % [report.minutes,report.get("requested_minutes",report.minutes)])
 		if report.get("staffing_stress",false):
 			parts.append("<p>The first worker on each roster cannot accept a new assignment during the same interval. Existing assignments continue.</p>")
 		if report.get("equipment_stress",false):
@@ -79,7 +79,7 @@ static func html(report: Dictionary) -> String:
 		for trial in report.trials:
 			var plan: Dictionary=trial.plan
 			var base: Dictionary=trial.baseline
-			parts.append("<tr><th scope=\"row\">%s</th><td>%dm / %dm / %dm</td><td>%d</td><td>%d / %d</td><td>%d / %d</td><td>$%+d</td><td>%+d tiles</td></tr>" % [escape(trial.get("case_name","Trial")),trial.supplier_delay,trial.get("staffing_minutes",0),trial.get("outage_minutes",0),trial.get("rush_orders",0),plan.on_time,base.on_time,plan.open,base.open,plan.cash-base.cash,plan.travel-base.travel])
+			parts.append("<tr><th scope=\"row\">%s</th><td>%dm / %dm / %dm</td><td>%d</td><td>%d / %d</td><td>%d / %d</td><td>$%+d</td><td>%+d tiles</td></tr>" % [escape(trial.get("case_name","Trial"))+(" (unmatched: %dm / %dm)" % [trial.plan_minutes,trial.baseline_minutes] if trial.get("unmatched",false) else ""),trial.supplier_delay,trial.get("staffing_minutes",0),trial.get("outage_minutes",0),trial.get("rush_orders",0),plan.on_time,base.on_time,plan.open,base.open,plan.cash-base.cash,plan.travel-base.travel])
 		parts.append("</tbody></table></div>")
 		var ranges: Dictionary=report.sensitivity
 		parts.append("<p>Across these %d cases, the plan changed on-time shipments by %+d to %+d and closing cash by $%+d to $%+d.</p>" % [report.trials.size(),ranges.on_time.min,ranges.on_time.max,ranges.cash.min,ranges.cash.max])

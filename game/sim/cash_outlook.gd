@@ -1,4 +1,5 @@
 extends RefCounted
+const Ledger=preload("res://game/sim/ledger.gd")
 
 static func project(model) -> Dictionary:
 	if not model.s.has("finance"): return {}
@@ -116,6 +117,15 @@ static func forecast(model) -> Dictionary:
 		"received":received,"scheduled_receipts":base.events.duplicate(true),"receivable":int(state.finance.receivables),
 		"payments":payments,"close":cash,"after_bridge":cash-bridge_payment,"shortage":{}}
 	if shortage.is_empty(): return result
+	# #34: what the journal says is tied up elsewhere while the cash runs short.
+	if state.has(Ledger.KEY):
+		var held: Dictionary={"receivables":Ledger.balance(model,"receivables")/100,
+			"stock":(Ledger.balance(model,"raw_inventory")+Ledger.balance(model,"finished_goods"))/100,
+			"wip":Ledger.balance(model,"wip")/100,"payables":-Ledger.balance(model,"payables")/100}
+		var largest: String=""
+		for key in held:
+			if held[key]>int(held.get(largest,0)): largest=key
+		result.tied=held.merged({"largest":largest})
 	var short_at: int=int(shortage.minute)
 	var causes: Array=[["payroll",float(shortage.payroll)],["machine carrying",float(shortage.carrying)],["planned service",float(shortage.service)]]
 	causes.sort_custom(func(a,b): return a[1]>b[1])
