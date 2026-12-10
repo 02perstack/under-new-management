@@ -514,6 +514,9 @@ func show_actions() -> void:
 	var lines: Array=[L.f("ACTION REVIEW · shift %d · minute %d",[int(model().s.business.shift),int(model().s.minute)])]
 	for row in Daily.review_actions(model()):
 		lines.append(L.f("%s · %s · owner %s (%s) · traced to %s · due %d · %s",[row.id,L.dynamic(row.action),row.owner,row.assignee,L.dynamic(row.trace),int(row.due),L.t(row.state)]))
+		if row.can_carry:
+			var id: String=row.id
+			link(L.f("%s carries out %s: %s",[row.owner,id,L.dynamic(row.action)]),func(): act(Daily.carry_out(model(),id),show_actions))
 	link(L.t("Daily management"),show_daily)
 	back_links()
 	finish(lines)
@@ -599,6 +602,18 @@ func show_appraisal() -> void:
 	back_links()
 	finish(lines)
 
+## The three operating risks of #126, each [link text, register entry]; probabilities and dollars are fictional.
+const RISK_PRESETS=[
+	["Record supplier delay risk",{"title":"Supplier delay","cause":"Single supplier","event":"a delivery arrives late","consequence":"stages wait for material",
+		"controls":["Second supplier"],"likelihood":4,"impact":4,"residual_likelihood":2,"residual_impact":4,"link":{"kind":"supplier","ref":"Standard"},
+		"probability_pct":20,"impact_dollars":1500,"residual_probability_pct":10,"residual_impact_dollars":1500,"mitigation_cost":40}],
+	["Record key-person risk",{"title":"Key person away","cause":"One person holds a skill","event":"that person is absent","consequence":"their station stops",
+		"controls":["Cross-train a second person"],"likelihood":3,"impact":4,"residual_likelihood":3,"residual_impact":2,"link":{"kind":"none","ref":""},
+		"probability_pct":15,"impact_dollars":2000,"residual_probability_pct":15,"residual_impact_dollars":500,"mitigation_cost":60}],
+	["Record power outage risk",{"title":"Power outage","cause":"One grid feed","event":"the power fails","consequence":"powered stations stop",
+		"controls":["Standby generator"],"likelihood":2,"impact":5,"residual_likelihood":2,"residual_impact":2,"link":{"kind":"none","ref":""},
+		"probability_pct":10,"impact_dollars":3000,"residual_probability_pct":10,"residual_impact_dollars":400,"mitigation_cost":90}]]
+
 ## RISK REGISTER: ordinal ratings with the linked supplier, hazard or maintenance evidence read from the live state.
 func show_risks() -> void:
 	begin("RISK REGISTER","risks")
@@ -622,9 +637,11 @@ func show_risks() -> void:
 	lines.append(L.t("PAIRED TRIAL: a fictional risk, 10% a period, $2,000 impact; a $60 a period mitigation cuts it to $500. Same seeded draws both ways."))
 	lines.append(L.f("40 periods: %d event(s) occurred; without mitigation %s lost, with it %s (mitigation cost included), difference %s. Expected %s vs %s per period: an average, not a promise.",[
 		trial.events.size(),L.money(int(trial.unmitigated_loss)),L.money(int(trial.mitigated_loss)),L.signed_money(int(trial.saved)),L.money(roundi(trial.expected.expected)),L.money(roundi(trial.expected.combined))]))
-	link(L.t("Record supplier delay risk"),func(): act(Risks.add(model(),{"title":"Supplier delay","cause":"Single supplier","event":"a delivery arrives late","consequence":"stages wait for material",
-		"owner":owner,"controls":["Second supplier"],"likelihood":4,"impact":4,"residual_likelihood":2,"residual_impact":4,"link":{"kind":"supplier","ref":"Standard"},
-		"probability_pct":20,"impact_dollars":1500,"residual_probability_pct":10,"residual_impact_dollars":1500,"mitigation_cost":40}),show_risks))
+	for preset in RISK_PRESETS:
+		if entries.any(func(e): return e.title==preset[1].title): continue
+		var entry: Dictionary=preset[1].duplicate(true)
+		entry.owner=owner
+		link(L.t(preset[0]),func(): act(Risks.add(model(),entry),show_risks))
 	back_links()
 	finish(lines)
 

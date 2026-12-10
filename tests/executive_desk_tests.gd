@@ -124,6 +124,12 @@ func run() -> void:
 	game.finance_surface.show_risks()
 	await settle()
 	check(page(game).contains("period(s): ") and page(game).contains("realised from the ledger"),"after periods close the page shows forecast, realised and the no-control comparison")
+	# ACC-1123: the other two operating risks of #126.
+	await press(game,"Record key-person risk")
+	await press(game,"Record power outage risk")
+	check(page(game).contains("Key person away") and page(game).contains("Power outage") and find_link(game,"Record supplier delay risk")==null and game.model.s.risk_register.entries.size()==3,"supplier, key-person and outage risks are each recorded once")
+	await press(game,"Put the control on R-02 in force")
+	await press(game,"Put the control on R-03 in force")
 	# Spanish.
 	L.select_locale("es")
 	game.localise_toolbar()

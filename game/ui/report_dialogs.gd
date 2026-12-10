@@ -11,6 +11,7 @@ const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
 const GhostPromiseReview = preload("res://game/ui/ghost_promise_review.gd")
 const RcaEvidence = preload("res://game/sim/rca_evidence.gd")
+const ProjectRecord = preload("res://game/sim/project_record.gd")
 const Investigation = preload("res://game/ui/investigation.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
@@ -1522,13 +1523,11 @@ func show_shift_event_log() -> void:
 	var order_links: Array[int]=[]
 	var pins: Array=main.model.s.get(RcaEvidence.KEY,[])
 	if not pins.is_empty(): report_navigation_link(L.f("Root-cause evidence (%d pinned)",[pins.size()]),show_shift_event_log,show_rca_evidence)
-	var pinnable: int=0
 	for entry in entries:
 		var id: int=entry.get("order",-1)
 		var order_label: String=" · #%02d" % (id+1) if id>=0 else ""
 		lines.append("Minute %d%s · %s" % [entry.minute,order_label,entry.text])
-		if entry.has("id") and pinnable<8:
-			pinnable+=1
+		if entry.has("id"):
 			var event_id: int=int(entry.id)
 			link_pin(entry,event_id)
 		if id<0 or id>=main.model.s.jobs.size() or id in order_links: continue
@@ -1560,8 +1559,24 @@ func show_rca_evidence() -> void:
 		lines.append(L.t("The original log row is still in the log.") if state.live else L.t("The original log row has rotated out; this is the saved snapshot."))
 		if int(row.order)>=0: lines.append(L.f("About order #%02d %s: %s",[int(row.order)+1,L.job(str(row.order_name)),L.t("still on the books") if state.order_exists else L.t("that order no longer exists, so there is nothing to open")]))
 		var at: int=index
+		if state.order_exists:
+			var order: int=int(row.order)
+			report_navigation_link(L.f("Open order #%02d",[order+1]),show_rca_evidence,func(): inspect_order(order))
+		var ref: String="e%d minute %d: %s" % [int(row.event_id),int(row.minute),str(row.text)]
+		var projects: Array=main.model.s.get(ProjectRecord.KEY,[])
+		for id in projects.size():
+			var project: Dictionary=projects[id]
+			if project.method!="a3" or project.closed or project.evidence.any(func(e): return e.ref==ref.left(160).strip_edges()): continue
+			report_link(L.f("Add evidence #%d to A3 %d",[int(row.event_id),id+1]),func():
+				var error: String=ProjectRecord.link(main.model,id,"event",ref.left(160))
+				main.set_status(L.dynamic(error) if not error.is_empty() else L.t("Added to the A3. Its current condition page now lists this event."))
+				show_rca_evidence())
 		report_link(L.f("Remove pin #%d",[int(row.event_id)]),func():
 			RcaEvidence.remove(main.model,at)
+			show_rca_evidence())
+	if not pins.is_empty() and not main.model.s.get(ProjectRecord.KEY,[]).any(func(p): return p.method=="a3" and not p.closed):
+		report_link(L.t("Start an A3 for this evidence"),func():
+			main.set_status(L.dynamic(ProjectPanel.start(main.model,"a3")))
 			show_rca_evidence())
 	if pins.is_empty(): lines.append(L.t("Nothing pinned. Open the shift event log and pin the event behind a hypothesis."))
 	main.report_text.text="

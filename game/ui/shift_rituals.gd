@@ -99,6 +99,7 @@ func show_huddle(note: String="") -> void:
 		main.set_status(L.dynamic(result.text))
 		main.refresh()
 		show_huddle(result.text))
+	if not model().s.get("business",{}).get("daily_actions",[]).is_empty(): link(L.t("Review owned actions"),main.finance_surface.show_actions)
 	back()
 	finish(lines)
 

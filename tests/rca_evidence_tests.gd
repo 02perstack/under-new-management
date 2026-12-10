@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Events=preload("res://game/sim/shift_events.gd")
 const Rca=preload("res://game/sim/rca_evidence.gd")
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const L=preload("res://game/ui/localization.gd")
 
 var game
@@ -62,6 +63,27 @@ func run() -> void:
 	check(game.model.s.get(Rca.KEY,[]).size()==1,"the event log pins the event")
 	press("Root-cause evidence")
 	check(game.report_text.text.contains("not a proven cause") and game.report_text.text.contains("Order C waits for a missing kit.") and game.report_text.text.contains("still in the log"),"the evidence page shows the hypothesis and the event")
+	# ACC-1122: a seeded fault (a broken machine) is traced from its own logged event, through the A3, back to the order.
+	game.model=Model.new()
+	game.model.start_business(1)
+	var floor_model=game.model
+	floor_model.s.minute=5
+	floor_model.log_event("Inspection broke down; Order C waits.",{"order":2})
+	floor_model.log_event("Unrelated: the saw was oiled.")
+	game.report_dialogs.show_shift_event_log()
+	press("Pin as evidence: minute 5, Inspection broke")
+	press("Root-cause evidence")
+	press("Start an A3")
+	press("Add evidence")
+	check(floor_model.s.projects.size()==1 and floor_model.s.projects[0].evidence.size()==1 and floor_model.s.projects[0].evidence[0].ref.contains("Inspection broke down"),"the picked event is in the A3")
+	check(links().all(func(button): return not button.text.begins_with("Add evidence")),"the same event is not offered twice")
+	ProjectPanel.show_project(game.report_dialogs,game,0)
+	var inputs: Array=game.report_links.get_children().filter(func(node): return node is LineEdit and not node.is_queued_for_deletion() and node.text.contains("Inspection broke down"))
+	check(inputs.size()==1,"the A3 current-condition page lists the event as evidence")
+	press("Open the pinned events")
+	check(game.report_text.text.contains("Inspection broke down"),"the analysis opens the events again")
+	press("Open order #03")
+	check(game.model.state_problem().is_empty(),game.model.state_problem())
 	L.select_locale("es")
 	game.report_dialogs.show_rca_evidence()
 	check(not game.report_text.text.contains("ROOT-CAUSE") and game.report_text.text.contains("causa"),"the page is in Spanish")
