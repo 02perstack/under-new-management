@@ -29,7 +29,7 @@ func run() -> void:
 	Model.check_every_minute=false
 	league()
 	await screen()
-	if failures.is_empty(): print("PASS: market rounds %d checks: ACC-1200 ACC-1201 ACC-1202 ACC-1203 ACC-1204 " % checks)
+	if failures.is_empty(): print("PASS: market rounds %d checks: ACC-1200 ACC-1201 ACC-1202 ACC-1203 ACC-1204 ACC-1279 " % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func rounds() -> void:
@@ -152,6 +152,14 @@ func screen() -> void:
 	check(shell.has_meta("market_busy") and button.call("Run next shift").disabled,"Nothing else can run while a round plays.")
 	# A whole quarter takes minutes, so the test stops it; the same shift loop plays either way.
 	for frame in 2: await process_frame
+	shell.open_title()
+	await process_frame
+	var left_at: int=shell.get_meta("market").step
+	for frame in 3: await process_frame
+	check(shell.get_meta("market").step==left_at and shell.has_meta("market_busy"),"A round waits while another page is showing (ACC-1279).")
+	MarketPanel.open(shell)
+	for frame in 2: await process_frame
+	check(shell.get_meta("market").step>left_at,"The round carries on when the market page is back.")
 	button.call("Stop the round").pressed.emit()
 	while shell.has_meta("market_busy"): await process_frame
 	await process_frame

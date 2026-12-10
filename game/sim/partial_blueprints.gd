@@ -64,7 +64,7 @@ static func capture(model, name: String, area: Rect2i) -> Dictionary:
 	return result if validate(result) else {}
 
 static func validate(value) -> bool:
-	if not value is Dictionary or value.get("version")!=2 or value.get("partial")!=true: return false
+	if not value is Dictionary or not Units.whole(value.get("version"),2,2) or value.get("partial")!=true: return false
 	if not value.get("name") is String or value.name.strip_edges().is_empty() or value.name.length()>48: return false
 	if not point(value.get("size"),Vector2i.ONE*(Model.MAX_SITE_SIZE+1)): return false
 	var size=vec(value.size)

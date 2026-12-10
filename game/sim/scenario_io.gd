@@ -48,7 +48,7 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text)!=OK: return {"error":"Invalid JSON near line %d." % json.get_error_line()}
 	var data=json.data
-	if not data is Dictionary or data.get("version")!=1: return {"error":"Expected a version 1 scenario object."}
+	if not data is Dictionary or not Units.whole(data.get("version"),1,1): return {"error":"Expected a version 1 scenario object."}
 	if not valid_name(data.get("name")) or not Units.whole(data.get("cash"),0,1000000) or not Units.whole(data.get("wip_cap"),1,8):
 		return {"error":"Check the scenario name, starting cash, and WIP limit (1–8)."}
 	var stock=data.get("stock")
