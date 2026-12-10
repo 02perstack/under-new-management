@@ -5,8 +5,8 @@ const L=preload("res://game/ui/localization.gd")
 const Reflection=preload("res://game/sim/reflection.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 
-## #80: the model, a node to hold the dialog and the two callbacks it uses.
-static func open(model, parent: Node, save: Callable, set_status: Callable) -> ConfirmationDialog:
+## #80: the model, a node to hold the dialog and the callbacks it uses.
+static func open(model, parent: Node, save: Callable, set_status: Callable, refused: Callable=Callable()) -> ConfirmationDialog:
 	var dialog:=ConfirmationDialog.new()
 	dialog.title=L.t("Reflection (optional)")
 	dialog.ok_button_text=L.t("Save reflection")
@@ -32,7 +32,7 @@ static func open(model, parent: Node, save: Callable, set_status: Callable) -> C
 		var error: String=Reflection.record(model,field.text)
 		if not error.is_empty():
 			feedback.text=L.t(error)
-			main.workshop_audio.feedback.call_deferred("refuse")
+			if refused.is_valid(): refused.call_deferred()
 			dialog.show.call_deferred()
 			return
 		save.call()
