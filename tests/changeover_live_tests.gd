@@ -27,7 +27,7 @@ func run() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 func open_floor(batches: Array) -> Array:
-	var error: String=game.start_workplace_case(FileAccess.get_file_as_string("res://Training/cases/changeover-floor.json"))
+	var error: String=game.start_workplace_case(FileAccess.get_file_as_string("res://Training/floors/changeover-floor.json"))
 	check(error.is_empty(),"the bundled floor starts: "+error)
 	game.running=false
 	var ids: Array=[]

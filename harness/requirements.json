@@ -13636,7 +13636,7 @@
       "game/sim/route_model.gd",
       "game/sim/simulation.gd",
       "game/ui/production_surface.gd",
-      "Training/cases/changeover-floor.json"
+      "Training/floors/changeover-floor.json"
     ],
     "tests": [
       "tests/changeover_live_tests.gd"

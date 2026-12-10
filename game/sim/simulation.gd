@@ -2477,6 +2477,7 @@ func routed_tasks() -> Array:
 func routed_worker_reserved(worker: Dictionary) -> bool:
 	for entry in routed_tasks():
 		if entry.person==str(worker.name): return true
+	if not s.has(RouteModel.KEY): return false
 	return s.get(RouteModel.KEY,{}).get("preps",[]).any(func(prep): return prep.status=="running" and prep.person==str(worker.name))
 
 ## Match the existing authored machine overlay before considering derived IDs.
