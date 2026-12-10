@@ -28,5 +28,10 @@ func _initialize() -> void:
 	var fabrication_html: String=Report.html(Report.capture(fabrication,fabrication.copy_model(),{}))
 	assert(fabrication_html.contains("150 cm per tile"))
 	assert(fabrication_html.contains("Cutting (14 min) → Assembly (21 min) → Cutting (7 min) → Inspection (9 min)"))
+	# an imported case name must not run as a spreadsheet formula
+	report.trials[0].case_name="=1+1"
+	assert(Report.write_csv("user://formula_check.csv",report))
+	assert(FileAccess.get_file_as_string("user://formula_check.csv").contains("'=1+1"))
+	DirAccess.remove_absolute("user://formula_check.csv")
 	print("PASS: order evidence, crew plan comparison and decision reporting.")
 	quit()

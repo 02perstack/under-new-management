@@ -2368,6 +2368,10 @@ func log_f(template: String, args: Array, context: Dictionary={}) -> void:
 	if template not in EventText.TEMPLATES: push_error("Undeclared event template: "+template)
 	log_event(template % args,context)
 
+## #141: remembers in the save which shift is already in the learner record.
+func mark_learner_attempt(shift: int, id: String) -> void:
+	s.learner_attempt={"shift":shift,"id":id}
+
 func log_event(message: String, context: Dictionary={}) -> void:
 	s.events.push_front("%03dm  %s" % [s.minute,message])
 	if s.events.size()>8: s.events.resize(8)

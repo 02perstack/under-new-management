@@ -973,6 +973,7 @@ func business_action(method: String) -> void:
 	var previous_sector: int=model.s.business.sector
 	set_status(model.call(method))
 	if model.s.business.shift!=previous_shift:
+		run_started=Time.get_datetime_string_from_system()
 		ghost=model.copy_model()
 		opening_shift=model.s.duplicate(true)
 		selected_station=-1
@@ -1725,6 +1726,7 @@ func load_game(slot: int=0) -> void:
 func restore_save_data(data: Dictionary) -> void:
 	advance_until=-1
 	product_panel.hide()
+	run_started=Time.get_datetime_string_from_system()
 	model=Model.new()
 	model.s=data.current
 	tracked_order=int(data.get("tracked_order",-1))
@@ -1826,6 +1828,7 @@ func _process(delta) -> void:
 				elif model.is_campaign():
 					Model.Chapters.record_close(model)
 					shell.record_campaign_shift(model)
+				report_dialogs.record_finished_run() # before the autosave, so the save keeps its marker
 				save_game(3)
 				autosave_due=false
 				report_dialogs.show_report()

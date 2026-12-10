@@ -36,8 +36,7 @@ const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 
 var main
-var recorded_model=null     # the model whose finished run is already in the learner record (#141)
-var recorded_attempt: String=""
+var recorded_attempt: String="" # learner record attempt of the finished run on screen (#141)
 var rubric_levels: Dictionary={} # criterion -> 0..2; absent = not assessed (#142)
 
 
@@ -957,15 +956,20 @@ func show_leadership_debrief() -> void:
 
 ## #141: a finished run writes one attempt to the learner record, once per run however often the report is reopened.
 func record_finished_run() -> void:
-	if recorded_model==main.model: return
-	recorded_model=main.model
-	recorded_attempt=""
+	# The marker lives in the saved state: one attempt per shift, also after a reload.
+	var shift: int=int(main.model.s.get("business",{}).get("shift",0))
+	var done=main.model.s.get("learner_attempt")
+	if done is Dictionary and str(done.get("shift"))==str(shift):
+		if recorded_attempt!=str(done.get("id")): rubric_levels={}
+		recorded_attempt=str(done.get("id"))
+		return
 	var orders: int=main.model.s.jobs.filter(func(j): return not j.has("component_for")).size()
 	var outcome=RunRubric.score({"outcome":{"on_time":main.model.on_time(),"orders":orders}}).outcome.score
 	var scenario: String=str(main.model.s.workplace.name) if main.model.is_workplace() else main.model.mode()
 	var record=LearnerRecord.new()
 	record.load_record()
 	recorded_attempt=record.record_run(scenario,outcome,main.run_started)
+	if not recorded_attempt.is_empty(): main.model.mark_learner_attempt(shift,recorded_attempt)
 	rubric_levels={}
 
 ## #142: the assessor rates the nine criteria (tap to cycle not assessed, 0, 1, 2) and saves; process and outcome stay apart.

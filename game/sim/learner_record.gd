@@ -38,7 +38,10 @@ func save_record() -> bool:
 	var file=FileAccess.open(tmp,FileAccess.WRITE)
 	if file==null: return false
 	file.store_string(JSON.stringify(data,"  "))
+	file.flush()
+	var write_error=file.get_error()
 	file.close()
+	if write_error!=OK: return false
 	return DirAccess.rename_absolute(tmp,path)==OK
 
 func set_display_name(name: String) -> void:
