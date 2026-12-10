@@ -28,6 +28,7 @@ class Canvas:
 func run() -> void:
 	machines_have_their_own_sprites()
 	five_machine_states_draw_five_glyphs()
+	machine_state_follows_the_model()
 	finish_is_saved_and_validated()
 	finish_changes_nothing_but_the_floor()
 	status_cues_keep_contrast_on_every_finish()
@@ -64,6 +65,26 @@ func five_machine_states_draw_five_glyphs() -> void:
 		check(not shapes.has(str(drawn[state])),"%s's glyph differs from %s's" % [state,shapes.get(str(drawn[state]),"")])
 		shapes[str(drawn[state])]=state
 	check(Painter.MACHINE_STATES.values().size()==5 and Array(Painter.MACHINE_STATES.values()).all(func(label): return Painter.MACHINE_STATES.values().count(label)==1),"each state has its own label")
+
+## #40: the state shown is read from the model; one station is walked through every state.
+class StateHost:
+	var model
+func machine_state_follows_the_model() -> void:
+	var host:=StateHost.new()
+	host.model=Model.new()
+	var painter=Painter.new(host)
+	var station: Dictionary=host.model.s.stations[0]
+	var clean: Dictionary=station.duplicate(true)
+	var minute: int=int(host.model.s.minute)
+	var cases: Array=[["starved",{}],["working",{"busy":0}],["failed",{"broken":true,"busy":0}],["serviced",{"service_left":5}],
+		["serviced",{"fixture_ready":minute+5}],["serviced",{"control_until":minute+5}],["serviced",{"holds":{"maintenance":true}}],
+		["blocked",{"stop_work":true}]]
+	for entry in cases:
+		station.clear()
+		station.merge(clean.duplicate(true))
+		station.merge(entry[1],true)
+		if int(station.busy)>=0: host.model.s.workers[0].task="Processing"
+		check(painter.machine_state(0)==entry[0],"%s shows %s, got %s (%s)" % [entry[1],entry[0],painter.machine_state(0),host.model.station_activity(0)])
 
 func finish_is_saved_and_validated() -> void:
 	var model=Model.new()
