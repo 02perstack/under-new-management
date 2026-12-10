@@ -31,6 +31,7 @@
     "bug_sweep_tests.gd",
     "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
+    "business_gap_tests.gd",
     "calendar_acceptance_tests.gd",
     "calendar_integration_tests.gd",
     "calendar_tests.gd",
@@ -364,6 +365,10 @@
     },
     "callout_text_tests.gd": {
       "pattern": "PASS: callout text",
+      "count": 1
+    },
+    "business_gap_tests.gd": {
+      "pattern": "PASS: business gap \\d+ checks: ACC-1460 ",
       "count": 1
     },
     "campaign_cash_ui_tests.gd": {

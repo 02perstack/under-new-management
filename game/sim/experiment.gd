@@ -4,7 +4,7 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 # Every pair sees the same extra delay on each outstanding purchase order.
 const SUPPLIER_DELAYS = [0, 8, 16, 24, 32]
 ## Bump when a change to the simulation or this file can alter results; stored results with another value are stale.
-const ENGINE_VERSION="ghost-engine-2"
+const ENGINE_VERSION="ghost-engine-3"
 const METRIC_KEYS=["on_time","open","cash","travel","quality","receivables"]
 
 ## Where each metric comes from: the plan branch is read from the simulated run (measured); the Ghost branch and

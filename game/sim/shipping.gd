@@ -242,6 +242,8 @@ static func valid_state(state: Dictionary, shift_length: int) -> bool:
 			bay.append(loading)
 			loading_bays[loading.departure]=bay
 			if not reserve_manifest_capacity(state.shipping,planned_totals,int(loading.departure),job.package): return false
+		# #21: an order billed from stocked units (shipment invoices, never packed here) has no floor dispatch.
+		if job.status=="Delivered" and job.has("shipments") and not job.has("packed_at"): continue
 		if job.status in ["In transit","Delivered"]:
 			if not job.has("packed_at") or not Units.whole(job.get("dispatched_at"),int(job.packed_at),int(state.minute)): return false
 			if next_pickup(state.shipping,int(job.dispatched_at))!=job.dispatched_at: return false

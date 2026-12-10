@@ -729,7 +729,7 @@ func open_campaign() -> void:
 		["Empty site","Plan the first production cell and protect your starting cash."],
 		["Functioning shop","Improve a working line while keeping orders moving."],
 		["Turnaround","Recover work already underway with a tighter cash position."],
-		["The Rush Order","Ren needs kits and Inspection cover for the control module due at minute 190. Can you also ship the guard batch?"]
+		["The Rush Order","Ren needs kits and Inspection cover for the control module due at minute 190. Can you also ship the guard batch, due at minute 217?"]
 	]
 	var map=CampaignMapArt.new()
 	map.name="District"
@@ -825,7 +825,12 @@ func rush_progress_text() -> String:
 		return "Completed · Mastery: ship the rush order and guard batch on time."
 	return "Main goal: ship the rush order on time. Mastery: also ship the guard batch on time."
 
-func record_rush_result(on_time: bool, mastery: bool) -> void:
+func record_rush_result(on_time: bool, mastery: bool, finished: Array=[]) -> void:
+	if not finished.is_empty():
+		# #36: keep the run before this one, so a replay can show what it is being compared with.
+		campaign_progress.set_value("rush_order","previous",campaign_progress.get_value("rush_order","last",[]))
+		campaign_progress.set_value("rush_order","last",finished)
+		campaign_progress.save(CAMPAIGN_PROGRESS_PATH)
 	if not on_time: return
 	if campaign_progress.get_value("rush_order","on_time",false)==true and (not mastery or campaign_progress.get_value("rush_order","mastery",false)==true):
 		return

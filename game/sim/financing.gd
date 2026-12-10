@@ -39,7 +39,7 @@ static func position(model) -> Dictionary:
 
 ## Principal or equity in (positive) or principal repaid (negative): never revenue or expense.
 static func fund(model, dollars: int, account: String, kind: String) -> void:
-	Ledger.move(model,float(dollars),"cash",account,kind)
+	Ledger.move(model,float(dollars),"cash",account,kind,"funding:")
 	model.s.finance.recovery_funding=model.s.finance.get("recovery_funding",0)+dollars
 
 static func open(model) -> Dictionary:

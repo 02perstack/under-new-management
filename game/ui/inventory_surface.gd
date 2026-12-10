@@ -1,4 +1,5 @@
 extends RefCounted
+const Routes=preload("res://game/sim/route_model.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## Build 14B: build 13A's inventory ledger, dock plan, scheduling rules and timed flow in the game.
 ## A main.gd module (like production_surface.gd). It reads state.inventory_ledger and
@@ -476,6 +477,37 @@ func ship_lot(lot_id: int, quantity: int, shipment: String) -> String:
 	var result: Dictionary=Ledger.ship(ledger(),lot_id,quantity,shipment,minute())
 	return done(result.error) if result.has("error") else L.f("Shipped %d of %s on %s.",[quantity,lot_name(lot_id),shipment])
 
+## Finished route work orders whose issued kit has not been stocked yet (#21).
+func stockable_orders() -> Array:
+	return main.model.s.get(Routes.KEY,{}).get("work_orders",[]).filter(func(order): return order.status=="complete" \
+		and not ledger().lots.any(func(entry): return entry.origin=="produced" and int(entry.work_order)==int(order.id)))
+
+func stock_order(order: Dictionary) -> String:
+	var result: Dictionary=Ledger.complete_work_order(ledger(),order,minute(),Ledger.first_zone(ledger(),"finished"))
+	return done(result.error) if result.has("error") else L.f("WO %d made %s as %s.",[int(order.id)+1,amount(result.lot.item,int(result.lot.quantity)),lot_name(int(result.lot.id))])
+
+## Floor orders a stock shipment may bill: unbilled in full and not started on the floor.
+func billable_orders(item: String) -> Array:
+	return main.model.s.jobs.filter(func(job): return job.status!="Delivered" and not job.has("payment_due") and int(job.get("started",-1))<0 and job.get("ledger_item",item)==item)
+
+func open_ship(lot_id: int, reopen: Callable) -> ConfirmationDialog:
+	var entry: Dictionary=Ledger.lot(ledger(),lot_id)
+	var shipment: String="SHIP-%d" % (ledger().lots.filter(func(other): return other.state=="shipped").size()+1)
+	return ask(L.f("Ship %s",lot_name(lot_id)),[{"name":L.t("Units"),"min":1,"max":int(entry.quantity),"value":int(entry.quantity)}],
+		func(values): act(ship_lot(lot_id,int(values[0]),shipment),reopen))
+
+func open_invoice(shipment: String, item: String, units: int, reopen: Callable) -> ConfirmationDialog:
+	var jobs: Array=billable_orders(item)
+	var names: Array=jobs.map(func(job): return "%s %s" % [job_ref(job),job.name])
+	# Default to every unit of the item still in finished stock or shipped, so a part shipment does not bill the whole price.
+	var made: int=0
+	for entry in ledger().lots:
+		if entry.item==item and entry.state in ["finished","shipped"]: made+=int(entry.quantity)
+	return ask(L.f("Invoice %s",shipment),[{"name":L.t("For order"),"options":names},{"name":L.t("Units the order asked for"),"min":1,"max":100000,"value":int(jobs[0].get("ordered_units",made))}],
+		func(values):
+			var issue: String=main.model.invoice_shipment(int(jobs[names.find(values[0])].id),shipment,mini(units,int(values[1])),int(values[1]),item)
+			act(L.dynamic(issue) if not issue.is_empty() else L.f("%s invoiced.",shipment),reopen))
+
 func take_return(shipment: String, key: String, quantity: int) -> String:
 	var result: Dictionary=Ledger.customer_return(ledger(),shipment,key,quantity,minute(),Ledger.first_zone(ledger(),"returns"))
 	return done(result.error) if result.has("error") else L.f("Customer return from %s booked as %s.",[shipment,lot_name(int(result.lot.id))])
@@ -725,9 +757,12 @@ func show_ledger(focus_zone: String="") -> void:
 		if reservation.status=="open":
 			var id: int=int(reservation.id)
 			var job: Dictionary=live_job(reservation.ref)
-			var work_order: int=int(job.id) if not job.is_empty() else id
+			var work_order: int=int(job.id) if not job.is_empty() else (reservation.ref.trim_prefix("WO ").to_int()-1 if reservation.ref.begins_with("WO ") else id)
 			main.report_dialogs.report_link(L.f("Issue reservation %d to WO %d",[id+1,work_order+1]),func(): act(issue_kit(id,work_order),reopen))
 	main.report_dialogs.report_link(L.t("Reserve a kit…"),func(): open_reserve(reopen))
+	for entry in stockable_orders():
+		var order: Dictionary=entry
+		main.report_dialogs.report_link(L.f("Stock the output of WO %d",int(order.id)+1),func(): act(stock_order(order),reopen))
 	if not decisions.is_empty():
 		lines.append("")
 		lines.append(L.t("SHORTAGE DECISIONS"))
@@ -791,6 +826,13 @@ func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 		"available","reserved","finished":
 			main.report_dialogs.report_link(L.f("Move %s…",lot_name(id)),func(): open_move(id,reopen))
 			if entry.state=="available": main.report_dialogs.report_link(L.f("Hold %s…",lot_name(id)),func(): open_hold(id,reopen))
+			if entry.state=="finished": main.report_dialogs.report_link(L.f("Ship %s…",lot_name(id)),func(): open_ship(id,reopen))
+		"shipped":
+			var shipment: String=entry.shipment
+			var item: String=entry.item
+			var open_units: int=main.model.uninvoiced_shipped(shipment,item)
+			if open_units>0 and main.model.s.has("finance") and not billable_orders(item).is_empty():
+				main.report_dialogs.report_link(L.f("Invoice shipment %s…",shipment),func(): open_invoice(shipment,item,open_units,reopen))
 	if entry.state in ["blocked","quarantined"] and int(entry.po)>=0:
 		main.report_dialogs.report_link(L.f("Return %s to the supplier",lot_name(id)),func(): act(return_lot(id),reopen))
 	main.report_dialogs.report_navigation_link(L.f("Trace %s",lot_name(id)),reopen,func(): show_trace(id,reopen))
@@ -888,6 +930,9 @@ func open_move(lot_id: int, reopen: Callable) -> ConfirmationDialog:
 func open_reserve(reopen: Callable) -> ConfirmationDialog:
 	var keys: Array=ledger().items.keys()
 	var refs: Array=main.model.s.jobs.filter(func(job): return str(job.status) not in DONE).map(func(job): return job_ref(job))
+	# #21: a kit for a released route work order; the ledger numbers work orders as WO n.
+	for order in main.model.s.get(Routes.KEY,{}).get("work_orders",[]):
+		if order.status!="complete": refs.append("WO %d" % (int(order.id)+1))
 	if refs.is_empty(): refs=["Kit 1"]
 	return ask(L.t("Reserve a kit"),[{"name":L.t("For order"),"options":refs},{"name":L.t("Needs item"),"options":keys},{"name":L.t("Uses stock of"),"options":keys},
 		{"name":L.t("Quantity"),"min":1,"max":100000,"value":1}],

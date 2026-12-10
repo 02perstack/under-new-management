@@ -1873,7 +1873,7 @@ func _process(delta) -> void:
 					var rush: Dictionary=model.s.jobs[0]
 					var guard: Dictionary=model.s.jobs[4]
 					var on_time: bool=rush.finished>=0 and rush.finished<=rush.due
-					shell.record_rush_result(on_time,on_time and guard.finished>=0 and guard.finished<=guard.due)
+					shell.record_rush_result(on_time,on_time and guard.finished>=0 and guard.finished<=guard.due,[rush.finished,guard.finished])
 					ScenarioStars.record(model)
 				elif model.is_campaign():
 					Model.Chapters.record_close(model)

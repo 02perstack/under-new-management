@@ -36,6 +36,11 @@ static func problem(cat: Dictionary) -> String:
 					stack.append(p)
 	return ""
 
+## The name a run of this scenario records, which is how learner records identify the case.
+static func case_name(scenario: String) -> String:
+	var parsed=JSON.parse_string(FileAccess.get_file_as_string("res://Training/"+scenario))
+	return str(parsed.get("name",scenario)) if parsed is Dictionary else scenario
+
 ## Cases of a track in prerequisite order (stable by file name), each once.
 static func track_cases(cat: Dictionary, track: String) -> Array:
 	var in_track: Array=cat.get("cases",[]).filter(func(c): return track in c.tracks)

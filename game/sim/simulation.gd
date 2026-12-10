@@ -640,7 +640,7 @@ func valid_lot_sample(review, received: int) -> bool:
 func write_off_lot_value(lot: Dictionary, cents: int) -> void:
 	if not lot.has("value_cents"): return
 	lot.value_cents=int(lot.value_cents)-cents
-	if cents!=0: Ledger.move(self,cents/100.0,"materials","raw_inventory","scrap")
+	if cents!=0: Ledger.move(self,cents/100.0,"materials","raw_inventory","scrap","lot:%d:" % int(lot.id))
 
 func scrap_held_stock(id: int) -> String:
 	var lots: Array=s.get("supply",{}).get("lots",[])
@@ -683,7 +683,7 @@ func return_held_stock(id: int) -> String:
 	if lot.has("value_cents"):
 		# The credit comes off raw_inventory; any value above the credit is a loss.
 		if s.has("finance"): s.finance.expenses-=credit
-		Ledger.move(self,-credit,"raw_inventory","cash","buy")
+		Ledger.move(self,-credit,"raw_inventory","cash","buy","lot:%d:" % int(lot.id))
 		write_off_lot_value(lot,int(lot.value_cents)-credit*100)
 		lot.value_cents=0
 	else: spend(-credit)
@@ -878,9 +878,9 @@ func spend(amount: float, category: String="") -> void:
 		s.finance.shift[category]=s.finance.shift.get(category,0)+amount
 
 ## Spending that is capitalised: it posts at once (no accrual lag), so the asset account never trails the work using it.
-func spend_to(amount: int, account: String) -> void:
+func spend_to(amount: int, account: String, ref: String="") -> void:
 	if s.has("finance"): s.finance.expenses+=amount
-	Ledger.move(self,amount,account,"cash","buy")
+	Ledger.move(self,amount,account,"cash","buy",ref)
 
 func deliver_order(job: Dictionary) -> void:
 	# Cost of sales is recognised once, at the delivery boundary, from whatever the order carries.
@@ -1044,7 +1044,7 @@ func buy_material(kind: int, supplier: int=0) -> String:
 	var terms: Dictionary=SUPPLIERS[supplier]
 	var cost: int=material_quote(kind,supplier)
 	if s.cash<cost: return "Insufficient cash for this delivery. Wait for customer payments or choose a cheaper option."
-	spend_to(cost,"raw_inventory")
+	spend_to(cost,"raw_inventory","po:%d:" % int(s.supply.get("purchase_count",0)))
 	s.supply.spend+=cost
 	# MF-034 (sweep): log the purchase for observed supplier performance; a configured profile may
 	# make it late or short in a reproducible way.
@@ -1102,7 +1102,7 @@ func write_off_receipt_gap(delivery: Dictionary, lot_ids: Array) -> void:
 	var gap: int=int(delivery.cost)*100
 	for id in lot_ids:
 		if id>=0: gap-=int(s.supply.lots[id].get("value_cents",0))
-	if gap!=0: Ledger.move(self,gap/100.0,"materials","raw_inventory","scrap")
+	if gap!=0: Ledger.move(self,gap/100.0,"materials","raw_inventory","scrap","po:%d:" % int(delivery.po) if delivery.has("po") else "")
 
 func check_in_delivery(held: int, rejected: int) -> String:
 	var receiving: Dictionary=s.get("supply",{}).get("receiving",{})
@@ -1249,7 +1249,7 @@ func issue_material(job: Dictionary) -> void:
 	if not s.has("supply"):
 		# No supply chain: the material is bought as it is issued, straight into the order's work in progress.
 		var paid: int=int(job.material)
-		spend_to(paid,"wip")
+		spend_to(paid,"wip","order:%d:" % int(job.id))
 		job.cost_cents=int(job.get("cost_cents",0))+paid*100
 		job.material_cents=int(job.get("material_cents",0))+paid*100
 		return
@@ -1279,7 +1279,7 @@ func book_cost(job: Dictionary, cents: int, from: String, to: String, kind: Stri
 	if kind=="issue":
 		job.cost_cents=int(job.get("cost_cents",0))+cents
 		job.material_cents=int(job.get("material_cents",0))+cents # #137: actual material cost, for standard-cost variances
-	Ledger.move(self,cents/100.0,to,from,kind)
+	Ledger.move(self,cents/100.0,to,from,kind,"order:%d:" % int(job.id))
 
 func recognise_sale(job: Dictionary) -> void:
 	book_finished_goods(job)
@@ -1319,8 +1319,8 @@ func release_direct_labor(job: Dictionary) -> void:
 func write_off_order_cost(job: Dictionary) -> void:
 	release_direct_labor(job)
 	var finished: int=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
-	if int(job.get("cost_cents",0))-int(job.get("fg_cents",0))>0: Ledger.move(self,(int(job.cost_cents)-int(job.get("fg_cents",0)))/100.0,"materials","wip","scrap")
-	if finished>0: Ledger.move(self,finished/100.0,"materials","finished_goods","scrap")
+	if int(job.get("cost_cents",0))-int(job.get("fg_cents",0))>0: Ledger.move(self,(int(job.cost_cents)-int(job.get("fg_cents",0)))/100.0,"materials","wip","scrap","order:%d:" % int(job.id))
+	if finished>0: Ledger.move(self,finished/100.0,"materials","finished_goods","scrap","order:%d:" % int(job.id))
 	job.cost_cents=int(job.get("cogs_cents",0))
 	job.fg_cents=int(job.get("cogs_cents",0))
 
