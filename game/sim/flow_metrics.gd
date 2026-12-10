@@ -2,9 +2,9 @@ extends RefCounted
 
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const STATE_KEY="flow_observation"
-## #63: end-of-minute WIP, one entry per minute from series_from; -1 is a minute nobody observed.
-## shortcut: keeps the latest two days of minutes; a longer run loses its start from the chart.
-const SERIES_MAX=2880
+## #63: end-of-minute WIP as flat [minute, wip, ...] change points, which keeps saves small; wip -1 starts a gap.
+## shortcut: keeps the latest 2000 changes; a longer run loses its start from the chart.
+const SERIES_MAX=2000
 
 static func floor_counts(model) -> Dictionary:
 	var counts={"wip":0,"queued":0,"blocked":0,"dispatch":0,"in_transit":0}
@@ -28,18 +28,17 @@ static func observe(model) -> void:
 		model.s[STATE_KEY]=sample
 	if minute<=sample.last_minute: return
 	var counts=floor_counts(model)
+	var series: Array=sample.get_or_add("series",[])
+	if not series.is_empty() and minute>sample.last_minute+1 and series[-1]!=-1: series.append_array([sample.last_minute+1,-1])
+	if series.is_empty() or series[-1]!=counts.wip: series.append_array([minute,counts.wip])
+	while series.size()>SERIES_MAX*2:
+		series.pop_front()
+		series.pop_front()
 	sample.last_minute=minute
 	sample.count+=1
 	sample.wip_total+=counts.wip
 	sample.queue_total+=counts.queued
 	sample.blocked_total+=counts.blocked
-	var series: Array=sample.get_or_add("series",[])
-	var from: int=sample.get_or_add("series_from",minute)
-	while from+series.size()<minute: series.append(-1)
-	series.append(counts.wip)
-	while series.size()>SERIES_MAX:
-		series.pop_front()
-		sample.series_from+=1
 
 ## The recorded WIP series of the current shift as [minute, wip] pairs; minutes nobody observed are left out.
 static func wip_series(model, horizon: int) -> Array:
@@ -47,9 +46,10 @@ static func wip_series(model, horizon: int) -> Array:
 	var points: Array=[]
 	if sample.get("shift_start",-1)!=model.shift_start(): return points
 	var series: Array=sample.get("series",[])
-	for index in series.size():
-		var minute: int=int(sample.series_from)+index
-		if minute<=horizon and int(series[index])>=0: points.append([minute,int(series[index])])
+	for index in range(0,series.size(),2):
+		if int(series[index+1])<0: continue
+		var until: int=int(series[index+2]) if index+2<series.size() else int(sample.last_minute)+1
+		for minute in range(int(series[index]),mini(until,horizon+1)): points.append([minute,int(series[index+1])])
 	return points
 
 static func capture(model) -> Dictionary:
@@ -137,12 +137,15 @@ static func valid_observation(state: Dictionary, shift_start: int) -> bool:
 	if not sample is Dictionary: return false
 	for key in ["shift_start","first_minute","last_minute","count","wip_total","queue_total","blocked_total"]:
 		if not sample.get(key) is int: return false
-	if sample.has("series") or sample.has("series_from"): # saves from before #63 carry neither
-		var series=sample.get("series")
-		var from=sample.get("series_from")
-		if not series is Array or not from is int or series.size()>SERIES_MAX: return false
-		if from<sample.first_minute or from+series.size()-1!=sample.last_minute: return false
-		if not series.all(func(wip): return wip is int and wip>=-1 and wip<=state.jobs.size()): return false
+	if sample.has("series"): # saves from before #63 have none
+		var series=sample.series
+		if not series is Array or series.size()%2!=0 or series.size()>SERIES_MAX*2: return false
+		var previous: int=sample.first_minute-1
+		for index in range(0,series.size(),2):
+			var at=series[index]
+			var wip=series[index+1]
+			if not at is int or not wip is int or at<=previous or at>sample.last_minute or wip< -1 or wip>state.jobs.size(): return false
+			previous=at
 	return sample.shift_start>=0 and sample.shift_start<=shift_start and sample.first_minute>sample.shift_start \
 		and sample.last_minute>=sample.first_minute and sample.last_minute<=state.minute \
 		and (sample.shift_start==shift_start or sample.last_minute<=shift_start) \

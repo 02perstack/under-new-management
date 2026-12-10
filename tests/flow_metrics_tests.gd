@@ -104,11 +104,11 @@ func wip_history() -> void:
 	Flow.observe(model)
 	assert(Flow.wip_series(model,model.s.minute).map(func(p): return p[0]-base)==[1,2,3,4,7],"unobserved minutes are gaps")
 	assert(Flow.valid_observation(model.s,model.shift_start()))
+	assert(model.s[Flow.STATE_KEY].series.size()==12,"only changes and the gap are stored: "+str(model.s[Flow.STATE_KEY].series))
 	model.s[Flow.STATE_KEY].series.pop_back()
 	assert(not Flow.valid_observation(model.s,model.shift_start()),"a series that disagrees with the sample is refused")
 	var old: Dictionary=model.s[Flow.STATE_KEY]
 	old.erase("series")
-	old.erase("series_from")
 	assert(Flow.valid_observation(model.s,model.shift_start()) and Flow.wip_series(model,model.s.minute).is_empty(),"an older save has no history")
 	model.s.minute=base+8
 	Flow.observe(model)
