@@ -58,7 +58,7 @@ func clear_report_links() -> void:
 
 func report_link(label: String, action: Callable) -> Button:
 	var link=Button.new()
-	link.text=label
+	link.text=L.show(label)
 	link.pressed.connect(action)
 	main.report_links.add_child(link)
 	return link
@@ -66,7 +66,7 @@ func report_link(label: String, action: Callable) -> Button:
 
 func report_navigation_link(label: String, reopen: Callable, action: Callable) -> void:
 	var link=Button.new()
-	link.text=label
+	link.text=L.show(label)
 	link.pressed.connect(func():
 		main.inspector_history.push(main,reopen,link)
 		action.call()

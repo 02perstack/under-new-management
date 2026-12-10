@@ -8,7 +8,7 @@ const Dialogs=preload("res://game/ui/dialog_fit.gd")
 static func add_controls(game, lines: Array[String]) -> void:
 	var network: Dictionary=game.model.s.get("regional_network",{})
 	if network.is_empty(): return
-	lines.append("%s · %d %s in stock · transfer %dm / $%d per unit" % [network.name,RegionalNetwork.available(network),game.Model.MATERIALS[network.kind],network.lead,network.price])
+	lines.append(L.show("%s · %d %s in stock · transfer %dm / $%d per unit" % [network.name,RegionalNetwork.available(network),game.Model.MATERIALS[network.kind],network.lead,network.price]))
 	if game.model.s.minute<network.local_due:
 		lines.append("Depot local customer needs %d units at minute %d." % [network.local_demand,network.local_due])
 	else:

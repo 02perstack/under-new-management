@@ -78,7 +78,7 @@ static func show_board(game) -> void:
 		game.report_navigation_link("Review available customer bids",func(): show_board(game),game.open_customer_bids)
 	var review: String=model.expansion_review_summary()
 	if not review.is_empty() and business.project==0: lines.append(review)
-	game.report_text.text="\n\n".join(lines)
+	game.report_text.text=L.show("\n\n".join(lines))
 	game.open_detail_report()
 
 ## Build 16B (PX-052..PX-055): the chapter's responsibility and its evidence, the campaign map's milestones

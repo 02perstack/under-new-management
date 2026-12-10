@@ -1,4 +1,5 @@
 extends RefCounted
+const L=preload("res://game/ui/localization.gd")
 
 static func cash_report(game) -> void:
 	var outlook: Dictionary=game.model.cash_outlook()
@@ -25,7 +26,7 @@ static func cash_report(game) -> void:
 			due_lines.append("Minute %d · +%s%s" % [event.minute,money(event.amount)," · Next shift or later" if event.minute>outlook.end else ""])
 		lines.append("\n".join(due_lines))
 	else: lines.append("No unpaid invoices in the current ledger.")
-	game.report_text.text="\n\n".join(lines)
+	game.report_text.text=L.show("\n\n".join(lines))
 	game.open_detail_report()
 
 static func maintenance_report(game, index: int) -> void:
@@ -78,7 +79,7 @@ static func maintenance_report(game, index: int) -> void:
 			elif model.s.cash<model.SERVICE_COST:
 				lines.append("Immediate service needs %s in available cash." % money(model.SERVICE_COST))
 			else: lines.append("Immediate service is available when the machine is idle and clear.")
-	game.report_text.text="\n\n".join(lines)
+	game.report_text.text=L.show("\n\n".join(lines))
 	game.open_detail_report()
 
 static func schedule_dialog(game,index: int,last_start: int) -> void:
