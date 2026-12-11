@@ -916,7 +916,7 @@ func make_inventory_panel() -> void:
 	warehouse_inventory_button.text="Warehouse and stock moves"
 	warehouse_inventory_button.pressed.connect(func(): report_dialogs.show_warehouse(-1,hud_panels.open_inventory))
 	inventory_content.add_child(warehouse_inventory_button)
-	ItemInventoryUI.add_controls(self,inventory_content)
+	ItemInventoryUI.add_controls(func(): return model,set_status,self,inventory_content)
 	var spare=Button.new()
 	spare.name="SparePartButton"
 	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))

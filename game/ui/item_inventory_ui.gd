@@ -5,22 +5,24 @@ const L=preload("res://game/ui/localization.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 
-static func add_controls(game,parent: Control) -> void:
+## `model_now` returns the session's current model, so a dialog left over from another session does nothing.
+static func add_controls(model_now: Callable,set_status: Callable,screen: Node,parent: Control) -> void:
 	var button=Button.new()
 	button.name="ItemInventory"
 	button.text="Revisioned parts inventory"
-	button.pressed.connect(func(): open_controls(game))
+	button.pressed.connect(func(): open_controls(model_now,set_status,screen))
 	parent.add_child(button)
 	button.hide()
 
-static func refresh_controls(game,parent: Control) -> void:
-	parent.get_node("ItemInventory").visible=game.model.s.has("item_inventory")
+static func refresh_controls(model,parent: Control) -> void:
+	parent.get_node("ItemInventory").visible=model.s.has("item_inventory")
 
-static func open_controls(game) -> void:
-	var inventory: Dictionary=game.model.s.item_inventory
+static func open_controls(model_now: Callable,set_status: Callable,screen: Node) -> void:
+	var original=model_now.call()
+	var inventory: Dictionary=original.s.item_inventory
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Revisioned parts inventory"
-	dialog.ok_button_text="Order supplier delivery" if game.model.s.supply.has("receiving") else "Buy and receive"
+	dialog.ok_button_text="Order supplier delivery" if original.s.supply.has("receiving") else "Buy and receive"
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
 	var picker=OptionButton.new()
@@ -38,31 +40,30 @@ static func open_controls(game) -> void:
 	var note=Label.new()
 	note.text="Items requiring inspection go into quarantine. Release only quantities you inspected."
 	body.add_child(note)
-	var original=game.model
 	if keys.any(func(key): return inventory[key].has("held") and not inventory[key].has("lots")):
 		dialog.add_button("Release inspected",true,"release")
 	if keys.any(func(key): return inventory[key].has("lots")):
 		dialog.add_button("Review lots",false,"lots")
 	dialog.custom_action.connect(func(action):
-		if game.model==original:
-			if action=="release": game.set_status(ItemInventory.release_inspected(game.model,keys[picker.selected],int(quantity.value)))
+		if model_now.call()==original:
+			if action=="release": set_status.call(ItemInventory.release_inspected(original,keys[picker.selected],int(quantity.value)))
 			if action=="lots":
 				dialog.hide()
-				open_lot_controls(game,keys[picker.selected])
+				open_lot_controls(model_now,set_status,screen,keys[picker.selected])
 		dialog.queue_free()
 	)
 	dialog.confirmed.connect(func():
-		if game.model==original:
-			game.set_status(ItemInventory.receive(game.model,keys[picker.selected],int(quantity.value)))
+		if model_now.call()==original:
+			set_status.call(ItemInventory.receive(original,keys[picker.selected],int(quantity.value)))
 		dialog.queue_free()
 	)
-	Dialogs.present(game,dialog)
+	Dialogs.present(screen,dialog)
 
-static func open_lot_controls(game,key: String) -> void:
-	var model=game.model
+static func open_lot_controls(model_now: Callable,set_status: Callable,screen: Node,key: String) -> void:
+	var model=model_now.call()
 	var record: Dictionary=model.s.item_inventory[key]
 	if record.get("lots",[]).is_empty():
-		game.set_status("No physical lots are recorded for "+key+".")
+		set_status.call("No physical lots are recorded for "+key+".")
 		return
 	var dialog=ConfirmationDialog.new()
 	dialog.title=key+" stock lots"
@@ -84,12 +85,12 @@ static func open_lot_controls(game,key: String) -> void:
 	picker.item_selected.connect(update_return)
 	update_return.call(picker.selected)
 	dialog.confirmed.connect(func():
-		if game.model==model: game.set_status(ItemInventory.move_lot(model,key,picker.get_selected_id()))
+		if model_now.call()==model: set_status.call(ItemInventory.move_lot(model,key,picker.get_selected_id()))
 		dialog.queue_free()
 	)
 	dialog.custom_action.connect(func(action):
-		if game.model==model and action=="release": game.set_status(ItemInventory.release_lot(model,key,picker.get_selected_id()))
-		if game.model==model and action=="return": game.set_status(ItemInventory.return_lot(model,key,picker.get_selected_id()))
+		if model_now.call()==model and action=="release": set_status.call(ItemInventory.release_lot(model,key,picker.get_selected_id()))
+		if model_now.call()==model and action=="return": set_status.call(ItemInventory.return_lot(model,key,picker.get_selected_id()))
 		dialog.queue_free()
 	)
-	Dialogs.present(game,dialog)
+	Dialogs.present(screen,dialog)

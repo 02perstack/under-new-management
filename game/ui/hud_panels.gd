@@ -389,7 +389,7 @@ func open_inventory() -> void:
 
 func refresh_inventory() -> void:
 	var supply: Dictionary=main.model.s.supply
-	ItemInventoryUI.refresh_controls(main,main.warehouse_inventory_button.get_parent())
+	ItemInventoryUI.refresh_controls(main.model,main.warehouse_inventory_button.get_parent())
 	main.warehouse_inventory_button.visible=supply.has("warehouse")
 	var lines: Array[String]=[L.t("MATERIALS AND PURCHASING")]
 	for kind in Model.MATERIALS.size():
