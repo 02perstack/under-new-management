@@ -5,7 +5,8 @@ const Experiment=preload("res://game/sim/experiment.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const LIBRARY="user://ghost_variants"
-const MAX_BYTES=16777216
+# A comparison holds the same two factories as a save, so it takes the same limit (main.gd MAX_SAVE_BYTES).
+const MAX_BYTES=67108864
 
 static func save_variant(title: String, plan_model, baseline_model) -> String:
 	title=title.strip_edges()
