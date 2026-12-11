@@ -7,6 +7,7 @@ extends RefCounted
 
 const Model = preload("res://game/sim/simulation.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
+const ShiftSummary=preload("res://game/ui/shift_summary.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L = preload("res://game/ui/localization.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
@@ -1553,15 +1554,39 @@ func show_report() -> void:
 	if main.session_ended():
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
+	if main.session_ended():
+		head.append("\n".join(ShiftSummary.build(main.model,main.ghost,main.ghost_taken_at)))
+		offer_celebration()
 	head.append(Insights.comparison(main.model,main.ghost))
 	var traded: String=Insights.trade_off(main.model,main.ghost,main.shell.previous_attempt(main.model))
 	if not traded.is_empty(): head.append(traded)
-	head.append_array([Insights.suggestion(main.model),L.t("DETAILS")])
+	if not main.session_ended(): head.append(Insights.suggestion(main.model))
+	head.append(L.t("DETAILS"))
 	# A special lead (cash shortfall, workshop debrief) stays first; the figures follow it.
 	var lead: int=0 if lines[0]==opening else 1
 	main.report_text.text="\n\n".join(lines.slice(0,lead)+head+lines.slice(lead))
 	main.refresh()
 	main.session_panels.open_report()
+
+
+## #430: the first fulfilled promise gets one short banner. It is text first (so muted and reduced-motion play read the
+## same), ends on its own after a few seconds and on any press, and is shown once per player.
+func offer_celebration() -> void:
+	var settings=main.shell.settings
+	if not ShiftSummary.first_promise(main.model,bool(settings.get_value("player","first_promise_seen",false))): return
+	settings.set_value("player","first_promise_seen",true)
+	settings.save(main.shell.SETTINGS_PATH)
+	var banner=report_link(ShiftSummary.celebration_text()+" "+L.t("(press to dismiss)"),func(): pass)
+	banner.name="Celebration"
+	banner.pressed.connect(banner.queue_free)
+	# A timer child dies with the banner, so a report rebuilt first leaves no stale callback behind.
+	var timer:=Timer.new()
+	timer.one_shot=true
+	timer.wait_time=5.0
+	timer.autostart=true
+	timer.timeout.connect(banner.queue_free)
+	banner.add_child(timer)
+	main.workshop_audio.feedback("confirm")
 
 
 func show_arithmetic() -> void:

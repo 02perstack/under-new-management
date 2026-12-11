@@ -1825,6 +1825,20 @@ const REPORT={
 	"Cash %s · Delivered %d":"Caja %s · Entregados %d",
 	"%s contract · promise in %dm\n%d min processing · %d stock units":"Contrato de %s · compromiso en %d min\n%d min de proceso · %d unidades de existencias",
 	"\nStock already on order.":"\nLas existencias ya están pedidas.","\nRestock on acceptance: %s.":"\nReposición al aceptar: %s.",
+	"WHAT YOUR CHANGE ACHIEVED":"LO QUE LOGRÓ TU CAMBIO",
+	"Baseline: none saved, so nothing is compared.":"Referencia: no hay ninguna guardada, así que no se compara nada.",
+	"Baseline: Ghost stopped at minute %d and this plan at minute %d, so they are not compared.":"Referencia: el Fantasma se detuvo en el minuto %d y este plan en el minuto %d, así que no se comparan.",
+	"Baseline: Ghost, a completed rerun of minutes 0 to %d with the same orders.":"Referencia: el Fantasma, una repetición completa de los minutos 0 a %d con los mismos pedidos.",
+	"Baseline: Ghost, a snapshot saved at minute %d and played to minute %d. It is not a rerun, so it shows what happened, not what would have happened.":"Referencia: el Fantasma, una copia guardada en el minuto %d y jugada hasta el minuto %d. No es una repetición: muestra lo que pasó, no lo que habría pasado.",
+	"Shipped %d orders · invoiced %s · collected %s":"Enviados %d pedidos · facturado %s · cobrado %s",
+	"Changed since the baseline: %d layout edits, %+d stations, %+d people.":"Cambios desde la referencia: %d ediciones de planta, %+d estaciones, %+d personas.",
+	"Cost: %s spent on layout edits; cash differs by %s.":"Coste: %s gastados en ediciones de planta; la caja difiere en %s.",
+	"Observed: %+d orders on time against Ghost.":"Observado: %+d pedidos a tiempo frente al Fantasma.",
+	"No recorded change separates the two runs, so this result is not attributed to a decision.":"Ningún cambio registrado separa las dos ejecuciones, así que este resultado no se atribuye a una decisión.",
+	"The record shows these changes and this result side by side. It does not prove that the changes caused it.":"El registro muestra estos cambios y este resultado juntos. No prueba que los cambios lo causaran.",
+	"First promise kept: an order reached its customer on time.":"Primera promesa cumplida: un pedido llegó a su cliente a tiempo.",
+	"(press to dismiss)":"(pulsa para cerrar)",
+	"Replace the saved baseline (minute %d) with minute %d?":"¿Sustituir la referencia guardada (minuto %d) por el minuto %d?",
 }
 
 ## Build-mode hints, tooltips, the report, business, materials, crew and experiment panels, calendar and
