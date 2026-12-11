@@ -5,6 +5,7 @@ extends RefCounted
 ## its template and no hand-written regex. Saved logs keep plain English text and translate the same way.
 
 const TEMPLATES=[
+	"Monitor alarm at %s: order %02d is suspect. Other batches are not shown to be exposed.",
 	"%s took a %dm recovery break after a long stretch of work.",
 	"%s is tired. New batches will take 15%% longer until they rest.",
 	"%s is exhausted. New batches will take 30%% longer.",
