@@ -222,7 +222,7 @@ func environment_comparison(plan) -> Array:
 
 func show_reports() -> void:
 	begin("SAFETY REPORTS","reports")
-	var lines: Array=[L.t("SAFETY REPORTS · worker concerns, near misses and stop-work")]
+	var lines: Array=[L.t("SAFETY REPORTS · worker concerns, near misses and stop-work"),L.t(Safety.BASIS)]
 	lines.append(L.t("Any worker may stop work at one machine. A report nobody owns climbs from the floor lead to the general manager to the owner every 10 minutes."))
 	var at: int=machine()
 	var reporter: int=person(anyone)
