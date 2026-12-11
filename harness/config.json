@@ -223,6 +223,7 @@
     "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
+    "save_file_faults_tests.gd",
     "save_format_tests.gd",
     "save_integrity_tests.gd",
     "save_recovery_tests.gd",
@@ -1112,6 +1113,7 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "save_file_faults_tests.gd": {"pattern": "PASS: save and file faults", "count": 1},
     "save_format_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1

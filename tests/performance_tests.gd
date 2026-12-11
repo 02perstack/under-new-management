@@ -25,13 +25,13 @@ const GHOST_BASELINE=483000.0 # R2: twice the 8-tick frame baseline; a quiet run
 var perf: Dictionary={}
 
 func stats(samples: Array) -> Dictionary:
-	if samples.is_empty(): return {"n":0,"mean":0.0,"p95":0.0,"max":0.0}
+	if samples.is_empty(): return {"n":0,"median":0.0,"mean":0.0,"p95":0.0,"max":0.0}
 	var sorted: Array=samples.duplicate()
 	sorted.sort()
 	var total: float=0.0
 	for s in sorted: total+=float(s)
 	var idx: int=mini(sorted.size()-1,int(ceil(0.95*sorted.size()))-1)
-	return {"n":sorted.size(),"mean":snappedf(total/sorted.size(),0.1),"p95":float(sorted[idx]),"max":float(sorted[sorted.size()-1])}
+	return {"n":sorted.size(),"median":float(sorted[sorted.size()/2]),"mean":snappedf(total/sorted.size(),0.1),"p95":float(sorted[idx]),"max":float(sorted[sorted.size()-1])}
 
 func memory_snapshot() -> Dictionary:
 	return {"static_mb":snappedf(float(OS.get_static_memory_usage())/1048576.0,0.01),
@@ -51,9 +51,11 @@ func machine() -> Dictionary:
 		"display_server":DisplayServer.get_name(),"godot":Engine.get_version_info().string,"debug_build":OS.is_debug_build()}
 
 func run() -> void:
-	perf={"schema":1,"scenario":PATH,"machine":machine(),"notes":[
-		"Headless run: the dummy renderer rasterises nothing, so draw numbers are CPU-side canvas command cost only.",
-		"Not real Web browser frame rate, not a phone, not a low-end PC."],"memory":{"start":memory_snapshot()}}
+	var headless: bool=DisplayServer.get_name()=="headless"
+	perf={"schema":1,"scenario":PATH,"machine":machine(),"build":ProjectSettings.get_setting("application/config/version"),"speed":60,"notes":[
+		"Headless run: the dummy renderer rasterises nothing, so draw numbers are CPU-side canvas command cost only." if headless else "Rendered run: frame intervals include waiting for the display refresh; draw numbers are CPU-side only.",
+		"One machine. Not a phone, not a low-end PC. Input delay is not measured."],"memory":{"start":memory_snapshot()}}
+	if not OS.is_debug_build(): perf.notes.append("Release builds do not count static memory, so the static memory figures read 0 and prove nothing.")
 	root.size=Vector2i(1440,900)
 	var parsed: Dictionary=Scenario.parse(FileAccess.get_file_as_string(PATH))
 	check(not parsed.has("error"),"template parses: "+str(parsed.get("error","")))
@@ -71,6 +73,14 @@ func run() -> void:
 	var model=game.model
 	check(model.s.workers.size()==50,"50 workers loaded into main.tscn")
 	perf.memory.loaded=memory_snapshot()
+	perf.viewport="%dx%d" % [root.size.x,root.size.y]
+	if not headless:
+		perf.frames=[]
+		for speed in [0,1,60]: # paused first: it shows the pace the display allows
+			game.restore_save_data({"current":Scenario.parse(FileAccess.get_file_as_string(PATH)).model.s,"ghost":null,"opening_shift":{},"guide_progress":{}})
+			await measure_frames(game,speed)
+		game.restore_save_data({"current":Scenario.parse(FileAccess.get_file_as_string(PATH)).model.s,"ghost":null,"opening_shift":{},"guide_progress":{}})
+		model=game.model
 	perf.workers=model.s.workers.size()
 	perf.stations=model.s.stations.size()
 
@@ -153,6 +163,7 @@ func run() -> void:
 	var f=FileAccess.open(dir+"/perf.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(perf,"\t"))
 	f.close()
+	print("PERFJSON ",JSON.stringify(perf))
 	print("PERF ",JSON.stringify({"tick_us":perf.tick_us,"frame8_us":perf.frame8_us,"frame8_with_ghost_us":perf.frame8_with_ghost_us,"draw":perf.draw,"save_us":perf.save_us,"load_us":perf.load_us,"save_bytes":perf.save_bytes,"mem_static_peak_mb":perf.memory.after_save_load.static_peak_mb}))
 	if failures.is_empty():
 		print("PASS: mature 50-worker workshop full shift at 60x: tick mean %.0f us, p95 %.0f us, max %.0f us; 8-tick frame p95 %.0f us (with Ghost %.0f us); floor draw (headless CPU-side) default zoom p95 %.0f us, max zoom p95 %.0f us; save %.0f us / %d bytes, load %.0f us; peak static memory %.1f MB." % [
@@ -187,8 +198,29 @@ func measure_draw(game) -> Dictionary:
 	game.draw.disconnect(timer)
 	game.zoom=DEFAULT_ZOOM
 	out.draw_calls_reported=int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
-	out.meaning="headless dummy renderer: CPU-side canvas command cost only; no GPU, no frame rate"
+	out.meaning="CPU-side canvas command cost only; no GPU time, no frame rate"
 	return out
+
+## The game running itself for 15 seconds (speed 0 is paused): the time from one frame to the next, as the player
+## gets it.
+func measure_frames(game, speed: int) -> void:
+	game.speed=maxi(speed,1)
+	game.running=speed>0
+	for i in 30: await process_frame
+	var samples: Array=[]
+	var first: int=game.model.s.minute
+	var last: int=Time.get_ticks_usec()
+	var stop: int=last+15000000
+	while Time.get_ticks_usec()<stop and (speed==0 or game.running):
+		await process_frame
+		var now: int=Time.get_ticks_usec()
+		samples.append(now-last)
+		last=now
+	game.running=false
+	var s: Dictionary=stats(samples)
+	s.speed=speed
+	s.minutes=game.model.s.minute-first
+	perf.frames.append(s)
 
 ## Regression budgets. "baseline" is the slowest of four local runs of this suite on the reference machine
 ## (headless, other work running alongside, so the numbers are noisy by about 20%); "budget" is that baseline

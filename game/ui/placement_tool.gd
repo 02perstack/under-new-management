@@ -169,12 +169,12 @@ func update_placement() -> void:
 
 ## `moving` is the station being relocated (-1 for a new machine); `template` is the catalogue row or [].
 static func machine_plan(model, kind: int, cell: Vector2i, rotation: int, footprint: Vector2i, moving: int, template: Array) -> Dictionary:
-	var error: String=model.place(kind,cell,moving,rotation,true,footprint)
+	var price: int=int(template[8]) if template.size()>8 else -1
+	var error: String=model.place(kind,cell,moving,rotation,true,footprint,price)
 	if error.is_empty(): error=SitePlacement.machine_blocker(model,cell,rotation,footprint,moving)
 	var preview: Dictionary={}
 	var findings: Array=[]
 	if model.floor_has(cell):
-		var price: int=int(template[8]) if template.size()>8 else -1
 		preview=SitePlacement.machine_preview(model,kind,cell,rotation,footprint,moving,price,str(template[0]) if not template.is_empty() else "")
 		findings=SitePlacement.overlay_findings(model,preview)
 	return {"error":error,"preview":preview,"findings":findings}

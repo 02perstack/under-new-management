@@ -22,9 +22,9 @@ CI links below are for main at `f090814` (before this reconciliation). They show
 | Item | Status | Source | Owner | Depends on | Evidence |
 |---|---|---|---|---|---|
 | [ ] One versioned Windows candidate with matching Web and source packages | open | HC-41, AUD-12 | Candidate acceptance | section 1 | [CI package job on f090814](https://github.com/02perstack/under-new-management/actions/runs/48705265241/job/149719773665) built packages and kept manifest and checksums for 30 days; no `artifact-acceptance` record |
-| [ ] Packages hold launch guide, workshop materials, support guide, known limitations, third-party notices, Godot licences | open | HC-41 | Candidate acceptance | candidate | `harness/release.py` `check_notices` covers LICENSE, third-party notices, Godot and font licences, launch and support guides; it does not check known limitations or workshop materials |
+| [ ] Packages hold launch guide, workshop materials, support guide, known limitations, third-party notices, Godot licences | open | HC-41 | Candidate acceptance | candidate | automated: `harness/release.py` `check_notices` requires them, the release notes and the whole `Training` folder in the Source, Windows and Web packages (`test_package_content.py`, `test_integrator_scripts.py`); nothing recorded for a release candidate |
 | [ ] Source digest and commands recorded in the ledger | open | HC-41 | Candidate acceptance | candidate | `harness/release.py` writes provenance when run ([CI package job](https://github.com/02perstack/under-new-management/actions/runs/48705265241/job/149719773665)); nothing recorded for a release candidate |
-| [ ] No saves, credentials, personal factory data or provider billing in any package | open | HC-41 | Candidate acceptance | candidate | needs human sign-off |
+| [ ] No saves, credentials, personal factory data or provider billing in any package | open | HC-41 | Candidate acceptance | candidate | automated name and content check `check_private` in `harness/release.py` (`test_package_content.py`), which also reads the game pack file list; needs human sign-off on the candidate |
 
 ## 3. Human checks
 
@@ -33,8 +33,8 @@ Items marked *owner-reported* were reported done on 2026-12-07; **no evidence re
 | Item | Status | Source | Owner | Depends on | Evidence |
 |---|---|---|---|---|---|
 | [ ] Exact Windows ZIP, clean system, real controls | owner-reported, no evidence record | PX-096 | Candidate acceptance | Windows candidate | owner-reported, no evidence record |
-| [ ] Web export parity | owner-reported, no evidence record | PX-097 | Candidate acceptance | Web candidate | owner-reported, no evidence record |
-| [ ] Maximum-site FPS and responsiveness | owner-reported, no evidence record | PX-099 | Candidate acceptance | candidate | owner-reported, no evidence record |
+| [ ] Web export parity | owner-reported, no evidence record | PX-097 | Candidate acceptance | Web candidate | owner-reported, no evidence record. Separately, `harness/web_smoke.py` (CI `package` job) checks boot, save, reload, import and export on the exported files at a local subpath; it is not parity and not the hosted address |
+| [ ] Maximum-site FPS and responsiveness | owner-reported, no evidence record | PX-099 | Candidate acceptance | candidate | owner-reported, no evidence record. Release-build timings on one machine are in [PERFORMANCE.md](PERFORMANCE.md); they are not acceptance |
 | [ ] Fresh player's first 90 seconds, timed; player explains a Ghost comparison | owner-reported, no evidence record | PX-002, PX-006 | Live and review | candidate | owner-reported, no evidence record |
 | [ ] Owner visual review of art, motion, equipment tiers | open | HC-25, HC-26, HC-29 | Owner | candidate | needs human sign-off |
 | [ ] Screen reader, native Spanish review, touch, physical controller | owner-reported, no evidence record | HC-30, AUD-08 (claim set by #42/#10: V1 claims keyboard and mouse only) | Art, accessibility, sound | candidate | owner-reported, no evidence record |
@@ -85,7 +85,7 @@ Outstanding gates (leave unchecked until evidence/approval exists):
 
 | Item | Status | Source | Owner | Depends on | Evidence |
 |---|---|---|---|---|---|
-| [ ] [RELEASE_NOTES_BUILDS10-17.md](archive/RELEASE_NOTES_BUILDS10-17.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) read by the owner | open | HC-41 | Owner | final text | needs human sign-off |
-| [ ] THIRD_PARTY_NOTICES.md covers every shipped font, art and audio source | open | HC-41 | Candidate acceptance | candidate | needs human sign-off |
-| [ ] LAUNCH_GUIDE.md and SUPPORT_GUIDE.md match the shipped version label | open | HC-41 | Candidate acceptance | candidate | needs human sign-off |
+| [ ] [RELEASE_NOTES.md](RELEASE_NOTES.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) read by the owner | open | HC-41 | Owner | final text | needs human sign-off |
+| [ ] THIRD_PARTY_NOTICES.md covers every shipped font, art and audio source | open | HC-41 | Candidate acceptance | candidate | automated path cover check (`uncovered_assets`, `test_package_content.py`); origin and licence of each file, and the AI-generated menu artwork terms, need human sign-off |
+| [ ] LAUNCH_GUIDE.md and SUPPORT_GUIDE.md match the shipped version label | open | HC-41 | Candidate acceptance | candidate | updated against the source 2026-12-10; needs human sign-off on the candidate |
 | [ ] V2 not started until v1 is verified and frozen | rule | HC-43 | Owner | V1 freeze | enforced by `release_status(release='v2')` |
