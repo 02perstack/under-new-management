@@ -21,7 +21,7 @@ KINDS = ('Source', 'Windows', 'Web', 'Evidence')
 # The whole Training folder ships with them (shipped()): the workshop guides link its scenario files.
 NOTICES = ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/GODOT-LICENSE.txt', 'licenses/GODOT-COPYRIGHT.txt',
            'Art/Fonts/Baloo2-OFL.txt', 'Art/Fonts/Nunito-OFL.txt', 'docs/LAUNCH_GUIDE.md', 'docs/SUPPORT_GUIDE.md',
-           'docs/KNOWN_LIMITATIONS.md', 'docs/RELEASE_NOTES.md', 'Training/Workshop.md', 'Training/Playtest-feedback.md')
+           'docs/KNOWN_LIMITATIONS.md', 'docs/RELEASE_NOTES.md', 'docs/PERFORMANCE.md', 'Training/Workshop.md', 'Training/Playtest-feedback.md')
 
 FONTS = ('.ttf', '.otf', '.woff', '.woff2')
 ASSETS = FONTS + ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico', '.wav', '.ogg', '.mp3', '.mp4', '.webm', '.glb')
