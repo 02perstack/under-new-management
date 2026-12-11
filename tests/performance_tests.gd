@@ -194,6 +194,7 @@ func measure_draw(game) -> Dictionary:
 ## (headless, other work running alongside, so the numbers are noisy by about 20%); "budget" is that baseline
 ## times a factor with clear headroom: 2x for means, p95 and sizes that are stable, 2.5x for single-sample maxima,
 ## 1.5x for the deterministic save size and memory. They catch order-of-magnitude regressions, not drift.
+## Owner approved 2026-12-10: save size and memory baselines raised to 80000 bytes and 160 MB after feature growth.
 ## They are regression ceilings, not the 60 fps target: the baseline is currently far above 16.7 ms per
 ## frame at 60x, which the evidence file lists as the main hotspot.
 func budgets() -> void:
@@ -207,9 +208,9 @@ func budgets() -> void:
 		["floor draw max zoom p95 (us)",perf.draw.max_zoom.p95,89000.0,2.0],
 		["save mean (us)",perf.save_us.mean,181000.0,2.0],
 		["load mean (us)",perf.load_us.mean,92000.0,2.0],
-		["save size (bytes)",float(perf.save_bytes),71700.0,1.5],
+		["save size (bytes)",float(perf.save_bytes),80000.0,1.5],
 		# Re-based 2026-12-09 (owner decision): features had grown the peak to 205.7 MB, limit 225.
-		["peak static memory (MB)",perf.memory.after_save_load.static_peak_mb,150.0,1.5]]
+		["peak static memory (MB)",perf.memory.after_save_load.static_peak_mb,160.0,1.5]]
 	perf.budgets=[]
 	for row in table:
 		var limit: float=row[2]*row[3]

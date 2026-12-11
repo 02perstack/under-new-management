@@ -1531,7 +1531,7 @@ const PLACE={
 	"Return accepted for order %02d.":"Devolución aceptada del pedido %02d.",
 	"%s docked with %d %s. %s":"%s atracó con %d %s. %s",
 	"%d %s received.":"%d de %s recibidos.",
-	"Received %s emergency funding. Surplus cash repays it at shift close.":"Recibidos %s de financiación de emergencia. La caja sobrante la devuelve al cerrar el turno.",
+	"Received %s emergency funding. Surplus cash repays it at shift close.":"Recibidos %s de financiación de emergencia. El excedente de caja la devuelve al cerrar el turno.",
 	"Recovery plan agreed: %s covers the deficit and a reserve. Surplus cash repays it at shift close.":"Plan de recuperación acordado: %s cubren el déficit y una reserva. La caja sobrante lo devuelve al cerrar el turno.",
 	"Repaid %s of emergency funding.":"Devueltos %s de la financiación de emergencia.",
 	"Expansion benefits reviewed: %d on time, %s closing cash.":"Beneficios de la ampliación revisados: %d a tiempo, caja final %s.",
