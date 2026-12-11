@@ -1352,7 +1352,7 @@ func sync() -> void:
 	clock_value.get_parent().get_parent().tooltip_text=L.f("%s · %s",[L.date_label(clock),L.t("Shift clock")])
 	cash_value.text=L.money(int(host.model.s.cash))
 	if change_marker==null:
-		change_marker=ChangeMarker.new(host)
+		change_marker=ChangeMarker.new(func(): return host.model,host.iso)
 		host.ui.add_child(change_marker)
 	change_marker.sync()
 	sync_cash_slip()
@@ -1451,7 +1451,9 @@ func gate_guide() -> void:
 ## #72: the shift's goals above the notices, shown with the notices. A goal that appears, or is met or missed,
 ## is announced once on the status line. Reads ShiftGoals only and never writes to the model.
 func sync_goals() -> void:
-	var goals: Array=JobTicket.objectives(host)
+	var shell=host.shell
+	var guide_step: int=shell.guide_step if shell!=null and shell.guided_model==host.model else -1
+	var goals: Array=JobTicket.objectives(host.model,guide_step,host.casual_mode.casual_goal,host.casual_mode.casual_goal_met)
 	var lines: Array[String]=[]
 	for goal in goals: lines.append(JobTicket.line(goal))
 	if not host.mission.text.is_empty(): lines.push_front("

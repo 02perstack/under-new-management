@@ -451,7 +451,7 @@ func show_receiving() -> void:
 			receipt.unloaded_at-receiving.unload_minutes-receipt.arrival,receipt.checked_at-receipt.unloaded_at])
 		if receipt.has("sku"):
 			lines.append("Parts order %d / %s" % [receipt.sku_order,receipt.sku])
-			report_link("Review "+receipt.sku+" stock lots",func(): ItemInventoryUI.open_lot_controls(main,receipt.sku))
+			report_link("Review "+receipt.sku+" stock lots",func(): ItemInventoryUI.open_lot_controls(func(): return main.model,main.set_status,main,receipt.sku))
 			continue
 		for id in [receipt.available_lot,receipt.held_lot]:
 			if id<0: continue
