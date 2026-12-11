@@ -1896,14 +1896,6 @@ func sync_figures() -> void:
 		set_figures(figure_rows["orders"],[[str(model.open_orders()),L.t("Open")],[str(late_now),L.t("Late now")],[str(due_soon),L.t("Due in 1h")]],true)
 
 
-## #68: the Ghost comparison shows only once the player's factory and the baseline differ.
-func ghost_differs() -> bool:
-	var ghost=host.ghost
-	if ghost==null: return false
-	var s: Dictionary=host.model.s
-	return s.completed!=ghost.s.completed or s.late!=ghost.s.late or s.travel!=ghost.s.travel or int(s.cash)!=int(ghost.s.cash)
-
-
 ## Explicit Tab / shoulder-button order across the floor: top bar, reports, tool rail, overlays,
 ## open drawer, inspector, build tools, walls, camera and crew. Anything else focusable follows.
 func update_focus_chain() -> void:

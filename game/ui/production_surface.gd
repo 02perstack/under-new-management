@@ -239,7 +239,7 @@ func order_route(order: Dictionary) -> Dictionary:
 	return order.definition.route
 
 func completed_ops(order: Dictionary) -> Array:
-	return order.done.keys().filter(func(key): return int(order.done[key])>0)
+	return order.done.keys().filter(func(key): return int(order.done[key])>0 and key not in order.get("skipped",[]))
 
 func geometry(order: Dictionary) -> Dictionary:
 	return Items.geometry_after(order.definition.item,completed_ops(order))
@@ -328,6 +328,8 @@ func order_lines(order: Dictionary) -> Array[String]:
 	if default_rev!=int(order.revision): frozen+=L.f("; future orders use rev %d",default_rev)
 	var status: String=L.t("complete") if order.status=="complete" else L.t("released")
 	lines.append(L.f("WO %d · %s · %d pcs · %s · %s",[int(order.id)+1,item_name(order.item),int(order.quantity),frozen,status]))
+	var skipped: Array=order.get("skipped",[]).filter(func(id): return int(order.done.get(id,0))>0)
+	if not skipped.is_empty(): lines.append(L.f("  Skipped: %s",", ".join(skipped.map(func(id): return op_record(order,id).name))))
 	if order.status=="complete":
 		lines.append(L.f("  %d good staged",int(order.get("good",0))))
 		return lines
@@ -605,6 +607,11 @@ func measured_text(record: Dictionary, order: Dictionary) -> String:
 func task(id: int) -> Dictionary:
 	var tasks: Array=definition().get("tasks",[])
 	return tasks[id] if id>=0 and id<tasks.size() else {}
+
+## production_surface.gd:skip
+func skip(order_id: int, op_id: String) -> String:
+	if active_tasks().any(func(entry): return int(entry.work_order)==order_id and entry.op==op_id): return L.t("This operation already has a task.")
+	return L.dynamic(Routes.skip_operation(definition(),orders()[order_id],op_id))
 
 ## Starts, pauses, resumes, finishes or sends/receives outside work for a task. Finishing completes
 ## the operation on its work order; a failed check reopens its rework operations instead.
@@ -947,6 +954,13 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 				steps.erase(order_id)
 				show_timeline(order_id,focus_station)
 			)
+			if op_record(order,id).get("optional",false):
+				main.report_dialogs.report_link(L.f("Skip %s (optional)",op_record(order,id).name),func():
+					var issue: String=skip(order_id,id)
+					main.set_status(issue if not issue.is_empty() else L.f("Skipped %s.",op_record(order,id).name))
+					steps.erase(order_id)
+					show_timeline(order_id,focus_station)
+				)
 			var picked: String=str(choice(order,id).get("machine",""))
 			if external_minutes(op_record(order,id),machine(picked))>0 and active_tasks().any(func(entry): return entry.machine==picked and entry.status!="reserved") \
 				and not Routes.open_preps(definition()).any(func(prep): return prep.machine==picked):
