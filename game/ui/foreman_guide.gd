@@ -3,6 +3,7 @@ extends RefCounted
 ## speech bubble beside the target; painted safety-yellow arrows and taped outlines mark the machine, tile or HUD button;
 ## when the player completes a step the foreman says so for a few seconds and the next step starts.
 ## Reads shell.guide_step only (shell.gd decides when a step is done); it never changes the model.
+const Batched=preload("res://game/render/batched.gd")
 
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -137,8 +138,8 @@ func draw() -> void:
 ## Taped outline: safety-yellow corners with a dark edge, like masking tape on the floor or a frame round a button.
 func draw_outline(rect: Rect2) -> void:
 	var box: Rect2=rect.grow(5.0)
-	main.draw_rect(box,TAPE_INK,false,5.0)
-	main.draw_rect(box,YELLOW,false,3.0)
+	Batched.rect(main,box,TAPE_INK,false,5.0)
+	Batched.rect(main,box,YELLOW,false,3.0)
 
 ## A painted arrow above the target, pointing down at it.
 func draw_arrow(rect: Rect2, bob: float) -> void:
@@ -146,17 +147,17 @@ func draw_arrow(rect: Rect2, bob: float) -> void:
 	var points=PackedVector2Array([tip,tip+Vector2(-13,-15),tip+Vector2(-5,-15),tip+Vector2(-5,-30),tip+Vector2(5,-30),tip+Vector2(5,-15),tip+Vector2(13,-15)])
 	var outline: PackedVector2Array=points.duplicate()
 	outline.append(points[0])
-	main.draw_colored_polygon(points,YELLOW)
-	main.draw_polyline(outline,TAPE_INK,2.0,true)
+	Batched.polygon(main,points,YELLOW)
+	Batched.polyline(main,outline,TAPE_INK,2.0,true)
 
 ## Taped diamond on the floor tile where the machine should go.
 func draw_tile(tile: Vector2i) -> void:
 	var c: Vector2=main.floor_camera.iso(Vector2(tile))
 	var z: float=main.zoom
 	var ring=PackedVector2Array([c+Vector2(0,-16)*z,c+Vector2(32,0)*z,c+Vector2(0,16)*z,c+Vector2(-32,0)*z,c+Vector2(0,-16)*z])
-	main.draw_colored_polygon(ring.slice(0,4),Color(YELLOW,0.18))
-	main.draw_polyline(ring,TAPE_INK,5.0,true)
-	main.draw_polyline(ring,YELLOW,3.0,true)
+	Batched.polygon(main,ring.slice(0,4),Color(YELLOW,0.18))
+	Batched.polyline(main,ring,TAPE_INK,5.0,true)
+	Batched.polyline(main,ring,YELLOW,3.0,true)
 
 func draw_bubble(aim: Dictionary) -> void:
 	var text: String=speech()
@@ -174,10 +175,10 @@ func draw_bubble(aim: Dictionary) -> void:
 	# The tail points from the bubble at the marked target.
 	if aim.kind=="station":
 		var cy: float=box.get_center().y
-		main.draw_colored_polygon(PackedVector2Array([Vector2(aim.rect.end.x+4.0,anchor.y),Vector2(box.position.x,cy-10.0),Vector2(box.position.x,cy+10.0)]),TAPE_INK)
+		Batched.polygon(main,PackedVector2Array([Vector2(aim.rect.end.x+4.0,anchor.y),Vector2(box.position.x,cy-10.0),Vector2(box.position.x,cy+10.0)]),TAPE_INK)
 	elif aim.kind=="button":
 		var cx: float=clampf(anchor.x,box.position.x+16.0,box.end.x-16.0)
-		main.draw_colored_polygon(PackedVector2Array([Vector2(anchor.x,aim.rect.end.y+6.0),Vector2(cx-10.0,box.position.y),Vector2(cx+10.0,box.position.y)]),TAPE_INK)
+		Batched.polygon(main,PackedVector2Array([Vector2(anchor.x,aim.rect.end.y+6.0),Vector2(cx-10.0,box.position.y),Vector2(cx+10.0,box.position.y)]),TAPE_INK)
 	main.draw_rect(box.grow(2.0),TAPE_INK)
 	main.draw_rect(box,UiTheme.CREAM)
 	main.draw_rect(Rect2(box.position,Vector2(6,box.size.y)),YELLOW)

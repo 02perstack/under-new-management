@@ -19,11 +19,9 @@ const DockTruckArt=preload("res://game/render/dock_truck_art.gd")
 class Canvas:
 	var zoom: float=1.0
 	var calls: Array=[]
-	func draw_circle(_point, radius, color, _filled=true, _width=-1.0, _aa=false): calls.append(["circle",snappedf(radius,0.01),color.to_html()])
+	func draw_primitive(points, colors, _uvs, _texture=null): calls.append(["shape",Array(points).map(func(point): return point.round()),colors[0].to_html()])
 	func draw_line(from, to, color, width=-1.0, _aa=false): calls.append(["line",from.round(),to.round(),color.to_html(),snappedf(width,0.01)])
 	func draw_rect(rect, color, _filled=true, _width=-1.0, _aa=false): calls.append(["rect",rect.position.round(),rect.size.round(),color.to_html()])
-	func draw_arc(center, radius, start, end, _points, color, width=-1.0, _aa=false): calls.append(["arc",center.round(),snappedf(radius,0.01),snappedf(start,0.01),snappedf(end,0.01),color.to_html(),snappedf(width,0.01)])
-	func draw_polyline(points, color, width=-1.0, _aa=false): calls.append(["polyline",points.size(),color.to_html(),snappedf(width,0.01)])
 
 func run() -> void:
 	machines_have_their_own_sprites()

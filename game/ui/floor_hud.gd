@@ -3,6 +3,7 @@ extends Node
 ## speed, main tools), a second row of floor reports, overlay chips, a left floor-tool rail, wall and
 ## camera controls, a compact crew avatar bar with department rings and status markers, a selected
 ## worker inspector and a mini-map. Existing main.gd controls are re-homed here, never removed.
+const Batched=preload("res://game/render/batched.gd")
 
 const ChangeMarker=preload("res://game/ui/change_marker.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -65,10 +66,10 @@ class Avatar extends Button:
 	func _draw() -> void:
 		var centre: Vector2=size*0.5
 		var radius: float=minf(size.x,size.y)*0.5-4
-		if chosen: draw_circle(centre,radius+4,UiTheme.TANGERINE)
-		draw_circle(centre,radius,skin)
-		draw_arc(centre,radius-1.5,0,TAU,32,ring,4.0,true)
-		draw_arc(centre,radius+0.5,0,TAU,32,UiTheme.INK,1.5,true)
+		if chosen: Batched.circle(self,centre,radius+4,UiTheme.TANGERINE)
+		Batched.circle(self,centre,radius,skin)
+		Batched.arc(self,centre,radius-1.5,0,TAU,32,ring,4.0,true)
+		Batched.arc(self,centre,radius+0.5,0,TAU,32,UiTheme.INK,1.5,true)
 		var font: Font=UiTheme.heading_font()
 		var font_size: int=int(radius*0.95)
 		var text_size: Vector2=font.get_string_size(initial,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size)
@@ -124,7 +125,7 @@ class MiniMap extends Button:
 			for x in game.model.site_width():
 				if not game.model.floor_has(Vector2i(x,y)): continue
 				var p=point(Vector2(x,y),scale_factor,offset)
-				canvas.draw_colored_polygon(PackedVector2Array([p+Vector2(0,-0.25)*scale_factor,p+Vector2(0.5,0)*scale_factor,p+Vector2(0,0.25)*scale_factor,p+Vector2(-0.5,0)*scale_factor]),UiTheme.CARD.darkened(0.04*float((x+y)%2)))
+				Batched.polygon(canvas,PackedVector2Array([p+Vector2(0,-0.25)*scale_factor,p+Vector2(0.5,0)*scale_factor,p+Vector2(0,0.25)*scale_factor,p+Vector2(-0.5,0)*scale_factor]),UiTheme.CARD.darkened(0.04*float((x+y)%2)))
 
 	func draw_marks(canvas: Control) -> void:
 		var game=hud.host
@@ -135,15 +136,15 @@ class MiniMap extends Button:
 			var p=point(Vector2(station.cell[0],station.cell[1]),scale_factor,offset)
 			var colour: Color=Color(str(Catalogue.stage(int(station.kind)).get("colour","#e8743b")))
 			canvas.draw_rect(Rect2(p-Vector2(3,3),Vector2(6,6)),colour)
-			canvas.draw_rect(Rect2(p-Vector2(3,3),Vector2(6,6)),UiTheme.INK,false,1.0)
+			Batched.rect(canvas,Rect2(p-Vector2(3,3),Vector2(6,6)),UiTheme.INK,false,1.0)
 		for index in game.model.s.workers.size():
 			var worker: Dictionary=game.model.s.workers[index]
 			if worker.has("departed"): continue
 			var p=point(Vector2(game.model.cell_vec(IdleDuties.shown_cell(worker))),scale_factor,offset)
-			canvas.draw_circle(p,2.5 if index!=game.selected_worker else 4.0,UiTheme.TEAL_DARK if index!=game.selected_worker else UiTheme.TANGERINE)
+			Batched.circle(canvas,p,2.5 if index!=game.selected_worker else 4.0,UiTheme.TEAL_DARK if index!=game.selected_worker else UiTheme.TANGERINE)
 		var centre_cell: Vector2=Vector2(game.from_screen(Vector2(720,470)))
 		var c=point(centre_cell,scale_factor,offset)
-		canvas.draw_rect(Rect2(c-Vector2(14,9),Vector2(28,18)),UiTheme.INK,false,2.0)
+		Batched.rect(canvas,Rect2(c-Vector2(14,9),Vector2(28,18)),UiTheme.INK,false,2.0)
 
 	func point(cell: Vector2, scale_factor: float, offset: Vector2) -> Vector2:
 		var view: Vector2=hud.host.wall_view.to_view(cell)

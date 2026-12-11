@@ -5,7 +5,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from harness import release
+from harness import perf_release, release
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -36,6 +36,10 @@ class PackageContentTests(unittest.TestCase):
         self.assertEqual([n for n in names if not (ROOT / n).is_file()], [])
         for name in ('docs/KNOWN_LIMITATIONS.md', 'docs/RELEASE_NOTES.md', 'Training/Workshop.md', 'Training/rush-order.json'):
             self.assertIn(name, names)
+
+    def test_release_benchmark_patches_still_apply(self):
+        for name, old, _new in perf_release.PATCHES:
+            self.assertIn(old, (ROOT / name).read_text(encoding='utf-8'), name)
 
     def test_export_presets_keep_docs_and_save_fixtures_out_of_the_game(self):
         filters = [line for line in (ROOT / 'export_presets.cfg').read_text(encoding='utf-8').splitlines()
