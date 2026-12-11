@@ -29,6 +29,7 @@
     "brand_pack_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
+    "building_gap_tests.gd",
     "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
     "business_gap_tests.gd",
@@ -95,6 +96,7 @@
     "five_s_tests.gd",
     "floor_art_tests.gd",
     "floor_feel_tests.gd",
+    "floor_handling_tests.gd",
     "floor_look_tests.gd",
     "floor_pictogram_tests.gd",
     "floor_readability_tests.gd",
@@ -146,6 +148,7 @@
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
     "maintenance_tests.gd",
+    "management_rows_tests.gd",
     "market_demand_tests.gd",
     "market_performance_tests.gd",
     "market_round_tests.gd",
@@ -155,6 +158,7 @@
     "measured_floor_tests.gd",
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
+    "menu_gap_tests.gd",
     "message_gap_tests.gd",
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
@@ -368,6 +372,10 @@
       "pattern": "PASS: callout text",
       "count": 1
     },
+    "building_gap_tests.gd": {
+      "pattern": "PASS: building gap \\d+ checks: ACC-1500 .*ACC-1509 ",
+      "count": 1
+    },
     "business_gap_tests.gd": {
       "pattern": "PASS: business gap \\d+ checks: ACC-1460 ",
       "count": 1
@@ -422,6 +430,14 @@
     },
     "measured_floor_tests.gd": {
       "pattern": "PASS: measured floor calibration",
+      "count": 1
+    },
+    "management_rows_tests.gd": {
+      "pattern": "PASS: management rows",
+      "count": 1
+    },
+    "menu_gap_tests.gd": {
+      "pattern": "PASS: \\d+ menu checks",
       "count": 1
     },
     "message_gap_tests.gd": {
@@ -1342,6 +1358,10 @@
     },
     "yard_contention_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "floor_handling_tests.gd": {
+      "pattern": "PASS: floor handling \\d+ checks: ACC-1520 ACC-1521 ACC-1522 ACC-1523 ACC-1524\\.",
       "count": 1
     }
   }

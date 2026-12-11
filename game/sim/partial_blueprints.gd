@@ -5,7 +5,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Units=preload("res://game/sim/units.gd")
-const COPY_KEYS=["footprint","name","process_minutes","max_workpiece","output_buffer","cost"]
+const COPY_KEYS=["footprint","shape","name","process_minutes","max_workpiece","output_buffer","cost","infeed","outfeed","utilities","attachment"]
 
 static func point(value, size: Vector2i) -> bool:
 	return value is Array and value.size()==2 and Units.whole(value[0],0,size.x-1) and Units.whole(value[1],0,size.y-1)
@@ -25,6 +25,11 @@ static func service(station: Dictionary) -> Vector2i:
 	var offset: Vector2i=Model.SERVICE_DIRECTIONS[int(station.rotation)]
 	if offset==Vector2i.DOWN: offset.y=size.y
 	if offset==Vector2i.RIGHT: offset.x=size.x
+	if station.has("shape"):
+		var along: Vector2i=Vector2i.RIGHT if offset.x==0 else Vector2i.DOWN
+		var inward: Vector2i=offset-Model.SERVICE_DIRECTIONS[int(station.rotation)]
+		for step in (size.x if offset.x==0 else size.y):
+			if Model.shape_filled(station,inward+along*step): return vec(station.cell)+offset+along*step
 	return vec(station.cell)+offset
 
 static func capture(model, name: String, area: Rect2i) -> Dictionary:
@@ -74,7 +79,8 @@ static func validate(value) -> bool:
 	var occupied: Dictionary={}
 	for station in stations:
 		if not station is Dictionary or not point(station.get("cell"),size) or not Units.whole(station.get("kind"),0,Model.TYPES.size()-1) or not Units.whole(station.get("rotation"),0,3): return false
-		if not Model.valid_station_record(station): return false
+		if not Model.valid_station_record(station) or not Model.MachineServices.valid_station(station): return false
+		if station.has("shape") and not Model.valid_shape(station.shape,station.get("footprint",[1,1])): return false
 		if station.has("footprint") and (not point(station.footprint,Vector2i(7,7)) or station.footprint[0]<1 or station.footprint[1]<1): return false
 		if station.has("cost") and not Units.whole(station.cost,1,1000000): return false
 		if station.has("output_buffer") and not Units.whole(station.output_buffer,0,8): return false

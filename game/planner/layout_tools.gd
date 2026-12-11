@@ -250,7 +250,7 @@ static func from_model(model, item_name: String) -> Dictionary:
 	var stations: Array=[]
 	for station in model.s.stations:
 		var design={"kind":station.kind,"cell":station.cell.duplicate(),"rotation":station.get("rotation",0)}
-		for key in ["footprint","name","process_minutes"]:
+		for key in ["footprint","shape","name","process_minutes","infeed","outfeed","utilities","attachment"]:
 			if station.has(key): design[key]=station[key].duplicate() if station[key] is Array else station[key]
 		stations.append(design)
 	return {"version":1,"name":item_name,"stations":stations}
@@ -272,6 +272,7 @@ static func valid_blueprint(value) -> bool:
 			if not box_size is Array or box_size.size()!=2 or not valid_integer(box_size[0],7) or not valid_integer(box_size[1],7) or box_size[0]<1 or box_size[1]<1: return false
 		if station.has("name") and (not station.name is String or station.name.length()>60 or station.name.strip_edges().is_empty()): return false
 		if station.has("process_minutes") and (not valid_integer(station.process_minutes,221) or station.process_minutes<1): return false
+		if not Model.MachineServices.valid_station(station) or (station.has("shape") and not Model.valid_shape(station.shape,station.get("footprint",[1,1]))): return false
 	return true
 
 static func valid_integer(value, limit: int) -> bool:
@@ -290,7 +291,7 @@ static func apply_to(model, blueprint: Dictionary) -> String:
 		var message: String=staged.place(int(station.kind),cell,-1,int(station.rotation),false,box_size)
 		if not message.begins_with("Layout updated"):
 			return "Blueprint could not be built: "+message
-		for key in ["name","process_minutes"]:
+		for key in ["name","process_minutes","shape","infeed","outfeed","utilities","attachment"]:
 			if station.has(key): staged.s.stations.back()[key]=station[key]
 	model.s=staged.s
 	model.record_layout([],before_cash-model.s.cash)
@@ -301,7 +302,7 @@ static func apply_to(model, blueprint: Dictionary) -> String:
 # ---------------------------------------------------------------- Build 12 partial blueprints and starter cells
 
 ## Station keys a copy carries so a pasted catalogue machine works and costs exactly like the original.
-const COPY_KEYS=["footprint","name","process_minutes","max_workpiece","output_buffer","cost"]
+const COPY_KEYS=["footprint","shape","name","process_minutes","max_workpiece","output_buffer","cost","infeed","outfeed","utilities","attachment"]
 
 ## HF-23: a partial blueprint of the machines anchored inside `area`, with cells relative to its corner.
 static func from_region(model, item_name: String, area: Rect2i) -> Dictionary:

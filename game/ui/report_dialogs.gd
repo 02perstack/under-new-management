@@ -1515,8 +1515,6 @@ func show_report() -> void:
 	if is_rush_workshop() and main.session_ended(): append_rush_debrief(lines)
 	elif main.session_ended() and main.model.is_campaign():
 		append_campaign_results(lines)
-	elif main.session_ended() and main.model.is_workplace() and not main.opening_shift.is_empty():
-		main.report_replay.show()
 	if main.model.is_sandbox() and not main.opening_shift.is_empty():
 		report_link("Assumptions behind this trade-off",show_sandbox_assumptions)
 		report_link("Replay from the opening with one decision changed",show_sandbox_decisions)
@@ -1546,7 +1544,14 @@ func show_report() -> void:
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
-	var head: Array[String]=[Insights.headline(main.model),Insights.comparison(main.model,main.ghost),Insights.suggestion(main.model),L.t("DETAILS")]
+	var head: Array[String]=[Insights.headline(main.model)]
+	if main.session_ended():
+		head.append(Insights.promises(Insights.attempt(main.model)))
+		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
+	head.append(Insights.comparison(main.model,main.ghost))
+	var traded: String=Insights.trade_off(main.model,main.ghost,main.shell.previous_attempt(main.model))
+	if not traded.is_empty(): head.append(traded)
+	head.append_array([Insights.suggestion(main.model),L.t("DETAILS")])
 	# A special lead (cash shortfall, workshop debrief) stays first; the figures follow it.
 	var lead: int=0 if lines[0]==opening else 1
 	main.report_text.text="\n\n".join(lines.slice(0,lead)+head+lines.slice(lead))

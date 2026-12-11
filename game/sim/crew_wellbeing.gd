@@ -110,6 +110,7 @@ static func advance(model) -> void:
 			delta=FATIGUE_TRAINING
 		else:
 			delta=-FATIGUE_IDLE_RECOVERY
+		if worker.get("heavy",false) and worker.task=="Carrying": delta*=2
 		var before: int=state.fatigue
 		state.fatigue=clampi(before+delta,0,FATIGUE_MAX)
 		if state.fatigue>=EXHAUSTED and worker.job<0 and worker.training==0 and worker.task=="Available" \
@@ -250,7 +251,7 @@ static func close_shift(model) -> void:
 		state.last_review={"shift":shift,"change":int(state.morale)-start,"reasons":reasons}
 
 ## New shift: overnight recovery and departures that are now due.
-static func open_shift(model) -> void:
+static func open_shift(model, rested: bool=true) -> void:
 	RoomAbilities.open_shift(model)
 	if not enabled(model): return
 	ensure(model)
@@ -259,7 +260,9 @@ static func open_shift(model) -> void:
 		var worker: Dictionary=model.s.workers[index]
 		if departed(worker): continue
 		var state: Dictionary=worker.wellbeing
-		state.fatigue=maxi(0,int(state.fatigue)-OVERNIGHT_RECOVERY)
+		# #28: no free recovery on a running clock; whoever worked the unattended night earned only their real rest.
+		if rested and index not in model.s.business.get("night",{}).get("crew",[]).map(func(i): return int(i)):
+			state.fatigue=maxi(0,int(state.fatigue)-OVERNIGHT_RECOVERY)
 		if state.has("notice") and shift>=int(state.notice.leave_shift):
 			state.leaving=true
 			if not on_duty(worker) and not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):

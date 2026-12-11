@@ -5,6 +5,7 @@ extends RefCounted
 ## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
+const Library=preload("res://game/ui/workshop_library.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
 const L = preload("res://game/ui/localization.gd")
@@ -88,18 +89,46 @@ func open_workshop_library():
 	var installed: Array=ContentPack.scenarios()
 	for entry in installed:
 		cases.append([entry.name,"","Imported data-only case from "+entry.pack_id,JSON.stringify(entry.scenario)])
-	for entry in cases: picker.add_item(entry[0])
+	var cards: Array=cases.map(func(entry):
+		var data=JSON.parse_string(entry[3] if entry.size()>3 else FileAccess.get_file_as_string("res://Training/%s.json" % entry[1]))
+		return Library.card(entry[1],data if data is Dictionary else {}))
+	var filters=HBoxContainer.new()
+	var search=LineEdit.new()
+	search.name="CaseSearch"
+	search.placeholder_text=L.t("Search by problem, e.g. quality or late")
+	search.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	filters.add_child(search)
+	var role=OptionButton.new()
+	role.name="CaseRole"
+	role.add_item(L.t("Any role"))
+	for id in Library.ROLES: role.add_item(L.t(Library.ROLE_NAMES[id]))
+	filters.add_child(role)
+	body.add_child(filters)
+	picker.name="CasePicker"
 	body.add_child(picker)
 	var briefing=Label.new()
 	briefing.custom_minimum_size=Vector2(510,150)
 	briefing.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(briefing)
-	var describe=func(index: int):
+	var describe=func(row: int):
+		if row<0: return
+		var index: int=picker.get_item_metadata(row)
 		var note: Dictionary=TeachingNotes.for_scenario(str(cases[index][1])+".json")
 		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",note.objective)+"\n"+L.f("Watch for: %s",note.watch_for)
-		briefing.text=cases[index][2]+notes_text+"\nStarting replaces the current unsaved shift."
+		briefing.text=cases[index][2]+"\n"+Library.summary(cards[index])+notes_text+"\nStarting replaces the current unsaved shift."
 	picker.item_selected.connect(describe)
-	describe.call(0)
+	var fill=func(_changed=null):
+		picker.clear()
+		for index in cases.size():
+			if not Library.matches(cases[index][0],cases[index][2],cards[index],search.text,"" if role.selected<=0 else Library.ROLES[role.selected-1]): continue
+			picker.add_item(cases[index][0])
+			picker.set_item_metadata(picker.item_count-1,index)
+		dialog.get_ok_button().disabled=picker.item_count==0
+		if picker.item_count==0: briefing.text=L.t("No case matches. Clear the search or choose any role.")
+		else: describe.call(0)
+	search.text_changed.connect(fill)
+	role.item_selected.connect(fill)
+	fill.call()
 	var import_pack=Button.new()
 	import_pack.text="Import scenario pack…"
 	import_pack.pressed.connect(func():
@@ -134,8 +163,10 @@ func open_workshop_library():
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():
-		var path="res://Training/%s.json" % cases[picker.selected][1]
-		var source: String=cases[picker.selected][3] if cases[picker.selected].size()>3 else FileAccess.get_file_as_string(path)
+		if picker.selected<0: return
+		var entry: Array=cases[picker.get_item_metadata(picker.selected)]
+		var path="res://Training/%s.json" % entry[1]
+		var source: String=entry[3] if entry.size()>3 else FileAccess.get_file_as_string(path)
 		var error=main.start_workplace_case(source)
 		if error.is_empty(): dialog.queue_free()
 		else: briefing.text=error

@@ -29,6 +29,8 @@ const Capital=preload("res://game/sim/capital_plan.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
 const Hoshin=preload("res://game/sim/hoshin.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
+const Strategies=preload("res://game/sim/strategy_ledger.gd")
+var strategy_pair: int=0
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
@@ -97,6 +99,7 @@ func open_desk() -> void:
 		sites_page.back=open_desk
 		sites_page.open())
 	link(L.t("Capital plan"),show_capital)
+	link(L.t("Compare two strategies"),show_strategies)
 	link(L.t("Daily management"),show_daily)
 	link(L.t("Balanced review"),show_review)
 	link(L.t("Investment appraisal"),show_appraisal)
@@ -222,6 +225,9 @@ func show_cash() -> void:
 		lines.append(L.f("RECEIVED this shift: %s · receivable %s",[L.money(int(forecast.received)),L.money(int(forecast.receivable))]))
 		for receipt in forecast.scheduled_receipts:
 			lines.append(L.f("  Receipt %s due at minute %d",[L.money(int(receipt.amount)),int(receipt.minute)]))
+		lines.append(L.t("RECEIVABLES BY AGE (customers pay on the due minute)"))
+		for row in CashOutlook.ageing(model()):
+			lines.append(L.f("  %s: %s on %d invoice(s)",[L.t(row.label),L.money(int(row.amount)),int(row.count)]))
 		lines.append(L.t("UPCOMING PAYMENTS"))
 		for payment in forecast.payments:
 			var when: String=L.f(" at minute %d",int(payment.minute)) if payment.has("minute") else ""
@@ -514,6 +520,39 @@ func show_capital() -> void:
 			act(review.error if review.has("error") else review.text,show_capital))
 	back_links()
 	finish(lines)
+
+# ---------------------------------------------------------------- two strategies, one shift ledger (AUD-09)
+
+## TWO STRATEGIES. finance_surface.gd:show_strategies
+func show_strategies() -> void:
+	begin("TWO STRATEGIES","strategies")
+	var chosen: Array=Strategies.PAIRS[strategy_pair%Strategies.PAIRS.size()]
+	var result: Dictionary=Strategies.run(model(),chosen[0],chosen[1])
+	var lines: Array=[L.t("Both start from this minute with the same orders, people, stock and random draws, and run to the end of this shift. The live floor does not change.")]
+	if result.has("error"): lines.append(L.dynamic(result.error))
+	else:
+		for row in result.rows:
+			lines.append("")
+			lines.append(L.t(Strategies.NAMES[row.id]))
+			lines.append(L.f("  Delivered %d · promises missed %d of %d due",[row.delivered,row.missed,row.due]))
+			for account in row.moved:
+				if account!="cash": lines.append(statement_row(L.t(ACCOUNT_LABELS.get(account,account)),absi(int(row.moved[account]))))
+			lines.append(statement_row(L.t("Cash change"),row.cash_cents))
+			lines.append("  "+(L.t("The ledger and the floor cash agree.") if row.agrees else L.t("The ledger and the floor cash disagree. Check the journal.")))
+		var gap: int=int(result.rows[1].cash_cents)-int(result.rows[0].cash_cents)
+		lines.append("")
+		lines.append(L.f("Second against first: cash %s · %+d delivered · %+d missed promises",[L.signed_money(roundi(gap/100.0)),
+			int(result.rows[1].delivered)-int(result.rows[0].delivered),int(result.rows[1].missed)-int(result.rows[0].missed)]))
+	var next: Array=Strategies.PAIRS[(strategy_pair+1)%Strategies.PAIRS.size()]
+	link(L.f("Compare %s and %s",[L.t(Strategies.NAMES[next[0]]),L.t(Strategies.NAMES[next[1]])]),func():
+		strategy_pair+=1
+		show_strategies())
+	back_links()
+	finish(lines)
+
+const ACCOUNT_LABELS={"revenue":"Revenue","receivables":"Receivables","raw_inventory":"Raw materials","wip":"Work in progress","finished_goods":"Finished goods",
+	"equipment":"Equipment bought","payables":"Payables","loans":"Loans","equity":"Owner contributions","cost_of_sales":"Cost of sales","materials":"Materials",
+	"wages":"Wages","upkeep":"Upkeep","carrying":"Carrying cost","site_items":"Site items","interest":"Interest"}
 
 # ---------------------------------------------------------------- daily management (MF-030, MF-031)
 

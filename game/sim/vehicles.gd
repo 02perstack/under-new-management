@@ -715,6 +715,12 @@ static func finish_move(model, unit: Dictionary, move: Dictionary) -> void:
 	move.status="Done"
 	move.finished=int(model.s.minute)
 	note_location(move,int(model.s.minute),"at "+endpoint_name(model,move.to),"put down by "+str(unit.name))
+	if move.has("job"):
+		var job: Dictionary=model.s.jobs[int(move.job)]
+		var drop: Vector2i=endpoint_cell(model,move.to)
+		job.cell=[drop.x,drop.y]
+		job.erase("vehicle")
+		model.trace_order(job,"%s delivered the batch to %s." % [unit.name,endpoint_name(model,move.to)])
 	unit.move=-1
 	unit.progress=0
 	model.log_event("%s delivered a %d kg pallet from %s to %s." % [unit.name,int(move.kg),endpoint_name(model,move.from),endpoint_name(model,move.to)])
@@ -821,6 +827,7 @@ static func valid_state(state) -> bool:
 		if move.status!="Done" and move.get("finished")!=-1: return false
 		if move.status=="Carrying" and not Units.whole(move.get("picked"),int(move.created),minute): return false
 		if move.has("note") and move.note not in ["unreachable","reserved"]: return false
+		if move.has("job") and not Units.whole(move.job,0,state.jobs.size()-1): return false
 		if move.has("trail") and not valid_trail(move.trail,int(move.created),minute): return false
 		by_id[int(move.id)]=move
 	var operators: Dictionary={}

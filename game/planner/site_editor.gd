@@ -12,6 +12,8 @@ const AreaTemplates=preload("res://game/sim/planner_area_templates.gd")
 const Rooms=preload("res://game/sim/planner_rooms.gd")
 const EquipmentTemplates=preload("res://game/sim/planner_equipment_templates.gd")
 const Traffic=preload("res://game/sim/planner_traffic.gd")
+const MachineServices=preload("res://game/sim/machine_services.gd")
+const SiteAreas=preload("res://game/sim/site_areas.gd")
 const SupplyDemand=preload("res://game/planner/scenario_timeline_editor.gd")
 const Warehouse=preload("res://game/planner/warehouse_editor.gd")
 const ShippingEditor=preload("res://game/planner/scenario_shipping_editor.gd")
@@ -63,6 +65,7 @@ var underlay_span=Vector2(12,10)
 var underlay_offset=Vector2.ZERO
 var underlay_turns: int=0
 var underlay_file: String=""
+var lock_dimensions: CheckBox
 const UNDERLAY_DIR="user://underlays/"
 var preflight_tile=Vector2i(-1,-1)
 var preflight_target: Button
@@ -81,6 +84,9 @@ func setup(input: TextEdit) -> void:
 	for kind in Structure.LABELS:
 		brush.add_item(L.t("Place ")+Structure.LABELS[kind].to_lower())
 		brush.set_item_metadata(brush.item_count-1,kind)
+	for kind in MachineServices.KINDS:
+		brush.add_item(L.t("Toggle supply: ")+L.t(MachineServices.KIND_NAMES[kind]).to_lower())
+		brush.set_item_metadata(brush.item_count-1,"supply:"+kind)
 	brush.add_item("Measure between tiles")
 	brush.item_selected.connect(func(_index): measure_start=Vector2i(-1,-1))
 	controls.add_child(brush)
@@ -120,6 +126,12 @@ func build_tool_rows(controls: HBoxContainer) -> void:
 	tile_length_input.text_submitted.connect(type_tile_length)
 	layout_tools.add_child(tile_length_input)
 	show_tile_scale(0)
+	lock_dimensions=CheckBox.new()
+	lock_dimensions.name="LockDimensions"
+	lock_dimensions.text="Lock dimensions"
+	lock_dimensions.tooltip_text="Refuses changes to the floor size, tile size and underlay width until unticked."
+	lock_dimensions.toggled.connect(set_dimension_lock)
+	layout_tools.add_child(lock_dimensions)
 	undo_button=Button.new()
 	undo_button.text="Undo edit"
 	undo_button.pressed.connect(func(): restore_draft(undo_drafts,redo_drafts,false))
@@ -193,6 +205,8 @@ func build_tool_rows(controls: HBoxContainer) -> void:
 	floor_reference.pressed.connect(open_underlay_settings)
 	var area_templates: Button=tool_button(layout_tools,"AreaTemplates","Area templates")
 	area_templates.pressed.connect(open_area_templates)
+	var area_rules: Button=tool_button(layout_tools,"AreaRules","Area rules")
+	area_rules.pressed.connect(open_area_rules)
 	var rooms: Button=tool_button(layout_tools,"WorkRooms","Work rooms")
 	rooms.pressed.connect(open_work_rooms)
 	var equipment_templates: Button=tool_button(layout_tools,"EquipmentTemplates","Equipment templates")
@@ -257,6 +271,12 @@ func open_underlay_settings() -> void:
 	real_width.accessibility_name="Real width of the image"
 	body.add_child(real_width)
 	real_width.text_submitted.connect(func(text: String): hint.text=calibrate_underlay(text))
+	var second=LineEdit.new()
+	second.name="UnderlayCheck"
+	second.placeholder_text="Check: image depth, e.g. 8 m"
+	second.accessibility_name="A second known distance: real depth of the image"
+	body.add_child(second)
+	second.text_submitted.connect(func(text: String): hint.text=check_underlay(text))
 	var turn=OptionButton.new()
 	turn.name="UnderlayTurn"
 	turn.accessibility_name="Image orientation"
@@ -327,6 +347,7 @@ func site_tile_tenths(site: Dictionary) -> int:
 ## #16: a typed real width sets the image's span from the site's own tile length; depth follows the picture.
 func calibrate_underlay(text: String) -> String:
 	var draft=read_draft()
+	if not draft.is_empty() and draft.site.get("locked",false): return Sound.refused(self,LOCKED)
 	var tile: int=0 if draft.is_empty() else site_tile_tenths(draft.site)
 	var parsed: Dictionary=Units.parse_length(text)
 	if parsed.has("error"): return Sound.refused(self,Localization.t(parsed.error))
@@ -337,8 +358,18 @@ func calibrate_underlay(text: String) -> String:
 	return L.f("The image spans %.2f × %.2f tiles.",[underlay_span.x,underlay_span.y])
 
 ## Whole tiles that cover the measured lengths, saying how much each was rounded up.
+const LOCKED="Dimensions are locked. Untick Lock dimensions to change them."
+
+func set_dimension_lock(locked: bool) -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	if locked: draft.site.locked=true
+	else: draft.site.erase("locked")
+	write_draft(draft)
+
 func set_floor_size(width_text: String, depth_text: String) -> String:
 	var draft=read_draft()
+	if not draft.is_empty() and draft.site.get("locked",false): return Sound.refused(self,LOCKED)
 	var tile: int=0 if draft.is_empty() else site_tile_tenths(draft.site)
 	if tile<=0: return Sound.refused(self,"Set the tile size and apply it first.")
 	var tiles: Array=[]
@@ -379,6 +410,17 @@ func restore_underlay(site: Dictionary) -> void:
 		underlay=null
 		underlay_file=saved.image
 		if FileAccess.file_exists(UNDERLAY_DIR+underlay_file): load_underlay(UNDERLAY_DIR+underlay_file,false)
+
+## HF-20: a second known distance, not used for scaling, says whether the calibration can be trusted.
+func check_underlay(text: String) -> String:
+	var draft=read_draft()
+	var tile: int=0 if draft.is_empty() else site_tile_tenths(draft.site)
+	var parsed: Dictionary=Units.parse_length(text)
+	if parsed.has("error"): return Sound.refused(self,Localization.t(parsed.error))
+	if tile<=0 or underlay==null or int(parsed.tenths)<=0: return Sound.refused(self,"Load an image and set the tile size first.")
+	var apart: float=absf(underlay_span.y*tile-int(parsed.tenths))*100.0/int(parsed.tenths)
+	var verdict: String=L.f("The image reads %s deep; you measured %s (%.1f%% apart).",[Units.format_mm(roundi(underlay_span.y*tile)),Units.format_mm(int(parsed.tenths)),apart])
+	return verdict+" "+Localization.t("The calibration holds." if apart<=2.0 else "Check the width again, or the picture is stretched or skewed.")
 
 ## A tool dialog that stays open on OK until its action succeeds; its first child is the content column.
 func tool_dialog(caption: String, ok_text: String) -> ConfirmationDialog:
@@ -427,6 +469,60 @@ func open_area_templates() -> void:
 			note.text=Sound.refused(self,result.error)
 			return
 		write_draft(result.draft)
+		dialog.queue_free()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+## HF-22: what each named area may hold, how much, and who may work there.
+func open_area_rules() -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	if draft.site.get("areas",[]).is_empty():
+		feedback.text=Sound.refused(self,"Place an area from Area templates first.")
+		return
+	var dialog: ConfirmationDialog=tool_dialog("Area rules","Save rules")
+	var body: VBoxContainer=dialog.get_child(0)
+	var picker=OptionButton.new()
+	picker.name="Area"
+	for area in draft.site.areas: picker.add_item(str(area.name))
+	body.add_child(picker)
+	var stock=OptionButton.new()
+	stock.name="AreaStock"
+	for key in SiteAreas.STOCK: stock.add_item(SiteAreas.STOCK_NAMES[key])
+	body.add_child(stock)
+	var fields=GridContainer.new()
+	fields.columns=2
+	body.add_child(fields)
+	var inputs: Dictionary={}
+	add_number(fields,inputs,"capacity","Capacity in batches (0 is unlimited)",0,0,99)
+	var lead=CheckBox.new()
+	lead.name="AreaLeadOnly"
+	lead.text="Lead only"
+	body.add_child(lead)
+	var vehicles=CheckBox.new()
+	vehicles.name="AreaVehicles"
+	vehicles.text="Vehicles allowed"
+	body.add_child(vehicles)
+	var remove=CheckBox.new()
+	remove.text="Remove this area's rules"
+	body.add_child(remove)
+	var show=func(index: int):
+		var area: Dictionary=draft.site.areas[index]
+		stock.select(SiteAreas.STOCK.find(area.stock))
+		inputs.capacity.value=int(area.capacity)
+		lead.button_pressed=area.access=="lead"
+		vehicles.button_pressed=area.vehicles
+	picker.item_selected.connect(show)
+	show.call(0)
+	dialog.confirmed.connect(func():
+		var latest=read_draft()
+		if latest.is_empty(): return
+		if remove.button_pressed: latest.site.areas.remove_at(picker.selected)
+		else: latest.site.areas[picker.selected].merge({"stock":SiteAreas.STOCK[stock.selected],"capacity":int(inputs.capacity.value),
+			"access":"lead" if lead.button_pressed else "anyone","vehicles":vehicles.button_pressed},true)
+		write_draft(latest)
 		dialog.queue_free()
 	)
 	dialog.canceled.connect(dialog.queue_free)
@@ -958,14 +1054,19 @@ func open_traffic_study() -> void:
 		if traffic_reference.is_empty():
 			comparison.text="Keep a reference, edit the layout and reopen this study in the same site setup."
 		else:
-			var reference=Traffic.analyze(traffic_reference.model,int(horizon.value))
-			comparison.text=L.f("Change vs reference · %dm horizon · Delivered %+d (%+d on time)\nWalking steps %+d · Opposing crossings %+d · Blocked aisle tiles %+d\nStation-block %+d · Belt wait %+d · Aisle wait %+d minutes\nWorker-minutes at active terminals %+d",[
-				int(horizon.value),analysis.delivered-reference.delivered,analysis.on_time-reference.on_time,
-				analysis.unladen_steps+analysis.material_steps-reference.unladen_steps-reference.material_steps,
-				analysis.crossings-reference.crossings,analysis.blocked_aisle_tiles-reference.blocked_aisle_tiles,
-				analysis.station_block_minutes-reference.station_block_minutes,analysis.belt_buffer_minutes-reference.belt_buffer_minutes,
-				analysis.aisle_wait_minutes-reference.aisle_wait_minutes,
-				analysis.terminal_worker_minutes-reference.terminal_worker_minutes])
+			var compared: Dictionary=Traffic.compare_layouts(traffic_reference.model,model,int(horizon.value))
+			var was: Dictionary=compared.first
+			var now: Dictionary=compared.second
+			comparison.text=L.f("Change vs reference · %dm horizon · Delivered %+d (%+d on time)\nLabour %+d walking steps · Transfer %+d belt batch-minutes · Dispatch %+d batch-minutes waiting to leave\nOpposing crossings %+d · Blocked aisle tiles %+d\nStation-block %+d · Belt wait %+d · Aisle wait %+d minutes\nWorker-minutes at active terminals %+d",[
+				int(horizon.value),now.delivered-was.delivered,now.on_time-was.on_time,
+				now.labour_steps-was.labour_steps,now.transfer_minutes-was.transfer_minutes,now.dispatch_minutes-was.dispatch_minutes,
+				now.crossings-was.crossings,now.blocked_aisle_tiles-was.blocked_aisle_tiles,
+				now.station_block_minutes-was.station_block_minutes,now.belt_buffer_minutes-was.belt_buffer_minutes,
+				now.aisle_wait_minutes-was.aisle_wait_minutes,
+				now.terminal_worker_minutes-was.terminal_worker_minutes])
+			if not compared.crossings.is_empty():
+				var worst: Vector2i=compared.crossings[0].cell
+				comparison.text+="\n"+L.f("The tile that changed most is (%d, %d).",[worst.x,worst.y])
 			if traffic_reference.conditions!=study_conditions(draft):
 				comparison.text+="\nOther scenario inputs also changed. Compare with care."
 		repaint.call()
@@ -1047,6 +1148,9 @@ func check_clearance() -> void:
 		return
 	var model=result.model
 	feedback.text=model.clearance_summary()
+	for station in model.s.stations:
+		for finding in MachineServices.findings(model,station):
+			if not finding.ok: feedback.text+="\n%s · %s · %s" % [model.station_name(station),finding["class"],finding.text]
 	var dialog=AcceptDialog.new()
 	dialog.title="Walkway clearance"
 	dialog.ok_button_text="Close"
@@ -1083,9 +1187,16 @@ func check_clearance() -> void:
 	body.add_child(width_row)
 	var occupied: Dictionary=model.belt_occupancy()
 	var start: Vector2i=model.receiving_cell()
+	var affects=Label.new()
+	affects.name="ClearanceAffects"
+	affects.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(affects)
 	var draw_step=func(index: int):
 		var finish: Vector2i=model.service_cell(index) if index<model.s.stations.size() else model.dispatch_cell()
 		var primary: Array=model.path_between(start,finish).map(model.cell_vec)
+		# HF-24: what depends on this destination being reachable.
+		var hit: Dictionary=Traffic.affected_at(model,[finish])
+		affects.text=L.f("Depends on this access: %d load(s), %d person(s) [%s], %d operation(s)",[hit.loads.size(),hit.people.size(),", ".join(hit.people),hit.operations.size()])
 		var obstruction=Vector2i(-1,-1)
 		if primary.size()>1: obstruction=primary[(primary.size()-1)>>1]
 		var alternate=clearance_detour(model,start,finish,obstruction) if obstruction.x>=0 else []
@@ -1363,8 +1474,17 @@ func open_equipment_editor(kind: String, preferred: int=-1) -> void:
 	dialog.ok_button_text="Apply changes"
 	dialog.dialog_hide_on_ok=false
 	add_child(dialog)
+	# The shape and port fields make the machine page taller than the window, so it scrolls.
 	var body=VBoxContainer.new()
-	dialog.add_child(body)
+	if kind=="stations":
+		var scroll=ScrollContainer.new()
+		scroll.custom_minimum_size=Vector2(520,420)
+		scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.follow_focus=true
+		dialog.add_child(scroll)
+		body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		scroll.add_child(body)
+	else: dialog.add_child(body)
 	var picker=OptionButton.new()
 	picker.name="EquipmentPicker"
 	body.add_child(picker)
@@ -1569,6 +1689,31 @@ func fill_equipment_fields(fields: GridContainer, controls: Dictionary, kind: St
 		if not limit is Dictionary: limit={}
 		add_number(fields,controls,"max_workpiece_kg","Workpiece limit (kg, 0 is unlimited)",int(limit.get("kg",0)),0,10000)
 		add_number(fields,controls,"max_workpiece_cm","Workpiece limit (cm, 0 is unlimited)",int(limit.get("cm",0)),0,2000)
+		add_equipment_field(fields,"Shape (untick to cut tiles away)",shape_drawer(controls,item.get("shape",[])))
+		for port in MachineServices.PORTS:
+			var side=OptionButton.new()
+			side.name=port
+			side.add_item("Not declared")
+			for label in MachineServices.SIDES: side.add_item(label)
+			side.select(int(item.get(port,-1))+1)
+			add_equipment_field(fields,port.capitalize()+" port",side)
+			controls[port]=side
+		var needs=HFlowContainer.new()
+		controls["utilities"]={}
+		for need in MachineServices.KINDS:
+			var tick=CheckBox.new()
+			tick.name="Needs_"+need
+			tick.text=MachineServices.KIND_NAMES[need]
+			tick.button_pressed=need in item.get("utilities",[])
+			needs.add_child(tick)
+			controls.utilities[need]=tick
+		add_equipment_field(fields,"Utilities needed",needs)
+		var attachment=OptionButton.new()
+		attachment.name="attachment"
+		for label in ["No infeed table","Infeed table stowed","Infeed table fitted"]: attachment.add_item(label)
+		attachment.select(MachineServices.ATTACHMENTS.find(item.get("attachment","none")))
+		add_equipment_field(fields,"Attachment",attachment)
+		controls["attachment"]=attachment
 	else:
 		for key in ["from","to"]:
 			var endpoint=point(item,key,[0,0])
@@ -1585,6 +1730,39 @@ func fill_equipment_fields(fields: GridContainer, controls: Dictionary, kind: St
 		add_equipment_field(fields,"Belt tiles (blank for handoff)",route)
 		controls["route"]=route
 		add_number(fields,controls,"buffer","Belt output buffer (batches)",int(item.get("buffer",1)),1,8)
+
+## HC-11: one toggle per footprint tile. Resizing the footprint redraws the grid, keeping what still fits.
+func shape_drawer(controls: Dictionary, shape: Array) -> GridContainer:
+	var drawer=GridContainer.new()
+	drawer.name="ShapeDrawer"
+	controls["shape"]=drawer
+	var draw=func(rows: Array):
+		Nodes.clear_children(drawer)
+		drawer.columns=int(controls.width.value)
+		for y in int(controls.height.value):
+			for x in drawer.columns:
+				var tick=Button.new()
+				tick.toggle_mode=true
+				tick.custom_minimum_size=Vector2(26,26)
+				tick.accessibility_name="Machine tile %d, %d" % [x+1,y+1]
+				tick.button_pressed=y>=rows.size() or x>=str(rows[y]).length() or str(rows[y])[x]=="#"
+				tick.text="■" if tick.button_pressed else "·"
+				tick.toggled.connect(func(on: bool): tick.text="■" if on else "·")
+				drawer.add_child(tick)
+	draw.call(shape)
+	for side in ["width","height"]: controls[side].value_changed.connect(func(_value): draw.call(drawn_shape(drawer)))
+	return drawer
+
+static func drawn_shape(drawer: GridContainer) -> Array:
+	var rows: Array=[]
+	var row: String=""
+	for tick in drawer.get_children():
+		if tick.is_queued_for_deletion(): continue
+		row+="#" if tick.button_pressed else "."
+		if row.length()==drawer.columns:
+			rows.append(row)
+			row=""
+	return rows
 
 func point(item: Dictionary,key: String,fallback: Array) -> Array:
 	var value=item.get(key)
@@ -1643,6 +1821,22 @@ func update_equipment(draft: Dictionary,kind: String,index: int,controls: Dictio
 			if (kg==0)!=(cm==0): return "Provide both workpiece limits, or set both to zero."
 			if kg==0: item.erase("max_workpiece")
 			else: item.max_workpiece={"kg":kg,"cm":cm}
+		if controls.has("shape"):
+			var shape: Array=drawn_shape(controls.shape)
+			if shape.all(func(row): return not "." in row): item.erase("shape")
+			elif not Scenario.Model.valid_shape(shape,item.footprint): return "Keep at least one machine tile against every side of the footprint."
+			else: item.shape=shape
+		for port in MachineServices.PORTS:
+			if not controls.has(port): continue
+			if controls[port].selected<=0: item.erase(port)
+			else: item[port]=controls[port].selected-1
+		if controls.has("utilities"):
+			var needs: Array=MachineServices.KINDS.filter(func(need): return controls.utilities[need].button_pressed)
+			if needs.is_empty(): item.erase("utilities")
+			else: item.utilities=needs
+		if controls.has("attachment"):
+			if controls.attachment.selected<=0: item.erase("attachment")
+			else: item.attachment=MachineServices.ATTACHMENTS[controls.attachment.selected]
 	else:
 		item.from=[int(controls.from_x.value),int(controls.from_y.value)]
 		item.to=[int(controls.to_x.value),int(controls.to_y.value)]
@@ -1706,6 +1900,9 @@ func resize_site() -> void:
 	var draft=read_draft()
 	if draft.is_empty(): return
 	var site: Dictionary=draft.site
+	if site.get("locked",false):
+		feedback.text=Sound.refused(self,LOCKED)
+		return
 	if not refresh_zones(site): return
 	var tile_cm:=tile_centimetres()
 	if tile_size_input.value>0 and tile_cm<25:
@@ -1751,6 +1948,10 @@ func edit_tile(cell: Vector2i) -> void:
 		feedback.text=Sound.refused(self,structure.error)
 		return
 	var structural_brush=brush.get_item_metadata(brush.selected)
+	if structural_brush is String and structural_brush.begins_with("supply:"):
+		MachineServices.set_supply(site,cell,structural_brush.trim_prefix("supply:"))
+		write_draft(draft)
+		return
 	if structural_brush is String:
 		var wants_floor: bool=structural_brush=="door"
 		if not wants_floor and (at==site.receiving or at==site.dispatch):
@@ -1820,6 +2021,7 @@ func draw_grid() -> void:
 	var site: Dictionary=draft.site
 	var tile_cm: int=int(site.tile_cm) if Units.whole(site.get("tile_cm"),25,500) else 0
 	restore_underlay(site)
+	lock_dimensions.set_pressed_no_signal(site.get("locked",false)==true)
 	var capacity=site.get("aisle_capacity",0)
 	if capacity is int or capacity is float: aisle_limit.set_value_no_signal(capacity)
 	if Units.whole(site.get("width"),Scenario.Model.MIN_SITE_SIZE,Scenario.Model.MAX_SITE_SIZE):
@@ -1857,6 +2059,12 @@ func draw_grid() -> void:
 			if zone=="aisle":
 				var rule=aisle_rules.get(cell,{"direction":"both","width":1})
 				tile.tooltip_text+=" · %s · %d lane(s)" % [rule.direction,rule.width]
+			for kind in site.get("utilities",{}):
+				if site.utilities[kind].any(func(point): return int(point[0])==x and int(point[1])==y):
+					tile.tooltip_text+=" · "+L.t(MachineServices.KIND_NAMES[kind])
+					if tile.text=="·": tile.text="U"
+			var area: Dictionary=SiteAreas.at(site,cell)
+			if not area.is_empty(): tile.tooltip_text+=" · "+str(area.name)
 			tile.pressed.connect(func(): edit_tile(cell))
 			if underlay!=null: tile.modulate.a=0.65
 			if structure.has(cell):

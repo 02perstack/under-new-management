@@ -58,6 +58,7 @@ static func check_site(site) -> bool:
 	if PlannerZones.parse(site).has("error"): return false
 	if PlannerStructure.parse(site).has("error"): return false
 	if PlannerRooms.parse(site).has("error"): return false
+	if not Model.MachineServices.valid_supplies(site) or not Model.SiteAreas.valid(site): return false
 	return true
 
 const ADOPTION := "The adopted plan record is invalid."
@@ -107,6 +108,10 @@ static func valid_core(state) -> bool:
 		if business.get("purchasing_backup",-1)>=0 and business.purchasing_backup==business.get("lead",-1): return false
 		if not numbers(business,["origin","shift","trust","project","defects"]) or not business.get("contract") is String: return false
 		if not Units.whole(business.get("customer_terms",0),0,Model.CUSTOMER_TERMS.size()-1) or not Units.whole(business.get("shift_start",0),0,int(state.minute)): return false
+		if business.has("night"):
+			var night=business.night
+			if not night is Dictionary or not Units.whole(night.get("from"),0,int(state.minute)) or not Units.whole(night.get("until"),int(night.from)+1,int(night.from)+Model.MINUTES_PER_DAY): return false
+			if not night.get("crew") is Array or night.crew.any(func(i): return not Units.whole(i,0,state.workers.size()-1)): return false
 		if business.has("difficulty") and not Units.whole(business.difficulty,0,Model.DIFFICULTIES.size()-1): return false
 		if business.has("demand_level") and str(business.demand_level) not in Model.DEMAND_LEVELS: return false
 		if business.has("expansion_record"):
@@ -169,7 +174,7 @@ static func valid_links_and_stations(state) -> bool:
 			var opening: int=state.get("business",{}).get("shift_start",0)
 			var horizon=state.get("workplace",{}).get("run_minutes",Model.SHIFT_LENGTH)
 			if not Units.whole(horizon,Model.SHIFT_LENGTH,Model.MINUTES_PER_WEEK): return false
-			var deadline: int=int(state.minute)+Model.SHIFT_LENGTH if state.get("mode")=="sandbox" else opening+int(horizon)
+			var deadline: int=int(state.minute)+Model.SHIFT_LENGTH if state.get("mode")=="sandbox" else maxi(opening+int(horizon),int(state.get("business",{}).get("night",{}).get("until",0)))
 			if not state.has("supply") or not Units.whole(station.planned_service,opening+1,deadline-Model.SERVICE_TIME): return false
 		if station.has("changeover_observation") and not valid_counter_record(station.changeover_observation,["count","minutes"]): return false
 		if station.has("quick_setup_review") and (not station.get("quick_setup",false) or not valid_counter_record(station.quick_setup_review,["adopted","baseline_count","baseline_minutes","review_from","follow_count","follow_minutes"])): return false
@@ -182,6 +187,7 @@ static func valid_links_and_stations(state) -> bool:
 		if station.has("blocked_job") and not Units.whole(station.blocked_job,0,state.jobs.size()-1): return false
 		var size=station.get("footprint",[1,1])
 		if not coordinate(size) or not Units.whole(size[0],1,6) or not Units.whole(size[1],1,6): return false
+		if not Model.MachineServices.valid_station(station) or (station.has("shape") and not Model.valid_shape(station.shape,size)): return false
 		if not windows(station.get("outages",[])): return false
 	return true
 

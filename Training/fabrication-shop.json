@@ -148,5 +148,6 @@
     "site": "assumption",
     "stations": "assumption",
     "orders": "assumption"
-  }
+  },
+  "fleet": {"units": [{"type": "h01", "name": "Pallet truck", "cell": [0, 9]}], "docks": []}
 }

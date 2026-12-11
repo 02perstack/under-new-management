@@ -1,4 +1,5 @@
 extends Control
+const BusinessDesk=preload("res://game/ui/business_desk.gd")
 const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
 const Units=preload("res://game/sim/units.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
@@ -51,8 +52,8 @@ var tracked_order: int=-1
 var inspected_order: int=-1  ## #325: the order the shared inspector card shows, when no worker or machine is selected
 var build_kind = -1
 var moving = false
-const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics"]
-const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy"]
+const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
+const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
 var floor_view: int=0
 var overlay_picker: OptionButton
 var overlay_legend: Label
@@ -858,6 +859,7 @@ func make_business_panel() -> void:
 		["Review and clear quality hold",func(): business_action("review_quality_hold")],
 		["Pause / resume work release",func(): business_action("toggle_release_pause")],
 		["Request emergency bridge funding",func(): business_action("request_bridge_funding")],
+		["Run the night unattended",run_night],
 		["Advance to next shift",func(): business_action("next_business_shift")],
 		["Workplace scenario import",casual_mode.open_workplace_import],
 		["Workshop scenario library",casual_mode.open_workshop_library],
@@ -871,8 +873,10 @@ func make_business_panel() -> void:
 		if entry[0] in SHIFT_REPLACING: replacing_actions.append(action)
 		if entry.size()>2: money_labels.append([action,entry[2]])
 		action.pressed.connect(entry[1])
+		action.set_meta("key",entry[0])
 		if entry[0]=="Back to floor": action.name="BusinessBack"
 		business_content.add_child(action)
+	BusinessDesk.group(self,business_content)
 	business_panel.hide()
 
 ## Materials and purchasing panel.
@@ -1055,6 +1059,7 @@ func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
 func refresh() -> void:
 	game_menu.get_popup().set_item_disabled(7,running or next_scheduled_order()<0)
 	cash_outlook_button.visible=model.s.has("finance")
+	BusinessDesk.refresh(self)
 	for pair in concept_buttons: pair[0].tooltip_text=ConceptIndex.label(pair[1])
 	finance_desk_button.visible=finance_surface.available()
 	campaign_progress_button.visible=CampaignProgressUI.available(model)
@@ -1362,6 +1367,18 @@ func advance_to_scheduled_order() -> void:
 	toggle_run()
 	if running: advance_until=target
 
+## HF-18: hands the floor to the appointed leads until 08:00, at the fastest clock.
+func run_night() -> void:
+	var refusal: String=model.start_night()
+	if not refusal.is_empty():
+		refuse(refusal)
+		return
+	business_panel.hide()
+	report_panel.hide()
+	running=false
+	toggle_run()
+	if running: advance_until=int(model.s.business.night.until)
+
 const EMPTY_FLOOR_PROMPT="Your floor is empty. Choose Build and place a cutting station before you press Run."
 
 var empty_floor_warned:=false
@@ -1445,6 +1462,7 @@ func confirm_restart() -> void:
 	else: confirm_session_change("Restart from the beginning of this shift?",restart)
 
 func restart() -> void:
+	if session_ended(): shell.keep_attempt(model) # PX-010
 	if model.s.has("business"):
 		if opening_shift.is_empty():
 			refuse("This save has no shift opening snapshot. Load an earlier save or start a new session.")
@@ -1858,6 +1876,15 @@ func _process(delta) -> void:
 			if model.s.get("casual_factory",false): casual_mode.advance_casual_maintenance()
 			var workshop_checkpoint: bool=workshop_guide.after_tick()
 			if (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0: autosave_due=true
+			if model.night_over():
+				advance_until=-1
+				accumulator=0.0
+				running=false
+				save_game(3)
+				autosave_due=false
+				refresh()
+				people_surface.show_overnight()
+				break
 			if advance_until>=0 and model.s.minute>=advance_until:
 				advance_until=-1
 				accumulator=0.0

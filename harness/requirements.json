@@ -251,7 +251,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Create a scaled floor from a plan, edit complete cells, route actual equipment through a turn, round-trip and undo across supported inputs.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -260,11 +260,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1509: the planner's machine editor draws a shaped footprint that blocks, turns, saves and draws as drawn. Not played by a person.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -298,20 +299,21 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Create a scaled floor from a plan, edit complete cells, route actual equipment through a turn, round-trip and undo across supported inputs.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "floor_handling_tests.gd",
       "measured_planner_tests.gd",
-      "site_editor_tests.gd",
+      "physical_belt_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "site_editor_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Custom belts, their layout and logistics effects, and guarding, emergency stop and near-miss incidents (ACC-1522). Review of the safety rule on the final candidate remains.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -372,13 +374,14 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Run overnight with staff, equipment and stock custody. Exercise lead actions, accountable owner override, worker stories, fatigue, safety controls and later follow-up.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
       "calendar_tests.gd",
+      "floor_handling_tests.gd",
       "people_surface_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
@@ -386,7 +389,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "Manual handling and truck/crane checks are surfaced (ACC-286); usable equipment on the live floor is not yet wired to these checks.",
+    "next_action": "Hand-lift limits now slow and tire a live carry unless a free unit or crane covers it (ACC-1523); vehicles are sent by the player (ACC-1524). Only orders with an authored workpiece weight are checked; campaign orders carry none.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -442,13 +445,14 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Run overnight with staff, equipment and stock custody. Exercise lead actions, accountable owner override, worker stories, fatigue, safety controls and later follow-up.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
       "calendar_tests.gd",
+      "floor_handling_tests.gd",
       "people_surface_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
@@ -456,7 +460,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "REMOVED IN AUDIT (2026-12-02): day_night.gd and the scenario \"daylight\" field were stored but never read, so they were cut. The floor dimming in floor_painter.gd:daylight() follows the calendar clock. A day/night view and an overnight run remain to be built.",
+    "next_action": "Day/night dimming (ACC-1520) and an unattended night to 08:00 (ACC-1521) on the shared clock; breaks and office duty proven in proof_people_tests.gd.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -557,7 +561,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Create a scaled floor from a plan, edit complete cells, route actual equipment through a turn, round-trip and undo across supported inputs.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -566,11 +570,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1500: holding the left button on the floor, or the middle button, drags the view. Comfort is a human check.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1333,7 +1338,7 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "One forklift cannot load a truck while replenishing a line. A cart can serve a small part where a forklift cannot turn. Belts and handoffs retain work during a stoppage.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1341,6 +1346,7 @@
     "tests": [
       "calendar_tests.gd",
       "equipment_dispatch_tests.gd",
+      "floor_handling_tests.gd",
       "people_tests.gd",
       "proof_logistics_tests.gd",
       "scenario_roster_editor_tests.gd",
@@ -1348,7 +1354,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "Build 19 adds physical fleet downtime and deterministic continuation checks; distinct equipment geometry, routing, contention and transfer acceptance remain open.",
+    "next_action": "Player sends a vehicle to feed a machine; both ends reserved and the load trail shown under Clearance (ACC-1524).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1432,13 +1438,14 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Workers walk to break rooms, rest, and return. Office work happens in the office when the task requires it. A shift change preserves the active load, workpiece, machine and recovery owner. The day/night view follows that same clock.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
       "calendar_tests.gd",
+      "floor_handling_tests.gd",
       "people_tests.gd",
       "proof_people_tests.gd",
       "scenario_roster_editor_tests.gd",
@@ -1446,7 +1453,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "REMOVED IN AUDIT (2026-12-02): day_night.gd and the scenario \"daylight\" field were stored but never read, so they were cut. The floor dimming in floor_painter.gd:daylight() follows the calendar clock. A day/night view and an overnight run remain to be built.",
+    "next_action": "Business > Run the night unattended: appointed leads and backups stay, others clock out, morning report opens (ACC-1521).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1481,7 +1488,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Start from a blank shell or a measured plan, trace it, place doors and loading bays, and see the same geometry in plan and isometric play.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1493,11 +1500,12 @@
       "planner_terrain_ui_tests.gd",
       "proof_planner_tests.gd",
       "scenario_layout_tests.gd",
-      "site_editor_tests.gd"
+      "site_editor_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Open: ramps, yard areas, underlay calibration persistence and plan-vs-isometric comparison are not proven. See docs/archive/handover-b11a.md.",
+    "next_action": "ACC-1505: second-distance check, dimension lock and a plan-against-isometric tile comparison; yards and ramps now draw on the floor. CAD exchange remains DXF only.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1506,7 +1514,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Place a CNC mill where its body fits and discover that its cabinet cannot be serviced, or place a brake where long sheet stock cannot be presented safely under the scenario's rules.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1515,11 +1523,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1506: ports, utilities, infeed table and the long-stock rule are authored per machine and reported by Check clearance, the Services view and the move preview. Reach and run lengths are game assumptions.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1542,7 +1551,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module area_rules.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): defect fixed: planner_area_templates.gd apply() now compares receiving and dispatch as integer cells (dock_cell()), so a template over a dock is refused on JSON-parsed drafts (docs/archive/handover-b11a.md repro). New area_rules.gd reads the planner geometry: kind_at() (storage, handoff, aisle, receiving, dispatch, floor), profile() with purpose, allowed stock (narrowed by template name, e.g. Quarantine buffer holds quarantine only), units per tile, permitted people, equipment and tasks; check() gives the reason a stock kind, role or equipment is not allowed; area_tiles(), capacity(); location() gives building \u203a area \u203a rack \u203a bin from the warehouse racks; occupancy() lists the people and batches in an area with over-capacity. simulation.gd area_check(), area_location(), area_occupancy(). Not built: named area instances in the draft, and enforcing the rules in task assignment. A regression would apply the Dock access lane at (0,3) on the template draft and expect the overlap error; an acceptance test would draw a quarantine area and check stock, people and occupancy.",
+    "next_action": "Partial (ACC-1507): area templates now record allowed stock, capacity, lead-only access and vehicle rule, edited under Area rules, with occupancy and breaches in the Services view. Lead-only access is enforced; stock, capacity and vehicle breaches are reported only. Missing: route ports per area and the building, aisle, rack, bin location hierarchy (no bins are modelled).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1578,7 +1587,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Select a door, crossing or clearance finding to see exactly which loads, people or operations it affects. Compare the current and proposed paths in Ghost.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1587,11 +1596,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1503 and ACC-1508: Services view (utilities, ports, order fit, areas, exit route); a clicked door, crossing or aisle lists affected loads, people and operations. Not played by a person.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1717,12 +1727,13 @@
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "Practise Lean flow, changeover reduction, DMAIC and commissioning through the choices those methods change. Check whether a local efficiency metric improved while delivery or quality got worse.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "ghost_variants_tests.gd",
       "workshop_guide_tests.gd",
       "training_tests.gd",
@@ -1730,7 +1741,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module improvement_project.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new improvement_project.gd keeps longer projects and policies on the shared clock in s.improvement_projects: propose() (title, method lean_flow/changeover/dmaic/commissioning/kaizen/policy, department, change owner from the crew, effort minutes, cost, local metric and station, trial minutes, review delay of at least one shift) stores a whole-system baseline snapshot(); approve() records the approver and spends the cost; start_trial(); adopt() after the trial window stores the trial result and schedules the review; abandon(); review() in a later shift compares baseline and adoption snapshots and returns holds, local_gain_system_loss (local metric better while late share, first pass, incidents or cash got worse), regressed or no_local_gain; compare(), lines(); valid_state() is called from save_validation.gd. simulation.gd propose_improvement(), approve_improvement(), start_improvement_trial(), adopt_improvement(), abandon_improvement(), review_improvement(). A test would run one project through every phase across two shifts, make a local gain that worsens delivery and see local_gain_system_loss, and round-trip the save; a register screen is the screens lane.",
+    "next_action": "Closed by ACC-1540 and ACC-1541 (management_rows_tests.gd): the 'Standard work change' project on Improvement projects; policy comparison under shared disturbances stays with Ghost experiments. The panel text is English only; facilitator use is a human check.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1984,7 +1995,7 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "See which promises were kept, the biggest trade-off and the next action immediately. Starting a replay preserves a labelled previous result for comparison.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1992,11 +2003,12 @@
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1560). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2117,7 +2129,7 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "Buying, hiring, bids, projects and financing are easy to locate by intent. Actions show eligibility, cost and immediate consequence.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2125,11 +2137,12 @@
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1561). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2161,7 +2174,7 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "Find a case by problem or role. Cards show purpose, estimated duration, difficulty and focus before launching.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2169,11 +2182,12 @@
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1562). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2182,7 +2196,7 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "From title, distinguish mode, site, shift, time and last save for the recommended file. A recovered backup is clearly identified and resumes the displayed state.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2190,11 +2204,12 @@
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1563). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2289,7 +2304,7 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Distinguish the owner, operators, leads and trainees through silhouette, workwear, tools or readable markers. Role cues also work without colour.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2297,11 +2312,12 @@
     "tests": [
       "proof_art_capture_tests.gd",
       "shell_navigation_tests.gd",
-      "ui_tests.gd"
+      "ui_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Open: crew figures differ, legibility at play zoom is human evidence.",
+    "next_action": "ACC-1501: leads carry a LEAD word and diamond; owner and trainee markers already existed. Legibility at play zoom is a human check.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2583,7 +2599,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Select the object to see queues, throughput, contention and affected work. The information agrees with recorded transfer events.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2592,11 +2608,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1502: clicking a belt or aisle shows throughput, queue and affected orders over the next two hours of a copied shift.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3010,12 +3027,13 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "A new machine, process or authority answers a visible constraint and the player can see why it is now available.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
@@ -3025,7 +3043,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "Build 16B: the campaign board lists each unlock with its constraint and reason (ACC-265). Next: in a played game, reach a visible constraint that makes an unlock available and act on it. Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Closed by ACC-1544 (management_rows_tests.gd): a campaign shift close announces the need once and the campaign board offers the action. Nothing is locked, and sandbox has no prompt.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3797,18 +3815,19 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Title, planning, active work, disruption and results transition smoothly. A long session avoids an obvious short repeat and respects audio settings.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
       "shell_navigation_tests.gd",
-      "ui_tests.gd"
+      "ui_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1564). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4996,12 +5015,13 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "A lower-scrap route reduces simulated waste and changes cost, time or resource use. Document the assumptions and surface exceptions.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
@@ -5009,7 +5029,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module resource_tradeoff.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new resource_tradeoff.gd: route_model.gd operations may carry yield_percent, energy_kwh, water_l, scrap_kg, hourly_cost and outsourced_cost; footprint(route, good, material_cost) works back from the good quantity to the pieces each operation starts and totals minutes (route_model occupancy on a nominal machine), scrap pieces and kg, energy, water, material and disposal cost, listing each default used as an assumption and each operation without measured time or yield as an exception; compare() shows a lower-scrap route against another (fewer scrap pieces and kg, change in time, energy and cost). simulation.gd compare_route_resources(first_id, second_id, good, material_cost) on the production definition. Not built: the live floor consuming energy or water. Roadmap marks MF-041 as a defer-to-v2 candidate; kept as no owner deferral is recorded. A test would compare a 90/92% yield route with a 98/99% route for 50 pieces and assert less waste with the time and cost change, and that missing yields are reported.",
+    "next_action": "Closed by ACC-1543 (management_rows_tests.gd): Production routing compares each revision's route. A calculation from declared yields and times, not live floor consumption; water counts only where an operation declares it.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5018,12 +5038,13 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "Verify a local improvement against the whole system and check that the gains persist over a later shift without new safety, quality or service problems.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
@@ -5031,7 +5052,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module improvement_project.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new improvement_project.gd keeps longer projects and policies on the shared clock in s.improvement_projects: propose() (title, method lean_flow/changeover/dmaic/commissioning/kaizen/policy, department, change owner from the crew, effort minutes, cost, local metric and station, trial minutes, review delay of at least one shift) stores a whole-system baseline snapshot(); approve() records the approver and spends the cost; start_trial(); adopt() after the trial window stores the trial result and schedules the review; abandon(); review() in a later shift compares baseline and adoption snapshots and returns holds, local_gain_system_loss (local metric better while late share, first pass, incidents or cash got worse), regressed or no_local_gain; compare(), lines(); valid_state() is called from save_validation.gd. simulation.gd propose_improvement(), approve_improvement(), start_improvement_trial(), adopt_improvement(), abandon_improvement(), review_improvement(). A test would run one project through every phase across two shifts, make a local gain that worsens delivery and see local_gain_system_loss, and round-trip the save; a register screen is the screens lane.",
+    "next_action": "Closed by ACC-1541 (management_rows_tests.gd): the later-shift review checks the local gain against safety, quality and service. The panel text is English only.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5150,7 +5171,7 @@
     "release": "v1",
     "owner": "Receiving and inventory",
     "acceptance": "Compare two layouts, explain the constraint from traceable events, and show connectivity and clearance as separate checks. Test original/custom maps and maximum supported site.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -5159,11 +5180,12 @@
       "receiving_tests.gd",
       "warehouse_tests.gd",
       "physical_freight_tests.gd",
-      "reference_factory_tests.gd"
+      "reference_factory_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "receiving_tests, warehouse_tests, physical_freight_tests, reference_factory_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1504: the planner's reference compare runs compare_layouts and shows labour, transfer and dispatch separately.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5219,12 +5241,13 @@
     "release": "v1",
     "owner": "Receiving and inventory",
     "acceptance": "Explain a margin/cash difference, demonstrate alternate strategies under identical conditions, and verify capacity promises and capital decisions against the shift ledger.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "receiving_tests.gd",
       "warehouse_tests.gd",
       "physical_freight_tests.gd",
@@ -5234,7 +5257,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "receiving_tests, warehouse_tests, physical_freight_tests, reference_factory_tests",
-    "next_action": "Build 16B surfaced the margin/cash explanation and capital decisions on the finance desk (ACC-261, ACC-263); alternate strategies under identical conditions are not yet demonstrated together with the shift ledger in one game journey. Next: a Ghost fork with two strategies compared on the finance desk against the same shift ledger. Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Closed by ACC-1542 and ACC-1545 (management_rows_tests.gd) with the earlier ACC-261/263 surfaces: two strategies against one shift ledger and receivables by age on the finance desk.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5296,11 +5319,12 @@
       "harness/scope-reconciliation.json"
     ],
     "tests": [
-      "save_recovery_tests.gd"
+      "save_recovery_tests.gd",
+      "harness/tests/test_artifacts.py"
     ],
     "dependencies": [],
     "evidence_leads": "r49 release checksum, execution checkpoint and simulation benchmark; save_recovery_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Partly met: the packaged save, resume and recover run from a spaced non-English folder is automated (ACC-1565). Still owed: measured timings, a clean-machine run, high DPI and small-display checks and fresh-player notes.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -14071,6 +14095,110 @@
     "next_action": "Events composed in a variable still rely on the older patterns; native Spanish review."
   },
   {
+    "id": "ACC-1540",
+    "description": "One record joins a standard-work change's effort, approval, trial, adoption and later review (HF-30)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "management_rows_tests.gd: a player records every step on Improvement projects; measures come from the floor, a baseline needs something measured, and the record survives a save.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/standard_change.gd",
+      "game/sim/project_record.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Panel text is English only."
+  },
+  {
+    "id": "ACC-1541",
+    "description": "A later-shift review checks a local gain against safety, quality and service (MF-042)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "management_rows_tests.gd: the same shift is refused; a gain bought with late orders, lower first pass and a safety concern reads 'local gain, system loss' and keeping it fails the decision criterion.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/standard_change.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Teaching measures, not field validation."
+  },
+  {
+    "id": "ACC-1542",
+    "description": "Two strategies from one minute are read from the same shift ledger (AUD-09)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "management_rows_tests.gd: the finance desk compares two forks; ledger cash matches floor cash, the live floor is unchanged and identical strategies give identical figures.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/strategy_ledger.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Four fixed pairs."
+  },
+  {
+    "id": "ACC-1543",
+    "description": "A lower-scrap route wastes less and changes time and cost, with assumptions and exceptions (MF-041)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "management_rows_tests.gd: in Revisioned Parts revision 2 scraps 6 fewer of 50, takes less machine time and more material; unmeasured times, unpriced parts and outsourced work are named.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_resources.gd",
+      "game/ui/production_surface.gd",
+      "Training/revisioned-parts.json"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Declared yields, not measured."
+  },
+  {
+    "id": "ACC-1544",
+    "description": "A visible need prompts the capability and offers the action (PX-055)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "management_rows_tests.gd: fit rework at a shift close announces the Assembly fixture once, in English and Spanish, and the campaign board link fits it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Prompt only; nothing is locked."
+  },
+  {
+    "id": "ACC-1545",
+    "description": "Unpaid invoices are shown by age and add up to the receivable (AUD-09)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "management_rows_tests.gd: after a delivery the buckets sum to the receivable and the cash page shows them.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cash_outlook.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No overdue state exists: customers pay on the due minute."
+  },
+  {
     "id": "ACC-1304",
     "description": "Two machines that fit the same space show different service access (#17)",
     "release": "v1",
@@ -14897,5 +15025,359 @@
     ],
     "dependencies": [],
     "next_action": "Only the eight catalogued cases are tagged."
+  },
+  {
+    "id": "ACC-1520",
+    "description": "The floor dims with the shared clock: day, dusk, night and dawn (HC-19)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1521",
+    "description": "A configured unattended night crosses midnight to a morning report with custody, cash and lead budget kept (HF-18, #28)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1522",
+    "description": "An unguarded belt beside people ends in a near miss stop that holds the load; a guard prevents it (HC-13)",
+    "release": "v1",
+    "owner": "Build and Sandbox",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1523",
+    "description": "A batch over the hand-lift limit is slow and tiring without equipment, normal with a free unit or a crane (HC-16)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1524",
+    "description": "The player sends a vehicle to feed a machine and reads where the load is (HF-14)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/vehicles.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1500",
+    "description": "The floor view is grabbed and dragged with the mouse (HC-24)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1501",
+    "description": "A lead carries a word-and-shape marker on the floor (PX-024)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1502",
+    "description": "A clicked belt or aisle shows throughput and affected orders (PX-037)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/layout_routes_ui.gd",
+      "game/sim/planner_traffic.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1503",
+    "description": "A clicked door or crossing lists the loads, people and operations it affects (HF-24)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/layout_routes_ui.gd",
+      "game/sim/planner_traffic.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1504",
+    "description": "The planner's layout compare separates labour, transfer and dispatch (AUD-06)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/sim/planner_traffic.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1505",
+    "description": "A plan underlay has an independent distance check, dimensions lock, and plan tiles match the isometric floor (HF-20)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1506",
+    "description": "Machine ports, utilities, infeed table and long stock are authored and checked (HF-21)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/machine_services.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1507",
+    "description": "Named areas carry allowed stock, capacity and access; lead-only access is enforced (HF-22)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_areas.gd",
+      "game/sim/planner_rooms.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1508",
+    "description": "The Services floor view marks missing utilities and orders too big for a machine (HF-24)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/sim/machine_services.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1509",
+    "description": "A machine drawn with a shaped footprint blocks, turns and saves as drawn (HC-11)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1560",
+    "description": "A replay keeps the finished result, labelled, beside the new one, with the promises kept and the trade-off (PX-010)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The first four kept and missed orders are named; not played by a person."
+  },
+  {
+    "id": "ACC-1561",
+    "description": "The Business desk is headed by decision and each action states its cost, effect and why it is unavailable (PX-016)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/business_desk.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Hiring opens the crew panel; not played by a person."
+  },
+  {
+    "id": "ACC-1562",
+    "description": "The workshop library searches by problem, filters by role and shows duration, difficulty and focus before launch (PX-018)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/workshop_library.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Difficulty and duration are estimates from the case file; roles outside the curriculum catalogue need the course owner."
+  },
+  {
+    "id": "ACC-1563",
+    "description": "Continue shows a floor-plan thumbnail drawn from the save it resumes (PX-019)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/save_thumbnail.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not viewed by a person."
+  },
+  {
+    "id": "ACC-1564",
+    "description": "The floor music rotates three loops and each shift opens on the next one (PX-089)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "Audio/render_score.py"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not listened to by a person."
+  },
+  {
+    "id": "ACC-1565",
+    "description": "The packaged Windows build saves, resumes and recovers from a folder with spaces and non-English letters (AUD-12)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "harness/tests/test_artifacts.py",
+    "status": "implemented",
+    "sources": [
+      "harness/artifacts.py"
+    ],
+    "tests": [
+      "harness/tests/test_artifacts.py"
+    ],
+    "dependencies": [],
+    "next_action": "Runs on the build machine; the clean-Windows run in #45 is still owed."
   }
 ]

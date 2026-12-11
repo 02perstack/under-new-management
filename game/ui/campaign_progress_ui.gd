@@ -122,9 +122,30 @@ static func chapter_lines(game) -> Array[String]:
 		unlocks.append(L.f("· %s · %s · %s",[L.dynamic(row.label),L.t("available") if row.available else L.t("not yet needed"),L.dynamic(row.why)]))
 	for entry in Model.Chapters.unlock_history(model):
 		unlocks.append(L.f("· First needed at shift %d · %s · %s",[int(entry.shift),L.dynamic(entry.label),L.dynamic(entry.why)]))
+	unlocks.append(L.t("Nothing here is locked: each can be used before the need appears."))
+	for row in Model.Chapters.unlocks(model):
+		if row.available: act_link(game,row.id)
 	lines.append("
 ".join(unlocks))
 	return lines
+
+## ACC-1544 (PX-055): the way to act on a capability whose need is visible now.
+static func act_link(game, id: String) -> void:
+	match id:
+		"fixture":
+			game.report_link(L.t("Fit the Assembly fixture now"),func():
+				var model=game.model
+				var said: String="Select an Assembly station."
+				for index in model.s.stations.size():
+					if int(model.s.stations[index].kind)!=Model.ASSEMBLY or model.s.stations[index].get("fixture",false): continue
+					said=model.install_fixture(index)
+					if model.s.stations[index].get("fixture",false): break
+				game.set_status(L.dynamic(said))
+				show_board(game))
+		"second_machine": navigation_button(game,L.t("Plan the extra machine in the Capital plan"),game.finance_surface.show_capital)
+		"purchasing_authority": navigation_button(game,L.t("Open purchasing"),func():
+			game.report_panel.hide()
+			game.open_inventory())
 
 static func navigation_button(game, caption: String, target: Callable) -> Button:
 	return game.report_link(caption,func():

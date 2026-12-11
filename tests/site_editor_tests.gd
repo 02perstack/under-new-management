@@ -22,7 +22,7 @@ func verify() -> void:
 	editor.setup(source)
 	editor.open_equipment_editor("stations")
 	var dialog=editor.get_children().filter(func(node): return node is ConfirmationDialog)[0]
-	var fields=dialog.get_child(0).get_child(1)
+	var fields=dialog.get_child(0).get_child(0).get_child(1)
 	fields.get_child(1).text="Cutter A"
 	fields.get_child(9).value=2
 	fields.get_child(15).value=17

@@ -964,6 +964,8 @@ func show_overnight() -> void:
 	for index in model().s.stations.size():
 		if model().s.stations[index].get("stop_work",false): controls.append(L.f("stop-work at %s",L.dynamic(model().station_name(model().s.stations[index]))))
 	if model().s.get("quality_hold",false): controls.append(L.t("Assembly release on hold"))
+	for link in model().s.get("links",[]):
+		if link.has("stop"): controls.append(L.f("belt stopped to (%d,%d)",[int(link.to[0]),int(link.to[1])]))
 	for incident in model().s.get("safety_incidents",[]):
 		if int(incident.minute)<=int(model().s.minute) and not incident.has("controlled_at"): controls.append(L.f("open incident: %s",L.t(str(incident.hazard))))
 	lines.append("  "+("; ".join(controls) if not controls.is_empty() else L.t("no stop-work, holds or open incidents")))

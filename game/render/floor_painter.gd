@@ -108,6 +108,14 @@ static func status_for(model, w: Dictionary) -> String:
 	return ""
 
 
+## PX-024: the dispatch lead, or the holder of a delegated lead role.
+static func is_lead(model, w: Dictionary) -> bool:
+	var holders: Array=[int(model.s.get("business",{}).get("lead",-1))]
+	var roles: Dictionary=model.s.get("delegation",{}).get("roles",{})
+	for role in ["dock","floor","quality"]: holders.append(int(roles.get(role,{}).get("holder",-1)))
+	return holders.any(func(index): return index>=0 and index<model.s.workers.size() and is_same(model.s.workers[index],w))
+
+
 ## Marker lines for one worker, nearest the head first: [{id, text, shape}].
 func crew_markers(w: Dictionary) -> Array[Dictionary]:
 	var lines: Array[Dictionary]=[]
@@ -116,6 +124,7 @@ func crew_markers(w: Dictionary) -> Array[Dictionary]:
 	if wellbeing.has("notice"): lines.append({"id":"NOTICE","text":L.t("NOTICE"),"shape":"square"})
 	var status: String=crew_status_marker(w)
 	if not status.is_empty(): lines.append({"id":status,"text":L.t(status),"shape":"ring"})
+	if is_lead(main.model,w): lines.append({"id":"LEAD","text":L.t("LEAD"),"shape":"diamond"})
 	var fatigue: int=int(wellbeing.get("fatigue",0))
 	if fatigue>=300:
 		var band: String="EXHAUSTED" if fatigue>=Wellbeing.EXHAUSTED else ("TIRED" if fatigue>=Wellbeing.TIRED else "STEADY")
@@ -153,7 +162,7 @@ func draw_crew_markers(font: Font, p: Vector2, index: int) -> void:
 	var w: Dictionary=main.model.s.workers[index]
 	var lines: Array[Dictionary]=crew_markers(w)
 	var size: int=crew_marker_font_size()
-	var colours: Dictionary={"NOTICE":NOTICE_RED,"STEADY":Color("7f9a6b"),"TIRED":Color("d99a2b"),"EXHAUSTED":NOTICE_RED}
+	var colours: Dictionary={"NOTICE":NOTICE_RED,"STEADY":Color("7f9a6b"),"TIRED":Color("d99a2b"),"EXHAUSTED":NOTICE_RED,"LEAD":FLOOR_GOLD}
 	var origin: Vector2=p+Vector2(-21,-51)*main.zoom
 	var step: float=size+5.0
 	var drawn: Array=[]
@@ -236,6 +245,17 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 			"door":
 				diamond(point,Color("75866b"),FLOOR_GOLD,canvas)
 				canvas.draw_string(main.font,point+Vector2(-16,4)*main.zoom,"DOOR",HORIZONTAL_ALIGNMENT_LEFT,-1,10+floor_text_extra(),UiTheme.TANGERINE_DARK)
+	# HF-20: the planner's yards and ramps show on the floor too.
+	for region in main.model.s.get("site",{}).get("terrain",[]):
+		var bounds: Array=region.bounds
+		var tint: Color=Color("8f8a76") if region.surface=="gravel" else Color("7d8489")
+		for y in int(bounds[3]):
+			for x in int(bounds[2]):
+				var point: Vector2=main.floor_camera.iso(Vector2(int(bounds[0])+x,int(bounds[1])+y))
+				diamond(point,Color(tint,0.55),tint.darkened(0.3),canvas)
+				if region.kind=="ramp": canvas.draw_line(point+Vector2(-12,0)*main.zoom,point+Vector2(12,0)*main.zoom,FLOOR_GOLD,maxf(1.0,2.0*main.zoom))
+		var first: Vector2=main.floor_camera.iso(Vector2(int(bounds[0]),int(bounds[1])))
+		canvas.draw_string(main.font,first+Vector2(-20,-4)*main.zoom,str(region.name),HORIZONTAL_ALIGNMENT_LEFT,-1,10+floor_text_extra(),LABEL_INK)
 	for y in range(main.model.site_height()):
 		if not main.model.floor_has(Vector2i(0,y)): continue
 		var p=main.floor_camera.iso(Vector2(-0.6,y))
@@ -430,7 +450,12 @@ func draw_floor_objects() -> void:
 				diamond(main.floor_camera.iso(Vector2(tile)),Color("466151") if obj.index==main.selected_station else Color("96998d"),FLOOR_GOLD if obj.index==main.selected_station else Color("797f74"))
 			diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
 			SectorArt.draw_mat(main,main.model,st,main.zoom)
-			if not draw_catalogue_machine(st): draw_machine(p,st.kind,c,main.model.station_level(st))
+			if st.has("shape"):
+				# HC-11: the catalogue sprite fills the whole box, so a shaped machine is built from its own tiles.
+				var tiles: Array=main.model.station_cells(st)
+				tiles.sort_custom(func(a,b): return main.wall_view.depth(Vector2(a))<main.wall_view.depth(Vector2(b)))
+				for tile in tiles: block(main.floor_camera.iso(Vector2(tile)),24.0,c)
+			elif not draw_catalogue_machine(st): draw_machine(p,st.kind,c,main.model.station_level(st))
 			SectorArt.draw_topper(main,main.model,st,main.zoom)
 			var activity: String=main.model.station_activity(obj.index)
 			draw_station_status(p+Vector2(20,-21)*main.zoom,activity,machine_state(obj.index))
@@ -845,6 +870,47 @@ func draw_floor_view() -> void:
 				floor_tag(main.floor_camera.iso(Vector2(main.model.cell_vec(links[index].to)))+Vector2(10,-28),state)
 			for job in main.model.floor_jobs():
 				if internal_dispatch(job): floor_tag(dispatch_batch_position(job)+Vector2(10,-30),"DISPATCH %02d" % (job.id+1))
+		5:
+			draw_services()
+
+
+## HF-21/22/24: supply points, ports, which orders each machine can take and what is in each area.
+func draw_services() -> void:
+	var model=main.model
+	var site: Dictionary=model.s.get("site",{})
+	var exits: Array=model.s.get("hazards",{}).get("egress",[])
+	for tile in exits: diamond(main.floor_camera.iso(Vector2(model.cell_vec(tile))),Color(0.25,0.7,0.35,0.35),Color("2f7d43"))
+	if not exits.is_empty(): floor_tag(main.floor_camera.iso(Vector2(model.cell_vec(exits[0])))+Vector2(8,10),L.t("EXIT ROUTE"))
+	for kind in site.get("utilities",{}):
+		for point in site.utilities[kind]:
+			var at: Vector2=main.floor_camera.iso(Vector2(model.cell_vec(point)))
+			draw_marker_shape(at,6.0*main.zoom,"square",FLOOR_GOLD)
+			floor_tag(at+Vector2(8,-8),L.t(Model.MachineServices.KIND_NAMES[kind]))
+	for tag in service_tags(model):
+		for cell in tag.cells: diamond(main.floor_camera.iso(Vector2(cell)),Color(tag.colour,0.2),tag.colour)
+		if not tag.text.is_empty(): floor_tag(main.floor_camera.iso(Vector2(tag.at))+Vector2(8,-26),tag.text)
+
+
+## What the Services view marks: [{at, cells, text, colour}]. Static so a test can read it without a floor.
+static func service_tags(model) -> Array:
+	var tags: Array=[]
+	for station in model.s.stations:
+		var at: Vector2i=model.cell_vec(station.cell)
+		var lines: Array=[]
+		for finding in Model.MachineServices.findings(model,station):
+			var colour: Color=FLOOR_TEAL if finding.ok else (FLOOR_GOLD if finding["class"]=="unknown" else WARNING_RED)
+			if finding.check in Model.MachineServices.PORTS: tags.append({"at":finding.cells[0],"cells":finding.cells,"text":L.t(finding.check.to_upper()),"colour":colour})
+			if not finding.ok: lines.append(L.dynamic(finding.text))
+		var fit: Dictionary=Model.MachineServices.compatibility(model,station)
+		if not fit.refused.is_empty(): lines.append(L.f("Too big for this machine: %d of %d open order(s)",[fit.refused.size(),fit.waiting]))
+		for row in lines.size(): tags.append({"at":at-Vector2i(row,row),"cells":[],"text":lines[row],"colour":WARNING_RED})
+	for area in model.s.get("site",{}).get("areas",[]):
+		var seen: Dictionary=Model.SiteAreas.occupancy(model,area)
+		var cells: Array=area.tiles.map(func(point): return model.cell_vec(point))
+		var text: String=L.f("%s · %d people · %d/%d batches",[area.name,seen.people.size(),seen.loads.size(),int(area.capacity)])
+		if not seen.breaches.is_empty(): text+=" · "+L.dynamic(seen.breaches[0])
+		tags.append({"at":cells[0],"cells":cells,"text":text,"colour":WARNING_RED if not seen.breaches.is_empty() else FLOOR_TEAL})
+	return tags
 
 
 func draw_warehouse_overlay() -> void:

@@ -41,5 +41,6 @@
       ]
     },
     {"name": "Guard plates", "material": 0, "units": 3, "price": 1030, "due": 95, "route": [0, 2], "workpiece": {"kg": 12, "cm": 50}, "package": {"format": "Carton", "kg": 15, "cm": 62, "slots": 1}}
-  ]
+  ],
+  "fleet": {"units": [{"type": "h01", "name": "Pallet truck", "cell": [0, 9]}], "docks": []}
 }

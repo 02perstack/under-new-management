@@ -2,6 +2,8 @@ extends RefCounted
 const LotCorrectiveAction=preload("res://game/sim/lot_corrective_action.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const Items=preload("res://game/sim/item_master.gd")
+const MachineServices=preload("res://game/sim/machine_services.gd")
+const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
@@ -94,6 +96,8 @@ const LAYOUT_HISTORY_LIMIT = 32
 var layout_history: Array[Dictionary]=[]
 var layout_redo: Array[Dictionary]=[]
 const SERVICE_DIRECTIONS = [Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP,Vector2i.RIGHT]
+const Handling=preload("res://game/sim/handling.gd")
+const CraneZones=preload("res://game/sim/crane_zones.gd")
 const RUSH_ARRIVAL = 42
 const RUSH_CLOSE = 200
 const RUSH_DUE = 160
@@ -804,7 +808,37 @@ func shift_start() -> int:
 	return s.business.get("shift_start",0) if s.has("business") else 0
 
 func shift_limit() -> int:
-	return shift_start()+int(s.get("workplace",{}).get("run_minutes",SHIFT_LENGTH))
+	return maxi(shift_start()+int(s.get("workplace",{}).get("run_minutes",SHIFT_LENGTH)),int(s.get("business",{}).get("night",{}).get("until",0)))
+
+## HF-18 (#28): after a finished shift the owner leaves the floor to the appointed leads and their backups until
+## 08:00. It is the same shift on the same clock, so cash, custody, assignments and lead budgets carry over midnight.
+## Everyone else finishes the job in hand and goes home.
+func start_night() -> String:
+	if not is_campaign() or s.get("friday",false): return "Unattended nights are part of the campaign."
+	if not shift_ended(): return "Finish the current shift first."
+	if s.business.has("night"): return "This shift has already had its night run. Advance to the next shift."
+	if Delegation.acting(self,"floor").is_empty() and Delegation.acting(self,"gm").is_empty():
+		return "Appoint a floor lead or general manager on the People desk before leaving the floor."
+	if open_orders()==0: return "No order is open to work on overnight."
+	var crew: Array=[]
+	for entry in s[Delegation.KEY].roles.values():
+		for index in [int(entry.holder),int(entry.backup)]:
+			if index not in crew: crew.append(index)
+	var morning: int=(s.minute+OPENING_CLOCK_MINUTE)/MINUTES_PER_DAY*MINUTES_PER_DAY
+	if morning<=s.minute: morning+=MINUTES_PER_DAY
+	s.business.night={"from":s.minute,"until":morning,"crew":crew}
+	for index in s.workers.size():
+		if index in crew or s.workers[index].has("departed"): continue
+		s.workers[index].night_off=true
+		log_event("%s goes home for the night after the job in hand." % s.workers[index].name)
+	log_event("The floor runs unattended until the morning.")
+	return ""
+
+func night_over() -> bool:
+	return s.get("business",{}).has("night") and s.minute>=int(s.business.night.until)
+
+func gone_home(worker: Dictionary) -> bool:
+	return worker.get("night_off",false) and int(worker.get("job",-1))<0
 
 func calendar_snapshot() -> Dictionary:
 	var clock: int=s.minute+OPENING_CLOCK_MINUTE
@@ -839,7 +873,7 @@ func cash_outlook() -> Dictionary:
 func wage_per_minute(at_minute: int=-1) -> float:
 	var wages: float=0.0
 	for worker in s.workers:
-		if worker.has("departed") or window_active(worker.get("personal_leave",[]),at_minute): continue
+		if worker.has("departed") or gone_home(worker) or window_active(worker.get("personal_leave",[]),at_minute): continue
 		if (not worker.has("weekly_availability") or roster_window_active(worker,at_minute)) and not unpaid_calendar_break_active(worker,at_minute):
 			wages+=worker_wage(worker)
 	return wages
@@ -1621,6 +1655,7 @@ func next_business_shift() -> String:
 	business.shift+=1
 	business.shift_start=s.minute
 	Wellbeing.open_shift(self)
+	business.erase("night")
 	business.defects=0
 	business.lead_spend=0
 	s.erase("quality")
@@ -1970,7 +2005,57 @@ func set_station_stop_work(index: int, held: bool) -> String:
 	return text
 
 func link_outage_active(link: Dictionary) -> bool:
-	return window_active(link.get("outages",[]))
+	return link.has("stop") or window_active(link.get("outages",[]))
+
+## HC-13: an unguarded physical belt that runs with people beside it ends in a near miss: the emergency stop
+## is pulled and the load stays on the belt until someone checks it. A guard, or a route away from walkways, avoids it.
+const BELT_GUARD_COST=300
+const BELT_NEAR_MISS_MINUTES=30
+const BELT_CHECK_MINUTES=5
+
+func belt_exposed(link: Dictionary) -> bool:
+	var route: Array=link.get("route",[])
+	for worker in s.workers:
+		if not within_worker_calendar(worker): continue
+		for index in range(1,route.size()-1):
+			var offset: Vector2i=cell_vec(worker.cell)-cell_vec(route[index])
+			if absi(offset.x)+absi(offset.y)==1: return true
+	return false
+
+func record_belt_exposure(link: Dictionary) -> void:
+	if not link.has("route") or link.get("guarded",false) or not belt_exposed(link): return
+	link.exposure=int(link.get("exposure",0))+1
+	if link.exposure<BELT_NEAR_MISS_MINUTES: return
+	link.erase("exposure")
+	link.stop=s.minute
+	log_event("Near miss at the unguarded belt to (%d,%d): the emergency stop was pulled and the load stays on the belt." % [int(link.to[0]),int(link.to[1])])
+
+func fit_belt_guard(index: int) -> String:
+	var link: Dictionary=s.links[index]
+	if not link.has("route"): return "Only a physical belt takes a guard."
+	if link.get("guarded",false): return "This belt is already guarded."
+	if s.cash<BELT_GUARD_COST: return "A belt guard costs %s." % dollars(BELT_GUARD_COST)
+	spend(BELT_GUARD_COST)
+	link.guarded=true
+	link.erase("exposure")
+	log_event("Guard fitted to the belt to (%d,%d)." % [int(link.to[0]),int(link.to[1])])
+	return ""
+
+func stop_belt(index: int) -> String:
+	var link: Dictionary=s.links[index]
+	if link.has("stop"): return "This belt is already stopped."
+	link.stop=s.minute
+	log_event("Emergency stop at the belt to (%d,%d)." % [int(link.to[0]),int(link.to[1])])
+	return ""
+
+func restart_belt(index: int) -> String:
+	var link: Dictionary=s.links[index]
+	if not link.has("stop"): return "This belt is not stopped."
+	if s.minute<int(link.stop)+BELT_CHECK_MINUTES: return "The belt is being checked. Restart from minute %d." % (int(link.stop)+BELT_CHECK_MINUTES)
+	if not s.workers.any(func(worker): return within_worker_calendar(worker)): return "Someone on shift must check the belt before it restarts."
+	link.erase("stop")
+	log_event("The belt to (%d,%d) was checked and restarted." % [int(link.to[0]),int(link.to[1])])
+	return ""
 
 func has_service_endpoint(destination: Vector2i, kind: int=-1) -> bool:
 	for index in s.stations.size():
@@ -2031,6 +2116,10 @@ func link_diagnostic(index: int) -> String:
 	var link: Dictionary=s.links[index]
 	if not has_service_endpoint(cell_vec(link.to)):
 		return "Inactive: move a machine service point to the destination. New batches use manual handling."
+	if link.has("stop"):
+		return "Stopped: the load stays on the belt until someone checks and restarts it."
+	if link.has("route") and not link.get("guarded",false) and link.get("exposure",0)>0:
+		return "Unguarded: people were beside the moving belt for %d of %d minutes before a near miss." % [int(link.exposure),BELT_NEAR_MISS_MINUTES]
 	if link_outage_active(link):
 		return "Outage: transfers are paused and new batches use manual handling."
 	var occupied: int=0
@@ -2198,7 +2287,9 @@ func advance_automated_transfers() -> void:
 		if job.status!="Automated transfer": continue
 		var index: int=job.transfer_link
 		var link: Dictionary=links[index]
-		if not link_outage_active(link) and job.transfer_remaining>0: job.transfer_remaining-=1
+		if not link_outage_active(link) and job.transfer_remaining>0:
+			job.transfer_remaining-=1
+			record_belt_exposure(link)
 		if job.transfer_remaining<=0 and not link_outage_active(link) and not belt_buffer_full(link):
 			job.cell=link.to.duplicate()
 			job.status="Waiting"
@@ -2211,7 +2302,7 @@ func advance_automated_transfers() -> void:
 		else:
 			in_use[index]=int(in_use.get(index,0))+1
 	for job in floor_jobs():
-		if job.status!="Waiting" or job.has("warehouse_pickups") or job.has("gate_due") or job.get("automated_this_step",false) or not held_material_lots(job).is_empty(): continue
+		if job.status!="Waiting" or job.has("warehouse_pickups") or job.has("vehicle") or job.has("gate_due") or job.get("automated_this_step",false) or not held_material_lots(job).is_empty(): continue
 		if job.stage==ASSEMBLY and s.get("quality_hold",false): continue
 		for index in links.size():
 			var link: Dictionary=links[index]
@@ -2389,7 +2480,7 @@ func log_event(message: String, context: Dictionary={}) -> void:
 		s.event_history.back().cell=context.cell.duplicate()
 
 func within_worker_calendar(worker: Dictionary, at_minute: int=-1) -> bool:
-	return not worker.has("departed") and not window_active(worker.get("personal_leave",[]),at_minute) and not window_active(worker.get("incident_absences",[]),at_minute) and roster_window_active(worker,at_minute) \
+	return not worker.has("departed") and not gone_home(worker) and not window_active(worker.get("personal_leave",[]),at_minute) and not window_active(worker.get("incident_absences",[]),at_minute) and roster_window_active(worker,at_minute) \
 		and not calendar_break_active(worker,at_minute) and not Rooms.changing(worker,s.minute if at_minute<0 else at_minute)
 
 func calendar_break_active(worker: Dictionary, at_minute: int=-1) -> bool:
@@ -2798,15 +2889,34 @@ func station_cells(station: Dictionary) -> Array[Vector2i]:
 	var cells: Array[Vector2i]=[]
 	for y in size.y:
 		for x in size.x:
-			cells.append(anchor+Vector2i(x,y))
+			if shape_filled(station,Vector2i(x,y)): cells.append(anchor+Vector2i(x,y))
 	return cells
+
+## HC-11: a machine may cover only part of its footprint box. `shape` is drawn unturned, one "#."-string per row.
+static func valid_shape(shape, footprint) -> bool:
+	if not shape is Array or shape.size()!=int(footprint[1]): return false
+	for row in shape:
+		if not row is String or row.length()!=int(footprint[0]) or not row.replace("#","").replace(".","").is_empty(): return false
+	var columns: Array=range(int(footprint[0]))
+	return "#" in shape.front() and "#" in shape.back() and shape.any(func(row): return row[columns.front()]=="#") and shape.any(func(row): return row[columns.back()]=="#")
+
+## Whether the tile `local` of the turned footprint box is part of the machine.
+static func shape_filled(station: Dictionary, local: Vector2i) -> bool:
+	if not station.has("shape"): return true
+	var box:=Vector2i(int(station.footprint[0]),int(station.footprint[1]))
+	var at: Vector2i=local
+	match int(station.get("rotation",0)):
+		1: at=Vector2i(local.y,box.y-1-local.x)
+		2: at=box-Vector2i.ONE-local
+		3: at=Vector2i(box.x-1-local.y,local.x)
+	return station.shape[at.y][at.x]=="#"
 
 func blocked(cell: Vector2i, ignored: int = -1) -> bool:
 	if not floor_has(cell) or belt_occupancy().has(cell): return true
 	for i in s.stations.size():
 		if i!=ignored:
 			var station: Dictionary=s.stations[i]
-			if Rect2i(cell_vec(station.cell),footprint_size(station)).has_point(cell): return true
+			if Rect2i(cell_vec(station.cell),footprint_size(station)).has_point(cell) and shape_filled(station,cell-cell_vec(station.cell)): return true
 	return false
 
 var room_edges_hash: int=-1
@@ -2898,6 +3008,12 @@ func service_cell(index: int) -> Vector2i:
 	var offset: Vector2i=SERVICE_DIRECTIONS[station.get("rotation",0)]
 	if offset==Vector2i.DOWN: offset.y=size.y
 	if offset==Vector2i.RIGHT: offset.x=size.x
+	if station.has("shape"):
+		# The operator stands against the first part of the machine along that side.
+		var along: Vector2i=Vector2i.RIGHT if offset.x==0 else Vector2i.DOWN
+		var inward: Vector2i=offset-SERVICE_DIRECTIONS[station.get("rotation",0)]
+		for step in (size.x if offset.x==0 else size.y):
+			if shape_filled(station,inward+along*step): return cell_vec(station.cell)+offset+along*step
 	return cell_vec(station.cell)+offset
 
 func valid_layout() -> bool:
@@ -2947,7 +3063,9 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 		return "Wait for the station's current work to finish."
 	if dimensions.x<1 or dimensions.y<1 or dimensions.x>6 or dimensions.y>6: return "Choose a machine footprint from 1 to 6 tiles per side."
 	var candidate={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dimensions.x,dimensions.y]}
-	if move_index>=0: candidate.footprint=s.stations[move_index].get("footprint",[1,1])
+	if move_index>=0:
+		candidate.footprint=s.stations[move_index].get("footprint",[1,1])
+		if s.stations[move_index].has("shape"): candidate.shape=s.stations[move_index].shape
 	var footprint=station_cells(candidate)
 	for tile in footprint:
 		if blocked(tile,move_index) or tile==receiving_cell() or tile==dispatch_cell(): return "Choose free floor tiles away from receiving and dispatch."
@@ -3004,12 +3122,17 @@ func dismantle_station(index: int) -> String:
 	if station.has("planned_service"): return "Cancel pending maintenance before dismantling this station."
 	if station_records_from(index): return "Maintenance, safety or hazard records name this machine by position. Relocate it instead."
 	if UtilityInterruption.open_outage(s): return "Restore the power outage before dismantling a machine."
+	var names_it: Callable=func(move): return [move.from,move.to].any(func(end): return end.kind=="station" and int(end.index)>=index)
+	var moves: Array=s.get("fleet",{}).get("moves",[])
+	if moves.any(func(move): return move.status!="Done" and names_it.call(move)): return "Wait for the vehicle loads to arrive before dismantling a machine."
 	if station.busy>=0 or station.has("blocked_job") or station_output_count(index)>0 or station.get("service_left",0)>0 or station.get("fixture_ready",0)>s.minute:
 		return "Wait for the station's current work to finish."
 	var credit: int=0 if station.get("broken",false) else int(station_invested(station)*0.4)
 	var before: Array=s.stations.duplicate(true)
 	var context: Dictionary=layout_context()
 	s.stations.remove_at(index)
+	# Finished loads name machines by position too; their trails go with the old numbering.
+	if s.has("fleet"): s.fleet.moves=moves.filter(func(move): return not names_it.call(move))
 	for worker in s.workers:
 		if worker.station>index: worker.station-=1
 	UtilityInterruption.drop_station(s,index)
@@ -3170,7 +3293,7 @@ func tick() -> void:
 		PerformanceTrend.record(self,int(s.business.shift))
 		s.business.shift+=1
 		s.business.shift_start=s.minute
-		Wellbeing.open_shift(self)
+		Wellbeing.open_shift(self,false)
 		begin_shift_finances()
 		log_event("Shift %d started. Orders and crew assignments carried over." % s.business.shift)
 	ScenarioTimeline.advance(self)
@@ -3187,6 +3310,9 @@ func tick() -> void:
 		release_work()
 		assign_work(floor_rules.restrictions,floor_rules.room_tiles)
 	advance_site_systems()
+	if s.get("business",{}).has("night") and s.minute==int(s.business.night.until):
+		for worker in s.workers: worker.erase("night_off")
+		log_event("The unattended night is over. The morning report is ready.")
 	if check_every_minute:
 		var problem: String=state_problem()
 		if not problem.is_empty(): push_error("Minute %d: %s" % [s.minute,problem])
@@ -3316,6 +3442,7 @@ func advance_crew() -> Dictionary:
 				var next=cell_vec(w.path.front())
 				if blocked(next) or restrictions.has(next) or not walking_step_allowed(cell_vec(w.cell),next):
 					w.path=[]
+			if w.task=="Carrying" and w.get("heavy",false) and s.minute%2==1: continue
 			if w.path.is_empty() and cell_vec(w.cell)!=destination:
 				w.path=operational_path(cell_vec(w.cell),destination)
 			if not w.path.is_empty():
@@ -3340,8 +3467,10 @@ func advance_crew() -> Dictionary:
 					w.task="Carrying"
 					job.erase("output_slot")
 					trace_order(job,"%s picked up the batch." % w.name)
+					choose_lift(w,job,service_cell(w.station))
 					w.path=operational_path(cell_vec(w.cell),service_cell(w.station))
 				else:
+					w.erase("heavy")
 					w.task="Processing"
 					w.remaining=station_processing_time(s.stations[w.station],job)
 					apply_changeover(w,job)
@@ -3423,7 +3552,7 @@ func release_work() -> void:
 
 ## Assigns waiting batches to available qualified workers and free machines, shortest walk first.
 func assign_work(restrictions: Dictionary, room_tiles: Dictionary) -> void:
-	var candidates: Array = floor_jobs().filter(func(j): return j.status=="Waiting" and not j.has("gate_due") and held_material_lots(j).is_empty())
+	var candidates: Array = floor_jobs().filter(func(j): return j.status=="Waiting" and not j.has("vehicle") and not j.has("gate_due") and held_material_lots(j).is_empty())
 	if s.policy=="High value": candidates.sort_custom(func(a,b): return a.price>b.price if a.price!=b.price else a.id<b.id)
 	else: candidates.sort_custom(func(a,b): return a.due<b.due)
 	var roster=range(s.workers.size())
@@ -3573,7 +3702,67 @@ func apply_changeover(worker: Dictionary, job: Dictionary) -> void:
 		trace_order(job,"Station changed setup (+%dm)." % delay)
 	station.setup=setup
 
+## HF-14: the player sends a vehicle with the next waiting batch for this machine, so nobody walks it over.
+## The move reserves both ends and keeps the load's location trail.
+func feed_machine(index: int) -> String:
+	if index<0 or index>=s.stations.size(): return "Select a machine."
+	if not s.has("fleet"): return "Place a cart, pallet truck or forklift first."
+	var target: Vector2i=service_cell(index)
+	var waiting: Array=floor_jobs().filter(func(job): return job.status=="Waiting" and job.stage==s.stations[index].kind and not job.has("vehicle") \
+		and not job.has("gate_due") and not job.has("warehouse_pickups") and held_material_lots(job).is_empty() and Parts.compatible(s.stations[index],job) and cell_vec(job.cell)!=target)
+	waiting.sort_custom(func(a,b): return a.due<b.due)
+	for job in waiting:
+		var from: Dictionary={}
+		if cell_vec(job.cell)==receiving_cell(): from={"kind":"receiving","index":-1}
+		for other in s.stations.size():
+			if from.is_empty() and cell_vec(job.cell)==service_cell(other): from={"kind":"station","index":other}
+		if from.is_empty(): continue
+		var load: Dictionary=job.get("workpiece",{})
+		var refusal: String=Vehicles.request_move(self,from,{"kind":"station","index":index},int(load.get("kg",s.fleet.unit_kg)),int(load.get("cm",60)))
+		if not refusal.is_empty(): return refusal
+		s.fleet.reserve_endpoints=true
+		s.fleet.moves.back().job=int(job.id)
+		job.vehicle=int(s.fleet.moves.back().id)
+		job.erase("output_slot")
+		trace_order(job,"Vehicle requested to take the batch to %s." % station_name(s.stations[index]))
+		return ""
+	return "No batch is waiting for this machine at receiving or another machine."
+
+func cancel_feed(id: int) -> String:
+	var move: Dictionary=Vehicles.move_by_id(s.get("fleet",{"moves":[]}),id)
+	if move.is_empty() or not move.has("job") or move.status not in ["Queued","To pickup"]: return "Only a request that has not been picked up can be cancelled."
+	for unit in s.fleet.units:
+		if int(unit.move)==id:
+			unit.move=-1
+			unit.progress=0
+	s.fleet.moves.erase(move)
+	s.jobs[int(move.job)].erase("vehicle")
+	trace_order(s.jobs[int(move.job)],"Vehicle request cancelled.")
+	return ""
+
+## HC-16: a batch over the site's hand-lift limit goes by crane (both ends under it) or on a free unit the
+## carrier may operate; with neither it is dragged over by hand at half speed and tires them twice as fast.
+func choose_lift(worker: Dictionary, job: Dictionary, target: Vector2i) -> void:
+	worker.erase("heavy")
+	var load: Dictionary=job.get("workpiece",{})
+	if load.is_empty() or Handling.assess_lift({"mass_kg":load.kg,"size_cm":[load.cm,30,30]}).method=="manual": return
+	var from: Vector2i=cell_vec(worker.cell)
+	for zone in CraneZones.zones(s):
+		if int(zone.capacity_kg)>=int(load.kg) and (not zone.licence or "crane" in worker.get("licences",[])) \
+			and CraneZones.covers(zone.bounds,from) and CraneZones.covers(zone.bounds,target):
+			trace_order(job,"%s moved the %d kg batch with %s." % [worker.name,int(load.kg),zone.name])
+			return
+	# shortcut: the unit is not held for the walk; book it as a vehicle move if players run out of units.
+	for unit in s.get("fleet",{}).get("units",[]):
+		var entry: Dictionary=Vehicles.row(unit.type)
+		if int(unit.move)<0 and not unit.has("duty") and Vehicles.suitability(entry,int(load.kg),int(load.cm),0.0).is_empty() and Vehicles.licensed(worker,entry):
+			trace_order(job,"%s moved the %d kg batch with %s." % [worker.name,int(load.kg),unit.name])
+			return
+	worker.heavy=true
+	trace_order(job,"%s has no equipment for the %d kg batch: half speed and double fatigue." % [worker.name,int(load.kg)])
+
 func reason(job: Dictionary) -> String:
+	if job.has("vehicle"): return "Waiting for the requested vehicle to bring it to the machine."
 	if job.status=="Consumed": return "Joined into "+str(s.jobs[job.component_for].name)+"."
 	if job.status=="Component ready":
 		if not held_material_lots(job).is_empty(): return "Component on material hold. Review its lots before assembly."

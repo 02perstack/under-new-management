@@ -10,7 +10,7 @@ const PAGES = [
 Supervised practice: no fee, but it needs a supervisor and a sign-off window.
 Defer: nothing now, but an absence later leaves that stage with no cover.
 Which option fits depends on whether the worker is needed at the constraint today."],
-	["Controls and saves", "Space pauses or runs. Escape closes a panel or cancels placement.\nArrow keys pan, the mouse wheel zooms, and Home resets the view.\nF enables owner walking. Click an open floor tile to move.\nSave has three manual slots. Load also offers the autosave."]
+	["Controls and saves", "Space pauses or runs. Escape closes a panel or cancels placement.\nDrag the floor or use the arrow keys to pan, the mouse wheel zooms, and Home resets the view.\nF enables owner walking. Click an open floor tile to move.\nSave has three manual slots. Load also offers the autosave."]
 ]
 
 const Glossary=preload("res://game/ui/glossary.gd")

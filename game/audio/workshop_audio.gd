@@ -3,6 +3,8 @@ const MenuAsset=preload("res://Audio/menu.wav")
 const ShiftAsset=preload("res://Audio/shift.wav")
 const PressureAsset=preload("res://Audio/pressure.wav")
 const ResultsAsset=preload("res://Audio/results.wav")
+## PX-089: the floor plays three loops in turn, and each new shift starts on the next one.
+const SHIFT_LOOPS=[ShiftAsset,preload("res://Audio/shift_b.wav"),preload("res://Audio/shift_c.wav")]
 
 const CHANNELS = {"Workshop":45, "Music":32, "Effects":55, "UI":45, "Alerts":60}
 const SCORE = {
@@ -68,6 +70,8 @@ var music_context: String=""
 var intensity: String="calm"
 var relax_timer: float=0.0
 var next_player: int=0
+var shift_number: int=0
+var between_shifts: bool=true
 var transition: Tween
 var cue_times: Dictionary={}
 var pending_web_context: String=""
@@ -285,6 +289,11 @@ func set_music_context(context: String) -> void:
 		pending_web_context=context
 		return
 	music_context=context
+	# Menu and results end a shift; the next time the floor is heard it is a new one.
+	if context in ["menu","results","success"]: between_shifts=true
+	elif between_shifts:
+		between_shifts=false
+		shift_number+=1
 	music_log.append({"context":context,"ms":Time.get_ticks_msec()})
 	if music_log.size()>MUSIC_LOG_MAX: music_log.pop_front()
 	if score_players.is_empty(): return
@@ -293,11 +302,7 @@ func set_music_context(context: String) -> void:
 	var outgoing=score_players[1-next_player]
 	next_player=1-next_player
 	var layer: Dictionary=LAYERS[context]
-	var track: AudioStreamWAV=SCORE[layer.track].duplicate()
-	track.loop_mode=AudioStreamWAV.LOOP_FORWARD
-	track.loop_begin=0
-	track.loop_end=roundi(track.get_length()*track.mix_rate)
-	incoming.stream=track
+	incoming.stream=score_stream(context)
 	incoming.pitch_scale=float(layer.pitch)
 	incoming.volume_db=-60.0
 	incoming.play()
@@ -306,6 +311,21 @@ func set_music_context(context: String) -> void:
 	if outgoing.playing:
 		transition.tween_method(set_score_gain.bind(outgoing),db_to_linear(outgoing.volume_db),0.001,CROSSFADE_SECONDS)
 		transition.chain().tween_callback(outgoing.stop)
+
+## The shift states play SHIFT_LOOPS as one playlist, rotated by shift; every other state loops its one track.
+func score_stream(context: String) -> AudioStream:
+	var track_name: String=LAYERS[context].track
+	if track_name!="shift":
+		var track: AudioStreamWAV=SCORE[track_name].duplicate()
+		track.loop_mode=AudioStreamWAV.LOOP_FORWARD
+		track.loop_begin=0
+		track.loop_end=roundi(track.get_length()*track.mix_rate)
+		return track
+	var playlist=AudioStreamPlaylist.new()
+	playlist.loop=true
+	playlist.stream_count=SHIFT_LOOPS.size()
+	for index in SHIFT_LOOPS.size(): playlist.set_list_stream(index,SHIFT_LOOPS[(shift_number+index)%SHIFT_LOOPS.size()])
+	return playlist
 
 func _input(event: InputEvent) -> void:
 	if not OS.has_feature("web") or audio_unlocked or not event.is_pressed(): return
