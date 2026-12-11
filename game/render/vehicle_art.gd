@@ -131,7 +131,7 @@ static func draw_dock(canvas, model, index: int, zoom: float, font: Font) -> voi
 		HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),LABEL_SAND)
 
 
-## Build 9: the site's own box truck (p06) or trailer (p07) placed at this door, or "".
+## The site's own box truck (p06) or trailer (p07) placed at this door, or "".
 static func own_vehicle(model, door: String) -> String:
 	for item in FloorArt.Placement.items(model.s):
 		if item.get("effect","") in ["carrier","none"] and FloorArt.Placement.layer(str(item.id))=="truck" and str(item.get("link",""))==door: return str(item.id)

@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 12A production definition core. Model and schema only; the live floor surfaces it in 13B.
+## Production definition core.
 ## ACC-130 HF-01/HF-07: item revisions with unit, lot policy, yield, dimensions, mass, stage geometry,
 ##   bills and packaging validate; catalogue products map onto items and linear routes; fit checks.
 ## ACC-131 HF-02/MF-010: named operations with predecessors, parallel branches, bypass, repeat,

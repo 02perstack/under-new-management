@@ -225,7 +225,7 @@ func check_extra_collection(source: String) -> void:
 	assert(not invalid.validate_state())
 
 
-# ---------------------------------------------------------------- build 13A inventory ledger (model only; 14B surfaces it)
+# ---------------------------------------------------------------- Inventory ledger (model only)
 ## ACC-164 MF-005/MF-006: zones with capacity and load compatibility, a full zone queues work and is
 ##   highlighted, handling takes travel time that depends on the chosen position, reservation prevents
 ##   double allocation, FIFO and expiry-based selection.

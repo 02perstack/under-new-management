@@ -14,7 +14,7 @@ func _initialize() -> void:
 	assert(model.s.workers.size()==5 and ghost.s.workers.size()==4)
 	assert(model.s.cash==cash-People.HIRE_COST and People.hourly_wages(model)==156.0)
 	assert(People.start_break(model,0).contains("paid break"))
-	# Build 8 (ACC-016): owned machines also accrue a whole-dollar carrying cost each minute.
+	# ACC-016: owned machines also accrue a whole-dollar carrying cost each minute.
 	var carried: int=0
 	for minute in range(People.BREAK_TIME-1):
 		carried+=model.carrying_charge(model.s.minute)

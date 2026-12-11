@@ -1,8 +1,8 @@
 extends "res://tests/test_case.gd"
-## Build 15B outbound desk proofs. The real game (main.tscn) loads a workplace scenario whose production,
+## Outbound desk proofs. The real game (main.tscn) loads a workplace scenario whose production,
 ## packaging and outbound blocks author items, packaging profiles, packing stations, supplies, carriers,
 ## customers and orders; the OUTBOUND DESK clipboard (freight_surface.gd, opened from the game menu and the
-## Shipping button) then drives build 14A's model at the live factory minute.
+## Shipping button) then drives the model at the live factory minute.
 ##
 ## ACC-230 HF-08 MF-017 MF-018  a load card shows contents by order, item and lot, the weight as parts + tare +
 ##                       dunnage, where the load is and the orders it serves; a bracket packs in a carton, a

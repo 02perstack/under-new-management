@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 16B keyboard-only journey in the real game (main.tscn): every step is a pushed key event.
+## Keyboard-only journey in the real game (main.tscn): every step is a pushed key event.
 ##
 ## ACC-268 PX-081 HF-32  from the title, Tab and Enter start Sandbox practice, which opens a working sample
 ##                 shop (machines, crew, orders and stock) without configuring a materials database; F6 enters

@@ -1,5 +1,5 @@
 extends "res://game/ui/desk_page.gd"
-## Sweep screens: build 17A's safety, quality, maintenance and continuity models in the game, on the
+## The safety, quality, maintenance and continuity models in the game, on the
 ## SAFETY AND QUALITY DESK clipboard (Game menu id 16, the Safety button's report and the machine
 ## drawer). Every page is report text plus focusable link buttons, so it works by mouse and keyboard.
 ## Pages are built once per click; nothing here runs per frame.

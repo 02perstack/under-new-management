@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 14C alert sounds and layered soundscape.
+## Alert sounds and layered soundscape.
 ##
 ## ACC-210 PX-087  every event cue has a distinct original sound and a visible text equivalent.
 ## ACC-211 PX-087  muted, headless play records the same caption at the same moment; "alert" keeps its meaning.

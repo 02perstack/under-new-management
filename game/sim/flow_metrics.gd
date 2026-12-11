@@ -3,7 +3,7 @@ extends RefCounted
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const STATE_KEY="flow_observation"
 ## #63: end-of-minute WIP as flat [minute, wip, ...] change points, which keeps saves small; wip -1 starts a gap.
-## shortcut: keeps the latest 2000 changes; a longer run loses its start from the chart.
+## Limit: keeps the latest 2000 changes; a longer run loses its start from the chart.
 const SERIES_MAX=2000
 
 static func floor_counts(model) -> Dictionary:
@@ -154,8 +154,8 @@ static func valid_observation(state: Dictionary, shift_start: int) -> bool:
 		and sample.queue_total>=0 and sample.blocked_total>=0 \
 		and sample.queue_total+sample.blocked_total<=sample.wip_total
 
-# ---------------------------------------------------------------- timed flow with open WIP (build 13A, PX-067, ACC-169)
-## Model only; 14B surfaces it. batches: [{id, started, finished (-1 open), intervals [{kind, from, to (-1 open)}]}]
+# ---------------------------------------------------------------- Timed flow with open WIP (PX-067, ACC-169)
+## Batches: [{id, started, finished (-1 open), intervals [{kind, from, to (-1 open)}]}]
 ## with kind processing, queue or handling. Each batch's elapsed time at the horizon reconciles exactly:
 ## processing + queue + handling + other, where other is time no interval explains. Open batches
 ## (unfinished at the horizon) are counted and identified, not left out.

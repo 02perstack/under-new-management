@@ -169,7 +169,7 @@ func maintenance_bay_speeds_repairs() -> void:
 	check(not bay.s.stations[0].get("broken",false),"machine returns after the shortened repair")
 	maintenance_bay_speeds_work_orders()
 
-## Build 17A (ACC-279): a maintenance work order uses the same Maintenance bay ability, and the
+## ACC-279: a maintenance work order uses the same Maintenance bay ability, and the
 ## repaired machine still waits for its restart checks.
 func maintenance_bay_speeds_work_orders() -> void:
 	var minutes: Array=[]

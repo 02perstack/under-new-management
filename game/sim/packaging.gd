@@ -1,5 +1,5 @@
 extends RefCounted
-## Packaging and packing stations (MF-017, HF-08, MF-018). Model only; surfaced in 15B.
+## Packaging and packing stations (MF-017, HF-08, MF-018).
 ## `state.packaging` (optional) holds editable container profiles (carton, tote, pallet, skid, crate,
 ## returnable rack) with inner/outer size, tare, dunnage, consumable supplies, pack quantity, rated
 ## gross mass and the lifting equipment they need; packing stations with the container kinds they can
@@ -375,7 +375,7 @@ static func configure(model, data) -> String:
 	model.s[KEY]=pk
 	return ""
 
-## Build 15A (ACC-229): save migration. Packaging written before a field existed gains the defaults
+## ACC-229: save migration. Packaging written before a field existed gains the defaults
 ## that configure() and normalize_profile() give new records (profile dunnage, lift, stackable,
 ## returnable and supplies; station staff, lift and label verification; the load counter, supply
 ## stock and load list). Idempotent; saves without packaging are unchanged.

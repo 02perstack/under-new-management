@@ -317,7 +317,7 @@ static func metrics(model) -> Dictionary:
 	if result.finance: result.receivables=model.s.finance.receivables
 	return result
 
-# ---------------------------------------------------------------- Build 15B Ghost evidence
+# ---------------------------------------------------------------- Ghost evidence
 
 ## Named inputs compared between the plan and Ghost (PX-062). Each group reads one part of the state;
 ## a group whose values match is held fixed for the run. The third field is the scenario's input_sources key.

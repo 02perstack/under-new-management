@@ -48,7 +48,7 @@ const BUILDING_KEYS=["mask","terrain","zones","structure"]
 const BLOCKING_EFFECTS=["dock","wall","leveller"]
 ## Raw material stock and its lots are held centrally for the whole business (one receiving, shared lots), so every site
 ## draws on the same stock; a racked warehouse is per site and is refused for now (shared_stock_blocker).
-## Per-site state set aside whole while a site is parked. shortcut: a floor system not listed here stays shared and
+## Per-site state set aside whole while a site is parked. Limit: a floor system not listed here stays shared and
 ## is not checked by switch(); add its key here (and to the test) when a system binds to stations or workers.
 const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","site_base","links","shipping",
 	"equipment","five_s","hazards","maintenance","continuity","quality_gates","poka_yoke","outbound","utility_interruption",
@@ -140,7 +140,7 @@ static func swap(model, id: String) -> void:
 
 
 ## #371: one minute on every parked floor, in the order the viewed floor takes its own (Simulation.tick).
-## shortcut: orders, dispatch bay and cash are shared; scripted cases, delegation and routed work orders stay with the floor in view.
+## Limit: orders, dispatch bay and cash are shared; scripted cases, delegation and routed work orders stay with the floor in view.
 static func run_parked(model) -> void:
 	var section: Dictionary=model.s[KEY]
 	var home: String=str(section.current)

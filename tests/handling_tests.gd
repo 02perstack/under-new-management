@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 16A: ACC-256 (HF-13) manual handling against a site profile; ACC-257 (HF-15, HF-16)
+## ACC-256 (HF-13) manual handling against a site profile; ACC-257 (HF-15, HF-16)
 ## equipment capability checks and journeys; ACC-258 (HF-17) equipment costs, options and retained
 ## condition across shifts.
 

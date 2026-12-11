@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 17A quality gates (MF-015, HF-27): ACC-275 sampling, calibration, a failed test followed
+## Quality gates (MF-015, HF-27): ACC-275 sampling, calibration, a failed test followed
 ## through material genealogy to stock and orders, containment, authorised dispositions with cost and
 ## capacity; ACC-276 correction, prevention verified on a later shift and the effect on promises.
 

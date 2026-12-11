@@ -1,7 +1,7 @@
 extends RefCounted
-## Build 16A: delegated site roles (PX-043), an audit trail for every delegated action (PX-044) and
+## Delegated site roles (PX-043), an audit trail for every delegated action (PX-044) and
 ## scripted site interruptions with ownership, timed response, resume conditions and verification
-## (HF-29). ACC-250 (PX-043, PX-044), ACC-251 (HF-29). Model only, in the optional state.delegation section; 17B surfaces it.
+## (HF-29). ACC-250 (PX-043, PX-044), ACC-251 (HF-29). Kept in the optional state.delegation section.
 ##
 ## A role has a holder, a named backup and a spending limit per shift. When the holder is absent the
 ## backup acts with exactly the same scope, limit and running spend. Every attempt, done or refused,

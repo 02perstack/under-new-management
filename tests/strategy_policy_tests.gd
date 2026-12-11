@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 17C: ACC-291 (PX-094) two authored strategies per campaign origin under identical conditions,
+## ACC-291 (PX-094) two authored strategies per campaign origin under identical conditions,
 ## reported as service, cash and risk, with dominant play flagged and investigated.
 
 const Balance=preload("res://game/sim/economy_balance.gd")

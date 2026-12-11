@@ -81,7 +81,7 @@ static func show_board(game) -> void:
 	game.report_text.text=L.show("\n\n".join(lines))
 	game.open_detail_report()
 
-## Build 16B (PX-052..PX-055): the chapter's responsibility and its evidence, the campaign map's milestones
+## PX-052..PX-055: the chapter's responsibility and its evidence, the campaign map's milestones
 ## (kept in the save), replay of completed chapters with earned results kept, the finale conditions shaped by
 ## earlier choices, and what has become available and why. campaign_progress_ui.gd:chapter_lines
 static func chapter_lines(game) -> Array[String]:

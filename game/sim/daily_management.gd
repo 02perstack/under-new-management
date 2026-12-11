@@ -1,6 +1,6 @@
 extends RefCounted
-## Integrated plan, daily management meeting and balanced review (build 15A).
-## ACC-224 (MF-030), ACC-225 (MF-031), ACC-226 (MF-033). Model only; 16B surfaces it.
+## Integrated plan, daily management meeting and balanced review.
+## ACC-224 (MF-030), ACC-225 (MF-031), ACC-226 (MF-033).
 ##
 ## plan() puts demand (open orders by due date), promises, production capacity per stage and the
 ## staffing present (qualified, absent) on one forward estimate: each order's finish is the latest

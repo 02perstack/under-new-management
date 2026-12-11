@@ -32,7 +32,7 @@ static func apply(draft: Dictionary,index: int,anchor: Vector2i,rotate: bool) ->
 	var occupied=Zones.tiles({"zones":existing.zones})
 	var model=opening.model
 	var mask: Array=site.get("mask",[])
-	# HF-22 (sweep): compare dock tiles as integer cells; JSON-parsed drafts hold floats, so the
+	# HF-22: compare dock tiles as integer cells; JSON-parsed drafts hold floats, so the
 	# earlier array comparison never matched and a template could cover receiving or dispatch.
 	var docks: Array=[dock_cell(site.get("receiving",[-1,-1])),dock_cell(site.get("dispatch",site.get("receiving",[-1,-1])))]
 	var covered: Array=[]

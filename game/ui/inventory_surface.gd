@@ -2,7 +2,7 @@ extends RefCounted
 const Batched=preload("res://game/render/batched.gd")
 const Routes=preload("res://game/sim/route_model.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
-## Build 14B: build 13A's inventory ledger, dock plan, scheduling rules and timed flow in the game.
+## The inventory ledger, dock plan, scheduling rules and timed flow in the game.
 ## A main.gd module (like production_surface.gd). It reads state.inventory_ledger and
 ## state.scheduling_rules (authored by a scenario's "inventory_ledger" and "scheduling" blocks) and
 ## measures the live floor for the constraint diagnosis and timed flow.
@@ -143,7 +143,7 @@ func amount(key: String, base: int) -> String:
 # ---------------------------------------------------------------- per-tick measurement (main.gd calls after each tick)
 
 ## main.gd:_process calls this after every model tick: display samples of stations and jobs only.
-## Ledger arrivals, expiry and queued moves advance in simulation.gd:tick (build 15A, ACC-228).
+## Ledger arrivals, expiry and queued moves advance in simulation.gd:tick (ACC-228).
 ## inventory_surface.gd:after_tick
 func after_tick() -> void:
 	sync()
