@@ -1474,8 +1474,17 @@ func open_equipment_editor(kind: String, preferred: int=-1) -> void:
 	dialog.ok_button_text="Apply changes"
 	dialog.dialog_hide_on_ok=false
 	add_child(dialog)
+	# The shape and port fields make the machine page taller than the window, so it scrolls.
 	var body=VBoxContainer.new()
-	dialog.add_child(body)
+	if kind=="stations":
+		var scroll=ScrollContainer.new()
+		scroll.custom_minimum_size=Vector2(520,420)
+		scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.follow_focus=true
+		dialog.add_child(scroll)
+		body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		scroll.add_child(body)
+	else: dialog.add_child(body)
 	var picker=OptionButton.new()
 	picker.name="EquipmentPicker"
 	body.add_child(picker)
