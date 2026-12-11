@@ -1638,6 +1638,9 @@ func slot_paths(slot: int) -> Array[String]:
 	var stem="user://autosave" if slot==3 else "user://save_%d" % (slot+1)
 	return [stem+".json",stem+".backup.json",stem+".pending.json"]
 
+## Slot path -> MD5 of the file there, for saves this session has already validated.
+var save_checked: Dictionary={}
+
 func save_game(slot: int=0, item_name: String="") -> void:
 	var paths=slot_paths(slot)
 	var f=FileAccess.open(paths[2],FileAccess.WRITE)
@@ -1654,7 +1657,9 @@ func save_game(slot: int=0, item_name: String="") -> void:
 	if read_candidate(paths[2]).is_empty():
 		refuse("Save failed validation. Previous save retained. Save again, or choose another slot.")
 		return
-	if not read_candidate(paths[0]).is_empty():
+	var checked: String=FileAccess.get_md5(paths[2])
+	# Re-reading a long game's previous save doubled the cost of saving; skip it while those bytes are the ones checked.
+	if save_checked.get(paths[0],"-")==FileAccess.get_md5(paths[0]) or not read_candidate(paths[0]).is_empty():
 		var backup_error=DirAccess.copy_absolute(ProjectSettings.globalize_path(paths[0]),ProjectSettings.globalize_path(paths[1]))
 		if backup_error!=OK:
 			refuse("Could not back up the previous save. Previous save retained. Choose another slot.")
@@ -1662,6 +1667,7 @@ func save_game(slot: int=0, item_name: String="") -> void:
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(paths[2]),ProjectSettings.globalize_path(paths[0]))!=OK:
 		refuse("Could not replace the save. Previous save retained. Close programs using the file, or choose another slot.")
 		return
+	save_checked[paths[0]]=checked
 	if slot!=3: set_status(L.f("√ Saved both timelines to %s at %s.",[slot_label(slot,item_name),Time.get_time_string_from_system().left(5)]))
 
 func read_slot(slot: int) -> Dictionary:

@@ -232,9 +232,11 @@ func submit(index: int, at_step: int, decision) -> String:
 	var problem: String=shape_problem(decision)
 	if not problem.is_empty(): return problem
 	# Try every command on a copy first, so a late refusal cannot leave an earlier command applied.
-	problem=apply(firm.model.copy_model(),decision)
-	if not problem.is_empty(): return problem
-	apply(firm.model,decision)
+	# A price or market change runs no command, so it needs no copy of the factory.
+	if not decision.capacity_change.is_empty() or not decision.material_orders.is_empty() or int(decision.quality_spend)>0:
+		problem=apply(firm.model.copy_model(),decision)
+		if not problem.is_empty(): return problem
+		apply(firm.model,decision)
 	firm.price=int(decision.price)
 	if decision.has("markets"): firm.markets=decision.markets.map(func(m): return int(m))
 	firm.decisions[at_step]=decision.duplicate(true)

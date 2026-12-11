@@ -68,7 +68,7 @@ static func check_state(state) -> bool:
 
 ## The first broken save rule, in plain words, or "" when the save is valid.
 static func problem(state) -> String:
-	if state is Dictionary and not Model.Ledger.valid_snapshot(state): return "The ledger record is invalid."
+	if state is Dictionary and not (Model.Ledger.valid_snapshot(state) and valid_entries(state)): return "The ledger record is invalid."
 	if state is Dictionary and state.has("plan_adoption"):
 		var record=state.plan_adoption
 		if not record is Dictionary or not record.get("name") is String or not numbers(record,["minute","review_at","expected_on_time","expected_cash"]): return ADOPTION
@@ -92,6 +92,14 @@ static func problem(state) -> String:
 	var broken: String=Model.broken_system(state)
 	return "" if broken.is_empty() else "The %s record is invalid." % broken
 
+## Load only (valid_snapshot also runs in play): screens read every journal entry, and a repeated event looks one up by ref.
+static func valid_entries(state: Dictionary) -> bool:
+	if not state.has(Model.Ledger.KEY): return true
+	var ledger: Dictionary=state[Model.Ledger.KEY]
+	for entry in ledger.entries:
+		if not entry is Dictionary or not Units.whole(entry.get("minute"),0,2147483647) or not entry.get("kind") is String or not entry.get("ref") is String or not entry.get("lines") is Array: return false
+	return ledger.refs.values().all(func(index): return Units.whole(index,0,ledger.entries.size()-1))
+
 ## Required lists, release rule, section shapes, business, finance, quality, crew plan and supply.
 static func valid_core(state) -> bool:
 	for key in ["stations","workers","jobs","events"]:
@@ -101,9 +109,11 @@ static func valid_core(state) -> bool:
 	if state.workers.is_empty() or (state.jobs.is_empty() and not state.get("casual_factory",false)) or not state.get("policy") is String or not check_site(state.get("site",{})): return false
 	for section in ["business","workplace","quality","finance","supply"]:
 		if state.has(section) and not state[section] is Dictionary: return false
+	if not Units.whole(state.get("completed_before_shift",0),0,2147483647): return false
 	if state.has("business"):
 		var business: Dictionary=state.business
-		if not Units.whole(business.get("sector"),0,Model.SECTORS.size()-1) or not Units.whole(business.get("lead",-1),-1,state.workers.size()-1): return false
+		if not state.has("supply") or not Units.whole(business.get("sector"),0,Model.SECTORS.size()-1) or not Units.whole(business.get("lead"),-1,state.workers.size()-1): return false
+		if not valid_history_and_product(business): return false
 		if not Units.whole(business.get("purchasing_backup",-1),-1,state.workers.size()-1): return false
 		if business.get("purchasing_backup",-1)>=0 and business.purchasing_backup==business.get("lead",-1): return false
 		if not numbers(business,["origin","shift","trust","project","defects"]) or not business.get("contract") is String: return false
@@ -125,6 +135,7 @@ static func valid_core(state) -> bool:
 			if record.has("review_shift") and (not valid_counter_record(record,["review_shift","review_on_time"]) or not numbers(record,["review_cash"])): return false
 	if state.get("workplace",{}).has("commitment") and not valid_commitment(state.workplace.commitment,state.jobs): return false
 	if state.has("finance") and not numbers(state.finance,["opening_cash","receivables","collected","expenses","next_dispatch"]): return false
+	if state.get("finance",{}).has("recovery_funding") and not numbers(state.finance,["recovery_funding"]): return false
 	if state.has("finance") and state.finance.has("shift"):
 		var ledger=state.finance.shift
 		if not ledger is Dictionary or not numbers(ledger,["cash_open","collected_open","spent_open","labor","upkeep","materials_delivered"]): return false
@@ -147,6 +158,17 @@ static func valid_core(state) -> bool:
 			if not Model.Receiving.valid_delivery(delivery,Model.MATERIALS.size()): return false
 		if not Model.Receiving.valid_state(state.supply,Model.MATERIALS.size(),int(state.minute),Model.SUPPLY_LOT,Model.SHIFT_LENGTH,state.get("workers",[])): return false
 	return true
+
+## The closed shifts and the product plan are read when the next shift opens.
+static func valid_history_and_product(business: Dictionary) -> bool:
+	var history=business.get("history",[])
+	if not history is Array: return false
+	for shift in history:
+		if not valid_counter_record(shift,["shift","sector","on_time","shipped"]) or shift.sector>=Model.SECTORS.size() or not numbers(shift,["cash"]): return false
+	if not business.has("product_plan"): return true
+	var plan=business.product_plan
+	return valid_counter_record(plan,["sector","module","quantity","revision"]) and plan.sector<Model.SECTORS.size() \
+		and plan.module<Model.Catalog.MODULES.size() and plan.quantity>=1 and plan.quantity<=3
 
 ## Transfer links and every station.
 static func valid_links_and_stations(state) -> bool:
@@ -242,6 +264,8 @@ static func valid_jobs(state) -> bool:
 		if not job.get("status") in OrderStatus.ALL: return false
 		if not numbers(job,["price","due","material","started","finished","wait"]) or not Units.whole(job.get("stage"),0,Model.DONE_STAGE): return false
 		if job.status in OrderStatus.OPEN and job.stage>=Model.TYPES.size(): return false
+		for cents in ["cost_cents","fg_cents","cogs_cents"]:
+			if job.has(cents) and not numbers(job,[cents]): return false
 		var links: Array=Model.SiteMarket.floor_of(state,job).get("links",[])
 		if job.status=="Automated transfer" and (not Units.whole(job.get("transfer_link"),0,links.size()-1) or not numbers(job,["transfer_remaining"])): return false
 		if job.status=="In transit" and not numbers(job,["delivery_due"]): return false
