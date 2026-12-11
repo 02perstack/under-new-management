@@ -1,6 +1,6 @@
 # Role days (#451 and its child epics)
 
-A role is **data over the one simulation**. `Training/role-days.json` holds, per role: what it sees (`sees`, `labels`),
+A role is **data over the one simulation**. `Training/roles/role-days.json` holds, per role: what it sees (`sees`, `labels`),
 what is hidden and why (`hidden`), the decisions it may make (`may`), the day's setup and scripted decisions
 (including other roles' answers, marked `by`), goals, a debrief template and trade-offs, the sourced research record and the
 review status. `game/sim/role_day.gd` loads it, gates decisions by authority (a decision outside `may` is escalated and
