@@ -1,0 +1,91 @@
+extends "res://tests/test_case.gd"
+## Case builder (ACC-1703): a method module is data. It loads, is checked against the college-level standard's shape, marks the
+## player's work into evidence, never claims a review that did not happen, and exports an instructor pack in two languages.
+const Module=preload("res://game/sim/method_module.gd")
+const Rubric=preload("res://game/sim/rubric_engine.gd")
+
+func issue_of(m: Dictionary, edit: Callable) -> String:
+	var copy: Dictionary=m.duplicate(true)
+	edit.call(copy)
+	return Module.module_issue(copy)
+
+func run() -> void:
+	check(Module.list().has("framework-example"),"modules are found in Training/modules")
+	var loaded: Dictionary=Module.load_file(Module.DIR+"framework-example.json")
+	check(loaded.has("module"),"the framework example loads: "+str(loaded.get("error","")))
+	var m: Dictionary=loaded.module
+	check(m.kind=="framework_example" and m.method_id=="none" and m.title.en.begins_with("FRAMEWORK EXAMPLE"),"the example says it is a framework example, not a method module")
+	check(Module.load_file("res://Training/modules/missing.json").has("error") and Module.parse("[1]").has("error") and Module.parse("{").has("error"),"missing or malformed files give an error, not a crash")
+
+	# The label is never "reviewed" without a reviewer and a date.
+	check(Module.review_label(m,"en")=="Draft, not reviewed" and Module.review_label(m,"es")=="Borrador, sin revisar" and not Module.is_reviewed(m),"a draft says draft, not reviewed")
+	check(issue_of(m,func(x): x.review.state="reviewed").contains("named reviewer"),"claiming a review with no reviewer is refused")
+	check(issue_of(m,func(x): x.review={"state":"draft","reviewer":"A. Person","date":""}).contains("draft names no reviewer"),"a draft that names a reviewer is refused")
+	var reviewed: Dictionary=m.duplicate(true)
+	reviewed.review={"state":"reviewed","reviewer":"Test Reviewer","date":"2026-01-01"}
+	check(Module.module_issue(reviewed)=="" and Module.review_label(reviewed,"en")=="Reviewed by: Test Reviewer, 2026-01-01","a named, dated review shows its name and date")
+
+	# The standard's shape.
+	check(issue_of(m,func(x): x.outcomes[0].bloom="recall").contains("not recall"),"outcomes must be above recall")
+	check(issue_of(m,func(x): x.sources=[]).contains("sources"),"sources are required")
+	check(issue_of(m,func(x): x.sources[0].status="maybe").contains("sources"),"a source is confirmed or to be confirmed")
+	check(issue_of(m,func(x): x.scope.not_covered=[]).contains("scope"),"scope must say what is not covered")
+	check(issue_of(m,func(x):
+		x.tier="A"
+		x.scenarios.pop_back()).contains("at least 3"),"tier A needs three scenarios")
+	check(issue_of(m,func(x): x.scenarios[0].imperfect="").contains("imperfect"),"every scenario names its imperfect data")
+	check(issue_of(m,func(x): x.scenarios[2].difficulty=1).contains("rise"),"difficulty must rise")
+	check(issue_of(m,func(x): x.erase("follow_up_case")).contains("unique id"),"the unfamiliar follow-up case is required")
+	check(issue_of(m,func(x): x.follow_up_case.follow_up=false).contains("follow_up true"),"the follow-up case is flagged as such")
+	check(issue_of(m,func(x): x.scenarios[2].task.register="nope").contains("register the module does not define"),"a register task must name a defined register")
+	check(issue_of(m,func(x): x.scenarios[0].task.type="quiz").contains("task type"),"task types are register, calculation, chart or decision")
+	check(issue_of(m,func(x): x.scenarios[0].task.items[0].expect={"stat":"eval","args":[]}).contains("expected value"),"an item must have a usable expected value")
+	check(issue_of(m,func(x): x.instructor.session_minutes=95).contains("minutes"),"session plan minutes must add up")
+	check(issue_of(m,func(x): x.instructor.discussion=[]).contains("discussion"),"discussion questions are required")
+	check(issue_of(m,func(x): x.registers.risk.rows=[]).contains("rows"),"an invalid register is reported with the module")
+	check(issue_of(m,func(x): x.rubric.outcomes[0].levels=[x.rubric.outcomes[0].levels[0]]).contains("2 levels"),"an invalid rubric is reported with the module")
+
+	# Marking the player's work.
+	var r: Dictionary=Module.check_task(m,"s1",{"values":{"mtbf":900}},"en")
+	check(r.metrics["ok.mtbf"]==true and r.metrics.items_pct==100.0 and r.metrics.complete and r.items[0].explain=="","a right answer: evidence says so (expected value computed by the statistics engine)")
+	r=Module.check_task(m,"s1",{"values":{"mtbf":300}},"en")
+	check(not r.items[0].ok and r.items[0].explain.begins_with("That is the average of the two failed lives") and r.metrics["misconception.average_failed_only"],"a known slip gets its own explanation and misconception tag")
+	r=Module.check_task(m,"s1",{"values":{"mtbf":450}},"en")
+	check(not r.items[0].ok and r.items[0].explain.begins_with("Add all the hours") and not r.metrics.has("misconception.average_failed_only"),"any other wrong answer gets the general explanation")
+	r=Module.check_task(m,"s2",{"values":{"availability":0.5}},"es")
+	check(r.items[0].explain.begins_with("El MTTR es 8"),"explanations are in Spanish when asked")
+	r=Module.check_task(m,"s1",{"values":{}},"en")
+	check(not r.metrics.complete and r.items[0].explain=="Not answered." and r.metrics.items_pct==0.0,"no answer is wrong, not guessed")
+	r=Module.check_task(m,"s3",{"state":{"cells":{"crane.sev":4},"order":["crane","press","label"]}},"en")
+	check(r.has("register") and r.metrics["ok.crane.sev"]==true and r.metrics.complete==false and r.items.size()==2,"a register task is marked by the register builder")
+	# Chart and decision tasks, on a copy.
+	var copy: Dictionary=m.duplicate(true)
+	copy.scenarios[0].task={"type":"chart","items":[{"id":"bar1","label":"Bar 1","expect":{"value":4},"tolerance":0.5,"why":"Count the first bin."},{"id":"bar2","label":"Bar 2","expect":{"value":7},"tolerance_pct":10,"why":"Count the second bin."}]}
+	copy.scenarios[1].task={"type":"decision","options":[{"id":"a","label":"Replace now","level":2,"why":"Cheapest over the life."},{"id":"b","label":"Wait","level":0,"why":"Ignores the failure rate."}]}
+	check(Module.module_issue(copy)=="","chart and decision tasks are valid data: "+Module.module_issue(copy))
+	r=Module.check_task(copy,"s1",{"values":{"bar1":4.2,"bar2":7.6}},"en")
+	check(r.metrics["ok.bar1"] and r.metrics["ok.bar2"] and r.metrics.items_pct==100.0,"a chart's points are checked with tolerance (absolute or percent)")
+	r=Module.check_task(copy,"s2",{"choice":"b"},"en")
+	check(r.metrics.decision_level==0 and not r.metrics["ok.choice"] and r.items[0].explain=="Ignores the failure rate.","a decision returns its level and the reason")
+	check(Module.check_task(copy,"s2",{"choice":"zzz"},"en").metrics.complete==false,"an unknown choice is not an answer")
+
+	# Instructor export.
+	var md: String=Module.export_markdown(m,"en")
+	check(md.begins_with("# FRAMEWORK EXAMPLE") and md.contains("**Draft, not reviewed**") and md.contains("Framework example: it shows how"),"export: title, draft label, framework-example note")
+	check(md.contains("## Session plan (90 min)") and md.contains("- 15 min:") and md.contains("## Discussion questions") and md.contains("When would a plain average"),"export: session plan and discussion questions")
+	check(md.contains("MTBF (hours) = 900 (±1)") and md.contains("MTBF (hours) = 533.333 (±1)") and md.contains("crane.sev accepts [4.0,5.0]") and md.contains("accepted ranking: crane > press > label"),"export: answer key, from the statistics engine for stat-based items")
+	check(md.contains("unfamiliar follow-up case") and md.contains("Imperfect data") and md.contains("## Misconceptions") and md.contains("## Rubric") and md.contains("(to be confirmed)") or md.contains("to be confirmed"),"export: follow-up case, imperfect data, misconceptions, rubric, source status")
+	var md_es: String=Module.export_markdown(m,"es")
+	check(md_es.contains("**Borrador, sin revisar**") and md_es.contains("## Plan de sesión (90 min)") and md_es.contains("## Preguntas para el debate") and md_es.contains("Gravedad") or md_es.contains("Escenarios y clave"),"the Spanish export uses Spanish headings and texts")
+	check(not md_es.contains("Draft, not reviewed"),"the Spanish export carries no English label")
+	check(Module.spanish_gaps(m).is_empty(),"the example has every text in both languages")
+	var gap: Dictionary=m.duplicate(true)
+	gap.scope.covers[0]={"en":"Only English"}
+	check(Module.spanish_gaps(gap)==["/scope/covers/0"],"a missing Spanish text is found by path: "+str(Module.spanish_gaps(gap)))
+
+	if failures.is_empty():
+		print("PASS: method module %d checks: ACC-1703" % checks)
+		quit(0)
+	else:
+		print("FAIL: method module %d of %d checks failed" % [failures.size(),checks])
+		quit(1)

@@ -1,0 +1,262 @@
+extends RefCounted
+## Case builder: the data format, loader, checker and instructor export for a method module (see docs/METHOD_MODULES.md).
+## A module is one JSON file under Training/modules/. It holds learning outcomes, sources, scenarios of rising difficulty with
+## imperfect data, the player's task for each (register, calculation, chart or decision), the rubric, misconceptions, scope,
+## a draft-or-reviewed label and the instructor pack. This file reads and checks that data and turns a player's response into
+## evidence for rubric_engine.gd. It never changes the simulation and uses no random numbers.
+## Review label: a module is "draft, not reviewed" until review.state is "reviewed" with a named reviewer and a date.
+const Text=preload("res://game/sim/module_text.gd")
+const Reg=preload("res://game/sim/register_builder.gd")
+const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Stats=preload("res://game/sim/stats.gd")
+const DIR="res://Training/modules/"
+const KINDS=["method_module","framework_example"]
+const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
+const BLOOM=["apply","analyse","evaluate","create"]
+const TASKS=["register","calculation","chart","decision"]
+const DRAFT_LABEL={"en":"Draft, not reviewed","es":"Borrador, sin revisar"}
+const MAX_SCENARIOS=6
+
+static func parse(text: String) -> Dictionary:
+	var json:=JSON.new()
+	var data=json.data if json.parse(text)==OK else null
+	if not data is Dictionary: return {"error":"The module is not a JSON object."}
+	var issue: String=module_issue(data)
+	return {"error":issue} if issue!="" else {"module":data}
+
+static func load_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path): return {"error":"No such module file: "+path}
+	return parse(FileAccess.get_file_as_string(path))
+
+## Ids of the module files in Training/modules/ (without .json), sorted.
+static func list() -> Array:
+	var ids: Array=[]
+	for f in DirAccess.get_files_at(DIR):
+		if f.ends_with(".json"): ids.append(f.trim_suffix(".json"))
+	ids.sort()
+	return ids
+
+static func scenario(module: Dictionary, id: String) -> Dictionary:
+	for s in module.get("scenarios",[]):
+		if str(s.id)==id: return s
+	var f: Dictionary=module.get("follow_up_case",{})
+	return f if str(f.get("id",""))==id else {}
+
+static func register_spec(module: Dictionary, scenario_id: String) -> Dictionary:
+	var task: Dictionary=scenario(module,scenario_id).get("task",{})
+	return module.get("registers",{}).get(str(task.get("register","")),{})
+
+static func is_reviewed(module: Dictionary) -> bool:
+	var r: Dictionary=module.get("review",{})
+	return str(r.get("state",""))=="reviewed" and str(r.get("reviewer","")).strip_edges()!="" and str(r.get("date","")).strip_edges()!=""
+
+## The label every screen and export shows. Never "reviewed" without a reviewer and a date.
+static func review_label(module: Dictionary, lang: String="en") -> String:
+	if is_reviewed(module): return "%s: %s, %s" % [Text.pick({"en":"Reviewed by","es":"Revisado por"},lang),module.review.reviewer,module.review.date]
+	return Text.pick(DRAFT_LABEL,lang)
+
+# ---- checking a player's work --------------------------------------------------------------------------------------------
+
+## response: calculation/chart {"values": {item id: number}}, register {"state": register state}, decision {"choice": option id}.
+## Returns {metrics, items: [{id, ok, explain}], register (the register check, for a register task)}. `metrics` is the evidence
+## to hand to rubric_engine.record(): "ok.<id>", "items_pct", "complete", "misconception.<id>", and for a register the keys of
+## register_builder.check (cells_pct, complete, rank_consistent, rank_ok, ok.<row>.<col>).
+static func check_task(module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Dictionary:
+	var task: Dictionary=scenario(module,scenario_id).get("task",{})
+	match str(task.get("type","")):
+		"register":
+			var result: Dictionary=Reg.check(register_spec(module,scenario_id),response.get("state",{"cells":{},"order":[]}),lang)
+			var items: Array=result.cells.map(func(c): return {"id":c.row+"."+c.col,"ok":c.ok,"explain":c.explain})
+			return {"metrics":result.metrics,"items":items,"register":result}
+		"calculation","chart":
+			return _check_numbers(task,response.get("values",{}),lang)
+		"decision":
+			var chosen: String=str(response.get("choice",""))
+			for o in task.get("options",[]):
+				if str(o.id)==chosen:
+					var top: int=task.options.map(func(x): return int(x.level)).max()
+					return {"metrics":{"decision_level":int(o.level),"ok.choice":int(o.level)==top,"complete":true},"items":[{"id":"choice","ok":int(o.level)==top,"explain":Text.pick(o.get("why",""),lang)}]}
+			return {"metrics":{"complete":false,"ok.choice":false},"items":[{"id":"choice","ok":false,"explain":Text.pick({"en":"Not answered.","es":"Sin responder."},lang)}]}
+	return {"metrics":{},"items":[]}
+
+static func expected_value(item: Dictionary):
+	var expect: Dictionary=item.get("expect",{})
+	if expect.has("stat"):
+		var r: Dictionary=Stats.call_named(str(expect.stat),expect.get("args",[]))
+		return r.get("value",null)
+	return expect.get("value",null)
+
+static func _check_numbers(task: Dictionary, values: Dictionary, lang: String) -> Dictionary:
+	var items: Array=[]
+	var metrics: Dictionary={}
+	var right: int=0
+	var answered: int=0
+	for item in task.get("items",[]):
+		var id: String=str(item.id)
+		var want=expected_value(item)
+		var given=values.get(id,null)
+		var ok: bool=false
+		var explain: String=""
+		if given==null or not (given is int or given is float) or is_nan(float(given)):
+			explain=Text.pick({"en":"Not answered.","es":"Sin responder."},lang)
+		else:
+			answered+=1
+			var tol: float=float(item.get("tolerance",0.0))
+			if item.has("tolerance_pct") and want!=null: tol=maxf(tol,absf(float(want))*float(item.tolerance_pct)/100.0)
+			ok=want!=null and absf(float(given)-float(want))<=tol
+			if ok: right+=1
+			else:
+				explain=Text.pick(item.get("why",""),lang)
+				for e in item.get("errors",[]):
+					if absf(float(given)-float(e.near))<=float(e.get("tolerance",0.0)):
+						explain=Text.pick(e.get("why",""),lang)
+						if e.has("misconception"): metrics["misconception."+str(e.misconception)]=true
+		metrics["ok."+id]=ok
+		items.append({"id":id,"ok":ok,"explain":explain})
+	var total: int=items.size()
+	metrics["items_pct"]=100.0*right/total if total>0 else 100.0
+	metrics["complete"]=answered==total
+	return {"metrics":metrics,"items":items}
+
+# ---- checking the data ------------------------------------------------------------------------------------------------------
+
+## "" when the module is usable, else the first problem found, naming where.
+static func module_issue(m: Dictionary) -> String:
+	var id: String=str(m.get("id",""))
+	if id=="": return "module: id missing"
+	var kind: String=str(m.get("kind",""))
+	if not kind in KINDS: return "%s: kind must be method_module or framework_example" % id
+	if not Text.has_english(m.get("title","")): return "%s: title missing" % id
+	if not str(m.get("tier","")) in TIERS: return "%s: tier must be A, B or C" % id
+	if kind=="method_module" and not str(m.get("method_id","")).is_valid_identifier(): return "%s: method_id (for example MA12) missing" % id
+	var review: Dictionary=m.get("review",{})
+	if not str(review.get("state","")) in ["draft","reviewed"]: return "%s: review.state must be draft or reviewed" % id
+	if str(review.state)=="reviewed" and not is_reviewed(m): return "%s: a module is labelled reviewed only with a named reviewer and a date" % id
+	if str(review.state)=="draft" and (str(review.get("reviewer","")).strip_edges()!="" or str(review.get("date","")).strip_edges()!=""): return "%s: a draft names no reviewer or date" % id
+	if m.get("outcomes",[]).is_empty(): return "%s: needs learning outcomes" % id
+	var outcome_ids: Array=[]
+	for o in m.outcomes:
+		if str(o.get("id",""))=="" or str(o.id) in outcome_ids or not Text.has_english(o.get("text","")): return "%s: each outcome needs a unique id and text" % id
+		if not str(o.get("bloom","")) in BLOOM: return "%s: outcome %s must be at apply, analyse, evaluate or create level (not recall)" % [id,o.id]
+		outcome_ids.append(str(o.id))
+	if not Text.has_english(m.get("prior_knowledge","")): return "%s: prior_knowledge missing" % id
+	if m.get("sources",[]).is_empty() or m.sources.any(func(s): return str(s.get("cite",""))=="" or not str(s.get("status","")) in ["confirmed","to be confirmed"]): return "%s: sources need cite and status (confirmed or to be confirmed)" % id
+	var scope: Dictionary=m.get("scope",{})
+	if scope.get("covers",[]).is_empty() or scope.get("not_covered",[]).is_empty(): return "%s: scope must say what is covered and what is not" % id
+	var scenarios: Array=m.get("scenarios",[])
+	if scenarios.size()<int(TIERS[str(m.tier)]) or scenarios.size()>MAX_SCENARIOS: return "%s: tier %s needs at least %d scenarios" % [id,m.tier,TIERS[str(m.tier)]]
+	var seen: Array=[]
+	var last_difficulty: int=0
+	var every: Array=scenarios.duplicate()
+	every.append(m.get("follow_up_case",{}))
+	for index in every.size():
+		var s: Dictionary=every[index]
+		var is_follow: bool=index==scenarios.size()
+		var sid: String=str(s.get("id",""))
+		if sid=="" or sid in seen or sid.contains(":") or sid.contains("."): return "%s: every scenario needs a unique id without : or ." % id
+		seen.append(sid)
+		if not Text.has_english(s.get("title","")) or not Text.has_english(s.get("brief","")): return "%s/%s: title and brief needed" % [id,sid]
+		if not Text.has_english(s.get("imperfect","")): return "%s/%s: say what is imperfect about the data (the standard asks for imperfect data)" % [id,sid]
+		if not is_follow:
+			var d: int=int(s.get("difficulty",0))
+			if d<1 or d<last_difficulty: return "%s/%s: difficulty must rise from 1" % [id,sid]
+			if s.get("follow_up",false): return "%s/%s: the follow-up case goes in follow_up_case" % [id,sid]
+			last_difficulty=d
+		elif not s.get("follow_up",false): return "%s: follow_up_case must set follow_up true" % id
+		var task_issue: String=_task_issue(m,s,id+"/"+sid)
+		if task_issue!="": return task_issue
+	if scenarios.size()>1 and int(scenarios[scenarios.size()-1].difficulty)<=int(scenarios[0].difficulty): return "%s: scenarios must rise in difficulty" % id
+	for key in m.get("registers",{}):
+		var reg: String=Reg.spec_issue(m.registers[key])
+		if reg!="": return "%s: %s" % [id,reg]
+	var rub: String=Rubric.rubric_issue(m)
+	if rub!="": return "%s: %s" % [id,rub]
+	var inst: Dictionary=m.get("instructor",{})
+	var minutes: int=0
+	for step in inst.get("plan",[]): minutes+=int(step.get("minutes",0))
+	if minutes!=int(inst.get("session_minutes",-1)) or minutes<(90 if str(m.tier)=="A" else 30) or minutes>180: return "%s: session plan minutes must add up to session_minutes (90 to 180; a tier B or C session may be shorter, not under 30)" % id
+	if inst.get("discussion",[]).size()<(2 if str(m.tier)=="A" else 1) or inst.get("reading",[]).is_empty() or inst.get("course_topics",[]).is_empty(): return "%s: instructor pack needs discussion questions, reading and course topics" % id
+	return ""
+
+static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
+	var task=s.get("task",{})
+	var type: String=str(task.get("type","")) if task is Dictionary else ""
+	if not type in TASKS: return "%s: task type must be register, calculation, chart or decision" % where
+	match type:
+		"register":
+			if not m.get("registers",{}).has(str(task.get("register",""))): return "%s: task names a register the module does not define" % where
+		"calculation","chart":
+			if task.get("items",[]).is_empty(): return "%s: a %s task needs items" % [where,type]
+			for item in task.items:
+				if str(item.get("id",""))=="" or not Text.has_english(item.get("label","")) or not Text.has_english(item.get("why","")): return "%s: each item needs id, label and why" % where
+				if expected_value(item)==null: return "%s: item %s has no usable expected value" % [where,item.get("id","")]
+		"decision":
+			var options: Array=task.get("options",[])
+			if options.size()<2 or options.any(func(o): return str(o.get("id",""))=="" or not Text.has_english(o.get("label","")) or not Text.has_english(o.get("why",""))): return "%s: a decision needs 2 or more options, each with id, label and why" % where
+	return ""
+
+## Every text that has English but no Spanish, as "path" strings, for the author's checklist.
+static func spanish_gaps(node, path: String="") -> Array:
+	var gaps: Array=[]
+	if node is Dictionary:
+		if node.has("en") and node.size()<=2 and node.en is String and not node.has("es"): return [path]
+		for k in node: gaps.append_array(spanish_gaps(node[k],path+"/"+str(k)))
+	elif node is Array:
+		for i in node.size(): gaps.append_array(spanish_gaps(node[i],path+"/"+str(i)))
+	return gaps
+
+# ---- instructor export ---------------------------------------------------------------------------------------------------------
+
+static func _num(v) -> String:
+	return "—" if v==null else (str(int(v)) if is_equal_approx(float(v),roundf(float(v))) else String.num(float(v),3))
+
+## The instructor pack as markdown: label, outcomes, prior knowledge, sources, scope, session plan, scenarios with answer keys,
+## rubric, misconceptions and discussion questions.
+static func export_markdown(m: Dictionary, lang: String="en") -> String:
+	var t=func(v): return Text.pick(v,lang)
+	var out: Array=[]
+	out.append("# %s" % t.call(m.title))
+	out.append("**%s**" % review_label(m,lang))
+	if str(m.kind)=="framework_example": out.append("_%s_" % t.call({"en":"Framework example: it shows how the case builder works. It teaches no method.","es":"Ejemplo del marco: muestra cómo funciona el constructor de casos. No enseña ningún método."}))
+	else: out.append("%s %s · %s %s" % [t.call({"en":"Method","es":"Método"}),m.method_id,t.call({"en":"size","es":"tamaño"}),m.tier])
+	out.append("\n## %s\n%s" % [t.call({"en":"Prior knowledge","es":"Conocimientos previos"}),t.call(m.prior_knowledge)])
+	out.append("\n## %s" % t.call({"en":"Learning outcomes","es":"Resultados de aprendizaje"}))
+	for o in m.outcomes: out.append("- **%s** (%s): %s" % [o.id,o.bloom,t.call(o.text)])
+	out.append("\n## %s" % t.call({"en":"Sources","es":"Fuentes"}))
+	for s in m.sources: out.append("- %s (%s)" % [s.cite,s.status])
+	out.append("\n## %s" % t.call({"en":"Scope","es":"Alcance"}))
+	for key in ["covers","not_covered","simplifications"]:
+		for line in m.scope.get(key,[]): out.append("- %s: %s" % [key.replace("_"," "),t.call(line)])
+	var inst: Dictionary=m.instructor
+	out.append("\n## %s (%d min)" % [t.call({"en":"Session plan","es":"Plan de sesión"}),int(inst.session_minutes)])
+	for step in inst.plan: out.append("- %d min: %s" % [int(step.minutes),t.call(step.activity)])
+	out.append("\n## %s" % t.call({"en":"Scenarios and answer key","es":"Escenarios y clave de respuestas"}))
+	for s in m.scenarios+[m.follow_up_case]:
+		out.append("\n### %s %s%s" % [s.id,t.call(s.title),(" — "+t.call({"en":"unfamiliar follow-up case","es":"caso nuevo de seguimiento"})) if s.get("follow_up",false) else " (%s %d)" % [t.call({"en":"difficulty","es":"dificultad"}),int(s.difficulty)]])
+		out.append(t.call(s.brief))
+		out.append("_%s: %s_" % [t.call({"en":"Imperfect data","es":"Datos imperfectos"}),t.call(s.imperfect)])
+		out.append("%s: %s" % [t.call({"en":"Task","es":"Tarea"}),s.task.type])
+		match str(s.task.type):
+			"calculation","chart":
+				for item in s.task.items: out.append("- %s = %s (±%s). %s" % [t.call(item.label),_num(expected_value(item)),_num(item.get("tolerance",0)),t.call(item.why)])
+			"decision":
+				for o in s.task.options: out.append("- %s [level %d]: %s" % [t.call(o.label),int(o.level),t.call(o.why)])
+			"register":
+				var spec: Dictionary=register_spec(m,str(s.id))
+				for k in spec.get("answer",{}).get("cells",{}):
+					var rule: Dictionary=spec.answer.cells[k]
+					out.append("- %s accepts %s. %s" % [k,JSON.stringify(rule.accept),t.call(rule.get("why",""))])
+				for order in spec.get("answer",{}).get("rank",{}).get("accept",[]): out.append("- %s: %s" % [t.call({"en":"accepted ranking","es":"orden aceptado"})," > ".join(order)])
+	out.append("\n## %s" % t.call({"en":"Rubric","es":"Rúbrica"}))
+	for o in m.rubric.outcomes:
+		out.append("- **%s** (%s %s)" % [o.id,t.call({"en":"weight","es":"peso"}),_num(o.get("weight",1))])
+		for l in o.levels: out.append("  - %d %s: %s" % [int(l.level),t.call(l.name),t.call(l.descriptor)])
+	out.append("%s: %s%% / %s" % [t.call({"en":"Pass","es":"Aprobado"}),_num(m.rubric.pass.min_pct),t.call({"en":"every outcome at level 1 or more, and the unfamiliar case shown","es":"cada resultado en nivel 1 o más y el caso nuevo superado"})])
+	out.append("\n## %s" % t.call({"en":"Misconceptions","es":"Ideas erróneas"}))
+	for x in m.misconceptions: out.append("- **%s** (%s): %s" % [t.call(x.title),", ".join(x.exposed_by),t.call(x.explain)])
+	out.append("\n## %s" % t.call({"en":"Discussion questions","es":"Preguntas para el debate"}))
+	for q in inst.discussion: out.append("- %s" % t.call(q))
+	out.append("\n## %s" % t.call({"en":"Reading and course topics","es":"Lecturas y temas del curso"}))
+	for r in inst.reading: out.append("- %s (%s)" % [r.cite,r.status])
+	for c in inst.course_topics: out.append("- %s" % t.call(c))
+	return "\n".join(out)+"\n"

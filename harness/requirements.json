@@ -15544,5 +15544,78 @@
     ],
     "dependencies": [],
     "next_action": "Not played by a person."
+  },
+  {
+    "id": "ACC-1700",
+    "description": "Method modules: a shared statistics library (MTBF with running units, MTTR, availability, moving average, smoothing, forecast error, EOQ, safety stock, reorder point, NPV, IRR, payback, percentile) matches worked examples and reuses the game's own formulas",
+    "release": "v1",
+    "owner": "Method modules: STAT",
+    "acceptance": "tests/stats_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/stats.gd",
+      "game/sim/module_text.gd",
+      "game/sim/investment_appraisal.gd",
+      "game/sim/maintenance.gd"
+    ],
+    "tests": [
+      "tests/stats_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Textbook editions are not confirmed (cited as source to be confirmed). No module uses it in play yet."
+  },
+  {
+    "id": "ACC-1701",
+    "description": "Method modules: a data-driven register builder and keyboard and controller table screen (rows, columns, scales, accepted answers, error explanations, Spanish) for criticality, FMECA, risk matrix and similar tasks",
+    "release": "v1",
+    "owner": "Method modules: REG",
+    "acceptance": "tests/register_builder_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/register_builder.gd",
+      "game/ui/register_table.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/register_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not placed on any in-game screen yet and not played by a person; the register UI has no screen reader pass."
+  },
+  {
+    "id": "ACC-1702",
+    "description": "Method modules: a rubric engine scores levels per outcome from recorded attempt evidence with no luck, an unfamiliar follow-up case and named misconceptions",
+    "release": "v1",
+    "owner": "Method modules: Rubric",
+    "acceptance": "tests/rubric_engine_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/rubric_engine.gd",
+      "game/sim/method_module.gd"
+    ],
+    "tests": [
+      "tests/rubric_engine_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The attempt book is not yet a save section or tied to the learner record; wire it in the first module that is played."
+  },
+  {
+    "id": "ACC-1703",
+    "description": "Method modules: a case builder data format, loader, checker and instructor markdown export, proved by one framework example that is not a method module",
+    "release": "v1",
+    "owner": "Method modules: Case builder",
+    "acceptance": "tests/method_module_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/sim/module_text.gd",
+      "Training/modules/framework-example.json",
+      "docs/METHOD_MODULES.md"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module yet; calculation, chart and decision tasks have data and marking but no in-game screen. Every module stays draft, not reviewed."
   }
 ]
