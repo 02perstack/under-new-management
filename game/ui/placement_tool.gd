@@ -152,12 +152,12 @@ func update_placement() -> void:
 		return
 	if not main.moving and main.build_kind<0: return
 	var kind: int=main.model.s.stations[main.selected_station].kind if main.moving else main.build_kind
-	main.placement_error=main.model.place(kind,main.hover,main.selected_station if main.moving else -1,main.placement_rotation,true,Vector2i.ONE if main.moving else main.build_footprint)
+	var price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
+	main.placement_error=main.model.place(kind,main.hover,main.selected_station if main.moving else -1,main.placement_rotation,true,Vector2i.ONE if main.moving else main.build_footprint,price)
 	if main.placement_error.is_empty(): main.placement_error=SitePlacement.machine_blocker(main.model,main.hover,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1)
 	main.placement_preview={}
 	main.placement_findings=[]
 	if main.model.floor_has(main.hover):
-		var price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
 		var template: String=str(main.pending_template[0]) if not main.moving and not main.pending_template.is_empty() else ""
 		main.placement_preview=SitePlacement.machine_preview(main.model,kind,main.hover,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1,price,template)
 		main.placement_findings=SitePlacement.overlay_findings(main.model,main.placement_preview)
