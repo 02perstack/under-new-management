@@ -15544,5 +15544,25 @@
     ],
     "dependencies": [],
     "next_action": "Not played by a person."
+  },
+  {
+    "id": "ACC-1660",
+    "description": "Plant hazard learning scenarios: machine guarding, stored energy, electrical hazard, mobile plant, height, confined space, hot work and heavy lift (#497-#504)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "plant_hazard_cases_tests.gd plays each case's three responses on a Business 1 floor through the safety report book: two defensible responses stop the machine, refuse an early restart, restart only after investigation, action and evidence and differ in held minutes; the third keeps the machine running and stays exposed. Each case has a three-fact evidence trail, an unfamiliar follow-up, English and Spanish text, New South Wales and federal OSHA sources with type and version labels, and the review status 'not reviewed by a qualified person'. Not delivered: the lesson screen, hazard labels for electrical, height and confined space, and the qualified-person check (#497-#504 criterion 5).",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/plant-hazard-cases.json",
+      "game/sim/safety_incidents.gd"
+    ],
+    "tests": [
+      "plant_hazard_cases_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-300"
+    ],
+    "notes": "Proved by: plant_hazard_cases_tests.gd:one_case, plant_hazard_cases_tests.gd:play. Jurisdiction labels use the case review and source fields; migrate to the #439 mechanism when it lands.",
+    "next_action": "Data and measured responses proven headless; a qualified person must check each case before it is called reviewed, and a lesson screen must present it."
   }
 ]

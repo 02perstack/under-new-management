@@ -186,6 +186,7 @@
     "planner_preview_tests.gd",
     "planner_terrain_ui_tests.gd",
     "plant_gap_tests.gd",
+    "plant_hazard_cases_tests.gd",
     "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
@@ -975,6 +976,10 @@
     },
     "plant_gap_tests.gd": {
       "pattern": "PASS: plant gaps",
+      "count": 1
+    },
+    "plant_hazard_cases_tests.gd": {
+      "pattern": "PASS: plant hazard cases \\d+ checks",
       "count": 1
     },
     "poka_yoke_tests.gd": {

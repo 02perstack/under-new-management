@@ -1,0 +1,828 @@
+{
+ "version": 1,
+ "note": "Plant hazard learning scenarios (#497-#504). plant_hazard_cases_tests.gd plays each response on a Business 1 floor with the safety report book and checks measured exposure and hold. Teaches management judgement, no task procedure. Every case is not reviewed by a qualified person.",
+ "jurisdiction_profiles": [
+  "New South Wales",
+  "federal OSHA (general industry)"
+ ],
+ "run": {
+  "floor_ticks": 24,
+  "report_at": 5,
+  "restart_at_fix": 12,
+  "restart_at_redesign": 30,
+  "run_to": 45
+ },
+ "cases": [
+  {
+   "id": "machine-guarding",
+   "issue": 497,
+   "title": "The guard that slows the work",
+   "station": 0,
+   "sim_hazard": "Guard fault",
+   "situation": "A guard on the cutting machine slows each part. A night operator has started reaching past it to keep up. A rush order is waiting.",
+   "evidence_trail": [
+    "The shift log shows parts per hour rose after the guard was loosened.",
+    "The operator says the guard blocks the part from being fed.",
+    "The last two near-miss reports mention the same machine; both were closed without a corrective action."
+   ],
+   "responses": [
+    {
+     "id": "stop-and-redesign-access",
+     "label": "Stop the machine and redesign how parts are fed",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The cause is removed: the work no longer needs anyone to reach past the guard.",
+     "cost": "The machine is stopped longer and the rush order waits.",
+     "debrief": "Redesigning access cost the most time now and removed the reason for the workaround.",
+     "es": {
+      "label": "Parar la máquina y rediseñar cómo se alimentan las piezas",
+      "debrief": "Rediseñar el acceso costó más tiempo ahora y eliminó el motivo del atajo."
+     }
+    },
+    {
+     "id": "stop-and-change-method",
+     "label": "Stop briefly and change the method so the guard can stay in place",
+     "defensible": true,
+     "pattern": "stop_fix",
+     "benefit": "The machine is back sooner with the guard working and a changed way to feed it.",
+     "cost": "Part of the speed loss remains until the new method is practised.",
+     "debrief": "A shorter stop is defensible only if the evidence shows the guard now works and the method is realistic.",
+     "es": {
+      "label": "Parar un momento y cambiar el método para mantener la protección",
+      "debrief": "Una parada corta es defendible solo si la evidencia muestra que la protección funciona y el método es realista."
+     }
+    },
+    {
+     "id": "keep-running",
+     "label": "Log it and keep the machine running to finish the rush order",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "The rush order is not delayed.",
+     "cost": "People stay exposed to the same condition for as long as it runs.",
+     "debrief": "Logging a concern while the exposure continues records the problem without changing it.",
+     "es": {
+      "label": "Anotarlo y seguir produciendo para terminar el pedido urgente",
+      "debrief": "Anotar la preocupación mientras continúa la exposición registra el problema sin cambiarlo."
+     }
+    }
+   ],
+   "follow_up": {
+    "title": "A different machine, the same pressure",
+    "situation": "A packing line interlock is bypassed with tape because it trips often. Which evidence would you ask for before deciding?",
+    "principle": "A workaround is evidence about the design of the work, not only about the person.",
+    "es": {
+     "title": "Otra máquina, la misma presión",
+     "situation": "Un enclavamiento de una línea de empaque está anulado con cinta porque salta a menudo. ¿Qué evidencia pedirías antes de decidir?",
+     "principle": "Un atajo es evidencia sobre el diseño del trabajo, no solo sobre la persona."
+    }
+   },
+   "sources": [
+    {
+     "jurisdiction": "New South Wales",
+     "type": "approved code of practice",
+     "title": "Managing the risks of plant in the workplace code of practice (2022)",
+     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "New South Wales",
+     "type": "regulator guidance",
+     "title": "Safety guards factsheet",
+     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0004/586345/factsheet-safety-guards.pdf",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "29 CFR 1910.212 General requirements for all machines",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212",
+     "version": "current eCFR text not re-read; edition unverified",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    }
+   ],
+   "es": {
+    "title": "La protección que frena el trabajo",
+    "situation": "Una protección de la cortadora frena cada pieza. Un operador nocturno ha empezado a pasar la mano por detrás para ir más rápido. Hay un pedido urgente esperando.",
+    "evidence_trail": [
+     "El registro del turno muestra más piezas por hora desde que se aflojó la protección.",
+     "El operador dice que la protección impide alimentar la pieza.",
+     "Los dos últimos avisos de casi accidente mencionan la misma máquina y se cerraron sin acción correctiva."
+    ]
+   },
+   "review": {
+    "status": "not reviewed by a qualified person",
+    "qualified_person_check": "outstanding",
+    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   }
+  },
+  {
+   "id": "stored-energy",
+   "issue": 498,
+   "title": "Production wants the machine back",
+   "station": 1,
+   "sim_hazard": "Stored energy",
+   "situation": "A press needs attention. Production asks a maintenance helper to 'just free it' while the line is paused, and wants the press back within the hour.",
+   "evidence_trail": [
+    "The work request names a fault but no isolation plan.",
+    "The only person who has done this repair is on leave; the helper has not been named as authorised.",
+    "The press has stopped three times this month with the same fault."
+   ],
+   "responses": [
+    {
+     "id": "plan-the-stop",
+     "label": "Plan the stop and name a competent, authorised person before work starts",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The repair is done by someone who is named and authorised, with the energy sources dealt with first.",
+     "cost": "The press is down longer and the day's schedule moves.",
+     "debrief": "A planned stop costs hours now; an informal fix costs control of who is exposed to what.",
+     "es": {
+      "label": "Planificar la parada y nombrar a una persona competente y autorizada",
+      "debrief": "Una parada planificada cuesta horas ahora; un arreglo informal pierde el control de quién está expuesto."
+     }
+    },
+    {
+     "id": "short-authorised-stop",
+     "label": "Borrow the authorised person from another site for a short, planned stop",
+     "defensible": true,
+     "pattern": "stop_fix",
+     "benefit": "A shorter stop with a competent, authorised person.",
+     "cost": "Depends on cover being found and the transfer of the plan being clear.",
+     "debrief": "Defensible if the handover of the plan is real, not a verbal 'it is fine'.",
+     "es": {
+      "label": "Traer a una persona autorizada de otra planta para una parada corta",
+      "debrief": "Es defendible si el traspaso del plan es real y no un 'está bien' verbal."
+     }
+    },
+    {
+     "id": "informal-fix",
+     "label": "Let the helper free it now while the line is paused",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "The press is back soonest.",
+     "cost": "Nobody has confirmed the energy is controlled or who is authorised.",
+     "debrief": "A paused line is not the same as an isolated machine.",
+     "es": {
+      "label": "Dejar que el ayudante lo libere ahora, con la línea en pausa",
+      "debrief": "Una línea en pausa no es lo mismo que una máquina aislada."
+     }
+    }
+   ],
+   "follow_up": {
+    "title": "A conveyor jam",
+    "situation": "A conveyor stops with a box jammed at the transfer. A supervisor wants it cleared quickly. What do you need to see first?",
+    "principle": "Confirm who is competent and authorised and that the stop is planned before time pressure sets the plan.",
+    "es": {
+     "title": "Un atasco en la cinta",
+     "situation": "Una cinta se detiene con una caja atascada. Un supervisor quiere despejarla rápido. ¿Qué necesitas ver primero?",
+     "principle": "Confirma quién es competente y está autorizado y que la parada está planificada antes de que la prisa decida."
+    }
+   },
+   "sources": [
+    {
+     "jurisdiction": "New South Wales",
+     "type": "approved code of practice",
+     "title": "Managing the risks of plant in the workplace code of practice (2022)",
+     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "New South Wales",
+     "type": "regulator guidance",
+     "title": "Plant, equipment and machinery energy isolation guidelines",
+     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0004/1078177/plant-equipment-and-machinery-energy-isolation-guidelines.pdf",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+     "version": "current eCFR text not re-read; edition unverified",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    }
+   ],
+   "es": {
+    "title": "Producción quiere la máquina de vuelta",
+    "situation": "Una prensa necesita atención. Producción pide a un ayudante de mantenimiento que 'la libere' mientras la línea está en pausa y quiere la prensa en una hora.",
+    "evidence_trail": [
+     "La orden de trabajo nombra una falla pero no un plan de aislamiento.",
+     "Quien ha hecho esta reparación está de licencia; el ayudante no figura como autorizado.",
+     "La prensa se ha detenido tres veces este mes por la misma falla."
+    ]
+   },
+   "review": {
+    "status": "not reviewed by a qualified person",
+    "qualified_person_check": "outstanding",
+    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   }
+  },
+  {
+   "id": "electrical-hazard",
+   "issue": 499,
+   "title": "Damaged equipment still in use",
+   "station": 2,
+   "sim_hazard": "Near miss",
+   "sim_gap": "No Electrical hazard label exists in REPORT_HAZARDS; Near miss stands in. Migrate when one is added.",
+   "situation": "A power tool with a cracked housing and a patched lead is still in use at the bench. Someone says it 'still works'.",
+   "evidence_trail": [
+    "Two shift notes mention a tingle or a warm lead over three weeks.",
+    "The tagging register has no inspection date for this tool.",
+    "The tool was bought second-hand and never entered on the equipment list."
+   ],
+   "responses": [
+    {
+     "id": "remove-and-find-why",
+     "label": "Remove it from use, get a competent person to assess it and trace why it stayed in service",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The tool is out of use, assessed by a competent person, and the register gap is traced.",
+     "cost": "Bench work slows until a replacement is available.",
+     "debrief": "Removing it fixes the instance; finding why it stayed in service fixes the system.",
+     "es": {
+      "label": "Retirarla de uso, pedir a una persona competente que la evalúe y averiguar por qué siguió en servicio",
+      "debrief": "Retirarla corrige el caso; averiguar por qué siguió en servicio corrige el sistema."
+     }
+    },
+    {
+     "id": "remove-and-swap",
+     "label": "Remove it from use and issue a checked spare today",
+     "defensible": true,
+     "pattern": "stop_fix",
+     "benefit": "The bench is back quickly with equipment that has an inspection record.",
+     "cost": "The reason it was missed is not yet found.",
+     "debrief": "Defensible as a first step; the follow-up is the register check.",
+     "es": {
+      "label": "Retirarla y entregar hoy un repuesto revisado",
+      "debrief": "Es defendible como primer paso; falta revisar el registro."
+     }
+    },
+    {
+     "id": "tape-and-continue",
+     "label": "Have it taped up and finish the day's work",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "No bench time is lost today.",
+     "cost": "The damage and the register gap both stay.",
+     "debrief": "A repair that nobody competent has checked is still a hazard.",
+     "es": {
+      "label": "Que lo envuelvan con cinta y terminar el día",
+      "debrief": "Una reparación que nadie competente ha revisado sigue siendo un peligro."
+     }
+    }
+   ],
+   "follow_up": {
+    "title": "A damaged extension lead",
+    "situation": "A cleaner reports a frayed lead at the packing station. Where do you look for the reason it was in use?",
+    "principle": "Ask why damaged equipment stayed in service: the inspection and reporting system, not just the item.",
+    "es": {
+     "title": "Un alargador dañado",
+     "situation": "Un limpiador avisa de un cable pelado en la estación de empaque. ¿Dónde buscas por qué seguía en uso?",
+     "principle": "Pregunta por qué el equipo dañado siguió en servicio: el sistema de inspección y aviso, no solo el objeto."
+    }
+   },
+   "sources": [
+    {
+     "jurisdiction": "New South Wales",
+     "type": "approved code of practice",
+     "title": "Managing electrical risks in the workplace code of practice",
+     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0010/50230/Managing-electrical-risks-in-the-workplace-COP.pdf",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "New South Wales",
+     "type": "regulator guidance",
+     "title": "Electrical work",
+     "url": "https://www.safework.nsw.gov.au/hazards-a-z/electrical-and-power/electrical-work",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "29 CFR 1910.303 General requirements (Subpart S, design safety standards for electrical systems)",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.303",
+     "version": "current eCFR text not re-read; edition unverified",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    }
+   ],
+   "es": {
+    "title": "Equipo dañado todavía en uso",
+    "situation": "Una herramienta eléctrica con la carcasa rota y el cable remendado sigue en uso en el banco. Alguien dice que 'todavía funciona'.",
+    "evidence_trail": [
+     "Dos notas de turno mencionan un hormigueo o un cable caliente durante tres semanas.",
+     "El registro de revisiones no tiene fecha de inspección para esta herramienta.",
+     "La herramienta se compró de segunda mano y nunca entró en la lista de equipos."
+    ]
+   },
+   "review": {
+    "status": "not reviewed by a qualified person",
+    "qualified_person_check": "outstanding",
+    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   }
+  },
+  {
+   "id": "mobile-plant-and-people",
+   "issue": 500,
+   "title": "The crossing where it keeps nearly happening",
+   "station": 0,
+   "sim_hazard": "Vehicle crossing",
+   "situation": "A forklift route and a walkway meet at a busy crossing. A third near miss is reported this month, always when deliveries arrive together.",
+   "evidence_trail": [
+    "The near-miss reports cluster in the same 20 minutes each morning.",
+    "Two deliveries are booked into the same window.",
+    "The walkway is the shortest path to the break room."
+   ],
+   "responses": [
+    {
+     "id": "change-layout",
+     "label": "Change the layout so people and forklifts do not share the crossing",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The conflict is designed out.",
+     "cost": "The layout work takes time and the crossing is restricted meanwhile.",
+     "debrief": "Layout changes remove the meeting point; they need the longest lead time.",
+     "es": {
+      "label": "Cambiar la distribución para que personas y montacargas no compartan el cruce",
+      "debrief": "Cambiar la distribución elimina el punto de encuentro; es lo que más tarda."
+     }
+    },
+    {
+     "id": "stagger-deliveries",
+     "label": "Stagger the delivery times so traffic does not stack up",
+     "defensible": true,
+     "pattern": "stop_fix",
+     "benefit": "Traffic at the crossing falls quickly at no capital cost.",
+     "cost": "Depends on suppliers keeping the new slots.",
+     "debrief": "Timing reduces exposure but leaves the meeting point in place.",
+     "es": {
+      "label": "Escalonar las entregas para que el tráfico no se acumule",
+      "debrief": "El horario reduce la exposición pero deja el punto de encuentro."
+     }
+    },
+    {
+     "id": "remind-people",
+     "label": "Remind everyone to be careful and leave the layout and timing alone",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "Nothing changes in operations.",
+     "cost": "The exposure and its cause are unchanged.",
+     "debrief": "A reminder asks people to compensate for the design.",
+     "es": {
+      "label": "Recordar a todos que tengan cuidado sin cambiar nada más",
+      "debrief": "Un recordatorio pide a las personas compensar el diseño."
+     }
+    }
+   ],
+   "follow_up": {
+    "title": "A new loading bay",
+    "situation": "A new bay opens beside the main entrance. How would you check the traffic before it is busy?",
+    "principle": "Look for the meeting point and the timing cluster before the near miss does.",
+    "es": {
+     "title": "Un nuevo muelle de carga",
+     "situation": "Se abre un muelle junto a la entrada principal. ¿Cómo revisarías el tráfico antes de que se llene?",
+     "principle": "Busca el punto de encuentro y la concentración horaria antes de que lo haga el casi accidente."
+    }
+   },
+   "sources": [
+    {
+     "jurisdiction": "New South Wales",
+     "type": "approved code of practice",
+     "title": "Managing the risks of plant in the workplace code of practice (2022)",
+     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "New South Wales",
+     "type": "regulator guidance",
+     "title": "Safety around moving plant and vehicles 2023 findings report",
+     "url": "https://www.safework.nsw.gov.au/about-us/evaluation/findings-report-safety-around-moving-plant-and-vehicles-2023",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "29 CFR 1910.178 Powered industrial trucks",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178",
+     "version": "current eCFR text not re-read; edition unverified",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    }
+   ],
+   "es": {
+    "title": "El cruce donde casi pasa una y otra vez",
+    "situation": "Una ruta de montacargas y un pasillo peatonal se cruzan en un punto muy transitado. Este mes se informa un tercer casi accidente, siempre cuando llegan entregas a la vez.",
+    "evidence_trail": [
+     "Los avisos de casi accidente se concentran en los mismos 20 minutos de cada mañana.",
+     "Hay dos entregas citadas en la misma ventana.",
+     "El pasillo es el camino más corto a la sala de descanso."
+    ]
+   },
+   "review": {
+    "status": "not reviewed by a qualified person",
+    "qualified_person_check": "outstanding",
+    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   }
+  },
+  {
+   "id": "work-at-height",
+   "issue": 501,
+   "title": "A quick job overhead",
+   "station": 1,
+   "sim_hazard": "Near miss",
+   "sim_gap": "No Height hazard label exists in REPORT_HAZARDS; Near miss stands in. Migrate when one is added.",
+   "situation": "A supervisor asks for a light fitting to be changed 'in five minutes' above the line. There is no planned access and a ladder is leaning nearby.",
+   "evidence_trail": [
+    "No work request or access plan exists for the job.",
+    "The fitting could be changed at the next planned stop.",
+    "Nobody has checked whether the light can be lowered or the need removed."
+   ],
+   "responses": [
+    {
+     "id": "remove-the-need",
+     "label": "Remove the need: lower the fitting or change the light from the floor",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The task needs no one overhead at all.",
+     "cost": "It needs a lead time for the change.",
+     "debrief": "Removing the need beats improving the way of doing it.",
+     "es": {
+      "label": "Eliminar la necesidad: bajar la luminaria o cambiarla desde el suelo",
+      "debrief": "Eliminar la necesidad es mejor que mejorar la forma de hacerla."
+     }
+    },
+    {
+     "id": "proper-access",
+     "label": "Provide planned access and a competent person at the next stop",
+     "defensible": true,
+     "pattern": "stop_fix",
+     "benefit": "The work is done with suitable access.",
+     "cost": "The job waits for the next planned stop.",
+     "debrief": "Proper access is defensible where the need cannot be removed.",
+     "es": {
+      "label": "Dar acceso planificado y una persona competente en la próxima parada",
+      "debrief": "El acceso adecuado es defendible cuando no se puede eliminar la necesidad."
+     }
+    },
+    {
+     "id": "use-the-ladder",
+     "label": "Use the nearby ladder because it is only five minutes",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "The light is fixed immediately.",
+     "cost": "The access is unplanned and nobody has judged it.",
+     "debrief": "Short does not mean low risk.",
+     "es": {
+      "label": "Usar la escalera de al lado porque son solo cinco minutos",
+      "debrief": "Corto no significa poco riesgo."
+     }
+    }
+   ],
+   "follow_up": {
+    "title": "Gutter clean-out",
+    "situation": "Maintenance asks to clear a roof gutter before rain. What decisions come before the method?",
+    "principle": "Ask whether the work can be removed, then plan access, before asking how to do it.",
+    "es": {
+     "title": "Limpieza de canaleta",
+     "situation": "Mantenimiento pide limpiar una canaleta del techo antes de la lluvia. ¿Qué decisiones van antes del método?",
+     "principle": "Pregunta si se puede eliminar el trabajo, luego planifica el acceso, antes de preguntar cómo hacerlo."
+    }
+   },
+   "sources": [
+    {
+     "jurisdiction": "New South Wales",
+     "type": "approved code of practice",
+     "title": "Managing the risk of falls at workplaces code of practice",
+     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0018/50076/Managing-the-risk-of-falls-at-workplaces-COP.pdf",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "29 CFR 1910.28 Duty to have fall protection and falling object protection",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.28",
+     "version": "current eCFR text not re-read; edition unverified",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    }
+   ],
+   "es": {
+    "title": "Un trabajo rápido en altura",
+    "situation": "Un supervisor pide cambiar una luminaria 'en cinco minutos' sobre la línea. No hay acceso planificado y hay una escalera apoyada cerca.",
+    "evidence_trail": [
+     "No existe orden de trabajo ni plan de acceso para esta tarea.",
+     "La luminaria podría cambiarse en la próxima parada planificada.",
+     "Nadie ha comprobado si se puede bajar la luz o eliminar la necesidad."
+    ]
+   },
+   "review": {
+    "status": "not reviewed by a qualified person",
+    "qualified_person_check": "outstanding",
+    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   }
+  },
+  {
+   "id": "confined-space",
+   "issue": 502,
+   "title": "The tank that must be cleaned before the deadline",
+   "station": 2,
+   "sim_hazard": "Obstruction",
+   "sim_gap": "No Confined space label exists in REPORT_HAZARDS; Obstruction stands in. Migrate when one is added.",
+   "situation": "A storage tank must be cleaned before an inspection in two days. A worker volunteers to go in with a torch and a rope.",
+   "evidence_trail": [
+    "The tank held a product that is no longer on the register.",
+    "There is no entry plan and no one named as competent for this space.",
+    "The inspection date can be moved by a phone call."
+   ],
+   "responses": [
+    {
+     "id": "avoid-entry",
+     "label": "Avoid entry: clean it from outside or with a different method",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "Nobody has to enter the space.",
+     "cost": "Needs time to arrange the method.",
+     "debrief": "Avoiding entry removes the hazard instead of managing it.",
+     "es": {
+      "label": "Evitar la entrada: limpiar desde fuera o con otro método",
+      "debrief": "Evitar la entrada elimina el peligro en lugar de gestionarlo."
+     }
+    },
+    {
+     "id": "delay-order",
+     "label": "Delay the inspection and bring in competent people with an entry plan",
+     "defensible": true,
+     "pattern": "stop_fix",
+     "benefit": "The work is done by people qualified and equipped for it.",
+     "cost": "The deadline moves.",
+     "debrief": "Delay costs the deadline; the alternative costs control of who goes in.",
+     "es": {
+      "label": "Retrasar la inspección y traer personas competentes con un plan de entrada",
+      "debrief": "El retraso cuesta el plazo; la alternativa cuesta el control de quién entra."
+     }
+    },
+    {
+     "id": "volunteer-goes-in",
+     "label": "Let the volunteer go in to meet the deadline",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "The deadline is met.",
+     "cost": "Nobody has checked the space or the volunteer's competence.",
+     "debrief": "Willingness is not competence or an entry plan.",
+     "es": {
+      "label": "Dejar que el voluntario entre para cumplir el plazo",
+      "debrief": "La disposición no es competencia ni un plan de entrada."
+     }
+    }
+   ],
+   "follow_up": {
+    "title": "A drain pit",
+    "situation": "A cleaner reports a smell from a drain pit and offers to look inside. What do you ask before agreeing?",
+    "principle": "Ask whether the space is one people should enter at all and who is competent.",
+    "es": {
+     "title": "Un pozo de drenaje",
+     "situation": "Un limpiador informa de un olor en un pozo de drenaje y se ofrece a mirar dentro. ¿Qué preguntas antes de aceptar?",
+     "principle": "Pregunta si es un espacio al que se debe entrar y quién es competente."
+    }
+   },
+   "sources": [
+    {
+     "jurisdiction": "New South Wales",
+     "type": "regulator guidance",
+     "title": "Confined spaces",
+     "url": "https://www.safework.nsw.gov.au/hazards-a-z/confined-spaces",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "29 CFR 1910.146 Permit-required confined spaces",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146",
+     "version": "current eCFR text not re-read; edition unverified",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    }
+   ],
+   "es": {
+    "title": "El tanque que hay que limpiar antes del plazo",
+    "situation": "Un tanque debe limpiarse antes de una inspección en dos días. Un trabajador se ofrece a entrar con una linterna y una cuerda.",
+    "evidence_trail": [
+     "El tanque contuvo un producto que ya no está en el registro.",
+     "No hay plan de entrada ni nadie competente designado para este espacio.",
+     "La fecha de inspección se puede mover con una llamada."
+    ]
+   },
+   "review": {
+    "status": "not reviewed by a qualified person",
+    "qualified_person_check": "outstanding",
+    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   }
+  },
+  {
+   "id": "hot-work",
+   "issue": 503,
+   "title": "Welding near stored material",
+   "station": 0,
+   "sim_hazard": "Hot work",
+   "situation": "A repair needs welding beside a rack of packaging and a pallet of solvent. The welder says it is a quick job.",
+   "evidence_trail": [
+    "Packaging and solvent are within a few metres of the repair.",
+    "The repair could be done in the workshop bay.",
+    "No hot work permit or fire watch has been arranged."
+   ],
+   "responses": [
+    {
+     "id": "move-the-work",
+     "label": "Move the work to the workshop bay",
+     "defensible": true,
+     "pattern": "stop_fix",
+     "benefit": "The work happens away from the material.",
+     "cost": "The part has to be moved and the job waits.",
+     "debrief": "Moving the work removes the ignition source from the fuel.",
+     "es": {
+      "label": "Trasladar el trabajo al taller",
+      "debrief": "Trasladar el trabajo separa la fuente de ignición del combustible."
+     }
+    },
+    {
+     "id": "clear-under-authorisation",
+     "label": "Clear the area and authorise the work with a named fire watch",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The job is done where it is, with the area cleared and watched.",
+     "cost": "Clearing and checking takes time.",
+     "debrief": "Authorisation is defensible only if the area really is cleared.",
+     "es": {
+      "label": "Despejar el área y autorizar el trabajo con una persona de vigilancia",
+      "debrief": "La autorización es defendible solo si el área realmente está despejada."
+     }
+    },
+    {
+     "id": "quick-weld",
+     "label": "Let it go ahead as a quick job",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "The repair is done immediately.",
+     "cost": "Fuel and ignition share the same space.",
+     "debrief": "A short job is not a controlled one.",
+     "es": {
+      "label": "Dejar que siga como trabajo rápido",
+      "debrief": "Un trabajo corto no es un trabajo controlado."
+     }
+    }
+   ],
+   "follow_up": {
+    "title": "Grinding near the dock",
+    "situation": "Someone wants to cut a bracket with a grinder near cardboard stock. What is the first decision?",
+    "principle": "Separate the ignition source from the fuel before asking how to make it safe.",
+    "es": {
+     "title": "Amolado cerca del muelle",
+     "situation": "Alguien quiere cortar un soporte con una amoladora cerca de cartón. ¿Cuál es la primera decisión?",
+     "principle": "Separa la fuente de ignición del combustible antes de preguntar cómo hacerlo seguro."
+    }
+   },
+   "sources": [
+    {
+     "jurisdiction": "New South Wales",
+     "type": "regulator guidance",
+     "title": "Hot work safety alert",
+     "url": "https://www.safework.nsw.gov.au/safety-alerts/safety-alerts/hot-work",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "29 CFR 1910.252 Welding, cutting and brazing: general requirements",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.252",
+     "version": "current eCFR text not re-read; edition unverified",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    }
+   ],
+   "es": {
+    "title": "Soldadura cerca de material almacenado",
+    "situation": "Una reparación exige soldar junto a un estante de embalaje y un palé de solvente. El soldador dice que es un trabajo rápido.",
+    "evidence_trail": [
+     "El embalaje y el solvente están a pocos metros de la reparación.",
+     "La reparación podría hacerse en el taller.",
+     "No hay permiso de trabajo en caliente ni vigilante de incendios."
+    ]
+   },
+   "review": {
+    "status": "not reviewed by a qualified person",
+    "qualified_person_check": "outstanding",
+    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   }
+  },
+  {
+   "id": "heavy-lift",
+   "issue": 504,
+   "title": "A new machine crosses a working floor",
+   "station": 1,
+   "sim_hazard": "Lifting",
+   "situation": "A new machine arrives on a pallet jack and a borrowed hoist. The route crosses the main working floor at mid-morning.",
+   "evidence_trail": [
+    "No one has recorded the machine's weight against the hoist's rating.",
+    "The route passes two workstations that are in use.",
+    "The delivery driver can come back after the shift."
+   ],
+   "responses": [
+    {
+     "id": "competent-planning",
+     "label": "Get a competent person to plan the lift and route",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The load, equipment and route are planned by someone competent.",
+     "cost": "Planning takes time before the move.",
+     "debrief": "Planning is the slowest and most controlled option.",
+     "es": {
+      "label": "Pedir a una persona competente que planifique la elevación y la ruta",
+      "debrief": "Planificar es lo más lento y lo más controlado."
+     }
+    },
+    {
+     "id": "another-time",
+     "label": "Move it after the shift with the floor cleared",
+     "defensible": true,
+     "pattern": "stop_fix",
+     "benefit": "The route is empty of people.",
+     "cost": "The machine waits and the driver returns.",
+     "debrief": "Another time removes the exposure but does not replace planning the lift.",
+     "es": {
+      "label": "Moverla después del turno con el piso despejado",
+      "debrief": "Otro horario elimina la exposición pero no reemplaza la planificación."
+     }
+    },
+    {
+     "id": "move-it-now",
+     "label": "Move it now to avoid a second delivery fee",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "The delivery fee is saved.",
+     "cost": "The load and route are unchecked while people work nearby.",
+     "debrief": "Saving a fee is not a reason to skip the check.",
+     "es": {
+      "label": "Moverla ahora para ahorrar el costo de otra entrega",
+      "debrief": "Ahorrar una tarifa no justifica omitir la comprobación."
+     }
+    }
+   ],
+   "follow_up": {
+    "title": "A tall rack delivery",
+    "situation": "A tall rack is to be lifted into place during a busy shift. What do you want agreed first?",
+    "principle": "Agree competence, an exclusion area and timing before the move.",
+    "es": {
+     "title": "Entrega de una estantería alta",
+     "situation": "Hay que elevar una estantería alta en un turno ocupado. ¿Qué quieres acordar primero?",
+     "principle": "Acuerda competencia, zona de exclusión y horario antes del movimiento."
+    }
+   },
+   "sources": [
+    {
+     "jurisdiction": "New South Wales",
+     "type": "approved code of practice",
+     "title": "Managing the risks of plant in the workplace code of practice (2022)",
+     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
+     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "29 CFR 1910.176 Handling materials: general",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.176",
+     "version": "current eCFR text not re-read; edition unverified",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "29 CFR 1910.179 Overhead and gantry cranes",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.179",
+     "version": "current eCFR text not re-read; edition unverified",
+     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+    }
+   ],
+   "es": {
+    "title": "Una máquina nueva cruza el piso de trabajo",
+    "situation": "Llega una máquina nueva sobre una transpaleta y un polipasto prestado. La ruta cruza el piso principal a media mañana.",
+    "evidence_trail": [
+     "Nadie ha comparado el peso de la máquina con la capacidad del polipasto.",
+     "La ruta pasa por dos puestos en uso.",
+     "El conductor puede volver después del turno."
+    ]
+   },
+   "review": {
+    "status": "not reviewed by a qualified person",
+    "qualified_person_check": "outstanding",
+    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   }
+  }
+ ]
+}
