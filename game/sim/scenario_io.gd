@@ -10,6 +10,8 @@ const PlannerStructure=preload("res://game/sim/planner_structure.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
 const PlannerZones=preload("res://game/sim/planner_zones.gd")
+const MachineServices=preload("res://game/sim/machine_services.gd")
+const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Units=preload("res://game/sim/units.gd")
 const MAX_TEXT = 65536
 const MAX_BRIEF = 600
@@ -248,6 +250,13 @@ static func add_station(model, station) -> Dictionary:
 	if station.has("max_workpiece"):
 		if not Model.Parts.valid_size(station.max_workpiece): return {"error":"Machine workpiece limits need kg (1–10,000) and cm (1–2,000)."}
 		machine.max_workpiece={"kg":int(station.max_workpiece.kg),"cm":int(station.max_workpiece.cm)}
+	if not MachineServices.valid_station(station):
+		return {"error":"Machine ports are sides 0–3, utilities are power, air, extraction or water, and an attachment is none, stowed or fitted."}
+	for key in ["infeed","outfeed","utilities","attachment"]:
+		if station.has(key): machine[key]=int(station[key]) if key in MachineServices.PORTS else station[key].duplicate() if station[key] is Array else station[key]
+	if station.has("shape"):
+		if not Model.valid_shape(station.shape,machine.get("footprint",[1,1])): return {"error":"A machine shape is one row of # and . per tile of depth, touching every side of the footprint."}
+		machine.shape=station.shape.duplicate()
 	if station.has("tool_pool"):
 		if not Units.whole(station.tool_pool,0,8): return {"error":"Shared tool pool must be 0–8."}
 		machine.tool_pool=int(station.tool_pool)
@@ -459,6 +468,11 @@ static func apply_site(model, site) -> String:
 		model.s.site.tile_cm=int(site.tile_cm)
 	if not Units.valid_tile_tenths(site): return "The exact tile length must round to the tile size in cm."
 	if site.has("tile_tenths"): model.s.site.tile_tenths=int(site.tile_tenths)
+	if site.get("locked",false)==true: model.s.site.locked=true
+	if not MachineServices.valid_supplies(site): return "Utility supply points are power, air, extraction or water tiles inside the site."
+	if not site.get("utilities",{}).is_empty(): model.s.site.utilities=site.utilities.duplicate(true)
+	if not SiteAreas.valid(site): return "Each area needs a name, tiles, allowed stock, capacity (0–99), access and a vehicle rule."
+	if not site.get("areas",[]).is_empty(): model.s.site.areas=site.areas.duplicate(true)
 	if not Units.valid_underlay(site): return "The plan underlay needs a scaled site, an image name, its real size, an offset and 0–3 quarter turns."
 	if site.has("underlay"): model.s.site.underlay=site.underlay.duplicate(true)
 	var terrain=PlannerTerrain.parse(site)

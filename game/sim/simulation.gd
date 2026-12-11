@@ -2,6 +2,8 @@ extends RefCounted
 const LotCorrectiveAction=preload("res://game/sim/lot_corrective_action.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const Items=preload("res://game/sim/item_master.gd")
+const MachineServices=preload("res://game/sim/machine_services.gd")
+const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
@@ -2887,15 +2889,34 @@ func station_cells(station: Dictionary) -> Array[Vector2i]:
 	var cells: Array[Vector2i]=[]
 	for y in size.y:
 		for x in size.x:
-			cells.append(anchor+Vector2i(x,y))
+			if shape_filled(station,Vector2i(x,y)): cells.append(anchor+Vector2i(x,y))
 	return cells
+
+## HC-11: a machine may cover only part of its footprint box. `shape` is drawn unturned, one "#."-string per row.
+static func valid_shape(shape, footprint) -> bool:
+	if not shape is Array or shape.size()!=int(footprint[1]): return false
+	for row in shape:
+		if not row is String or row.length()!=int(footprint[0]) or not row.replace("#","").replace(".","").is_empty(): return false
+	var columns: Array=range(int(footprint[0]))
+	return "#" in shape.front() and "#" in shape.back() and shape.any(func(row): return row[columns.front()]=="#") and shape.any(func(row): return row[columns.back()]=="#")
+
+## Whether the tile `local` of the turned footprint box is part of the machine.
+static func shape_filled(station: Dictionary, local: Vector2i) -> bool:
+	if not station.has("shape"): return true
+	var box:=Vector2i(int(station.footprint[0]),int(station.footprint[1]))
+	var at: Vector2i=local
+	match int(station.get("rotation",0)):
+		1: at=Vector2i(local.y,box.y-1-local.x)
+		2: at=box-Vector2i.ONE-local
+		3: at=Vector2i(box.x-1-local.y,local.x)
+	return station.shape[at.y][at.x]=="#"
 
 func blocked(cell: Vector2i, ignored: int = -1) -> bool:
 	if not floor_has(cell) or belt_occupancy().has(cell): return true
 	for i in s.stations.size():
 		if i!=ignored:
 			var station: Dictionary=s.stations[i]
-			if Rect2i(cell_vec(station.cell),footprint_size(station)).has_point(cell): return true
+			if Rect2i(cell_vec(station.cell),footprint_size(station)).has_point(cell) and shape_filled(station,cell-cell_vec(station.cell)): return true
 	return false
 
 var room_edges_hash: int=-1
@@ -2987,6 +3008,12 @@ func service_cell(index: int) -> Vector2i:
 	var offset: Vector2i=SERVICE_DIRECTIONS[station.get("rotation",0)]
 	if offset==Vector2i.DOWN: offset.y=size.y
 	if offset==Vector2i.RIGHT: offset.x=size.x
+	if station.has("shape"):
+		# The operator stands against the first part of the machine along that side.
+		var along: Vector2i=Vector2i.RIGHT if offset.x==0 else Vector2i.DOWN
+		var inward: Vector2i=offset-SERVICE_DIRECTIONS[station.get("rotation",0)]
+		for step in (size.x if offset.x==0 else size.y):
+			if shape_filled(station,inward+along*step): return cell_vec(station.cell)+offset+along*step
 	return cell_vec(station.cell)+offset
 
 func valid_layout() -> bool:
@@ -3036,7 +3063,9 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 		return "Wait for the station's current work to finish."
 	if dimensions.x<1 or dimensions.y<1 or dimensions.x>6 or dimensions.y>6: return "Choose a machine footprint from 1 to 6 tiles per side."
 	var candidate={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dimensions.x,dimensions.y]}
-	if move_index>=0: candidate.footprint=s.stations[move_index].get("footprint",[1,1])
+	if move_index>=0:
+		candidate.footprint=s.stations[move_index].get("footprint",[1,1])
+		if s.stations[move_index].has("shape"): candidate.shape=s.stations[move_index].shape
 	var footprint=station_cells(candidate)
 	for tile in footprint:
 		if blocked(tile,move_index) or tile==receiving_cell() or tile==dispatch_cell(): return "Choose free floor tiles away from receiving and dispatch."

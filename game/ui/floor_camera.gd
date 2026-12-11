@@ -9,8 +9,8 @@ const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
 const SECONDS_PER_TICK = 0.3
-const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics"]
-const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy"]
+const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
+const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
 const DEFAULT_ZOOM = 1.25
 const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 const L = preload("res://game/ui/localization.gd")
@@ -30,6 +30,10 @@ var dragging: bool=false
 var drag_copy: bool=false
 ## #228: Shift cycles backwards through the stacked objects.
 var pick_backwards: bool=false
+## HC-24: where the left button went down on the floor; moving past PAN_SLOP grabs the view.
+const PAN_SLOP=8.0
+var pan_press: Vector2=Vector2.INF
+var panning: bool=false
 
 
 func _init(host) -> void:
@@ -106,6 +110,15 @@ func floor_point(point: Vector2) -> Vector2:
 
 
 func _gui_input(event) -> void:
+	if event is InputEventMouseMotion:
+		var held_left: bool=event.button_mask&MOUSE_BUTTON_MASK_LEFT and pan_press!=Vector2.INF
+		if held_left and not panning and event.position.distance_to(pan_press)>PAN_SLOP:
+			panning=true
+			main.pan+=event.position-pan_press-event.relative
+		if event.button_mask&MOUSE_BUTTON_MASK_MIDDLE or (held_left and panning):
+			main.pan+=event.relative
+			main.queue_redraw()
+			return
 	if event is InputEventMouseMotion and not main.keyboard_floor:
 		var tile=from_screen(event.position)
 		if drag_station>=0 and not dragging and tile!=drag_origin and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
@@ -114,6 +127,8 @@ func _gui_input(event) -> void:
 			main.hover=tile
 			main.placement_tool.update_placement()
 	if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		pan_press=Vector2.INF
+		panning=false
 		finish_drag(from_screen(event.position))
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_WHEEL_UP: zoom_camera(0.1,event.position)
@@ -151,6 +166,7 @@ func _gui_input(event) -> void:
 			drag_copy=event.ctrl_pressed
 			drag_station=main.selected_station if main.build_mode and not main.moving and main.build_kind<0 and not main.placement_tool.site_tool_active() and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and main.selected_station>=0 and pressed_cell in main.model.station_cells(main.model.s.stations[main.selected_station]) else -1
 			drag_origin=pressed_cell
+			pan_press=event.position if drag_station<0 else Vector2.INF
 
 
 func station_on(cell: Vector2i) -> int:
@@ -337,6 +353,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 		if main.selected_item>=0:
 			main.placement_tool.select_site_item(main.selected_item,previous_item)
 			return
+		if main.selected_station<0 and not main.build_mode and main.layout_routes.inspect_tile(cell): return
 		if main.selected_station>=0:
 			if main.keyboard_floor:
 				set_keyboard_floor(false,false)

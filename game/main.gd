@@ -51,8 +51,8 @@ var tracked_order: int=-1
 var inspected_order: int=-1  ## #325: the order the shared inspector card shows, when no worker or machine is selected
 var build_kind = -1
 var moving = false
-const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics"]
-const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy"]
+const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
+const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
 var floor_view: int=0
 var overlay_picker: OptionButton
 var overlay_legend: Label

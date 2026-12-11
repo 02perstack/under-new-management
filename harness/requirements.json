@@ -251,7 +251,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Create a scaled floor from a plan, edit complete cells, route actual equipment through a turn, round-trip and undo across supported inputs.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -260,11 +260,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1509: the planner's machine editor draws a shaped footprint that blocks, turns, saves and draws as drawn. Not played by a person.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -560,7 +561,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Create a scaled floor from a plan, edit complete cells, route actual equipment through a turn, round-trip and undo across supported inputs.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -569,11 +570,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1500: holding the left button on the floor, or the middle button, drags the view. Comfort is a human check.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1486,7 +1488,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Start from a blank shell or a measured plan, trace it, place doors and loading bays, and see the same geometry in plan and isometric play.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1498,11 +1500,12 @@
       "planner_terrain_ui_tests.gd",
       "proof_planner_tests.gd",
       "scenario_layout_tests.gd",
-      "site_editor_tests.gd"
+      "site_editor_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Open: ramps, yard areas, underlay calibration persistence and plan-vs-isometric comparison are not proven. See docs/archive/handover-b11a.md.",
+    "next_action": "ACC-1505: second-distance check, dimension lock and a plan-against-isometric tile comparison; yards and ramps now draw on the floor. CAD exchange remains DXF only.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1511,7 +1514,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Place a CNC mill where its body fits and discover that its cabinet cannot be serviced, or place a brake where long sheet stock cannot be presented safely under the scenario's rules.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1520,11 +1523,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1506: ports, utilities, infeed table and the long-stock rule are authored per machine and reported by Check clearance, the Services view and the move preview. Reach and run lengths are game assumptions.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1547,7 +1551,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module area_rules.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): defect fixed: planner_area_templates.gd apply() now compares receiving and dispatch as integer cells (dock_cell()), so a template over a dock is refused on JSON-parsed drafts (docs/archive/handover-b11a.md repro). New area_rules.gd reads the planner geometry: kind_at() (storage, handoff, aisle, receiving, dispatch, floor), profile() with purpose, allowed stock (narrowed by template name, e.g. Quarantine buffer holds quarantine only), units per tile, permitted people, equipment and tasks; check() gives the reason a stock kind, role or equipment is not allowed; area_tiles(), capacity(); location() gives building \u203a area \u203a rack \u203a bin from the warehouse racks; occupancy() lists the people and batches in an area with over-capacity. simulation.gd area_check(), area_location(), area_occupancy(). Not built: named area instances in the draft, and enforcing the rules in task assignment. A regression would apply the Dock access lane at (0,3) on the template draft and expect the overlap error; an acceptance test would draw a quarantine area and check stock, people and occupancy.",
+    "next_action": "Partial (ACC-1507): area templates now record allowed stock, capacity, lead-only access and vehicle rule, edited under Area rules, with occupancy and breaches in the Services view. Lead-only access is enforced; stock, capacity and vehicle breaches are reported only. Missing: route ports per area and the building, aisle, rack, bin location hierarchy (no bins are modelled).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1583,7 +1587,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Select a door, crossing or clearance finding to see exactly which loads, people or operations it affects. Compare the current and proposed paths in Ghost.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1592,11 +1596,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1503 and ACC-1508: Services view (utilities, ports, order fit, areas, exit route); a clicked door, crossing or aisle lists affected loads, people and operations. Not played by a person.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2295,7 +2300,7 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Distinguish the owner, operators, leads and trainees through silhouette, workwear, tools or readable markers. Role cues also work without colour.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2303,11 +2308,12 @@
     "tests": [
       "proof_art_capture_tests.gd",
       "shell_navigation_tests.gd",
-      "ui_tests.gd"
+      "ui_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Open: crew figures differ, legibility at play zoom is human evidence.",
+    "next_action": "ACC-1501: leads carry a LEAD word and diamond; owner and trainee markers already existed. Legibility at play zoom is a human check.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2589,7 +2595,7 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Select the object to see queues, throughput, contention and affected work. The information agrees with recorded transfer events.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2598,11 +2604,12 @@
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1502: clicking a belt or aisle shows throughput, queue and affected orders over the next two hours of a copied shift.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5159,7 +5166,7 @@
     "release": "v1",
     "owner": "Receiving and inventory",
     "acceptance": "Compare two layouts, explain the constraint from traceable events, and show connectivity and clearance as separate checks. Test original/custom maps and maximum supported site.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -5168,11 +5175,12 @@
       "receiving_tests.gd",
       "warehouse_tests.gd",
       "physical_freight_tests.gd",
-      "reference_factory_tests.gd"
+      "reference_factory_tests.gd",
+      "building_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "receiving_tests, warehouse_tests, physical_freight_tests, reference_factory_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "ACC-1504: the planner's reference compare runs compare_layouts and shows labour, transfer and dispatch separately.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -15095,5 +15103,173 @@
     ],
     "dependencies": [],
     "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1500",
+    "description": "The floor view is grabbed and dragged with the mouse (HC-24)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1501",
+    "description": "A lead carries a word-and-shape marker on the floor (PX-024)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1502",
+    "description": "A clicked belt or aisle shows throughput and affected orders (PX-037)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/layout_routes_ui.gd",
+      "game/sim/planner_traffic.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1503",
+    "description": "A clicked door or crossing lists the loads, people and operations it affects (HF-24)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/layout_routes_ui.gd",
+      "game/sim/planner_traffic.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1504",
+    "description": "The planner's layout compare separates labour, transfer and dispatch (AUD-06)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/sim/planner_traffic.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1505",
+    "description": "A plan underlay has an independent distance check, dimensions lock, and plan tiles match the isometric floor (HF-20)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1506",
+    "description": "Machine ports, utilities, infeed table and long stock are authored and checked (HF-21)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/machine_services.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1507",
+    "description": "Named areas carry allowed stock, capacity and access; lead-only access is enforced (HF-22)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_areas.gd",
+      "game/sim/planner_rooms.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1508",
+    "description": "The Services floor view marks missing utilities and orders too big for a machine (HF-24)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/sim/machine_services.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
+  },
+  {
+    "id": "ACC-1509",
+    "description": "A machine drawn with a shaped footprint blocks, turns and saves as drawn (HC-11)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "building_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person."
   }
 ]
