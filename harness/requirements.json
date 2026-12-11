@@ -4728,20 +4728,18 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "A power outage takes only the affected assets offline. Compressed air, extraction and waste routes are outside v1 (owner decision, 2026-12-10, #78).",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
-      "calendar_tests.gd",
-      "people_tests.gd",
-      "scenario_roster_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "utility_interruption_tests.gd",
+      "operations_desk_tests.gd"
     ],
     "dependencies": [],
-    "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "REMOVED IN AUDIT (2026-12-02): utility_network.gd was cut. Waste staging could fill with no way to dispose of it, blocking scrap for the session, and network outages had no caller. Utility-linked outages and waste handling remain to be built with a screen and a test.",
+    "evidence_leads": "utility_interruption_tests, operations_desk_tests",
+    "next_action": "Source review 2026-12-10 (#78): met in source by utility_interruption.gd and the desk power page. The player chooses which machines each circuit feeds (not derived from floor positions) and a saved circuit cannot be rewired. No human playtest.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
