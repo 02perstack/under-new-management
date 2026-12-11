@@ -27,6 +27,40 @@ static func comparison(model, ghost) -> String:
 	var scale: int=maxi(totals(model).due,totals(ghost).due)
 	return L.f("Plan   %s  %d on time",[bar(model.on_time(),scale),model.on_time()])+"\n"+L.f("Ghost  %s  %d on time",[bar(ghost.on_time(),scale),ghost.on_time()])
 
+## PX-010: what one run closed with, kept outside the shift state so a replay still opens exactly as before.
+static func attempt(model) -> Dictionary:
+	var kept: Array=[]
+	var missed: Array=[]
+	for job in model.s.jobs:
+		if job.has("component_for"): continue
+		if job.status=="Delivered" and job.finished<=job.due: kept.append(job.name)
+		elif job.status=="Delivered" or job.due<model.s.minute: missed.append(job.name)
+	return {"shift":int(model.s.get("business",{}).get("shift",0)),"minute":int(model.s.minute),"on_time":model.on_time(),
+		"late":missed.size(),"cash":int(model.s.cash),"kept":kept.slice(0,4),"missed":missed.slice(0,4)}
+
+static func names(jobs: Array) -> String:
+	return L.t("none") if jobs.is_empty() else ", ".join(jobs.map(func(job): return L.job(str(job))))
+
+static func promises(result: Dictionary) -> String:
+	return L.f("Promises kept: %s. Missed: %s.",[names(result.kept),names(result.missed)])
+
+## Which attempts count as the same shift: mode, case, business origin and shift number.
+static func attempt_key(model) -> String:
+	var business: Dictionary=model.s.get("business",{})
+	return "%s|%s|%d|%d" % [model.mode(),str(model.s.get("workplace",{}).get("name","")),int(business.get("origin",0)),int(business.get("shift",0))]
+
+## What this run gained and gave up against the previous attempt, or else against Ghost at the same minute.
+static func trade_off(model, ghost, previous: Dictionary={}) -> String:
+	var other: Dictionary=previous
+	if other.is_empty() and ghost!=null and ghost.s.minute==model.s.minute: other=attempt(ghost)
+	if other.is_empty(): return ""
+	var now: Dictionary=attempt(model)
+	var line: String=L.f("Trade-off against %s: %+d on time, %+d missed, %s cash.",[
+		L.t("your previous attempt") if not previous.is_empty() else L.t("Ghost"),
+		now.on_time-int(other.on_time),now.late-int(other.late),L.signed_money(now.cash-int(other.cash))])
+	if previous.is_empty(): return line
+	return L.f("PREVIOUS ATTEMPT (minute %d): %d on time, %d missed, %s cash.",[int(previous.minute),int(previous.on_time),int(previous.late),L.money(int(previous.cash))])+" "+promises(previous)+"\n"+line
+
 ## One experiment for the order that has waited longest among the late ones, only when the cause is known now.
 static func suggestion(model) -> String:
 	var worst: Dictionary={}

@@ -1,4 +1,6 @@
 extends Control
+const Insights=preload("res://game/ui/report_insights.gd")
+const SaveThumbnail=preload("res://game/ui/save_thumbnail.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const TranslationUi=preload("res://game/ui/translation_pack_ui.gd")
 const BrandPack=preload("res://game/ui/brand_pack.gd")
@@ -242,6 +244,7 @@ func open_title() -> void:
 	if slot>=0:
 		var data: Dictionary=game.read_slot(slot)
 		title_action("Continue",func(): open_saved(slot),false,save_description(data))
+		menu_box.add_child(SaveThumbnail.node(data.get("current",{})))
 	for door in DOORS:
 		var id: String=door[0]
 		var card=add_action(L.t(id)+"
@@ -838,6 +841,15 @@ func record_rush_result(on_time: bool, mastery: bool, finished: Array=[]) -> voi
 	if mastery: campaign_progress.set_value("rush_order","mastery",true)
 	if campaign_progress.save(CAMPAIGN_PROGRESS_PATH)!=OK:
 		game.set_status("Rush Order progress is available for this session. Could not save it.")
+
+## PX-010: the finished result of a shift about to be replayed.
+func keep_attempt(model) -> void:
+	campaign_progress.set_value("attempts",Insights.attempt_key(model),Insights.attempt(model))
+	if campaign_progress.save(CAMPAIGN_PROGRESS_PATH)!=OK: game.set_status("The previous result is kept for this session only. Could not save it.")
+
+func previous_attempt(model) -> Dictionary:
+	var kept=campaign_progress.get_value("attempts",Insights.attempt_key(model),{})
+	return kept if kept is Dictionary and kept.has_all(["minute","on_time","late","cash","kept","missed"]) else {}
 
 func launch_campaign_selection() -> void:
 	if campaign_selection<3:

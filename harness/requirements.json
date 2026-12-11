@@ -1984,7 +1984,7 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "See which promises were kept, the biggest trade-off and the next action immediately. Starting a replay preserves a labelled previous result for comparison.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1992,11 +1992,12 @@
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1560). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2117,7 +2118,7 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "Buying, hiring, bids, projects and financing are easy to locate by intent. Actions show eligibility, cost and immediate consequence.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2125,11 +2126,12 @@
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1561). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2161,7 +2163,7 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "Find a case by problem or role. Cards show purpose, estimated duration, difficulty and focus before launching.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2169,11 +2171,12 @@
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1562). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2182,7 +2185,7 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "From title, distinguish mode, site, shift, time and last save for the recommended file. A recovered backup is clearly identified and resumes the displayed state.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -2190,11 +2193,12 @@
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1563). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3797,18 +3801,19 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Title, planning, active work, disruption and results transition smoothly. A long session avoids an obvious short repeat and respects audio settings.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
       "shell_navigation_tests.gd",
-      "ui_tests.gd"
+      "ui_tests.gd",
+      "menu_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Met in source (ACC-1564). Graphical and fresh-player checks remain candidate gates.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5296,11 +5301,12 @@
       "harness/scope-reconciliation.json"
     ],
     "tests": [
-      "save_recovery_tests.gd"
+      "save_recovery_tests.gd",
+      "harness/tests/test_artifacts.py"
     ],
     "dependencies": [],
     "evidence_leads": "r49 release checksum, execution checkpoint and simulation benchmark; save_recovery_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Partly met: the packaged save, resume and recover run from a spaced non-English folder is automated (ACC-1565). Still owed: measured timings, a clean-machine run, high DPI and small-display checks and fresh-player notes.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -14897,5 +14903,107 @@
     ],
     "dependencies": [],
     "next_action": "Only the eight catalogued cases are tagged."
+  },
+  {
+    "id": "ACC-1560",
+    "description": "A replay keeps the finished result, labelled, beside the new one, with the promises kept and the trade-off (PX-010)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The first four kept and missed orders are named; not played by a person."
+  },
+  {
+    "id": "ACC-1561",
+    "description": "The Business desk is headed by decision and each action states its cost, effect and why it is unavailable (PX-016)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/business_desk.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Hiring opens the crew panel; not played by a person."
+  },
+  {
+    "id": "ACC-1562",
+    "description": "The workshop library searches by problem, filters by role and shows duration, difficulty and focus before launch (PX-018)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/workshop_library.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Difficulty and duration are estimates from the case file; roles outside the curriculum catalogue need the course owner."
+  },
+  {
+    "id": "ACC-1563",
+    "description": "Continue shows a floor-plan thumbnail drawn from the save it resumes (PX-019)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/save_thumbnail.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not viewed by a person."
+  },
+  {
+    "id": "ACC-1564",
+    "description": "The floor music rotates three loops and each shift opens on the next one (PX-089)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "menu_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "Audio/render_score.py"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not listened to by a person."
+  },
+  {
+    "id": "ACC-1565",
+    "description": "The packaged Windows build saves, resumes and recovers from a folder with spaces and non-English letters (AUD-12)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "harness/tests/test_artifacts.py",
+    "status": "implemented",
+    "sources": [
+      "harness/artifacts.py"
+    ],
+    "tests": [
+      "harness/tests/test_artifacts.py"
+    ],
+    "dependencies": [],
+    "next_action": "Runs on the build machine; the clean-Windows run in #45 is still owed."
   }
 ]

@@ -41,6 +41,35 @@ def package_directory(directory, archive):
     return dict(path=str(archive),sha256=digest(archive.read_bytes()),files=expected,extraction_verified=True)
 
 
+# AUD-12, #45: the packaged game must work from a folder and a save location with spaces and non-English letters.
+SESSION_FOLDER='Work in Motion – Épreuve ñ'
+SESSION_RUNS=(('save',[],'Packaged play and save'),('resume',['--smoke-resume'],'Packaged restart and resume'),
+              ('damage',['--smoke-recovery'],'Packaged play and save'),('recover',['--smoke-resume'],'Packaged restart and resume'))
+
+
+def packaged_session(archive,evidence,run=execute):
+    """Unzip the Windows package as a player would, then save, restart and resume, damage the save and recover."""
+    gates=[]
+    with tempfile.TemporaryDirectory() as temp:
+        folder=Path(temp)/SESSION_FOLDER
+        with zipfile.ZipFile(archive) as z: z.extractall(folder)
+        env=os.environ.copy()
+        for key in ('APPDATA','LOCALAPPDATA','XDG_DATA_HOME','XDG_CONFIG_HOME','XDG_CACHE_HOME'):
+            (folder/'profile'/key).mkdir(parents=True,exist_ok=True); env[key]=str(folder/'profile'/key)
+        for name,flags,line in SESSION_RUNS:
+            if name=='recover':
+                # The primary save must really be damaged, or resuming would prove nothing about the backup.
+                damaged=[p for p in (folder/'profile').rglob('smoke.json') if p.read_bytes()==b'{']
+                if not damaged:
+                    gates.append(dict(name='packaged-recover',passed=False,reason='no damaged save to recover from'))
+                    break
+            result=run([str(folder/'WorkInMotion.exe'),'--headless','--','--smoke-session',*flags],folder,env,60,
+                       Path(evidence)/f'windows-session-{name}.log',{'pattern':line+': PASS','count':1})
+            gates.append(dict(name='packaged-'+name,**result))
+            if not result['passed']: break
+    return gates
+
+
 def inspect_build(windows,web,evidence,root=ROOT,build_source_sha256=None):
     windows,web,evidence=Path(windows).resolve(),Path(web).resolve(),Path(evidence).resolve()
     evidence.mkdir(parents=True,exist_ok=True)
@@ -63,9 +92,11 @@ def inspect_build(windows,web,evidence,root=ROOT,build_source_sha256=None):
         path.mkdir(parents=True,exist_ok=True); env[key]=str(path)
     result=execute([str(windows/'WorkInMotion.exe'),'--headless','--quit-after','5'],windows,env,30,evidence/'windows-startup.log')
     report['gates'].append(dict(name='windows-headless-startup',**result))
+    report['gates']+=packaged_session(evidence/'Windows.zip',evidence)
     report['source_unchanged']=source==source_digest(root)
     report['passed']=report['source_unchanged'] and all(g['passed'] for g in report['gates'])
     report['limitations']=['Headless startup does not verify player journeys, audio or rendering.',
+                            'The packaged save, resume and recover run is on the build machine, not a clean Windows install.',
                             'Web assets and resource parity do not verify browser execution.',
                             'Source provenance requires the source digest captured by the export caller.']
     write_json(evidence/'report.json',report)

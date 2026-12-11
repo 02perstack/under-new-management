@@ -48,7 +48,7 @@ func run() -> void:
 	for child in library.get_children():
 		if child is VBoxContainer:
 			for control in child.get_children():
-				if control is OptionButton: picker=control
+				if control is OptionButton and control.name=="CasePicker": picker=control
 	assert(picker!=null)
 	var index: int=-1
 	for i in picker.item_count:

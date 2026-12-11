@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
-from harness.artifacts import files,inspect_build,package_directory,verify_zip
+from harness.artifacts import files,inspect_build,package_directory,packaged_session,verify_zip
 
 
 class ArtifactTests(unittest.TestCase):
@@ -38,6 +38,24 @@ class ArtifactTests(unittest.TestCase):
 
     def test_rejects_archive_inside_payload(self):
         with self.assertRaises(ValueError): package_directory(self.payload,self.payload/'recursive.zip')
+
+    def test_packaged_session_runs_from_a_spaced_non_english_folder_and_recovers(self):
+        package_directory(self.payload,self.root/'game.zip')
+        runs=[]
+        def fake(command,cwd,env,timeout,log,completion):
+            runs.append((cwd,env['APPDATA'],command[command.index('--')+1:]))
+            if '--smoke-recovery' in command: (Path(env['APPDATA'])/'smoke.json').write_bytes(b'{')
+            return dict(passed=True)
+        gates=packaged_session(self.root/'game.zip',self.root,fake)
+        self.assertEqual([g['name'] for g in gates],['packaged-save','packaged-resume','packaged-damage','packaged-recover'])
+        folder,appdata,flags=runs[-1]
+        self.assertIn(' ',folder.name); self.assertFalse(folder.name.isascii()); self.assertIn(folder.name,appdata)
+        self.assertEqual(flags,['--smoke-session','--smoke-resume'])
+
+    def test_packaged_session_fails_without_a_damaged_save_to_recover(self):
+        package_directory(self.payload,self.root/'game.zip')
+        gates=packaged_session(self.root/'game.zip',self.root,lambda *a:dict(passed=True))
+        self.assertFalse(gates[-1]['passed'])
 
     def test_missing_export_assets_fail_closed(self):
         report=inspect_build(self.root/'windows',self.root/'web',self.root/'harness/evidence/check',self.root)
