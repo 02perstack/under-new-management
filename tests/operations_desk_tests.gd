@@ -87,6 +87,7 @@ func reports() -> void:
 	fresh()
 	game.operations_desk.open_desk()
 	press("Safety reports")
+	check(page().contains("not legal advice"),"the safety page says what the exercise rests on (#439)")
 	press("Raise report at Cutting")
 	var stations: Array=game.model.s.stations
 	check(stations[0].get("holds",{}).has("report"),"the report stops Cutting")

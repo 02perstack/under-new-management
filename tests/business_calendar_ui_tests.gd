@@ -34,6 +34,7 @@ func run() -> void:
 		assert(worker.weekly_unpaid_breaks==[[494,500]])
 		var reference=game.model.copy_model()
 		var ghost_reference=game.ghost.copy_model()
+		game.decision_seen=true # #429 first-moment pause is covered by time_control_tests
 		game.play_button.pressed.emit()
 		for minute in 16:
 			game._process(game.SECONDS_PER_TICK)
@@ -63,6 +64,9 @@ func run() -> void:
 				game.load_game(1)
 				assert(canonical(game.model.s)==checkpoint and game.model.s.jobs[transit.id].status=="In transit")
 				saved_in_transit=true
+				assert(game.speed==1) # #429: a loaded save never keeps the faster clock
+				game.speed_picker.select(3)
+				game.speed_picker.item_selected.emit(3)
 				game.play_button.pressed.emit()
 			if not game.running or game.model.s.minute>=220: break
 		assert(saved_in_transit and game.model.s.minute==220)
@@ -94,6 +98,8 @@ func run() -> void:
 			game.save_game(1,"Sandbox maintenance after minute 220")
 			game.load_game(1)
 			assert(game.model.s.stations[station].planned_service==230)
+			game.speed_picker.select(3)
+			game.speed_picker.item_selected.emit(3)
 			game.play_button.pressed.emit()
 			for frame in 5: game._process(game.SECONDS_PER_TICK)
 			assert(not game.model.s.stations[station].has("planned_service") and game.model.s.finance.shift.upkeep>=Model.SERVICE_COST)
