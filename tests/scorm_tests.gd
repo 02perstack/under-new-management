@@ -23,7 +23,7 @@ var accept: bool=true
 
 func run() -> void:
 	var source: String=FileAccess.get_file_as_string("res://Training/rush-order.json")
-	Scorm.page=func(code: String):
+	Scorm.fake=func(code: String):
 		calls.append(code)
 		return text if code.begins_with("window.unmCase") else accept
 	var game=Game.new()
@@ -46,5 +46,6 @@ func run() -> void:
 	game.refusal="Bad file."
 	Scorm.launch(game)
 	check(Scorm.case_name.is_empty() and game.status.contains("Bad file."),"A case the game refuses says so and reports nothing.")
+	Scorm.fake=Callable() # a lambda left in a static variable crashes the engine on exit
 	if failures.is_empty(): print("PASS: scorm %d checks: ACC-1600 " % checks)
 	quit(0 if failures.is_empty() else 1)
