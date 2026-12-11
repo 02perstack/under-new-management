@@ -1,10 +1,10 @@
 extends RefCounted
-## Build 13C screen illustrations (PX-029): one illustration each for the title, campaign, Sandbox and Review
+## Screen illustrations (PX-029): one illustration each for the title, campaign, Sandbox and Review
 ## screens, drawn from the same UiTheme tokens and the same frame so they read as one UI system while each one
 ## signals its purpose through composition (title: a factory and a conveyor loop, campaign: a map of plots and
 ## a route, Sandbox: a blueprint grid with a ghost footprint, Review: a chart and a tick). Layers are plain
 ## data in unit coordinates (0..1 of the target rectangle) so tests can compare them. The screens themselves
-## are wired by main.gd/shell.gd (hook request in the build 13C hand-over note).
+## are wired by main.gd/shell.gd.
 
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const KINDS=["title","campaign","sandbox","review"]

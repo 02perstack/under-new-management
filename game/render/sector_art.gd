@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 13C sector dressing (PX-022). Each sector (fabrication, electrical, industrial) gets a signature set of
+## Sector dressing (PX-022). Each sector (fabrication, electrical, industrial) gets a signature set of
 ## real-scale storage props, so a floor capture says which sector it is from shapes and materials, not from a label
 ## or a colour. Storage stands inside the building, against the back walls, clear of machines, their service tiles,
 ## receiving, dispatch, fixtures and the walking routes from receiving to each machine. Props are art only and never

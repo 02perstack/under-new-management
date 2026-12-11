@@ -9,7 +9,7 @@ const Flow=preload("res://game/sim/flow_metrics.gd")
 const Record=preload("res://game/sim/learner_record.gd")
 const Report=preload("res://game/sim/experiment_report.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
-## shortcut: the page lists this many orders, late and open ones first, so it stays one page.
+## Limit: the page lists this many orders, late and open ones first, so it stays one page.
 const PAGE_ORDERS=18
 
 var main

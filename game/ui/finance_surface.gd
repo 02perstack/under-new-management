@@ -1,5 +1,5 @@
 extends "res://game/ui/desk_page.gd"
-## Build 16B: build 15A's quote, cash forecast, capital plan and daily management models in the game, on the
+## The quote, cash forecast, capital plan and daily management models in the game, on the
 ## FINANCE DESK clipboard (Business panel "Finance desk", game menu id 14). Every page is report text plus
 ## focusable link buttons, so it works by mouse and by keyboard (Tab / arrows, Enter).
 ##
