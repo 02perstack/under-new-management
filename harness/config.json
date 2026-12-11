@@ -217,6 +217,7 @@
     "returns_tests.gd",
     "revised_eta_tests.gd",
     "risk_register_tests.gd",
+    "role_day_tests.gd",
     "room_abilities_tests.gd",
     "room_works_tests.gd",
     "route_model_tests.gd",
@@ -1099,6 +1100,10 @@
     },
     "risk_register_tests.gd": {
       "pattern": "Risk register: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "role_day_tests.gd": {
+      "pattern": "PASS: role days \\d+ checks: #451 ",
       "count": 1
     },
     "room_abilities_tests.gd": {

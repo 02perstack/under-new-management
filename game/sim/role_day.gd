@@ -1,0 +1,136 @@
+extends RefCounted
+## "A player can work as X" (#451 and its children): a role is DATA over the one simulation. Training/role-days.json
+## says what the role sees, what is hidden, which decisions it may make, the day's goals and the debrief template.
+## This file only loads that data, gates decisions by the role's authority and calls existing actions
+## (Delegation, Safety, Teaching, Huddle). There is no second simulation; a decision outside the role's authority is
+## escalated (recorded, not performed), and the simulation's own authority rules still apply to what is performed.
+##
+## Every player-facing string is {"en","es"}. Research is a record for reviewers, in English. Review status is
+## data and is never advanced by code: a person who does the job must check the role and say what they said.
+
+const Model=preload("res://game/sim/simulation.gd")
+const Delegation=preload("res://game/sim/delegation.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
+const Teaching=preload("res://game/sim/teaching.gd")
+const Huddle=preload("res://game/sim/huddle.gd")
+const FILE="res://Training/role-days.json"
+const UNCHECKED="not checked by a person who does the job"
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle"]
+const MAX_TICKS=60
+
+static func data() -> Dictionary:
+	var parsed=JSON.parse_string(FileAccess.get_file_as_string(FILE))
+	return parsed if parsed is Dictionary else {}
+
+static func roles() -> Dictionary:
+	return data().get("roles",{})
+
+static func text(entry, spanish: bool=false) -> String:
+	if entry is Dictionary: return str(entry.get("es" if spanish else "en",entry.get("en","")))
+	return str(entry)
+
+## What a role can read from the model. The role's `sees` list picks from these; nothing else is shown.
+static func facts() -> Dictionary:
+	return {
+		"cash":func(m): return m.dollars(int(m.s.cash)),
+		"on_time":func(m): return str(m.on_time()),
+		"broken":func(m): return ", ".join(m.s.stations.filter(func(st): return st.get("broken",false)).map(func(st): return m.station_name(st))),
+		"concerns":func(m): return str(Safety.indicators(m.s).concerns_raised),
+		"audit":func(m): return "\n".join(Delegation.audit_lines(m)),
+	}
+
+## The role's window on a model: only the facts it may see, with their labels. Hidden ones are listed with the reason.
+static func view(model, id: String, spanish: bool=false) -> Dictionary:
+	var role: Dictionary=roles().get(id,{})
+	var read: Dictionary=facts()
+	var shown: Array=[]
+	for key in role.get("sees",[]):
+		if read.has(key): shown.append({"id":key,"label":text(role.labels.get(key,key),spanish),"value":read[key].call(model)})
+	return {"title":text(role.get("title",""),spanish),"sees":shown,
+		"hidden":role.get("hidden",[]).map(func(h): return {"id":h.id,"why":text(h.why,spanish)})}
+
+## Data problems, empty when the role is well formed. Run by the test for every role in the file.
+static func problems(id: String, role: Dictionary) -> Array:
+	var bad: Array=[]
+	for key in ["issue","epic","title","question","sees","labels","hidden","may","setup","goals","decisions","debrief","tradeoffs","research","review"]:
+		if not role.has(key): bad.append("%s lacks %s" % [id,key])
+	if not bad.is_empty(): return bad
+	if str(role.review.get("status",""))!=UNCHECKED: bad.append(id+" claims a check no one has recorded")
+	for key in ["duties","rhythm","authority","safety"]:
+		if not (role.research.get(key,[]) is Array) or role.research[key].is_empty(): bad.append("%s research lacks %s" % [id,key])
+	var cited: Dictionary={}
+	for source in role.research.get("sources",[]): cited[source.id]=true
+	for key in ["duties","rhythm","authority","safety"]:
+		for claim in role.research.get(key,[]):
+			if not cited.has(str(claim.get("source",""))): bad.append("%s claim cites an unlisted source: %s" % [id,claim.get("text","")])
+	for key in role.sees: if not facts().has(key): bad.append("%s sees unknown fact %s" % [id,key])
+	for hidden in role.hidden: if hidden.id in role.sees: bad.append("%s both shows and hides %s" % [id,hidden.id])
+	for decision in role.decisions: if str(decision["do"]) not in DECISIONS: bad.append("%s uses unknown decision %s" % [id,decision["do"]])
+	for entry in [role.title,role.question,role.debrief]: if not _both(entry): bad.append(id+" lacks a Spanish string")
+	for tradeoff in role.tradeoffs: for key in ["choice","gain","cost"]: if not _both(tradeoff.get(key)): bad.append(id+" trade-off lacks "+key)
+	for goal in role.goals: if not _both(goal.get("text")): bad.append(id+" goal lacks a Spanish string")
+	for key in role.labels: if not _both(role.labels[key]): bad.append(id+" label lacks Spanish: "+key)
+	for hidden in role.hidden: if not _both(hidden.get("why")): bad.append(id+" hidden reason lacks Spanish")
+	return bad
+
+static func _both(entry) -> bool:
+	return entry is Dictionary and str(entry.get("en","")).length()>3 and str(entry.get("es","")).length()>3 and entry.es!=entry.en
+
+static func _apply(model, d: Dictionary) -> Dictionary:
+	match str(d["do"]):
+		"report":
+			var reported: String=Safety.report(model,int(d.worker),int(d.station),str(d.hazard),str(d.note),"concern",false)
+			return {"ok":reported.contains("reported"),"text":reported}
+		"stop_work":
+			var stopped: String=Safety.stop_work(model,int(d.worker),int(d.station),str(d.hazard),str(d.note))
+			return {"ok":stopped.contains("stopped"),"text":stopped}
+		"act":
+			return Delegation.act(model,str(d.role),str(d.action),int(d.get("target",-1)),int(d.get("minutes",0)))
+		"teach_begin": return {"ok":Teaching.begin(model,int(d.learner)).contains("practice"),"text":"Teaching begun."}
+		"teach_step": return Teaching.step(model,int(d.learner),str(d.step))
+		"train":
+			var trained: String=model.train(int(d.worker))
+			return {"ok":not trained.is_empty(),"text":trained}
+		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
+	return {"ok":false,"text":"Unknown decision."}
+
+static func _setup(model, setup: Dictionary) -> void:
+	model.start_business(int(setup.business))
+	for appointment in setup.get("appoint",[]):
+		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
+	model.s.supply.spares=int(setup.get("spares",1))
+	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
+	model.buy_material(0)
+
+## Plays one role's day on a fresh model. A player decision outside `may` is escalated, not performed; a decision
+## marked "by" another role is that role's scripted answer to the player (it is how choices reach other roles).
+## Returns {} for an unknown role.
+static func run(id: String, spanish: bool=false) -> Dictionary:
+	var role: Dictionary=roles().get(id,{})
+	if role.is_empty(): return {}
+	var model=Model.new()
+	model.s.release_paused=true
+	_setup(model,role.setup)
+	var done: Array[String]=[]
+	var escalated: Array[String]=[]
+	var refused: Array[String]=[]
+	for minute in range(int(role.setup.run)+1):
+		for d in role.decisions:
+			if int(d.at)!=minute: continue
+			if not d.has("by") and str(d["do"]) not in role.may:
+				escalated.append(str(d["do"]))
+				continue
+			var result: Dictionary=_apply(model,d)
+			(done if result.get("ok",false) else refused).append(str(result.get("text","")))
+		if minute<int(role.setup.run): model.tick()
+	var counts: Dictionary={"concerns":Safety.indicators(model.s).concerns_raised,"stops":Safety.indicators(model.s).stops,
+		"on_time":model.on_time(),"cash":model.dollars(int(model.s.cash)),"done":done.size(),"escalated":escalated.size(),
+		"refused":refused.size(),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+	var goals: Array=[]
+	for goal in role.goals:
+		goals.append({"id":goal.id,"text":text(goal.text,spanish),"met":int(counts.get(goal.fact,0))>=int(goal.at_least)})
+	var debrief: String=text(role.debrief,spanish)
+	for key in counts: debrief=debrief.replace("{%s}" % key,str(counts[key]))
+	return {"id":id,"view":view(model,id,spanish),"counts":counts,"goals":goals,"debrief":debrief,"valid":model.validate_state(),
+		"tradeoffs":role.tradeoffs.map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)}),
+		"review":role.review.status}

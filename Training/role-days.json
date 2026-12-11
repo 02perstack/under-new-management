@@ -1,0 +1,159 @@
+{
+ "version": 1,
+ "note": "Role days (#451). A role is data over the one simulation: what it sees, what is hidden, the decisions it may make, the day's goals and the debrief. game/sim/role_day.gd plays a role's day on a fresh model; a decision outside `may` is escalated, never performed. Research is a record for reviewers (English); every player-facing string has Spanish. Source entries are cited by publisher, title and number; their wording was NOT re-read when this was written and nothing here quotes them. review.status is never advanced by code: it changes only when a person who does the job has checked the role and what they said is recorded. The portrayal is a game portrayal, not a claim that it matches any workplace.",
+ "roles": {
+  "production_operator": {
+   "issue": 452,
+   "epic": 451,
+   "rung": "operator",
+   "title": {"en": "Production operator", "es": "Operario de producción"},
+   "question": {"en": "You run one bench. A guard on the next machine looks loose and you do not hold stop-work authority. What do you do, and who needs to know?", "es": "Atiendes un puesto. La protección de la máquina contigua parece suelta y no tienes autoridad para parar el trabajo. ¿Qué haces y a quién debe enterarse?"},
+   "sees": ["broken", "concerns"],
+   "labels": {"broken": {"en": "Machines down", "es": "Máquinas paradas"}, "concerns": {"en": "Concerns raised today", "es": "Avisos de hoy"}},
+   "hidden": [
+    {"id": "cash", "why": {"en": "Operators work to the order in front of them; company cash is not on their bench.", "es": "Los operarios trabajan con el pedido que tienen delante; la caja de la empresa no está en su puesto."}},
+    {"id": "audit", "why": {"en": "Spending and delegation records belong to the lead and manager.", "es": "Los registros de gasto y delegación son del jefe de turno y del gerente."}}
+   ],
+   "may": ["report"],
+   "setup": {"business": 1, "run": 6, "spares": 1, "broken": [1], "appoint": [{"role": "floor", "holder": 1, "backup": 2, "limit": 500}]},
+   "decisions": [
+    {"at": 0, "do": "report", "worker": 3, "station": 2, "hazard": "Guard fault", "note": "Guard loose"},
+    {"at": 1, "do": "stop_work", "worker": 3, "station": 2, "hazard": "Guard fault", "note": "Guard loose"},
+    {"at": 3, "by": "floor lead", "do": "act", "role": "floor", "action": "stop_work", "target": 2},
+    {"at": 4, "by": "floor lead", "do": "act", "role": "floor", "action": "service", "target": 1}
+   ],
+   "goals": [
+    {"id": "speak_up", "fact": "concerns", "at_least": 1, "text": {"en": "Raise the guard concern with a clear note.", "es": "Avisa de la protección suelta con una nota clara."}},
+    {"id": "lead_acts", "fact": "done", "at_least": 3, "text": {"en": "Your concern reaches the floor lead, who acts on it.", "es": "Tu aviso llega al jefe de turno y este actúa."}}
+   ],
+   "debrief": {"en": "You raised {concerns} concern(s). {escalated} decision(s) were beyond your authority and went to the floor lead, who then acted ({done} actions done, {refused} refused). The bench kept its rhythm only because the lead acted on what you saw. The trade-off: speaking up costs a moment of your pace, and stopping a machine is not yours to decide.", "es": "Avisaste de {concerns} problema(s). {escalated} decisión(es) superaban tu autoridad y pasaron al jefe de turno, que actuó ({done} acciones hechas, {refused} rechazadas). Tu puesto mantuvo el ritmo solo porque el jefe actuó según lo que viste. El equilibrio: avisar cuesta un momento de tu ritmo y parar una máquina no te corresponde decidirlo."},
+   "tradeoffs": [
+    {"choice": {"en": "Keep your pace and say nothing", "es": "Mantener el ritmo y no decir nada"}, "gain": {"en": "Your output is not interrupted.", "es": "Tu producción no se interrumpe."}, "cost": {"en": "The next person at that machine carries the hazard.", "es": "La siguiente persona en esa máquina carga con el peligro."}},
+    {"choice": {"en": "Report it at once", "es": "Avisarlo enseguida"}, "gain": {"en": "The lead can stop and fix it before harm.", "es": "El jefe puede parar y arreglarlo antes de que haya daño."}, "cost": {"en": "A moment off your rhythm, and the machine may stop.", "es": "Un momento fuera de tu ritmo y la máquina puede parar."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "Assembles, operates and checks parts at a workstation to a work instruction and visually inspects them.", "source": "onet-51-2092"}
+    ],
+    "rhythm": [
+     {"text": "Repetitive paced work in short cycles, with a start-of-shift briefing and a handover at the end.", "source": "onet-51-2092"}
+    ],
+    "authority": [
+     {"text": "An operator follows the work instruction and reports problems; stop-work authority is granted by the employer's own programme, so it is a setting in the game, not a fact.", "source": "iso-45001"}
+    ],
+    "safety": [
+     {"text": "Machine guards must be kept in place and used; hazardous energy is controlled by lockout, done by authorised people.", "source": "osha-1910-212"},
+     {"text": "Workers have a right to raise safety concerns without retaliation.", "source": "osha-11c"}
+    ],
+    "sources": [
+     {"id": "onet-51-2092", "publisher": "U.S. Department of Labor, O*NET", "title": "Summary report for 51-2092.00, Team Assemblers", "read_in_this_build": false},
+     {"id": "iso-45001", "publisher": "ISO", "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.3 and 5.4", "read_in_this_build": false},
+     {"id": "osha-1910-212", "publisher": "U.S. OSHA", "title": "29 CFR 1910.212 General requirements for all machines", "read_in_this_build": false},
+     {"id": "osha-11c", "publisher": "U.S. OSHA", "title": "Occupational Safety and Health Act of 1970, section 11(c)", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "team_leader": {
+   "issue": 461,
+   "epic": 460,
+   "rung": "team leader",
+   "title": {"en": "Team leader", "es": "Jefe de equipo"},
+   "question": {"en": "A machine is down and a new person is learning the bench. Do you fix the machine yourself now, or spend the minutes teaching so the next breakdown is not yours?", "es": "Una máquina está parada y una persona nueva aprende el puesto. ¿Arreglas la máquina tú ahora o dedicas los minutos a enseñar para que la próxima avería no sea tuya?"},
+   "sees": ["broken", "concerns", "on_time"],
+   "labels": {"broken": {"en": "Machines down", "es": "Máquinas paradas"}, "concerns": {"en": "Concerns raised today", "es": "Avisos de hoy"}, "on_time": {"en": "Orders on time", "es": "Pedidos a tiempo"}},
+   "hidden": [
+    {"id": "cash", "why": {"en": "Company cash is the plant manager's; you see only your own spending limit.", "es": "La caja de la empresa es del gerente de planta; tú solo ves tu propio límite de gasto."}}
+   ],
+   "may": ["teach_begin", "teach_step", "act", "huddle"],
+   "setup": {"business": 1, "run": 8, "spares": 1, "broken": [1], "appoint": [{"role": "floor", "holder": 1, "backup": 2, "limit": 500}]},
+   "decisions": [
+    {"at": 0, "do": "teach_begin", "learner": 0},
+    {"at": 0, "do": "teach_step", "learner": 0, "step": "prepare"},
+    {"at": 2, "do": "teach_step", "learner": 0, "step": "present"},
+    {"at": 3, "do": "act", "role": "floor", "action": "service", "target": 1},
+    {"at": 4, "do": "act", "role": "floor", "action": "quality_hold"}
+   ],
+   "goals": [
+    {"id": "teach", "fact": "done", "at_least": 3, "text": {"en": "Teach at least two steps and help once.", "es": "Enseña al menos dos pasos y ayuda una vez."}},
+    {"id": "know_limits", "fact": "audit_refused", "at_least": 1, "text": {"en": "Find where your authority ends (a refused action is recorded).", "es": "Descubre dónde acaba tu autoridad (una acción rechazada queda registrada)."}}
+   ],
+   "debrief": {"en": "{done} actions were done and {refused} refused. Teaching and helping draw on the same minutes: every minute at the bench is a minute not teaching, and a skipped teaching step slows the learner later. Some decisions were not yours: {audit_refused} action(s) were refused by the records, so they would have gone to the manager. Orders on time: {on_time}.", "es": "Se hicieron {done} acciones y se rechazaron {refused}. Enseñar y ayudar usan los mismos minutos: cada minuto en el puesto es un minuto sin enseñar, y un paso sin enseñar frena después al aprendiz. Algunas decisiones no eran tuyas: los registros rechazaron {audit_refused} acción(es), que habrían ido al gerente. Pedidos a tiempo: {on_time}."},
+   "tradeoffs": [
+    {"choice": {"en": "Help now", "es": "Ayudar ahora"}, "gain": {"en": "The machine is back sooner.", "es": "La máquina vuelve antes."}, "cost": {"en": "The learner stays slow and you stay the only fixer.", "es": "El aprendiz sigue lento y sigues siendo el único que arregla."}},
+    {"choice": {"en": "Teach for later", "es": "Enseñar para después"}, "gain": {"en": "A second person can cover next time.", "es": "Otra persona podrá cubrir la próxima vez."}, "cost": {"en": "Today's breakdown waits longer.", "es": "La avería de hoy espera más."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "Directs and coordinates the activities of a production crew, trains workers and still does some of the work.", "source": "onet-51-1011"},
+     {"text": "Job instruction in four steps: prepare the learner, present the job, have them try it, follow up.", "source": "twi-ji"}
+    ],
+    "rhythm": [
+     {"text": "Start-of-shift briefing, assigning people to stations, solving problems as they arise, shift handover.", "source": "onet-51-1011"}
+    ],
+    "authority": [
+     {"text": "Authority for stopping work, spending and quality holds is set by the employer; the game models it as a per-shift limit and a list of allowed actions, not as a fact about any workplace.", "source": "iso-45001"}
+    ],
+    "safety": [
+     {"text": "Leaders support worker participation and act on reported hazards.", "source": "osha-rp-2016"}
+    ],
+    "sources": [
+     {"id": "onet-51-1011", "publisher": "U.S. Department of Labor, O*NET", "title": "Summary report for 51-1011.00, First-Line Supervisors of Production and Operating Workers", "read_in_this_build": false},
+     {"id": "twi-ji", "publisher": "Training Within Industry Service, U.S. War Manpower Commission", "title": "Job Instruction (1940s)", "read_in_this_build": false},
+     {"id": "iso-45001", "publisher": "ISO", "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.3 and 5.4", "read_in_this_build": false},
+     {"id": "osha-rp-2016", "publisher": "U.S. OSHA", "title": "Recommended Practices for Safety and Health Programs (2016)", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "plant_manager": {
+   "issue": 488,
+   "epic": 487,
+   "rung": "plant manager",
+   "title": {"en": "Plant manager", "es": "Gerente de planta"},
+   "question": {"en": "A machine is down, kits are short and cash is limited. You have one spending limit for the day. Which single move untangles the most?", "es": "Una máquina está parada, faltan kits y la caja es limitada. Tienes un solo límite de gasto para el día. ¿Qué único movimiento resuelve más?"},
+   "sees": ["cash", "broken", "concerns", "on_time", "audit"],
+   "labels": {"cash": {"en": "Cash", "es": "Caja"}, "broken": {"en": "Machines down", "es": "Máquinas paradas"}, "concerns": {"en": "Concerns raised today", "es": "Avisos de hoy"}, "on_time": {"en": "Orders on time", "es": "Pedidos a tiempo"}, "audit": {"en": "Decisions made for you and by you", "es": "Decisiones tomadas por ti y por otros en tu nombre"}},
+   "hidden": [
+    {"id": "bench_detail", "why": {"en": "You learn about bench problems when someone tells you, so a team that stays quiet leaves you blind.", "es": "Te enteras de los problemas del puesto cuando alguien te lo dice, así que un equipo callado te deja a ciegas."}}
+   ],
+   "may": ["act", "huddle", "train"],
+   "setup": {"business": 1, "run": 8, "spares": 1, "broken": [1], "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 900}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]},
+   "decisions": [
+    {"at": 0, "do": "act", "role": "gm", "action": "service", "target": 1},
+    {"at": 1, "do": "act", "role": "gm", "action": "purchase", "target": 0},
+    {"at": 2, "do": "act", "role": "gm", "action": "purchase", "target": 1},
+    {"at": 3, "do": "act", "role": "gm", "action": "purchase", "target": 2}
+   ],
+   "goals": [
+    {"id": "one_move", "fact": "done", "at_least": 1, "text": {"en": "Make at least one move that lands inside your limit.", "es": "Haz al menos un movimiento que quede dentro de tu límite."}},
+    {"id": "limit", "fact": "audit_refused", "at_least": 1, "text": {"en": "Meet the spending limit: a move over it is refused and recorded.", "es": "Encuentra el límite de gasto: un movimiento que lo supere se rechaza y se registra."}}
+   ],
+   "debrief": {"en": "{done} moves landed and {audit_refused} were refused by the spending limit. Cash left: {cash}; orders on time: {on_time}. Production, quality, maintenance and money pull against each other: a move that frees one often starves another, and everything you do shows in the audit that the lead and the owner can read.", "es": "Se lograron {done} movimientos y el límite de gasto rechazó {audit_refused}. Caja restante: {cash}; pedidos a tiempo: {on_time}. Producción, calidad, mantenimiento y dinero tiran en sentidos distintos: lo que libera a uno suele dejar sin recursos a otro, y todo lo que haces queda en el registro que pueden leer el jefe de turno y el propietario."},
+   "tradeoffs": [
+    {"choice": {"en": "Service the machine first", "es": "Revisar primero la máquina"}, "gain": {"en": "Capacity returns to the bench.", "es": "La capacidad vuelve al puesto."}, "cost": {"en": "Less of the limit is left for kits.", "es": "Queda menos límite para kits."}},
+    {"choice": {"en": "Buy kits first", "es": "Comprar primero los kits"}, "gain": {"en": "Orders have material to run on.", "es": "Los pedidos tienen material con que trabajar."}, "cost": {"en": "A broken machine cannot use them yet.", "es": "Una máquina rota aún no puede usarlos."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "Plans, directs and coordinates production activities, including quality, cost, schedule and staffing.", "source": "onet-11-3051"}
+    ],
+    "rhythm": [
+     {"text": "Regular review of production, quality and cost against plan, with decisions escalated to and from supervisors.", "source": "onet-11-3051"}
+    ],
+    "authority": [
+     {"text": "Top management assigns and communicates responsibilities and authorities for the management system's roles.", "source": "iso-9001"}
+    ],
+    "safety": [
+     {"text": "Management leadership of the safety programme and worker participation are the first elements of OSHA's recommended practices.", "source": "osha-rp-2016"}
+    ],
+    "sources": [
+     {"id": "onet-11-3051", "publisher": "U.S. Department of Labor, O*NET", "title": "Summary report for 11-3051.00, Industrial Production Managers", "read_in_this_build": false},
+     {"id": "iso-9001", "publisher": "ISO", "title": "ISO 9001:2015 Quality management systems, clause 5.3", "read_in_this_build": false},
+     {"id": "osha-rp-2016", "publisher": "U.S. OSHA", "title": "Recommended Practices for Safety and Health Programs (2016)", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  }
+ }
+}
