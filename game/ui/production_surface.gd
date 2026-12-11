@@ -33,6 +33,7 @@ const VAN={"name":"Delivery van","interior_cm":[180,200,400],"door_cm":[120,150]
 const PLANS=["Release order","Group by family","Protect due dates","Split longest batch"]
 const DEFAULT_LEAD=120
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const Resources=preload("res://game/sim/route_resources.gd")
 
 var main
 ## Waits seen when a reservation was refused, per work order id: {minute, op, kind, reason}.
@@ -810,6 +811,7 @@ func show_page(focus_station: int=-1) -> void:
 				if number!=int(item.default_revision):
 					main.report_dialogs.report_link(L.f("Make %s rev %d the default for future orders",[item.name,number]),func(): main.set_status(set_default(id,number)); show_page(focus_station))
 			main.report_dialogs.report_link(L.f("Release a work order for %s (rev %d)",[item.name,int(item.default_revision)]),func(): open_release(id,focus_station))
+			if item.revisions.size()>1: main.report_dialogs.report_navigation_link(L.f("Compare waste and resources for %s",item.name),reopen,func(): show_resources(id))
 	lines.append("")
 	lines.append(L.t("MACHINES"))
 	for record in machines():
@@ -827,6 +829,40 @@ func show_page(focus_station: int=-1) -> void:
 		main.report_dialogs.report_navigation_link(L.t("Workplace organisation (5S)"),reopen,func(): show_five_s(focus_station))
 	var staged: Dictionary=definition().get("staging",{})
 	lines.append(L.f("STAGING · %s",", ".join(staged.keys().map(func(id): return "%s %d" % [item_name(id),int(staged[id])])) if not staged.is_empty() else L.t("nothing staged")))
+	main.report_text.text="\n".join(lines)
+
+## ACC-1543 (MF-041): the same good pieces by each revision's route.
+func show_resources(item_id: String) -> void:
+	main.report_dialogs.clear_report_links()
+	var item: Dictionary=Items.find(definition().items,item_id)
+	var lines: Array[String]=[L.f("WASTE AND RESOURCES · %d good %s",[Resources.GOOD,item.name])]
+	var priced: Dictionary=main.model.s.get(Inventory.KEY,{}).get("items",{})
+	var rows: Array=[]
+	var assumed: Array=[]
+	var exceptions: Array=[]
+	for record in item.revisions:
+		var row: Dictionary=Resources.footprint(definition(),priced,item_id,int(record.revision))
+		if row.has("error"):
+			exceptions.append(L.f("Rev %d: %s",[int(record.revision),L.dynamic(row.error)]))
+			continue
+		rows.append(row)
+		lines.append("")
+		lines.append(L.f("Rev %d · %d%% yield · start %d, scrap %d (%d kg)",[row.revision,row.yield_percent,row.started,row.scrap,row.scrap_kg]))
+		lines.append("  "+L.f("%dm machine time · %.1f kWh · material %s · machine %s",[row.machine_minutes,row.energy_kwh,L.money(roundi(row.material_cost)),L.money(roundi(row.machine_cost))]))
+		lines.append("  "+L.f("%d bought parts to store and issue · %.0f L water · %dm outsourced lead time",[row.parts_stored,row.water_l,row.outsourced_minutes]))
+		for name in row.assumed:
+			if name not in assumed: assumed.append(name)
+		for text in row.exceptions: exceptions.append(L.f("Rev %d: %s",[row.revision,L.dynamic(text)]))
+	if rows.size()>1:
+		var was: Dictionary=rows[0]
+		var now: Dictionary=rows[-1]
+		lines.append("")
+		lines.append(L.f("Rev %d against rev %d: %+d scrapped pieces · %+dm · %+.1f kWh · total cost %s",[now.revision,was.revision,now.scrap-was.scrap,now.machine_minutes-was.machine_minutes,
+			now.energy_kwh-was.energy_kwh,L.signed_money(roundi(now.material_cost+now.machine_cost-was.material_cost-was.machine_cost))]))
+	lines.append("")
+	lines.append(L.f("Assumptions: yield is the revision's declared figure, not measured; electricity is %.1f kW while a machine is occupied; water counts only where an operation declares litres per piece.",Resources.Rollup.MACHINE_KW))
+	if not assumed.is_empty(): lines.append(L.f("Times not measured: %s",", ".join(assumed)))
+	for text in exceptions: lines.append(L.f("Exception: %s",text))
 	main.report_text.text="\n".join(lines)
 
 ## Workplace organisation screen: measured search minutes, process and outcome scored apart, and the five practices as actions.

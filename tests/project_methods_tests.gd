@@ -25,7 +25,7 @@ func run() -> void:
 	# Distinct step sequences.
 	var seqs: Array=[]
 	for key in R.PATHS: seqs.append(R.method(key).STEPS)
-	check(seqs.size()==4 and seqs[0]!=seqs[1] and seqs[1]!=seqs[2] and seqs[2]!=seqs[3] and seqs[0]!=seqs[3],"four different step sequences")
+	check(seqs.size()==5 and seqs[0]!=seqs[1] and seqs[1]!=seqs[2] and seqs[2]!=seqs[3] and seqs[0]!=seqs[3],"four different step sequences")
 	check(R.method("pdca").STEPS.size()==4 and R.method("dmaic").STEPS.size()==5 and R.method("a3").STEPS.size()==5 and R.method("8d").STEPS.size()==8,"step counts 4/5/5/8")
 
 	# Core-mechanism probes, each refused by its own method.

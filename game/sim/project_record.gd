@@ -12,7 +12,7 @@ const MAX_EVIDENCE=12
 const EVIDENCE_KINDS=["ghost","adoption","ncr","event","measure"]
 const PASS_TOTAL=6
 const PATHS={"pdca":"res://game/sim/pdca_method.gd","dmaic":"res://game/sim/dmaic_method.gd",
-	"a3":"res://game/sim/a3_method.gd","8d":"res://game/sim/eightd_method.gd"}
+	"a3":"res://game/sim/a3_method.gd","8d":"res://game/sim/eightd_method.gd","standard":"res://game/sim/standard_change.gd"}
 const Lot=preload("res://game/sim/lot_corrective_action.gd")
 const Units=preload("res://game/sim/units.gd")
 
@@ -21,7 +21,7 @@ static func method(name):
 	return load(PATHS[name]) if name is String and PATHS.has(name) else null
 
 static func open(model, method_name: String, title: String, owner: String, case_data: Dictionary={}) -> String:
-	if method(method_name)==null: return "Choose PDCA, DMAIC, A3 or 8D."
+	if method(method_name)==null: return "Choose PDCA, DMAIC, A3, 8D or a standard work change."
 	if not Lot.valid_note(title) or not Lot.valid_note(owner): return "Give the project a title and an owner in 1-160 characters."
 	if not safe(case_data,0): return "The case data is not valid."
 	var list: Array=model.s.get(KEY,[])
@@ -40,6 +40,8 @@ static func step(model, id: int, name: String, data: Dictionary) -> String:
 	if name!=m.STEPS[p.steps.size()]: return "The next step is %s." % m.STEPS[p.steps.size()]
 	if not safe(data,0): return "The step record is not valid."
 	var minute: int=int(model.s.minute)
+	# This method's measures come from the floor; a typed "measured" is overwritten.
+	if p.method=="standard": data=data.merged({"measured":m.observe(model)},true)
 	var error: String=m.check(p,name,data,minute)
 	if not error.is_empty(): return error
 	p.steps.append({"step":name,"minute":minute,"data":data.duplicate(true)})
