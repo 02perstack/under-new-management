@@ -35,7 +35,7 @@ func run() -> void:
 		if child is ConfirmationDialog and child.title=="Workshop scenario library": dialog=child
 	check(dialog!=null,"the workshop library opens")
 	if dialog!=null:
-		var picker: OptionButton=find_all(dialog,"OptionButton",[])[0]
+		var picker: OptionButton=dialog.find_child("CasePicker",true,false)
 		var index: int=-1
 		for i in picker.item_count: if picker.get_item_text(i)=="The late kit": index=i
 		picker.select(index)

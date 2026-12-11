@@ -1,4 +1,5 @@
 extends Control
+const BusinessDesk=preload("res://game/ui/business_desk.gd")
 const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
 const Units=preload("res://game/sim/units.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
@@ -872,8 +873,10 @@ func make_business_panel() -> void:
 		if entry[0] in SHIFT_REPLACING: replacing_actions.append(action)
 		if entry.size()>2: money_labels.append([action,entry[2]])
 		action.pressed.connect(entry[1])
+		action.set_meta("key",entry[0])
 		if entry[0]=="Back to floor": action.name="BusinessBack"
 		business_content.add_child(action)
+	BusinessDesk.group(self,business_content)
 	business_panel.hide()
 
 ## Materials and purchasing panel.
@@ -1056,6 +1059,7 @@ func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
 func refresh() -> void:
 	game_menu.get_popup().set_item_disabled(7,running or next_scheduled_order()<0)
 	cash_outlook_button.visible=model.s.has("finance")
+	BusinessDesk.refresh(self)
 	for pair in concept_buttons: pair[0].tooltip_text=ConceptIndex.label(pair[1])
 	finance_desk_button.visible=finance_surface.available()
 	campaign_progress_button.visible=CampaignProgressUI.available(model)
@@ -1458,6 +1462,7 @@ func confirm_restart() -> void:
 	else: confirm_session_change("Restart from the beginning of this shift?",restart)
 
 func restart() -> void:
+	if session_ended(): shell.keep_attempt(model) # PX-010
 	if model.s.has("business"):
 		if opening_shift.is_empty():
 			refuse("This save has no shift opening snapshot. Load an earlier save or start a new session.")

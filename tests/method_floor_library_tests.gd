@@ -82,7 +82,7 @@ func run() -> void:
 		if found.size()!=1: continue
 		var library: ConfirmationDialog=open_library(game)
 		var body: Node=library.find_children("*","VBoxContainer",false,false)[0]
-		var picker: OptionButton=body.find_children("*","OptionButton",false,false)[0]
+		var picker: OptionButton=body.find_child("CasePicker",false,false)
 		var briefing: Label=body.find_children("*","Label",false,false)[0]
 		var index: int=-1
 		for i in picker.item_count:

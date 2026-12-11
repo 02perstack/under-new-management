@@ -158,6 +158,7 @@
     "measured_floor_tests.gd",
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
+    "menu_gap_tests.gd",
     "message_gap_tests.gd",
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
@@ -433,6 +434,10 @@
     },
     "management_rows_tests.gd": {
       "pattern": "PASS: management rows",
+      "count": 1
+    },
+    "menu_gap_tests.gd": {
+      "pattern": "PASS: \\d+ menu checks",
       "count": 1
     },
     "message_gap_tests.gd": {
