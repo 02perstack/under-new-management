@@ -736,9 +736,9 @@ func refresh_station_details() -> void:
 		main.upgrade_button.text=main.model.equipment_upgrade_quote(main.selected_station)
 		var commissioning_left: int=st.get("fixture_ready",0)-main.model.s.minute
 		main.upgrade_button.disabled=main.model.shift_ended() or main.model.station_level(st)>=3 or not main.model.station_available(st) or main.model.s.cash<main.model.equipment_upgrade_cost(st)
-		main.upgrade_button.tooltip_text=L.f("%s %s",[main.tool_tip("Upgrade equipment"),L.t(main.upgrade_button.text)])
+		main.upgrade_button.tooltip_text=L.f("%s %s",[main.tool_tip("Upgrade equipment"),L.show(main.upgrade_button.text)])
 		if not main.model.shift_ended() and main.model.station_level(st)<3 and main.model.s.cash<main.model.equipment_upgrade_cost(st):
-			main.upgrade_button.tooltip_text+=". More cash is needed before upgrading."
+			main.upgrade_button.tooltip_text+=L.t(". More cash is needed before upgrading.")
 		if commissioning_left>0: main.upgrade_button.text="Commissioning · %dm" % commissioning_left
 		var waiting: int=main.model.floor_jobs().filter(func(job): return job.status=="Waiting" and job.stage==st.kind).size()
 		main.station_queue_button.text="Work queue · %d waiting" % waiting

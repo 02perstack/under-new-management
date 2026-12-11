@@ -4995,4 +4995,8 @@ const RITUALS={
 	"60–219m":"60–219m",
 	"a shift or more":"un turno o más",
 	"%d bought parts to store and issue · %.0f L water · %dm outsourced lead time":"%d piezas compradas que almacenar y entregar · %.0f L de agua · %dm de plazo externo",
+	"  Skipped: %s":"  Omitido: %s",
+	"Skip %s (optional)":"Omitir %s (opcional)",
+	"Skipped %s.":"Se omitió %s.",
+	". More cash is needed before upgrading.":". Se necesita más dinero antes de mejorar.",
 }

@@ -63,6 +63,7 @@ func run() -> void:
 	await batches_and_outside(game,surface)
 	await merge_and_timeline(game,surface)
 	packing(surface)
+	await optional_skip(game,surface)
 	spanish(game,surface)
 	await status_vocabulary(game)
 	game.queue_free()
@@ -311,6 +312,28 @@ func press(game, text: String) -> bool:
 			node.pressed.emit()
 			return true
 	return false
+
+## The timeline is the player's way to skip an optional operation (MF-010).
+func optional_skip(game, surface) -> void:
+	var order: Dictionary=surface.release("frame",1,900)
+	var id: int=int(order.id)
+	var op_id: String=Routes.ready_ops(surface.order_route(order),order.done)[0]
+	var op: Dictionary=surface.op_record(order,op_id)
+	var link: String="Skip %s (optional)" % op.name
+	surface.show_timeline(id,-1)
+	await settle(1)
+	check(link not in link_texts(game),"a required operation offers no skip")
+	op.optional=true # only this order's frozen route
+	surface.show_timeline(id,-1)
+	await settle(1)
+	var buttons: Array=game.report_links.get_children().filter(func(node): return node is Button and node.text==link)
+	check(buttons.size()==1 and buttons[0].focus_mode!=Control.FOCUS_NONE,"the skip link is shown and keyboard focusable: "+str(link_texts(game)))
+	check(press(game,link) and int(order.done.get(op_id,0))>0 and op_id not in surface.completed_ops(order),"skipping advances the route without counting as done work")
+	check(page(game).contains("Skipped: "+op.name) and link not in link_texts(game),"the order shows what was skipped")
+	check(Routes.definition_issue(surface.definition()).is_empty(),"a skipped operation survives validation: "+Routes.definition_issue(surface.definition()))
+	order.skipped="bad"
+	check(not Routes.definition_issue(surface.definition()).is_empty(),"a crafted skipped list is rejected")
+	order.skipped=[op_id]
 
 # ---------------------------------------------------------------- ACC-170 revisions (HF-01, MF-009)
 

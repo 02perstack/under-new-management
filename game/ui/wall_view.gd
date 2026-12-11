@@ -216,7 +216,7 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		if lift>=FULL_HEIGHT and not front and room and font!=null and not str(segment.name).is_empty() and length>=2.0:
 			var centre=start.lerp(finish,0.5)+up*0.55
 			var caption: String=sign_caption(str(segment.name))
-			var size: int=maxi(9,int(10*zoom))
+			var size: int=maxi(9,int(10*zoom))+(canvas.floor_painter.floor_text_extra() if "floor_painter" in canvas else 0)
 			var span: float=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+10
 			var plate: Rect2=clear_of(Rect2(centre-Vector2(span*0.5,size*0.8),Vector2(span,size*1.6)),signs)
 			centre.y=plate.get_center().y
