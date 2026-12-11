@@ -17,6 +17,7 @@ const TEMPLATES=[
 	"%s delivered the batch to %s.",
 	"%s moved the %d kg batch with %s.",
 	"%s has no equipment for the %d kg batch: half speed and double fatigue.",
+	"Now useful: %s. %s",
 	"Monitor alarm at %s: order %02d is suspect. Other batches are not shown to be exposed.",
 	"%s took a %dm recovery break after a long stretch of work.",
 	"%s is tired. New batches will take 15%% longer until they rest.",

@@ -382,6 +382,7 @@ static func record_unlocks(model) -> void:
 	for row in unlocks(model):
 		if row.available and not history.any(func(entry): return entry.id==row.id):
 			history.append({"id":row.id,"label":row.label,"why":row.why,"shift":int(model.s.business.shift)})
+			model.log_event("Now useful: %s. %s" % [row.label,row.why])
 	if not history.is_empty(): progress.unlocks=history
 
 static func unlock_history(model) -> Array:

@@ -1722,12 +1722,13 @@
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "Practise Lean flow, changeover reduction, DMAIC and commissioning through the choices those methods change. Check whether a local efficiency metric improved while delivery or quality got worse.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "ghost_variants_tests.gd",
       "workshop_guide_tests.gd",
       "training_tests.gd",
@@ -1735,7 +1736,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module improvement_project.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new improvement_project.gd keeps longer projects and policies on the shared clock in s.improvement_projects: propose() (title, method lean_flow/changeover/dmaic/commissioning/kaizen/policy, department, change owner from the crew, effort minutes, cost, local metric and station, trial minutes, review delay of at least one shift) stores a whole-system baseline snapshot(); approve() records the approver and spends the cost; start_trial(); adopt() after the trial window stores the trial result and schedules the review; abandon(); review() in a later shift compares baseline and adoption snapshots and returns holds, local_gain_system_loss (local metric better while late share, first pass, incidents or cash got worse), regressed or no_local_gain; compare(), lines(); valid_state() is called from save_validation.gd. simulation.gd propose_improvement(), approve_improvement(), start_improvement_trial(), adopt_improvement(), abandon_improvement(), review_improvement(). A test would run one project through every phase across two shifts, make a local gain that worsens delivery and see local_gain_system_loss, and round-trip the save; a register screen is the screens lane.",
+    "next_action": "Closed by ACC-1540 and ACC-1541 (management_rows_tests.gd): the 'Standard work change' project on Improvement projects; policy comparison under shared disturbances stays with Ghost experiments. The panel text is English only; facilitator use is a human check.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3015,12 +3016,13 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "A new machine, process or authority answers a visible constraint and the player can see why it is now available.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
@@ -3030,7 +3032,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "Build 16B: the campaign board lists each unlock with its constraint and reason (ACC-265). Next: in a played game, reach a visible constraint that makes an unlock available and act on it. Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Closed by ACC-1544 (management_rows_tests.gd): a campaign shift close announces the need once and the campaign board offers the action. Nothing is locked, and sandbox has no prompt.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5001,12 +5003,13 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "A lower-scrap route reduces simulated waste and changes cost, time or resource use. Document the assumptions and surface exceptions.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
@@ -5014,7 +5017,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module resource_tradeoff.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new resource_tradeoff.gd: route_model.gd operations may carry yield_percent, energy_kwh, water_l, scrap_kg, hourly_cost and outsourced_cost; footprint(route, good, material_cost) works back from the good quantity to the pieces each operation starts and totals minutes (route_model occupancy on a nominal machine), scrap pieces and kg, energy, water, material and disposal cost, listing each default used as an assumption and each operation without measured time or yield as an exception; compare() shows a lower-scrap route against another (fewer scrap pieces and kg, change in time, energy and cost). simulation.gd compare_route_resources(first_id, second_id, good, material_cost) on the production definition. Not built: the live floor consuming energy or water. Roadmap marks MF-041 as a defer-to-v2 candidate; kept as no owner deferral is recorded. A test would compare a 90/92% yield route with a 98/99% route for 50 pieces and assert less waste with the time and cost change, and that missing yields are reported.",
+    "next_action": "Closed by ACC-1543 (management_rows_tests.gd): Production routing compares each revision's route. A calculation from declared yields and times, not live floor consumption; water counts only where an operation declares it.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5023,12 +5026,13 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "Verify a local improvement against the whole system and check that the gains persist over a later shift without new safety, quality or service problems.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
@@ -5036,7 +5040,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module improvement_project.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new improvement_project.gd keeps longer projects and policies on the shared clock in s.improvement_projects: propose() (title, method lean_flow/changeover/dmaic/commissioning/kaizen/policy, department, change owner from the crew, effort minutes, cost, local metric and station, trial minutes, review delay of at least one shift) stores a whole-system baseline snapshot(); approve() records the approver and spends the cost; start_trial(); adopt() after the trial window stores the trial result and schedules the review; abandon(); review() in a later shift compares baseline and adoption snapshots and returns holds, local_gain_system_loss (local metric better while late share, first pass, incidents or cash got worse), regressed or no_local_gain; compare(), lines(); valid_state() is called from save_validation.gd. simulation.gd propose_improvement(), approve_improvement(), start_improvement_trial(), adopt_improvement(), abandon_improvement(), review_improvement(). A test would run one project through every phase across two shifts, make a local gain that worsens delivery and see local_gain_system_loss, and round-trip the save; a register screen is the screens lane.",
+    "next_action": "Closed by ACC-1541 (management_rows_tests.gd): the later-shift review checks the local gain against safety, quality and service. The panel text is English only.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -5224,12 +5228,13 @@
     "release": "v1",
     "owner": "Receiving and inventory",
     "acceptance": "Explain a margin/cash difference, demonstrate alternate strategies under identical conditions, and verify capacity promises and capital decisions against the shift ledger.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "management_rows_tests.gd",
       "receiving_tests.gd",
       "warehouse_tests.gd",
       "physical_freight_tests.gd",
@@ -5239,7 +5244,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "receiving_tests, warehouse_tests, physical_freight_tests, reference_factory_tests",
-    "next_action": "Build 16B surfaced the margin/cash explanation and capital decisions on the finance desk (ACC-261, ACC-263); alternate strategies under identical conditions are not yet demonstrated together with the shift ledger in one game journey. Next: a Ghost fork with two strategies compared on the finance desk against the same shift ledger. Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Closed by ACC-1542 and ACC-1545 (management_rows_tests.gd) with the earlier ACC-261/263 surfaces: two strategies against one shift ledger and receivables by age on the finance desk.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -14074,6 +14079,110 @@
     ],
     "dependencies": [],
     "next_action": "Events composed in a variable still rely on the older patterns; native Spanish review."
+  },
+  {
+    "id": "ACC-1540",
+    "description": "One record joins a standard-work change's effort, approval, trial, adoption and later review (HF-30)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "management_rows_tests.gd: a player records every step on Improvement projects; measures come from the floor, a baseline needs something measured, and the record survives a save.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/standard_change.gd",
+      "game/sim/project_record.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Panel text is English only."
+  },
+  {
+    "id": "ACC-1541",
+    "description": "A later-shift review checks a local gain against safety, quality and service (MF-042)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "management_rows_tests.gd: the same shift is refused; a gain bought with late orders, lower first pass and a safety concern reads 'local gain, system loss' and keeping it fails the decision criterion.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/standard_change.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Teaching measures, not field validation."
+  },
+  {
+    "id": "ACC-1542",
+    "description": "Two strategies from one minute are read from the same shift ledger (AUD-09)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "management_rows_tests.gd: the finance desk compares two forks; ledger cash matches floor cash, the live floor is unchanged and identical strategies give identical figures.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/strategy_ledger.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Four fixed pairs."
+  },
+  {
+    "id": "ACC-1543",
+    "description": "A lower-scrap route wastes less and changes time and cost, with assumptions and exceptions (MF-041)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "management_rows_tests.gd: in Revisioned Parts revision 2 scraps 6 fewer of 50, takes less machine time and more material; unmeasured times, unpriced parts and outsourced work are named.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_resources.gd",
+      "game/ui/production_surface.gd",
+      "Training/revisioned-parts.json"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Declared yields, not measured."
+  },
+  {
+    "id": "ACC-1544",
+    "description": "A visible need prompts the capability and offers the action (PX-055)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "management_rows_tests.gd: fit rework at a shift close announces the Assembly fixture once, in English and Spanish, and the campaign board link fits it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Prompt only; nothing is locked."
+  },
+  {
+    "id": "ACC-1545",
+    "description": "Unpaid invoices are shown by age and add up to the receivable (AUD-09)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "management_rows_tests.gd: after a delivery the buckets sum to the receivable and the cash page shows them.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cash_outlook.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/management_rows_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No overdue state exists: customers pay on the due minute."
   },
   {
     "id": "ACC-1304",

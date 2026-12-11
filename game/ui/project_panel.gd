@@ -4,7 +4,7 @@ extends RefCounted
 ## the method modules: this screen only turns typed text into the data ProjectRecord.step expects.
 
 const R=preload("res://game/sim/project_record.gd")
-const NAMES={"pdca":"PDCA","dmaic":"DMAIC","a3":"A3","8d":"8D"}
+const NAMES={"pdca":"PDCA","dmaic":"DMAIC","a3":"A3","8d":"8D","standard":"Standard work change"}
 
 static func lines(model) -> Array[String]:
 	var out: Array[String]=["Improvement projects: each keeps its starting point, steps, evidence and two scores. Process (your decisions) is scored apart from outcome (what happened)."]
@@ -17,6 +17,7 @@ static func card(p: Dictionary) -> String:
 	var text: String=R.summary(p)
 	if not p.closed: text+="\nNext step: %s" % m.STEPS[p.steps.size()]
 	else: text+="\nCriteria: "+" / ".join(m.CRITERIA)
+	if p.method=="standard" and p.closed: text+="\n"+m.review_text(p)
 	for e in p.evidence: text+="\nEvidence (%s): %s" % [e.kind,e.ref]
 	return text
 
@@ -25,7 +26,9 @@ static func detail(p: Dictionary) -> String:
 	var text: String=card(p)
 	for entry in p.steps:
 		var parts: Array[String]=[]
-		for key in entry.data: parts.append("%s: %s" % [str(key).replace("_"," "),shown(entry.data[key])])
+		for key in entry.data:
+			var value: String=R.method("standard").measured_text(R.txt(R.step_data(p,"baseline"),"kind"),entry.data[key]) if p.method=="standard" and key=="measured" else shown(entry.data[key])
+			parts.append("%s: %s" % [str(key).replace("_"," "),value])
 		text+="\n\n%s (minute %d)\n%s" % [entry.step,int(entry.minute),"\n".join(parts)]
 	return text
 
@@ -41,6 +44,11 @@ static func start(model, method_name: String) -> String:
 static func fields(p: Dictionary, minute: int) -> Array:
 	var name: String=R.method(p.method).STEPS[p.steps.size()]
 	match [p.method,name]:
+		["standard","baseline"]: return [["kind","Kind of change","choice",R.method("standard").KINDS.keys()],["department","Department","choice",R.method("standard").DEPARTMENTS],["standard","The new standard work","text"],["change_owner","Change owner","text"],["effort","Effort in crew minutes","int"]]
+		["standard","approve"]: return [["approver","Approved by","text"]]
+		["standard","trial"]: return [["note","What the trial changes (make the change on the floor)","text"]]
+		["standard","adopt"]: return [["note","How the standard is kept up","text"]]
+		["standard","review"]: return [["decision","Decision after a later shift","choice",["keep","revise","revert"]]]
 		["pdca","plan"]: return [["change","Change to try","text"],["base_d","Baseline defects","int"],["base_n","Baseline units","int"],["scope_n","Units in the trial","int"],["predicted_rate","Predicted defect rate (0 to 1)","number"]]
 		["pdca","do"]: return [["cost","Cost of the change","number"]]
 		["pdca","check"]: return [["d","Defects in the trial","int"],["n","Units measured","int"],["claim","Was the locked prediction met?","choice",["met","not_met"]]]

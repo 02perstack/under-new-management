@@ -149,3 +149,19 @@ static func forecast(model) -> Dictionary:
 	actions.append({"kind":"terms","text":"Offer early-payment terms on the next orders to bring receipts forward.","covers":false})
 	result.shortage={"minute":short_at,"shortfall":-float(shortage.balance),"cause":cause,"text":"Cash shortage at minute %d: %s." % [short_at,cause],"actions":actions}
 	return result
+
+## ACC-1545 (AUD-09): unpaid invoices by minutes since invoicing; the buckets add up to the receivable.
+## Customers in this game pay on the due minute, so age shows cash tied up, not lateness.
+static func ageing(model) -> Array:
+	var rows: Array=[{"label":"under 60m","amount":0,"count":0},{"label":"60–219m","amount":0,"count":0},{"label":"a shift or more","amount":0,"count":0}]
+	var unpaid: Array=[]
+	for job in model.s.jobs:
+		if job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at"): unpaid.append([int(job.finished),int(job.price)])
+		for shipment in job.get("shipments",[]):
+			if not shipment.has("paid_at"): unpaid.append([int(shipment.invoiced_at),int(shipment.amount)])
+	for invoice in unpaid:
+		var age: int=int(model.s.minute)-invoice[0]
+		var row: Dictionary=rows[0 if age<60 else (1 if age<model.SHIFT_LENGTH else 2)]
+		row.amount+=invoice[1]
+		row.count+=1
+	return rows

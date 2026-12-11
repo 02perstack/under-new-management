@@ -147,6 +147,7 @@
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
     "maintenance_tests.gd",
+    "management_rows_tests.gd",
     "market_demand_tests.gd",
     "market_performance_tests.gd",
     "market_round_tests.gd",
@@ -423,6 +424,10 @@
     },
     "measured_floor_tests.gd": {
       "pattern": "PASS: measured floor calibration",
+      "count": 1
+    },
+    "management_rows_tests.gd": {
+      "pattern": "PASS: management rows",
       "count": 1
     },
     "message_gap_tests.gd": {
