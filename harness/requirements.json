@@ -298,20 +298,21 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Create a scaled floor from a plan, edit complete cells, route actual equipment through a turn, round-trip and undo across supported inputs.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
+      "floor_handling_tests.gd",
       "measured_planner_tests.gd",
-      "site_editor_tests.gd",
+      "physical_belt_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "site_editor_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Custom belts, their layout and logistics effects, and guarding, emergency stop and near-miss incidents (ACC-1522). Review of the safety rule on the final candidate remains.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -372,13 +373,14 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Run overnight with staff, equipment and stock custody. Exercise lead actions, accountable owner override, worker stories, fatigue, safety controls and later follow-up.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
       "calendar_tests.gd",
+      "floor_handling_tests.gd",
       "people_surface_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
@@ -386,7 +388,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "Manual handling and truck/crane checks are surfaced (ACC-286); usable equipment on the live floor is not yet wired to these checks.",
+    "next_action": "Hand-lift limits now slow and tire a live carry unless a free unit or crane covers it (ACC-1523); vehicles are sent by the player (ACC-1524). Only orders with an authored workpiece weight are checked; campaign orders carry none.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -442,13 +444,14 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Run overnight with staff, equipment and stock custody. Exercise lead actions, accountable owner override, worker stories, fatigue, safety controls and later follow-up.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
       "calendar_tests.gd",
+      "floor_handling_tests.gd",
       "people_surface_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
@@ -456,7 +459,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "REMOVED IN AUDIT (2026-12-02): day_night.gd and the scenario \"daylight\" field were stored but never read, so they were cut. The floor dimming in floor_painter.gd:daylight() follows the calendar clock. A day/night view and an overnight run remain to be built.",
+    "next_action": "Day/night dimming (ACC-1520) and an unattended night to 08:00 (ACC-1521) on the shared clock; breaks and office duty proven in proof_people_tests.gd.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1333,7 +1336,7 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "One forklift cannot load a truck while replenishing a line. A cart can serve a small part where a forklift cannot turn. Belts and handoffs retain work during a stoppage.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -1341,6 +1344,7 @@
     "tests": [
       "calendar_tests.gd",
       "equipment_dispatch_tests.gd",
+      "floor_handling_tests.gd",
       "people_tests.gd",
       "proof_logistics_tests.gd",
       "scenario_roster_editor_tests.gd",
@@ -1348,7 +1352,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "Build 19 adds physical fleet downtime and deterministic continuation checks; distinct equipment geometry, routing, contention and transfer acceptance remain open.",
+    "next_action": "Player sends a vehicle to feed a machine; both ends reserved and the load trail shown under Clearance (ACC-1524).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1432,13 +1436,14 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Workers walk to break rooms, rest, and return. Office work happens in the office when the task requires it. A shift change preserves the active load, workpiece, machine and recovery owner. The day/night view follows that same clock.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
     ],
     "tests": [
       "calendar_tests.gd",
+      "floor_handling_tests.gd",
       "people_tests.gd",
       "proof_people_tests.gd",
       "scenario_roster_editor_tests.gd",
@@ -1446,7 +1451,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "REMOVED IN AUDIT (2026-12-02): day_night.gd and the scenario \"daylight\" field were stored but never read, so they were cut. The floor dimming in floor_painter.gd:daylight() follows the calendar clock. A day/night view and an overnight run remain to be built.",
+    "next_action": "Business > Run the night unattended: appointed leads and backups stay, others clock out, morning report opens (ACC-1521).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -14897,5 +14902,89 @@
     ],
     "dependencies": [],
     "next_action": "Only the eight catalogued cases are tagged."
+  },
+  {
+    "id": "ACC-1520",
+    "description": "The floor dims with the shared clock: day, dusk, night and dawn (HC-19)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1521",
+    "description": "A configured unattended night crosses midnight to a morning report with custody, cash and lead budget kept (HF-18, #28)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1522",
+    "description": "An unguarded belt beside people ends in a near miss stop that holds the load; a guard prevents it (HC-13)",
+    "release": "v1",
+    "owner": "Build and Sandbox",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1523",
+    "description": "A batch over the hand-lift limit is slow and tiring without equipment, normal with a free unit or a crane (HC-16)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
+  },
+  {
+    "id": "ACC-1524",
+    "description": "The player sends a vehicle to feed a machine and reads where the load is (HF-14)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "floor_handling_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/vehicles.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/floor_handling_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Proven headless; check the visible player journey on the final candidate."
   }
 ]

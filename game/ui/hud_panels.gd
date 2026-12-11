@@ -892,9 +892,38 @@ func show_clearance() -> void:
 	for index in main.model.s.get("links",[]).size():
 		var link: Dictionary=main.model.s.links[index]
 		main.report_text.text+="\n\n%s → %s\n%s" % [str(link.from),str(link.to),main.model.link_diagnostic(index)]
+		var where: String="(%d,%d)" % [int(link.to[0]),int(link.to[1])]
+		if link.has("route") and not link.get("guarded",false):
+			main.report_link(L.f("Fit a guard on the belt to %s · %s",[where,L.money(main.model.BELT_GUARD_COST)]),handling_action.bind(main.model.fit_belt_guard.bind(index)))
+		if link.has("stop"): main.report_link(L.f("Check and restart the belt to %s",where),handling_action.bind(main.model.restart_belt.bind(index)))
+		else: main.report_link(L.f("Emergency stop the belt to %s",where),handling_action.bind(main.model.stop_belt.bind(index)))
+	show_vehicle_feed()
 	main.report_scroll.scroll_vertical=0
 	main.report_panel.show()
 	main.refresh()
+
+
+func handling_action(action: Callable) -> void:
+	var refusal: String=action.call()
+	show_clearance()
+	if not refusal.is_empty(): main.refuse(refusal)
+
+
+## HF-14: send a vehicle to the selected machine and follow where each load is.
+func show_vehicle_feed() -> void:
+	var index: int=main.selected_station
+	if index<0 or index>=main.model.s.stations.size():
+		if main.model.s.has("fleet"): main.report_text.text+="\n\n"+L.t("Select a machine, then open Clearance to send a vehicle to it.")
+		return
+	var name: String=main.model.station_name(main.model.s.stations[index])
+	main.report_link(L.f("Send a vehicle to feed %s",L.dynamic(name)),handling_action.bind(main.model.feed_machine.bind(index)))
+	for move in main.model.s.get("fleet",{}).get("moves",[]):
+		if move.to.kind!="station" or int(move.to.index)!=index: continue
+		main.report_text.text+="\n\n"+L.f("Load %d · %d kg · %s",[int(move.id),int(move.kg),L.t(str(move.status))])
+		for entry in move.get("trail",[]):
+			main.report_text.text+="\n  %dm · %s · %s" % [int(entry.minute),str(entry.at),str(entry.event)]
+		if move.has("job") and move.status in ["Queued","To pickup"]:
+			main.report_link(L.f("Cancel load %d",int(move.id)),handling_action.bind(main.model.cancel_feed.bind(int(move.id))))
 
 
 func inspect_queue(kind: int) -> void:

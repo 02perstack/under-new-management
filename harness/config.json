@@ -95,6 +95,7 @@
     "five_s_tests.gd",
     "floor_art_tests.gd",
     "floor_feel_tests.gd",
+    "floor_handling_tests.gd",
     "floor_look_tests.gd",
     "floor_pictogram_tests.gd",
     "floor_readability_tests.gd",
@@ -1342,6 +1343,10 @@
     },
     "yard_contention_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "floor_handling_tests.gd": {
+      "pattern": "PASS: floor handling \\d+ checks: ACC-1520 ACC-1521 ACC-1522 ACC-1523 ACC-1524\\.",
       "count": 1
     }
   }

@@ -602,5 +602,6 @@
     "workers": "assumption",
     "orders": "assumption",
     "stock": "assumption"
-  }
+  },
+  "fleet": {"units": [{"type": "h01", "name": "Pallet truck", "cell": [0, 13]}], "docks": []}
 }

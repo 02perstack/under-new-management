@@ -858,6 +858,7 @@ func make_business_panel() -> void:
 		["Review and clear quality hold",func(): business_action("review_quality_hold")],
 		["Pause / resume work release",func(): business_action("toggle_release_pause")],
 		["Request emergency bridge funding",func(): business_action("request_bridge_funding")],
+		["Run the night unattended",run_night],
 		["Advance to next shift",func(): business_action("next_business_shift")],
 		["Workplace scenario import",casual_mode.open_workplace_import],
 		["Workshop scenario library",casual_mode.open_workshop_library],
@@ -1362,6 +1363,18 @@ func advance_to_scheduled_order() -> void:
 	toggle_run()
 	if running: advance_until=target
 
+## HF-18: hands the floor to the appointed leads until 08:00, at the fastest clock.
+func run_night() -> void:
+	var refusal: String=model.start_night()
+	if not refusal.is_empty():
+		refuse(refusal)
+		return
+	business_panel.hide()
+	report_panel.hide()
+	running=false
+	toggle_run()
+	if running: advance_until=int(model.s.business.night.until)
+
 const EMPTY_FLOOR_PROMPT="Your floor is empty. Choose Build and place a cutting station before you press Run."
 
 var empty_floor_warned:=false
@@ -1858,6 +1871,15 @@ func _process(delta) -> void:
 			if model.s.get("casual_factory",false): casual_mode.advance_casual_maintenance()
 			var workshop_checkpoint: bool=workshop_guide.after_tick()
 			if (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0: autosave_due=true
+			if model.night_over():
+				advance_until=-1
+				accumulator=0.0
+				running=false
+				save_game(3)
+				autosave_due=false
+				refresh()
+				people_surface.show_overnight()
+				break
 			if advance_until>=0 and model.s.minute>=advance_until:
 				advance_until=-1
 				accumulator=0.0

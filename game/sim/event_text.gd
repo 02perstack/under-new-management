@@ -5,6 +5,18 @@ extends RefCounted
 ## its template and no hand-written regex. Saved logs keep plain English text and translate the same way.
 
 const TEMPLATES=[
+	"%s goes home for the night after the job in hand.",
+	"The floor runs unattended until the morning.",
+	"The unattended night is over. The morning report is ready.",
+	"Near miss at the unguarded belt to (%d,%d): the emergency stop was pulled and the load stays on the belt.",
+	"Guard fitted to the belt to (%d,%d).",
+	"Emergency stop at the belt to (%d,%d).",
+	"The belt to (%d,%d) was checked and restarted.",
+	"Vehicle requested to take the batch to %s.",
+	"Vehicle request cancelled.",
+	"%s delivered the batch to %s.",
+	"%s moved the %d kg batch with %s.",
+	"%s has no equipment for the %d kg batch: half speed and double fatigue.",
 	"Monitor alarm at %s: order %02d is suspect. Other batches are not shown to be exposed.",
 	"%s took a %dm recovery break after a long stretch of work.",
 	"%s is tired. New batches will take 15%% longer until they rest.",
