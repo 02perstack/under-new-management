@@ -4,6 +4,7 @@ extends RefCounted
 ## to knee-high stubs with a visible top edge; back walls keep windows and signage. Down: every wall
 ## becomes a floor outline. In Up and Cutaway, full walls between the camera and the selected person
 ## drop automatically. All geometry is in cell space; view space is cell space turned by `turn`.
+const Batched=preload("res://game/render/batched.gd")
 
 const UP=0
 const CUTAWAY=1
@@ -195,14 +196,14 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		var finish: Vector2=iso.call(segment.b)
 		var lift: float=wall_height(segment,focus)
 		if lift<=0.0:
-			canvas.draw_line(start,finish,INK,maxf(2.0,4.0*zoom),true)
-			canvas.draw_line(start,finish,CAP,maxf(1.0,1.6*zoom),true)
+			Batched.line(canvas,start,finish,INK,maxf(2.0,4.0*zoom),true)
+			Batched.line(canvas,start,finish,CAP,maxf(1.0,1.6*zoom),true)
 			continue
 		var up=Vector2(0,-lift)*zoom
 		var turned=turn_vector(segment.normal)
 		var room: bool=segment.kind=="room"
 		var face: Color=(ROOM_FACE if room else WALL_FACE) if absf(turned.y)>0.5 else (ROOM_SIDE if room else WALL_SIDE)
-		canvas.draw_colored_polygon(PackedVector2Array([start,finish,finish+up,start+up]),face)
+		Batched.polygon(canvas,PackedVector2Array([start,finish,finish+up,start+up]),face)
 		var length: float=segment.a.distance_to(segment.b)
 		if lift>=FULL_HEIGHT and not room:
 			for index in range(1,roundi(length)):
@@ -211,8 +212,8 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		if lift>=FULL_HEIGHT and not front and length>=3.0:
 			var pane_start=start.lerp(finish,0.25)+up*0.35
 			var pane_end=start.lerp(finish,0.46)+up*0.35
-			canvas.draw_colored_polygon(PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42]),GLASS)
-			canvas.draw_polyline(PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42,pane_start]),INK,maxf(1.0,1.5*zoom),true)
+			Batched.polygon(canvas,PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42]),GLASS)
+			Batched.polyline(canvas,PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42,pane_start]),INK,maxf(1.0,1.5*zoom),true)
 		if lift>=FULL_HEIGHT and not front and room and font!=null and not str(segment.name).is_empty() and length>=2.0:
 			var centre=start.lerp(finish,0.5)+up*0.55
 			var caption: String=sign_caption(str(segment.name))
@@ -222,12 +223,12 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 			centre.y=plate.get_center().y
 			signs.append(plate)
 			canvas.draw_rect(plate,SIGN)
-			canvas.draw_rect(plate,INK,false,1.5)
+			Batched.rect(canvas,plate,INK,false,1.5)
 			canvas.draw_string(font,Vector2(plate.position.x+5,centre.y+size*0.35),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,INK)
-		canvas.draw_polyline(PackedVector2Array([start,start+up,finish+up,finish]),INK,maxf(1.0,1.6*zoom),true)
-		canvas.draw_line(start+up,finish+up,INK,maxf(3.0,6.0*zoom),true)
-		canvas.draw_line(start+up,finish+up,CAP,maxf(1.5,3.2*zoom),true)
-		canvas.draw_line(start,finish,INK,maxf(1.5,2.5*zoom),true)
+		Batched.polyline(canvas,PackedVector2Array([start,start+up,finish+up,finish]),INK,maxf(1.0,1.6*zoom),true)
+		Batched.line(canvas,start+up,finish+up,INK,maxf(3.0,6.0*zoom),true)
+		Batched.line(canvas,start+up,finish+up,CAP,maxf(1.5,3.2*zoom),true)
+		Batched.line(canvas,start,finish,INK,maxf(1.5,2.5*zoom),true)
 
 
 ## #62: a room sign that would cover an earlier one moves up above it.

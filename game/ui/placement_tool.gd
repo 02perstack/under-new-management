@@ -1,4 +1,5 @@
 extends RefCounted
+const Batched=preload("res://game/render/batched.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 ## Build and placement mode: machine build/move/dismantle, the catalogue and site placement tools,
@@ -422,7 +423,7 @@ static func paste_plan(model, blueprint: Dictionary, cell: Vector2i) -> Dictiona
 func draw_area(area: Rect2i, color: Color) -> void:
 	var corner=Vector2(area.position)-Vector2(0.5,0.5)
 	var points=PackedVector2Array([main.iso(corner),main.iso(corner+Vector2(area.size.x,0)),main.iso(corner+Vector2(area.size)),main.iso(corner+Vector2(0,area.size.y)),main.iso(corner)])
-	main.draw_polyline(points,color,2.0,true)
+	Batched.polyline(main,points,color,2.0,true)
 
 func draw_blueprint_overlay() -> void:
 	if selecting_region and main.model.floor_has(main.hover):
@@ -439,7 +440,7 @@ func draw_blueprint_overlay() -> void:
 	for link in blueprint.get("links",[]):
 		var points=PackedVector2Array()
 		for cell in link.get("route",[link.from,link.to]): points.append(main.iso(Vector2(main.hover)+Vector2(float(cell[0]),float(cell[1]))))
-		if points.size()>1: main.draw_polyline(points,color,3.0,true)
+		if points.size()>1: Batched.polyline(main,points,color,3.0,true)
 
 	for kind in blueprint.get("zones",{}):
 		for tile in blueprint.zones[kind]:

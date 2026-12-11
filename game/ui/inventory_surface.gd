@@ -1,4 +1,5 @@
 extends RefCounted
+const Batched=preload("res://game/render/batched.gd")
 const Routes=preload("res://game/sim/route_model.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## Build 14B: build 13A's inventory ledger, dock plan, scheduling rules and timed flow in the game.
@@ -340,31 +341,31 @@ func draw_pictogram(mark: Dictionary, hovered: bool) -> void:
 	var outline: PackedVector2Array
 	match pict.shape:
 		"circle":
-			main.draw_circle(centre,half+2.0,ink)
-			main.draw_circle(centre,half,pict.color)
+			Batched.circle(main,centre,half+2.0,ink)
+			Batched.circle(main,centre,half,pict.color)
 		"square":
 			main.draw_rect(rect.grow(2.0),ink)
 			main.draw_rect(rect,pict.color)
 		"diamond":
 			outline=PackedVector2Array([centre+Vector2(0,-half-3),centre+Vector2(half+3,0),centre+Vector2(0,half+3),centre+Vector2(-half-3,0)])
-			main.draw_colored_polygon(outline,ink)
-			main.draw_colored_polygon(PackedVector2Array([centre+Vector2(0,-half),centre+Vector2(half,0),centre+Vector2(0,half),centre+Vector2(-half,0)]),pict.color)
+			Batched.polygon(main,outline,ink)
+			Batched.polygon(main,PackedVector2Array([centre+Vector2(0,-half),centre+Vector2(half,0),centre+Vector2(0,half),centre+Vector2(-half,0)]),pict.color)
 		"triangle":
-			main.draw_colored_polygon(PackedVector2Array([centre+Vector2(0,-half-4),centre+Vector2(half+3,half+2),centre+Vector2(-half-3,half+2)]),ink)
-			main.draw_colored_polygon(PackedVector2Array([centre+Vector2(0,-half),centre+Vector2(half,half),centre+Vector2(-half,half)]),pict.color)
+			Batched.polygon(main,PackedVector2Array([centre+Vector2(0,-half-4),centre+Vector2(half+3,half+2),centre+Vector2(-half-3,half+2)]),ink)
+			Batched.polygon(main,PackedVector2Array([centre+Vector2(0,-half),centre+Vector2(half,half),centre+Vector2(-half,half)]),pict.color)
 	var u: float=half/12.0
 	var width: float=2.0*maxf(u,0.8)
 	match mark.cause:
 		"starved":  # an empty tray
-			main.draw_polyline(PackedVector2Array([centre+Vector2(-7,-2)*u,centre+Vector2(-6,4)*u,centre+Vector2(6,4)*u,centre+Vector2(7,-2)*u]),ink,width,true)
+			Batched.polyline(main,PackedVector2Array([centre+Vector2(-7,-2)*u,centre+Vector2(-6,4)*u,centre+Vector2(6,4)*u,centre+Vector2(7,-2)*u]),ink,width,true)
 		"blocked":  # a full stack behind a bar
 			for row in 2: main.draw_rect(Rect2(centre+Vector2(-6,-7+row*5)*u,Vector2(12,4)*u),ink)
-			main.draw_line(centre+Vector2(-8,5)*u,centre+Vector2(8,5)*u,ink,width*1.3,true)
+			Batched.line(main,centre+Vector2(-8,5)*u,centre+Vector2(8,5)*u,ink,width*1.3,true)
 		"qualification":  # a person with no badge
-			main.draw_circle(centre+Vector2(0,-4)*u,2.6*u,ink)
-			main.draw_line(centre+Vector2(0,-1)*u,centre+Vector2(0,5)*u,ink,width*1.4,true)
+			Batched.circle(main,centre+Vector2(0,-4)*u,2.6*u,ink)
+			Batched.line(main,centre+Vector2(0,-1)*u,centre+Vector2(0,5)*u,ink,width*1.4,true)
 		"capacity":  # an hourglass at a narrow neck
-			main.draw_polyline(PackedVector2Array([centre+Vector2(-5,-3)*u,centre+Vector2(5,-3)*u,centre+Vector2(-5,8)*u,centre+Vector2(5,8)*u,centre+Vector2(-5,-3)*u]),ink,width,true)
+			Batched.polyline(main,PackedVector2Array([centre+Vector2(-5,-3)*u,centre+Vector2(5,-3)*u,centre+Vector2(-5,8)*u,centre+Vector2(5,8)*u,centre+Vector2(-5,-3)*u]),ink,width,true)
 	if hovered: main.floor_painter.floor_tag(rect.position+Vector2(rect.size.x+6.0,0.0),mark.text)
 
 ## inventory_surface.gd:draw_floor

@@ -1,4 +1,5 @@
 extends RefCounted
+const Batched=preload("res://game/render/batched.gd")
 
 ## Camera, view settings and floor input: iso projection, zoom/rotate/pan, wall modes, overlays,
 ## the keyboard/controller floor cursor and mouse/key input handlers forwarded from main.
@@ -77,23 +78,33 @@ func save_view_settings() -> void:
 
 func worker_screen_position(worker: Dictionary) -> Vector2:
 	# #341: a worker on an idle duty is drawn at the duty spot, not their model cell.
-	var target=Vector2(main.model.cell_vec(IdleDuties.shown_cell(worker)))+side_by_side(worker,IdleDuties.shown_cell)
+	var target=Vector2(main.model.cell_vec(IdleDuties.shown_cell(worker)))+side_by_side(worker,IdleDuties.shown_cell,0)
 	if main.reduced_motion or not main.running or main.speed>4: return iso(target)
-	var previous=Vector2(main.model.cell_vec(IdleDuties.shown_previous(worker)))+side_by_side(worker,IdleDuties.shown_previous)
+	var previous=Vector2(main.model.cell_vec(IdleDuties.shown_previous(worker)))+side_by_side(worker,IdleDuties.shown_previous,1)
 	return iso(previous.lerp(target,clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0)))
 
 
+## Tile -> the people drawn on it, [now, a minute ago]. Held for one redraw only, so it cannot go stale:
+## without it every position scanned the whole crew twice (8 ms a frame for 50 workers in a browser).
+var crowds: Array=[]
+
+func index_crowds() -> void:
+	crowds=[{},{}]
+	for worker in main.model.s.workers:
+		crowds[0].get_or_add(main.model.cell_vec(IdleDuties.shown_cell(worker)),[]).append(worker)
+		crowds[1].get_or_add(main.model.cell_vec(IdleDuties.shown_previous(worker)),[]).append(worker)
+
 ## A tile is 2-2.5 m, so the model lets people share one; draw them side by side instead of on one spot.
 ## The offset runs along the screen horizontal and keeps every figure inside its tile.
-func side_by_side(worker: Dictionary, drawn_at: Callable) -> Vector2:
+func side_by_side(worker: Dictionary, drawn_at: Callable, when: int) -> Vector2:
 	var here: Array=drawn_at.call(worker)
-	var count: int=0
-	var rank: int=0
-	for other in main.model.s.workers:
-		if drawn_at.call(other)!=here: continue
-		if is_same(other,worker): rank=count
-		count+=1
+	var shared: Array=crowds[when].get(main.model.cell_vec(here),[]) if not crowds.is_empty() \
+		else main.model.s.workers.filter(func(other): return drawn_at.call(other)==here)
+	var count: int=shared.size()
 	if count<2: return Vector2.ZERO
+	var rank: int=0
+	for i in count:
+		if is_same(shared[i],worker): rank=i
 	var spread: float=(float(rank)-float(count-1)*0.5)*minf(0.46,0.9/float(count-1))
 	return Vector2(spread,-spread)
 
@@ -289,7 +300,7 @@ func draw_stack_chip() -> void:
 	main.draw_style_box(style,rect)
 	main.draw_string(main.font,rect.position+Vector2(11,18+extra),chip.text,HORIZONTAL_ALIGNMENT_LEFT,-1,13+extra,UiTheme.CREAM)
 	for index in int(chip.count):
-		main.draw_circle(Vector2(top.x+(index-(int(chip.count)-1)*0.5)*10.0,rect.end.y+8.0),3.0,UiTheme.FLOOR_GOLD if index==int(chip.nth) else UiTheme.MUTED)
+		Batched.circle(main,Vector2(top.x+(index-(int(chip.count)-1)*0.5)*10.0,rect.end.y+8.0),3.0,UiTheme.FLOOR_GOLD if index==int(chip.nth) else UiTheme.MUTED)
 
 
 ## The active object of a stacked tile: {"kind","index","label"} or {}.

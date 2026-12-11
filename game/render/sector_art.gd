@@ -5,6 +5,7 @@ extends RefCounted
 ## receiving, dispatch, fixtures and the walking routes from receiving to each machine. Props are art only and never
 ## change the simulation. Which silhouettes are told apart by a person at play zoom is a human check; the tests prove
 ## only that the three signature sets differ in shape and material.
+const Batched=preload("res://game/render/batched.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
 ## Sprite ids from Art/Floor. fabrication: sheet and bar stock, hand tools. electrical: small-parts shelving and
 ## flow racks, ESD-quarantine cage. industrial: pallet racking and a finished-goods bay.
@@ -112,9 +113,9 @@ static func draw_mat(canvas, model, station: Dictionary, zoom: float) -> void:
 	high+=Vector2(0.68,0.68)
 	var points: PackedVector2Array=[canvas.iso(low),canvas.iso(Vector2(high.x,low.y)),canvas.iso(high),canvas.iso(Vector2(low.x,high.y))]
 	if state=="ready":
-		canvas.draw_colored_polygon(points,MAT[pack])
+		Batched.polygon(canvas,points,MAT[pack])
 		points.append(points[0])
-		canvas.draw_polyline(points,MAT[pack].darkened(0.4),maxf(1.0,2.0*zoom),true)
+		Batched.polyline(canvas,points,MAT[pack].darkened(0.4),maxf(1.0,2.0*zoom),true)
 	else:
 		for side in 4: canvas.draw_dashed_line(points[side],points[(side+1)%4],BARE,maxf(1.0,3.0*zoom),6.0*zoom)
 
@@ -151,8 +152,8 @@ static func draw_boxes(canvas, boxes: Array, centre: Vector2, zoom: float) -> vo
 			var from: Vector2=base[side]
 			var to: Vector2=base[(side+1)%4]
 			if absf(from.x-to.x)<0.5: continue
-			canvas.draw_colored_polygon(PackedVector2Array([from+low,to+low,to+high,from+high]),colour.darkened(0.35 if side%2==0 else 0.18))
-		canvas.draw_colored_polygon(PackedVector2Array([base[0]+high,base[1]+high,base[2]+high,base[3]+high]),colour)
+			Batched.polygon(canvas,PackedVector2Array([from+low,to+low,to+high,from+high]),colour.darkened(0.35 if side%2==0 else 0.18))
+		Batched.polygon(canvas,PackedVector2Array([base[0]+high,base[1]+high,base[2]+high,base[3]+high]),colour)
 
 
 ## Tiles the dressing must stay clear of: receiving, dispatch, the yard truck and placed fixtures, with a margin.

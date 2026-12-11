@@ -30,6 +30,17 @@ var advance_until: int=-1
 var stick_directions: Dictionary={}
 const SECONDS_PER_TICK = 0.3
 const MAX_TICKS_PER_FRAME = 8
+## Keeping the picture moving on a large site. Off headless, so suites that step _process get exact tick counts.
+## Ticks stop once a frame has spent TICK_BUDGET_USEC (game time slows instead; the same minutes happen in the same
+## order, live and Ghost together), the screens and the floor update at most every FAST_REDRAW_MS at fast speeds,
+## and the hourly autosave also waits AUTOSAVE_REAL_MS, since 60x passes an hour every few seconds.
+const TICK_BUDGET_USEC = 10000
+const FAST_REDRAW_MS = 100
+const AUTOSAVE_REAL_MS = 60000
+var paced: bool=DisplayServer.get_name()!="headless"
+var refreshed_ms: int=0
+var floor_drawn_ms: int=0
+var autosaved_ms: int=-AUTOSAVE_REAL_MS
 var selected_station = -1
 var selected_worker: int=-1
 var wall_view=WallView.new()
@@ -1865,9 +1876,11 @@ func _process(delta) -> void:
 		var sound_before: Dictionary=equipment_snapshot()
 		var cells_before: Dictionary=MotionArt.job_cells(model)
 		var ticks=0
+		var began: int=Time.get_ticks_usec()
 		# One autosave per frame: several triggers can land in the same minute, and each save parses two files.
 		var autosave_due: bool=false
 		while accumulator>=SECONDS_PER_TICK and ticks<MAX_TICKS_PER_FRAME:
+			if paced and ticks>0 and Time.get_ticks_usec()-began>=TICK_BUDGET_USEC: break
 			ticks+=1
 			accumulator-=SECONDS_PER_TICK
 			model.tick()
@@ -1881,7 +1894,8 @@ func _process(delta) -> void:
 				autosave_due=true
 			if model.s.get("casual_factory",false): casual_mode.advance_casual_maintenance()
 			var workshop_checkpoint: bool=workshop_guide.after_tick()
-			if (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0: autosave_due=true
+			if (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0 \
+				and (not paced or Time.get_ticks_msec()-autosaved_ms>=AUTOSAVE_REAL_MS): autosave_due=true
 			if model.night_over():
 				advance_until=-1
 				accumulator=0.0
@@ -1925,9 +1939,15 @@ func _process(delta) -> void:
 			if workshop_checkpoint:
 				workshop_audio.play_cue("complete")
 				break
+		# Time the budget could not simulate is dropped, not owed.
+		if paced: accumulator=minf(accumulator,MAX_TICKS_PER_FRAME*SECONDS_PER_TICK)
 		MotionArt.record_handoffs(cells_before,model,Time.get_ticks_msec()/1000.0,handoffs)
-		if autosave_due: save_game(3)
-		if ticks>0 and running: refresh()
+		if autosave_due:
+			autosaved_ms=Time.get_ticks_msec()
+			save_game(3)
+		if ticks>0 and running and (not paced or Time.get_ticks_msec()-refreshed_ms>=FAST_REDRAW_MS):
+			refreshed_ms=Time.get_ticks_msec()
+			refresh()
 		voice_alerts(alerts_before)
 		if ticks>0: sound_equipment(sound_before)
 	if running and not shell.is_open():
@@ -1949,7 +1969,10 @@ func _process(delta) -> void:
 			owner_pos=Vector2(c[0],c[1])
 	floor_backdrop.sync()
 	var key: int=floor_painter.paused_key() if not running else 0
-	if running or floor_signals.fading or foreman.animating or key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS:
+	# At 12x and faster a walking worker crosses tiles between frames, so a few pictures a second show as much.
+	var moving_floor: bool=running and (not paced or speed<12 or Time.get_ticks_msec()-floor_drawn_ms>=FAST_REDRAW_MS)
+	if moving_floor or floor_signals.fading or foreman.animating or (not running and (key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS)):
+		floor_drawn_ms=Time.get_ticks_msec()
 		paused_floor_key=key
 		paused_floor_drawn_ms=Time.get_ticks_msec()
 		queue_redraw()
@@ -2075,12 +2098,14 @@ func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) ->
 
 func _draw() -> void:
 	floor_signals.reset_frame()
+	floor_camera.index_crowds()
 	floor_painter._draw()
 	inventory_surface.draw_floor()
 	floor_signals.draw()
 	foreman.draw()
 	placement_tool.draw_blueprint_overlay()
 	floor_camera.draw_stack_chip()
+	floor_camera.crowds=[]
 	floor_callouts.update.call_deferred()
 
 func toggle_routes() -> void: floor_camera.toggle_routes()

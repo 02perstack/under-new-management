@@ -3,6 +3,7 @@ extends RefCounted
 ## the draw helper is called from floor_painter.gd. Motion runs only while a station is Working. When motion
 ## is off (paused, reduced motion) the pose follows the job's progress alone, so a still frame still reads
 ## as "before" or "after".
+const Batched=preload("res://game/render/batched.gd")
 
 ## One motion per production stage, in the order of Simulation.TYPES.
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
@@ -70,10 +71,10 @@ static func draw(canvas: CanvasItem, point: Vector2, zoom: float, kind: int, act
 	if shape.is_empty(): return
 	var centre: Vector2=point+Vector2(-1,-32)*zoom
 	var colour: Color=Color(str(shape.colour))
-	canvas.draw_line(centre+shape.a*zoom,centre+shape.b*zoom,colour,float(shape.width)*zoom,true)
+	Batched.line(canvas,centre+shape.a*zoom,centre+shape.b*zoom,colour,float(shape.width)*zoom,true)
 	for i in int(shape.sparks):
 		var jitter: float=float((spark_tick+i*5)%7)-3.0
-		canvas.draw_circle(centre+shape.b*zoom+Vector2(jitter*1.4,float(i)*2.0-1.0)*zoom,1.2*zoom,colour)
+		Batched.circle(canvas,centre+shape.b*zoom+Vector2(jitter*1.4,float(i)*2.0-1.0)*zoom,1.2*zoom,colour)
 
 
 ## PX-025: non-worker handoffs. A crate that changes cell in a frame while nobody carries it (a machine
