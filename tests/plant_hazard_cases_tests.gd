@@ -4,7 +4,7 @@ extends SceneTree
 const Model=preload("res://game/sim/simulation.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
-const FILE="res://Training/cases/plant-hazard-cases.json"
+const FILE="res://Training/plant-hazards/plant-hazard-cases.json"
 const ISSUES=[497,498,499,500,501,502,503,504]
 const REVIEW="not reviewed by a qualified person"
 const GRAPHIC="\\b(blood|dead|death|killed|amput\\w*|fatal\\w*|gore|crush\\w*)\\b"

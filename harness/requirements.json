@@ -15553,7 +15553,7 @@
     "acceptance": "plant_hazard_cases_tests.gd plays each case's three responses on a Business 1 floor through the safety report book: two defensible responses stop the machine, refuse an early restart, restart only after investigation, action and evidence and differ in held minutes; the third keeps the machine running and stays exposed. Each case has a three-fact evidence trail, an unfamiliar follow-up, English and Spanish text, New South Wales and federal OSHA sources with type and version labels, and the review status 'not reviewed by a qualified person'. Not delivered: the lesson screen, hazard labels for electrical, height and confined space, and the qualified-person check (#497-#504 criterion 5).",
     "status": "implemented",
     "sources": [
-      "Training/cases/plant-hazard-cases.json",
+      "Training/plant-hazards/plant-hazard-cases.json",
       "game/sim/safety_incidents.gd"
     ],
     "tests": [
