@@ -7,7 +7,7 @@ Two separate measures, never combined into a completion figure: **implementation
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
 
-The largest sample site (50 workers) is **not responsive in the browser**: about 4 frames a second while running at 1× and 3 at 60×, in a release build on a machine with integrated graphics. The Windows release build has not been timed with a renderer.
+The largest sample site (50 workers) is **not responsive in the browser**: about 4 frames a second while running at 1× and 3 at 60×, in a release build on a machine with integrated graphics. The Windows release build has been timed only without a renderer, where the simulation work for one frame at 60× alone (median 44 ms) is already too slow for 30 frames a second.
 
 ## Browser edition compared with Windows
 - Saves live in the browser's storage for one web address. Clearing site data, private windows or a changed address lose them. Windows and browser saves are separate; move one with **Export portable save…** and **Import portable save…**.
