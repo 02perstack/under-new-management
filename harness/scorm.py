@@ -1,0 +1,88 @@
+"""#145: wraps an exported web build and one case into a SCORM 1.2 package for a learning platform.
+
+    godot --headless --path . --export-release Web <web>/index.html
+    python -m harness.scorm Training/rush-order.json --web <web> --out rush-order-scorm.zip
+"""
+import argparse
+import json
+import sys
+import zipfile
+from pathlib import Path
+from xml.sax.saxutils import escape, quoteattr
+
+from .core import ROOT
+from .release import NOTICES
+
+BRIDGE = Path(__file__).with_name('scorm_bridge.js')
+# A default awaiting the course owner; the platform's own mastery score replaces it.
+PASS_MARK = 75
+
+
+def manifest(title, identifier, pass_mark, files):
+    listed = '\n'.join(f'      <file href={quoteattr(name)}/>' for name in files)
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier={quoteattr(identifier)} version="1.0"
+    xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+    xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
+  <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>
+  <organizations default="org">
+    <organization identifier="org">
+      <title>{escape(title)}</title>
+      <item identifier="case" identifierref="game">
+        <title>{escape(title)}</title>
+        <adlcp:masteryscore>{pass_mark}</adlcp:masteryscore>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="game" type="webcontent" adlcp:scormtype="sco" href="index.html">
+{listed}
+    </resource>
+  </resources>
+</manifest>
+'''
+
+
+def package(case, web, out, pass_mark=PASS_MARK, root=ROOT):
+    case, web, out = Path(case), Path(web), Path(out)
+    if not 0 <= pass_mark <= 100: raise ValueError('The pass mark is from 0 to 100')
+    text = case.read_text(encoding='utf-8')
+    data = json.loads(text)
+    # The game validates the whole case when it opens it; try the package before giving it to learners.
+    if not isinstance(data, dict) or not isinstance(data.get('name'), str) or not data.get('orders'):
+        raise ValueError(f'Not a case with a name and orders: {case}')
+    files = {p.relative_to(web).as_posix(): p for p in sorted(web.rglob('*')) if p.is_file() and p.name != '.nojekyll'}
+    for needed in ('index.html', 'index.js', 'index.pck', 'index.wasm'):
+        if needed not in files: raise ValueError(f'Not a web export, {needed} is missing: {web}')
+    files.update({name: Path(root) / name for name in NOTICES})
+    page = files.pop('index.html').read_text(encoding='utf-8')
+    if '</head>' not in page: raise ValueError('index.html has no </head> to load the bridge from')
+    added = {
+        'index.html': page.replace('</head>', '<script src="unm_case.js"></script><script src="unm_scorm.js"></script></head>', 1),
+        'unm_case.js': 'window.unmCase = %s;\n' % json.dumps({'text': text, 'passMark': pass_mark}),
+        'unm_scorm.js': BRIDGE.read_text(encoding='utf-8'),
+    }
+    xml = manifest(data['name'], 'unm-' + case.stem, pass_mark, sorted([*files, *added]))
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('imsmanifest.xml', xml)
+        for name, content in added.items(): z.writestr(name, content)
+        for name, path in files.items(): z.write(path, name)
+    return out
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='Package a case for a SCORM 1.2 learning platform')
+    parser.add_argument('case', help='case file, for example Training/rush-order.json')
+    parser.add_argument('--web', required=True, help='folder holding the exported Web build')
+    parser.add_argument('--out', required=True, help='zip file to write')
+    parser.add_argument('--pass-mark', type=int, default=PASS_MARK, help='on-time percentage that passes (default %(default)s)')
+    args = parser.parse_args(argv)
+    try:
+        print(package(args.case, args.web, args.out, args.pass_mark))
+    except (ValueError, OSError) as exc:
+        print('BLOCKED: ' + str(exc), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__': sys.exit(main())

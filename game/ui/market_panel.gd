@@ -24,7 +24,7 @@ static func opening(class_seed: int=0) -> RefCounted:
 	return market
 
 ## The market lives on the shell, so leaving the page and coming back keeps it.
-## shortcut: not written to disk (a restart and the same decisions replay it), add save and load with hosted play (#132).
+## shortcut: not written to disk (a restart and the same decisions replay it); only the hosted class market is saved (market_session.gd).
 static func open(shell, restart: bool=false, notice: String="", class_seed: int=0) -> void:
 	if restart or not shell.has_meta("market"):
 		shell.set_meta("market",opening(class_seed))

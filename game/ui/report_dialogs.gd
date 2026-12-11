@@ -24,6 +24,7 @@ const SafetyBasis=preload("res://game/sim/safety_incidents.gd")
 const LEADERSHIP_CASE="rush-order.json"
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const RunRubric=preload("res://game/sim/run_rubric.gd")
+const Scorm=preload("res://game/ui/scorm.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
 const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
@@ -964,6 +965,11 @@ func show_leadership_debrief() -> void:
 
 ## #141: a finished run writes one attempt to the learner record, once per run however often the report is reopened.
 func record_finished_run() -> void:
+	var orders: int=main.model.s.jobs.filter(func(j): return not j.has("component_for")).size()
+	var outcome=RunRubric.score({"outcome":{"on_time":main.model.on_time(),"orders":orders}}).outcome.score
+	# #145: sent on every call, so a report the platform refused goes again when the shift report reopens.
+	var sent: String=Scorm.report(main.model,outcome)
+	if not sent.is_empty(): main.set_status(sent)
 	# The marker lives in the saved state: one attempt per shift, also after a reload.
 	var shift: int=int(main.model.s.get("business",{}).get("shift",0))
 	var done=main.model.s.get("learner_attempt")
@@ -971,8 +977,6 @@ func record_finished_run() -> void:
 		if recorded_attempt!=str(done.get("id")): rubric_levels={}
 		recorded_attempt=str(done.get("id"))
 		return
-	var orders: int=main.model.s.jobs.filter(func(j): return not j.has("component_for")).size()
-	var outcome=RunRubric.score({"outcome":{"on_time":main.model.on_time(),"orders":orders}}).outcome.score
 	var scenario: String=str(main.model.s.workplace.name) if main.model.is_workplace() else main.model.mode()
 	var record=LearnerRecord.new()
 	record.load_record()

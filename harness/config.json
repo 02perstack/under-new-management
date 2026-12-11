@@ -154,6 +154,7 @@
     "market_performance_tests.gd",
     "market_round_tests.gd",
     "market_screen_tests.gd",
+    "market_session_tests.gd",
     "market_tests.gd",
     "material_lot_tests.gd",
     "measured_floor_tests.gd",
@@ -239,6 +240,7 @@
     "scenario_timeline_tests.gd",
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
+    "scorm_tests.gd",
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
@@ -293,6 +295,14 @@
   "completion": {
     "floor_feel_tests.gd": {
       "pattern": "PASS: floor feel",
+      "count": 1
+    },
+    "market_session_tests.gd": {
+      "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ",
+      "count": 1
+    },
+    "scorm_tests.gd": {
+      "pattern": "PASS: scorm \\d+ checks: ACC-1600 ",
       "count": 1
     },
     "shift_glance_tests.gd": {
