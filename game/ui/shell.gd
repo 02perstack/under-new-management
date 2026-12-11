@@ -1016,6 +1016,11 @@ func open_display_settings() -> void:
 	add_action(L.f("Floor text: %s",L.t("Larger" if settings.get_value("accessibility","floor_text",false) else "Standard")),func():
 		change_setting("accessibility","floor_text",not settings.get_value("accessibility","floor_text",false))
 	)
+	add_settings_section("Pause the clock when")
+	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["critical","A fault or incident happens: %s"]]:
+		add_action(L.f(choice[1],L.t("On" if settings.get_value("time",choice[0],false) else "Off")),func():
+			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
+		)
 	add_action("Restore display defaults",func():
 		settings.erase_section("display")
 		settings.set_value("display","window_size",2)

@@ -24,7 +24,7 @@ const STAGES=[
 		["The recovered shop","Use your retained team and equipment to meet an industrial commitment.","Industrial rebuild kit","Rebuild service pack","Compare the cash tied up in expansion with the value of finishing and collecting from your existing customers."],
 	],
 ]
-## Build 15A (ACC-227, PX-052): each chapter hands the player a new management responsibility.
+## ACC-227, PX-052: each chapter hands the player a new management responsibility.
 const RESPONSIBILITIES={
 	"fabrication":["plan","Plan capacity: compare two investments and commit one as a commissioning project."],
 	"electrical":["delegate","Delegate routine responses: set a delegation limit and hold a daily meeting that hands work to owners."],
@@ -256,7 +256,7 @@ static func valid_state(state: Dictionary) -> bool:
 	return progress.finale_ready==progress.best.has("industrial") and progress.finished==progress.best.has(FINALE) \
 		and (not progress.finished or progress.finale_ready)
 
-# ---------------------------------------------------------------- build 15A (ACC-227)
+# ---------------------------------------------------------------- Chapter responsibilities (ACC-227)
 
 ## PX-052: the responsibility this chapter adds and the evidence that the player exercised it.
 static func responsibility(model) -> Dictionary:
@@ -328,7 +328,7 @@ static func valid_milestones(milestones, shift: int) -> bool:
 		if not valid_names(entry.crew) or not valid_names(entry.customers): return false
 	return true
 
-## Build 16A (ACC-259): crew and customer entries are names; map_milestones joins them as text, so a crafted
+## ACC-259: crew and customer entries are names; map_milestones joins them as text, so a crafted
 ## save with a number, null, nested list or blank entry is rejected instead of breaking the map.
 static func valid_names(names: Array) -> bool:
 	if names.size()>MAX_MILESTONE_NAMES: return false

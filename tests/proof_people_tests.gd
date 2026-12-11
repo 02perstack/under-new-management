@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 11B proof (ACC-110): people, handover, roster and scripted-incident behaviour that the acceptance
+## Proof (ACC-110): people, handover, roster and scripted-incident behaviour that the acceptance
 ## text of PX-041, PX-047, AUD-02, MF-027 and the people half of HF-18 / PX-045 describes. Test-only: it
 ## exercises the shipped models and the real Crew and Shift plan screens and edits no source.
 

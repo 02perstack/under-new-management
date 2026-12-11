@@ -434,7 +434,7 @@ func needs_follow_the_roster_not_names() -> void:
 	small.s.crew_rapport={Wellbeing.pair_key(0,1):Wellbeing.RAPPORT_MAX}
 	check(Wellbeing.strongest_rapport(small,0)==0 and Wellbeing.rapport(small,0,1)==Wellbeing.RAPPORT_MAX,"rapport with a departed colleague is kept but is not current teamwork")
 
-## Build 16A (ACC-254, PX-049): a floor walk uncovers a timely observation, explanation or crew
+## ACC-254, PX-049: a floor walk uncovers a timely observation, explanation or crew
 ## concern tied to the current operation and the choice it informs; talking lifts morale once a shift.
 ## ACC-1383 (#27): handling duty tires like other work, and nobody leaves while still holding a load.
 func handling_duty_is_work() -> void:

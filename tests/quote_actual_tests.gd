@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 15A model acceptance (headless): ACC-220 bid preview and quote versus actual, ACC-221 cash
+## Model acceptance (headless): ACC-220 bid preview and quote versus actual, ACC-221 cash
 ## forecast, ACC-222 competing investments, ACC-223 commissioning project, ACC-224 integrated plan,
 ## ACC-225 daily management meeting, ACC-226 order economics, decision effects and balanced review.
 

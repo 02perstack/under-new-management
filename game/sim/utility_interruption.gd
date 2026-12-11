@@ -1,5 +1,5 @@
 extends RefCounted
-## #23 (power only, owner decision in #5): a power circuit feeds named machines. An outage holds exactly those
+## #23 (power only, #5): a power circuit feeds named machines. An outage holds exactly those
 ## machines through their own hold key (station.holds.utility, value HOLD_BASE+outage id so it can never
 ## collide with a Maintenance continuity event id); every other hold (report, obstruction, maintenance) is
 ## a different key and is never read, written or cleared here. Power returning does NOT restart anything:

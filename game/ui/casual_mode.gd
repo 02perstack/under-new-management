@@ -2,7 +2,7 @@ extends RefCounted
 
 ## Workshop library and casual mode: workplace cases, seeded challenges, casual factories, their
 ## goals and orders, and the site setup / workplace import entry points.
-## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## Split from main.gd (pure refactor): `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Library=preload("res://game/ui/workshop_library.gd")

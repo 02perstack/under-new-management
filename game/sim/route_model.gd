@@ -429,6 +429,7 @@ static func complete_operation(definition: Dictionary, order_entry: Dictionary, 
 		for line in op.consumes:
 			definition.staging[line.item]=int(definition.staging.get(line.item,0))-int(line.qty)*int(order_entry.quantity)
 	order_entry.done[op_id]=int(order_entry.done.get(op_id,0))+1
+	if order_entry.has("skipped"): order_entry.skipped.erase(op_id) # a failed check can reopen a skipped operation
 	close_if_complete(definition,order_entry)
 	return ""
 
@@ -436,7 +437,9 @@ static func complete_operation(definition: Dictionary, order_entry: Dictionary, 
 static func skip_operation(definition: Dictionary, order_entry: Dictionary, op_id: String) -> String:
 	if order_entry.status!="released" or op_id not in ready_ops(order_entry.definition.route,order_entry.done): return "%s is not ready on work order %d." % [op_id,int(order_entry.id)+1]
 	var issue: String=skip_optional(order_entry.definition.route,order_entry.done,op_id)
-	if issue.is_empty(): close_if_complete(definition,order_entry)
+	if issue.is_empty():
+		order_entry.skipped=order_entry.get("skipped",[])+[op_id] # done for routing, but no work was done
+		close_if_complete(definition,order_entry)
 	return issue
 
 ## A finished route stages its good quantity at the revision's yield.
@@ -449,20 +452,23 @@ static func close_if_complete(definition: Dictionary, order_entry: Dictionary) -
 ## Each component the merge cannot yet draw: staged against needed, and the component order's next operation.
 static func shortages(definition: Dictionary, op: Dictionary, quantity: int) -> Array:
 	var missing: Array=[]
-	for line in op.get("consumes",[]):
-		var needed: int=int(line.qty)*quantity
-		var staged: int=int(definition.staging.get(line.item,0))
+	# A part listed twice needs the sum: checking line by line let staged stock go below zero.
+	var totals: Dictionary={}
+	for line in op.get("consumes",[]): totals[line.item]=int(totals.get(line.item,0))+int(line.qty)*quantity
+	for part in totals:
+		var needed: int=totals[part]
+		var staged: int=int(definition.staging.get(part,0))
 		if staged>=needed: continue
 		var next_op: String=""
 		for order_entry in definition.work_orders:
-			if order_entry.item==line.item and order_entry.status=="released":
+			if order_entry.item==part and order_entry.status=="released":
 				var ready: Array=ready_ops(order_entry.definition.route,order_entry.done)
 				if not ready.is_empty(): next_op=op_index(order_entry.definition.route)[ready[0]].name
 				break
-		var item: Dictionary=Items.find(definition.items,line.item)
-		var text: String="%s %d of %d staged" % [item.get("name",line.item),staged,needed]
+		var item: Dictionary=Items.find(definition.items,part)
+		var text: String="%s %d of %d staged" % [item.get("name",part),staged,needed]
 		if not next_op.is_empty(): text+=", next %s" % next_op
-		missing.append({"item":line.item,"staged":staged,"needed":needed,"next_op":next_op,"text":text})
+		missing.append({"item":part,"staged":staged,"needed":needed,"next_op":next_op,"text":text})
 	return missing
 
 # ---------------------------------------------------------------- external changeover preparation (#271)
@@ -688,6 +694,8 @@ static func definition_issue(definition) -> String:
 		var ops: Dictionary=op_index(frozen.route)
 		for key in done:
 			if not ops.has(key) or not Units.whole(done[key],0,int(ops[key].get("repeat",1))): return "Work order %d records progress on an unknown operation." % (index+1)
+		var skipped=order_entry.get("skipped",[])
+		if not skipped is Array or not skipped.all(func(id): return id is String and ops.has(id)): return "Work order %d skipped operations are invalid." % (index+1)
 		if (order_entry.status=="complete")!=route_complete(frozen.route,done): return "Work order %d status does not match its progress." % (index+1)
 		if order_entry.status=="complete" and not Units.whole(order_entry.get("good"),0,int(order_entry.quantity)): return "Work order %d good count is invalid." % (index+1)
 		if order_entry.has("parent") and not Units.whole(order_entry.parent,0,orders.size()-1): return "Work order %d parent is invalid." % (index+1)

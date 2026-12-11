@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 12A production definition core. Model and schema only; the live floor surfaces it in 13B.
+## Production definition core.
 ## ACC-130 HF-01/HF-07: item revisions with unit, lot policy, yield, dimensions, mass, stage geometry,
 ##   bills and packaging validate; catalogue products map onto items and linear routes; fit checks.
 ## ACC-131 HF-02/MF-010: named operations with predecessors, parallel branches, bypass, repeat,
@@ -330,6 +330,9 @@ func subassembly_merge() -> void:
 	check(Routes.complete_operation(definition,unit,"join").is_empty() and int(definition.staging.frame)==0 and int(definition.staging.controls)==0,"the merge consumes the tracked quantities")
 	check(Routes.complete_operation(definition,unit,"final").is_empty() and unit.status=="complete" and int(definition.staging.unit)==2,"the assembly completes and is staged")
 	check(Routes.definition_issue(definition).is_empty(),"the run definition validates: "+Routes.definition_issue(definition))
+	definition.staging.frame=3
+	var twice: Array=Routes.shortages(definition,{"consumes":[{"item":"frame","qty":1},{"item":"frame","qty":1}]},2)
+	check(twice.size()==1 and twice[0].needed==4,"a part listed twice needs both lines' quantity")
 
 func revisions_saves_and_migration() -> void:
 	var definition: Dictionary=sample_definition()

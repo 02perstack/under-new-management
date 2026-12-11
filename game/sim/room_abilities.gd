@@ -127,7 +127,7 @@ static func repair_minutes(model, base: int, station_label: String="") -> int:
 # --- Tool crib: setup / changeover time -------------------------------------------------------
 
 ## simulation.apply_changeover hook: shortens a product changeover and traces it on the order.
-## Build 9: a crane-served heavy machine then halves the remaining setup (crane_zones.gd).
+## A crane-served heavy machine then halves the remaining setup (crane_zones.gd).
 static func setup_minutes(model, job: Dictionary, base: int) -> int:
 	var room: Dictionary=ability(model.s,"setup_time")
 	var minutes: int=base

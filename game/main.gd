@@ -29,6 +29,10 @@ var running = false
 var speed = 1
 var accumulator = 0.0
 var advance_until: int=-1
+## #429: the first important moment of a session always pauses; later ones only where the player chose it.
+var decision_seen:=false
+const PAUSE_MESSAGES={"critical":"Paused: a fault or safety incident needs attention.",
+	"deadlines":"Paused: a delivery missed its time.","commitments":"Paused: a new order arrived. Review the commitment."}
 var stick_directions: Dictionary={}
 const SECONDS_PER_TICK = 0.3
 const MAX_TICKS_PER_FRAME = 8
@@ -865,7 +869,7 @@ func make_business_panel() -> void:
 		["Review and clear quality hold",func(): business_action("review_quality_hold")],
 		["Pause / resume work release",func(): business_action("toggle_release_pause")],
 		["Request emergency bridge funding",func(): business_action("request_bridge_funding")],
-		["Run the night unattended",run_night],
+		["Run the night unattended to 08:00",run_night],
 		["Advance to next shift",func(): business_action("next_business_shift")],
 		["Workplace scenario import",casual_mode.open_workplace_import],
 		["Workshop scenario library",casual_mode.open_workshop_library],
@@ -1063,7 +1067,11 @@ func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
 	queue_redraw()
 
 func refresh() -> void:
-	game_menu.get_popup().set_item_disabled(7,running or next_scheduled_order()<0)
+	var next_order: int=next_scheduled_order()
+	game_menu.get_popup().set_item_disabled(7,running or next_order<0)
+	var order_clock: int=next_order+Model.OPENING_CLOCK_MINUTE
+	game_menu.get_popup().set_item_text(7,L.t("Advance to next scheduled order") if next_order<0
+		else L.f("Advance to next scheduled order (%s)",L.clock_time(order_clock%Model.MINUTES_PER_DAY/60,order_clock%60)))
 	cash_outlook_button.visible=model.s.has("finance")
 	BusinessDesk.refresh(self)
 	for pair in concept_buttons: pair[0].tooltip_text=ConceptIndex.label(pair[1])
@@ -1415,6 +1423,25 @@ func toggle_run() -> void:
 	if running: placement_tool.cancel_tool()
 	refresh()
 
+## #429: a new or loaded session never inherits the last one's speed.
+func reset_time_controls() -> void:
+	speed=1
+	speed_picker.select(speed_picker.get_item_index(1))
+	decision_seen=model.s.get("minute",0)>0
+
+## Why the clock should stop after this tick, or "". Cheap reads only: it runs every tick.
+func pause_reason(before: Dictionary) -> String:
+	var now: Dictionary=alert_snapshot()
+	var changed: Array=[]
+	if now.faults>int(before.faults) or now.incidents>int(before.incidents): changed.append("critical")
+	if now.late>int(before.late): changed.append("deadlines")
+	if now.orders>int(before.orders): changed.append("commitments")
+	for kind in changed:
+		if not decision_seen or bool(shell.settings.get_value("time",kind,false)):
+			decision_seen=true
+			return PAUSE_MESSAGES[kind]
+	return ""
+
 func set_speed(value: int) -> void:
 	speed=value
 	set_status("Simulation speed: %d×. One tick represents one manufacturing minute." % speed)
@@ -1500,6 +1527,7 @@ func reset_shift(friday: bool) -> void:
 	ghost=null
 	running=false
 	accumulator=0
+	reset_time_controls()
 	selected_station=-1
 	selected_item=-1
 	selected_worker=-1
@@ -1644,6 +1672,9 @@ func slot_paths(slot: int) -> Array[String]:
 	var stem="user://autosave" if slot==3 else "user://save_%d" % (slot+1)
 	return [stem+".json",stem+".backup.json",stem+".pending.json"]
 
+## Slot path -> MD5 of the file there, for saves this session has already validated.
+var save_checked: Dictionary={}
+
 func save_game(slot: int=0, item_name: String="") -> void:
 	var paths=slot_paths(slot)
 	var f=FileAccess.open(paths[2],FileAccess.WRITE)
@@ -1660,7 +1691,9 @@ func save_game(slot: int=0, item_name: String="") -> void:
 	if read_candidate(paths[2]).is_empty():
 		refuse("Save failed validation. Previous save retained. Save again, or choose another slot.")
 		return
-	if not read_candidate(paths[0]).is_empty():
+	var checked: String=FileAccess.get_md5(paths[2])
+	# Re-reading a long game's previous save doubled the cost of saving; skip it while those bytes are the ones checked.
+	if save_checked.get(paths[0],"-")==FileAccess.get_md5(paths[0]) or not read_candidate(paths[0]).is_empty():
 		var backup_error=DirAccess.copy_absolute(ProjectSettings.globalize_path(paths[0]),ProjectSettings.globalize_path(paths[1]))
 		if backup_error!=OK:
 			refuse("Could not back up the previous save. Previous save retained. Choose another slot.")
@@ -1668,6 +1701,7 @@ func save_game(slot: int=0, item_name: String="") -> void:
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(paths[2]),ProjectSettings.globalize_path(paths[0]))!=OK:
 		refuse("Could not replace the save. Previous save retained. Close programs using the file, or choose another slot.")
 		return
+	save_checked[paths[0]]=checked
 	if slot!=3: set_status(L.f("√ Saved both timelines to %s at %s.",[slot_label(slot,item_name),Time.get_time_string_from_system().left(5)]))
 
 func read_slot(slot: int) -> Dictionary:
@@ -1806,6 +1840,7 @@ func restore_save_data(data: Dictionary) -> void:
 	selected_item=-1
 	selected_worker=-1
 	accumulator=0
+	reset_time_controls()
 	placement_tool.set_build_mode(false)
 	set_status("Recovered the previous save from backup. Paused for review." if data.get("recovered",false) else "Shift and baseline restored. Paused for review.")
 	shell.restore_guide(data.get("guide_progress",{}))
@@ -1917,6 +1952,14 @@ func _process(delta) -> void:
 				autosave_due=false
 				report_dialogs.show_report()
 				break
+			var pause: String="" if model.s.get("business",{}).has("night") else pause_reason(alerts_before)
+			if not pause.is_empty():
+				advance_until=-1
+				accumulator=0.0
+				running=false
+				set_status(pause)
+				refresh()
+				break
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
 				save_game(3)
 				autosave_due=false
@@ -1962,7 +2005,9 @@ func alert_snapshot() -> Dictionary:
 		worked+=int(machine.get("worked",0))
 		faults+=int(machine.get("broken",false))
 	return {"minute":int(model.s.minute),"worked":worked,"faults":faults,"training":int(model.s.training),
-		"completed":int(model.s.completed),"late":int(model.s.late)}
+		"completed":int(model.s.completed),"late":int(model.s.late),
+		"orders":model.s.jobs.reduce(func(count,job): return count+int(not job.has("component_for")),0),
+		"incidents":model.s.get("safety_incidents",[]).size()}
 
 ## Plays the cue for each event since `before`: a new fault, a commissioned fixture, finished training and a
 ## delivery that shipped late or on time (plus the ambient machine cycle at 1×). Each captioned cue reaches the

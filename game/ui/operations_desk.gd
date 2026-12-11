@@ -1,5 +1,5 @@
 extends "res://game/ui/desk_page.gd"
-## Sweep screens: build 17A's safety, quality, maintenance and continuity models in the game, on the
+## The safety, quality, maintenance and continuity models in the game, on the
 ## SAFETY AND QUALITY DESK clipboard (Game menu id 16, the Safety button's report and the machine
 ## drawer). Every page is report text plus focusable link buttons, so it works by mouse and keyboard.
 ## Pages are built once per click; nothing here runs per frame.
@@ -222,7 +222,7 @@ func environment_comparison(plan) -> Array:
 
 func show_reports() -> void:
 	begin("SAFETY REPORTS","reports")
-	var lines: Array=[L.t("SAFETY REPORTS · worker concerns, near misses and stop-work")]
+	var lines: Array=[L.t("SAFETY REPORTS · worker concerns, near misses and stop-work"),L.t(Safety.BASIS)]
 	lines.append(L.t("Any worker may stop work at one machine. A report nobody owns climbs from the floor lead to the general manager to the owner every 10 minutes."))
 	var at: int=machine()
 	var reporter: int=person(anyone)

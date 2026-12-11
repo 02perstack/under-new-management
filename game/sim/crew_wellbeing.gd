@@ -206,7 +206,7 @@ static func close_shift(model) -> void:
 				state.unserved_shifts=0
 				reasons.append("ambition supported")
 			else:
-				state.unserved_shifts=int(state.unserved_shifts)+1
+				state.unserved_shifts=int(state.get("unserved_shifts",0))+1
 				change-=UNSUPPORTED_PENALTY[difficulty]+(1 if int(state.unserved_shifts)>=4 else 0)
 				reasons.append("%s, not supported" % ambition_text(model,state.ambition))
 		if state.fatigue>=700:

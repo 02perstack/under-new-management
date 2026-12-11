@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 16A: ACC-250 (PX-043, PX-044) delegation with limits, a named backup and an audit trail;
+## ACC-250 (PX-043, PX-044) delegation with limits, a named backup and an audit trail;
 ## ACC-251 (HF-29) site roles with recovery authority and scripted cases.
 
 const Model=preload("res://game/sim/simulation.gd")

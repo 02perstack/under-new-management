@@ -1,7 +1,7 @@
 extends RefCounted
 const Units=preload("res://game/sim/units.gd")
 const Policy=preload("res://game/sim/release_policy.gd")
-## Scheduling model (build 13A, ACC-167 and ACC-168). Model and schema only; 14B surfaces it.
+## Scheduling model (ACC-167 and ACC-168).
 ##
 ## PX-065: release, dispatch and assignment are three separate rules.
 ##   release    decides which backlog work is allowed onto the floor,
@@ -202,7 +202,7 @@ static func configure(model, data) -> String:
 	model.s[KEY]=rules
 	return ""
 
-## Build 15A (ACC-229): save migration. Rules written before a field existed gain its default; a
+## ACC-229: save migration. Rules written before a field existed gain its default; a
 ## release saved as a bare rule name becomes {kind, limit}. Idempotent; saves without rules are unchanged.
 static func migrate(state) -> void:
 	if not state is Dictionary or not state.get(KEY) is Dictionary: return

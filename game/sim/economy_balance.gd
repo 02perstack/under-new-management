@@ -66,7 +66,7 @@ static func build(model, kind: int, cell: Vector2i, rotation: int, policy: Strin
 		var placed: bool=model.place_catalogue_machine(machine,cell,rotation).begins_with("Layout updated")
 		# A large premium machine that does not fit its planned cell goes wherever the floor has room
 		# (the first free tile). A median line machine goes on the free tile nearest its planned cell:
-		# before build 10 it also took the first free tile, so a lavish 6-tile Tube laser covering the
+		# an earlier version also took the first free tile, so a lavish 6-tile Tube laser covering the
 		# planned Assembly cell sent the second Assembly station to the far corner (ACC-074).
 		if not placed:
 			placed=place_anywhere(model,machine) if band=="high" or result.get("corner_fallback",false) else place_near(model,machine,cell)
@@ -174,7 +174,7 @@ static func place_anywhere(model, machine: Dictionary) -> bool:
 	return false
 
 ## Places a catalogue machine on the free tile nearest its planned cell (Manhattan distance, then
-## row-major), as a player keeps a new machine beside the line. Before build 10 the policies fell back
+## row-major), as a player keeps a new machine beside the line. Earlier the policies fell back
 ## to the first free tile from the top-left corner: a lavish 6-tile Tube laser covering the planned
 ## Assembly cell sent the second Assembly station to the far corner (ACC-074).
 static func place_near(model, machine: Dictionary, planned: Vector2i) -> bool:

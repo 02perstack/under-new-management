@@ -89,7 +89,7 @@ static func restricted_tiles(state: Dictionary) -> Dictionary:
 	return tiles
 
 
-# ------------------------------------------------------------------ Build 17A worker reports (MF-026, MF-028)
+# ------------------------------------------------------------------ Worker reports (MF-026, MF-028)
 ## ACC-273 (MF-026): any worker raises a concern or near miss and may stop the affected machine
 ## (stop-work authority). Only that machine pauses (station.holds.report); other work continues.
 ## A report nobody owns climbs the role ladder (floor lead, general manager, owner). Reports are never
@@ -107,6 +107,8 @@ const ESCALATION=["floor","gm","owner"]
 const LEVEL_TITLES=["Floor lead","General manager","Owner"]
 const MAX_REPORTS=64
 const MAX_NOTE=160
+## #439: shown on every safety screen until a lesson has a reviewed jurisdiction.
+const BASIS="Generic exercise: not based on any country's law, not reviewed by a qualified person, and not legal advice."
 const HOLD_KEYS=["report","obstruction","maintenance","utility"]
 
 static func note_ok(value) -> bool:

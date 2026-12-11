@@ -20,6 +20,7 @@ const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Leadership=preload("res://game/sim/leadership_cases.gd")
 const Guide=preload("res://game/ui/workshop_guide.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
+const SafetyBasis=preload("res://game/sim/safety_incidents.gd")
 const LEADERSHIP_CASE="rush-order.json"
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const RunRubric=preload("res://game/sim/run_rubric.gd")
@@ -568,7 +569,7 @@ func show_safety_incidents(station_filter: int=-1) -> void:
 	main.set_floor_drawer("",false)
 	clear_report_links()
 	main.session_panels.set_report_style("SAFETY CLIPBOARD")
-	var lines: Array[String]=["Stop work > review the cause > verify controls > resume"]
+	var lines: Array[String]=["Stop work > review the cause > verify controls > resume",L.t(SafetyBasis.BASIS)]
 	var visible_incidents: Array[int]=[]
 	for index in main.model.s.safety_incidents.size():
 		var incident: Dictionary=main.model.s.safety_incidents[index]

@@ -299,7 +299,7 @@ static func apply_to(model, blueprint: Dictionary) -> String:
 	return ""
 
 
-# ---------------------------------------------------------------- Build 12 partial blueprints and starter cells
+# ---------------------------------------------------------------- Partial blueprints and starter cells
 
 ## Station keys a copy carries so a pasted catalogue machine works and costs exactly like the original.
 const COPY_KEYS=["footprint","shape","name","process_minutes","max_workpiece","output_buffer","cost","infeed","outfeed","utilities","attachment"]

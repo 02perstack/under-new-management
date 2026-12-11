@@ -136,6 +136,10 @@ static func arithmetic(model, ghost) -> String:
 ## Two sentences about the floor now: where most work waits, and the recorded reason the first of it waits.
 ## A long queue is reported as a queue; it is not called the bottleneck.
 static func happening(model) -> Dictionary:
+	var orders: int=model.s.jobs.reduce(func(count,job): return count+int(not job.has("component_for")),0)
+	# A finished shift answers how it went, not what is waiting.
+	if model.shift_ended() or (orders>0 and model.open_orders()==0 and not model.s.get("casual_factory",false)):
+		return {"text":L.f("The shift is over. %d of %d orders were delivered on time.",[model.on_time(),orders]),"station":-1,"job":-1}
 	var queues: Dictionary={}
 	var waiting: Array=model.s.jobs.filter(func(job): return job.status in ["Waiting","Blocked output"])
 	if waiting.is_empty(): waiting=model.s.jobs.filter(func(job): return job.status=="Backlog" and not job.has("component_for"))
@@ -155,4 +159,6 @@ static func happening(model) -> Dictionary:
 			break
 	var where: String=L.t(model.TYPES[stage]) if stage<model.TYPES.size() else L.t("the next step")
 	var text: String=L.f("Most waiting orders need %s next: %d of %d.",[where,queues[stage].size(),waiting.size()])
+	if int(model.s.minute)==0: text=L.t("The clock has not started.")+" "+text
+	elif not model.s.jobs.any(func(job): return job.status in ["Assigned","Automated transfer"]): text=L.t("Nothing is being worked on.")+" "+text
 	return {"text":text+" "+L.f("First in line is %s: %s",[L.job(first.name),L.dynamic(model.reason(first))]),"station":station,"job":int(first.id)}

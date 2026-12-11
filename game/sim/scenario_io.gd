@@ -17,7 +17,7 @@ const MAX_TEXT = 65536
 const MAX_BRIEF = 600
 const MAX_HINTS = 5
 const MAX_HINT = 200
-## Build 8 (ACC-019): mature workshops carry up to 50 people with roles, a fleet and crane zones.
+## ACC-019: mature workshops carry up to 50 people with roles, a fleet and crane zones.
 const MAX_WORKERS = 50
 
 static func template() -> String:
@@ -559,7 +559,7 @@ static func apply_optional_inputs(model, data: Dictionary) -> String:
 	model.s.workers=roster
 	return ""
 
-## Build 16A (HF-29, ACC-252): scenario site roles and scripted continuity cases. Roles name a
+## HF-29, ACC-252: scenario site roles and scripted continuity cases. Roles name a
 ## holder and backup by worker name with a spending limit; cases name the affected worker by name and
 ## the machine by station index, and are owned by a role.
 static func apply_site_continuity(model, roles, cases) -> String:
@@ -596,7 +596,7 @@ static func cases_contradict(a: Dictionary, b: Dictionary) -> bool:
 	var away: Array=["absence","injury"]
 	return (a.kind in away and b.kind in away and a.worker==b.worker) or (a.kind=="breakdown" and b.kind=="breakdown" and a.station==b.station)
 
-## Build 17A (MF-015, MF-016, MF-024, MF-025, MF-040): optional hazard areas, emergency route and floor
+## MF-015, MF-016, MF-024, MF-025, MF-040: optional hazard areas, emergency route and floor
 ## items, quality gates, maintenance work orders and scripted disruptions. Each block uses the model's
 ## own configure call, so a scenario cannot hold a state the game would refuse.
 static func apply_safety_operations(model, data: Dictionary) -> String:
@@ -634,7 +634,7 @@ static func apply_safety_operations(model, data: Dictionary) -> String:
 			if not scheduled.contains(" scheduled from "): return "Disruption: "+scheduled
 	return ""
 
-## PX-011 (sweep): an authored scenario designates its own customer commitment. `order` is the
+## PX-011: an authored scenario designates its own customer commitment. `order` is the
 ## 1-based number of a top-level order in the scenario's list; `reason` is an optional short note.
 static func apply_commitment(model, commitment) -> String:
 	if not commitment is Dictionary: return "Commitment must be an object with an order number."

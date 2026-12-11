@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 9 HUD review proofs (ACC-031..ACC-034): locale number and money formatting, the Orders
+## HUD review proofs (ACC-031..ACC-034): locale number and money formatting, the Orders
 ## overdue badge at every window size, tooltips on the visible rail and HUD buttons, large-text
 ## settings that really change font sizes, the roster fatigue badge, preflight modal fit without a
 ## display, Q/E/W through real key events, and the HUD zoom buttons with their zoom anchor.
@@ -158,7 +158,7 @@ func tooltip_checks(game) -> void:
 	await drawer_tooltip_checks(game)
 	await key_hint_checks(game)
 
-## Build 12: machine drawer buttons from button_at (Inspect work queue, Investigate stoppage…, …) and
+## Machine drawer buttons from button_at (Inspect work queue, Investigate stoppage…, …) and
 ## the upgrade button explain what they do instead of repeating their captions.
 func drawer_tooltip_checks(game) -> void:
 	game.hud_panels.focus_station(0)
@@ -178,7 +178,7 @@ func drawer_tooltip_checks(game) -> void:
 	check(game.upgrade_button.tooltip_text.contains("Mk") and game.upgrade_button.tooltip_text.contains(game.upgrade_button.text),"upgrade tooltip explains the upgrade and keeps the quote: "+game.upgrade_button.tooltip_text)
 	proved.append("%d machine drawer buttons and the upgrade button carry tooltips that differ from their captions" % drawer.size())
 
-## Build 12: floor_hud.gd:shown_keys replaces each default "(W)/(Q)/(E)/(V)" hint with the key the
+## floor_hud.gd:shown_keys replaces each default "(W)/(Q)/(E)/(V)" hint with the key the
 ## player bound, in the shown tooltips (rail and camera).
 func key_hint_checks(game) -> void:
 	var shell=game.shell

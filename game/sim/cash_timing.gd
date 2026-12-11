@@ -24,9 +24,6 @@ static func slips(model) -> Array:
 static func owed(model) -> int:
 	return Ledger.balance(model,"receivables")/100
 
-static func slip_text(slip: Dictionary) -> String:
-	return "+$%d · %s" % [slip.amount,"paid now" if int(slip.left)<=0 else "paid in %d min" % slip.left]
-
 ## Cash that moved in and out through posted ledger entries in the last `WINDOW` minutes, in dollars, plus the spending
 ## still accruing (wages and carrying post once a shift, though cash left minute by minute).
 static func recent(model) -> Dictionary:

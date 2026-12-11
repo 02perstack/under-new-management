@@ -280,13 +280,14 @@ func stack_chip() -> Dictionary:
 func draw_stack_chip() -> void:
 	var chip: Dictionary=stack_chip()
 	if chip.is_empty(): return
-	var width: float=main.font.get_string_size(chip.text,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+22.0
+	var extra: int=main.floor_painter.floor_text_extra()
+	var width: float=main.font.get_string_size(chip.text,HORIZONTAL_ALIGNMENT_LEFT,-1,13+extra).x+22.0
 	var top: Vector2=iso(Vector2(chip.cell))+Vector2(0,-92.0*main.zoom)
-	var rect:=Rect2(top-Vector2(width*0.5,13),Vector2(width,26))
+	var rect:=Rect2(top-Vector2(width*0.5,13),Vector2(width,26+extra))
 	var style: StyleBoxFlat=UiTheme.panel_style(UiTheme.INK,9,UiTheme.INK,2,0)
 	style.border_color=UiTheme.FLOOR_GOLD
 	main.draw_style_box(style,rect)
-	main.draw_string(main.font,rect.position+Vector2(11,18),chip.text,HORIZONTAL_ALIGNMENT_LEFT,-1,13,UiTheme.CREAM)
+	main.draw_string(main.font,rect.position+Vector2(11,18+extra),chip.text,HORIZONTAL_ALIGNMENT_LEFT,-1,13+extra,UiTheme.CREAM)
 	for index in int(chip.count):
 		main.draw_circle(Vector2(top.x+(index-(int(chip.count)-1)*0.5)*10.0,rect.end.y+8.0),3.0,UiTheme.FLOOR_GOLD if index==int(chip.nth) else UiTheme.MUTED)
 

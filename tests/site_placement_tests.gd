@@ -545,6 +545,29 @@ func build_screen_end_to_end() -> void:
 	game.reset_shift(false)
 	check(not game.build_mode and game.selected_item==-1 and game.selected_worker==-1,"a fresh shift clears Build mode and selections")
 	screen.close()
+	catalogue_price_preview(game)
 	game.set_build_mode(false)
 	game.queue_free()
 	await settle()
+
+
+## With cash between a catalogue price and the stage's default price, the preview agrees with the click.
+func catalogue_price_preview(game) -> void:
+	for cheaper in [true,false]:
+		game.restart()
+		var specs: Array=Catalogue.process_templates().filter(func(s): return int(s[8])!=Model.PRICES[int(s[1])] and (int(s[8])<Model.PRICES[int(s[1])])==cheaper)
+		check(not specs.is_empty(),"the catalogue has machines priced on both sides of the default")
+		var spec: Array=specs[0]
+		game.model.s.cash=mini(int(spec[8]),Model.PRICES[int(spec[1])])
+		game.begin_catalogue_build(spec)
+		var stations: int=game.model.s.stations.size()
+		var cell: Vector2i=Vector2i(-1,-1)
+		for x in game.model.site_width():
+			for y in game.model.site_height():
+				if cell.x<0 and game.model.place(int(spec[1]),Vector2i(x,y),-1,0,true,game.build_footprint,0).is_empty() and Placement.machine_blocker(game.model,Vector2i(x,y),0,game.build_footprint).is_empty(): cell=Vector2i(x,y)
+		game.hover=cell
+		game.update_placement()
+		var allowed: bool=game.placement_error.is_empty()
+		game.activate_floor_tile(cell)
+		check(allowed==cheaper and (game.model.s.stations.size()>stations)==cheaper,"%s: preview and placement use the catalogue price" % spec[0])
+		game.cancel_tool()

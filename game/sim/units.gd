@@ -1,6 +1,6 @@
 extends RefCounted
 
-## HF-19 (sweep): one precise internal length and mass representation.
+## HF-19: one precise internal length and mass representation.
 ## Lengths are stored as whole tenths of a millimetre (int), masses as whole grams (int),
 ## so changing the display unit never rewrites the stored value.
 ## Accepted length input: metres, centimetres, millimetres, feet, decimal and fractional inches,

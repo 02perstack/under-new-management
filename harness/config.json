@@ -224,6 +224,7 @@
     "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
+    "save_file_faults_tests.gd",
     "save_format_tests.gd",
     "save_integrity_tests.gd",
     "save_recovery_tests.gd",
@@ -271,6 +272,7 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "time_control_tests.gd",
     "title_doors_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
@@ -1122,6 +1124,7 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "save_file_faults_tests.gd": {"pattern": "PASS: save and file faults", "count": 1},
     "save_format_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1170,6 +1173,7 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "time_control_tests.gd": {"pattern": "PASS: time controls", "count": 1},
     "scheduling_tests.gd": {
       "pattern": "PASS: release, dispatch and assignment rules",
       "count": 1

@@ -15493,5 +15493,56 @@
     ],
     "dependencies": [],
     "next_action": "Tried on one computer only; two machines, a packaged build and a 30-firm class are owed."
+  },
+  {
+    "id": "ACC-1620",
+    "description": "A new or loaded session starts paused at 1x and never inherits another session's speed (#429)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not played by a person."
+  },
+  {
+    "id": "ACC-1621",
+    "description": "The clock stops at the first new order, late delivery or fault of a session; the player chooses which later ones also stop it (#429)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not played by a person."
+  },
+  {
+    "id": "ACC-1622",
+    "description": "The advance control names the time it will stop at (#429)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not played by a person."
   }
 ]

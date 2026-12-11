@@ -30,7 +30,7 @@ class PerfReportTests(unittest.TestCase):
 
     def test_render_contains_numbers_and_caveats(self):
         text = perf_report.render(PERF, [('index.pck', 2097152), ('index.wasm', 1048576)])
-        self.assertIn('| Simulation tick (full shift, 480 ticks) | 10 | 120 us | 250 us | 1.50 ms |', text)
+        self.assertIn('| Simulation tick (full shift, 480 ticks) | 10 | - | 120 us | 250 us | 1.50 ms |', text)
         self.assertIn('Save size: 1.00 MB (1048576 bytes) (25.0% of the 4.00 MB limit).', text)
         self.assertIn('| index.pck | 2.00 MB |', text)
         self.assertIn('| index.wasm | 1.00 MB |', text)

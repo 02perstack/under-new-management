@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 13B status vocabulary (PX-084, PX-085, PX-028). One glyph, shape and word per status so
+## Status vocabulary (PX-084, PX-085, PX-028). One glyph, shape and word per status so
 ## operation, hold, outage, selection and severity read in greyscale without relying on colour, a
 ## motion-free list that gives every moving batch a stable position, work state and urgency, and
 ## floor callouts that keep the selected machine and urgent alerts legible without covering HUD

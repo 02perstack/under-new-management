@@ -30,18 +30,28 @@ def export_sizes(build_dir):
 
 
 def stat_row(label, s):
-    return '| %s | %d | %s | %s | %s |' % (label, s.get('n', 0), fmt_us(s['mean']), fmt_us(s['p95']), fmt_us(s['max']))
+    median = fmt_us(s['median']) if 'median' in s else '-'
+    return '| %s | %d | %s | %s | %s | %s |' % (label, s.get('n', 0), median, fmt_us(s['mean']), fmt_us(s['p95']), fmt_us(s['max']))
 
 
 def render(perf, sizes=()):
     machine = perf.get('machine', {})
-    lines = ['# Performance numbers', '', '## Machine', '']
+    lines = ['# Performance numbers', '']
+    for key, value in perf.get('identity', {}).items():
+        lines.append('- %s: %s' % (key.replace('_', ' '), value))
+    for key in ('build', 'viewport', 'speed', 'delivered'):
+        if key in perf:
+            lines.append('- %s: %s' % (key, perf[key]))
+    lines += ['', '## Machine', '']
     for key in ('os', 'os_version', 'cpu', 'logical_cpus', 'physical_memory_mb', 'video_adapter', 'rendering_method',
                 'rendering_driver', 'display_server', 'headless', 'godot', 'debug_build'):
         if key in machine:
             lines.append('- %s: %s' % (key.replace('_', ' '), machine[key]))
     lines += ['', '## Timings (%s, %s workers, %s stations)' % (perf.get('scenario', '?'), perf.get('workers', '?'), perf.get('stations', '?')), '',
-              '| Measure | Samples | Mean | p95 | Max |', '|---|---|---|---|---|']
+              '| Measure | Samples | Median | Mean | p95 | Max |', '|---|---|---|---|---|---|']
+    for s in perf.get('frames', []):
+        state = 'running at %sx (%s simulated minutes)' % (s['speed'], s['minutes']) if s['speed'] else 'paused'
+        lines.append(stat_row('Frame to frame, game ' + state, s))
     if 'tick_us' in perf:
         lines.append(stat_row('Simulation tick (full shift, %s ticks)' % perf.get('shift_ticks', '?'), perf['tick_us']))
     if 'frame8_us' in perf:
@@ -65,6 +75,9 @@ def render(perf, sizes=()):
         lines += ['', '## Memory', '', '| Point | Static MB | Static peak MB | Objects | Nodes | Resources |', '|---|---|---|---|---|---|']
         for point, m in memory.items():
             lines.append('| %s | %s | %s | %s | %s | %s |' % (point, m.get('static_mb'), m.get('static_peak_mb'), m.get('objects'), m.get('nodes'), m.get('resources')))
+    if perf.get('budgets'):
+        over = [b['name'] for b in perf['budgets'] if b['measured'] > b['budget']]
+        lines += ['', 'Regression budgets exceeded: %s.' % (', '.join(over) or 'none')]
     lines += ['', '## Export sizes', '']
     if sizes:
         lines += ['| File | Size |', '|---|---|'] + ['| %s | %s |' % (name, fmt_mb(size)) for name, size in sizes]

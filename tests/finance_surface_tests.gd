@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 16B finance and campaign surface proofs in the real game (main.tscn), driven by pushed mouse clicks and
+## Finance and campaign surface proofs in the real game (main.tscn), driven by pushed mouse clicks and
 ## pushed key events on the FINANCE DESK, the campaign progress board and the shift report.
 ##
 ## ACC-261 PX-057 AUD-09 HF-28 MF-032  QUOTES AND BIDS shows each bid's eligibility, labour, machine load,
@@ -24,7 +24,7 @@ extends "res://tests/test_case.gd"
 ##                     pushed click on the shift report and continues the campaign.
 ## ACC-267            the Game menu's Outbound desk, Ghost evidence and Finance desk entries carry tooltips in
 ##                     English and Spanish and open by keyboard (pushed keys through the popup menu).
-## ACC-288 (build 17B) every FINANCE DESK page fits 640 × 360 and 800 × 600 in English and Spanish: the
+## ACC-288 every FINANCE DESK page fits 640 × 360 and 800 × 600 in English and Spanish: the
 ##                     clipboard stays on screen, no text line or link is cut off or truncated, links stay
 ##                     inside the page area and the last action scrolls into view.
 
@@ -161,6 +161,7 @@ func keyboard_link(game, text: String) -> bool:
 func run_shift(game) -> void:
 	game.speed_picker.select(3)
 	game.speed_picker.item_selected.emit(3)
+	game.decision_seen=true # #429 first-moment pause is covered by time_control_tests
 	if not game.running: game.play_button.pressed.emit()
 	for frame in 600:
 		if not game.running: break
@@ -570,7 +571,7 @@ func spanish(game) -> void:
 	game.localise_toolbar()
 	proved.append("Spanish desk, menu tooltips and model messages")
 
-# ---------------------------------------------------------------- ACC-288 small-window fit (build 17B)
+# ---------------------------------------------------------------- ACC-288 small-window fit
 
 func show_page(game, name: String) -> void:
 	var surface=game.finance_surface

@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 15C re-review fixes: floor callouts follow the Larger floor text setting.
+## Floor callouts follow the Larger floor text setting.
 ##
 ## ACC-240 PX-028  Larger floor text on at launch: the first callouts are made at the larger size and each
 ##                 box is measured for it, so no callout text is trimmed.

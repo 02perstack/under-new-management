@@ -6,6 +6,7 @@ extends RefCounted
 const Units=preload("res://game/sim/units.gd")
 const Pack=preload("res://game/sim/content_pack.gd")
 const Es=preload("res://game/ui/localization_es.gd")
+const Exchange=preload("res://game/ui/document_exchange.gd")
 const FORMAT="work-in-motion-translation"
 const VERSION=1
 const FOLDER="user://translations"
@@ -63,9 +64,7 @@ static func install(text: String) -> Dictionary:
 	var path: String=FOLDER+"/%s.json" % parsed.locale
 	if not FileAccess.file_exists(path) and installed().size()>=MAX_PACKS: return {"error":"Eight languages are already installed."}
 	DirAccess.make_dir_recursive_absolute(FOLDER)
-	var file=FileAccess.open(path,FileAccess.WRITE)
-	if file==null: return {"error":"Could not write the translation pack."}
-	file.store_string(text)
+	if Exchange.write_text(path,text).has("error"): return {"error":"Could not write the translation pack."}
 	return parsed
 
 static func remove(locale: String) -> void:

@@ -120,9 +120,15 @@ func run() -> void:
 		job.status="Waiting"
 		job.stage=1
 	var reading: Dictionary=Insights.happening(game.model)
-	assert(reading.text.begins_with("Most waiting orders need Assembly next: 3 of 3."),reading.text)
+	assert(reading.text.begins_with("The clock has not started. Most waiting orders need Assembly next: 3 of 3."),reading.text)
 	assert(reading.station>=0 and game.model.s.stations[reading.station].kind==1 and reading.job==0)
 	game.report_dialogs.show_happening()
 	assert(game.selected_station==reading.station and game.report_text.text==reading.text)
+	# #71: the summary differs once time has run and once the shift is over.
+	game.model.s.minute=5
+	assert(Insights.happening(game.model).text.begins_with("Nothing is being worked on."))
+	for job in game.model.s.jobs: job.status="Delivered"
+	game.model.s.completed=game.model.s.jobs.size()
+	assert(Insights.happening(game.model).text.begins_with("The shift is over."))
 	print("PASS: shift glance, gating, concepts, arithmetic and floor summary.")
 	quit()

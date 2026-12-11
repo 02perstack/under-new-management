@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 15C re-review fixes: the build 14B inventory ledger, zone and dock pages on small windows, in
+## The inventory ledger, zone and dock pages on small windows, in
 ## Spanish, and by keyboard. The pages are the real clipboard in the real game (main.tscn); keys are pushed
 ## through the viewport like a player's keyboard.
 ##
@@ -260,8 +260,8 @@ func keyboard(game, surface, window: Vector2i) -> void:
 	for step in 200:
 		if focus() in all: seen[focus()]=true
 		check(in_panel(game),"%s: Tab step %d stays inside the clipboard" % [label,step])
-		# The page opens with focus on its first action below the text (shared clipboard behaviour, see the
-		# build 15C hand-over); from the first key press on, the focused action must be in view.
+		# The page opens with focus on its first action below the text (shared clipboard behaviour);
+		# from the first key press on, the focused action must be in view.
 		if step>0 and focus() in all: check(visible_in_page(game,focus()),"%s: the focused action %s is in view" % [label,focus().text])
 		await key(KEY_TAB)
 		if focus()==start: break

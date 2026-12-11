@@ -107,7 +107,7 @@ var detail_stage: Label
 var detail_facts: GridContainer
 var detail_note: Label
 var place_button: Button
-## Site rows keep a route to the scenario site planner beside direct floor placement (build 9).
+## Site rows keep a route to the scenario site planner beside direct floor placement.
 var planner_button: Button
 ## PX-031: catalogue machine ids picked for side-by-side comparison (at most COMPARE_LIMIT).
 var compare_ids: Array=[]
@@ -422,7 +422,7 @@ func refresh_header() -> void:
 	site_value.text=L.f("%d × %d tiles · 1 tile = %s m",[host.model.site_width(),host.model.site_height(),L.num(snappedf(tile_m,0.01))])
 
 
-## Digits grouped for the current locale (build 9: delegates to the ACC-031 formatter).
+## Digits grouped for the current locale (delegates to the ACC-031 formatter).
 static func group_digits(value: int) -> String:
 	return L.number(value)
 
@@ -908,7 +908,7 @@ func apply_fonts(root: Node, body_size: int=-1) -> void:
 		apply_fonts(child,body_size)
 
 
-# ---------------------------------------------------------------- PX-031 filter and compare (build 12)
+# ---------------------------------------------------------------- PX-031 filter and compare
 
 const COMPARE_LIMIT=4
 ## The catalogue has no tier field: a machine's tier is its crew qualification (skill stage) plus one,
