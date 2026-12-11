@@ -4,7 +4,9 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
+import struct
 import subprocess
 import sys
 import zipfile
@@ -16,8 +18,23 @@ PRESETS = (('Windows Desktop', 'windows/WorkInMotion.exe'), ('Web', 'web/work-in
 WEB_DIR = 'web/work-in-motion'  # the folder the Web preset exports into; the artifact check and Web zip use exactly this
 KINDS = ('Source', 'Windows', 'Web', 'Evidence')
 # Shipped in every payload at the same relative path, so the links inside THIRD_PARTY_NOTICES.md resolve.
+# The whole Training folder ships with them (shipped()): the workshop guides link its scenario files.
 NOTICES = ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/GODOT-LICENSE.txt', 'licenses/GODOT-COPYRIGHT.txt',
-           'Art/Fonts/Baloo2-OFL.txt', 'Art/Fonts/Nunito-OFL.txt', 'docs/LAUNCH_GUIDE.md', 'docs/SUPPORT_GUIDE.md')
+           'Art/Fonts/Baloo2-OFL.txt', 'Art/Fonts/Nunito-OFL.txt', 'docs/LAUNCH_GUIDE.md', 'docs/SUPPORT_GUIDE.md',
+           'docs/KNOWN_LIMITATIONS.md', 'docs/RELEASE_NOTES.md', 'Training/Workshop.md', 'Training/Playtest-feedback.md')
+
+FONTS = ('.ttf', '.otf', '.woff', '.woff2')
+ASSETS = FONTS + ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico', '.wav', '.ogg', '.mp3', '.mp4', '.webm', '.glb')
+# A player's own files (the user:// names in game/), credentials and logs.
+PRIVATE = re.compile(r"""(^|/)(
+    (first_shift|smoke|autosave|save_\d+)(\.backup|\.pending)?\.json | (learner_record|content-packs|calibration|brand)\.json |
+    factory_(blueprints?|comparison)\.\w+ | seeded-challenge-rankings[^/]* | workshop-result-[^/]* |
+    (campaign_progress|casual_progress|scenario_stars|shell_settings|view_settings|ghost_trial_setups|export_credentials)\.cfg |
+    \.env[^/]* | [^/]*\.(log|pem|key|pfx|p12) | settings\.local\.json |
+    (saves|user-data|class_results|cohort|ghost_experiments|ghost_variants|underlays|\.claude)/.* )$""", re.X)
+SECRETS = re.compile(rb'BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{36}|github_pat_\w{40}|AKIA[0-9A-Z]{16}|sk-ant-[\w-]{32}')
+HOME_PATH = re.compile(rb'[A-Za-z]:[\\/]{1,2}Users[\\/]{1,2}\w|/home/[a-z]\w*/|/Users/[A-Z]\w*/')
+NOT_IN_PACK = ('docs/', 'fixtures/', 'harness/', 'tests/')
 
 
 def sha256_file(path):
@@ -27,8 +44,14 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def shipped(root):
+    root = Path(root)
+    training = [p.relative_to(root).as_posix() for p in sorted((root / 'Training').rglob('*')) if p.is_file()]
+    return list(dict.fromkeys([*NOTICES, *training]))
+
+
 def stage_notices(root, dest):
-    for name in NOTICES:
+    for name in shipped(root):
         (Path(dest) / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(root) / name, Path(dest) / name)
 
@@ -36,9 +59,48 @@ def stage_notices(root, dest):
 def check_notices(archive, root, prefix=''):
     with zipfile.ZipFile(archive) as z:
         names = set(z.namelist())
-        for name in NOTICES:
+        for name in shipped(root):
             if prefix + name not in names or z.read(prefix + name) != (Path(root) / name).read_bytes():
                 raise ValueError(f'Notice missing or changed in {Path(archive).name}: {name}')
+
+
+def uncovered_assets(names, notices):
+    """Fonts, pictures and sounds that no backticked path in the notices covers. A font must be named itself."""
+    covered = [c.rstrip('/') for c in re.findall(r'`([^`\s]*/[^`]*)`', notices)]
+    return [n for n in names if n.lower().endswith(ASSETS) and n not in covered
+            and (n.lower().endswith(FONTS) or not any(n.startswith(c + '/') for c in covered))]
+
+
+def pck_names(data):
+    """File list of a Godot 4.7 resource pack."""
+    if data[:4] != b'GDPC' or struct.unpack_from('<I', data, 4)[0] != 4: raise ValueError('Unknown resource pack format')
+    offset = struct.unpack_from('<Q', data, 32)[0]
+    count, offset, names = struct.unpack_from('<I', data, offset)[0], offset + 4, []
+    for _ in range(count):
+        length = struct.unpack_from('<I', data, offset)[0]
+        names.append(data[offset + 4:offset + 4 + length].rstrip(b'\0').decode().removeprefix('res://'))
+        offset += 4 + length + 36  # offset, size, md5, flags
+    return names
+
+
+def check_private(archive, prefix=''):
+    """No player's saves or settings, no credentials, logs or personal home folders. fixtures/ holds made-up
+    test saves and tests/ made-up paths; both ship in the source package only, never inside the game."""
+    bad = []
+    with zipfile.ZipFile(archive) as z:
+        for member in z.namelist():
+            name = member.removeprefix(prefix)
+            if member.endswith('/'): continue
+            if PRIVATE.search(name): bad.append(name)
+            if name.endswith(('.exe', '.wasm')): continue  # the engine, from the checksum-pinned templates
+            data = z.read(member)
+            if name.endswith('.pck'):
+                bad += [f'{name}: {n}' for n in pck_names(data) if PRIVATE.search(n) or n.startswith(NOT_IN_PACK)]
+            if SECRETS.search(data): bad.append(name + ': credential')
+            if not name.startswith('tests/') and HOME_PATH.search(data): bad.append(name + ': home folder path')
+            if name.endswith('.json') and not name.startswith('fixtures/') and b'"current":' in data and b'"ghost":' in data:
+                bad.append(name + ': looks like a save')
+    if bad: raise ValueError(f'Private data in {Path(archive).name}: ' + ', '.join(bad[:20]))
 
 
 def require_candidate(root, ref):
@@ -112,11 +174,11 @@ class Plan:
         yield 'digest unchanged? write ' + str(self.work / 'provenance.json') + ' (source_sha256, unchanged, tag, commit)'
         yield ' '.join(self.artifact_cmd())
         yield ' '.join(self.archive_cmd())
-        yield 'add to Windows and Web payloads: ' + ', '.join(NOTICES)
+        yield 'add to Windows and Web payloads: ' + ', '.join(NOTICES) + ', Training/'
         yield f"zip {self.work / 'windows'} -> {self.zips['Windows']}"
         yield f"zip {self.work / WEB_DIR} -> {self.zips['Web']}"
         yield f"zip evidence ({', '.join(q.name for q in self.evidence_members())}) -> {self.zips['Evidence']}"
-        yield f'check notices in the Source, Windows and Web zips; write {self.manifest}'
+        yield f'check notices, asset cover and private data in the Source, Windows and Web zips; write {self.manifest}'
         yield f'write + self-check {self.sums}'
 
 
@@ -207,12 +269,19 @@ def execute(p):
     run(p.artifact_cmd(digest), cwd=p.root)
     p.outputs.mkdir(parents=True, exist_ok=True)
     run(p.archive_cmd(), cwd=p.root)
-    check_notices(p.zips['Source'], p.root, f'WorkInMotion-Build{p.build}/')
+    prefix = f'WorkInMotion-Build{p.build}/'
+    check_notices(p.zips['Source'], p.root, prefix)
+    check_private(p.zips['Source'], prefix)
+    with zipfile.ZipFile(p.zips['Source']) as z:
+        missing = uncovered_assets([n.removeprefix(prefix) for n in z.namelist()],
+                                   (p.root / 'THIRD_PARTY_NOTICES.md').read_text(encoding='utf-8'))
+    if missing: raise ValueError('Not covered by THIRD_PARTY_NOTICES.md: ' + ', '.join(missing[:20]))
     for kind, folder in (('Windows', p.work / 'windows'), ('Web', p.work / WEB_DIR)):
         stage_notices(p.root, folder)
         zip_tree([folder], p.zips[kind], flat=True)
         verify_zip(p.zips[kind], files(folder))
         check_notices(p.zips[kind], p.root)
+        check_private(p.zips[kind])
     zip_tree(p.evidence_members(), p.zips['Evidence'])
     write_manifest(p, commit, digest)
     print('checksums verified:', write_checksums([*p.zips.values(), p.manifest], p.sums))
