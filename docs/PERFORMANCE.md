@@ -31,5 +31,15 @@ Commit `62ff60a`, build20-dev. Headless Chrome 158, 1440×900, Intel Iris Xe (Di
 
 The pack was 12.54 MB before `docs/` and the save fixtures were left out of it. A save of this site is 107,602 bytes.
 
-## Windows release build
-Not measured on a developer machine: the Windows release template is not installed there. The CI `package` job runs the benchmark headless on a shared runner with no GPU and keeps `report.md` in the `release-record` artifact; those figures are simulation and CPU-side draw cost only, never a frame rate.
+## Windows release build, headless, 2026-12-10
+[CI package job](https://github.com/02perstack/under-new-management/actions/runs/48729775275/job/149802519580) of the pull request (merge commit `7fefddf`): shared runner, Xeon Platinum 8573C, 4 logical CPUs, **no GPU and no renderer**.
+
+| Measure | Median | p95 | Max |
+|---|---|---|---|
+| One simulation tick | 4.4 ms | 12.7 ms | 23.8 ms |
+| Eight ticks (one frame's worth at 60×) | 44.3 ms | 71.8 ms | 86.6 ms |
+| Floor draw, default zoom (CPU side) | 17.5 ms | 23.4 ms | 25.4 ms |
+| Save | 102.2 ms | 114.2 ms | 114.2 ms |
+| Load and restore | 113.2 ms | 119.6 ms | 119.6 ms |
+
+These are not frame rates. The simulation work for one frame at 60× alone is over the 33.3 ms budget for 30 frames a second. A rendered Windows run on a player-like computer is still needed; the CI job repeats the headless one and keeps `report.md` in its `release-record` artifact.
