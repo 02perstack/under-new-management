@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Real-scale floor art (build 8): every catalogue storage, handling, packing, site and room item has a
+## Real-scale floor art: every catalogue storage, handling, packing, site and room item has a
 ## sprite whose footprint matches the catalogue; vehicles show all four headings (two rendered views plus a
 ## mirror) empty and loaded, lifting trucks raise a separate carriage; dock doors pick the inside or outside
 ## view; rooms get their finish and furniture kits; site fixtures (including the art-only overhead crane)

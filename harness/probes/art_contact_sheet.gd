@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 13C probe (not part of verify): writes PNG contact sheets of the motion, crew, sector and screen art for
+## Probe (not part of verify): writes PNG contact sheets of the motion, crew, sector and screen art for
 ## owner review. Needs a real renderer: godot --path . --script res://harness/probes/art_contact_sheet.gd -- <out dir>
 const MachineArt=preload("res://game/render/machine_art.gd")
 const SpriteArt=preload("res://game/render/sprite_art.gd")

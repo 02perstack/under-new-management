@@ -1,6 +1,6 @@
 extends RefCounted
 
-## PX-069 (sweep): disclose the cost and downtime of adopting a Ghost plan before the player
+## PX-069: disclose the cost and downtime of adopting a Ghost plan before the player
 ## confirms. Compares the live factory state with the plan's opening state:
 ## - cost: cash the plan spent before its opening (installs, relocations, fixtures, training);
 ## - downtime: per changed station, a relocation or install of SERVICE_TIME minutes, plus

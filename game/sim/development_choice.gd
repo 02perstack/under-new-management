@@ -1,6 +1,6 @@
 extends RefCounted
 
-## PX-045 (sweep): before choosing, compare a paid course, supervised practice and deferral for
+## PX-045: before choosing, compare a paid course, supervised practice and deferral for
 ## one worker. Each option reports qualification timing, wage and course cost, lost production
 ## minutes (learner plus any mentor or assessor) and the shift coverage of the process before and
 ## after. The figures use the same constants the actions use (Model.train, SupervisedPractice).

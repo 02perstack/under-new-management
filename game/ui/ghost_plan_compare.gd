@@ -256,7 +256,7 @@ func confirm_adoption() -> void:
 	add_child(confirm)
 	confirm.popup_centered()
 
-## Sweep (PX-069): what adopting costs before the player confirms: the cash change at the plan's opening
+## PX-069: what adopting costs before the player confirms: the cash change at the plan's opening
 ## against the live factory, the machines that change, and the minutes they stand before running
 ## (commissioning, service or an install stop), next to the trial's own result and the review time.
 ## ghost_plan_compare.gd:adoption_cost

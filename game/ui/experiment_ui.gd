@@ -2,7 +2,7 @@ extends RefCounted
 
 ## Experiments panel: trial setups, factory variants, comparison import/export, tooling trials,
 ## experiment runs, decisions and the experiment archive.
-## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## Split from main.gd (pure refactor): `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Model = preload("res://game/sim/simulation.gd")

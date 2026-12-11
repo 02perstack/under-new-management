@@ -224,7 +224,7 @@ static func hotspots(study: Dictionary) -> Array[Vector2i]:
 	return points
 
 
-# ---------------------------------------------------------------- Build 12 logistics diagnosis (12B)
+# ---------------------------------------------------------------- Logistics diagnosis
 
 const HANDOFF_DONE="Automated handoff completed"
 
@@ -366,7 +366,7 @@ static func affected_at(model, cells: Array) -> Dictionary:
 	return out
 
 
-# ---------------------------------------------------------------- Build 17A traffic exposure (MF-023)
+# ---------------------------------------------------------------- Traffic exposure (MF-023)
 
 ## ACC-270 (MF-023): people and powered vehicles watched together on a clone, before anything has
 ## happened on the real floor. A pedestrian within one tile of a powered unit (other than its own

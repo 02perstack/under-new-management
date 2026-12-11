@@ -4,7 +4,7 @@ extends RefCounted
 ## A measure with nothing to count is unavailable, not perfect, and raising a safety concern never lowers one.
 const Units=preload("res://game/sim/units.gd")
 const KEY="culture"
-## shortcut: only the newest events are kept, so a measure covers that window; compact into totals if a run needs more.
+## Limit: only the newest events are kept, so a measure covers that window; compact into totals if a run needs more.
 const MAX_EVENTS=200
 const KINDS=["kept","broken","approved","declined","ignored","sick","notice","left"]
 ## Measure -> [event kinds counted, the kinds that count as success ([] = a plain count)].

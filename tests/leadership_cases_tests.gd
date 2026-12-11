@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 17C: ACC-290 (PX-050) leadership cases with three credible routes under identical conditions.
+## ACC-290 (PX-050) leadership cases with three credible routes under identical conditions.
 
 const Balance=preload("res://game/sim/economy_balance.gd")
 const Delegation=preload("res://game/sim/delegation.gd")

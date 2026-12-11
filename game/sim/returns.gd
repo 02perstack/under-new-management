@@ -1,6 +1,6 @@
 extends RefCounted
 const Units=preload("res://game/sim/units.gd")
-## Delivery exceptions and returns (MF-021). Model only; surfaced in 15B. A case is opened against a
+## Delivery exceptions and returns (MF-021). A case is opened against a
 ## customer order and the shipped load that carried it (damage, refusal, wrong address, wrong order or
 ## a customer return). It is received back (with its return freight and who pays it), inspected,
 ## dispositioned by an authorised person (restock, rework or scrap) and resolved by a credit or a

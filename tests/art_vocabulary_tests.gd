@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 13C (ACC-180..185): what can be proven mechanically about the art and animation pass. Process motion is
+## ACC-180..185: what can be proven mechanically about the art and animation pass. Process motion is
 ## distinct per stage and runs only while Working; crew handoff motion keeps a readable before and after when motion
 ## is reduced; sector dressing differs by shape and material and stays off the floor; the four screen illustrations
 ## differ in composition but share one frame and the UiTheme tokens; machine silhouettes differ across stages.

@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 15B Ghost evidence proofs. The real game (main.tscn) loads an authored workplace case, forks a Ghost
+## Ghost evidence proofs. The real game (main.tscn) loads an authored workplace case, forks a Ghost
 ## baseline and changes the plan; the GHOST EVIDENCE clipboard (ghost_evidence_ui.gd, game menu) then shows
 ## the evidence behind the comparison.
 ##

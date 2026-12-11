@@ -1,6 +1,6 @@
 extends RefCounted
-## Capital allocation, competing investments and commissioning projects (build 15A).
-## ACC-222 (PX-056, MF-038), ACC-223 (PX-060), ACC-226 (HF-28). Model only; 16B surfaces it.
+## Capital allocation, competing investments and commissioning projects.
+## ACC-222 (PX-056, MF-038), ACC-223 (PX-060), ACC-226 (HF-28).
 ##
 ## options() lists the responses to the current constraint stage: repair (planned service),
 ## replacement, a second machine, a lease and a second shift. Each says whether it is operating

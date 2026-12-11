@@ -1,5 +1,5 @@
 extends RefCounted
-## Keyed random draws (owner decision, 2026-12-07). A draw is a pure hash of the run seed, a purpose label, an
+## Keyed random draws. A draw is a pure hash of the run seed, a purpose label, an
 ## entity id and an event index, so it never depends on how many draws came before. Ghost branches that take
 ## different decisions therefore see the same luck for the same event, and a save needs only the run seed.
 ## 32-bit FNV-1a over "purpose 0x1f entity", then two rounds of a 32-bit integer mix. 32 bits keep every product

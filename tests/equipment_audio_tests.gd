@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 10 equipment audio: every catalogue stage, vehicle and site event maps to an importable SFX
+## Equipment audio: every catalogue stage, vehicle and site event maps to an importable SFX
 ## stream; a burst of 200 events respects cooldowns and the voice limit; all voices use the Effects bus;
 ## the SFX folder stays within its size budget.
 
@@ -107,7 +107,7 @@ func bus_routing() -> void:
 	audio.free()
 	for i in 10: await process_frame
 
-## Build 12: main.gd feeds equipment_audio from tick diffs. A mature workshop run voices station cycles,
+## main.gd feeds equipment_audio from tick diffs. A mature workshop run voices station cycles,
 ## fleet moves and truck phases; voices never exceed the limiter; headless runs never start playback;
 ## master mute or an Effects level of zero silences the feed.
 func gameplay_feed() -> void:

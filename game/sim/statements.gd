@@ -3,7 +3,7 @@ extends RefCounted
 ## #172: the three weekly statements (income statement, balance sheet, cash flow), derived read-only from the ledger journal.
 ## Weeks are simulated weeks of Ledger.WEEK_MINUTES from minute 0. Accrued spending belongs to the week that earned it,
 ## not the later flush; spending not yet flushed is added to the current week without touching the journal.
-## Straight-line depreciation (owner decision on #101): each equipment purchase loses 1/LIFE_WEEKS of its cost per full
+## Straight-line depreciation (#101): each equipment purchase loses 1/LIFE_WEEKS of its cost per full
 ## week after the week it was bought, no salvage value. LIFE_WEEKS is a game assumption, shown on the screen.
 const Ledger=preload("res://game/sim/ledger.gd")
 const LIFE_WEEKS=104

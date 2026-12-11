@@ -151,7 +151,7 @@ func prepare_finale(electrical_mastery: bool):
 	assert(Chapters.valid_state(model.s))
 	return model
 
-# ---------------------------------------------------------------- build 15A, ACC-227 (PX-052..PX-055, HC-06)
+# ---------------------------------------------------------------- ACC-227 (PX-052..PX-055, HC-06)
 
 func deliver_chapter(model) -> void:
 	var brief: Dictionary=Chapters.brief(model)
@@ -200,7 +200,7 @@ func verify_build15() -> void:
 	check(milestones.size()==1 and milestones[0].kind=="fabrication" and owner in milestones[0].crew and not milestones[0].replay,"the milestone keeps the chapter and crew: "+str(milestones))
 	var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	check(Save.check_state(restored) and Chapters.valid_state(restored) and JSON.stringify(restored.business.chapters.get("milestones",[]))==JSON.stringify(Save.normalize(JSON.parse_string(JSON.stringify(milestones)))),"milestones survive save and reload")
-	# Build 16A: crafted saves with wrong crew or customer element types are rejected.
+	# Crafted saves with wrong crew or customer element types are rejected.
 	var crafted_bad: Array=[[7],[null],[["Mara"]],[{"name":"Mara"}],[""],["   "],["x".repeat(Chapters.MAX_NAME_LENGTH+1)]]
 	for field in ["crew","customers"]:
 		for bad in crafted_bad:

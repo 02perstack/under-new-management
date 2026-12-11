@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 11B proof (ACC-113): what can be checked mechanically about distinguishable art. Texture pixels,
+## Proof (ACC-113): what can be checked mechanically about distinguishable art. Texture pixels,
 ## figure shapes and state vocabulary are compared without labels. Whether a person can tell them apart
 ## at play zoom stays human evidence; PX-023/024/027 remain open.
 

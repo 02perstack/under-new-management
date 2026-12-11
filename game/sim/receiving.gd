@@ -203,8 +203,8 @@ static func release_handler(model, receiving: Dictionary) -> void:
 	model.s.workers[receiving.handler].task="Available"
 	receiving.erase("handler")
 
-# ---------------------------------------------------------------- dock appointments (build 13A, MF-003, ACC-162)
-## Model only; 14B surfaces it. A truck needs a free door and a qualified receiver at the dock, and
+# ---------------------------------------------------------------- Dock appointments (MF-003, ACC-162)
+## A truck needs a free door and a qualified receiver at the dock, and
 ## its load needs room in bounded inbound staging until it is checked. The receiver unloads, then
 ## checks; the truck's dwell ends when it is unloaded and the stock is usable when the check ends.
 ## Fast receiving (simple sites) skips the separate check for loads that need no inspection.

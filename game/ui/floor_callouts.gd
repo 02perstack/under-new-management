@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 13B (PX-028): floor callouts for the selected machine and up to three urgent alerts. Each
+## PX-028: floor callouts for the selected machine and up to three urgent alerts. Each
 ## callout is a HUD label placed by status_vocabulary.gd:place_callouts so it stays inside the floor
 ## view, off every visible HUD control and off neighbouring machines. Callouts that find no free spot
 ## are counted in one overflow chip beside the Alerts button rather than drawn over anything.

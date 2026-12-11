@@ -101,7 +101,7 @@ func check(condition: bool, message: String) -> void:
 func history_texts(model) -> Array:
 	return model.s.get("event_history",[]).map(func(event): return str(event.text))
 
-## Build 16A (ACC-255, PX-046): allocate learner and assessor time, warn about conflicts and record
+## ACC-255, PX-046: allocate learner and assessor time, warn about conflicts and record
 ## completion or a missed window in the roster record and the shift history.
 func verify_sign_off_windows() -> void:
 	var model=Model.new()

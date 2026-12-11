@@ -138,7 +138,7 @@ func keyboard_checks(game) -> void:
 	await key(KEY_RIGHT)
 	await key(KEY_ENTER)
 	await settle(2)
-	# Build 9: site rows are placed on the floor directly; the planner stays a second button.
+	# Site rows are placed on the floor directly; the planner stays a second button.
 	check(focus()==screen.place_button and screen.place_button.text==L.f("Place · $%s",screen.group_digits(SitePlacement.price(str(screen.selected_entry().site.id)))),"site rows reach the priced Place action by keyboard")
 	check(screen.planner_button.is_visible_in_tree() and screen.planner_button.text==L.t("Open site planner…"),"the site planner action stays beside Place")
 	await key(KEY_ESCAPE)

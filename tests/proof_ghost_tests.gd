@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 11B proof (ACC-112): Ghost variants, side-by-side comparison, adoption and the tempting-upgrade
+## Proof (ACC-112): Ghost variants, side-by-side comparison, adoption and the tempting-upgrade
 ## case. Test-only. PX-069 disclosure of cost/downtime and PX-073 (no case where a local upgrade changes the outcome: both upgrades gave identical on-time and open counts) and PX-080 are left open.
 
 const Model=preload("res://game/sim/simulation.gd")
