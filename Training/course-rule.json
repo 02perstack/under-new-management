@@ -1,8 +1,12 @@
 {
-  "version": 1,
-  "status": "proposed - needs course-owner agreement; not an accreditation or certificate",
+  "version": 2,
+  "status": "proposed - needs course-owner agreement; not an accreditation",
   "rubric_version": 1,
-  "min_score": 75,
-  "mandatory_cases": ["The Rush Order", "The fit check"],
-  "note": "75 of 100 is six of eight rubric points. Completion records come from the learner record (#77/#141); assessment evidence from #142."
+  "levels": {
+    "frontline": {"min_score": 75, "mandatory_cases": ["Parts at the Bench", "Night Shift Fabrication", "The fit check"]},
+    "manager": {"min_score": 75, "mandatory_cases": ["The late kit", "The short delivery"]},
+    "executive": {"min_score": 75, "mandatory_cases": ["Your First Shift Away", "The cash commitment"]},
+    "mba": {"min_score": 75, "mandatory_cases": ["Regional Supply Relay"]}
+  },
+  "note": "Each level asks for the cases whose primary track it is (curriculum-catalogue.json). 75 of 100 is six of eight rubric points. Completion records come from the learner record (#77/#141); assessment evidence from #142."
 }

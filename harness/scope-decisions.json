@@ -295,6 +295,15 @@
         "PX-030",
         "HC-38"
       ]
+    },
+    {
+      "date": "2026-12-10",
+      "owner": "Project owner",
+      "quote": "Yes, record both",
+      "decision": "MF-029 is power only in v1; compressed air, extraction and waste routes are outside v1 (#78, following #5).",
+      "ids": [
+        "MF-029"
+      ]
     }
   ]
 }

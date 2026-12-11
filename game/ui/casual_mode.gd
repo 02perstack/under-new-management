@@ -42,6 +42,7 @@ func open_workshop_library():
 		["Food Packaging Plant","showcase-food-packaging","Run pouch and carton lines through washing, drying and leak testing, with checks at receiving and the QC lab."],
 		["Distribution Centre","showcase-distribution-centre","Unload trucks at two doors, put pallets away in racking, and pick, kit and ship retail waves."],
 		["Sector: Clean Electronics Assembly","sector-electronics","Control static and contamination, then test every board batch. Controls: game menu, Safety and quality desk, Quality gates."],
+		["Sector: Electronics Static Excursion","sector-esd-excursion","A monitor alarms during one batch. Hold it, find the bad boards and release the rest. Controls: game menu, Safety and quality desk, Quality gates."],
 		["Sector: Fabrication Hazards","sector-fabrication","Choose dust, noise and hot-work controls, or deal with near misses. Controls: game menu, Safety and quality desk, Hazards."],
 		["Sector: Food Allergen Changeover","sector-food","Run milk and plain batches on one line and decide when to clean. Controls: game menu, Safety and quality desk, Quality gates."],
 		["Sector: Moulding Dryer and Regrind","sector-moulding","Dry the resin and cap the regrind, or pay for bad parts. Controls: game menu, Safety and quality desk, Quality gates."],

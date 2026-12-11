@@ -54,6 +54,7 @@ const NOTES={
 	"rework":"Reworked to drawing after the failed test.",
 	"scrap":"Scrapped: cannot be brought back to drawing.",
 	"use_as_is":"Accepted as is by concession with the customer.",
+	"sort":"Every piece inspected against its record.",
 	"correct":"Fixture reset and first-off checked.",
 	"prevent":"Fixture check added to the setup sheet.",
 	"adjust":"Fixture offset corrected after the signal.",
@@ -446,7 +447,36 @@ func environment_block(lines: Array) -> void:
 		var rate: Dictionary=SectorFloor.pick_rate(model())
 		lines.append("  "+L.f("Pick rate: %d pallets/hour (%d in the last %d min) · %d waiting to move · %d minutes held in traffic",[rate.per_hour,rate.done,rate.window,rate.queued,rate.waits]))
 		link(L.f("Release a pick wave of %d pallets",int(environment.pick_wave)),func(): act(SectorFloor.release_picks(model()),show_quality))
+	sector_extras(environment,lines)
 	lines.append("")
+
+## ACC-1400..1405: batch pieces, resin silo, crane lifts and pick face, only where the floor has them.
+func sector_extras(environment: Dictionary, lines: Array) -> void:
+	var someone: int=person(func(index): return QualityGates.can_test(model(),index))
+	for order in environment.get("sorted",{}):
+		lines.append("  "+L.f("Order %02d: %d pieces released, %d scrapped",[int(order)+1,int(environment.sorted[order][0]),int(environment.sorted[order][1])]))
+	if environment.has("resin"):
+		var stock: Dictionary=SectorFloor.silo(model())
+		var held: int=SectorFloor.regrind_kg(model(),false)
+		lines.append("  "+L.f("Resin: %d kg virgin · %d kg regrind released · %d kg held · %d kg in good parts · %d kg waste",
+			[int(stock.virgin),SectorFloor.regrind_kg(model(),true),held,int(stock.accepted),int(stock.waste)]))
+		if held>0 and someone>=0: link(L.f("Inspect and release %d kg of recovered regrind",held),func(): act(SectorFloor.release_regrind(model(),someone),show_quality))
+	for job in environment.get("lifts",{}).get("jobs",[]):
+		var id: String=job.id
+		var booked: Dictionary=environment.get("lifted",{}).get(id,{})
+		var terms: String=L.f("%s · %d kg · %d min · due %dm",[L.dynamic(job.name),int(job.kg),int(job.minutes),int(job.due)])
+		if booked.is_empty():
+			lines.append("  "+L.f("Lift waiting: %s",terms))
+			link(L.f("Book the crane for %s",L.dynamic(job.name)),func(): act(SectorFloor.book_lift(model(),id),show_quality))
+		else: lines.append("  "+L.f("Lift booked from %dm to %dm: %s",[int(booked.start),int(booked.finish),terms]))
+	if environment.has("picks"):
+		var face: Dictionary=SectorFloor.pick_face(model())
+		lines.append("  "+L.f("Pick face %d of %d · on the way %d · reserve %d · staged for customers %d",[int(face.face),int(environment.picks.capacity),int(face.coming),int(face.reserve),int(face.staged)]))
+		link(L.f("Replenish the pick face with %d pallets",int(environment.picks.refill)),func(): act(SectorFloor.replenish(model()),show_quality))
+		for job in s().jobs:
+			var order: int=int(job.id)
+			if environment.picks.orders.has(job.name) and not environment.get("pickface",{}).get("picks",{}).has(str(order)):
+				link(L.f("Pick order %02d (%d pallets)",[order+1,int(environment.picks.orders[job.name])]),func(): act(SectorFloor.pick(model(),order),show_quality))
 
 func show_quality() -> void:
 	begin("QUALITY GATES","quality")
@@ -524,6 +554,7 @@ func ncr_lines(ncr: Dictionary, lines: Array, lead: int, gm: int) -> void:
 	for order in ncr.orders:
 		if ncr.dispositions.any(func(entry): return int(entry.order)==int(order)): continue
 		for kind in QualityGates.DISPOSITIONS:
+			if kind=="sort" and (int(order)!=int(ncr.order) or SectorFloor.piece_result(model(),int(order)).is_empty()): continue
 			var by: int=gm if kind=="use_as_is" else lead
 			link(L.f("NCR %d · order %02d: %s",[id,int(order)+1,L.t(kind.replace("_"," "))]),func(): act(QualityGates.dispose(model(),id,int(order),kind,by,note(kind)),show_quality))
 	if not ncr.has("correction"):

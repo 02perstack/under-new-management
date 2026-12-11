@@ -1,5 +1,7 @@
 extends ConfirmationDialog
+const Sound=preload("res://game/audio/workshop_audio.gd")
 ## Measured yard/ramp authoring uses the same site record and validation as scenario/save import.
+const LengthBox=preload("res://game/ui/length_box.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Terrain=preload("res://game/sim/planner_terrain.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
@@ -32,10 +34,10 @@ static func open(host, button: Control) -> void:
 	if data.is_empty(): return
 	var parsed=Scenario.parse(JSON.stringify(data))
 	if parsed.has("error"):
-		host.feedback.text=L.dynamic(parsed.error)
+		host.feedback.text=Sound.refused(host,L.dynamic(parsed.error))
 		return
 	if int(data.site.get("tile_cm",0))<=0:
-		host.feedback.text=L.t("Set a measured tile size before adding yards or ramps.")
+		host.feedback.text=Sound.refused(host,L.t("Set a measured tile size before adding yards or ramps."))
 		return
 	var dialog=new()
 	host.add_child(dialog)
@@ -112,8 +114,8 @@ func setup(host, button: Control, data: Dictionary) -> void:
 	for index in draft.stations.size(): machines.append(str(index+1)+" - "+str(draft.stations[index].get("name",Scenario.Model.TYPES[int(draft.stations[index].kind)])))
 	machine=picker(route_form,"TerrainMachine",L.t("Target machine"),machines)
 	fields.kg=number(route_form,"TerrainLoadKg",L.t("Load mass (kg)"),1,40000,60)
-	fields.cm=number(route_form,"TerrainLoadCm",L.t("Load length (cm)"),1,2000,120)
-	fields.width_cm=number(route_form,"TerrainLoadWidth",L.t("Load width (cm)"),0,2000,0)
+	fields.cm=LengthBox.apply(number(route_form,"TerrainLoadCm",L.t(LengthBox.caption("Load length (cm)")),1,2000,120))
+	fields.width_cm=LengthBox.apply(number(route_form,"TerrainLoadWidth",L.t(LengthBox.caption("Load width (cm)")),0,2000,0))
 	button_for(content,"AssessTerrainRoute",L.t("Assess route on staged terrain"),assess_route)
 	route_summary=label(content,"")
 	route_summary.name="TerrainRouteResult"
@@ -217,16 +219,16 @@ func load_region(index: int) -> void:
 func keep_region() -> void:
 	var record=record_from_form()
 	if record.has("error"):
-		feedback.text=record.error
+		feedback.text=Sound.refused(self,record.error)
 		return
 	var candidate=draft.duplicate(true)
 	var error=Terrain.set_region(candidate.site,record,selected_index)
 	if not error.is_empty():
-		feedback.text=L.dynamic(error)
+		feedback.text=Sound.refused(self,L.dynamic(error))
 		return
 	var parsed=Scenario.parse(JSON.stringify(candidate))
 	if parsed.has("error"):
-		feedback.text=L.dynamic(parsed.error)
+		feedback.text=Sound.refused(self,L.dynamic(parsed.error))
 		return
 	draft=candidate
 	if selected_index<0: selected_index=draft.site.terrain.size()-1
@@ -246,10 +248,10 @@ func remove_region() -> void:
 func assess_route() -> void:
 	var parsed=Scenario.parse(JSON.stringify(draft))
 	if parsed.has("error"):
-		route_summary.text=L.dynamic(parsed.error)
+		route_summary.text=Sound.refused(self,L.dynamic(parsed.error))
 		return
 	var model=parsed.model
-	last_assessment=Terrain.assess(model,vehicle_ids[vehicle.selected],model.service_cell(machine.selected),int(fields.kg.value),int(fields.cm.value),int(fields.width_cm.value))
+	last_assessment=Terrain.assess(model,vehicle_ids[vehicle.selected],model.service_cell(machine.selected),int(fields.kg.value),LengthBox.cm(fields.cm),LengthBox.cm(fields.width_cm))
 	route_summary.text=L.t("Route available on this staged plan.") if last_assessment.ok else L.t("Route blocked on this staged plan.")
 	route_summary.text+=" "+L.dynamic(str(last_assessment.get("reason","")))
 	route_summary.text+=" "+L.f("Vehicle grade assumption: %.1f%%.",[float(last_assessment.get("grade_limit",0))])
@@ -266,11 +268,11 @@ func assess_route() -> void:
 
 func apply() -> void:
 	if editor.source.text!=starting_text:
-		feedback.text=L.t("The scenario changed. Reopen yards and ramps to edit the current draft.")
+		feedback.text=Sound.refused(self,L.t("The scenario changed. Reopen yards and ramps to edit the current draft."))
 		return
 	var parsed=Scenario.parse(JSON.stringify(draft))
 	if parsed.has("error"):
-		feedback.text=L.dynamic(parsed.error)
+		feedback.text=Sound.refused(self,L.dynamic(parsed.error))
 		return
 	editor.write_draft(draft)
 	close()

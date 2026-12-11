@@ -43,7 +43,7 @@ func run() -> void:
 	await settle()
 	check(hud.worker_profile.text.ends_with(L.t("No licences")),"a worker without licences says so")
 	check(hud.worker_statuses.text.contains(L.t("Tired · works 15% slower. A break restores energy.")),"tiredness says what it costs and what helps")
-	check(hud.worker_statuses.text.contains(L.f("On break · back in %dm.",12)),"a break says when they return")
+	check(hud.worker_statuses.text.contains(L.f("On break · back in %s.",L.duration(12))),"a break says when they return")
 	check(hud.worker_statuses.text.contains(L.f("Low morale · %s. Supporting that lifts their mood.",L.dynamic(Wellbeing.ambition_text(game.model,str(worker.wellbeing.ambition))))),"low morale says what would lift it")
 	# A machine card hides the worker-only lines.
 	game.selected_station=0

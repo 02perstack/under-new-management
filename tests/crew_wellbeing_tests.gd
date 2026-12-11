@@ -21,9 +21,10 @@ func run() -> void:
 	needs_follow_the_roster_not_names()
 	floor_walks_tie_to_operations()
 	handling_duty_is_work()
+	only_matching_action_serves_a_wish()
 	await ui_surfaces_and_save_round_trip()
 	if failures.is_empty():
-		print("PASS: crew fatigue/speed, recovery, rapport handovers, morale reviews, notice, retention commitments, departure custody, replacement hiring, self-directed breaks, difficulty scaling, time-off requests, long-campaign recovery, crafted-save rejection, customer memory, save validation and Crew Clipboard UI; ACC-254 floor walks tied to the current operation; ACC-1383 handling duty tires and holds departure.")
+		print("PASS: crew fatigue/speed, recovery, rapport handovers, morale reviews, notice, retention commitments, departure custody, replacement hiring, self-directed breaks, difficulty scaling, time-off requests, long-campaign recovery, crafted-save rejection, customer memory, save validation and Crew Clipboard UI; ACC-254 floor walks tied to the current operation; ACC-1383 handling duty tires and holds departure; ACC-1386 a wish is served only by the matching action.")
 	quit(1 if not failures.is_empty() else 0)
 
 func business() -> Model:
@@ -171,6 +172,24 @@ func kept_commitment_withdraws_notice() -> void:
 	model.next_business_shift()
 	check(not record.has("notice"),"kept commitment withdraws the notice")
 	check(not model.s.workers[ren].has("departed"),"Ren stays")
+
+func only_matching_action_serves_a_wish() -> void:
+	var model=business()
+	model.tick()
+	var sam: int=worker_index(model,"Sam")
+	var ren: int=worker_index(model,"Ren")
+	model.s.workers[sam].development_goals=[{"reviewed_at":model.s.minute}]
+	for wish in ["mentor","broaden"]:
+		model.s.workers[sam].wellbeing.ambition=wish
+		check(not Wellbeing.ambition_served_at_close(model,sam),"a reviewed goal alone does not serve "+wish)
+	model.s.workers[ren].wellbeing.ambition="priorities"
+	model.s.crew_plan=[-1,sam,-1]
+	check(not Wellbeing.ambition_served_at_close(model,ren),"a plan naming someone else does not serve Ren")
+	model.s.crew_plan=[-1,ren,-1]
+	check(Wellbeing.ambition_served_at_close(model,ren),"a plan naming Ren serves Ren")
+	model.s.crew_plan=model.empty_crew_plan()
+	model.s.business.lead=ren
+	check(Wellbeing.ambition_served_at_close(model,ren),"the lead role serves Ren")
 
 func customer_memory_changes_quotes() -> void:
 	var model=business()

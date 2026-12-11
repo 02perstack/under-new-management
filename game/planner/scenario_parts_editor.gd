@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const LengthBox=preload("res://game/ui/length_box.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const Units=preload("res://game/sim/units.gd")
@@ -48,7 +49,7 @@ static func open(host, scenario: Dictionary, button: Control) -> void:
 	var entries=scenario.get("orders")
 	if not entries is Array or entries.is_empty() or entries.size()>MAX_ORDERS or entries.any(
 		func(order): return not order is Dictionary or not order.get("components",[]) is Array or order.get("components",[]).any(func(child): return not child is Dictionary)):
-		host.feedback.text="Provide an opening order list with component records before editing orders."
+		host.feedback.text=Sound.refused(host,"Provide an opening order list with component records before editing orders.")
 		return
 	var dialog=new()
 	host.add_child(dialog)
@@ -76,7 +77,7 @@ func setup(host, scenario: Dictionary, button: Control) -> void:
 	add_order_button=action(selection,"AddOrder","Add order",add_order)
 	remove_order_button=action(selection,"RemoveOrder","Remove order",remove_order)
 	caption(selection,"Work")
-	component_picker=choice(selection,"OrderWork","Customer job or component")
+	component_picker=choice(selection,"OrderWork","Customer order or component")
 	component_picker.item_selected.connect(switch_component)
 	add_component_button=action(selection,"AddComponent","Add component",add_component)
 	remove_component_button=action(selection,"RemoveComponent","Remove component",remove_component)
@@ -84,7 +85,7 @@ func setup(host, scenario: Dictionary, button: Control) -> void:
 	var tabs=TabContainer.new()
 	tabs.custom_minimum_size=Vector2(520,265)
 	body.add_child(tabs)
-	build_details(page(tabs,"Job details"))
+	build_details(page(tabs,"Order details"))
 	build_operations(page(tabs,"Operation sequence"))
 	build_catalogue(page(tabs,"Recipe catalogue"))
 	feedback=caption(body,"")
@@ -117,7 +118,7 @@ func build_catalogue(body: VBoxContainer) -> void:
 	describe.call(0)
 	action(body,"AddReferenceRecipe","Add recipe as opening order",func():
 		if orders.size()>=MAX_ORDERS:
-			feedback.text="This scenario already has the maximum number of orders."
+			feedback.text=Sound.refused(self,"This scenario already has the maximum number of orders.")
 			return
 		var recipe: Dictionary=catalogue.recipes[picker.selected]
 		var order: Dictionary=ReferenceCatalogue.opening_order(recipe)
@@ -168,8 +169,8 @@ func build_details(body: VBoxContainer) -> void:
 	body.add_child(dimensions)
 	caption(dimensions,"Weight (kg)")
 	weight=number(dimensions,"WorkpieceKg","Workpiece weight in kilograms",1,10000)
-	caption(dimensions,"Length (cm)")
-	dimension=number(dimensions,"WorkpieceCm","Longest workpiece dimension in centimetres",1,2000)
+	caption(dimensions,LengthBox.caption("Length (cm)"))
+	dimension=LengthBox.apply(number(dimensions,"WorkpieceCm",LengthBox.caption("Longest workpiece dimension in centimetres"),1,2000))
 	weight.value_changed.connect(func(_value): refresh_fit())
 	dimension.value_changed.connect(func(_value): refresh_fit())
 	detail_note=caption(body,"")
@@ -255,7 +256,7 @@ func refresh_pickers() -> void:
 		order_picker.set_item_tooltip(index,label)
 	order_picker.select(order_index)
 	component_picker.clear()
-	component_picker.add_item("Customer job")
+	component_picker.add_item("Customer order")
 	var components=current_components()
 	for index in components.size():
 		var label="%d · %s" % [index+1,components[index].get("name","Unnamed component")]
@@ -281,15 +282,15 @@ func load_current() -> void:
 	due.set_value_no_signal(integer(orders[order_index],"due",1,int(due.max_value),120))
 	price.set_value_no_signal(integer(record,"price",0,100000,0))
 	if is_customer:
-		detail_note.text=L.f("%d of %d components. They are produced and staged before this customer job starts.",[current_components().size(),MAX_COMPONENTS])
+		detail_note.text=L.f("%d of %d components. They are produced and staged before this customer order starts.",[current_components().size(),MAX_COMPONENTS])
 		if draft.has("shipping"): detail_note.text+=" Edit its outbound package in Shipping."
 	else:
-		detail_note.text=L.f("This component is due with its customer job at minute %d.",int(due.value))
+		detail_note.text=L.f("This component is due with its customer order at minute %d.",int(due.value))
 	var workpiece=record.get("workpiece")
 	var has_size: bool=Scenario.Model.Parts.valid_size(workpiece)
 	size_enabled.set_pressed_no_signal(has_size)
 	weight.set_value_no_signal(int(workpiece.kg) if has_size else 1)
-	dimension.set_value_no_signal(int(workpiece.cm) if has_size else 1)
+	LengthBox.set_cm(dimension,int(workpiece.cm) if has_size else 1)
 	var existing=record.get("route")
 	var has_route: bool=existing is Array
 	custom_route.set_pressed_no_signal(has_route)
@@ -323,7 +324,7 @@ func write_current() -> void:
 	if size_enabled.button_pressed:
 		var previous=record.get("workpiece",{})
 		var workpiece: Dictionary=previous.duplicate(true) if previous is Dictionary else {}
-		workpiece.merge({"kg":int(weight.value),"cm":int(dimension.value)},true)
+		workpiece.merge({"kg":int(weight.value),"cm":LengthBox.cm(dimension)},true)
 		record.workpiece=workpiece
 	else:
 		record.erase("workpiece")
@@ -467,7 +468,7 @@ func refresh_fit() -> void:
 	var missing: Array[String]=[]
 	var stations=draft.get("stations",[])
 	if not stations is Array: return
-	var workpiece={"workpiece":{"kg":int(weight.value),"cm":int(dimension.value)}}
+	var workpiece={"workpiece":{"kg":int(weight.value),"cm":LengthBox.cm(dimension)}}
 	for kind in Scenario.Model.TYPES.size():
 		if kind not in sequence: continue
 		var supported=stations.any(func(machine):

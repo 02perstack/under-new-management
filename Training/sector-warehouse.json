@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Sector: Warehouse Pick Traffic",
-  "brief": "Pallets cross a pedestrian walkway to reach dispatch. Open Safety and quality desk, Quality gates: release a pick wave, run the clock and watch the pick rate. Then compare a separate walking route.",
+  "brief": "Pallets cross a pedestrian walkway to reach dispatch. Open Safety and quality desk, Quality gates: pick each store order from the pick face (replenish it when it runs short), release a pick wave and watch the pick rate. Then compare a separate walking route.",
   "cash": 12000,
   "wip_cap": 4,
   "stock": [
@@ -44,7 +44,7 @@
   ],
   "orders": [
     {
-      "name": "Retail kit wave",
+      "name": "Store order P1",
       "material": 2,
       "route": [
         1,
@@ -54,8 +54,23 @@
         8,
         4
       ],
-      "due": 200,
-      "price": 1800,
+      "due": 120,
+      "price": 900,
+      "units": 2
+    },
+    {
+      "name": "Store order P2",
+      "material": 2,
+      "route": [
+        1,
+        2
+      ],
+      "operation_minutes": [
+        8,
+        4
+      ],
+      "due": 180,
+      "price": 900,
       "units": 2
     }
   ],
@@ -296,7 +311,21 @@
           "cost": 900,
           "crossing": true
         }
-      ]
+      ],
+      "picks": {
+        "face": 0,
+        "reserve": 1,
+        "capacity": 12,
+        "stock": [
+          8,
+          8
+        ],
+        "refill": 4,
+        "orders": {
+          "Store order P1": 6,
+          "Store order P2": 6
+        }
+      }
     }
   }
 }

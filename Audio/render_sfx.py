@@ -239,11 +239,87 @@ def tape():
 	return fade_edges(x)
 
 
+def pick_place():
+	rng = random.Random(116); total = n(1.0); x = [0.0] * total
+	for k, f in enumerate((1900, 2300, 1900, 2600)):
+		start = n(0.06 + 0.23 * k); length = n(0.07)
+		add_at(x, [sin(tau * (f * (0.8 + 0.2 * i / length)) * i / RATE) * min(1, i / 60, (length - i) / 200) for i in range(length)], start, 0.5)
+		add_at(x, [v * e for v, e in zip(noise(rng, n(0.015)), env_decay(n(0.015), 250))], start + length, 0.8)
+	return fade_edges(x)
+
+
+def filler():
+	rng = random.Random(117); total = n(1.2); x = [0.0] * total
+	for k in range(3):
+		start = n(0.4 * k); length = n(0.26)
+		pour = band(noise(rng, length), 300, 1600)
+		add_at(x, [v * min(1, i / 600, (length - i) / 900) * (0.6 + 0.4 * sin(tau * (14 + 30 * i / length) * i / RATE)) for i, v in enumerate(pour)], start)
+		add_at(x, [v * e for v, e in zip(band(noise(rng, n(0.09)), 2500, 7000), env_decay(n(0.09), 45))], start + length, 0.5)
+	return fade_edges(x)
+
+
+def mould_press():
+	rng = random.Random(118); total = n(1.8); x = [0.0] * total
+	whine = n(0.7)
+	add_at(x, [(sin(tau * (140 + 90 * i / whine) * i / RATE) + 0.3 * sin(tau * 2 * (140 + 90 * i / whine) * i / RATE)) * min(1, i / 1500, (whine - i) / 900) for i in range(whine)], 0, 0.45)
+	add_at(x, [sin(tau * (75 - 35 * i / n(0.3)) * i / RATE) * exp(-11 * i / RATE) for i in range(n(0.3))], whine, 1.0)
+	hiss = band(noise(rng, n(0.7)), 2000, 7500)
+	add_at(x, [v * min(1, i / 200) * exp(-4 * i / RATE) for i, v in enumerate(hiss)], n(1.05), 0.55)
+	return fade_edges(x)
+
+
+def clean_air():
+	rng = random.Random(119); total = n(1.4); fade = n(0.06)
+	nz = band(noise(rng, total + fade), 250, 1400)
+	return fade_edges(loopify([nz[i] + 0.05 * sin(tau * 120 * i / RATE) for i in range(total + fade)], total, fade), 120)
+
+
+def strap_check():
+	total = n(0.6); x = [0.0] * total
+	for start, f, length in ((0.0, 2000, n(0.08)), (0.14, 2000, n(0.08)), (0.3, 2700, n(0.22))):
+		add_at(x, [sin(tau * f * i / RATE) * min(1, i / 60, (length - i) / 200) for i in range(length)], n(start))
+	return fade_edges(x)
+
+
+def washdown():
+	rng = random.Random(120); total = n(1.8)
+	spray = band(noise(rng, total), 900, 7000)
+	x = [v * min(1, i / 1500, (total - i) / 8000) * (0.75 + 0.25 * sin(tau * 3.5 * i / RATE)) for i, v in enumerate(spray)]
+	for _ in range(14):
+		f = rng.uniform(500, 1100); length = n(0.05)
+		add_at(x, [sin(tau * f * (1 + i / length) * i / RATE) * exp(-60 * i / RATE) for i in range(length)], rng.randrange(n(0.2), total - length), 0.4)
+	return fade_edges(x)
+
+
+def dryer():
+	rng = random.Random(121); total = n(1.8)
+	air = lowpass(noise(rng, total), 900)
+	x = []
+	for i, v in enumerate(air):
+		spin = min(1, i / n(0.8))
+		x.append((v * 1.4 + 0.4 * sin(tau * (60 + 70 * spin) * i / RATE)) * spin * min(1, (total - i) / 6000))
+	for _ in range(40):
+		add_at(x, [v * e for v, e in zip(noise(rng, n(0.006)), env_decay(n(0.006), 500))], rng.randrange(n(0.5), total - n(0.2)), 0.5)
+	return fade_edges(x)
+
+
+def clearance():
+	rng = random.Random(122); total = n(1.1); x = [0.0] * total
+	for start in (0.0, 0.32):
+		length = n(0.24)
+		wipe = band(noise(rng, length), 1500, 4500)
+		add_at(x, [v * sin(pi * i / length) for i, v in enumerate(wipe)], n(start))
+	add_at(x, [sin(tau * 1568 * i / RATE) * exp(-9 * i / RATE) for i in range(n(0.35))], n(0.68), 0.5)
+	return fade_edges(x)
+
+
 RENDERERS = {
 	"saw": saw, "press": press, "weld": weld, "grinder": grinder, "drill": drill, "bench": bench,
 	"inspect": inspect, "hum": hum, "forklift_drive": forklift_drive, "forklift_reverse": forklift_reverse,
 	"pallet_jack": pallet_jack, "truck_arrive": truck_arrive, "air_brake": air_brake, "dock_door": dock_door,
 	"crane_hum": crane_hum, "crane_clank": crane_clank, "rack_clunk": rack_clunk, "tape": tape,
+	"pick_place": pick_place, "filler": filler, "mould_press": mould_press, "clean_air": clean_air,
+	"strap_check": strap_check, "washdown": washdown, "dryer": dryer, "clearance": clearance,
 }
 
 

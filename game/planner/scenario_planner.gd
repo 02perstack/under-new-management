@@ -1,4 +1,5 @@
 extends ConfirmationDialog
+const Sound=preload("res://game/audio/workshop_audio.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const Scenario=preload("res://game/sim/scenario_io.gd")
@@ -75,10 +76,11 @@ func export_layout() -> void:
 		return
 	var result=Layout.export_layout(draft)
 	if result.has("error"):
-		feedback.text=result.error
+		feedback.text=Sound.refused(self,result.error)
 		return
 	Exchange.save_json(self,"work-in-motion-layout.json",result.text,func(outcome: Dictionary):
 		feedback.text=outcome.get("error","Layout saved.")
+		if outcome.has("error"): Sound.refused(self,feedback.text)
 	)
 
 func export_cad() -> void:
@@ -88,7 +90,7 @@ func export_cad() -> void:
 		return
 	var result=CAD.export(draft)
 	if result.has("error"):
-		feedback.text=result.error
+		feedback.text=Sound.refused(self,result.error)
 		return
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(result.text.to_utf8_buffer(),"work-in-motion-floor.dxf","application/dxf")
@@ -105,6 +107,7 @@ func export_cad() -> void:
 		if path.get_extension().to_lower()!="dxf": path+=".dxf"
 		var outcome=Exchange.write_text(path,result.text)
 		feedback.text="CAD floor saved in centimetres." if outcome.has("saved") else "Could not save the CAD floor. Check folder permissions."
+		if not outcome.has("saved"): Sound.refused(self,feedback.text)
 		dialog.queue_free()
 	)
 	dialog.canceled.connect(dialog.queue_free)
@@ -117,11 +120,11 @@ func stage_import(outcome: Dictionary) -> void:
 	feedback.text=""
 	preview.text="Choose a layout file to preview."
 	if outcome.has("error"):
-		feedback.text=outcome.error
+		feedback.text=Sound.refused(self,outcome.error)
 		return
 	var result=Layout.decode(outcome.text)
 	if result.has("error"):
-		feedback.text=result.error
+		feedback.text=Sound.refused(self,result.error)
 		return
 	var draft: Dictionary=editor.read_draft(false)
 	if draft.is_empty():
@@ -129,7 +132,7 @@ func stage_import(outcome: Dictionary) -> void:
 		return
 	var checked=Layout.apply_layout(draft,result.layout)
 	if checked.has("error"):
-		feedback.text=L.t("Layout cannot be applied. ")+checked.error
+		feedback.text=Sound.refused(self,L.t("Layout cannot be applied. ")+checked.error)
 		return
 	staged=checked.draft
 	original_text=editor.source.text
@@ -147,7 +150,7 @@ func apply() -> void:
 		staged.clear()
 		get_ok_button().disabled=true
 		preview.text="Choose a layout file to preview."
-		feedback.text="The scenario changed. Open the layout again to check it against the current draft."
+		feedback.text=Sound.refused(self,"The scenario changed. Open the layout again to check it against the current draft.")
 		return
 	editor.write_draft(staged)
 	editor.feedback.text="Layout applied. Review it before starting the scenario."

@@ -24,17 +24,17 @@ static func open(host, scenario: Dictionary, button: Control) -> void:
 	var machines=scenario.get("stations")
 	var existing=scenario.get("safety_incidents",[])
 	if not machines is Array or machines.is_empty() or machines.any(func(machine): return not machine is Dictionary):
-		host.feedback.text="Add machines to the site before scheduling a safety incident."
+		host.feedback.text=Sound.refused(host,"Add machines to the site before scheduling a safety incident.")
 		return
 	if not existing is Array or existing.size()>MAX_INCIDENTS or existing.any(
 		func(record): return not Safety.valid_incident(record,machines.size(),Scenario.Model.SHIFT_LENGTH) or not Safety.valid_zone(record.get("zone",[]),Scenario.Model.MAX_SITE_SIZE)):
-		host.feedback.text="Correct the incident records in the scenario JSON before opening this editor."
+		host.feedback.text=Sound.refused(host,"Correct the incident records in the scenario JSON before opening this editor.")
 		return
 	var floor_plan=scenario.duplicate(true)
 	floor_plan.erase("safety_incidents")
 	var result=Scenario.parse(JSON.stringify(floor_plan))
 	if result.has("error"):
-		host.feedback.text=result.error
+		host.feedback.text=Sound.refused(host,result.error)
 		return
 	var dialog=new()
 	host.add_child(dialog)
@@ -274,10 +274,10 @@ func apply() -> void:
 	var index=selected_entry()
 	var record=edited_record()
 	if index>=0 and (not record.keys().all(func(key): return record[key]==entries[index].get(key)) or zone!=entries[index].get("zone",[])):
-		feedback.text="Update the selected incident before applying."
+		feedback.text=Sound.refused(self,"Update the selected incident before applying.")
 		return
 	if index<0 and record!={"station":0,"minute":30,"hazard":Safety.HAZARDS[0],"control_minutes":5}:
-		feedback.text="Add the new incident before applying."
+		feedback.text=Sound.refused(self,"Add the new incident before applying.")
 		return
 	if entries.is_empty(): draft.erase("safety_incidents")
 	else: draft.safety_incidents=entries

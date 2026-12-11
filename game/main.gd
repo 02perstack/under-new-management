@@ -1,4 +1,5 @@
 extends Control
+const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
 const Units=preload("res://game/sim/units.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
 const Model = preload("res://game/sim/simulation.gd")
@@ -932,7 +933,7 @@ func make_inventory_panel() -> void:
 	inventory_panel.hide()
 
 func supplier_label(supplier: Dictionary) -> String:
-	return L.f("%s supplier · %dm delivery",[L.t(str(supplier.name)),int(supplier.lead)])
+	return L.f("%s supplier · %s delivery",[L.t(str(supplier.name)),L.duration(int(supplier.lead))])
 
 func difficulty_label() -> String:
 	return L.f("New campaign difficulty: %s",L.t(Model.DIFFICULTIES[next_difficulty]))
@@ -1013,7 +1014,7 @@ func set_status(message: String) -> void:
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
-	set_status(message)
+	set_status(RefusalAdvice.add(message))
 	workshop_audio.feedback("refuse")
 
 ## Runs a model action that answers with a message; one that changed nothing was refused.
@@ -1821,6 +1822,10 @@ func shift_succeeded() -> bool:
 
 func _process(delta) -> void:
 	floor_signals.watch()
+	var tool_cue: String=equipment_audio.floor_change(model)
+	if not tool_cue.is_empty():
+		equipment_audio.enabled=equipment_sound_enabled()
+		equipment_audio.play(tool_cue)
 	workshop_audio.set_active(running)
 	var music_base="shift"
 	if shell.is_open(): music_base="menu"
@@ -1869,7 +1874,7 @@ func _process(delta) -> void:
 					var rush: Dictionary=model.s.jobs[0]
 					var guard: Dictionary=model.s.jobs[4]
 					var on_time: bool=rush.finished>=0 and rush.finished<=rush.due
-					shell.record_rush_result(on_time,on_time and guard.finished>=0 and guard.finished<=guard.due)
+					shell.record_rush_result(on_time,on_time and guard.finished>=0 and guard.finished<=guard.due,[rush.finished,guard.finished])
 					ScenarioStars.record(model)
 				elif model.is_campaign():
 					Model.Chapters.record_close(model)
@@ -1985,11 +1990,12 @@ const TRUCK_SOUND_EVENTS={"Yard":"truck_arrive","At door":"dock_door","Departed"
 func sound_equipment(before: Dictionary) -> Array[String]:
 	var played: Array[String]=[]
 	equipment_audio.enabled=equipment_sound_enabled()
+	equipment_audio.floor_change(model)
 	var worked: Array=before.get("worked",[])
 	for index in mini(worked.size(),model.s.stations.size()):
 		var station: Dictionary=model.s.stations[index]
 		if int(station.get("worked",0))>int(worked[index]) and equipment_audio.on_station_cycle(station):
-			played.append(EquipmentAudioCue.cue_for_station(station))
+			played.append(equipment_audio.station_cue(station))
 	var fleet: Dictionary=model.s.get("fleet",{})
 	var is_moving: Array=before.get("moving",[])
 	var units: Array=fleet.get("units",[])

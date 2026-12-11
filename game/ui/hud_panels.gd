@@ -200,7 +200,7 @@ func open_training_comparison(index: int) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("TRAINING OPTIONS")
 	var names: Dictionary={"train":L.f("Paid training (%s, 30m)",L.money(300)),"practice":L.t("Supervised practice with a mentor"),"defer":L.t("Defer to a later shift")}
-	var lines: Array=[L.f("TRAINING OPTIONS · %s · the next %dm on a copy of this shift",[worker.name,TRAINING_COMPARE_MINUTES])]
+	var lines: Array=[L.f("TRAINING OPTIONS · %s · the next %s on a copy of this shift",[worker.name,L.duration(TRAINING_COMPARE_MINUTES)])]
 	var forecast: Dictionary=main.model.compare_development(index)
 	lines.append(L.t("Planning estimates (qualification requires any stated sign-off):"))
 	for line in DevelopmentChoice.lines(forecast): lines.append(L.dynamic(line))
@@ -210,7 +210,7 @@ func open_training_comparison(index: int) -> void:
 		lines.append("  "+L.dynamic(row.message))
 		lines.append("  "+L.f("Net cash change over trial: %s",L.signed_money(int(row.cash_change))))
 		var outcome: String=L.t("skill gained") if row.gained else (L.t("ready for sign-off") if row.ready else L.t("no new skill yet"))
-		lines.append("  "+L.f("Cost %s · learner away %dm · mentor away %dm · %d delivered · %d on time · %s",[L.signed_money(-int(row.cost)),int(row.away),int(row.mentor_away),int(row.completed),int(row.on_time),outcome]))
+		lines.append("  "+L.f("Cost %s · learner away %s · mentor away %s · %d delivered · %d on time · %s",[L.signed_money(-int(row.cost)),L.duration(int(row.away)),L.duration(int(row.mentor_away)),int(row.completed),int(row.on_time),outcome]))
 	main.report_dialogs.report_link(L.t("Back to crew"),func():
 		main.report_panel.hide()
 		open_people(index))
@@ -396,7 +396,7 @@ func refresh_inventory() -> void:
 		var orders: Array=supply.incoming.filter(func(delivery): return delivery.kind==kind)
 		var inbound: int=0
 		for delivery in orders: inbound+=delivery.units
-		var eta: String="" if orders.is_empty() else L.f(" · %s in %dm",[L.t(str(orders[0].get("supplier","Standard"))),orders[0].arrival-main.model.s.minute])
+		var eta: String="" if orders.is_empty() else L.f(" · %s in %s",[L.t(str(orders[0].get("supplier","Standard"))),L.duration(int(orders[0].arrival-main.model.s.minute))])
 		if supply.has("receiving") and not orders.is_empty() and orders[0].arrival<=main.model.s.minute: eta=L.t(" · waiting for dock")
 		var usable: int=main.model.usable_stock(kind)
 		var unavailable: String=""
@@ -406,7 +406,7 @@ func refresh_inventory() -> void:
 		main.material_buttons[kind].text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(int(main.model.material_quote(kind,main.supplier_picker.selected)))])
 	lines.append(L.f("%s spent on purchase orders",L.money(int(supply.spend))))
 	var spare_eta: int=maxi(0,supply.get("spare_due",0)-main.model.s.minute)
-	lines.append(L.f("Spare parts: %d on hand%s",[supply.get("spares",0),L.f(" · arriving in %dm",spare_eta) if spare_eta>0 else ""]))
+	lines.append(L.f("Spare parts: %d on hand%s",[supply.get("spares",0),L.f(" · arriving in %s",L.duration(int(spare_eta))) if spare_eta>0 else ""]))
 	var spare_button: Button=main.warehouse_inventory_button.get_parent().get_node_or_null("SparePartButton")
 	if spare_button!=null: spare_button.text=L.f("Order spare part · %s",L.money(Model.SPARE_COST))
 	main.inventory_text.text="\n".join(lines)
@@ -707,6 +707,10 @@ func open_station_maintenance() -> void:
 func refresh_station_details() -> void:
 	var has_station: bool=main.selected_station>=0 and main.selected_station<main.model.s.stations.size()
 	var in_drawer: bool=main.active_drawer=="machine"
+	# #75: Godot translates button text itself, which would keep "$".
+	var relocate: String=main.station_relocate_button.get_meta("source_text")
+	main.station_relocate_button.text=L.t(relocate)
+	main.station_relocate_button.tooltip_text=main.tool_tip(relocate)
 	for action in [main.station_queue_button,main.station_service_button,main.station_buffer_button,main.station_relocate_button,main.station_dismantle_button]:
 		action.disabled=not has_station
 	main.station_order_button.disabled=selected_batch()<0
@@ -720,7 +724,7 @@ func refresh_station_details() -> void:
 		var issue: String=machine_issue(main.selected_station)
 		var activity: String=main.model.station_activity(main.selected_station)
 		var safety_hold: Dictionary=main.model.active_safety_hold(st)
-		if st.has("max_workpiece"): main.inspector.tooltip_text="Workpiece limit · %d kg · %d cm" % [st.max_workpiece.kg,st.max_workpiece.cm]
+		if st.has("max_workpiece"): main.inspector.tooltip_text=L.show("Workpiece limit · %d kg · %d cm" % [st.max_workpiece.kg,st.max_workpiece.cm])
 		else: main.inspector.tooltip_text=""
 		main.station_safety_button.visible=in_drawer and not safety_hold.is_empty()
 		main.handover_button.visible=in_drawer and safety_hold.is_empty() and st.busy>=0 and not main.model.within_worker_calendar(main.model.s.workers[st.busy])
@@ -746,7 +750,7 @@ func refresh_station_details() -> void:
 		if not safety_hold.is_empty(): main.inspector.text+="\n"+safety_hold.hazard
 		if main.model.s.has("supply"):
 			if st.get("service_left",0)>0:
-				main.inspector.text+="\n%s · %dm left" % ["Repair" if st.get("broken",false) else "Maintenance",st.service_left]
+				main.inspector.text+="\n%s · %s left" % ["Repair" if st.get("broken",false) else "Maintenance",L.duration(int(st.service_left))]
 			elif st.get("broken",false):
 				main.inspector.text+="\nRequires a spare part"
 			else:
@@ -900,7 +904,7 @@ func inspect_queue(kind: int) -> void:
 	for job in main.model.s.jobs:
 		if job.status=="Waiting" and job.stage==kind:
 			var id: int=job.id
-			main.report_dialogs.report_navigation_link("#%02d %s · %dm waiting" % [id+1,L.job(job.name),job.wait],func(): inspect_queue(kind),func(): main.report_dialogs.inspect_order(id,kind))
+			main.report_dialogs.report_navigation_link("#%02d %s · %s waiting" % [id+1,L.job(job.name),L.duration(int(job.wait))],func(): inspect_queue(kind),func(): main.report_dialogs.inspect_order(id,kind))
 			main.report_links.get_child(-1).tooltip_text=main.model.reason(job)
 	if main.report_links.get_child_count()==0: main.report_text.text+="\nNo orders waiting."
 	main.report_dialogs.open_detail_report()

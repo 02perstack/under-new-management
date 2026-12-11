@@ -114,11 +114,11 @@ func apply_preset(index: int) -> void:
 
 func apply() -> void:
 	if starting_text!=editor.source.text:
-		feedback.text="The scenario changed. Reopen Basics to edit the current draft."
+		feedback.text=Sound.refused(self,"The scenario changed. Reopen Basics to edit the current draft.")
 		return
 	var name_value=title_input.text.strip_edges()
 	if not Scenario.valid_name(name_value):
-		feedback.text="Enter a scenario name from 1 to 60 characters."
+		feedback.text=Sound.refused(self,"Enter a scenario name from 1 to 60 characters.")
 		title_input.grab_focus()
 		return
 	var candidate=draft.duplicate(true)
@@ -135,7 +135,7 @@ func apply() -> void:
 				candidate.input_sources[key]="assumption"
 	var result=Scenario.parse(JSON.stringify(candidate))
 	if result.has("error"):
-		feedback.text=result.error
+		feedback.text=Sound.refused(self,result.error)
 		return
 	editor.write_draft(candidate)
 	close()

@@ -23,7 +23,7 @@ const MAX_GAUGES=6
 const MAX_TESTS=200
 const MAX_NCRS=32
 const CALIBRATION_COST=80
-const DISPOSITIONS=["rework","scrap","use_as_is"]
+const DISPOSITIONS=["rework","scrap","use_as_is","sort"]
 const SCOPES=["order","lots"]
 
 static func configure(model, spec) -> String:
@@ -165,10 +165,18 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 	if not Safety.note_ok(evidence): return "Record what was measured in 1–160 characters."
 	if book.has("environment"):
 		if book.environment.batch_record and not SectorFloor.signed(model,order): return "Complete the batch record before the check."
+		if not SectorFloor.staged(model,order): return "Pick this order to dispatch before its check."
 		var missed: Array=SectorFloor.failures(model,order)
 		if not missed.is_empty():
 			passed=false
 			evidence=("Scripted failure. Made without: "+", ".join(missed)).left(160)
+		var batch: Dictionary=SectorFloor.piece_result(model,order)
+		if not batch.is_empty():
+			# A suspect batch stays held even for the pieces that pass.
+			passed=missed.is_empty() and int(batch.failed)==0 and not batch.suspect
+			var counts: String="%d of %d pieces passed." % [int(batch.qty)-int(batch.failed),int(batch.qty)]
+			if batch.suspect: counts+=" Monitor alarm during this batch: all held."
+			evidence=(counts if missed.is_empty() else evidence+". "+counts).left(160)
 	if book.tests.size()>=MAX_TESTS: book.tests.pop_front()
 	var test: Dictionary={"id":int(book.next_test),"order":order,"gate":entry.id,"gauge":meter.name,"minute":int(model.s.minute),"by":by,"passed":passed,"evidence":evidence.strip_edges()}
 	book.next_test=int(book.next_test)+1
@@ -233,7 +241,7 @@ static func dispose(model, id: int, order: int, kind: String, by: int, note: Str
 	if ncr.is_empty() or not ncr.has("containment"): return "Record containment before a disposition."
 	if order not in ncr.orders: return "Choose an order linked to this nonconformance."
 	if ncr.dispositions.any(func(entry): return int(entry.order)==order): return "This order already has a disposition."
-	if kind not in DISPOSITIONS: return "Choose rework, scrap or use as is."
+	if kind not in DISPOSITIONS: return "Choose rework, scrap, use as is or sort."
 	if not has_authority(model,by,kind=="use_as_is"): return "Use as is needs the general manager or business lead." if kind=="use_as_is" else "Dispositions need quality authority."
 	if not Safety.note_ok(note): return "Record the reason in 1–160 characters."
 	var job: Dictionary=model.s.jobs[order]
@@ -260,8 +268,17 @@ static func dispose(model, id: int, order: int, kind: String, by: int, note: Str
 				return result
 		"use_as_is":
 			job.erase("gate_due")
+		"sort":
+			if not ncr.has("correction"): return "Record the correction before sorting the batch."
+			if int(ncr.order)!=order or not job.has("gate_due"): return "Sort the batch that failed its check."
+			var sorted: Dictionary=SectorFloor.sort_batch(model,order)
+			if sorted.has("error"): return sorted.error
+			cost=int(sorted.cost)
+			note="%d released, %d scrapped. %s" % [sorted.good,sorted.scrapped,note.strip_edges()]
+			note=note.left(160)
+			job.erase("gate_due")
 	job.erase("ncr")
-	SectorFloor.clear_order(model,order)
+	SectorFloor.clear_order(model,order,int(ncr.order)==order)
 	ncr.dispositions.append({"order":order,"kind":kind,"by":by,"minute":int(model.s.minute),"cost":cost,"capacity_minutes":capacity,
 		"note":note.strip_edges(),"allocations":allocations})
 	var text: String="NCR %d: order %02d %s by %s · cost %s · %dm capacity · %s" % [id,order+1,kind.replace("_"," "),model.s.workers[by].name,model.dollars(cost),capacity,note.strip_edges()]

@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## #143 cohort aggregation and #144 proposed course rule.
 
 const Cohort=preload("res://game/sim/cohort_view.gd")
-const ScenarioIo=preload("res://game/sim/scenario_io.gd")
+const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 
 func rec(lid: String, attempts: Array) -> Dictionary:
 	return {"version":1,"learner_id":lid,"display_name":lid,"attempts":attempts}
@@ -84,12 +84,16 @@ func run() -> void:
 	# different rubric versions are not merged
 	var v2=att("v2","The fit check",50.0); v2["rubric_version"]=2
 	assert(Cohort.cohort([rec("v",[att("v1","The fit check",80.0),v2])]).rows.size()==2)
-	# course rule: 6 of 8 (75) and every mandatory case completed and assessed
-	var rule=Cohort.load_rule()
-	assert(rule.min_score==75 and rule.mandatory_cases.size()==2 and rule.status.contains("proposed"))
-	# the rule must name cases the way a real run records them: the scenario's own name
-	for file in ["rush-order.json","fit-check.json"]:
-		assert(ScenarioIo.parse(FileAccess.get_file_as_string("res://Training/"+file)).model.s.workplace.name in rule.mandatory_cases)
+	# pass levels: one per track, each asking for the cases that track owns, named the way a real run records them
+	var file_rule=Cohort.load_rule()
+	assert(file_rule.status.contains("proposed"))
+	var catalogue=Curriculum.load_catalogue()
+	for level in catalogue.tracks:
+		var owned: Array=catalogue.cases.filter(func(c): return c.primary_track==level).map(func(c): return Curriculum.case_name(c.scenario))
+		assert(Cohort.level_rule(file_rule,level).mandatory_cases==owned,level+" "+str(owned))
+		assert(Cohort.level_rule(file_rule,level).min_score==75)
+	# the rule itself: 6 of 8 (75) and every mandatory case completed and assessed
+	var rule={"rubric_version":1,"min_score":75,"mandatory_cases":["The Rush Order","The fit check"]}
 	var good=rec("g",[att("g1","The Rush Order",75.0),att("g2","The fit check",87.5)])
 	assert(Cohort.evaluate(good,rule).passes)
 	var missing_case=rec("x",[att("x1","The Rush Order",87.5)]) # 7 of 8 but fit-check never done
@@ -101,5 +105,5 @@ func run() -> void:
 	assert(not Cohort.evaluate(abandoned,rule).passes)
 	var low=rec("l",[att("l1","The Rush Order",50.0),att("l2","The fit check",87.5)])
 	assert(not Cohort.evaluate(low,rule).passes and Cohort.evaluate(low,rule).mean==68.75)
-	print("PASS: cohort view aggregates once, shows policy and applies the proposed course rule")
+	print("PASS: cohort view aggregates once, shows policy and applies the proposed pass levels")
 	quit(0)

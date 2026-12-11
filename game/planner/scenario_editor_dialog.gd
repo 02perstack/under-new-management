@@ -1,4 +1,5 @@
 extends ConfirmationDialog
+const Sound=preload("res://game/audio/workshop_audio.gd")
 ## Shared ending for the scenario authoring dialogs: each edits a copy of the scenario draft, checks the whole
 ## scenario still parses, writes it back to the site editor and returns focus to the button that opened it.
 
@@ -12,7 +13,7 @@ var feedback: Label
 func commit_draft(draft: Dictionary, fallback: String="") -> void:
 	var result: Dictionary=Scenario.parse(JSON.stringify(draft))
 	if not result.has("model"):
-		feedback.text=result.get("error",fallback)
+		feedback.text=Sound.refused(self,result.get("error",fallback))
 		return
 	editor.write_draft(draft)
 	close()

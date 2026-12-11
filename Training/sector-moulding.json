@@ -216,7 +216,7 @@
     ],
     "environment": {
       "sector": "Plastics moulding",
-      "note": "Teaching assumption: a batch moulded without drying, or with regrind over 10 parts in 100, always fails here. No resin temperature, drying time or regrind limit is implied for any real material.",
+      "note": "Teaching assumption: a batch moulded without drying, or with more than 10 kg of regrind in 100 kg, always fails here. Without the cap the press uses all the released regrind. No resin temperature, drying time or regrind limit is implied for any real material.",
       "controls": [
         {
           "id": "dry",
@@ -231,7 +231,19 @@
           "stage": 0,
           "cost": 400
         }
-      ]
+      ],
+      "resin": {
+        "control": "regrind",
+        "stage": 0,
+        "virgin": 270,
+        "regrind": 10,
+        "batch": 100,
+        "cap": 10,
+        "sprue": 12,
+        "reject": 5,
+        "purge": 3,
+        "price": 400
+      }
     }
   }
 }

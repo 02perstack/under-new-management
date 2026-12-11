@@ -212,7 +212,7 @@
       }
     ]
   },
-  "brief": "One filling line runs plain and milk batches. Open Safety and quality desk, Quality gates, and set the changeover controls before you run the shift. Then check each batch.",
+  "brief": "One filling line runs plain and milk batches. Open Safety and quality desk, Quality gates, and set the clean and label controls before you run the shift. Complete each batch record, then check it.",
   "quality_gates": {
     "gauges": [
       {
@@ -223,7 +223,7 @@
     "gates": [
       {
         "id": "G1",
-        "name": "Allergen residue check",
+        "name": "Residue and label check",
         "stage": 2,
         "every": 1,
         "gauge": "Residue swab reader"
@@ -231,7 +231,7 @@
     ],
     "environment": {
       "sector": "Food packaging",
-      "note": "Teaching assumption: a plain batch run after milk without the clean always fails its residue check here. The minutes are invented; this is not a cleaning procedure or a food safety claim.",
+      "note": "Teaching assumption: a plain batch run after milk without the clean, or any batch after a product change without a label check, always fails its release check here. The minutes are invented; this is not a cleaning procedure or a food safety claim.",
       "families": {
         "Milk pouches A1": "milk",
         "Plain pouches N1": "plain",
@@ -247,8 +247,15 @@
           "after": [
             "milk"
           ]
+        },
+        {
+          "id": "label",
+          "name": "Change the label and check it",
+          "stage": 1,
+          "changeover": 4
         }
-      ]
+      ],
+      "batch_record": true
     }
   }
 }

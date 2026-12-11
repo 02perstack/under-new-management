@@ -83,7 +83,9 @@ func open_desk() -> void:
 	var lines: Array=[L.f("FINANCE DESK · shift %d · minute %d · cash %s",[int(model().s.business.shift),int(model().s.minute),L.money(int(model().s.cash))])]
 	if not forecast.is_empty():
 		lines.append(L.f("Forecast close %s · earned %s · received %s",[L.money(int(forecast.close)),L.money(int(forecast.earned)),L.money(int(forecast.received))]))
-		if not forecast.shortage.is_empty(): lines.append(L.dynamic(forecast.shortage.text))
+		if not forecast.shortage.is_empty():
+			lines.append(L.dynamic(forecast.shortage.text))
+			lines.append_array(tied_lines(forecast))
 	var limit: Dictionary=Capital.constraint(model())
 	if not limit.is_empty(): lines.append(L.f("Constraint: %s · %dm committed on %d machine(s)",[L.t(limit.stage),int(limit.committed),int(limit.machines)]))
 	link(L.t("Quotes and bids"),func(): show_quotes())
@@ -195,6 +197,16 @@ func show_actual(id: int) -> void:
 
 # ---------------------------------------------------------------- cash forecast (PX-059, HC-06)
 
+## Why a shortage can come while money exists: the journal's balances outside cash (#34).
+const TIED_NAMES={"receivables":"unpaid invoices","stock":"stock not yet sold","wip":"work in progress","payables":"bills still to pay"}
+func tied_lines(forecast: Dictionary) -> Array:
+	var held: Dictionary=forecast.get("tied",{})
+	if held.is_empty(): return []
+	var lines: Array=[L.f("Cash now %s · owed to you %s · in stock %s · in work in progress %s · payable %s",[L.money(int(forecast.opening)),
+		L.money(held.receivables),L.money(held.stock),L.money(held.wip),L.money(held.payables)])]
+	if not held.largest.is_empty(): lines.append(L.f("Largest cause outside cash: %s.",L.t(TIED_NAMES[held.largest])))
+	return lines
+
 ## CASH FORECAST. finance_surface.gd:show_cash
 func show_cash() -> void:
 	begin("CASH FORECAST","cash")
@@ -219,6 +231,7 @@ func show_cash() -> void:
 			lines.append(L.t("No cash shortage is forecast before close."))
 		else:
 			lines.append(L.dynamic(forecast.shortage.text))
+			lines.append_array(tied_lines(forecast))
 			lines.append(L.t("AVAILABLE ACTIONS"))
 			for action in forecast.shortage.actions:
 				lines.append("  · "+L.dynamic(action.text)+(" "+L.t("(covers the shortfall)") if action.covers else ""))
@@ -391,6 +404,11 @@ func source(row: Dictionary) -> String:
 	if parts.size()>1 and parts[0]=="order" and parts[1].is_valid_int() and int(parts[1])>=0 and int(parts[1])<model().s.jobs.size():
 		var job: Dictionary=model().s.jobs[int(parts[1])]
 		return L.f("Order %02d %s",[int(job.id)+1,job.name])
+	if parts.size()>2 and parts[0]=="lot" and parts[1].is_valid_int(): return L.f("Material lot %d",int(parts[1])+1)
+	if parts.size()>2 and parts[0]=="po" and parts[1].is_valid_int(): return L.f("Purchase order %d",int(parts[1])+1)
+	if parts.size()>2 and parts[0]=="item": return L.f("Parts store item %s",parts[1])
+	if parts.size()>2 and parts[0]=="transfer" and parts[1].is_valid_int(): return L.f("Regional transfer %d",int(parts[1])+1)
+	if parts.size()>1 and parts[0]=="funding": return L.t("lender or owner funding")
 	if parts.size()==3 and parts[0] in ["period","week"] and parts[1].is_valid_int():
 		return L.f("routine spending up to minute %d",[Statements.earned_minute(row)])
 	if parts.size()>1 and parts[0]=="shift" and parts[1].is_valid_int(): return L.f("close of shift %d",[int(parts[1])])

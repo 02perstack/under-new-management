@@ -31,6 +31,7 @@
     "bug_sweep_tests.gd",
     "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
+    "business_gap_tests.gd",
     "calendar_acceptance_tests.gd",
     "calendar_integration_tests.gd",
     "calendar_tests.gd",
@@ -154,6 +155,7 @@
     "measured_floor_tests.gd",
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
+    "message_gap_tests.gd",
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
     "name_after_cases_tests.gd",
@@ -232,6 +234,7 @@
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
     "sector_floor_tests.gd",
+    "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
@@ -365,6 +368,10 @@
       "pattern": "PASS: callout text",
       "count": 1
     },
+    "business_gap_tests.gd": {
+      "pattern": "PASS: business gap \\d+ checks: ACC-1460 ",
+      "count": 1
+    },
     "campaign_cash_ui_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -415,6 +422,10 @@
     },
     "measured_floor_tests.gd": {
       "pattern": "PASS: measured floor calibration",
+      "count": 1
+    },
+    "message_gap_tests.gd": {
+      "pattern": "PASS: message gaps",
       "count": 1
     },
     "factory_edit_tests.gd": {
@@ -1145,8 +1156,12 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "sector_look_tests.gd": {
+      "pattern": "PASS: sector looks \\d+ checks: ACC-1420 .*ACC-1425 ",
+      "count": 1
+    },
     "sector_floor_tests.gd": {
-      "pattern": "PASS: sector floors \\d+ checks: ACC-1360 .*ACC-1365 ",
+      "pattern": "PASS: sector floors \\d+ checks: ACC-1360 .*ACC-1365 .*ACC-1405 ",
       "count": 1
     },
     "session_panels_tests.gd": {

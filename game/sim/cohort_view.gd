@@ -70,6 +70,10 @@ static func load_rule() -> Dictionary:
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(RULE_FILE))
 	return parsed if parsed is Dictionary else {}
 
+## One course level's rule from the rule file, in the shape evaluate() takes.
+static func level_rule(rule: Dictionary, level: String) -> Dictionary:
+	return rule.get("levels",{}).get(level,{}).merged({"rubric_version":rule.get("rubric_version")})
+
 ## Proposed pass rule: every mandatory case needs an assessed, completed attempt, and the mean of the mandatory cases'
 ## selected scores must reach min_score. Returns {passes, reasons, mean, missing}. Missing or unassessed never qualifies.
 static func evaluate(record: Dictionary, rule: Dictionary, policy: String="latest") -> Dictionary:

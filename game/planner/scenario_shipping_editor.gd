@@ -1,4 +1,5 @@
 extends "res://game/planner/scenario_editor_dialog.gd"
+const LengthBox=preload("res://game/ui/length_box.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const Shipping=preload("res://game/sim/shipping.gd")
@@ -45,11 +46,11 @@ var pickup_status: Label
 static func open(host, scenario: Dictionary, button: Control) -> void:
 	var order_rows=collect_orders(scenario)
 	if order_rows.has("error"):
-		host.feedback.text=order_rows.error
+		host.feedback.text=Sound.refused(host,order_rows.error)
 		return
 	var existing=scenario.get("shipping")
 	if scenario.has("shipping") and not Shipping.valid_config(existing,Scenario.Model.SHIFT_LENGTH):
-		host.feedback.text="Correct the shipping settings in the scenario JSON before opening this editor."
+		host.feedback.text=Sound.refused(host,"Correct the shipping settings in the scenario JSON before opening this editor.")
 		return
 	var dialog=new()
 	host.add_child(dialog)
@@ -154,7 +155,7 @@ func build_capacity(parent: TabContainer) -> void:
 		active.button_pressed=(defaults.format=="Carton" and not draft.has("shipping")) or not existing.is_empty()
 		table.add_child(active)
 		var weight=number(table,"MaxKg"+defaults.format,1,10000,values.max_kg)
-		var length=number(table,"MaxCm"+defaults.format,1,2000,values.max_cm)
+		var length=LengthBox.apply(number(table,"MaxCm"+defaults.format,1,2000,values.max_cm))
 		var time=number(table,"Minutes"+defaults.format,1,Scenario.Model.SHIFT_LENGTH,values.minutes)
 		var entry={"format":defaults.format,"active":active,"weight":weight,"length":length,"time":time,"existing":existing}
 		profile_fields.append(entry)
@@ -374,19 +375,20 @@ func number(parent: Control, field_name: String, low: int, high: int, initial) -
 	return control
 
 func number_field(parent: Control, fields: Dictionary, key: String, caption: String, low: int, high: int, initial) -> void:
-	hint(parent,caption)
+	hint(parent,LengthBox.caption(caption))
 	fields[key]=number(parent,key,low,high,initial)
+	if caption.contains("(cm"): LengthBox.apply(fields[key])
 
 func config_from_form() -> Dictionary:
 	var config: Dictionary=draft.get("shipping",{}).duplicate(true)
-	for key in capacity_fields: config[key]=int(capacity_fields[key].value)
+	for key in capacity_fields: config[key]=LengthBox.cm(capacity_fields[key])
 	if carrier_enabled.button_pressed:
 		config.carrier={}
-		for key in carrier_fields: config.carrier[key]=int(carrier_fields[key].value)
+		for key in carrier_fields: config.carrier[key]=LengthBox.cm(carrier_fields[key])
 	else: config.erase("carrier")
 	if cart_enabled.button_pressed:
 		config.outbound_cart={}
-		for key in cart_fields: config.outbound_cart[key]=int(cart_fields[key].value)
+		for key in cart_fields: config.outbound_cart[key]=LengthBox.cm(cart_fields[key])
 		config.outbound_cart.track_deadhead=cart_deadhead.button_pressed
 		if not cart_deadhead.button_pressed: config.outbound_cart.operator_skill=-1
 		config.outbound_cart.check_corners=cart_deadhead.button_pressed and cart_corners.button_pressed
@@ -397,7 +399,7 @@ func config_from_form() -> Dictionary:
 		for row in fleet_fields:
 			var unit: Dictionary=row.profile.duplicate()
 			unit.track_deadhead=true
-			for key in row.controls: unit[key]=int(row.controls[key].value)
+			for key in row.controls: unit[key]=LengthBox.cm(row.controls[key])
 			config.outbound_fleet.append(unit)
 	else: config.erase("outbound_fleet")
 	if yard_enabled.button_pressed:
@@ -410,7 +412,7 @@ func config_from_form() -> Dictionary:
 	for row in profile_fields:
 		if not row.active.button_pressed: continue
 		var profile: Dictionary=row.existing.duplicate(true)
-		profile.merge({"format":row.format,"max_kg":int(row.weight.value),"max_cm":int(row.length.value),"minutes":int(row.time.value)},true)
+		profile.merge({"format":row.format,"max_kg":int(row.weight.value),"max_cm":LengthBox.cm(row.length),"minutes":int(row.time.value)},true)
 		config.stations.append(profile)
 	if not cancelled_pickups.is_empty() or config.has("cancelled_pickups"):
 		config.cancelled_pickups=cancelled_pickups.duplicate()
@@ -437,7 +439,7 @@ func load_order(index: int) -> void:
 	if current.is_empty(): current={"format":"Carton","kg":5,"cm":30,"slots":1}
 	order_enabled.set_pressed_no_signal(assigned)
 	format_picker.select(Shipping.FORMATS.find(current.format))
-	for key in package_fields: package_fields[key].set_value_no_signal(current.get(key,1 if key=="count" else 0))
+	for key in package_fields: LengthBox.set_cm(package_fields[key],int(current.get(key,1 if key=="count" else 0)))
 	refresh_package_status()
 
 func toggle_package(assigned: bool) -> void:
@@ -453,7 +455,7 @@ func keep_package() -> void:
 	var updated: Dictionary=current.duplicate(true) if current is Dictionary else {}
 	updated.format=Shipping.FORMATS[format_picker.selected]
 	for key in package_fields:
-		var value: int=int(package_fields[key].value)
+		var value: int=LengthBox.cm(package_fields[key])
 		if value==0: updated.erase(key)
 		else: updated[key]=value
 	order.package=updated
@@ -521,7 +523,7 @@ func apply() -> void:
 		var scheduled=scheduled_pickups()
 		if cancelled_pickups.any(func(minute): return minute not in scheduled):
 			tabs.current_tab=2
-			feedback.text="Restore cancellations outside the current pickup schedule before applying."
+			feedback.text=Sound.refused(self,"Restore cancellations outside the current pickup schedule before applying.")
 			return
 		candidate.shipping=config_from_form()
 	else:
@@ -529,7 +531,7 @@ func apply() -> void:
 		for row in collect_orders(candidate).orders: row.order.erase("package")
 	var result=Scenario.parse(JSON.stringify(candidate))
 	if result.has("error"):
-		feedback.text=result.error
+		feedback.text=Sound.refused(self,result.error)
 		return
 	editor.write_draft(candidate)
 	close()

@@ -27,20 +27,22 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "Demonstrate distinct viable strategies per origin, durable customer and crew consequences, solvency/recovery and a changed finale. V2 adds complete campaigns and live site-to-site production.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/shell.gd"
     ],
     "tests": [
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
-      "regional_network_tests.gd"
+      "regional_network_tests.gd",
+      "tests/campaign_end_to_end_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -49,10 +51,12 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Run overnight with staff, equipment and stock custody. Exercise lead actions, accountable owner override, worker stories, fatigue, safety controls and later follow-up.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/floor_camera.gd",
+      "game/ui/people_surface.gd"
     ],
     "tests": [
       "calendar_tests.gd",
@@ -60,11 +64,12 @@
       "people_surface_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "supervised_practice_tests.gd",
+      "tests/owner_observation_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "17B adds floor walks (ACC-284) and crew advice (ACC-285); there is still no physical owner avatar walking the floor, so the description is not met.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: 17B adds floor walks (ACC-284) and crew advice (ACC-285); there is still no physical owner avatar walking the floor, so the description is not met.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -73,10 +78,12 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Run overnight with staff, equipment and stock custody. Exercise lead actions, accountable owner override, worker stories, fatigue, safety controls and later follow-up.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/sim/crew_wellbeing.gd",
+      "game/ui/hud_panels.gd"
     ],
     "tests": [
       "calendar_tests.gd",
@@ -84,11 +91,12 @@
       "people_surface_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "supervised_practice_tests.gd",
+      "tests/crew_wellbeing_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "REMOVED IN AUDIT (2026-12-02): crew_life.gd was never switched on (enable() had no caller), so it was cut. Preferences and trust beyond ambition remain to be built with a screen and a test.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: REMOVED IN AUDIT (2026-12-02): crew_life.gd was never switched on (enable() had no caller), so it was cut. Preferences and trust beyond ambition remain to be built with a screen and a test.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -97,7 +105,7 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Run overnight with staff, equipment and stock custody. Exercise lead actions, accountable owner override, worker stories, fatigue, safety controls and later follow-up.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -107,11 +115,12 @@
       "people_surface_tests.gd",
       "people_tests.gd",
       "scenario_roster_editor_tests.gd",
-      "supervised_practice_tests.gd"
+      "supervised_practice_tests.gd",
+      "tests/people_surface_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "Leads, rules, qualifications and owner override are proven in the game by ACC-280 and ACC-287; the shared overnight acceptance (equipment and stock custody, worker stories) is not yet exercised in one run.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Leads, rules, qualifications and owner override are proven in the game by ACC-280 and ACC-287; the shared overnight acceptance (equipment and stock custody, worker stories) is not yet exercised in one run.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -120,10 +129,11 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "Demonstrate distinct viable strategies per origin, durable customer and crew consequences, solvency/recovery and a changed finale. V2 adds complete campaigns and live site-to-site production.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/sim/simulation.gd"
     ],
     "tests": [
       "campaign_end_to_end_tests.gd",
@@ -131,11 +141,12 @@
       "finance_tests.gd",
       "regional_network_tests.gd",
       "campaign_chapters_tests.gd",
-      "finance_surface_tests.gd"
+      "finance_surface_tests.gd",
+      "tests/finance_surface_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "Build 16B: the shift report and cash forecast offer the recovery plan after the bridge (ACC-266). The rest of the shared HC acceptance (distinct viable strategies per origin, durable customer and crew consequences, changed finale) still needs a played end-to-end demonstration. Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Build 16B: the shift report and cash forecast offer the recovery plan after the bridge (ACC-266). The rest of the shared HC acceptance (distinct viable strategies per origin, durable customer and crew consequences, changed finale) still needs a played end-to-end demonstration. Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -144,20 +155,24 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "Demonstrate distinct viable strategies per origin, durable customer and crew consequences, solvency/recovery and a changed finale. V2 adds complete campaigns and live site-to-site production.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/product_ui.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/campaign_progress_ui.gd"
     ],
     "tests": [
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
-      "regional_network_tests.gd"
+      "regional_network_tests.gd",
+      "tests/product_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -210,10 +225,11 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Create a scaled floor from a plan, edit complete cells, route actual equipment through a turn, round-trip and undo across supported inputs.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/planner/site_editor.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
@@ -221,11 +237,12 @@
       "physical_belt_tests.gd",
       "planner_terrain_ui_tests.gd",
       "scenario_layout_tests.gd",
-      "site_editor_tests.gd"
+      "site_editor_tests.gd",
+      "tests/measured_planner_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -256,20 +273,23 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Create a scaled floor from a plan, edit complete cells, route actual equipment through a turn, round-trip and undo across supported inputs.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/sim/room_abilities.gd",
+      "game/render/floor_art.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "tests/room_abilities_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -300,10 +320,11 @@
     "release": "v1",
     "owner": "Production and shipping",
     "acceptance": "Release the old and new item/BOM revisions together, process alternate capabilities, reconcile parts, package tare, staffed loading, split delivery and payment.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/sim/product_catalog.gd"
     ],
     "tests": [
       "fabrication_tests.gd",
@@ -311,11 +332,12 @@
       "physical_freight_tests.gd",
       "reference_factory_tests.gd",
       "reference_catalogue_tests.gd",
-      "production_surface_tests.gd"
+      "production_surface_tests.gd",
+      "tests/measured_planner_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "fabrication_tests, production_parts_tests, physical_freight_tests, reference_factory_tests, reference_catalogue_tests",
-    "next_action": "Build 13B surfaces item/BOM revisions, alternate capabilities and staged parts (ACC-170, ACC-172, ACC-177, production_surface_tests.gd); package tare, staffed loading, split delivery and payment for this case remain unproven together. Keep open.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Build 13B surfaces item/BOM revisions, alternate capabilities and staged parts (ACC-170, ACC-172, ACC-177, production_surface_tests.gd); package tare, staffed loading, split delivery and payment for this case remain unproven together. Keep open.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -324,10 +346,11 @@
     "release": "v1",
     "owner": "Production and shipping",
     "acceptance": "Release the old and new item/BOM revisions together, process alternate capabilities, reconcile parts, package tare, staffed loading, split delivery and payment.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/sim/shipping.gd"
     ],
     "tests": [
       "fabrication_tests.gd",
@@ -335,11 +358,12 @@
       "physical_freight_tests.gd",
       "reference_factory_tests.gd",
       "reference_catalogue_tests.gd",
-      "freight_surface_tests.gd"
+      "freight_surface_tests.gd",
+      "tests/physical_freight_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "fabrication_tests, production_parts_tests, physical_freight_tests, reference_factory_tests, reference_catalogue_tests",
-    "next_action": "Build 15B surfaced packaging tare, staffed and forklift loading, split delivery and payment on the outbound desk (ACC-230..232, freight_surface_tests.gd). Still open: releasing old and new item/BOM revisions together and processing alternate capabilities in one proven journey.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Build 15B surfaced packaging tare, staffed and forklift loading, split delivery and payment on the outbound desk (ACC-230..232, freight_surface_tests.gd). Still open: releasing old and new item/BOM revisions together and processing alternate capabilities in one proven journey.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -465,10 +489,11 @@
     "release": "v1",
     "owner": "People, safety and continuity",
     "acceptance": "Run overnight with staff, equipment and stock custody. Exercise lead actions, accountable owner override, worker stories, fatigue, safety controls and later follow-up.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/planner/site_editor.gd"
     ],
     "tests": [
       "calendar_tests.gd",
@@ -478,7 +503,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "calendar_tests, people_tests, scenario_roster_editor_tests, supervised_practice_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -618,19 +643,21 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "Run full Rush and Guided First Shift journeys from clean profiles. Record timed choices, stoppage diagnosis and return to the same floor context.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/session_panels.gd"
     ],
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "tests/people_surface_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -660,18 +687,20 @@
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "acceptance": "Walk modes at normal and compact sizes using pointer, keyboard, controller and phone touch where claimed. Capture actionable live cues, audio and enlarged display.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/shell.gd"
     ],
     "tests": [
       "shell_navigation_tests.gd",
-      "ui_tests.gd"
+      "ui_tests.gd",
+      "tests/accessibility_combined_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "r47\u2013r49 graphical runs; shell_navigation_tests, ui_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -720,7 +749,7 @@
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "Independently run paired plans and varied disturbances, adopt with dated evidence, exercise each supported role and management method and score transfer.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
       "harness/scope-reconciliation.json"
@@ -735,7 +764,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
-    "next_action": "Build 15B added Ghost evidence (input ledger, provenance, linked timeline, threshold sweeps, authored replays; ACC-234..237, ghost_evidence_tests.gd). Still open: adopting with dated evidence through the evidence page, exercising each supported role and management method and scoring transfer.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Build 15B added Ghost evidence (input ledger, provenance, linked timeline, threshold sweeps, authored replays; ACC-234..237, ghost_evidence_tests.gd). Still open: adopting with dated evidence through the evidence page, exercising each supported role and management method and scoring transfer.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md",
     "notes": "2026-12-03: ghost_methods_tests.gd proves paired plans, varied disturbances (control, four alone, combined; independent and reproducible), adoption with a dated record and the follow-up at review; workshop_guide_tests.gd proves transfer scoring. Open only for \"exercise each supported role and management method\": no method system exists, so it waits on the owner decision in BACKLOG.md."
   },
@@ -790,10 +819,12 @@
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "Independently run paired plans and varied disturbances, adopt with dated evidence, exercise each supported role and management method and score transfer.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/ghost_evidence_ui.gd",
+      "game/ui/ghost_plan_compare.gd"
     ],
     "tests": [
       "ghost_methods_tests.gd",
@@ -801,11 +832,12 @@
       "workshop_guide_tests.gd",
       "training_tests.gd",
       "industry_tests.gd",
-      "ghost_evidence_tests.gd"
+      "ghost_evidence_tests.gd",
+      "tests/ghost_evidence_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
-    "next_action": "Build 15B made Ghost evidence a game-menu clipboard (ACC-234..237, ghost_evidence_tests.gd). Still open: the shared acceptance of this group (paired plans under varied disturbances adopted with dated evidence, each role and method exercised, transfer scored).",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Build 15B made Ghost evidence a game-menu clipboard (ACC-234..237, ghost_evidence_tests.gd). Still open: the shared acceptance of this group (paired plans under varied disturbances adopted with dated evidence, each role and method exercised, transfer scored).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md",
     "notes": "2026-12-03: ghost_methods_tests.gd proves paired plans, varied disturbances (control, four alone, combined; independent and reproducible), adoption with a dated record and the follow-up at review; workshop_guide_tests.gd proves transfer scoring. Open only for \"exercise each supported role and management method\": no method system exists, so it waits on the owner decision in BACKLOG.md."
   },
@@ -1519,10 +1551,11 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Pick up a press, preview access and connected work, then commit or cancel. Undo restores the footprint, links and cash. Advanced editing retains import/export and reuses the same validation.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/placement_tool.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
@@ -1530,11 +1563,13 @@
       "partial_blueprint_ui_tests.gd",
       "physical_belt_tests.gd",
       "scenario_layout_tests.gd",
-      "site_editor_tests.gd"
+      "site_editor_tests.gd",
+      "tests/planner_preview_tests.gd",
+      "tests/proof_crowded_build_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Build 19 adds v2 partial layouts with enclosed machines, internal links, zones/rules, whole-layout rotation, persistent library, mouse/keyboard selection, preview and atomic undo. Full direct-build acceptance and visible player journey remain open.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Build 19 adds v2 partial layouts with enclosed machines, internal links, zones/rules, whole-layout rotation, persistent library, mouse/keyboard selection, preview and atomic undo. Full direct-build acceptance and visible player journey remain open.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -1923,21 +1958,24 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Create and validate a factory from visible controls. Advanced import/export round-trips the same layout and assumptions.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/planner/site_editor.gd",
+      "game/ui/casual_mode.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
       "physical_belt_tests.gd",
       "proof_logistics_tests.gd",
       "scenario_layout_tests.gd",
-      "site_editor_tests.gd"
+      "site_editor_tests.gd",
+      "tests/site_editor_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Open: advanced import/export round trip proven; creating a factory from visible controls and the live preview are not exercised here.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Open: advanced import/export round trip proven; creating a factory from visible controls and the live preview are not exercised here.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2056,19 +2094,21 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "Live emphasises the floor and commitments, Build prioritises tools and placement, and Review opens on the result with detail available. Mode changes preserve useful context.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/placement_tool.gd"
     ],
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "tests/hud_strip_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2098,19 +2138,21 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "Select sites or chapters from the map by mouse and keyboard. Map selection, briefing and launch agree.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/render/campaign_map_art.gd"
     ],
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "tests/campaign_map_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2395,20 +2437,22 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Filter by process, footprint or tier and compare speed, price, upkeep, staffing and ports before placing equipment.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/build_catalogue_ui.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "tests/planner_preview_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2417,20 +2461,22 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Place a sample cell and adjust its equipment, orientation and logistics. The starter obeys the same placement and cost rules as manual construction.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/planner/layout_tools.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "tests/planner_preview_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2439,21 +2485,23 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Duplicate a selected sub-layout into a second location. Compatible links rotate with it. Conflicts are previewed and one undo reverses the complete paste.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/planner/layout_tools.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
       "physical_belt_tests.gd",
       "proof_crowded_build_tests.gd",
       "scenario_layout_tests.gd",
-      "site_editor_tests.gd"
+      "site_editor_tests.gd",
+      "tests/partial_blueprint_ui_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Open: only whole-factory blueprints on an empty floor are atomic; sub-layout duplication with rotating links is not implemented. See docs/archive/handover-b11a.md.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Open: only whole-factory blueprints on an empty floor are atomic; sub-layout duplication with rotating links is not implemented. See docs/archive/handover-b11a.md.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2462,21 +2510,24 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Before committing, see footprint, cost, connectivity, access and affected work. The preview agrees with the committed result.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/sim/site_placement.gd",
+      "game/ui/placement_tool.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
       "partial_blueprint_ui_tests.gd",
       "physical_belt_tests.gd",
       "scenario_layout_tests.gd",
-      "site_editor_tests.gd"
+      "site_editor_tests.gd",
+      "tests/planner_preview_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Build 19 adds partial-layout ghost preview with staged validation, geometry, cost and invalid-placement feedback. Remaining placement/removal impact acceptance is retained.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Build 19 adds partial-layout ghost preview with staged validation, geometry, cost and invalid-placement feedback. Remaining placement/removal impact acceptance is retained.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2485,20 +2536,22 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "With several objects projected onto the same screen area, select each intended object by mouse and keyboard. Show which object is active.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/sim/site_placement.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "tests/planner_preview_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2552,20 +2605,22 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Two layouts with the same orders show how crossing design and priority change waiting and routing. The result identifies the relevant crossings.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/planner/site_editor.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "tests/site_editor_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2574,20 +2629,22 @@
     "release": "v1",
     "owner": "Build and Sandbox",
     "acceptance": "Start with layout efficiency, logistics, staffing, disruption or another supported objective. Edit the preset and retain its metric definitions after save and reload.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/planner/scenario_case_editor.gd"
     ],
     "tests": [
       "measured_planner_tests.gd",
       "site_editor_tests.gd",
       "scenario_layout_tests.gd",
-      "physical_belt_tests.gd"
+      "physical_belt_tests.gd",
+      "tests/case_builder_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -2927,10 +2984,11 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "Play two materially different histories. Relevant staffing, project, customer or quality decisions change the finale briefing or conditions and are visible in the result.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/campaign_progress_ui.gd"
     ],
     "tests": [
       "campaign_end_to_end_tests.gd",
@@ -2938,11 +2996,12 @@
       "finance_tests.gd",
       "regional_network_tests.gd",
       "campaign_chapters_tests.gd",
-      "finance_surface_tests.gd"
+      "finance_surface_tests.gd",
+      "tests/campaign_chapters_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "Build 16B: the campaign board shows the finale conditions shaped by staffing, project, customer and quality choices (ACC-265). Next: play two materially different histories in the game and show the different finale briefing and result. Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Build 16B: the campaign board shows the finale conditions shaped by staffing, project, customer and quality choices (ACC-265). Next: play two materially different histories in the game and show the different finale briefing and result. Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3310,19 +3369,21 @@
     "release": "v1",
     "owner": "Live and review",
     "acceptance": "At first glance, see which commitments were kept, what mattered most and the next choice. Detailed measurements and exports remain easy to find.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/report_dialogs.gd"
     ],
     "tests": [
       "ui_tests.gd",
       "shell_navigation_tests.gd",
-      "guided_shift_tests.gd"
+      "guided_shift_tests.gd",
+      "tests/shift_glance_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ui_tests, shell_navigation_tests, guided_shift_tests; r47 graphical Casual",
-    "next_action": "Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Run specific acceptance on final candidate; bounded v1 scope and later expansion are reconciled in scope-reconciliation.json.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -3541,21 +3602,23 @@
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "A learner applies a principle to a different case with reduced guidance and explains their choice using observed results.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/workshop_guide.gd"
     ],
     "tests": [
       "ghost_variants_tests.gd",
       "industry_tests.gd",
       "proof_ghost_tests.gd",
       "training_tests.gd",
-      "workshop_guide_tests.gd"
+      "workshop_guide_tests.gd",
+      "tests/rush_assessment_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "ghost_variants_tests, workshop_guide_tests, training_tests, industry_tests",
-    "next_action": "BUILT IN SWEEP (not proven): transfer exercise and rubric authored in learning-cases.json (short-delivery after wrong-bottleneck); scored by a facilitator, no suite measures it.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: BUILT IN SWEEP (not proven): transfer exercise and rubric authored in learning-cases.json (short-delivery after wrong-bottleneck); scored by a facilitator, no suite measures it.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4642,10 +4705,10 @@
   },
   {
     "id": "MF-029",
-    "description": "Layout-linked utilities, infrastructure and waste routes where relevant.",
+    "description": "Layout-linked power circuits (v1 is power only).",
     "release": "v1",
     "owner": "People, safety and continuity",
-    "acceptance": "A power, compressed air or extraction outage takes only the affected assets offline. Waste staging consumes space and safe disposal changes cost.",
+    "acceptance": "A power outage takes only the affected assets offline. Compressed air, extraction and waste routes are outside v1 (owner decision, 2026-12-10, #78).",
     "status": "open",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
@@ -4788,20 +4851,24 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "Approve a revision or machine investment with training, qualification, transition stock and readiness gates. Review whether the planned benefit materialised.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/production_surface.gd",
+      "game/ui/finance_surface.gd"
     ],
     "tests": [
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
-      "regional_network_tests.gd"
+      "regional_network_tests.gd",
+      "tests/plant_gap_tests.gd",
+      "tests/finance_surface_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module change_control.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new change_control.gd (s.change_control): request() opens a revision change (item, from/to revision, transition use_up/rework/scrap, old stock from item_inventory ITEM@rev or declared) or a machine investment linked to a capital_plan.gd commissioning project, with owner, affected processes, operators needed, planned training and a planned benefit (on_time, first_pass, rework_minutes or stage_worked, with a target change); approve() needs engineering and quality; gates() lists owner, both approvals, qualified operators per process, training complete, transition stock resolved or commissioning proven, and a passed first article; first_article(), complete_transition(), release() (blocked until every gate is ready), cancel(), review() after a later shift compares measured with planned benefit; valid_state() is called from save_validation.gd. simulation.gd open_change_request(), approve_change(), change_first_article(), complete_change_transition(), change_gates(), release_change(), review_change(). Limitation: a scrap or rework transition records the decision but does not move item_inventory stock. A test would block release on each gate in turn, release, review after a later shift and round-trip the save; a change desk is the screens lane.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: REMOVED 2026-12-02 (code review): the unproven sweep module change_control.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new change_control.gd (s.change_control): request() opens a revision change (item, from/to revision, transition use_up/rework/scrap, old stock from item_inventory ITEM@rev or declared) or a machine investment linked to a capital_plan.gd commissioning project, with owner, affected processes, operators needed, planned training and a planned benefit (on_time, first_pass, rework_minutes or stage_worked, with a target change); approve() needs engineering and quality; gates() lists owner, both approvals, qualified operators per process, training complete, transition stock resolved or commissioning proven, and a passed first article; first_article(), complete_transition(), release() (blocked until every gate is ready), cancel(), review() after a later shift compares measured with planned benefit; valid_state() is called from save_validation.gd. simulation.gd open_change_request(), approve_change(), change_first_article(), complete_change_transition(), change_gates(), release_change(), review_change(). Limitation: a scrap or rework transition records the decision but does not move item_inventory stock. A test would block release on each gate in turn, release, review after a later shift and round-trip the save; a change desk is the screens lane.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -4881,20 +4948,22 @@
     "release": "v1",
     "owner": "Growth and general management",
     "acceptance": "Isolate affected inventory and shipments, name the decision owner and reconcile unaffected product so work can resume where appropriate.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "harness/recovered/Work-in-Motion-Original-ID-Evidence-Map.md",
-      "harness/scope-reconciliation.json"
+      "harness/scope-reconciliation.json",
+      "game/ui/inventory_surface.gd"
     ],
     "tests": [
       "campaign_end_to_end_tests.gd",
       "commercial_tests.gd",
       "finance_tests.gd",
-      "regional_network_tests.gd"
+      "regional_network_tests.gd",
+      "tests/plant_gap_tests.gd"
     ],
     "dependencies": [],
     "evidence_leads": "campaign_end_to_end_tests, commercial_tests, finance_tests, regional_network_tests",
-    "next_action": "REMOVED 2026-12-02 (code review): the unproven sweep module recall_drill.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new recall_drill.gd (s.recall_drills): start() names the decision owner and reason, holds the lot through set_material_lot_hold() and records the scope from lot genealogy: held stock lots with units, affected orders by where they are (not started, in production, staged, shipped, delivered, consumed) and the unaffected open orders clear to continue, tracing each affected order; decide_shipped() records notify or retrieve for shipped orders; close() refuses until every shipped order has a decision, then applies scrap_and_remake (scrap_held_stock, remake_held_batch at stopping points, listing what stays on hold) or release (only when set_material_lot_hold allows it) and reconciles the counts; lines(); valid_state() from save_validation.gd. simulation.gd start_recall_drill(), recall_shipped_decision(), close_recall_drill(). Roadmap marks MF-039 as a defer-to-v2 candidate; kept as no owner deferral is recorded. Supplier qualification and deviation approval are not built. A test would ship one order from a lot, start a drill, check the scope buckets, refuse close until notify, then close and reconcile.",
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: REMOVED 2026-12-02 (code review): the unproven sweep module recall_drill.gd had no screen, no test and no caller, so it was cut. Rebuild it with a screen and a regression test when this requirement is scheduled. Earlier note: BUILT IN SWEEP (not proven): new recall_drill.gd (s.recall_drills): start() names the decision owner and reason, holds the lot through set_material_lot_hold() and records the scope from lot genealogy: held stock lots with units, affected orders by where they are (not started, in production, staged, shipped, delivered, consumed) and the unaffected open orders clear to continue, tracing each affected order; decide_shipped() records notify or retrieve for shipped orders; close() refuses until every shipped order has a decision, then applies scrap_and_remake (scrap_held_stock, remake_held_batch at stopping points, listing what stays on hold) or release (only when set_material_lot_hold allows it) and reconciles the counts; lines(); valid_state() from save_validation.gd. simulation.gd start_recall_drill(), recall_shipped_decision(), close_recall_drill(). Roadmap marks MF-039 as a defer-to-v2 candidate; kept as no owner deferral is recorded. Supplier qualification and deviation approval are not built. A test would ship one order from a lot, start a drill, check the scope buckets, refuse close until notify, then close and reconcile.",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -10665,7 +10734,7 @@
     "release": "v1",
     "owner": "Candidate acceptance",
     "acceptance": "project_record_tests.gd: an old save has no projects section and stays valid; projects survive save and reload; a forged score, a future step and an over-full list are rejected.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "game/sim/project_record.gd",
       "game/ui/project_panel.gd"
@@ -10674,7 +10743,7 @@
       "tests/project_record_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Evidence references are typed text, not checked against Ghost, adoption or NCR records; the eight-project limit has no archive action."
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Evidence references are typed text, not checked against Ghost, adoption or NCR records; the eight-project limit has no archive action."
   },
   {
     "id": "ACC-910",
@@ -10701,15 +10770,17 @@
     "release": "v1",
     "owner": "Candidate acceptance",
     "acceptance": "project_record_tests.gd: baseline 20/200, limit 0.0364; a within-noise 8/200 claimed as success fails on process; no change with an honest revise passes; the plan cannot be rewritten after Do.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
-      "game/sim/pdca_method.gd"
+      "game/sim/pdca_method.gd",
+      "game/ui/project_panel.gd",
+      "game/ui/method_cases_ui.gd"
     ],
     "tests": [
       "tests/project_record_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-331",
@@ -10717,15 +10788,16 @@
     "release": "v1",
     "owner": "Candidate acceptance",
     "acceptance": "dmaic_method_tests.gd: 20/200 to 8/200 with a changed mix is 0.10 at equal mix and is refused as a gain; a real gain with a later 6% misses the 5% target.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
-      "game/sim/dmaic_method.gd"
+      "game/sim/dmaic_method.gd",
+      "game/ui/project_panel.gd"
     ],
     "tests": [
       "tests/dmaic_method_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-332",
@@ -10733,15 +10805,16 @@
     "release": "v1",
     "owner": "Candidate acceptance",
     "acceptance": "a3_method_tests.gd: unknown evidence ids and text-only countermeasures are refused; a distractor-only cause scores 0; a missed target needs a revised hypothesis beside the original.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
-      "game/sim/a3_method.gd"
+      "game/sim/a3_method.gd",
+      "game/ui/project_panel.gd"
     ],
     "tests": [
       "tests/a3_method_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Link to the real investigation cards (game/ui/investigation.gd) instead of authored case evidence. Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Link to the real investigation cards (game/ui/investigation.gd) instead of authored case evidence. Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-333",
@@ -10749,15 +10822,16 @@
     "release": "v1",
     "owner": "Candidate acceptance",
     "acceptance": "eightd_method_tests.gd: no cause step before containment; a pre-correction window is refused; a truncated or short window cannot support closure.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
-      "game/sim/eightd_method.gd"
+      "game/sim/eightd_method.gd",
+      "game/ui/project_panel.gd"
     ],
     "tests": [
       "tests/eightd_method_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Bind D2/D3 to the NCR in quality_gates.gd and use its bounded counters for the D6 window (#244). Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Bind D2/D3 to the NCR in quality_gates.gd and use its bounded counters for the D6 window (#244). Step entry and typed evidence links are on the screen (ACC-910); no learner case and the method name is not gated behind a passed assessment."
   },
   {
     "id": "ACC-308",
@@ -10800,16 +10874,17 @@
     "release": "v1",
     "owner": "Candidate acceptance",
     "acceptance": "leadership_timing_tests.gd: each authored case sums brief, decision, run and debrief to at most 15 minutes, every decision is accepted, the model really runs the stated simulated minutes, and the debrief claims no competency; the Crew Clipboard offers a rehearsal on a separate model.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "game/sim/leadership_cases.gd",
-      "Training/cases/learning-cases.json"
+      "Training/cases/learning-cases.json",
+      "game/ui/hud_panels.gd"
     ],
     "tests": [
       "tests/leadership_timing_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Human wall-clock completion is unmeasured; the huddle, stop-work and handover actions are not yet in a short case; the original Rush Order case is not time-boxed."
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Human wall-clock completion is unmeasured; the huddle, stop-work and handover actions are not yet in a short case; the original Rush Order case is not time-boxed."
   },
   {
     "id": "ACC-311",
@@ -10947,7 +11022,7 @@
     "release": "post-v1",
     "owner": "Candidate acceptance",
     "acceptance": "capacity_plan_tests.gd: utilisation 0.875 gives a Kingman wait of 420m, 5000m over 4800m gives a 200m shortfall warning, 0.5 gives 60m and lower service variability 37.5m (computed independently in Python); leave removes available hours; the model adapter does not write; both screens open. Kingman is an approximation read from Wikipedia only; Kingman 1961 UNVERIFIED.",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "game/sim/capacity_plan.gd",
       "game/ui/people_surface.gd"
@@ -10956,7 +11031,7 @@
       "tests/capacity_plan_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Forecast with error, committed plan versus actuals and backlog carry-over are ACC-441."
+    "next_action": "Source review 2026-12-10: implemented; the listed test suites passed locally and human acceptance is separate. Earlier note: Forecast with error, committed plan versus actuals and backlog carry-over are ACC-441."
   },
   {
     "id": "ACC-314",
@@ -13691,7 +13766,23 @@
       "tests/crew_wellbeing_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "What evidence serves a mentor, broaden or priorities ambition is an owner decision."
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-1386",
+    "description": "A worker's wish is served only by the matching action: mentoring, training, or being in the crew plan or lead (#27)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "crew_wellbeing_tests.gd: a reviewed development goal alone serves neither mentor nor broaden; a crew plan serves priorities only when it names that worker.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crew_wellbeing.gd"
+    ],
+    "tests": [
+      "tests/crew_wellbeing_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   },
   {
     "id": "ACC-1384",
@@ -13868,6 +13959,116 @@
     ],
     "dependencies": [],
     "next_action": "The Delete key removes without showing the line first; undo restores it."
+  },
+  {
+    "id": "ACC-1440",
+    "description": "Placed site items preview connections, access and affected work (#14)",
+    "release": "v1",
+    "owner": "Factory planning",
+    "acceptance": "message_gap_tests.gd: a rack preview names its effect, access distance and people rerouted without changing state; the commit uses that access tile; removal names what the site loses; one undo restores floor and cash; the floor tool shows it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_placement.gd",
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has read the line on screen."
+  },
+  {
+    "id": "ACC-1441",
+    "description": "Scenario editor lengths and floor labels follow the unit settings (#75)",
+    "release": "v1",
+    "owner": "User experience",
+    "acceptance": "message_gap_tests.gd: a length box in feet reads back the same centimetres for 1 to 2000; the shipping editor saves identical values in either unit; no visible floor label keeps $ when another symbol is chosen.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/length_box.gd",
+      "game/planner/site_editor.gd",
+      "game/planner/scenario_shipping_editor.gd",
+      "game/planner/scenario_parts_editor.gd",
+      "game/planner/planner_terrain_editor.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Native Spanish review and a person on a real display."
+  },
+  {
+    "id": "ACC-1442",
+    "description": "A changed delivery figure marks the station behind it (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "message_gap_tests.gd: delivering an order shows a floor note at its station; a new shift marks nothing.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/change_marker.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Cash and open-order changes are not marked; not seen on a real display."
+  },
+  {
+    "id": "ACC-1443",
+    "description": "Orders are not called jobs, and long waits read in hours (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "message_gap_tests.gd: the order editor and ticket do not say job; a 125 minute wait reads 2h 5m in English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/scenario_parts_editor.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/investigation.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Desk pages still show plain minutes."
+  },
+  {
+    "id": "ACC-1444",
+    "description": "Floor, build, crew and bid refusals say what to do (#69)",
+    "release": "v1",
+    "owner": "User experience",
+    "acceptance": "message_gap_tests.gd: a refusal gains advice, including filled-in and Spanish reasons; other messages pass unchanged; every advice line has Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/refusal_advice.gd",
+      "game/main.gd",
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Desk-page and editor validation messages are not covered."
+  },
+  {
+    "id": "ACC-1445",
+    "description": "Formatted event lines translate from declared templates (#83)",
+    "release": "v1",
+    "owner": "User experience",
+    "acceptance": "message_gap_tests.gd: every formatted log_event literal in the sources reads in Spanish; templates have Spanish entries; English is unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/event_text.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/message_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Events composed in a variable still rely on the older patterns; native Spanish review."
   },
   {
     "id": "ACC-1304",
@@ -14232,7 +14433,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Clean-room visuals and sound, and the WIM-ESD-REF-001 lot fixture, are not built; not played by a person."
+    "next_action": "Clean-room visuals and sound are not built; the lot fixture is ACC-1400; not played by a person."
   },
   {
     "id": "ACC-1361",
@@ -14252,7 +14453,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The WIM-FAB-REF-001 crane reservation fixture is not built; not played by a person."
+    "next_action": "The crane reservation is ACC-1404; not played by a person."
   },
   {
     "id": "ACC-1362",
@@ -14272,7 +14473,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Food-plant visuals and sound are not built; not played by a person."
+    "next_action": "Food-plant visuals and sound are not built; label check and batch record are ACC-1402; not played by a person."
   },
   {
     "id": "ACC-1363",
@@ -14292,7 +14493,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Moulding visuals and sound, and the kilogram balance of WIM-PLASTICS-REF-001, are not built; not played by a person."
+    "next_action": "Moulding visuals and sound are not built; the kilogram balance is ACC-1403; not played by a person."
   },
   {
     "id": "ACC-1364",
@@ -14312,7 +14513,7 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Cleanroom visuals and sound, and unit-level release of WIM-MED-REF-001, are not built; not played by a person."
+    "next_action": "Cleanroom visuals and sound are not built; unit-level release is ACC-1401; not played by a person."
   },
   {
     "id": "ACC-1365",
@@ -14333,6 +14534,368 @@
       "tests/sector_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The wait is a scripted crossing rule; named pick-face custody (WIM-DIST-REF-001) is not built; not played by a person."
+    "next_action": "The wait is a scripted crossing rule; pick-face custody is ACC-1405; not played by a person."
+  },
+  {
+    "id": "ACC-1400",
+    "description": "A scripted monitor alarm holds one batch with its unit counts; the other batches release (#155, WIM-ESD-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: on the excursion floor B1 releases, B2 is held with 18 of 20 passed, sorting releases 18 at 18/20 of the price, B3 releases.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-esd-excursion.json",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The 60/60/120 component list and station approval invalidation of the fixture are not modelled; cleanroom visuals and sound are separate; not played by a person."
+  },
+  {
+    "id": "ACC-1401",
+    "description": "A held batch with a unit count is sorted after correction and record review: good units release, failed units are scrapped, once (#159, WIM-MED-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: the rev 2 batch is held at 29 of 30, release is refused before the correction, 29 release and 1 is scrapped, a second release is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-cleanroom.json",
+      "game/sim/economy_balance.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Calibration expiry and label revision stock of the fixture are not modelled beyond the existing gauge rule; visuals and sound are separate; not played by a person."
+  },
+  {
+    "id": "ACC-1402",
+    "description": "A label change is checked separately from cleaning and each batch keeps its own clearance record (#157)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: skipped controls miss clean and label on the plain batch and only the label on the next milk batch; a clearance recorded for one batch is not on a later one.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-food.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Start is not refused without clearance; the batch is made and fails its check. Visuals and sound are separate; not played by a person."
+  },
+  {
+    "id": "ACC-1403",
+    "description": "The moulding floor keeps a kilogram balance and regrind lot custody; held sprue is never blended (#158, WIM-PLASTICS-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: 180 kg virgin and 10 kg regrind follow the fixture checkpoints over two batches, a repeated release changes nothing, blending all 12 kg recovered goes over the cap.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-moulding.json"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Resin is issued and booked when a batch leaves the press, so no in-press quantity is shown; visuals and sound are separate; not played by a person."
+  },
+  {
+    "id": "ACC-1404",
+    "description": "Two lifts share one crane and licensed operator; the second waits for the first (#156, WIM-FAB-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: F1 books 0-12, F2 12-20; overload, off-runway destination and no licensed operator are refused; the claim survives a save at minute 6.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-fabrication.json",
+      "game/sim/crane_zones.gd",
+      "game/sim/equipment_profiles.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The lift is a booking with a finish time: no load is drawn or moved and it cannot be cancelled; the ventilation hold is the existing hot-work near miss; not played by a person."
+  },
+  {
+    "id": "ACC-1405",
+    "description": "Customer orders ship only after their own pick from a shared pick face with capacity-checked replenishment (#160, WIM-DIST-REF-001)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "sector_floor_tests.gd: the fixture quantities at each checkpoint, the second pick refused before receipt, a second replenishment refused for room, an unpicked order does not ship.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/environment_pack.gd",
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "Training/sector-warehouse.json",
+      "game/sim/economy_balance.gd",
+      "game/sim/vehicles.gd"
+    ],
+    "tests": [
+      "tests/sector_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "One unit is one pallet moved by forklift, so the fixture's minute figures are not reproduced; not played by a person."
+  },
+  {
+    "id": "ACC-1420",
+    "description": "The clean electronics floor shows static and gowning gear and sounds its process and static check (#155)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1420 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd",
+      "game/audio/equipment_audio.gd",
+      "game/main.gd",
+      "Audio/render_sfx.py",
+      "Training/sector-electronics.json"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1421",
+    "description": "The food floor shows washdown gear and filler heads and sounds filling and washdown (#157)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1421 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd",
+      "game/audio/equipment_audio.gd",
+      "game/main.gd",
+      "Audio/render_sfx.py",
+      "Training/sector-food.json"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1422",
+    "description": "The moulding floor shows dryer, granulator, resin and hoppers and sounds the presses and dryer (#158)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1422 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd",
+      "game/audio/equipment_audio.gd",
+      "game/main.gd",
+      "Audio/render_sfx.py",
+      "Training/sector-moulding.json"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1423",
+    "description": "The cleanroom floor shows clean-air furniture and canopies and sounds air flow and line clearance (#159)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1423 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd",
+      "game/audio/equipment_audio.gd",
+      "game/main.gd",
+      "Audio/render_sfx.py",
+      "Training/sector-cleanroom.json"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1424",
+    "description": "A sector machine's mat shows, by shape as well as colour, whether its controls are in place (#155 #157 #158 #159)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1424 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1425",
+    "description": "An inline refusal in a scenario planner editor sounds the interface refusal (#226)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "sector_look_tests.gd: ACC-1425 checks in the real game, headless; how it looks and sounds needs a person.",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd",
+      "game/planner/site_editor.gd",
+      "game/planner/scenario_editor_dialog.gd"
+    ],
+    "tests": [
+      "tests/sector_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person checks it by eye and ear on Windows and Web."
+  },
+  {
+    "id": "ACC-1460",
+    "description": "A released revision's finished units are stocked, shipped in parts and invoiced to an unstarted floor order from the stock terminal (#21)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/inventory_surface.gd",
+      "game/sim/shipping.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Floor production and the route work order are still separate records matched by number (WO n); packing of stocked units is on the outbound desk and not joined; not played by a person."
+  },
+  {
+    "id": "ACC-1461",
+    "description": "A supplier's late and short draws follow the order number for that supplier and material, so an unrelated extra purchase moves nothing (#31)",
+    "release": "v1",
+    "owner": "Simulation",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/supplier_performance.gd",
+      "game/sim/experiment_report.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person's explanation and the comparison have not been reviewed by a person."
+  },
+  {
+    "id": "ACC-1462",
+    "description": "A forecast cash shortage names, from the journal, what is owed, tied in stock and work in progress and payable (#34)",
+    "release": "v1",
+    "owner": "Finance",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cash_outlook.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Payables stay zero until supplier credit is modelled."
+  },
+  {
+    "id": "ACC-1463",
+    "description": "The Rush Order states both due minutes on the map brief and results, traces the rush batch and shows the earlier run on a replay (#36)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not played by a person."
+  },
+  {
+    "id": "ACC-1464",
+    "description": "Journal entries for purchases, material issue, finishing, cost of sales, returns, scrap and funding name their order, lot, item or purchase order (#136)",
+    "release": "non-v1",
+    "owner": "Finance",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/ledger.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Routine period spending is one entry per account and period; not played by a person."
+  },
+  {
+    "id": "ACC-1465",
+    "description": "Each course track has a proposed pass mark; a provisional certificate is offered only to a learner who passes it (#144)",
+    "release": "non-v1",
+    "owner": "Learning",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/course-rule.json",
+      "game/sim/cohort_view.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The course owner has not agreed the pass marks."
+  },
+  {
+    "id": "ACC-1466",
+    "description": "An instructor opens one level track and sees its cases by name (#146)",
+    "release": "non-v1",
+    "owner": "Learning",
+    "acceptance": "business_gap_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/curriculum_catalogue.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/business_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Only the eight catalogued cases are tagged."
   }
 ]

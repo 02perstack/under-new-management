@@ -169,14 +169,12 @@ static func record_operation(model, index: int, job: Dictionary) -> void:
 static func ambition_served_at_close(model, index: int) -> bool:
 	var worker: Dictionary=model.s.workers[index]
 	var state: Dictionary=worker.wellbeing
+	# "mentor" and "broaden" are served only by the work itself, recorded in `served` as it happens (#27).
 	if state.served: return true
 	match state.ambition:
 		"steady": return true
 		"priorities":
-			return model.s.get("crew_plan",model.empty_crew_plan()).any(func(value): return int(value)>=0) or int(model.s.business.get("lead",-1))==index
-		"broaden", "mentor":
-			var goals: Array=worker.get("development_goals",[])
-			return not goals.is_empty() and int(goals.back().get("reviewed_at",-1))>=model.shift_start()
+			return model.s.get("crew_plan",model.empty_crew_plan()).any(func(value): return int(value)==index) or int(model.s.business.get("lead",-1))==index
 	return false
 
 static func strongest_rapport(model, index: int) -> int:

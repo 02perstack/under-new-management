@@ -58,7 +58,7 @@ func clear_report_links() -> void:
 
 func report_link(label: String, action: Callable) -> Button:
 	var link=Button.new()
-	link.text=label
+	link.text=L.show(label)
 	link.pressed.connect(action)
 	main.report_links.add_child(link)
 	return link
@@ -66,7 +66,7 @@ func report_link(label: String, action: Callable) -> Button:
 
 func report_navigation_link(label: String, reopen: Callable, action: Callable) -> void:
 	var link=Button.new()
-	link.text=label
+	link.text=L.show(label)
 	link.pressed.connect(func():
 		main.inspector_history.push(main,reopen,link)
 		action.call()
@@ -168,7 +168,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 	main.help_panel.hide()
 	var history: Array=job.get("trace",[])
 	var heading: String="COMPONENT" if job.has("component_for") else "ORDER"
-	main.report_text.text="%s %02d  /  %s\n\n%s\n%d minutes waiting before assignment\n\n%s" % [heading,id+1,job.name,main.model.reason(job),job.wait,L.dynamic("\n".join(history.slice(-9))) if not history.is_empty() else "No production events recorded yet."]
+	main.report_text.text="%s %02d  /  %s\n\n%s\n%s waiting before assignment\n\n%s" % [heading,id+1,job.name,main.model.reason(job),L.duration(int(job.wait)),L.dynamic("\n".join(history.slice(-9))) if not history.is_empty() else "No production events recorded yet."]
 	if job.has("workpiece"): main.report_text.text+="\nWorkpiece · %d kg · %d cm" % [job.workpiece.kg,job.workpiece.cm]
 	var trace: String=main.model.material_trace_summary(job)
 	if job.has("recipe_snapshot"):
@@ -929,9 +929,12 @@ func append_rush_debrief(lines: Array[String]) -> void:
 	var guard: Dictionary=main.model.s.jobs[4]
 	var on_time: bool=rush.finished>=0 and rush.finished<=rush.due
 	var mastery: bool=on_time and guard.finished>=0 and guard.finished<=guard.due
-	var summary="THE RUSH ORDER · %s\nControl module: %s\nGuard batch: %s" % [
+	var summary="THE RUSH ORDER · %s\nControl module: %s · due minute %d\nGuard batch: %s · due minute %d" % [
 		"Both promises kept" if mastery else ("Rush promise kept" if on_time else "Rush promise missed"),
-		rush_result(rush),rush_result(guard)]
+		rush_result(rush),rush.due,rush_result(guard),guard.due]
+	var previous: Array=main.shell.campaign_progress.get_value("rush_order","previous",[])
+	if previous.size()==2:
+		summary+=L.f("\nYour earlier run: control module %s · guard batch %s",[rush_result({"finished":int(previous[0]),"due":rush.due}),rush_result({"finished":int(previous[1]),"due":guard.due})])
 	if main.ghost!=null and main.ghost.s.jobs.size()>4:
 		summary+=L.f("\nGhost: rush %s · guard %s · cash difference %s",[
 			rush_result(main.ghost.s.jobs[0]),rush_result(main.ghost.s.jobs[4]),L.signed_money(int(main.model.s.cash-main.ghost.s.cash))])
@@ -1107,12 +1110,20 @@ func show_cohort_view() -> void:
 		var s: Dictionary=view.by_case[c]
 		lines.append(L.f("%s: mean %s, coverage %d of %d learners",[c,"-" if s.mean==null else "%.1f" % s.mean,s.assessed,s.learners]))
 	for period in CohortView.by_period(view): lines.append(L.f("%s: mean %.1f over %d scored cases",[period,CohortView.by_period(view)[period].mean,CohortView.by_period(view)[period].n]))
-	lines.append("
-"+L.f("PROPOSED course rule (%s): mean of mandatory cases at least %d and each assessed and completed.",[str(rule.get("status","")).split(" - ")[0],int(rule.get("min_score",0))]))
-	for r in records:
-		var verdict: Dictionary=CohortView.evaluate(r,rule,cohort_policy)
-		lines.append("%s: %s %s" % [r.display_name if not r.display_name.is_empty() else r.learner_id.left(6),L.t("meets the proposed rule") if verdict.passes else L.t("does not meet the proposed rule"),"; ".join(verdict.reasons)])
-	lines.append(L.t("This is not an accreditation or certificate; the pass threshold needs course-owner agreement."))
+	lines.append("\n"+L.t("PROPOSED pass levels: the mean of a level's cases must reach the mark, each one completed and assessed."))
+	var passed: Array=[] # [record, level] for every certificate on offer
+	var offered:={}
+	for level in rule.get("levels",{}):
+		var needed: Dictionary=CohortView.level_rule(rule,level)
+		lines.append(L.f("%s: at least %d/100 on %s",[L.t(str(level).capitalize()),int(needed.min_score),", ".join(needed.mandatory_cases)]))
+		for r in records:
+			var verdict: Dictionary=CohortView.evaluate(r,needed,cohort_policy)
+			var who: String=r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)
+			lines.append("  %s: %s %s" % [who,L.t("passes") if verdict.passes else L.t("does not pass"),"; ".join(verdict.reasons)])
+			if verdict.passes and not offered.has(r.learner_id+level):
+				offered[r.learner_id+level]=true
+				passed.append([r,level,verdict.mean,who])
+	lines.append(L.t("A certificate here is provisional and is not an accreditation; the pass marks need course-owner agreement."))
 	for p in CohortView.POLICIES:
 		var policy: String=p
 		report_link(L.f("Count the %s attempt",L.t(policy)),func():
@@ -1120,6 +1131,9 @@ func show_cohort_view() -> void:
 			show_cohort_view())
 	report_link(L.t("Import a learner record"),import_cohort_record)
 	report_link(L.t("Team results (class comparison)"),show_team_results)
+	for row in passed:
+		var entry: Array=row
+		report_link(L.f("Certificate for %s: %s",[entry[3],L.t(str(entry[1]).capitalize())]),func(): show_certificate(entry[0],entry[1],entry[2]))
 	var printable:={} # one link per learner, however many times their file is read
 	for r in records:
 		if not r.attempts.is_empty(): printable[r.learner_id]=r
@@ -1129,6 +1143,19 @@ func show_cohort_view() -> void:
 	report_link("Back to shift results",show_report)
 	main.report_text.text="
 ".join(lines)
+	open_detail_report()
+
+
+## #144: the provisional certificate for a level a learner passed, shown as text and saved as a printable page.
+func show_certificate(record: Dictionary, level: String, mean: float) -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("CERTIFICATE")
+	var page: Dictionary=LearnerRecord.certificate(record,level.capitalize(),mean,CohortView.level_rule(CohortView.load_rule(),level))
+	report_link(L.t("Save printable page"),func():
+		DocumentExchange.save_text(main,"certificate_%s_%s.html" % [level,str(record.learner_id).left(6).validate_filename()],page.html,func(outcome: Dictionary):
+			main.set_status(outcome.get("error",L.t("Certificate saved. Open it in a browser to print.")))))
+	report_link(L.t("Back"),show_cohort_view)
+	main.report_text.text=page.text
 	open_detail_report()
 
 
@@ -1220,7 +1247,7 @@ func show_team_results() -> void:
 
 
 ## #146: the four tracks over existing cases, in prerequisite order. A case in several tracks is listed in each but is one case.
-func show_curriculum() -> void:
+func show_curriculum(track: String="") -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("CURRICULUM TRACKS")
 	var cat: Dictionary=Curriculum.load_catalogue()
@@ -1229,9 +1256,13 @@ func show_curriculum() -> void:
 	if not problem.is_empty(): lines.append(problem)
 	else:
 		for t in cat.tracks:
+			var name: String=t
+			report_link(L.f("Show %s track",L.t(name.capitalize())),func(): show_curriculum(name))
+		for t in cat.tracks:
+			if not track.is_empty() and t!=track: continue
 			lines.append("\n"+L.t(str(t).capitalize()))
 			for c in Curriculum.track_cases(cat,t):
-				lines.append("%s (v%d%s)" % [c.scenario,int(c.version),"" if c.primary_track==t else ", "+L.f("primary in %s",L.t(str(c.primary_track).capitalize()))])
+				lines.append("%s (v%d%s)" % [Curriculum.case_name(c.scenario),int(c.version),"" if c.primary_track==t else ", "+L.f("primary in %s",L.t(str(c.primary_track).capitalize()))])
 				for o in c.objectives: lines.append("  - "+L.t(o))
 	report_link("Back to shift results",show_report)
 	main.report_text.text="\n".join(lines)
@@ -1458,7 +1489,7 @@ func show_report() -> void:
 	if not customer_results.is_empty(): lines.append(L.t("Customer delivery history")+"\n"+L.dynamic(customer_results))
 	var quality: Dictionary=main.model.quality_metrics()
 	if quality.first_checks>0:
-		lines.append("First-pass quality: %d/%d   •   Rework processing: %dm" % [quality.first_passes,quality.first_checks,quality.rework_minutes])
+		lines.append("First-pass quality: %d/%d   •   Rework processing: %s" % [quality.first_passes,quality.first_checks,L.duration(int(quality.rework_minutes))])
 	if main.model.s.has("business"):
 		if main.model.s.has("supply"):
 			lines.append(L.f("Stock: %s   •   %s total purchasing",[" / ".join(main.model.s.supply.stock.map(func(units): return str(units))),L.money(int(main.model.s.supply.spend))]))
@@ -1475,7 +1506,7 @@ func show_report() -> void:
 	if main.ghost!=null:
 		var baseline_quality: Dictionary=main.ghost.quality_metrics()
 		if baseline_quality.first_checks>0:
-			lines.append("Ghost quality: %d/%d first pass   •   %dm rework" % [baseline_quality.first_passes,baseline_quality.first_checks,baseline_quality.rework_minutes])
+			lines.append("Ghost quality: %d/%d first pass   •   %s rework" % [baseline_quality.first_passes,baseline_quality.first_checks,L.duration(int(baseline_quality.rework_minutes))])
 		lines.append(L.f("Against Ghost at %dm: %+d on time, %+d tiles, %s cash",[main.model.s.minute,main.model.on_time()-main.ghost.on_time(),main.model.s.travel-main.ghost.s.travel,L.signed_money(int(main.model.s.cash-main.ghost.s.cash))]))
 		if main.model.s.has("business"):
 			lines.append("Rework: %d batches vs %d" % [main.model.s.business.defects,main.ghost.s.business.defects])

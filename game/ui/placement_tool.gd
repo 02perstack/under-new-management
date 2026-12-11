@@ -6,6 +6,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
+const RefusalAdvice = preload("res://game/ui/refusal_advice.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
 const RoomWorksUi = preload("res://game/ui/room_works_ui.gd")
 const L = preload("res://game/ui/localization.gd")
@@ -162,7 +163,7 @@ func update_placement() -> void:
 		main.placement_findings=SitePlacement.overlay_findings(main.model,main.placement_preview)
 	var rotate_key: String=OS.get_keycode_string(main.shell.shortcut("rotate"))
 	var select_hint: String=L.t("Enter places") if main.keyboard_floor else L.f("Click to place or press %s for floor cursor",OS.get_keycode_string(main.shell.floor_shortcut()))
-	var message: String=L.f("%s · %s rotates · Ctrl+Z undoes",[select_hint,rotate_key]) if main.placement_error.is_empty() else L.f("%s  [%s rotates]",[L.dynamic(main.placement_error),rotate_key])
+	var message: String=L.f("%s · %s rotates · Ctrl+Z undoes",[select_hint,rotate_key]) if main.placement_error.is_empty() else L.f("%s  [%s rotates]",[RefusalAdvice.add(L.dynamic(main.placement_error)),rotate_key])
 	if not main.placement_preview.is_empty(): message+="  ·  "+SitePlacement.preview_text(main.placement_preview)
 	if main.build_mode: main.build_hint.text=message
 	main.set_status(message)
@@ -233,7 +234,8 @@ func update_site_placement() -> void:
 	var cost: int=SitePlacement.MOVE_COST if main.site_moving>=0 else SitePlacement.price(id,dims)
 	if main.placement_error.is_empty() and main.model.s.cash<cost: main.placement_error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	var name: String="%s · %s" % [L.row_text(SitePlacement.row(id),"name"),L.money(cost)]
-	var message: String=L.f(SitePlacement.TEXT.ready,name) if main.placement_error.is_empty() else L.f(SitePlacement.TEXT.blocked,L.t(main.placement_error))
+	var message: String=L.f(SitePlacement.TEXT.ready,name) if main.placement_error.is_empty() else L.f(SitePlacement.TEXT.blocked,RefusalAdvice.add(L.t(main.placement_error)))
+	if main.placement_error.is_empty() and main.model.floor_has(main.hover): message+="  ·  "+SitePlacement.site_preview_text(SitePlacement.site_preview(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving))
 	if main.build_mode: main.build_hint.text=message
 	main.set_status(message)
 	main.queue_redraw()
@@ -270,7 +272,7 @@ func select_site_item(uid: int, previous: int=-1) -> void:
 		if again: RoomWorksUi.open(main,uid)
 		return
 	main.set_status(L.f(SitePlacement.TEXT.selected,[SitePlacement.shown_label(item),
-		L.money(SitePlacement.refund(item)),L.money(SitePlacement.MOVE_COST)]))
+		L.money(SitePlacement.refund(item)),L.money(SitePlacement.MOVE_COST)])+"  ·  "+SitePlacement.removal_text(SitePlacement.removal_preview(main.model,-1,uid)))
 	main.refresh()
 	main.queue_redraw()
 
