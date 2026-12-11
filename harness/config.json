@@ -29,6 +29,7 @@
     "brand_pack_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
+    "building_gap_tests.gd",
     "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
     "business_gap_tests.gd",
@@ -366,6 +367,10 @@
     },
     "callout_text_tests.gd": {
       "pattern": "PASS: callout text",
+      "count": 1
+    },
+    "building_gap_tests.gd": {
+      "pattern": "PASS: building gap \\d+ checks: ACC-1500 .*ACC-1509 ",
       "count": 1
     },
     "business_gap_tests.gd": {

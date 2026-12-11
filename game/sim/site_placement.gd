@@ -474,7 +474,7 @@ static func leveller_door(_model, cells: Array, doors: Dictionary) -> String:
 ## parked units and floor markings, and keep placed items reachable.
 static func machine_blocker(model, cell: Vector2i, rotation: int, dims: Vector2i, move_index: int=-1) -> String:
 	var candidate: Dictionary={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dims.x,dims.y]}
-	if move_index>=0: candidate.footprint=model.s.stations[move_index].get("footprint",[1,1])
+	if move_index>=0: candidate=model.s.stations[move_index].merged({"cell":[cell.x,cell.y],"rotation":rotation},true)
 	var cells: Array=model.station_cells(candidate)
 	var taken: Dictionary=layer_tiles(model.s,["object","wall","unit","door","floor"])
 	var doors: Dictionary=door_tiles(model)
@@ -1011,7 +1011,7 @@ static func linked(state: Dictionary, item: Dictionary) -> bool:
 ## English keys translated by the caller. move_index ignores that station (relocation).
 static func machine_checks(model, cell: Vector2i, rotation: int=0, dims: Vector2i=Vector2i.ONE, move_index: int=-1, depth: int=1) -> Dictionary:
 	var candidate: Dictionary={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dims.x,dims.y]}
-	if move_index>=0: candidate.footprint=model.s.stations[move_index].get("footprint",[1,1])
+	if move_index>=0: candidate=model.s.stations[move_index].merged({"cell":[cell.x,cell.y],"rotation":rotation},true)
 	var body: Array=model.station_cells(candidate)
 	var size: Vector2i=model.footprint_size(candidate)
 	var free=func(tile: Vector2i) -> bool:
@@ -1100,7 +1100,7 @@ static func machine_preview(model, kind: int, cell: Vector2i, rotation: int=0, d
 	var error: String=model.place(kind,cell,move_index,rotation,true,dims,unit_price)
 	if error.is_empty(): error=machine_blocker(model,cell,rotation,dims,move_index)
 	var candidate: Dictionary={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dims.x,dims.y]}
-	if move_index>=0: candidate.footprint=model.s.stations[move_index].get("footprint",[1,1])
+	if move_index>=0: candidate=model.s.stations[move_index].merged({"cell":[cell.x,cell.y],"rotation":rotation},true)
 	var footprint_size: Array=model.station_cells(candidate)
 	if move_index>=0: machine_name=model.station_name(model.s.stations[move_index])
 	var checks: Dictionary=machine_checks(model,cell,rotation,dims,move_index,Catalogue.service_tiles(machine_name))
@@ -1121,7 +1121,10 @@ static func machine_preview(model, kind: int, cell: Vector2i, rotation: int=0, d
 	for index in model.s.workers.size():
 		var worker: Dictionary=model.s.workers[index]
 		if worker.get("path",[]).any(func(step): return model.cell_vec(step) in footprint_size): affected.append({"worker":index,"why":"walks through the footprint and will be rerouted"})
-	return {"error":error,"ok":error.is_empty(),"footprint":footprint_size,"cost":cost,"checks":checks,
+	# HF-21: a machine being moved keeps its ports and utility needs; the preview says which would fail there.
+	var services: Array=[]
+	if move_index>=0: services=model.MachineServices.findings(model,model.s.stations[move_index].merged({"cell":[cell.x,cell.y],"rotation":rotation},true),move_index).filter(func(finding): return not finding.ok)
+	return {"error":error,"ok":error.is_empty(),"footprint":footprint_size,"cost":cost,"checks":checks,"services":services,
 		"connectivity":{"ok":not reach.is_empty() or work==model.receiving_cell(),"steps":reach.size()},
 		"access":{"ok":checks.envelope.ok and checks.service.ok},"affected":affected}
 
@@ -1134,6 +1137,7 @@ static func preview_text(preview: Dictionary) -> String:
 	if int(preview.checks.service.get("depth",1))>1: parts.append(L.f("needs %d clear tiles to service",int(preview.checks.service.depth)))
 	parts.append(L.t("connected") if preview.connectivity.ok else L.t("not connected"))
 	parts.append(L.f("%d affected",preview.affected.size()))
+	for finding in preview.get("services",[]): parts.append(L.dynamic(str(finding.text)))
 	return " · ".join(parts)
 
 const CHECK_NAMES={"body":"Body","envelope":"Work position","service":"Service side","install":"Install route"}

@@ -17,7 +17,7 @@ const ICON_SIZE=24.0
 ## #60: how long an order effect and its notice stay.
 const NEWS_SECONDS=3.0
 ## Statuses that stay on screen even when nothing is selected.
-const IMPORTANT=["NOTICE","EXHAUSTED","AWAY"]
+const IMPORTANT=["NOTICE","EXHAUSTED","AWAY","LEAD"]
 
 ## One small mark per non-urgent worker status: glyph, colour and what it means (shown when the worker is clicked).
 const WORKER_MARKS={

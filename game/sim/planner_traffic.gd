@@ -2,6 +2,7 @@ extends RefCounted
 const PlannerZones=preload("res://game/sim/planner_zones.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const L=preload("res://game/ui/localization.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 ## Traffic is observed on a clone using the site's configured aisle entry limit.
 static func analyze(model, minutes: int) -> Dictionary:
@@ -10,7 +11,7 @@ static func analyze(model, minutes: int) -> Dictionary:
 		"minutes":0,"unladen_steps":0,"material_steps":0,"tiles":{},
 		"shared_tiles":0,"overlap_tiles":0,"crossings":0,"mixed_crossings":0,"peak":0,
 		"belt_batch_minutes":0,"terminal_worker_minutes":0,"terminal_overlap_tiles":0,"blocked_aisle_tiles":0,
-		"station_block_minutes":0,"belt_buffer_minutes":0,"delivered":0,"on_time":0,
+		"station_block_minutes":0,"belt_buffer_minutes":0,"dispatch_minutes":0,"delivered":0,"on_time":0,
 		"aisle_capacity":sample.s.get("site",{}).get("aisle_capacity",0),"aisle_wait_minutes":0,
 		"service_wait_minutes":0,"waits":[],
 	}
@@ -32,6 +33,10 @@ static func analyze(model, minutes: int) -> Dictionary:
 			carrying.append(worker.task=="Carrying")
 		sample.tick()
 		result.minutes+=1
+		# AUD-06: batch-minutes a finished batch spends getting off the site.
+		for job in sample.s.jobs:
+			if job.status=="Ready to dispatch" or (job.status=="In transit" and job.has("dispatch_route") and sample.s.minute<job.delivery_due-sample.TRANSIT_TIME):
+				result.dispatch_minutes+=1
 		var occupants: Dictionary={}
 		var walked: Dictionary={}
 		for index in previous.size():
@@ -43,6 +48,7 @@ static func analyze(model, minutes: int) -> Dictionary:
 			if worker.has("aisle_wait_tile"):
 				var target: Vector2i=sample.cell_vec(worker.aisle_wait_tile)
 				tile_counts(result.tiles,target).aisle_wait_minutes+=1
+				if int(worker.get("job",-1))>=0: tile_counts(result.tiles,target).orders[int(worker.job)]=true
 				result.aisle_wait_minutes+=1
 				record_wait(result,open_waits,sample,"aisle",target,int(worker.get("job",-1)),str(worker.name),"")
 			if int(worker.get("job",-1))>=0 and int(worker.get("station",-1))>=0:
@@ -57,6 +63,7 @@ static func analyze(model, minutes: int) -> Dictionary:
 			if carrying[index]:
 				counts.material+=1
 				result.material_steps+=1
+				if int(worker.get("job",-1))>=0: counts.orders[int(worker.job)]=true
 			else:
 				counts.unladen+=1
 				result.unladen_steps+=1
@@ -191,7 +198,7 @@ static func tile_counts(tiles: Dictionary, cell: Vector2i) -> Dictionary:
 		tiles[cell]={
 			"unladen":0,"material":0,"peak":0,"overlap":0,"crossings":0,"mixed_crossings":0,
 			"belt_batch_minutes":0,"terminal_worker_minutes":0,"aisle_blocked":false,
-			"station_block_minutes":0,"belt_buffer_minutes":0,"aisle_wait_minutes":0,
+			"station_block_minutes":0,"belt_buffer_minutes":0,"aisle_wait_minutes":0,"orders":{},
 		}
 	return tiles[cell]
 
@@ -273,7 +280,7 @@ static func link_diagnosis(model, link_index: int, minutes: int) -> Dictionary:
 ## PX-037: an aisle or crossing tile group from analyze(): people steps through it (throughput),
 ## minutes people waited to enter (queue), crossings and mixed crossings (contention) and the peak.
 static func aisle_diagnosis(study: Dictionary, cells: Array) -> Dictionary:
-	var result: Dictionary={"cells":cells,"throughput":0,"queue_minutes":0,"crossings":0,"mixed_crossings":0,"peak":0,"material_steps":0}
+	var result: Dictionary={"cells":cells,"throughput":0,"queue_minutes":0,"crossings":0,"mixed_crossings":0,"peak":0,"material_steps":0,"orders":[]}
 	for cell in cells:
 		if not study.tiles.has(cell): continue
 		var counts: Dictionary=study.tiles[cell]
@@ -283,6 +290,9 @@ static func aisle_diagnosis(study: Dictionary, cells: Array) -> Dictionary:
 		result.crossings+=int(counts.crossings)
 		result.mixed_crossings+=int(counts.mixed_crossings)
 		result.peak=maxi(result.peak,int(counts.peak))
+		for order in counts.orders:
+			if order not in result.orders: result.orders.append(order)
+	result.orders.sort()
 	return result
 
 
@@ -297,7 +307,8 @@ static func compare_layouts(first, second, minutes: int) -> Dictionary:
 		return {"aisle_wait_minutes":study.aisle_wait_minutes,"station_block_minutes":study.station_block_minutes,
 			"belt_buffer_minutes":study.belt_buffer_minutes,"waiting":study.aisle_wait_minutes+study.station_block_minutes+study.belt_buffer_minutes,
 			"crossings":study.crossings,"mixed_crossings":study.mixed_crossings,"delivered":study.delivered,"on_time":study.on_time,
-			"labour_steps":study.unladen_steps+study.material_steps,"transfer_minutes":study.belt_batch_minutes}
+			"labour_steps":study.unladen_steps+study.material_steps,"transfer_minutes":study.belt_batch_minutes,"dispatch_minutes":study.dispatch_minutes,
+			"blocked_aisle_tiles":study.blocked_aisle_tiles,"terminal_worker_minutes":study.terminal_worker_minutes}
 	var changed: Array=[]
 	var cells: Dictionary={}
 	for cell in a.tiles: cells[cell]=true
@@ -333,6 +344,26 @@ static func compare_links(first, second, minutes: int) -> Dictionary:
 			"change":int(sides[1].get("wait_minutes",0))-int(sides[0].get("wait_minutes",0))})
 	rows.sort_custom(func(x,y): return absi(x.change)>absi(y.change) if absi(x.change)!=absi(y.change) else x.link<y.link)
 	return {"minutes":minutes,"links":rows}
+
+
+## HF-24: what a door, crossing or aisle tile carries: people walking through it now, batches whose way
+## to their next machine crosses it, and machines whose supply walk from receiving crosses it.
+static func affected_at(model, cells: Array) -> Dictionary:
+	var out: Dictionary={"people":[],"loads":[],"operations":[]}
+	var entry: Vector2i=model.receiving_cell()
+	var crosses=func(path: Array) -> bool: return path.any(func(step): return model.cell_vec(step) in cells)
+	for worker in model.s.workers:
+		if not worker.has("departed") and (model.cell_vec(worker.cell) in cells or crosses.call(worker.get("path",[]))): out.people.append(str(worker.name))
+	for index in model.s.stations.size():
+		var target: Vector2i=model.service_cell(index)
+		if target in cells or crosses.call(model.path_between(entry,target)): out.operations.append(index)
+	for job in model.s.jobs:
+		if not OrderStatus.is_on_floor(job): continue
+		var from: Vector2i=model.cell_vec(job.cell)
+		var kind_stations: Array=range(model.s.stations.size()).filter(func(index): return int(model.s.stations[index].kind)==int(job.stage))
+		var targets: Array=[model.dispatch_cell()] if job.status=="Ready to dispatch" else kind_stations.map(func(index): return model.service_cell(index))
+		if from in cells or targets.any(func(target): return crosses.call(model.path_between(from,target))): out.loads.append(int(job.id))
+	return out
 
 
 # ---------------------------------------------------------------- Build 17A traffic exposure (MF-023)

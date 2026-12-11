@@ -58,6 +58,7 @@ static func check_site(site) -> bool:
 	if PlannerZones.parse(site).has("error"): return false
 	if PlannerStructure.parse(site).has("error"): return false
 	if PlannerRooms.parse(site).has("error"): return false
+	if not Model.MachineServices.valid_supplies(site) or not Model.SiteAreas.valid(site): return false
 	return true
 
 const ADOPTION := "The adopted plan record is invalid."
@@ -182,6 +183,7 @@ static func valid_links_and_stations(state) -> bool:
 		if station.has("blocked_job") and not Units.whole(station.blocked_job,0,state.jobs.size()-1): return false
 		var size=station.get("footprint",[1,1])
 		if not coordinate(size) or not Units.whole(size[0],1,6) or not Units.whole(size[1],1,6): return false
+		if not Model.MachineServices.valid_station(station) or (station.has("shape") and not Model.valid_shape(station.shape,size)): return false
 		if not windows(station.get("outages",[])): return false
 	return true
 

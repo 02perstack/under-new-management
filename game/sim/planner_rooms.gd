@@ -2,6 +2,7 @@ extends RefCounted
 
 const Zones=preload("res://game/sim/planner_zones.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
+const SiteAreas=preload("res://game/sim/site_areas.gd")
 
 const DOOR_DIRECTIONS={"west":Vector2i.LEFT,"east":Vector2i.RIGHT,"north":Vector2i.UP,"south":Vector2i.DOWN}
 
@@ -60,6 +61,8 @@ static func parse(site: Dictionary) -> Dictionary:
 	return {"tiles":room_tiles}
 
 static func access_issue(model, tiles: Dictionary, station: int, worker: int, transferring: bool=false) -> String:
+	var area: Dictionary=SiteAreas.at(model.s.get("site",{}),model.service_cell(station))
+	if area.get("access")=="lead" and model.s.get("business",{}).get("lead",-1)!=worker: return "%s requires the designated lead." % area.name
 	if tiles.is_empty(): return ""
 	var room: Dictionary=tiles.get(model.service_cell(station),{})
 	if room.is_empty(): return ""

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Zones=preload("res://game/sim/planner_zones.gd")
+const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 
 # Preset footprints are editable starting examples, expressed in tiles.
@@ -34,6 +35,7 @@ static func apply(draft: Dictionary,index: int,anchor: Vector2i,rotate: bool) ->
 	# HF-22 (sweep): compare dock tiles as integer cells; JSON-parsed drafts hold floats, so the
 	# earlier array comparison never matched and a template could cover receiving or dispatch.
 	var docks: Array=[dock_cell(site.get("receiving",[-1,-1])),dock_cell(site.get("dispatch",site.get("receiving",[-1,-1])))]
+	var covered: Array=[]
 	for y in range(anchor.y,anchor.y+height):
 		for x in range(anchor.x,anchor.x+width):
 			var cell=Vector2i(x,y)
@@ -43,6 +45,11 @@ static func apply(draft: Dictionary,index: int,anchor: Vector2i,rotate: bool) ->
 			if occupied.has(cell) or cell in docks:
 				return {"error":"The template overlaps an existing area or dock."}
 			Zones.set_tile(site,cell,data[3])
+			covered.append([x,y])
+	var areas: Array=site.get("areas",[])
+	if areas.size()>=SiteAreas.MAX_AREAS: return {"error":"A site holds up to 32 named areas."}
+	areas.append(SiteAreas.from_template(site,data[0],data[3],covered))
+	site.areas=areas
 	var checked=Scenario.parse(JSON.stringify(candidate))
 	if checked.has("error"): return checked
 	return {"draft":candidate}
