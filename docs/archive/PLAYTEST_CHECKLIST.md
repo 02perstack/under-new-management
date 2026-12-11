@@ -10,7 +10,7 @@ Use the [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) for the c
 
 ## Current candidate
 
-Use the [r41 acceptance record](REMAINING_ACCEPTANCE_R41.md) for outstanding design, QA and independent evidence. The [release ledger](RELEASE_LEDGER.md) records which tests ran on each version. Use the [release rehearsal](../../Training/Release-rehearsal.md) for clean-machine, fresh-player and facilitator sessions.
+Use the [r41 acceptance record](REMAINING_ACCEPTANCE_R41.md) for outstanding design, QA and independent evidence. The release ledger (`RELEASE_LEDGER.md`, in git history) records which tests ran on each version. Use the [release rehearsal](../../Training/Release-rehearsal.md) for clean-machine, fresh-player and facilitator sessions.
 
 ## Baseline and earlier verification
 
