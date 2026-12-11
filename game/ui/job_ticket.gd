@@ -27,19 +27,18 @@ static func case_file(name: String) -> String:
 			if data is Dictionary and data.get("name") is String and not case_files.has(data.name): case_files[data.name]=file
 	return str(case_files.get(name,""))
 
-static func objectives(main) -> Array:
+## `guide_step` is -1 outside the guided shift; the callbacks take a Casual Factory challenge name.
+static func objectives(model, guide_step: int, casual_goal: Callable, casual_goal_met: Callable) -> Array:
 	var out: Array=[]
-	var model=main.model
-	var shell=main.shell
-	if shell!=null and shell.guide_step>=0 and shell.guided_model==model:
+	if guide_step>=0:
 		for step in GUIDE_GOALS.size():
-			out.append(goal("guide_%d" % step,GUIDE_GOALS[step],[],0,0,"met" if shell.guide_step>step else "active"))
+			out.append(goal("guide_%d" % step,GUIDE_GOALS[step],[],0,0,"met" if guide_step>step else "active"))
 	var workplace: String=str(model.s.get("workplace",{}).get("name",""))
 	if model.s.get("casual_factory",false):
 		var challenge: String="First Workshop" if workplace=="Casual Factory" else workplace.trim_prefix("Casual Factory / ")
-		var done: bool=main.casual_mode.casual_goal_met(challenge)
+		var done: bool=casual_goal_met.call(challenge)
 		var finished: int=int(model.s.completed)
-		out.append(goal("casual","%s"%main.casual_mode.casual_goal(challenge),[],mini(finished,3),3,"met" if done else ("missed" if finished>=3 else "active"),
+		out.append(goal("casual","%s"%casual_goal.call(challenge),[],mini(finished,3),3,"met" if done else ("missed" if finished>=3 else "active"),
 			"" if finished<3 or done else "3 delivered, but the goal is not reached"))
 	elif not workplace.is_empty():
 		var file: String=case_file(workplace)

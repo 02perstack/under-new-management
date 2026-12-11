@@ -58,7 +58,7 @@ func run() -> void:
 		ghost.tick()
 	assert(model.check_in_delivery(2,0).begins_with("Checked in"))
 	assert(model.s.item_inventory["DRIVE@2"].held==3)
-	InventoryUI.open_lot_controls(game,"DRIVE@2")
+	InventoryUI.open_lot_controls(func(): return game.model,game.set_status,game,"DRIVE@2")
 	await process_frame
 	var return_dialog: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="DRIVE@2 stock lots")[0]
 	var return_before: float=model.s.cash
@@ -91,7 +91,7 @@ func run() -> void:
 	assert(model.s.item_inventory["DRIVE@2"].held==0)
 	assert(model.s.item_inventory["DRIVE@2"].lots[1].stage=="intake")
 	assert(model.material_shortage(model.s.jobs[0])=="DRIVE@2")
-	InventoryUI.open_lot_controls(game,"DRIVE@2")
+	InventoryUI.open_lot_controls(func(): return game.model,game.set_status,game,"DRIVE@2")
 	await process_frame
 	lots=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="DRIVE@2 stock lots")[0]
 	lots.find_children("*","OptionButton",true,false)[0].select(1)

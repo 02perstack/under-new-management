@@ -257,6 +257,10 @@ func foreman_checks() -> void:
 	game.shell.stop_guide()
 	check(foreman.speech().is_empty() and foreman.target().kind=="none","no foreman outside the guided shift")
 
+func ticket() -> Array:
+	var step: int=game.shell.guide_step if game.shell.guided_model==game.model else -1
+	return JobTicket.objectives(game.model,step,game.casual_mode.casual_goal,game.casual_mode.casual_goal_met)
+
 func ticket_checks() -> void:
 	fresh()
 	var hud=game.hud
@@ -264,11 +268,11 @@ func ticket_checks() -> void:
 	game.shell.start_guide()
 	game.shell.close_menu()
 	await settle()
-	var guided: Array=JobTicket.objectives(game)
+	var guided: Array=ticket()
 	check(guided.size()>=5 and guided.slice(0,5).all(func(goal): return goal.id.begins_with("guide_")),"the guided steps are on the ticket")
 	check(guided[0].state=="active","the current guided step is not ticked yet")
 	game.shell.guide_step=2
-	guided=JobTicket.objectives(game)
+	guided=ticket()
 	check(guided[0].state=="met" and guided[1].state=="met" and guided[2].state=="active","finished guided steps are stamped")
 	game.shell.stop_guide()
 	# Shift goals, met and missed.
@@ -280,12 +284,12 @@ func ticket_checks() -> void:
 	orders[0].finished=start+5
 	orders[1].finished=start+6
 	model.s.minute=start+(finish-start)*3/4
-	var goals: Array=JobTicket.objectives(game)
+	var goals: Array=ticket()
 	check(JobTicket.line(goals[0]).begins_with("[x] DONE · Deliver 2 orders"),"a met goal is ticked and stamped: "+JobTicket.line(goals[0]))
 	orders[0].finished=-1
 	orders[1].finished=-1
 	model.s.minute=finish
-	goals=JobTicket.objectives(game)
+	goals=ticket()
 	var missed: Dictionary=goals[0]
 	check(missed.state=="missed" and JobTicket.line(missed).begins_with("[!] MISSED · ") and JobTicket.line(missed).contains("0 of 2 done"),"a missed goal says why in a few words: "+JobTicket.line(missed))
 	check(JobTicket.line(JobTicket.goal("x","Deliver %d orders",[3],1,3,"active")).begins_with("[ ] Deliver 3 orders · 1/3"),"an open goal shows a tick box and progress")
@@ -305,12 +309,12 @@ func ticket_checks() -> void:
 	game.start_casual_factory("First Workshop")
 	game.refresh()
 	await settle()
-	var casual: Array=JobTicket.objectives(game)
+	var casual: Array=ticket()
 	check(casual.size()==1 and casual[0].id=="casual" and casual[0].target==3 and casual[0].state=="active","a Casual Factory challenge's goal stays on the ticket: "+str(casual.map(func(g): return g.id)))
 	check(hud.goals_box.is_visible_in_tree() and hud.goals_label.text.contains("Deliver three orders"),"and shows on the floor: "+hud.goals_label.text)
 	# Workshop case objective.
 	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/late-kit.json")).is_empty(),"a workshop case loads")
-	var case_goals: Array=JobTicket.objectives(game).filter(func(goal): return goal.id=="case")
+	var case_goals: Array=ticket().filter(func(goal): return goal.id=="case")
 	check(case_goals.size()==1 and not case_goals[0].text.is_empty(),"a workshop case's objective joins the ticket")
 	game.refresh()
 	await settle()

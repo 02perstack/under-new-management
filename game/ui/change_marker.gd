@@ -4,15 +4,17 @@ const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const SHOWN_MS=4000
 
-var host
+var model_now: Callable
+var iso: Callable
 var seen: int=-1
 var model_seen
 var until_ms: int=0
 var cell: Vector2i
 var station: int=-1
 
-func _init(main_scene) -> void:
-	host=main_scene
+func _init(current_model: Callable, floor_point: Callable) -> void:
+	model_now=current_model
+	iso=floor_point
 	name="ChangeMarker"
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_theme_color_override("font_color",UiTheme.TEAL_DARK)
@@ -21,7 +23,7 @@ func _init(main_scene) -> void:
 	hide()
 
 func sync() -> void:
-	var model=host.model
+	var model=model_now.call()
 	var completed: int=int(model.s.completed)
 	# A new or loaded game is not a change.
 	if is_same(model_seen,model.s) and completed>seen:
@@ -33,7 +35,7 @@ func sync() -> void:
 	seen=completed
 
 func mark(job: Dictionary) -> void:
-	var model=host.model
+	var model=model_now.call()
 	cell=model.cell_vec(job.cell)
 	station=-1
 	for index in model.s.stations.size():
@@ -47,7 +49,7 @@ func mark(job: Dictionary) -> void:
 
 func place() -> void:
 	reset_size()
-	position=host.iso(Vector2(cell))-Vector2(size.x*0.5,52)
+	position=iso.call(Vector2(cell))-Vector2(size.x*0.5,52)
 
 func _process(_delta: float) -> void:
 	if not visible: return
