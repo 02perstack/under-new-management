@@ -8,6 +8,7 @@ extends SceneTree
 
 const Model=preload("res://game/sim/simulation.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
+const PlacementTool=preload("res://game/ui/placement_tool.gd")
 const Cranes=preload("res://game/sim/crane_zones.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
@@ -49,6 +50,7 @@ func run() -> void:
 	walkways_lanes_and_walls()
 	leveller_rule_direction()
 	machines_respect_placed_items()
+	preview_matches_commit()
 	save_round_trip_and_validation()
 	await build_screen_end_to_end()
 	print("site placement checks: %d" % int(counts.get("checks",0)))
@@ -124,6 +126,21 @@ func placement_rules() -> void:
 	rooms.s.cash=100000
 	check(Placement.place(rooms,"r10",Vector2i(7,1),0,Vector2i(3,3)).begins_with("Placed"),"a room may enclose a machine")
 	check(Placement.check(rooms,"r11",Vector2i(8,2),0,Vector2i(2,2))=="Rooms may not overlap.","rooms may not overlap")
+
+
+## #80: the previews need no screen, change nothing and agree with the commit on the same state.
+func preview_matches_commit() -> void:
+	var model=Model.new()
+	model.s.cash=20000
+	var before: String=JSON.stringify(model.s)
+	var site: Dictionary=PlacementTool.site_plan(model,"s00",Vector2i(4,1),0,Placement.default_size("s00"),-1)
+	var machine: Dictionary=PlacementTool.machine_plan(model,0,Vector2i(5,7),0,Vector2i.ONE,-1,[])
+	var taken: Dictionary=PlacementTool.machine_plan(model,0,model.cell_vec(model.s.stations[0].cell),0,Vector2i.ONE,-1,[])
+	check(JSON.stringify(model.s)==before,"a preview changes nothing")
+	check(site.error.is_empty() and Placement.place(model,"s00",Vector2i(4,1)).begins_with("Placed"),"a site preview with no error commits")
+	check(PlacementTool.site_plan(model,"s00",Vector2i(4,1),0,Placement.default_size("s00"),-1).error==Placement.check(model,"s00",Vector2i(4,1)),"a site preview refuses what the commit refuses")
+	check(machine.error.is_empty() and model.place(0,Vector2i(5,7)).begins_with("Layout updated"),"a machine preview with no error commits")
+	check(not taken.error.is_empty() and not model.place(0,model.cell_vec(model.s.stations[0].cell)).begins_with("Layout updated"),"a machine preview refuses an occupied tile")
 
 
 func charges_refunds_and_undo() -> void:

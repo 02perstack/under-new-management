@@ -5,6 +5,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## blueprint templates and layout history steps.
 ## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
+## #80: the *_plan previews take the model and plain values only; update_* apply their result to the screen.
 
 const RefusalAdvice = preload("res://game/ui/refusal_advice.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
@@ -152,15 +153,11 @@ func update_placement() -> void:
 		return
 	if not main.moving and main.build_kind<0: return
 	var kind: int=main.model.s.stations[main.selected_station].kind if main.moving else main.build_kind
-	main.placement_error=main.model.place(kind,main.hover,main.selected_station if main.moving else -1,main.placement_rotation,true,Vector2i.ONE if main.moving else main.build_footprint)
-	if main.placement_error.is_empty(): main.placement_error=SitePlacement.machine_blocker(main.model,main.hover,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1)
-	main.placement_preview={}
-	main.placement_findings=[]
-	if main.model.floor_has(main.hover):
-		var price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
-		var template: String=str(main.pending_template[0]) if not main.moving and not main.pending_template.is_empty() else ""
-		main.placement_preview=SitePlacement.machine_preview(main.model,kind,main.hover,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1,price,template)
-		main.placement_findings=SitePlacement.overlay_findings(main.model,main.placement_preview)
+	var plan: Dictionary=machine_plan(main.model,kind,main.hover,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,
+		main.selected_station if main.moving else -1,[] if main.moving else main.pending_template)
+	main.placement_error=plan.error
+	main.placement_preview=plan.preview
+	main.placement_findings=plan.findings
 	var rotate_key: String=OS.get_keycode_string(main.shell.shortcut("rotate"))
 	var select_hint: String=L.t("Enter places") if main.keyboard_floor else L.f("Click to place or press %s for floor cursor",OS.get_keycode_string(main.shell.floor_shortcut()))
 	var message: String=L.f("%s · %s rotates · Ctrl+Z undoes",[select_hint,rotate_key]) if main.placement_error.is_empty() else L.f("%s  [%s rotates]",[RefusalAdvice.add(L.dynamic(main.placement_error)),rotate_key])
@@ -168,6 +165,19 @@ func update_placement() -> void:
 	if main.build_mode: main.build_hint.text=message
 	main.set_status(message)
 	main.queue_redraw()
+
+
+## `moving` is the station being relocated (-1 for a new machine); `template` is the catalogue row or [].
+static func machine_plan(model, kind: int, cell: Vector2i, rotation: int, footprint: Vector2i, moving: int, template: Array) -> Dictionary:
+	var error: String=model.place(kind,cell,moving,rotation,true,footprint)
+	if error.is_empty(): error=SitePlacement.machine_blocker(model,cell,rotation,footprint,moving)
+	var preview: Dictionary={}
+	var findings: Array=[]
+	if model.floor_has(cell):
+		var price: int=int(template[8]) if template.size()>8 else -1
+		preview=SitePlacement.machine_preview(model,kind,cell,rotation,footprint,moving,price,str(template[0]) if not template.is_empty() else "")
+		findings=SitePlacement.overlay_findings(model,preview)
+	return {"error":error,"preview":preview,"findings":findings}
 
 
 func layout_history_step(forward: bool) -> void:
@@ -229,16 +239,23 @@ func update_site_placement() -> void:
 	if id.is_empty():
 		cancel_tool()
 		return
-	main.placement_error=SitePlacement.check(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving)
-	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
-	var cost: int=SitePlacement.MOVE_COST if main.site_moving>=0 else SitePlacement.price(id,dims)
-	if main.placement_error.is_empty() and main.model.s.cash<cost: main.placement_error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
-	var name: String="%s · %s" % [L.row_text(SitePlacement.row(id),"name"),L.money(cost)]
-	var message: String=L.f(SitePlacement.TEXT.ready,name) if main.placement_error.is_empty() else L.f(SitePlacement.TEXT.blocked,RefusalAdvice.add(L.t(main.placement_error)))
-	if main.placement_error.is_empty() and main.model.floor_has(main.hover): message+="  ·  "+SitePlacement.site_preview_text(SitePlacement.site_preview(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving))
+	var plan: Dictionary=site_plan(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving)
+	main.placement_error=plan.error
+	var message: String=plan.message
 	if main.build_mode: main.build_hint.text=message
 	main.set_status(message)
 	main.queue_redraw()
+
+
+static func site_plan(model, id: String, cell: Vector2i, rotation: int, size: Vector2i, moving: int) -> Dictionary:
+	var error: String=SitePlacement.check(model,id,cell,rotation,size,moving)
+	var dims: Vector2i=SitePlacement.dims_for(model,id,cell,rotation,size)
+	var cost: int=SitePlacement.MOVE_COST if moving>=0 else SitePlacement.price(id,dims)
+	if error.is_empty() and model.s.cash<cost: error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
+	var name: String="%s · %s" % [L.row_text(SitePlacement.row(id),"name"),L.money(cost)]
+	var message: String=L.f(SitePlacement.TEXT.ready,name) if error.is_empty() else L.f(SitePlacement.TEXT.blocked,RefusalAdvice.add(L.t(error)))
+	if error.is_empty() and model.floor_has(cell): message+="  ·  "+SitePlacement.site_preview_text(SitePlacement.site_preview(model,id,cell,rotation,size,moving))
+	return {"error":error,"message":message}
 
 
 func place_site_item(cell: Vector2i) -> void:
@@ -382,18 +399,25 @@ func rotate_paste() -> void:
 	update_paste_preview()
 
 func update_paste_preview() -> void:
-	var blueprint: Dictionary=main.pending_paste
-	if blueprint.is_empty(): return
-	var staged=main.model.copy_model()
-	main.placement_error=LayoutTools.paste_at(staged,blueprint,main.hover)
-	main.placement_preview={"cost":LayoutTools.paste_cost(main.model,blueprint),"machines":blueprint.stations.size(),"links":blueprint.get("links",[]).size(),"zones":blueprint.get("zones",[]).size()}
-	var detail=L.f("%d machines · %d links · %d zones · %s",[main.placement_preview.machines,main.placement_preview.links,main.placement_preview.zones,L.money(main.placement_preview.cost)])
-	var hint=L.f("Placing %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,detail])
-	if int(blueprint.get("version",1))!=2: hint=L.f("Placing %s for %s. Click a floor tile for its corner; Escape cancels.",[blueprint.name,L.money(main.placement_preview.cost)])
-	if not main.placement_error.is_empty(): hint+="  "+L.dynamic(main.placement_error)
+	if main.pending_paste.is_empty(): return
+	var plan: Dictionary=paste_plan(main.model,main.pending_paste,main.hover)
+	main.placement_error=plan.error
+	main.placement_preview=plan.preview
+	var hint: String=plan.hint
 	main.build_hint.text=hint
 	main.set_status(hint)
 	main.queue_redraw()
+
+## Pastes into a copy, so the preview refuses exactly what the paste would.
+static func paste_plan(model, blueprint: Dictionary, cell: Vector2i) -> Dictionary:
+	var error: String=LayoutTools.paste_at(model.copy_model(),blueprint,cell)
+	var preview: Dictionary={"cost":LayoutTools.paste_cost(model,blueprint),"machines":blueprint.stations.size(),"links":blueprint.get("links",[]).size(),"zones":blueprint.get("zones",[]).size()}
+	var detail: String=L.f("%d machines · %d links · %d zones · %s",[preview.machines,preview.links,preview.zones,L.money(preview.cost)])
+	var hint: String=L.f("Placing %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,detail])
+	if int(blueprint.get("version",1))!=2: hint=L.f("Placing %s for %s. Click a floor tile for its corner; Escape cancels.",[blueprint.name,L.money(preview.cost)])
+	if not error.is_empty(): hint+="  "+L.dynamic(error)
+	return {"error":error,"preview":preview,"hint":hint}
+
 
 func draw_area(area: Rect2i, color: Color) -> void:
 	var corner=Vector2(area.position)-Vector2(0.5,0.5)
