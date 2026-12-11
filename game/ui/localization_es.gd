@@ -4161,6 +4161,7 @@ const STATEMENTS={
 
 ## #108 and #110: shift huddle and shift handover pages (add-only).
 const RITUALS={
+	"Generic exercise: not based on any country's law, not reviewed by a qualified person, and not legal advice.":"Ejercicio genérico: no se basa en la ley de ningún país, no lo ha revisado una persona cualificada y no es asesoramiento legal.",
 	"  No faults, stops, deliveries or open actions to hand over.":"  No hay averías, paros, entregas ni acciones abiertas que traspasar.",
 	"  Nothing on the floor needs a huddle today.":"  Hoy nada en la planta requiere una reunión de arranque.",
 	"%d item(s) and %s need at least %d minutes. Chosen: %d minutes with %d people = %d person-minutes off the floor.":"%d punto(s) y %s necesitan al menos %d minutos. Elegido: %d minutos con %d personas = %d minutos-persona fuera de la planta.",
