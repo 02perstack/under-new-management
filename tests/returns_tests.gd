@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 14A carrier slots, fulfilment events, proof of delivery, OTIF and returns. Model only; 15B surfaces it.
+## Carrier slots, fulfilment events, proof of delivery, OTIF and returns.
 ## ACC-194 MF-020/HF-10: a load misses its pickup when the shared forklift is busy; hold, partial and
 ##   expedite compare ETA, freight cost and the promise; the choice changes them.
 ## ACC-195 HF-12: ready, packed, staged, loading, loaded, departed, in transit, delivered, refused,

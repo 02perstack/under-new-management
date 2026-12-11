@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 9 integration: the Build catalogue shows budgets, price chips, the detail price and the Place
+## The Build catalogue shows budgets, price chips, the detail price and the Place
 ## action in the locale's money format (ACC-031 L.money), in English and in Spanish.
 
 const L=preload("res://game/ui/localization.gd")

@@ -15,7 +15,7 @@ func _initialize() -> void:
 	assert(report.trials[4].rush_orders==4)
 	assert(report.trials[4].plan.open==report.trials[0].plan.open+4)
 	assert(report.trials[4].plan==report.trials[4].baseline)
-	# Build 9 re-review: identical plan and baseline must pair exactly on every trial, not only trial 4.
+	# Identical plan and baseline must pair exactly on every trial, not only trial 4.
 	for trial in report.trials.size():
 		assert(report.trials[trial].plan==report.trials[trial].baseline,"demand trial %d: plan equals baseline" % trial)
 		assert(report.trials[trial].rush_orders==trial,"demand trial %d adds %d rush orders" % [trial,trial])
