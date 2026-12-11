@@ -1,8 +1,8 @@
 extends "res://tests/test_case.gd"
-## Build 10 core (ACC-070 … ACC-075). Each section is the regression for one build 9 review defect
+## Core (ACC-070 … ACC-075). Each section is the regression for one review defect
 ## or decision item:
 ## ACC-070 crafted station kinds and non-dictionary sites are rejected cleanly by check_state and
-##         parse_save_text (before build 10 both raised a script error, which the harness log check
+##         parse_save_text (both used to raise a script error, which the harness log check
 ##         fails on, instead of returning false);
 ## ACC-071 a scenario that names a catalogue machine on the wrong stage is refused by ScenarioIO.parse
 ##         with a message naming the machine, not the unrelated "Include all three station types…";
@@ -227,7 +227,7 @@ func distance(run_entry: Dictionary, name: String, planned: Vector2i) -> int:
 func lavish_hard_shop_failure_is_explained() -> void:
 	# The lavish policy buys a 6-tile Tube laser for the second cutter at (2,3). It covers the planned
 	# second-Assembly cell (4,3), so the Lift-assist station that follows needs a fallback tile. Before
-	# build 10 the fallback was the first free tile from the top-left corner: (1,1), five tiles from the
+	# this the fallback was the first free tile from the top-left corner: (1,1), five tiles from the
 	# line. The line then fell behind in the expansion shift and, with eight orders a shift against a
 	# line that makes about eight, never cleared that backlog: every later delivery was late, customer
 	# trust fell to 0 and the expansion never commissioned, while cash piled up to $51,350.

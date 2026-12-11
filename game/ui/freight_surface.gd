@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 15B: build 14A's packaging, load-building, carrier and returns model (packaging.gd, load_plan.gd,
+## The packaging, load-building, carrier and returns model (packaging.gd, load_plan.gd,
 ## returns.gd) in the game. Reads state.packaging and state.outbound (authored by a scenario's "packaging"
 ## and "outbound" blocks) and drives them from the OUTBOUND DESK clipboard at the live factory minute.
 ##

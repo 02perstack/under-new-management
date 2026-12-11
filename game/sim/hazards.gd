@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 17A: work-area hazards and controls (MF-025, ACC-272) and egress, access, housekeeping and
+## Work-area hazards and controls (MF-025, ACC-272) and egress, access, housekeeping and
 ## load-stability preflight with stop-work (MF-024, ACC-271). Model only, in the optional state.hazards
 ## section; absent means no tick cost and old saves behave as before.
 ##

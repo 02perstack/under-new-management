@@ -2,7 +2,7 @@
 
 > **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
 
-The [design backlog](DESIGN_BACKLOG.md), [100 play experience items](PLAY_EXPERIENCE_BACKLOG.md) and [42 manufacturing operations items](MANUFACTURING_OPERATIONS_BACKLOG.md) provide the requirements and individual acceptance checks. This queue assigns every PX and MF ID to one implementation package. Reuse existing AUD systems and record evidence in the [playtest checklist](PLAYTEST_CHECKLIST.md) and [release ledger](RELEASE_LEDGER.md).
+The [design backlog](DESIGN_BACKLOG.md), [100 play experience items](PLAY_EXPERIENCE_BACKLOG.md) and [42 manufacturing operations items](MANUFACTURING_OPERATIONS_BACKLOG.md) provide the requirements and individual acceptance checks. This queue assigns every PX and MF ID to one implementation package. Reuse existing AUD systems and record evidence in the [playtest checklist](PLAYTEST_CHECKLIST.md) and release ledger (`RELEASE_LEDGER.md`, in git history).
 
 The [50-game design review](../../Work-in-Motion-50-Game-Design-Review.md) links benchmark decisions to navigation, floor readability, planning and independent playtest checks. The [whole-chat scope audit](../../Work-in-Motion-Scope-Audit.md) adds the original approvals and later requests to the r41 evidence. The [high-fidelity manufacturing specification](../../Work-in-Motion-High-Fidelity-Manufacturing-Spec.md) defines the required product, handling, freight and layout behavior. Use the following crosswalk with the PX, MF and AUD work to avoid implementing the same behavior twice.
 
@@ -48,12 +48,12 @@ The r35 preview connects supplier arrival, bounded receiving staging, short rece
 
 r36 joins warehouse capacity, putaway, multi-rack collection, distinct packing requirements, staged carrier dispatch and a scripted safety hold in Two Loads, One Dock. The visual Warehouse editor, interactive district map, landing, title and themed information panels advance packages 2, 3 and 8. Product catalogue depth, configurable shipping and safety in the visual editor, broader management, full accessibility and external playtest remain open.
 
-r37 adds visual Shipping and Safety setup, linked Live navigation, independent components, workpiece limits, safety zone restrictions, carrier cancellations, purchasing backup and clearer Ghost evidence. See the [r37 acceptance record](REMAINING_ACCEPTANCE_R37.md) for each package's remaining implementation and independent checks.
+r37 adds visual Shipping and Safety setup, linked Live navigation, independent components, workpiece limits, safety zone restrictions, carrier cancellations, purchasing backup and clearer Ghost evidence. See the r37 acceptance record (`REMAINING_ACCEPTANCE_R37.md`, in git history) for each package's remaining implementation and independent checks.
 
-r38 adds visual Orders and Receiving, supplier returns, a 30-minute coverage forecast, physical-key Build and machine inspection, and comparisons across saved Ghost plans. See the [r38 acceptance record](REMAINING_ACCEPTANCE_R38.md).
+r38 adds visual Orders and Receiving, supplier returns, a 30-minute coverage forecast, physical-key Build and machine inspection, and comparisons across saved Ghost plans. See the r38 acceptance record (`REMAINING_ACCEPTANCE_R38.md`, in git history).
 
-r39 adds reusable layout files, planned preventive maintenance, a booked-cash outlook, a cash and maintenance exercise, responsive Ghost plan comparison, and visible crew walking, carry and work poses. See the [r39 acceptance record](REMAINING_ACCEPTANCE_R39.md) for the remaining design and independent checks.
+r39 adds reusable layout files, planned preventive maintenance, a booked-cash outlook, a cash and maintenance exercise, responsive Ghost plan comparison, and visible crew walking, carry and work poses. See the r39 acceptance record (`REMAINING_ACCEPTANCE_R39.md`, in git history) for the remaining design and independent checks.
 
-r40 adds selectable Sandbox preflight, compact setup, partial transfers with lot genealogy, and campaign funding, commissioning and upgrade cues. See the [r40 acceptance record](REMAINING_ACCEPTANCE_R40.md).
+r40 adds selectable Sandbox preflight, compact setup, partial transfers with lot genealogy, and campaign funding, commissioning and upgrade cues. See the r40 acceptance record (`REMAINING_ACCEPTANCE_R40.md`, in git history).
 
 r41 adds a visual Basics form, adjustable opening presets, one paid earlier carrier pickup and customer-promise comparisons in Shift Review. See the [r41 acceptance record](REMAINING_ACCEPTANCE_R41.md).

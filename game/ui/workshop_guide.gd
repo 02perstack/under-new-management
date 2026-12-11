@@ -16,8 +16,8 @@ var evidence_button: Button
 var suppressed_model
 var note_key: String=""
 
-## Build 17C (PX-050): the leadership debrief. For each route, what the leader did, the measured
-## result, and the documented benefit, cost and risk. 17B surfaces it in the shift debrief.
+## PX-050: the leadership debrief. For each route, what the leader did, the measured
+## result, and the documented benefit, cost and risk. The shift debrief shows it.
 static func leadership_debrief_lines(entry: Dictionary, results: Array) -> Array[String]:
 	var lines: Array[String]=["%s · %s" % [entry.get("title",""),entry.get("question","")]]
 	for route in entry.get("routes",[]):

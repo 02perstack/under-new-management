@@ -2,7 +2,7 @@ extends RefCounted
 ## #139 (ACC-1260): a term loan, a credit line and owner equity as their own ledger events, one covenant checked at the
 ## end of every period, and its stated consequence. Whole dollars, in the optional state.financing section. A fictional
 ## teaching lender: no claim about real lending or accounting rules.
-## shortcut: sandbox only, so borrowed money cannot meet campaign cash targets; widen when those targets net off debt.
+## Limit: sandbox only, so borrowed money cannot meet campaign cash targets; widen when those targets net off debt.
 const Ledger=preload("res://game/sim/ledger.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="financing"

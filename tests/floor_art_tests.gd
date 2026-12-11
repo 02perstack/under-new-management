@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Real-scale machine art, per-machine prices and catalogue card layout (build 7 fixes).
+## Real-scale machine art, per-machine prices and catalogue card layout.
 
 const Model=preload("res://game/sim/simulation.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")

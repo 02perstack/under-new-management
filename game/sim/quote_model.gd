@@ -1,8 +1,7 @@
 extends RefCounted
 const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
-## Bid preview and quote versus actual (build 15A, ACC-220: PX-057, AUD-09; ACC-226: MF-032, HF-28).
-## Model only; 16B surfaces it.
+## Bid preview and quote versus actual (ACC-220: PX-057, AUD-09; ACC-226: MF-032, HF-28).
 ##
 ## preview() is side-effect free. For one campaign bid it shows the labour (operation and setup
 ## minutes, cost at the crew's wage), the machine load per stage (work already committed by open

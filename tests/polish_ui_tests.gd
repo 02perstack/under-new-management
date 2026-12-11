@@ -1,5 +1,5 @@
 extends SceneTree
-## ACC-080 to ACC-089 (polish, build 10) on the live floor:
+## ACC-080 to ACC-089 (polish) on the live floor:
 ## ACC-080 (build hints and panels), ACC-081 (tooltips) and ACC-085 (preflight text) are covered by localization_coverage_tests.gd and hud_review_tests.gd.
 ## ACC-088 weekday and date formatting through localization.gd for the clock and the shift report.
 ## ACC-082 floor text ignores nothing: station names, badges and tags add floor_text_extra() (off/on).
@@ -118,7 +118,7 @@ func floor_text(game) -> void:
 	game.shell.settings.set_value("accessibility","floor_text",false)
 	check(small_on==game.station_name_font_size()+game.floor_text_extra() or small_on>game.station_name_font_size(),"station names still grow when zoomed out")
 	# The caption's source must not draw station names at a size the setting ignores.
-	# Station names are drawn by floor_painter.gd since the build 12 split of main.gd.
+	# Station names are drawn by floor_painter.gd since the split of main.gd.
 	var source: String=FileAccess.get_file_as_string("res://game/main.gd")+FileAccess.get_file_as_string("res://game/render/floor_painter.gd")
 	check(not source.contains("var font_size: int=maxi(9,int(11*zoom))\n") and not source.contains("var font_size: int=maxi(9,int(11*main.zoom))\n"),"main.gd no longer sizes station names without floor_text_extra()")
 	game.zoom=game.DEFAULT_ZOOM

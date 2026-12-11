@@ -1,6 +1,6 @@
 extends RefCounted
-## Build 16A (ACC-256, HF-13): manual handling checked against a selected site profile, not a
-## universal kilograms-per-worker limit. Pure model functions; 17B surfaces them.
+## ACC-256, HF-13: manual handling checked against a selected site profile, not a
+## universal kilograms-per-worker limit. Pure model functions.
 ##
 ## The lift check follows the structure of the revised NIOSH lifting equation (Waters, Putz-Anderson,
 ## Garg and Fine, Ergonomics 36(7), 1993; NIOSH publication 94-110): a recommended weight limit is a

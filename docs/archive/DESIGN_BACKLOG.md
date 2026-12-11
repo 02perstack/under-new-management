@@ -103,7 +103,7 @@ Parallel waves: start A, B, C and F work on fixtures and agreed interfaces while
 
 ### Parallel build plan
 
-The [interaction specification](REVIEW_IMPLEMENTATION.md) includes the eight UI/UX benchmark recommendations and the Sims-inspired Live and Build design. Keep the wider production, campaign, training and release backlog below in scope.
+The interaction specification (`REVIEW_IMPLEMENTATION.md`, in git history) includes the eight UI/UX benchmark recommendations and the Sims-inspired Live and Build design. Keep the wider production, campaign, training and release backlog below in scope.
 
 | Package | Owner and boundaries | Can start when | Integration test |
 |---|---|---|---|

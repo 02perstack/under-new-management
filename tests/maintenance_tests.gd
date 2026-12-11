@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 17A maintenance and continuity: ACC-277 (MF-016) work orders, technician and spare
+## Maintenance and continuity: ACC-277 (MF-016) work orders, technician and spare
 ## availability, repair, restart checks and planned service compared with waiting for the breakdown on
 ## the same orders; ACC-278 (MF-040) systems, utilities, transport and supplier disruptions with manual
 ## fallback, shifted work or controlled shutdown, recovered with quantities, authorisations and

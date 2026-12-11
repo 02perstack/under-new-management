@@ -212,7 +212,7 @@ func verify_imported_shipping() -> bool:
 	return true
 
 
-# ---------------------------------------------------------------- Build 17A safety operations (model)
+# ---------------------------------------------------------------- Safety operations (model)
 
 func expect(condition: bool, label: String) -> void:
 	safety_checks+=1

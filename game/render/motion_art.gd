@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 13C process and handoff motion (PX-025, PX-026, HC-29). Pure geometry first so it can be tested;
+## Process and handoff motion (PX-025, PX-026, HC-29). Pure geometry first so it can be tested;
 ## the draw helper is called from floor_painter.gd. Motion runs only while a station is Working. When motion
 ## is off (paused, reduced motion) the pose follows the job's progress alone, so a still frame still reads
 ## as "before" or "after".

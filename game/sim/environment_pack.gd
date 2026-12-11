@@ -127,7 +127,7 @@ static func failures(model, order: int) -> Array:
 	return book(model).get("missed",{}).get(str(order),[]).map(func(id): return control(model,id).name)
 
 ## Called when a batch leaves an operation and queues for the next one.
-## shortcut: a control counts if it is in place when the batch leaves the operation, not when it
+## Limit: a control counts if it is in place when the batch leaves the operation, not when it
 ## started, and changeover time is charged then too; record the start state if players exploit it.
 static func on_arrival(model, job: Dictionary) -> void:
 	var environment: Dictionary=book(model)
@@ -238,7 +238,7 @@ static func regrind_kg(model, released: bool) -> int:
 	return total
 
 ## Books one batch's kilograms when it leaves the press; true when the blend is over the regrind cap.
-## shortcut: issue and output are booked together; split them if players need to see resin in the press.
+## Limit: issue and output are booked together; split them if players need to see resin in the press.
 static func blend(model, job: Dictionary) -> bool:
 	var environment: Dictionary=book(model)
 	var resin: Dictionary=environment.resin
@@ -289,7 +289,7 @@ static func lift_job(model, id: String) -> Dictionary:
 	return {}
 
 ## Books the floor's one crane and licensed operator. A second lift queues behind the first.
-## shortcut: the schedule is fixed at booking; an operator break ends the booking but not the plan.
+## Limit: the schedule is fixed at booking; an operator break ends the booking but not the plan.
 static func book_lift(model, id: String) -> String:
 	var job: Dictionary=lift_job(model,id)
 	if job.is_empty(): return "Choose a listed lift."

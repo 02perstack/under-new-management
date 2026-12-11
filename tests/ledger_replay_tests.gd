@@ -1,5 +1,4 @@
 extends "res://tests/test_case.gd"
-## Build 15A review fixes.
 ## ACC-228: the inventory ledger advances in simulation.gd:tick, so a headless model-only replay,
 ## a copy_model replay (as Ghost and experiment runs use) and the game-driven run (main.gd:_process)
 ## reach the same ledger state. Before the fix only inventory_surface.gd:after_tick advanced it and

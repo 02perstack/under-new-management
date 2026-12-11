@@ -1,6 +1,6 @@
 extends RefCounted
 ## Outbound staging, load building, carriers and order fulfilment events (MF-019, HF-10, MF-020,
-## HF-12, MF-022). Model only; surfaced in 15B. `state.outbound` (optional) holds a staging area,
+## HF-12, MF-022). `state.outbound` (optional) holds a staging area,
 ## carriers (scheduled, small parcel and a paid dedicated option) with pickup slots, cutoff, transit,
 ## cost, interior, door, payload, floor positions and eligible container kinds; customers with
 ## consolidation, partial-shipment, maximum-wait and payment terms; orders; shipments built from
@@ -115,7 +115,7 @@ static func reserve(carrier: Dictionary, loads: Array) -> Dictionary:
 		next+=need
 	return {"positions":positions,"gross":gross}
 
-# ---- load-position preview and axle limits (HF-11, sweep) ----
+# ---- load-position preview and axle limits (HF-11) ----
 ## Optional carrier fields: axle_cm [front, rear] measured from the deck front, axle_limits_kg
 ## [front, rear], tare_axle_kg [front, rear], and jurisdiction (a short label). When axle data is
 ## missing, or a load lacks dimensions or mass, the preview is marked requires_review instead of
@@ -682,7 +682,7 @@ static func configure(model, data) -> String:
 	model.s[KEY]=plan
 	return ""
 
-## Build 15A (ACC-229): save migration. Outbound state written before a field existed gains the
+## ACC-229: save migration. Outbound state written before a field existed gains the
 ## defaults configure() gives new records (top-level lists and counters including returns and
 ## authorisers; carrier slots, cutoff, lead and missed fee; customer consolidation, partial,
 ## maximum wait and terms; order ready). Idempotent; saves without outbound are unchanged.

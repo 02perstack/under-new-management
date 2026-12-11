@@ -88,7 +88,7 @@ static func decide(model, option_id: String, receipts: Array, rate_bp: int, appr
 ## epoch (absent when approval was at minute 0 or the epoch is longer than the history before it: no baseline invented).
 ## incremental = epoch cash - baseline. It is a before/after pairing on one run, not a controlled copy run: demand,
 ## seasonality and other changes inside the epoch are not removed. Only posted entries count.
-## shortcut: unposted accruals (under one shift old) are excluded; upgrade to paired copy runs when #31 lands.
+## Limit: unposted accruals (under one shift old) are excluded; upgrade to paired copy runs when #31 lands.
 static func realised(model, index: int) -> Dictionary:
 	var decisions: Array=model.s.get(KEY,{}).get("decisions",[])
 	if index<0 or index>=decisions.size() or not decisions[index].approved: return {"status":"none"}

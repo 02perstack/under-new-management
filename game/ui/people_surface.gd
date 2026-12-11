@@ -1,5 +1,5 @@
 extends "res://game/ui/desk_page.gd"
-## Build 17B: build 16A's delegation, site cases, labour planning, sign-off windows, floor walks,
+## The delegation, site cases, labour planning, sign-off windows, floor walks,
 ## manual handling and equipment profiles in the game, on the PEOPLE DESK clipboard (crew panel
 ## "People desk", Game menu id 15, machine drawer "Handling check"). Every page is report text plus
 ## focusable link buttons, so it works by mouse and by keyboard (Tab / arrows, Enter). Pages are built
