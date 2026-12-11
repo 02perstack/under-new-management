@@ -102,6 +102,7 @@
     "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
     "flow_metrics_tests.gd",
+    "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
     "ghost_comparison_ui_tests.gd",
@@ -657,6 +658,10 @@
       "count": 1
     },
     "flow_metrics_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "frame_cost_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },

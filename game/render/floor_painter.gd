@@ -1,4 +1,5 @@
 extends RefCounted
+const Batched=preload("res://game/render/batched.gd")
 
 ## Floor drawing pipeline: the isometric floor, machines, crew markers, routes, queue badges,
 ## overlays and the placement preview, drawn on main's canvas from main._draw().
@@ -140,22 +141,22 @@ func draw_marker_shape(centre: Vector2, radius: float, shape: String, colour: Co
 	match shape:
 		"square":
 			main.draw_rect(Rect2(centre-Vector2.ONE*radius,Vector2.ONE*radius*2),colour)
-			main.draw_rect(Rect2(centre-Vector2.ONE*radius,Vector2.ONE*radius*2),MARKER_OUTLINE,false,1.0)
+			Batched.rect(main,Rect2(centre-Vector2.ONE*radius,Vector2.ONE*radius*2),MARKER_OUTLINE,false,1.0)
 		"triangle":
 			var points=PackedVector2Array([centre+Vector2(0,-radius*1.1),centre+Vector2(radius*1.1,radius*0.9),centre+Vector2(-radius*1.1,radius*0.9)])
-			main.draw_colored_polygon(points,colour)
+			Batched.polygon(main,points,colour)
 			points.append(points[0])
-			main.draw_polyline(points,MARKER_OUTLINE,1.0,true)
+			Batched.polyline(main,points,MARKER_OUTLINE,1.0,true)
 		"diamond":
 			var points=PackedVector2Array([centre+Vector2(0,-radius*1.2),centre+Vector2(radius*1.2,0),centre+Vector2(0,radius*1.2),centre+Vector2(-radius*1.2,0)])
-			main.draw_colored_polygon(points,colour)
+			Batched.polygon(main,points,colour)
 			points.append(points[0])
-			main.draw_polyline(points,MARKER_OUTLINE,1.0,true)
+			Batched.polyline(main,points,MARKER_OUTLINE,1.0,true)
 		"circle":
-			main.draw_circle(centre,radius,colour)
-			main.draw_arc(centre,radius,0,TAU,14,MARKER_OUTLINE,1.0,true)
+			Batched.circle(main,centre,radius,colour)
+			Batched.arc(main,centre,radius,0,TAU,14,MARKER_OUTLINE,1.0,true)
 		_:
-			main.draw_arc(centre,radius,0,TAU,14,MARKER_OUTLINE,1.5,true)
+			Batched.arc(main,centre,radius,0,TAU,14,MARKER_OUTLINE,1.5,true)
 
 
 func draw_crew_markers(font: Font, p: Vector2, index: int) -> void:
@@ -193,10 +194,10 @@ func draw_crew_markers(font: Font, p: Vector2, index: int) -> void:
 func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT, canvas: CanvasItem=null) -> void:
 	if canvas==null: canvas=main
 	var pts=PackedVector2Array([p+Vector2(0,-15.5)*main.zoom,p+Vector2(31,0)*main.zoom,p+Vector2(0,15.5)*main.zoom,p+Vector2(-31,0)*main.zoom])
-	canvas.draw_colored_polygon(pts,color)
+	Batched.polygon(canvas,pts,color)
 	if outline.a>0:
 		pts.append(pts[0])
-		canvas.draw_polyline(pts,outline,1.0,true)
+		Batched.polyline(canvas,pts,outline,1.0,true)
 
 
 func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void:
@@ -204,9 +205,9 @@ func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) ->
 	var sy=12.5*main.zoom*scale_value
 	var h=height*main.zoom
 	var top=PackedVector2Array([p+Vector2(0,-sy-h),p+Vector2(sx,-h),p+Vector2(0,sy-h),p+Vector2(-sx,-h)])
-	main.draw_colored_polygon(PackedVector2Array([p+Vector2(-sx,-h),p+Vector2(0,sy-h),p+Vector2(0,sy),p+Vector2(-sx,0)]),color.darkened(0.35))
-	main.draw_colored_polygon(PackedVector2Array([p+Vector2(sx,-h),p+Vector2(0,sy-h),p+Vector2(0,sy),p+Vector2(sx,0)]),color.darkened(0.18))
-	main.draw_colored_polygon(top,color)
+	Batched.polygon(main,PackedVector2Array([p+Vector2(-sx,-h),p+Vector2(0,sy-h),p+Vector2(0,sy),p+Vector2(-sx,0)]),color.darkened(0.35))
+	Batched.polygon(main,PackedVector2Array([p+Vector2(sx,-h),p+Vector2(0,sy-h),p+Vector2(0,sy),p+Vector2(sx,0)]),color.darkened(0.18))
+	Batched.polygon(main,top,color)
 
 
 ## The still part of the floor, drawn on the backdrop layer (floor_backdrop.gd) behind everything below.
@@ -226,7 +227,7 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 		diamond(point,Color(exclusion,0.37),exclusion,canvas)
 		for slope in [-1,1]:
 			var arm=Vector2(10,5*slope)*main.zoom
-			canvas.draw_line(point-arm,point+arm,exclusion,2.0,true)
+			Batched.line(canvas,point-arm,point+arm,exclusion,2.0,true)
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus,main.font)
@@ -237,11 +238,11 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 		match structure.kind:
 			"wall":
 				var rise: float=0.0 if main.wall_view.mode==WallView.DOWN else (WallView.STUB_HEIGHT if main.wall_view.mode==WallView.CUTAWAY else 23.0)
-				canvas.draw_line(point+Vector2(-23,11)*main.zoom,point+Vector2(23,-11)*main.zoom,Color("527571"),maxf(2,9*main.zoom),true)
-				if rise>0: canvas.draw_line(point+Vector2(-23,11-rise)*main.zoom,point+Vector2(23,-11-rise)*main.zoom,Color("fff4e2"),maxf(2,4*main.zoom),true)
+				Batched.line(canvas,point+Vector2(-23,11)*main.zoom,point+Vector2(23,-11)*main.zoom,Color("527571"),maxf(2,9*main.zoom),true)
+				if rise>0: Batched.line(canvas,point+Vector2(-23,11-rise)*main.zoom,point+Vector2(23,-11-rise)*main.zoom,Color("fff4e2"),maxf(2,4*main.zoom),true)
 			"column":
-				canvas.draw_circle(point,8*main.zoom,Color("314748"))
-				canvas.draw_line(point,point-Vector2(0,23)*main.zoom,Color("b0a893"),maxf(2,8*main.zoom),true)
+				Batched.circle(canvas,point,8*main.zoom,Color("314748"))
+				Batched.line(canvas,point,point-Vector2(0,23)*main.zoom,Color("b0a893"),maxf(2,8*main.zoom),true)
 			"door":
 				diamond(point,Color("75866b"),FLOOR_GOLD,canvas)
 				canvas.draw_string(main.font,point+Vector2(-16,4)*main.zoom,"DOOR",HORIZONTAL_ALIGNMENT_LEFT,-1,10+floor_text_extra(),UiTheme.TANGERINE_DARK)
@@ -259,7 +260,7 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 	for y in range(main.model.site_height()):
 		if not main.model.floor_has(Vector2i(0,y)): continue
 		var p=main.floor_camera.iso(Vector2(-0.6,y))
-		canvas.draw_line(p+Vector2(-9,0),p+Vector2(0,5),FLOOR_GOLD.darkened(0.3),3,true)
+		Batched.line(canvas,p+Vector2(-9,0),p+Vector2(0,5),FLOOR_GOLD.darkened(0.3),3,true)
 
 
 ## #73: the yard around the building, with a road beyond the dispatch end.
@@ -267,7 +268,7 @@ func draw_yard(canvas: CanvasItem) -> void:
 	var width: float=main.model.site_width()
 	var height: float=main.model.site_height()
 	var quad=func(a: Vector2, b: Vector2, colour: Color):
-		canvas.draw_colored_polygon(PackedVector2Array([main.floor_camera.iso(a),main.floor_camera.iso(Vector2(b.x,a.y)),main.floor_camera.iso(b),main.floor_camera.iso(Vector2(a.x,b.y))]),colour)
+		Batched.polygon(canvas,PackedVector2Array([main.floor_camera.iso(a),main.floor_camera.iso(Vector2(b.x,a.y)),main.floor_camera.iso(b),main.floor_camera.iso(Vector2(a.x,b.y))]),colour)
 	quad.call(Vector2(-3.5,-1.5),Vector2(width+4.5,height+1.5),YARD)
 	quad.call(Vector2(width+1.5,-1.5),Vector2(width+3.5,height+1.5),ROAD)
 	var dock: float=main.model.dispatch_cell().y
@@ -381,8 +382,8 @@ func draw_links_and_batches() -> void:
 			for tile_index in range(1,route.size()):
 				var a=main.floor_camera.iso(Vector2(main.model.cell_vec(route[tile_index-1])))
 				var b=main.floor_camera.iso(Vector2(main.model.cell_vec(route[tile_index])))
-				main.draw_line(a,b,Color("303a3a"),12*main.zoom,true)
-				main.draw_line(a,b,stripe,7*main.zoom,true)
+				Batched.line(main,a,b,Color("303a3a"),12*main.zoom,true)
+				Batched.line(main,a,b,stripe,7*main.zoom,true)
 				main.draw_dashed_line(a,b,Color("455456"),3*main.zoom,4*main.zoom)
 			for job in main.model.floor_jobs():
 				if job.status!="Automated transfer" or job.transfer_link!=index: continue
@@ -391,7 +392,7 @@ func draw_links_and_batches() -> void:
 				var a=main.floor_camera.iso(Vector2(main.model.cell_vec(route[segment])))
 				var b=main.floor_camera.iso(Vector2(main.model.cell_vec(route[segment+1])))
 				draw_batch(a.lerp(b,progress-segment),38.0,job)
-		main.draw_circle(end,3*main.zoom,stripe)
+		Batched.circle(main,end,3*main.zoom,stripe)
 	if main.keyboard_floor:
 		diamond(main.floor_camera.iso(Vector2(main.hover)),Color(1,1,1,0.16),Color.WHITE)
 	if main.ghost!=null:
@@ -410,7 +411,7 @@ func draw_links_and_batches() -> void:
 			draw_batch(p,54.0,j)
 		elif internal_dispatch(j):
 			var p=dispatch_batch_position(j)
-			main.draw_circle(p+Vector2(0,3)*main.zoom,9*main.zoom,Color(0.12,0.16,0.15,0.35))
+			Batched.circle(main,p+Vector2(0,3)*main.zoom,9*main.zoom,Color(0.12,0.16,0.15,0.35))
 			draw_batch(p,47.0,j)
 	var shipping: Dictionary=main.model.s.get("shipping",{})
 	if shipping.has("cart_cell") and not main.model.s.jobs.any(func(job): return job.has("outbound_cart_progress") and not job.get("outbound_cart_empty",false)):
@@ -478,7 +479,7 @@ func draw_floor_objects() -> void:
 		else:
 			var w=main.model.s.workers[obj.index]
 			var p=main.floor_camera.worker_screen_position(w)
-			main.draw_circle(p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
+			Batched.circle(main,p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
 			var taking_steps: bool=main.running and not main.reduced_motion and (not w.path.is_empty() or Model.IdleDuties.walking(w)) and not w.has("aisle_wait_tile") and main.model.within_worker_calendar(w)
 			var step: int=floori(Time.get_ticks_msec()/190.0)+obj.index if taking_steps else 0
 			CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
@@ -494,7 +495,7 @@ func draw_floor_objects() -> void:
 ## The owner, overhead walls, daylight, selection, tracked order, badges, overlays and placement preview.
 func draw_overlays(walls: Array, wall_focus) -> void:
 	var op=main.floor_camera.iso(main.owner_pos)
-	main.draw_circle(op,8*main.zoom,Color("17272d"))
+	Batched.circle(main,op,8*main.zoom,Color("17272d"))
 	if main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
 	main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,"YOU",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
 	FloorArt.draw_overhead(main,main.model,main.zoom)
@@ -513,7 +514,7 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 		var access=main.floor_camera.iso(Vector2(service))
 		diamond(p,Color(color,0.25),color)
 		diamond(access,Color(color,0.12),color)
-		main.draw_line(p,access,color,2,true)
+		Batched.line(main,p,access,color,2,true)
 		main.draw_string(main.font,access+Vector2(-21,4),"Access",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
 		draw_placement_findings()
 	draw_room_works()
@@ -531,7 +532,7 @@ func draw_room_works() -> void:
 		for cell in SitePlacement.cells_of(area.position,area.size):
 			var point: Vector2=main.floor_camera.iso(Vector2(cell))
 			diamond(point,Color(color,0.28 if closed else 0.14),color)
-			if closed: main.draw_line(point+Vector2(-12,0)*main.zoom,point+Vector2(12,0)*main.zoom,color,1.5*main.zoom,true)
+			if closed: Batched.line(main,point+Vector2(-12,0)*main.zoom,point+Vector2(12,0)*main.zoom,color,1.5*main.zoom,true)
 		var caption: String=L.f("%s: %s · ready at minute %d",[str(room.name),(L.t("closed for renovation") if work.kind=="renovate" else L.t("closed for demolition")) if closed else L.t("resizing"),int(work.finish)])
 		floor_tag(main.floor_camera.iso(Vector2(area.position))+Vector2(-30,-34)*main.zoom,caption)
 
@@ -555,9 +556,9 @@ func draw_daylight() -> void:
 
 
 func draw_outbound_cart(point: Vector2) -> void:
-	main.draw_line(point+Vector2(-18,5)*main.zoom,point+Vector2(16,5)*main.zoom,Color("607a7b"),maxf(2,5*main.zoom),true)
-	for offset in [-10,10]: main.draw_circle(point+Vector2(offset,9)*main.zoom,3*main.zoom,Color("172b2e"))
-	main.draw_line(point+Vector2(15,4)*main.zoom,point+Vector2(21,-11)*main.zoom,FLOOR_GOLD,maxf(1,2*main.zoom),true)
+	Batched.line(main,point+Vector2(-18,5)*main.zoom,point+Vector2(16,5)*main.zoom,Color("607a7b"),maxf(2,5*main.zoom),true)
+	for offset in [-10,10]: Batched.circle(main,point+Vector2(offset,9)*main.zoom,3*main.zoom,Color("172b2e"))
+	Batched.line(main,point+Vector2(15,4)*main.zoom,point+Vector2(21,-11)*main.zoom,FLOOR_GOLD,maxf(1,2*main.zoom),true)
 
 
 func draw_tracked_order(font: Font) -> void:
@@ -584,7 +585,7 @@ func draw_tracked_order(font: Font) -> void:
 	var tag="#%02d" % (main.tracked_order+1)
 	var offset=Vector2(0,-40)*main.zoom
 	var anchor=point+offset
-	main.draw_line(point,anchor,FLOOR_GOLD,1.5*main.zoom,true)
+	Batched.line(main,point,anchor,FLOOR_GOLD,1.5*main.zoom,true)
 	main.draw_rect(Rect2(anchor+Vector2(-18,-12)*main.zoom,Vector2(36,20)*main.zoom),Color("242922"))
 	main.draw_string(font,anchor+Vector2(-13,3)*main.zoom,tag,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(10,int(12*main.zoom))+floor_text_extra(),FLOOR_GOLD)
 
@@ -624,12 +625,12 @@ func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 	match material_state(main.model,job):
 		"held":
 			var at: Vector2=point+Vector2(size*0.22,-size*0.42)*main.zoom
-			main.draw_circle(at,6.0*main.zoom,LABEL_INK)
-			for side in [-1.8,1.8]: main.draw_line(at+Vector2(side,-3)*main.zoom,at+Vector2(side,3)*main.zoom,FLOOR_GOLD,1.8*main.zoom,true)
+			Batched.circle(main,at,6.0*main.zoom,LABEL_INK)
+			for side in [-1.8,1.8]: Batched.line(main,at+Vector2(side,-3)*main.zoom,at+Vector2(side,3)*main.zoom,FLOOR_GOLD,1.8*main.zoom,true)
 		"busy":
 			var at: Vector2=point+Vector2(size*0.22,-size*0.42)*main.zoom
-			main.draw_circle(at,5.0*main.zoom,LABEL_INK)
-			main.draw_polyline(PackedVector2Array([at+Vector2(-3,1)*main.zoom,at+Vector2(0,-2.5)*main.zoom,at+Vector2(3,1)*main.zoom]),FLOOR_INK,1.5*main.zoom,true)
+			Batched.circle(main,at,5.0*main.zoom,LABEL_INK)
+			Batched.polyline(main,PackedVector2Array([at+Vector2(-3,1)*main.zoom,at+Vector2(0,-2.5)*main.zoom,at+Vector2(3,1)*main.zoom]),FLOOR_INK,1.5*main.zoom,true)
 
 
 ## #73: a three-lamp stack light on every machine. Lamp 0 is the bottom (green), 2 the top (red); each of the
@@ -639,7 +640,7 @@ const LAMP_COLOURS=[Color("4cb050"),Color("ffc23d"),Color("e0533c")]
 
 func draw_stack_light(point: Vector2, state: String) -> void:
 	var zoom: float=main.zoom
-	main.draw_line(point,point+Vector2(0,10)*zoom,LABEL_INK,2.0*zoom,true)
+	Batched.line(main,point,point+Vector2(0,10)*zoom,LABEL_INK,2.0*zoom,true)
 	for lamp in 3:
 		var rect=Rect2(point+Vector2(-3,-5.0*(lamp+1))*zoom,Vector2(6,4.4)*zoom)
 		main.draw_rect(rect.grow(0.8*zoom),LABEL_INK)
@@ -680,7 +681,7 @@ func draw_ghost_layer() -> void:
 		diamond(point,Color.TRANSPARENT,Color(GHOST_LINE,alpha+0.25))
 	for entry in figures.workers:
 		var point: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(entry.cell)))+Vector2(-12,6)*zoom
-		main.draw_arc(point+Vector2(0,3)*zoom,10*zoom,0,TAU,24,Color(GHOST_LINE,alpha+0.25),2.0,true)
+		Batched.arc(main,point+Vector2(0,3)*zoom,10*zoom,0,TAU,24,Color(GHOST_LINE,alpha+0.25),2.0,true)
 		CrewLook.draw_worker(main,point,zoom,entry.worker,null,true,{},Color(GHOST_TINT,alpha))
 		main.draw_string(main.font,point+Vector2(-16,18)*zoom,L.t("GHOST"),HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(9,int(9*zoom))+floor_text_extra(),Color(GHOST_LINE,1.0))
 
@@ -728,12 +729,12 @@ func draw_machine(p: Vector2, kind: int, color: Color, level: int) -> void:
 		0:
 			block(p,25,color.darkened(0.25))
 			block(p-Vector2(0,23)*main.zoom,17,color,0.62)
-			main.draw_line(p+Vector2(-12,-31)*main.zoom,p+Vector2(11,-43)*main.zoom,FLOOR_INK,2.0,true)
+			Batched.line(main,p+Vector2(-12,-31)*main.zoom,p+Vector2(11,-43)*main.zoom,FLOOR_INK,2.0,true)
 		1:
 			block(p,17,color.darkened(0.25))
 			block(p-Vector2(0,16)*main.zoom,5,color,1.0)
 			block(p+Vector2(-8,-26)*main.zoom,17,color.darkened(0.1),0.31)
-			main.draw_line(p+Vector2(-7,-42)*main.zoom,p+Vector2(8,-34)*main.zoom,FLOOR_INK,3.0,true)
+			Batched.line(main,p+Vector2(-7,-42)*main.zoom,p+Vector2(8,-34)*main.zoom,FLOOR_INK,3.0,true)
 		2:
 			block(p,21,color.darkened(0.25))
 			block(p-Vector2(0,19)*main.zoom,23,color,0.58)
@@ -743,7 +744,7 @@ func draw_machine(p: Vector2, kind: int, color: Color, level: int) -> void:
 			block(p,23,color.darkened(0.3))
 			block(p-Vector2(0,21)*main.zoom,17,color,0.7)
 			main.draw_rect(Rect2(p+Vector2(4,-30)*main.zoom,Vector2(8,10)*main.zoom),SCREEN_DARK)
-			main.draw_circle(p+Vector2(-6,-44)*main.zoom,2.6*main.zoom,Color("4cb050"))
+			Batched.circle(main,p+Vector2(-6,-44)*main.zoom,2.6*main.zoom,Color("4cb050"))
 
 
 func draw_station_maintenance(point: Vector2, station: Dictionary) -> void:
@@ -756,7 +757,7 @@ func draw_station_maintenance(point: Vector2, station: Dictionary) -> void:
 	if main.running and not main.reduced_motion: offset=fmod(float(Time.get_ticks_msec())*0.007,4.0)
 	for index in range(6):
 		var x=anchor.x+(2+index*4+offset)*main.zoom
-		main.draw_line(Vector2(x,anchor.y+6*main.zoom),Vector2(x+3*main.zoom,anchor.y+main.zoom),stripe,1.5*main.zoom,true)
+		Batched.line(main,Vector2(x,anchor.y+6*main.zoom),Vector2(x+3*main.zoom,anchor.y+main.zoom),stripe,1.5*main.zoom,true)
 
 
 ## Sweep (PX-027): the five machine states a player reads on the floor. Failed and serviced machines
@@ -776,42 +777,42 @@ func machine_state(index: int) -> String:
 
 func draw_station_status(point: Vector2, activity: String, state: String="") -> void:
 	var radius: float=5.0*main.zoom
-	main.draw_circle(point,radius+2.0*main.zoom,LABEL_INK)
+	Batched.circle(main,point,radius+2.0*main.zoom,LABEL_INK)
 	var diagonal=Vector2.ONE*radius*0.65
 	if state=="failed":
-		main.draw_circle(point,radius+0.6*main.zoom,NOTICE_RED)
-		main.draw_line(point-diagonal,point+diagonal,FLOOR_INK,1.9*main.zoom,true)
-		main.draw_line(point+Vector2(-diagonal.x,diagonal.y),point+Vector2(diagonal.x,-diagonal.y),FLOOR_INK,1.9*main.zoom,true)
+		Batched.circle(main,point,radius+0.6*main.zoom,NOTICE_RED)
+		Batched.line(main,point-diagonal,point+diagonal,FLOOR_INK,1.9*main.zoom,true)
+		Batched.line(main,point+Vector2(-diagonal.x,diagonal.y),point+Vector2(diagonal.x,-diagonal.y),FLOOR_INK,1.9*main.zoom,true)
 		return
 	if state=="serviced":
-		main.draw_circle(point,radius+0.6*main.zoom,Color("2f7f73"))
-		main.draw_line(point+Vector2(-diagonal.x,diagonal.y),point+diagonal*0.3,FLOOR_INK,2.0*main.zoom,true)
-		main.draw_arc(point+diagonal*0.45,radius*0.42,0.0,TAU*0.75,10,FLOOR_INK,1.5*main.zoom,true)
+		Batched.circle(main,point,radius+0.6*main.zoom,Color("2f7f73"))
+		Batched.line(main,point+Vector2(-diagonal.x,diagonal.y),point+diagonal*0.3,FLOOR_INK,2.0*main.zoom,true)
+		Batched.arc(main,point+diagonal*0.45,radius*0.42,0.0,TAU*0.75,10,FLOOR_INK,1.5*main.zoom,true)
 		return
 	match activity:
 		"Working": main.draw_rect(Rect2(point-diagonal,diagonal*2.0),FLOOR_INK)
 		"Reserved":
 			var top=point+Vector2.UP*radius
-			main.draw_polyline(PackedVector2Array([top,point+Vector2.RIGHT*radius,point+Vector2.DOWN*radius,point+Vector2.LEFT*radius,top]),FLOOR_INK,1.4*main.zoom,true)
+			Batched.polyline(main,PackedVector2Array([top,point+Vector2.RIGHT*radius,point+Vector2.DOWN*radius,point+Vector2.LEFT*radius,top]),FLOOR_INK,1.4*main.zoom,true)
 		"Interrupted":
 			for side in [-1,1]:
 				var center=point+Vector2(side*radius*0.4,0)
-				main.draw_line(center+Vector2.UP*radius*0.65,center+Vector2.DOWN*radius*0.65,FLOOR_GOLD,1.7*main.zoom,true)
+				Batched.line(main,center+Vector2.UP*radius*0.65,center+Vector2.DOWN*radius*0.65,FLOOR_GOLD,1.7*main.zoom,true)
 		"Blocked output":
-			main.draw_line(point-Vector2(radius,0),point+Vector2(radius,0),FLOOR_GOLD,2*main.zoom,true)
+			Batched.line(main,point-Vector2(radius,0),point+Vector2(radius,0),FLOOR_GOLD,2*main.zoom,true)
 		"Offline":
 			# #40: stopped is a power sign; only a failed machine shows a cross.
-			main.draw_arc(point,radius*0.7,-PI*0.25,PI*1.25,16,FLOOR_GOLD,1.7*main.zoom,true)
-			main.draw_line(point+Vector2.UP*radius,point,FLOOR_GOLD,1.7*main.zoom,true)
-		_: main.draw_arc(point,radius*0.62,0.0,TAU,16,FLOOR_INK,1.4*main.zoom,true)
+			Batched.arc(main,point,radius*0.7,-PI*0.25,PI*1.25,16,FLOOR_GOLD,1.7*main.zoom,true)
+			Batched.line(main,point+Vector2.UP*radius,point,FLOOR_GOLD,1.7*main.zoom,true)
+		_: Batched.arc(main,point,radius*0.62,0.0,TAU,16,FLOOR_INK,1.4*main.zoom,true)
 
 
 func draw_selected_worker() -> void:
 	var focus=main.floor_camera.wall_focus_cell()
 	if focus==null: return
 	var point: Vector2=main.floor_camera.worker_screen_position(main.model.s.workers[main.selected_worker])
-	main.draw_arc(point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.INK,4.0,true)
-	main.draw_arc(point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.TANGERINE,2.0,true)
+	Batched.arc(main,point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.INK,4.0,true)
+	Batched.arc(main,point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.TANGERINE,2.0,true)
 
 
 ## Ghost footprint, access tile and sprite for the site tool; outline for the selected placed item.
@@ -862,8 +863,8 @@ func draw_floor_view() -> void:
 				var point=main.floor_camera.iso(Vector2(tile))
 				var direction=(main.floor_camera.iso(Vector2(Vector2i(tile)+Vector2i(aisles[tile])))-point).normalized()
 				var tip=point+direction*11*main.zoom
-				main.draw_line(point-direction*11*main.zoom,tip,FLOOR_INK,2.0,true)
-				main.draw_polyline(PackedVector2Array([tip-direction.rotated(0.55)*7*main.zoom,tip,tip-direction.rotated(-0.55)*7*main.zoom]),FLOOR_INK,2.0,true)
+				Batched.line(main,point-direction*11*main.zoom,tip,FLOOR_INK,2.0,true)
+				Batched.polyline(main,PackedVector2Array([tip-direction.rotated(0.55)*7*main.zoom,tip,tip-direction.rotated(-0.55)*7*main.zoom]),FLOOR_INK,2.0,true)
 			var links: Array=main.model.s.get("links",[])
 			for index in links.size():
 				var state: String=main.model.link_diagnostic(index).split(":")[0]
@@ -985,9 +986,9 @@ func draw_worker_routes() -> void:
 			if worker.task=="To pickup":
 				main.draw_dashed_line(point,next,color,2.0,5.0)
 			else:
-				main.draw_line(point,next,color,2.0,true)
+				Batched.line(main,point,next,color,2.0,true)
 			point=next
-		main.draw_circle(point,4.0,color)
+		Batched.circle(main,point,4.0,color)
 
 
 func draw_queue_badges() -> void:
@@ -1005,7 +1006,7 @@ func draw_queue_badges() -> void:
 		var badge: Rect2=reserve_caption(Rect2(main.floor_camera.iso(Vector2(main.model.service_cell(index)))+Vector2(-36,22),Vector2(width,font_size+10)))
 		main.queue_badges[kind]=badge
 		main.draw_rect(badge,Color("17272e"))
-		main.draw_rect(badge,FLOOR_GOLD,false,1.0)
+		Batched.rect(main,badge,FLOOR_GOLD,false,1.0)
 		main.draw_string(main.font,badge.position+Vector2(8,font_size+3),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,FLOOR_GOLD)
 
 
@@ -1020,5 +1021,5 @@ func draw_placement_findings() -> void:
 		if finding.check=="body" and finding.ok: continue
 		for cell in finding.cells:
 			var point: Vector2=main.floor_camera.iso(Vector2(cell))
-			if finding.check=="install": main.draw_circle(point,maxf(2.0,3.0*main.zoom),Color(colour,0.8))
+			if finding.check=="install": Batched.circle(main,point,maxf(2.0,3.0*main.zoom),Color(colour,0.8))
 			else: diamond(point,Color(colour,0.14),colour)

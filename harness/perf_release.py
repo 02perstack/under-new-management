@@ -20,6 +20,17 @@ from .release import TEMPLATE_VERSION, sha256_file
 
 PRESETS = {'web': ('Web', 'index.html'), 'windows': ('Windows Desktop', 'WorkInMotion.exe')}
 MARK = 'PERFJSON '
+# What the staging copy changes. test_package_content.py fails when a file no longer holds the text.
+PATCHES = (
+    ('project.godot', 'run/main_scene="res://main.tscn"',
+     'run/main_scene="res://perf_empty.tscn"\nrun/main_loop_type="PerfRunner"'),
+    ('export_presets.cfg', '*test*.gd, *test*.gd.uid, ', ''),
+    ('tests/performance_tests.gd', 'extends "res://tests/test_case.gd"',
+     'class_name PerfRunner\nextends "res://tests/test_case.gd"'),
+    # A browser context starts with empty storage, so it is already the isolated profile the suite asks for.
+    ('tests/test_case.gd', 'if user_dir.contains("/harness/runtime/")',
+     'if user_dir.contains("/harness/runtime/") or OS.has_feature("web")'),
+)
 
 
 def patch(path, old, new):
@@ -35,14 +46,7 @@ def stage(dest):
         (dest / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, dest / name)
     (dest / 'perf_empty.tscn').write_text('[gd_scene format=3]\n\n[node name="Empty" type="Node"]\n', encoding='utf-8')
-    patch(dest / 'project.godot', 'run/main_scene="res://main.tscn"',
-          'run/main_scene="res://perf_empty.tscn"\nrun/main_loop_type="PerfRunner"')
-    patch(dest / 'export_presets.cfg', '*test*.gd, *test*.gd.uid, ', '')
-    patch(dest / 'tests/performance_tests.gd', 'extends "res://tests/test_case.gd"',
-          'class_name PerfRunner\nextends "res://tests/test_case.gd"')
-    # A browser context starts with empty storage, so it is already the isolated profile the suite asks for.
-    patch(dest / 'tests/test_case.gd', 'if user_dir.contains("/harness/runtime/"): return true',
-          'if user_dir.contains("/harness/runtime/") or OS.has_feature("web"): return true')
+    for name, old, new in PATCHES: patch(dest / name, old, new)
 
 
 def result(lines):

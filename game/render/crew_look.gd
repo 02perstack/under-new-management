@@ -1,6 +1,7 @@
 extends "res://game/sim/crew_profile.gd"
 ## The procedural crew figure, drawn by department and appearance (after work/design-renderer/people.py).
 ## Departments and appearance rules are inherited from game/sim/crew_profile.gd.
+const Batched=preload("res://game/render/batched.gd")
 
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 
@@ -190,9 +191,9 @@ static func draw_baked(canvas: CanvasItem, baked: Array, origin: Vector2, scale:
 	for row in baked:
 		match row[0]:
 			0: canvas.draw_rect(row[2],row[1])
-			1: canvas.draw_circle(row[2],row[3],row[1])
-			2: canvas.draw_line(row[2],row[3],row[1],maxf(thin,row[4]),true)
-			3: canvas.draw_colored_polygon(row[2],row[1])
+			1: Batched.circle(canvas,row[2],row[3],row[1])
+			2: Batched.line(canvas,row[2],row[3],row[1],maxf(thin,row[4]),true)
+			3: Batched.polygon(canvas,row[2],row[1])
 	canvas.draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 
 

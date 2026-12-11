@@ -1,4 +1,5 @@
 extends RefCounted
+const Batched=preload("res://game/render/batched.gd")
 
 const Shipping=preload("res://game/sim/shipping.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
@@ -57,14 +58,14 @@ static func draw_at(canvas: CanvasItem, point: Vector2, zoom: float, font: Font,
 	var shell=Color("89664a") if pose.get("inbound",false) else Color("547772")
 	var roof=Color("d1aa76") if pose.get("inbound",false) else Color("a1b8a1")
 	var shade=Color("374f4e")
-	canvas.draw_colored_polygon(polygon(point,zoom,[Vector2(-43,-13),Vector2(16,-43),Vector2(40,-30),Vector2(-18,0)]),roof)
-	canvas.draw_colored_polygon(polygon(point,zoom,[Vector2(-43,-13),Vector2(-18,0),Vector2(-18,23),Vector2(-43,10)]),shade)
-	canvas.draw_colored_polygon(polygon(point,zoom,[Vector2(-18,0),Vector2(40,-30),Vector2(40,-7),Vector2(-18,23)]),shell)
-	canvas.draw_colored_polygon(polygon(point,zoom,[Vector2(40,-30),Vector2(59,-22),Vector2(59,-4),Vector2(40,-7)]),roof)
-	canvas.draw_colored_polygon(polygon(point,zoom,[Vector2(44,-24),Vector2(55,-20),Vector2(55,-13),Vector2(44,-15)]),Color("36515b"))
+	Batched.polygon(canvas,polygon(point,zoom,[Vector2(-43,-13),Vector2(16,-43),Vector2(40,-30),Vector2(-18,0)]),roof)
+	Batched.polygon(canvas,polygon(point,zoom,[Vector2(-43,-13),Vector2(-18,0),Vector2(-18,23),Vector2(-43,10)]),shade)
+	Batched.polygon(canvas,polygon(point,zoom,[Vector2(-18,0),Vector2(40,-30),Vector2(40,-7),Vector2(-18,23)]),shell)
+	Batched.polygon(canvas,polygon(point,zoom,[Vector2(40,-30),Vector2(59,-22),Vector2(59,-4),Vector2(40,-7)]),roof)
+	Batched.polygon(canvas,polygon(point,zoom,[Vector2(44,-24),Vector2(55,-20),Vector2(55,-13),Vector2(44,-15)]),Color("36515b"))
 	for axle in [Vector2(-30,16),Vector2(-6,18),Vector2(46,-3)]:
-		canvas.draw_circle(point+axle*zoom,5*zoom,Color("192b2b"))
-		canvas.draw_circle(point+axle*zoom,2*zoom,Color("9da79a"))
+		Batched.circle(canvas,point+axle*zoom,5*zoom,Color("192b2b"))
+		Batched.circle(canvas,point+axle*zoom,2*zoom,Color("9da79a"))
 	var manifest: String=" · %d" % pose.loads if pose.loads>0 else ""
 	canvas.draw_string(font,point+Vector2(-28,-27)*zoom,pose.label+manifest,HORIZONTAL_ALIGNMENT_LEFT,-1,12+text_extra(canvas),LABEL_SAND)
 

@@ -4,6 +4,7 @@ extends RefCounted
 ## articulated trucks backed onto dock doors. Units, doors and trucks use the real-scale sprites from
 ## floor_art.gd (rendered by harness/art_source/render_floor.py); the procedural Frame drawing below is the
 ## fallback for a unit type without a sprite.
+const Batched=preload("res://game/render/batched.gd")
 
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
@@ -58,21 +59,21 @@ class Frame:
 			faces.append({"quad":quad,"depth":depth,"shade":0.18+0.12*float(i%2)})
 		faces.sort_custom(func(x,y): return x.depth<y.depth)
 		for face in faces:
-			canvas.draw_colored_polygon(face.quad,color.darkened(face.shade))
+			Batched.polygon(canvas,face.quad,color.darkened(face.shade))
 		var top=PackedVector2Array()
 		for corner in base: top.append(project(corner.x,corner.y,z+lz))
-		canvas.draw_colored_polygon(top,color)
+		Batched.polygon(canvas,top,color)
 		top.append(top[0])
-		canvas.draw_polyline(top,INK.lerp(color,0.4),maxf(1.0,zoom),true)
+		Batched.polyline(canvas,top,INK.lerp(color,0.4),maxf(1.0,zoom),true)
 
 	func person(u: float, v: float, shirt: Color) -> void:
 		var feet: Vector2=project(u,v,0.0)
 		var hip: Vector2=project(u,v,0.9)
 		var neck: Vector2=project(u,v,1.45)
-		canvas.draw_line(feet,hip,INK,maxf(2.0,4.0*zoom),true)
-		canvas.draw_line(hip,neck,shirt,maxf(3.0,7.0*zoom),true)
-		canvas.draw_circle(project(u,v,1.62),maxf(2.0,3.4*zoom),Color("e2b48f"))
-		canvas.draw_circle(project(u,v,1.7),maxf(1.5,2.4*zoom),SAFETY_YELLOW)
+		Batched.line(canvas,feet,hip,INK,maxf(2.0,4.0*zoom),true)
+		Batched.line(canvas,hip,neck,shirt,maxf(3.0,7.0*zoom),true)
+		Batched.circle(canvas,project(u,v,1.62),maxf(2.0,3.4*zoom),Color("e2b48f"))
+		Batched.circle(canvas,project(u,v,1.7),maxf(1.5,2.4*zoom),SAFETY_YELLOW)
 
 
 static func draw_fleet(canvas, model, zoom: float, font: Font) -> void:
@@ -266,7 +267,7 @@ static func draw_pallet_truck(frame, body: Color, electric: bool, carrying: bool
 	for v in [-0.35,0.19]: frame.box(start,v,0.02,1.15,0.16,0.08,body if not electric else STEEL)
 	if carrying: draw_load(frame,start+0.05,-0.48,0.1,1.15,0.95)
 	var handle: Vector2=frame.project(-0.45,0.0,1.1)
-	frame.canvas.draw_line(frame.project(0.12,0.0,0.3),handle,INK,maxf(1.5,3.0*frame.zoom),true)
+	Batched.line(frame.canvas,frame.project(0.12,0.0,0.3),handle,INK,maxf(1.5,3.0*frame.zoom),true)
 	if driven: frame.person(-0.75,0.0,shirt)
 
 

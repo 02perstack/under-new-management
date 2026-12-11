@@ -13,6 +13,7 @@ extends RefCounted
 ## - site.fixtures [{item, cell:[x,y], rotation 0|1}]: placed catalogue storage, packing, handling
 ##   fixtures and site items. These are art only (the overhead and jib cranes have no simulation
 ##   behaviour) and are ignored by the simulation.
+const Batched=preload("res://game/render/batched.gd")
 
 const META_PATH="res://Art/Floor/sprites.json"
 const FOLDER="res://Art/Floor"
@@ -257,7 +258,7 @@ static func draw_runway(canvas, cell: Vector2i, size: Vector2i, zoom: float, tin
 	var rails: Array=[[a,a+Vector2(size.x,0)],[a+Vector2(0,size.y),a+Vector2(size)]] if along_x else [[a,a+Vector2(0,size.y)],[a+Vector2(size.x,0),a+Vector2(size)]]
 	for rail in rails:
 		var lift: Vector2=Vector2(0,-8.2*float(meta().get("height_px_per_m",37.2))*base_scale()*zoom)
-		canvas.draw_line(canvas.iso(rail[0])+lift,canvas.iso(rail[1])+lift,Color(Color("e8b923"),tint.a),maxf(2.0,4.0*zoom),true)
+		Batched.line(canvas,canvas.iso(rail[0])+lift,canvas.iso(rail[1])+lift,Color(Color("e8b923"),tint.a),maxf(2.0,4.0*zoom),true)
 	var sprite_size: Vector2i=item_size("h07")
 	var fit: Vector2i=sprite_size if size.x>=sprite_size.x and size.y>=sprite_size.y else Vector2i(sprite_size.y,sprite_size.x)
 	if size.x>=fit.x and size.y>=fit.y: draw_item(canvas,"h07",cell,fit,zoom,tint)

@@ -5,6 +5,7 @@ extends RefCounted
 ##    pointer is on its person or while it is selected, and under reduced motion simply hides after the same time.
 ##  - Machine names show only for the selected machine (floor_painter.gd).
 ##  - Screen readers reach every label through one description node whether or not it is faded.
+const Batched=preload("res://game/render/batched.gd")
 
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -133,25 +134,25 @@ func draw_icon(mark: Dictionary) -> void:
 	var rect: Rect2=icon_rect(mark)
 	var centre: Vector2=rect.get_center()
 	var half: float=rect.size.x*0.5
-	main.draw_colored_polygon(regular_polygon(centre,half+3.0,spec.sides,spec.turn),UiTheme.INK)
-	main.draw_colored_polygon(regular_polygon(centre,half,spec.sides,spec.turn),spec.color)
+	Batched.polygon(main,regular_polygon(centre,half+3.0,spec.sides,spec.turn),UiTheme.INK)
+	Batched.polygon(main,regular_polygon(centre,half,spec.sides,spec.turn),spec.color)
 	var u: float=half/12.0
 	var width: float=2.4*maxf(u,0.8)
 	var white: Color=Color("fffaf0")
 	match spec.glyph:
 		"cross":
-			main.draw_line(centre+Vector2(-5,-5)*u,centre+Vector2(5,5)*u,white,width,true)
-			main.draw_line(centre+Vector2(5,-5)*u,centre+Vector2(-5,5)*u,white,width,true)
-		"bar": main.draw_line(centre+Vector2(-6,0)*u,centre+Vector2(6,0)*u,white,width*1.5,true)
+			Batched.line(main,centre+Vector2(-5,-5)*u,centre+Vector2(5,5)*u,white,width,true)
+			Batched.line(main,centre+Vector2(5,-5)*u,centre+Vector2(-5,5)*u,white,width,true)
+		"bar": Batched.line(main,centre+Vector2(-6,0)*u,centre+Vector2(6,0)*u,white,width*1.5,true)
 		"bang":
-			main.draw_line(centre+Vector2(0,-6)*u,centre+Vector2(0,2)*u,white,width,true)
-			main.draw_circle(centre+Vector2(0,6)*u,1.5*u,white)
+			Batched.line(main,centre+Vector2(0,-6)*u,centre+Vector2(0,2)*u,white,width,true)
+			Batched.circle(main,centre+Vector2(0,6)*u,1.5*u,white)
 		"plus":
-			main.draw_line(centre+Vector2(-6,0)*u,centre+Vector2(6,0)*u,white,width*1.3,true)
-			main.draw_line(centre+Vector2(0,-6)*u,centre+Vector2(0,6)*u,white,width*1.3,true)
+			Batched.line(main,centre+Vector2(-6,0)*u,centre+Vector2(6,0)*u,white,width*1.3,true)
+			Batched.line(main,centre+Vector2(0,-6)*u,centre+Vector2(0,6)*u,white,width*1.3,true)
 		"down":
-			main.draw_line(centre+Vector2(0,-5)*u,centre+Vector2(0,3)*u,white,width,true)
-			main.draw_polyline(PackedVector2Array([centre+Vector2(-4,0)*u,centre+Vector2(0,5)*u,centre+Vector2(4,0)*u]),white,width,true)
+			Batched.line(main,centre+Vector2(0,-5)*u,centre+Vector2(0,3)*u,white,width,true)
+			Batched.polyline(main,PackedVector2Array([centre+Vector2(-4,0)*u,centre+Vector2(0,5)*u,centre+Vector2(4,0)*u]),white,width,true)
 	var hovered: bool=rect.grow(4.0).has_point(main.get_local_mouse_position())
 	if hovered: main.floor_painter.floor_tag(rect.position+Vector2(rect.size.x+6.0,0.0),L.t(spec.text))
 
@@ -161,24 +162,24 @@ func draw_icon(mark: Dictionary) -> void:
 func draw_status_mark(centre: Vector2, radius: float, status: String, a: float) -> void:
 	var spec: Dictionary=WORKER_MARKS[status]
 	var ink: Color=Color(UiTheme.INK,a)
-	main.draw_circle(centre,radius+1.5,ink)
-	main.draw_circle(centre,radius,Color(spec.color,a))
+	Batched.circle(main,centre,radius+1.5,ink)
+	Batched.circle(main,centre,radius,Color(spec.color,a))
 	var u: float=radius/9.0
 	var width: float=maxf(1.4,1.6*u)
 	var white: Color=Color(1,0.98,0.94,a)
 	match spec.glyph:
 		"cup":
-			main.draw_polyline(PackedVector2Array([centre+Vector2(-4,-2)*u,centre+Vector2(-3,4)*u,centre+Vector2(3,4)*u,centre+Vector2(4,-2)*u,centre+Vector2(-4,-2)*u]),white,width,true)
-			main.draw_arc(centre+Vector2(5,1)*u,2.0*u,-1.2,1.2,6,white,width,true)
-		"moon": main.draw_arc(centre,4.0*u,0.9,TAU-0.2,12,white,width*1.4,true)
+			Batched.polyline(main,PackedVector2Array([centre+Vector2(-4,-2)*u,centre+Vector2(-3,4)*u,centre+Vector2(3,4)*u,centre+Vector2(4,-2)*u,centre+Vector2(-4,-2)*u]),white,width,true)
+			Batched.arc(main,centre+Vector2(5,1)*u,2.0*u,-1.2,1.2,6,white,width,true)
+		"moon": Batched.arc(main,centre,4.0*u,0.9,TAU-0.2,12,white,width*1.4,true)
 		"book":
-			main.draw_rect(Rect2(centre+Vector2(-5,-4)*u,Vector2(10,8)*u),white,false,width)
-			main.draw_line(centre+Vector2(0,-4)*u,centre+Vector2(0,4)*u,white,width,true)
+			Batched.rect(main,Rect2(centre+Vector2(-5,-4)*u,Vector2(10,8)*u),white,false,width)
+			Batched.line(main,centre+Vector2(0,-4)*u,centre+Vector2(0,4)*u,white,width,true)
 		"question":
-			main.draw_arc(centre+Vector2(0,-2)*u,3.0*u,3.3,TAU+1.0,10,white,width,true)
-			main.draw_circle(centre+Vector2(0,5)*u,1.2*u,white)
+			Batched.arc(main,centre+Vector2(0,-2)*u,3.0*u,3.3,TAU+1.0,10,white,width,true)
+			Batched.circle(main,centre+Vector2(0,5)*u,1.2*u,white)
 		"hourglass":
-			main.draw_polyline(PackedVector2Array([centre+Vector2(-4,-5)*u,centre+Vector2(4,-5)*u,centre+Vector2(-4,5)*u,centre+Vector2(4,5)*u,centre+Vector2(-4,-5)*u]),white,width,true)
+			Batched.polyline(main,PackedVector2Array([centre+Vector2(-4,-5)*u,centre+Vector2(4,-5)*u,centre+Vector2(-4,5)*u,centre+Vector2(4,5)*u,centre+Vector2(-4,-5)*u]),white,width,true)
 
 ## Non-urgent marks for a worker: [{status, text, say}] (the same statuses crew_markers lists, minus important ones).
 func worker_marks(w: Dictionary) -> Array:
@@ -313,7 +314,7 @@ func draw_effects() -> void:
 				var u: float=main.zoom
 				main.draw_rect(Rect2(at+Vector2(-26,-30)*u,Vector2(34,22)*u),Color("ecd9a6",a))
 				main.draw_rect(Rect2(at+Vector2(9,-22)*u,Vector2(14,14)*u),Color("4a8fd9",a))
-				for wheel in [-18,14]: main.draw_circle(at+Vector2(wheel,-6)*u,5.0*u,Color(UiTheme.INK,a))
+				for wheel in [-18,14]: Batched.circle(main,at+Vector2(wheel,-6)*u,5.0*u,Color(UiTheme.INK,a))
 				continue
 			"delivered":
 				if not event.on_time: continue
@@ -325,7 +326,7 @@ func draw_effects() -> void:
 				for w in model.s.workers:
 					if int(w.job)==int(event.job) and int(w.station)>=0: spot=main.floor_camera.iso(Vector2(model.cell_vec(model.s.stations[int(w.station)].cell)))
 				var centre: Vector2=spot+Vector2(0,-lift-30.0*main.zoom)
-				main.draw_colored_polygon(regular_polygon(centre,14.0*maxf(main.zoom,1.0),3,0.0),Color("e8b54a",a))
+				Batched.polygon(main,regular_polygon(centre,14.0*maxf(main.zoom,1.0),3,0.0),Color("e8b54a",a))
 				main.floor_painter.floor_tag(centre+Vector2(18,-8),event.text)
 		row+=1
 
