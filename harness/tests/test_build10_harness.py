@@ -66,7 +66,7 @@ class TransitiveSupersessionTests(unittest.TestCase):
         other = target(scope='26 Save systems and persistence', variant='Autosave')
         write_json(self.root/'harness/review-targets.json', dict(targets=[self.target, other]))
         self.record('original'); self.record('build 8', supersedes=0)
-        # The build 9 record is for another target but names the build 8 record: the chain stops there.
+        # This record is for another target but names the older record: the chain stops there.
         self.source.write_text('build 9')
         stray = dict(target=bare(other), perspective='QA', verdict='verified', finding='Autosave holds.', limitations=[],
                      sources=[dict(path='save.gd', sha256=digest(b'build 9'))],

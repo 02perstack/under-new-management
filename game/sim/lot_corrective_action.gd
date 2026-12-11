@@ -2,7 +2,7 @@ extends RefCounted
 
 const MAX_NOTE=160
 
-## PX-076 (sweep): an optional accountable owner and follow-up measure. Older
+## PX-076: an optional accountable owner and follow-up measure. Older
 ## records without them stay valid; when present each is a short note.
 static func start(lot: Dictionary, action: String, minute: int, next_shift: int, owner: String="", measure: String="") -> String:
 	if not lot.get("simulated_sample_failed",false) and lot.get("sample_review",{}).get("failures",0)==0:

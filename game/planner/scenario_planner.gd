@@ -162,7 +162,7 @@ func close() -> void:
 	if is_instance_valid(opener): opener.call_deferred("grab_focus")
 
 
-# ---------------------------------------------------------------- Build 12 Sandbox goal presets (PX-039)
+# ---------------------------------------------------------------- Sandbox goal presets (PX-039)
 
 ## Each preset names one metric the simulation already records, how it is compared and a target.
 ## Metric definitions live in METRICS so an edited preset keeps exactly what it measures.

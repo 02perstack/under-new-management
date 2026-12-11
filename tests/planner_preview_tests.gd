@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 12 planner completion (session 12B), headless:
+## Planner completion, headless:
 ## ACC-140 catalogue filter by process, footprint and tier, and a speed/price/upkeep/staffing/ports
 ##         comparison whose figures match what placement charges and the station runs at (PX-031).
 ## ACC-141 editable starter cells obey the manual placement and cost rules (PX-032).

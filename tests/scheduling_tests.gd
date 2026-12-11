@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 13A scheduling model. Model and schema only; 14B surfaces it.
+## Scheduling model.
 ## ACC-167 PX-065: release, dispatch and assignment are separate rules; changing one changes only its decision.
 ## ACC-168 MF-014/PX-064: a capacity-aware schedule across machines, people, tooling, components, docks
 ##   and packing names each late order's constraint as shift, resource or material; a floor diagnosis

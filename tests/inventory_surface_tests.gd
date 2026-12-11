@@ -1,9 +1,9 @@
 extends "res://tests/test_case.gd"
-## Build 14B inventory, receiving, scheduling and flow surface proofs. The real game (main.tscn) loads
+## Inventory, receiving, scheduling and flow surface proofs. The real game (main.tscn) loads
 ## a workplace scenario whose inventory_ledger and scheduling blocks author items, revisions, packs,
 ## suppliers, zones, purchase lines and opening stock; the INVENTORY LEDGER, DOCK APPOINTMENTS,
 ## SCHEDULING RULES and CONSTRAINT AND FLOW clipboards, their dialogs, the floor marks and the machine
-## inspector then drive and show build 13A's models against the live floor.
+## inspector then drive and show the models against the live floor.
 ##
 ## ACC-200 MF-001        a lookalike revision is refused until the player approves the substitution
 ##                       (one-way); cases and lengths reconcile to base units on receipt and display.

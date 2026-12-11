@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 15B alert captions and live soundscape in the real game (main.tscn), headless and muted.
+## Alert captions and live soundscape in the real game (main.tscn), headless and muted.
 ##
 ## ACC-238 PX-087  with the game muted, pushed floor events (a fault, a late delivery, an on-time delivery,
 ##                 training, a commissioned fixture) and a pushed mouse click on an interface button each show
@@ -10,7 +10,7 @@ extends "res://tests/test_case.gd"
 ##                 follow play: close views bring them forward, panning off the floor silences them, alerts duck
 ##                 them; the Workshop, Music, Effects, UI and Alerts volume controls stay independent of the
 ##                 layers and of each other.
-## ACC-260 PX-087  (build 16B) a fault, a commissioned fixture, training and a late delivery raised in one frame
+## ACC-260 PX-087  a fault, a commissioned fixture, training and a late delivery raised in one frame
 ##                 each get their own caption row at the moment their cue plays; the urgent fault sits nearest the
 ##                 status line and the late warning next; all eight captioned cues raised together each show at
 ##                 the moment they play and clear on their own time, so none is lost or delayed. Full captions wrap, never trim, in English and Spanish at the normal and compact
@@ -143,7 +143,7 @@ func captions(game) -> void:
 	game.shell.apply_audio_settings()
 	proved.append("ACC-238 muted pushed events and click captioned at the same moment, mark and word, timed, Spanish")
 
-# ---------------------------------------------------------------- build 16B: stacked captions and fit
+# ---------------------------------------------------------------- Stacked captions and fit
 
 func clear_captions(game) -> void:
 	game.hud.sync_caption(Time.get_ticks_msec()+600000)

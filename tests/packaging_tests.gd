@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 14A packaging, packing stations, staging and load building. Model only; 15B surfaces it.
+## Packaging, packing stations, staging and load building.
 ## ACC-190 MF-017: a part fits a carton, a same-mass longer part needs a skid; a heavy pump skid needs a
 ##   forklift station; a load is checked against the vehicle by kind, height, width, placement and payload.
 ## ACC-191 HF-08: editable carton/tote/pallet/skid/crate/rack profiles with tare, dunnage, supplies and

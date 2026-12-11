@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 17B people, delegation and handling surface proofs in the real game (main.tscn), driven by pushed
+## People, delegation and handling surface proofs in the real game (main.tscn), driven by pushed
 ## mouse clicks and pushed key events on the PEOPLE DESK clipboard.
 ##
 ## ACC-280 PX-043 PX-044 HC-05  the delegation editor sets a qualified holder, a different qualified backup and a

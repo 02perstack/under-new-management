@@ -1,5 +1,5 @@
 extends RefCounted
-## Crane lift ability (build 9, ACC-052). A machine is crane-served when one of its footprint tiles lies
+## Crane lift ability (ACC-052). A machine is crane-served when one of its footprint tiles lies
 ## under an overhead crane runway bay (scenario s.workplace.overhead_cranes or a placed catalogue h07
 ## runway) or within the 2-tile reach of a placed jib crane (h08), and the crane's safe working load
 ## covers the machine's workpiece rating.
@@ -123,7 +123,7 @@ static func setup_minutes(model, job: Dictionary, base: int) -> int:
 		if booked(model,zone): continue
 		var operator: Dictionary=free_operator(model,setter,zone)
 		if operator.is_empty(): continue
-		# shortcut: the booking lasts the planned setup minutes; a paused setup does not extend it.
+		# Limit: the booking lasts the planned setup minutes; a paused setup does not extend it.
 		operator.crane={"bounds":zone.bounds.duplicate(),"until":int(model.s.minute)+minutes}
 		if int(operator.get("job",-1))<0: operator.task=model.Vehicles.DUTY
 		model.trace_order(job,"%s: heavy tooling lifted by crane, setup cut from %dm to %dm." % [zone.name,base,minutes])

@@ -1,5 +1,5 @@
 extends RefCounted
-## Inventory ledger (build 13A, ACC-160 to ACC-166). Model and schema only; 14B surfaces it.
+## Inventory ledger (ACC-160 to ACC-166).
 ## Builds on the item master (item_master.gd): every stock key is "ITEM@revision".
 ##
 ## state.inventory_ledger = {

@@ -162,7 +162,7 @@ func workshop_field_corruption_is_rejected() -> void:
 	for label in cases:
 		expect_rejected(state,cases[label],label)
 
-## Before build 9 a non-integer process_minutes passed validation and failed inside the typed int
+## Previously a non-integer process_minutes passed validation and failed inside the typed int
 ## read in station_processing_time. The load path now refuses it before a model is built.
 func tampered_processing_time_never_reaches_the_simulation() -> void:
 	var model=catalogue_model()

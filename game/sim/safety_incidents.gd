@@ -89,7 +89,7 @@ static func restricted_tiles(state: Dictionary) -> Dictionary:
 	return tiles
 
 
-# ------------------------------------------------------------------ Build 17A worker reports (MF-026, MF-028)
+# ------------------------------------------------------------------ Worker reports (MF-026, MF-028)
 ## ACC-273 (MF-026): any worker raises a concern or near miss and may stop the affected machine
 ## (stop-work authority). Only that machine pauses (station.holds.report); other work continues.
 ## A report nobody owns climbs the role ladder (floor lead, general manager, owner). Reports are never

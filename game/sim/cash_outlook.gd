@@ -60,7 +60,7 @@ static func bridge_offered(model) -> bool:
 	var business: Dictionary=model.s.get("business",{})
 	return model.s.has("finance") and model.is_business() and business.has("difficulty") and not model.is_sandbox() 		and int(business.difficulty)!=2 and not business.get("bridge_used",false) and model.s.cash<model.BRIDGE_RESERVE
 
-## Build 15A, ACC-221 (PX-059). Separates revenue earned this shift (invoices raised on delivery,
+## ACC-221 (PX-059). Separates revenue earned this shift (invoices raised on delivery,
 ## paid or not) from cash receipts (collections already in and those scheduled) and from upcoming
 ## payments (payroll, machine carrying, planned machine service, the bridge repayment at close).
 ## A shortage names the minute the balance first goes below zero, its cause (the outflows up to

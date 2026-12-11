@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 15B: the GHOST EVIDENCE clipboard, Ghost as the signature tool with its evidence in view.
+## The GHOST EVIDENCE clipboard, Ghost as the signature tool with its evidence in view.
 ##   PX-062 HF-31  before and after a run: inputs that differ, inputs held fixed, the shared horizon, each
 ##                 input labelled observed, estimated or assumed, and whether the site is calibrated.
 ##   AUD-07        the scenario's authored incidents and the event each branch logged when it replayed them.

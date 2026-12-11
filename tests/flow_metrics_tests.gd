@@ -54,7 +54,7 @@ func _initialize() -> void:
 	print("PASS: shift-window flow counts, carry-in deliveries, sample coverage, reset and Ghost isolation.")
 	quit()
 
-## ACC-169 PX-067 (build 13A, model only): processing, queue, handling and other time reconcile at the
+## ACC-169 PX-067 (model only): processing, queue, handling and other time reconcile at the
 ## horizon for finished and open batches; open batches are counted and identified.
 func timed_open_wip() -> void:
 	var batches: Array=[

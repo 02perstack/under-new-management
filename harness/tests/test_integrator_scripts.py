@@ -135,7 +135,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn('TEMP=', steps); self.assertIn('export12', steps)
 
     def test_web_check_and_zip_use_the_exported_folder(self):
-        # Regression (build 12, first real release): the artifact check and Web zip pointed at work/web,
+        # Regression (first real release): the artifact check and Web zip pointed at work/web,
         # but the Web preset exports into work/web/work-in-motion, so harness.artifacts failed a valid export.
         web_export = [rel for preset, rel in release.PRESETS if preset == 'Web'][0]
         exported_dir = str((self.plan.work / web_export).parent)

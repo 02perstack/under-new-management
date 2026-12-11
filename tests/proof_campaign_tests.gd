@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 11B proof (ACC-111): shell, campaign and Rush Order journeys that PX-001, PX-002, PX-003,
+## Proof (ACC-111): shell, campaign and Rush Order journeys that PX-001, PX-002, PX-003,
 ## HC-23, HC-27, PX-020, PX-051, AUD-05 and MF-036 describe. Test-only; runs in an isolated profile
 ## and edits no source. It proves the mechanical part of each journey; Web, timing a person and
 ## comprehension are separate human evidence and are not claimed here.

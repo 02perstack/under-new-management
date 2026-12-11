@@ -214,7 +214,7 @@ static func archive(report: Dictionary) -> String:
 		suffix+=1
 	return path if write(path,report) else ""
 
-# ---------------------------------------------------------------- Build 15B Ghost evidence
+# ---------------------------------------------------------------- Ghost evidence
 
 ## Inputs that differ, inputs held fixed, the horizon, and each input labelled observed, estimated or assumed
 ## (PX-062, AUD-07, HF-31). experiment_report.gd:evidence_section
@@ -303,7 +303,7 @@ static func event_timeline(model) -> Array[Dictionary]:
 		rows.append(row)
 	return rows
 
-## PX-063 (sweep): a shortage or outage row with no order in its text links to the order it holds
+## PX-063: a shortage or outage row with no order in its text links to the order it holds
 ## up and the resource that caused it. A shortage names a material: the order is the earliest-due
 ## open order that uses it, the resource is the receiving dock (or the supplier when the text names
 ## one) and the cell is receiving. An outage names a machine: the order is the job blocked on it,

@@ -120,7 +120,7 @@ func verify_controls(source: String) -> bool:
 	return true
 
 
-# ---------------------------------------------------------------- build 13A inventory ledger (model only; 14B surfaces it)
+# ---------------------------------------------------------------- Inventory ledger (model only)
 ## ACC-160 MF-001, ACC-161 MF-002, ACC-162 MF-003, ACC-163 MF-004, ACC-165 MF-007.
 
 static func ledger_fixture() -> Dictionary:
