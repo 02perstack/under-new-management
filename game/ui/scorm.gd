@@ -25,6 +25,7 @@ static func launch(game) -> void:
 ## score: 0..100, or null when the case has nothing to score. Returns the line to show, or "" if not packaged.
 static func report(model, score) -> String:
 	if case_name.is_empty() or not model.is_workplace() or str(model.s.workplace.name)!=case_name: return ""
-	var sent=page("window.unmScorm ? window.unmScorm.finish(%s) : false" % JSON.stringify(score))
-	if sent is bool and sent: return L.t("Result sent to your learning platform.")
+	# Answered as text: a JavaScript true did not arrive as a GDScript true in a real web build.
+	var sent: String=str(page("String(!!window.unmScorm && window.unmScorm.finish(%s))" % JSON.stringify(score)))
+	if sent=="true": return L.t("Result sent to your learning platform.")
 	return L.t("The result could not be sent to your learning platform. Tell your instructor.")

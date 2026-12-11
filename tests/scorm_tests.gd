@@ -25,7 +25,7 @@ func run() -> void:
 	var source: String=FileAccess.get_file_as_string("res://Training/rush-order.json")
 	Scorm.fake=func(code: String):
 		calls.append(code)
-		return text if code.begins_with("window.unmCase") else accept
+		return text if code.begins_with("window.unmCase") else str(accept)
 	var game=Game.new()
 	Scorm.launch(game)
 	check(game.opened.is_empty() and Scorm.case_name.is_empty(),"A page with no packaged case opens nothing.")
@@ -33,10 +33,10 @@ func run() -> void:
 	Scorm.launch(game)
 	check(game.opened==source and Scorm.case_name=="The Rush Order","The packaged case opens.")
 	calls.clear()
-	check(Scorm.report(game.model,80.0)=="Result sent to your learning platform." and calls==["window.unmScorm ? window.unmScorm.finish(80.0) : false"],"The case's score goes to the bridge.")
+	check(Scorm.report(game.model,80.0)=="Result sent to your learning platform." and calls==["String(!!window.unmScorm && window.unmScorm.finish(80.0))"],"The case's score goes to the bridge.")
 	calls.clear()
 	Scorm.report(game.model,null)
-	check(calls==["window.unmScorm ? window.unmScorm.finish(null) : false"],"A case with nothing to score is sent without a score.")
+	check(calls==["String(!!window.unmScorm && window.unmScorm.finish(null))"],"A case with nothing to score is sent without a score.")
 	accept=false
 	check(Scorm.report(game.model,80.0).begins_with("The result could not be sent"),"A refused result is reported to the learner.")
 	var other=Model.new()
