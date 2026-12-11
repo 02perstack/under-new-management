@@ -1,6 +1,6 @@
 extends RefCounted
 ## Poka-yoke / mistake-proofing at the source (#241, ACC-350). LEI glossary (lean.org/lexicon-terms/poka-yoke and
-## /error-proofing) was NOT opened in this session: the definition used here (prevent a mistake, or detect it at once
+## /error-proofing) was NOT checked: the definition used here (prevent a mistake, or detect it at once
 ## at the source) comes from the issue text and is UNVERIFIED against the page.
 ## Optional state section s.poka_yoke: absent means the old behaviour, so older saves are unchanged.
 ## Every Assembly job offers one operator-error opportunity per step (wrong part, wrong orientation, omitted step).

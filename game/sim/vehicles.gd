@@ -667,7 +667,7 @@ static func drive(model, rules: Dictionary, index: int) -> void:
 		move.status="Carrying"
 		move.picked=int(model.s.minute)
 		note_location(move,int(model.s.minute),"on "+str(unit.name),"picked up at "+endpoint_name(model,move.from))
-		# Build 9 dock leveller rule: a unit picking up at a door with a placed leveller drives off the
+		# Dock leveller rule: a unit picking up at a door with a placed leveller drives off the
 		# levelled dock plate without slowing, so its first tile away from the door takes one minute.
 		if move.from.kind=="door" and Placement.levelled_doors(model.s).has(int(move.from.index)):
 			unit.progress=maxi(0,int(entry.minutes_per_tile)-1)
@@ -675,7 +675,7 @@ static func drive(model, rules: Dictionary, index: int) -> void:
 		return
 	finish_move(model,unit,move)
 
-## Parking (build 8): an idle unit left on the receiving or dispatch tile drives back to its home bay
+## Parking: an idle unit left on the receiving or dispatch tile drives back to its home bay
 ## with its operator, so it never boxes in a loaded unit delivering to that tile. Dock doors are left
 ## alone: units are pre-staged there on purpose. Units from older saves have no home and stay put.
 static func should_park(model, unit: Dictionary) -> bool:
@@ -685,7 +685,7 @@ static func should_park(model, unit: Dictionary) -> bool:
 	if unit.get("parking",false): return true
 	return here==model.receiving_cell() or here==model.dispatch_cell()
 
-## Right of way (build 8): a unit carrying a pallet outranks an empty unit driving to a pickup.
+## Right of way: a unit carrying a pallet outranks an empty unit driving to a pickup.
 ## Without it two units facing each other at a door and the receiving tile wait forever.
 static func give_way(fleet: Dictionary, move: Dictionary, blocker: Dictionary) -> bool:
 	if move.is_empty() or move.status!="Carrying" or int(blocker.move)<0: return false
@@ -741,7 +741,7 @@ static func prune_moves(fleet: Dictionary) -> void:
 	fleet.moves=kept
 
 
-# --- Reservations and load location (HF-14, sweep) ------------------------------------------------
+# --- Reservations and load location (HF-14) ------------------------------------------------
 ## With fleet.reserve_endpoints, a queued move waits while another active move (To pickup or
 ## Carrying) uses the same rack, machine or door as its pickup or destination. Receiving and
 ## dispatch are shared staging tiles and are never reserved. Every move keeps a short trail of

@@ -77,7 +77,7 @@ static func chart_base(rows: Array) -> Dictionary:
 	for row in rows:
 		checks+=int(row.get("checks",0))
 		fails+=int(row.get("fails",0))
-	# shortcut: a floor with no failures yet has no spread, so the baseline waits; a first change there is absorbed.
+	# Limit: a floor with no failures yet has no spread, so the baseline waits; a first change there is absorbed.
 	if checks<Gates.MIN_BASELINE or fails<=0 or fails>=checks: return {}
 	return {"checks":checks,"fails":fails,"shift":int(rows[-1].shift)}
 

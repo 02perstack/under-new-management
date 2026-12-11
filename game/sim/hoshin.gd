@@ -1,6 +1,6 @@
 extends RefCounted
 ## Hoshin Kanri / strategy deployment (#245, ACC-351). The LEI glossary page (lean.org/lexicon-terms/hoshin-kanri) was NOT
-## opened in this session: the description used here (a few breakthrough objectives cascaded to owned targets, measures
+## checked: the description used here (a few breakthrough objectives cascaded to owned targets, measures
 ## and review dates, with catch-ball between levels) comes from the issue text and is UNVERIFIED against the page.
 ## Optional state section s.hoshin: absent means the old behaviour, so older saves are unchanged.
 ## A bounded target record (objective, owner, measure, target, review date, status) sits over the balanced scorecard

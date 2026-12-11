@@ -1,9 +1,9 @@
 extends RefCounted
-## Build 16A: equipment profiles with sourced capabilities (HF-15, ACC-257), journey time and
+## Equipment profiles with sourced capabilities (HF-15, ACC-257), journey time and
 ## clearance from speed, acceleration, braking, turns, grades and shared crossings with segment
 ## reservations (HF-16, ACC-257), and purchase/lease/commissioning/qualification/energy/charging/
 ## service/downtime costs with condition, hours and maintenance kept across shifts in the optional
-## state.equipment section (HF-17, ACC-258). Model only; 17B surfaces it.
+## state.equipment section (HF-17, ACC-258).
 ##
 ## Values are representative of published data sheets for each class, not one manufacturer's
 ## model. Lift-truck capacity is rated at a load centre (ISO 22915 / ISO 3691-1 practice) and is

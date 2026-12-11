@@ -1,7 +1,7 @@
 extends RefCounted
 const Units=preload("res://game/sim/units.gd")
 
-## MF-034 (sweep, roadmap 18A): supplier performance from observed deliveries.
+## MF-034: supplier performance from observed deliveries.
 ## Every purchase is logged in s.supply.purchases with its promised and actual arrival, units
 ## ordered and received, held and rejected units and cost. Optional supplier_profiles (scenario
 ## field) make a supplier unreliable in a reproducible way: a seeded share of orders arrive late or

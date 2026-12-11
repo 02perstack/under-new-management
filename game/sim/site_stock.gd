@@ -5,7 +5,7 @@ extends RefCounted
 ## cash, revenue or payable. Whole units; optional state.site_stock section. This is separate from the regional supplier
 ## depot. The central store is the supply lots. A floor issues its own site's store first and the central store makes up
 ## the rest (the main site's store is the central one).
-## shortcut: not offered with a located warehouse (lots there need a rack); no partial receipts.
+## Limit: not offered with a located warehouse (lots there need a rack); no partial receipts.
 const Units=preload("res://game/sim/units.gd")
 const SiteMarket=preload("res://game/sim/site_market.gd")
 const KEY="site_stock"

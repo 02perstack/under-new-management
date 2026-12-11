@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 9 (ACC-050..ACC-054): place, move and dismantle every non-machine workplace-catalogue item from
+## ACC-050..ACC-054: place, move and dismantle every non-machine workplace-catalogue item from
 ## the Build screen at its real footprint and price, with its effect working in the simulation.
 ##
 ## State (JSON-safe, saved with save format 3, validated by valid()):
@@ -1004,7 +1004,7 @@ static func linked(state: Dictionary, item: Dictionary) -> bool:
 	return true
 
 
-# ---------------------------------------------------------------- Build 12 planner preview (12B)
+# ---------------------------------------------------------------- Planner preview
 
 ## HF-21: a machine's body, work envelope, service clearance and installation route, checked
 ## separately so a player sees which one fails. Each check is {"ok","reason","cells"}; reasons are

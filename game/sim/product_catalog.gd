@@ -15,7 +15,7 @@ const MODULES=[
 	{"name":"Controls","sectors":[1,2],"extra":[0,1,0],"route":[0,1,2],"premium":260},
 	{"name":"Pre-cut hardware","sectors":[0,1],"extra":[0,0,1],"route":[1,2],"premium":125},
 	{"name":"Twin subassemblies","sectors":[1,2],"extra":[1,1,0],"route":[0,1,0,1,1,2],"premium":590,"components":["Frame","Controls"]},
-	# Build 8 (ACC-017): one module per process stage added in build 7. Premiums cover the extra
+	# ACC-017: one module per process stage. Premiums cover the extra
 	# operation time and repay a stage station within about one shift of eight orders.
 	{"name":"Formed housing","sectors":[0,2],"extra":[1,0,0],"route":[0,3,1,2],"premium":360},
 	{"name":"Machined fittings","sectors":[0,2],"extra":[0,0,1],"route":[0,4,1,2],"premium":520},
@@ -44,7 +44,7 @@ static func route_for(sector: int, module: int) -> Array:
 	return (DEFAULT_ROUTES[sector] if route.is_empty() else route).duplicate()
 
 
-## Build 12A (ACC-130): a catalogue product as an item-master revision with its linear route, so the
+## ACC-130: a catalogue product as an item-master revision with its linear route, so the
 ## existing modules validate in the production definition model. The three materials are purchased
 ## items issued at the first operation; Inspection is a check whose rework returns to the last
 ## Assembly (or repeats the check when the route has none). Times are the assumed stage defaults.

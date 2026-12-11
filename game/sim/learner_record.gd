@@ -153,7 +153,7 @@ static func concepts(scenario: String) -> Array:
 		return [note.objective] if note.has("objective") else []
 	return []
 
-## #77: shortcut: only the newest attempts are listed so the record stays one page.
+## Limit (#77): only the newest attempts are listed so the record stays one page.
 const PAGE_ATTEMPTS=15
 
 ## The completion record of one learner record, as lines of text and as a printable page with the same content.

@@ -1,7 +1,7 @@
 extends RefCounted
 
 const PRACTICE_MINUTES=20
-## Build 16A (ACC-255, PX-046): sign-off windows allocate learner and assessor time, warn about
+## ACC-255, PX-046: sign-off windows allocate learner and assessor time, warn about
 ## conflicts and record completion or a missed window in the roster record and the shift history.
 const SIGN_OFF_MINUTES=10
 const MAX_HISTORY=12
@@ -147,7 +147,7 @@ static func valid_learner(workers: Array, index: int, skill_count: int) -> bool:
 static func worker_index(workers: Array, value) -> bool:
 	return Units.whole(value,0,workers.size()-1)
 
-# ---------------------------------------------------------------- build 16A sign-off windows
+# ---------------------------------------------------------------- Sign-off windows
 
 ## Allocate a window for the learner and an assessor qualified in the practice process. The window
 ## is booked even with conflicts so the player can decide; each conflict is returned as a warning.
