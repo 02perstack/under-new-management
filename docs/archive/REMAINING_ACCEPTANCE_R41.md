@@ -1,6 +1,6 @@
 # Work in Motion r41 acceptance and remaining scope
 
-Use the [integrated backlog](../IMPLEMENTATION_BACKLOG.md) for the 142 play experience and manufacturing items, the [release ledger](../RELEASE_LEDGER.md) for package checks, and the [release rehearsal](../../Training/Release-rehearsal.md) for independent evidence.
+Use the [integrated backlog](../IMPLEMENTATION_BACKLOG.md) for the 142 play experience and manufacturing items, the release ledger (`RELEASE_LEDGER.md`, in git history) for package checks, and the [release rehearsal](../../Training/Release-rehearsal.md) for independent evidence.
 
 | Package | Working in r41 | Remaining work and evidence |
 |---|---|---|
