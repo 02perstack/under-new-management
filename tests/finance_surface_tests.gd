@@ -161,6 +161,7 @@ func keyboard_link(game, text: String) -> bool:
 func run_shift(game) -> void:
 	game.speed_picker.select(3)
 	game.speed_picker.item_selected.emit(3)
+	game.decision_seen=true # #429 first-moment pause is covered by time_control_tests
 	if not game.running: game.play_button.pressed.emit()
 	for frame in 600:
 		if not game.running: break

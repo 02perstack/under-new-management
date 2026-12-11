@@ -271,6 +271,7 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "time_control_tests.gd",
     "title_doors_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
@@ -1167,6 +1168,7 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "time_control_tests.gd": {"pattern": "PASS: time controls", "count": 1},
     "scheduling_tests.gd": {
       "pattern": "PASS: release, dispatch and assignment rules",
       "count": 1

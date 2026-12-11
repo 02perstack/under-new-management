@@ -452,20 +452,23 @@ static func close_if_complete(definition: Dictionary, order_entry: Dictionary) -
 ## Each component the merge cannot yet draw: staged against needed, and the component order's next operation.
 static func shortages(definition: Dictionary, op: Dictionary, quantity: int) -> Array:
 	var missing: Array=[]
-	for line in op.get("consumes",[]):
-		var needed: int=int(line.qty)*quantity
-		var staged: int=int(definition.staging.get(line.item,0))
+	# A part listed twice needs the sum: checking line by line let staged stock go below zero.
+	var totals: Dictionary={}
+	for line in op.get("consumes",[]): totals[line.item]=int(totals.get(line.item,0))+int(line.qty)*quantity
+	for part in totals:
+		var needed: int=totals[part]
+		var staged: int=int(definition.staging.get(part,0))
 		if staged>=needed: continue
 		var next_op: String=""
 		for order_entry in definition.work_orders:
-			if order_entry.item==line.item and order_entry.status=="released":
+			if order_entry.item==part and order_entry.status=="released":
 				var ready: Array=ready_ops(order_entry.definition.route,order_entry.done)
 				if not ready.is_empty(): next_op=op_index(order_entry.definition.route)[ready[0]].name
 				break
-		var item: Dictionary=Items.find(definition.items,line.item)
-		var text: String="%s %d of %d staged" % [item.get("name",line.item),staged,needed]
+		var item: Dictionary=Items.find(definition.items,part)
+		var text: String="%s %d of %d staged" % [item.get("name",part),staged,needed]
 		if not next_op.is_empty(): text+=", next %s" % next_op
-		missing.append({"item":line.item,"staged":staged,"needed":needed,"next_op":next_op,"text":text})
+		missing.append({"item":part,"staged":staged,"needed":needed,"next_op":next_op,"text":text})
 	return missing
 
 # ---------------------------------------------------------------- external changeover preparation (#271)
