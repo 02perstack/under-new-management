@@ -251,6 +251,7 @@
     "shift_goals_tests.gd",
     "shift_plan_tests.gd",
     "shift_rituals_tests.gd",
+    "shift_summary_tests.gd",
     "simple_mode_tests.gd",
     "site_editor_tests.gd",
     "site_market_tests.gd",
@@ -307,6 +308,10 @@
     },
     "shift_glance_tests.gd": {
       "pattern": "PASS: shift glance",
+      "count": 1
+    },
+    "shift_summary_tests.gd": {
+      "pattern": "PASS: shift summary",
       "count": 1
     },
     "a3_method_tests.gd": {
