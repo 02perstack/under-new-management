@@ -1,0 +1,70 @@
+import struct
+import subprocess
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from harness import release
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def tracked():
+    out = subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, check=True).stdout
+    return [n for n in out.decode().split('\0') if n]
+
+
+def pck(*names):
+    """A resource pack directory in the format 4 layout, with no file bodies."""
+    table = struct.pack('<I', len(names))
+    for name in names:
+        raw = name.encode()
+        table += struct.pack('<I', len(raw)) + raw + bytes(36)
+    return b'GDPC' + struct.pack('<5I2Q', 4, 4, 7, 2, 2, 40, 40) + table
+
+
+class PackageContentTests(unittest.TestCase):
+    def test_notices_cover_every_font_picture_and_sound(self):
+        notices = (ROOT / 'THIRD_PARTY_NOTICES.md').read_text(encoding='utf-8')
+        self.assertEqual(release.uncovered_assets(tracked(), notices), [])
+        extra = ['Art/Fonts/Other.ttf', 'Art/Photos/a.png', 'Audio/SFX/new.wav']
+        self.assertEqual(release.uncovered_assets(extra, notices), extra[:2])
+
+    def test_shipped_files_exist_and_include_limitations_and_workshop(self):
+        names = release.shipped(ROOT)
+        self.assertEqual([n for n in names if not (ROOT / n).is_file()], [])
+        for name in ('docs/KNOWN_LIMITATIONS.md', 'docs/RELEASE_NOTES.md', 'Training/Workshop.md', 'Training/rush-order.json'):
+            self.assertIn(name, names)
+
+    def test_export_presets_keep_docs_and_save_fixtures_out_of_the_game(self):
+        filters = [line for line in (ROOT / 'export_presets.cfg').read_text(encoding='utf-8').splitlines()
+                   if line.startswith('exclude_filter=')]
+        self.assertEqual(len(filters), 2)
+        for line in filters:
+            for pattern in ('docs/*', 'fixtures/*', 'harness/*'): self.assertIn(pattern, line)
+
+    def check(self, members):
+        with tempfile.TemporaryDirectory() as temp:
+            archive = Path(temp) / 'p.zip'
+            with zipfile.ZipFile(archive, 'w') as z:
+                for name, data in members.items(): z.writestr(name, data)
+            release.check_private(archive)
+
+    def test_a_clean_package_passes(self):
+        self.check({'WorkInMotion.pck': pck('res://game/main.gdc', 'Training/rush-order.json'),
+                    'fixtures/format2-sandbox-save.json': '{"current":{},"ghost":null}'})
+
+    def test_saves_credentials_logs_and_home_paths_fail(self):
+        token = 'ghp_' + 'a' * 36
+        home = 'C:' + '\\Users\\someone\\x'
+        for name, data in (('first_shift.json', '{}'), ('save_2.backup.json', '{}'), ('a/shell_settings.cfg', ''),
+                           ('.env', ''), ('godot.log', ''), ('notes.md', token), ('notes.md', home),
+                           ('copy.json', '{"current":{},"ghost":null}'),
+                           ('index.pck', pck('fixtures/format2-sandbox-save.json')), ('index.pck', pck('docs/a.json'))):
+            with self.subTest(name=name, data=data[:20]), self.assertRaisesRegex(ValueError, 'Private data'):
+                self.check({name: data})
+
+
+if __name__ == '__main__':
+    unittest.main()
