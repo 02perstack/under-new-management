@@ -1579,7 +1579,13 @@ func offer_celebration() -> void:
 	var banner=report_link(ShiftSummary.celebration_text()+" "+L.t("(press to dismiss)"),func(): pass)
 	banner.name="Celebration"
 	banner.pressed.connect(banner.queue_free)
-	main.get_tree().create_timer(5.0).timeout.connect(func(): if is_instance_valid(banner): banner.queue_free())
+	# A timer child dies with the banner, so a report rebuilt first leaves no stale callback behind.
+	var timer:=Timer.new()
+	timer.one_shot=true
+	timer.wait_time=5.0
+	timer.autostart=true
+	timer.timeout.connect(banner.queue_free)
+	banner.add_child(timer)
 	main.workshop_audio.feedback("confirm")
 
 
