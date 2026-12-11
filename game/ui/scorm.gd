@@ -1,0 +1,27 @@
+extends RefCounted
+## #145: the game side of a SCORM 1.2 package (harness/scorm.py). The packaged web page holds one case and
+## harness/scorm_bridge.js; this file opens that case and hands its finished result to the bridge. Everywhere
+## else (desktop, the plain web build) there is no packaged case and nothing here does anything.
+
+const L=preload("res://game/ui/localization.gd")
+
+## Replaced by tests; the real page is only reachable in a web build.
+static var page: Callable=func(code: String):
+	return JavaScriptBridge.eval(code,true) if OS.has_feature("web") else null
+## Name of the packaged case: only a run of that case is reported.
+static var case_name: String=""
+
+static func launch(game) -> void:
+	case_name=""
+	var text=page.call("window.unmCase ? window.unmCase.text : ''")
+	if not text is String or text.is_empty(): return
+	var error: String=game.start_workplace_case(text)
+	if error.is_empty(): case_name=str(game.model.s.workplace.name)
+	else: game.set_status(L.t("The case in this learning package could not be opened: ")+L.dynamic(error))
+
+## score: 0..100, or null when the case has nothing to score. Returns the line to show, or "" if not packaged.
+static func report(model, score) -> String:
+	if case_name.is_empty() or not model.is_workplace() or str(model.s.workplace.name)!=case_name: return ""
+	var sent=page.call("window.unmScorm ? window.unmScorm.finish(%s) : false" % JSON.stringify(score))
+	if sent is bool and sent: return L.t("Result sent to your learning platform.")
+	return L.t("The result could not be sent to your learning platform. Tell your instructor.")

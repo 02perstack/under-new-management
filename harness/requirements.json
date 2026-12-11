@@ -15377,5 +15377,121 @@
     ],
     "dependencies": [],
     "next_action": "Runs on the build machine; the clean-Windows run in #45 is still owed."
+  },
+  {
+    "id": "ACC-1600",
+    "description": "A SCORM package opens its case and sends only that case's finished result (#145)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "A SCORM package opens its case and sends only that case's finished result (#145)",
+    "status": "implemented",
+    "sources": [
+      "game/ui/scorm.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/scorm_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not launched from a real learning platform."
+  },
+  {
+    "id": "ACC-1601",
+    "description": "A case and the web build are packaged as SCORM 1.2 (#145)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "A case and the web build are packaged as SCORM 1.2 (#145)",
+    "status": "implemented",
+    "sources": [
+      "harness/scorm.py",
+      "docs/CLASSROOM.md"
+    ],
+    "tests": [
+      "harness/tests/test_scorm.py"
+    ],
+    "dependencies": [],
+    "next_action": "No real learning platform has imported the package."
+  },
+  {
+    "id": "ACC-1602",
+    "description": "The bridge reports completion, pass or fail and score, keeping the best score of the attempt (#145)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "The bridge reports completion, pass or fail and score, keeping the best score of the attempt (#145)",
+    "status": "implemented",
+    "sources": [
+      "harness/scorm_bridge.js"
+    ],
+    "tests": [
+      "harness/tests/test_scorm.py"
+    ],
+    "dependencies": [],
+    "next_action": "Checked against a fake platform only; the pass mark of 75 is not agreed."
+  },
+  {
+    "id": "ACC-1610",
+    "description": "One session decides a class market of up to 30 firms; a refused or repeated command changes nothing (#132)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "One session decides a class market of up to 30 firms; a refused or repeated command changes nothing (#132)",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_session.gd"
+    ],
+    "tests": [
+      "tests/market_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not used by a class."
+  },
+  {
+    "id": "ACC-1611",
+    "description": "Team roles change only their own decisions and never see another team's code or draft (#132)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "Team roles change only their own decisions and never see another team's code or draft (#132)",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_session.gd"
+    ],
+    "tests": [
+      "tests/market_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The three-role split is not agreed with a course owner."
+  },
+  {
+    "id": "ACC-1612",
+    "description": "The class market is saved to disk and reopens at the last finished round (#132)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "The class market is saved to disk and reopens at the last finished round (#132)",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_session.gd"
+    ],
+    "tests": [
+      "tests/market_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried after a real crash or power loss."
+  },
+  {
+    "id": "ACC-1613",
+    "description": "Two clients see the same state after reconnecting to the instructor's host, which runs only on request (#132)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "Two clients see the same state after reconnecting to the instructor's host, which runs only on request (#132)",
+    "status": "implemented",
+    "sources": [
+      "game/market_host.gd",
+      "game/market_page.gd",
+      "docs/CLASSROOM.md"
+    ],
+    "tests": [
+      "tests/market_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Tried on one computer only; two machines, a packaged build and a 30-firm class are owed."
   }
 ]

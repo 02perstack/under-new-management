@@ -1,0 +1,88 @@
+"""#145 (ACC-1601, ACC-1602): the SCORM 1.2 package and the results its bridge gives a learning platform."""
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from xml.dom.minidom import parseString
+
+from harness import scorm
+from harness.core import ROOT
+
+# A fake platform: runs the bridge, calls finish() with each score and prints what the platform holds after each.
+FAKE_LMS = '''
+const [bridge, cmi, scores, mode] = [process.argv[1], ...process.argv.slice(2).map(a => JSON.parse(a))];
+let finished = 0, leave;
+const API = mode === "none" ? undefined : {
+  LMSInitialize: () => "true", LMSGetValue: k => cmi[k] ?? "", LMSCommit: () => "true",
+  LMSSetValue: (k, v) => { cmi[k] = v; return "true"; }, LMSFinish: () => { finished++; return "true"; }
+};
+const top = { API }; top.parent = top;
+global.window = { parent: top, unmCase: { passMark: 75 }, addEventListener: (_, f) => { leave = f; } };
+require(bridge);
+const seen = scores.map(s => ({ sent: window.unmScorm.finish(s), status: cmi["cmi.core.lesson_status"], raw: cmi["cmi.core.score.raw"] }));
+leave(); leave();
+console.log(JSON.stringify({ seen, finished }));
+'''
+
+
+class PackageTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.web = self.root / 'web'; self.web.mkdir()
+        for name in ('index.js', 'index.pck', 'index.wasm'): (self.web / name).write_text(name)
+        (self.web / 'index.html').write_text('<html><head><title>g</title></head><body></body></html>')
+
+    def test_package_holds_a_manifest_the_case_and_the_bridge(self):
+        case = ROOT / 'Training/rush-order.json'
+        out = scorm.package(case, self.web, self.root / 'case.zip', 60)
+        with zipfile.ZipFile(out) as z:
+            names = set(z.namelist())
+            manifest = parseString(z.read('imsmanifest.xml'))
+            listed = {f.getAttribute('href') for f in manifest.getElementsByTagName('file')}
+            self.assertEqual(names - {'imsmanifest.xml'}, listed)
+            self.assertIn('LICENSE', names)
+            self.assertEqual('60', manifest.getElementsByTagName('adlcp:masteryscore')[0].firstChild.data)
+            self.assertEqual('sco', manifest.getElementsByTagName('resource')[0].getAttribute('adlcp:scormtype'))
+            self.assertIn('<script src="unm_case.js"></script><script src="unm_scorm.js"></script></head>', z.read('index.html').decode())
+            held = json.loads(z.read('unm_case.js').decode().removeprefix('window.unmCase = ').rstrip(';\n'))
+            self.assertEqual({'text': case.read_text(encoding='utf-8'), 'passMark': 60}, held)
+
+    def test_package_refuses_what_could_not_run(self):
+        case = ROOT / 'Training/rush-order.json'
+        empty = self.root / 'empty.json'; empty.write_text('{"name": "x"}')
+        for args in ((empty, self.web, 75), (case, self.root, 75), (case, self.web, 101)):
+            with self.assertRaises(ValueError): scorm.package(args[0], args[1], self.root / 'no.zip', args[2])
+        self.assertFalse((self.root / 'no.zip').exists())
+
+
+@unittest.skipUnless(shutil.which('node'), 'node is not installed')
+class BridgeTests(unittest.TestCase):
+    def lms(self, scores, cmi=None, mode='api'):
+        cmi = {'cmi.core.lesson_status': 'not attempted', **(cmi or {})}
+        run = subprocess.run([shutil.which('node'), '-e', FAKE_LMS, str(scorm.BRIDGE), json.dumps(cmi), json.dumps(scores), json.dumps(mode)],
+                             capture_output=True, text=True, timeout=60)
+        self.assertEqual(0, run.returncode, run.stderr)
+        return json.loads(run.stdout)
+
+    def test_pass_fail_and_the_best_score_stands(self):
+        result = self.lms([40, 80, 20])
+        self.assertEqual([('failed', '40'), ('passed', '80'), ('passed', '80')], [(s['status'], s['raw']) for s in result['seen']])
+        self.assertTrue(all(s['sent'] for s in result['seen']))
+        self.assertEqual(1, result['finished'])
+
+    def test_the_platform_mastery_score_wins_over_the_package(self):
+        self.assertEqual('failed', self.lms([80], {'cmi.student_data.mastery_score': '90'})['seen'][0]['status'])
+        self.assertEqual('passed', self.lms([50], {'cmi.student_data.mastery_score': '50'})['seen'][0]['status'])
+
+    def test_no_score_is_completed_without_a_score(self):
+        self.assertEqual({'sent': True, 'status': 'completed'}, self.lms([None])['seen'][0])
+
+    def test_without_a_platform_nothing_is_claimed(self):
+        self.assertEqual(False, self.lms([80], mode='none')['seen'][0]['sent'])
+
+
+if __name__ == '__main__': unittest.main()

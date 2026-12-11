@@ -1,5 +1,7 @@
 extends Control
 const BusinessDesk=preload("res://game/ui/business_desk.gd")
+const Scorm=preload("res://game/ui/scorm.gd")
+const MarketHost=preload("res://game/market_host.gd")
 const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
 const Units=preload("res://game/sim/units.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
@@ -294,6 +296,9 @@ const GAME_MENU_TIPS={18:"Fewer panels and a next-step prompt. Choose it again f
 var production_button: Button
 
 func _ready() -> void:
+	if MarketHost.requested(): # #132: only when the instructor asks for it
+		MarketHost.take_over(self)
+		return
 	theme=UiTheme.build()
 	DialogFit.watch(get_tree())
 	add_child(workshop_art)
@@ -346,6 +351,7 @@ func _ready() -> void:
 	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
 		shell.open_start()
 	set_status("Welcome to First Shift. Press Run to observe, or fork a baseline before changing the layout.")
+	Scorm.launch(self) # #145: a learning package opens its case
 	if "--qa" in OS.get_cmdline_user_args():
 		for i in range(60): model.tick()
 		refresh()
