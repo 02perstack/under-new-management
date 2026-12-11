@@ -228,6 +228,10 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 		for slope in [-1,1]:
 			var arm=Vector2(10,5*slope)*main.zoom
 			Batched.line(canvas,point-arm,point+arm,exclusion,2.0,true)
+	var marks: Dictionary=Model.SafetyWork.floor_marks(main.model)
+	for tile in marks:
+		var tone=Color("c9892c") if marks[tile]=="medium" else Color("b3342b")
+		diamond(main.floor_camera.iso(Vector2(tile)),Color(tone,0.22),tone,canvas)
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus,main.font)

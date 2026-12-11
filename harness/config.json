@@ -225,6 +225,7 @@
     "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
+    "safety_work_tests.gd",
     "save_file_faults_tests.gd",
     "save_format_tests.gd",
     "save_integrity_tests.gd",
@@ -299,6 +300,10 @@
     },
     "market_session_tests.gd": {
       "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ",
+      "count": 1
+    },
+    "safety_work_tests.gd": {
+      "pattern": "Safety work: \\d+ checks, 0 failures\\.",
       "count": 1
     },
     "scorm_tests.gd": {

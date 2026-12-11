@@ -21,6 +21,8 @@ extends "res://game/ui/desk_page.gd"
 
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Hazards=preload("res://game/sim/hazards.gd")
+const SafetyWork=preload("res://game/sim/safety_work.gd")
+const SafetyBasis=preload("res://game/sim/safety_basis.gd")
 const Traffic=preload("res://game/sim/planner_traffic.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
 const SectorFloor=preload("res://game/sim/environment_pack.gd")
@@ -245,6 +247,25 @@ func show_reports() -> void:
 	var supervisor: int=person(func(index): return Safety.supervisor_authority(model(),index))
 	if at>=0 and supervisor>=0:
 		link(L.f("Supervisor %s: stop work at %s for this concern",[worker_name(supervisor),station_name(at)]),func(): act(Safety.stop_work(model(),supervisor,at,hazard,note("concern")),show_reports))
+	lines.append(L.t(SafetyBasis.header("generic")))
+	lines.append(L.t(SafetyBasis.STOP_WORK_NOTE))
+	for row in SafetyWork.candidate_concerns(model()):
+		var concern_at: int=int(row.station)
+		lines.append(L.f("%s says: \"%s\"",[worker_name(int(row.worker)),L.t(row.words)]))
+		link(L.f("Hear %s's concern at %s",[worker_name(int(row.worker)),station_name(concern_at)]),func(): act(SafetyWork.raise_candidate(model(),concern_at),show_reports))
+	for index in SafetyWork.open_investigations(model()):
+		var inv: Dictionary=s().safety_incidents[index].get("investigation",{})
+		lines.append("")
+		lines.append(L.f("Incident at minute %d · %s",[int(s().safety_incidents[index].minute),L.t(s().safety_incidents[index].hazard)]))
+		for entry in SafetyWork.incident_trail(model(),index): lines.append("  "+L.f(SafetyWork.T[entry.key],entry.args))
+		if inv.has("action"): lines.append("  "+L.f("Action: %s",L.dynamic(inv.action)))
+		var factors: Array=SafetyWork.incident_trail(model(),index).map(func(entry): return entry.category).filter(func(c): return c in SafetyWork.FACTORS)
+		if not inv.has("action") and not factors.is_empty():
+			link(L.f("Incident %d: name %s and record an action",[index+1,L.t(factors[0])]),func(): act(SafetyWork.investigate_incident(model(),index,[factors[0]],note("action"),30),show_reports))
+		elif inv.has("action"):
+			var checker: int=person(anyone)
+			link(L.f("Incident %d: check the action held",index+1),func(): act(SafetyWork.check_incident(model(),index,checker,true,note("held")),show_reports))
+			link(L.f("Incident %d: the action did not hold",index+1),func(): act(SafetyWork.check_incident(model(),index,checker,false,note("failed")),show_reports))
 	var reports: Array=Safety.reports(s())
 	lines.append("")
 	if reports.is_empty(): lines.append(L.t("No reports yet."))
@@ -258,6 +279,8 @@ func show_reports() -> void:
 		else: lines.append("  "+L.f("Work continues: %dm worked at the hazard so far. Cost to output: none.",int(record.get("exposed",0))))
 		for step in record.escalations: lines.append("  "+L.f("Escalated at %dm to %s",[int(step.minute),L.dynamic(str(step.to))]))
 		if record.has("investigation"): lines.append("  "+L.f("Owner %s · check: %s",[worker_name(int(record.investigation.owner)),L.dynamic(record.investigation.check)]))
+		if record.has("due"): lines.append("  "+L.f("Due by minute %d%s",[int(record.due),L.t(" · overdue") if SafetyWork.overdue(model(),record) else ""]))
+		for asked in record.get("consulted",[]): lines.append("  "+L.f("Asked %s: %s",[worker_name(int(asked.worker)),L.dynamic(asked.note)]))
 		if record.has("action"): lines.append("  "+L.f("Action: %s",L.dynamic(record.action.text)))
 		if record.has("evidence"): lines.append("  "+L.f("Evidence: %s",L.dynamic(record.evidence.text)))
 		var missing: Array=Safety.restart_blockers(record)
@@ -279,6 +302,9 @@ func report_links(record: Dictionary) -> void:
 		if owner<0: owner=person(anyone)
 		link(L.f("Report %d: investigate (owner %s)",[id,worker_name(owner)]),func(): act(Safety.investigate(model(),id,owner,note("check")),show_reports))
 	elif not record.has("action"):
+		var asked: int=person(func(index): return Safety.present(model(),index) and index!=int(record.investigation.owner))
+		if asked>=0: link(L.f("Report %d: ask %s what they see",[id,worker_name(asked)]),func(): act(SafetyWork.consult(model(),id,asked,note("concern")),show_reports))
+		link(L.f("Report %d: set the fix due in 2 hours",id),func(): act(SafetyWork.set_due(model(),id,int(s().minute)+120),show_reports))
 		link(L.f("Report %d: record corrective action",id),func(): act(Safety.correct(model(),id,note("action")),show_reports))
 	elif not record.has("evidence"):
 		var owner: int=int(record.investigation.owner)
@@ -309,9 +335,11 @@ func show_hazards() -> void:
 	for area in areas:
 		var id: int=int(area.id)
 		var options: Dictionary=Hazards.KINDS[area.kind].controls
-		for control in options:
+		for ranked in SafetyWork.rank_controls(model(),id):
+			var control: String=ranked.control
 			if control in area.controls: continue
 			var spec: Dictionary=options[control]
+			if ranked.required: lines.append("  "+L.f("Required before this work goes on: %s",L.t(spec.title)))
 			var detail: String=L.f("%s control · %s · cuts exposure %d%%",[L.t(spec.type),L.money(int(spec.cost)),int(spec.reduction)])
 			if int(spec.install)>0: detail+=" · "+L.f("%dm install stop",int(spec.install))
 			if int(spec.minutes)>0: detail+=" · "+L.f("+%dm per operation",int(spec.minutes))
@@ -320,6 +348,12 @@ func show_hazards() -> void:
 			link(L.f("Compare %s over %dm",[L.t(spec.title),COMPARE_MINUTES]),func():
 				last_result=control_comparison(id,control)
 				show_hazards())
+	lines.append("")
+	lines.append(L.t("EVIDENCE BY MACHINE · layout, equipment, materials, work organisation and exposure. Machines marked on the floor."))
+	for row in SafetyWork.assess(model()):
+		lines.append("  "+L.f("%s · %s",[station_name(int(row.station)),L.t(SafetyWork.BAND_TITLES[row.band])]))
+		for entry in row.evidence: lines.append("    "+L.f(SafetyWork.T[entry.key],entry.args))
+		if not row.uncertainty.is_empty(): lines.append("    "+L.f(SafetyWork.T[row.uncertainty.key],row.uncertainty.args))
 	var book: Dictionary=s().get(Hazards.KEY,{})
 	lines.append("")
 	lines.append(L.t("PREFLIGHT · access, egress, housekeeping and load stability"))
