@@ -165,6 +165,7 @@
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
     "method_module_tests.gd",
+    "module_player_tests.gd",
     "name_after_cases_tests.gd",
     "new_stage_content_tests.gd",
     "operations_desk_tests.gd",
@@ -1421,6 +1422,10 @@
     },
     "method_module_tests.gd": {
       "pattern": "PASS: method module \\d+ checks: ACC-1703",
+      "count": 1
+    },
+    "module_player_tests.gd": {
+      "pattern": "PASS: module player \\d+ checks: ACC-1850 ACC-1851",
       "count": 1
     }
   }

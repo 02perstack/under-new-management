@@ -70,6 +70,7 @@ const KaizenEvent=preload("res://game/sim/kaizen_event.gd")
 const GembaWalk=preload("res://game/sim/gemba_walk.gd")
 const Hoshin=preload("res://game/sim/hoshin.gd")
 const MethodCases=preload("res://game/sim/method_cases.gd")
+const MethodModules=preload("res://game/sim/method_modules.gd")
 ## All state is JSON-safe. One tick = one simulated minute; no rendering dependencies.
 const W = 12
 const H = 10
@@ -3969,6 +3970,7 @@ static func systems() -> Array[Dictionary]:
 		{name="site market",valid=func(st): return SiteMarket.valid_state(st),advance=func(sim): SiteMarket.advance(sim)},
 		{name="root cause evidence",valid=func(st): return RcaEvidence.valid(st)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
+		{name="method modules",valid=func(st): return MethodModules.valid_state(st)},
 	])
 	return registered
 
