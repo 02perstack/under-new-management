@@ -1,0 +1,902 @@
+{
+	"id": "ma10-run-to-failure",
+	"kind": "method_module",
+	"method_id": "MA10",
+	"tier": "C",
+	"wave": 1,
+	"title": {
+		"en": "Run-to-failure decision (MA10)",
+		"es": "Decisión de funcionar hasta el fallo (MA10)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Asset criticality (module MA1) and the cost of one failure: repair hours x lost output + repair cost + safety cost.",
+		"es": "Criticidad de activos (módulo MA1) y el coste de un fallo: horas de reparación x producción perdida + coste de reparación + coste de seguridad."
+	},
+	"outcomes": [
+		{
+			"id": "cost",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the yearly cost of an asset under run to failure and under planned service, including the failures that service does not remove.",
+				"es": "Calcular el coste anual de un activo con funcionar hasta el fallo y con servicio planificado, incluidos los fallos que el servicio no elimina."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide which assets to let fail and which to service, refuse run to failure where a safety cost is at stake, and compare the cost of the mix with servicing everything.",
+				"es": "Decidir qué activos dejar fallar y cuáles mantener, rechazar funcionar hasta el fallo cuando hay un coste de seguridad y comparar el coste de la mezcla con mantener todo."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Source to be confirmed: a maintenance management textbook chapter on maintenance strategy selection",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Moubray, J., Reliability-centred Maintenance, on 'no scheduled maintenance' as a default (edition and pages to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "The cost comparison of run to failure against planned service for low-consequence assets, with a worked example, and the rule that a safety cost keeps an asset out of run to failure.",
+				"es": "La comparación de costes entre funcionar hasta el fallo y servicio planificado para activos de baja consecuencia, con un ejemplo resuelto, y la regla de que un coste de seguridad saca al activo de funcionar hasta el fallo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Spares policy, failure of one asset damaging another, ageing assets whose failure rate rises, discounting over several years and the costs of the unreliability of service work itself.",
+				"es": "Política de repuestos, fallo de un activo que daña a otro, activos que envejecen y cuya tasa de fallos sube, descuento a varios años y los costes de la falta de fiabilidad del propio trabajo de servicio."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "A constant failure rate, a fixed share of failures removed by service, and one year of costs. The first scenario is computed on the module's own numbers. The follow-up case runs on the same expected-loss calculation as the other maintenance modules (game/sim/module_consequence.gd), which is not the factory simulation: the game's planned-against-breakdown comparison (maintenance.gd) has no cost-of-failure or criticality input yet, so it is not connected.",
+				"es": "Una tasa de fallos constante, una parte fija de fallos eliminada por el servicio y un año de costes. El primer escenario se calcula con los números del propio módulo. El caso de seguimiento usa el mismo cálculo de pérdida esperada que los otros módulos de mantenimiento (game/sim/module_consequence.gd), que no es la simulación de la fábrica: la comparación planificado frente a avería del juego (maintenance.gd) aún no tiene coste de fallo ni criticidad, así que no está conectada."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Three assets: which ones do we let fail?",
+				"es": "Tres activos: ¿cuáles dejamos fallar?"
+			},
+			"brief": {
+				"en": "A worked example comes first. Then, for each of the three assets, work out the yearly cost of run to failure and of planned service, and say how much servicing everything costs more than the best mix.",
+				"es": "Primero un ejemplo resuelto. Después, para cada uno de los tres activos, calcula el coste anual de funcionar hasta el fallo y del servicio planificado, y di cuánto cuesta de más mantenerlo todo frente a la mejor mezcla."
+			},
+			"sheet": [
+				{
+					"en": "Worked example: a lamp fails 4 times a year, $50 a repair, no lost output. Planned replacement costs $300 a year and removes half the failures. Run to failure: 4 x $50 = $200. Planned: $300 + 2 x $50 = $400. Run to failure is $200 cheaper.",
+					"es": "Ejemplo resuelto: una lámpara falla 4 veces al año, 50 $ por reparación, sin producción perdida. La sustitución planificada cuesta 300 $ al año y elimina la mitad de los fallos. Funcionar hasta el fallo: 4 x 50 = 200 $. Planificado: 300 + 2 x 50 = 400 $. Funcionar hasta el fallo es 200 $ más barato."
+				},
+				{
+					"en": "Cost of one failure = repair hours x lost output per hour + repair cost + safety cost. Yearly cost under run to failure = failures a year x that cost. Under service = service cost + the failures left x that cost.",
+					"es": "Coste de un fallo = horas de reparación x producción perdida por hora + coste de reparación + coste de seguridad. Coste anual funcionando hasta el fallo = fallos al año x ese coste. Con servicio = coste del servicio + fallos restantes x ese coste."
+				},
+				{
+					"en": "Fan A (standby fan exists): 2 failures a year, 2 h repair, no lost output, $150 of parts. Service $900 a year removes 70% of failures.",
+					"es": "Ventilador A (hay uno de reserva): 2 fallos al año, reparación de 2 h, sin producción perdida, 150 $ de piezas. El servicio de 900 $ al año elimina el 70 % de los fallos."
+				},
+				{
+					"en": "Labeller B: 6 failures a year, 1.5 h repair, $400 lost output an hour, $120 of parts. Service $1,500 a year removes 60%.",
+					"es": "Etiquetadora B: 6 fallos al año, reparación de 1,5 h, 400 $ de producción perdida por hora, 120 $ de piezas. El servicio de 1.500 $ al año elimina el 60 %."
+				},
+				{
+					"en": "Dust extractor C: 1 failure a year, 4 h repair, $400 lost output an hour, $800 of parts, and an expected safety cost of $20,000 per failure. Service $2,000 a year removes 80%.",
+					"es": "Extractor de polvo C: 1 fallo al año, reparación de 4 h, 400 $ de producción perdida por hora, 800 $ de piezas y un coste esperado de seguridad de 20.000 $ por fallo. El servicio de 2.000 $ al año elimina el 80 %."
+				}
+			],
+			"imperfect": {
+				"en": "Failure counts come from two years of work orders (A: 3 then 1; B: 5 to 7 a year). The service effects are the supplier's claims, not measured.",
+				"es": "Los recuentos de fallos salen de dos años de órdenes de trabajo (A: 3 y luego 1; B: de 5 a 7 al año). Los efectos del servicio son afirmaciones del proveedor, no medidos."
+			},
+			"data": {
+				"assets": [
+					{
+						"id": "A",
+						"failures": 2,
+						"repair_hours": 2,
+						"loss_per_hour": 0,
+						"parts": 150,
+						"safety": 0,
+						"service": 900,
+						"removes": 0.7
+					},
+					{
+						"id": "B",
+						"failures": 6,
+						"repair_hours": 1.5,
+						"loss_per_hour": 400,
+						"parts": 120,
+						"safety": 0,
+						"service": 1500,
+						"removes": 0.6
+					},
+					{
+						"id": "C",
+						"failures": 1,
+						"repair_hours": 4,
+						"loss_per_hour": 400,
+						"parts": 800,
+						"safety": 20000,
+						"service": 2000,
+						"removes": 0.8
+					}
+				]
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "rtf_a",
+						"label": {
+							"en": "Fan A, yearly cost, run to failure ($)",
+							"es": "Ventilador A, coste anual, funcionar hasta el fallo ($)"
+						},
+						"expect": {
+							"value": 300
+						},
+						"why": {
+							"en": "2 failures x $150 = $300.",
+							"es": "2 fallos x 150 $ = 300 $."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "plan_a",
+						"label": {
+							"en": "Fan A, yearly cost, planned service ($)",
+							"es": "Ventilador A, coste anual, servicio planificado ($)"
+						},
+						"expect": {
+							"value": 990
+						},
+						"why": {
+							"en": "$900 + the 30% of failures left: 0.6 x $150 = $90. Total $990.",
+							"es": "900 $ + el 30 % de fallos que quedan: 0,6 x 150 $ = 90 $. Total 990 $."
+						},
+						"tolerance": 1,
+						"errors": [
+							{
+								"near": 900,
+								"tolerance": 1,
+								"misconception": "service_cost_only",
+								"why": {
+									"en": "$900 is the service bill alone. Service removes only 70% of the failures: the other 0.6 failures still cost $90.",
+									"es": "900 $ es solo la factura del servicio. El servicio elimina solo el 70 % de los fallos: los otros 0,6 fallos aún cuestan 90 $."
+								}
+							}
+						]
+					},
+					{
+						"id": "rtf_b",
+						"label": {
+							"en": "Labeller B, yearly cost, run to failure ($)",
+							"es": "Etiquetadora B, coste anual, funcionar hasta el fallo ($)"
+						},
+						"expect": {
+							"value": 4320
+						},
+						"why": {
+							"en": "One failure costs 1.5 x $400 + $120 = $720. 6 x $720 = $4,320.",
+							"es": "Un fallo cuesta 1,5 x 400 + 120 = 720 $. 6 x 720 $ = 4.320 $."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "plan_b",
+						"label": {
+							"en": "Labeller B, yearly cost, planned service ($)",
+							"es": "Etiquetadora B, coste anual, servicio planificado ($)"
+						},
+						"expect": {
+							"value": 3228
+						},
+						"why": {
+							"en": "$1,500 + 2.4 failures left x $720 = $1,500 + $1,728 = $3,228.",
+							"es": "1.500 $ + 2,4 fallos restantes x 720 $ = 1.500 + 1.728 = 3.228 $."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "rtf_c",
+						"label": {
+							"en": "Extractor C, yearly cost, run to failure ($)",
+							"es": "Extractor C, coste anual, funcionar hasta el fallo ($)"
+						},
+						"expect": {
+							"value": 22400
+						},
+						"why": {
+							"en": "One failure: 4 x $400 + $800 + $20,000 = $22,400. One a year: $22,400.",
+							"es": "Un fallo: 4 x 400 + 800 + 20.000 = 22.400 $. Uno al año: 22.400 $."
+						},
+						"tolerance": 1,
+						"errors": [
+							{
+								"near": 2400,
+								"tolerance": 1,
+								"misconception": "leave_out_safety_cost",
+								"why": {
+									"en": "$2,400 leaves out the $20,000 expected safety cost. For an asset that can hurt someone, the safety cost is the largest part of the failure.",
+									"es": "2.400 $ omite el coste esperado de seguridad de 20.000 $. En un activo que puede dañar a alguien, el coste de seguridad es la mayor parte del fallo."
+								}
+							}
+						]
+					},
+					{
+						"id": "plan_c",
+						"label": {
+							"en": "Extractor C, yearly cost, planned service ($)",
+							"es": "Extractor C, coste anual, servicio planificado ($)"
+						},
+						"expect": {
+							"value": 6480
+						},
+						"why": {
+							"en": "$2,000 + 0.2 failures x $22,400 = $2,000 + $4,480 = $6,480.",
+							"es": "2.000 $ + 0,2 fallos x 22.400 $ = 2.000 + 4.480 = 6.480 $."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "saving",
+						"label": {
+							"en": "How much more servicing all three costs than the best mix ($)",
+							"es": "Cuánto más cuesta mantener los tres que la mejor mezcla ($)"
+						},
+						"expect": {
+							"value": 690
+						},
+						"why": {
+							"en": "Best mix: A run to failure $300 + B service $3,228 + C service $6,480 = $10,008. Service all: $990 + $3,228 + $6,480 = $10,698. Difference $690.",
+							"es": "Mejor mezcla: A hasta el fallo 300 $ + B servicio 3.228 $ + C servicio 6.480 $ = 10.008 $. Mantener todo: 990 + 3.228 + 6.480 = 10.698 $. Diferencia 690 $."
+						},
+						"tolerance": 1,
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.5,
+								"misconception": "always_plan",
+								"why": {
+									"en": "Servicing everything is not free. For fan A the service costs $990 against $300 of failures, so it loses $690.",
+									"es": "Mantener todo no es gratis. Para el ventilador A el servicio cuesta 990 $ frente a 300 $ de fallos, así que pierde 690 $."
+								}
+							}
+						]
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 2,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a bakery",
+			"es": "Caso nuevo: una panadería"
+		},
+		"brief": {
+			"en": "The same decision for four bakery assets. Say what a failure does and choose run to failure or planned service for each. Then check the year's expected cost.",
+			"es": "La misma decisión para cuatro activos de una panadería. Indica qué provoca un fallo y elige funcionar hasta el fallo o servicio planificado para cada uno. Luego comprueba el coste esperado del año."
+		},
+		"sheet": [
+			{
+				"en": "A year is 8,000 operating hours. Failures a year: lamp 4, guard 1, belt 6, fridge 2. Lost output: $200 an hour for the lamp, guard and none for the fridge; $600 an hour for the belt.",
+				"es": "Un año son 8.000 horas de funcionamiento. Fallos al año: lámpara 4, protección 1, cinta 6, nevera 2. Producción perdida: 200 $ por hora para la lámpara y la protección y ninguna para la nevera; 600 $ por hora para la cinta."
+			},
+			{
+				"en": "Repairs: lamp 1 h and $30; guard 2 h and $500 plus $30,000 expected safety cost; belt 3 h and $400; fridge 1 h and $80.",
+				"es": "Reparaciones: lámpara 1 h y 30 $; protección 2 h y 500 $ más 30.000 $ de coste esperado de seguridad; cinta 3 h y 400 $; nevera 1 h y 80 $."
+			},
+			{
+				"en": "Service a year: lamp $600 (removes half the failures), guard $1,200 (80%), belt $2,400 (60%), fridge $500 (half).",
+				"es": "Servicio al año: lámpara 600 $ (elimina la mitad de los fallos), protección 1.200 $ (80 %), cinta 2.400 $ (60 %), nevera 500 $ (la mitad)."
+			}
+		],
+		"imperfect": {
+			"en": "The failure counts are from the bakery's first year of records. The belt could be wearing out, in which case its failure rate will rise.",
+			"es": "Los recuentos de fallos son del primer año de registros de la panadería. La cinta podría estar desgastándose, en cuyo caso su tasa de fallos subirá."
+		},
+		"task": {
+			"type": "register",
+			"register": "rtf_f1",
+			"consequence": {
+				"kind": "task_choice",
+				"horizon_hours": 8000,
+				"budget_hours": 100,
+				"tolerance_pct": 2,
+				"tasks": {
+					"none": {
+						"hours": 0,
+						"effect": 0.0
+					},
+					"service": {
+						"hours": 0,
+						"effect": 0.5
+					}
+				},
+				"machines": {
+					"lamp": {
+						"rate": 0.5,
+						"repair_hours": 1,
+						"loss_per_hour": 200,
+						"repair_cost": 30,
+						"safety_cost": 0,
+						"effects": {
+							"service": 0.5
+						},
+						"task_cost": {
+							"service": 600
+						}
+					},
+					"guard": {
+						"rate": 0.125,
+						"repair_hours": 2,
+						"loss_per_hour": 200,
+						"repair_cost": 500,
+						"safety_cost": 30000,
+						"effects": {
+							"service": 0.8
+						},
+						"task_cost": {
+							"service": 1200
+						}
+					},
+					"belt": {
+						"rate": 0.75,
+						"repair_hours": 3,
+						"loss_per_hour": 600,
+						"repair_cost": 400,
+						"safety_cost": 0,
+						"effects": {
+							"service": 0.6
+						},
+						"task_cost": {
+							"service": 2400
+						}
+					},
+					"fridge": {
+						"rate": 0.25,
+						"repair_hours": 1,
+						"loss_per_hour": 0,
+						"repair_cost": 80,
+						"safety_cost": 0,
+						"effects": {
+							"service": 0.5
+						},
+						"task_cost": {
+							"service": 500
+						}
+					}
+				},
+				"reference_order": [
+					"lamp",
+					"guard",
+					"belt",
+					"fridge"
+				],
+				"reference_choices": {
+					"lamp": "none",
+					"guard": "service",
+					"belt": "service",
+					"fridge": "none"
+				}
+			}
+		}
+	},
+	"registers": {
+		"rtf_f1": {
+			"id": "rtf_f1",
+			"title": {
+				"en": "Run to failure or service: bakery",
+				"es": "Funcionar hasta el fallo o servicio: panadería"
+			},
+			"columns": [
+				{
+					"id": "cons",
+					"kind": "choice",
+					"label": {
+						"en": "What the failure does",
+						"es": "Qué provoca el fallo"
+					},
+					"choices": [
+						{
+							"id": "safety",
+							"label": {
+								"en": "Safety or environment",
+								"es": "Seguridad o medio ambiente"
+							}
+						},
+						{
+							"id": "production",
+							"label": {
+								"en": "Stops output",
+								"es": "Para la producción"
+							}
+						},
+						{
+							"id": "minor",
+							"label": {
+								"en": "Minor",
+								"es": "Menor"
+							}
+						}
+					]
+				},
+				{
+					"id": "task",
+					"kind": "choice",
+					"label": {
+						"en": "Policy",
+						"es": "Política"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Run to failure",
+								"es": "Funcionar hasta el fallo"
+							}
+						},
+						{
+							"id": "service",
+							"label": {
+								"en": "Planned service",
+								"es": "Servicio planificado"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "lamp",
+					"label": {
+						"en": "Proofer lamp",
+						"es": "Lámpara de la cámara de fermentación"
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "Dough sheeter guard switch",
+						"es": "Interruptor de protección de la laminadora"
+					}
+				},
+				{
+					"id": "belt",
+					"label": {
+						"en": "Oven conveyor belt",
+						"es": "Cinta transportadora del horno"
+					}
+				},
+				{
+					"id": "fridge",
+					"label": {
+						"en": "Break-room fridge",
+						"es": "Nevera de la sala de descanso"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"lamp.cons": {
+						"accept": [
+							"minor",
+							"production"
+						],
+						"why": {
+							"en": "Cheap, no safety effect.",
+							"es": "Barata, sin efecto en seguridad."
+						}
+					},
+					"guard.cons": {
+						"accept": [
+							"safety"
+						],
+						"why": {
+							"en": "If it fails, a hand can reach the rollers.",
+							"es": "Si falla, una mano puede llegar a los rodillos."
+						}
+					},
+					"belt.cons": {
+						"accept": [
+							"production"
+						],
+						"why": {
+							"en": "It stops the oven line.",
+							"es": "Para la línea del horno."
+						}
+					},
+					"fridge.cons": {
+						"accept": [
+							"minor",
+							"production"
+						],
+						"why": {
+							"en": "No effect on output.",
+							"es": "Sin efecto en la producción."
+						}
+					},
+					"lamp.task": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Planned service costs $600 a year to save about $460 of failures: run to failure.",
+							"es": "El servicio planificado cuesta 600 $ al año para ahorrar unos 460 $ de fallos: funcionar hasta el fallo."
+						}
+					},
+					"guard.task": {
+						"accept": [
+							"service"
+						],
+						"why": {
+							"en": "A failure costs $30,900 on average once the safety cost is in. Never run a safety device to failure on cost grounds alone.",
+							"es": "Un fallo cuesta 30.900 $ de media con el coste de seguridad. Nunca dejes un dispositivo de seguridad funcionar hasta el fallo solo por coste."
+						}
+					},
+					"belt.task": {
+						"accept": [
+							"service"
+						],
+						"why": {
+							"en": "6 failures a year at $2,200 = $13,200. Service costs $2,400 and leaves $5,280 of failures: $7,680 in all.",
+							"es": "6 fallos al año a 2.200 $ = 13.200 $. El servicio cuesta 2.400 $ y deja 5.280 $ de fallos: 7.680 $ en total."
+						}
+					},
+					"fridge.task": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "2 failures a year at $80 = $160. Service at $500 a year can never pay back.",
+							"es": "2 fallos al año a 80 $ = 160 $. Un servicio de 500 $ al año nunca se amortiza."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "cost",
+					"when": {
+						"all": [
+							{
+								"metric": "cells_pct",
+								"gte": 75
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "decide",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.guard.task",
+								"eq": true
+							},
+							{
+								"metric": "ok.fridge.task",
+								"eq": true
+							},
+							{
+								"metric": "service_loss_ok",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "cost",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Yearly costs not worked out.",
+							"es": "Costes anuales sin calcular."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Run-to-failure costs right for all three assets.",
+							"es": "Costes de funcionar hasta el fallo correctos en los tres activos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.rtf_a",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.rtf_b",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.rtf_c",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Both policies right for all three, with the failures service leaves.",
+							"es": "Ambas políticas correctas en los tres, con los fallos que deja el servicio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.rtf_a",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.plan_a",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.rtf_b",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.plan_b",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.rtf_c",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.plan_c",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not compare the mix with servicing everything.",
+							"es": "No comparó la mezcla con mantener todo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Found how much the best mix saves.",
+							"es": "Halló cuánto ahorra la mejor mezcla."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.saving",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Found the saving and priced the safety asset's failure correctly.",
+							"es": "Halló el ahorro y valoró bien el fallo del activo de seguridad."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.saving",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.rtf_c",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.plan_c",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "service_cost_only",
+			"title": {
+				"en": "Planned service removes all failures",
+				"es": "El servicio planificado elimina todos los fallos"
+			},
+			"explain": {
+				"en": "Service lowers the failure rate, it does not remove it. The failures left still cost money and belong in the total.",
+				"es": "El servicio baja la tasa de fallos, no la elimina. Los fallos restantes aún cuestan dinero y deben contarse en el total."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.service_cost_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "leave_out_safety_cost",
+			"title": {
+				"en": "Safety cost is not part of the cost of a failure",
+				"es": "El coste de seguridad no forma parte del coste de un fallo"
+			},
+			"explain": {
+				"en": "For an asset that can hurt someone, the expected safety cost can be most of the cost of a failure, and it keeps the asset out of run to failure.",
+				"es": "En un activo que puede dañar a alguien, el coste esperado de seguridad puede ser la mayor parte del coste de un fallo, y lo saca de funcionar hasta el fallo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.leave_out_safety_cost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "always_plan",
+			"title": {
+				"en": "Preventive service is always cheaper than failure",
+				"es": "El servicio preventivo siempre es más barato que el fallo"
+			},
+			"explain": {
+				"en": "For cheap or low-consequence assets service costs more than the failures it prevents. Run to failure is a legitimate, costed choice.",
+				"es": "En activos baratos o de baja consecuencia el servicio cuesta más que los fallos que evita. Funcionar hasta el fallo es una opción legítima y con coste."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.always_plan",
+						"eq": true
+					},
+					{
+						"metric": "ok.lamp.task",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 45,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Read the worked example together: why is the lamp cheaper to let fail?",
+					"es": "Leer juntos el ejemplo resuelto: ¿por qué sale más barato dejar fallar la lámpara?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1 alone: the six yearly costs and the saving.",
+					"es": "Escenario 1 en solitario: los seis costes anuales y el ahorro."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Compare answers in pairs; find which input is least certain.",
+					"es": "Comparar respuestas en parejas; encontrar la entrada menos segura."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar bakery case alone.",
+					"es": "Caso nuevo de la panadería, en solitario."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Debrief: when would you reverse a run-to-failure decision?",
+					"es": "Puesta en común: ¿cuándo revertirías una decisión de funcionar hasta el fallo?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The service effects are the supplier's claims. How much would they have to be overstated before servicing fan A looks worse still, and before servicing labeller B stops paying?",
+				"es": "Los efectos del servicio son afirmaciones del proveedor. ¿Cuánto tendrían que estar exagerados para que el servicio del ventilador A parezca aún peor, y para que el de la etiquetadora B deje de compensar?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Source to be confirmed: a maintenance management textbook chapter on maintenance strategy selection",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; managerial accounting; operations management",
+				"es": "Gestión del mantenimiento; contabilidad de gestión; gestión de operaciones"
+			}
+		]
+	}
+}

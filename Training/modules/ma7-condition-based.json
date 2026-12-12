@@ -1,0 +1,1143 @@
+{
+	"id": "ma7-condition-based",
+	"kind": "method_module",
+	"method_id": "MA7",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Condition-based maintenance (MA7)",
+		"es": "Mantenimiento basado en la condición (MA7)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Mean and standard deviation (statistics library), MTBF and failure rate (module MA12) and failure modes with a warning period (module MA3).",
+		"es": "Media y desviación típica (biblioteca de estadística), MTBF y tasa de fallos (módulo MA12) y modos de fallo con periodo de aviso (módulo MA3)."
+	},
+	"outcomes": [
+		{
+			"id": "set",
+			"bloom": "apply",
+			"text": {
+				"en": "Set an alarm limit on a wear reading from a healthy baseline (mean plus a number of standard deviations).",
+				"es": "Fijar un límite de alarma sobre una lectura de desgaste a partir de una línea base sana (media más un número de desviaciones típicas)."
+			}
+		},
+		{
+			"id": "count",
+			"bloom": "analyse",
+			"text": {
+				"en": "For a given limit, count the false alarms on healthy readings and the late catches on failing units, using the warning time the repair needs.",
+				"es": "Para un límite dado, contar las falsas alarmas en lecturas sanas y las detecciones tardías en unidades que fallan, con el tiempo de aviso que necesita la reparación."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose the limit with the lowest total cost of false alarms and late catches, and judge when a standard rule such as 3 standard deviations is not the best.",
+				"es": "Elegir el límite con el menor coste total de falsas alarmas y detecciones tardías, y juzgar cuándo una regla estándar como 3 desviaciones típicas no es la mejor."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "ISO 17359, Condition monitoring and diagnostics of machines: general guidelines (edition to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "ISO 13379-1, Condition monitoring and diagnostics of machines: data interpretation (edition to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods (sections to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "A statistical alarm limit from a healthy baseline, false alarms against late catches, the warning time a repair needs, and choosing a limit by total cost.",
+				"es": "Un límite de alarma estadístico a partir de una línea base sana, falsas alarmas frente a detecciones tardías, el tiempo de aviso que necesita una reparación y la elección del límite por coste total."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Choosing the sensor, spectrum analysis and diagnosis, trend fitting and remaining-useful-life models, sampling intervals set from the P-F curve, and alarm levels from standards such as ISO 10816.",
+				"es": "Elegir el sensor, análisis de espectro y diagnóstico, ajuste de tendencias y modelos de vida útil restante, intervalos de muestreo fijados con la curva P-F y niveles de alarma de normas como ISO 10816."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Healthy readings are treated as independent and roughly normal. A late catch means the first reading over the limit leaves less than the warning time needed. Only a handful of failures are used, so the counts are rough. Everything is computed on the module's own numbers, not on the factory simulation, which has wear but no sensor readings.",
+				"es": "Las lecturas sanas se tratan como independientes y aproximadamente normales. Una detección tardía significa que la primera lectura sobre el límite deja menos del tiempo de aviso necesario. Solo se usan unos pocos fallos, así que los recuentos son aproximados. Todo se calcula con los números del propio módulo, no con la simulación de la fábrica, que tiene desgaste pero no lecturas de sensores."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "A first limit for a press bearing",
+				"es": "Un primer límite para un cojinete de prensa"
+			},
+			"brief": {
+				"en": "A vibration sensor reads a press bearing once a week. Work out the healthy baseline, set an alarm limit at the mean plus 3 standard deviations, count what a tighter limit would do to healthy readings, and see how much warning your limit gives on the one bearing that failed.",
+				"es": "Un sensor de vibración lee un cojinete de prensa una vez por semana. Calcula la línea base sana, fija un límite de alarma en la media más 3 desviaciones típicas, cuenta qué haría un límite más ajustado con las lecturas sanas y mira cuánto aviso da tu límite en el único cojinete que falló."
+			},
+			"sheet": [
+				{
+					"en": "Healthy readings (mm/s): 2.1, 2.4, 2.2, 2.6, 2.3, 2.5, 2.2, 2.4, 2.3, 2.5",
+					"es": "Lecturas sanas (mm/s): 2,1, 2,4, 2,2, 2,6, 2,3, 2,5, 2,2, 2,4, 2,3, 2,5"
+				},
+				{
+					"en": "The bearing that failed (weekly readings, then it failed in week 6): 2.4, 2.7, 3.1, 3.9, 5.2",
+					"es": "El cojinete que falló (lecturas semanales, luego falló en la semana 6): 2,4, 2,7, 3,1, 3,9, 5,2"
+				},
+				{
+					"en": "The repair needs 2 weeks of warning to order the part and book the stop.",
+					"es": "La reparación necesita 2 semanas de aviso para pedir la pieza y reservar la parada."
+				},
+				{
+					"en": "Use the sample standard deviation (divide by n - 1).",
+					"es": "Usa la desviación típica muestral (divide entre n - 1)."
+				}
+			],
+			"imperfect": {
+				"en": "Ten healthy readings from one month on one machine. The sensor reads to about 0.1 mm/s and only one failure is recorded.",
+				"es": "Diez lecturas sanas de un mes en una máquina. El sensor lee con unos 0,1 mm/s y solo hay un fallo registrado."
+			},
+			"data": {
+				"baseline": [
+					2.1,
+					2.4,
+					2.2,
+					2.6,
+					2.3,
+					2.5,
+					2.2,
+					2.4,
+					2.3,
+					2.5
+				],
+				"failing": [
+					2.4,
+					2.7,
+					3.1,
+					3.9,
+					5.2
+				],
+				"fail_week": 6,
+				"warning_weeks": 2
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "base_mean",
+						"label": {
+							"en": "Baseline mean (mm/s)",
+							"es": "Media de la línea base (mm/s)"
+						},
+						"expect": {
+							"value": 2.35
+						},
+						"why": {
+							"en": "Add the 10 readings (23.5) and divide by 10: 2.35.",
+							"es": "Suma las 10 lecturas (23,5) y divide entre 10: 2,35."
+						},
+						"tolerance": 0.005
+					},
+					{
+						"id": "base_sd",
+						"label": {
+							"en": "Baseline standard deviation (mm/s)",
+							"es": "Desviación típica de la línea base (mm/s)"
+						},
+						"expect": {
+							"value": 0.158
+						},
+						"why": {
+							"en": "Squared deviations sum to 0.225; divide by 9 = 0.025; the root is 0.158.",
+							"es": "Las desviaciones al cuadrado suman 0,225; dividido entre 9 = 0,025; la raíz es 0,158."
+						},
+						"tolerance": 0.003
+					},
+					{
+						"id": "limit",
+						"label": {
+							"en": "Alarm limit, mean + 3 standard deviations (mm/s)",
+							"es": "Límite de alarma, media + 3 desviaciones típicas (mm/s)"
+						},
+						"expect": {
+							"value": 2.82
+						},
+						"why": {
+							"en": "2.35 + 3 x 0.158 = 2.82.",
+							"es": "2,35 + 3 x 0,158 = 2,82."
+						},
+						"tolerance": 0.02,
+						"errors": [
+							{
+								"near": 2.35,
+								"tolerance": 0.03,
+								"misconception": "alarm_at_average",
+								"why": {
+									"en": "2.35 is the average healthy reading. A limit there alarms on about half of all healthy readings. The limit must sit well above normal scatter.",
+									"es": "2,35 es la lectura sana media. Un límite ahí alarma en cerca de la mitad de las lecturas sanas. El límite debe estar bien por encima de la dispersión normal."
+								}
+							}
+						]
+					},
+					{
+						"id": "false_245",
+						"label": {
+							"en": "False alarms among the 10 healthy readings if the limit were 2.45",
+							"es": "Falsas alarmas entre las 10 lecturas sanas si el límite fuera 2,45"
+						},
+						"expect": {
+							"value": 3
+						},
+						"why": {
+							"en": "Readings above 2.45 are 2.6, 2.5 and 2.5: three false alarms. A tight limit alarms on healthy machines.",
+							"es": "Las lecturas sobre 2,45 son 2,6, 2,5 y 2,5: tres falsas alarmas. Un límite ajustado alarma máquinas sanas."
+						},
+						"tolerance": 0
+					},
+					{
+						"id": "lead_weeks",
+						"label": {
+							"en": "Weeks of warning your 2.82 limit gave on the failed bearing",
+							"es": "Semanas de aviso que dio tu límite de 2,82 en el cojinete que falló"
+						},
+						"expect": {
+							"value": 3
+						},
+						"why": {
+							"en": "The first reading above 2.82 is 3.1 in week 3. It failed in week 6: 3 weeks of warning, enough for the 2 needed.",
+							"es": "La primera lectura sobre 2,82 es 3,1 en la semana 3. Falló en la semana 6: 3 semanas de aviso, suficientes para las 2 necesarias."
+						},
+						"tolerance": 0
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Choose the limit: false alarms against late catches",
+				"es": "Elige el límite: falsas alarmas frente a detecciones tardías"
+			},
+			"brief": {
+				"en": "Four bearings failed and twelve healthy readings are on file. For limits of 3.0 and 3.5 mm/s count false alarms and late catches, price them, and decide the best limit. A false alarm costs $400 (an unneeded stop). A late catch costs $12,000 (a breakdown instead of a planned repair).",
+				"es": "Cuatro cojinetes fallaron y hay doce lecturas sanas. Para límites de 3,0 y 3,5 mm/s cuenta falsas alarmas y detecciones tardías, ponles precio y decide el mejor límite. Una falsa alarma cuesta 400 $ (una parada innecesaria). Una detección tardía cuesta 12.000 $ (una avería en vez de una reparación planificada)."
+			},
+			"sheet": [
+				{
+					"en": "Healthy readings (mm/s): 2.2, 2.5, 2.9, 2.3, 3.1, 2.4, 2.6, 3.6, 2.5, 2.7, 2.3, 3.2",
+					"es": "Lecturas sanas (mm/s): 2,2, 2,5, 2,9, 2,3, 3,1, 2,4, 2,6, 3,6, 2,5, 2,7, 2,3, 3,2"
+				},
+				{
+					"en": "Failed bearings, weekly readings and the week it failed: U1: 2.4, 2.8, 3.4, 4.6, 6.1, failed in week 6; U2: 2.5, 2.6, 3.2, 3.3, 3.9, 5.5, failed in week 7; U3: 2.6, 2.7, 2.9, 3.8, 5.9, failed in week 6; U4: 2.5, 2.4, 2.8, 4.1, failed in week 5",
+					"es": "Cojinetes que fallaron, lecturas semanales y semana del fallo: U1: 2,4, 2,8, 3,4, 4,6, 6,1, falló en la semana 6; U2: 2,5, 2,6, 3,2, 3,3, 3,9, 5,5, falló en la semana 7; U3: 2,6, 2,7, 2,9, 3,8, 5,9, falló en la semana 6; U4: 2,5, 2,4, 2,8, 4,1, falló en la semana 5"
+				},
+				{
+					"en": "A catch is late if the first reading above the limit leaves fewer than 2 weeks before the failure (or never crosses it).",
+					"es": "Una detección es tardía si la primera lectura sobre el límite deja menos de 2 semanas antes del fallo (o nunca lo cruza)."
+				},
+				{
+					"en": "Each failure is counted once. The healthy readings are the whole year's false-alarm opportunities.",
+					"es": "Cada fallo se cuenta una vez. Las lecturas sanas son todas las oportunidades de falsa alarma del año."
+				}
+			],
+			"imperfect": {
+				"en": "One healthy reading (3.6) was taken on the day a worn die was fitted, so it may not be a normal reading. Bearing U4 failed fast: weekly readings cannot give 2 weeks of warning for it at any limit.",
+				"es": "Una lectura sana (3,6) se tomó el día que se montó una matriz desgastada, así que puede no ser normal. El cojinete U4 falló rápido: con lecturas semanales no se pueden dar 2 semanas de aviso a ningún límite."
+			},
+			"data": {
+				"baseline": [
+					2.2,
+					2.5,
+					2.9,
+					2.3,
+					3.1,
+					2.4,
+					2.6,
+					3.6,
+					2.5,
+					2.7,
+					2.3,
+					3.2
+				],
+				"units": [
+					{
+						"id": "U1",
+						"readings": [
+							2.4,
+							2.8,
+							3.4,
+							4.6,
+							6.1
+						],
+						"fail_week": 6
+					},
+					{
+						"id": "U2",
+						"readings": [
+							2.5,
+							2.6,
+							3.2,
+							3.3,
+							3.9,
+							5.5
+						],
+						"fail_week": 7
+					},
+					{
+						"id": "U3",
+						"readings": [
+							2.6,
+							2.7,
+							2.9,
+							3.8,
+							5.9
+						],
+						"fail_week": 6
+					},
+					{
+						"id": "U4",
+						"readings": [
+							2.5,
+							2.4,
+							2.8,
+							4.1
+						],
+						"fail_week": 5
+					}
+				],
+				"warning_weeks": 2,
+				"false_alarm_cost": 400,
+				"late_cost": 12000
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "false_30",
+						"label": {
+							"en": "False alarms at a limit of 3.0",
+							"es": "Falsas alarmas con límite 3,0"
+						},
+						"expect": {
+							"value": 3
+						},
+						"why": {
+							"en": "Healthy readings above 3.0: 3.1, 3.6 and 3.2.",
+							"es": "Lecturas sanas sobre 3,0: 3,1, 3,6 y 3,2."
+						},
+						"tolerance": 0
+					},
+					{
+						"id": "late_30",
+						"label": {
+							"en": "Late catches at 3.0",
+							"es": "Detecciones tardías con 3,0"
+						},
+						"expect": {
+							"value": 1
+						},
+						"why": {
+							"en": "Only U4 is late: first reading above 3.0 is week 4 (4.1) and it failed in week 5, 1 week of warning.",
+							"es": "Solo U4 es tardío: la primera lectura sobre 3,0 es la semana 4 (4,1) y falló en la semana 5, 1 semana de aviso."
+						},
+						"tolerance": 0
+					},
+					{
+						"id": "false_35",
+						"label": {
+							"en": "False alarms at 3.5",
+							"es": "Falsas alarmas con 3,5"
+						},
+						"expect": {
+							"value": 1
+						},
+						"why": {
+							"en": "Only the 3.6 reading is above 3.5.",
+							"es": "Solo la lectura de 3,6 supera 3,5."
+						},
+						"tolerance": 0
+					},
+					{
+						"id": "late_35",
+						"label": {
+							"en": "Late catches at 3.5",
+							"es": "Detecciones tardías con 3,5"
+						},
+						"expect": {
+							"value": 1
+						},
+						"why": {
+							"en": "U1, U2 and U3 all keep 2 weeks of warning; U4 is late again.",
+							"es": "U1, U2 y U3 conservan 2 semanas de aviso; U4 vuelve a ser tardío."
+						},
+						"tolerance": 0
+					},
+					{
+						"id": "cost_35",
+						"label": {
+							"en": "Total cost at 3.5 ($)",
+							"es": "Coste total con 3,5 ($)"
+						},
+						"expect": {
+							"value": 12400
+						},
+						"why": {
+							"en": "1 false alarm x $400 + 1 late catch x $12,000 = $12,400. At 3.0 it is 3 x 400 + 12,000 = $13,200.",
+							"es": "1 falsa alarma x 400 $ + 1 detección tardía x 12.000 $ = 12.400 $. Con 3,0 son 3 x 400 + 12.000 = 13.200 $."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "best_limit",
+						"label": {
+							"en": "Best limit of 3.0, 3.5 and 4.0",
+							"es": "Mejor límite entre 3,0, 3,5 y 4,0"
+						},
+						"expect": {
+							"value": 3.5
+						},
+						"why": {
+							"en": "3.5 costs $12,400, 3.0 costs $13,200, and 4.0 costs $36,000 (three late catches, no false alarms). With so few failures, 3.0 and 3.5 are close; 4.0 is clearly worse.",
+							"es": "3,5 cuesta 12.400 $, 3,0 cuesta 13.200 $ y 4,0 cuesta 36.000 $ (tres detecciones tardías, ninguna falsa alarma). Con tan pocos fallos, 3,0 y 3,5 están cerca; 4,0 es claramente peor."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 4.0,
+								"tolerance": 0.01,
+								"misconception": "chase_zero_false_alarms",
+								"why": {
+									"en": "A limit of 4.0 has no false alarms but misses three of four failures with less than 2 weeks of warning: $36,000. Silencing the alarm is not the goal.",
+									"es": "Un límite de 4,0 no tiene falsas alarmas pero deja tres de cuatro fallos con menos de 2 semanas de aviso: 36.000 $. Silenciar la alarma no es el objetivo."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Gearbox oil: is 3 standard deviations right?",
+				"es": "Aceite del reductor: ¿son correctas 3 desviaciones típicas?"
+			},
+			"brief": {
+				"en": "Ten gearboxes are sampled weekly for iron in the oil. Set limits at 2 and 3 standard deviations above the baseline, work out the false alarms a year from the normal tail, the late catches from the four recorded failures, and the cost of each rule. Decide which rule to use.",
+				"es": "Diez reductores se muestrean cada semana para medir el hierro en el aceite. Fija límites a 2 y 3 desviaciones típicas sobre la línea base, calcula las falsas alarmas al año con la cola normal, las detecciones tardías con los cuatro fallos registrados y el coste de cada regla. Decide qué regla usar."
+			},
+			"sheet": [
+				{
+					"en": "Healthy iron readings (ppm): 40, 44, 38, 42, 46, 41, 39, 43, 45, 40, 42, 44. Mean 42, standard deviation 2.49.",
+					"es": "Lecturas sanas de hierro (ppm): 40, 44, 38, 42, 46, 41, 39, 43, 45, 40, 42, 44. Media 42, desviación típica 2,49."
+				},
+				{
+					"en": "Failed gearboxes, weekly readings and failure week: G1: 43, 45, 52, 70, 110, failed in week 6; G2: 44, 48, 49, 51, 66, 95, failed in week 7; G3: 41, 43, 45, 48, 50, 77, failed in week 7; G4: 42, 44, 46, 49, 58, failed in week 6",
+					"es": "Reductores que fallaron, lecturas semanales y semana del fallo: G1: 43, 45, 52, 70, 110, falló en la semana 6; G2: 44, 48, 49, 51, 66, 95, falló en la semana 7; G3: 41, 43, 45, 48, 50, 77, falló en la semana 7; G4: 42, 44, 46, 49, 58, falló en la semana 6"
+				},
+				{
+					"en": "Normal tail above 2 standard deviations: 0.02275. Above 3: 0.00135. Ten gearboxes x 52 weeks = 520 readings a year.",
+					"es": "Cola normal sobre 2 desviaciones típicas: 0,02275. Sobre 3: 0,00135. Diez reductores x 52 semanas = 520 lecturas al año."
+				},
+				{
+					"en": "The four failures stand for a typical year. A late catch means less than 2 weeks of warning. A false alarm costs $500 (an oil change and a stop); a late catch costs $15,000.",
+					"es": "Los cuatro fallos representan un año típico. Una detección tardía significa menos de 2 semanas de aviso. Una falsa alarma cuesta 500 $ (un cambio de aceite y una parada); una detección tardía cuesta 15.000 $."
+				}
+			],
+			"imperfect": {
+				"en": "Only four failures are on record and twelve baseline readings. The normal tail assumes the readings are normal, which iron counts often are not.",
+				"es": "Solo hay cuatro fallos registrados y doce lecturas de línea base. La cola normal supone lecturas normales, y los recuentos de hierro a menudo no lo son."
+			},
+			"data": {
+				"baseline": [
+					40,
+					44,
+					38,
+					42,
+					46,
+					41,
+					39,
+					43,
+					45,
+					40,
+					42,
+					44
+				],
+				"units": [
+					{
+						"id": "G1",
+						"readings": [
+							43,
+							45,
+							52,
+							70,
+							110
+						],
+						"fail_week": 6
+					},
+					{
+						"id": "G2",
+						"readings": [
+							44,
+							48,
+							49,
+							51,
+							66,
+							95
+						],
+						"fail_week": 7
+					},
+					{
+						"id": "G3",
+						"readings": [
+							41,
+							43,
+							45,
+							48,
+							50,
+							77
+						],
+						"fail_week": 7
+					},
+					{
+						"id": "G4",
+						"readings": [
+							42,
+							44,
+							46,
+							49,
+							58
+						],
+						"fail_week": 6
+					}
+				],
+				"mean": 42,
+				"sd": 2.49,
+				"readings_per_year": 520,
+				"tail_k2": 0.02275,
+				"tail_k3": 0.00135,
+				"warning_weeks": 2,
+				"false_alarm_cost": 500,
+				"late_cost": 15000
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "limit_k2",
+						"label": {
+							"en": "Limit at mean + 2 standard deviations (ppm)",
+							"es": "Límite en media + 2 desviaciones típicas (ppm)"
+						},
+						"expect": {
+							"value": 46.98
+						},
+						"why": {
+							"en": "42 + 2 x 2.49 = 46.98.",
+							"es": "42 + 2 x 2,49 = 46,98."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "limit_k3",
+						"label": {
+							"en": "Limit at mean + 3 standard deviations (ppm)",
+							"es": "Límite en media + 3 desviaciones típicas (ppm)"
+						},
+						"expect": {
+							"value": 49.47
+						},
+						"why": {
+							"en": "42 + 3 x 2.49 = 49.47.",
+							"es": "42 + 3 x 2,49 = 49,47."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "fa_k2",
+						"label": {
+							"en": "False alarms a year at 2 standard deviations",
+							"es": "Falsas alarmas al año con 2 desviaciones típicas"
+						},
+						"expect": {
+							"value": 11.83
+						},
+						"why": {
+							"en": "520 readings x 0.02275 = 11.83. A 2-sigma limit alarms on healthy gearboxes about once a month.",
+							"es": "520 lecturas x 0,02275 = 11,83. Un límite de 2 sigma alarma reductores sanos casi una vez al mes."
+						},
+						"tolerance": 0.1
+					},
+					{
+						"id": "late_k3",
+						"label": {
+							"en": "Late catches a year at 3 standard deviations",
+							"es": "Detecciones tardías al año con 3 desviaciones típicas"
+						},
+						"expect": {
+							"value": 1
+						},
+						"why": {
+							"en": "G4 reads 49 in week 4 (under 49.47) and 58 in week 5: it failed in week 6, 1 week of warning. The others keep 2 weeks or more. At 2 sigma none is late.",
+							"es": "G4 lee 49 en la semana 4 (bajo 49,47) y 58 en la semana 5: falló en la semana 6, 1 semana de aviso. Los demás conservan 2 semanas o más. Con 2 sigma ninguno es tardío."
+						},
+						"tolerance": 0
+					},
+					{
+						"id": "cost_k2",
+						"label": {
+							"en": "Yearly cost at 2 standard deviations ($)",
+							"es": "Coste anual con 2 desviaciones típicas ($)"
+						},
+						"expect": {
+							"value": 5915
+						},
+						"why": {
+							"en": "11.83 false alarms x $500 = $5,915; no late catches.",
+							"es": "11,83 falsas alarmas x 500 $ = 5.915 $; ninguna detección tardía."
+						},
+						"tolerance": 20
+					},
+					{
+						"id": "cost_k3",
+						"label": {
+							"en": "Yearly cost at 3 standard deviations ($)",
+							"es": "Coste anual con 3 desviaciones típicas ($)"
+						},
+						"expect": {
+							"value": 15351
+						},
+						"why": {
+							"en": "0.702 false alarms x $500 = $351, plus 1 late catch x $15,000 = $15,351.",
+							"es": "0,702 falsas alarmas x 500 $ = 351 $, más 1 detección tardía x 15.000 $ = 15.351 $."
+						},
+						"tolerance": 20
+					},
+					{
+						"id": "best_k",
+						"label": {
+							"en": "Number of standard deviations to use (2 or 3)",
+							"es": "Número de desviaciones típicas a usar (2 o 3)"
+						},
+						"expect": {
+							"value": 2
+						},
+						"why": {
+							"en": "2 costs $5,915 and 3 costs $15,351. Three standard deviations is a convention, not a law: the cost of a late catch decides. Four failures is thin evidence, so recheck as failures are recorded.",
+							"es": "2 cuesta 5.915 $ y 3 cuesta 15.351 $. Tres desviaciones típicas es una convención, no una ley: lo decide el coste de una detección tardía. Cuatro fallos son poca evidencia, así que revisa a medida que se registren más fallos."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 3,
+								"tolerance": 0.01,
+								"misconception": "three_sigma_always",
+								"why": {
+									"en": "3 is the textbook default, but here it leaves a failure with only 1 week of warning and costs $15,351. Set the limit from the cost of each mistake, not from habit.",
+									"es": "3 es el valor habitual de los libros, pero aquí deja un fallo con solo 1 semana de aviso y cuesta 15.351 $. Fija el límite según el coste de cada error, no por costumbre."
+								}
+							}
+						]
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a conveyor motor temperature",
+			"es": "Caso nuevo: temperatura de un motor de cinta"
+		},
+		"brief": {
+			"en": "The same method on motor winding temperature. Work out the baseline spread, set a 3-standard-deviation limit and say how much warning it gave on the one motor that failed.",
+			"es": "El mismo método con la temperatura del bobinado de un motor. Calcula la dispersión de la línea base, fija un límite de 3 desviaciones típicas y di cuánto aviso dio en el único motor que falló."
+		},
+		"sheet": [
+			{
+				"en": "Healthy winding temperatures (degrees C): 61, 63, 62, 64, 60, 62, 63, 61",
+				"es": "Temperaturas sanas del bobinado (grados C): 61, 63, 62, 64, 60, 62, 63, 61"
+			},
+			{
+				"en": "The motor that failed (weekly, failed in week 6): 62, 64, 67, 72, 80. The repair needs 2 weeks of warning. Use the sample standard deviation.",
+				"es": "El motor que falló (semanal, falló en la semana 6): 62, 64, 67, 72, 80. La reparación necesita 2 semanas de aviso. Usa la desviación típica muestral."
+			}
+		],
+		"imperfect": {
+			"en": "Eight readings and one failure. A hot day raises every reading by a degree or two.",
+			"es": "Ocho lecturas y un fallo. Un día caluroso sube todas las lecturas uno o dos grados."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "base_sd",
+					"label": {
+						"en": "Baseline standard deviation (degrees C)",
+						"es": "Desviación típica de la línea base (grados C)"
+					},
+					"expect": {
+						"value": 1.309
+					},
+					"why": {
+						"en": "Mean 62; squared deviations sum to 12; 12/7 = 1.714; the root is 1.309.",
+						"es": "Media 62; las desviaciones al cuadrado suman 12; 12/7 = 1,714; la raíz es 1,309."
+					},
+					"tolerance": 0.005
+				},
+				{
+					"id": "limit",
+					"label": {
+						"en": "Alarm limit, mean + 3 standard deviations (degrees C)",
+						"es": "Límite de alarma, media + 3 desviaciones típicas (grados C)"
+					},
+					"expect": {
+						"value": 65.93
+					},
+					"why": {
+						"en": "62 + 3 x 1.309 = 65.93.",
+						"es": "62 + 3 x 1,309 = 65,93."
+					},
+					"tolerance": 0.05
+				},
+				{
+					"id": "lead_weeks",
+					"label": {
+						"en": "Weeks of warning on the failed motor",
+						"es": "Semanas de aviso en el motor que falló"
+					},
+					"expect": {
+						"value": 3
+					},
+					"why": {
+						"en": "The first reading above 65.93 is 67 in week 3; it failed in week 6: 3 weeks.",
+						"es": "La primera lectura sobre 65,93 es 67 en la semana 3; falló en la semana 6: 3 semanas."
+					},
+					"tolerance": 0
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "set",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.limit",
+								"eq": true
+							},
+							{
+								"metric": "ok.base_sd",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "count",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.lead_weeks",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "judge",
+					"when": {
+						"all": [
+							{
+								"metric": "items_pct",
+								"gte": 100
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "set",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No limit set from the baseline.",
+							"es": "Ningún límite fijado a partir de la línea base."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Spread and limit right on the first bearing.",
+							"es": "Dispersión y límite correctos en el primer cojinete."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.base_sd",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.limit",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also the 2- and 3-sigma limits on a bigger baseline.",
+							"es": "También los límites de 2 y 3 sigma con una línea base mayor."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.base_sd",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.limit",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.limit_k2",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.limit_k3",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "count",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "False alarms and late catches not counted.",
+							"es": "Falsas alarmas y detecciones tardías sin contar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Counted the false alarms and the warning on one bearing.",
+							"es": "Contó las falsas alarmas y el aviso en un cojinete."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.false_245",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.lead_weeks",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Counted false alarms and late catches at two limits on four bearings.",
+							"es": "Contó falsas alarmas y detecciones tardías con dos límites en cuatro cojinetes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.false_30",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.late_30",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.false_35",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.late_35",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Limit not chosen by cost.",
+							"es": "Límite no elegido por coste."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Chose the best of three limits by total cost.",
+							"es": "Eligió el mejor de tres límites por coste total."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.best_limit",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also showed that 3 sigma is not always the best, with the costs.",
+							"es": "También mostró que 3 sigma no siempre es lo mejor, con los costes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.best_limit",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.best_k",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.cost_k3",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "alarm_at_average",
+			"title": {
+				"en": "Alarm limit at the normal level",
+				"es": "Límite de alarma en el nivel normal"
+			},
+			"explain": {
+				"en": "A limit at the average alarms on about half of all healthy readings. The limit sits several standard deviations above the baseline.",
+				"es": "Un límite en la media alarma en cerca de la mitad de las lecturas sanas. El límite se sitúa varias desviaciones típicas sobre la línea base."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.alarm_at_average",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "chase_zero_false_alarms",
+			"title": {
+				"en": "The best limit has no false alarms",
+				"es": "El mejor límite no tiene falsas alarmas"
+			},
+			"explain": {
+				"en": "A limit that never alarms on a healthy machine usually also alarms late on a failing one. Count both mistakes and price them.",
+				"es": "Un límite que nunca alarma una máquina sana suele alarmar tarde una que falla. Cuenta ambos errores y ponles precio."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.chase_zero_false_alarms",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "three_sigma_always",
+			"title": {
+				"en": "Three standard deviations is always the right limit",
+				"es": "Tres desviaciones típicas siempre es el límite correcto"
+			},
+			"explain": {
+				"en": "It is a common starting rule, not a law. When a late catch costs far more than a false alarm, a tighter limit can be cheaper.",
+				"es": "Es una regla de partida habitual, no una ley. Cuando una detección tardía cuesta mucho más que una falsa alarma, un límite más ajustado puede ser más barato."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.three_sigma_always",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 150,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: a warning light in your car. When is it too sensitive, and when too late?",
+					"es": "Calentamiento: un piloto del coche. ¿Cuándo es demasiado sensible y cuándo llega tarde?"
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 1: baseline, limit and lead time on one bearing.",
+					"es": "Escenario 1: línea base, límite y tiempo de aviso en un cojinete."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 2: count both mistakes at two limits and price them.",
+					"es": "Escenario 2: contar ambos errores con dos límites y ponerles precio."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 3: 2 or 3 sigma? Groups argue from the costs.",
+					"es": "Escenario 3: ¿2 o 3 sigma? Los grupos argumentan con los costes."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Unfamiliar motor temperature alone.",
+					"es": "Temperatura de motor nueva, en solitario."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Debrief: weekly readings against a fast failure.",
+					"es": "Puesta en común: lecturas semanales frente a un fallo rápido."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Bearing U4 failed too fast for weekly readings. What would you change: the sensor, the reading interval or the limit?",
+				"es": "El cojinete U4 falló demasiado rápido para lecturas semanales. ¿Qué cambiarías: el sensor, el intervalo de lectura o el límite?"
+			},
+			{
+				"en": "Four failures chose between 2 and 3 sigma. How many would you want before you trusted the choice?",
+				"es": "Cuatro fallos eligieron entre 2 y 3 sigma. ¿Cuántos querrías antes de fiarte de la elección?"
+			},
+			{
+				"en": "A late catch costs $15,000 here and might cost a life elsewhere. How does the limit change?",
+				"es": "Una detección tardía cuesta 15.000 $ aquí y podría costar una vida en otro sitio. ¿Cómo cambia el límite?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "ISO 17359 (edition to be confirmed)",
+				"status": "to be confirmed"
+			},
+			{
+				"cite": "ISO 13379-1 (edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; reliability engineering; applied statistics",
+				"es": "Gestión del mantenimiento; ingeniería de fiabilidad; estadística aplicada"
+			}
+		]
+	}
+}

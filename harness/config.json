@@ -213,6 +213,7 @@
     "quality_tests.gd",
     "quote_actual_tests.gd",
     "rca_evidence_tests.gd",
+    "rcm_modules_tests.gd",
     "receiving_tests.gd",
     "reference_catalogue_tests.gd",
     "reference_factory_tests.gd",
@@ -1446,6 +1447,10 @@
     },
     "maintenance_modules_tests.gd": {
       "pattern": "PASS: maintenance modules \\d+ checks: ACC-1862 ACC-1863 ACC-1864",
+      "count": 1
+    },
+    "rcm_modules_tests.gd": {
+      "pattern": "PASS: rcm modules \\d+ checks: ACC-1970 ACC-1971 ACC-1972 ACC-1973",
       "count": 1
     }
   }

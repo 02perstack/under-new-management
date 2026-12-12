@@ -1,0 +1,861 @@
+{
+	"id": "ma4-risk-based-inspection",
+	"kind": "method_module",
+	"method_id": "MA4",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Risk-Based Maintenance and Inspection (MA4)",
+		"es": "Mantenimiento e inspección basados en el riesgo (MA4)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "A risk matrix (likelihood x consequence, module SA2), asset criticality (module MA1) and failure modes (module MA3). Fractions and hours per year.",
+		"es": "Una matriz de riesgo (probabilidad x consecuencia, módulo SA2), criticidad de activos (módulo MA1) y modos de fallo (módulo MA3). Fracciones y horas al año."
+	},
+	"outcomes": [
+		{
+			"id": "score",
+			"bloom": "apply",
+			"text": {
+				"en": "Score each asset's risk as likelihood x consequence, read its inspection interval from the bands and work out the inspection hours a year.",
+				"es": "Puntuar el riesgo de cada activo como probabilidad x consecuencia, leer su intervalo de inspección en las bandas y calcular las horas de inspección al año."
+			}
+		},
+		{
+			"id": "interval",
+			"bloom": "analyse",
+			"text": {
+				"en": "From a P-F interval, find the longest sensible inspection interval and the share of developing failures missed at a longer one.",
+				"es": "A partir de un intervalo P-F, hallar el intervalo de inspección máximo razonable y la parte de fallos en desarrollo que se pierde con uno más largo."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge an inspection plan by missed failures against wasted inspection hours, and say how uncertain the P-F interval makes the answer.",
+				"es": "Juzgar un plan de inspección por fallos no detectados frente a horas de inspección desperdiciadas y decir cuánta incertidumbre pone el intervalo P-F en la respuesta."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "API Recommended Practice 580, Risk-Based Inspection (edition to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Moubray, J., Reliability-centred Maintenance, on the P-F interval (edition and pages to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "ISO 31000, Risk management (edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "A risk score from likelihood and consequence, an interval from risk bands, the P-F interval and the rule of thumb of inspecting at half of it, and the trade of missed failures against inspection hours.",
+				"es": "Una puntuación de riesgo a partir de probabilidad y consecuencia, un intervalo a partir de bandas de riesgo, el intervalo P-F y la regla de inspeccionar a la mitad, y el equilibrio entre fallos no detectados y horas de inspección."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Quantitative risk assessment, corrosion rates and remaining life, inspection method reliability, regulator-set intervals and how to build a risk matrix.",
+				"es": "Evaluación cuantitativa de riesgo, velocidades de corrosión y vida restante, fiabilidad del método de inspección, intervalos fijados por la autoridad y cómo construir una matriz de riesgo."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Failures start at a uniformly random moment within the interval, so an inspection every I weeks finds a developing failure only if I is not longer than the P-F interval; the share missed is 1 minus P-F divided by I. Inspection finds every developing fault it sees. Everything is computed on the module's own numbers, not on the factory simulation. Where a regulator sets an interval, the regulator's interval wins.",
+				"es": "Los fallos empiezan en un momento uniformemente aleatorio dentro del intervalo, así que una inspección cada I semanas encuentra un fallo en desarrollo solo si I no supera el intervalo P-F; la parte perdida es 1 menos P-F entre I. La inspección encuentra todo fallo en desarrollo que ve. Todo se calcula con los números del propio módulo, no con la simulación de la fábrica. Si una autoridad fija un intervalo, manda el de la autoridad."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Three assets, one calendar",
+				"es": "Tres activos, un calendario"
+			},
+			"brief": {
+				"en": "Today every asset is inspected every 4 weeks. Score each asset's risk, read its interval from the bands, and work out the inspection hours a year under the risk plan and the saving against the calendar.",
+				"es": "Hoy cada activo se inspecciona cada 4 semanas. Puntúa el riesgo de cada activo, lee su intervalo en las bandas y calcula las horas de inspección al año con el plan por riesgo y el ahorro frente al calendario."
+			},
+			"sheet": [
+				{
+					"en": "Boiler feed pump: likelihood 4, consequence 5, 2 h per inspection.",
+					"es": "Bomba de alimentación de la caldera: probabilidad 4, consecuencia 5, 2 h por inspección."
+				},
+				{
+					"en": "Packing-room fan: likelihood 2, consequence 2, 1 h per inspection.",
+					"es": "Ventilador de la sala de envasado: probabilidad 2, consecuencia 2, 1 h por inspección."
+				},
+				{
+					"en": "Water tank: likelihood 3, consequence 4, 3 h per inspection.",
+					"es": "Depósito de agua: probabilidad 3, consecuencia 4, 3 h por inspección."
+				},
+				{
+					"en": "Interval bands: risk score 15 to 25 = inspect every 4 weeks; 8 to 14 = every 8 weeks; 1 to 7 = every 26 weeks. Risk score = likelihood (1 to 5) x consequence (1 to 5).",
+					"es": "Bandas de intervalo: puntuación de riesgo 15 a 25 = inspeccionar cada 4 semanas; 8 a 14 = cada 8 semanas; 1 a 7 = cada 26 semanas. Puntuación de riesgo = probabilidad (1 a 5) x consecuencia (1 a 5)."
+				},
+				{
+					"en": "A year is 52 weeks.",
+					"es": "Un año son 52 semanas."
+				}
+			],
+			"imperfect": {
+				"en": "Likelihood comes from 18 months of records. The tank's consequence was rated by one supervisor: a 3 instead of a 4 would give 9, which is still in the 8-week band.",
+				"es": "La probabilidad sale de 18 meses de registros. La consecuencia del depósito la valoró un solo supervisor: un 3 en vez de un 4 daría 9, que sigue en la banda de 8 semanas."
+			},
+			"data": {
+				"assets": [
+					{
+						"id": "pump",
+						"likelihood": 4,
+						"consequence": 5,
+						"hours": 2
+					},
+					{
+						"id": "fan",
+						"likelihood": 2,
+						"consequence": 2,
+						"hours": 1
+					},
+					{
+						"id": "tank",
+						"likelihood": 3,
+						"consequence": 4,
+						"hours": 3
+					}
+				],
+				"weeks_per_year": 52
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "risk_pump",
+						"label": {
+							"en": "Risk score, boiler feed pump",
+							"es": "Puntuación de riesgo, bomba de alimentación"
+						},
+						"expect": {
+							"value": 20
+						},
+						"why": {
+							"en": "Likelihood 4 x consequence 5 = 20: the 4-week band.",
+							"es": "Probabilidad 4 x consecuencia 5 = 20: banda de 4 semanas."
+						},
+						"tolerance": 0.0
+					},
+					{
+						"id": "risk_fan",
+						"label": {
+							"en": "Risk score, fan",
+							"es": "Puntuación de riesgo, ventilador"
+						},
+						"expect": {
+							"value": 4
+						},
+						"why": {
+							"en": "2 x 2 = 4: the 26-week band.",
+							"es": "2 x 2 = 4: banda de 26 semanas."
+						},
+						"tolerance": 0.0
+					},
+					{
+						"id": "risk_tank",
+						"label": {
+							"en": "Risk score, tank",
+							"es": "Puntuación de riesgo, depósito"
+						},
+						"expect": {
+							"value": 12
+						},
+						"why": {
+							"en": "3 x 4 = 12: the 8-week band. Multiply, do not add.",
+							"es": "3 x 4 = 12: banda de 8 semanas. Multiplica, no sumes."
+						},
+						"tolerance": 0,
+						"errors": [
+							{
+								"near": 7,
+								"tolerance": 0.1,
+								"misconception": "added_not_multiplied",
+								"why": {
+									"en": "7 is 3 + 4. Risk is likelihood TIMES consequence, so a high value on one scale is not cancelled by a low value on the other.",
+									"es": "7 es 3 + 4. El riesgo es probabilidad POR consecuencia, así que un valor alto en una escala no se compensa con uno bajo en la otra."
+								}
+							}
+						]
+					},
+					{
+						"id": "hours_risk",
+						"label": {
+							"en": "Inspection hours a year under the risk plan",
+							"es": "Horas de inspección al año con el plan por riesgo"
+						},
+						"expect": {
+							"value": 47.5
+						},
+						"why": {
+							"en": "Pump: 52/4 = 13 inspections x 2 h = 26. Fan: 52/26 = 2 x 1 h = 2. Tank: 52/8 = 6.5 x 3 h = 19.5. Total 47.5 h.",
+							"es": "Bomba: 52/4 = 13 inspecciones x 2 h = 26. Ventilador: 52/26 = 2 x 1 h = 2. Depósito: 52/8 = 6,5 x 3 h = 19,5. Total 47,5 h."
+						},
+						"tolerance": 0.25,
+						"errors": [
+							{
+								"near": 78,
+								"tolerance": 0.5,
+								"misconception": "same_interval_for_all",
+								"why": {
+									"en": "78 h is every asset every 4 weeks: 13 x (2 + 1 + 3). That is the calendar, not a risk plan. The risk bands give the low-risk fan far fewer inspections.",
+									"es": "78 h es cada activo cada 4 semanas: 13 x (2 + 1 + 3). Eso es el calendario, no un plan por riesgo. Las bandas de riesgo dan al ventilador de bajo riesgo muchas menos inspecciones."
+								}
+							}
+						]
+					},
+					{
+						"id": "hours_saved",
+						"label": {
+							"en": "Hours saved against the calendar",
+							"es": "Horas ahorradas frente al calendario"
+						},
+						"expect": {
+							"value": 30.5
+						},
+						"why": {
+							"en": "Calendar: 13 x (2 + 1 + 3) = 78 h. Risk plan: 47.5 h. Saved 30.5 h a year.",
+							"es": "Calendario: 13 x (2 + 1 + 3) = 78 h. Plan por riesgo: 47,5 h. Ahorro de 30,5 h al año."
+						},
+						"tolerance": 0.25
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "How often is often enough? Ten bearings",
+				"es": "¿Cada cuánto es suficiente? Diez cojinetes"
+			},
+			"brief": {
+				"en": "Ten identical fan bearings are inspected every 8 weeks. Vibration shows a developing failure some weeks before it breaks (the P-F interval). Find the longest sensible interval and say whether the shorter interval is worth its extra hours.",
+				"es": "Diez cojinetes iguales de ventilador se inspeccionan cada 8 semanas. La vibración muestra un fallo en desarrollo unas semanas antes de que se rompa (el intervalo P-F). Halla el intervalo máximo razonable y di si el intervalo más corto compensa sus horas extra."
+			},
+			"sheet": [
+				{
+					"en": "P-F interval from five past failures: 3, 5, 6, 7 and 9 weeks (mean 6).",
+					"es": "Intervalo P-F de cinco fallos pasados: 3, 5, 6, 7 y 9 semanas (media 6)."
+				},
+				{
+					"en": "Ten bearings, 12 developing failures a year across the fleet. An inspection takes 0.5 h per bearing at $60 an hour.",
+					"es": "Diez cojinetes, 12 fallos en desarrollo al año en toda la flota. Una inspección lleva 0,5 h por cojinete a 60 $ la hora."
+				},
+				{
+					"en": "A failure found at inspection costs $2,000 to fix on a planned stop. One that breaks costs $11,000. Rule of thumb: inspect at half the P-F interval.",
+					"es": "Un fallo hallado en la inspección cuesta 2.000 $ con parada planificada. Uno que se rompe cuesta 11.000 $. Regla práctica: inspeccionar a la mitad del intervalo P-F."
+				},
+				{
+					"en": "Assume a failure is found if an inspection falls inside its P-F window.",
+					"es": "Supón que un fallo se encuentra si una inspección cae dentro de su ventana P-F."
+				}
+			],
+			"imperfect": {
+				"en": "Five failures is a thin sample: the P-F interval ranged from 3 to 9 weeks. If the true value is 3 weeks, even the 3-week interval would miss some failures.",
+				"es": "Cinco fallos son una muestra escasa: el intervalo P-F fue de 3 a 9 semanas. Si el valor real es 3 semanas, incluso el intervalo de 3 semanas dejaría escapar algún fallo."
+			},
+			"data": {
+				"pf_weeks": [
+					3,
+					5,
+					6,
+					7,
+					9
+				],
+				"bearings": 10,
+				"failures_per_year": 12,
+				"current_weeks": 8
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "rule",
+						"label": {
+							"en": "Longest sensible interval (weeks)",
+							"es": "Intervalo máximo razonable (semanas)"
+						},
+						"expect": {
+							"value": 3
+						},
+						"why": {
+							"en": "Half of the 6-week P-F interval: 3 weeks.",
+							"es": "La mitad del intervalo P-F de 6 semanas: 3 semanas."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 6,
+								"tolerance": 0.1,
+								"misconception": "inspect_at_pf",
+								"why": {
+									"en": "6 weeks is the whole P-F interval. A failure can start just after an inspection and the next one then comes at the very end of the window, with no time to act. Inspect at half the P-F interval.",
+									"es": "6 semanas es el intervalo P-F entero. Un fallo puede empezar justo después de una inspección y la siguiente llega al final de la ventana, sin tiempo para actuar. Inspecciona a la mitad del intervalo P-F."
+								}
+							}
+						]
+					},
+					{
+						"id": "missed_now",
+						"label": {
+							"en": "Failures missed a year at 8 weeks",
+							"es": "Fallos no detectados al año con 8 semanas"
+						},
+						"expect": {
+							"value": 3
+						},
+						"why": {
+							"en": "8-week interval against a 6-week window: 1 - 6/8 = 25% are missed. 25% of 12 = 3 a year.",
+							"es": "Intervalo de 8 semanas frente a una ventana de 6: 1 - 6/8 = 25 % se pierden. El 25 % de 12 = 3 al año."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "hours_extra",
+						"label": {
+							"en": "Extra inspection hours a year at 3 weeks",
+							"es": "Horas de inspección extra al año con 3 semanas"
+						},
+						"expect": {
+							"value": 54.17
+						},
+						"why": {
+							"en": "At 3 weeks: 52/3 x 10 bearings x 0.5 h = 86.67 h. At 8 weeks: 6.5 x 10 x 0.5 = 32.5 h. Extra 54.17 h.",
+							"es": "Con 3 semanas: 52/3 x 10 cojinetes x 0,5 h = 86,67 h. Con 8 semanas: 6,5 x 10 x 0,5 = 32,5 h. Extra 54,17 h."
+						},
+						"tolerance": 0.1
+					},
+					{
+						"id": "net",
+						"label": {
+							"en": "Net gain a year of the 3-week interval ($)",
+							"es": "Ganancia neta al año del intervalo de 3 semanas ($)"
+						},
+						"expect": {
+							"value": 23750
+						},
+						"why": {
+							"en": "Each missed failure costs $11,000 - $2,000 = $9,000 more: 3 x 9,000 = $27,000. The extra hours cost 54.17 x $60 = $3,250. Net $23,750.",
+							"es": "Cada fallo perdido cuesta 11.000 - 2.000 = 9.000 $ más: 3 x 9.000 = 27.000 $. Las horas extra cuestan 54,17 x 60 = 3.250 $. Neto 23.750 $."
+						},
+						"tolerance": 15,
+						"errors": [
+							{
+								"near": 27000,
+								"tolerance": 1,
+								"misconception": "ignore_inspection_cost",
+								"why": {
+									"en": "$27,000 counts only the failures caught. The extra inspections are not free: 54.17 h x $60 = $3,250 must come off.",
+									"es": "27.000 $ cuenta solo los fallos detectados. Las inspecciones extra no son gratis: hay que restar 54,17 h x 60 $ = 3.250 $."
+								}
+							}
+						]
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a bakery oven fan",
+			"es": "Caso nuevo: el ventilador de un horno de panadería"
+		},
+		"brief": {
+			"en": "The same method on a different asset. Score the risk, read the interval, and say what a 12-week inspection misses when the P-F interval is 8 weeks.",
+			"es": "El mismo método en otro activo. Puntúa el riesgo, lee el intervalo y di qué pierde una inspección cada 12 semanas cuando el intervalo P-F es de 8 semanas."
+		},
+		"sheet": [
+			{
+				"en": "Oven fan bearing: likelihood 3, consequence 5. 9 developing failures a year across the bakery. P-F interval 8 weeks.",
+				"es": "Cojinete del ventilador del horno: probabilidad 3, consecuencia 5. 9 fallos en desarrollo al año en la panadería. Intervalo P-F de 8 semanas."
+			},
+			{
+				"en": "Interval bands: risk score 15 to 25 = inspect every 4 weeks; 8 to 14 = every 8 weeks; 1 to 7 = every 26 weeks. Risk score = likelihood (1 to 5) x consequence (1 to 5).",
+				"es": "Bandas de intervalo: puntuación de riesgo 15 a 25 = inspeccionar cada 4 semanas; 8 a 14 = cada 8 semanas; 1 a 7 = cada 26 semanas. Puntuación de riesgo = probabilidad (1 a 5) x consecuencia (1 a 5)."
+			}
+		],
+		"imperfect": {
+			"en": "The P-F interval comes from the supplier, not from this bakery's own failures.",
+			"es": "El intervalo P-F viene del proveedor, no de los fallos de esta panadería."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "risk",
+					"label": {
+						"en": "Risk score",
+						"es": "Puntuación de riesgo"
+					},
+					"expect": {
+						"value": 15
+					},
+					"why": {
+						"en": "3 x 5 = 15: the 4-week band.",
+						"es": "3 x 5 = 15: banda de 4 semanas."
+					},
+					"tolerance": 0.0
+				},
+				{
+					"id": "max_interval",
+					"label": {
+						"en": "Longest sensible interval (weeks)",
+						"es": "Intervalo máximo razonable (semanas)"
+					},
+					"expect": {
+						"value": 4
+					},
+					"why": {
+						"en": "Half of 8 weeks = 4 weeks, the same as the risk band.",
+						"es": "La mitad de 8 semanas = 4 semanas, igual que la banda de riesgo."
+					},
+					"tolerance": 0.05
+				},
+				{
+					"id": "missed_12",
+					"label": {
+						"en": "Failures missed a year at 12 weeks",
+						"es": "Fallos no detectados al año con 12 semanas"
+					},
+					"expect": {
+						"value": 3
+					},
+					"why": {
+						"en": "1 - 8/12 = one third missed; one third of 9 = 3 a year.",
+						"es": "1 - 8/12 = un tercio se pierde; un tercio de 9 = 3 al año."
+					},
+					"tolerance": 0.05
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "score",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.risk",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "interval",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.max_interval",
+								"eq": true
+							},
+							{
+								"metric": "ok.missed_12",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "judge",
+					"when": {
+						"all": [
+							{
+								"metric": "items_pct",
+								"gte": 100
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "score",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Risk scores not worked out.",
+							"es": "Puntuaciones de riesgo sin calcular."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "All three scores right.",
+							"es": "Las tres puntuaciones correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.risk_pump",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.risk_fan",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.risk_tank",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Scores, hours a year and the saving all right.",
+							"es": "Puntuaciones, horas al año y ahorro correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.risk_pump",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.risk_fan",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.risk_tank",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.hours_risk",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.hours_saved",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "interval",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Interval not tied to the P-F interval.",
+							"es": "Intervalo no ligado al intervalo P-F."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Half the P-F interval found.",
+							"es": "Mitad del intervalo P-F hallada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.rule",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Interval, missed failures and extra hours all right.",
+							"es": "Intervalo, fallos no detectados y horas extra correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.rule",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.missed_now",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.hours_extra",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Plan not judged by cost.",
+							"es": "Plan no juzgado por coste."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Net gain right: caught failures less the cost of the hours.",
+							"es": "Ganancia neta correcta: fallos detectados menos el coste de las horas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.net",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Net gain right and the plan's saving worked out.",
+							"es": "Ganancia neta correcta y ahorro del plan calculado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.net",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.hours_saved",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "same_interval_for_all",
+			"title": {
+				"en": "One calendar interval for every asset",
+				"es": "Un solo intervalo de calendario para todos los activos"
+			},
+			"explain": {
+				"en": "A fixed interval over-inspects low-risk assets and can under-inspect high-risk ones. The risk score is what decides how often.",
+				"es": "Un intervalo fijo inspecciona de más los activos de bajo riesgo y puede inspeccionar de menos los de alto riesgo. La puntuación de riesgo decide cada cuánto."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.same_interval_for_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "added_not_multiplied",
+			"title": {
+				"en": "Adding likelihood and consequence",
+				"es": "Sumar probabilidad y consecuencia"
+			},
+			"explain": {
+				"en": "Risk is likelihood times consequence. Adding makes a rare but catastrophic asset look as safe as a common, harmless one.",
+				"es": "El riesgo es probabilidad por consecuencia. Sumar hace que un activo raro pero catastrófico parezca tan seguro como uno común e inofensivo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.added_not_multiplied",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "inspect_at_pf",
+			"title": {
+				"en": "Inspecting once per P-F interval is enough",
+				"es": "Inspeccionar una vez por intervalo P-F basta"
+			},
+			"explain": {
+				"en": "A failure can start just after an inspection. Inspecting every P-F interval can leave no time to act, so inspect at about half of it.",
+				"es": "Un fallo puede empezar justo después de una inspección. Inspeccionar cada intervalo P-F puede no dejar tiempo para actuar, así que inspecciona a la mitad aproximadamente."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.inspect_at_pf",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ignore_inspection_cost",
+			"title": {
+				"en": "Inspection hours are free",
+				"es": "Las horas de inspección son gratis"
+			},
+			"explain": {
+				"en": "More inspections catch more failures and cost more hours. Judge the plan by both.",
+				"es": "Más inspecciones detectan más fallos y cuestan más horas. Juzga el plan por ambas cosas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.ignore_inspection_cost",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: how often is your own car inspected, and who set that?",
+					"es": "Calentamiento: ¿cada cuánto se inspecciona tu coche y quién lo decidió?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1: scores, bands and hours; compare with the calendar.",
+					"es": "Escenario 1: puntuaciones, bandas y horas; comparar con el calendario."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 2: the P-F rule, missed failures and the cost of the hours.",
+					"es": "Escenario 2: la regla P-F, los fallos no detectados y el coste de las horas."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar oven fan alone.",
+					"es": "Ventilador de horno nuevo, en solitario."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Debrief: what if the P-F interval is really 3 weeks?",
+					"es": "Puesta en común: ¿y si el intervalo P-F real es de 3 semanas?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The P-F interval came from five failures and ranged from 3 to 9 weeks. How would you choose the inspection interval, and who signs it off?",
+				"es": "El intervalo P-F salió de cinco fallos y varió de 3 a 9 semanas. ¿Cómo elegirías el intervalo de inspección y quién lo aprueba?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "API RP 580 (edition to be confirmed)",
+				"status": "to be confirmed"
+			},
+			{
+				"cite": "Moubray, Reliability-centred Maintenance, the P-F chapter (to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; risk management; asset integrity",
+				"es": "Gestión del mantenimiento; gestión de riesgos; integridad de activos"
+			}
+		]
+	}
+}

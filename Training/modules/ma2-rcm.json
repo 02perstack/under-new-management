@@ -1,0 +1,1901 @@
+{
+	"id": "ma2-rcm",
+	"kind": "method_module",
+	"method_id": "MA2",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Reliability-Centred Maintenance (MA2)",
+		"es": "Mantenimiento Centrado en la Fiabilidad (MA2)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Asset criticality (module MA1), failure modes and effects (module MA3) and MTBF and failure rate (module MA12). The idea of a failure that gives warning against one that does not.",
+		"es": "Criticidad de activos (módulo MA1), modos de fallo y efectos (módulo MA3) y MTBF y tasa de fallos (módulo MA12). La idea de un fallo que avisa frente a uno que no."
+	},
+	"outcomes": [
+		{
+			"id": "classify",
+			"bloom": "apply",
+			"text": {
+				"en": "For each failure mode of a critical press, classify what the failure does (safety, hidden, stops production or minor).",
+				"es": "Para cada modo de fallo de una prensa crítica, clasificar lo que provoca (seguridad, oculto, para la producción o menor)."
+			}
+		},
+		{
+			"id": "choose",
+			"bloom": "analyse",
+			"text": {
+				"en": "Pick the task that fits each failure mode (function test, condition check, planned replacement, redesign or run to failure) from its pattern, warning and consequence, and separate age-related from random failures.",
+				"es": "Elegir la tarea que encaja con cada modo de fallo (prueba de función, revisión de condición, sustitución planificada, rediseño o funcionar hasta el fallo) según su patrón, aviso y consecuencia, y separar los fallos que dependen de la edad de los aleatorios."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a task plan by a simulated month of downtime, cost and safety consequence within a limited crew-hours budget, and defend where preventive work is not worth doing.",
+				"es": "Juzgar un plan de tareas por un mes simulado de parada, coste y consecuencia de seguridad con un presupuesto limitado de horas de equipo, y defender dónde el trabajo preventivo no compensa."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Nowlan, F. S. and Heap, H. F., Reliability-Centered Maintenance, US Department of Defense report, 1978 (access and pages to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Moubray, J., Reliability-centred Maintenance (edition and pages to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "SAE JA1011, Evaluation criteria for Reliability-Centered Maintenance processes (edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "The core RCM decision for each failure mode: consequence class, then a task that is technically useful and worth doing, or run to failure; hidden failures and function tests; random against age-related failure.",
+				"es": "La decisión central de RCM para cada modo de fallo: clase de consecuencia, luego una tarea técnicamente útil y que compense, o funcionar hasta el fallo; fallos ocultos y pruebas de función; fallo aleatorio frente a dependiente de la edad."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Task intervals, the P-F curve (see MA4 and MA7), failure-finding intervals from the probability of a multiple failure, functions and functional failures, and the full RCM decision diagram of the standards.",
+				"es": "Intervalos de tareas, la curva P-F (ver MA4 y MA7), intervalos de búsqueda de fallos a partir de la probabilidad de fallo múltiple, funciones y fallos funcionales y el diagrama de decisión completo de las normas."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "A month is 720 hours and each failure mode fails independently at a constant rate. Each task cuts the expected failures by a fixed share (set in the module, and different for a random failure, where calendar work does nothing). Expected loss = failures x (repair hours x lost output + repair cost + safety cost). It is computed on the module's own numbers, not on the factory simulation: the game's maintenance planner does not yet take a criticality or a cost of failure.",
+				"es": "Un mes son 720 horas y cada modo de fallo falla de forma independiente con tasa constante. Cada tarea reduce los fallos esperados en una parte fija (fijada en el módulo, y distinta para un fallo aleatorio, donde el trabajo por calendario no hace nada). Pérdida esperada = fallos x (horas de reparación x producción perdida + coste de reparación + coste de seguridad). Se calcula con los números del propio módulo, no con la simulación de la fábrica: el planificador de mantenimiento del juego aún no recibe criticidad ni coste de fallo."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Press P-7: what do we do about each failure mode?",
+				"es": "Prensa P-7: ¿qué hacemos con cada modo de fallo?"
+			},
+			"brief": {
+				"en": "You are the maintenance planner for a critical press. Four failure modes are on the sheet. For each one, say what the failure does and pick a task, or run to failure. Your crew has 8 hours of planned work this month. After you check, you see the month's expected downtime cost and safety cost against the reference plan and against doing nothing.",
+				"es": "Eres el planificador de mantenimiento de una prensa crítica. Hay cuatro modos de fallo en la hoja. Para cada uno, indica qué provoca el fallo y elige una tarea, o funcionar hasta el fallo. Tu equipo tiene 8 horas de trabajo planificado este mes. Al comprobar verás el coste esperado de parada y de seguridad del mes frente al plan de referencia y frente a no hacer nada."
+			},
+			"sheet": [
+				{
+					"en": "Press P-7 is critical (module MA1). Lost output $800 per hour.",
+					"es": "La prensa P-7 es crítica (módulo MA1). Producción perdida: 800 $ por hora."
+				},
+				{
+					"en": "Hose: 2 failures per 1,000 h, a 2 h repair, $300 of parts. It weeps oil weeks before it goes.",
+					"es": "Latiguillo: 2 fallos por 1.000 h, reparación de 2 h, 300 $ de piezas. Suda aceite semanas antes de fallar."
+				},
+				{
+					"en": "Light curtain: 0.5 failures per 1,000 h. Nobody sees it fail. Repair 1 h, $200. If a hand is in the press when it fails, the expected safety cost is $150,000.",
+					"es": "Cortina de luz: 0,5 fallos por 1.000 h. Nadie ve que falla. Reparación 1 h, 200 $. Si hay una mano en la prensa cuando falla, el coste esperado de seguridad es 150.000 $."
+				},
+				{
+					"en": "Main bearing: 0.4 failures per 1,000 h, a 12 h repair, $9,000. Vibration rises before it fails.",
+					"es": "Cojinete principal: 0,4 fallos por 1.000 h, reparación de 12 h, 9.000 $. La vibración sube antes de fallar."
+				},
+				{
+					"en": "Panel lamp: 5 failures per 1,000 h, a 15-minute repair, $20. The press keeps running.",
+					"es": "Lámpara del panel: 5 fallos por 1.000 h, reparación de 15 min, 20 $. La prensa sigue funcionando."
+				},
+				{
+					"en": "Tasks: function test 1 h, condition check 2 h, planned replacement 3 h, redesign 8 h.",
+					"es": "Tareas: prueba de función 1 h, revisión de condición 2 h, sustitución planificada 3 h, rediseño 8 h."
+				},
+				{
+					"en": "Consequence: safety, hidden (a protective device), stops production, or minor. Then ask: is there a warning? Is the failure age-related? A task is worth doing only if it is technically useful (it changes the odds or finds the failure) and worth the cost. Run to failure is a real choice for minor or random failures.",
+					"es": "Consecuencia: seguridad, oculto (un dispositivo de protección), para la producción o menor. Después pregunta: ¿hay aviso? ¿El fallo depende de la edad? Una tarea vale la pena solo si es técnicamente útil (cambia la probabilidad o encuentra el fallo) y compensa su coste. Funcionar hasta el fallo es una opción real para fallos menores o aleatorios."
+				}
+			],
+			"imperfect": {
+				"en": "The failure rates come from 18 months of work orders and are rounded. The light curtain's rate is an estimate: failures are only found when someone tests it.",
+				"es": "Las tasas de fallo salen de 18 meses de órdenes de trabajo y están redondeadas. La tasa de la cortina es una estimación: los fallos solo se encuentran cuando alguien la prueba."
+			},
+			"task": {
+				"type": "register",
+				"register": "rcm_s1",
+				"consequence": {
+					"kind": "task_choice",
+					"horizon_hours": 720,
+					"budget_hours": 8,
+					"tasks": {
+						"none": {
+							"hours": 0,
+							"effect": 0.0
+						},
+						"test": {
+							"hours": 1,
+							"effect": 0.4
+						},
+						"cbm": {
+							"hours": 2,
+							"effect": 0.6
+						},
+						"replace": {
+							"hours": 3,
+							"effect": 0.8
+						},
+						"redesign": {
+							"hours": 8,
+							"effect": 0.95
+						}
+					},
+					"tolerance_pct": 35,
+					"machines": {
+						"hose": {
+							"rate": 2.0,
+							"repair_hours": 2,
+							"loss_per_hour": 800,
+							"repair_cost": 300,
+							"safety_cost": 0
+						},
+						"guard": {
+							"rate": 0.5,
+							"repair_hours": 1,
+							"loss_per_hour": 800,
+							"repair_cost": 200,
+							"safety_cost": 150000,
+							"effects": {
+								"test": 0.8,
+								"replace": 0.4
+							}
+						},
+						"bearing": {
+							"rate": 0.4,
+							"repair_hours": 12,
+							"loss_per_hour": 800,
+							"repair_cost": 9000,
+							"safety_cost": 0
+						},
+						"lamp": {
+							"rate": 5.0,
+							"repair_hours": 0.25,
+							"loss_per_hour": 0,
+							"repair_cost": 20,
+							"safety_cost": 0
+						}
+					},
+					"reference_order": [
+						"hose",
+						"guard",
+						"bearing",
+						"lamp"
+					],
+					"reference_choices": {
+						"hose": "cbm",
+						"guard": "test",
+						"bearing": "cbm",
+						"lamp": "none"
+					}
+				}
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Packing line: a part with no pattern",
+				"es": "Línea de envasado: una pieza sin patrón"
+			},
+			"brief": {
+				"en": "Five failure modes, 8 hours of planned work. One of them looks like it needs a calendar task, and the log says otherwise. Watch the order of your rows: planned work is funded from the top of the table down, and a task that does nothing still uses hours.",
+				"es": "Cinco modos de fallo, 8 horas de trabajo planificado. Uno parece necesitar una tarea por calendario y el registro dice otra cosa. Cuida el orden de tus filas: el trabajo planificado se financia de arriba abajo y una tarea que no sirve igualmente gasta horas."
+			},
+			"sheet": [
+				{
+					"en": "Packing line, lost output $1,000 per hour.",
+					"es": "Línea de envasado, producción perdida 1.000 $ por hora."
+				},
+				{
+					"en": "Chain: 1.0 failures per 1,000 h, a 4 h repair, $800. Stretch grows steadily with hours run.",
+					"es": "Cadena: 1,0 fallos por 1.000 h, reparación de 4 h, 800 $. El estiramiento crece con las horas."
+				},
+				{
+					"en": "Contactor: 3.0 per 1,000 h, a 30-minute repair, $100. Lives since fitting: 40, 1,100, 300, 2,200 h.",
+					"es": "Contactor: 3,0 por 1.000 h, reparación de 30 min, 100 $. Vidas desde el montaje: 40, 1.100, 300, 2.200 h."
+				},
+				{
+					"en": "Gearbox bearing: 0.3 per 1,000 h, a 10 h repair, $6,000. Oil debris rises weeks before failure.",
+					"es": "Cojinete del reductor: 0,3 por 1.000 h, reparación de 10 h, 6.000 $. Los residuos en el aceite suben semanas antes del fallo."
+				},
+				{
+					"en": "Emergency-stop circuit: 0.1 per 1,000 h, found only when pressed. 1 h repair, $300, expected safety cost $400,000 per failure.",
+					"es": "Circuito de parada de emergencia: 0,1 por 1.000 h, solo se detecta al pulsarlo. Reparación 1 h, 300 $, coste esperado de seguridad 400.000 $ por fallo."
+				},
+				{
+					"en": "Beacon lamp: 4 per 1,000 h, 15 min, $15, no lost output.",
+					"es": "Lámpara de la baliza: 4 por 1.000 h, 15 min, 15 $, sin producción perdida."
+				},
+				{
+					"en": "Consequence: safety, hidden (a protective device), stops production, or minor. Then ask: is there a warning? Is the failure age-related? A task is worth doing only if it is technically useful (it changes the odds or finds the failure) and worth the cost. Run to failure is a real choice for minor or random failures.",
+					"es": "Consecuencia: seguridad, oculto (un dispositivo de protección), para la producción o menor. Después pregunta: ¿hay aviso? ¿El fallo depende de la edad? Una tarea vale la pena solo si es técnicamente útil (cambia la probabilidad o encuentra el fallo) y compensa su coste. Funcionar hasta el fallo es una opción real para fallos menores o aleatorios."
+				}
+			],
+			"imperfect": {
+				"en": "Only four contactor lives are logged, and the oldest records are missing. Treat 'random' as the best reading of thin data, and say what would change your mind.",
+				"es": "Solo hay cuatro vidas de contactor registradas y faltan los registros más antiguos. Trata 'aleatorio' como la mejor lectura de datos escasos y di qué te haría cambiar de opinión."
+			},
+			"task": {
+				"type": "register",
+				"register": "rcm_s2",
+				"consequence": {
+					"kind": "task_choice",
+					"horizon_hours": 720,
+					"budget_hours": 8,
+					"tasks": {
+						"none": {
+							"hours": 0,
+							"effect": 0.0
+						},
+						"test": {
+							"hours": 1,
+							"effect": 0.4
+						},
+						"cbm": {
+							"hours": 2,
+							"effect": 0.6
+						},
+						"replace": {
+							"hours": 3,
+							"effect": 0.8
+						},
+						"redesign": {
+							"hours": 8,
+							"effect": 0.95
+						}
+					},
+					"tolerance_pct": 35,
+					"machines": {
+						"chain": {
+							"rate": 1.0,
+							"repair_hours": 4,
+							"loss_per_hour": 1000,
+							"repair_cost": 800,
+							"safety_cost": 0
+						},
+						"contactor": {
+							"rate": 3.0,
+							"repair_hours": 0.5,
+							"loss_per_hour": 1000,
+							"repair_cost": 100,
+							"safety_cost": 0,
+							"effects": {
+								"replace": 0.0,
+								"cbm": 0.0,
+								"test": 0.0
+							}
+						},
+						"gearbox": {
+							"rate": 0.3,
+							"repair_hours": 10,
+							"loss_per_hour": 1000,
+							"repair_cost": 6000,
+							"safety_cost": 0
+						},
+						"estop": {
+							"rate": 0.1,
+							"repair_hours": 1,
+							"loss_per_hour": 1000,
+							"repair_cost": 300,
+							"safety_cost": 400000,
+							"effects": {
+								"test": 0.8,
+								"replace": 0.3
+							}
+						},
+						"lamp": {
+							"rate": 4.0,
+							"repair_hours": 0.25,
+							"loss_per_hour": 0,
+							"repair_cost": 15,
+							"safety_cost": 0
+						}
+					},
+					"reference_order": [
+						"chain",
+						"contactor",
+						"gearbox",
+						"estop",
+						"lamp"
+					],
+					"reference_choices": {
+						"chain": "replace",
+						"contactor": "none",
+						"gearbox": "cbm",
+						"estop": "test",
+						"lamp": "none"
+					}
+				}
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Forming press: a tight month and two modes you cannot see coming",
+				"es": "Prensa de conformado: un mes ajustado y dos modos que no se ven venir"
+			},
+			"brief": {
+				"en": "Five modes, only 6 crew hours and the loss is $1,500 an hour. The order of your rows decides which work is funded. Decide what to leave to run to failure and defend it.",
+				"es": "Cinco modos, solo 6 horas de equipo y la pérdida es de 1.500 $ por hora. El orden de tus filas decide qué trabajo se financia. Decide qué dejar funcionar hasta el fallo y defiéndelo."
+			},
+			"sheet": [
+				{
+					"en": "Forming press, lost output $1,500 per hour. Crew hours this month: 6.",
+					"es": "Prensa de conformado, producción perdida 1.500 $ por hora. Horas de equipo este mes: 6."
+				},
+				{
+					"en": "Clutch: 0.6 per 1,000 h, a 16 h repair, $12,000. Two failures logged, each after about 1,600 h, with drive current rising first.",
+					"es": "Embrague: 0,6 por 1.000 h, reparación de 16 h, 12.000 $. Dos fallos registrados, cada uno tras unas 1.600 h, con la corriente subiendo antes."
+				},
+				{
+					"en": "Interlock: 0.05 per 1,000 h. The two faults were found by accident. 1 h, $300, expected safety cost $500,000.",
+					"es": "Enclavamiento: 0,05 por 1.000 h. Los dos fallos se hallaron por casualidad. 1 h, 300 $, coste esperado de seguridad 500.000 $."
+				},
+				{
+					"en": "Sensor: 4.0 per 1,000 h, 15 min, $40. Lives 30, 1,400 and 90 h.",
+					"es": "Sensor: 4,0 por 1.000 h, 15 min, 40 $. Vidas de 30, 1.400 y 90 h."
+				},
+				{
+					"en": "Brake pad: 1.5 per 1,000 h, 1 h to change, $150.",
+					"es": "Pastilla de freno: 1,5 por 1.000 h, 1 h para cambiarla, 150 $."
+				},
+				{
+					"en": "Hose: 2.0 per 1,000 h, 2 h, $300. It weeps before it goes.",
+					"es": "Latiguillo: 2,0 por 1.000 h, 2 h, 300 $. Suda antes de fallar."
+				},
+				{
+					"en": "Consequence: safety, hidden (a protective device), stops production, or minor. Then ask: is there a warning? Is the failure age-related? A task is worth doing only if it is technically useful (it changes the odds or finds the failure) and worth the cost. Run to failure is a real choice for minor or random failures.",
+					"es": "Consecuencia: seguridad, oculto (un dispositivo de protección), para la producción o menor. Después pregunta: ¿hay aviso? ¿El fallo depende de la edad? Una tarea vale la pena solo si es técnicamente útil (cambia la probabilidad o encuentra el fallo) y compensa su coste. Funcionar hasta el fallo es una opción real para fallos menores o aleatorios."
+				}
+			],
+			"imperfect": {
+				"en": "Two of the rates rest on two failures each, so they could be double or half. The ranking of the tasks should survive that; the dollar figures will not.",
+				"es": "Dos de las tasas se basan en dos fallos cada una, así que podrían ser el doble o la mitad. La clasificación de tareas debería resistir eso; las cifras en dólares no."
+			},
+			"task": {
+				"type": "register",
+				"register": "rcm_s3",
+				"consequence": {
+					"kind": "task_choice",
+					"horizon_hours": 720,
+					"budget_hours": 6,
+					"tasks": {
+						"none": {
+							"hours": 0,
+							"effect": 0.0
+						},
+						"test": {
+							"hours": 1,
+							"effect": 0.4
+						},
+						"cbm": {
+							"hours": 2,
+							"effect": 0.6
+						},
+						"replace": {
+							"hours": 3,
+							"effect": 0.8
+						},
+						"redesign": {
+							"hours": 8,
+							"effect": 0.95
+						}
+					},
+					"tolerance_pct": 35,
+					"machines": {
+						"clutch": {
+							"rate": 0.6,
+							"repair_hours": 16,
+							"loss_per_hour": 1500,
+							"repair_cost": 12000,
+							"safety_cost": 0
+						},
+						"interlock": {
+							"rate": 0.05,
+							"repair_hours": 1,
+							"loss_per_hour": 1500,
+							"repair_cost": 300,
+							"safety_cost": 500000,
+							"effects": {
+								"test": 0.8,
+								"replace": 0.3
+							}
+						},
+						"sensor": {
+							"rate": 4.0,
+							"repair_hours": 0.25,
+							"loss_per_hour": 1500,
+							"repair_cost": 40,
+							"safety_cost": 0,
+							"effects": {
+								"replace": 0.0,
+								"cbm": 0.0,
+								"test": 0.0
+							}
+						},
+						"brake": {
+							"rate": 1.5,
+							"repair_hours": 1,
+							"loss_per_hour": 1500,
+							"repair_cost": 150,
+							"safety_cost": 0
+						},
+						"hose": {
+							"rate": 2.0,
+							"repair_hours": 2,
+							"loss_per_hour": 1500,
+							"repair_cost": 300,
+							"safety_cost": 0
+						}
+					},
+					"reference_order": [
+						"clutch",
+						"interlock",
+						"sensor",
+						"brake",
+						"hose"
+					],
+					"reference_choices": {
+						"clutch": "cbm",
+						"interlock": "test",
+						"sensor": "none",
+						"brake": "none",
+						"hose": "cbm"
+					}
+				}
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a bakery wrapper",
+			"es": "Caso nuevo: una envasadora de panadería"
+		},
+		"brief": {
+			"en": "The same method on a machine you have not seen: four failure modes, 5 crew hours, $600 an hour lost. Classify and pick the tasks, then check the month.",
+			"es": "El mismo método en una máquina que no has visto: cuatro modos de fallo, 5 horas de equipo, 600 $ por hora perdida. Clasifica y elige las tareas; luego comprueba el mes."
+		},
+		"sheet": [
+			{
+				"en": "Bakery wrapper, lost output $600 per hour, 5 crew hours.",
+				"es": "Envasadora de panadería, producción perdida 600 $ por hora, 5 horas de equipo."
+			},
+			{
+				"en": "Blade: 1.5 per 1,000 h, 1 h, $80. Gets dull gradually.",
+				"es": "Cuchilla: 1,5 por 1.000 h, 1 h, 80 $. Se embota poco a poco."
+			},
+			{
+				"en": "Door guard switch: 0.05 per 1,000 h, silent, 30 min, $120, expected safety cost $200,000.",
+				"es": "Interruptor de la puerta: 0,05 por 1.000 h, silencioso, 30 min, 120 $, coste esperado de seguridad 200.000 $."
+			},
+			{
+				"en": "Control fuse: 2.0 per 1,000 h, 15 min, $10. Lives: 12, 900, 60 h.",
+				"es": "Fusible de control: 2,0 por 1.000 h, 15 min, 10 $. Vidas: 12, 900, 60 h."
+			},
+			{
+				"en": "Infeed belt: 1.0 per 1,000 h, 2 h, $300. Wears steadily.",
+				"es": "Cinta de entrada: 1,0 por 1.000 h, 2 h, 300 $. Se desgasta de forma constante."
+			},
+			{
+				"en": "Consequence: safety, hidden (a protective device), stops production, or minor. Then ask: is there a warning? Is the failure age-related? A task is worth doing only if it is technically useful (it changes the odds or finds the failure) and worth the cost. Run to failure is a real choice for minor or random failures.",
+				"es": "Consecuencia: seguridad, oculto (un dispositivo de protección), para la producción o menor. Después pregunta: ¿hay aviso? ¿El fallo depende de la edad? Una tarea vale la pena solo si es técnicamente útil (cambia la probabilidad o encuentra el fallo) y compensa su coste. Funcionar hasta el fallo es una opción real para fallos menores o aleatorios."
+			}
+		],
+		"imperfect": {
+			"en": "Failure rates are from the supplier's data sheet, not this bakery's own log.",
+			"es": "Las tasas de fallo son de la hoja de datos del proveedor, no del registro de esta panadería."
+		},
+		"task": {
+			"type": "register",
+			"register": "rcm_f1",
+			"consequence": {
+				"kind": "task_choice",
+				"horizon_hours": 720,
+				"budget_hours": 5,
+				"tasks": {
+					"none": {
+						"hours": 0,
+						"effect": 0.0
+					},
+					"test": {
+						"hours": 1,
+						"effect": 0.4
+					},
+					"cbm": {
+						"hours": 2,
+						"effect": 0.6
+					},
+					"replace": {
+						"hours": 3,
+						"effect": 0.8
+					},
+					"redesign": {
+						"hours": 8,
+						"effect": 0.95
+					}
+				},
+				"tolerance_pct": 35,
+				"machines": {
+					"blade": {
+						"rate": 1.5,
+						"repair_hours": 1,
+						"loss_per_hour": 600,
+						"repair_cost": 80,
+						"safety_cost": 0
+					},
+					"guard": {
+						"rate": 0.05,
+						"repair_hours": 0.5,
+						"loss_per_hour": 600,
+						"repair_cost": 120,
+						"safety_cost": 200000,
+						"effects": {
+							"test": 0.8,
+							"replace": 0.3
+						}
+					},
+					"fuse": {
+						"rate": 2.0,
+						"repair_hours": 0.25,
+						"loss_per_hour": 600,
+						"repair_cost": 10,
+						"safety_cost": 0,
+						"effects": {
+							"replace": 0.0,
+							"cbm": 0.0,
+							"test": 0.0
+						}
+					},
+					"belt": {
+						"rate": 1.0,
+						"repair_hours": 2,
+						"loss_per_hour": 600,
+						"repair_cost": 300,
+						"safety_cost": 0
+					}
+				},
+				"reference_order": [
+					"blade",
+					"guard",
+					"fuse",
+					"belt"
+				],
+				"reference_choices": {
+					"blade": "cbm",
+					"guard": "test",
+					"fuse": "none",
+					"belt": "cbm"
+				}
+			}
+		}
+	},
+	"registers": {
+		"rcm_s1": {
+			"id": "rcm_s1",
+			"title": {
+				"en": "RCM: press P-7, four failure modes",
+				"es": "RCM: prensa P-7, cuatro modos de fallo"
+			},
+			"columns": [
+				{
+					"id": "cons",
+					"kind": "choice",
+					"label": {
+						"en": "What the failure does",
+						"es": "Qué provoca el fallo"
+					},
+					"choices": [
+						{
+							"id": "safety",
+							"label": {
+								"en": "Safety or environment",
+								"es": "Seguridad o medio ambiente"
+							}
+						},
+						{
+							"id": "hidden",
+							"label": {
+								"en": "Hidden (a protective device)",
+								"es": "Oculto (un dispositivo de protección)"
+							}
+						},
+						{
+							"id": "operating",
+							"label": {
+								"en": "Stops production",
+								"es": "Para la producción"
+							}
+						},
+						{
+							"id": "minor",
+							"label": {
+								"en": "Minor (cheap, little effect)",
+								"es": "Menor (barato, poco efecto)"
+							}
+						}
+					]
+				},
+				{
+					"id": "task",
+					"kind": "choice",
+					"label": {
+						"en": "Task",
+						"es": "Tarea"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Run to failure",
+								"es": "Funcionar hasta el fallo"
+							}
+						},
+						{
+							"id": "test",
+							"label": {
+								"en": "Function test (1 h)",
+								"es": "Prueba de función (1 h)"
+							}
+						},
+						{
+							"id": "cbm",
+							"label": {
+								"en": "Condition check (2 h)",
+								"es": "Revisión de condición (2 h)"
+							}
+						},
+						{
+							"id": "replace",
+							"label": {
+								"en": "Planned replacement (3 h)",
+								"es": "Sustitución planificada (3 h)"
+							}
+						},
+						{
+							"id": "redesign",
+							"label": {
+								"en": "Redesign (8 h)",
+								"es": "Rediseño (8 h)"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "hose",
+					"label": {
+						"en": "Hydraulic hose wears and leaks",
+						"es": "El latiguillo hidráulico se desgasta y pierde"
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "Light curtain stops working, and nobody notices until it is needed",
+						"es": "La cortina de luz deja de funcionar y nadie lo nota hasta que se necesita"
+					}
+				},
+				{
+					"id": "bearing",
+					"label": {
+						"en": "Main bearing wears out",
+						"es": "El cojinete principal se desgasta"
+					}
+				},
+				{
+					"id": "lamp",
+					"label": {
+						"en": "Panel lamp burns out",
+						"es": "Se funde la lámpara del panel"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"hose.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "A leak stops the press but hurts no one.",
+							"es": "Una fuga para la prensa pero no daña a nadie."
+						}
+					},
+					"hose.task": {
+						"accept": [
+							"cbm",
+							"replace"
+						],
+						"why": {
+							"en": "Hoses give warning (weeping, hardening). Check the condition, or replace at a known life.",
+							"es": "Los latiguillos avisan (sudor, endurecimiento). Revisa su estado o sustitúyelo a una vida conocida."
+						}
+					},
+					"guard.cons": {
+						"accept": [
+							"hidden",
+							"safety"
+						],
+						"why": {
+							"en": "A protective device that fails silently shows nothing until the day it is needed. Hidden failure, with a safety consequence.",
+							"es": "Un dispositivo de protección que falla en silencio no muestra nada hasta el día que se necesita. Fallo oculto, con consecuencia de seguridad."
+						}
+					},
+					"guard.task": {
+						"accept": [
+							"test",
+							"redesign"
+						],
+						"why": {
+							"en": "Test that it works on a schedule. A new curtain also fails silently: only a test, or a safer design, reveals it.",
+							"es": "Pruébalo con un calendario. Una cortina nueva también falla en silencio: solo una prueba, o un diseño más seguro, lo revela."
+						}
+					},
+					"bearing.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "It stops the press for a long repair. No safety effect.",
+							"es": "Para la prensa durante una reparación larga. Sin efecto en seguridad."
+						}
+					},
+					"bearing.task": {
+						"accept": [
+							"cbm",
+							"replace"
+						],
+						"why": {
+							"en": "Slow wear with vibration and heat as warning: monitor it, or replace at the known life.",
+							"es": "Desgaste lento con aviso de vibración y calor: vigílalo o sustitúyelo a su vida conocida."
+						}
+					},
+					"lamp.cons": {
+						"accept": [
+							"minor"
+						],
+						"why": {
+							"en": "A cheap part and nothing stops. Minor.",
+							"es": "Una pieza barata y nada se detiene. Menor."
+						}
+					},
+					"lamp.task": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Run to failure. A task costs more crew time than the failure ever costs. Preventive work is not always right.",
+							"es": "Funcionar hasta el fallo. Una tarea cuesta más tiempo de equipo que el propio fallo. El mantenimiento preventivo no siempre es lo correcto."
+						}
+					}
+				}
+			}
+		},
+		"rcm_s2": {
+			"id": "rcm_s2",
+			"title": {
+				"en": "RCM: packing line, five failure modes",
+				"es": "RCM: línea de envasado, cinco modos de fallo"
+			},
+			"columns": [
+				{
+					"id": "cons",
+					"kind": "choice",
+					"label": {
+						"en": "What the failure does",
+						"es": "Qué provoca el fallo"
+					},
+					"choices": [
+						{
+							"id": "safety",
+							"label": {
+								"en": "Safety or environment",
+								"es": "Seguridad o medio ambiente"
+							}
+						},
+						{
+							"id": "hidden",
+							"label": {
+								"en": "Hidden (a protective device)",
+								"es": "Oculto (un dispositivo de protección)"
+							}
+						},
+						{
+							"id": "operating",
+							"label": {
+								"en": "Stops production",
+								"es": "Para la producción"
+							}
+						},
+						{
+							"id": "minor",
+							"label": {
+								"en": "Minor (cheap, little effect)",
+								"es": "Menor (barato, poco efecto)"
+							}
+						}
+					]
+				},
+				{
+					"id": "task",
+					"kind": "choice",
+					"label": {
+						"en": "Task",
+						"es": "Tarea"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Run to failure",
+								"es": "Funcionar hasta el fallo"
+							}
+						},
+						{
+							"id": "test",
+							"label": {
+								"en": "Function test (1 h)",
+								"es": "Prueba de función (1 h)"
+							}
+						},
+						{
+							"id": "cbm",
+							"label": {
+								"en": "Condition check (2 h)",
+								"es": "Revisión de condición (2 h)"
+							}
+						},
+						{
+							"id": "replace",
+							"label": {
+								"en": "Planned replacement (3 h)",
+								"es": "Sustitución planificada (3 h)"
+							}
+						},
+						{
+							"id": "redesign",
+							"label": {
+								"en": "Redesign (8 h)",
+								"es": "Rediseño (8 h)"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "chain",
+					"label": {
+						"en": "Drive chain stretches",
+						"es": "La cadena de transmisión se estira"
+					}
+				},
+				{
+					"id": "contactor",
+					"label": {
+						"en": "Motor contactor fails (the log shows lives of 40, 1,100, 300 and 2,200 h: no pattern)",
+						"es": "El contactor del motor falla (el registro muestra vidas de 40, 1.100, 300 y 2.200 h: sin patrón)"
+					}
+				},
+				{
+					"id": "gearbox",
+					"label": {
+						"en": "Gearbox bearing wears (oil debris rises first)",
+						"es": "El cojinete del reductor se desgasta (los residuos en el aceite suben primero)"
+					}
+				},
+				{
+					"id": "estop",
+					"label": {
+						"en": "Emergency-stop circuit fault (found only when someone presses it)",
+						"es": "Fallo del circuito de parada de emergencia (solo se descubre al pulsarla)"
+					}
+				},
+				{
+					"id": "lamp",
+					"label": {
+						"en": "Beacon lamp burns out",
+						"es": "Se funde la lámpara de la baliza"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"chain.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "It stops the line. No safety effect.",
+							"es": "Para la línea. Sin efecto en seguridad."
+						}
+					},
+					"chain.task": {
+						"accept": [
+							"replace",
+							"cbm"
+						],
+						"why": {
+							"en": "Stretch is steady and age-related: replace at a known life, or measure the stretch.",
+							"es": "El estiramiento es constante y depende de la edad: sustituye a una vida conocida o mide el estiramiento."
+						}
+					},
+					"contactor.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "It stops the line for half an hour.",
+							"es": "Para la línea media hora."
+						}
+					},
+					"contactor.task": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The failure is random: a part is as likely to fail new as old. A calendar replacement does not change the odds and costs 3 crew hours. Run to failure, and keep a spare.",
+							"es": "El fallo es aleatorio: una pieza falla igual de nueva que de vieja. Sustituirla por calendario no cambia la probabilidad y cuesta 3 horas de equipo. Funcionar hasta el fallo y tener un repuesto."
+						}
+					},
+					"gearbox.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "Long repair and an expensive part.",
+							"es": "Reparación larga y pieza cara."
+						}
+					},
+					"gearbox.task": {
+						"accept": [
+							"cbm",
+							"replace"
+						],
+						"why": {
+							"en": "The oil debris gives weeks of warning: a condition check fits best.",
+							"es": "Los residuos en el aceite avisan con semanas: encaja mejor una revisión de condición."
+						}
+					},
+					"estop.cons": {
+						"accept": [
+							"hidden",
+							"safety"
+						],
+						"why": {
+							"en": "A hidden failure of a protective function, with a safety consequence.",
+							"es": "Un fallo oculto de una función de protección, con consecuencia de seguridad."
+						}
+					},
+					"estop.task": {
+						"accept": [
+							"test",
+							"redesign"
+						],
+						"why": {
+							"en": "A scheduled function test is the task that finds this kind of failure. Replacing parts does not.",
+							"es": "Una prueba de función programada es la tarea que encuentra este tipo de fallo. Cambiar piezas no."
+						}
+					},
+					"lamp.cons": {
+						"accept": [
+							"minor"
+						],
+						"why": {
+							"en": "Cheap, and nothing stops.",
+							"es": "Barata, y nada se detiene."
+						}
+					},
+					"lamp.task": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Run to failure. Any task is wasted hours.",
+							"es": "Funcionar hasta el fallo. Cualquier tarea son horas perdidas."
+						}
+					}
+				}
+			}
+		},
+		"rcm_s3": {
+			"id": "rcm_s3",
+			"title": {
+				"en": "RCM: forming press, five failure modes and a tight month",
+				"es": "RCM: prensa de conformado, cinco modos de fallo y un mes ajustado"
+			},
+			"columns": [
+				{
+					"id": "cons",
+					"kind": "choice",
+					"label": {
+						"en": "What the failure does",
+						"es": "Qué provoca el fallo"
+					},
+					"choices": [
+						{
+							"id": "safety",
+							"label": {
+								"en": "Safety or environment",
+								"es": "Seguridad o medio ambiente"
+							}
+						},
+						{
+							"id": "hidden",
+							"label": {
+								"en": "Hidden (a protective device)",
+								"es": "Oculto (un dispositivo de protección)"
+							}
+						},
+						{
+							"id": "operating",
+							"label": {
+								"en": "Stops production",
+								"es": "Para la producción"
+							}
+						},
+						{
+							"id": "minor",
+							"label": {
+								"en": "Minor (cheap, little effect)",
+								"es": "Menor (barato, poco efecto)"
+							}
+						}
+					]
+				},
+				{
+					"id": "task",
+					"kind": "choice",
+					"label": {
+						"en": "Task",
+						"es": "Tarea"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Run to failure",
+								"es": "Funcionar hasta el fallo"
+							}
+						},
+						{
+							"id": "test",
+							"label": {
+								"en": "Function test (1 h)",
+								"es": "Prueba de función (1 h)"
+							}
+						},
+						{
+							"id": "cbm",
+							"label": {
+								"en": "Condition check (2 h)",
+								"es": "Revisión de condición (2 h)"
+							}
+						},
+						{
+							"id": "replace",
+							"label": {
+								"en": "Planned replacement (3 h)",
+								"es": "Sustitución planificada (3 h)"
+							}
+						},
+						{
+							"id": "redesign",
+							"label": {
+								"en": "Redesign (8 h)",
+								"es": "Rediseño (8 h)"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "clutch",
+					"label": {
+						"en": "Clutch plates wear (two failures in the log, both after about 1,600 h)",
+						"es": "Los discos del embrague se desgastan (dos fallos en el registro, ambos tras unas 1.600 h)"
+					}
+				},
+				{
+					"id": "interlock",
+					"label": {
+						"en": "Guard-door interlock fails (the only two faults were found by accident)",
+						"es": "El enclavamiento de la puerta falla (los dos únicos fallos se hallaron por casualidad)"
+					}
+				},
+				{
+					"id": "sensor",
+					"label": {
+						"en": "Proximity sensor drops out (lives of 30, 1,400 and 90 h)",
+						"es": "El sensor de proximidad se cae (vidas de 30, 1.400 y 90 h)"
+					}
+				},
+				{
+					"id": "brake",
+					"label": {
+						"en": "Brake pad wears (cheap and slow)",
+						"es": "La pastilla de freno se desgasta (barata y lenta)"
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "Hydraulic hose wears and leaks",
+						"es": "El latiguillo hidráulico se desgasta y pierde"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"clutch.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "A 16-hour repair and a costly part.",
+							"es": "Una reparación de 16 horas y una pieza costosa."
+						}
+					},
+					"clutch.task": {
+						"accept": [
+							"cbm",
+							"replace"
+						],
+						"why": {
+							"en": "Wear-out with warning (drive current and slip rise). Check the condition: the most money is here.",
+							"es": "Desgaste con aviso (la corriente y el deslizamiento suben). Revisa la condición: aquí está la mayor parte del dinero."
+						}
+					},
+					"interlock.cons": {
+						"accept": [
+							"hidden",
+							"safety"
+						],
+						"why": {
+							"en": "Hidden failure of a protective device: a person can be reached.",
+							"es": "Fallo oculto de un dispositivo de protección: puede alcanzar a una persona."
+						}
+					},
+					"interlock.task": {
+						"accept": [
+							"test",
+							"redesign"
+						],
+						"why": {
+							"en": "Rare, so it scores low on any frequency table, but severity decides. Test it on a schedule.",
+							"es": "Es raro y puntúa bajo en cualquier tabla de frecuencia, pero decide la gravedad. Pruébalo con un calendario."
+						}
+					},
+					"sensor.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "A short stop each time.",
+							"es": "Una parada corta cada vez."
+						}
+					},
+					"sensor.task": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Random again. No task changes the odds; a spare on the shelf cuts the stop.",
+							"es": "Otra vez aleatorio. Ninguna tarea cambia la probabilidad; un repuesto en el estante acorta la parada."
+						}
+					},
+					"brake.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "A one-hour stop to change it.",
+							"es": "Una parada de una hora para cambiarla."
+						}
+					},
+					"brake.task": {
+						"accept": [
+							"none",
+							"test"
+						],
+						"why": {
+							"en": "Small money. The hours are better spent on the clutch and the hose; run to failure, or a quick look.",
+							"es": "Poco dinero. Las horas se aprovechan mejor en el embrague y el latiguillo; funcionar hasta el fallo, o una mirada rápida."
+						}
+					},
+					"hose.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "A leak stops the machine.",
+							"es": "Una fuga para la máquina."
+						}
+					},
+					"hose.task": {
+						"accept": [
+							"cbm",
+							"replace"
+						],
+						"why": {
+							"en": "Warning signs show before it goes: check the condition.",
+							"es": "Hay señales de aviso antes de que falle: revisa la condición."
+						}
+					}
+				}
+			}
+		},
+		"rcm_f1": {
+			"id": "rcm_f1",
+			"title": {
+				"en": "RCM: bakery wrapper, four failure modes",
+				"es": "RCM: envasadora de panadería, cuatro modos de fallo"
+			},
+			"columns": [
+				{
+					"id": "cons",
+					"kind": "choice",
+					"label": {
+						"en": "What the failure does",
+						"es": "Qué provoca el fallo"
+					},
+					"choices": [
+						{
+							"id": "safety",
+							"label": {
+								"en": "Safety or environment",
+								"es": "Seguridad o medio ambiente"
+							}
+						},
+						{
+							"id": "hidden",
+							"label": {
+								"en": "Hidden (a protective device)",
+								"es": "Oculto (un dispositivo de protección)"
+							}
+						},
+						{
+							"id": "operating",
+							"label": {
+								"en": "Stops production",
+								"es": "Para la producción"
+							}
+						},
+						{
+							"id": "minor",
+							"label": {
+								"en": "Minor (cheap, little effect)",
+								"es": "Menor (barato, poco efecto)"
+							}
+						}
+					]
+				},
+				{
+					"id": "task",
+					"kind": "choice",
+					"label": {
+						"en": "Task",
+						"es": "Tarea"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Run to failure",
+								"es": "Funcionar hasta el fallo"
+							}
+						},
+						{
+							"id": "test",
+							"label": {
+								"en": "Function test (1 h)",
+								"es": "Prueba de función (1 h)"
+							}
+						},
+						{
+							"id": "cbm",
+							"label": {
+								"en": "Condition check (2 h)",
+								"es": "Revisión de condición (2 h)"
+							}
+						},
+						{
+							"id": "replace",
+							"label": {
+								"en": "Planned replacement (3 h)",
+								"es": "Sustitución planificada (3 h)"
+							}
+						},
+						{
+							"id": "redesign",
+							"label": {
+								"en": "Redesign (8 h)",
+								"es": "Rediseño (8 h)"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "blade",
+					"label": {
+						"en": "Cutting blade dulls",
+						"es": "La cuchilla de corte se embota"
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "Door guard switch fails (silent)",
+						"es": "Falla el interruptor de la puerta de protección (en silencio)"
+					}
+				},
+				{
+					"id": "fuse",
+					"label": {
+						"en": "Control fuse blows (random)",
+						"es": "Se funde el fusible de control (aleatorio)"
+					}
+				},
+				{
+					"id": "belt",
+					"label": {
+						"en": "Infeed belt wears",
+						"es": "La cinta de entrada se desgasta"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"blade.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "The wrapper stops while the blade is changed.",
+							"es": "La envasadora se para mientras se cambia la cuchilla."
+						}
+					},
+					"blade.task": {
+						"accept": [
+							"cbm",
+							"replace"
+						],
+						"why": {
+							"en": "Dulling is gradual and visible: check the condition, or replace at a known life.",
+							"es": "El embotado es gradual y visible: revisa la condición o sustituye a una vida conocida."
+						}
+					},
+					"guard.cons": {
+						"accept": [
+							"hidden",
+							"safety"
+						],
+						"why": {
+							"en": "A hidden failure of a protective device.",
+							"es": "Un fallo oculto de un dispositivo de protección."
+						}
+					},
+					"guard.task": {
+						"accept": [
+							"test",
+							"redesign"
+						],
+						"why": {
+							"en": "Only a scheduled function test finds a silent failure before someone is hurt.",
+							"es": "Solo una prueba de función programada encuentra un fallo silencioso antes de que alguien se lesione."
+						}
+					},
+					"fuse.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "A short stop.",
+							"es": "Una parada corta."
+						}
+					},
+					"fuse.task": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "A fuse is as likely to go new as old: run to failure and keep spares.",
+							"es": "Un fusible falla igual nuevo que viejo: funcionar hasta el fallo y tener repuestos."
+						}
+					},
+					"belt.cons": {
+						"accept": [
+							"operating"
+						],
+						"why": {
+							"en": "It stops the line for a couple of hours.",
+							"es": "Para la línea un par de horas."
+						}
+					},
+					"belt.task": {
+						"accept": [
+							"cbm",
+							"replace"
+						],
+						"why": {
+							"en": "Steady wear: replace at a known life or measure the wear.",
+							"es": "Desgaste constante: sustituye a una vida conocida o mide el desgaste."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "classify",
+					"when": {
+						"all": [
+							{
+								"metric": "cells_pct",
+								"gte": 75
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "choose",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.guard.task",
+								"eq": true
+							},
+							{
+								"metric": "ok.fuse.task",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "judge",
+					"when": {
+						"all": [
+							{
+								"metric": "service_loss_ok",
+								"eq": true
+							},
+							{
+								"metric": "ok.guard.task",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "classify",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Failure consequences not classified.",
+							"es": "Consecuencias de fallo sin clasificar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Most consequences right on the first press.",
+							"es": "Casi todas las consecuencias correctas en la primera prensa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s1:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Consequences and tasks mostly right on all three presses.",
+							"es": "Consecuencias y tareas casi todas correctas en las tres prensas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s3:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "choose",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Tasks do not follow the failure pattern.",
+							"es": "Las tareas no siguen el patrón de fallo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Lets the minor and the random failure run, and tests the hidden one.",
+							"es": "Deja funcionar hasta el fallo el menor y el aleatorio, y prueba el oculto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.lamp.task",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.contactor.task",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also right on the hidden safety modes and the second random failure under a tight budget.",
+							"es": "También acierta en los modos ocultos de seguridad y en el segundo fallo aleatorio con presupuesto ajustado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.lamp.task",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.contactor.task",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.estop.task",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.sensor.task",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.interlock.task",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not weigh the plan by its month's cost.",
+							"es": "No valoró el plan por el coste de su mes."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Plan within tolerance of the reference on the packing line.",
+							"es": "Plan dentro de la tolerancia de la referencia en la línea de envasado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:service_loss_ok",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Plan holds on the tight month and the safety mode is covered.",
+							"es": "El plan resiste el mes ajustado y el modo de seguridad queda cubierto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:service_loss_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:service_loss_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.interlock.task",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "pm_always",
+			"title": {
+				"en": "Preventive maintenance is always right",
+				"es": "El mantenimiento preventivo siempre es lo correcto"
+			},
+			"explain": {
+				"en": "A task is worth doing only if it changes the odds or finds the failure, and if it costs less than it saves. For a cheap part or a failure with no consequence, running to failure is the best RCM answer.",
+				"es": "Una tarea compensa solo si cambia la probabilidad o encuentra el fallo, y si cuesta menos de lo que ahorra. Para una pieza barata o un fallo sin consecuencia, funcionar hasta el fallo es la mejor respuesta de RCM."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
+						"metric": "ok.lamp.task",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "calendar_for_random",
+			"title": {
+				"en": "A calendar interval fixes a random failure",
+				"es": "Un intervalo de calendario arregla un fallo aleatorio"
+			},
+			"explain": {
+				"en": "When a part is as likely to fail new as old, replacing it on a calendar does not lower the failure rate. It only spends crew hours that other work needed.",
+				"es": "Cuando una pieza falla igual de nueva que de vieja, sustituirla por calendario no baja la tasa de fallos. Solo gasta horas de equipo que otro trabajo necesitaba."
+			},
+			"exposed_by": [
+				"s2",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.contactor.task",
+						"eq": false
+					},
+					{
+						"metric": "ok.sensor.task",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "rare_means_ignore",
+			"title": {
+				"en": "A rare failure needs no task",
+				"es": "Un fallo raro no necesita tarea"
+			},
+			"explain": {
+				"en": "A hidden failure of a protective device is rare and silent, and the consequence is a person hurt. It needs a scheduled function test whatever its frequency.",
+				"es": "Un fallo oculto de un dispositivo de protección es raro y silencioso, y la consecuencia es una persona herida. Necesita una prueba de función programada sea cual sea su frecuencia."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.guard.task",
+						"eq": false
+					},
+					{
+						"metric": "ok.interlock.task",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 150,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: pick one machine you know. What fails, and does it warn you first?",
+					"es": "Calentamiento: elige una máquina que conozcas. ¿Qué falla y avisa antes?"
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 1 in pairs: classify and choose; compare the month's cost with the reference.",
+					"es": "Escenario 1 en parejas: clasificar y elegir; comparar el coste del mes con la referencia."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 2: the contactor. Argue for and against a calendar replacement using the log.",
+					"es": "Escenario 2: el contactor. Argumentar a favor y en contra de una sustitución por calendario con el registro."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 3: the tight month. Each group defends what it left to run to failure.",
+					"es": "Escenario 3: el mes ajustado. Cada grupo defiende lo que dejó funcionar hasta el fallo."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Unfamiliar bakery wrapper alone.",
+					"es": "Envasadora de panadería nueva, en solitario."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Debrief: where would you not trust these rates?",
+					"es": "Puesta en común: ¿dónde no te fiarías de estas tasas?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The interlock fails once in 20,000 hours. Who decides it still gets a test every month, and on what rule?",
+				"es": "El enclavamiento falla una vez cada 20.000 horas. ¿Quién decide que aun así se pruebe cada mes y con qué regla?"
+			},
+			{
+				"en": "The log shows the contactor failing at 40 h and at 2,200 h. What would you need to see to treat it as wear-out instead?",
+				"es": "El registro muestra el contactor fallando a las 40 h y a las 2.200 h. ¿Qué necesitarías ver para tratarlo como desgaste?"
+			},
+			{
+				"en": "Crew hours are limited. Which preventive task would you cancel first, and what would you tell the safety manager?",
+				"es": "Las horas de equipo son limitadas. ¿Qué tarea preventiva cancelarías primero y qué le dirías al responsable de seguridad?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Nowlan and Heap, Reliability-Centered Maintenance (1978), the decision logic chapters (to be confirmed)",
+				"status": "to be confirmed"
+			},
+			{
+				"cite": "SAE JA1011 (edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; reliability engineering; risk and safety management",
+				"es": "Gestión del mantenimiento; ingeniería de fiabilidad; gestión de riesgos y seguridad"
+			}
+		]
+	}
+}
