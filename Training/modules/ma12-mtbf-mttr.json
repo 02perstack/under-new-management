@@ -1,0 +1,908 @@
+{
+	"id": "ma12-mtbf-mttr",
+	"kind": "method_module",
+	"method_id": "MA12",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "MTBF, MTTR and failure rate (MA12)",
+		"es": "MTBF, MTTR y tasa de fallos (MA12)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Averages and ratios. What a failure and a repair are. Hours as the unit of machine time.",
+		"es": "Promedios y razones. Qué es una avería y una reparación. Las horas como unidad de tiempo de máquina."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out MTBF, failure rate, MTTR and availability from a failure log that includes units still running.",
+				"es": "Calcular el MTBF, la tasa de fallos, el MTTR y la disponibilidad a partir de un registro que incluye unidades aún en marcha."
+			}
+		},
+		{
+			"id": "compare",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare two lines by expected downtime hours and money, not by MTBF alone, and say why a plain average of failed lives misleads.",
+				"es": "Comparar dos líneas por horas de parada esperadas y dinero, no solo por MTBF, y explicar por qué el promedio simple de vidas fallidas engaña."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge when a single MTBF is a fair summary and when failures that bunch together (wear-out) mean it is not.",
+				"es": "Juzgar cuándo un único MTBF es un buen resumen y cuándo las fallas agrupadas (desgaste) indican que no lo es."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, reliability chapter (edition and page to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "ISO 14224, collection and exchange of reliability and maintenance data for equipment (edition and clauses to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "MTBF with units still running, failure rate per 1000 hours, MTTR, inherent availability, expected downtime hours and cost per year.",
+				"es": "MTBF con unidades en marcha, tasa de fallos por 1000 horas, MTTR, disponibilidad inherente, horas de parada esperadas y coste al año."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Weibull fits, confidence limits on MTBF, repairable-system trend tests, planned stops and waiting for parts.",
+				"es": "Ajuste de Weibull, límites de confianza del MTBF, pruebas de tendencia de sistemas reparables, paradas planificadas y esperas de repuestos."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The failure rate is treated as constant, so MTBF is total hours divided by failures. Repairs are taken as the average repair time. Where failures bunch together the number is only a rough guide.",
+				"es": "La tasa de fallos se trata como constante, así que el MTBF es horas totales entre fallos. Las reparaciones se toman con el tiempo medio. Si las fallas se agrupan, la cifra es solo una guía aproximada."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Six presses, three failures",
+				"es": "Seis prensas, tres averías"
+			},
+			"brief": {
+				"en": "The maintenance planner has the log of six presses. Three have failed and three are still running. Work out MTBF and the failure rate per 1000 hours. Sales will plan spare parts from your number.",
+				"es": "El planificador de mantenimiento tiene el registro de seis prensas. Tres han fallado y tres siguen en marcha. Calcula el MTBF y la tasa de fallos por 1000 horas. Compras planificará repuestos con tu cifra."
+			},
+			"sheet": [
+				{
+					"en": "Unit 1: 410 h, failed",
+					"es": "Unidad 1: 410 h, averiada"
+				},
+				{
+					"en": "Unit 2: 620 h, failed",
+					"es": "Unidad 2: 620 h, averiada"
+				},
+				{
+					"en": "Unit 3: 905 h, failed",
+					"es": "Unidad 3: 905 h, averiada"
+				},
+				{
+					"en": "Unit 4: 1000 h, still running",
+					"es": "Unidad 4: 1000 h, sigue en marcha"
+				},
+				{
+					"en": "Unit 5: 1000 h, still running",
+					"es": "Unidad 5: 1000 h, sigue en marcha"
+				},
+				{
+					"en": "Unit 6: 760 h, still running",
+					"es": "Unidad 6: 760 h, sigue en marcha"
+				}
+			],
+			"data": {
+				"runs": [
+					{
+						"hours": 410,
+						"failed": true
+					},
+					{
+						"hours": 620,
+						"failed": true
+					},
+					{
+						"hours": 905,
+						"failed": true
+					},
+					{
+						"hours": 1000,
+						"failed": false
+					},
+					{
+						"hours": 1000,
+						"failed": false
+					},
+					{
+						"hours": 760,
+						"failed": false
+					}
+				]
+			},
+			"imperfect": {
+				"en": "Hours come from the shift sheets and may be a few hours off. Two units were stopped for a day with no fault; that time is counted as running.",
+				"es": "Las horas vienen de las hojas de turno y pueden variar unas horas. Dos unidades pararon un día sin avería; ese tiempo se cuenta como funcionamiento."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mtbf",
+						"label": {
+							"en": "MTBF (hours)",
+							"es": "MTBF (horas)"
+						},
+						"expect": {
+							"value": 1565.0
+						},
+						"why": {
+							"en": "Add every operating hour, running units included (4695), and divide by the 3 failures: 1565.0.",
+							"es": "Suma todas las horas de funcionamiento, también las de las unidades en marcha (4695), y divide entre los 3 fallos: 1565.0."
+						},
+						"tolerance": 1.0,
+						"errors": [
+							{
+								"near": 645.0,
+								"tolerance": 1.0,
+								"misconception": "average_failed_only",
+								"why": {
+									"en": "645 h is the average life of the three failed units only. It ignores 2,760 hours the survivors ran.",
+									"es": "645 h es la vida media de las tres unidades averiadas. Ignora las 2.760 horas de las que siguen en marcha."
+								}
+							},
+							{
+								"near": 782.5,
+								"tolerance": 1.0,
+								"misconception": "divide_by_units",
+								"why": {
+									"en": "782.5 h divides by the six units, not the three failures. MTBF is hours per failure.",
+									"es": "782.5 h divide entre las seis unidades, no entre los tres fallos. El MTBF son horas por fallo."
+								}
+							}
+						]
+					},
+					{
+						"id": "rate",
+						"label": {
+							"en": "Failure rate (failures per 1000 hours)",
+							"es": "Tasa de fallos (fallos por 1000 horas)"
+						},
+						"expect": {
+							"value": 0.639
+						},
+						"why": {
+							"en": "3 failures in 4695 hours is 0.639 per 1000 hours, the inverse of MTBF.",
+							"es": "3 fallos en 4695 horas son 0.639 por 1000 horas, la inversa del MTBF."
+						},
+						"tolerance": 0.01
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Which line gets the spare crew?",
+				"es": "¿Qué línea recibe el equipo de refuerzo?"
+			},
+			"brief": {
+				"en": "Line A has the longer MTBF but slow repairs. Line B has the shorter MTBF but fast repairs. Work out MTBF for both, the downtime hours each line can expect in a year of 8,000 operating hours, and what the difference costs at $400 of lost margin per down hour. Finance wants a number, and the safety manager asks if Line B's failures look random.",
+				"es": "La línea A tiene el MTBF más largo pero reparaciones lentas. La línea B tiene el MTBF más corto pero reparaciones rápidas. Calcula el MTBF de ambas, las horas de parada esperadas de cada una en un año de 8.000 horas y lo que cuesta la diferencia a $400 de margen perdido por hora parada. Finanzas quiere una cifra y el responsable de seguridad pregunta si los fallos de la línea B parecen aleatorios."
+			},
+			"sheet": [
+				{
+					"en": "Line A (5 units):",
+					"es": "Línea A (5 unidades):"
+				},
+				{
+					"en": "Unit 1: 300 h, failed",
+					"es": "Unidad 1: 300 h, averiada"
+				},
+				{
+					"en": "Unit 2: 450 h, failed",
+					"es": "Unidad 2: 450 h, averiada"
+				},
+				{
+					"en": "Unit 3: 900 h, still running",
+					"es": "Unidad 3: 900 h, sigue en marcha"
+				},
+				{
+					"en": "Unit 4: 900 h, still running",
+					"es": "Unidad 4: 900 h, sigue en marcha"
+				},
+				{
+					"en": "Unit 5: 900 h, still running",
+					"es": "Unidad 5: 900 h, sigue en marcha"
+				},
+				{
+					"en": "Line A repairs (hours): 8, 12",
+					"es": "Reparaciones línea A (horas): 8, 12"
+				},
+				{
+					"en": "Line B (4 units):",
+					"es": "Línea B (4 unidades):"
+				},
+				{
+					"en": "Unit 1: 700 h, failed",
+					"es": "Unidad 1: 700 h, averiada"
+				},
+				{
+					"en": "Unit 2: 820 h, failed",
+					"es": "Unidad 2: 820 h, averiada"
+				},
+				{
+					"en": "Unit 3: 900 h, failed",
+					"es": "Unidad 3: 900 h, averiada"
+				},
+				{
+					"en": "Unit 4: 1000 h, failed",
+					"es": "Unidad 4: 1000 h, averiada"
+				},
+				{
+					"en": "Line B repairs (hours): 2, 3, 2, 3",
+					"es": "Reparaciones línea B (horas): 2, 3, 2, 3"
+				}
+			],
+			"data": {
+				"line_a": [
+					{
+						"hours": 300,
+						"failed": true
+					},
+					{
+						"hours": 450,
+						"failed": true
+					},
+					{
+						"hours": 900,
+						"failed": false
+					},
+					{
+						"hours": 900,
+						"failed": false
+					},
+					{
+						"hours": 900,
+						"failed": false
+					}
+				],
+				"line_b": [
+					{
+						"hours": 700,
+						"failed": true
+					},
+					{
+						"hours": 820,
+						"failed": true
+					},
+					{
+						"hours": 900,
+						"failed": true
+					},
+					{
+						"hours": 1000,
+						"failed": true
+					}
+				],
+				"repairs_a": [
+					8,
+					12
+				],
+				"repairs_b": [
+					2,
+					3,
+					2,
+					3
+				]
+			},
+			"imperfect": {
+				"en": "Only two repairs are logged for Line A, so its repair time is a weak estimate. All of Line B's failures happened between 700 and 1000 hours, which looks like wear-out, not chance.",
+				"es": "Solo hay dos reparaciones registradas en la línea A, así que su tiempo de reparación es una estimación débil. Todas las fallas de la línea B ocurrieron entre 700 y 1000 horas, lo que parece desgaste y no azar."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mtbf_a",
+						"label": {
+							"en": "Line A MTBF (hours)",
+							"es": "MTBF línea A (horas)"
+						},
+						"expect": {
+							"value": 1725.0
+						},
+						"why": {
+							"en": "Line A ran 3450 hours for 2 failures: 1725.",
+							"es": "La línea A funcionó 3450 horas con 2 fallos: 1725."
+						},
+						"tolerance": 1.0,
+						"errors": [
+							{
+								"near": 375,
+								"tolerance": 1.0,
+								"misconception": "average_failed_only",
+								"why": {
+									"en": "375 h averages the two failed units and ignores the three that kept running 900 h each.",
+									"es": "375 h promedia las dos unidades averiadas e ignora las tres que siguieron funcionando 900 h cada una."
+								}
+							},
+							{
+								"near": 690,
+								"tolerance": 1.0,
+								"misconception": "divide_by_units",
+								"why": {
+									"en": "690 h divides by five units. Divide by the 2 failures.",
+									"es": "690 h divide entre cinco unidades. Divide entre los 2 fallos."
+								}
+							}
+						]
+					},
+					{
+						"id": "mtbf_b",
+						"label": {
+							"en": "Line B MTBF (hours)",
+							"es": "MTBF línea B (horas)"
+						},
+						"expect": {
+							"value": 855.0
+						},
+						"why": {
+							"en": "Line B ran 3420 hours for 4 failures: 855.",
+							"es": "La línea B funcionó 3420 horas con 4 fallos: 855."
+						},
+						"tolerance": 1.0
+					},
+					{
+						"id": "down_a",
+						"label": {
+							"en": "Line A expected downtime (hours per 8,000 h)",
+							"es": "Parada esperada línea A (horas por 8.000 h)"
+						},
+						"expect": {
+							"value": 46.3768
+						},
+						"why": {
+							"en": "8,000 / 1725 = 4.64 failures a year, times the 10 h average repair: 46.4 h.",
+							"es": "8.000 / 1725 = 4.64 fallos al año, por 10 h de reparación media: 46.4 h."
+						},
+						"tolerance": 0.6,
+						"errors": [
+							{
+								"near": 4.6377,
+								"tolerance": 0.2,
+								"misconception": "ignore_repair_time",
+								"why": {
+									"en": "That is the number of failures. Multiply by the average repair time.",
+									"es": "Es el número de fallos. Multiplícalo por el tiempo medio de reparación."
+								}
+							}
+						]
+					},
+					{
+						"id": "down_b",
+						"label": {
+							"en": "Line B expected downtime (hours per 8,000 h)",
+							"es": "Parada esperada línea B (horas por 8.000 h)"
+						},
+						"expect": {
+							"value": 23.3918
+						},
+						"why": {
+							"en": "8,000 / 855 = 9.36 failures a year, times the 2.5 h average repair: 23.4 h.",
+							"es": "8.000 / 855 = 9.36 fallos al año, por 2,5 h de reparación media: 23.4 h."
+						},
+						"tolerance": 0.4,
+						"errors": [
+							{
+								"near": 9.3567,
+								"tolerance": 0.2,
+								"misconception": "ignore_repair_time",
+								"why": {
+									"en": "That is the number of failures. Multiply by the average repair time.",
+									"es": "Es el número de fallos. Multiplícalo por el tiempo medio de reparación."
+								}
+							}
+						]
+					},
+					{
+						"id": "cost_gap",
+						"label": {
+							"en": "Yearly cost of the difference at $400 per down hour ($)",
+							"es": "Coste anual de la diferencia a $400 por hora parada ($)"
+						},
+						"expect": {
+							"value": 9194
+						},
+						"why": {
+							"en": "(46.4 - 23.4) h x $400 = $9194. Line A has the longer MTBF but loses more production because its repairs take four times as long.",
+							"es": "(46.4 - 23.4) h x $400 = $9194. La línea A tiene el MTBF más largo pero pierde más producción porque sus reparaciones tardan cuatro veces más."
+						},
+						"tolerance": 60
+					},
+					{
+						"id": "range_b",
+						"label": {
+							"en": "Line B: longest failed life minus shortest (hours)",
+							"es": "Línea B: vida fallida más larga menos la más corta (horas)"
+						},
+						"expect": {
+							"value": 300
+						},
+						"why": {
+							"en": "1000 - 700 = 300 h. Four failures bunched in 300 hours suggest wear-out. MTBF assumes a constant rate, so treat 855 h as rough and plan a wear check.",
+							"es": "1000 - 700 = 300 h. Cuatro fallos agrupados en 300 horas sugieren desgaste. El MTBF supone una tasa constante, así que toma 855 h como aproximado y planifica una revisión de desgaste."
+						},
+						"tolerance": 1.0
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: the packing machines",
+			"es": "Caso nuevo: las máquinas de envasado"
+		},
+		"brief": {
+			"en": "A packing hall logged three machines that failed after 1,350 hours together, and two machines still running at 900 hours each. Repairs took 5, 7 and 6 hours. Work out MTBF and availability.",
+			"es": "Una sala de envasado registró tres máquinas que fallaron con 1.350 horas entre las tres y dos máquinas aún en marcha con 900 horas cada una. Las reparaciones duraron 5, 7 y 6 horas. Calcula el MTBF y la disponibilidad."
+		},
+		"sheet": [
+			{
+				"en": "Failed machines: 3, 1,350 operating hours in total",
+				"es": "Máquinas averiadas: 3, 1.350 horas de funcionamiento en total"
+			},
+			{
+				"en": "Running machines: 2 x 900 hours",
+				"es": "Máquinas en marcha: 2 x 900 horas"
+			},
+			{
+				"en": "Repairs (hours): 5, 7, 6",
+				"es": "Reparaciones (horas): 5, 7, 6"
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The failed machines' hours are given as one total.",
+			"es": "Las horas de las máquinas averiadas se dan en un solo total."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "mtbf",
+					"label": {
+						"en": "MTBF (hours)",
+						"es": "MTBF (horas)"
+					},
+					"expect": {
+						"value": 1050.0
+					},
+					"why": {
+						"en": "(1,350 + 1,800) hours / 3 failures = 1050.",
+						"es": "(1.350 + 1.800) horas / 3 fallos = 1050."
+					},
+					"tolerance": 1.0,
+					"errors": [
+						{
+							"near": 450,
+							"tolerance": 1.0,
+							"misconception": "average_failed_only",
+							"why": {
+								"en": "450 h is the failed machines' average life. The two running machines' 1,800 hours count too.",
+								"es": "450 h es la vida media de las máquinas averiadas. Las 1.800 horas de las dos en marcha también cuentan."
+							}
+						},
+						{
+							"near": 630,
+							"tolerance": 1.0,
+							"misconception": "divide_by_units",
+							"why": {
+								"en": "630 h divides by five machines. Divide by the 3 failures.",
+								"es": "630 h divide entre cinco máquinas. Divide entre los 3 fallos."
+							}
+						}
+					]
+				},
+				{
+					"id": "availability",
+					"label": {
+						"en": "Availability (0 to 1)",
+						"es": "Disponibilidad (0 a 1)"
+					},
+					"expect": {
+						"value": 0.9943
+					},
+					"why": {
+						"en": "MTTR = 6 h, so 1050 / (1050 + 6) = 0.994.",
+						"es": "MTTR = 6 h, así que 1050 / (1050 + 6) = 0.994."
+					},
+					"tolerance": 0.001
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "calc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.mtbf",
+								"eq": true
+							},
+							{
+								"metric": "ok.availability",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "MTBF not worked out on the first log.",
+							"es": "MTBF no calculado en el primer registro."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "MTBF and failure rate right with units still running.",
+							"es": "MTBF y tasa de fallos correctos con unidades en marcha."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.mtbf",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.rate",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Both lines' MTBF right as well.",
+							"es": "También el MTBF de ambas líneas correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.mtbf",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.rate",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mtbf_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mtbf_b",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "compare",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Lines not compared by downtime.",
+							"es": "Líneas no comparadas por parada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "One line's downtime right.",
+							"es": "La parada de una línea correcta."
+						},
+						"when": {
+							"any": [
+								{
+									"metric": "s2:ok.down_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.down_b",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Both downtimes and the money gap right.",
+							"es": "Ambas paradas y la diferencia de dinero correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.down_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.down_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cost_gap",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not look at how failures bunch.",
+							"es": "No miró cómo se agrupan las fallas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Spotted the spread of Line B's failures.",
+							"es": "Detectó la dispersión de las fallas de la línea B."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.range_b",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Spotted it and chose the line by downtime.",
+							"es": "Lo detectó y eligió la línea por la parada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.range_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.down_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cost_gap",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "average_failed_only",
+			"title": {
+				"en": "MTBF is the average life of the units that failed",
+				"es": "El MTBF es la vida media de las unidades que fallaron"
+			},
+			"explain": {
+				"en": "Units still running have shown they last at least that long. Leaving their hours out makes the equipment look worse. Divide all operating hours by the number of failures.",
+				"es": "Las unidades aún en marcha han demostrado durar al menos ese tiempo. Dejar fuera sus horas hace que el equipo parezca peor. Divide todas las horas de funcionamiento entre el número de fallos."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_failed_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "divide_by_units",
+			"title": {
+				"en": "Divide the hours by the number of units",
+				"es": "Dividir las horas entre el número de unidades"
+			},
+			"explain": {
+				"en": "That gives average hours per unit, not hours between failures. MTBF divides by failures.",
+				"es": "Eso da horas medias por unidad, no horas entre fallos. El MTBF divide entre fallos."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.divide_by_units",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ignore_repair_time",
+			"title": {
+				"en": "A longer MTBF always means less downtime",
+				"es": "Un MTBF más largo siempre significa menos parada"
+			},
+			"explain": {
+				"en": "Downtime is failures times repair time. A line that fails less often but takes four times as long to repair can lose more production.",
+				"es": "La parada son fallos por tiempo de reparación. Una línea que falla menos pero tarda cuatro veces más en repararse puede perder más producción."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ignore_repair_time",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what does a running machine tell us?",
+					"es": "Calentamiento: ¿qué nos dice una máquina que sigue en marcha?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1 in pairs, then compare answers and the plain-average trap.",
+					"es": "Escenario 1 en parejas y comparar respuestas y la trampa del promedio simple."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 2: downtime and money for two lines; discuss wear-out.",
+					"es": "Escenario 2: parada y dinero de dos líneas; debatir el desgaste."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar packing-hall case alone, then debrief.",
+					"es": "Caso nuevo de la sala de envasado en solitario y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Line B has the shorter MTBF yet loses less production. What would make you choose Line A anyway?",
+				"es": "La línea B tiene el MTBF más corto y pierde menos producción. ¿Qué te haría elegir la línea A igualmente?"
+			},
+			{
+				"en": "Four failures between 700 and 1000 hours: what would you ask the operators and what would you change in the plan?",
+				"es": "Cuatro fallos entre 700 y 1000 horas: ¿qué preguntarías a los operarios y qué cambiarías en el plan?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, reliability chapter (source to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; reliability engineering basics; operations performance measures",
+				"es": "Gestión del mantenimiento; fundamentos de fiabilidad; medidas de rendimiento operativo"
+			}
+		]
+	}
+}

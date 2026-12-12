@@ -6,6 +6,7 @@ extends RefCounted
 ## Nothing here is random, and a module that is not in Training/modules/ makes a save invalid, so ids are never invented.
 const Module=preload("res://game/sim/method_module.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Consequence=preload("res://game/sim/module_consequence.gd")
 const KEY="method_modules"
 const MAX_ATTEMPTS=12
 const MAX_MODULES=60
@@ -33,6 +34,15 @@ static func attempt(model, module: Dictionary, scenario_id: String, response: Di
 	var all: Dictionary=model.s.get(KEY,{})
 	if not all.has(str(module.id)) and all.size()>=MAX_MODULES: return {"error":"Too many modules are open."}
 	var result: Dictionary=Module.check_task(module,scenario_id,response,lang)
+	var spec: Dictionary=Module.scenario(module,scenario_id).get("task",{}).get("consequence",{})
+	if not spec.is_empty() and response.has("state"): # the work meets the numbers: expected loss from the player's order and tasks
+		var cells: Dictionary=response.state.get("cells",{})
+		var choices: Dictionary={}
+		for k in cells:
+			if str(k).ends_with(".task"): choices[str(k).split(".")[0]]=cells[k]
+		result["consequence"]=Consequence.run(spec,response.state.get("order",[]),choices)
+		result.metrics["service_loss_ok"]=result.consequence.ok
+		result.metrics["service_loss"]=result.consequence.mine
 	var keep: Array=kept_metrics(module)
 	var metrics: Dictionary={}
 	for k in result.metrics:

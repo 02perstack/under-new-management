@@ -1,0 +1,2185 @@
+{
+	"id": "ma3-fmeca",
+	"kind": "method_module",
+	"method_id": "MA3",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "FMECA: failure modes, effects and criticality (MA3)",
+		"es": "AMFEC: modos de fallo, efectos y criticidad (MA3)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "MTBF and failure rate (module MA12). Ranking by criticality (module MA1). Reading a rating scale from 1 to 10.",
+		"es": "MTBF y tasa de fallos (módulo MA12). Ordenar por criticidad (módulo MA1). Leer una escala de valoración de 1 a 10."
+	},
+	"outcomes": [
+		{
+			"id": "build",
+			"bloom": "apply",
+			"text": {
+				"en": "Build a failure-mode table: score severity, occurrence from an MTBF and detection of the current control, and compute RPN and criticality.",
+				"es": "Construir una tabla de modos de fallo: puntuar gravedad, ocurrencia a partir de un MTBF y detección del control actual, y calcular el NPR y la criticidad."
+			}
+		},
+		{
+			"id": "rank",
+			"bloom": "analyse",
+			"text": {
+				"en": "Rank failure modes, separate what the data support from judgement, and show how uncertain scores change the order.",
+				"es": "Ordenar modos de fallo, separar lo que apoyan los datos del juicio y mostrar cómo las puntuaciones inciertas cambian el orden."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose maintenance tasks for the ranked modes and judge when RPN alone gives the wrong answer, especially for high-severity modes.",
+				"es": "Elegir tareas de mantenimiento para los modos ordenados y juzgar cuándo el NPR por sí solo da la respuesta equivocada, sobre todo en modos de alta gravedad."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "IEC 60812, failure modes and effects analysis (FMEA and FMECA) (edition to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "MIL-STD-1629A, procedures for performing a failure mode, effects and criticality analysis (revision to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Sources disagree on RPN: later automotive guidance moved from RPN to an action-priority table because equal RPNs can hide very different risks. Source and edition to be confirmed.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "One machine's failure-mode table, scores from a guide and from an MTBF, RPN and S x O criticality, ranking with uncertain scores, and choosing tasks against a time budget.",
+				"es": "La tabla de modos de fallo de una máquina, puntuaciones con una guía y con un MTBF, NPR y criticidad G x O, orden con puntuaciones inciertas y elección de tareas con un presupuesto de tiempo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "System-level FMECA, software failure modes, the full MIL-STD criticality number with failure-mode ratios, and reliability-centred task selection (a later module).",
+				"es": "AMFEC de sistemas, modos de fallo de software, el número de criticidad completo de MIL-STD con proporciones de modos de fallo y la selección de tareas por fiabilidad (un módulo posterior)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Scales are 1 to 10 with fixed bands. Occurrence is read from MTBF hours. In the cost step failures are independent and a task cuts that mode's failures by a fixed fraction; the result is worked out on the module's machine, not on the player's own floor. The expected safety cost is a teaching figure.",
+				"es": "Las escalas son de 1 a 10 con bandas fijas. La ocurrencia se lee de las horas de MTBF. En el paso de coste los fallos son independientes y una tarea reduce los fallos de ese modo en una fracción fija; el resultado se calcula con la máquina del módulo, no con la planta del jugador. El coste de seguridad esperado es una cifra didáctica."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Hydraulic press: build the table",
+				"es": "Prensa hidráulica: construir la tabla"
+			},
+			"brief": {
+				"en": "Build the failure-mode table for the press: score severity, occurrence (from the MTBF) and detection (of the current control), see the RPN and criticality, and rank the modes.",
+				"es": "Construye la tabla de modos de fallo de la prensa: puntúa gravedad, ocurrencia (según el MTBF) y detección (del control actual), mira el NPR y la criticidad y ordena los modos."
+			},
+			"sheet": [
+				{
+					"en": "Hose burst: spray of hot oil, a burn or a slip, press stopped a day. MTBF 900 h. Weekly visual check shows cracking.",
+					"es": "Rotura de manguera: chorro de aceite caliente, quemadura o resbalón, prensa parada un día. MTBF 900 h. La revisión visual semanal muestra grietas."
+				},
+				{
+					"en": "Cylinder seal leak: oil on the floor, minor stop. MTBF 500 h. Seen at every shift check.",
+					"es": "Fuga del sello del cilindro: aceite en el suelo, parada leve. MTBF 500 h. Se ve en cada revisión de turno."
+				},
+				{
+					"en": "Pump bearing wear: pump seizes, line stops a shift. MTBF 1,500 h. No vibration monitoring; only found when it is noisy.",
+					"es": "Desgaste del rodamiento de la bomba: la bomba se agarrota, la línea para un turno. MTBF 1.500 h. Sin monitorización de vibración; solo se nota cuando hace ruido."
+				},
+				{
+					"en": "Light-curtain fault: the press could cycle with a hand in it (crush injury, possible death). MTBF 30,000 h. The curtain self-tests at every start-up.",
+					"es": "Fallo de la cortina de luz: la prensa podría ciclar con una mano dentro (aplastamiento, posible muerte). MTBF 30.000 h. La cortina se autoverifica en cada arranque."
+				},
+				{
+					"en": "Filter clog: slow cycle, minor stop. MTBF 250 h. Clog alarm on the panel.",
+					"es": "Filtro obstruido: ciclo lento, parada leve. MTBF 250 h. Alarma de obstrucción en el panel."
+				},
+				{
+					"en": "Oil overheating: seals age, a shift of lost output. MTBF 5,000 h. The gauge exists but nobody reads it.",
+					"es": "Sobrecalentamiento del aceite: los sellos envejecen, un turno de producción perdida. MTBF 5.000 h. Existe el manómetro pero nadie lo lee."
+				},
+				{
+					"en": "Severity (what the failure does): 1-2 no effect, 3-4 minor stop, 5-6 a shift of lost output, 7-8 major damage or injury needing treatment, 9 serious injury, 10 death without warning.",
+					"es": "Gravedad (lo que hace el fallo): 1-2 sin efecto, 3-4 parada leve, 5-6 un turno de producción perdida, 7-8 daño grave o lesión que requiere tratamiento, 9 lesión grave, 10 muerte sin aviso."
+				},
+				{
+					"en": "Occurrence from MTBF hours: 10 under 100, 9 100-299, 8 300-599, 7 600-999, 6 1,000-1,999, 5 2,000-3,999, 4 4,000-7,999, 3 8,000-15,999, 2 16,000-39,999, 1 40,000 or more.",
+					"es": "Ocurrencia según el MTBF en horas: 10 menos de 100, 9 100-299, 8 300-599, 7 600-999, 6 1.000-1.999, 5 2.000-3.999, 4 4.000-7.999, 3 8.000-15.999, 2 16.000-39.999, 1 40.000 o más."
+				},
+				{
+					"en": "Detection (how likely the current control catches it BEFORE it hurts): 1 certain, 3 a shift check would catch it, 5 a scheduled check might, 7 only a difficult test, 9 only noticed when it fails, 10 no control at all. A HIGH number is BAD.",
+					"es": "Detección (qué probable es que el control actual lo detecte ANTES de que haga daño): 1 seguro, 3 una revisión de turno lo detectaría, 5 una revisión programada podría, 7 solo una prueba difícil, 9 solo se nota cuando falla, 10 sin control. Un número ALTO es MALO."
+				},
+				{
+					"en": "RPN = severity x occurrence x detection (1 to 1000). Criticality = severity x occurrence. Rank by RPN, highest first.",
+					"es": "NPR = gravedad x ocurrencia x detección (1 a 1000). Criticidad = gravedad x ocurrencia. Ordena por NPR, de mayor a menor."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Severity and detection are judgements; two raters can differ by one. MTBFs are rounded.",
+				"es": "La gravedad y la detección son juicios; dos evaluadores pueden diferir en uno. Los MTBF están redondeados."
+			},
+			"task": {
+				"type": "register",
+				"register": "fmeca_s1"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Bottle filler: history missing",
+				"es": "Llenadora de botellas: falta historial"
+			},
+			"brief": {
+				"en": "A new filler has little history. Score what the data support, give a defensible range where there is none, and rank the modes. The top three matter most.",
+				"es": "Una llenadora nueva tiene poco historial. Puntúa lo que apoyan los datos, da un rango defendible donde no hay datos y ordena los modos. Las tres primeras son lo más importante."
+			},
+			"sheet": [
+				{
+					"en": "The new filler has run 4,800 hours. MTBFs come from its log with units still running counted (as in the MTBF module).",
+					"es": "La llenadora nueva ha funcionado 4.800 horas. Los MTBF salen de su registro contando las unidades en marcha (como en el módulo de MTBF)."
+				},
+				{
+					"en": "Chemical carry-over after cleaning: product contaminated, customer could be harmed. The cleaning system is new: no history. Only found by a lab test the next day.",
+					"es": "Arrastre de producto químico tras la limpieza: producto contaminado, el cliente podría sufrir daño. El sistema de limpieza es nuevo: sin historial. Solo se detecta con un análisis de laboratorio al día siguiente."
+				},
+				{
+					"en": "Fill valve seizure: a shift of lost output. MTBF 3,000 h. Slow filling shows first but is often missed.",
+					"es": "Agarrotamiento de la válvula de llenado: un turno de producción perdida. MTBF 3.000 h. El llenado lento se nota primero pero a menudo pasa desapercibido."
+				},
+				{
+					"en": "Level sensor drift: short fills, rework. MTBF 1,200 h. A weekly check weighs a sample.",
+					"es": "Deriva del sensor de nivel: llenados cortos, retrabajo. MTBF 1.200 h. Una revisión semanal pesa una muestra."
+				},
+				{
+					"en": "Motor bearing wear: motor seizes, a shift lost. MTBF 2,500 h. No monitoring.",
+					"es": "Desgaste del rodamiento del motor: el motor se agarrota, se pierde un turno. MTBF 2.500 h. Sin monitorización."
+				},
+				{
+					"en": "Guard interlock bypassed: an operator reaches into moving parts, possible death. Bypasses are rumoured but never logged: no MTBF. Supervisors see it on rounds.",
+					"es": "Enclavamiento de protección anulado: un operario mete la mano entre piezas móviles, posible muerte. Se rumorean anulaciones pero nunca se registran: sin MTBF. Los supervisores lo ven en las rondas."
+				},
+				{
+					"en": "Nozzle drip: a little product wasted. MTBF 400 h. Visible every shift.",
+					"es": "Goteo de la boquilla: se desperdicia algo de producto. MTBF 400 h. Visible cada turno."
+				},
+				{
+					"en": "Severity (what the failure does): 1-2 no effect, 3-4 minor stop, 5-6 a shift of lost output, 7-8 major damage or injury needing treatment, 9 serious injury, 10 death without warning.",
+					"es": "Gravedad (lo que hace el fallo): 1-2 sin efecto, 3-4 parada leve, 5-6 un turno de producción perdida, 7-8 daño grave o lesión que requiere tratamiento, 9 lesión grave, 10 muerte sin aviso."
+				},
+				{
+					"en": "Occurrence from MTBF hours: 10 under 100, 9 100-299, 8 300-599, 7 600-999, 6 1,000-1,999, 5 2,000-3,999, 4 4,000-7,999, 3 8,000-15,999, 2 16,000-39,999, 1 40,000 or more.",
+					"es": "Ocurrencia según el MTBF en horas: 10 menos de 100, 9 100-299, 8 300-599, 7 600-999, 6 1.000-1.999, 5 2.000-3.999, 4 4.000-7.999, 3 8.000-15.999, 2 16.000-39.999, 1 40.000 o más."
+				},
+				{
+					"en": "Detection (how likely the current control catches it BEFORE it hurts): 1 certain, 3 a shift check would catch it, 5 a scheduled check might, 7 only a difficult test, 9 only noticed when it fails, 10 no control at all. A HIGH number is BAD.",
+					"es": "Detección (qué probable es que el control actual lo detecte ANTES de que haga daño): 1 seguro, 3 una revisión de turno lo detectaría, 5 una revisión programada podría, 7 solo una prueba difícil, 9 solo se nota cuando falla, 10 sin control. Un número ALTO es MALO."
+				},
+				{
+					"en": "RPN = severity x occurrence x detection (1 to 1000). Criticality = severity x occurrence. Rank by RPN, highest first.",
+					"es": "NPR = gravedad x ocurrencia x detección (1 a 1000). Criticidad = gravedad x ocurrencia. Ordena por NPR, de mayor a menor."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two modes have no MTBF at all (the new cleaning system and the bypass nobody logs). Do not invent precision; choose and explain.",
+				"es": "Dos modos no tienen MTBF (el sistema de limpieza nuevo y la anulación que nadie registra). No inventes precisión; elige y explica."
+			},
+			"task": {
+				"type": "register",
+				"register": "fmeca_s2"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Palletiser: which tasks cut the loss?",
+				"es": "Paletizadora: ¿qué tareas reducen la pérdida?"
+			},
+			"brief": {
+				"en": "Build the table, rank the modes by RPN, and choose a task for each. The game then shows the expected loss in dollars (stoppage, repair and safety) with your tasks against a reference set. RPN alone does not tell you what to do about a failure that can kill.",
+				"es": "Construye la tabla, ordena los modos por NPR y elige una tarea para cada uno. El juego muestra entonces la pérdida esperada en dólares (parada, reparación y seguridad) con tus tareas frente a un conjunto de referencia. El NPR por sí solo no dice qué hacer con un fallo que puede matar."
+			},
+			"sheet": [
+				{
+					"en": "The palletiser has 12 hours of task time over the next 8,000 operating hours. Choose a task for each mode. Tasks are done down your RPN ranking; one that does not fit in the hours left is skipped. The expected safety cost of a guard-door failure is a teaching figure of $300,000 per event.",
+					"es": "La paletizadora tiene 12 horas de tareas en las próximas 8.000 horas de funcionamiento. Elige una tarea para cada modo. Las tareas se hacen según tu orden de NPR; una que no cabe en las horas restantes se salta. El coste de seguridad esperado de un fallo de la puerta es una cifra didáctica de $300.000 por suceso."
+				},
+				{
+					"en": "Gearbox oil loss: line stops 10 h if it fails. MTBF 3,000 h. Found only by a noisy gearbox.",
+					"es": "Pérdida de aceite del reductor: la línea para 10 h si falla. MTBF 3.000 h. Solo se nota por el ruido."
+				},
+				{
+					"en": "Chain stretch: jams, 3 h. MTBF 800 h. A walk-round sometimes sees it.",
+					"es": "Estiramiento de la cadena: se atasca, 3 h. MTBF 800 h. Una ronda a veces lo ve."
+				},
+				{
+					"en": "Motor overheating: 4 h. MTBF 6,000 h. No monitoring.",
+					"es": "Sobrecalentamiento del motor: 4 h. MTBF 6.000 h. Sin monitorización."
+				},
+				{
+					"en": "Guard-door interlock fails: the door can open with the machine moving, possible death. MTBF 30,000 h. The interlock is tested at start-up.",
+					"es": "Fallo del enclavamiento de la puerta: la puerta puede abrirse con la máquina en movimiento, posible muerte. MTBF 30.000 h. El enclavamiento se prueba al arrancar."
+				},
+				{
+					"en": "Photo-eye fault: pallet not seen, 30 min. MTBF 300 h. Obvious at once.",
+					"es": "Fallo de la fotocélula: no se ve el palé, 30 min. MTBF 300 h. Se nota enseguida."
+				},
+				{
+					"en": "Severity (what the failure does): 1-2 no effect, 3-4 minor stop, 5-6 a shift of lost output, 7-8 major damage or injury needing treatment, 9 serious injury, 10 death without warning.",
+					"es": "Gravedad (lo que hace el fallo): 1-2 sin efecto, 3-4 parada leve, 5-6 un turno de producción perdida, 7-8 daño grave o lesión que requiere tratamiento, 9 lesión grave, 10 muerte sin aviso."
+				},
+				{
+					"en": "Occurrence from MTBF hours: 10 under 100, 9 100-299, 8 300-599, 7 600-999, 6 1,000-1,999, 5 2,000-3,999, 4 4,000-7,999, 3 8,000-15,999, 2 16,000-39,999, 1 40,000 or more.",
+					"es": "Ocurrencia según el MTBF en horas: 10 menos de 100, 9 100-299, 8 300-599, 7 600-999, 6 1.000-1.999, 5 2.000-3.999, 4 4.000-7.999, 3 8.000-15.999, 2 16.000-39.999, 1 40.000 o más."
+				},
+				{
+					"en": "Detection (how likely the current control catches it BEFORE it hurts): 1 certain, 3 a shift check would catch it, 5 a scheduled check might, 7 only a difficult test, 9 only noticed when it fails, 10 no control at all. A HIGH number is BAD.",
+					"es": "Detección (qué probable es que el control actual lo detecte ANTES de que haga daño): 1 seguro, 3 una revisión de turno lo detectaría, 5 una revisión programada podría, 7 solo una prueba difícil, 9 solo se nota cuando falla, 10 sin control. Un número ALTO es MALO."
+				},
+				{
+					"en": "RPN = severity x occurrence x detection (1 to 1000). Criticality = severity x occurrence. Rank by RPN, highest first.",
+					"es": "NPR = gravedad x ocurrencia x detección (1 a 1000). Criticidad = gravedad x ocurrencia. Ordena por NPR, de mayor a menor."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The interlock's failure rate is rare, so its expected safety cost rests on one teaching figure. The tasks' effects are fixed fractions.",
+				"es": "El fallo del enclavamiento es raro, así que su coste de seguridad esperado se apoya en una cifra didáctica. Los efectos de las tareas son fracciones fijas."
+			},
+			"task": {
+				"type": "register",
+				"register": "fmeca_s3",
+				"consequence": {
+					"kind": "task_choice",
+					"horizon_hours": 8000,
+					"budget_hours": 12,
+					"tasks": {
+						"none": {
+							"hours": 0,
+							"effect": 0.0
+						},
+						"test": {
+							"hours": 1,
+							"effect": 0.4
+						},
+						"cbm": {
+							"hours": 2,
+							"effect": 0.6
+						},
+						"replace": {
+							"hours": 3,
+							"effect": 0.8
+						},
+						"redesign": {
+							"hours": 8,
+							"effect": 0.95
+						}
+					},
+					"tolerance_pct": 35,
+					"machines": {
+						"gearbox": {
+							"rate": 0.33,
+							"repair_hours": 10,
+							"loss_per_hour": 600,
+							"repair_cost": 6000,
+							"safety_cost": 0
+						},
+						"chain": {
+							"rate": 1.25,
+							"repair_hours": 3,
+							"loss_per_hour": 600,
+							"repair_cost": 400,
+							"safety_cost": 0
+						},
+						"motor": {
+							"rate": 0.17,
+							"repair_hours": 4,
+							"loss_per_hour": 600,
+							"repair_cost": 1500,
+							"safety_cost": 0
+						},
+						"interlock": {
+							"rate": 0.033,
+							"repair_hours": 1,
+							"loss_per_hour": 600,
+							"repair_cost": 300,
+							"safety_cost": 300000
+						},
+						"eye": {
+							"rate": 3.33,
+							"repair_hours": 0.5,
+							"loss_per_hour": 600,
+							"repair_cost": 50,
+							"safety_cost": 0
+						}
+					},
+					"reference_order": [
+						"gearbox",
+						"chain",
+						"motor",
+						"interlock",
+						"eye"
+					],
+					"reference_choices": {
+						"gearbox": "replace",
+						"chain": "replace",
+						"motor": "cbm",
+						"interlock": "replace",
+						"eye": "test"
+					}
+				}
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a kitchen fryer",
+			"es": "Caso nuevo: una freidora de cocina"
+		},
+		"brief": {
+			"en": "A restaurant fryer: build the table with the same method and rank the four modes. Which two would you act on first, and is the RPN the whole answer?",
+			"es": "Una freidora de restaurante: construye la tabla con el mismo método y ordena los cuatro modos. ¿Sobre cuáles dos actuarías primero y es el NPR toda la respuesta?"
+		},
+		"sheet": [
+			{
+				"en": "Same method on a kitchen fryer. Use the same guide.",
+				"es": "El mismo método con una freidora de cocina. Usa la misma guía."
+			},
+			{
+				"en": "Gas valve leak: gas fire or explosion, possible death. MTBF 15,000 h. Only a gas test or smell finds it.",
+				"es": "Fuga de la válvula de gas: incendio o explosión de gas, posible muerte. MTBF 15.000 h. Solo una prueba de gas o el olor la detecta."
+			},
+			{
+				"en": "Basket-lift motor: a stuck basket, an hour's lost trade. MTBF 2,500 h. Noticed when slow.",
+				"es": "Motor de elevación de la cesta: cesta atascada, una hora de ventas perdida. MTBF 2.500 h. Se nota cuando va lento."
+			},
+			{
+				"en": "Thermostat fails high: oil can overheat and catch fire, serious burns. MTBF 20,000 h. A separate cut-out is checked monthly.",
+				"es": "Termostato falla al máximo: el aceite puede sobrecalentarse e incendiarse, quemaduras graves. MTBF 20.000 h. Un corte independiente se revisa cada mes."
+			},
+			{
+				"en": "Oil filter clog: slow cook, minor. MTBF 500 h. Seen every day.",
+				"es": "Filtro de aceite obstruido: cocción lenta, leve. MTBF 500 h. Se ve cada día."
+			},
+			{
+				"en": "Severity (what the failure does): 1-2 no effect, 3-4 minor stop, 5-6 a shift of lost output, 7-8 major damage or injury needing treatment, 9 serious injury, 10 death without warning.",
+				"es": "Gravedad (lo que hace el fallo): 1-2 sin efecto, 3-4 parada leve, 5-6 un turno de producción perdida, 7-8 daño grave o lesión que requiere tratamiento, 9 lesión grave, 10 muerte sin aviso."
+			},
+			{
+				"en": "Occurrence from MTBF hours: 10 under 100, 9 100-299, 8 300-599, 7 600-999, 6 1,000-1,999, 5 2,000-3,999, 4 4,000-7,999, 3 8,000-15,999, 2 16,000-39,999, 1 40,000 or more.",
+				"es": "Ocurrencia según el MTBF en horas: 10 menos de 100, 9 100-299, 8 300-599, 7 600-999, 6 1.000-1.999, 5 2.000-3.999, 4 4.000-7.999, 3 8.000-15.999, 2 16.000-39.999, 1 40.000 o más."
+			},
+			{
+				"en": "Detection (how likely the current control catches it BEFORE it hurts): 1 certain, 3 a shift check would catch it, 5 a scheduled check might, 7 only a difficult test, 9 only noticed when it fails, 10 no control at all. A HIGH number is BAD.",
+				"es": "Detección (qué probable es que el control actual lo detecte ANTES de que haga daño): 1 seguro, 3 una revisión de turno lo detectaría, 5 una revisión programada podría, 7 solo una prueba difícil, 9 solo se nota cuando falla, 10 sin control. Un número ALTO es MALO."
+			},
+			{
+				"en": "RPN = severity x occurrence x detection (1 to 1000). Criticality = severity x occurrence. Rank by RPN, highest first.",
+				"es": "NPR = gravedad x ocurrencia x detección (1 a 1000). Criticidad = gravedad x ocurrencia. Ordena por NPR, de mayor a menor."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The MTBFs are manufacturer figures, not from this kitchen's log.",
+			"es": "Los MTBF son cifras del fabricante, no del registro de esta cocina."
+		},
+		"task": {
+			"type": "register",
+			"register": "fmeca_f1"
+		}
+	},
+	"registers": {
+		"fmeca_s1": {
+			"id": "fmeca_s1",
+			"title": {
+				"en": "FMECA: hydraulic press",
+				"es": "AMFEC: prensa hidráulica"
+			},
+			"scales": {
+				"s10": {
+					"min": 1,
+					"max": 10,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"5": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"10": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "sev",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Severity",
+						"es": "Gravedad"
+					}
+				},
+				{
+					"id": "occ",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Occurrence",
+						"es": "Ocurrencia"
+					}
+				},
+				{
+					"id": "det",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Detection",
+						"es": "Detección"
+					}
+				},
+				{
+					"id": "rpn",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"occ",
+						"det"
+					],
+					"label": {
+						"en": "RPN",
+						"es": "NPR"
+					}
+				},
+				{
+					"id": "crit",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"occ"
+					],
+					"label": {
+						"en": "Criticality (S x O)",
+						"es": "Criticidad (G x O)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "hose",
+					"label": {
+						"en": "Hose burst",
+						"es": "Rotura de manguera"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Cylinder seal leak",
+						"es": "Fuga del sello del cilindro"
+					}
+				},
+				{
+					"id": "bearing",
+					"label": {
+						"en": "Pump bearing wear",
+						"es": "Desgaste del rodamiento de la bomba"
+					}
+				},
+				{
+					"id": "curtain",
+					"label": {
+						"en": "Light-curtain fault",
+						"es": "Fallo de la cortina de luz"
+					}
+				},
+				{
+					"id": "filter",
+					"label": {
+						"en": "Filter clog",
+						"es": "Filtro obstruido"
+					}
+				},
+				{
+					"id": "overheat",
+					"label": {
+						"en": "Oil overheating",
+						"es": "Sobrecalentamiento del aceite"
+					}
+				}
+			],
+			"rank": {
+				"by": "rpn",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the RPN column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna NPR, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"hose.sev": {
+						"accept": [
+							7,
+							8
+						],
+						"why": {
+							"en": "The effect described gives severity 7 or 8 on the guide.",
+							"es": "El efecto descrito da gravedad 7 o 8 en la guía."
+						}
+					},
+					"hose.occ": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 7.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 7."
+						}
+					},
+					"hose.det": {
+						"accept": [
+							3,
+							4,
+							5
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 3 to 5 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 3 a 5. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"seal.sev": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "The effect described gives severity 4 on the guide.",
+							"es": "El efecto descrito da gravedad 4 en la guía."
+						}
+					},
+					"seal.occ": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 8.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 8."
+						}
+					},
+					"seal.det": {
+						"accept": [
+							2,
+							3,
+							4
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 2 to 4 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 2 a 4. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"bearing.sev": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "The effect described gives severity 5 on the guide.",
+							"es": "El efecto descrito da gravedad 5 en la guía."
+						}
+					},
+					"bearing.occ": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 6.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 6."
+						}
+					},
+					"bearing.det": {
+						"accept": [
+							6,
+							7,
+							8
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 6 to 8 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 6 a 8. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"curtain.sev": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "The effect described gives severity 10 on the guide.",
+							"es": "El efecto descrito da gravedad 10 en la guía."
+						}
+					},
+					"curtain.occ": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 2.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 2."
+						}
+					},
+					"curtain.det": {
+						"accept": [
+							2,
+							3,
+							4
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 2 to 4 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 2 a 4. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"filter.sev": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "The effect described gives severity 3 on the guide.",
+							"es": "El efecto descrito da gravedad 3 en la guía."
+						}
+					},
+					"filter.occ": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 9.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 9."
+						}
+					},
+					"filter.det": {
+						"accept": [
+							1,
+							2,
+							3
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 1 to 3 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 1 a 3. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"overheat.sev": {
+						"accept": [
+							5,
+							6
+						],
+						"why": {
+							"en": "The effect described gives severity 5 or 6 on the guide.",
+							"es": "El efecto descrito da gravedad 5 o 6 en la guía."
+						}
+					},
+					"overheat.occ": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 4.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 4."
+						}
+					},
+					"overheat.det": {
+						"accept": [
+							7,
+							8,
+							9
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 7 to 9 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 7 a 9. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"hose",
+							"bearing",
+							"overheat",
+							"seal",
+							"curtain",
+							"filter"
+						],
+						[
+							"bearing",
+							"hose",
+							"overheat",
+							"seal",
+							"curtain",
+							"filter"
+						]
+					],
+					"top": 3,
+					"match": "set",
+					"why": {
+						"en": "RPN: hose 224, bearing 210, overheating 192, seal 96, curtain 60, filter 54. The top three are the hose, the bearing and overheating. Hose and bearing are close, so either order is defensible.",
+						"es": "NPR: manguera 224, rodamiento 210, sobrecalentamiento 192, sello 96, cortina 60, filtro 54. Las tres primeras son manguera, rodamiento y sobrecalentamiento. Manguera y rodamiento están cerca, así que ambos órdenes son defendibles."
+					}
+				}
+			}
+		},
+		"fmeca_s2": {
+			"id": "fmeca_s2",
+			"title": {
+				"en": "FMECA: bottle filler, some history missing",
+				"es": "AMFEC: llenadora de botellas, falta historial"
+			},
+			"scales": {
+				"s10": {
+					"min": 1,
+					"max": 10,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"5": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"10": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "sev",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Severity",
+						"es": "Gravedad"
+					}
+				},
+				{
+					"id": "occ",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Occurrence",
+						"es": "Ocurrencia"
+					}
+				},
+				{
+					"id": "det",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Detection",
+						"es": "Detección"
+					}
+				},
+				{
+					"id": "rpn",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"occ",
+						"det"
+					],
+					"label": {
+						"en": "RPN",
+						"es": "NPR"
+					}
+				},
+				{
+					"id": "crit",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"occ"
+					],
+					"label": {
+						"en": "Criticality (S x O)",
+						"es": "Criticidad (G x O)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "contam",
+					"label": {
+						"en": "Chemical carry-over after cleaning",
+						"es": "Arrastre de producto químico tras la limpieza"
+					}
+				},
+				{
+					"id": "valve",
+					"label": {
+						"en": "Fill valve seizure",
+						"es": "Agarrotamiento de la válvula de llenado"
+					}
+				},
+				{
+					"id": "sensor",
+					"label": {
+						"en": "Level sensor drift",
+						"es": "Deriva del sensor de nivel"
+					}
+				},
+				{
+					"id": "bearing",
+					"label": {
+						"en": "Motor bearing wear",
+						"es": "Desgaste del rodamiento del motor"
+					}
+				},
+				{
+					"id": "interlock",
+					"label": {
+						"en": "Guard interlock bypassed",
+						"es": "Enclavamiento de protección anulado"
+					}
+				},
+				{
+					"id": "nozzle",
+					"label": {
+						"en": "Nozzle drip",
+						"es": "Goteo de la boquilla"
+					}
+				}
+			],
+			"rank": {
+				"by": "rpn",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the RPN column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna NPR, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"contam.sev": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "The effect described gives severity 9 on the guide.",
+							"es": "El efecto descrito da gravedad 9 en la guía."
+						}
+					},
+					"contam.occ": {
+						"accept": [
+							3,
+							4,
+							5
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 3 or 4 or 5. With no history this is a judgement; say so.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 3 o 4 o 5. Sin historial es un juicio; dilo."
+						}
+					},
+					"contam.det": {
+						"accept": [
+							7,
+							8,
+							9
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 7 to 9 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 7 a 9. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"valve.sev": {
+						"accept": [
+							6,
+							7
+						],
+						"why": {
+							"en": "The effect described gives severity 6 or 7 on the guide.",
+							"es": "El efecto descrito da gravedad 6 o 7 en la guía."
+						}
+					},
+					"valve.occ": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 5.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 5."
+						}
+					},
+					"valve.det": {
+						"accept": [
+							5,
+							6,
+							7
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 5 to 7 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 5 a 7. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"sensor.sev": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "The effect described gives severity 6 on the guide.",
+							"es": "El efecto descrito da gravedad 6 en la guía."
+						}
+					},
+					"sensor.occ": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 6.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 6."
+						}
+					},
+					"sensor.det": {
+						"accept": [
+							4,
+							5,
+							6
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 4 to 6 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 4 a 6. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"bearing.sev": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "The effect described gives severity 5 on the guide.",
+							"es": "El efecto descrito da gravedad 5 en la guía."
+						}
+					},
+					"bearing.occ": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 5.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 5."
+						}
+					},
+					"bearing.det": {
+						"accept": [
+							6,
+							7,
+							8
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 6 to 8 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 6 a 8. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"interlock.sev": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "The effect described gives severity 10 on the guide.",
+							"es": "El efecto descrito da gravedad 10 en la guía."
+						}
+					},
+					"interlock.occ": {
+						"accept": [
+							2,
+							3,
+							4
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 2 or 3 or 4. With no history this is a judgement; say so.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 2 o 3 o 4. Sin historial es un juicio; dilo."
+						}
+					},
+					"interlock.det": {
+						"accept": [
+							2,
+							3,
+							4
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 2 to 4 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 2 a 4. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"nozzle.sev": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "The effect described gives severity 3 on the guide.",
+							"es": "El efecto descrito da gravedad 3 en la guía."
+						}
+					},
+					"nozzle.occ": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 8.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 8."
+						}
+					},
+					"nozzle.det": {
+						"accept": [
+							1,
+							2,
+							3
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 1 to 3 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 1 a 3. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"contam",
+							"valve",
+							"sensor",
+							"bearing",
+							"interlock",
+							"nozzle"
+						],
+						[
+							"contam",
+							"valve",
+							"bearing",
+							"sensor",
+							"interlock",
+							"nozzle"
+						],
+						[
+							"contam",
+							"sensor",
+							"valve",
+							"bearing",
+							"interlock",
+							"nozzle"
+						],
+						[
+							"contam",
+							"sensor",
+							"bearing",
+							"valve",
+							"interlock",
+							"nozzle"
+						],
+						[
+							"contam",
+							"bearing",
+							"valve",
+							"sensor",
+							"interlock",
+							"nozzle"
+						],
+						[
+							"contam",
+							"bearing",
+							"sensor",
+							"valve",
+							"interlock",
+							"nozzle"
+						]
+					],
+					"top": 3,
+					"match": "set",
+					"why": {
+						"en": "Carry-over (about 288) leads even with an uncertain occurrence. Valve, sensor and bearing follow within a few points. Where two modes are within the uncertainty, say so rather than defend one order.",
+						"es": "El arrastre (unos 288) va primero aun con ocurrencia incierta. Válvula, sensor y rodamiento siguen con pocos puntos de diferencia. Cuando dos modos están dentro de la incertidumbre, dilo en vez de defender un orden."
+					}
+				}
+			}
+		},
+		"fmeca_s3": {
+			"id": "fmeca_s3",
+			"title": {
+				"en": "FMECA: palletiser, and the tasks to do",
+				"es": "AMFEC: paletizadora y tareas a realizar"
+			},
+			"scales": {
+				"s10": {
+					"min": 1,
+					"max": 10,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"5": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"10": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "sev",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Severity",
+						"es": "Gravedad"
+					}
+				},
+				{
+					"id": "occ",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Occurrence",
+						"es": "Ocurrencia"
+					}
+				},
+				{
+					"id": "det",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Detection",
+						"es": "Detección"
+					}
+				},
+				{
+					"id": "rpn",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"occ",
+						"det"
+					],
+					"label": {
+						"en": "RPN",
+						"es": "NPR"
+					}
+				},
+				{
+					"id": "crit",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"occ"
+					],
+					"label": {
+						"en": "Criticality (S x O)",
+						"es": "Criticidad (G x O)"
+					}
+				},
+				{
+					"id": "task",
+					"kind": "choice",
+					"label": {
+						"en": "Task",
+						"es": "Tarea"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "No task",
+								"es": "Sin tarea"
+							}
+						},
+						{
+							"id": "test",
+							"label": {
+								"en": "Function test (1 h)",
+								"es": "Prueba de función (1 h)"
+							}
+						},
+						{
+							"id": "cbm",
+							"label": {
+								"en": "Condition check (2 h)",
+								"es": "Revisión de condición (2 h)"
+							}
+						},
+						{
+							"id": "replace",
+							"label": {
+								"en": "Planned replacement (3 h)",
+								"es": "Sustitución planificada (3 h)"
+							}
+						},
+						{
+							"id": "redesign",
+							"label": {
+								"en": "Redesign (8 h)",
+								"es": "Rediseño (8 h)"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "gearbox",
+					"label": {
+						"en": "Gearbox oil loss",
+						"es": "Pérdida de aceite del reductor"
+					}
+				},
+				{
+					"id": "chain",
+					"label": {
+						"en": "Chain stretch",
+						"es": "Estiramiento de la cadena"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Motor overheating",
+						"es": "Sobrecalentamiento del motor"
+					}
+				},
+				{
+					"id": "interlock",
+					"label": {
+						"en": "Guard-door interlock fails",
+						"es": "Fallo del enclavamiento de la puerta"
+					}
+				},
+				{
+					"id": "eye",
+					"label": {
+						"en": "Photo-eye fault",
+						"es": "Fallo de la fotocélula"
+					}
+				}
+			],
+			"rank": {
+				"by": "rpn",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the RPN column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna NPR, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"gearbox.sev": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "The effect described gives severity 7 on the guide.",
+							"es": "El efecto descrito da gravedad 7 en la guía."
+						}
+					},
+					"gearbox.occ": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 5.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 5."
+						}
+					},
+					"gearbox.det": {
+						"accept": [
+							7,
+							8,
+							9
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 7 to 9 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 7 a 9. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"gearbox.task": {
+						"accept": [
+							"replace",
+							"cbm"
+						],
+						"why": {
+							"en": "Oil loss is gradual: a condition check (oil level, temperature) or a planned replacement fits. It is the top RPN.",
+							"es": "La pérdida de aceite es gradual: encajan una revisión de condición (nivel, temperatura) o una sustitución planificada. Tiene el NPR más alto."
+						}
+					},
+					"chain.sev": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "The effect described gives severity 5 on the guide.",
+							"es": "El efecto descrito da gravedad 5 en la guía."
+						}
+					},
+					"chain.occ": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 7.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 7."
+						}
+					},
+					"chain.det": {
+						"accept": [
+							5,
+							6,
+							7
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 5 to 7 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 5 a 7. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"chain.task": {
+						"accept": [
+							"replace",
+							"cbm",
+							"test"
+						],
+						"why": {
+							"en": "Wear is steady: a function test, condition check or planned replacement all fit.",
+							"es": "El desgaste es constante: encajan una prueba de función, una revisión de condición o una sustitución planificada."
+						}
+					},
+					"motor.sev": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "The effect described gives severity 6 on the guide.",
+							"es": "El efecto descrito da gravedad 6 en la guía."
+						}
+					},
+					"motor.occ": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 4.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 4."
+						}
+					},
+					"motor.det": {
+						"accept": [
+							6,
+							7,
+							8
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 6 to 8 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 6 a 8. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"motor.task": {
+						"accept": [
+							"cbm",
+							"test",
+							"none"
+						],
+						"why": {
+							"en": "Rare and low consequence: a cheap check or nothing is fine.",
+							"es": "Poco frecuente y de bajo impacto: vale una revisión barata o nada."
+						}
+					},
+					"interlock.sev": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "The effect described gives severity 10 on the guide.",
+							"es": "El efecto descrito da gravedad 10 en la guía."
+						}
+					},
+					"interlock.occ": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 2.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 2."
+						}
+					},
+					"interlock.det": {
+						"accept": [
+							3,
+							4,
+							5
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 3 to 5 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 3 a 5. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"interlock.task": {
+						"accept": [
+							"replace",
+							"test",
+							"cbm",
+							"redesign"
+						],
+						"why": {
+							"en": "Severity 10 needs a task even though its RPN is low (a good chance of detection and a rare failure). 'No task' is not defensible when the failure can kill.",
+							"es": "Gravedad 10 exige una tarea aunque su NPR sea bajo (buena detección y fallo raro). 'Sin tarea' no es defendible cuando el fallo puede matar."
+						}
+					},
+					"eye.sev": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "The effect described gives severity 3 on the guide.",
+							"es": "El efecto descrito da gravedad 3 en la guía."
+						}
+					},
+					"eye.occ": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 8.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 8."
+						}
+					},
+					"eye.det": {
+						"accept": [
+							1,
+							2,
+							3
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 1 to 3 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 1 a 3. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"eye.task": {
+						"accept": [
+							"test",
+							"none"
+						],
+						"why": {
+							"en": "Cheap and obvious: no task, or a quick function test.",
+							"es": "Barato y evidente: sin tarea o una prueba de función rápida."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"gearbox",
+							"chain",
+							"motor",
+							"interlock",
+							"eye"
+						]
+					],
+					"top": 3,
+					"match": "order",
+					"why": {
+						"en": "RPN: gearbox 280, chain 210, motor 168, interlock 80, photo-eye 48. The interlock is fourth by RPN, yet it is the mode that can kill. Rank by RPN, then choose tasks with severity in mind, because the 12 service hours go down your list.",
+						"es": "NPR: reductor 280, cadena 210, motor 168, enclavamiento 80, fotocélula 48. El enclavamiento es cuarto por NPR, y es el modo que puede matar. Ordena por NPR y luego elige tareas pensando en la gravedad, porque las 12 horas de servicio se asignan según tu lista."
+					}
+				}
+			}
+		},
+		"fmeca_f1": {
+			"id": "fmeca_f1",
+			"title": {
+				"en": "FMECA: commercial fryer",
+				"es": "AMFEC: freidora comercial"
+			},
+			"scales": {
+				"s10": {
+					"min": 1,
+					"max": 10,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"5": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"10": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "sev",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Severity",
+						"es": "Gravedad"
+					}
+				},
+				{
+					"id": "occ",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Occurrence",
+						"es": "Ocurrencia"
+					}
+				},
+				{
+					"id": "det",
+					"kind": "score",
+					"scale": "s10",
+					"label": {
+						"en": "Detection",
+						"es": "Detección"
+					}
+				},
+				{
+					"id": "rpn",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"occ",
+						"det"
+					],
+					"label": {
+						"en": "RPN",
+						"es": "NPR"
+					}
+				},
+				{
+					"id": "crit",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"occ"
+					],
+					"label": {
+						"en": "Criticality (S x O)",
+						"es": "Criticidad (G x O)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "valve",
+					"label": {
+						"en": "Gas valve leak",
+						"es": "Fuga de la válvula de gas"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Basket-lift motor",
+						"es": "Motor de elevación de la cesta"
+					}
+				},
+				{
+					"id": "thermo",
+					"label": {
+						"en": "Thermostat fails high",
+						"es": "Termostato falla al máximo"
+					}
+				},
+				{
+					"id": "filter",
+					"label": {
+						"en": "Oil filter clog",
+						"es": "Filtro de aceite obstruido"
+					}
+				}
+			],
+			"rank": {
+				"by": "rpn",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the RPN column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna NPR, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"valve.sev": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "The effect described gives severity 10 on the guide.",
+							"es": "El efecto descrito da gravedad 10 en la guía."
+						}
+					},
+					"valve.occ": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 3.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 3."
+						}
+					},
+					"valve.det": {
+						"accept": [
+							6,
+							7,
+							8
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 6 to 8 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 6 a 8. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"motor.sev": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "The effect described gives severity 4 on the guide.",
+							"es": "El efecto descrito da gravedad 4 en la guía."
+						}
+					},
+					"motor.occ": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 5.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 5."
+						}
+					},
+					"motor.det": {
+						"accept": [
+							5,
+							6,
+							7
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 5 to 7 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 5 a 7. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"thermo.sev": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "The effect described gives severity 9 on the guide.",
+							"es": "El efecto descrito da gravedad 9 en la guía."
+						}
+					},
+					"thermo.occ": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 2.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 2."
+						}
+					},
+					"thermo.det": {
+						"accept": [
+							4,
+							5,
+							6
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 4 to 6 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 4 a 6. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					},
+					"filter.sev": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "The effect described gives severity 3 on the guide.",
+							"es": "El efecto descrito da gravedad 3 en la guía."
+						}
+					},
+					"filter.occ": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "Read the MTBF against the occurrence table: 8.",
+							"es": "Lee el MTBF en la tabla de ocurrencia: 8."
+						}
+					},
+					"filter.det": {
+						"accept": [
+							1,
+							2,
+							3
+						],
+						"why": {
+							"en": "Detection rates the CURRENT control: 1 to 3 here. A high number means a poor chance of catching it first.",
+							"es": "La detección valora el control ACTUAL: aquí 1 a 3. Un número alto significa poca probabilidad de detectarlo antes."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"valve",
+							"motor",
+							"thermo",
+							"filter"
+						]
+					],
+					"top": 2,
+					"match": "set",
+					"why": {
+						"en": "Gas valve leak 210 and basket motor 120 lead the RPN. The thermostat (severity 9, RPN 90) is third by RPN but, like the gas valve, deserves a task.",
+						"es": "La fuga de la válvula de gas (210) y el motor de la cesta (120) lideran el NPR. El termostato (gravedad 9, NPR 90) es tercero por NPR pero, como la válvula de gas, merece una tarea."
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "build",
+					"when": {
+						"all": [
+							{
+								"metric": "cells_pct",
+								"gte": 75
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "rank",
+					"when": {
+						"all": [
+							{
+								"metric": "rank_ok",
+								"eq": true
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "build",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Scores do not follow the data.",
+							"es": "Las puntuaciones no siguen los datos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Scores right on the clear case.",
+							"es": "Puntuaciones correctas en el caso claro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s1:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Scores right where history is missing.",
+							"es": "Puntuaciones correctas donde falta historial."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 70
+								},
+								{
+									"metric": "s3:cells_pct",
+									"gte": 70
+								},
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rank",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Ranking does not follow the RPN.",
+							"es": "El orden no sigue el NPR."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Consistent",
+							"es": "Coherente"
+						},
+						"descriptor": {
+							"en": "Ranking follows your own RPN.",
+							"es": "El orden sigue tu propio NPR."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_consistent",
+									"eq": true
+								},
+								{
+									"metric": "s1:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Ranking matches an accepted order, including with uncertain scores.",
+							"es": "El orden coincide con uno aceptado, también con puntuaciones inciertas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s2:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:rank_consistent",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Tasks not chosen against the loss.",
+							"es": "Tareas no elegidas frente a la pérdida."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Tasks leave a loss within tolerance of the reference.",
+							"es": "Las tareas dejan una pérdida dentro de la tolerancia de la referencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:service_loss_ok",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Within tolerance, and the severity-10 mode has a task.",
+							"es": "Dentro de la tolerancia y el modo de gravedad 10 tiene tarea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:service_loss_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.interlock.task",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "rpn_alone_decides",
+			"title": {
+				"en": "The highest RPN gets the work and a low RPN needs none",
+				"es": "El NPR más alto recibe el trabajo y uno bajo no necesita ninguno"
+			},
+			"explain": {
+				"en": "RPN multiplies three scales, so a rare, well-detected failure that can kill scores low. Severity 9 or 10 needs a task whatever its RPN. Equal RPNs can hide very different risks.",
+				"es": "El NPR multiplica tres escalas, así que un fallo raro y bien detectado que puede matar puntúa bajo. Gravedad 9 o 10 exige una tarea sea cual sea su NPR. NPR iguales pueden ocultar riesgos muy distintos."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
+						"metric": "ok.interlock.task",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "detection_reversed",
+			"title": {
+				"en": "A high detection score means it is easy to detect",
+				"es": "Una puntuación de detección alta significa que es fácil de detectar"
+			},
+			"explain": {
+				"en": "On the FMECA scale a HIGH detection number means a POOR chance of catching the failure before it hurts. Score the current control, not the failure.",
+				"es": "En la escala AMFEC un número de detección ALTO significa POCA probabilidad de detectar el fallo antes de que haga daño. Puntúa el control actual, no el fallo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
+						"metric": "ok.bearing.det",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "invented_precision",
+			"title": {
+				"en": "Missing history should be filled with a confident number",
+				"es": "El historial que falta se rellena con un número seguro"
+			},
+			"explain": {
+				"en": "When there is no MTBF, choose a range you can defend, say it is a judgement and check whether the order changes. The contamination mode stays first anyway.",
+				"es": "Cuando no hay MTBF, elige un rango que puedas defender, di que es un juicio y comprueba si el orden cambia. El modo de contaminación sigue primero de todos modos."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
+						"metric": "ok.contam.occ",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 150,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: what could go wrong with one machine you know?",
+					"es": "Calentamiento: ¿qué podría fallar en una máquina que conoces?"
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 1 in pairs: score and compare detection scores.",
+					"es": "Escenario 1 en parejas: puntuar y comparar las puntuaciones de detección."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 2: scoring with missing history; does the order change?",
+					"es": "Escenario 2: puntuar con historial incompleto; ¿cambia el orden?"
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 3: choose tasks; compare each group's expected loss.",
+					"es": "Escenario 3: elegir tareas; comparar la pérdida esperada de cada grupo."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Unfamiliar fryer case alone.",
+					"es": "Caso nuevo de la freidora en solitario."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Debrief: when RPN misleads.",
+					"es": "Puesta en común: cuándo engaña el NPR."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The interlock ranks fourth by RPN. Who should decide whether it gets a task, and on what rule?",
+				"es": "El enclavamiento es cuarto por NPR. ¿Quién debería decidir si recibe una tarea y con qué regla?"
+			},
+			{
+				"en": "Two modes have the same RPN, one from 10 x 2 x 5 and one from 5 x 5 x 4. Would you treat them alike?",
+				"es": "Dos modos tienen el mismo NPR, uno de 10 x 2 x 5 y otro de 5 x 5 x 4. ¿Los tratarías igual?"
+			},
+			{
+				"en": "How would you get a real occurrence figure for a mode with no history?",
+				"es": "¿Cómo conseguirías una cifra real de ocurrencia para un modo sin historial?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "IEC 60812 (edition to be confirmed)",
+				"status": "to be confirmed"
+			},
+			{
+				"cite": "MIL-STD-1629A (revision to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; reliability and risk analysis; quality management",
+				"es": "Gestión del mantenimiento; análisis de fiabilidad y riesgo; gestión de la calidad"
+			}
+		]
+	}
+}

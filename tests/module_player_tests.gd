@@ -64,6 +64,14 @@ func run() -> void:
 	check(find(dialog,"Register")!=null and find(dialog,"scenario_s3").custom_minimum_size.y>=44,"a register task shows the register table")
 	dialog.queue_free()
 	for frame in 2: await process_frame
+	var ma1: AcceptDialog=Player.open(game,"ma1-asset-criticality")
+	await process_frame
+	find(ma1,"scenario_s3").pressed.emit()
+	await process_frame
+	var ma1_text: String=" ".join(ma1.find_children("*","Label",true,false).map(func(l): return l.text))
+	check(find(ma1,"Register")!=null and ma1_text.contains("20 hours of planned service") and ma1_text.contains("Scoring guide"),"a real module shows its facts sheet and register")
+	ma1.queue_free()
+	for frame in 2: await process_frame
 	L.select_locale("es")
 	var es: AcceptDialog=Player.open(game,"framework-example")
 	await process_frame
