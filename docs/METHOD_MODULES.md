@@ -113,9 +113,10 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 ## What exists and what does not
 
 - Done and tested: the four pieces above and the framework example.
-- Not done: no in-game screen opens a module yet, and the attempt book is not a save section or linked to the learner record. The first played module must add both. Doing that touches `simulation.gd` and the save code, so it needs the integration owner.
-- The register table is not placed on any screen yet and has not been tried with a screen reader or a physical controller (it uses ordinary focus, so it should work).
-- Calculation, chart and decision tasks have data and marking but no screen. A chart task is a list of numbers to enter, not a drawing surface.
+- Module player (ACC-1860, ACC-1861): `game/ui/module_player.gd` opens any module from Case files > Method modules. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most, validated on load. Old saves load unchanged.
+- Not done: the attempt book is not linked to the learner record.
+- The register table is placed in the module player; it has not been tried with a screen reader or a physical controller (it uses ordinary focus, so it should work).
+- A chart task is a list of numbers to enter, not a drawing surface.
 - No scenario variation by random draw. If a module needs variants, use `game/sim/draws.gd` (keyed hash draws); nothing scored may call a random function, and a test checks this for the four files.
 - `export_presets.cfg` includes `Training/*.json`. Check that a file in `Training/modules/` is really packed into an exported build before shipping the first module (not checked).
 - Every module stays "draft, not reviewed" until someone outside the project reviews it.

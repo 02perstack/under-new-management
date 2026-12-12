@@ -166,6 +166,7 @@
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
     "method_module_tests.gd",
+    "module_player_tests.gd",
     "name_after_cases_tests.gd",
     "new_stage_content_tests.gd",
     "operations_desk_tests.gd",
@@ -1436,6 +1437,10 @@
     },
     "safety_method_modules_tests.gd": {
       "pattern": "PASS: safety method modules \\d+ checks: ACC-1850",
+      "count": 1
+    },
+    "module_player_tests.gd": {
+      "pattern": "PASS: module player \\d+ checks: ACC-1860 ACC-1861",
       "count": 1
     }
   }
