@@ -1,0 +1,984 @@
+{
+	"id": "le13-takt-line-balancing",
+	"kind": "method_module",
+	"method_id": "LE13",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Takt time and line balancing",
+		"es": "Takt y balanceo de línea"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Division and rounding up. Reading a station load from a list of work elements.",
+		"es": "División y redondeo hacia arriba. Leer la carga de una estación a partir de una lista de elementos."
+	},
+	"outcomes": [
+		{
+			"id": "takt",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out takt from demand and net available time.",
+				"es": "Calcular el takt a partir de la demanda y el tiempo neto disponible."
+			}
+		},
+		{
+			"id": "balance",
+			"bloom": "analyse",
+			"text": {
+				"en": "Balance work elements across stations and find idle time, line cycle and efficiency.",
+				"es": "Equilibrar elementos de trabajo entre estaciones y hallar ocio, ciclo de la línea y eficiencia."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge what a demand change does to a line: stations, overload, shortfall and overtime.",
+				"es": "Juzgar qué hace un cambio de demanda a una línea: estaciones, sobrecarga, faltante y horas extra."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Operations management or lean production textbook, takt time and assembly line balancing (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Takt = net available time / demand; minimum stations = ceil(work content / takt); sequential station filling in a fixed order; line cycle, balance efficiency and idle time.",
+				"es": "Takt = tiempo neto disponible / demanda; estaciones mínimas = techo(contenido / takt); llenado secuencial en orden fijo; ciclo de la línea, eficiencia de balance y ocio."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Mixed-model lines, parallel stations, learning curves, algorithms such as ranked positional weights, and variation between cycles (see standard work, LE4).",
+				"es": "Líneas de modelo mixto, estaciones paralelas, curvas de aprendizaje, algoritmos como pesos posicionales, y variación entre ciclos (ver trabajo estándar, LE4)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Element times are fixed standards and the order is strict. Sources differ on whether balance efficiency divides by takt or by the slowest station; this module uses the slowest station and says so.",
+				"es": "Los tiempos son estándares fijos y el orden es estricto. Las fuentes difieren en si la eficiencia de balance divide por el takt o por la estación más lenta; este módulo usa la más lenta y lo dice."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Set the pace of the line",
+				"es": "Fijar el ritmo de la línea"
+			},
+			"brief": {
+				"en": "A line works one 8-hour shift (480 min) with two 15-minute breaks and a 10-minute start-up meeting. Customers need 220 units a shift. Work out the available time, the takt time in seconds per unit and the fewest stations that can do the 450 seconds of work content (6 elements: 40, 70, 60, 80, 100, 100 s).",
+				"es": "Una línea trabaja un turno de 8 horas (480 min) con dos descansos de 15 minutos y una reunión de arranque de 10 minutos. Los clientes necesitan 220 unidades por turno. Calcula el tiempo disponible, el takt en segundos por unidad y el mínimo de estaciones para el contenido de trabajo de 450 segundos (6 elementos: 40, 70, 60, 80, 100, 100 s)."
+			},
+			"sheet": [
+				{
+					"en": "Elements in order: A 40 s, B 70 s, C 60 s, D 80 s, E 100 s, F 100 s",
+					"es": "Elementos en orden: A 40 s, B 70 s, C 60 s, D 80 s, E 100 s, F 100 s"
+				},
+				{
+					"en": "Demand: 220 units a shift",
+					"es": "Demanda: 220 unidades por turno"
+				}
+			],
+			"data": {
+				"available_min": 440,
+				"demand": 220,
+				"elements_s": [
+					40,
+					70,
+					60,
+					80,
+					100,
+					100
+				]
+			},
+			"imperfect": {
+				"en": "Element times are the average of five stopwatch readings by one operator. Demand is a forecast, not an order.",
+				"es": "Los tiempos son el promedio de cinco lecturas de cronómetro de un operario. La demanda es un pronóstico, no un pedido."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "avail_min",
+						"label": {
+							"en": "Available time (min a shift)",
+							"es": "Tiempo disponible (min por turno)"
+						},
+						"expect": {
+							"value": 440
+						},
+						"why": {
+							"en": "480 - 2 x 15 - 10 = 440 minutes.",
+							"es": "480 - 2 x 15 - 10 = 440 minutos."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 480,
+								"tolerance": 0.5,
+								"misconception": "shift_length_as_available",
+								"why": {
+									"en": "480 is the whole shift. Breaks and the start-up meeting are not time you can build units in; takt uses the 440 minutes that are left.",
+									"es": "480 es el turno completo. Los descansos y la reunión de arranque no son tiempo para producir; el takt usa los 440 minutos restantes."
+								}
+							}
+						]
+					},
+					{
+						"id": "takt_s",
+						"label": {
+							"en": "Takt time (seconds per unit)",
+							"es": "Takt (segundos por unidad)"
+						},
+						"expect": {
+							"value": 120
+						},
+						"why": {
+							"en": "440 min x 60 = 26,400 s; 26,400 / 220 = 120 s per unit. Takt is set by demand, not by how fast people can work.",
+							"es": "440 min x 60 = 26.400 s; 26.400 / 220 = 120 s por unidad. El takt lo fija la demanda, no lo rápido que pueda trabajar la gente."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 130.91,
+								"tolerance": 0.1,
+								"misconception": "shift_length_as_available",
+								"why": {
+									"en": "130.9 uses 480 minutes. Use the net time left after breaks and the meeting.",
+									"es": "130.9 usa 480 minutos. Usa el tiempo neto que queda tras descansos y reunión."
+								}
+							}
+						]
+					},
+					{
+						"id": "content_s",
+						"label": {
+							"en": "Total work content (seconds)",
+							"es": "Contenido de trabajo total (segundos)"
+						},
+						"expect": {
+							"value": 450
+						},
+						"why": {
+							"en": "40 + 70 + 60 + 80 + 100 + 100 = 450 s.",
+							"es": "40 + 70 + 60 + 80 + 100 + 100 = 450 s."
+						},
+						"tolerance": 0.01
+					},
+					{
+						"id": "min_stations",
+						"label": {
+							"en": "Fewest stations",
+							"es": "Mínimo de estaciones"
+						},
+						"expect": {
+							"value": 4
+						},
+						"why": {
+							"en": "450 / 120 = 3.75, and stations are whole: 4. Three stations would need 150 s each, over takt.",
+							"es": "450 / 120 = 3,75 y las estaciones son enteras: 4. Con tres cada una tendría 150 s, más que el takt."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 3,
+								"tolerance": 0.01,
+								"misconception": "rounding_stations_down",
+								"why": {
+									"en": "Rounding 3.75 down gives a line that cannot meet takt. Always round up.",
+									"es": "Redondear 3,75 hacia abajo da una línea que no cumple el takt. Redondea siempre hacia arriba."
+								}
+							},
+							{
+								"near": 3.75,
+								"tolerance": 0.01,
+								"misconception": "rounding_stations_down",
+								"why": {
+									"en": "You cannot build three-quarters of a station. Round up to 4.",
+									"es": "No se puede construir tres cuartos de estación. Redondea a 4."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Balance the line against takt",
+				"es": "Equilibrar la línea contra el takt"
+			},
+			"brief": {
+				"en": "A different product: 440 units a shift from 440 net minutes. Eight elements must be done in this order: 25, 30, 20, 35, 15, 40, 30, 15 seconds (content 210 s). Fill each station in order without going over takt. Give the takt, the number of stations, the line cycle time (the slowest station), the balance efficiency (content / (stations x line cycle)) and the idle seconds per unit across the line.",
+				"es": "Otro producto: 440 unidades por turno en 440 minutos netos. Ocho elementos en este orden: 25, 30, 20, 35, 15, 40, 30, 15 segundos (contenido 210 s). Llena cada estación en orden sin pasar del takt. Indica el takt, el número de estaciones, el tiempo de ciclo de la línea (la estación más lenta), la eficiencia de balance (contenido / (estaciones x ciclo de la línea)) y los segundos de ocio por unidad en toda la línea."
+			},
+			"sheet": [
+				{
+					"en": "Elements in order: 25, 30, 20, 35, 15, 40, 30, 15 s",
+					"es": "Elementos en orden: 25, 30, 20, 35, 15, 40, 30, 15 s"
+				},
+				{
+					"en": "Demand: 440 units in 440 net minutes",
+					"es": "Demanda: 440 unidades en 440 minutos netos"
+				}
+			],
+			"data": {
+				"available_min": 440,
+				"demand": 440,
+				"elements_s": [
+					25,
+					30,
+					20,
+					35,
+					15,
+					40,
+					30,
+					15
+				]
+			},
+			"imperfect": {
+				"en": "Times are standards from a time study, with no variation. Order is strict: real jobs often allow some swaps, which can balance better.",
+				"es": "Los tiempos son estándares de un estudio, sin variación. El orden es estricto: en la realidad a veces se pueden intercambiar elementos y equilibrar mejor."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "takt_s",
+						"label": {
+							"en": "Takt time (seconds per unit)",
+							"es": "Takt (segundos por unidad)"
+						},
+						"expect": {
+							"value": 60
+						},
+						"why": {
+							"en": "440 x 60 / 440 = 60 s.",
+							"es": "440 x 60 / 440 = 60 s."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "stations",
+						"label": {
+							"en": "Stations needed",
+							"es": "Estaciones necesarias"
+						},
+						"expect": {
+							"value": 4
+						},
+						"why": {
+							"en": "Filling in order up to 60 s: 25+30 = 55, 20+35 = 55, 15+40 = 55, 30+15 = 45. Four stations; 210 / 60 = 3.5 rounds up to 4.",
+							"es": "Llenando en orden hasta 60 s: 25+30 = 55, 20+35 = 55, 15+40 = 55, 30+15 = 45. Cuatro estaciones; 210 / 60 = 3,5 sube a 4."
+						},
+						"tolerance": 0.01
+					},
+					{
+						"id": "line_cycle_s",
+						"label": {
+							"en": "Line cycle time (s)",
+							"es": "Ciclo de la línea (s)"
+						},
+						"expect": {
+							"value": 55
+						},
+						"why": {
+							"en": "The slowest station takes 55 s. That is the cycle time. It is not the takt: takt (60 s) is what the customer needs, the cycle (55 s) is what the line does.",
+							"es": "La estación más lenta tarda 55 s. Ese es el ciclo. No es el takt: el takt (60 s) es lo que pide el cliente, el ciclo (55 s) es lo que hace la línea."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 60,
+								"tolerance": 0.05,
+								"misconception": "takt_is_cycle_time",
+								"why": {
+									"en": "60 is the takt. The line cycle is the slowest station's load, 55 s. Takt is demand; cycle is capability.",
+									"es": "60 es el takt. El ciclo de la línea es la carga de la estación más lenta, 55 s. El takt es la demanda; el ciclo es la capacidad."
+								}
+							}
+						]
+					},
+					{
+						"id": "eff_pct",
+						"label": {
+							"en": "Balance efficiency (%)",
+							"es": "Eficiencia de balance (%)"
+						},
+						"expect": {
+							"value": 95.45
+						},
+						"why": {
+							"en": "210 / (4 x 55) = 95.45%. Some sources divide by takt instead of the line cycle (here 87.5%); this module uses the slowest station.",
+							"es": "210 / (4 x 55) = 95,45%. Algunas fuentes dividen por el takt en vez del ciclo de la línea (aquí 87,5%); este módulo usa la estación más lenta."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "idle_s",
+						"label": {
+							"en": "Idle seconds per unit across the line",
+							"es": "Segundos de ocio por unidad en la línea"
+						},
+						"expect": {
+							"value": 10
+						},
+						"why": {
+							"en": "4 x 55 - 210 = 10 s. Station 4 waits 10 s every cycle (55 - 45).",
+							"es": "4 x 55 - 210 = 10 s. La estación 4 espera 10 s en cada ciclo (55 - 45)."
+						},
+						"tolerance": 0.05
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Demand rises: overload and overtime",
+				"es": "Sube la demanda: sobrecarga y horas extra"
+			},
+			"brief": {
+				"en": "Orders rise 20% to 528 units a shift (still 440 net minutes). The four-station line from the last case (loads 55, 55, 55, 45 s) keeps running. Work out the new takt, how many stations the work needs now, how many seconds the worst station is over takt, what the line can build in 440 minutes at its current cycle, the shortfall in units and the overtime minutes needed to make up the 528. Then rebalance with the new takt and give the new line cycle.",
+				"es": "Los pedidos suben 20% a 528 unidades por turno (siguen 440 minutos netos). La línea de cuatro estaciones del caso anterior (cargas 55, 55, 55, 45 s) sigue funcionando. Calcula el nuevo takt, cuántas estaciones necesita ahora el trabajo, cuántos segundos se pasa del takt la peor estación, lo que la línea fabrica en 440 minutos con su ciclo actual, el faltante en unidades y los minutos extra para completar 528. Luego reequilibra con el nuevo takt e indica el nuevo ciclo de la línea."
+			},
+			"sheet": [
+				{
+					"en": "Current stations: 55, 55, 55, 45 s",
+					"es": "Estaciones actuales: 55, 55, 55, 45 s"
+				},
+				{
+					"en": "New demand: 528 units in 440 net minutes",
+					"es": "Nueva demanda: 528 unidades en 440 minutos netos"
+				}
+			],
+			"data": {
+				"available_min": 440,
+				"demand": 528,
+				"elements_s": [
+					25,
+					30,
+					20,
+					35,
+					15,
+					40,
+					30,
+					15
+				],
+				"current_loads_s": [
+					55,
+					55,
+					55,
+					45
+				]
+			},
+			"imperfect": {
+				"en": "Overtime assumes the same pace after the shift ends. In real life tired people slow down and make more errors, so the cost of overtime is higher than the minutes show.",
+				"es": "Las horas extra suponen el mismo ritmo al acabar el turno. En la práctica la gente cansada va más lenta y se equivoca más, así que el costo real es mayor."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "takt_s",
+						"label": {
+							"en": "New takt (seconds per unit)",
+							"es": "Nuevo takt (segundos por unidad)"
+						},
+						"expect": {
+							"value": 50
+						},
+						"why": {
+							"en": "26,400 s / 528 = 50 s.",
+							"es": "26.400 s / 528 = 50 s."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "min_stations",
+						"label": {
+							"en": "Stations the work needs now",
+							"es": "Estaciones que necesita el trabajo"
+						},
+						"expect": {
+							"value": 5
+						},
+						"why": {
+							"en": "210 / 50 = 4.2, round up: 5. The four-station line cannot keep up even with perfect balance.",
+							"es": "210 / 50 = 4,2, sube a 5. La línea de cuatro estaciones no puede aun con balance perfecto."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 4,
+								"tolerance": 0.01,
+								"misconception": "rounding_stations_down",
+								"why": {
+									"en": "4.2 rounds up to 5. With 4 stations the average load is 52.5 s, over the 50 s takt.",
+									"es": "4,2 sube a 5. Con 4 estaciones la carga media es 52,5 s, sobre el takt de 50 s."
+								}
+							}
+						]
+					},
+					{
+						"id": "overload_s",
+						"label": {
+							"en": "Seconds the worst station is over takt",
+							"es": "Segundos que la peor estación pasa del takt"
+						},
+						"expect": {
+							"value": 5
+						},
+						"why": {
+							"en": "55 - 50 = 5 s a unit, every unit.",
+							"es": "55 - 50 = 5 s por unidad, en cada unidad."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "capacity_units",
+						"label": {
+							"en": "Units built in 440 min at the current cycle",
+							"es": "Unidades en 440 min con el ciclo actual"
+						},
+						"expect": {
+							"value": 480
+						},
+						"why": {
+							"en": "26,400 s / 55 s = 480 units.",
+							"es": "26.400 s / 55 s = 480 unidades."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "short_units",
+						"label": {
+							"en": "Shortfall (units a shift)",
+							"es": "Faltante (unidades por turno)"
+						},
+						"expect": {
+							"value": 48
+						},
+						"why": {
+							"en": "528 - 480 = 48 units.",
+							"es": "528 - 480 = 48 unidades."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "overtime_min",
+						"label": {
+							"en": "Overtime to make up 528 (min a shift)",
+							"es": "Horas extra para completar 528 (min por turno)"
+						},
+						"expect": {
+							"value": 44
+						},
+						"why": {
+							"en": "528 x 55 s = 29,040 s = 484 min; 484 - 440 = 44 min of overtime every shift for every operator on the line.",
+							"es": "528 x 55 s = 29.040 s = 484 min; 484 - 440 = 44 min extra cada turno para cada operario de la línea."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "new_cycle_s",
+						"label": {
+							"en": "Line cycle after rebalancing to 5 stations (s)",
+							"es": "Ciclo de la línea tras reequilibrar a 5 estaciones (s)"
+						},
+						"expect": {
+							"value": 50
+						},
+						"why": {
+							"en": "Filling to 50 s in order: 25 | 30+20 = 50 | 35+15 = 50 | 40 | 30+15 = 45. The slowest is 50 s, equal to takt, so there is no slack for variation: a safety margin is the next question.",
+							"es": "Llenando hasta 50 s en orden: 25 | 30+20 = 50 | 35+15 = 50 | 40 | 30+15 = 45. La más lenta es 50 s, igual al takt: no hay holgura para variación; el margen es la siguiente pregunta."
+						},
+						"tolerance": 0.05
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a two-station cell",
+			"es": "Caso nuevo: una celda de dos estaciones"
+		},
+		"brief": {
+			"en": "A cell has 7 hours of net time (420 min) and orders of 252 units. Six elements in order: 30, 45, 25, 50, 35, 15 seconds. Give the takt, the stations needed and the spare seconds between takt and the slowest station.",
+			"es": "Una celda tiene 7 horas netas (420 min) y pedidos de 252 unidades. Seis elementos en orden: 30, 45, 25, 50, 35, 15 segundos. Indica el takt, las estaciones necesarias y los segundos libres entre el takt y la estación más lenta."
+		},
+		"data": {
+			"available_min": 420,
+			"demand": 252,
+			"elements_s": [
+				30,
+				45,
+				25,
+				50,
+				35,
+				15
+			]
+		},
+		"imperfect": {
+			"en": "A perfect fit on paper has no spare time. Any variation will make the cell miss takt.",
+			"es": "Un ajuste perfecto en el papel no deja tiempo libre. Cualquier variación hará que la celda no cumpla el takt."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "takt_s",
+					"label": {
+						"en": "Takt (seconds per unit)",
+						"es": "Takt (segundos por unidad)"
+					},
+					"expect": {
+						"value": 100
+					},
+					"why": {
+						"en": "420 x 60 / 252 = 100 s.",
+						"es": "420 x 60 / 252 = 100 s."
+					},
+					"tolerance": 0.05
+				},
+				{
+					"id": "stations",
+					"label": {
+						"en": "Stations needed",
+						"es": "Estaciones necesarias"
+					},
+					"expect": {
+						"value": 2
+					},
+					"why": {
+						"en": "200 / 100 = 2.0. Fill: 30+45+25 = 100 | 50+35+15 = 100.",
+						"es": "200 / 100 = 2,0. Llenado: 30+45+25 = 100 | 50+35+15 = 100."
+					},
+					"tolerance": 0.01
+				},
+				{
+					"id": "spare_s",
+					"label": {
+						"en": "Spare seconds (takt - slowest station)",
+						"es": "Segundos libres (takt - estación más lenta)"
+					},
+					"expect": {
+						"value": 0
+					},
+					"why": {
+						"en": "Both stations take exactly 100 s: zero spare. Any slip misses takt, so plan a buffer or remove some work.",
+						"es": "Ambas estaciones tardan 100 s exactos: cero holgura. Cualquier desvío incumple el takt; planifica un colchón o quita trabajo."
+					},
+					"tolerance": 0.05
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "takt",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takt not worked out.",
+							"es": "No calculó el takt."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Takt right.",
+							"es": "Takt correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.takt_s",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Available time, takt and station count right.",
+							"es": "Tiempo disponible, takt y número de estaciones correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.avail_min",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.takt_s",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.min_stations",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "balance",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not balance the stations.",
+							"es": "No equilibró las estaciones."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Stations and line cycle right.",
+							"es": "Estaciones y ciclo de la línea correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.stations",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.line_cycle_s",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also efficiency and idle time right.",
+							"es": "También eficiencia y ocio correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.takt_s",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.stations",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.line_cycle_s",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.eff_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.idle_s",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not judge the effect of the demand rise.",
+							"es": "No juzgó el efecto del alza de demanda."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "New takt and stations right.",
+							"es": "Nuevo takt y estaciones correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.takt_s",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.min_stations",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Shortfall, overtime and rebalanced cycle right.",
+							"es": "Faltante, horas extra y ciclo reequilibrado correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.takt_s",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.min_stations",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.overload_s",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.capacity_units",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.short_units",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.overtime_min",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.new_cycle_s",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "balance",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.takt_s",
+								"eq": true
+							},
+							{
+								"metric": "ok.stations",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "shift_length_as_available",
+			"title": {
+				"en": "The whole shift is available time",
+				"es": "Todo el turno es tiempo disponible"
+			},
+			"explain": {
+				"en": "Takt uses net time: take off breaks, meetings and planned stops before dividing by demand.",
+				"es": "El takt usa el tiempo neto: resta descansos, reuniones y paradas planificadas antes de dividir por la demanda."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.shift_length_as_available",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "rounding_stations_down",
+			"title": {
+				"en": "3.75 stations means 3 will do",
+				"es": "3,75 estaciones significa que bastan 3"
+			},
+			"explain": {
+				"en": "Stations are whole. Round up, or the line cannot meet takt.",
+				"es": "Las estaciones son enteras. Redondea hacia arriba o la línea no cumplirá el takt."
+			},
+			"exposed_by": [
+				"s1",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rounding_stations_down",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "takt_is_cycle_time",
+			"title": {
+				"en": "Takt and cycle time are the same thing",
+				"es": "Takt y tiempo de ciclo son lo mismo"
+			},
+			"explain": {
+				"en": "Takt is the pace the customer sets (available time / demand). Cycle time is how long a station actually takes. The line works only if cycle is at or under takt.",
+				"es": "El takt es el ritmo que marca el cliente (tiempo disponible / demanda). El ciclo es lo que realmente tarda una estación. La línea funciona solo si el ciclo es igual o menor que el takt."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.takt_is_cycle_time",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: how fast does a customer 'buy'? Takt as a drumbeat.",
+					"es": "Calentamiento: ¿a qué ritmo 'compra' el cliente? El takt como tambor."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1 alone: takt and stations.",
+					"es": "Escenario 1 en solitario: takt y estaciones."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 2 in pairs: fill stations on paper cards, then enter the numbers.",
+					"es": "Escenario 2 en parejas: llenar estaciones con tarjetas, luego introducir los números."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 3: demand rises. Overtime or a fifth station? Who pays?",
+					"es": "Escenario 3: sube la demanda. ¿Horas extra o una quinta estación? ¿Quién paga?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar case, then debrief the three slips.",
+					"es": "Caso nuevo y revisión de los tres errores típicos."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Takt fell from 60 to 50 s. Who in the plant feels it first: the operators, maintenance, the buyer of parts, finance?",
+				"es": "El takt bajó de 60 a 50 s. ¿Quién lo siente primero: operarios, mantenimiento, compras, finanzas?"
+			},
+			{
+				"en": "Overtime closes the gap on paper. What does it do to quality, safety and people after three weeks?",
+				"es": "Las horas extra cierran la brecha en el papel. ¿Qué hacen a la calidad, la seguridad y la gente tras tres semanas?"
+			},
+			{
+				"en": "The two-station cell fits with zero spare time. Would you accept it?",
+				"es": "La celda de dos estaciones encaja con cero holgura. ¿La aceptarías?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Operations management or lean production textbook, chapters on takt time and assembly line balancing (title and edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; lean production; industrial engineering",
+				"es": "Gestión de operaciones; producción esbelta; ingeniería industrial"
+			}
+		]
+	}
+}

@@ -1,0 +1,980 @@
+{
+	"id": "le4-standard-work",
+	"kind": "method_module",
+	"method_id": "LE4",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Standard work",
+		"es": "Trabajo estándar"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Takt and line balancing (LE13). Reading a time bar. Averages and ranges.",
+		"es": "Takt y balanceo de línea (LE13). Leer una barra de tiempo. Promedios y rangos."
+	},
+	"outcomes": [
+		{
+			"id": "write",
+			"bloom": "apply",
+			"text": {
+				"en": "Write a work sequence for a station and check its cycle time against takt.",
+				"es": "Escribir una secuencia de trabajo para una estación y comparar su ciclo con el takt."
+			}
+		},
+		{
+			"id": "variation",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read cycle times to show variation when the standard is not followed.",
+				"es": "Leer tiempos de ciclo para mostrar la variación cuando no se sigue el estándar."
+			}
+		},
+		{
+			"id": "redesign",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a redesign that meets a lower takt and say what it moves onto the next station.",
+				"es": "Juzgar un rediseño que cumple un takt menor y decir qué traslada a la siguiente estación."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Lean production textbook on standard work (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "A work sequence with manual, check, walk and machine elements; cycle time as the end of the last element; margin to takt; variation from not following the standard; moving work between stations.",
+				"es": "Una secuencia con elementos manuales, de revisión, de caminata y de máquina; el ciclo como el fin del último elemento; margen contra el takt; variación por no seguir el estándar; trasladar trabajo entre estaciones."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Standard in-process stock, time study methods, ergonomics assessment, how to write standard work sheets with a team, kaizen after the standard.",
+				"es": "Existencias estándar en proceso, métodos de estudio de tiempos, ergonomía, cómo redactar hojas de trabajo estándar con un equipo, kaizen posterior."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The game's floor widens cycle times by an authored amount per unit of non-adherence; the observed cycles here are fixed lists. A standard is a best-known method that people improve, not a fixed law.",
+				"es": "El piso del juego ensancha los ciclos en una cantidad definida por unidad de no adherencia; los ciclos observados aquí son listas fijas. Un estándar es el mejor método conocido que la gente mejora, no una ley fija."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Write the work sequence against takt",
+				"es": "Escribir la secuencia de trabajo contra el takt"
+			},
+			"brief": {
+				"en": "A station gets 450 net minutes and 300 units a shift. Its written sequence (seconds from the start of the cycle): load part 0-15; machine runs by itself 15-45; deburr the previous part 15-40; gauge check 40-55; walk to the rack 55-62; unload and pack 62-72. Work out takt, the cycle time of the sequence (when the last element ends), the margin to takt and how busy the operator is (operator cycle / takt, %).",
+				"es": "Una estación tiene 450 minutos netos y 300 unidades por turno. Su secuencia escrita (segundos desde el inicio del ciclo): cargar pieza 0-15; la máquina trabaja sola 15-45; rebabar la pieza anterior 15-40; calibre 40-55; caminar al estante 55-62; descargar y empacar 62-72. Calcula el takt, el ciclo de la secuencia (cuando termina el último elemento), el margen contra el takt y qué tan ocupado está el operario (ciclo / takt, %)."
+			},
+			"sheet": [
+				{
+					"en": "Load part (manual) 0-15 s",
+					"es": "Cargar pieza (manual) 0-15 s"
+				},
+				{
+					"en": "Machine runs, unattended, 15-45 s",
+					"es": "La máquina trabaja sola 15-45 s"
+				},
+				{
+					"en": "Deburr previous part (manual) 15-40 s",
+					"es": "Rebabar pieza anterior (manual) 15-40 s"
+				},
+				{
+					"en": "Gauge check 40-55 s",
+					"es": "Calibre 40-55 s"
+				},
+				{
+					"en": "Walk to the rack 55-62 s",
+					"es": "Caminar al estante 55-62 s"
+				},
+				{
+					"en": "Unload and pack (manual) 62-72 s",
+					"es": "Descargar y empacar (manual) 62-72 s"
+				}
+			],
+			"data": {
+				"available_min": 450,
+				"demand": 300,
+				"sequence": [
+					{
+						"name": "Load part",
+						"kind": "manual",
+						"from": 0,
+						"to": 15
+					},
+					{
+						"name": "Machine runs, unattended",
+						"kind": "machine",
+						"from": 15,
+						"to": 45
+					},
+					{
+						"name": "Deburr the previous part",
+						"kind": "manual",
+						"from": 15,
+						"to": 40
+					},
+					{
+						"name": "Gauge check",
+						"kind": "check",
+						"from": 40,
+						"to": 55
+					},
+					{
+						"name": "Walk to the rack",
+						"kind": "walk",
+						"from": 55,
+						"to": 62
+					},
+					{
+						"name": "Unload and pack",
+						"kind": "manual",
+						"from": 62,
+						"to": 72
+					}
+				]
+			},
+			"imperfect": {
+				"en": "Times come from one observer on one day. The machine time is the programmed time, not measured.",
+				"es": "Los tiempos vienen de un observador un día. El tiempo de máquina es el programado, no medido."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "takt_s",
+						"label": {
+							"en": "Takt (seconds per unit)",
+							"es": "Takt (segundos por unidad)"
+						},
+						"expect": {
+							"value": 90
+						},
+						"why": {
+							"en": "450 x 60 / 300 = 90 s.",
+							"es": "450 x 60 / 300 = 90 s."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "cycle_s",
+						"label": {
+							"en": "Cycle time of the sequence (s)",
+							"es": "Ciclo de la secuencia (s)"
+						},
+						"expect": {
+							"value": 72
+						},
+						"why": {
+							"en": "The last element ends at 72 s. The machine runs while the operator deburrs, so its 30 s are not added.",
+							"es": "El último elemento termina en 72 s. La máquina trabaja mientras el operario rebaba, así que sus 30 s no se suman."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 102,
+								"tolerance": 0.05,
+								"misconception": "machine_time_in_cycle",
+								"why": {
+									"en": "102 adds the machine's 30 s to the operator's work. It runs at the same time as the deburring, so it is not added.",
+									"es": "102 suma los 30 s de la máquina al trabajo del operario. Funciona a la vez que el rebabado, así que no se suma."
+								}
+							}
+						]
+					},
+					{
+						"id": "margin_s",
+						"label": {
+							"en": "Margin to takt (s)",
+							"es": "Margen contra el takt (s)"
+						},
+						"expect": {
+							"value": 18
+						},
+						"why": {
+							"en": "90 - 72 = 18 s.",
+							"es": "90 - 72 = 18 s."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "busy_pct",
+						"label": {
+							"en": "Operator busy (% of takt)",
+							"es": "Operario ocupado (% del takt)"
+						},
+						"expect": {
+							"value": 80
+						},
+						"why": {
+							"en": "72 / 90 = 80%. The rest is the margin for normal variation.",
+							"es": "72 / 90 = 80%. El resto es margen para la variación normal."
+						},
+						"tolerance": 0.05
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Two operators, one standard: what the variation costs",
+				"es": "Dos operarios, un estándar: lo que cuesta la variación"
+			},
+			"brief": {
+				"en": "Takt is 90 s. Ten timed cycles each. Operator A follows the written sequence: 70, 72, 71, 73, 72, 70, 74, 72, 71, 75 s. Operator B skips the gauge check some cycles and reorders steps: 62, 95, 70, 102, 66, 88, 99, 64, 92, 82 s. Work out each average, B's range (longest - shortest), how many of B's cycles go over takt and the share of B's cycles over takt (%).",
+				"es": "El takt es 90 s. Diez ciclos medidos de cada uno. El operario A sigue la secuencia escrita: 70, 72, 71, 73, 72, 70, 74, 72, 71, 75 s. El operario B omite el calibre en algunos ciclos y cambia el orden: 62, 95, 70, 102, 66, 88, 99, 64, 92, 82 s. Calcula el promedio de cada uno, el rango de B (más largo - más corto), cuántos ciclos de B pasan del takt y el porcentaje de ciclos de B sobre el takt."
+			},
+			"sheet": [
+				{
+					"en": "A (s): 70, 72, 71, 73, 72, 70, 74, 72, 71, 75",
+					"es": "A (s): 70, 72, 71, 73, 72, 70, 74, 72, 71, 75"
+				},
+				{
+					"en": "B (s): 62, 95, 70, 102, 66, 88, 99, 64, 92, 82",
+					"es": "B (s): 62, 95, 70, 102, 66, 88, 99, 64, 92, 82"
+				}
+			],
+			"data": {
+				"takt_s": 90,
+				"a": [
+					70,
+					72,
+					71,
+					73,
+					72,
+					70,
+					74,
+					72,
+					71,
+					75
+				],
+				"b": [
+					62,
+					95,
+					70,
+					102,
+					66,
+					88,
+					99,
+					64,
+					92,
+					82
+				]
+			},
+			"imperfect": {
+				"en": "Ten cycles is a small sample. B's short cycles may be skipped quality checks, which is a hidden defect risk (quality, customer).",
+				"es": "Diez ciclos es una muestra pequeña. Los ciclos cortos de B pueden ser calibres omitidos, un riesgo oculto de defectos (calidad, cliente)."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mean_a",
+						"label": {
+							"en": "Average cycle of A (s)",
+							"es": "Ciclo promedio de A (s)"
+						},
+						"expect": {
+							"value": 72
+						},
+						"why": {
+							"en": "720 / 10 = 72 s.",
+							"es": "720 / 10 = 72 s."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "mean_b",
+						"label": {
+							"en": "Average cycle of B (s)",
+							"es": "Ciclo promedio de B (s)"
+						},
+						"expect": {
+							"value": 82
+						},
+						"why": {
+							"en": "820 / 10 = 82 s, under takt. The average looks fine.",
+							"es": "820 / 10 = 82 s, bajo el takt. El promedio parece bien."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "range_b",
+						"label": {
+							"en": "Range of B (s)",
+							"es": "Rango de B (s)"
+						},
+						"expect": {
+							"value": 40
+						},
+						"why": {
+							"en": "102 - 62 = 40 s. A's range is 5 s.",
+							"es": "102 - 62 = 40 s. El de A es 5 s."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "over_b",
+						"label": {
+							"en": "B's cycles over takt (count)",
+							"es": "Ciclos de B sobre el takt (cantidad)"
+						},
+						"expect": {
+							"value": 4
+						},
+						"why": {
+							"en": "95, 102, 99 and 92 are over 90: four of ten, even though the average is under takt.",
+							"es": "95, 102, 99 y 92 pasan de 90: cuatro de diez, aunque el promedio está bajo el takt."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.01,
+								"misconception": "average_hides_misses",
+								"why": {
+									"en": "An average under takt does not mean every cycle is. Count the cycles above 90.",
+									"es": "Un promedio bajo el takt no significa que cada ciclo lo esté. Cuenta los ciclos sobre 90."
+								}
+							}
+						]
+					},
+					{
+						"id": "over_pct_b",
+						"label": {
+							"en": "Share of B's cycles over takt (%)",
+							"es": "Porcentaje de ciclos de B sobre el takt (%)"
+						},
+						"expect": {
+							"value": 40
+						},
+						"why": {
+							"en": "4 / 10 = 40%. Each of these units is late to the next station, so the next operator waits or the line stops.",
+							"es": "4 / 10 = 40%. Cada una de estas unidades llega tarde a la siguiente estación; el siguiente operario espera o la línea se para."
+						},
+						"tolerance": 0.05
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Demand rises: redesign the standard, do not push the operator",
+				"es": "Sube la demanda: rediseñar el estándar, no presionar al operario"
+			},
+			"brief": {
+				"en": "Demand rises so takt falls to 60 s. The sequence from the first case takes 72 s. The next station has 30 s of its own work. Work out how far over takt the cycle is. Plan: move the 25 s deburring to the next station. Give the new cycle time of this station (load 0-15, gauge check 15-30, walk 30-37, the machine runs 15-45, unload can only start at 45 and takes 10 s), the margin to takt and the next station's new load.",
+				"es": "La demanda sube y el takt baja a 60 s. La secuencia del primer caso tarda 72 s. La siguiente estación tiene 30 s de trabajo propio. Calcula cuánto pasa del takt el ciclo. Plan: pasar el rebabado de 25 s a la siguiente estación. Indica el nuevo ciclo de esta estación (cargar 0-15, calibre 15-30, caminar 30-37, la máquina trabaja 15-45, la descarga solo empieza a los 45 s y dura 10 s), el margen contra el takt y la nueva carga de la siguiente estación."
+			},
+			"data": {
+				"takt_s": 60,
+				"current_cycle_s": 72,
+				"next_own_s": 30,
+				"moved_s": 25
+			},
+			"imperfect": {
+				"en": "The operator's own work drops to 47 s but the machine still sets a floor. A margin of 5 s is thin: the redesign has not been trialled with the operators.",
+				"es": "El trabajo propio del operario baja a 47 s pero la máquina fija un piso. Un margen de 5 s es escaso: el rediseño no se ha probado con los operarios."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "gap_s",
+						"label": {
+							"en": "Seconds over takt now",
+							"es": "Segundos sobre el takt ahora"
+						},
+						"expect": {
+							"value": 12
+						},
+						"why": {
+							"en": "72 - 60 = 12 s. Asking the operator to work 17% faster is not a standard.",
+							"es": "72 - 60 = 12 s. Pedir al operario que trabaje 17% más rápido no es un estándar."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "new_cycle_s",
+						"label": {
+							"en": "New cycle of this station (s)",
+							"es": "Nuevo ciclo de esta estación (s)"
+						},
+						"expect": {
+							"value": 55
+						},
+						"why": {
+							"en": "The operator's work is 47 s, but unload cannot start until the machine finishes at 45 s: 45 + 10 = 55 s. The machine paces this station.",
+							"es": "El trabajo del operario es 47 s, pero la descarga no empieza hasta que la máquina termina a los 45 s: 45 + 10 = 55 s. La máquina marca el ritmo."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 47,
+								"tolerance": 0.05,
+								"misconception": "operator_time_not_cycle",
+								"why": {
+									"en": "47 s is what the operator does. The cycle is when the last element ends, and the unload waits for the machine until 45 s.",
+									"es": "47 s es lo que hace el operario. El ciclo es cuando termina el último elemento y la descarga espera a la máquina hasta los 45 s."
+								}
+							}
+						]
+					},
+					{
+						"id": "margin_s",
+						"label": {
+							"en": "Margin to takt (s)",
+							"es": "Margen contra el takt (s)"
+						},
+						"expect": {
+							"value": 5
+						},
+						"why": {
+							"en": "60 - 55 = 5 s, 8% of takt: it meets takt with little room.",
+							"es": "60 - 55 = 5 s, 8% del takt: cumple con poco margen."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "next_s",
+						"label": {
+							"en": "Load of the next station (s)",
+							"es": "Carga de la siguiente estación (s)"
+						},
+						"expect": {
+							"value": 55
+						},
+						"why": {
+							"en": "30 + 25 = 55 s, also under 60. The work moved; it was not made to disappear.",
+							"es": "30 + 25 = 55 s, también bajo 60. El trabajo se movió; no desapareció."
+						},
+						"tolerance": 0.05
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a packing station",
+			"es": "Caso nuevo: una estación de empaque"
+		},
+		"brief": {
+			"en": "A packing station has 420 net minutes and 210 units a shift. Sequence in seconds: scan label 0-10; label printer runs by itself 10-40; pick items 10-50; walk to the bench 50-60; pack 60-95; final check 95-105. Give the takt, the cycle time of the sequence and the margin to takt.",
+			"es": "Una estación de empaque tiene 420 minutos netos y 210 unidades por turno. Secuencia en segundos: escanear etiqueta 0-10; la impresora trabaja sola 10-40; surtir artículos 10-50; caminar al banco 50-60; empacar 60-95; revisión final 95-105. Indica el takt, el ciclo de la secuencia y el margen contra el takt."
+		},
+		"data": {
+			"available_min": 420,
+			"demand": 210,
+			"sequence": [
+				{
+					"name": "Scan label",
+					"kind": "manual",
+					"from": 0,
+					"to": 10
+				},
+				{
+					"name": "Label printer, unattended",
+					"kind": "machine",
+					"from": 10,
+					"to": 40
+				},
+				{
+					"name": "Pick items",
+					"kind": "manual",
+					"from": 10,
+					"to": 50
+				},
+				{
+					"name": "Walk to bench",
+					"kind": "walk",
+					"from": 50,
+					"to": 60
+				},
+				{
+					"name": "Pack",
+					"kind": "manual",
+					"from": 60,
+					"to": 95
+				},
+				{
+					"name": "Final check",
+					"kind": "check",
+					"from": 95,
+					"to": 105
+				}
+			]
+		},
+		"imperfect": {
+			"en": "The pick time varies with the order size and was timed on average orders.",
+			"es": "El tiempo de surtido varía con el tamaño del pedido y se midió en pedidos medios."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "takt_s",
+					"label": {
+						"en": "Takt (seconds per unit)",
+						"es": "Takt (segundos por unidad)"
+					},
+					"expect": {
+						"value": 120
+					},
+					"why": {
+						"en": "420 x 60 / 210 = 120 s.",
+						"es": "420 x 60 / 210 = 120 s."
+					},
+					"tolerance": 0.05
+				},
+				{
+					"id": "cycle_s",
+					"label": {
+						"en": "Cycle time of the sequence (s)",
+						"es": "Ciclo de la secuencia (s)"
+					},
+					"expect": {
+						"value": 105
+					},
+					"why": {
+						"en": "The last element ends at 105 s. The printer's 30 s overlap the picking.",
+						"es": "El último elemento termina en 105 s. Los 30 s de la impresora coinciden con el surtido."
+					},
+					"tolerance": 0.05,
+					"errors": [
+						{
+							"near": 135,
+							"tolerance": 0.05,
+							"misconception": "machine_time_in_cycle",
+							"why": {
+								"en": "135 adds the printer's 30 s. It runs while the operator picks, so it is not added.",
+								"es": "135 suma los 30 s de la impresora. Funciona mientras el operario surte, así que no se suma."
+							}
+						}
+					]
+				},
+				{
+					"id": "margin_s",
+					"label": {
+						"en": "Margin to takt (s)",
+						"es": "Margen contra el takt (s)"
+					},
+					"expect": {
+						"value": 15
+					},
+					"why": {
+						"en": "120 - 105 = 15 s.",
+						"es": "120 - 105 = 15 s."
+					},
+					"tolerance": 0.05
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "write",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not write the sequence against takt.",
+							"es": "No escribió la secuencia contra el takt."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Takt and cycle right.",
+							"es": "Takt y ciclo correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.takt_s",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cycle_s",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Margin and operator load right too.",
+							"es": "También margen y carga del operario correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.takt_s",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cycle_s",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.margin_s",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.busy_pct",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "variation",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not read the variation.",
+							"es": "No leyó la variación."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Averages and range right.",
+							"es": "Promedios y rango correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.mean_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mean_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.range_b",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also saw that B misses takt although the average is fine.",
+							"es": "También vio que B no cumple el takt aunque el promedio esté bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.mean_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mean_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.range_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.over_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.over_pct_b",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "redesign",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not redesign the standard.",
+							"es": "No rediseñó el estándar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Gap and new cycle right.",
+							"es": "Brecha y nuevo ciclo correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.gap_s",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.new_cycle_s",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Margin and the next station's load right too.",
+							"es": "También margen y carga de la siguiente estación correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.gap_s",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.new_cycle_s",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.margin_s",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.next_s",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "write",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.takt_s",
+								"eq": true
+							},
+							{
+								"metric": "ok.cycle_s",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "machine_time_in_cycle",
+			"title": {
+				"en": "Add up every element to get the cycle",
+				"es": "Sumar todos los elementos da el ciclo"
+			},
+			"explain": {
+				"en": "Work that runs at the same time is not added. The cycle is when the last element ends; the machine's unattended time overlaps the operator's work.",
+				"es": "El trabajo simultáneo no se suma. El ciclo es cuando termina el último elemento; el tiempo de máquina sin atender coincide con el trabajo del operario."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.machine_time_in_cycle",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "average_hides_misses",
+			"title": {
+				"en": "An average under takt means takt is met",
+				"es": "Un promedio bajo el takt significa que se cumple el takt"
+			},
+			"explain": {
+				"en": "Takt is met cycle by cycle. A wide spread misses takt often even with a good average, and each miss starves the next station.",
+				"es": "El takt se cumple ciclo a ciclo. Una gran dispersión incumple el takt a menudo aun con buen promedio, y cada fallo deja sin trabajo a la siguiente estación."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_hides_misses",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "operator_time_not_cycle",
+			"title": {
+				"en": "The cycle is the operator's own work",
+				"es": "El ciclo es solo el trabajo del operario"
+			},
+			"explain": {
+				"en": "The cycle includes waiting for the machine. Removing operator work does not shorten the cycle below what the machine allows.",
+				"es": "El ciclo incluye esperar a la máquina. Quitar trabajo del operario no acorta el ciclo por debajo de lo que permite la máquina."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.operator_time_not_cycle",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: two cooks make the same dish; why do the plates differ?",
+					"es": "Calentamiento: dos cocineros hacen el mismo plato; ¿por qué difieren los platos?"
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 1: write the sequence on a time bar and check it against takt.",
+					"es": "Escenario 1: escribir la secuencia en una barra de tiempo y compararla con el takt."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 2: A against B. Why does B skip the check? Ask, do not blame.",
+					"es": "Escenario 2: A contra B. ¿Por qué B omite el calibre? Preguntar, no culpar."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 3: redesign for takt 60 with the next station.",
+					"es": "Escenario 3: rediseñar para takt 60 con la siguiente estación."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar packing case and debrief.",
+					"es": "Caso nuevo de empaque y revisión."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "B has the better average on some days. Should the standard follow B? What do you need to know first?",
+				"es": "B tiene mejor promedio algunos días. ¿Debe el estándar seguir a B? ¿Qué necesitas saber primero?"
+			},
+			{
+				"en": "Moving 25 s to the next station moved the problem. Who has to agree, and what do they lose?",
+				"es": "Mover 25 s a la siguiente estación movió el problema. ¿Quién debe estar de acuerdo y qué pierde?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Lean production textbook on standard work and the combination chart (title and edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; lean production; work study",
+				"es": "Gestión de operaciones; producción esbelta; estudio del trabajo"
+			}
+		]
+	}
+}

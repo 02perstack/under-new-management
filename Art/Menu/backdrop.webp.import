@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ct132chxag1vn"
-path="res://.godot/imported/work-in-motion.png-f74eba23bc7f509c570645f8faa0233c.ctex"
+uid="uid://ce3114mgcktjp"
+path="res://.godot/imported/backdrop.webp-6e6f89846f2d812991e6ada6119ca0e9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Art/Menu/work-in-motion.png"
-dest_files=["res://.godot/imported/work-in-motion.png-f74eba23bc7f509c570645f8faa0233c.ctex"]
+source_file="res://Art/Menu/backdrop.webp"
+dest_files=["res://.godot/imported/backdrop.webp-6e6f89846f2d812991e6ada6119ca0e9.ctex"]
 
 [params]
 

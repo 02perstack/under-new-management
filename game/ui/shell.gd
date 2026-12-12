@@ -127,7 +127,7 @@ func setup(host) -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	menu_art=TextureRect.new()
-	menu_art.texture=load("res://Art/Menu/workshop.webp")
+	menu_art.texture=load("res://Art/Menu/backdrop.webp")
 	menu_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	menu_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	menu_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

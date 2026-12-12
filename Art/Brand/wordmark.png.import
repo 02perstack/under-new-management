@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnk17h1mxqejr"
-path="res://.godot/imported/workshop.webp-76898b8bc1151bdc9608a35db31bdf7e.ctex"
+uid="uid://ctbmj83rdgow3"
+path="res://.godot/imported/wordmark.png-a3e30b1c83790ed0093d22b795ed903a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Art/Menu/workshop.webp"
-dest_files=["res://.godot/imported/workshop.webp-76898b8bc1151bdc9608a35db31bdf7e.ctex"]
+source_file="res://Art/Brand/wordmark.png"
+dest_files=["res://.godot/imported/wordmark.png-a3e30b1c83790ed0093d22b795ed903a.ctex"]
 
 [params]
 

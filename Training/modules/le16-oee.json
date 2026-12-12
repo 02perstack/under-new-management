@@ -1,0 +1,945 @@
+{
+	"id": "le16-oee",
+	"kind": "method_module",
+	"method_id": "LE16",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Overall equipment effectiveness (OEE)",
+		"es": "Eficiencia global del equipo (OEE)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and ratios. Basic machine downtime vocabulary (MTBF, changeover).",
+		"es": "Porcentajes y razones. Vocabulario básico de paros de máquina (MTBF, cambio de formato)."
+	},
+	"outcomes": [
+		{
+			"id": "compute",
+			"bloom": "apply",
+			"text": {
+				"en": "Compute availability, performance, quality and OEE from machine minutes and units.",
+				"es": "Calcular disponibilidad, rendimiento, calidad y OEE a partir de minutos y unidades de máquina."
+			}
+		},
+		{
+			"id": "losses",
+			"bloom": "analyse",
+			"text": {
+				"en": "Sort the six big losses by minutes and pick which to attack.",
+				"es": "Ordenar las seis grandes pérdidas por minutos y elegir cuál atacar."
+			}
+		},
+		{
+			"id": "target",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether an OEE target makes sense given demand and what extra output costs.",
+				"es": "Juzgar si una meta de OEE tiene sentido dada la demanda y lo que cuesta producir de más."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Lean production or total productive maintenance textbook on OEE (title and edition to be confirmed); Lean Enterprise Institute lexicon entry on OEE, as cited in game/sim/maintenance.gd",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "OEE = availability x performance x quality; planned stops taken out first; six big losses (breakdowns, setup, small stops, reduced speed, start-up rejects, production rejects); OEE needed for a given demand.",
+				"es": "OEE = disponibilidad x rendimiento x calidad; paradas planificadas restadas primero; seis grandes pérdidas (averías, preparación, paros menores, velocidad reducida, rechazos de arranque, rechazos de producción); OEE necesario para una demanda."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "TEEP, bottleneck theory in depth, loss tree analysis methods, and how to collect machine data with sensors.",
+				"es": "TEEP, teoría de restricciones en profundidad, métodos de análisis de árboles de pérdidas y cómo reunir datos con sensores."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The ideal cycle is a given. Sources differ on where start-up rejects belong and on the world-class 85% figure; this module treats 85% as a rule of thumb. Idle time with no work is not a performance loss, as in the game's own oee().",
+				"es": "El ciclo ideal es un dato. Las fuentes difieren en dónde van los rechazos de arranque y en la cifra de 85%; este módulo trata el 85% como regla práctica. El tiempo ocioso sin trabajo no es pérdida de rendimiento, como en el oee() del juego."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Work out OEE for one machine",
+				"es": "Calcular el OEE de una máquina"
+			},
+			"brief": {
+				"en": "A machine's shift is 480 min. Planned stops: lunch 30, two breaks 20, start-up meeting 10, clean-down 20 (80 min). It broke down for 30 min and a changeover took 20 min. The ideal cycle is 1 min a unit. It made 280 units and 14 were rejected. Work out planned production time, availability, performance, quality and OEE (all in %).",
+				"es": "El turno de una máquina es de 480 min. Paradas planificadas: almuerzo 30, dos descansos 20, reunión de arranque 10, limpieza 20 (80 min). Tuvo una avería de 30 min y un cambio de formato de 20 min. El ciclo ideal es 1 min por unidad. Hizo 280 unidades y se rechazaron 14. Calcula el tiempo planificado de producción, la disponibilidad, el rendimiento, la calidad y el OEE (todo en %)."
+			},
+			"sheet": [
+				{
+					"en": "Shift 480 min; planned stops 80 min (lunch 30, breaks 20, meeting 10, clean-down 20)",
+					"es": "Turno 480 min; paradas planificadas 80 min (almuerzo 30, descansos 20, reunión 10, limpieza 20)"
+				},
+				{
+					"en": "Breakdown 30 min; changeover 20 min",
+					"es": "Avería 30 min; cambio de formato 20 min"
+				},
+				{
+					"en": "Ideal 1 min a unit; made 280; rejected 14",
+					"es": "Ideal 1 min por unidad; hechas 280; rechazadas 14"
+				}
+			],
+			"data": {
+				"shift_min": 480,
+				"planned_stop_min": 80,
+				"breakdown_min": 30,
+				"changeover_min": 20,
+				"ideal_min_per_unit": 1,
+				"made": 280,
+				"rejected": 14
+			},
+			"imperfect": {
+				"en": "Stop times come from the operator's log and the 20-min changeover is rounded. The ideal cycle is the machine's rated speed, not a measured best.",
+				"es": "Los tiempos de parada vienen del registro del operario y el cambio de formato está redondeado. El ciclo ideal es la velocidad nominal, no un mejor medido."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "planned_min",
+						"label": {
+							"en": "Planned production time (min)",
+							"es": "Tiempo planificado de producción (min)"
+						},
+						"expect": {
+							"value": 400
+						},
+						"why": {
+							"en": "480 - 80 = 400 min. Planned stops are not counted as losses.",
+							"es": "480 - 80 = 400 min. Las paradas planificadas no cuentan como pérdidas."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 480,
+								"tolerance": 0.5,
+								"misconception": "count_planned_stops",
+								"why": {
+									"en": "480 includes lunch, breaks and meetings. Those are scheduled, not losses; OEE is measured against planned production time.",
+									"es": "480 incluye almuerzo, descansos y reuniones. Son programadas, no pérdidas; el OEE se mide contra el tiempo planificado."
+								}
+							}
+						]
+					},
+					{
+						"id": "avail_pct",
+						"label": {
+							"en": "Availability (%)",
+							"es": "Disponibilidad (%)"
+						},
+						"expect": {
+							"value": 87.5
+						},
+						"why": {
+							"en": "Run time 400 - 30 - 20 = 350; 350 / 400 = 87.5%.",
+							"es": "Tiempo de marcha 400 - 30 - 20 = 350; 350 / 400 = 87,5%."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 72.92,
+								"tolerance": 0.05,
+								"misconception": "count_planned_stops",
+								"why": {
+									"en": "72.9% divides by 480. Use planned production time (400).",
+									"es": "72,9% divide por 480. Usa el tiempo planificado de producción (400)."
+								}
+							}
+						]
+					},
+					{
+						"id": "perf_pct",
+						"label": {
+							"en": "Performance (%)",
+							"es": "Rendimiento (%)"
+						},
+						"expect": {
+							"value": 80
+						},
+						"why": {
+							"en": "280 units x 1 min = 280 min of ideal work in 350 min of run time = 80%.",
+							"es": "280 unidades x 1 min = 280 min de trabajo ideal en 350 min de marcha = 80%."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "qual_pct",
+						"label": {
+							"en": "Quality (%)",
+							"es": "Calidad (%)"
+						},
+						"expect": {
+							"value": 95
+						},
+						"why": {
+							"en": "266 good / 280 made = 95%.",
+							"es": "266 buenas / 280 hechas = 95%."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "oee_pct",
+						"label": {
+							"en": "OEE (%)",
+							"es": "OEE (%)"
+						},
+						"expect": {
+							"value": 66.5
+						},
+						"why": {
+							"en": "0.875 x 0.80 x 0.95 = 0.665, the same as 266 good units x 1 min / 400 min.",
+							"es": "0,875 x 0,80 x 0,95 = 0,665, igual que 266 buenas x 1 min / 400 min."
+						},
+						"tolerance": 0.05
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Which of the six losses to attack",
+				"es": "Cuál de las seis pérdidas atacar"
+			},
+			"brief": {
+				"en": "Another machine, 400 min of planned production time, ideal 1 min a unit. Losses in minutes: 1 breakdowns 20; 2 setup and adjustments 30; 3 small stops 36; 4 reduced speed 24; 5 start-up rejects 8; 6 production rejects 12. Work out availability, performance, quality and OEE (%), then enter the number (1 to 6) of the single loss with the most lost minutes.",
+				"es": "Otra máquina, 400 min de producción planificada, ideal 1 min por unidad. Pérdidas en minutos: 1 averías 20; 2 preparación y ajustes 30; 3 paros menores 36; 4 velocidad reducida 24; 5 rechazos de arranque 8; 6 rechazos de producción 12. Calcula disponibilidad, rendimiento, calidad y OEE (%), luego indica el número (1 a 6) de la pérdida individual con más minutos perdidos."
+			},
+			"sheet": [
+				{
+					"en": "1 Breakdowns 20 min",
+					"es": "1 Averías 20 min"
+				},
+				{
+					"en": "2 Setup and adjustments 30 min",
+					"es": "2 Preparación y ajustes 30 min"
+				},
+				{
+					"en": "3 Small stops 36 min",
+					"es": "3 Paros menores 36 min"
+				},
+				{
+					"en": "4 Reduced speed 24 min",
+					"es": "4 Velocidad reducida 24 min"
+				},
+				{
+					"en": "5 Start-up rejects 8 min",
+					"es": "5 Rechazos de arranque 8 min"
+				},
+				{
+					"en": "6 Production rejects 12 min",
+					"es": "6 Rechazos de producción 12 min"
+				}
+			],
+			"data": {
+				"planned_min": 400,
+				"losses_min": [
+					20,
+					30,
+					36,
+					24,
+					8,
+					12
+				],
+				"loss_names": [
+					"breakdowns",
+					"setup and adjustments",
+					"small stops",
+					"reduced speed",
+					"start-up rejects",
+					"production rejects"
+				]
+			},
+			"imperfect": {
+				"en": "Small stops under 5 minutes are not logged by hand: the 36 min come from a counter on the controller and may be an estimate. Maintenance and production may count the same stop differently.",
+				"es": "Los paros menores de 5 minutos no se anotan a mano: los 36 min vienen de un contador del control y pueden ser una estimación. Mantenimiento y producción pueden contar el mismo paro de forma distinta."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "avail_pct",
+						"label": {
+							"en": "Availability (%)",
+							"es": "Disponibilidad (%)"
+						},
+						"expect": {
+							"value": 87.5
+						},
+						"why": {
+							"en": "Losses 1 and 2: 50 min. (400 - 50) / 400 = 87.5%.",
+							"es": "Pérdidas 1 y 2: 50 min. (400 - 50) / 400 = 87,5%."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "perf_pct",
+						"label": {
+							"en": "Performance (%)",
+							"es": "Rendimiento (%)"
+						},
+						"expect": {
+							"value": 82.86
+						},
+						"why": {
+							"en": "Losses 3 and 4: 60 min. (350 - 60) / 350 = 82.86%.",
+							"es": "Pérdidas 3 y 4: 60 min. (350 - 60) / 350 = 82,86%."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "qual_pct",
+						"label": {
+							"en": "Quality (%)",
+							"es": "Calidad (%)"
+						},
+						"expect": {
+							"value": 93.1
+						},
+						"why": {
+							"en": "Losses 5 and 6: 20 min. (290 - 20) / 290 = 93.10%.",
+							"es": "Pérdidas 5 y 6: 20 min. (290 - 20) / 290 = 93,10%."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "oee_pct",
+						"label": {
+							"en": "OEE (%)",
+							"es": "OEE (%)"
+						},
+						"expect": {
+							"value": 67.5
+						},
+						"why": {
+							"en": "0.875 x 0.8286 x 0.9310 = 0.675: 270 productive minutes out of 400.",
+							"es": "0,875 x 0,8286 x 0,9310 = 0,675: 270 minutos productivos de 400."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "top_loss",
+						"label": {
+							"en": "Single biggest loss (1 to 6)",
+							"es": "Mayor pérdida individual (1 a 6)"
+						},
+						"expect": {
+							"value": 3
+						},
+						"why": {
+							"en": "Small stops: 36 min, more than breakdowns (20) or setup (30). The biggest category is performance (60 min) and the biggest loss inside it is small stops.",
+							"es": "Paros menores: 36 min, más que averías (20) o preparación (30). La categoría mayor es rendimiento (60 min) y la mayor pérdida dentro de ella son los paros menores."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0.01,
+								"misconception": "fix_breakdowns_first",
+								"why": {
+									"en": "Breakdowns are the loss people see, but they cost 20 min. Small stops cost 36 and no one logs them. Rank the six by minutes, not by how loud they are.",
+									"es": "Las averías son la pérdida que se ve, pero cuestan 20 min. Los paros menores cuestan 36 y nadie los anota. Ordena las seis por minutos, no por lo visibles."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Is 85% the right target?",
+				"es": "¿Es 85% la meta correcta?"
+			},
+			"brief": {
+				"en": "A machine has 420 min of planned production time, an ideal cycle of 1 min a unit and an OEE of 75%. Customers take 300 units a shift. A manager says: 'World class is 85%: get there.' A unit costs $12 to make. Work out the good units now, the OEE needed just to meet demand (%), the units over demand at 85% and the cash tied up each shift in the unsold units.",
+				"es": "Una máquina tiene 420 min de producción planificada, ciclo ideal de 1 min por unidad y un OEE de 75%. Los clientes toman 300 unidades por turno. Un gerente dice: 'Clase mundial es 85%: lleguen ahí.' Una unidad cuesta $12. Calcula las unidades buenas ahora, el OEE necesario solo para cubrir la demanda (%), las unidades sobre la demanda con 85% y el efectivo inmovilizado por turno en unidades sin vender."
+			},
+			"data": {
+				"planned_min": 420,
+				"oee_pct": 75,
+				"demand": 300,
+				"unit_cost": 12
+			},
+			"imperfect": {
+				"en": "The 85% figure is a rule of thumb from some sources, not a law, and depends on the industry. The demand of 300 is a forecast.",
+				"es": "El 85% es una regla práctica de algunas fuentes, no una ley, y depende de la industria. La demanda de 300 es un pronóstico."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "good_now",
+						"label": {
+							"en": "Good units a shift now",
+							"es": "Unidades buenas por turno ahora"
+						},
+						"expect": {
+							"value": 315
+						},
+						"why": {
+							"en": "0.75 x 420 = 315 units: already above demand.",
+							"es": "0,75 x 420 = 315 unidades: ya sobre la demanda."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "oee_needed_pct",
+						"label": {
+							"en": "OEE needed for 300 units (%)",
+							"es": "OEE necesario para 300 unidades (%)"
+						},
+						"expect": {
+							"value": 71.43
+						},
+						"why": {
+							"en": "300 / 420 = 71.43%.",
+							"es": "300 / 420 = 71,43%."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 85,
+								"tolerance": 0.05,
+								"misconception": "oee_85_is_target",
+								"why": {
+									"en": "85% is a benchmark, not your target. The target comes from demand and the machine's role: here 71.4% already covers it.",
+									"es": "85% es una referencia, no tu meta. La meta sale de la demanda y del papel de la máquina: aquí 71,4% ya la cubre."
+								}
+							}
+						]
+					},
+					{
+						"id": "excess_units",
+						"label": {
+							"en": "Units over demand at 85%",
+							"es": "Unidades sobre la demanda con 85%"
+						},
+						"expect": {
+							"value": 57
+						},
+						"why": {
+							"en": "0.85 x 420 = 357; 357 - 300 = 57 units a shift.",
+							"es": "0,85 x 420 = 357; 357 - 300 = 57 unidades por turno."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "stock_cash",
+						"label": {
+							"en": "Cash tied up each shift ($)",
+							"es": "Efectivo inmovilizado por turno ($)"
+						},
+						"expect": {
+							"value": 684
+						},
+						"why": {
+							"en": "57 x $12 = $684 a shift in stock nobody ordered. Chasing OEE on a machine that is not the constraint builds inventory, not profit. Better: spend the effort on the machine that is the bottleneck.",
+							"es": "57 x $12 = $684 por turno en existencias que nadie pidió. Perseguir el OEE en una máquina que no es la restricción crea inventario, no ganancia. Mejor: poner el esfuerzo en la máquina cuello de botella."
+						},
+						"tolerance": 0.5
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a packaging machine in units",
+			"es": "Caso nuevo: una empacadora medida en unidades"
+		},
+		"brief": {
+			"en": "A packaging machine has 360 min of planned production time and an ideal rate of 2 units a minute. It stopped 45 min for a changeover. It packed 540 units and 26 were rejected. Give availability, performance, quality and OEE (%).",
+			"es": "Una empacadora tiene 360 min de producción planificada y una velocidad ideal de 2 unidades por minuto. Paró 45 min por cambio de formato. Empacó 540 unidades y se rechazaron 26. Indica disponibilidad, rendimiento, calidad y OEE (%)."
+		},
+		"data": {
+			"planned_min": 360,
+			"ideal_per_min": 2,
+			"downtime_min": 45,
+			"made": 540,
+			"rejected": 26
+		},
+		"imperfect": {
+			"en": "Here the data are units, not minutes: change units into minutes at the ideal rate first.",
+			"es": "Aquí los datos son unidades, no minutos: pasa primero las unidades a minutos con la velocidad ideal."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "avail_pct",
+					"label": {
+						"en": "Availability (%)",
+						"es": "Disponibilidad (%)"
+					},
+					"expect": {
+						"value": 87.5
+					},
+					"why": {
+						"en": "(360 - 45) / 360 = 87.5%.",
+						"es": "(360 - 45) / 360 = 87,5%."
+					},
+					"tolerance": 0.05
+				},
+				{
+					"id": "perf_pct",
+					"label": {
+						"en": "Performance (%)",
+						"es": "Rendimiento (%)"
+					},
+					"expect": {
+						"value": 85.71
+					},
+					"why": {
+						"en": "Ideal output in 315 min = 630 units; 540 / 630 = 85.71%.",
+						"es": "Producción ideal en 315 min = 630 unidades; 540 / 630 = 85,71%."
+					},
+					"tolerance": 0.05
+				},
+				{
+					"id": "qual_pct",
+					"label": {
+						"en": "Quality (%)",
+						"es": "Calidad (%)"
+					},
+					"expect": {
+						"value": 95.19
+					},
+					"why": {
+						"en": "514 good / 540 = 95.19%.",
+						"es": "514 buenas / 540 = 95,19%."
+					},
+					"tolerance": 0.05
+				},
+				{
+					"id": "oee_pct",
+					"label": {
+						"en": "OEE (%)",
+						"es": "OEE (%)"
+					},
+					"expect": {
+						"value": 71.39
+					},
+					"why": {
+						"en": "514 / (360 x 2 = 720 ideal units) = 71.39%.",
+						"es": "514 / (360 x 2 = 720 unidades ideales) = 71,39%."
+					},
+					"tolerance": 0.05
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "compute",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not compute OEE.",
+							"es": "No calculó el OEE."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Availability and OEE right.",
+							"es": "Disponibilidad y OEE correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.avail_pct",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.oee_pct",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All three factors, planned time and OEE right.",
+							"es": "Los tres factores, el tiempo planificado y el OEE correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.planned_min",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.avail_pct",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.perf_pct",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.qual_pct",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.oee_pct",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "losses",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not find the biggest loss.",
+							"es": "No halló la mayor pérdida."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "OEE factors right.",
+							"es": "Factores del OEE correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.avail_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.perf_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.qual_pct",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also chose the loss with the most minutes.",
+							"es": "También eligió la pérdida con más minutos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.avail_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.perf_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.qual_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.oee_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.top_loss",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "target",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not judge the target.",
+							"es": "No juzgó la meta."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Needed OEE right.",
+							"es": "OEE necesario correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.good_now",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.oee_needed_pct",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also the extra units and the cash they tie up.",
+							"es": "También las unidades extra y el efectivo que inmovilizan."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.good_now",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.oee_needed_pct",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.excess_units",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.stock_cash",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "compute",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.avail_pct",
+								"eq": true
+							},
+							{
+								"metric": "ok.perf_pct",
+								"eq": true
+							},
+							{
+								"metric": "ok.oee_pct",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "count_planned_stops",
+			"title": {
+				"en": "Lunch and meetings count against OEE",
+				"es": "Almuerzo y reuniones cuentan contra el OEE"
+			},
+			"explain": {
+				"en": "Planned stops are scheduled time that is taken out first. OEE against the whole calendar is a different measure (TEEP).",
+				"es": "Las paradas planificadas se restan primero. El OEE contra todo el calendario es otra medida (TEEP)."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.count_planned_stops",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "fix_breakdowns_first",
+			"title": {
+				"en": "Breakdowns are always the biggest loss",
+				"es": "Las averías siempre son la mayor pérdida"
+			},
+			"explain": {
+				"en": "They are the most visible. Small stops and slow running are often larger and are not logged. Measure the six losses in minutes.",
+				"es": "Son las más visibles. Los paros menores y la marcha lenta suelen ser mayores y no se anotan. Mide las seis pérdidas en minutos."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fix_breakdowns_first",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "oee_85_is_target",
+			"title": {
+				"en": "85% OEE is the target for every machine",
+				"es": "El OEE de 85% es la meta de toda máquina"
+			},
+			"explain": {
+				"en": "It is a benchmark. A machine that is not the constraint, with demand already met, gains nothing from more output except stock.",
+				"es": "Es una referencia. Una máquina que no es la restricción y cuya demanda ya está cubierta no gana nada con más producción salvo existencias."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.oee_85_is_target",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: a car's trip. Fuel stops, slow traffic, wrong turns: where did the time go?",
+					"es": "Calentamiento: el viaje de un auto. Paradas de combustible, tráfico lento, desvíos: ¿adónde fue el tiempo?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1 alone: three factors and OEE.",
+					"es": "Escenario 1 en solitario: tres factores y OEE."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 2 in pairs: rank the six losses; maintenance and production argue their case.",
+					"es": "Escenario 2 en parejas: ordenar las seis pérdidas; mantenimiento y producción defienden su caso."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 3: the 85% target and the cash in stock.",
+					"es": "Escenario 3: la meta de 85% y el efectivo en existencias."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar case in units, then debrief.",
+					"es": "Caso nuevo en unidades y revisión."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who owns small stops, maintenance or production? Who is blamed when OEE drops?",
+				"es": "¿Quién es dueño de los paros menores, mantenimiento o producción? ¿A quién se culpa cuando baja el OEE?"
+			},
+			{
+				"en": "If OEE is used to rank supervisors, what will they do with the data? Which number will be quietly changed first?",
+				"es": "Si el OEE se usa para clasificar supervisores, ¿qué harán con los datos? ¿Qué número se cambiará primero en silencio?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Lean production or total productive maintenance textbook on OEE and the six big losses (title and edition to be confirmed); the game's own definition cites the Lean Enterprise Institute lexicon",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; maintenance management; lean production",
+				"es": "Gestión de operaciones; gestión del mantenimiento; producción esbelta"
+			}
+		]
+	}
+}

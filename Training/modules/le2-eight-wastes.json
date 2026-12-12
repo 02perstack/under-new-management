@@ -1,0 +1,678 @@
+{
+	"id": "le2-eight-wastes",
+	"kind": "method_module",
+	"method_id": "LE2",
+	"tier": "C",
+	"wave": 1,
+	"title": {
+		"en": "The eight wastes",
+		"es": "Los ocho desperdicios"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "None. Reading a simple shop-floor observation.",
+		"es": "Ninguno. Leer una observación sencilla de planta."
+	},
+	"outcomes": [
+		{
+			"id": "sort",
+			"bloom": "apply",
+			"text": {
+				"en": "Sort observed waste by type.",
+				"es": "Clasificar el desperdicio observado por tipo."
+			}
+		},
+		{
+			"id": "prioritise",
+			"bloom": "analyse",
+			"text": {
+				"en": "Rank the waste by minutes lost before deciding what to fix.",
+				"es": "Ordenar el desperdicio por minutos perdidos antes de decidir qué arreglar."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Lean production textbook on the wastes (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Eight types: defects, overproduction, waiting, unused talent, transportation, inventory, motion, extra processing; telling transport from motion; ranking by minutes.",
+				"es": "Ocho tipos: defectos, sobreproducción, espera, talento sin usar, transporte, inventario, movimiento, procesamiento extra; distinguir transporte de movimiento; ordenar por minutos."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Value stream mapping (LE1), root causes, how to fix each waste, and the cost of waste in money beyond the cash example.",
+				"es": "Mapeo de cadena de valor (LE1), causas raíz, cómo arreglar cada desperdicio y el costo del desperdicio en dinero más allá del ejemplo de efectivo."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each observation has one type. Real cases often show several at once. Sources list seven or eight wastes and differ in names.",
+				"es": "Cada observación tiene un tipo. En la práctica a menudo hay varios a la vez. Las fuentes listan siete u ocho desperdicios y difieren en los nombres."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Walk the line and sort what you see",
+				"es": "Recorrer la línea y clasificar lo que ves"
+			},
+			"brief": {
+				"en": "Worked example first: 'A clerk walks to a printer 40 m away to collect a form' is motion (the person moves). 'A truck carries the forms between offices' is transportation (the thing moves). Now six observations from a walk along a bracket line. Name the type of waste for each, enter the minutes lost a shift, then rank them from the biggest loss. The press overproduction also leaves 80 brackets of finished stock tied up as cash for finance.",
+				"es": "Primero un ejemplo resuelto: 'Un oficinista camina a una impresora a 40 m para recoger un formulario' es movimiento (se mueve la persona). 'Un camión lleva los formularios entre oficinas' es transporte (se mueve la cosa). Ahora seis observaciones de un recorrido por una línea de soportes. Nombra el tipo de desperdicio de cada una, anota los minutos perdidos por turno y ordénalas de la mayor pérdida a la menor. La sobreproducción de la prensa también deja 80 soportes terminados como efectivo inmovilizado para finanzas."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The walk lasted 20 minutes on one day. Minutes are estimates. Two items could be argued as another type; the accepted answer is the one the worked example's rule gives. Sources list seven or eight wastes: this module uses eight, with unused talent.",
+				"es": "El recorrido duró 20 minutos un solo día. Los minutos son estimaciones. Dos casos podrían discutirse como otro tipo; se acepta la respuesta que da la regla del ejemplo. Las fuentes listan siete u ocho desperdicios: este módulo usa ocho, con el talento sin usar."
+			},
+			"task": {
+				"type": "register",
+				"register": "walk"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 2,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: an order desk",
+			"es": "Caso nuevo: una mesa de pedidos"
+		},
+		"brief": {
+			"en": "An office order desk, observed for one day: (1) orders wait 40 min in an approval queue; (2) a clerk re-keys the same order into a second system, 15 min; (3) a clerk walks to the printer across the floor, 10 min in all; (4) a customer call-back waits 20 min for a manager; (5) a paper copy that no one reads is printed for every order, 8 min. Give the minutes of waiting, the minutes of extra processing and the total minutes of waste of these two types and motion.",
+			"es": "Una mesa de pedidos de oficina, observada un día: (1) los pedidos esperan 40 min en una cola de aprobación; (2) un oficinista vuelve a teclear el pedido en un segundo sistema, 15 min; (3) un oficinista camina a la impresora al otro lado del piso, 10 min en total; (4) una llamada al cliente espera 20 min a un gerente; (5) se imprime una copia en papel que nadie lee por cada pedido, 8 min. Indica los minutos de espera, los minutos de procesamiento extra y el total de minutos de desperdicio de esos dos tipos más el movimiento."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "One day only; the minutes are the clerks' own estimates. Waste in offices is harder to see than on a floor.",
+			"es": "Un solo día; los minutos son estimaciones de los propios oficinistas. El desperdicio en oficinas es más difícil de ver que en una planta."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "waiting_min",
+					"label": {
+						"en": "Waiting (min)",
+						"es": "Espera (min)"
+					},
+					"expect": {
+						"value": 60
+					},
+					"why": {
+						"en": "Items 1 and 4: 40 + 20 = 60 min.",
+						"es": "Puntos 1 y 4: 40 + 20 = 60 min."
+					},
+					"tolerance": 0.5
+				},
+				{
+					"id": "processing_min",
+					"label": {
+						"en": "Extra processing (min)",
+						"es": "Procesamiento extra (min)"
+					},
+					"expect": {
+						"value": 23
+					},
+					"why": {
+						"en": "Items 2 and 5: 15 + 8 = 23 min: work that adds nothing the customer wants.",
+						"es": "Puntos 2 y 5: 15 + 8 = 23 min: trabajo que no añade nada que el cliente quiera."
+					},
+					"tolerance": 0.5
+				},
+				{
+					"id": "total_min",
+					"label": {
+						"en": "Waiting + extra processing + motion (min)",
+						"es": "Espera + procesamiento extra + movimiento (min)"
+					},
+					"expect": {
+						"value": 93
+					},
+					"why": {
+						"en": "60 + 23 + 10 (the walk to the printer is motion) = 93 min.",
+						"es": "60 + 23 + 10 (la caminata a la impresora es movimiento) = 93 min."
+					},
+					"tolerance": 0.5
+				}
+			]
+		}
+	},
+	"registers": {
+		"walk": {
+			"id": "walk",
+			"title": {
+				"en": "Walk the bracket line",
+				"es": "Recorrer la línea de soportes"
+			},
+			"columns": [
+				{
+					"id": "waste",
+					"kind": "choice",
+					"label": {
+						"en": "Type of waste",
+						"es": "Tipo de desperdicio"
+					},
+					"choices": [
+						{
+							"id": "defects",
+							"label": {
+								"en": "Defects",
+								"es": "Defectos"
+							}
+						},
+						{
+							"id": "overproduction",
+							"label": {
+								"en": "Overproduction",
+								"es": "Sobreproducción"
+							}
+						},
+						{
+							"id": "waiting",
+							"label": {
+								"en": "Waiting",
+								"es": "Espera"
+							}
+						},
+						{
+							"id": "talent",
+							"label": {
+								"en": "Unused talent",
+								"es": "Talento sin usar"
+							}
+						},
+						{
+							"id": "transport",
+							"label": {
+								"en": "Transportation",
+								"es": "Transporte"
+							}
+						},
+						{
+							"id": "inventory",
+							"label": {
+								"en": "Inventory",
+								"es": "Inventario"
+							}
+						},
+						{
+							"id": "motion",
+							"label": {
+								"en": "Motion",
+								"es": "Movimiento"
+							}
+						},
+						{
+							"id": "processing",
+							"label": {
+								"en": "Extra processing",
+								"es": "Procesamiento extra"
+							}
+						}
+					]
+				},
+				{
+					"id": "minutes",
+					"kind": "number",
+					"label": {
+						"en": "Minutes lost a shift",
+						"es": "Minutos perdidos por turno"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "r1",
+					"label": {
+						"en": "Forklift carries pallets between building 1 and building 2, 25 min a shift",
+						"es": "El montacargas lleva tarimas entre el edificio 1 y el 2, 25 min por turno"
+					}
+				},
+				{
+					"id": "r2",
+					"label": {
+						"en": "Operator walks to the far shelf for screws, 30 min a shift",
+						"es": "El operario camina al estante lejano por tornillos, 30 min por turno"
+					}
+				},
+				{
+					"id": "r3",
+					"label": {
+						"en": "Press runs 300 brackets for an order of 220; the extra 80 take 40 min of press time",
+						"es": "La prensa hace 300 soportes para un pedido de 220; los 80 extra usan 40 min de prensa"
+					}
+				},
+				{
+					"id": "r4",
+					"label": {
+						"en": "Four operators wait 15 min each for the changeover crew",
+						"es": "Cuatro operarios esperan 15 min cada uno al equipo de cambio"
+					}
+				},
+				{
+					"id": "r5",
+					"label": {
+						"en": "18 brackets are repainted, 1 min each",
+						"es": "18 soportes se repintan, 1 min cada uno"
+					}
+				},
+				{
+					"id": "r6",
+					"label": {
+						"en": "Three pallets of finished brackets sit in the aisle and are moved around twice a shift, 20 min",
+						"es": "Tres tarimas de soportes terminados están en el pasillo y se mueven dos veces por turno, 20 min"
+					}
+				}
+			],
+			"rank": {
+				"by": "minutes",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Your order does not follow your own minutes. Put the biggest loss first.",
+					"es": "Tu orden no sigue tus propios minutos. Pon primero la mayor pérdida."
+				}
+			},
+			"answer": {
+				"cells": {
+					"r1.waste": {
+						"accept": [
+							"transport"
+						],
+						"why": {
+							"en": "The product moves, not the person: transportation.",
+							"es": "Se mueve el producto, no la persona: transporte."
+						}
+					},
+					"r1.minutes": {
+						"accept": [
+							25
+						],
+						"why": {
+							"en": "Read the minutes from the note (25).",
+							"es": "Lee los minutos de la nota (25)."
+						}
+					},
+					"r2.waste": {
+						"accept": [
+							"motion"
+						],
+						"why": {
+							"en": "The person moves: motion. The worked example gives the rule: who moves?",
+							"es": "Se mueve la persona: movimiento. El ejemplo da la regla: ¿quién se mueve?"
+						}
+					},
+					"r2.minutes": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "Read the minutes from the note (30).",
+							"es": "Lee los minutos de la nota (30)."
+						}
+					},
+					"r3.waste": {
+						"accept": [
+							"overproduction"
+						],
+						"why": {
+							"en": "Making more than is needed is overproduction, the waste that causes the others (stock, handling, cash tied up).",
+							"es": "Hacer más de lo necesario es sobreproducción, el desperdicio que causa los demás (existencias, manejo, efectivo inmovilizado)."
+						}
+					},
+					"r3.minutes": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "Read the minutes from the note (40).",
+							"es": "Lee los minutos de la nota (40)."
+						}
+					},
+					"r4.waste": {
+						"accept": [
+							"waiting"
+						],
+						"why": {
+							"en": "People idle because the previous step is not ready: waiting. 4 x 15 = 60 min of labour.",
+							"es": "Gente ociosa porque el paso anterior no está listo: espera. 4 x 15 = 60 min de mano de obra."
+						}
+					},
+					"r4.minutes": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "Read the minutes from the note (60).",
+							"es": "Lee los minutos de la nota (60)."
+						}
+					},
+					"r5.waste": {
+						"accept": [
+							"defects"
+						],
+						"why": {
+							"en": "Doing it again because it was wrong the first time: defects. It looks like work, but the customer pays for it once.",
+							"es": "Hacerlo de nuevo porque salió mal: defectos. Parece trabajo, pero el cliente lo paga una vez."
+						}
+					},
+					"r5.minutes": {
+						"accept": [
+							18
+						],
+						"why": {
+							"en": "Read the minutes from the note (18).",
+							"es": "Lee los minutos de la nota (18)."
+						}
+					},
+					"r6.waste": {
+						"accept": [
+							"inventory"
+						],
+						"why": {
+							"en": "Finished goods nobody has asked for yet: inventory. The 20 min of moving them is a cost of holding it.",
+							"es": "Producto terminado que nadie ha pedido: inventario. Los 20 min de moverlas son un costo de tenerlo."
+						}
+					},
+					"r6.minutes": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "Read the minutes from the note (20).",
+							"es": "Lee los minutos de la nota (20)."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"r4",
+							"r3",
+							"r2",
+							"r1",
+							"r6",
+							"r5"
+						]
+					],
+					"top": 3,
+					"match": "order",
+					"why": {
+						"en": "Waiting (60), overproduction (40) and motion (30) are the biggest. The kind of waste is not the same as its size: rank by minutes before you start fixing.",
+						"es": "Espera (60), sobreproducción (40) y movimiento (30) son las mayores. El tipo de desperdicio no es su tamaño: ordena por minutos antes de arreglar."
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "sort",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not sort the waste.",
+							"es": "No clasificó el desperdicio."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "At least half the cells right.",
+							"es": "Al menos la mitad de las celdas correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 50
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every type and minute right.",
+							"es": "Todos los tipos y minutos correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "prioritise",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not rank by size.",
+							"es": "No ordenó por tamaño."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Ranked consistently with their own minutes.",
+							"es": "Orden coherente con sus propios minutos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_consistent",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Ranking matches the accepted order.",
+							"es": "El orden coincide con el aceptado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.waiting_min",
+								"eq": true
+							},
+							{
+								"metric": "ok.processing_min",
+								"eq": true
+							},
+							{
+								"metric": "ok.total_min",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "transport_is_motion",
+			"title": {
+				"en": "Moving things and moving people are the same waste",
+				"es": "Mover cosas y mover personas es el mismo desperdicio"
+			},
+			"explain": {
+				"en": "Ask who or what moves. The product moving is transportation; the person walking is motion. They have different fixes (layout of flow against layout of the workplace).",
+				"es": "Pregunta quién o qué se mueve. Se mueve el producto: transporte; camina la persona: movimiento. Tienen remedios distintos (distribución del flujo contra distribución del puesto)."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.r1.waste",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "overproduction_is_good",
+			"title": {
+				"en": "Running extra keeps the machine busy and is efficient",
+				"es": "Producir de más mantiene ocupada la máquina y es eficiente"
+			},
+			"explain": {
+				"en": "Making more than is ordered is the waste that hides the others. It fills the aisle, ties up cash and covers up defects.",
+				"es": "Hacer más de lo pedido es el desperdicio que esconde los demás. Llena el pasillo, inmoviliza efectivo y tapa defectos."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.r3.waste",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "busy_is_value",
+			"title": {
+				"en": "If people are busy, it is value-adding work",
+				"es": "Si la gente está ocupada, es trabajo que añade valor"
+			},
+			"explain": {
+				"en": "Rework and repainting keep people busy but add nothing the customer pays for. Ask what the customer would pay for.",
+				"es": "Retrabajo y repintado ocupan a la gente pero no añaden nada que pague el cliente. Pregunta qué pagaría el cliente."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.r5.waste",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 45,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Worked example and the eight names (a mnemonic such as DOWNTIME is optional).",
+					"es": "Ejemplo resuelto y los ocho nombres (una regla mnemotécnica es opcional)."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Sort the six observations alone, then compare in pairs.",
+					"es": "Clasificar solos las seis observaciones y comparar en parejas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar office case and debrief.",
+					"es": "Caso nuevo de oficina y revisión."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Which waste on the walk would you fix first, and which department has to agree?",
+				"es": "¿Qué desperdicio del recorrido arreglarías primero y qué área debe estar de acuerdo?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Lean production textbook chapter on the wastes (title and edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; lean production",
+				"es": "Gestión de operaciones; producción esbelta"
+			}
+		]
+	}
+}
