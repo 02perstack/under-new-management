@@ -3969,8 +3969,8 @@ static func systems() -> Array[Dictionary]:
 		{name="performance trend",valid=func(st): return PerformanceTrend.valid(st)},
 		{name="site market",valid=func(st): return SiteMarket.valid_state(st),advance=func(sim): SiteMarket.advance(sim)},
 		{name="root cause evidence",valid=func(st): return RcaEvidence.valid(st)},
-		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 		{name="method modules",valid=func(st): return MethodModules.valid_state(st)},
+		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])
 	return registered
 
