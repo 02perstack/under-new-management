@@ -140,6 +140,7 @@
     "layout_tests.gd",
     "leadership_cases_tests.gd",
     "leadership_timing_tests.gd",
+    "lean_modules_tests.gd",
     "learner_record_tests.gd",
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
@@ -1446,6 +1447,10 @@
     },
     "maintenance_modules_tests.gd": {
       "pattern": "PASS: maintenance modules \\d+ checks: ACC-1862 ACC-1863 ACC-1864",
+      "count": 1
+    },
+    "lean_modules_tests.gd": {
+      "pattern": "PASS: lean modules \\d+ checks: ACC-1950 ACC-1951 ACC-1952 ACC-1953",
       "count": 1
     }
   }

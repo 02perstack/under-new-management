@@ -10,6 +10,20 @@ static func takt(available: int, demand: int) -> Dictionary:
 	if available<=0 or demand<=0: return {"error":"Takt needs positive available time and demand."}
 	return {"takt":float(available)/demand}
 
+## Line balancing (LE13): fill stations in the given order without passing takt. Content, line cycle (slowest station),
+## efficiency = content / (stations x line cycle) and idle seconds per unit. An element longer than takt cannot be placed.
+static func balance(times: Array, takt_value: float) -> Dictionary:
+	if times.is_empty() or takt_value<=0.0: return {"error":"Balancing needs work elements and a positive takt."}
+	var loads: Array=[0.0]
+	var content: float=0.0
+	for t in times:
+		if float(t)>takt_value: return {"error":"An element of %s s is longer than takt (%s s): split it or add parallel stations." % [t,takt_value]}
+		if loads[-1]+float(t)>takt_value+1e-9: loads.append(0.0)
+		loads[-1]+=float(t)
+		content+=float(t)
+	var cycle: float=loads.max()
+	return {"loads":loads,"stations":loads.size(),"content":content,"line_cycle":cycle,"efficiency":content/(loads.size()*cycle),"idle":loads.size()*cycle-content}
+
 static func check_sequence(elements: Array) -> Dictionary:
 	var cycle: int=0
 	var issues: Array[String]=[]
