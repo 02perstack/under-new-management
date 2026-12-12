@@ -1,6 +1,6 @@
 extends RefCounted
-## Production definition core (build 12A, ACC-130 to ACC-137). Model and schema only; the live
-## floor still runs the build-11 stage routes, and 13B surfaces these records in the game.
+## Production definition core (ACC-130 to ACC-137). Model and schema only; the live
+## floor still runs the stage routes, and the production surface shows these records in the game.
 ##
 ## state.production_definition = {
 ##   "items":       item master records (item_master.gd),

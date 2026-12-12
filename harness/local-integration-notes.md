@@ -1,5 +1,7 @@
 # Local build integration
 
+_Formerly `harness/BUILD2.md`._
+
 This revision fixes blocked dispatch reachability and the stale finance/controller
 test fixtures, and adds exact artifact checks for the exported packages.
 

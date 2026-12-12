@@ -18,7 +18,7 @@ func run() -> void:
 		var opening_cash: float=game.model.s.cash
 		game.open_inventory()
 		# Over-purchase with the supplier whose lot price leaves less than one shift of wages
-		# from this opening cash (Economy for Hard, Express for Standard at build-8 opening cash).
+		# from this opening cash (Economy for Hard, Express for Standard).
 		var supplier: int=2
 		var payroll: float=game.model.wage_per_minute()*game.model.SHIFT_LENGTH
 		for candidate in [2,0,1]:

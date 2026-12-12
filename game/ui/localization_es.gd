@@ -291,7 +291,7 @@ const UI={
 	"Build on an empty site. Use a new name to add a blueprint or reuse a name to replace it.":"Construye en un solar vacío. Usa un nombre nuevo para añadir un plano o reutiliza un nombre para sustituirlo.",
 	"This rotation would put a linked service point outside the selection. Select a larger rectangle.":"Este giro situaría un punto de servicio conectado fuera de la selección. Selecciona un rectángulo más grande.",
 
-	# Build 19: partial cells, operating equipment and measured workshop decisions.
+	# Partial cells, operating equipment and measured workshop decisions.
 	"Select a rectangle on the floor":"Seleccionar un rectángulo en la planta",
 	"Choose two opposite corners by clicking, or use the floor cursor and Enter. Only enclosed machines and compatible internal links are copied.":"Elige dos esquinas opuestas con clics o con el cursor de la planta y Entrar. Solo se copian las máquinas completas y los enlaces internos compatibles.",
 	"Save selected rectangle under this name":"Guardar el rectángulo seleccionado con este nombre",
@@ -360,7 +360,7 @@ const UI={
 	"The comparison needs the saved shift opening.":"La comparación necesita el inicio guardado del turno.",
 	"The comparison needs Cutting and Assembly stations.":"La comparación necesita puestos de Corte y Montaje.",
 
-	# Build 18 sweep UI (native-speaker review remains open).
+	# Sweep UI (native-speaker review remains open).
 	"Compare training options":"Comparar opciones de formación",
 	"Paid training, supervised practice or deferring, each run on a copy of this shift.":"Formación pagada, práctica supervisada o aplazamiento, cada opción en una copia de este turno.",
 	"Paid training (%s, 30m)":"Formación pagada (%s, 30m)",
@@ -753,7 +753,7 @@ const CREW={
 	"Relationship: new customer · list terms.":"Relación: cliente nuevo · condiciones de tarifa.",
 	"This customer will only book relaxed terms after repeated late deliveries.":"Este cliente solo reservará con condiciones flexibles tras repetidos retrasos en las entregas.",
 	"Customer delivery history":"Historial de entregas por cliente",
-	# Build 14A (ACC-190..ACC-199): load states, container kinds, lifting equipment, return states and staging decisions. Add-only.
+	# ACC-190..ACC-199: load states, container kinds, lifting equipment, return states and staging decisions. Add-only.
 	"packed":"embalada","staged":"en expedición","loading":"cargando","loaded":"cargada","departed":"salida","delivered":"entregada","refused":"rechazada","returned":"devuelta",
 	"carton":"caja","tote":"contenedor","pallet":"palé","skid":"patín","crate":"jaula","rack":"bastidor retornable",
 	"hand":"manipulación manual","forklift":"carretilla elevadora","crane":"grúa",
@@ -916,7 +916,7 @@ const PATTERNS=[
 	["^Dismantled (.+)\\. Resale credit: (\\$[\\d,]+)\\.$","Desmontado: {t1}. Abono por reventa: {t2}."],
 	["^due (\\d+)m into next shift$","entrega {1} min después del inicio del próximo turno"],
 	["^paid (\\d+)m after delivery$","cobro {1} min después de la entrega"],
-	# ---- Build 13A (ACC-160..ACC-169): inventory ledger, dock plan, scheduling and timed flow model messages. Add-only.
+	# ACC-160..ACC-169: inventory ledger, dock plan, scheduling and timed flow model messages. Add-only.
 	["^(.+) finishes at minute (\\d+) on time\\.$","{1} termina en el minuto {2} a tiempo."],
 	["^(.+) finishes at minute (\\d+), (\\d+) min late; material constraint: (.+), (\\d+) min\\.$","{1} termina en el minuto {2}, {3} min tarde; restricción de material: {4}, {5} min."],
 	["^(.+) finishes at minute (\\d+), (\\d+) min late; resource constraint: (.+), (\\d+) min\\.$","{1} termina en el minuto {2}, {3} min tarde; restricción de recurso: {4}, {5} min."],
@@ -955,7 +955,7 @@ const PATTERNS=[
 	["^Reorder (\\d+) of (.+): (\\d+) on hand and on order against a reorder point of (\\d+)\\.$","Volver a pedir {1} de {2}: {3} en existencia y en pedido frente a un punto de pedido de {4}."],
 	["^Counted (\\d+) of (.+) in (.+) against (\\d+) recorded \\(([+-]\\d+)\\)\\.$","Contadas {1} de {2} en {3} frente a {4} registradas ({5})."],
 	["^Flow at minute (\\d+): (\\d+) open and (\\d+) finished batches; processing (\\d+), queue (\\d+), handling (\\d+), other (\\d+) of (\\d+) min\\.$","Flujo en el minuto {1}: {2} lotes abiertos y {3} terminados; proceso {4}, cola {5}, manipulación {6}, otros {7} de {8} min."],
-	# Build 13B: route model reasons shown on the production surface (add-only).
+	# Route model reasons shown on the production surface (add-only).
 	["^(.+): the (\\S+) cm workpiece does not fit its (\\S+) cm envelope\\.$","{1}: la pieza de {2} cm no cabe en su envolvente de {3} cm."],
 	["^(.+) is unavailable \\((.+)\\)\\.$","{1} no está disponible ({t2})."],
 	["^(.+) does not provide (.+)\\.$","{1} no ofrece {2}."],
@@ -990,7 +990,7 @@ const PATTERNS=[
 	["^machine (\\S+)$","máquina {1}"],
 	["^group (\\S+)$","grupo {1}"],
 	["^Waiting for ([A-Z][^.:]* \\d+)\\.$","Esperando a {1}."],
-	# Build 14A (ACC-190..ACC-199): packaging, packing stations, staging, load building, carriers, delivery, payment and returns model messages. Add-only.
+	# ACC-190..ACC-199: packaging, packing stations, staging, load building, carriers, delivery, payment and returns model messages. Add-only.
 	["^No packaging profile fits this load\\.$","Ningún perfil de embalaje sirve para esta carga."],
 	["^(\\S+) \\(([\\d×]+) cm\\) does not fit inside the (.+) \\(([\\d×]+) cm inside\\)\\.$","{1} ({2} cm) no cabe en {3} ({4} cm interiores)."],
 	["^The (.+) holds at most (\\d+) pieces; this load has (\\d+)\\.$","{1} admite como máximo {2} piezas; esta carga tiene {3}."],
@@ -1071,10 +1071,10 @@ const PATTERNS=[
 	["^Inspection found the goods wrong item; they cannot be restocked\\.$","La inspección encontró un artículo equivocado; no puede volver al stock."],
 	["^Resolve a return with credit, replacement\\.$","Resuelve una devolución con abono o reposición."],
 	["^The order list is full\\.$","La lista de pedidos está llena."],
-	# Build 14B: dock and transit messages shown on the inventory surface (add-only).
+	# Dock and transit messages shown on the inventory surface (add-only).
 	["^(.+) is not qualified to receive\\.$","{1} no está cualificado para recibir."],
 	["^Lot (\\d+) is still travelling to (.+) \\(ready at minute (\\d+)\\)\\.$","El lote {1} sigue en camino a {2} (listo en el minuto {3})."],
-	# Build 15A (ACC-220..ACC-229): quotes, cash forecast, capital projects, daily management, chapters and recovery model messages. Add-only.
+	# ACC-220..ACC-229: quotes, cash forecast, capital projects, daily management, chapters and recovery model messages. Add-only.
 	["^Routine responses up to \\$([\\d,]+) are delegated\\.$","Las respuestas rutinarias de hasta {1} $ se delegan."],
 	["^Delegation limits are set for a business, \\$0 to \\$100,000\\.$","Los límites de delegación se fijan para una empresa, de 0 $ a 100.000 $."],
 	["^Cash is negative\\. Agree a recovery plan before advancing\\.$","La caja está en negativo. Acuerda un plan de recuperación antes de avanzar."],
@@ -1106,13 +1106,13 @@ const PATTERNS=[
 	["^Only (\\d+) person is qualified for Assembly: route work or wait\\.$","Solo {1} persona está cualificada para Assembly: desvía trabajo o espera."],
 	["^Customers recall (\\d+) late booked deliveries\\.$","Los clientes recuerdan {1} entregas reservadas con retraso."],
 	["^Booked customers have no late deliveries on record\\.$","Los clientes con reserva no tienen entregas tardías registradas."],
-	# Build 15B
+	# Additional strings (add-only)
 	["^partly calibrated: (\\d) of 3 key inputs observed$","calibrado en parte: {1} de 3 datos clave observados"],
 	["^the reversal lies between (-?\\d+) and (-?\\d+); values inside that interval were not tested$","la inversión está entre {1} y {2}; no se probaron valores dentro de ese intervalo"],
 	["^pending$","pendiente"],
 	["^WIP cap: (\\d+) → (\\d+)$","Límite de WIP: {1} → {2}"],
 	["^Staging is full \\((\\d+) of (\\d+)\\)\\. Load (\\S+) stays at packing\\.$","La zona de expedición está llena ({1} de {2}). La carga {3} se queda en embalaje."],
-	# Build 16A (ACC-250..ACC-258): delegation, site cases, labour planning, sign-off windows and equipment model messages. Add-only.
+	# ACC-250..ACC-258: delegation, site cases, labour planning, sign-off windows and equipment model messages. Add-only.
 	["^(.+): (.+), backup (.+), limit \\$([\\d,]+) per shift\\.$","{1}: {2}, suplente {3}, límite de {4} $ por turno."],
 	["^(.+) refused: (.+)$","Acción de {1} rechazada: {2}"],
 	["^(SC-\\d+) scheduled: (.+) at minute (\\d+), owned by the (.+)\\.$","{1} programado: {2} en el minuto {3}, a cargo de {4}."],
@@ -1136,7 +1136,7 @@ const PATTERNS=[
 	["^(.+) completed (.+) sign-off with (.+) outside the booked window\\.$","{1} completó la validación de {2} con {3} fuera de la franja reservada."],
 	["^(EQ-\\d+) (.+) is charging for (\\d+)m\\.$","{1} {2} está cargando durante {3} min."],
 	["^(EQ-\\d+) (.+) is out for (\\d+)m of planned service\\.$","{1} {2} está fuera {3} min por mantenimiento planificado."],
-	# Build 16B (ACC-260..ACC-269): finance desk and campaign board model messages. Add-only.
+	# ACC-260..ACC-269: finance desk and campaign board model messages. Add-only.
 	["^(on time|late); (\\d+) other order\\(s\\) delayed, (\\d+) lose on-time delivery$","{t1}; {2} pedido(s) más retrasado(s), {3} pierden la entrega a tiempo"],
 	["^next shift: spend before the receipt at minute (-?\\d+)$","próximo turno: gasto antes del cobro en el minuto {1}"],
 	["^(.+) runs 15% faster: about ([\\d.]+) more batches a shift$","{t1} trabaja un 15 % más rápido: unos {2} lotes más por turno"],
@@ -1201,7 +1201,7 @@ const PATTERNS=[
 	["^(.+) is loaded to (\\d+)% of next shift\\.$","{t1} está cargada al {2} % del próximo turno."],
 	["^(.+) is due service \\(wear (\\d+)\\)\\.$","{t1} necesita mantenimiento (desgaste {2})."],
 	["^(.+): (\\d+) of (\\d+) units must be bought \\((\\d+) lots?\\)\\.$","{t1}: hay que comprar {2} de {3} unidades ({4} lote(s))."],
-	# Build 17A (ACC-270..ACC-279): worker reports, investigations, hazards and floor items, quality gates, maintenance work orders and continuity. Add-only.
+	# ACC-270..ACC-279: worker reports, investigations, hazards and floor items, quality gates, maintenance work orders and continuity. Add-only.
 	["^(.+) reported (.+) at (.+): (.+) Work stopped at this machine only; other work continues\\.$","{1} informó de {t2} en {t3}: {4} Trabajo detenido solo en esta máquina; el resto continúa."],
 	["^Report (\\d+) investigation owned by (.+)\\. Evidence check: (.+)$","Investigación del informe {1} a cargo de {2}. Comprobación de evidencia: {3}"],
 	["^(.+) authorised restart at (.+) after report (\\d+)\\. Verify the correction from minute (\\d+)\\.$","{1} autorizó el rearranque en {t2} tras el informe {3}. Verifica la corrección desde el minuto {4}."],
@@ -1237,7 +1237,7 @@ const PATTERNS=[
 	["^(Systems|Utilities|Transport|Supplier) disruption (\\d+) began · (manual fallback|shift work|controlled shutdown)\\.$","Comenzó la interrupción {2} ({1}) · {3}."],
 	["^(Systems|Utilities|Transport|Supplier) disruption (\\d+) ended\\. Record the recovery check\\.$","Terminó la interrupción {2} ({1}). Registra la comprobación de recuperación."],
 	["^Disruption (\\d+) recovered by (.+) · quantities intact · authorisations intact · customer commitments intact\\.$","Interrupción {1} recuperada por {2} · cantidades intactas · autorizaciones intactas · compromisos con clientes intactos."],
-	# Build 17B (ACC-280..ACC-289): people desk, delegation, site cases, roster, floor walk, handling and equipment model messages. Add-only.
+	# ACC-280..ACC-289: people desk, delegation, site cases, roster, floor walk, handling and equipment model messages. Add-only.
 	["^\\$([\\d,]+) would exceed the (.+) limit: \\$([\\d,]+) spent of \\$([\\d,]+)\\.$","{1} $ superaría el límite de {t2}: {3} $ gastados de {4} $."],
 	["^(.+) is outside the (.+)'s authority\\.$","{t1} queda fuera de la autoridad de {t2}."],
 	["^Neither (.+) nor the backup (.+) is available\\.$","Ni {1} ni el suplente {2} están disponibles."],
@@ -2063,7 +2063,7 @@ const INVESTIGATION={
 	"Back to previous view":"Volver a la vista anterior",
 }
 
-## Build 12 planner (12B): placement preview, overlap selection, copy/paste, starter cells,
+## Planner: placement preview, overlap selection, copy/paste, starter cells,
 ## catalogue compare and machine drawer tooltips.
 const PLANNER={
 	"%d affected":"%d afectados",
@@ -2156,7 +2156,7 @@ const PLANNER={
 }
 
 
-## Build 13B production surface, status vocabulary and floor callouts (add-only).
+## Production surface, status vocabulary and floor callouts (add-only).
 const PRODUCTION={
 	"%s
 %s · %d processing minutes":"%s
@@ -2347,7 +2347,7 @@ const PRODUCTION={
 	"safety stop":"parada de seguridad",
 	"offline":"fuera de servicio",
 	"out of service":"fuera de servicio",
-	# Build 14B (ACC-200..ACC-209): inventory ledger, dock, scheduling rules, constraint and flow surface. Add-only.
+	# ACC-200..ACC-209: inventory ledger, dock, scheduling rules, constraint and flow surface. Add-only.
 	"%d rejected, %d returned":"%d rechazadas, %d devueltas",
 	"%s approved as a substitute for %s.":"%s aprobado como sustituto de %s.",
 	"%s does not need a reorder.":"%s no necesita un nuevo pedido.",
@@ -2540,7 +2540,7 @@ const PRODUCTION={
 	"starved":"sin material",
 	"wip":"en proceso",
 	"wrong":"equivocado",
-	# Build 14C
+	# Additional strings (add-only)
 	"Fault: a machine has stopped.":"Avería: una máquina se ha parado.",
 	"Late delivery: the order missed its promise.":"Entrega tardía: el pedido no cumplió su promesa.",
 	"Delivery shipped on time.":"Entrega enviada a tiempo.",
@@ -2549,12 +2549,12 @@ const PRODUCTION={
 	"Equipment commissioned.":"Equipo puesto en marcha.",
 	"Placed.":"Colocado.",
 	"Selected.":"Seleccionado.",
-	# Build 15C
+	# Additional strings (add-only)
 	"PO %d":"OC %d",
 	"ea":"ud.",
 	"case":"caja",
 	"length":"barra",
-	# Build 15B
+	# Additional strings (add-only)
 	"URGENT":"URGENTE","WARNING":"AVISO","DONE":"HECHO","NOTE":"NOTA","INTERFACE":"INTERFAZ",
 	"Outbound desk":"Mesa de expedición","Ghost evidence":"Pruebas de Ghost",
 	"Outbound desk: loads, carriers, deliveries and returns":"Mesa de expedición: cargas, transportistas, entregas y devoluciones",
@@ -2977,7 +2977,7 @@ const PRODUCTION={
 	"Check which conclusions survive":"Comprobar qué conclusiones se mantienen","Not checked yet.":"Aún sin comprobar.","Control: %s":"Control: %s",
 	"%s %s: %s · %s":"%s %s: %s · %s","survives":"se mantiene","does not survive":"no se mantiene",
 	"%s credit owed":"%s de abono a favor del cliente",
-	# Build 16B (ACC-260..ACC-269): finance desk, campaign board, recovery plan, Game menu tooltips. Add-only.
+	# ACC-260..ACC-269: finance desk, campaign board, recovery plan, Game menu tooltips. Add-only.
 	"  %s %s · %s · owner %s · due %d · %s · %s":"  %s %s · %s · responsable %s · vence %d · %s · %s",
 	"  %s %s":"  %s %s",
 	"  %s %s: %s":"  %s %s: %s",
@@ -3216,7 +3216,7 @@ const PRODUCTION={
 	"Delegate routine responses: set a delegation limit and hold a daily meeting that hands work to owners.":"Delega las respuestas rutinarias: fija un límite de delegación y celebra una reunión diaria que reparta el trabajo a sus responsables.",
 	"Monitor the floor: review the daily actions you assigned and close the ones whose condition has cleared.":"Supervisa la planta: revisa las acciones diarias que asignaste y cierra las que ya se han resuelto.",
 	"Approve the recovery: decide the GM exceptions the daily meeting raises during the Assembly outage.":"Aprueba la recuperación: decide las excepciones de dirección que plantea la reunión diaria durante la parada de montaje.",
-	# Build 17B (ACC-280..ACC-289): people desk, delegation, site cases, roster board, floor walk, crew advice, handling and equipment, overnight handover. Add-only.
+	# ACC-280..ACC-289: people desk, delegation, site cases, roster board, floor walk, crew advice, handling and equipment, overnight handover. Add-only.
 	"  Draft: %s, backup %s, limit %s":"  Borrador: %s, suplente %s, límite %s",
 	"  Every process has qualified cover through the next shift.":"  Todos los procesos tienen cobertura cualificada durante el próximo turno.",
 	"  No delegated actions yet.":"  Aún no hay acciones delegadas.",

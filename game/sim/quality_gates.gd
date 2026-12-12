@@ -1,6 +1,6 @@
 extends RefCounted
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
-## Build 17A: in-process and final inspection gates (MF-015, HF-27; ACC-275, ACC-276). Model only, in
+## In-process and final inspection gates (MF-015, HF-27; ACC-275, ACC-276). Model only, in
 ## the optional state.quality_gates section; absent means no cost and old saves behave as before.
 ##
 ## A gate sits in front of a stage. Every `every`-th order to reach that stage is sampled and waits

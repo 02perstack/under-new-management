@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 17A: maintenance work orders (MF-016, ACC-277) and business continuity (MF-040, ACC-278).
+## Maintenance work orders (MF-016, ACC-277) and business continuity (MF-040, ACC-278).
 ## Model only, in the optional state.maintenance and state.continuity sections; absent means no tick
 ## cost and the older service/repair buttons behave as before.
 ##

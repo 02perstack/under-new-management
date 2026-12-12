@@ -49,7 +49,7 @@ const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const CrewLook=preload("res://game/sim/crew_profile.gd")
-## Build 16A: delegated roles and scripted site cases, equipment profiles and retained condition.
+## Delegated roles and scripted site cases, equipment profiles and retained condition.
 const Delegation=preload("res://game/sim/delegation.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
@@ -58,7 +58,7 @@ const Handover=preload("res://game/sim/handover.gd")
 const UtilityInterruption=preload("res://game/sim/utility_interruption.gd")
 const SiteMarket=preload("res://game/sim/site_market.gd")
 const Equipment=preload("res://game/sim/equipment_profiles.gd")
-# Build 17A: hazards and obstructions, quality gates, maintenance work orders and continuity.
+# Hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
 const ProjectRecord=preload("res://game/sim/project_record.gd")
@@ -188,7 +188,7 @@ func on_time() -> int:
 
 const DIFFICULTIES = ["Supported","Standard","Hard"]
 const DELIVERY_TARGETS = [3,4,5]
-## Economy (build 8, ACC-016). Machines cost $150-$23,750 in the build catalogue, so opening cash is
+## Economy (ACC-016). Machines cost $150-$23,750 in the catalogue, so opening cash is
 ## derived from the catalogue's median machine for each core stage (Cutting $2,900, Assembly $2,400,
 ## Inspection $3,900 = $9,200) plus one shift of materials, wages and machine carrying cost.
 ## Empty site buys that line; a functioning shop owns its line and keeps one upgrade and a shift of
@@ -248,7 +248,7 @@ func start_business(origin: int, difficulty: int=1, chapters_enabled: bool=false
 ## A strong standing (trust 4+, a full on-time book and nothing carried over) brings a ninth order,
 ## due at shift close, and 4% better prices on the shift's orders and bids; a weak one (the last shift
 ## missed the delivery target) brings only six orders and 4% lower bid prices. Fewer orders also let a
-## late business clear its carryover: before build 10 eight orders a shift against a line that makes
+## late business clear its carryover: previously eight orders a shift against a line that makes
 ## about eight kept a missed shift's backlog, and every later delivery late, for the rest of the run. Demand is decided before the new orders are opened.
 const DEMAND_LEVELS={"strong":{"orders":9,"order_percent":4,"bid_percent":4},
 	"steady":{"orders":8,"order_percent":0,"bid_percent":0},
@@ -309,7 +309,7 @@ func quoted_bid(index: int, relaxed: bool) -> Dictionary:
 	if relaxed:
 		offer.due+=25
 		offer.price=roundi(offer.price*0.95)
-	# ACC-138: the build-9 floor caps the whole quoted cut, not only the relationship part. Weak
+	# ACC-138: the floor caps the whole quoted cut, not only the relationship part. Weak
 	# demand (-4%), the standing cut (down to -15%) and relaxed terms (-5%) stacked to 22.5% before.
 	# A customer at the floor books only relaxed terms, so relaxed is not a free choice there and must
 	# not stack past the floor. A post-booking renegotiation (revise_booked_bid) stays a separate deal.
@@ -1778,7 +1778,7 @@ func equipment_upgrade_quote(index: int) -> String:
 
 ## Mk upgrades cost $500 per current level on a machine bought at its stage price (the pre-catalogue
 ## rule, unchanged for plain, scenario and migrated stations). A catalogue machine pays the same share
-## of its own purchase price, rounded to $50 and never below $50: before build 9 a flat $500 was 2% of
+## of its own purchase price, rounded to $50 and never below $50: previously a flat $500 was 2% of
 ## a $23,750 boring mill but more than three times a $150 bench.
 func equipment_upgrade_cost(station: Dictionary) -> int:
 	var level: int=station_level(station)
@@ -2384,7 +2384,7 @@ static func valid_workshop_layout(state: Dictionary) -> bool:
 const MAX_PROCESS_MINUTES=240
 static var _catalogue_stage_by_name: Dictionary={}
 
-## Build 8 writes name and process_minutes on catalogue machines; scenarios and blueprints write them
+## Catalogue machines get name and process_minutes; scenarios and blueprints write them
 ## too. station_processing_time reads process_minutes into a typed int, so a tampered value must be
 ## rejected here, not at runtime. A name is free text (1-60 characters, as scenario files allow), but
 ## a catalogue machine's name may only appear on that machine's own stage.
@@ -3625,7 +3625,7 @@ func advance_site_systems() -> void:
 		if system.has("advance"): system.advance.call(self)
 	FlowMetrics.observe(self)
 
-## Build 15A (ACC-228): inventory ledger arrivals, expiry and queued moves are model state and
+## ACC-228: inventory ledger arrivals, expiry and queued moves are model state and
 ## advance in the model tick, so headless runs, Ghost replays and the live game move the same
 ## ledger. inventory_surface.gd:after_tick only samples for display.
 func advance_inventory_ledger() -> void:

@@ -23,7 +23,7 @@ const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const CAPTION_MARKS={"urgent":["(!!)","URGENT"],"warning":["(!)","WARNING"],"success":["(+)","DONE"],"info":["(i)","NOTE"],"interface":["(>)","INTERFACE"]}
 const CAPTION_SECONDS={"urgent":4.0,"warning":3.5,"success":2.5,"info":2.5,"interface":1.2}
 const CAPTION_FILL={"urgent":UiTheme.WARN_TINT,"warning":UiTheme.BUTTER_TINT,"success":UiTheme.LEAF_TINT,"info":UiTheme.TEAL_TINT,"interface":UiTheme.CREAM}
-## Build 16B (PX-087): simultaneous captions stack, one row per cue (a repeat restarts its row), the most urgent
+## PX-087: simultaneous captions stack, one row per cue (a repeat restarts its row), the most urgent
 ## nearest the status line. CAPTION_SLOTS covers every captioned cue in workshop_audio.gd, so each caption shows
 ## at the moment its cue plays; should more kinds ever be added, a routine caption beyond the slots waits
 ## (never dropped) and then holds for its full time, while urgent and warning captions still show at once.
@@ -1760,7 +1760,7 @@ func sync_cash_slip() -> void:
 func localise() -> void:
 	for row in caption_rows: row.label.text=caption_text(row.cue,row.kind)
 	arrange_captions()
-	# Build 16B (PX-086): the walls caption names the remapped key, like the tooltips.
+	# PX-086: the walls caption names the remapped key, like the tooltips.
 	walls_caption.text=L.t("WALLS · W").trim_suffix("W")+OS.get_keycode_string(host.shell.shortcut("walls"))
 	host.floor_tools.text=L.t("Manage")
 	host.floor_tools.tooltip_text=L.t(MANAGE_HELP)

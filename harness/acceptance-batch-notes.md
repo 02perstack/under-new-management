@@ -1,5 +1,7 @@
 # Acceptance implementation batch
 
+_Formerly `harness/BUILD3.md`._
+
 The full original open inventory is assigned in acceptance-plan.json. Work is underway
 across implementation, targeted retests, specific review, platform and dependencies.
 The count is not a completion percentage and broad tests never close unrelated lenses.
