@@ -1,0 +1,1021 @@
+{
+	"id": "sa1-hierarchy-of-controls",
+	"kind": "method_module",
+	"method_id": "SA1",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Hierarchy of controls (draft, not reviewed)",
+		"es": "Jerarquía de controles (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages. What a hazard and a control are. No safety background needed.",
+		"es": "Porcentajes. Qué es un peligro y un control. No se necesita formación previa en seguridad."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the exposure left when one or two controls are applied, and the cost per index point avoided.",
+				"es": "Calcular la exposición que queda con uno o dos controles y el coste por punto de índice evitado."
+			}
+		},
+		{
+			"id": "rank",
+			"bloom": "analyse",
+			"text": {
+				"en": "Place proposed controls on the hierarchy and rank them from most to least protective.",
+				"es": "Situar los controles propuestos en la jerarquía y ordenarlos del más al menos protector."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a cheap, person-dependent control against a costly design control over time.",
+				"es": "Juzgar un control barato que depende de personas frente a uno de diseño costoso a lo largo del tiempo."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Propose and justify a full set of controls for a bay, stating why higher levels are or are not practicable.",
+				"es": "Proponer y justificar un conjunto completo de controles para un puesto, explicando por qué los niveles superiores son o no viables."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Source to be confirmed: a standards-body or regulator statement of the hierarchy of controls (candidates: NIOSH hierarchy of controls; ISO 45001, clause on eliminating hazards and reducing risks). Edition not chosen.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Five levels from eliminate to PPE; residual exposure when controls combine; cost per point avoided over time; ranking controls.",
+				"es": "Cinco niveles de eliminar a EPI; exposición residual al combinar controles; coste por punto evitado en el tiempo; ordenar controles."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Hazard identification and risk rating (see the risk matrix module), legal duties, and how to engineer a specific control.",
+				"es": "Identificación de peligros y valoración del riesgo (ver el módulo de matriz de riesgo), obligaciones legales y cómo diseñar un control concreto."
+			},
+			{
+				"en": "Not reviewed by a qualified person. No legal basis is stated here: country-specific law is not in scope. Regional packs and the jurisdiction profiles in the safety report book carry it later.",
+				"es": "No revisado por una persona cualificada. Aquí no se indica base legal: la ley de cada país queda fuera de alcance. Los paquetes regionales y los perfiles de jurisdicción del libro de informes de seguridad la aportarán más adelante."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The game's exposure index is a simulated number for comparing options, not a measurement. Reductions are fixed per control; real ones vary and decay.",
+				"es": "El índice de exposición del juego es un número simulado para comparar opciones, no una medición. Las reducciones son fijas; las reales varían y se degradan."
+			},
+			{
+				"en": "The method stops working when controls interact (a guard that creates a new hazard) or when the exposure rate is unknown.",
+				"es": "El método deja de servir cuando los controles interactúan (una protección que crea otro peligro) o se desconoce la tasa de exposición."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "One guard, two ways",
+				"es": "Una protección, dos formas"
+			},
+			"brief": {
+				"en": "The press-brake guard slows work and an operator reaches past it. Option A fits an interlocked guard ($1,500). Option B is a pre-use guard check ($0, one extra minute a cycle). Exposure index = rate x remaining share x worked minutes / 100.",
+				"es": "La protección de la plegadora frena el trabajo y un operario mete la mano. Opción A: protección con enclavamiento ($1.500). Opción B: revisión de la protección antes de usar ($0, un minuto más por ciclo). Índice de exposición = tasa x porcentaje restante x minutos trabajados / 100."
+			},
+			"data": {
+				"hazard_kind": "guarding",
+				"rate": 4,
+				"worked_minutes": 480
+			},
+			"imperfect": {
+				"en": "The rate (4 per worked minute) comes from one shift of observation. It could be 3 or 5.",
+				"es": "La tasa (4 por minuto trabajado) viene de un solo turno de observación. Podría ser 3 o 5."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "residual_interlock",
+						"label": {
+							"en": "Remaining exposure with the interlock (% of uncontrolled)",
+							"es": "Exposición restante con el enclavamiento (% de la no controlada)"
+						},
+						"expect": {
+							"value": 15
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "The interlock removes 85%, so 15% remains.",
+							"es": "El enclavamiento quita el 85 %, queda el 15 %."
+						}
+					},
+					{
+						"id": "exposure_interlock",
+						"label": {
+							"en": "Exposure index over one 480-minute shift with the interlock",
+							"es": "Índice de exposición en un turno de 480 minutos con el enclavamiento"
+						},
+						"expect": {
+							"value": 288
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "4 x 15 x 480 / 100 = 288 (uncontrolled would be 1,920).",
+							"es": "4 x 15 x 480 / 100 = 288 (sin control serían 1.920)."
+						}
+					},
+					{
+						"id": "exposure_check",
+						"label": {
+							"en": "Exposure index over the same shift with the guard check only",
+							"es": "Índice de exposición en el mismo turno solo con la revisión"
+						},
+						"expect": {
+							"value": 1248
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "The check removes 35%, so 65% remains: 4 x 65 x 480 / 100 = 1,248. It relies on a person remembering it every time.",
+							"es": "La revisión quita el 35 %, queda el 65 %: 4 x 65 x 480 / 100 = 1.248. Depende de que alguien la recuerde siempre."
+						},
+						"errors": [
+							{
+								"near": 288,
+								"tolerance": 1,
+								"misconception": "admin_as_good_as_design",
+								"why": {
+									"en": "That is the interlock's figure. A check that a person must remember removes far less than a guard that works without anyone remembering.",
+									"es": "Esa es la cifra del enclavamiento. Una revisión que alguien debe recordar quita mucho menos que una protección que funciona sin que nadie la recuerde."
+								}
+							}
+						]
+					},
+					{
+						"id": "dollars_per_point",
+						"label": {
+							"en": "Dollars per index point avoided in one shift, interlock",
+							"es": "Dólares por punto de índice evitado en un turno, enclavamiento"
+						},
+						"expect": {
+							"value": 0.919
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "Avoided = 1,920 - 288 = 1,632 points. $1,500 / 1,632 = $0.92 a point in shift one, and it keeps falling each later shift.",
+							"es": "Evitado = 1.920 - 288 = 1.632 puntos. $1.500 / 1.632 = $0,92 por punto en el primer turno, y baja cada turno siguiente."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Noise on the cut-off line",
+				"es": "Ruido en la línea de corte"
+			},
+			"brief": {
+				"en": "Noise (rate 3) over five 480-minute shifts. Enclosure: removes 60%, $2,200, 40-minute outage. Quiet rota: removes 30%, $0, one extra minute a cycle. Work out what each does, and what both do together.",
+				"es": "Ruido (tasa 3) durante cinco turnos de 480 minutos. Cerramiento: quita el 60 %, $2.200, 40 minutos parado. Turnos silenciosos: quita el 30 %, $0, un minuto más por ciclo. Calcula qué hace cada uno y los dos juntos."
+			},
+			"data": {
+				"hazard_kind": "noise",
+				"rate": 3,
+				"worked_minutes": 2400
+			},
+			"imperfect": {
+				"en": "The rate came from a single day with a hand meter. The rota's lost minutes are not priced in dollars here.",
+				"es": "La tasa viene de un solo día con sonómetro de mano. Los minutos perdidos de los turnos no se valoran en dólares."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "residual_both",
+						"label": {
+							"en": "Remaining exposure with both controls (% of uncontrolled)",
+							"es": "Exposición restante con ambos controles (% de la no controlada)"
+						},
+						"expect": {
+							"value": 28
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Controls multiply, they do not add: 40% x 70% = 28%.",
+							"es": "Los controles se multiplican, no se suman: 40 % x 70 % = 28 %."
+						},
+						"errors": [
+							{
+								"near": 10,
+								"tolerance": 0.5,
+								"misconception": "reductions_add",
+								"why": {
+									"en": "60 + 30 = 90 would leave 10%, but the second control only acts on what the first left behind. 40% x 70% = 28%.",
+									"es": "60 + 30 = 90 dejaría 10 %, pero el segundo control solo actúa sobre lo que dejó el primero. 40 % x 70 % = 28 %."
+								}
+							}
+						]
+					},
+					{
+						"id": "avoided_enclosure",
+						"label": {
+							"en": "Index points avoided over five shifts by the enclosure",
+							"es": "Puntos de índice evitados en cinco turnos por el cerramiento"
+						},
+						"expect": {
+							"value": 4320
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "Uncontrolled 3 x 100 x 2,400 / 100 = 7,200. With the enclosure 3 x 40 x 2,400 / 100 = 2,880. Avoided 4,320.",
+							"es": "Sin control 3 x 100 x 2.400 / 100 = 7.200. Con cerramiento 3 x 40 x 2.400 / 100 = 2.880. Evitado 4.320."
+						}
+					},
+					{
+						"id": "avoided_rota",
+						"label": {
+							"en": "Index points avoided over five shifts by the quiet rota",
+							"es": "Puntos evitados en cinco turnos por los turnos silenciosos"
+						},
+						"expect": {
+							"value": 2160
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "With the rota 70% remains: 3 x 70 x 2,400 / 100 = 5,040. Avoided 2,160. It costs $0 in cash but not in minutes.",
+							"es": "Con los turnos queda el 70 %: 3 x 70 x 2.400 / 100 = 5.040. Evitado 2.160. No cuesta efectivo pero sí minutos."
+						}
+					},
+					{
+						"id": "dollars_per_point",
+						"label": {
+							"en": "Dollars per point avoided, enclosure, over five shifts",
+							"es": "Dólares por punto evitado, cerramiento, en cinco turnos"
+						},
+						"expect": {
+							"value": 0.509
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "$2,200 / 4,320 = $0.51 a point. Over twenty shifts it would be about a quarter of that: a design control gets cheaper per point the longer it runs.",
+							"es": "$2.200 / 4.320 = $0,51 por punto. En veinte turnos sería cerca de una cuarta parte: un control de diseño sale más barato por punto cuanto más dura."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Rank six controls for the grinding bay",
+				"es": "Ordena seis controles para el puesto de amolado"
+			},
+			"brief": {
+				"en": "Dust and noise at the grinding bay. For each of six proposed controls, enter its level in the hierarchy (1 Eliminate to 5 PPE), write why in the note, then rank them from most to least protective.",
+				"es": "Polvo y ruido en el puesto de amolado. Para cada uno de seis controles propuestos, indica su nivel en la jerarquía (1 Eliminar a 5 EPI), escribe por qué en la nota y ordénalos del más al menos protector."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Whether the housings can be bought in finished is unknown: the supplier has not quoted. Two controls sit at the same level.",
+				"es": "No se sabe si se pueden comprar las carcasas terminadas: el proveedor no ha cotizado. Dos controles están en el mismo nivel."
+			},
+			"task": {
+				"type": "register",
+				"register": "controls"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: dust in the weld bay",
+			"es": "Caso nuevo: polvo en el puesto de soldadura"
+		},
+		"brief": {
+			"en": "Dust (rate 5) over three 480-minute shifts. Local extraction removes 70%. Wet method removes 40%. Work out both together and the wet method alone.",
+			"es": "Polvo (tasa 5) durante tres turnos de 480 minutos. La extracción localizada quita el 70 %. El método húmedo quita el 40 %. Calcula ambos juntos y el método húmedo solo."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "Only one dust sample exists, taken on a quiet day.",
+			"es": "Solo hay una muestra de polvo, tomada en un día tranquilo."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "residual_both",
+					"label": {
+						"en": "Remaining exposure with both controls (%)",
+						"es": "Exposición restante con ambos controles (%)"
+					},
+					"expect": {
+						"value": 18
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "30% x 60% = 18%.",
+						"es": "30 % x 60 % = 18 %."
+					},
+					"errors": [
+						{
+							"near": -10,
+							"tolerance": 0.5,
+							"misconception": "reductions_add",
+							"why": {
+								"en": "70 + 40 = 110 cannot be right: you cannot remove more than all. Controls multiply: 30% x 60% = 18%.",
+								"es": "70 + 40 = 110 no puede ser: no se puede quitar más que todo. Los controles se multiplican: 30 % x 60 % = 18 %."
+							}
+						}
+					]
+				},
+				{
+					"id": "exposure_both",
+					"label": {
+						"en": "Exposure index over three shifts with both",
+						"es": "Índice de exposición en tres turnos con ambos"
+					},
+					"expect": {
+						"value": 1296
+					},
+					"tolerance": 1,
+					"why": {
+						"en": "5 x 18 x 1,440 / 100 = 1,296.",
+						"es": "5 x 18 x 1.440 / 100 = 1.296."
+					}
+				},
+				{
+					"id": "exposure_wet",
+					"label": {
+						"en": "Exposure index over three shifts with the wet method only",
+						"es": "Índice de exposición en tres turnos solo con el método húmedo"
+					},
+					"expect": {
+						"value": 4320
+					},
+					"tolerance": 1,
+					"why": {
+						"en": "5 x 60 x 1,440 / 100 = 4,320.",
+						"es": "5 x 60 x 1.440 / 100 = 4.320."
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"controls": {
+			"id": "controls",
+			"title": {
+				"en": "Controls for the grinding bay",
+				"es": "Controles para el puesto de amolado"
+			},
+			"scales": {
+				"lv": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Eliminate",
+							"es": "Eliminar"
+						},
+						"2": {
+							"en": "Substitute",
+							"es": "Sustituir"
+						},
+						"3": {
+							"en": "Engineering",
+							"es": "Ingeniería"
+						},
+						"4": {
+							"en": "Administrative",
+							"es": "Administrativo"
+						},
+						"5": {
+							"en": "PPE",
+							"es": "EPI"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "level",
+					"kind": "score",
+					"scale": "lv",
+					"label": {
+						"en": "Hierarchy level",
+						"es": "Nivel de la jerarquía"
+					}
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Why",
+						"es": "Por qué"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "defenders",
+					"label": {
+						"en": "Issue ear defenders and dust masks to everyone",
+						"es": "Dar protectores auditivos y mascarillas a todos"
+					}
+				},
+				{
+					"id": "rota",
+					"label": {
+						"en": "Rotate people out of the bay every hour",
+						"es": "Rotar a las personas fuera del puesto cada hora"
+					}
+				},
+				{
+					"id": "extraction",
+					"label": {
+						"en": "Fit local exhaust extraction at each grinder",
+						"es": "Instalar extracción localizada en cada amoladora"
+					}
+				},
+				{
+					"id": "enclosure",
+					"label": {
+						"en": "Build an acoustic enclosure round the bay",
+						"es": "Construir un cerramiento acústico alrededor del puesto"
+					}
+				},
+				{
+					"id": "substitute",
+					"label": {
+						"en": "Switch to a quieter, lower-dust cutting process",
+						"es": "Cambiar a un proceso de corte más silencioso y con menos polvo"
+					}
+				},
+				{
+					"id": "eliminate",
+					"label": {
+						"en": "Buy the housings in finished; stop grinding here",
+						"es": "Comprar las carcasas terminadas; dejar de amolar aquí"
+					}
+				}
+			],
+			"rank": {
+				"by": "level",
+				"order": "asc",
+				"why_inconsistent": {
+					"en": "Rank by the Hierarchy level column, 1 first. Your order does not follow your own levels.",
+					"es": "Ordena por la columna Nivel, el 1 primero. Tu orden no sigue tus propios niveles."
+				}
+			},
+			"answer": {
+				"cells": {
+					"eliminate.level": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Removing the grinding removes the hazard: level 1.",
+							"es": "Quitar el amolado quita el peligro: nivel 1."
+						}
+					},
+					"substitute.level": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Replacing the process with a less hazardous one is substitution: level 2.",
+							"es": "Cambiar el proceso por uno menos peligroso es sustitución: nivel 2."
+						}
+					},
+					"extraction.level": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Equipment that captures dust at source is an engineering control: level 3.",
+							"es": "Un equipo que capta el polvo en origen es un control de ingeniería: nivel 3."
+						}
+					},
+					"enclosure.level": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "An enclosure isolates people from the noise by design: engineering, level 3.",
+							"es": "Un cerramiento aísla a las personas del ruido por diseño: ingeniería, nivel 3."
+						}
+					},
+					"rota.level": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "A rota changes how people work and relies on it being followed: administrative, level 4.",
+							"es": "Rotar cambia cómo se trabaja y depende de que se cumpla: administrativo, nivel 4."
+						}
+					},
+					"defenders.level": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Protective equipment is the last line of defence: level 5.",
+							"es": "El equipo de protección es la última línea de defensa: nivel 5."
+						},
+						"errors": {
+							"1": {
+								"en": "PPE is level 5, not first. It protects only the wearer, only if worn and fitted, and leaves the hazard in place.",
+								"es": "El EPI es el nivel 5, no el primero. Protege solo a quien lo lleva, solo si lo usa bien, y deja el peligro."
+							},
+							"2": {
+								"en": "PPE is level 5. It does not replace or remove anything.",
+								"es": "El EPI es el nivel 5. No sustituye ni quita nada."
+							},
+							"3": {
+								"en": "PPE is level 5. It does not change the workplace.",
+								"es": "El EPI es el nivel 5. No cambia el lugar de trabajo."
+							},
+							"4": {
+								"en": "PPE is level 5, below even administrative controls.",
+								"es": "El EPI es el nivel 5, por debajo incluso de los controles administrativos."
+							}
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"eliminate",
+							"substitute",
+							"extraction",
+							"enclosure",
+							"rota",
+							"defenders"
+						],
+						[
+							"eliminate",
+							"substitute",
+							"enclosure",
+							"extraction",
+							"rota",
+							"defenders"
+						]
+					],
+					"top": 6,
+					"match": "order",
+					"why": {
+						"en": "Most to least protective: eliminate, substitute, the two engineering controls (either order), the rota, PPE last.",
+						"es": "Del más al menos protector: eliminar, sustituir, los dos de ingeniería (en cualquier orden), la rotación y al final el EPI."
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Residual and exposure right for one control.",
+							"es": "Residual y exposición correctos con un control."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.residual_interlock",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.exposure_interlock",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also combines two controls correctly.",
+							"es": "También combina dos controles bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.residual_interlock",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.exposure_interlock",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.residual_both",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.avoided_enclosure",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rank",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Consistent",
+							"es": "Coherente"
+						},
+						"descriptor": {
+							"en": "Ranking follows the player's own levels.",
+							"es": "El orden sigue los niveles del jugador."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:rank_consistent",
+									"eq": true
+								},
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "At least 80% of levels right and the order accepted.",
+							"es": "Al menos 80 % de niveles correctos y orden aceptado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 80
+								},
+								{
+									"metric": "s3:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees that a person-dependent check leaves far more exposure than a design control.",
+							"es": "Ve que una revisión que depende de una persona deja mucha más exposición."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.exposure_check",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also compares cost per point avoided for the design controls.",
+							"es": "También compara el coste por punto evitado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.exposure_check",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.dollars_per_point",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.dollars_per_point",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Every control placed at a level, with a note for the instructor to read.",
+							"es": "Todos los controles en un nivel, con una nota para que la lea el instructor."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every level right and the order defensible.",
+							"es": "Todos los niveles correctos y el orden defendible."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s3:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "calc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.residual_both",
+								"eq": true
+							},
+							{
+								"metric": "ok.exposure_both",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "evaluate",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.exposure_wet",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "admin_as_good_as_design",
+			"title": {
+				"en": "A check or procedure is as good as a guard",
+				"es": "Una revisión o procedimiento vale tanto como una protección"
+			},
+			"explain": {
+				"en": "A design control works without anyone remembering. An administrative one only works while people follow it, under time pressure, every time. It removes less.",
+				"es": "Un control de diseño funciona sin que nadie lo recuerde. Uno administrativo solo funciona mientras se cumple, bajo presión, siempre. Quita menos."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.admin_as_good_as_design",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "reductions_add",
+			"title": {
+				"en": "Two controls add their percentages",
+				"es": "Dos controles suman sus porcentajes"
+			},
+			"explain": {
+				"en": "Each control acts on what the one before left behind, so remaining shares multiply. 60% and 30% give 28% left, not 10%.",
+				"es": "Cada control actúa sobre lo que dejó el anterior, así que los restos se multiplican. 60 % y 30 % dejan 28 %, no 10 %."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.reductions_add",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ppe_first",
+			"title": {
+				"en": "Protective equipment is the first thing to do",
+				"es": "El equipo de protección es lo primero que hay que hacer"
+			},
+			"explain": {
+				"en": "PPE is the last level. It leaves the hazard in place and protects only the wearer while it is worn correctly. Start at the top of the hierarchy and say why each higher level is not practicable.",
+				"es": "El EPI es el último nivel. Deja el peligro y protege solo a quien lo lleva bien puesto. Empieza por lo más alto de la jerarquía y explica por qué cada nivel superior no es viable."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.defenders.level",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: why 'wear the gear' feels like a control and what it leaves behind.",
+					"es": "Calentamiento: por qué 'ponerse el equipo' parece un control y qué deja sin resolver."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenarios 1 and 2 in pairs: compute residual exposure and cost per point.",
+					"es": "Escenarios 1 y 2 en parejas: calcular exposición residual y coste por punto."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 3: rank the six controls, then compare notes on why each level is not practicable.",
+					"es": "Escenario 3: ordenar los seis controles y comparar por qué cada nivel no es viable."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar case alone, then debrief.",
+					"es": "Caso nuevo en solitario y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A design control costs $2,200 and a rota costs $0. When is the rota the right choice anyway?",
+				"es": "Un control de diseño cuesta $2.200 y una rotación $0. ¿Cuándo es la rotación la mejor opción?"
+			},
+			{
+				"en": "The supplier cannot quote finished housings for a month. What do you do in that month?",
+				"es": "El proveedor no puede cotizar las carcasas terminadas en un mes. ¿Qué haces durante ese mes?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Source to be confirmed: an occupational health and safety management textbook chapter on risk control. Edition not chosen.",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety management; risk control; operations management",
+				"es": "Gestión de seguridad y salud en el trabajo; control de riesgos; gestión de operaciones"
+			}
+		]
+	}
+}

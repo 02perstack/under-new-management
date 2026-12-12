@@ -15677,5 +15677,77 @@
       "ACC-1900"
     ],
     "next_action": "No screen plays a module until the module player merges, so the stock-out replay is data and a tested function, not yet a picture. The warehouse ledger (inventory_policy.gd) is not wired in. All four modules stay draft, not reviewed; textbook editions are to be confirmed."
+  },
+  {
+    "id": "ACC-1850",
+    "description": "SA1 Hierarchy of controls (tier A): residual exposure and cost per point from the hazard model, ranking controls from eliminate to PPE, three scenarios and an unfamiliar case",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa1-hierarchy-of-controls.json",
+      "game/sim/hazards.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
+  },
+  {
+    "id": "ACC-1851",
+    "description": "SA2 Risk matrix and risk assessment (tier A): rate severity and likelihood on one scale, rank, and measure rater disagreement with the statistics library",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa2-risk-matrix.json",
+      "game/sim/hazards.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
+  },
+  {
+    "id": "ACC-1852",
+    "description": "SA3 Job safety analysis (tier B): break a job into steps, hazards and control levels and find the step that injures",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa3-job-safety-analysis.json",
+      "game/sim/hazards.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
+  },
+  {
+    "id": "ACC-1853",
+    "description": "Safety method modules are drafts: not reviewed by a qualified person, sources to be confirmed, law out of scope, numbers equal the live hazard model",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa1-hierarchy-of-controls.json",
+      "game/sim/hazards.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
   }
 ]
