@@ -1,4 +1,4 @@
-"""Build 10 harness: transitive supersession (ACC-076), complete re-review diffs (ACC-076) and
+"""Harness: transitive supersession (ACC-076), complete re-review diffs (ACC-076) and
 owner-approved scope decisions (ACC-077)."""
 import json
 import subprocess
@@ -26,7 +26,7 @@ def bare(t):
 
 
 class TransitiveSupersessionTests(unittest.TestCase):
-    """Original record <- build 8 re-review <- build 9 re-review: only the build 9 record is current."""
+    """Original record <- first re-review <- second re-review: only the second re-review is current."""
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)

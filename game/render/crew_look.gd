@@ -17,7 +17,7 @@ static func look_key(worker: Dictionary) -> String:
 
 ## Figure as drawing primitives in people.py units (origin at the feet, y up is negative, ~52 tall).
 ## Each entry: {"t":"rect"|"circle"|"line"|"poly", ...}. Pure data so tests can inspect it.
-## `motion` (build 13C, optional): {"swing": -1|0|1 lifts the left or right foot a step, "lift": 0..1 raises the
+## `motion` (optional): {"swing": -1|0|1 lifts the left or right foot a step, "lift": 0..1 raises the
 ## carried box from the ground (pickup) to chest height (carried)}. Empty keeps the old static figure.
 static func shapes(worker: Dictionary, pose: String="stand", motion: Dictionary={}) -> Array:
 	var look: Dictionary=appearance(worker)
@@ -131,7 +131,7 @@ static func hair_shapes(style: int, colour: Color, hy: float) -> Array:
 
 
 
-## Per-frame motion for a worker (build 13C): foot swing while walking and box lift at pickup and putdown.
+## Per-frame motion for a worker: foot swing while walking and box lift at pickup and putdown.
 ## With `animate` false (paused or reduced motion) the swing stops and the lift snaps to its two end states.
 static func motion_for(task: String, moving: bool, step: int, path_left: int, animate: bool) -> Dictionary:
 	var swing: int=0

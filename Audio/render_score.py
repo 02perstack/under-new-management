@@ -1,4 +1,4 @@
-"""Render the four original Work in Motion cues with the Python standard library."""
+"""Render the four original Under New Management cues with the Python standard library."""
 from array import array
 from math import exp, sin, tau
 from pathlib import Path

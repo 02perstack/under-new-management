@@ -1,5 +1,7 @@
 # Reusing the existing benchmark research
 
+_Formerly `Training/Benchmark-Reuse-Build19.md`._
+
 The existing 100-game and 50-game documents were read for this sweep. They are preserved at their original locations; no new external research or gameplay session was performed.
 
 - `FactoryFork-100-Game-UX-Benchmark.md`: a desk benchmark with 100 numbered reference rows, grouped into game families. Entries give a pattern and a proposed Work in Motion adaptation. Its opening ranks eight practical redesign priorities. It explicitly distinguishes directional comparisons from hands-on tests and current-release verification.

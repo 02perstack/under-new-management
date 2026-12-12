@@ -194,7 +194,7 @@ static func evidence_orders(model, worker: Dictionary) -> Array:
 		return job.status=="Backlog" and 0 in worker.skills and not model.material_ready(job)
 	)
 
-# ---------------------------------------------------------------- build 16A (ACC-252 PX-042, ACC-253 MF-037, ACC-254 PX-049)
+# ---------------------------------------------------------------- (ACC-252 PX-042, ACC-253 MF-037, ACC-254 PX-049)
 ## MF-037 labour planning across operators, handlers, quality, maintenance and supervisors with
 ## onboarding, restricted duties, fatigue and repeated overtime; PX-042 next-shift qualified coverage
 ## gaps with eligible replacements; PX-049 floor walks tied to the operation at a station.

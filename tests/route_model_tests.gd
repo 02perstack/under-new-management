@@ -119,7 +119,7 @@ func item_revisions_and_geometry() -> void:
 	check(Items.fits([30,40,20],carton) and not Items.fits([30,40,20],[50,25,40],true),"orientation matters only for fixed parts")
 	var crate: Array=[100,160,250]
 	check(Items.fits(crate,[180,200,300]) and not Items.passes_opening(crate,[120,150]) and Items.passes_opening(crate,[120,170]),"the crate fits the interior but not the doorway")
-	# The build-11 catalogue maps onto items and linear routes.
+	# The catalogue maps onto items and linear routes.
 	for sector in 3:
 		for module in Catalog.MODULES.size():
 			if not Catalog.compatible(sector,module): continue

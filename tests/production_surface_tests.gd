@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Build 13B production surface proofs. The real game (main.tscn) loads a workplace scenario whose
+## Production surface proofs. The real game (main.tscn) loads a workplace scenario whose
 ## production block authors items, revisions, routes and machine capability records; the PRODUCTION
 ## ROUTING clipboard, the machine drawer and the order timeline then surface route_model.gd results
 ## against the live floor. Status vocabulary, the motion-free batch list and floor callouts are

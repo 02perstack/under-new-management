@@ -5457,7 +5457,7 @@
     "acceptance": "Exact artifact integrity, extraction and Windows startup",
     "status": "implemented",
     "sources": [
-      "harness/BUILD2.md"
+      "harness/local-integration-notes.md"
     ],
     "tests": [
       "harness/tests/test_artifacts.py"
@@ -5473,7 +5473,7 @@
     "acceptance": "Blocked dispatch preserves custody until route restoration",
     "status": "implemented",
     "sources": [
-      "harness/BUILD2.md"
+      "harness/local-integration-notes.md"
     ],
     "tests": [
       "dispatch_route_tests.gd"
@@ -5489,7 +5489,7 @@
     "acceptance": "Cash outlook fixture uses explicit configured wage rates",
     "status": "implemented",
     "sources": [
-      "harness/BUILD2.md"
+      "harness/local-integration-notes.md"
     ],
     "tests": [
       "finance_tests.gd"
@@ -5505,7 +5505,7 @@
     "acceptance": "Headless controller fixture initializes graphical landing state",
     "status": "implemented",
     "sources": [
-      "harness/BUILD2.md"
+      "harness/local-integration-notes.md"
     ],
     "tests": [
       "controller_tests.gd"
@@ -5521,7 +5521,7 @@
     "acceptance": "Portable save export/import through the save panel with validated aligned state",
     "status": "implemented",
     "sources": [
-      "harness/BUILD3.md"
+      "harness/acceptance-batch-notes.md"
     ],
     "tests": [
       "portable_save_tests.gd",
@@ -5538,7 +5538,7 @@
     "acceptance": "Data-only scenario packs with bounded validation, safe library and Workshop entry",
     "status": "implemented",
     "sources": [
-      "harness/BUILD3.md"
+      "harness/acceptance-batch-notes.md"
     ],
     "tests": [
       "content_pack_tests.gd",
@@ -5555,7 +5555,7 @@
     "acceptance": "Deterministic numbered challenges with local seed-specific rankings",
     "status": "implemented",
     "sources": [
-      "harness/BUILD3.md"
+      "harness/acceptance-batch-notes.md"
     ],
     "tests": [
       "seeded_challenge_tests.gd",
@@ -5572,7 +5572,7 @@
     "acceptance": "Spanish primary-menu/save pilot and persistent English fallback",
     "status": "implemented",
     "sources": [
-      "harness/BUILD3.md"
+      "harness/acceptance-batch-notes.md"
     ],
     "tests": [
       "localization_tests.gd"
@@ -5588,7 +5588,7 @@
     "acceptance": "Freight variants complete final payment and retain mid-movement state",
     "status": "implemented",
     "sources": [
-      "harness/BUILD3.md"
+      "harness/acceptance-batch-notes.md"
     ],
     "tests": [
       "freight_acceptance_tests.gd"
@@ -5604,7 +5604,7 @@
     "acceptance": "Opposing-yard admission preserves existing occupant route and collection deadlines",
     "status": "implemented",
     "sources": [
-      "harness/BUILD3.md"
+      "harness/acceptance-batch-notes.md"
     ],
     "tests": [
       "yard_contention_tests.gd"
@@ -5620,7 +5620,7 @@
     "acceptance": "Cross-mode Friday/Saturday breaks, maintenance, handover and speed parity",
     "status": "implemented",
     "sources": [
-      "harness/BUILD3.md"
+      "harness/acceptance-batch-notes.md"
     ],
     "tests": [
       "calendar_acceptance_tests.gd"

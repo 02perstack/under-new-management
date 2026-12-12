@@ -250,7 +250,7 @@ static func draw_overhead(canvas, model, zoom: float) -> void:
 		if str(item.id)=="h07": draw_runway(canvas,model.cell_vec(item.cell),Vector2i(int(item.size[0]),int(item.size[1])),zoom)
 
 
-## Placed overhead crane (build 9): runway rails along the long sides of the bay and the real-scale bridge
+## Placed overhead crane: runway rails along the long sides of the bay and the real-scale bridge
 ## crane sprite at the bay's first end when the bay is at least the sprite's footprint.
 static func draw_runway(canvas, cell: Vector2i, size: Vector2i, zoom: float, tint: Color=Color.WHITE) -> void:
 	var along_x: bool=size.x>=size.y

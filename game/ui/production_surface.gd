@@ -1,5 +1,5 @@
 extends RefCounted
-## Build 13B: the production definition (item_master.gd, route_model.gd, build 12A) in the game.
+## The production definition (item_master.gd, route_model.gd) in the game.
 ## Reads state.production_definition (authored by a scenario's "production" block) against the live
 ## floor: an authored machine whose name matches a placed machine takes that machine's live
 ## availability, and placed machines without a record appear as derived capability records.

@@ -3,7 +3,7 @@ const Batched=preload("res://game/render/batched.gd")
 
 ## Floor drawing pipeline: the isometric floor, machines, crew markers, routes, queue badges,
 ## overlays and the placement preview, drawn on main's canvas from main._draw().
-## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## Split out of main.gd as a pure refactor: `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Model = preload("res://game/sim/simulation.gd")

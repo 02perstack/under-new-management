@@ -3,7 +3,7 @@ const Batched=preload("res://game/render/batched.gd")
 
 ## Camera, view settings and floor input: iso projection, zoom/rotate/pan, wall modes, overlays,
 ## the keyboard/controller floor cursor and mouse/key input handlers forwarded from main.
-## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## Split out of main.gd as a pure refactor: `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const WallView = preload("res://game/ui/wall_view.gd")

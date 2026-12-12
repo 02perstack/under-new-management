@@ -6,7 +6,7 @@ valid observations. Cooperative review records are not a hostile-writer boundary
 
 Supersession is transitive: a record is retired when a valid record supersedes it directly or
 through a chain of records for the same target, even when the intermediate records are now stale
-themselves (build 9 re-reviews of build 8 re-reviews of original closures). An invalid record
+themselves (a re-review of a re-review of an original closure). An invalid record
 never starts a chain. Owner-approved scope decisions (harness/scope-decisions.json) mark
 checklist targets Excluded, a status that is never counted as Verified.
 """

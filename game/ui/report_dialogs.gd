@@ -2,7 +2,7 @@ extends RefCounted
 
 ## Reports and dialogs: the report panel and its links, alert board and investigations, order,
 ## lot, warehouse, receiving, shipping and safety dialogs, shift and campaign result reports.
-## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## Split out of main.gd as a pure refactor: `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Model = preload("res://game/sim/simulation.gd")

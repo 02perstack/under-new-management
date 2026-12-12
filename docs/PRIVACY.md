@@ -1,0 +1,39 @@
+# Privacy
+
+Written from the source on `main`. This is a description of what the code does, not legal advice and not a privacy-law review. Nothing here has been reviewed by a privacy professional.
+
+## Short version
+
+- The game has no accounts, no analytics and no telemetry. It does not send data to the project or to anyone else.
+- It stores files on your own computer (or in your browser's storage for the web build).
+- Two optional teaching features can move data to other people: the SCORM package and the class market. Both are described below.
+
+## What the game stores locally
+
+On Windows these live in Godot's user data folder (`user://`). In the browser they live in that web address's browser storage.
+
+| What | File or place |
+|---|---|
+| Saves, autosave and backup | `user://save_*`, `user://autosave`, first-shift saves |
+| Settings (language, text size, floor text, reduced motion, key bindings) | `user://shell_settings.cfg`, `user://view_settings.cfg` |
+| Progress, stars, challenge rankings | `user://campaign_progress.cfg`, `casual_progress.cfg`, `scenario_stars.cfg`, `seeded-challenge-rankings-v1.json` |
+| Learner record: a random id, the display name you type, attempts, scores and reflections | `user://learner_record.json` |
+| Instructor cohort: learner records you drop in | `user://cohort/` |
+| Your own plans, blueprints, Ghost experiments, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `brand.json`, `translations`, `content-packs.json` |
+| Class market session (instructor only) | `user://market_session` |
+| Log | `user://logs/godot.log` |
+
+The learner record is a private local file. It keeps a random id and the name you type. It does not match records by name, and it is not a certificate (`game/sim/learner_record.gd`). Delete the files, or clear site data in the browser, to remove everything.
+
+## What leaves your computer, and only when you choose
+
+- **Exports and downloads:** reports, CSV, HTML, portable saves and learner records are written to files you choose. A portable save holds the factory, orders, money, crew and any names you typed. Share them with care.
+- **Problem report:** saved to a file and never sent (the game says "Nothing was sent"). It holds the build version, whether the save loads, the full save and the last 200 log lines with your home folder name removed. Read it before you send it to anyone.
+- **SCORM package:** when a case runs inside a learning platform, the page sends the platform three things: score, pass or fail, and completion (`cmi.core.score.*`, `cmi.core.lesson_status`; `harness/scorm_bridge.js`). The platform decides what else it records about the learner. The game sends no name.
+- **Class market:** only if an instructor starts the host. Students open a page in a browser on the instructor's network. Team decisions go to the host over plain HTTP, so anyone on that network could read the join codes. No student names are collected or stored. The session folder holds the join codes, so treat it like a password list. See [CLASSROOM.md](CLASSROOM.md).
+
+## Gaps
+
+- No independent privacy review has been done.
+- The web build is hosted by whoever serves it; this project has no public web address yet, and the host's own logging is outside the game.
+- Whether learner records or SCORM results are personal data in your country, and what you must tell learners, is for the course owner to decide.
