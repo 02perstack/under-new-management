@@ -33,3 +33,7 @@ Reward "orders released" and the WIP limit goes to 8: work in process and queues
 ## Role evidence and rubric (PX-079)
 
 Operations, quality, logistics, people and finance each get measured evidence, one question and a four-criterion rubric (0-2 each). One debrief reconciles the roles. Review notes for each manager type, worker type and the catalogue choices are in `cases/learning-cases.json`.
+
+## Plant hazard scenarios (#497-#504)
+
+`plant-hazards/plant-hazard-cases.json`: machine guarding, stored energy, electrical hazard, mobile plant and people, work at height, confined space, hot work and heavy lift. Each has a three-fact evidence trail, two defensible responses and one that is not, a debrief, an unfamiliar follow-up, Spanish text and New South Wales and federal OSHA sources. `plant_hazard_cases_tests.gd` plays each response through the safety report book and measures exposure and held minutes. Every case is labelled "not reviewed by a qualified person"; clause numbers are not cited because the NSW regulation was remade in 2025 and was not re-read. Electrical, height and confined space borrow a nearby hazard label until the report book has its own. Jurisdiction fields migrate to the #439 mechanism.
