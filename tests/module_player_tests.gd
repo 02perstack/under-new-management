@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## ACC-1850, ACC-1851: the module player. The save section method_modules keeps small, validated attempt books; the player
+## ACC-1860, ACC-1861: the module player. The save section method_modules keeps small, validated attempt books; the player
 ## screen opens a module from the case files, takes the player's numbers, marks them, saves the evidence and shows the result.
 const Model=preload("res://game/sim/simulation.gd")
 const Modules=preload("res://game/sim/method_modules.gd")
@@ -80,7 +80,7 @@ func run() -> void:
 	check(find(es,"CheckButton").text!="Check my answer","screen words are translated")
 	L.select_locale("en")
 	if failures.is_empty():
-		print("PASS: module player %d checks: ACC-1850 ACC-1851" % checks)
+		print("PASS: module player %d checks: ACC-1860 ACC-1861" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)

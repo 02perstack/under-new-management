@@ -1,5 +1,5 @@
 extends RefCounted
-## Consequence of a player's module work, worked out from the module's own numbers (ACC-1852). A module task may carry a
+## Consequence of a player's module work, worked out from the module's own numbers (ACC-1862). A module task may carry a
 ## `consequence`: machines (or failure modes) with a failure rate per 1000 hours, repair hours, lost output per hour, repair
 ## cost and expected safety cost, a horizon, a budget of planned-service hours, and a reference order. Expected loss of one
 ## failure = repair hours x lost output + repair cost + safety cost; expected failures = rate x horizon / 1000. A machine

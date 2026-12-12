@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## ACC-1852..1854: the first maintenance method modules (MA12 MTBF, MA1 criticality, MA3 FMECA), all draft, not reviewed.
+## ACC-1862..1854: the first maintenance method modules (MA12 MTBF, MA1 criticality, MA3 FMECA), all draft, not reviewed.
 ## Each loads, has both languages, checks its own worked examples against the statistics engine, marks a model answer
 ## as right and known slips as the named misconception, and passes its own rubric. Costs come from module_consequence.gd.
 const Module=preload("res://game/sim/method_module.gd")
@@ -133,7 +133,7 @@ func run() -> void:
 	Rubric.record(book,"s1",first.metrics)
 	check(Rubric.misconceptions(a,book,"en").any(func(x): return x.id=="average_failed_only"),"the slip appears in the debrief")
 	if failures.is_empty():
-		print("PASS: maintenance modules %d checks: ACC-1852 ACC-1853 ACC-1854" % checks)
+		print("PASS: maintenance modules %d checks: ACC-1862 ACC-1863 ACC-1864" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)

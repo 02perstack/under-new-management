@@ -1426,11 +1426,11 @@
       "count": 1
     },
     "module_player_tests.gd": {
-      "pattern": "PASS: module player \\d+ checks: ACC-1850 ACC-1851",
+      "pattern": "PASS: module player \\d+ checks: ACC-1860 ACC-1861",
       "count": 1
     },
     "maintenance_modules_tests.gd": {
-      "pattern": "PASS: maintenance modules \\d+ checks: ACC-1852 ACC-1853 ACC-1854",
+      "pattern": "PASS: maintenance modules \\d+ checks: ACC-1862 ACC-1863 ACC-1864",
       "count": 1
     }
   }
