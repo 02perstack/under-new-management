@@ -1,0 +1,733 @@
+{
+	"id": "su3-demand-forecasting",
+	"kind": "method_module",
+	"method_id": "SU3",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Demand forecasting: moving average and exponential smoothing",
+		"es": "Pronóstico de demanda: media móvil y suavizado exponencial"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Averages and percentages (STAT). A weighted average. What a forecast is used for in buying.",
+		"es": "Promedios y porcentajes (STAT). Un promedio ponderado. Para qué sirve un pronóstico al comprar."
+	},
+	"outcomes": [
+		{
+			"id": "forecast",
+			"bloom": "apply",
+			"text": {
+				"en": "Make the next-period forecast with a moving average and with exponential smoothing.",
+				"es": "Hacer el pronóstico del siguiente periodo con media móvil y con suavizado exponencial."
+			}
+		},
+		{
+			"id": "weights",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare smoothing weights on rising demand and read the bias they produce.",
+				"es": "Comparar pesos de suavizado con demanda creciente y leer el sesgo que producen."
+			}
+		},
+		{
+			"id": "clean",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a bad data point and correct it before forecasting, and say what it would have cost in stock.",
+				"es": "Juzgar un dato atípico y corregirlo antes de pronosticar, y decir cuánto habría costado en existencias."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Operations management or forecasting textbook, time-series forecasting chapter (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Moving average, simple exponential smoothing with the first forecast set to the first actual, bias as forecast minus actual, one bad data point.",
+				"es": "Media móvil, suavizado exponencial simple con el primer pronóstico igual al primer dato, sesgo como pronóstico menos real, un dato atípico."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Trend and seasonal methods (Holt, Winters), regression, judgement forecasts, intermittent demand, choosing weights by optimisation.",
+				"es": "Métodos de tendencia y estacionalidad (Holt, Winters), regresión, pronóstico por juicio, demanda intermitente, elegir pesos por optimización."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Sales are used as demand. The first smoothed forecast equals the first actual (textbooks differ). Plain smoothing lags a trend: that is the point of scenario 2.",
+				"es": "Las ventas se usan como demanda. El primer pronóstico suavizado es el primer dato (los textos difieren). El suavizado simple se retrasa ante una tendencia: es el punto del escenario 2."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Two quick forecasts",
+				"es": "Dos pronósticos rápidos"
+			},
+			"brief": {
+				"en": "Monthly sales of a filter: 100, 104, 98, 110, 107, 112, 109, 115. Forecast month 9 with a 3-month moving average and with exponential smoothing at alpha 0.3 (first forecast = first month).",
+				"es": "Ventas mensuales de un filtro: 100, 104, 98, 110, 107, 112, 109, 115. Pronostica el mes 9 con media móvil de 3 meses y con suavizado exponencial con alfa 0.3 (primer pronóstico = primer mes)."
+			},
+			"data": {
+				"actuals": [
+					100,
+					104,
+					98,
+					110,
+					107,
+					112,
+					109,
+					115
+				],
+				"alpha": 0.3,
+				"window": 3
+			},
+			"imperfect": {
+				"en": "Month 4 sold out on the 20th, so true demand was higher than the 110 recorded.",
+				"es": "El mes 4 se agotó el día 20, así que la demanda real fue mayor que los 110 registrados."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "ma3",
+						"label": "3-month moving average forecast for month 9",
+						"expect": {
+							"value": 112.0
+						},
+						"why": {
+							"en": "(112 + 109 + 115) / 3 = 112.0.",
+							"es": "(112 + 109 + 115) / 3 = 112.0."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 109.375,
+								"tolerance": 0.05,
+								"misconception": "all_history_average",
+								"why": {
+									"en": "109.4 averages all eight months. A moving average uses only the latest 3.",
+									"es": "109.4 promedia los ocho meses. Una media móvil usa solo los últimos 3."
+								}
+							}
+						]
+					},
+					{
+						"id": "ses",
+						"label": "Smoothing forecast for month 9 (alpha 0.3)",
+						"expect": {
+							"value": 109.63
+						},
+						"why": {
+							"en": "Each month: new forecast = 0.3 x actual + 0.7 x old forecast. Starting at 100 it ends at 109.63.",
+							"es": "Cada mes: nuevo pronóstico = 0.3 x real + 0.7 x pronóstico anterior. Partiendo de 100 termina en 109.63."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 115,
+								"tolerance": 0.05,
+								"misconception": "naive_last",
+								"why": {
+									"en": "115 is just last month's sales. Smoothing blends the new actual with the old forecast.",
+									"es": "115 son solo las ventas del mes pasado. El suavizado mezcla el dato nuevo con el pronóstico anterior."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Choose the weight on rising demand",
+				"es": "Elegir el peso con demanda creciente"
+			},
+			"brief": {
+				"en": "Ten months of rising sales: 100, 108, 115, 121, 130, 138, 145, 152, 160, 166. Forecast each month by smoothing (first forecast = first actual) with alpha 0.2 and with alpha 0.7. Work out each one's bias (average of forecast minus actual; negative = under-forecasting). Then enter the alpha, of the two, that you would use.",
+				"es": "Diez meses de ventas crecientes: 100, 108, 115, 121, 130, 138, 145, 152, 160, 166. Pronostica cada mes con suavizado (primer pronóstico = primer dato) con alfa 0.2 y con alfa 0.7. Calcula el sesgo de cada uno (promedio de pronóstico menos real; negativo = pronóstico bajo). Luego indica el alfa, de los dos, que usarías."
+			},
+			"data": {
+				"actuals": [
+					100,
+					108,
+					115,
+					121,
+					130,
+					138,
+					145,
+					152,
+					160,
+					166
+				],
+				"alphas": [
+					0.2,
+					0.7
+				]
+			},
+			"imperfect": {
+				"en": "Ten points are few, and the rise may be a promotion, not a trend. Under-forecasting means stock-outs for the sales team and rush orders for the buyer.",
+				"es": "Diez puntos son pocos y el alza puede ser una promoción y no una tendencia. Pronosticar por debajo causa faltantes a ventas y pedidos urgentes al comprador."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "bias_02",
+						"label": "Bias at alpha 0.2 (units a month)",
+						"expect": {
+							"value": -20.57
+						},
+						"why": {
+							"en": "The forecast lags the rise, so it is on average 20.6 below actual.",
+							"es": "El pronóstico se retrasa del alza, así que está en promedio 20.6 bajo el real."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "bias_07",
+						"label": "Bias at alpha 0.7 (units a month)",
+						"expect": {
+							"value": -9.03
+						},
+						"why": {
+							"en": "A larger alpha follows the rise faster: still 9.0 low, but less than half the lag.",
+							"es": "Un alfa mayor sigue el alza más rápido: aún 9.0 bajo, pero menos de la mitad del retraso."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "better_alpha",
+						"label": "Alpha you would use (0.2 or 0.7)",
+						"expect": {
+							"value": 0.7
+						},
+						"why": {
+							"en": "On a steady rise the larger alpha lags less. Plain smoothing still under-forecasts, so a trend method would be better (not covered).",
+							"es": "Con un alza sostenida el alfa mayor se retrasa menos. El suavizado simple aún pronostica bajo, así que un método de tendencia sería mejor (no cubierto)."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 0.2,
+								"tolerance": 0.01,
+								"misconception": "small_alpha_is_safe",
+								"why": {
+									"en": "A small alpha is 'smooth' but slow. On rising demand it lags most and under-forecasts every month.",
+									"es": "Un alfa pequeño es 'suave' pero lento. Con demanda creciente se retrasa más y pronostica bajo todos los meses."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "A promotion in the data",
+				"es": "Una promoción en los datos"
+			},
+			"brief": {
+				"en": "Sales: 100, 96, 104, 100, 98, 300, 102, 100. Month 6 was a one-off promotion; normal sales that month would have been about 100. Forecast month 9 with a 3-month moving average using the raw data and then with month 6 corrected to 100. Then work out how many units too many you would buy for that month if you used the raw figure.",
+				"es": "Ventas: 100, 96, 104, 100, 98, 300, 102, 100. El mes 6 fue una promoción única; las ventas normales ese mes habrían sido unas 100. Pronostica el mes 9 con media móvil de 3 meses con los datos brutos y luego con el mes 6 corregido a 100. Luego calcula cuántas unidades de más comprarías ese mes con la cifra bruta."
+			},
+			"data": {
+				"actuals": [
+					100,
+					96,
+					104,
+					100,
+					98,
+					300,
+					102,
+					100
+				],
+				"promo_month": 6,
+				"promo_baseline": 100
+			},
+			"imperfect": {
+				"en": "Whether 300 is a promotion or a real jump is a judgement from the sales calendar; the module tells you it was a promotion.",
+				"es": "Si 300 es una promoción o un salto real es un juicio desde el calendario de ventas; el módulo te dice que fue una promoción."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "ma3_clean",
+						"label": "3-month moving average for month 9 with month 6 corrected",
+						"expect": {
+							"value": 100.67
+						},
+						"why": {
+							"en": "(100 + 102 + 100) / 3 = 100.67.",
+							"es": "(100 + 102 + 100) / 3 = 100.67."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 167.33,
+								"tolerance": 0.05,
+								"misconception": "outlier_kept",
+								"why": {
+									"en": "167.3 averages in the 300 of the promotion. One bad point drags the forecast up by two thirds.",
+									"es": "167.3 incluye el 300 de la promoción. Un dato atípico sube el pronóstico dos tercios."
+								}
+							}
+						]
+					},
+					{
+						"id": "excess",
+						"label": "Extra units you would buy using the raw forecast",
+						"expect": {
+							"value": 66.67
+						},
+						"why": {
+							"en": "167.33 - 100.67 = 66.7 units, stock and cash for nothing, and shelf space the warehouse does not have.",
+							"es": "167.33 - 100.67 = 66.7 unidades, existencias y dinero sin necesidad, y estante que el almacén no tiene."
+						},
+						"tolerance": 0.5
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a consumable",
+			"es": "Caso nuevo: un consumible"
+		},
+		"brief": {
+			"en": "Six months of use of a lubricant: 50, 56, 48, 60, 58, 62. Forecast month 7 with exponential smoothing at alpha 0.4 (first forecast = first month).",
+			"es": "Seis meses de uso de un lubricante: 50, 56, 48, 60, 58, 62. Pronostica el mes 7 con suavizado exponencial con alfa 0.4 (primer pronóstico = primer mes)."
+		},
+		"data": {
+			"actuals": [
+				50,
+				56,
+				48,
+				60,
+				58,
+				62
+			],
+			"alpha": 0.4
+		},
+		"imperfect": {
+			"en": "Only six points; one month was recorded from a delivery note.",
+			"es": "Solo seis puntos; un mes se anotó desde un albarán."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "ses",
+					"label": "Forecast for month 7 (alpha 0.4)",
+					"expect": {
+						"value": 58.3
+					},
+					"why": {
+						"en": "Roll the forecast forward month by month: 50, 50, 52.4, 50.6, 54.4, 55.9, then 58.3.",
+						"es": "Avanza el pronóstico mes a mes: 50, 50, 52.4, 50.6, 54.4, 55.9 y luego 58.3."
+					},
+					"tolerance": 0.05,
+					"errors": [
+						{
+							"near": 55.67,
+							"tolerance": 0.05,
+							"misconception": "all_history_average",
+							"why": {
+								"en": "55.7 is the plain average of all six months. Smoothing weights recent months more.",
+								"es": "55.7 es el promedio simple de los seis meses. El suavizado pesa más los meses recientes."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "forecast",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No forecast right.",
+							"es": "Ningún pronóstico correcto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Moving average right.",
+							"es": "Media móvil correcta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ma3",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Moving average and smoothing right.",
+							"es": "Media móvil y suavizado correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ma3",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ses",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "weights",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Bias not worked out.",
+							"es": "No calculó el sesgo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Bias at alpha 0.2 right.",
+							"es": "Sesgo con alfa 0.2 correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.bias_02",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Both biases right and the larger weight chosen.",
+							"es": "Ambos sesgos correctos y elegido el peso mayor."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.bias_02",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.bias_07",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.better_alpha",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "clean",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Kept the bad point.",
+							"es": "Conservó el dato atípico."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Corrected forecast right.",
+							"es": "Pronóstico corregido correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.ma3_clean",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Corrected forecast and cost of the error right.",
+							"es": "Pronóstico corregido y costo del error correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.ma3_clean",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.excess",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "forecast",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.ses",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "all_history_average",
+			"title": {
+				"en": "A forecast is the average of everything so far",
+				"es": "Un pronóstico es el promedio de todo hasta ahora"
+			},
+			"explain": {
+				"en": "Moving averages use only the latest periods and smoothing weights recent data more. An all-history average reacts to change far too slowly.",
+				"es": "La media móvil usa solo los periodos recientes y el suavizado da más peso a lo reciente. El promedio de todo reacciona muy lento."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.all_history_average",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "naive_last",
+			"title": {
+				"en": "Smoothing means using last period's sales",
+				"es": "Suavizar es usar las ventas del periodo pasado"
+			},
+			"explain": {
+				"en": "Last period's sales is alpha = 1. Smoothing blends it with the old forecast so noise does not move the forecast too much.",
+				"es": "Las ventas pasadas son alfa = 1. El suavizado las mezcla con el pronóstico anterior para que el ruido no lo mueva en exceso."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.naive_last",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "small_alpha_is_safe",
+			"title": {
+				"en": "A small alpha is always the safer choice",
+				"es": "Un alfa pequeño siempre es lo más seguro"
+			},
+			"explain": {
+				"en": "A small alpha filters noise but lags real change, which shows up as bias. Choose alpha by looking at the bias and error on past data.",
+				"es": "Un alfa pequeño filtra el ruido pero se retrasa del cambio real, y eso se ve como sesgo. Elige alfa mirando el sesgo y el error en datos pasados."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.small_alpha_is_safe",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "outlier_kept",
+			"title": {
+				"en": "Every data point is demand",
+				"es": "Todo dato es demanda"
+			},
+			"explain": {
+				"en": "Promotions, stock-outs and one-offs distort the history. Correct or flag them before forecasting, and record why.",
+				"es": "Las promociones, faltantes y eventos únicos distorsionan el historial. Corrígelos o márcalos antes de pronosticar y anota por qué."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.outlier_kept",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: guess next month's sales from a short list; compare guesses.",
+					"es": "Calentamiento: adivinar las ventas del mes siguiente a partir de una lista corta; comparar."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 1: moving average and smoothing by hand; compare.",
+					"es": "Escenario 1: media móvil y suavizado a mano; comparar."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 2: try several alphas in pairs and read the bias.",
+					"es": "Escenario 2: probar varios alfas en parejas y leer el sesgo."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 3: the promotion; decide what to correct and why.",
+					"es": "Escenario 3: la promoción; decidir qué corregir y por qué."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Unfamiliar case alone, then debrief.",
+					"es": "Caso nuevo en solitario y revisión."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Sales say 110 in month 4 but the shelf was empty from the 20th. What is demand? What would you record?",
+				"es": "Ventas dice 110 en el mes 4 pero el estante estaba vacío desde el día 20. ¿Cuál es la demanda? ¿Qué anotarías?"
+			},
+			{
+				"en": "Under-forecasting leaves customers waiting; over-forecasting ties up cash. Which error does your warehouse tolerate more, and why?",
+				"es": "Pronosticar bajo deja clientes esperando; pronosticar alto inmoviliza efectivo. ¿Qué error tolera más tu almacén y por qué?"
+			},
+			{
+				"en": "When would you trust a salesperson's judgement over the formula?",
+				"es": "¿Cuándo confiarías en el juicio de un vendedor más que en la fórmula?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Forecasting chapter of an operations management textbook (edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations and supply chain management; demand planning; applied statistics",
+				"es": "Gestión de operaciones y cadena de suministro; planificación de la demanda; estadística aplicada"
+			}
+		]
+	}
+}

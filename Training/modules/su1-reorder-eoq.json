@@ -1,0 +1,996 @@
+{
+	"id": "su1-reorder-eoq",
+	"kind": "method_module",
+	"method_id": "SU1",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Reorder point, safety stock and order size (EOQ)",
+		"es": "Punto de reorden, existencia de seguridad y tamaño de pedido (EOQ)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Mean and standard deviation (STAT). Units: per day, per year. Why stock costs money to hold.",
+		"es": "Media y desviación estándar (STAT). Unidades: por día, por año. Por qué mantener existencias cuesta dinero."
+	},
+	"outcomes": [
+		{
+			"id": "eoq",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the economic order quantity and the yearly ordering-plus-holding cost for a given order size.",
+				"es": "Calcular la cantidad económica de pedido y el costo anual de pedir y mantener para un tamaño de pedido dado."
+			}
+		},
+		{
+			"id": "buffer",
+			"bloom": "analyse",
+			"text": {
+				"en": "Set safety stock and reorder point from demand, its variation, lead time and a service level, and see stock-outs against stock held.",
+				"es": "Fijar existencia de seguridad y punto de reorden desde la demanda, su variación, el plazo de entrega y un nivel de servicio, y ver faltantes frente a existencias."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a policy when lead time also varies: say what the buffer buys and what it cannot.",
+				"es": "Juzgar una política cuando el plazo de entrega también varía: decir qué compra el colchón y qué no puede."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Operations or inventory management textbook, inventory chapter (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "EOQ, total ordering plus holding cost, safety stock for a cycle service level, reorder point, demand and lead-time variation.",
+				"es": "EOQ, costo total de pedir más mantener, existencia de seguridad para un nivel de servicio por ciclo, punto de reorden, variación de demanda y de plazo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Quantity discounts, finite production rates, periodic review, fill-rate service levels, perishables, correlated demand.",
+				"es": "Descuentos por cantidad, tasas de producción finitas, revisión periódica, nivel de servicio por surtido, perecederos, demanda correlacionada."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Constant yearly demand for EOQ; normal demand per day for safety stock; lost sales, not back-orders, in the replay. The replay is a teaching sketch, not the warehouse ledger.",
+				"es": "Demanda anual constante para el EOQ; demanda diaria normal para el stock de seguridad; ventas perdidas, no pedidos pendientes, en la repetición. La repetición es un esquema didáctico, no el libro de almacén."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "How much to order at a time",
+				"es": "Cuánto pedir cada vez"
+			},
+			"brief": {
+				"en": "A seal kit sells 12,000 a year. Each order costs $50 to place. Holding one kit for a year costs $2. Work out the EOQ, the yearly ordering-plus-holding cost at that size, and the same cost if you order 500 at a time.",
+				"es": "Un kit de sellos vende 12,000 al año. Cada pedido cuesta $50. Mantener un kit un año cuesta $2. Calcula el EOQ, el costo anual de pedir más mantener a ese tamaño y el mismo costo si pides de 500 en 500."
+			},
+			"data": {
+				"annual_demand": 12000,
+				"order_cost": 50,
+				"holding_cost": 2
+			},
+			"imperfect": {
+				"en": "The $50 order cost is a rough office estimate; the $2 holding cost leaves out the cost of the shelf space.",
+				"es": "El costo de pedido de $50 es una estimación de oficina; el costo de mantener de $2 omite el espacio de estante."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "eoq",
+						"label": "EOQ (units)",
+						"expect": {
+							"value": 774.6
+						},
+						"why": {
+							"en": "sqrt(2 x 12,000 x 50 / 2) = sqrt(600,000) = 774.6.",
+							"es": "sqrt(2 x 12,000 x 50 / 2) = sqrt(600,000) = 774.6."
+						},
+						"tolerance": 1,
+						"errors": [
+							{
+								"near": 547.7,
+								"tolerance": 1,
+								"misconception": "eoq_dropped_two",
+								"why": {
+									"en": "547.7 leaves out the 2 in 2DS/H. Check the formula: EOQ = sqrt(2 x D x S / H).",
+									"es": "547.7 omite el 2 de 2DS/H. Revisa la fórmula: EOQ = raíz(2 x D x S / H)."
+								}
+							}
+						]
+					},
+					{
+						"id": "total_cost",
+						"label": "Yearly ordering + holding cost at the EOQ ($)",
+						"expect": {
+							"value": 1549.2
+						},
+						"why": {
+							"en": "At the EOQ the two costs are equal: 15.5 orders x $50 = 774.6 and 387.3 average stock x $2 = 774.6. Total 1,549.2.",
+							"es": "En el EOQ ambos costos son iguales: 15.5 pedidos x $50 = 774.6 y 387.3 de existencia media x $2 = 774.6. Total 1,549.2."
+						},
+						"tolerance": 2
+					},
+					{
+						"id": "cost_at_500",
+						"label": "Same cost ordering 500 at a time ($)",
+						"expect": {
+							"value": 1700
+						},
+						"why": {
+							"en": "24 orders x $50 = 1,200, plus 250 average stock x $2 = 500: total 1,700, about $151 a year more than the EOQ.",
+							"es": "24 pedidos x $50 = 1,200, más 250 de existencia media x $2 = 500: total 1,700, unos $151 más al año que el EOQ."
+						},
+						"tolerance": 2,
+						"errors": [
+							{
+								"near": 1200,
+								"tolerance": 2,
+								"misconception": "cost_one_side",
+								"why": {
+									"en": "1,200 counts ordering cost only. Holding cost is half the order size times $2 a year.",
+									"es": "1,200 cuenta solo el costo de pedir. El costo de mantener es la mitad del pedido por $2 al año."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Set the buffer",
+				"es": "Fijar el colchón"
+			},
+			"brief": {
+				"en": "A bearing sells 40 a day on average with a standard deviation of 8 a day. The supplier always delivers in 5 days. You want a 95% cycle service level (z = 1.645). Work out the safety stock and the reorder point. Then read the replay of 60 days below.",
+				"es": "Un rodamiento vende en promedio 40 al día con desviación estándar de 8 al día. El proveedor siempre entrega en 5 días. Quieres un nivel de servicio por ciclo de 95% (z = 1.645). Calcula la existencia de seguridad y el punto de reorden. Luego lee la repetición de 60 días de abajo."
+			},
+			"data": {
+				"demand_mean": 40,
+				"demand_sd": 8,
+				"lead_days": 5,
+				"service": 0.95,
+				"consequence": {
+					"demand": [
+						31,
+						45,
+						52,
+						36,
+						48,
+						29,
+						43,
+						40,
+						54,
+						33,
+						46,
+						38,
+						50,
+						28,
+						41,
+						31,
+						45,
+						52,
+						36,
+						48,
+						29,
+						43,
+						40,
+						54,
+						33,
+						46,
+						38,
+						50,
+						28,
+						41,
+						31,
+						45,
+						52,
+						36,
+						48,
+						29,
+						43,
+						40,
+						54,
+						33,
+						46,
+						38,
+						50,
+						28,
+						41,
+						31,
+						45,
+						52,
+						36,
+						48,
+						29,
+						43,
+						40,
+						54,
+						33,
+						46,
+						38,
+						50,
+						28,
+						41
+					],
+					"leads": [
+						5
+					],
+					"quantity": 400,
+					"start_stock": 450,
+					"policies": [
+						{
+							"id": "no_buffer",
+							"reorder_point": 200,
+							"stockout_units": 170,
+							"stockout_days": 8,
+							"avg_on_hand": 181.27,
+							"orders": 6
+						},
+						{
+							"id": "with_buffer",
+							"reorder_point": 230,
+							"stockout_units": 9,
+							"stockout_days": 2,
+							"avg_on_hand": 186.97,
+							"orders": 6
+						}
+					]
+				}
+			},
+			"imperfect": {
+				"en": "The 8 a day comes from only 20 days of history. Demand on the replay days is not exactly normal.",
+				"es": "El 8 diario sale de solo 20 días de historia. La demanda de la repetición no es exactamente normal."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "safety",
+						"label": "Safety stock (units)",
+						"expect": {
+							"value": 29.4
+						},
+						"why": {
+							"en": "z x sd over the lead time = 1.645 x 8 x sqrt(5) = 1.645 x 17.9 = 29.4.",
+							"es": "z x desviación en el plazo = 1.645 x 8 x raíz(5) = 1.645 x 17.9 = 29.4."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 13.2,
+								"tolerance": 0.3,
+								"misconception": "sd_not_scaled",
+								"why": {
+									"en": "13.2 uses the daily standard deviation. Over 5 days the variation grows to 8 x sqrt(5) = 17.9.",
+									"es": "13.2 usa la desviación diaria. En 5 días la variación crece a 8 x raíz(5) = 17.9."
+								}
+							}
+						]
+					},
+					{
+						"id": "rop",
+						"label": "Reorder point (units)",
+						"expect": {
+							"value": 229.4
+						},
+						"why": {
+							"en": "Demand during the lead time (40 x 5 = 200) plus safety stock 29.4 = 229.4.",
+							"es": "Demanda durante el plazo (40 x 5 = 200) más existencia de seguridad 29.4 = 229.4."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 200,
+								"tolerance": 0.5,
+								"misconception": "rop_no_buffer",
+								"why": {
+									"en": "200 only covers average demand. Half of all cycles will then run short. The safety stock covers the rest.",
+									"es": "200 solo cubre la demanda media. La mitad de los ciclos se quedará corta. La existencia de seguridad cubre el resto."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "When the supplier is late too",
+				"es": "Cuando el proveedor también se retrasa"
+			},
+			"brief": {
+				"en": "Same bearing, new supplier. Lead time averages 5 days with a standard deviation of 2 days. Demand is still 40 a day with sd 8. Service level 95%. Work out the standard deviation of demand over the lead time, safety stock and reorder point. Then compare the replay at three reorder points.",
+				"es": "El mismo rodamiento, proveedor nuevo. El plazo promedia 5 días con desviación de 2 días. La demanda sigue en 40 al día con sd 8. Nivel de servicio 95%. Calcula la desviación de la demanda durante el plazo, la existencia de seguridad y el punto de reorden. Luego compara la repetición con tres puntos de reorden."
+			},
+			"data": {
+				"demand_mean": 40,
+				"demand_sd": 8,
+				"lead_mean": 5,
+				"lead_sd": 2,
+				"service": 0.95,
+				"consequence": {
+					"demand": [
+						31,
+						45,
+						52,
+						36,
+						48,
+						29,
+						43,
+						40,
+						54,
+						33,
+						46,
+						38,
+						50,
+						28,
+						41,
+						31,
+						45,
+						52,
+						36,
+						48,
+						29,
+						43,
+						40,
+						54,
+						33,
+						46,
+						38,
+						50,
+						28,
+						41,
+						31,
+						45,
+						52,
+						36,
+						48,
+						29,
+						43,
+						40,
+						54,
+						33,
+						46,
+						38,
+						50,
+						28,
+						41,
+						31,
+						45,
+						52,
+						36,
+						48,
+						29,
+						43,
+						40,
+						54,
+						33,
+						46,
+						38,
+						50,
+						28,
+						41
+					],
+					"leads": [
+						5,
+						8,
+						4,
+						9,
+						5,
+						3
+					],
+					"quantity": 400,
+					"start_stock": 450,
+					"policies": [
+						{
+							"id": "no_buffer",
+							"reorder_point": 200,
+							"stockout_units": 406,
+							"stockout_days": 13,
+							"avg_on_hand": 155.85,
+							"orders": 5
+						},
+						{
+							"id": "fixed_lead_buffer",
+							"reorder_point": 230,
+							"stockout_units": 337,
+							"stockout_days": 10,
+							"avg_on_hand": 175.1,
+							"orders": 5
+						},
+						{
+							"id": "full_buffer",
+							"reorder_point": 335,
+							"stockout_units": 73,
+							"stockout_days": 3,
+							"avg_on_hand": 265.5,
+							"orders": 6
+						}
+					]
+				}
+			},
+			"imperfect": {
+				"en": "Only 6 deliveries have been timed. A late truck also delays the plant's maintenance jobs that need the part, a safety matter.",
+				"es": "Solo se han medido 6 entregas. Un camión tardío retrasa además los trabajos de mantenimiento que necesitan la pieza, un tema de seguridad."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "sd_lt",
+						"label": "Std deviation of demand over the lead time (units)",
+						"expect": {
+							"value": 81.98
+						},
+						"why": {
+							"en": "sqrt(5 x 8^2 + 40^2 x 2^2) = sqrt(320 + 6,400) = 82.0. Lead-time variation dominates.",
+							"es": "raíz(5 x 8^2 + 40^2 x 2^2) = raíz(320 + 6,400) = 82.0. La variación del plazo domina."
+						},
+						"tolerance": 0.3
+					},
+					{
+						"id": "safety",
+						"label": "Safety stock (units)",
+						"expect": {
+							"value": 134.8
+						},
+						"why": {
+							"en": "1.645 x 82.0 = 134.8, over four times the 29.4 of the fixed-lead case.",
+							"es": "1.645 x 82.0 = 134.8, más de cuatro veces los 29.4 del caso de plazo fijo."
+						},
+						"tolerance": 1,
+						"errors": [
+							{
+								"near": 29.4,
+								"tolerance": 1,
+								"misconception": "ignore_lead_variation",
+								"why": {
+									"en": "29.4 is the answer for a supplier who is never late. Late deliveries make the buffer far larger.",
+									"es": "29.4 es la respuesta para un proveedor que nunca se retrasa. Las entregas tardías agrandan mucho el colchón."
+								}
+							}
+						]
+					},
+					{
+						"id": "rop",
+						"label": "Reorder point (units)",
+						"expect": {
+							"value": 334.8
+						},
+						"why": {
+							"en": "200 + 134.8 = 334.8. The replay shows it still cannot cover a 9-day delivery: a buffer buys a service level, not certainty.",
+							"es": "200 + 134.8 = 334.8. La repetición muestra que aún no cubre una entrega de 9 días: un colchón compra un nivel de servicio, no certeza."
+						},
+						"tolerance": 1
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: packaging film",
+			"es": "Caso nuevo: película de embalaje"
+		},
+		"brief": {
+			"en": "Film is used at 5,000 rolls a year. An order costs $30. A roll costs $12 and holding costs 25% of its cost a year. Work out the yearly holding cost per roll ($), the EOQ and the number of orders a year at the EOQ.",
+			"es": "La película se usa a 5,000 rollos al año. Un pedido cuesta $30. Un rollo cuesta $12 y mantenerlo cuesta 25% de su costo al año. Calcula el costo anual de mantener por rollo ($), el EOQ y el número de pedidos al año en el EOQ."
+		},
+		"data": {
+			"annual_demand": 5000,
+			"order_cost": 30,
+			"unit_cost": 12,
+			"holding_rate": 0.25
+		},
+		"imperfect": {
+			"en": "Holding cost is given as a rate, not a dollar amount.",
+			"es": "El costo de mantener se da como tasa, no en dólares."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "holding",
+					"label": "Holding cost per roll per year ($)",
+					"expect": {
+						"value": 3
+					},
+					"why": {
+						"en": "25% x $12 = $3.",
+						"es": "25% x $12 = $3."
+					},
+					"tolerance": 0.01
+				},
+				{
+					"id": "eoq",
+					"label": "EOQ (rolls)",
+					"expect": {
+						"value": 316.2
+					},
+					"why": {
+						"en": "sqrt(2 x 5,000 x 30 / 3) = sqrt(100,000) = 316.2.",
+						"es": "raíz(2 x 5,000 x 30 / 3) = raíz(100,000) = 316.2."
+					},
+					"tolerance": 1,
+					"errors": [
+						{
+							"near": 1095.4,
+							"tolerance": 1,
+							"misconception": "holding_rate_as_cost",
+							"why": {
+								"en": "1,095 puts 0.25 in as the holding cost. Convert the rate into dollars per roll first.",
+								"es": "1,095 usa 0.25 como costo de mantener. Convierte primero la tasa en dólares por rollo."
+							}
+						}
+					]
+				},
+				{
+					"id": "orders",
+					"label": "Orders per year at the EOQ",
+					"expect": {
+						"value": 15.8
+					},
+					"why": {
+						"en": "5,000 / 316.2 = 15.8.",
+						"es": "5,000 / 316.2 = 15.8."
+					},
+					"tolerance": 0.1
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "eoq",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "EOQ not found.",
+							"es": "No halló el EOQ."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "EOQ right.",
+							"es": "EOQ correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.eoq",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "EOQ and both yearly costs right.",
+							"es": "EOQ y ambos costos anuales correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.eoq",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.total_cost",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cost_at_500",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "buffer",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No safety stock worked out.",
+							"es": "No calculó la existencia de seguridad."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Safety stock right.",
+							"es": "Existencia de seguridad correcta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.safety",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Safety stock and reorder point right.",
+							"es": "Existencia de seguridad y punto de reorden correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.safety",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rop",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Lead-time variation ignored.",
+							"es": "Ignoró la variación del plazo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Variation over the lead time right.",
+							"es": "Variación sobre el plazo correcta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.sd_lt",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Safety stock and reorder point right with variable lead time.",
+							"es": "Existencia de seguridad y punto de reorden correctos con plazo variable."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.sd_lt",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.safety",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.rop",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "eoq",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.holding",
+								"eq": true
+							},
+							{
+								"metric": "ok.eoq",
+								"eq": true
+							},
+							{
+								"metric": "ok.orders",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "eoq_dropped_two",
+			"title": {
+				"en": "EOQ is the square root of demand times order cost over holding cost",
+				"es": "El EOQ es la raíz de demanda por costo de pedido entre costo de mantener"
+			},
+			"explain": {
+				"en": "The formula has a 2: EOQ = sqrt(2DS/H). It comes from setting yearly ordering cost equal to yearly holding cost.",
+				"es": "La fórmula lleva un 2: EOQ = raíz(2DS/H). Sale de igualar el costo anual de pedir y el de mantener."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.eoq_dropped_two",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "cost_one_side",
+			"title": {
+				"en": "The cheapest order size is the one with the fewest orders (or the least stock)",
+				"es": "El mejor tamaño es el de menos pedidos (o menos stock)"
+			},
+			"explain": {
+				"en": "Ordering cost falls and holding cost rises as the order grows. The EOQ balances them, and the total curve is flat near it.",
+				"es": "El costo de pedir baja y el de mantener sube al crecer el pedido. El EOQ los equilibra y la curva total es plana cerca de él."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cost_one_side",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "sd_not_scaled",
+			"title": {
+				"en": "Safety stock is z times the daily standard deviation",
+				"es": "La existencia de seguridad es z por la desviación diaria"
+			},
+			"explain": {
+				"en": "The protection must cover the whole lead time, and variation adds over days like a square root: sd x sqrt(L).",
+				"es": "La protección debe cubrir todo el plazo y la variación se suma como raíz: sd x raíz(L)."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sd_not_scaled",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "rop_no_buffer",
+			"title": {
+				"en": "Reorder when stock reaches the demand over the lead time",
+				"es": "Pedir cuando la existencia llega a la demanda del plazo"
+			},
+			"explain": {
+				"en": "That is right only on an average day. With no buffer about half of all cycles run short.",
+				"es": "Eso solo vale en un día medio. Sin colchón cerca de la mitad de los ciclos se queda corta."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rop_no_buffer",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ignore_lead_variation",
+			"title": {
+				"en": "Only demand varies",
+				"es": "Solo varía la demanda"
+			},
+			"explain": {
+				"en": "A supplier who is sometimes late adds variation that can be larger than demand's own, and needs a much bigger buffer.",
+				"es": "Un proveedor que a veces se retrasa añade una variación que puede superar la de la demanda y exige un colchón mucho mayor."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ignore_lead_variation",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "holding_rate_as_cost",
+			"title": {
+				"en": "The holding rate can be used in the formula as it is",
+				"es": "La tasa de mantener se puede usar tal cual en la fórmula"
+			},
+			"explain": {
+				"en": "EOQ needs dollars per unit per year: rate x unit cost.",
+				"es": "El EOQ necesita dólares por unidad al año: tasa x costo unitario."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.holding_rate_as_cost",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 150,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: how many pens do you keep at home and why?",
+					"es": "Calentamiento: ¿cuántos bolígrafos guardas en casa y por qué?"
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 1: EOQ by hand; plot ordering, holding and total cost for several sizes.",
+					"es": "Escenario 1: EOQ a mano; graficar costo de pedir, de mantener y total para varios tamaños."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 2: safety stock and reorder point; read the 60-day replay at two reorder points.",
+					"es": "Escenario 2: existencia de seguridad y punto de reorden; leer la repetición de 60 días con dos puntos."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 3: late deliveries; discuss what a bigger buffer costs in cash and space.",
+					"es": "Escenario 3: entregas tardías; discutir lo que cuesta un colchón mayor en dinero y espacio."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar packaging-film case alone.",
+					"es": "Caso nuevo de película de embalaje en solitario."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Debrief on the six common mistakes and the limits of the formulas.",
+					"es": "Revisión de los seis errores comunes y los límites de las fórmulas."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The replay at the full buffer still ran short on 3 days. Is that acceptable? Who decides, and who feels the stock-out?",
+				"es": "La repetición con el colchón completo aún se quedó corta 3 días. ¿Es aceptable? ¿Quién decide y quién sufre el faltante?"
+			},
+			{
+				"en": "The buffer for the late supplier cost 235 more units on the shelf. When is it better to fix the supplier instead?",
+				"es": "El colchón para el proveedor tardío costó 235 unidades más en el estante. ¿Cuándo conviene mejor arreglar al proveedor?"
+			},
+			{
+				"en": "The order cost of $50 is a guess. How much does the best order size move if it is $30 or $80?",
+				"es": "El costo de pedido de $50 es una suposición. ¿Cuánto se mueve el mejor tamaño si es $30 u $80?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Inventory chapter of an operations management textbook (edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations and supply chain management; inventory control; applied statistics",
+				"es": "Gestión de operaciones y cadena de suministro; control de inventarios; estadística aplicada"
+			}
+		]
+	}
+}

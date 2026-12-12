@@ -1,0 +1,1495 @@
+{
+	"id": "su2-abc-xyz",
+	"kind": "method_module",
+	"method_id": "SU2",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "ABC and XYZ inventory classification",
+		"es": "Clasificación de inventario ABC y XYZ"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Reorder point and safety stock (SU1). Mean and standard deviation (STAT). Percentages.",
+		"es": "Punto de reorden y existencia de seguridad (SU1). Media y desviación estándar (STAT). Porcentajes."
+	},
+	"outcomes": [
+		{
+			"id": "abc",
+			"bloom": "apply",
+			"text": {
+				"en": "Rank items by yearly value and assign A, B or C classes from the running share of total value.",
+				"es": "Ordenar artículos por valor anual y asignar clases A, B o C según la parte acumulada del valor total."
+			}
+		},
+		{
+			"id": "xyz",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out the coefficient of variation of monthly demand and class items X, Y or Z.",
+				"es": "Calcular el coeficiente de variación de la demanda mensual y clasificar artículos X, Y o Z."
+			}
+		},
+		{
+			"id": "rules",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Assign a different stock rule to each class and defend an exception where value is low but the item is critical.",
+				"es": "Asignar una regla de existencias distinta a cada clase y defender una excepción cuando el valor es bajo pero el artículo es crítico."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Inventory management or supply chain textbook, ABC and XYZ classification (title and edition to be confirmed). Class limits (80/95, 25/50) vary between sources.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "ABC by running share of yearly value (A to 80%, B to 95%), XYZ by coefficient of variation (X to 25%, Y to 50%), a rule per class pair.",
+				"es": "ABC por parte acumulada del valor anual (A hasta 80%, B hasta 95%), XYZ por coeficiente de variación (X hasta 25%, Y hasta 50%), una regla por par de clases."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Criticality scoring, lead-time and supplier-risk classes, multi-criteria classification, re-classing schedules.",
+				"es": "Puntuación de criticidad, clases por plazo y riesgo del proveedor, clasificación multicriterio, calendarios de reclasificación."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Class limits are fixed here; real stores tune them. Twelve months of demand is a short history.",
+				"es": "Los límites se fijan aquí; los almacenes reales los ajustan. Doce meses de demanda es poca historia."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Classify eight items by value",
+				"es": "Clasificar ocho artículos por valor"
+			},
+			"brief": {
+				"en": "Work out each item's yearly value (units x price) for the eight stock items. Rank them from largest to smallest. Then class them: A = items up to a running total of 80% of all value, B = up to 95%, C = the rest (exactly 80% or 95% belongs to the lower class).",
+				"es": "Calcula el valor anual (unidades x precio) de ocho artículos. Ordénalos de mayor a menor. Luego clasifícalos: A = artículos hasta un acumulado de 80% del valor total, B = hasta 95%, C = el resto (exactamente 80% o 95% pertenece a la clase menor)."
+			},
+			"data": {
+				"total_value": 100000
+			},
+			"imperfect": {
+				"en": "Prices come from the last invoice and the usage of the pump kits includes a one-off project.",
+				"es": "Los precios vienen de la última factura y el uso de kits de bomba incluye un proyecto único."
+			},
+			"task": {
+				"type": "register",
+				"register": "abc"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Add variability and a rule for each",
+				"es": "Añadir variabilidad y una regla para cada uno"
+			},
+			"brief": {
+				"en": "For six of the items, the twelve months of demand are in the table. Work out the coefficient of variation (standard deviation / mean, in percent, sample standard deviation). Class each X (to 25%), Y (over 25% to 50%) or Z (over 50%). Then choose a stock rule for each, using the A, B or C class in its name.",
+				"es": "Para seis de los artículos, la demanda de doce meses está en la tabla. Calcula el coeficiente de variación (desviación estándar / media, en porcentaje, desviación muestral). Clasifica cada uno X (hasta 25%), Y (sobre 25% hasta 50%) o Z (sobre 50%). Luego elige una regla de existencias para cada uno, usando la clase A, B o C de su nombre."
+			},
+			"data": {
+				"series": {
+					"a": [
+						100,
+						104,
+						98,
+						102,
+						101,
+						99,
+						103,
+						97,
+						100,
+						105,
+						98,
+						102
+					],
+					"b": [
+						0,
+						180,
+						20,
+						0,
+						250,
+						30,
+						0,
+						0,
+						300,
+						40,
+						0,
+						10
+					],
+					"c": [
+						40,
+						95,
+						30,
+						85,
+						120,
+						45,
+						70,
+						110,
+						35,
+						90,
+						55,
+						80
+					],
+					"d": [
+						50,
+						52,
+						48,
+						55,
+						47,
+						51,
+						53,
+						49,
+						50,
+						54,
+						46,
+						52
+					],
+					"e": [
+						20,
+						35,
+						10,
+						30,
+						45,
+						15,
+						25,
+						40,
+						12,
+						32,
+						18,
+						28
+					],
+					"h": [
+						0,
+						12,
+						0,
+						0,
+						40,
+						0,
+						5,
+						0,
+						0,
+						25,
+						0,
+						3
+					]
+				}
+			},
+			"imperfect": {
+				"en": "Twelve months include one year-end stock-out for motor starters. A rule that is wrong ties up cash in the A items or stops a line.",
+				"es": "Los doce meses incluyen un faltante de fin de año en arranques de motor. Una regla equivocada inmoviliza efectivo en los A o detiene una línea."
+			},
+			"task": {
+				"type": "register",
+				"register": "xyz"
+			}
+		}
+	],
+	"registers": {
+		"abc": {
+			"id": "abc",
+			"title": {
+				"en": "ABC by yearly value",
+				"es": "ABC por valor anual"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "value",
+					"kind": "number",
+					"min": 0,
+					"max": 10000000,
+					"label": {
+						"en": "Yearly value ($)",
+						"es": "Valor anual ($)"
+					}
+				},
+				{
+					"id": "abc",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "A",
+							"label": {
+								"en": "Class A",
+								"es": "Clase A"
+							}
+						},
+						{
+							"id": "B",
+							"label": {
+								"en": "Class B",
+								"es": "Clase B"
+							}
+						},
+						{
+							"id": "C",
+							"label": {
+								"en": "Class C",
+								"es": "Clase C"
+							}
+						}
+					],
+					"label": {
+						"en": "Class",
+						"es": "Clase"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "h",
+					"label": {
+						"en": "Labels: 2,000 a year at $0.2",
+						"es": "Etiquetas: 2,000 al año a $0.2"
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "Hydraulic seals: 2,500 a year at $4",
+						"es": "Sellos hidráulicos: 2,500 al año a $4"
+					}
+				},
+				{
+					"id": "a",
+					"label": {
+						"en": "Pump kits: 400 a year at $125",
+						"es": "Kits de bomba: 400 al año a $125"
+					}
+				},
+				{
+					"id": "e",
+					"label": {
+						"en": "Gloves: 5,000 a year at $0.5",
+						"es": "Guantes: 5,000 al año a $0.5"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "Motor starters: 1,000 a year at $30",
+						"es": "Arranques de motor: 1,000 al año a $30"
+					}
+				},
+				{
+					"id": "g",
+					"label": {
+						"en": "Bolts: 6,000 a year at $0.1",
+						"es": "Tornillos: 6,000 al año a $0.1"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "Filters: 2,000 a year at $2.5",
+						"es": "Filtros: 2,000 al año a $2.5"
+					}
+				},
+				{
+					"id": "f",
+					"label": {
+						"en": "Fuses: 3,000 a year at $0.5",
+						"es": "Fusibles: 3,000 al año a $0.5"
+					}
+				}
+			],
+			"rank": {
+				"by": "value",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by yearly value, largest first. Your order does not follow your own values.",
+					"es": "Ordena por valor anual, de mayor a menor. Tu orden no sigue tus propios valores."
+				}
+			},
+			"answer": {
+				"cells": {
+					"h.value": {
+						"accept": [
+							{
+								"min": 399.5,
+								"max": 400.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 400.",
+							"es": "Valor anual = unidades x precio = 400."
+						}
+					},
+					"h.abc": {
+						"accept": [
+							"C"
+						],
+						"why": {
+							"en": "Running share of total value decides the class: A up to 80%, B up to 95%, C the rest.",
+							"es": "La parte acumulada del valor total decide la clase: A hasta 80%, B hasta 95%, C el resto."
+						}
+					},
+					"c.value": {
+						"accept": [
+							{
+								"min": 9999.5,
+								"max": 10000.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 10,000.",
+							"es": "Valor anual = unidades x precio = 10,000."
+						}
+					},
+					"c.abc": {
+						"accept": [
+							"B"
+						],
+						"why": {
+							"en": "Running share of total value decides the class: A up to 80%, B up to 95%, C the rest.",
+							"es": "La parte acumulada del valor total decide la clase: A hasta 80%, B hasta 95%, C el resto."
+						}
+					},
+					"a.value": {
+						"accept": [
+							{
+								"min": 49999.5,
+								"max": 50000.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 50,000.",
+							"es": "Valor anual = unidades x precio = 50,000."
+						}
+					},
+					"a.abc": {
+						"accept": [
+							"A"
+						],
+						"why": {
+							"en": "Running share of total value decides the class: A up to 80%, B up to 95%, C the rest.",
+							"es": "La parte acumulada del valor total decide la clase: A hasta 80%, B hasta 95%, C el resto."
+						}
+					},
+					"e.value": {
+						"accept": [
+							{
+								"min": 2499.5,
+								"max": 2500.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 2,500.",
+							"es": "Valor anual = unidades x precio = 2,500."
+						}
+					},
+					"e.abc": {
+						"accept": [
+							"C"
+						],
+						"why": {
+							"en": "Running share of total value decides the class: A up to 80%, B up to 95%, C the rest.",
+							"es": "La parte acumulada del valor total decide la clase: A hasta 80%, B hasta 95%, C el resto."
+						}
+					},
+					"b.value": {
+						"accept": [
+							{
+								"min": 29999.5,
+								"max": 30000.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 30,000.",
+							"es": "Valor anual = unidades x precio = 30,000."
+						}
+					},
+					"b.abc": {
+						"accept": [
+							"A"
+						],
+						"why": {
+							"en": "Running share of total value decides the class: A up to 80%, B up to 95%, C the rest.",
+							"es": "La parte acumulada del valor total decide la clase: A hasta 80%, B hasta 95%, C el resto."
+						}
+					},
+					"g.value": {
+						"accept": [
+							{
+								"min": 599.5,
+								"max": 600.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 600.",
+							"es": "Valor anual = unidades x precio = 600."
+						}
+					},
+					"g.abc": {
+						"accept": [
+							"C"
+						],
+						"why": {
+							"en": "Running share of total value decides the class: A up to 80%, B up to 95%, C the rest.",
+							"es": "La parte acumulada del valor total decide la clase: A hasta 80%, B hasta 95%, C el resto."
+						}
+					},
+					"d.value": {
+						"accept": [
+							{
+								"min": 4999.5,
+								"max": 5000.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 5,000.",
+							"es": "Valor anual = unidades x precio = 5,000."
+						}
+					},
+					"d.abc": {
+						"accept": [
+							"B"
+						],
+						"why": {
+							"en": "Running share of total value decides the class: A up to 80%, B up to 95%, C the rest.",
+							"es": "La parte acumulada del valor total decide la clase: A hasta 80%, B hasta 95%, C el resto."
+						}
+					},
+					"f.value": {
+						"accept": [
+							{
+								"min": 1499.5,
+								"max": 1500.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 1,500.",
+							"es": "Valor anual = unidades x precio = 1,500."
+						}
+					},
+					"f.abc": {
+						"accept": [
+							"C"
+						],
+						"why": {
+							"en": "Running share of total value decides the class: A up to 80%, B up to 95%, C the rest.",
+							"es": "La parte acumulada del valor total decide la clase: A hasta 80%, B hasta 95%, C el resto."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"a",
+							"b",
+							"c",
+							"d",
+							"e",
+							"f",
+							"g",
+							"h"
+						]
+					],
+					"top": 8,
+					"match": "order",
+					"why": {
+						"en": "Pump kits and motor starters are 80% of the value on 2 of 8 items. Rank by value, not by unit price or volume.",
+						"es": "Los kits de bomba y arranques son 80% del valor en 2 de 8 artículos. Ordena por valor, no por precio unitario ni volumen."
+					}
+				}
+			}
+		},
+		"xyz": {
+			"id": "xyz",
+			"title": {
+				"en": "XYZ by variability and a rule for each item",
+				"es": "XYZ por variabilidad y una regla para cada artículo"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "cv",
+					"kind": "number",
+					"min": 0,
+					"max": 1000,
+					"label": {
+						"en": "CV of monthly demand (%)",
+						"es": "CV de la demanda mensual (%)"
+					}
+				},
+				{
+					"id": "xyz",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "X",
+							"label": {
+								"en": "X: steady",
+								"es": "X: estable"
+							}
+						},
+						{
+							"id": "Y",
+							"label": {
+								"en": "Y: variable",
+								"es": "Y: variable"
+							}
+						},
+						{
+							"id": "Z",
+							"label": {
+								"en": "Z: erratic",
+								"es": "Z: errática"
+							}
+						}
+					],
+					"label": {
+						"en": "Variability class",
+						"es": "Clase de variabilidad"
+					}
+				},
+				{
+					"id": "rule",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "tight_ss",
+							"label": {
+								"en": "Tight control: reorder point with safety stock, weekly check",
+								"es": "Control estricto: punto de reorden con existencia de seguridad, revisión semanal"
+							}
+						},
+						{
+							"id": "forecast_buy",
+							"label": {
+								"en": "Buy against a forecast, monthly review",
+								"es": "Comprar según pronóstico, revisión mensual"
+							}
+						},
+						{
+							"id": "two_bin",
+							"label": {
+								"en": "Two-bin or min-max, order in bulk, little attention",
+								"es": "Dos cajones o mín-máx, pedir en bulto, poca atención"
+							}
+						},
+						{
+							"id": "to_order",
+							"label": {
+								"en": "Hold little: buy to order or on call-off",
+								"es": "Mantener poco: comprar bajo pedido o por llamada"
+							}
+						}
+					],
+					"label": {
+						"en": "Stock rule",
+						"es": "Regla de existencias"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "c",
+					"label": {
+						"en": "Hydraulic seals (B): 12 months of demand 40, 95, 30, 85, 120, 45, 70, 110, 35, 90, 55, 80",
+						"es": "Sellos hidráulicos (B): 12 meses de demanda 40, 95, 30, 85, 120, 45, 70, 110, 35, 90, 55, 80"
+					}
+				},
+				{
+					"id": "a",
+					"label": {
+						"en": "Pump kits (A): 12 months of demand 100, 104, 98, 102, 101, 99, 103, 97, 100, 105, 98, 102",
+						"es": "Kits de bomba (A): 12 meses de demanda 100, 104, 98, 102, 101, 99, 103, 97, 100, 105, 98, 102"
+					}
+				},
+				{
+					"id": "h",
+					"label": {
+						"en": "Labels (C): 12 months of demand 0, 12, 0, 0, 40, 0, 5, 0, 0, 25, 0, 3",
+						"es": "Etiquetas (C): 12 meses de demanda 0, 12, 0, 0, 40, 0, 5, 0, 0, 25, 0, 3"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "Filters (B): 12 months of demand 50, 52, 48, 55, 47, 51, 53, 49, 50, 54, 46, 52",
+						"es": "Filtros (B): 12 meses de demanda 50, 52, 48, 55, 47, 51, 53, 49, 50, 54, 46, 52"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "Motor starters (A): 12 months of demand 0, 180, 20, 0, 250, 30, 0, 0, 300, 40, 0, 10",
+						"es": "Arranques de motor (A): 12 meses de demanda 0, 180, 20, 0, 250, 30, 0, 0, 300, 40, 0, 10"
+					}
+				},
+				{
+					"id": "e",
+					"label": {
+						"en": "Gloves (C): 12 months of demand 20, 35, 10, 30, 45, 15, 25, 40, 12, 32, 18, 28",
+						"es": "Guantes (C): 12 meses de demanda 20, 35, 10, 30, 45, 15, 25, 40, 12, 32, 18, 28"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"c.cv": {
+						"accept": [
+							{
+								"min": 41.3306038112715,
+								"max": 43.3306038112715
+							}
+						],
+						"why": {
+							"en": "CV = standard deviation / mean of the 12 months = 42.3% (sample standard deviation).",
+							"es": "CV = desviación estándar / media de los 12 meses = 42.3% (desviación muestral)."
+						}
+					},
+					"c.xyz": {
+						"accept": [
+							"Y"
+						],
+						"why": {
+							"en": "X up to 25%, Y over 25 up to 50%, Z over 50%. This item is Y.",
+							"es": "X hasta 25%, Y sobre 25 hasta 50%, Z sobre 50%. Este artículo es Y."
+						}
+					},
+					"c.rule": {
+						"accept": [
+							"forecast_buy"
+						],
+						"why": {
+							"en": "Value says how much effort, variability says which tool: steady high value gets tight control; erratic high value is bought to order; low value gets a simple rule.",
+							"es": "El valor dice cuánto esfuerzo, la variabilidad qué herramienta: alto valor estable, control estricto; alto valor errático, bajo pedido; bajo valor, regla simple."
+						}
+					},
+					"a.cv": {
+						"accept": [
+							{
+								"min": 1.5083132188436972,
+								"max": 3.508313218843697
+							}
+						],
+						"why": {
+							"en": "CV = standard deviation / mean of the 12 months = 2.5% (sample standard deviation).",
+							"es": "CV = desviación estándar / media de los 12 meses = 2.5% (desviación muestral)."
+						}
+					},
+					"a.xyz": {
+						"accept": [
+							"X"
+						],
+						"why": {
+							"en": "X up to 25%, Y over 25 up to 50%, Z over 50%. This item is X.",
+							"es": "X hasta 25%, Y sobre 25 hasta 50%, Z sobre 50%. Este artículo es X."
+						}
+					},
+					"a.rule": {
+						"accept": [
+							"tight_ss"
+						],
+						"why": {
+							"en": "Value says how much effort, variability says which tool: steady high value gets tight control; erratic high value is bought to order; low value gets a simple rule.",
+							"es": "El valor dice cuánto esfuerzo, la variabilidad qué herramienta: alto valor estable, control estricto; alto valor errático, bajo pedido; bajo valor, regla simple."
+						}
+					},
+					"h.cv": {
+						"accept": [
+							{
+								"min": 179.63952658703096,
+								"max": 181.63952658703096
+							}
+						],
+						"why": {
+							"en": "CV = standard deviation / mean of the 12 months = 180.6% (sample standard deviation).",
+							"es": "CV = desviación estándar / media de los 12 meses = 180.6% (desviación muestral)."
+						}
+					},
+					"h.xyz": {
+						"accept": [
+							"Z"
+						],
+						"why": {
+							"en": "X up to 25%, Y over 25 up to 50%, Z over 50%. This item is Z.",
+							"es": "X hasta 25%, Y sobre 25 hasta 50%, Z sobre 50%. Este artículo es Z."
+						}
+					},
+					"h.rule": {
+						"accept": [
+							"two_bin",
+							"to_order"
+						],
+						"why": {
+							"en": "Value says how much effort, variability says which tool: steady high value gets tight control; erratic high value is bought to order; low value gets a simple rule.",
+							"es": "El valor dice cuánto esfuerzo, la variabilidad qué herramienta: alto valor estable, control estricto; alto valor errático, bajo pedido; bajo valor, regla simple."
+						}
+					},
+					"d.cv": {
+						"accept": [
+							{
+								"min": 4.492786028056452,
+								"max": 6.492786028056452
+							}
+						],
+						"why": {
+							"en": "CV = standard deviation / mean of the 12 months = 5.5% (sample standard deviation).",
+							"es": "CV = desviación estándar / media de los 12 meses = 5.5% (desviación muestral)."
+						}
+					},
+					"d.xyz": {
+						"accept": [
+							"X"
+						],
+						"why": {
+							"en": "X up to 25%, Y over 25 up to 50%, Z over 50%. This item is X.",
+							"es": "X hasta 25%, Y sobre 25 hasta 50%, Z sobre 50%. Este artículo es X."
+						}
+					},
+					"d.rule": {
+						"accept": [
+							"forecast_buy"
+						],
+						"why": {
+							"en": "Value says how much effort, variability says which tool: steady high value gets tight control; erratic high value is bought to order; low value gets a simple rule.",
+							"es": "El valor dice cuánto esfuerzo, la variabilidad qué herramienta: alto valor estable, control estricto; alto valor errático, bajo pedido; bajo valor, regla simple."
+						}
+					},
+					"b.cv": {
+						"accept": [
+							{
+								"min": 156.47013511352424,
+								"max": 158.47013511352424
+							}
+						],
+						"why": {
+							"en": "CV = standard deviation / mean of the 12 months = 157.5% (sample standard deviation).",
+							"es": "CV = desviación estándar / media de los 12 meses = 157.5% (desviación muestral)."
+						}
+					},
+					"b.xyz": {
+						"accept": [
+							"Z"
+						],
+						"why": {
+							"en": "X up to 25%, Y over 25 up to 50%, Z over 50%. This item is Z.",
+							"es": "X hasta 25%, Y sobre 25 hasta 50%, Z sobre 50%. Este artículo es Z."
+						}
+					},
+					"b.rule": {
+						"accept": [
+							"to_order"
+						],
+						"why": {
+							"en": "Value says how much effort, variability says which tool: steady high value gets tight control; erratic high value is bought to order; low value gets a simple rule.",
+							"es": "El valor dice cuánto esfuerzo, la variabilidad qué herramienta: alto valor estable, control estricto; alto valor errático, bajo pedido; bajo valor, regla simple."
+						}
+					},
+					"e.cv": {
+						"accept": [
+							{
+								"min": 42.1631707965877,
+								"max": 44.1631707965877
+							}
+						],
+						"why": {
+							"en": "CV = standard deviation / mean of the 12 months = 43.2% (sample standard deviation).",
+							"es": "CV = desviación estándar / media de los 12 meses = 43.2% (desviación muestral)."
+						}
+					},
+					"e.xyz": {
+						"accept": [
+							"Y"
+						],
+						"why": {
+							"en": "X up to 25%, Y over 25 up to 50%, Z over 50%. This item is Y.",
+							"es": "X hasta 25%, Y sobre 25 hasta 50%, Z sobre 50%. Este artículo es Y."
+						}
+					},
+					"e.rule": {
+						"accept": [
+							"two_bin"
+						],
+						"why": {
+							"en": "Value says how much effort, variability says which tool: steady high value gets tight control; erratic high value is bought to order; low value gets a simple rule.",
+							"es": "El valor dice cuánto esfuerzo, la variabilidad qué herramienta: alto valor estable, control estricto; alto valor errático, bajo pedido; bajo valor, regla simple."
+						}
+					}
+				}
+			}
+		},
+		"abc_f": {
+			"id": "abc_f",
+			"title": {
+				"en": "ABC for a clinic store room",
+				"es": "ABC para un almacén de clínica"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "value",
+					"kind": "number",
+					"min": 0,
+					"max": 10000000,
+					"label": {
+						"en": "Yearly value ($)",
+						"es": "Valor anual ($)"
+					}
+				},
+				{
+					"id": "abc",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "A",
+							"label": {
+								"en": "Class A",
+								"es": "Clase A"
+							}
+						},
+						{
+							"id": "B",
+							"label": {
+								"en": "Class B",
+								"es": "Clase B"
+							}
+						},
+						{
+							"id": "C",
+							"label": {
+								"en": "Class C",
+								"es": "Clase C"
+							}
+						}
+					],
+					"label": {
+						"en": "Class",
+						"es": "Clase"
+					}
+				},
+				{
+					"id": "rule",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "tight_ss",
+							"label": {
+								"en": "Tight control: reorder point with safety stock, weekly check",
+								"es": "Control estricto: punto de reorden con existencia de seguridad, revisión semanal"
+							}
+						},
+						{
+							"id": "forecast_buy",
+							"label": {
+								"en": "Buy against a forecast, monthly review",
+								"es": "Comprar según pronóstico, revisión mensual"
+							}
+						},
+						{
+							"id": "two_bin",
+							"label": {
+								"en": "Two-bin or min-max, order in bulk, little attention",
+								"es": "Dos cajones o mín-máx, pedir en bulto, poca atención"
+							}
+						},
+						{
+							"id": "to_order",
+							"label": {
+								"en": "Hold little: buy to order or on call-off",
+								"es": "Mantener poco: comprar bajo pedido o por llamada"
+							}
+						}
+					],
+					"label": {
+						"en": "Stock rule",
+						"es": "Regla de existencias"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "x3",
+					"label": {
+						"en": "Dressings: 5,000 a year at $2",
+						"es": "Apósitos: 5,000 al año a $2"
+					}
+				},
+				{
+					"id": "x4",
+					"label": {
+						"en": "Defibrillator pads: 100 a year at $50",
+						"es": "Parches de desfibrilador: 100 al año a $50"
+					}
+				},
+				{
+					"id": "x1",
+					"label": {
+						"en": "Exam gloves: 70,000 a year at $1",
+						"es": "Guantes de examen: 70,000 al año a $1"
+					}
+				},
+				{
+					"id": "x2",
+					"label": {
+						"en": "IV sets: 3,000 a year at $5",
+						"es": "Equipos de infusión: 3,000 al año a $5"
+					}
+				}
+			],
+			"rank": {
+				"by": "value",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by yearly value, largest first.",
+					"es": "Ordena por valor anual, de mayor a menor."
+				}
+			},
+			"answer": {
+				"cells": {
+					"x3.value": {
+						"accept": [
+							{
+								"min": 9999.5,
+								"max": 10000.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 10,000.",
+							"es": "Valor anual = unidades x precio = 10,000."
+						}
+					},
+					"x3.abc": {
+						"accept": [
+							"B"
+						],
+						"why": {
+							"en": "Gloves are 70% of value (A); IV sets and dressings reach 95% (B); the pads are the last 5% (C).",
+							"es": "Los guantes son 70% del valor (A); equipos y apósitos llegan a 95% (B); los parches son el último 5% (C)."
+						}
+					},
+					"x4.value": {
+						"accept": [
+							{
+								"min": 4999.5,
+								"max": 5000.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 5,000.",
+							"es": "Valor anual = unidades x precio = 5,000."
+						}
+					},
+					"x4.abc": {
+						"accept": [
+							"C"
+						],
+						"why": {
+							"en": "Gloves are 70% of value (A); IV sets and dressings reach 95% (B); the pads are the last 5% (C).",
+							"es": "Los guantes son 70% del valor (A); equipos y apósitos llegan a 95% (B); los parches son el último 5% (C)."
+						}
+					},
+					"x1.value": {
+						"accept": [
+							{
+								"min": 69999.5,
+								"max": 70000.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 70,000.",
+							"es": "Valor anual = unidades x precio = 70,000."
+						}
+					},
+					"x1.abc": {
+						"accept": [
+							"A"
+						],
+						"why": {
+							"en": "Gloves are 70% of value (A); IV sets and dressings reach 95% (B); the pads are the last 5% (C).",
+							"es": "Los guantes son 70% del valor (A); equipos y apósitos llegan a 95% (B); los parches son el último 5% (C)."
+						}
+					},
+					"x2.value": {
+						"accept": [
+							{
+								"min": 14999.5,
+								"max": 15000.5
+							}
+						],
+						"why": {
+							"en": "Annual value = units x price = 15,000.",
+							"es": "Valor anual = unidades x precio = 15,000."
+						}
+					},
+					"x2.abc": {
+						"accept": [
+							"B"
+						],
+						"why": {
+							"en": "Gloves are 70% of value (A); IV sets and dressings reach 95% (B); the pads are the last 5% (C).",
+							"es": "Los guantes son 70% del valor (A); equipos y apósitos llegan a 95% (B); los parches son el último 5% (C)."
+						}
+					},
+					"x1.rule": {
+						"accept": [
+							"tight_ss"
+						],
+						"why": {
+							"en": "Value class sets the effort: a big-value item gets tight control, a middle one is bought against a forecast.",
+							"es": "La clase de valor fija el esfuerzo: un artículo de gran valor tiene control estricto, uno intermedio se compra según pronóstico."
+						}
+					},
+					"x2.rule": {
+						"accept": [
+							"forecast_buy"
+						],
+						"why": {
+							"en": "Value class sets the effort: a big-value item gets tight control, a middle one is bought against a forecast.",
+							"es": "La clase de valor fija el esfuerzo: un artículo de gran valor tiene control estricto, uno intermedio se compra según pronóstico."
+						}
+					},
+					"x3.rule": {
+						"accept": [
+							"forecast_buy"
+						],
+						"why": {
+							"en": "Value class sets the effort: a big-value item gets tight control, a middle one is bought against a forecast.",
+							"es": "La clase de valor fija el esfuerzo: un artículo de gran valor tiene control estricto, uno intermedio se compra según pronóstico."
+						}
+					},
+					"x4.rule": {
+						"accept": [
+							"tight_ss",
+							"two_bin"
+						],
+						"why": {
+							"en": "Class C only says the pads are cheap overall. They are life-critical, so a buffer must always be on the shelf: value class sets effort, criticality sets the floor.",
+							"es": "La clase C solo dice que los parches son baratos en total. Son críticos para la vida, así que siempre debe haber colchón: la clase de valor fija el esfuerzo, la criticidad fija el mínimo."
+						},
+						"errors": {
+							"to_order": {
+								"en": "Buying to order for a life-critical item risks having none when needed. Keep a buffer.",
+								"es": "Comprar bajo pedido un artículo crítico para la vida arriesga no tenerlo cuando se necesita. Mantén un colchón."
+							},
+							"forecast_buy": {
+								"en": "A monthly review can miss a stock-out. Keep a buffer that is always topped up.",
+								"es": "Una revisión mensual puede perder un faltante. Mantén un colchón siempre repuesto."
+							}
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"x1",
+							"x2",
+							"x3",
+							"x4"
+						]
+					],
+					"top": 4,
+					"match": "order",
+					"why": {
+						"en": "Gloves, IV sets, dressings, pads.",
+						"es": "Guantes, equipos, apósitos, parches."
+					}
+				}
+			}
+		}
+	},
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a clinic store room",
+			"es": "Caso nuevo: almacén de una clínica"
+		},
+		"brief": {
+			"en": "Rank four clinic items by yearly value and class them with the same limits. Then choose a stock rule for each; the defibrillator pads are the hard one.",
+			"es": "Ordena cuatro artículos de una clínica por valor anual y clasifícalos con los mismos límites. Luego elige una regla de existencias para cada uno; los parches de desfibrilador son el caso difícil."
+		},
+		"data": {
+			"total_value": 100000
+		},
+		"imperfect": {
+			"en": "The pads are cheap per year but must never be missing.",
+			"es": "Los parches son baratos al año pero nunca pueden faltar."
+		},
+		"task": {
+			"type": "register",
+			"register": "abc_f"
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "abc",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Classes mostly wrong.",
+							"es": "Clases mayormente erróneas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Most values and classes right.",
+							"es": "La mayoría de valores y clases correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every value and class right and ranked correctly.",
+							"es": "Todos los valores y clases correctos y bien ordenados."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "xyz",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Variability not worked out.",
+							"es": "No calculó la variabilidad."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Most cells right.",
+							"es": "La mayoría de celdas correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "CV and class right for the key items.",
+							"es": "CV y clase correctos en los artículos clave."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.a.cv",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.b.cv",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.c.cv",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.a.xyz",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.b.xyz",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.c.xyz",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rules",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No sound rule.",
+							"es": "Ninguna regla sensata."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Rules right for the A items.",
+							"es": "Reglas correctas para los A."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.a.rule",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.b.rule",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "A rule right for every item.",
+							"es": "Una regla correcta para cada artículo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "abc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.x1.abc",
+								"eq": true
+							},
+							{
+								"metric": "ok.x4.abc",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "rules",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.x4.rule",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "abc_by_price",
+			"title": {
+				"en": "Rank by unit price or by volume",
+				"es": "Ordenar por precio unitario o por volumen"
+			},
+			"explain": {
+				"en": "Class A items are those with the biggest yearly value (units x price). A cheap item sold in huge volume can outrank an expensive slow one.",
+				"es": "Los A son los de mayor valor anual (unidades x precio). Un artículo barato de gran volumen puede superar a uno caro y lento."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "rank_ok",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "cv_confused",
+			"title": {
+				"en": "Variability is the same as size",
+				"es": "Variabilidad es lo mismo que tamaño"
+			},
+			"explain": {
+				"en": "CV divides the spread by the average, so a steady big item is X and an erratic small one can be Z. It does not depend on value.",
+				"es": "El CV divide la dispersión entre el promedio: un artículo grande y estable es X y uno pequeño errático puede ser Z. No depende del valor."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.b.xyz",
+						"eq": false
+					},
+					{
+						"metric": "ok.a.xyz",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "class_is_importance",
+			"title": {
+				"en": "Class C means unimportant",
+				"es": "Clase C significa sin importancia"
+			},
+			"explain": {
+				"en": "ABC is about money. A cheap item that stops care or a line needs a floor of stock whatever its class.",
+				"es": "ABC trata de dinero. Un artículo barato que detiene la atención o una línea necesita un mínimo de existencias sea cual sea su clase."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.x4.rule",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: which three things in a kitchen could you never run out of?",
+					"es": "Calentamiento: ¿qué tres cosas de una cocina nunca pueden faltar?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1: values and ABC classes alone.",
+					"es": "Escenario 1: valores y clases ABC en solitario."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 2 in pairs: CV, XYZ and a rule for each; compare rules.",
+					"es": "Escenario 2 en parejas: CV, XYZ y una regla para cada uno; comparar reglas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar clinic case, then debrief on class C and critical items.",
+					"es": "Caso nuevo de la clínica y revisión de la clase C y los artículos críticos."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Defibrillator pads are class C. Should they get less attention than the pump kits? What decides?",
+				"es": "Los parches de desfibrilador son clase C. ¿Deben recibir menos atención que los kits de bomba? ¿Qué lo decide?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "ABC and XYZ classification in an inventory management textbook (edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Inventory control; supply chain management; operations management",
+				"es": "Control de inventarios; gestión de la cadena de suministro; gestión de operaciones"
+			}
+		]
+	}
+}

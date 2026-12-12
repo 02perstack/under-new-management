@@ -1,0 +1,617 @@
+{
+	"id": "su4-forecast-accuracy",
+	"kind": "method_module",
+	"method_id": "SU4",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Forecast accuracy and bias (MAPE)",
+		"es": "Exactitud y sesgo del pronóstico (MAPE)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Forecasting with averages or smoothing (SU3). Absolute value. Percentages.",
+		"es": "Pronóstico con promedios o suavizado (SU3). Valor absoluto. Porcentajes."
+	},
+	"outcomes": [
+		{
+			"id": "measure",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out MAPE, bias and the tracking signal for a run of forecasts.",
+				"es": "Calcular el MAPE, el sesgo y la señal de seguimiento de una serie de pronósticos."
+			}
+		},
+		{
+			"id": "diagnose",
+			"bloom": "analyse",
+			"text": {
+				"en": "Show that a low MAPE can hide a one-sided bias, and say which forecast to fix first.",
+				"es": "Mostrar que un MAPE bajo puede ocultar un sesgo unilateral y decir qué pronóstico corregir primero."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Forecasting or operations management textbook, forecast error measures (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Error as forecast minus actual, bias, MAD, MAPE, tracking signal = running sum of errors / MAD.",
+				"es": "Error como pronóstico menos real, sesgo, MAD, MAPE, señal de seguimiento = suma de errores / MAD."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Weighted MAPE, MASE, forecast value added, setting tracking-signal limits by statistics.",
+				"es": "MAPE ponderado, MASE, valor agregado del pronóstico, fijar límites de la señal de seguimiento con estadística."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Six periods only. The usual warning limit of plus or minus 4 is a rule of thumb, and sources differ on sign convention (here forecast minus actual, so positive means over-forecast).",
+				"es": "Solo seis periodos. El límite de aviso habitual de más o menos 4 es una regla práctica y las fuentes difieren en el signo (aquí pronóstico menos real, positivo = pronóstico alto)."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Measure one forecast",
+				"es": "Medir un pronóstico"
+			},
+			"brief": {
+				"en": "Six months of actual sales: 120, 135, 110, 150, 140, 125. The forecasts were 130, 142, 118, 160, 149, 131. Work out MAPE (%), bias (average of forecast minus actual, in units) and the tracking signal (sum of errors / MAD).",
+				"es": "Seis meses de ventas reales: 120, 135, 110, 150, 140, 125. Los pronósticos fueron 130, 142, 118, 160, 149, 131. Calcula el MAPE (%), el sesgo (promedio de pronóstico menos real, en unidades) y la señal de seguimiento (suma de errores / MAD)."
+			},
+			"data": {
+				"actuals": [
+					120,
+					135,
+					110,
+					150,
+					140,
+					125
+				],
+				"forecasts": [
+					130,
+					142,
+					118,
+					160,
+					149,
+					131
+				]
+			},
+			"imperfect": {
+				"en": "Actuals are shipments, which hide the orders lost to stock-outs.",
+				"es": "Los reales son envíos, que ocultan los pedidos perdidos por faltantes."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mape",
+						"label": "MAPE (%)",
+						"expect": {
+							"value": 6.45
+						},
+						"why": {
+							"en": "Each error as a share of its actual, averaged: 6.45%. It looks small.",
+							"es": "Cada error como parte de su real, promediado: 6.45%. Parece pequeño."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 0.0645,
+								"tolerance": 0.0005,
+								"misconception": "fraction_vs_percent",
+								"why": {
+									"en": "0.0645 is the same number as a fraction. This task asks for a percentage: 6.45.",
+									"es": "0.0645 es el mismo número como fracción. Aquí se pide un porcentaje: 6.45."
+								}
+							}
+						]
+					},
+					{
+						"id": "bias",
+						"label": "Bias (units a month)",
+						"expect": {
+							"value": 8.33
+						},
+						"why": {
+							"en": "Errors are +10, +7, +8, +10, +9, +6: all over-forecasts, average +8.33.",
+							"es": "Los errores son +10, +7, +8, +10, +9, +6: todos pronósticos altos, promedio +8.33."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "tracking",
+						"label": "Tracking signal",
+						"expect": {
+							"value": 6.0
+						},
+						"why": {
+							"en": "Sum of errors 50 / MAD 8.33 = 6.0. Beyond plus or minus 4 means the forecast is biased, not just noisy.",
+							"es": "Suma de errores 50 / MAD 8.33 = 6.0. Fuera de más o menos 4 indica sesgo, no solo ruido."
+						},
+						"tolerance": 0.05
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Which forecaster to fix first?",
+				"es": "¿A qué pronosticador corregir primero?"
+			},
+			"brief": {
+				"en": "The same six actual months (120, 135, 110, 150, 140, 125). Forecaster A said 130, 126, 118, 139, 149, 117. Forecaster B said 126, 143, 117, 159, 148, 132. Work out each one's MAPE and B's tracking signal. Then enter who you would ask to fix their method first (1 = A, 2 = B).",
+				"es": "Los mismos seis meses reales (120, 135, 110, 150, 140, 125). El pronosticador A dijo 130, 126, 118, 139, 149, 117. El B dijo 126, 143, 117, 159, 148, 132. Calcula el MAPE de cada uno y la señal de seguimiento de B. Luego indica a quién pedirías corregir primero su método (1 = A, 2 = B)."
+			},
+			"data": {
+				"actuals": [
+					120,
+					135,
+					110,
+					150,
+					140,
+					125
+				],
+				"a": [
+					130,
+					126,
+					118,
+					139,
+					149,
+					117
+				],
+				"b": [
+					126,
+					143,
+					117,
+					159,
+					148,
+					132
+				]
+			},
+			"imperfect": {
+				"en": "Six periods is little evidence; B's run of over-forecasts could be chance, but six in a row happens by luck about 3% of the time. Over-forecasting means cash tied up in stock.",
+				"es": "Seis periodos es poca evidencia; la racha de B podría ser azar, pero seis seguidos ocurre por suerte cerca del 3% de las veces. Pronosticar alto inmoviliza efectivo en existencias."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mape_a",
+						"label": "MAPE of A (%)",
+						"expect": {
+							"value": 7.07
+						},
+						"why": {
+							"en": "A's errors alternate over and under: +10, -9, +8, -11, +9, -8. MAPE 7.07%.",
+							"es": "Los errores de A alternan alto y bajo: +10, -9, +8, -11, +9, -8. MAPE 7.07%."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "mape_b",
+						"label": "MAPE of B (%)",
+						"expect": {
+							"value": 5.77
+						},
+						"why": {
+							"en": "B's errors are +6, +8, +7, +9, +8, +7: MAPE 5.77%, lower than A's.",
+							"es": "Los errores de B son +6, +8, +7, +9, +8, +7: MAPE 5.77%, menor que el de A."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "tracking_b",
+						"label": "Tracking signal of B",
+						"expect": {
+							"value": 6.0
+						},
+						"why": {
+							"en": "45 / 7.5 = 6.0. Every error is an over-forecast, so the cause is systematic.",
+							"es": "45 / 7.5 = 6.0. Todo error es un pronóstico alto, así que la causa es sistemática."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "fix_first",
+						"label": "Who to ask to fix first (1 = A, 2 = B)",
+						"expect": {
+							"value": 2
+						},
+						"why": {
+							"en": "B has the better MAPE but its errors are all one way: a bias that can be found and removed, and that fills the shelves. A's errors cancel out.",
+							"es": "B tiene mejor MAPE pero sus errores van todos en un sentido: un sesgo que se puede hallar y quitar, y que llena los estantes. Los errores de A se compensan."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0.01,
+								"misconception": "lowest_mape_wins",
+								"why": {
+									"en": "Lowest MAPE does not mean best. MAPE ignores the direction of the error; the bias and tracking signal show it.",
+									"es": "El MAPE más bajo no es el mejor. El MAPE ignora la dirección del error; el sesgo y la señal de seguimiento la muestran."
+								}
+							}
+						]
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a month with no demand",
+			"es": "Caso nuevo: un mes sin demanda"
+		},
+		"brief": {
+			"en": "Actual: 40, 0, 35, 50. Forecast: 44, 8, 38, 55. Work out MAPE (%) and bias. The second month's actual is zero.",
+			"es": "Real: 40, 0, 35, 50. Pronóstico: 44, 8, 38, 55. Calcula el MAPE (%) y el sesgo. El real del segundo mes es cero."
+		},
+		"data": {
+			"actuals": [
+				40,
+				0,
+				35,
+				50
+			],
+			"forecasts": [
+				44,
+				8,
+				38,
+				55
+			]
+		},
+		"imperfect": {
+			"en": "A percentage error cannot be taken on zero demand.",
+			"es": "No se puede calcular un error porcentual sobre demanda cero."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "mape",
+					"label": "MAPE (%) skipping the zero month",
+					"expect": {
+						"value": 9.52
+					},
+					"why": {
+						"en": "Leave the zero month out of MAPE (it is undefined): (10% + 8.6% + 10%) / 3 = 9.52%. Say that it was left out.",
+						"es": "Deja fuera el mes cero del MAPE (no está definido): (10% + 8.6% + 10%) / 3 = 9.52%. Indica que se omitió."
+					},
+					"tolerance": 0.05,
+					"errors": [
+						{
+							"near": 7.14,
+							"tolerance": 0.05,
+							"misconception": "zero_counted_as_perfect",
+							"why": {
+								"en": "7.14 divides by 4 as if the zero month had no error. It had an error of 8 units; it is just not measurable as a percentage.",
+								"es": "7.14 divide entre 4 como si el mes cero no tuviera error. Tuvo un error de 8 unidades; solo no se mide en porcentaje."
+							}
+						}
+					]
+				},
+				{
+					"id": "bias",
+					"label": "Bias (units a month, all four months)",
+					"expect": {
+						"value": 5
+					},
+					"why": {
+						"en": "Errors are +4, +8, +3, +5: bias +5. Bias in units still includes the zero month.",
+						"es": "Los errores son +4, +8, +3, +5: sesgo +5. El sesgo en unidades sí incluye el mes cero."
+					},
+					"tolerance": 0.05
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "measure",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No measure right.",
+							"es": "Ninguna medida correcta."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "MAPE and bias right.",
+							"es": "MAPE y sesgo correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.mape",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.bias",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "MAPE, bias and tracking signal right.",
+							"es": "MAPE, sesgo y señal de seguimiento correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.mape",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.bias",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.tracking",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "diagnose",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not compare the forecasters.",
+							"es": "No comparó a los pronosticadores."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "MAPE of both right.",
+							"es": "MAPE de ambos correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.mape_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mape_b",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Found B's bias and chose who to fix.",
+							"es": "Halló el sesgo de B y eligió a quién corregir."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.mape_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mape_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.tracking_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.fix_first",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "measure",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.mape",
+								"eq": true
+							},
+							{
+								"metric": "ok.bias",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "fraction_vs_percent",
+			"title": {
+				"en": "MAPE is a plain number, units do not matter",
+				"es": "El MAPE es un número simple, las unidades no importan"
+			},
+			"explain": {
+				"en": "State the unit: MAPE is usually quoted in percent. 0.0645 and 6.45% are the same value; mixing them causes real errors in reports.",
+				"es": "Indica la unidad: el MAPE suele darse en porcentaje. 0.0645 y 6.45% son el mismo valor; mezclarlos causa errores reales en informes."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fraction_vs_percent",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "lowest_mape_wins",
+			"title": {
+				"en": "The forecaster with the lowest MAPE is the best",
+				"es": "El pronosticador con menor MAPE es el mejor"
+			},
+			"explain": {
+				"en": "MAPE hides direction. Always read bias and the tracking signal with it.",
+				"es": "El MAPE oculta la dirección. Lee siempre el sesgo y la señal de seguimiento junto a él."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.lowest_mape_wins",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "zero_counted_as_perfect",
+			"title": {
+				"en": "A zero-demand month has no error",
+				"es": "Un mes sin demanda no tiene error"
+			},
+			"explain": {
+				"en": "The percentage is undefined, but the error in units is real. Say how the month was handled; keep it in bias and MAD.",
+				"es": "El porcentaje no está definido pero el error en unidades es real. Di cómo se trató el mes; mantenlo en sesgo y MAD."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.zero_counted_as_perfect",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: two archers, one scatters, one always misses left: who is better?",
+					"es": "Calentamiento: dos arqueros, uno dispersa y otro siempre falla a la izquierda: ¿cuál es mejor?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1 alone: MAPE, bias, tracking signal.",
+					"es": "Escenario 1 en solitario: MAPE, sesgo, señal de seguimiento."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 2 in pairs: A against B; choose who to fix.",
+					"es": "Escenario 2 en parejas: A contra B; elegir a quién corregir."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar zero-demand case, then debrief.",
+					"es": "Caso nuevo con demanda cero y revisión."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "B's MAPE is lower than A's. Why would you still fix B first? What does B's bias cost the warehouse?",
+				"es": "El MAPE de B es menor que el de A. ¿Por qué corregirías primero a B? ¿Qué le cuesta su sesgo al almacén?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Forecast error measures in a forecasting or operations textbook (edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; demand planning; applied statistics",
+				"es": "Gestión de operaciones; planificación de la demanda; estadística aplicada"
+			}
+		]
+	}
+}

@@ -278,6 +278,7 @@
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
+    "supply_module_tests.gd",
     "sweep_proof_tests.gd",
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
@@ -1426,6 +1427,10 @@
     },
     "finance_module_tests.gd": {
       "pattern": "PASS: finance modules \\d+ checks: ACC-1900",
+      "count": 1
+    },
+    "supply_module_tests.gd": {
+      "pattern": "PASS: supply modules \\d+ checks: ACC-1901",
       "count": 1
     }
   }

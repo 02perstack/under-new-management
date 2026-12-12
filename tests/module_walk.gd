@@ -15,7 +15,7 @@ static func right(s: Dictionary) -> Dictionary:
 	for item in s.task.items: values[item.id]=float(item.expect.value)
 	return values
 
-static func walk(t, file: String, tier_scenarios: int) -> Dictionary:
+static func walk(t, file: String, tier_scenarios: int, slips_in_calculations: bool=true) -> Dictionary:
 	var loaded: Dictionary=Module.load_file(Module.DIR+file)
 	t.check(loaded.has("module"),file+" loads and passes the module checker: "+str(loaded.get("error","")))
 	if not loaded.has("module"): return {}
@@ -45,6 +45,7 @@ static func walk(t, file: String, tier_scenarios: int) -> Dictionary:
 				t.check(Module.check_task(m,s.id,{"values":slip},"es").items.any(func(i): return i.explain!="" and not i.explain.begins_with(str(item.why.en).substr(0,12))),"%s %s: the slip explanation is shown in Spanish" % [file,s.id])
 				seen[e.misconception]=s.id
 	for mc in m.misconceptions:
+		if not slips_in_calculations: break
 		t.check(seen.has(mc.id) and seen[mc.id] in mc.exposed_by,"%s: misconception '%s' is exposed by a scenario that detects it" % [file,mc.id])
 	return {"module":m,"book":book,"wrong":wrong_book}
 

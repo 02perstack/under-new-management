@@ -15655,5 +15655,27 @@
     ],
     "dependencies": [],
     "next_action": "No screen plays a module until the module player merges. Both modules stay draft, not reviewed; textbook editions are to be confirmed. Tax and salvage are not modelled."
+  },
+  {
+    "id": "ACC-1901",
+    "description": "Method modules SU1 (reorder point, safety stock, EOQ), SU2 (ABC and XYZ), SU3 (demand forecasting) and SU4 (forecast accuracy and bias): data modules with imperfect-data scenarios, an unfamiliar follow-up case, rubrics and a deterministic stock-out replay; every number checked against the shared statistics engine",
+    "release": "v1",
+    "owner": "Method modules: Supply",
+    "acceptance": "tests/supply_module_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su1-reorder-eoq.json",
+      "Training/modules/su2-abc-xyz.json",
+      "Training/modules/su3-demand-forecasting.json",
+      "Training/modules/su4-forecast-accuracy.json",
+      "game/sim/reorder_trial.gd"
+    ],
+    "tests": [
+      "tests/supply_module_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1900"
+    ],
+    "next_action": "No screen plays a module until the module player merges, so the stock-out replay is data and a tested function, not yet a picture. The warehouse ledger (inventory_policy.gd) is not wired in. All four modules stay draft, not reviewed; textbook editions are to be confirmed."
   }
 ]
