@@ -15901,5 +15901,71 @@
     ],
     "dependencies": [],
     "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed."
+  },
+  {
+    "id": "ACC-1970",
+    "description": "Method module MA2 Reliability-Centred Maintenance (tier A): three scenarios and an unfamiliar follow-up where the player classifies each failure mode and picks a task or run to failure, and sees a simulated month of downtime, cost and safety consequence; random against age-related failure, hidden safety failures and a crew-hours budget; per-machine effects and task costs added to module_consequence.gd",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/rcm_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma2-rcm.json",
+      "game/sim/module_consequence.gd"
+    ],
+    "tests": [
+      "tests/rcm_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed. The month is computed on the module's own numbers (module_consequence.gd), not the factory simulation: maintenance.gd takes no criticality or cost of failure yet."
+  },
+  {
+    "id": "ACC-1971",
+    "description": "Method module MA4 Risk-Based Maintenance and Inspection (tier B): two scenarios and an unfamiliar follow-up on risk scores, interval bands, the P-F interval, missed failures against inspection hours, worked numbers recomputed from the data",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/rcm_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma4-risk-based-inspection.json"
+    ],
+    "tests": [
+      "tests/rcm_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed. Computed only on the module's own numbers; not wired into the factory simulation."
+  },
+  {
+    "id": "ACC-1972",
+    "description": "Method module MA7 Condition-based maintenance (tier A): three scenarios and an unfamiliar follow-up on setting an alarm limit from a healthy baseline, counting false alarms against late catches and choosing a limit by total cost, all counts recomputed from the data",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/rcm_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma7-condition-based.json"
+    ],
+    "tests": [
+      "tests/rcm_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed. Computed only on the module's own numbers; the factory simulation has wear but no sensor readings."
+  },
+  {
+    "id": "ACC-1973",
+    "description": "Method module MA10 Run-to-failure decision (tier C): one scenario with a worked example and an unfamiliar follow-up register run through the shared expected-loss calculation, comparing the cost of run to failure and planned service and refusing run to failure where a safety cost is at stake",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/rcm_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma10-run-to-failure.json",
+      "game/sim/module_consequence.gd"
+    ],
+    "tests": [
+      "tests/rcm_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed. The follow-up uses module_consequence.gd, not maintenance.gd compare_policies, which has no cost-of-failure or criticality input."
   }
 ]
