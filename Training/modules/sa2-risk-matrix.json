@@ -1,0 +1,1048 @@
+{
+	"id": "sa2-risk-matrix",
+	"kind": "method_module",
+	"method_id": "SA2",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Risk matrix and risk assessment (draft, not reviewed)",
+		"es": "Matriz de riesgo y evaluación del riesgo (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Multiplication and averages. The hierarchy of controls module is useful first.",
+		"es": "Multiplicar y promedios. Conviene haber hecho antes el módulo de jerarquía de controles."
+	},
+	"outcomes": [
+		{
+			"id": "apply",
+			"bloom": "apply",
+			"text": {
+				"en": "Rate severity and likelihood on one scale and compute the risk score.",
+				"es": "Puntuar gravedad y probabilidad en una escala y calcular la puntuación de riesgo."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Measure the spread between raters and find the hazards that need discussion before ranking.",
+				"es": "Medir la dispersión entre evaluadores y hallar los peligros que requieren debate antes de ordenar."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge when a single risk number is not enough to rank hazards.",
+				"es": "Juzgar cuándo un único número de riesgo no basta para ordenar peligros."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Build and defend a ranked risk register with the evidence for each rating.",
+				"es": "Construir y defender un registro de riesgos ordenado con la evidencia de cada puntuación."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Source to be confirmed: a standards-body or regulator statement of the hierarchy of controls (candidates: NIOSH hierarchy of controls; ISO 45001, clause on eliminating hazards and reducing risks). Edition not chosen.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "A 5 x 5 matrix; scoring severity and likelihood; ranking hazards; reading the spread between raters.",
+				"es": "Una matriz de 5 x 5; puntuar gravedad y probabilidad; ordenar peligros; leer la dispersión entre evaluadores."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Quantitative risk assessment, control selection (see the hierarchy module), legal risk thresholds and how to calibrate a matrix for an industry.",
+				"es": "Evaluación cuantitativa del riesgo, elección de controles (ver el módulo de jerarquía), umbrales legales y cómo calibrar una matriz."
+			},
+			{
+				"en": "Not reviewed by a qualified person. No legal basis is stated here: country-specific law is not in scope. Regional packs and the jurisdiction profiles in the safety report book carry it later.",
+				"es": "No revisado por una persona cualificada. Aquí no se indica base legal: la ley de cada país queda fuera de alcance. Los paquetes regionales y los perfiles de jurisdicción del libro de informes de seguridad la aportarán más adelante."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Bands (low to extreme) are a local choice shown for teaching; real organisations set their own.",
+				"es": "Los niveles (bajo a extremo) son una elección local con fines didácticos; cada organización fija los suyos."
+			},
+			{
+				"en": "The method stops working when ratings are treated as measurements, when scales differ between raters, or when one number is used to compare unlike hazards.",
+				"es": "El método deja de servir cuando las puntuaciones se tratan como mediciones, las escalas difieren entre evaluadores o un número compara peligros distintos."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Two hazards, one score",
+				"es": "Dos peligros, una puntuación"
+			},
+			"brief": {
+				"en": "Hazard A: a rare event that could kill (severity 5, likelihood 1). Hazard B: a frequent trivial one (severity 1, likelihood 5). The matrix score is severity x likelihood on a 1 to 5 scale.",
+				"es": "Peligro A: un suceso raro que podría matar (gravedad 5, probabilidad 1). Peligro B: uno frecuente y trivial (gravedad 1, probabilidad 5). La puntuación es gravedad x probabilidad en una escala de 1 a 5."
+			},
+			"data": {
+				"scale": "1 to 5",
+				"bands": "1-4 low, 5-9 medium, 10-16 high, 17-25 extreme (a local choice)"
+			},
+			"imperfect": {
+				"en": "Both scores are equal, so the number alone cannot say which to look at first. Any tie rule is a policy choice.",
+				"es": "Las dos puntuaciones son iguales, así que el número solo no dice cuál mirar primero. Cualquier regla de desempate es una política."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "score_a",
+						"label": {
+							"en": "Score of hazard A",
+							"es": "Puntuación del peligro A"
+						},
+						"expect": {
+							"value": 5
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "5 x 1 = 5.",
+							"es": "5 x 1 = 5."
+						}
+					},
+					{
+						"id": "score_b",
+						"label": {
+							"en": "Score of hazard B",
+							"es": "Puntuación del peligro B"
+						},
+						"expect": {
+							"value": 5
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "1 x 5 = 5.",
+							"es": "1 x 5 = 5."
+						}
+					},
+					{
+						"id": "first_severity",
+						"label": {
+							"en": "Severity of the hazard to examine first (this module's rule: on a tie, the higher consequence goes first)",
+							"es": "Gravedad del peligro que se examina primero (regla de este módulo: en un empate va primero la mayor consecuencia)"
+						},
+						"expect": {
+							"value": 5
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "On a tie, look first at the one with the worse worst case. Other tie rules exist; whichever you use, write it down before rating.",
+							"es": "En un empate, mira primero el de peor caso. Existen otras reglas; sea cual sea, escríbela antes de puntuar."
+						},
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0,
+								"misconception": "one_number",
+								"why": {
+									"en": "Equal scores do not mean equal risk. A single multiplied number hides whether the risk is rare-and-severe or frequent-and-minor.",
+									"es": "Puntuaciones iguales no son riesgos iguales. Un único número multiplicado oculta si el riesgo es raro y grave o frecuente y leve."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Rate five hazards",
+				"es": "Puntúa cinco peligros"
+			},
+			"brief": {
+				"en": "Rate severity and likelihood (1 to 5) for five plant hazards, then rank them by the risk score.",
+				"es": "Puntúa gravedad y probabilidad (1 a 5) de cinco peligros de la planta y ordénalos por la puntuación de riesgo."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Evidence is thin and uneven: press guard 2 near misses this year; stored hydraulic energy no recorded events; dust one reading; lifting 6 strain reports; noise never measured.",
+				"es": "La evidencia es escasa y desigual: protección de la prensa 2 casi-accidentes este año; energía hidráulica almacenada ningún suceso registrado; polvo una lectura; levantamiento 6 partes de lesión; ruido nunca medido."
+			},
+			"task": {
+				"type": "register",
+				"register": "matrix"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Where do three raters disagree?",
+				"es": "¿Dónde discrepan tres evaluadores?"
+			},
+			"brief": {
+				"en": "Three raters scored five hazards on the same 1 to 25 scale (risk = severity x likelihood). Work out the spread for hazard H2 and count the hazards whose range is 8 or more: those need a conversation before anyone ranks them.",
+				"es": "Tres evaluadores puntuaron cinco peligros en la misma escala de 1 a 25 (riesgo = gravedad x probabilidad). Calcula la dispersión del peligro H2 y cuenta los peligros con rango de 8 o más: necesitan una conversación antes de ordenarlos."
+			},
+			"data": {
+				"scores": {
+					"H1": [
+						12,
+						12,
+						15
+					],
+					"H2": [
+						4,
+						16,
+						20
+					],
+					"H3": [
+						9,
+						10,
+						8
+					],
+					"H4": [
+						20,
+						6,
+						5
+					],
+					"H5": [
+						8,
+						8,
+						8
+					]
+				},
+				"threshold": 8
+			},
+			"imperfect": {
+				"en": "Rater C scored after hearing about last month's near miss, so may be anchored on it.",
+				"es": "El evaluador C puntuó después de oír hablar del casi-accidente del mes pasado, así que puede estar influido."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mean_h2",
+						"label": {
+							"en": "Mean risk score for H2",
+							"es": "Puntuación media de H2"
+						},
+						"expect": {
+							"stat": "mean",
+							"args": [
+								[
+									4,
+									16,
+									20
+								]
+							]
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "(4 + 16 + 20) / 3 = 13.33.",
+							"es": "(4 + 16 + 20) / 3 = 13,33."
+						}
+					},
+					{
+						"id": "range_h2",
+						"label": {
+							"en": "Range (highest minus lowest) for H2",
+							"es": "Rango (mayor menos menor) de H2"
+						},
+						"expect": {
+							"value": 16
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "20 - 4 = 16. The raters are not rating the same thing: find out why before using the mean.",
+							"es": "20 - 4 = 16. No están valorando lo mismo: averigua por qué antes de usar la media."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.5,
+								"misconception": "average_hides_disagreement",
+								"why": {
+									"en": "A range of 0 would mean full agreement. The mean of 13.3 looks moderate but hides a 4 and a 20.",
+									"es": "Un rango de 0 sería acuerdo total. La media de 13,3 parece moderada pero oculta un 4 y un 20."
+								}
+							}
+						]
+					},
+					{
+						"id": "sd_h2",
+						"label": {
+							"en": "Sample standard deviation for H2",
+							"es": "Desviación típica muestral de H2"
+						},
+						"expect": {
+							"stat": "stdev",
+							"args": [
+								[
+									4,
+									16,
+									20
+								]
+							]
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "About 8.33: large against a mean of 13.",
+							"es": "Cerca de 8,33: grande frente a una media de 13."
+						}
+					},
+					{
+						"id": "count_discuss",
+						"label": {
+							"en": "Hazards with a range of 8 or more",
+							"es": "Peligros con rango de 8 o más"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "H2 (range 16) and H4 (range 15). H1 is 3, H3 is 2, H5 is 0.",
+							"es": "H2 (rango 16) y H4 (rango 15). H1 es 3, H3 es 2, H5 es 0."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: the forklift crossing",
+			"es": "Caso nuevo: el cruce de la carretilla"
+		},
+		"brief": {
+			"en": "Three raters scored the pedestrian crossing: risk scores 6, 8 and 20. Work out the mean and the range, and say whether to rank it yet.",
+			"es": "Tres evaluadores puntuaron el cruce de peatones: riesgos 6, 8 y 20. Calcula la media y el rango y di si ya se puede ordenar."
+		},
+		"data": {
+			"scores": [
+				6,
+				8,
+				20
+			]
+		},
+		"imperfect": {
+			"en": "Rater C works nights, when the crossing is busiest. Their score may be about a different exposure.",
+			"es": "El evaluador C trabaja de noche, cuando el cruce está más cargado. Su puntuación puede referirse a otra exposición."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "mean_risk",
+					"label": {
+						"en": "Mean risk score",
+						"es": "Puntuación media"
+					},
+					"expect": {
+						"stat": "mean",
+						"args": [
+							[
+								6,
+								8,
+								20
+							]
+						]
+					},
+					"tolerance": 0.01,
+					"why": {
+						"en": "(6 + 8 + 20) / 3 = 11.33.",
+						"es": "(6 + 8 + 20) / 3 = 11,33."
+					}
+				},
+				{
+					"id": "range_risk",
+					"label": {
+						"en": "Range",
+						"es": "Rango"
+					},
+					"expect": {
+						"value": 14
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "20 - 6 = 14. A range of 8 or more: talk first, then rank.",
+						"es": "20 - 6 = 14. Un rango de 8 o más: primero hablar, luego ordenar."
+					},
+					"errors": [
+						{
+							"near": 0,
+							"tolerance": 0.5,
+							"misconception": "average_hides_disagreement",
+							"why": {
+								"en": "A range of 0 would mean full agreement. 6, 8 and 20 are far apart.",
+								"es": "Un rango de 0 sería acuerdo total. 6, 8 y 20 están muy separados."
+							}
+						},
+						{
+							"near": 11.33,
+							"tolerance": 0.1,
+							"misconception": "average_hides_disagreement",
+							"why": {
+								"en": "That is the mean. The range is highest minus lowest.",
+								"es": "Esa es la media. El rango es el mayor menos el menor."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"matrix": {
+			"id": "matrix",
+			"title": {
+				"en": "Plant risk register",
+				"es": "Registro de riesgos de la planta"
+			},
+			"scales": {
+				"s5": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"3": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"5": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "sev",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Severity",
+						"es": "Gravedad"
+					}
+				},
+				{
+					"id": "lik",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Likelihood",
+						"es": "Probabilidad"
+					}
+				},
+				{
+					"id": "risk",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"lik"
+					],
+					"label": {
+						"en": "Risk",
+						"es": "Riesgo"
+					}
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Evidence and reasoning",
+						"es": "Evidencia y razonamiento"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "guard",
+					"label": {
+						"en": "Press guard bypassed",
+						"es": "Protección de la prensa anulada"
+					}
+				},
+				{
+					"id": "stored",
+					"label": {
+						"en": "Stored hydraulic energy at maintenance",
+						"es": "Energía hidráulica almacenada en mantenimiento"
+					}
+				},
+				{
+					"id": "dust",
+					"label": {
+						"en": "Dust at the grinders",
+						"es": "Polvo en las amoladoras"
+					}
+				},
+				{
+					"id": "lifting",
+					"label": {
+						"en": "Manual lifting of housings",
+						"es": "Levantamiento manual de carcasas"
+					}
+				},
+				{
+					"id": "noise",
+					"label": {
+						"en": "Noise at the cut-off saw",
+						"es": "Ruido en la sierra de corte"
+					}
+				}
+			],
+			"rank": {
+				"by": "risk",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the Risk column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna Riesgo, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"guard.sev": {
+						"accept": [
+							4,
+							5
+						],
+						"why": {
+							"en": "A failed guard can cut off a hand or worse: 4 or 5.",
+							"es": "Una protección que falla puede amputar una mano o peor: 4 o 5."
+						}
+					},
+					"guard.lik": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Two near misses in a year say it is plausible and not rare: 3 or 4.",
+							"es": "Dos casi-accidentes en un año indican que es plausible, no raro: 3 o 4."
+						}
+					},
+					"stored.sev": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Released hydraulic energy can kill: 5.",
+							"es": "La energía hidráulica liberada puede matar: 5."
+						}
+					},
+					"stored.lik": {
+						"accept": [
+							2,
+							3
+						],
+						"why": {
+							"en": "No recorded events is not evidence of safety. The energy is there at every maintenance task: 2 or 3, not 1.",
+							"es": "No haber sucesos registrados no es prueba de seguridad. La energía está en cada tarea de mantenimiento: 2 o 3, no 1."
+						},
+						"errors": {
+							"1": {
+								"en": "Nothing recorded does not mean it cannot happen. Absence of events is weak evidence when the exposure is rare but the energy is large.",
+								"es": "Que no haya nada registrado no significa que no pueda ocurrir. La ausencia de sucesos es evidencia débil cuando la exposición es rara pero la energía es grande."
+							}
+						}
+					},
+					"lifting.lik": {
+						"accept": [
+							4,
+							5
+						],
+						"why": {
+							"en": "Six strain reports: it is happening: 4 or 5.",
+							"es": "Seis partes de lesión: está ocurriendo: 4 o 5."
+						}
+					},
+					"lifting.sev": {
+						"accept": [
+							2,
+							3
+						],
+						"why": {
+							"en": "Strains are usually recoverable but can become long-term: 2 or 3.",
+							"es": "Los esguinces suelen ser recuperables pero pueden volverse crónicos: 2 o 3."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"guard",
+							"stored",
+							"lifting",
+							"dust",
+							"noise"
+						],
+						[
+							"guard",
+							"lifting",
+							"stored",
+							"dust",
+							"noise"
+						],
+						[
+							"stored",
+							"guard",
+							"dust",
+							"lifting",
+							"noise"
+						],
+						[
+							"guard",
+							"dust",
+							"stored",
+							"lifting",
+							"noise"
+						]
+					],
+					"top": 1,
+					"match": "set",
+					"why": {
+						"en": "The guard (or stored energy, if you weight severity) belongs first. Noise, never measured, is the one to measure rather than guess.",
+						"es": "La protección (o la energía almacenada, si das peso a la gravedad) va primero. El ruido, nunca medido, es el que hay que medir en vez de adivinar."
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "apply",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Scores a hazard on the shared scale.",
+							"es": "Puntúa un peligro en la escala común."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.score_a",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.score_b",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "At least 70% of the register ratings are accepted.",
+							"es": "Al menos el 70 % de las puntuaciones del registro son aceptadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.score_a",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.score_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 70
+								},
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the spread for one hazard.",
+							"es": "Halla la dispersión de un peligro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.range_h2",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds the spread, the sd and the hazards needing discussion.",
+							"es": "Halla el rango, la desviación y los peligros que requieren debate."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.range_h2",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.sd_h2",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.count_discuss",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Does not treat equal scores as equal risks.",
+							"es": "No trata puntuaciones iguales como riesgos iguales."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.first_severity",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also ranks in an accepted order.",
+							"es": "También ordena en un orden aceptado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.first_severity",
+									"eq": true
+								},
+								{
+									"metric": "s2:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "A complete register with reasoning written for each hazard (the instructor reads the notes).",
+							"es": "Registro completo con razonamiento por peligro (el instructor lee las notas)."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Complete, consistent and the order accepted.",
+							"es": "Completo, coherente y con orden aceptado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:complete",
+									"eq": true
+								},
+								{
+									"metric": "s2:rank_consistent",
+									"eq": true
+								},
+								{
+									"metric": "s2:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "analyse",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.range_risk",
+								"eq": true
+							},
+							{
+								"metric": "ok.mean_risk",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "one_number",
+			"title": {
+				"en": "One risk number says how much to worry",
+				"es": "Un solo número de riesgo dice cuánto preocuparse"
+			},
+			"explain": {
+				"en": "Severity x likelihood hides which side is high. A rare fatal event and a frequent trivial one can score the same. Keep both numbers visible and decide a tie rule in advance.",
+				"es": "Gravedad x probabilidad oculta qué lado es alto. Un suceso raro y mortal y uno frecuente y trivial pueden puntuar igual. Mantén los dos números visibles y decide un criterio de desempate antes."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_number",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "average_hides_disagreement",
+			"title": {
+				"en": "The average of the raters is the answer",
+				"es": "La media de los evaluadores es la respuesta"
+			},
+			"explain": {
+				"en": "A mean of 13 can be three raters who agree or one who says 4 and one who says 20. Look at the spread first. Large disagreement means the raters are not rating the same thing.",
+				"es": "Una media de 13 puede ser tres evaluadores de acuerdo o uno que dice 4 y otro 20. Mira primero la dispersión. Un desacuerdo grande significa que no valoran lo mismo."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_hides_disagreement",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "no_events_no_risk",
+			"title": {
+				"en": "No events recorded means low likelihood",
+				"es": "Ningún suceso registrado significa baja probabilidad"
+			},
+			"explain": {
+				"en": "Likelihood is about the chance of the event, not the history. A rare, severe event can have an empty record because it has not happened yet.",
+				"es": "La probabilidad trata de la posibilidad del suceso, no del historial. Un suceso raro y grave puede tener el registro vacío porque aún no ha ocurrido."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.stored.lik",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: two hazards with the same score. Which first, and why?",
+					"es": "Calentamiento: dos peligros con la misma puntuación. ¿Cuál primero y por qué?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1 and the tie rule: agree one for the class.",
+					"es": "Escenario 1 y la regla de desempate: acordar una para la clase."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 2: rate and rank the five hazards alone, then compare orders.",
+					"es": "Escenario 2: puntuar y ordenar los cinco peligros en solitario y comparar órdenes."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 3 and the unfamiliar case: spread, discussion, debrief.",
+					"es": "Escenario 3 y caso nuevo: dispersión, debate y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Three raters give 4, 16 and 20. What do you do before the meeting ends?",
+				"es": "Tres evaluadores dan 4, 16 y 20. ¿Qué haces antes de terminar la reunión?"
+			},
+			{
+				"en": "Is a hazard nobody has measured low risk, or unknown?",
+				"es": "Un peligro que nadie ha medido, ¿es de riesgo bajo o desconocido?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Source to be confirmed: an occupational health and safety management textbook chapter on risk control. Edition not chosen.",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety management; risk management; operations management",
+				"es": "Gestión de seguridad y salud en el trabajo; gestión de riesgos; gestión de operaciones"
+			}
+		]
+	}
+}

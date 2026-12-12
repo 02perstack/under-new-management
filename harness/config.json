@@ -230,6 +230,7 @@
     "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
+    "safety_method_modules_tests.gd",
     "safety_work_tests.gd",
     "save_file_faults_tests.gd",
     "save_format_tests.gd",
@@ -1421,6 +1422,10 @@
     },
     "method_module_tests.gd": {
       "pattern": "PASS: method module \\d+ checks: ACC-1703",
+      "count": 1
+    },
+    "safety_method_modules_tests.gd": {
+      "pattern": "PASS: safety method modules \\d+ checks: ACC-1850",
       "count": 1
     }
   }
