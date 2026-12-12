@@ -15637,5 +15637,202 @@
     ],
     "dependencies": [],
     "next_action": "No screen plays a module yet; calculation, chart and decision tasks have data and marking but no in-game screen. Every module stays draft, not reviewed."
+  },
+  {
+    "id": "ACC-1900",
+    "description": "Method modules FI4 (contribution margin and break-even) and FI5 (capital budgeting: payback, NPV, IRR): tier A data modules with three scenarios and an unfamiliar follow-up, every number checked against the shared statistics engine and the single appraisal model",
+    "release": "v1",
+    "owner": "Method modules: Finance",
+    "acceptance": "tests/finance_module_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/fi4-break-even.json",
+      "Training/modules/fi5-capital-budgeting.json",
+      "tests/module_walk.gd"
+    ],
+    "tests": [
+      "tests/finance_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Both modules stay draft, not reviewed; textbook editions are to be confirmed. Tax and salvage are not modelled."
+  },
+  {
+    "id": "ACC-1901",
+    "description": "Method modules SU1 (reorder point, safety stock, EOQ), SU2 (ABC and XYZ), SU3 (demand forecasting) and SU4 (forecast accuracy and bias): data modules with imperfect-data scenarios, an unfamiliar follow-up case, rubrics and a deterministic stock-out replay; every number checked against the shared statistics engine",
+    "release": "v1",
+    "owner": "Method modules: Supply",
+    "acceptance": "tests/supply_module_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su1-reorder-eoq.json",
+      "Training/modules/su2-abc-xyz.json",
+      "Training/modules/su3-demand-forecasting.json",
+      "Training/modules/su4-forecast-accuracy.json",
+      "game/sim/reorder_trial.gd"
+    ],
+    "tests": [
+      "tests/supply_module_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1900"
+    ],
+    "next_action": "No screen plays a module until the module player merges, so the stock-out replay is data and a tested function, not yet a picture. The warehouse ledger (inventory_policy.gd) is not wired in. All four modules stay draft, not reviewed; textbook editions are to be confirmed."
+  },
+  {
+    "id": "ACC-1850",
+    "description": "SA1 Hierarchy of controls (tier A): residual exposure and cost per point from the hazard model, ranking controls from eliminate to PPE, three scenarios and an unfamiliar case",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa1-hierarchy-of-controls.json",
+      "game/sim/hazards.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
+  },
+  {
+    "id": "ACC-1851",
+    "description": "SA2 Risk matrix and risk assessment (tier A): rate severity and likelihood on one scale, rank, and measure rater disagreement with the statistics library",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa2-risk-matrix.json",
+      "game/sim/hazards.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
+  },
+  {
+    "id": "ACC-1852",
+    "description": "SA3 Job safety analysis (tier B): break a job into steps, hazards and control levels and find the step that injures",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa3-job-safety-analysis.json",
+      "game/sim/hazards.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
+  },
+  {
+    "id": "ACC-1853",
+    "description": "Safety method modules are drafts: not reviewed by a qualified person, sources to be confirmed, law out of scope, numbers equal the live hazard model",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa1-hierarchy-of-controls.json",
+      "game/sim/hazards.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
+  },
+  {
+    "id": "ACC-1860",
+    "description": "Module player save section: attempts at method modules are kept in the optional method_modules section, validated, capped and small; old saves load unchanged",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "tests/module_player_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_modules.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No link to the learner record yet; attempts are kept per module only."
+  },
+  {
+    "id": "ACC-1861",
+    "description": "Module player screen: opens a method module from the case files, shows scenario data, takes numbers, a register or a decision, marks it, saves the evidence and shows feedback, the rubric result and misconceptions, in English and Spanish",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "tests/module_player_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/module_player.gd",
+      "game/ui/method_cases_ui.gd"
+    ],
+    "tests": [
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a screen reader or a physical controller; chart tasks are number entry, not a drawing."
+  },
+  {
+    "id": "ACC-1862",
+    "description": "Method module MA12 MTBF, MTTR and failure rate (tier B): two scenarios and an unfamiliar follow-up with units still running, the plain-average trap, downtime in hours and dollars, worked examples checked against the statistics engine",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma12-mtbf-mttr.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed."
+  },
+  {
+    "id": "ACC-1863",
+    "description": "Method module MA1 Asset Criticality Analysis (tier A): three scenarios and an unfamiliar follow-up, weighted scores, imperfect data, accepted alternative rankings, and the expected loss from where planned-service hours go (module_consequence.gd)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma1-asset-criticality.json",
+      "game/sim/module_consequence.gd"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed."
+  },
+  {
+    "id": "ACC-1864",
+    "description": "Method module MA3 FMECA (tier A): three scenarios and an unfamiliar follow-up, severity, occurrence from MTBF and detection, RPN and criticality, task choice against a time budget, and the RPN-alone misconception",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma3-fmeca.json",
+      "game/sim/module_consequence.gd"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed."
   }
 ]

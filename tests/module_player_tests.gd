@@ -1,0 +1,88 @@
+extends "res://tests/test_case.gd"
+## ACC-1860, ACC-1861: the module player. The save section method_modules keeps small, validated attempt books; the player
+## screen opens a module from the case files, takes the player's numbers, marks them, saves the evidence and shows the result.
+const Model=preload("res://game/sim/simulation.gd")
+const Modules=preload("res://game/sim/method_modules.gd")
+const Module=preload("res://game/sim/method_module.gd")
+const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Save=preload("res://game/sim/save_validation.gd")
+const Player=preload("res://game/ui/module_player.gd")
+const CasesUi=preload("res://game/ui/method_cases_ui.gd")
+const L=preload("res://game/ui/localization.gd")
+
+func find(node: Node, node_name: String) -> Node:
+	return node.find_child(node_name,true,false)
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	var m: Dictionary=Module.load_file(Module.DIR+"framework-example.json").module
+	var model=Model.new()
+	model.start_business(1)
+	check(Modules.valid_state(model.s) and not model.s.has(Modules.KEY),"an old save with no section is valid and stays without one")
+	# Marking and saving.
+	var wrong: Dictionary=Modules.attempt(model,m,"s1",{"values":{"mtbf":300}},"en")
+	check(wrong.metrics["misconception.average_failed_only"] and wrong.items[0].explain.contains("failed lives only"),"a known slip is named")
+	var right: Dictionary=Modules.attempt(model,m,"s1",{"values":{"mtbf":900}},"en")
+	check(right.metrics["ok.mtbf"] and model.s[Modules.KEY]["framework-example"].attempts.size()==2,"both attempts are saved")
+	check(Modules.attempt(model,m,"nope",{},"en").has("error"),"an unknown scenario is refused")
+	for i in 30: Modules.attempt(model,m,"s2",{"values":{"availability":0.5}},"en")
+	var saved: Dictionary=model.s[Modules.KEY]["framework-example"]
+	check(saved.attempts.size()==Modules.MAX_ATTEMPTS and Rubric.latest(saved).has("s1") and Rubric.latest(saved).has("s2"),"the book is capped, and the latest attempt of each scenario is kept")
+	check(JSON.stringify(model.s[Modules.KEY]).length()<2500,"the section is small: %d bytes" % JSON.stringify(model.s[Modules.KEY]).length())
+	var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.check_state(restored) and Modules.valid_state(restored) and model.validate_state(),"the section survives a save round trip")
+	for bad in [{"nope":{"attempts":[]}},{"framework-example":{"attempts":[{"n":1,"scenario":"zz","metrics":{},"minute":0}]}},{"framework-example":{"attempts":[{"n":1,"scenario":"s1","metrics":{"x":[1]},"minute":0}]}},{"framework-example":{"attempts":[]," extra":1}},"text"]:
+		check(not Modules.valid_state({Modules.KEY:bad}),"crafted section refused: "+JSON.stringify(bad))
+	# The screen: reachable from the case files, takes numbers, saves, shows feedback.
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.launch_business(1)
+	for frame in 3: await process_frame
+	CasesUi.show_list(game)
+	check(game.report_links.get_children().any(func(b): return b.text==L.t("Method modules (draft, not reviewed)")),"the case files link to the module list")
+	Player.show_list(game)
+	check(game.report_text.text.contains("Draft, not reviewed") and game.report_links.get_children().any(func(b): return b.text.begins_with("FRAMEWORK EXAMPLE")),"the list shows the module with its draft label")
+	var dialog: AcceptDialog=Player.open(game,"framework-example")
+	await process_frame
+	var box: LineEdit=find(dialog,"item_mtbf")
+	check(box!=null and find(dialog,"CheckButton").custom_minimum_size.y>=44,"the calculation task has an entry box and a 44-pixel check button")
+	box.text="300"
+	find(dialog,"CheckButton").pressed.emit()
+	await process_frame
+	var text: String=" ".join(dialog.find_children("*","Label",true,false).map(func(l): return l.text))
+	check(text.contains("0 of 1 correct") and text.contains("Needs another look") and text.contains("failed lives only"),"wrong work shows the explanation in words")
+	check(game.model.s[Modules.KEY]["framework-example"].attempts.size()==1,"the screen saves the attempt")
+	find(dialog,"item_mtbf").text="900"
+	find(dialog,"CheckButton").pressed.emit()
+	await process_frame
+	text=" ".join(dialog.find_children("*","Label",true,false).map(func(l): return l.text))
+	check(text.contains("1 of 1 correct") and text.contains("Your progress") and text.contains("MTBF is the average life of the units that failed"),"right work is marked, progress and the misconception are shown")
+	find(dialog,"scenario_s3").pressed.emit()
+	await process_frame
+	check(find(dialog,"Register")!=null and find(dialog,"scenario_s3").custom_minimum_size.y>=44,"a register task shows the register table")
+	dialog.queue_free()
+	for frame in 2: await process_frame
+	var ma1: AcceptDialog=Player.open(game,"ma1-asset-criticality")
+	await process_frame
+	find(ma1,"scenario_s3").pressed.emit()
+	await process_frame
+	var ma1_text: String=" ".join(ma1.find_children("*","Label",true,false).map(func(l): return l.text))
+	check(find(ma1,"Register")!=null and ma1_text.contains("20 hours of planned service") and ma1_text.contains("Scoring guide"),"a real module shows its facts sheet and register")
+	ma1.queue_free()
+	for frame in 2: await process_frame
+	L.select_locale("es")
+	var es: AcceptDialog=Player.open(game,"framework-example")
+	await process_frame
+	text=" ".join(es.find_children("*","Label",true,false).map(func(l): return l.text))
+	check(text.contains("Borrador, sin revisar") and not text.contains("Draft, not reviewed"),"the screen shows Spanish when Spanish is chosen")
+	check(find(es,"CheckButton").text!="Check my answer","screen words are translated")
+	L.select_locale("en")
+	if failures.is_empty():
+		print("PASS: module player %d checks: ACC-1860 ACC-1861" % checks)
+		quit(0)
+	else:
+		for failure in failures: printerr(failure)
+		print("FAIL: %d module player checks failed." % failures.size())
+		quit(1)

@@ -4,6 +4,7 @@ extends RefCounted
 
 const L=preload("res://game/ui/localization.gd")
 const Cases=preload("res://game/sim/method_cases.gd")
+const ModulePlayer=preload("res://game/ui/module_player.gd")
 
 static func status(model, id: String) -> String:
 	if Cases.passed(model,id): return L.t("passed")
@@ -19,6 +20,7 @@ static func show_list(game) -> void:
 		var shown: String=L.dynamic(data.title)
 		lines.append("%s · %s" % [shown,status(game.model,id)])
 		game.report_link(shown,func(): show_case(game,id))
+	game.report_link(L.t("Method modules (draft, not reviewed)"),func(): ModulePlayer.show_list(game))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
 

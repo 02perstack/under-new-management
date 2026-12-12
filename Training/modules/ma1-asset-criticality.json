@@ -1,0 +1,2272 @@
+{
+	"id": "ma1-asset-criticality",
+	"kind": "method_module",
+	"method_id": "MA1",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Asset Criticality Analysis (MA1)",
+		"es": "Análisis de criticidad de activos (MA1)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "What a failure costs a plant: injury, lost output, scrap and repair. Weighted sums. Reading a rating scale.",
+		"es": "Qué cuesta un fallo en una planta: lesión, producción perdida, desecho y reparación. Sumas ponderadas. Leer una escala de valoración."
+	},
+	"outcomes": [
+		{
+			"id": "score",
+			"bloom": "apply",
+			"text": {
+				"en": "Score machines on safety, output, quality and repair cost from facts and a scoring guide, and defend a score when data are imperfect.",
+				"es": "Puntuar máquinas en seguridad, producción, calidad y coste de reparación a partir de hechos y una guía, y defender una puntuación con datos imperfectos."
+			}
+		},
+		{
+			"id": "rank",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compute weighted criticality and rank assets, separating a ranking that follows your own scores from one that matches the evidence.",
+				"es": "Calcular la criticidad ponderada y ordenar activos, separando un orden que sigue tus puntuaciones de uno que coincide con la evidencia."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a criticality ranking by what it does to planned-service hours: expected loss, and the rare severe risk a weighted sum can hide.",
+				"es": "Juzgar un orden de criticidad por lo que hace con las horas de servicio planificado: pérdida esperada y el riesgo grave poco frecuente que una suma ponderada puede ocultar."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "ISO 55000 asset management overview (edition and clauses to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Moubray, Reliability-centred Maintenance (edition and chapter to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Where sources differ on weights and scales no single standard fixes them: this module's weights (4, 3, 2, 1) are a teaching choice; source to be confirmed.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "A four-criterion weighted criticality score, ranking, imperfect data, and expected loss from where planned-service hours go.",
+				"es": "Una puntuación de criticidad ponderada de cuatro criterios, orden, datos imperfectos y pérdida esperada según adónde van las horas de servicio planificado."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Probability-based risk matrices, FMECA (module MA3), reliability-centred maintenance task selection, and consequences beyond the four criteria.",
+				"es": "Matrices de riesgo por probabilidad, AMFEC (módulo MA3), selección de tareas por mantenimiento centrado en fiabilidad y consecuencias más allá de los cuatro criterios."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Weights are fixed. In the cost step failures are independent, the rate is constant and a service cuts failures by a fixed 70%. The result is worked out on the module's machines, not on the player's own floor.",
+				"es": "Los pesos son fijos. En el paso de coste los fallos son independientes, la tasa es constante y un servicio reduce los fallos un 70% fijo. El resultado se calcula con las máquinas del módulo, no con la planta del jugador."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Five machines, clear data",
+				"es": "Cinco máquinas, datos claros"
+			},
+			"brief": {
+				"en": "Score each machine from the facts and the guide, then rank them. The ranking will decide which machines get planned service first.",
+				"es": "Puntúa cada máquina con los hechos y la guía y luego ordénalas. El orden decidirá qué máquinas reciben servicio planificado primero."
+			},
+			"sheet": [
+				{
+					"en": "Press: crush injury, serious. Lost sales $1,200/h. A bad stroke scraps a lot. Repair $4,500.",
+					"es": "Prensa: lesión por aplastamiento, grave. Ventas perdidas $1.200/h. Un golpe defectuoso desecha un lote. Reparación $4.500."
+				},
+				{
+					"en": "Crane: a dropped load can kill. $400/h. No effect on product. Repair $12,000.",
+					"es": "Grúa: una carga que cae puede matar. $400/h. Sin efecto en el producto. Reparación $12.000."
+				},
+				{
+					"en": "Packing line: first aid only. $1,500/h (the bottleneck). Minor rework. Repair $800.",
+					"es": "Línea de envasado: solo primeros auxilios. $1.500/h (cuello de botella). Retrabajo menor. Reparación $800."
+				},
+				{
+					"en": "Air compressor: stored pressure can cause a lost-time injury. $900/h (all tools stop). Minor rework. Repair $2,500.",
+					"es": "Compresor: la presión almacenada puede causar una lesión con baja. $900/h (se paran todas las herramientas). Retrabajo menor. Reparación $2.500."
+				},
+				{
+					"en": "Labeller: no injury. $80/h. Wrong labels could reach a customer. Repair $150.",
+					"es": "Etiquetadora: sin lesión. $80/h. Etiquetas erróneas podrían llegar al cliente. Reparación $150."
+				},
+				{
+					"en": "Scoring guide (1 to 5). Safety: 1 no injury, 2 first aid, 3 lost-time injury possible, 4 serious injury, 5 death possible.",
+					"es": "Guía de puntuación (1 a 5). Seguridad: 1 sin lesión, 2 primeros auxilios, 3 posible lesión con baja, 4 lesión grave, 5 posible muerte."
+				},
+				{
+					"en": "Output (lost sales per down hour): 1 under $100, 2 $100-299, 3 $300-599, 4 $600-999, 5 $1,000 or more.",
+					"es": "Producción (ventas perdidas por hora parada): 1 menos de $100, 2 $100-299, 3 $300-599, 4 $600-999, 5 $1.000 o más."
+				},
+				{
+					"en": "Quality: 1 none, 2 minor rework, 3 scrap a lot, 4 bad product could reach a customer, 5 a defect that could hurt the customer.",
+					"es": "Calidad: 1 ninguna, 2 retrabajo menor, 3 se desecha un lote, 4 producto defectuoso podría llegar al cliente, 5 un defecto que podría dañar al cliente."
+				},
+				{
+					"en": "Repair cost per failure: 1 under $200, 2 $200-999, 3 $1,000-2,999, 4 $3,000-9,999, 5 $10,000 or more.",
+					"es": "Coste de reparación por fallo: 1 menos de $200, 2 $200-999, 3 $1.000-2.999, 4 $3.000-9.999, 5 $10.000 o más."
+				},
+				{
+					"en": "Criticality = 4 x safety + 3 x output + 2 x quality + 1 x repair cost. Rank highest first.",
+					"es": "Criticidad = 4 x seguridad + 3 x producción + 2 x calidad + 1 x coste de reparación. Ordena de mayor a menor."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The facts are rounded to the nearest $100. The crane is rarely used, but a fatal risk is still scored on what could happen.",
+				"es": "Los datos están redondeados a los $100. La grúa se usa poco, pero un riesgo mortal se puntúa por lo que podría pasar."
+			},
+			"task": {
+				"type": "register",
+				"register": "crit_s1"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Six machines, gaps in the data",
+				"es": "Seis máquinas, huecos en los datos"
+			},
+			"brief": {
+				"en": "Score six machines when some figures are ranges or missing. Several scores can be defended: pick the one you can explain and rank the machines. The top three matter most.",
+				"es": "Puntúa seis máquinas cuando algunas cifras son rangos o faltan. Varias puntuaciones son defendibles: elige la que puedas explicar y ordena las máquinas. Las tres primeras son lo más importante."
+			},
+			"sheet": [
+				{
+					"en": "Boiler: steam burst can kill. Lost sales $700-1,100/h. No product effect. Repair $15,000.",
+					"es": "Caldera: un reventón de vapor puede matar. Ventas perdidas $700-1.100/h. Sin efecto en el producto. Reparación $15.000."
+				},
+				{
+					"en": "Welding cell: burns, lost-time injury. $700/h. A weak weld in a load-bearing part could hurt a customer. No repair record (a similar cell cost about $3,000).",
+					"es": "Célula de soldadura: quemaduras, lesión con baja. $700/h. Una soldadura débil en una pieza portante podría dañar al cliente. Sin registro de reparación (una célula parecida costó unos $3.000)."
+				},
+				{
+					"en": "CNC mill: guard interlock, lost-time injury. Lost sales $250-700/h (unclear). Scraps a lot. Repair $1,800.",
+					"es": "Fresadora CNC: enclavamiento de protección, lesión con baja. Ventas perdidas $250-700/h (poco claro). Desecha un lote. Reparación $1.800."
+				},
+				{
+					"en": "Cooling pump: first aid only. $350/h. Minor rework. Repair $600.",
+					"es": "Bomba de refrigeración: solo primeros auxilios. $350/h. Retrabajo menor. Reparación $600."
+				},
+				{
+					"en": "End-of-line tester: no injury. $150/h. A missed bad unit could reach a customer. Repair $200-300 (log unclear).",
+					"es": "Probador de fin de línea: sin lesión. $150/h. Una unidad mala no detectada podría llegar al cliente. Reparación $200-300 (registro poco claro)."
+				},
+				{
+					"en": "Conveyor: minor injury. $200/h. No product effect. Repair $150.",
+					"es": "Transportador: lesión leve. $200/h. Sin efecto en el producto. Reparación $150."
+				},
+				{
+					"en": "Scoring guide (1 to 5). Safety: 1 no injury, 2 first aid, 3 lost-time injury possible, 4 serious injury, 5 death possible.",
+					"es": "Guía de puntuación (1 a 5). Seguridad: 1 sin lesión, 2 primeros auxilios, 3 posible lesión con baja, 4 lesión grave, 5 posible muerte."
+				},
+				{
+					"en": "Output (lost sales per down hour): 1 under $100, 2 $100-299, 3 $300-599, 4 $600-999, 5 $1,000 or more.",
+					"es": "Producción (ventas perdidas por hora parada): 1 menos de $100, 2 $100-299, 3 $300-599, 4 $600-999, 5 $1.000 o más."
+				},
+				{
+					"en": "Quality: 1 none, 2 minor rework, 3 scrap a lot, 4 bad product could reach a customer, 5 a defect that could hurt the customer.",
+					"es": "Calidad: 1 ninguna, 2 retrabajo menor, 3 se desecha un lote, 4 producto defectuoso podría llegar al cliente, 5 un defecto que podría dañar al cliente."
+				},
+				{
+					"en": "Repair cost per failure: 1 under $200, 2 $200-999, 3 $1,000-2,999, 4 $3,000-9,999, 5 $10,000 or more.",
+					"es": "Coste de reparación por fallo: 1 menos de $200, 2 $200-999, 3 $1.000-2.999, 4 $3.000-9.999, 5 $10.000 o más."
+				},
+				{
+					"en": "Criticality = 4 x safety + 3 x output + 2 x quality + 1 x repair cost. Rank highest first.",
+					"es": "Criticidad = 4 x seguridad + 3 x producción + 2 x calidad + 1 x coste de reparación. Ordena de mayor a menor."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two machines have a range of lost sales, and the welding cell has no repair record. Do not invent precision: choose a defensible score.",
+				"es": "Dos máquinas tienen un rango de ventas perdidas y la célula de soldadura no tiene registro de reparación. No inventes precisión: elige una puntuación defendible."
+			},
+			"task": {
+				"type": "register",
+				"register": "crit_s2"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Where do the 20 service hours go?",
+				"es": "¿Adónde van las 20 horas de servicio?"
+			},
+			"brief": {
+				"en": "Score six machines and rank them. Your ranking decides where 20 hours of planned service go, and the game shows the expected loss in dollars for your list against a reference list. Several rankings are defensible, but they do not cost the same.",
+				"es": "Puntúa seis máquinas y ordénalas. Tu orden decide adónde van 20 horas de servicio planificado y el juego muestra la pérdida esperada en dólares de tu lista frente a una lista de referencia. Varios órdenes son defendibles, pero no cuestan lo mismo."
+			},
+			"sheet": [
+				{
+					"en": "The planner has 20 hours of planned service for the next 4,000 operating hours. A service cuts that machine's failures by 70%. Rank the machines and the hours go down your list: a machine that does not fit in the hours left is skipped.",
+					"es": "El planificador tiene 20 horas de servicio planificado para las próximas 4.000 horas de funcionamiento. Un servicio reduce un 70% los fallos de esa máquina. Ordena las máquinas y las horas se asignan según tu lista: una máquina que no cabe en las horas restantes se salta."
+				},
+				{
+					"en": "Furnace (8 h service): fatal burn risk, $1,500/h, lot scrapped, repair $14,000. 2 failures per 1000 h.",
+					"es": "Horno (8 h de servicio): riesgo de quemadura mortal, $1.500/h, lote desechado, reparación $14.000. 2 fallos por 1000 h."
+				},
+				{
+					"en": "Welding robot (7 h): minor injury, $1,400/h, scraps a lot, repair $2,500-9,000. 3 failures per 1000 h (estimate).",
+					"es": "Robot de soldadura (7 h): lesión leve, $1.400/h, desecha un lote, reparación $2.500-9.000. 3 fallos por 1000 h (estimación)."
+				},
+				{
+					"en": "Lathe (6 h): lost-time injury, $500/h, some bad parts get through, repair $2,500. 1.5 per 1000 h.",
+					"es": "Torno (6 h): lesión con baja, $500/h, pasan algunas piezas malas, reparación $2.500. 1,5 por 1000 h."
+				},
+				{
+					"en": "Chain hoist (4 h): a dropped load can kill, $150/h, repair $3,000. 0.5 per 1000 h.",
+					"es": "Polipasto de cadena (4 h): una carga que cae puede matar, $150/h, reparación $3.000. 0,5 por 1000 h."
+				},
+				{
+					"en": "Mixer (5 h): minor injury, $450/h, a wrong mix is a bad lot that could reach a customer, repair $900. 1 per 1000 h.",
+					"es": "Mezcladora (5 h): lesión leve, $450/h, una mezcla errónea es un lote malo que podría llegar al cliente, reparación $900. 1 por 1000 h."
+				},
+				{
+					"en": "Date-code printer (2 h): no injury, $60/h, minor rework, repair $100. 4 failures per 1000 h, the most of any machine.",
+					"es": "Impresora de fecha (2 h): sin lesión, $60/h, retrabajo menor, reparación $100. 4 fallos por 1000 h, la que más."
+				},
+				{
+					"en": "Scoring guide (1 to 5). Safety: 1 no injury, 2 first aid, 3 lost-time injury possible, 4 serious injury, 5 death possible.",
+					"es": "Guía de puntuación (1 a 5). Seguridad: 1 sin lesión, 2 primeros auxilios, 3 posible lesión con baja, 4 lesión grave, 5 posible muerte."
+				},
+				{
+					"en": "Output (lost sales per down hour): 1 under $100, 2 $100-299, 3 $300-599, 4 $600-999, 5 $1,000 or more.",
+					"es": "Producción (ventas perdidas por hora parada): 1 menos de $100, 2 $100-299, 3 $300-599, 4 $600-999, 5 $1.000 o más."
+				},
+				{
+					"en": "Quality: 1 none, 2 minor rework, 3 scrap a lot, 4 bad product could reach a customer, 5 a defect that could hurt the customer.",
+					"es": "Calidad: 1 ninguna, 2 retrabajo menor, 3 se desecha un lote, 4 producto defectuoso podría llegar al cliente, 5 un defecto que podría dañar al cliente."
+				},
+				{
+					"en": "Repair cost per failure: 1 under $200, 2 $200-999, 3 $1,000-2,999, 4 $3,000-9,999, 5 $10,000 or more.",
+					"es": "Coste de reparación por fallo: 1 menos de $200, 2 $200-999, 3 $1.000-2.999, 4 $3.000-9.999, 5 $10.000 o más."
+				},
+				{
+					"en": "Criticality = 4 x safety + 3 x output + 2 x quality + 1 x repair cost. Rank highest first.",
+					"es": "Criticidad = 4 x seguridad + 3 x producción + 2 x calidad + 1 x coste de reparación. Ordena de mayor a menor."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The robot's failure rate is an estimate and its repair cost ranges from $2,500 to $9,000. A weighted sum can bury a rare fatal risk (the hoist).",
+				"es": "La tasa de fallos del robot es una estimación y su reparación cuesta entre $2.500 y $9.000. Una suma ponderada puede enterrar un riesgo mortal poco frecuente (el polipasto)."
+			},
+			"task": {
+				"type": "register",
+				"register": "crit_s3",
+				"consequence": {
+					"kind": "service_order",
+					"horizon_hours": 4000,
+					"budget_hours": 20,
+					"effect": 0.7,
+					"tolerance_pct": 10,
+					"machines": {
+						"furnace": {
+							"rate": 2.0,
+							"repair_hours": 12,
+							"loss_per_hour": 1500,
+							"repair_cost": 14000,
+							"safety_cost": 20000,
+							"service_hours": 8
+						},
+						"robot": {
+							"rate": 3.0,
+							"repair_hours": 4,
+							"loss_per_hour": 1400,
+							"repair_cost": 6000,
+							"safety_cost": 0,
+							"service_hours": 7
+						},
+						"lathe": {
+							"rate": 1.5,
+							"repair_hours": 6,
+							"loss_per_hour": 500,
+							"repair_cost": 2500,
+							"safety_cost": 2000,
+							"service_hours": 6
+						},
+						"hoist": {
+							"rate": 0.5,
+							"repair_hours": 3,
+							"loss_per_hour": 150,
+							"repair_cost": 3000,
+							"safety_cost": 50000,
+							"service_hours": 4
+						},
+						"mixer": {
+							"rate": 1.0,
+							"repair_hours": 5,
+							"loss_per_hour": 450,
+							"repair_cost": 900,
+							"safety_cost": 0,
+							"service_hours": 5
+						},
+						"printer": {
+							"rate": 4.0,
+							"repair_hours": 1,
+							"loss_per_hour": 60,
+							"repair_cost": 100,
+							"safety_cost": 0,
+							"service_hours": 2
+						}
+					},
+					"reference_order": [
+						"furnace",
+						"robot",
+						"lathe",
+						"hoist",
+						"mixer",
+						"printer"
+					]
+				}
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a clinic",
+			"es": "Caso nuevo: una clínica"
+		},
+		"brief": {
+			"en": "A clinic has four pieces of equipment and a small maintenance budget. Use the same method on equipment you may not have thought of as assets: score each one and rank them.",
+			"es": "Una clínica tiene cuatro equipos y un presupuesto pequeño de mantenimiento. Usa el mismo método con equipos en los que quizá no pensaste como activos: puntúa cada uno y ordénalos."
+		},
+		"sheet": [
+			{
+				"en": "Same method, a clinic (use the scoring guide, where 'lost sales' means appointments lost).",
+				"es": "Mismo método, una clínica (usa la guía de puntuación, donde 'ventas perdidas' son citas perdidas)."
+			},
+			{
+				"en": "Autoclave: unsterile tools can cause serious infection. $700/h in lost appointments. Bad sterilisation could reach a patient. Repair $2,000.",
+				"es": "Autoclave: instrumental no estéril puede causar infección grave. $700/h en citas perdidas. Una esterilización mala podría llegar a un paciente. Reparación $2.000."
+			},
+			{
+				"en": "Vaccine fridge: a warm fridge can spoil doses patients then receive (serious). $350/h. Doses unusable. Repair $400.",
+				"es": "Nevera de vacunas: una nevera caliente puede estropear dosis que luego recibe el paciente (grave). $350/h. Dosis inservibles. Reparación $400."
+			},
+			{
+				"en": "MRI scanner: no injury likely (minor). $800/h. Rescan only. Repair $60,000.",
+				"es": "Resonancia: lesión improbable (leve). $800/h. Solo repetir la prueba. Reparación $60.000."
+			},
+			{
+				"en": "Wheelchair lift: a fall can cause a lost-time injury. $150/h. No product. Repair $300.",
+				"es": "Elevador: una caída puede causar lesión con baja. $150/h. Sin producto. Reparación $300."
+			},
+			{
+				"en": "Scoring guide (1 to 5). Safety: 1 no injury, 2 first aid, 3 lost-time injury possible, 4 serious injury, 5 death possible.",
+				"es": "Guía de puntuación (1 a 5). Seguridad: 1 sin lesión, 2 primeros auxilios, 3 posible lesión con baja, 4 lesión grave, 5 posible muerte."
+			},
+			{
+				"en": "Output (lost sales per down hour): 1 under $100, 2 $100-299, 3 $300-599, 4 $600-999, 5 $1,000 or more.",
+				"es": "Producción (ventas perdidas por hora parada): 1 menos de $100, 2 $100-299, 3 $300-599, 4 $600-999, 5 $1.000 o más."
+			},
+			{
+				"en": "Quality: 1 none, 2 minor rework, 3 scrap a lot, 4 bad product could reach a customer, 5 a defect that could hurt the customer.",
+				"es": "Calidad: 1 ninguna, 2 retrabajo menor, 3 se desecha un lote, 4 producto defectuoso podría llegar al cliente, 5 un defecto que podría dañar al cliente."
+			},
+			{
+				"en": "Repair cost per failure: 1 under $200, 2 $200-999, 3 $1,000-2,999, 4 $3,000-9,999, 5 $10,000 or more.",
+				"es": "Coste de reparación por fallo: 1 menos de $200, 2 $200-999, 3 $1.000-2.999, 4 $3.000-9.999, 5 $10.000 o más."
+			},
+			{
+				"en": "Criticality = 4 x safety + 3 x output + 2 x quality + 1 x repair cost. Rank highest first.",
+				"es": "Criticidad = 4 x seguridad + 3 x producción + 2 x calidad + 1 x coste de reparación. Ordena de mayor a menor."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Output here means appointments lost, not product. Patient harm replaces worker injury in the safety score.",
+			"es": "Producción aquí son citas perdidas, no producto. El daño al paciente sustituye a la lesión del trabajador en la puntuación de seguridad."
+		},
+		"task": {
+			"type": "register",
+			"register": "crit_f1"
+		}
+	},
+	"registers": {
+		"crit_s1": {
+			"id": "crit_s1",
+			"title": {
+				"en": "Criticality register: five machines",
+				"es": "Registro de criticidad: cinco máquinas"
+			},
+			"scales": {
+				"s5": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"3": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"5": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "safety",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Safety",
+						"es": "Seguridad"
+					}
+				},
+				{
+					"id": "output",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Output",
+						"es": "Producción"
+					}
+				},
+				{
+					"id": "quality",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Quality",
+						"es": "Calidad"
+					}
+				},
+				{
+					"id": "repair",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Repair cost",
+						"es": "Coste de reparación"
+					}
+				},
+				{
+					"id": "crit",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"safety",
+						"output",
+						"quality",
+						"repair"
+					],
+					"weights": [
+						4,
+						3,
+						2,
+						1
+					],
+					"label": {
+						"en": "Criticality",
+						"es": "Criticidad"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "press",
+					"label": {
+						"en": "Stamping press",
+						"es": "Prensa de estampado"
+					}
+				},
+				{
+					"id": "crane",
+					"label": {
+						"en": "Overhead crane",
+						"es": "Grúa puente"
+					}
+				},
+				{
+					"id": "packer",
+					"label": {
+						"en": "Packing line",
+						"es": "Línea de envasado"
+					}
+				},
+				{
+					"id": "compressor",
+					"label": {
+						"en": "Air compressor",
+						"es": "Compresor de aire"
+					}
+				},
+				{
+					"id": "labeller",
+					"label": {
+						"en": "Labeller",
+						"es": "Etiquetadora"
+					}
+				}
+			],
+			"rank": {
+				"by": "crit",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the Criticality column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna Criticidad, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"press.safety": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 4.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+						}
+					},
+					"press.output": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"press.quality": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"press.repair": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 4.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+						}
+					},
+					"crane.safety": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "A dropped load can kill: safety 5. A fatal risk is not 'average' because the crane is rarely used.",
+							"es": "Una carga que cae puede matar: seguridad 5. Un riesgo mortal no es 'medio' porque la grúa se use poco."
+						}
+					},
+					"crane.output": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"crane.quality": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"crane.repair": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"packer.safety": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"packer.output": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "The packing line is the bottleneck at $1,500 an hour: output 5.",
+							"es": "La línea de envasado es el cuello de botella a $1.500 por hora: producción 5."
+						}
+					},
+					"packer.quality": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"packer.repair": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"compressor.safety": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"compressor.output": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 4.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+						}
+					},
+					"compressor.quality": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"compressor.repair": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"labeller.safety": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"labeller.output": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"labeller.quality": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Wrong labels reach the customer: quality 4, even though the machine is cheap and harmless.",
+							"es": "Etiquetas erróneas llegan al cliente: calidad 4, aunque la máquina sea barata e inofensiva."
+						}
+					},
+					"labeller.repair": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"press",
+							"crane",
+							"packer",
+							"compressor",
+							"labeller"
+						],
+						[
+							"press",
+							"crane",
+							"compressor",
+							"packer",
+							"labeller"
+						]
+					],
+					"top": 5,
+					"match": "order",
+					"why": {
+						"en": "Press 41, crane 36, compressor 31, packer 29, labeller 16. Compressor and packer are within 2 points, so either order is defensible.",
+						"es": "Prensa 41, grúa 36, compresor 31, envasado 29, etiquetadora 16. Compresor y envasado difieren en 2 puntos, así que ambos órdenes son defendibles."
+					}
+				}
+			}
+		},
+		"crit_s2": {
+			"id": "crit_s2",
+			"title": {
+				"en": "Criticality register: six machines, some data missing",
+				"es": "Registro de criticidad: seis máquinas, faltan datos"
+			},
+			"scales": {
+				"s5": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"3": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"5": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "safety",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Safety",
+						"es": "Seguridad"
+					}
+				},
+				{
+					"id": "output",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Output",
+						"es": "Producción"
+					}
+				},
+				{
+					"id": "quality",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Quality",
+						"es": "Calidad"
+					}
+				},
+				{
+					"id": "repair",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Repair cost",
+						"es": "Coste de reparación"
+					}
+				},
+				{
+					"id": "crit",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"safety",
+						"output",
+						"quality",
+						"repair"
+					],
+					"weights": [
+						4,
+						3,
+						2,
+						1
+					],
+					"label": {
+						"en": "Criticality",
+						"es": "Criticidad"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "boiler",
+					"label": {
+						"en": "Steam boiler",
+						"es": "Caldera de vapor"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding cell",
+						"es": "Célula de soldadura"
+					}
+				},
+				{
+					"id": "cnc",
+					"label": {
+						"en": "CNC mill",
+						"es": "Fresadora CNC"
+					}
+				},
+				{
+					"id": "pump",
+					"label": {
+						"en": "Cooling pump",
+						"es": "Bomba de refrigeración"
+					}
+				},
+				{
+					"id": "tester",
+					"label": {
+						"en": "End-of-line tester",
+						"es": "Probador de fin de línea"
+					}
+				},
+				{
+					"id": "conveyor",
+					"label": {
+						"en": "Conveyor",
+						"es": "Transportador"
+					}
+				}
+			],
+			"rank": {
+				"by": "crit",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the Criticality column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna Criticidad, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"boiler.safety": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "A steam boiler failure can kill: safety 5.",
+							"es": "Un fallo de caldera de vapor puede matar: seguridad 5."
+						}
+					},
+					"boiler.output": {
+						"accept": [
+							4,
+							5
+						],
+						"why": {
+							"en": "The whole building heats from the boiler: $700 to $1,100 an hour, so 4 or 5.",
+							"es": "Todo el edificio se calienta con la caldera: de $700 a $1.100 por hora, así que 4 o 5."
+						}
+					},
+					"boiler.quality": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"boiler.repair": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"weld.safety": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"weld.output": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 4.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+						}
+					},
+					"weld.quality": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "A weak weld in a load-bearing part can hurt the customer: quality 5.",
+							"es": "Una soldadura débil en una pieza portante puede dañar al cliente: calidad 5."
+						}
+					},
+					"weld.repair": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "No repair record: the same cell cost about $3,000 elsewhere, so 3 or 4 is defensible.",
+							"es": "No hay registro de reparación: la misma célula costó unos $3.000 en otro sitio, así que 3 o 4 es defendible."
+						}
+					},
+					"cnc.safety": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"cnc.output": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Lost sales are given as a range of $250 to $700 an hour. 3 or 4 is defensible for the likely value.",
+							"es": "Las ventas perdidas se dan como rango de $250 a $700 por hora. 3 o 4 es defendible para el valor probable."
+						}
+					},
+					"cnc.quality": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"cnc.repair": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"pump.safety": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"pump.output": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"pump.quality": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"pump.repair": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"tester.safety": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"tester.output": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"tester.quality": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 4.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+						}
+					},
+					"tester.repair": {
+						"accept": [
+							1,
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1 or 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1 o 2."
+						}
+					},
+					"conveyor.safety": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"conveyor.output": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"conveyor.quality": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"conveyor.repair": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"boiler",
+							"weld",
+							"cnc",
+							"pump",
+							"tester",
+							"conveyor"
+						],
+						[
+							"weld",
+							"boiler",
+							"cnc",
+							"pump",
+							"tester",
+							"conveyor"
+						]
+					],
+					"top": 3,
+					"match": "set",
+					"why": {
+						"en": "The top three are the boiler, the welding cell and the CNC mill. Their order among themselves depends on uncertain figures.",
+						"es": "Las tres primeras son la caldera, la célula de soldadura y la fresadora CNC. Su orden entre ellas depende de cifras inciertas."
+					}
+				}
+			}
+		},
+		"crit_s3": {
+			"id": "crit_s3",
+			"title": {
+				"en": "Criticality register: where do the service hours go?",
+				"es": "Registro de criticidad: ¿adónde van las horas de servicio?"
+			},
+			"scales": {
+				"s5": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"3": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"5": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "safety",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Safety",
+						"es": "Seguridad"
+					}
+				},
+				{
+					"id": "output",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Output",
+						"es": "Producción"
+					}
+				},
+				{
+					"id": "quality",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Quality",
+						"es": "Calidad"
+					}
+				},
+				{
+					"id": "repair",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Repair cost",
+						"es": "Coste de reparación"
+					}
+				},
+				{
+					"id": "crit",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"safety",
+						"output",
+						"quality",
+						"repair"
+					],
+					"weights": [
+						4,
+						3,
+						2,
+						1
+					],
+					"label": {
+						"en": "Criticality",
+						"es": "Criticidad"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "furnace",
+					"label": {
+						"en": "Heat-treat furnace",
+						"es": "Horno de tratamiento térmico"
+					}
+				},
+				{
+					"id": "robot",
+					"label": {
+						"en": "Welding robot",
+						"es": "Robot de soldadura"
+					}
+				},
+				{
+					"id": "lathe",
+					"label": {
+						"en": "Lathe",
+						"es": "Torno"
+					}
+				},
+				{
+					"id": "hoist",
+					"label": {
+						"en": "Chain hoist",
+						"es": "Polipasto de cadena"
+					}
+				},
+				{
+					"id": "mixer",
+					"label": {
+						"en": "Mixer",
+						"es": "Mezcladora"
+					}
+				},
+				{
+					"id": "printer",
+					"label": {
+						"en": "Date-code printer",
+						"es": "Impresora de fecha"
+					}
+				}
+			],
+			"rank": {
+				"by": "crit",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the Criticality column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna Criticidad, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"furnace.safety": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"furnace.output": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"furnace.quality": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"furnace.repair": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"robot.safety": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"robot.output": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"robot.quality": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"robot.repair": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Repair is between $2,500 and $9,000 depending on the part: score 3 or 4.",
+							"es": "La reparación cuesta entre $2.500 y $9.000 según la pieza: puntuación 3 o 4."
+						}
+					},
+					"lathe.safety": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"lathe.output": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"lathe.quality": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Some bad parts get through the first check: 3 or 4.",
+							"es": "Algunas piezas malas pasan el primer control: 3 o 4."
+						}
+					},
+					"lathe.repair": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"hoist.safety": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "A dropped load can kill: safety 5. A weighted sum can bury this, so look at it again after ranking.",
+							"es": "Una carga que cae puede matar: seguridad 5. Una suma ponderada puede enterrarlo, así que míralo otra vez tras ordenar."
+						}
+					},
+					"hoist.output": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"hoist.quality": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"hoist.repair": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"mixer.safety": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"mixer.output": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"mixer.quality": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"mixer.repair": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"printer.safety": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"printer.output": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"printer.quality": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"printer.repair": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"furnace",
+							"robot",
+							"lathe",
+							"hoist",
+							"mixer",
+							"printer"
+						],
+						[
+							"furnace",
+							"robot",
+							"lathe",
+							"mixer",
+							"hoist",
+							"printer"
+						],
+						[
+							"furnace",
+							"robot",
+							"hoist",
+							"lathe",
+							"mixer",
+							"printer"
+						],
+						[
+							"furnace",
+							"lathe",
+							"robot",
+							"hoist",
+							"mixer",
+							"printer"
+						],
+						[
+							"furnace",
+							"lathe",
+							"robot",
+							"mixer",
+							"hoist",
+							"printer"
+						],
+						[
+							"furnace",
+							"lathe",
+							"hoist",
+							"robot",
+							"mixer",
+							"printer"
+						],
+						[
+							"furnace",
+							"hoist",
+							"robot",
+							"lathe",
+							"mixer",
+							"printer"
+						],
+						[
+							"furnace",
+							"hoist",
+							"lathe",
+							"robot",
+							"mixer",
+							"printer"
+						]
+					],
+					"top": 4,
+					"match": "order",
+					"why": {
+						"en": "Furnace 46, robot 33, lathe 32, hoist 31, mixer 29, printer 12. Robot, lathe and hoist are within 2 points, so any order of the middle three is defensible, but the hours they get differ.",
+						"es": "Horno 46, robot 33, torno 32, polipasto 31, mezcladora 29, impresora 12. Robot, torno y polipasto difieren en 2 puntos, así que cualquier orden de los tres centrales es defendible, pero las horas que reciben difieren."
+					}
+				}
+			}
+		},
+		"crit_f1": {
+			"id": "crit_f1",
+			"title": {
+				"en": "Criticality register: clinic equipment",
+				"es": "Registro de criticidad: equipos de una clínica"
+			},
+			"scales": {
+				"s5": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"3": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"5": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "safety",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Safety",
+						"es": "Seguridad"
+					}
+				},
+				{
+					"id": "output",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Output",
+						"es": "Producción"
+					}
+				},
+				{
+					"id": "quality",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Quality",
+						"es": "Calidad"
+					}
+				},
+				{
+					"id": "repair",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Repair cost",
+						"es": "Coste de reparación"
+					}
+				},
+				{
+					"id": "crit",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"safety",
+						"output",
+						"quality",
+						"repair"
+					],
+					"weights": [
+						4,
+						3,
+						2,
+						1
+					],
+					"label": {
+						"en": "Criticality",
+						"es": "Criticidad"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "autoclave",
+					"label": {
+						"en": "Autoclave",
+						"es": "Autoclave"
+					}
+				},
+				{
+					"id": "fridge",
+					"label": {
+						"en": "Vaccine fridge",
+						"es": "Nevera de vacunas"
+					}
+				},
+				{
+					"id": "mri",
+					"label": {
+						"en": "MRI scanner",
+						"es": "Resonancia magnética"
+					}
+				},
+				{
+					"id": "lift",
+					"label": {
+						"en": "Wheelchair lift",
+						"es": "Elevador de sillas de ruedas"
+					}
+				}
+			],
+			"rank": {
+				"by": "crit",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the Criticality column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna Criticidad, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"autoclave.safety": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 4.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+						}
+					},
+					"autoclave.output": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3 or 4.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3 o 4."
+						}
+					},
+					"autoclave.quality": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 4.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+						}
+					},
+					"autoclave.repair": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"fridge.safety": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 4.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+						}
+					},
+					"fridge.output": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"fridge.quality": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"fridge.repair": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"mri.safety": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"mri.output": {
+						"accept": [
+							4,
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 4 or 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4 o 5."
+						}
+					},
+					"mri.quality": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"mri.repair": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 5.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+						}
+					},
+					"lift.safety": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 3.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+						}
+					},
+					"lift.output": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					},
+					"lift.quality": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 1.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+						}
+					},
+					"lift.repair": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Check the figure against the scoring guide: the facts give 2.",
+							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"autoclave",
+							"fridge",
+							"mri",
+							"lift"
+						],
+						[
+							"fridge",
+							"autoclave",
+							"mri",
+							"lift"
+						]
+					],
+					"top": 2,
+					"match": "set",
+					"why": {
+						"en": "Autoclave 39 and vaccine fridge 37 lead. The scanner scores 31 because it costs money, not people.",
+						"es": "Autoclave 39 y nevera de vacunas 37 van primero. El escáner puntúa 31 porque cuesta dinero, no personas."
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "score",
+					"when": {
+						"all": [
+							{
+								"metric": "cells_pct",
+								"gte": 75
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "rank",
+					"when": {
+						"all": [
+							{
+								"metric": "rank_ok",
+								"eq": true
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "score",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Scores do not follow the data.",
+							"es": "Las puntuaciones no siguen los datos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Scores right on the clear case.",
+							"es": "Puntuaciones correctas en el caso claro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 80
+								},
+								{
+									"metric": "s1:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Scores right when data are imperfect.",
+							"es": "Puntuaciones correctas con datos imperfectos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 80
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s3:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rank",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Ranking does not follow the scores.",
+							"es": "El orden no sigue las puntuaciones."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Consistent",
+							"es": "Coherente"
+						},
+						"descriptor": {
+							"en": "Ranking follows your own scores.",
+							"es": "El orden sigue tus propias puntuaciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_consistent",
+									"eq": true
+								},
+								{
+									"metric": "s1:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Ranking matches an accepted order in the imperfect cases.",
+							"es": "El orden coincide con uno aceptado en los casos imperfectos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:rank_consistent",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not test the ranking against its cost.",
+							"es": "No contrastó el orden con su coste."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Ranking sends the hours where the loss is within tolerance of the reference.",
+							"es": "El orden envía las horas donde la pérdida está dentro de la tolerancia de la referencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:service_loss_ok",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Within tolerance, and the hoist's fatal risk scored 5.",
+							"es": "Dentro de la tolerancia y el riesgo mortal del polipasto puntuado 5."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:service_loss_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.hoist.safety",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "failure_rate_is_criticality",
+			"title": {
+				"en": "The machine that fails most is the most critical",
+				"es": "La máquina que más falla es la más crítica"
+			},
+			"explain": {
+				"en": "Criticality is what a failure does, not how often it happens. The printer fails most and ranks last; the hoist fails least and can kill.",
+				"es": "La criticidad es lo que hace un fallo, no la frecuencia. La impresora falla más y queda última; el polipasto falla menos y puede matar."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
+						"metric": "ok.printer.output",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "safety_averaged_away",
+			"title": {
+				"en": "A weighted sum treats a possible death like any other point",
+				"es": "Una suma ponderada trata una posible muerte como cualquier otro punto"
+			},
+			"explain": {
+				"en": "A rare fatal risk can score low once safety is averaged with other criteria. Score it for what could happen, and check the list for a severe risk the sum has buried.",
+				"es": "Un riesgo mortal poco frecuente puede puntuar bajo al promediar la seguridad con otros criterios. Puntúalo por lo que podría pasar y revisa la lista por si la suma ha enterrado un riesgo grave."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
+						"metric": "ok.hoist.safety",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "invented_precision",
+			"title": {
+				"en": "Missing data should be filled with a confident number",
+				"es": "Los datos que faltan se rellenan con un número seguro"
+			},
+			"explain": {
+				"en": "When data are a range or missing, choose a score you can defend and say so. A wild score can change the top of the ranking.",
+				"es": "Cuando los datos son un rango o faltan, elige una puntuación que puedas defender y dilo. Una puntuación descabellada puede cambiar la cabeza del orden."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
+						"metric": "ok.weld.repair",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: which machine would you protect first and why?",
+					"es": "Calentamiento: ¿qué máquina protegerías primero y por qué?"
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 1 in pairs; compare scores against the guide.",
+					"es": "Escenario 1 en parejas; comparar puntuaciones con la guía."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 2: defend a score when the data are a range.",
+					"es": "Escenario 2: defender una puntuación cuando los datos son un rango."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 3: rank, then compare the loss of each group's list.",
+					"es": "Escenario 3: ordenar y comparar la pérdida de la lista de cada grupo."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar clinic case alone.",
+					"es": "Caso nuevo de la clínica en solitario."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Debrief: what a weighted sum hides.",
+					"es": "Puesta en común: qué oculta una suma ponderada."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Two raters score the CNC mill's output 3 and 4. Does the ranking change? Does it matter, and what would you do to settle it?",
+				"es": "Dos evaluadores puntúan la producción de la fresadora CNC con 3 y 4. ¿Cambia el orden? ¿Importa y qué harías para resolverlo?"
+			},
+			{
+				"en": "The hoist ranks fourth but could kill. Should a rule override the sum? Who decides?",
+				"es": "El polipasto queda cuarto pero podría matar. ¿Debería una regla anular la suma? ¿Quién decide?"
+			},
+			{
+				"en": "Why would the weights (4, 3, 2, 1) be different in a hospital?",
+				"es": "¿Por qué serían diferentes los pesos (4, 3, 2, 1) en un hospital?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Moubray, Reliability-centred Maintenance (edition and chapters to be confirmed)",
+				"status": "to be confirmed"
+			},
+			{
+				"cite": "ISO 55000 (edition and clauses to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; asset management; risk and decision analysis",
+				"es": "Gestión del mantenimiento; gestión de activos; análisis de riesgo y decisión"
+			}
+		]
+	}
+}
