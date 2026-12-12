@@ -164,6 +164,7 @@
     "message_gap_tests.gd",
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
+    "method_module_tests.gd",
     "name_after_cases_tests.gd",
     "new_stage_content_tests.gd",
     "operations_desk_tests.gd",
@@ -215,6 +216,7 @@
     "reflection_tests.gd",
     "regional_network_tests.gd",
     "regional_relay_tests.gd",
+    "register_builder_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
     "risk_register_tests.gd",
@@ -223,6 +225,7 @@
     "room_works_tests.gd",
     "route_model_tests.gd",
     "route_wait_tests.gd",
+    "rubric_engine_tests.gd",
     "run_camera_tests.gd",
     "run_record_tests.gd",
     "run_rubric_tests.gd",
@@ -270,6 +273,7 @@
     "statement_drilldown_tests.gd",
     "statements_tests.gd",
     "station_buffer_tests.gd",
+    "stats_tests.gd",
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
@@ -1401,6 +1405,22 @@
     },
     "floor_handling_tests.gd": {
       "pattern": "PASS: floor handling \\d+ checks: ACC-1520 ACC-1521 ACC-1522 ACC-1523 ACC-1524\\.",
+      "count": 1
+    },
+    "stats_tests.gd": {
+      "pattern": "PASS: stats \\d+ checks: ACC-1700",
+      "count": 1
+    },
+    "register_builder_tests.gd": {
+      "pattern": "PASS: register builder \\d+ checks: ACC-1701",
+      "count": 1
+    },
+    "rubric_engine_tests.gd": {
+      "pattern": "PASS: rubric engine \\d+ checks: ACC-1702",
+      "count": 1
+    },
+    "method_module_tests.gd": {
+      "pattern": "PASS: method module \\d+ checks: ACC-1703",
       "count": 1
     }
   }
