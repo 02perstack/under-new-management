@@ -1,5 +1,5 @@
 extends RefCounted
-## Module player (ACC-1851): opens a method module from Training/modules/ in a dialog, shows each scenario's data, lets the
+## Module player (ACC-1861): opens a method module from Training/modules/ in a dialog, shows each scenario's data, lets the
 ## player do the task (numbers, a register table or a decision), marks it with method_module.gd, records the evidence in the
 ## save section method_modules (method_modules.gd) and shows feedback, the rubric result and the misconceptions found.
 ## Every control is an ordinary focusable control, 44 pixels or more high, so keyboard and controller work. Text from module

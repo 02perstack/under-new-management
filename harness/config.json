@@ -1425,7 +1425,7 @@
       "count": 1
     },
     "module_player_tests.gd": {
-      "pattern": "PASS: module player \\d+ checks: ACC-1850 ACC-1851",
+      "pattern": "PASS: module player \\d+ checks: ACC-1860 ACC-1861",
       "count": 1
     }
   }

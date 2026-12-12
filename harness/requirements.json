@@ -15639,7 +15639,7 @@
     "next_action": "No screen plays a module yet; calculation, chart and decision tasks have data and marking but no in-game screen. Every module stays draft, not reviewed."
   },
   {
-    "id": "ACC-1850",
+    "id": "ACC-1860",
     "description": "Module player save section: attempts at method modules are kept in the optional method_modules section, validated, capped and small; old saves load unchanged",
     "release": "v1",
     "owner": "Method modules: Module player",
@@ -15656,7 +15656,7 @@
     "next_action": "No link to the learner record yet; attempts are kept per module only."
   },
   {
-    "id": "ACC-1851",
+    "id": "ACC-1861",
     "description": "Module player screen: opens a method module from the case files, shows scenario data, takes numbers, a register or a decision, marks it, saves the evidence and shows feedback, the rubric result and misconceptions, in English and Spanish",
     "release": "v1",
     "owner": "Method modules: Module player",

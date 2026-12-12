@@ -1,5 +1,5 @@
 extends RefCounted
-## Module player state (ACC-1850): the optional save section `method_modules` keeps the attempts a learner made on each
+## Module player state (ACC-1860): the optional save section `method_modules` keeps the attempts a learner made on each
 ## method module, as rubric_engine.gd books: {module id: {"attempts": [{n, scenario, metrics, minute}]}}. The section stays
 ## small (save budget): only the metrics the module's rubric and misconceptions read are kept, at most MAX_ATTEMPTS per
 ## module (oldest retries go first; the latest attempt of each scenario is always kept) and MAX_MODULES modules.

@@ -113,7 +113,7 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 ## What exists and what does not
 
 - Done and tested: the four pieces above and the framework example.
-- Module player (ACC-1850, ACC-1851): `game/ui/module_player.gd` opens any module from Case files > Method modules. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most, validated on load. Old saves load unchanged.
+- Module player (ACC-1860, ACC-1861): `game/ui/module_player.gd` opens any module from Case files > Method modules. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most, validated on load. Old saves load unchanged.
 - Not done: the attempt book is not linked to the learner record.
 - The register table is placed in the module player; it has not been tried with a screen reader or a physical controller (it uses ordinary focus, so it should work).
 - A chart task is a list of numbers to enter, not a drawing surface.
