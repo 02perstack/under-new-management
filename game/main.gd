@@ -54,7 +54,7 @@ var hud
 var build_catalogue
 var build_footprint: Vector2i=Vector2i.ONE
 var pending_template: Array=[]
-## Build 9 site placement tool: the catalogue id being placed, its area size (rooms, crane bays, markings),
+## Site placement tool: the catalogue id being placed, its area size (rooms, crane bays, markings),
 ## the selected placed item's uid and the uid being moved (-1 when none).
 var site_build_id: String=""
 var site_size: Vector2i=Vector2i.ONE
@@ -85,7 +85,7 @@ var floor_cursor_button: Button
 var hover = Vector2i(-1,-1)
 var placement_rotation: int=0
 var placement_error: String=""
-## Build 12 planner: the live placement preview (site_placement.gd machine_preview), its overlay
+## Planner: the live placement preview (site_placement.gd machine_preview), its overlay
 ## findings, a blueprint waiting to be pasted (copy, starter cells) and the copy clipboard.
 var placement_preview: Dictionary={}
 var placement_findings: Array=[]
@@ -260,7 +260,7 @@ var workshop_audio=WorkshopAudioCue.new()
 var equipment_audio=EquipmentAudioCue.new()
 var shell=Shell.new()
 
-## Build 12 split: cohesive areas live in helper modules that hold this node as `main`.
+## Cohesive areas live in helper modules that hold this node as `main`.
 var floor_painter=FloorPainter.new(self)
 var floor_camera=FloorCamera.new(self)
 var placement_tool=PlacementTool.new(self)
@@ -269,27 +269,27 @@ var alert_inbox=AlertInbox.new(self)
 var experiment_ui=ExperimentUi.new(self)
 var hud_panels=HudPanels.new(self)
 var casual_mode=CasualMode.new(self)
-## Build 13B: production definition surface, status vocabulary and floor callouts.
+## Production definition surface, status vocabulary and floor callouts.
 var production_surface=ProductionSurface.new(self)
 var floor_callouts=FloorCallouts.new(self)
 ## #295/#296/#298: fading floor labels, worker status marks and emergency icons.
 var floor_signals=FloorSignals.new(self)
 ## #316: the foreman's speech bubble and floor markings for the guided shift.
 var foreman=ForemanGuide.new(self)
-## Build 14B: inventory ledger, dock, scheduling rules, constraint and timed flow in the game.
+## Inventory ledger, dock, scheduling rules, constraint and timed flow in the game.
 var inventory_surface=InventorySurface.new(self)
 var freight_surface=FreightSurface.new(self)
 var ghost_evidence=GhostEvidenceUi.new(self)
 var layout_routes=LayoutRoutesUi.new(self)
 var debrief_board
 var finance_surface=FinanceSurface.new(self)
-## Build 17B: the PEOPLE DESK module loads on first use (it is not needed until the desk is opened).
+## The PEOPLE DESK module loads on first use (it is not needed until the desk is opened).
 var people_surface:
 	get:
 		if people_desk==null: people_desk=load("res://game/ui/people_surface.gd").new(self)
 		return people_desk
 var people_desk=null
-## Sweep screens: the SAFETY AND QUALITY DESK (build 17A models) loads on first use too.
+## Sweep screens: the SAFETY AND QUALITY DESK module loads on first use too.
 var operations_desk:
 	get:
 		if operations_desk_module==null: operations_desk_module=load("res://game/ui/operations_desk.gd").new(self)
@@ -301,7 +301,7 @@ var shift_rituals:
 		if shift_rituals_module==null: shift_rituals_module=load("res://game/ui/shift_rituals.gd").new(self)
 		return shift_rituals_module
 var shift_rituals_module=null
-## Build 16B: what each later Game menu entry opens, shown as its tooltip (English source text).
+## What each later Game menu entry opens, shown as its tooltip (English source text).
 const GAME_MENU_TIPS={18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
 	10:"Release, dispatch and assignment rules with the capacity plan.",11:"The constraint stage and timed flow through the floor.",
 	12:"Pack loads, book carriers and follow orders out of the gate to payment.",13:"Ghost run inputs, calibration and the evidence behind each result.",
@@ -1288,7 +1288,7 @@ func localise_toolbar() -> void:
 			node.tooltip_text=tool_tip(node.get_meta("source_text"))
 	game_menu.text=L.t("Menu")
 	game_menu.tooltip_text=L.t("Save, load, restart, field guide and view options")
-	# Build 16B: the later Game menu entries carry localised captions and tooltips.
+	# The later Game menu entries carry localised captions and tooltips.
 	var menu: PopupMenu=game_menu.get_popup()
 	for id in GAME_MENU_TIPS:
 		var index: int=menu.get_item_index(id)
@@ -1648,7 +1648,7 @@ func open_save_panel(for_save: bool) -> void:
 	update_save_name()
 	save_panel.show()
 	refresh()
-	# Build 16B (PX-081): keyboard focus moves into the save panel so Tab and Enter reach its controls.
+	# PX-081: keyboard focus moves into the save panel so Tab and Enter reach its controls.
 	save_selector.grab_focus.call_deferred()
 
 func slot_label(slot: int, item_name: String) -> String:

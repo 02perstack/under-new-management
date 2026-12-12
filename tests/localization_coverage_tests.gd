@@ -21,7 +21,7 @@ const SHOWN_TEXT=["name","long","capability","note","format"]
 const CODE_VALUES={"kind":"kind","ability":"ability","direction":"direction"}
 const NOT_SHOWN=["id","colour","role","department","dress"]
 const SECTIONS=["machines","storage","handling","packing","rooms","site"]
-## main.gd was split in build 12; its moved functions (and their literals) live in the module files.
+## main.gd was split into modules; its moved functions (and their literals) live in the module files.
 const SOURCES=["game/ui/build_catalogue_ui.gd","game/ui/casual_mode.gd","game/ui/experiment_ui.gd","game/ui/floor_camera.gd","game/ui/floor_hud.gd","game/render/floor_painter.gd","game/ui/hud_panels.gd","game/main.gd","game/ui/placement_tool.gd","game/ui/report_dialogs.gd","game/ui/shell.gd","game/sim/site_placement.gd","game/sim/room_works.gd","game/ui/room_works_ui.gd","game/ui/wall_view.gd"]
 
 var counts: Dictionary={}
@@ -347,7 +347,7 @@ func visible_text(node: Node) -> Array:
 			found.append_array(visible_text(child))
 	return found
 
-## ACC-030: strings the build 8 review found bypassing localisation. Each must have Spanish.
+## ACC-030: strings an earlier review found bypassing localisation. Each must have Spanish.
 const REVIEWED=["Live floor","Talk","Crew file","Close","Mini-map","Click to centre the camera there.","No qualifications yet","Changing for shift",
 	"Development goal","Development follow-up","Set goal","Record follow-up","Complete %d %s operations","Set a development goal",
 	"Rotate camera left (Q)","Rotate camera right (E)","Zoom out","Zoom in","Manage","Shift plan, products, fork a Ghost baseline and other tools.",

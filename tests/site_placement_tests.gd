@@ -1,5 +1,5 @@
 extends SceneTree
-## Build 9 site placement (ACC-050..ACC-054): every non-machine catalogue item is placed, moved and
+## Site placement (ACC-050..ACC-054): every non-machine catalogue item is placed, moved and
 ## dismantled at its real footprint and price; placement rules (footprint, clearance, outer-wall doors,
 ## leveller beside a door, crane bays, rotation, aisles), charges, 40% refunds and undo/redo shared with
 ## machine edits; simulation effects (warehouse racks, fleet units, rooms, crane rule, packing, staging,

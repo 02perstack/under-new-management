@@ -29,3 +29,6 @@ Thumbs.db
 /harness/evidence/
 __pycache__/
 *.pyc
+
+# Claude Code worktrees and local session state (nothing under .claude is tracked)
+/.claude/

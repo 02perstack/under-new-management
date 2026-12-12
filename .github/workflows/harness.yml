@@ -1,4 +1,4 @@
-name: Work in Motion verification
+name: Under New Management verification
 on:
   push:
     branches: [main]

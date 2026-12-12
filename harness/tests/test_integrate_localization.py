@@ -1,4 +1,4 @@
-"""integrate.py resolves localization_es.gd conflicts only when both sides purely add lines (build 15C)."""
+"""integrate.py resolves localization_es.gd conflicts only when both sides purely add lines."""
 import subprocess
 import tempfile
 import unittest

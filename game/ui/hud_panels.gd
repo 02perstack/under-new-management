@@ -3,7 +3,7 @@ extends RefCounted
 ## HUD side panels: people and practice, crew development, inventory, business, cash and campaign
 ## progress, customer bids, alert badges, machine overview, station details, priorities and the
 ## station buffer / release rule / clearance / queue drawers.
-## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## Split out of main.gd as a pure refactor: `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Model = preload("res://game/sim/simulation.gd")
@@ -755,7 +755,7 @@ func refresh_station_details() -> void:
 				main.inspector.text+="\nRequires a spare part"
 			else:
 				main.inspector.text+="\nWear %dm · slows at %dm" % [st.get("wear",0),Model.SERVICE_INTERVAL]
-		# Build 14B (PX-064): the measured cause, and whether this machine is the constraint.
+		# PX-064: the measured cause, and whether this machine is the constraint.
 		var cause: Array[String]=main.inventory_surface.inspector_lines(main.selected_station)
 		if not cause.is_empty():
 			main.inspector.text+="\n"+cause[0]
@@ -768,7 +768,7 @@ func refresh_station_details() -> void:
 	if main.hud!=null and main.hud.machine_actions!=null: main.hud.sync_worker_card()
 
 
-## Build 13B: the drawer's Production routing button carries the selected machine's routing summary
+## The drawer's Production routing button carries the selected machine's routing summary
 ## (HF-03) and lists each operation it can or cannot run in its tooltip.
 ## hud_panels.gd:refresh_production_button
 func refresh_production_button(has_station: bool) -> void:

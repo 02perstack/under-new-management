@@ -1,4 +1,4 @@
-"""Render the original Work in Motion equipment SFX with the Python standard library.
+"""Render the original Under New Management equipment SFX with the Python standard library.
 
 Deterministic (fixed seeds), 22.05 kHz mono 16-bit, quiet-mixed (peak about -12 dBFS).
 Run from the project folder: python Audio/render_sfx.py

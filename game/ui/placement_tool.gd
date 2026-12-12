@@ -4,7 +4,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 ## Build and placement mode: machine build/move/dismantle, the catalogue and site placement tools,
 ## blueprint templates and layout history steps.
-## Split from main.gd (build 12, pure refactor): `main` is the floor scene (main.gd); every
+## Split out of main.gd as a pure refactor: `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 ## #80: the *_plan previews take the model and plain values only; update_* apply their result to the screen.
 
@@ -316,7 +316,7 @@ func apply_catalogue_template(spec: Array) -> void:
 		main.model.layout_history.back().after=main.model.s.stations.duplicate(true)
 
 
-# ---------------------------------------------------------------- Build 12 copy, paste and starter cells (HF-23, PX-032)
+# ---------------------------------------------------------------- Copy, paste and starter cells (HF-23, PX-032)
 
 const LayoutTools=preload("res://game/planner/layout_tools.gd")
 

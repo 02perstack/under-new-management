@@ -78,7 +78,7 @@ const HANDLING_DUTIES=["Dock duty","Inbound dock duty","Equipment duty"]
 const FATIGUE_POWERED_DRIVING=1      # seated or stand-on powered units
 
 ## Driving is work: walking a manual pallet jack or hand cart tires like carrying; riding a powered
-## unit tires like training. Before build 8 a driver counted as idle and recovered while driving.
+## unit tires like training. Previously a driver counted as idle and recovered while driving.
 static func driving_fatigue(model, index: int) -> int:
 	for unit in model.s.get("fleet",{}).get("units",[]):
 		if int(unit.get("operator",-1))==index:
