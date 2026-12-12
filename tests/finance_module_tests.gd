@@ -1,0 +1,59 @@
+extends "res://tests/test_case.gd"
+## Method modules FI4 (break-even) and FI5 (capital budgeting), ACC-1900. Every expected number is rechecked here by the
+## shared statistics engine or by plain arithmetic, so the data and the formula cannot drift apart. Sources: "to be confirmed".
+const Walk=preload("res://tests/module_walk.gd")
+const Stats=preload("res://game/sim/stats.gd")
+const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Module=preload("res://game/sim/method_module.gd")
+
+func near(a: float, b: float, tol: float) -> bool:
+	return absf(a-b)<=tol
+
+func expect_of(m: Dictionary, sid: String, item_id: String) -> float:
+	for s in Walk.scenarios_of(m):
+		if s.id==sid:
+			for item in s.task.items:
+				if item.id==item_id: return float(item.expect.value)
+	return NAN
+
+func run() -> void:
+	# FI4: contribution and break-even, by hand. 25 - 15 = 10; 20,000 / 10 = 2,000; 2,000 x 25 = 50,000.
+	var p4: Dictionary=Walk.walk(self,"fi4-break-even.json",3)
+	var m4: Dictionary=p4.module
+	var cm: float=25.0-15.0
+	check(expect_of(m4,"s1","cm_unit")==cm and expect_of(m4,"s1","be_units")==20000.0/cm and expect_of(m4,"s1","be_revenue")==20000.0/cm*25.0 and near(expect_of(m4,"s1","cm_ratio"),cm/25.0*100.0,0.001),"FI4 s1: contribution 10, ratio 40%, break-even 2,000 units and $50,000")
+	check(expect_of(m4,"s2","units_target")==(20000.0+12000.0)/cm and near(expect_of(m4,"s2","mos_pct"),(2600.0-2000.0)/2600.0*100.0,0.01),"FI4 s2: units for $12,000 profit and margin of safety 23.08%")
+	var a_profit=func(q: float): return 10.0*q-20000.0
+	var b_profit=func(q: float): return 16.0*q-38000.0
+	check(a_profit.call(3000.0)==b_profit.call(3000.0) and expect_of(m4,"s3","indiff")==3000.0,"FI4 s3: the two lines earn the same at 3,000 units")
+	check(expect_of(m4,"s3","profit_b_2600")==b_profit.call(2600.0) and a_profit.call(2600.0)>b_profit.call(2600.0),"FI4 s3: at 2,600 units B earns 3,600 and A is better")
+	check(expect_of(m4,"s3","adv_b_3500")==b_profit.call(3500.0)-a_profit.call(3500.0) and b_profit.call(3500.0)>a_profit.call(3500.0),"FI4 s3: at 3,500 units B is better by 3,000, so the decision flips with volume")
+	check(expect_of(m4,"f1","be_units")==30000.0/(120.0-45.0) and near(expect_of(m4,"f1","cm_ratio"),62.5,0.0001),"FI4 follow-up: 400 visits, 62.5%")
+	Walk.grade(self,"fi4-break-even.json",p4)
+
+	# FI5: one definition of NPV, IRR and payback (investment_appraisal.gd, through the statistics engine).
+	var p5: Dictionary=Walk.walk(self,"fi5-capital-budgeting.json",3)
+	var m5: Dictionary=p5.module
+	var flows1: Array=[-100000,40000,40000,40000,40000]
+	check(near(Stats.payback(flows1).uniform_years,expect_of(m5,"s1","payback"),0.005) and near(Stats.npv(flows1,0.10),expect_of(m5,"s1","npv"),1.0) and Stats.irr(flows1).status=="ok" and near(Stats.irr(flows1).rate*100.0,expect_of(m5,"s1","irr"),0.01),"FI5 s1: payback 2.5, NPV 26,795, IRR 21.86% match the appraisal engine")
+	var fa: Array=[-100000,60000,60000,0,0]
+	var fb: Array=[-100000,20000,30000,40000,80000]
+	check(near(Stats.payback(fa).uniform_years,expect_of(m5,"s2","payback_a"),0.005) and near(Stats.payback(fb).uniform_years,expect_of(m5,"s2","payback_b"),0.005),"FI5 s2: paybacks 1.67 and 3.13")
+	check(near(Stats.npv(fa,0.10),expect_of(m5,"s2","npv_a"),1.0) and near(Stats.npv(fb,0.10),expect_of(m5,"s2","npv_b"),1.0),"FI5 s2: NPVs 4,132 and 27,669")
+	check(Stats.payback(fa).uniform_years<Stats.payback(fb).uniform_years and Stats.npv(fb,0.10)>Stats.npv(fa,0.10) and expect_of(m5,"s2","higher_npv")==2.0,"FI5 s2: payback prefers A, NPV prefers B: the measures disagree")
+	var flows3: Array=[-50000,130000,-80000]
+	check(near(Stats.npv(flows3,0.10),expect_of(m5,"s3","npv10"),1.0) and Stats.irr(flows3).status=="ambiguous","FI5 s3: NPV 2,066, and the game's own IRR tool refuses (two sign changes)")
+	check(near(Stats.npv(flows3,0.0),0.0,0.001) and near(Stats.npv(flows3,0.60),0.0,0.001) and expect_of(m5,"s3","n_irr")==2.0 and expect_of(m5,"s3","irr_high")==60.0,"FI5 s3: NPV is zero at exactly 0% and 60%: two IRRs")
+	var flows_f: Array=[-80000,30000,30000,30000,30000]
+	check(near(Stats.payback(flows_f).uniform_years,expect_of(m5,"f1","payback"),0.005) and near(Stats.npv(flows_f,0.12),expect_of(m5,"f1","npv"),1.0) and near(Stats.irr(flows_f).rate*100.0,expect_of(m5,"f1","irr"),0.01),"FI5 follow-up: 2.67 years, NPV 11,120, IRR 18.45%")
+	Walk.grade(self,"fi5-capital-budgeting.json",p5)
+
+	# Both modules are listed and share no second finance model.
+	check(Module.list().has("fi4-break-even") and Module.list().has("fi5-capital-budgeting"),"both finance modules are found in Training/modules")
+	if failures.is_empty():
+		print("PASS: finance modules %d checks: ACC-1900" % checks)
+		quit(0)
+	else:
+		for f in failures: printerr("FAIL: "+f)
+		print("FAIL: finance modules %d of %d checks failed" % [failures.size(),checks])
+		quit(1)

@@ -1,0 +1,142 @@
+extends "res://tests/test_case.gd"
+## Method modules SU1 (reorder point, safety stock, EOQ), SU2 (ABC and XYZ), SU3 (demand forecasting) and SU4 (forecast
+## accuracy and bias), ACC-1901. Expected numbers are rechecked by the shared statistics engine; the stock-out replays stored
+## in the scenarios are rerun here. Nothing scored uses a random number. Sources: "to be confirmed".
+const Walk=preload("res://tests/module_walk.gd")
+const Stats=preload("res://game/sim/stats.gd")
+const Trial=preload("res://game/sim/reorder_trial.gd")
+const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Module=preload("res://game/sim/method_module.gd")
+
+func near(a: float, b: float, tol: float) -> bool:
+	return absf(a-b)<=tol
+
+func scenario_of(m: Dictionary, sid: String) -> Dictionary:
+	for s in Walk.scenarios_of(m):
+		if s.id==sid: return s
+	return {}
+
+func expect_of(m: Dictionary, sid: String, item_id: String) -> float:
+	for item in scenario_of(m,sid).task.items:
+		if item.id==item_id: return float(item.expect.value)
+	return NAN
+
+func replay_ok(m: Dictionary, sid: String) -> bool:
+	var c: Dictionary=scenario_of(m,sid).data.consequence
+	var last_short: int=1<<30
+	var last_held: float=-1.0
+	for p in c.policies:
+		var r: Dictionary=Trial.run(c.demand,c.leads,int(p.reorder_point),int(c.quantity),int(c.start_stock))
+		if r.stockout_units!=p.stockout_units or r.stockout_days!=p.stockout_days or r.orders!=p.orders or not near(r.avg_on_hand,float(p.avg_on_hand),0.01): return false
+		if r.stockout_units>last_short or r.avg_on_hand<last_held: return false # more buffer: fewer stock-outs, more stock held
+		last_short=r.stockout_units
+		last_held=r.avg_on_hand
+	return true
+
+func run() -> void:
+	# SU1
+	var p1: Dictionary=Walk.walk(self,"su1-reorder-eoq.json",3)
+	var m1: Dictionary=p1.module
+	check(near(Stats.eoq(12000,50,2),expect_of(m1,"s1","eoq"),0.05) and near(Stats.eoq(12000,50,2),774.5967,0.001),"SU1 s1: EOQ sqrt(2 x 12,000 x 50 / 2) = 774.6")
+	var q: float=Stats.eoq(12000,50,2)
+	check(near(12000.0/q*50.0+q/2.0*2.0,expect_of(m1,"s1","total_cost"),0.05) and near(12000.0/500.0*50.0+500.0/2.0*2.0,expect_of(m1,"s1","cost_at_500"),0.001),"SU1 s1: total cost 1,549.2 at the EOQ and 1,700 at 500")
+	var rp: Dictionary=Stats.reorder_policy(40,8,5,0,0.95)
+	check(near(rp.safety_stock,expect_of(m1,"s2","safety"),0.05) and near(rp.reorder_point,expect_of(m1,"s2","rop"),0.05) and near(rp.z,1.645,0.001),"SU1 s2: safety stock 29.4 and reorder point 229.4 at 95%")
+	var rl: Dictionary=Stats.reorder_policy(40,8,5,2,0.95)
+	check(near(rl.lead_time_demand_sd,expect_of(m1,"s3","sd_lt"),0.01) and near(rl.safety_stock,expect_of(m1,"s3","safety"),0.05) and near(rl.reorder_point,expect_of(m1,"s3","rop"),0.05),"SU1 s3: sd 82.0, safety stock 134.8, reorder point 334.8 with a variable lead time")
+	check(replay_ok(m1,"s2") and replay_ok(m1,"s3"),"SU1: the stored 60-day replays match the replay engine: more buffer, fewer stock-outs, more stock held")
+	check(Trial.run([5],[1],10,5,0).stockout_units==5 and Trial.run([],[1],1,1,1).has("error") and Trial.run([5],[1],10,5,0)==Trial.run([5],[1],10,5,0),"the replay is deterministic and refuses bad input")
+	check(near(Stats.eoq(5000,30,0.25*12.0),expect_of(m1,"f1","eoq"),0.05) and near(5000.0/Stats.eoq(5000,30,3),expect_of(m1,"f1","orders"),0.05),"SU1 follow-up: EOQ 316.2 and 15.8 orders a year")
+	Walk.grade(self,"su1-reorder-eoq.json",p1)
+
+	# SU3
+	var p3: Dictionary=Walk.walk(self,"su3-demand-forecasting.json",3)
+	var m3: Dictionary=p3.module
+	var d1: Array=scenario_of(m3,"s1").data.actuals
+	check(near(Stats.moving_average(d1,3).next,expect_of(m3,"s1","ma3"),0.005) and near(Stats.exponential_smoothing(d1,0.3).next,expect_of(m3,"s1","ses"),0.005),"SU3 s1: 3-month average 112.0 and smoothing 109.63")
+	var d2: Array=scenario_of(m3,"s2").data.actuals
+	var e02: Dictionary=Stats.forecast_error(d2,Stats.exponential_smoothing(d2,0.2).forecasts)
+	var e07: Dictionary=Stats.forecast_error(d2,Stats.exponential_smoothing(d2,0.7).forecasts)
+	check(near(e02.bias,expect_of(m3,"s2","bias_02"),0.005) and near(e07.bias,expect_of(m3,"s2","bias_07"),0.005) and absf(e07.bias)<absf(e02.bias) and expect_of(m3,"s2","better_alpha")==0.7,"SU3 s2: bias -20.57 at alpha 0.2, -9.03 at 0.7; the larger weight lags less")
+	var d3: Array=scenario_of(m3,"s3").data.actuals
+	var fixed: Array=d3.duplicate()
+	fixed[5]=100
+	var raw_ma: float=Stats.moving_average(d3,3).next
+	check(near(Stats.moving_average(fixed,3).next,expect_of(m3,"s3","ma3_clean"),0.005) and near(raw_ma-Stats.moving_average(fixed,3).next,expect_of(m3,"s3","excess"),0.005) and near(raw_ma,167.333,0.001),"SU3 s3: raw 167.33, corrected 100.67, 66.7 extra units")
+	check(near(Stats.exponential_smoothing(scenario_of(m3,"f1").data.actuals,0.4).next,expect_of(m3,"f1","ses"),0.05),"SU3 follow-up: 58.3")
+	Walk.grade(self,"su3-demand-forecasting.json",p3)
+
+	# SU4
+	var p4: Dictionary=Walk.walk(self,"su4-forecast-accuracy.json",2)
+	var m4: Dictionary=p4.module
+	var s41: Dictionary=scenario_of(m4,"s1").data
+	var e1: Dictionary=Stats.forecast_error(s41.actuals,s41.forecasts)
+	check(near(e1.mape*100.0,expect_of(m4,"s1","mape"),0.005) and near(e1.bias,expect_of(m4,"s1","bias"),0.005) and near(e1.tracking_signal,6.0,0.0001),"SU4 s1: MAPE 6.45%, bias +8.33, tracking signal 6.0")
+	var s42: Dictionary=scenario_of(m4,"s2").data
+	var ea: Dictionary=Stats.forecast_error(s42.actuals,s42.a)
+	var eb: Dictionary=Stats.forecast_error(s42.actuals,s42.b)
+	check(near(ea.mape*100.0,expect_of(m4,"s2","mape_a"),0.005) and near(eb.mape*100.0,expect_of(m4,"s2","mape_b"),0.005) and eb.mape<ea.mape,"SU4 s2: B has the lower MAPE (5.77% against 7.07%)")
+	check(near(eb.tracking_signal,expect_of(m4,"s2","tracking_b"),0.0001) and absf(ea.tracking_signal)<1.0 and absf(eb.tracking_signal)>4.0 and ea.bias<eb.bias and expect_of(m4,"s2","fix_first")==2.0,"SU4 s2: B's tracking signal is 6.0 (biased), A's is under 1: the low MAPE hides B's bias")
+	var sf: Dictionary=scenario_of(m4,"f1").data
+	var ef: Dictionary=Stats.forecast_error(sf.actuals,sf.forecasts)
+	check(near(ef.mape*100.0,expect_of(m4,"f1","mape"),0.005) and near(ef.bias,expect_of(m4,"f1","bias"),0.0001) and ef.skipped==1,"SU4 follow-up: the zero month is skipped in MAPE (9.52%) and kept in bias (+5)")
+	Walk.grade(self,"su4-forecast-accuracy.json",p4)
+
+	# SU2: registers.
+	var p2: Dictionary=Walk.walk(self,"su2-abc-xyz.json",2,false)
+	var m2: Dictionary=p2.module
+	var book: Dictionary=Rubric.new_book()
+	var wrong: Dictionary=Rubric.new_book()
+	var states: Dictionary={}
+	for sid in ["s1","s2","f1"]:
+		var spec: Dictionary=m2.registers[scenario_of(m2,sid).task.register]
+		var cells: Dictionary={}
+		var bad: Dictionary={}
+		for key in spec.answer.cells:
+			var acc=spec.answer.cells[key].accept[0]
+			cells[key]=(float(acc.min)+float(acc.max))/2.0 if acc is Dictionary else acc
+			bad[key]=0.0 if acc is Dictionary else "Z"
+		var order: Array=spec.rows.map(func(r): return r.id)
+		if spec.has("rank"): order=spec.answer.rank.accept[0].duplicate()
+		var reverse: Array=order.duplicate()
+		reverse.reverse()
+		var r: Dictionary=Module.check_task(m2,sid,{"state":{"cells":cells,"order":order}},"en")
+		check(r.metrics.complete and r.metrics.cells_pct==100.0 and r.metrics.rank_ok,"SU2 %s: the right classes, values and order are accepted" % sid)
+		Rubric.record(book,sid,r.metrics,10)
+		Rubric.record(wrong,sid,Module.check_task(m2,sid,{"state":{"cells":bad,"order":reverse}},"en").metrics,10)
+	p2.book=book
+	p2.wrong=wrong
+	var named: Array=Rubric.misconceptions(m2,wrong,"en").map(func(x): return x.id)
+	check(named.has("abc_by_price") and named.has("cv_confused") and named.has("class_is_importance") and Rubric.misconceptions(m2,book,"en").is_empty(),"SU2: wrong play shows all three misconceptions, right play none")
+	# The classes follow from the stored data, not typed twice.
+	var series: Dictionary=scenario_of(m2,"s2").data.series
+	for id in series:
+		var cv: float=100.0*Stats.stdev(series[id])/Stats.mean(series[id])
+		var accept: Dictionary=m2.registers.xyz.answer.cells[id+".cv"].accept[0]
+		var want: String="X" if cv<=25.0 else ("Y" if cv<=50.0 else "Z")
+		check(cv>=accept.min and cv<=accept.max and m2.registers.xyz.answer.cells[id+".xyz"].accept[0]==want,"SU2: CV and class of item %s come from the 12 months of demand (%.1f%%, %s)" % [id,cv,want])
+	var total: float=0.0
+	var values: Array=[]
+	for r in m2.registers.abc.answer.cells:
+		if r.ends_with(".value"):
+			var acc: Dictionary=m2.registers.abc.answer.cells[r].accept[0]
+			values.append((acc.min+acc.max)/2.0)
+			total+=values[-1]
+	values.sort()
+	values.reverse()
+	var run_sum: float=0.0
+	var classes: Array=[]
+	for v in values:
+		run_sum+=v
+		classes.append("A" if run_sum/total<=0.80+1e-9 else ("B" if run_sum/total<=0.95+1e-9 else "C"))
+	check(near(total,100000.0,0.01) and classes==["A","A","B","B","C","C","C","C"],"SU2 s1: running shares 50, 80, 90, 95, ... give A A B B C C C C")
+	Walk.grade(self,"su2-abc-xyz.json",p2)
+	check(Module.list().has("su1-reorder-eoq") and Module.list().has("su2-abc-xyz") and Module.list().has("su3-demand-forecasting") and Module.list().has("su4-forecast-accuracy"),"all four supply modules are found in Training/modules")
+
+	if failures.is_empty():
+		print("PASS: supply modules %d checks: ACC-1901" % checks)
+		quit(0)
+	else:
+		for f in failures: printerr("FAIL: "+f)
+		print("FAIL: supply modules %d of %d checks failed" % [failures.size(),checks])
+		quit(1)

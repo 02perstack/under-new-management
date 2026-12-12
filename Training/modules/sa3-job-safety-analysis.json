@@ -1,0 +1,1333 @@
+{
+	"id": "sa3-job-safety-analysis",
+	"kind": "method_module",
+	"method_id": "SA3",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Job safety analysis (draft, not reviewed)",
+		"es": "Análisis de seguridad del trabajo (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls and a basic risk matrix. Know what a hazard is.",
+		"es": "La jerarquía de controles y una matriz de riesgo básica. Saber qué es un peligro."
+	},
+	"outcomes": [
+		{
+			"id": "steps",
+			"bloom": "apply",
+			"text": {
+				"en": "Break a job into steps and name the main hazard of each.",
+				"es": "Dividir un trabajo en pasos y nombrar el peligro principal de cada uno."
+			}
+		},
+		{
+			"id": "missed",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the step that injures when missed, and the step the written procedure leaves out.",
+				"es": "Hallar el paso que lesiona si se omite y el paso que el procedimiento escrito omite."
+			}
+		},
+		{
+			"id": "controls",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose the highest practicable control level for each step.",
+				"es": "Elegir el nivel de control más alto viable para cada paso."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a complete job analysis for a job from an operator's account.",
+				"es": "Escribir un análisis completo de un trabajo a partir del relato de un operario."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Source to be confirmed: a standards-body or regulator statement of the hierarchy of controls (candidates: NIOSH hierarchy of controls; ISO 45001, clause on eliminating hazards and reducing risks). Edition not chosen.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Breaking a job into steps; naming the hazard at each step; choosing a control level; finding steps the procedure leaves out.",
+				"es": "Dividir un trabajo en pasos; nombrar el peligro de cada paso; elegir un nivel de control; hallar pasos que el procedimiento omite."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Risk rating of each step (see the risk matrix module), permit systems, contractor work and legal format of a safe work method statement.",
+				"es": "Valoración del riesgo de cada paso (ver el módulo de matriz de riesgo), sistemas de permisos, trabajo de contratistas y formato legal de un método de trabajo seguro."
+			},
+			{
+				"en": "Not reviewed by a qualified person. No legal basis is stated here: country-specific law is not in scope. Regional packs and the jurisdiction profiles in the safety report book carry it later.",
+				"es": "No revisado por una persona cualificada. Aquí no se indica base legal: la ley de cada país queda fuera de alcance. Los paquetes regionales y los perfiles de jurisdicción del libro de informes de seguridad la aportarán más adelante."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The player picks from six hazard kinds that the game's safety model can show; real jobs have many more.",
+				"es": "El jugador elige entre seis tipos de peligro que el modelo de seguridad del juego puede mostrar; los trabajos reales tienen muchos más."
+			},
+			{
+				"en": "Steps are given, not written. The player does not yet add or split steps. The method stops working for jobs that change every time.",
+				"es": "Los pasos vienen dados, no se escriben. El jugador aún no añade ni divide pasos. El método deja de servir en trabajos que cambian cada vez."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Change the die",
+				"es": "Cambiar la matriz"
+			},
+			"brief": {
+				"en": "Break the die change into its steps. For each step choose the main hazard, then the level of control you would use (1 Eliminate to 4 Administrative) and say what it is. One step is the one that injures people if it is missed.",
+				"es": "Divide el cambio de matriz en sus pasos. En cada paso elige el peligro principal y el nivel de control (1 Eliminar a 4 Administrativo) y di cuál es. Un paso es el que lesiona si se omite."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The written procedure has five steps. Real jobs change with the person and the day.",
+				"es": "El procedimiento escrito tiene cinco pasos. Los trabajos reales cambian según la persona y el día."
+			},
+			"task": {
+				"type": "register",
+				"register": "die"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Refill the solvent bench",
+				"es": "Rellenar el banco de disolvente"
+			},
+			"brief": {
+				"en": "The written procedure lists three steps. The operator interview adds a fourth. Do the job analysis for all four.",
+				"es": "El procedimiento escrito lista tres pasos. La entrevista con el operario añade un cuarto. Haz el análisis de los cuatro."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The written procedure is out of date. The fourth step comes from one operator's account and was not observed.",
+				"es": "El procedimiento escrito está desactualizado. El cuarto paso viene del relato de un operario y no se observó."
+			},
+			"task": {
+				"type": "register",
+				"register": "solvent"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: clear a cable-stripper jam",
+			"es": "Caso nuevo: despejar un atasco de la peladora"
+		},
+		"brief": {
+			"en": "Do the job analysis for clearing a jam on a cable stripper: four steps.",
+			"es": "Haz el análisis del trabajo de despejar un atasco en una peladora de cables: cuatro pasos."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "Nobody has watched this job done; the steps come from the supervisor.",
+			"es": "Nadie ha visto hacer este trabajo; los pasos vienen del supervisor."
+		},
+		"task": {
+			"type": "register",
+			"register": "stripper"
+		}
+	},
+	"registers": {
+		"die": {
+			"id": "die",
+			"title": {
+				"en": "Change a press-brake die",
+				"es": "Cambiar una matriz de plegadora"
+			},
+			"scales": {
+				"lv": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Eliminate",
+							"es": "Eliminar"
+						},
+						"2": {
+							"en": "Substitute",
+							"es": "Sustituir"
+						},
+						"3": {
+							"en": "Engineering",
+							"es": "Ingeniería"
+						},
+						"4": {
+							"en": "Administrative",
+							"es": "Administrativo"
+						},
+						"5": {
+							"en": "PPE",
+							"es": "EPI"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "hazard",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "stored_energy",
+							"label": {
+								"en": "Stored energy",
+								"es": "Energía almacenada"
+							}
+						},
+						{
+							"id": "lifting",
+							"label": {
+								"en": "Manual lifting",
+								"es": "Levantamiento manual"
+							}
+						},
+						{
+							"id": "guarding",
+							"label": {
+								"en": "Machine guarding",
+								"es": "Protección de máquina"
+							}
+						},
+						{
+							"id": "spill",
+							"label": {
+								"en": "Spills and slips",
+								"es": "Derrames y resbalones"
+							}
+						},
+						{
+							"id": "hot_work",
+							"label": {
+								"en": "Hot work",
+								"es": "Trabajo en caliente"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No significant hazard",
+								"es": "Sin peligro significativo"
+							}
+						}
+					],
+					"label": {
+						"en": "Hazard",
+						"es": "Peligro"
+					}
+				},
+				{
+					"id": "level",
+					"kind": "score",
+					"scale": "lv",
+					"label": {
+						"en": "Control level",
+						"es": "Nivel del control"
+					}
+				},
+				{
+					"id": "control",
+					"kind": "text",
+					"label": {
+						"en": "Control and who checks it",
+						"es": "Control y quién lo comprueba"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "isolate",
+					"label": {
+						"en": "Switch off and isolate the press",
+						"es": "Apagar y aislar la prensa"
+					}
+				},
+				{
+					"id": "release",
+					"label": {
+						"en": "Release the hydraulic pressure",
+						"es": "Liberar la presión hidráulica"
+					}
+				},
+				{
+					"id": "lift",
+					"label": {
+						"en": "Lift the old die out",
+						"es": "Sacar la matriz antigua"
+					}
+				},
+				{
+					"id": "clamp",
+					"label": {
+						"en": "Fit and clamp the new die",
+						"es": "Colocar y fijar la matriz nueva"
+					}
+				},
+				{
+					"id": "wipe",
+					"label": {
+						"en": "Wipe oil from the bed",
+						"es": "Limpiar el aceite de la bancada"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"isolate.hazard": {
+						"accept": [
+							"stored_energy"
+						],
+						"why": {
+							"en": "Switching off does not remove stored energy; isolating the power is the first hazard to control.",
+							"es": "Apagar no quita la energía almacenada; aislar la energía es el primer peligro a controlar."
+						}
+					},
+					"isolate.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"release.hazard": {
+						"accept": [
+							"stored_energy"
+						],
+						"why": {
+							"en": "Hydraulic pressure stays in the system after power is off and can move the ram. A missed release is the step that injures: a fitter reaches in and the ram drops.",
+							"es": "La presión hidráulica sigue en el sistema con la energía cortada y puede mover el carro. Si se omite este paso, alguien mete la mano y el carro cae."
+						}
+					},
+					"release.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"lift.hazard": {
+						"accept": [
+							"lifting"
+						],
+						"why": {
+							"en": "The die is heavy and awkward: a manual lifting hazard.",
+							"es": "La matriz es pesada e incómoda: peligro de levantamiento manual."
+						}
+					},
+					"lift.level": {
+						"accept": [
+							2,
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"clamp.hazard": {
+						"accept": [
+							"guarding"
+						],
+						"why": {
+							"en": "Hands are near the point of operation while clamping.",
+							"es": "Las manos están cerca del punto de operación al fijar."
+						}
+					},
+					"clamp.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"wipe.hazard": {
+						"accept": [
+							"spill"
+						],
+						"why": {
+							"en": "Oil on the bed and floor is a slip hazard.",
+							"es": "El aceite en la bancada y el suelo es un riesgo de resbalón."
+						}
+					},
+					"wipe.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					}
+				}
+			}
+		},
+		"solvent": {
+			"id": "solvent",
+			"title": {
+				"en": "Refill the solvent bench",
+				"es": "Rellenar el banco de disolvente"
+			},
+			"scales": {
+				"lv": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Eliminate",
+							"es": "Eliminar"
+						},
+						"2": {
+							"en": "Substitute",
+							"es": "Sustituir"
+						},
+						"3": {
+							"en": "Engineering",
+							"es": "Ingeniería"
+						},
+						"4": {
+							"en": "Administrative",
+							"es": "Administrativo"
+						},
+						"5": {
+							"en": "PPE",
+							"es": "EPI"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "hazard",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "stored_energy",
+							"label": {
+								"en": "Stored energy",
+								"es": "Energía almacenada"
+							}
+						},
+						{
+							"id": "lifting",
+							"label": {
+								"en": "Manual lifting",
+								"es": "Levantamiento manual"
+							}
+						},
+						{
+							"id": "guarding",
+							"label": {
+								"en": "Machine guarding",
+								"es": "Protección de máquina"
+							}
+						},
+						{
+							"id": "spill",
+							"label": {
+								"en": "Spills and slips",
+								"es": "Derrames y resbalones"
+							}
+						},
+						{
+							"id": "hot_work",
+							"label": {
+								"en": "Hot work",
+								"es": "Trabajo en caliente"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No significant hazard",
+								"es": "Sin peligro significativo"
+							}
+						}
+					],
+					"label": {
+						"en": "Hazard",
+						"es": "Peligro"
+					}
+				},
+				{
+					"id": "level",
+					"kind": "score",
+					"scale": "lv",
+					"label": {
+						"en": "Control level",
+						"es": "Nivel del control"
+					}
+				},
+				{
+					"id": "control",
+					"kind": "text",
+					"label": {
+						"en": "Control and who checks it",
+						"es": "Control y quién lo comprueba"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "collect",
+					"label": {
+						"en": "Collect empty containers from the line",
+						"es": "Recoger los recipientes vacíos de la línea"
+					}
+				},
+				{
+					"id": "refill",
+					"label": {
+						"en": "Refill from the drum",
+						"es": "Rellenar desde el bidón"
+					}
+				},
+				{
+					"id": "hidden",
+					"label": {
+						"en": "Step the written procedure leaves out: welding at the next bench during the refill",
+						"es": "Paso que el procedimiento escrito omite: soldar en el banco contiguo durante el rellenado"
+					}
+				},
+				{
+					"id": "clean",
+					"label": {
+						"en": "Clean up drips with rags",
+						"es": "Limpiar las gotas con trapos"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"collect.hazard": {
+						"accept": [
+							"lifting"
+						],
+						"why": {
+							"en": "Carrying full containers is manual lifting.",
+							"es": "Llevar recipientes llenos es levantamiento manual."
+						}
+					},
+					"collect.level": {
+						"accept": [
+							2,
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"refill.hazard": {
+						"accept": [
+							"spill"
+						],
+						"why": {
+							"en": "Pouring from a drum can spill: a spill hazard.",
+							"es": "Verter de un bidón puede derramar: peligro de derrame."
+						}
+					},
+					"refill.level": {
+						"accept": [
+							1,
+							2,
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"hidden.hazard": {
+						"accept": [
+							"hot_work"
+						],
+						"why": {
+							"en": "Welding at the next bench while solvent is open is a fire hazard. The written procedure does not mention it; the operator interview did.",
+							"es": "Soldar en el banco contiguo con disolvente abierto es peligro de incendio. El procedimiento escrito no lo menciona; la entrevista con el operario sí."
+						}
+					},
+					"hidden.level": {
+						"accept": [
+							1,
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"clean.hazard": {
+						"accept": [
+							"spill"
+						],
+						"why": {
+							"en": "Drips on the floor are a slip hazard.",
+							"es": "Las gotas en el suelo son un riesgo de resbalón."
+						}
+					},
+					"clean.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					}
+				}
+			}
+		},
+		"stripper": {
+			"id": "stripper",
+			"title": {
+				"en": "Clear a jam on the cable stripper",
+				"es": "Despejar un atasco en la peladora de cables"
+			},
+			"scales": {
+				"lv": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Eliminate",
+							"es": "Eliminar"
+						},
+						"2": {
+							"en": "Substitute",
+							"es": "Sustituir"
+						},
+						"3": {
+							"en": "Engineering",
+							"es": "Ingeniería"
+						},
+						"4": {
+							"en": "Administrative",
+							"es": "Administrativo"
+						},
+						"5": {
+							"en": "PPE",
+							"es": "EPI"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "hazard",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "stored_energy",
+							"label": {
+								"en": "Stored energy",
+								"es": "Energía almacenada"
+							}
+						},
+						{
+							"id": "lifting",
+							"label": {
+								"en": "Manual lifting",
+								"es": "Levantamiento manual"
+							}
+						},
+						{
+							"id": "guarding",
+							"label": {
+								"en": "Machine guarding",
+								"es": "Protección de máquina"
+							}
+						},
+						{
+							"id": "spill",
+							"label": {
+								"en": "Spills and slips",
+								"es": "Derrames y resbalones"
+							}
+						},
+						{
+							"id": "hot_work",
+							"label": {
+								"en": "Hot work",
+								"es": "Trabajo en caliente"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No significant hazard",
+								"es": "Sin peligro significativo"
+							}
+						}
+					],
+					"label": {
+						"en": "Hazard",
+						"es": "Peligro"
+					}
+				},
+				{
+					"id": "level",
+					"kind": "score",
+					"scale": "lv",
+					"label": {
+						"en": "Control level",
+						"es": "Nivel del control"
+					}
+				},
+				{
+					"id": "control",
+					"kind": "text",
+					"label": {
+						"en": "Control and who checks it",
+						"es": "Control y quién lo comprueba"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "isolate",
+					"label": {
+						"en": "Stop and isolate the stripper",
+						"es": "Parar y aislar la peladora"
+					}
+				},
+				{
+					"id": "open",
+					"label": {
+						"en": "Open the cover to reach the jam",
+						"es": "Abrir la tapa para llegar al atasco"
+					}
+				},
+				{
+					"id": "pull",
+					"label": {
+						"en": "Pull the jammed cable from the rollers",
+						"es": "Sacar el cable atascado de los rodillos"
+					}
+				},
+				{
+					"id": "lift",
+					"label": {
+						"en": "Lift on a replacement cable drum",
+						"es": "Colocar un tambor de cable de repuesto"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"isolate.hazard": {
+						"accept": [
+							"stored_energy"
+						],
+						"why": {
+							"en": "Stored energy remains in the rollers' drive after stopping.",
+							"es": "Queda energía almacenada en el accionamiento de los rodillos tras parar."
+						}
+					},
+					"isolate.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"open.hazard": {
+						"accept": [
+							"guarding"
+						],
+						"why": {
+							"en": "Opening the cover exposes the rollers: a guarding hazard.",
+							"es": "Abrir la tapa expone los rodillos: peligro de protección de máquina."
+						}
+					},
+					"open.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"pull.hazard": {
+						"accept": [
+							"guarding"
+						],
+						"why": {
+							"en": "Hands are in the rollers' pinch point.",
+							"es": "Las manos están en el punto de atrapamiento de los rodillos."
+						}
+					},
+					"pull.level": {
+						"accept": [
+							1,
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					},
+					"lift.hazard": {
+						"accept": [
+							"lifting"
+						],
+						"why": {
+							"en": "Replacement drums are heavy.",
+							"es": "Los tambores de repuesto son pesados."
+						}
+					},
+					"lift.level": {
+						"accept": [
+							2,
+							3,
+							4
+						],
+						"why": {
+							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
+							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+						},
+						"errors": {
+							"5": {
+								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
+								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "steps",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Hazard named for most steps of the first job.",
+							"es": "Peligro nombrado en casi todos los pasos del primer trabajo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:complete",
+									"eq": true
+								},
+								{
+									"metric": "s1:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every hazard right on the first job and 80% or more on the second.",
+							"es": "Todos los peligros correctos en el primer trabajo y 80 % o más en el segundo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 80
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "missed",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the step that injures when missed.",
+							"es": "Encuentra el paso que lesiona si se omite."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.release.hazard",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also finds the step the written procedure left out.",
+							"es": "También encuentra el paso que el procedimiento omitió."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.release.hazard",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.hidden.hazard",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "controls",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Controls in the right range for the lift and the guard.",
+							"es": "Controles en el rango correcto para levantar y proteger."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.lift.level",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.clamp.level",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also for the solvent refill and the hidden step.",
+							"es": "También para el rellenado y el paso oculto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.lift.level",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.clamp.level",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.refill.level",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.hidden.level",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Second analysis complete, with controls written in the notes for the instructor.",
+							"es": "Segundo análisis completo, con los controles escritos en las notas para el instructor."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Second analysis complete and fully accepted.",
+							"es": "Segundo análisis completo y totalmente aceptado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:complete",
+									"eq": true
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "steps",
+					"when": {
+						"all": [
+							{
+								"metric": "cells_pct",
+								"gte": 75
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "missed",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.isolate.hazard",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "steps_too_broad",
+			"title": {
+				"en": "The job is the step",
+				"es": "El trabajo es el paso"
+			},
+			"explain": {
+				"en": "'Change the die' is not a step. A step is one action. Broad steps hide the hazard inside them, like the pressure that stays after power is off.",
+				"es": "'Cambiar la matriz' no es un paso. Un paso es una acción. Los pasos amplios esconden el peligro, como la presión que queda al cortar la energía."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.release.hazard",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "paper_jsa",
+			"title": {
+				"en": "The written procedure is the job",
+				"es": "El procedimiento escrito es el trabajo"
+			},
+			"explain": {
+				"en": "A JSA written at a desk copies the procedure. Watch the job, and ask the people who do it. The step that injures is often the one nobody wrote down.",
+				"es": "Un análisis hecho en la mesa copia el procedimiento. Observa el trabajo y pregunta a quien lo hace. El paso que lesiona suele ser el que nadie escribió."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.hidden.hazard",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "ppe_only",
+			"title": {
+				"en": "The control for every step is PPE and care",
+				"es": "El control de cada paso es EPI y cuidado"
+			},
+			"explain": {
+				"en": "Writing 'wear gloves' or 'be careful' is not a control analysis. Go down the hierarchy from eliminate and say why each higher level does not fit.",
+				"es": "Escribir 'usar guantes' o 'tener cuidado' no es un análisis de controles. Baja por la jerarquía desde eliminar y explica por qué cada nivel superior no encaja."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.lift.level",
+						"eq": false
+					},
+					{
+						"metric": "ok.refill.level",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Why a written procedure and the real job differ.",
+					"es": "Por qué el procedimiento escrito y el trabajo real difieren."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1 in pairs: find the step that injures.",
+					"es": "Escenario 1 en parejas: hallar el paso que lesiona."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 2: the step nobody wrote down.",
+					"es": "Escenario 2: el paso que nadie escribió."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case alone, then debrief.",
+					"es": "Caso nuevo en solitario y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who should you ask about the real job, and when do you watch it instead?",
+				"es": "¿A quién preguntas por el trabajo real y cuándo lo observas?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Source to be confirmed: an occupational health and safety management textbook chapter on risk control. Edition not chosen.",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety management; job design",
+				"es": "Gestión de seguridad y salud en el trabajo; diseño del trabajo"
+			}
+		]
+	}
+}
