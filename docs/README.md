@@ -12,6 +12,54 @@ Start with the [main README](../README.md) for the project, source preview and f
 | Developers and agents | [Development entry point](../CLAUDE.md), [harness](../harness/README.md) |
 | Reviewers | [Project brief](PROJECT_BRIEF.md), [CI](https://github.com/02perstack/under-new-management/actions), [release checklist](V1_RELEASE_CHECKLIST.md), [known limitations](KNOWN_LIMITATIONS.md) |
 
+## Document index and status
+
+**Current** means it describes `main` and is meant to be kept true. **Planning** and **research** are proposals or snapshots, never approved scope. **Historical** is kept for background only.
+
+### Current
+
+| Document | What it holds |
+| --- | --- |
+| [LAUNCH_GUIDE.md](LAUNCH_GUIDE.md) | How a player installs and starts the Windows or web build |
+| [SUPPORT_GUIDE.md](SUPPORT_GUIDE.md) | Common problems with saves, settings, the browser and language |
+| [DEPLOY.md](DEPLOY.md) | How to build the Windows and web packages and test them |
+| [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | What is not verified or not finished (its requirement counts can lag the ledger) |
+| [V1_RELEASE_CHECKLIST.md](V1_RELEASE_CHECKLIST.md) | Person checks and release gates; no gate is verified yet |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md) | What is in the current source build |
+| [CLASSROOM.md](CLASSROOM.md) | SCORM 1.2 package and class market host, with what each exposes |
+| [ROLE_DAYS.md](ROLE_DAYS.md) | The role-day framework, three pilots, 37 planned roles |
+| [PERFORMANCE.md](PERFORMANCE.md) | Release-build timings on one machine and what is left |
+| [ACCESSIBILITY.md](ACCESSIBILITY.md) | Tested accessibility features and gaps |
+| [PRIVACY.md](PRIVACY.md) | What the game stores and what the classroom features carry |
+| [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | The accepted project direction and naming history |
+| [../CHANGELOG.md](../CHANGELOG.md) | Merged changes grouped by theme |
+| [../SECURITY.md](../SECURITY.md) | How to report a security problem |
+| [CLEANUP_REPORT.md](CLEANUP_REPORT.md) | Repository tidy-up findings and decisions waiting for the owner |
+
+### Planning
+
+| Document | What it holds |
+| --- | --- |
+| [planning/cairn-expansion](planning/cairn-expansion/README.md) | Proposed epics and shared architecture; not approved scope |
+| [BACKLOG.md](BACKLOG.md) | Early development task list; GitHub issues are the live backlog |
+
+### Research and programme records
+
+| Document | What it holds |
+| --- | --- |
+| [research/implementation-readiness](research/implementation-readiness/README.md) | Dated research handover and support tools; snapshots, not tasks |
+| [programme](programme/README.md) | Dated reconciliation of audit findings, decisions and scope (5 December 2026) |
+
+### Historical
+
+| Document | What it holds |
+| --- | --- |
+| [archive](archive/RELEASE_NOTES_BUILDS10-17.md) | Old release notes, design and implementation backlogs, playtest checklist, handovers |
+| [../harness/recovered](../harness/README.md) | Original roadmap and specifications, preserved unedited |
+| [../harness/BUILD2.md](../harness/BUILD2.md), [BUILD3.md](../harness/BUILD3.md) | Old integration notes |
+
+Not on `main` yet: method module documentation (pull request 558).
+
 ## Where things are
 
 | Folder | Holds |
