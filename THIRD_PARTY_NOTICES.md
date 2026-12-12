@@ -17,11 +17,10 @@ Both were taken from the google/fonts repository (per `Art/README.md`). Keep the
 ## Original and generated assets
 - **Audio** (`Audio/`): six score loops are original, rendered by `Audio/render_score.py`; the 26 equipment, vehicle and site effects in `Audio/SFX` are synthesised by `Audio/render_sfx.py`; ambience and interface sounds are synthesised in `workshop_audio.gd`. No third-party recordings or sample libraries (`Audio/CREDITS.md`).
 - **Sprites and machine art** (`Art/Sprites`, `Art/Machines`, `Art/Floor`): pre-rendered from the project's own models (`Art/workshop_sprite_source.gd`), including the SVG sprites. No third-party art found.
-- **Menu artwork** (`Art/Menu/work-in-motion.png`, `Art/Menu/workshop.webp`): generated with an AI image tool from the project's own written brief (`Art/README.md`).
+- **Brand and menu art** (`Art/Brand/`, `Art/Menu/`): the icon, wordmark, splash and menu backdrop are drawn by `harness/art_source/brand.py` from shapes and numbers. The lettering uses the two fonts above. No image-generation tool and no third-party picture was used. Each file's origin is in [Art/PROVENANCE.md](Art/PROVENANCE.md).
 - **Screenshots and animations** (`docs/media/`): captures of this game, in the source package only.
-- **Loading screen and page icons** (Web build): the Godot Engine logo, copyright 2017 Andrea Calabró, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as exported by the engine. See `misc/logo` in [GODOT-COPYRIGHT.txt](licenses/GODOT-COPYRIGHT.txt).
+- **Web loading screen** (Web build): the Godot Engine logo, copyright 2017 Andrea Calabró, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as exported by the engine; the page icon is the project's own `Art/Brand/icon.png`. See `misc/logo` in [GODOT-COPYRIGHT.txt](licenses/GODOT-COPYRIGHT.txt).
 
 ## Cannot confirm
-- **Menu artwork licensing.** The AI image tool's terms and any rights position on generated images have not been checked or recorded. Confirm before any public release.
 - **Font source revisions.** The exact upstream commit of each font is not recorded.
 - **Other files.** This list comes from listing the Art and Audio folders. `harness/release.py` fails a package holding a font, picture or sound outside the paths named above; it cannot tell where a file in those folders came from. Nobody has run a full provenance audit of every file in the repository, so nothing here is a legal opinion.

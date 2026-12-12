@@ -2,10 +2,9 @@
 
 The running game uses pre-rendered, transparent sprites. The source models, palette, lighting and orthographic camera are in workshop_sprite_source.gd. Regenerate from the project root in a graphical Godot session with `godot --path . --script res://Art/bake_workshop.gd`. Reimport the resulting PNGs in Godot before export. Crew use separate idle, walking, carrying and bench-work poses. Reduced motion holds the pose during travel and retains visible work and cargo states.
 
-## Menu artwork
+## Brand and menu artwork
 
-- [Work in Motion wordmark](Menu/work-in-motion.png) was generated with the built-in image tool. The brief called for the exact two-line title in matte ivory beside two copper conveyor bends around a teal cube on transparent alpha.
-- [Workshop background](Menu/workshop.webp) was generated with the built-in image tool. The brief called for a warm stylised 3D metal and electrical workshop cutaway at right, with a dark teal left side for the menu and no lettering.
+The app icon, wordmark, splash and menu backdrop are drawn by `harness/art_source/brand.py` (run it from the project root; needs Pillow) and written to `Art/Brand` and `Art/Menu/backdrop.webp`. Origin and licence of every picture: [PROVENANCE.md](PROVENANCE.md).
 
 ## Interface fonts
 
