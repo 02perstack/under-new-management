@@ -1,0 +1,202 @@
+extends RefCounted
+## STAT: shared, pure statistics for method modules. No state, no random numbers, no save data. Every function is
+## checked against a hand-checkable textbook-style worked example in tests/stats_tests.gd.
+## Invalid input returns NAN (a scalar) or {"error": text} (a record). Check with ok(). Never save a NAN.
+## Money formulas are not repeated here: npv, irr and payback call investment_appraisal.gd, oee calls maintenance.gd,
+## so one definition serves the game and the lessons. (investment_appraisal.gd takes whole-dollar flows; irr reads the
+## sign of int(flow), so a flow under $1 counts as zero. Use whole dollars or scale to cents.)
+const Appraisal=preload("res://game/sim/investment_appraisal.gd")
+const Maintenance=preload("res://game/sim/maintenance.gd")
+
+static func ok(value) -> bool:
+	return not (value is float and is_nan(value))
+
+# ---- basic descriptive statistics -------------------------------------------------------------------------------
+
+static func mean(values: Array) -> float:
+	if values.is_empty(): return NAN
+	var sum: float=0.0
+	for v in values: sum+=float(v)
+	return sum/values.size()
+
+## Sample standard deviation (divides by n-1) unless `population` is true. Needs 2 values for a sample.
+static func stdev(values: Array, population: bool=false) -> float:
+	var n: int=values.size()
+	if n<(1 if population else 2): return NAN
+	var m: float=mean(values)
+	var sum: float=0.0
+	for v in values: sum+=(float(v)-m)*(float(v)-m)
+	return sqrt(sum/(n if population else n-1))
+
+## Percentile p (0..100) by linear interpolation between closest ranks, position (n-1)*p/100 (Excel PERCENTILE.INC,
+## R type 7). Other definitions give slightly different answers on small samples; module text should say which is used.
+static func percentile(values: Array, p: float) -> float:
+	if values.is_empty() or p<0.0 or p>100.0: return NAN
+	var sorted: Array=values.duplicate()
+	sorted.sort()
+	var pos: float=(sorted.size()-1)*p/100.0
+	var low: int=int(floor(pos))
+	var high: int=mini(low+1,sorted.size()-1)
+	return float(sorted[low])+(pos-low)*(float(sorted[high])-float(sorted[low]))
+
+# ---- reliability: MTBF, MTTR, availability (MA12, MA3, LE16) -------------------------------------------------------
+
+## runs: [{"hours": operating time of one unit, "failed": true if it stopped, false if still running}].
+## A unit still running is censored: its hours count as exposure but not as a failure. MTBF = total operating hours
+## divided by failures (the maximum-likelihood estimate when the failure rate is constant; see the NIST/SEMATECH
+## e-Handbook of Statistical Methods, reliability chapter; page to be confirmed). Averaging only the failed units' lives
+## ignores everything the survivors showed and understates MTBF. With no failures MTBF is not defined: only a lower bound
+## (the total hours) exists.
+static func reliability(runs: Array) -> Dictionary:
+	if runs.is_empty(): return {"error":"Give at least one unit."}
+	var hours: float=0.0
+	var failures: int=0
+	var failed_hours: Array=[]
+	for run in runs:
+		if not run is Dictionary or not (run.get("hours") is int or run.get("hours") is float) or float(run.hours)<0.0 or not run.get("failed") is bool:
+			return {"error":"Each unit needs hours (0 or more) and failed (true or false)."}
+		hours+=float(run.hours)
+		if run.failed:
+			failures+=1
+			failed_hours.append(float(run.hours))
+	var out: Dictionary={"units":runs.size(),"failures":failures,"censored":runs.size()-failures,"total_hours":hours}
+	out["naive_mean_life"]=mean(failed_hours) if failures>0 else NAN # what a plain average of failed lives says
+	if failures==0:
+		out["mtbf"]=NAN
+		out["mtbf_lower_bound"]=hours
+		out["failure_rate"]=NAN
+	else:
+		out["mtbf"]=hours/failures
+		out["failure_rate"]=failures/hours if hours>0.0 else NAN
+	return out
+
+## Mean time to repair: the average of repair durations (any one unit).
+static func mttr(repair_times: Array) -> float:
+	for t in repair_times:
+		if not (t is int or t is float) or float(t)<0.0: return NAN
+	return mean(repair_times)
+
+## Inherent availability = MTBF / (MTBF + MTTR). Uses only failure and repair times, no planned stops or waiting.
+static func availability(mtbf_value: float, mttr_value: float) -> float:
+	if not ok(mtbf_value) or not ok(mttr_value) or mtbf_value<=0.0 or mttr_value<0.0: return NAN
+	return mtbf_value/(mtbf_value+mttr_value)
+
+## OEE = availability x performance x quality. Same definition as the game's floor: maintenance.gd.
+static func oee(planned: int, downtime: int, run: int, slow: int, rework: int) -> Dictionary:
+	return Maintenance.oee(planned,downtime,run,slow,rework)
+
+# ---- forecasting (SU3, SU4) ----------------------------------------------------------------------------------------
+
+## Forecast for period t (0-based) is the mean of the previous n actuals. Entries before n actuals exist are NAN.
+## Returns one forecast per actual, plus "next" for the period after the last.
+static func moving_average(actuals: Array, n: int) -> Dictionary:
+	if n<1 or actuals.size()<n: return {"error":"Use a window of 1 or more and at least that many actuals."}
+	var forecasts: Array=[]
+	for t in actuals.size(): forecasts.append(mean(actuals.slice(t-n,t)) if t>=n else NAN)
+	return {"forecasts":forecasts,"next":mean(actuals.slice(actuals.size()-n))}
+
+## Simple exponential smoothing: F(t+1) = alpha*A(t) + (1-alpha)*F(t). The first forecast is `start` (default: the
+## first actual, a common choice that module text must state). alpha is 0..1.
+static func exponential_smoothing(actuals: Array, alpha: float, start: float=NAN) -> Dictionary:
+	if actuals.is_empty() or alpha<0.0 or alpha>1.0: return {"error":"Use alpha from 0 to 1 and at least one actual."}
+	var f: float=float(actuals[0]) if is_nan(start) else start
+	var forecasts: Array=[f]
+	for t in actuals.size():
+		f=alpha*float(actuals[t])+(1.0-alpha)*f
+		if t<actuals.size()-1: forecasts.append(f)
+	return {"forecasts":forecasts,"next":f}
+
+## Error measures over the periods where both a forecast and a nonzero actual exist. Error = forecast - actual, so a
+## positive bias means over-forecasting (convention chosen here; sources differ, module text must state it).
+## mape is a fraction (0.1 = 10%); periods with an actual of 0 are skipped and counted in `skipped`.
+static func forecast_error(actuals: Array, forecasts: Array) -> Dictionary:
+	if actuals.size()!=forecasts.size() or actuals.is_empty(): return {"error":"Give one forecast for each actual."}
+	var errors: Array=[]
+	var pct: Array=[]
+	var skipped: int=0
+	for t in actuals.size():
+		if not ok(forecasts[t]): skipped+=1; continue
+		var e: float=float(forecasts[t])-float(actuals[t])
+		errors.append(e)
+		if float(actuals[t])==0.0: skipped+=1
+		else: pct.append(absf(e)/absf(float(actuals[t])))
+	if errors.is_empty() or pct.is_empty(): return {"error":"No period has both a forecast and a nonzero actual."}
+	var abs_errors: Array=errors.map(func(e): return absf(e))
+	return {"periods":errors.size(),"skipped":skipped,"bias":mean(errors),"mad":mean(abs_errors),"mape":mean(pct),
+		"tracking_signal":(mean(errors)*errors.size())/mean(abs_errors) if mean(abs_errors)>0.0 else 0.0}
+
+# ---- inventory rules (SU1) ------------------------------------------------------------------------------------------
+
+## Economic order quantity = sqrt(2 * D * S / H). D demand per year, S cost per order, H holding cost per unit per year.
+## Assumes constant demand, no quantity discounts, instant replenishment of a whole order. Where those fail, say so.
+static func eoq(annual_demand: float, order_cost: float, holding_cost: float) -> float:
+	if annual_demand<0.0 or order_cost<0.0 or holding_cost<=0.0: return NAN
+	return sqrt(2.0*annual_demand*order_cost/holding_cost)
+
+## Standard normal cumulative probability. Abramowitz and Stegun 7.1.26 for erf, absolute error under 1.5e-7.
+static func normal_cdf(z: float) -> float:
+	var x: float=absf(z)/sqrt(2.0)
+	var t: float=1.0/(1.0+0.3275911*x)
+	var erf: float=1.0-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*exp(-x*x)
+	return 0.5*(1.0+(erf if z>=0.0 else -erf))
+
+## z for a cycle service level (0 < level < 1), by bisection on normal_cdf. 0.95 -> 1.645.
+static func z_for_service(level: float) -> float:
+	if level<=0.0 or level>=1.0: return NAN
+	var low: float=-8.0
+	var high: float=8.0
+	for i in 60:
+		var mid: float=(low+high)/2.0
+		if normal_cdf(mid)<level: low=mid
+		else: high=mid
+	return (low+high)/2.0
+
+## Standard deviation of demand over the lead time: sqrt(L*sd_d^2 + d^2*sd_L^2), for daily demand mean d and sd sd_d, lead
+## time mean L and sd sd_L (same time unit). Assumes demand per period is independent of lead time and between periods.
+static func lead_time_demand_sd(demand_mean: float, demand_sd: float, lead_mean: float, lead_sd: float) -> float:
+	if demand_mean<0.0 or demand_sd<0.0 or lead_mean<0.0 or lead_sd<0.0: return NAN
+	return sqrt(lead_mean*demand_sd*demand_sd+demand_mean*demand_mean*lead_sd*lead_sd)
+
+## Safety stock = z * sd of lead-time demand. Reorder point = mean lead-time demand + safety stock.
+static func reorder_policy(demand_mean: float, demand_sd: float, lead_mean: float, lead_sd: float, service_level: float) -> Dictionary:
+	var z: float=z_for_service(service_level)
+	var sd: float=lead_time_demand_sd(demand_mean,demand_sd,lead_mean,lead_sd)
+	if not ok(z) or not ok(sd): return {"error":"Use a service level between 0 and 1 and zero or more for every other input."}
+	var safety: float=z*sd
+	return {"z":z,"lead_time_demand_sd":sd,"safety_stock":safety,"lead_time_demand":demand_mean*lead_mean,"reorder_point":demand_mean*lead_mean+safety}
+
+# ---- capital budgeting (FI5): one definition, in investment_appraisal.gd -------------------------------------------
+
+static func npv(flows: Array, rate: float) -> float:
+	return Appraisal.npv(flows,rate) if not flows.is_empty() else NAN
+
+## {status: ok|none|ambiguous, rate}. See investment_appraisal.gd.
+static func irr(flows: Array) -> Dictionary:
+	return Appraisal.irr(flows)
+
+## {year, uniform_years}: year of recovery (-1 never) and the interpolated figure. See investment_appraisal.gd.
+static func payback(flows: Array) -> Dictionary:
+	return Appraisal.payback(flows)
+
+# ---- by name, so module data can name its reference answer -----------------------------------------------------------
+
+## Functions a module's data may call by name. Each takes one array of arguments.
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf"]
+
+## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
+static func call_named(name: String, args: Array) -> Dictionary:
+	if not name in NAMED: return {"error":"Unknown statistic: %s" % name}
+	var value=null
+	match name:
+		"mtbf": value=reliability(args[0]).get("mtbf",NAN) if args.size()==1 and args[0] is Array else NAN
+		"mean": value=mean(args[0]) if args.size()==1 and args[0] is Array else NAN
+		"stdev": value=stdev(args[0]) if args.size()==1 and args[0] is Array else NAN
+		"percentile": value=percentile(args[0],float(args[1])) if args.size()==2 and args[0] is Array else NAN
+		"mttr": value=mttr(args[0]) if args.size()==1 and args[0] is Array else NAN
+		"availability": value=availability(float(args[0]),float(args[1])) if args.size()==2 else NAN
+		"eoq": value=eoq(float(args[0]),float(args[1]),float(args[2])) if args.size()==3 else NAN
+		"npv": value=npv(args[0],float(args[1])) if args.size()==2 and args[0] is Array else NAN
+		"z_for_service": value=z_for_service(float(args[0])) if args.size()==1 else NAN
+		"normal_cdf": value=normal_cdf(float(args[0])) if args.size()==1 else NAN
+	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
+	return {"value":float(value)}

@@ -1,0 +1,637 @@
+{
+	"id": "framework-example",
+	"kind": "framework_example",
+	"method_id": "none",
+	"tier": "C",
+	"wave": 0,
+	"title": {
+		"en": "FRAMEWORK EXAMPLE (not a method module): reading a failure log",
+		"es": "EJEMPLO DEL MARCO (no es un módulo de método): leer un registro de fallos"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Averages. What a failure and a repair are.",
+		"es": "Promedios. Qué es una avería y una reparación."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out MTBF and availability from a failure log that includes units still running.",
+				"es": "Calcular el MTBF y la disponibilidad a partir de un registro con unidades aún en marcha."
+			}
+		},
+		{
+			"id": "rank",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Rank machines by a scored risk number and defend the order.",
+				"es": "Ordenar máquinas por un número de riesgo puntuado y defender el orden."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, reliability chapter",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "MTBF with censored units, inherent availability, a 3-row scored register.",
+				"es": "MTBF con unidades censuradas, disponibilidad inherente, un registro puntuado de 3 filas."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Weibull fits, wear-out, planned stops. This is a stub that proves the framework.",
+				"es": "Ajuste de Weibull, desgaste, paradas planificadas. Es un esqueleto que prueba el marco."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Constant failure rate is assumed.",
+				"es": "Se supone una tasa de fallos constante."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Clean log",
+				"es": "Registro limpio"
+			},
+			"brief": {
+				"en": "Four presses ran. Two failed. Work out the MTBF.",
+				"es": "Cuatro prensas funcionaron. Dos fallaron. Calcula el MTBF."
+			},
+			"data": {
+				"runs": [
+					{
+						"hours": 200,
+						"failed": true
+					},
+					{
+						"hours": 400,
+						"failed": true
+					},
+					{
+						"hours": 600,
+						"failed": false
+					},
+					{
+						"hours": 600,
+						"failed": false
+					}
+				]
+			},
+			"imperfect": {
+				"en": "None: every unit is logged. Two are still running.",
+				"es": "Ninguna: todas las unidades constan. Dos siguen en marcha."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mtbf",
+						"label": {
+							"en": "MTBF (hours)",
+							"es": "MTBF (horas)"
+						},
+						"expect": {
+							"stat": "mtbf",
+							"args": [
+								[
+									{
+										"hours": 200,
+										"failed": true
+									},
+									{
+										"hours": 400,
+										"failed": true
+									},
+									{
+										"hours": 600,
+										"failed": false
+									},
+									{
+										"hours": 600,
+										"failed": false
+									}
+								]
+							]
+						},
+						"tolerance": 1.0,
+						"why": {
+							"en": "Add all the hours, running units included (1800), and divide by the 2 failures: 900.",
+							"es": "Suma todas las horas, también las de las unidades en marcha (1800), y divide entre las 2 fallas: 900."
+						},
+						"errors": [
+							{
+								"near": 300.0,
+								"tolerance": 1.0,
+								"misconception": "average_failed_only",
+								"why": {
+									"en": "That is the average of the two failed lives only. It leaves out 1200 hours the survivors ran.",
+									"es": "Es el promedio de las dos vidas fallidas. Deja fuera 1200 horas que funcionaron las demás."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Repair times",
+				"es": "Tiempos de reparación"
+			},
+			"brief": {
+				"en": "Same presses. Repairs took 6 and 10 hours. Work out availability.",
+				"es": "Mismas prensas. Las reparaciones duraron 6 y 10 horas. Calcula la disponibilidad."
+			},
+			"data": {
+				"repairs": [
+					6,
+					10
+				]
+			},
+			"imperfect": {
+				"en": "One repair time was written on a paper slip and may be rounded.",
+				"es": "Un tiempo de reparación se anotó en papel y puede estar redondeado."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "availability",
+						"label": {
+							"en": "Availability (0 to 1)",
+							"es": "Disponibilidad (0 a 1)"
+						},
+						"expect": {
+							"value": 0.991
+						},
+						"tolerance": 0.002,
+						"why": {
+							"en": "MTTR is 8; 900 / (900 + 8) = 0.991.",
+							"es": "El MTTR es 8; 900 / (900 + 8) = 0,991."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Which machine first?",
+				"es": "¿Qué máquina primero?"
+			},
+			"brief": {
+				"en": "Score three machines for severity and likelihood (1 to 5), then rank them. The crane failure could hurt someone.",
+				"es": "Puntúa tres máquinas por gravedad y probabilidad (1 a 5) y ordénalas. El fallo de la grúa podría herir a alguien."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Two machines have no failure history; likelihood is a judgement.",
+				"es": "Dos máquinas no tienen historial; la probabilidad es un juicio."
+			},
+			"task": {
+				"type": "register",
+				"register": "risk"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a new line",
+			"es": "Caso nuevo: una línea nueva"
+		},
+		"brief": {
+			"en": "A new line logged 3 failures in 900 operating hours across 3 units, plus 1 unit running at 700 hours. Work out the MTBF.",
+			"es": "Una línea nueva registró 3 fallos en 900 horas de funcionamiento de 3 unidades, más una unidad en marcha con 700 horas. Calcula el MTBF."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "The failed units' hours are given as one total.",
+			"es": "Las horas de las unidades averiadas se dan en un solo total."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "mtbf",
+					"label": {
+						"en": "MTBF (hours)",
+						"es": "MTBF (horas)"
+					},
+					"expect": {
+						"value": 533.3333
+					},
+					"tolerance": 1.0,
+					"why": {
+						"en": "(900 + 700) / 3 failures = 533.3.",
+						"es": "(900 + 700) / 3 fallos = 533,3."
+					},
+					"errors": [
+						{
+							"near": 300.0,
+							"tolerance": 1.0,
+							"misconception": "average_failed_only",
+							"why": {
+								"en": "900 / 3 uses only the failed units. The running unit's 700 hours count as exposure.",
+								"es": "900 / 3 usa solo las unidades averiadas. Las 700 horas de la unidad en marcha cuentan como exposición."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"risk": {
+			"id": "risk",
+			"title": {
+				"en": "Machine risk register",
+				"es": "Registro de riesgo de máquinas"
+			},
+			"scales": {
+				"s5": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"3": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"5": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "sev",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Severity",
+						"es": "Gravedad"
+					}
+				},
+				{
+					"id": "lik",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Likelihood",
+						"es": "Probabilidad"
+					}
+				},
+				{
+					"id": "risk",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"lik"
+					],
+					"label": {
+						"en": "Risk",
+						"es": "Riesgo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "crane",
+					"label": {
+						"en": "Overhead crane",
+						"es": "Grúa puente"
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "Press",
+						"es": "Prensa"
+					}
+				},
+				{
+					"id": "label",
+					"label": {
+						"en": "Label printer",
+						"es": "Impresora de etiquetas"
+					}
+				}
+			],
+			"rank": {
+				"by": "risk",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Rank by the Risk column, highest first. Your order does not follow your own numbers.",
+					"es": "Ordena por la columna Riesgo, de mayor a menor. Tu orden no sigue tus propios números."
+				}
+			},
+			"answer": {
+				"cells": {
+					"crane.sev": {
+						"accept": [
+							4,
+							5
+						],
+						"why": {
+							"en": "A dropped load can kill: severity is 4 or 5.",
+							"es": "Una carga que cae puede matar: la gravedad es 4 o 5."
+						},
+						"errors": {
+							"1": {
+								"en": "Severity 1 means a trivial effect. A crane failure can injure someone.",
+								"es": "Gravedad 1 es un efecto trivial. Un fallo de la grúa puede herir a alguien."
+							}
+						}
+					},
+					"label.sev": {
+						"accept": [
+							1,
+							2
+						],
+						"why": {
+							"en": "A label printer failing delays labels; nobody is hurt.",
+							"es": "Si falla la impresora de etiquetas solo se retrasan etiquetas; nadie sale herido."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"crane",
+							"press",
+							"label"
+						],
+						[
+							"crane",
+							"label",
+							"press"
+						]
+					],
+					"top": 1,
+					"why": {
+						"en": "The crane ranks first: its severity outweighs a likelihood no higher than the others.",
+						"es": "La grúa va primero: su gravedad pesa más que una probabilidad no mayor que las otras."
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No correct calculation.",
+							"es": "Ningún cálculo correcto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "MTBF right on the clean log.",
+							"es": "MTBF correcto en el registro limpio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.mtbf",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "MTBF and availability both right.",
+							"es": "MTBF y disponibilidad correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.mtbf",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.availability",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rank",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Ranking does not follow the scores.",
+							"es": "El orden no sigue las puntuaciones."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Consistent",
+							"es": "Coherente"
+						},
+						"descriptor": {
+							"en": "Ranking follows the player's own scores.",
+							"es": "El orden sigue las puntuaciones del jugador."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:rank_consistent",
+									"eq": true
+								},
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Ranking also matches an accepted order.",
+							"es": "El orden además coincide con uno aceptado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "calc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.mtbf",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "average_failed_only",
+			"title": {
+				"en": "MTBF is the average life of the units that failed",
+				"es": "El MTBF es la vida media de las unidades que fallaron"
+			},
+			"explain": {
+				"en": "Units still running have shown they can last at least that long. Leaving their hours out makes the equipment look worse than it is. Divide all operating hours by the number of failures.",
+				"es": "Las unidades aún en marcha han demostrado durar al menos ese tiempo. Dejar fuera sus horas hace que el equipo parezca peor de lo que es. Divide todas las horas de funcionamiento entre el número de fallos."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_failed_only",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: why an average of failed lives misleads.",
+					"es": "Calentamiento: por qué el promedio de vidas fallidas engaña."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenarios 1 and 2: work the numbers in pairs.",
+					"es": "Escenarios 1 y 2: trabajar las cifras en parejas."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 3: build and rank the register; compare orders.",
+					"es": "Escenario 3: construir y ordenar el registro; comparar órdenes."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar follow-up case alone, then debrief.",
+					"es": "Caso nuevo en solitario y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "When would a plain average of failed lives be the right number?",
+				"es": "¿Cuándo sería correcto el promedio simple de vidas fallidas?"
+			},
+			{
+				"en": "Two raters score the crane 5 and 4. Does the ranking change? Does it matter?",
+				"es": "Dos evaluadores puntúan la grúa con 5 y 4. ¿Cambia el orden? ¿Importa?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; reliability basics",
+				"es": "Gestión del mantenimiento; fundamentos de fiabilidad"
+			}
+		]
+	}
+}

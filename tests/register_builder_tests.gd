@@ -1,0 +1,128 @@
+extends "res://tests/test_case.gd"
+## REG (ACC-1701): the register data model checks a player's table against data-driven answers, accepts alternative answers,
+## explains each error, ranks by the player's own scores, and the table UI is keyboard and controller usable, in Spanish too.
+const Reg=preload("res://game/sim/register_builder.gd")
+const RegisterTable=preload("res://game/ui/register_table.gd")
+const Module=preload("res://game/sim/method_module.gd")
+const L=preload("res://game/ui/localization.gd")
+
+func spec() -> Dictionary:
+	return Module.load_file("res://Training/modules/framework-example.json").module.registers.risk
+
+func fill(state: Dictionary, s: Dictionary, cells: Dictionary) -> void:
+	for k in cells:
+		var parts: PackedStringArray=k.split(".")
+		check(Reg.set_cell(s,state,parts[0],parts[1],cells[k])=="","entry accepted: "+k)
+
+func find_by_name(node: Node, wanted: String) -> Node:
+	return node.find_child(wanted,true,false)
+
+func run() -> void:
+	var s: Dictionary=spec()
+	check(Reg.spec_issue(s)=="","the example register spec is valid: "+Reg.spec_issue(s))
+	# Data errors are named, not guessed.
+	var bad: Dictionary=s.duplicate(true)
+	bad.columns[2].of=["sev","nothing"]
+	check(Reg.spec_issue(bad).contains("must come earlier"),"computed column naming a missing input is refused")
+	bad=s.duplicate(true)
+	bad.answer.cells["crane.sev"].accept=[]
+	check(Reg.spec_issue(bad).contains("accept"),"an answer without accepted values is refused")
+	bad=s.duplicate(true)
+	bad.answer.rank.accept=[["crane","press"]]
+	check(Reg.spec_issue(bad).contains("every row once"),"an accepted order must list every row")
+
+	# Entry limits.
+	var st: Dictionary=Reg.new_state(s)
+	check(st.order==["crane","press","label"] and st.cells.is_empty(),"a new register starts empty in the spec's row order")
+	check(Reg.set_cell(s,st,"crane","sev",9)!="" and Reg.set_cell(s,st,"crane","sev",2.5)!="" and Reg.set_cell(s,st,"nope","sev",3)!="" and Reg.set_cell(s,st,"crane","risk",3)!="","out-of-scale, fractional, unknown-row and computed-column entries are refused")
+	check(st.cells.is_empty(),"refused entries change nothing")
+
+	# A wrong but self-consistent register: severity 1 for the crane. The wrong cell is explained, the ranking still follows the player's scores.
+	fill(st,s,{"crane.sev":1,"crane.lik":2,"press.sev":3,"press.lik":3,"label.sev":2,"label.lik":1})
+	check(Reg.computed(s,st,"crane","risk")==2.0 and Reg.computed(s,st,"press","risk")==9.0,"computed column multiplies severity by likelihood")
+	st.order=Reg.sorted_order(s,st)
+	check(st.order==["press","crane","label"] or st.order==["press","label","crane"],"sort ranks by the computed column, highest first: "+str(st.order))
+	check(st.order==["press","crane","label"],"equal scores keep the register's row order")
+	var r: Dictionary=Reg.check(s,st,"en")
+	check(r.total==2 and r.correct==1 and r.missing==0,"two answered cells are checked, one is right: label severity 2 is accepted as an alternative")
+	var crane_cell: Dictionary=r.cells.filter(func(c): return c.row=="crane")[0]
+	check(not crane_cell.ok and crane_cell.explain.begins_with("Severity 1 means"),"the error for severity 1 has its own explanation from the data")
+	check(r.rank.consistent and not r.rank.matches and r.rank.explain.begins_with("The crane ranks first"),"the ranking follows the player's own scores but is not an accepted order")
+	check(r.metrics["ok.crane.sev"]==false and r.metrics["ok.label.sev"]==true and r.metrics.rank_consistent==true and r.metrics.rank_ok==false and r.metrics.complete==true,"flat evidence for the rubric engine")
+	var es: Dictionary=Reg.check(s,st,"es")
+	check(es.cells.filter(func(c): return c.row=="crane")[0].explain.begins_with("Gravedad 1") and es.rank.explain.begins_with("La grúa"),"explanations come in Spanish")
+
+	# An accepted alternative answer: crane severity 4 or 5; either order of the lower two rows.
+	fill(st,s,{"crane.sev":5,"crane.lik":2,"label.sev":1})
+	st.order=Reg.sorted_order(s,st)
+	r=Reg.check(s,st,"en")
+	check(r.correct==2 and r.pct==100.0 and r.rank.matches and r.rank.consistent and st.order[0]=="crane","accepted answers pass, top-ranked row is the crane")
+	st.order=["press","crane","label"]
+	r=Reg.check(s,st,"en")
+	check(not r.rank.consistent and r.rank.explain.begins_with("Rank by the Risk column"),"an order that ignores the player's own numbers is flagged separately from a wrong score")
+	check(Reg.move_row(st,"label",-1) and st.order==["press","label","crane"] and not Reg.move_row(st,"press",-1),"a row moves up or down one place and stops at the ends")
+
+	# Missing entries are wrong, marked missing, and the register is not complete.
+	var empty: Dictionary=Reg.new_state(s)
+	r=Reg.check(s,empty,"en")
+	check(r.correct==0 and r.missing==2 and not r.complete and r.rank.explain.begins_with("Score every row"),"an empty register: nothing correct, nothing invented, ranking asks for scores")
+	check(Reg.spanish_gaps(s).is_empty(),"the example register has every text in both languages")
+
+	await ui_checks(s)
+	if failures.is_empty():
+		print("PASS: register builder %d checks: ACC-1701" % checks)
+		quit(0)
+	else:
+		print("FAIL: register builder %d of %d checks failed" % [failures.size(),checks])
+		quit(1)
+
+func ui_checks(s: Dictionary) -> void:
+	L.install()
+	L.select_locale("en")
+	var table: Control=RegisterTable.new()
+	root.add_child(table)
+	table.setup(s)
+	await process_frame
+	var picker: OptionButton=find_by_name(table,"cell_crane_sev")
+	check(picker!=null and picker.focus_mode==Control.FOCUS_ALL and picker.custom_minimum_size.y>=44,"a score cell is a focusable control at least 44 pixels high")
+	var check_button: Button=find_by_name(table,"CheckButton")
+	var sort_button: Button=find_by_name(table,"SortButton")
+	check(check_button.focus_mode==Control.FOCUS_ALL and check_button.custom_minimum_size.y>=44 and sort_button.text=="Sort by Risk","check and sort buttons are focusable; the sort button names the rank column")
+	check(picker.accessibility_name!="" and find_by_name(table,"rank_up_press").accessibility_name!="","cells and rank buttons have accessible names")
+	var values: Dictionary={"crane":[5,2],"press":[3,3],"label":[1,1]}
+	for row in values:
+		for pair in [["sev",0],["lik",1]]:
+			var p: OptionButton=find_by_name(table,"cell_%s_%s" % [row,pair[0]])
+			var index: int=-1
+			for i in p.item_count:
+				if p.get_item_metadata(i)==values[row][pair[1]]: index=i
+			p.select(index)
+			p.item_selected.emit(index)
+	check(table.state.cells["press.sev"]==3 and (find_by_name(table,"cell_press_risk") as Label).text=="9","choosing scores fills the table state and the computed column")
+	sort_button.pressed.emit()
+	await process_frame
+	check(table.state.order==["crane","press","label"],"the sort button orders rows by risk")
+	var got: Array=[]
+	table.checked.connect(func(res): got.append(res))
+	find_by_name(table,"CheckButton").pressed.emit()
+	await process_frame
+	check(got.size()==1 and got[0].correct==2 and got[0].rank.matches,"the check button reports a result with correct entries and an accepted order")
+	var text: String=" ".join(find_by_name(table,"Feedback").get_children().map(func(l): return l.text))
+	check(text.contains("2 of 2 entries correct") and text.contains("Correct") and text.contains("Ranking"),"feedback uses words, not colour alone: "+text)
+	find_by_name(table,"rank_down_crane").pressed.emit()
+	await process_frame
+	check(table.state.order==["press","crane","label"] and find_by_name(table,"rank_up_press").disabled,"a rank button moves a row and the first row cannot move up")
+	check(find_by_name(table,"rank_down_label").disabled,"the last row cannot move down")
+	# Spanish chrome and data text.
+	L.select_locale("es")
+	var spanish_table: Control=RegisterTable.new()
+	root.add_child(spanish_table)
+	spanish_table.setup(s)
+	await process_frame
+	check(find_by_name(spanish_table,"CheckButton").text=="Comprobar mi registro" and find_by_name(spanish_table,"SortButton").text=="Ordenar por Riesgo","Spanish buttons and column names")
+	check((find_by_name(spanish_table,"Title") as Label).text=="Registro de riesgo de máquinas","Spanish title from the data")
+	find_by_name(spanish_table,"CheckButton").pressed.emit()
+	await process_frame
+	var spanish_text: String=" ".join(find_by_name(spanish_table,"Feedback").get_children().map(func(l): return l.text))
+	check(spanish_text.contains("0 de 2 entradas correctas") and spanish_text.contains("Sin rellenar"),"Spanish feedback: "+spanish_text)
+	L.select_locale("en")
