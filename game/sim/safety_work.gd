@@ -1,0 +1,247 @@
+extends RefCounted
+## Safety management on top of the existing hazards, incidents and worker reports (#443 #444 #446 #438).
+## Everything here reads simulation state; the only stored additions are an incident's `investigation`,
+## and a report's `due` and `consulted`. No draws and no counters: a hazard shows only when the layout,
+## equipment, materials, work organisation or recorded exposure puts evidence in front of the player.
+## Output is for comparing options in this game. It is not an engineering, hygiene or compliance assessment.
+
+const Hazards=preload("res://game/sim/hazards.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
+const Units=preload("res://game/sim/units.gd")
+
+const CATEGORIES=["layout","equipment","materials","organisation","exposure"]
+const FACTORS=["layout","equipment","materials","organisation","exposure","decision"]
+const EQUIPMENT_KINDS=["guarding","stored_energy","hot_work"]
+const MATERIAL_KINDS=["spill","dust"]
+const ORGANISATION_KINDS=["lifting","noise"]
+const QUEUE_PRESSURE=3
+const BAND_TITLES={"unknown":"Not enough evidence","low":"Low","medium":"Medium","high":"High"}
+## Evidence templates. UI code shows each through L.f so it translates; Spanish lives in localization_es.gd.
+const T={
+	"egress":"Layout: the emergency route is blocked or crossed",
+	"access":"Layout: a working envelope or service side is blocked",
+	"housekeeping":"Layout: an item is left in an aisle",
+	"load":"Layout: a stack is above the scenario height limit",
+	"envelope":"Layout: a working envelope overlaps the emergency route",
+	"equipment":"Equipment: %s is recorded here; controls in place %d",
+	"materials":"Materials: %s is recorded here; controls in place %d",
+	"organisation":"Work organisation: %s is recorded here; controls in place %d",
+	"queue":"Work organisation: %d orders are waiting for this machine, which pushes the pace",
+	"exposure":"Exposure: %d worked minutes at the hazard so far, index %.1f",
+	"none":"No evidence recorded at this machine. That is not the same as safe.",
+	"partial":"Evidence covers %d of 5 areas. The rest is not yet assessed.",
+	"incident":"The %s happened at %s at minute %d",
+	"decision_open":"A concern was already raised here at minute %d and was still open",
+	"decision_closed":"A concern raised here at minute %d had been restarted before this",
+	"absence":"Someone was away from the floor for %d minutes after it",
+}
+
+static func area_kinds(model, station: int) -> Array:
+	return model.s.get(Hazards.KEY,{}).get("areas",[]).filter(func(area): return int(area.station)==station)
+
+static func item(category: String, key: String, args: Array=[]) -> Dictionary:
+	return {"category":category,"key":key,"args":args}
+
+## Evidence at one machine, by category, with the band it supports.
+static func assess_station(model, index: int) -> Dictionary:
+	var evidence: Array=[]
+	for warning in Hazards.preflight(model):
+		if index in warning.stations: evidence.append(item("layout",str(warning.check)))
+	var areas: Array=area_kinds(model,index)
+	var worst_residual: int=0
+	var minutes: int=0
+	var dose: int=0
+	for area in areas:
+		var category: String="equipment" if area.kind in EQUIPMENT_KINDS else ("materials" if area.kind in MATERIAL_KINDS else "organisation")
+		evidence.append(item(category,category,[Hazards.KINDS[area.kind].title,area.controls.size()]))
+		worst_residual=maxi(worst_residual,Hazards.residual(area))
+		dose+=int(area.exposure)
+		for name in area.exposed: minutes+=int(area.exposed[name])
+	var kind: int=int(model.s.stations[index].kind)
+	var waiting: int=model.floor_jobs().filter(func(job): return job.status=="Waiting" and int(job.stage)==kind).size()
+	if waiting>=QUEUE_PRESSURE: evidence.append(item("organisation","queue",[waiting]))
+	if minutes>0: evidence.append(item("exposure","exposure",[minutes,float(dose)/100.0]))
+	var seen: Array=[]
+	for entry in evidence:
+		if entry.category not in seen: seen.append(entry.category)
+	var level: int=seen.size()
+	if level>0 and not areas.is_empty() and worst_residual<=30: level-=1
+	var band: String="unknown" if seen.is_empty() else ("low" if level<=1 else ("medium" if level==2 else "high"))
+	var note: Dictionary=item("","none") if seen.is_empty() else (item("","partial",[seen.size()]) if seen.size()<5 else {})
+	return {"station":index,"band":band,"categories":seen,"evidence":evidence,"uncertainty":note}
+
+static func assess(model) -> Array:
+	var rows: Array=[]
+	for index in model.s.stations.size(): rows.append(assess_station(model,index))
+	return rows
+
+## Floor marks: the service tile of every machine that evidence rates medium or high.
+static func floor_marks(model) -> Dictionary:
+	var marks: Dictionary={}
+	if not model.s.has(Hazards.KEY): return marks
+	for row in assess(model):
+		if row.band in ["medium","high"]: marks[model.service_cell(int(row.station))]=row.band
+	return marks
+
+# ------------------------------------------------------------------ Risk controls (#444)
+
+## Stronger controls first, then cheaper, then by id. A design control that is not yet fitted at a
+## guarding, stored-energy or hot-work area is marked required.
+static func rank_controls(model, id: int) -> Array:
+	var area: Dictionary=Hazards.find_area(model,id)
+	if area.is_empty(): return []
+	var rows: Array=[]
+	var required: bool=area.kind in EQUIPMENT_KINDS and area.controls.is_empty()
+	for control in Hazards.KINDS[area.kind].controls:
+		var spec: Dictionary=Hazards.KINDS[area.kind].controls[control]
+		rows.append({"control":control,"title":spec.title,"type":spec.type,"reduction":int(spec.reduction),"cost":int(spec.cost),
+			"disruption":int(spec.install)+int(spec.minutes),"remaining":(Hazards.residual(area)*(100-int(spec.reduction))/100) if control not in area.controls else Hazards.residual(area),
+			"fitted":control in area.controls,"required":required and spec.type=="design"})
+	rows.sort_custom(func(a,b): return a.reduction>b.reduction or (a.reduction==b.reduction and (a.cost<b.cost or (a.cost==b.cost and a.control<b.control))))
+	return rows
+
+## Skipping a required protection never saves cost, time or exposure: it changes nothing and says why.
+static func bypass(model, id: int) -> String:
+	var area: Dictionary=Hazards.find_area(model,id)
+	if area.is_empty(): return "Choose a recorded hazard area."
+	return "Protection is not traded away: no cost, time or output is gained by leaving it out. Fit a control instead."
+
+# ------------------------------------------------------------------ Incident investigation (#446)
+
+static func incident(model, index: int) -> Dictionary:
+	var list: Array=model.s.get("safety_incidents",[])
+	return list[index] if index>=0 and index<list.size() else {}
+
+## Conditions and decisions around the incident, each with the category it supports.
+static func incident_trail(model, index: int) -> Array:
+	var record: Dictionary=incident(model,index)
+	if record.is_empty(): return []
+	var trail: Array=[item("","incident",[record.hazard,model.station_name(model.s.stations[int(record.station)]),int(record.minute)])]
+	for entry in assess_station(model,int(record.station)).evidence: trail.append(entry)
+	for report in Safety.reports(model.s):
+		if int(report.station)!=int(record.station) or int(report.minute)>int(record.minute): continue
+		var closed: bool=report.has("restart") and int(report.restart.minute)<=int(record.minute)
+		trail.append(item("decision","decision_closed" if closed else "decision_open",[int(report.minute)]))
+	if record.has("absent"): trail.append(item("","absence",[int(record.absent_minutes)]))
+	return trail
+
+## Name the factors the evidence supports, the corrective action, and when it will be checked.
+static func investigate_incident(model, index: int, factors: Array, action: String, check_after: int) -> String:
+	var record: Dictionary=incident(model,index)
+	if record.is_empty() or int(record.minute)>int(model.s.minute): return "Choose an incident that has happened."
+	if record.get("investigation",{}).has("checked") and record.investigation.checked.held: return "This investigation is closed."
+	if factors.is_empty() or factors.size()>3 or factors.any(func(f): return f not in FACTORS): return "Name 1 to 3 contributing factors."
+	var supported: Array=incident_trail(model,index).map(func(entry): return entry.category)
+	for factor in factors:
+		if factor not in supported: return "The evidence trail shows nothing for '%s'. Gather evidence before naming it." % factor
+	if not Safety.note_ok(action): return "Describe the corrective action in 1–160 characters."
+	if not Units.whole(check_after,1,480): return "Check the action between 1 and 480 minutes later."
+	var attempts: int=int(record.get("investigation",{}).get("attempts",0))
+	record.investigation={"factors":factors.duplicate(),"action":action.strip_edges(),"minute":int(model.s.minute),"check_from":int(model.s.minute)+check_after,"attempts":attempts}
+	model.log_f("Investigation of the %s at %s: action recorded, check from minute %d.",[record.hazard.to_lower(),model.station_name(model.s.stations[int(record.station)]),int(record.investigation.check_from)])
+	return "Action recorded. It stays open until it is checked from minute %d." % int(record.investigation.check_from)
+
+static func check_incident(model, index: int, by: int, held: bool, note: String) -> String:
+	var record: Dictionary=incident(model,index)
+	if not record.has("investigation") or not record.investigation.has("action"): return "Record a corrective action first."
+	var inv: Dictionary=record.investigation
+	if inv.has("checked"): return "This action was already checked."
+	if int(model.s.minute)<int(inv.check_from): return "Check the action from minute %d." % int(inv.check_from)
+	if not Safety.present(model,by): return "The checker must be at work."
+	if not Safety.note_ok(note): return "Describe what was checked in 1–160 characters."
+	if held:
+		inv.checked={"by":by,"minute":int(model.s.minute),"held":true,"note":note.strip_edges()}
+		model.log_f("Investigation closed: the action held. %s",[note.strip_edges()])
+		return "The action held. Investigation closed and kept on record."
+	inv.attempts=int(inv.attempts)+1
+	for key in ["action","check_from"]: inv.erase(key)
+	model.log_f("The corrective action did not hold. Investigation stays open: %s",[note.strip_edges()])
+	return "The action did not hold. Record a new corrective action."
+
+static func open_investigations(model) -> Array:
+	var open: Array=[]
+	for index in model.s.get("safety_incidents",[]).size():
+		var record: Dictionary=model.s.safety_incidents[index]
+		if int(record.minute)>int(model.s.minute): continue
+		if not record.get("investigation",{}).get("checked",{}).get("held",false): open.append(index)
+	return open
+
+# ------------------------------------------------------------------ Worker concerns (#438)
+
+const HAZARD_OF_KIND={"lifting":"Lifting","noise":"Noise","dust":"Dust","spill":"Spill","hot_work":"Hot work","guarding":"Guard fault","stored_energy":"Stored energy"}
+const WORDS={"Lifting":"The lifting here is getting to people.","Noise":"It is too loud at this machine.","Dust":"There is dust and fume in the air here.",
+	"Spill":"There is liquid on the floor here.","Hot work":"The hot work here worries me.","Guard fault":"I do not trust the guard on this machine.",
+	"Stored energy":"I am not sure this machine is safe to service.","Blocked access":"I cannot get to this machine properly."}
+
+## Concerns a worker would raise because conditions exist now, with no open report already at the machine.
+static func candidate_concerns(model) -> Array:
+	var rows: Array=[]
+	for row in assess(model):
+		if row.band not in ["medium","high"]: continue
+		var index: int=int(row.station)
+		if Safety.reports(model.s).any(func(r): return int(r.station)==index and not r.has("verified")): continue
+		var hazard: String="Blocked access"
+		for area in area_kinds(model,index):
+			hazard=HAZARD_OF_KIND[area.kind]
+			break
+		var worker: int=-1
+		for candidate in model.s.workers.size():
+			if Safety.present(model,candidate) and not model.s.workers[candidate].has("departed"):
+				worker=candidate
+				if int(model.s.stations[index].busy)==candidate: break
+		if worker<0: continue
+		rows.append({"station":index,"worker":worker,"hazard":hazard,"words":WORDS[hazard]})
+	return rows
+
+static func raise_candidate(model, station: int) -> String:
+	for row in candidate_concerns(model):
+		if int(row.station)==station: return Safety.report(model,int(row.worker),station,row.hazard,row.words,"concern",true)
+	return "Nothing at this machine calls for a concern yet."
+
+## A date for the fix. The owner is the investigation owner; the date is a shift minute after now.
+static func set_due(model, id: int, due: int) -> String:
+	var record: Dictionary=Safety.find_report(model,id)
+	if record.is_empty() or not record.has("investigation"): return "Assign an investigation owner first."
+	if due<=int(model.s.minute) or due>int(model.s.minute)+2880: return "Choose a date later than now and within two days."
+	record.due=due
+	return "Report %d is due by minute %d." % [id,due]
+
+## The people who do the work are asked before the action is chosen.
+static func consult(model, id: int, worker: int, note: String) -> String:
+	var record: Dictionary=Safety.find_report(model,id)
+	if record.is_empty(): return "Choose a recorded report."
+	if not Safety.present(model,worker): return "Ask someone who is at work."
+	if not Safety.note_ok(note): return "Write what they said in 1–160 characters."
+	var list: Array=record.get("consulted",[])
+	if list.size()>=8: return "Enough voices are recorded."
+	if list.any(func(entry): return int(entry.worker)==worker): return "This person was already asked."
+	list.append({"worker":worker,"minute":int(model.s.minute),"note":note.strip_edges()})
+	record.consulted=list
+	return "%s was asked." % model.s.workers[worker].name
+
+static func overdue(model, record: Dictionary) -> bool:
+	return record.has("due") and not record.has("verified") and int(model.s.minute)>int(record.due)
+
+# ------------------------------------------------------------------ Validation
+
+static func valid_state(state: Dictionary) -> bool:
+	var workers: int=state.workers.size()
+	var minute: int=int(state.minute)
+	for record in state.get("safety_incidents",[]):
+		if not record.has("investigation"): continue
+		var inv=record.investigation
+		if not inv is Dictionary or not inv.get("factors") is Array or inv.factors.is_empty() or inv.factors.size()>3: return false
+		if inv.factors.any(func(f): return f not in FACTORS) or not Units.whole(inv.get("attempts"),0,100): return false
+		if inv.has("action"):
+			if not Safety.note_ok(inv.action) or not Units.whole(inv.get("minute"),0,minute) or not Units.whole(inv.get("check_from"),int(inv.minute)+1,int(inv.minute)+480): return false
+		if inv.has("checked"):
+			var done=inv.checked
+			if not inv.has("action") or not done is Dictionary or done.size()!=4 or not Units.whole(done.get("by"),0,workers-1): return false
+			if not Units.whole(done.get("minute"),int(inv.check_from),minute) or done.get("held")!=true or not Safety.note_ok(done.get("note")): return false
+	for record in Safety.reports(state):
+		if record.has("due") and not Units.whole(record.due,1,2147483647): return false
+		var asked=record.get("consulted",[])
+		if not asked is Array or asked.size()>8: return false
+		for entry in asked:
+			if not entry is Dictionary or entry.size()!=3 or not Units.whole(entry.get("worker"),0,workers-1) or not Units.whole(entry.get("minute"),0,minute) or not Safety.note_ok(entry.get("note")): return false
+	return true

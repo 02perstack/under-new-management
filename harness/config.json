@@ -217,6 +217,7 @@
     "returns_tests.gd",
     "revised_eta_tests.gd",
     "risk_register_tests.gd",
+    "role_day_tests.gd",
     "room_abilities_tests.gd",
     "room_works_tests.gd",
     "route_model_tests.gd",
@@ -225,6 +226,7 @@
     "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
+    "safety_work_tests.gd",
     "save_file_faults_tests.gd",
     "save_format_tests.gd",
     "save_integrity_tests.gd",
@@ -251,6 +253,7 @@
     "shift_goals_tests.gd",
     "shift_plan_tests.gd",
     "shift_rituals_tests.gd",
+    "shift_summary_tests.gd",
     "simple_mode_tests.gd",
     "site_editor_tests.gd",
     "site_market_tests.gd",
@@ -301,12 +304,20 @@
       "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ",
       "count": 1
     },
+    "safety_work_tests.gd": {
+      "pattern": "Safety work: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
     "scorm_tests.gd": {
       "pattern": "PASS: scorm \\d+ checks: ACC-1600 ",
       "count": 1
     },
     "shift_glance_tests.gd": {
       "pattern": "PASS: shift glance",
+      "count": 1
+    },
+    "shift_summary_tests.gd": {
+      "pattern": "PASS: shift summary",
       "count": 1
     },
     "a3_method_tests.gd": {
@@ -1099,6 +1110,10 @@
     },
     "risk_register_tests.gd": {
       "pattern": "Risk register: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "role_day_tests.gd": {
+      "pattern": "PASS: role days \\d+ checks: #451 ",
       "count": 1
     },
     "room_abilities_tests.gd": {

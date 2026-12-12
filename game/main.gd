@@ -103,6 +103,7 @@ var active_drawer: String=""
 const DEFAULT_ZOOM = 1.25
 var zoom = DEFAULT_ZOOM
 var reduced_motion: bool=false
+var ghost_taken_at: int=0 # minute the current Ghost was captured (#430)
 ## PX-025: crates moving between cells with nobody carrying them, {job id: {"from": cell, "at": seconds}}.
 var handoffs: Dictionary={}
 var strong_grid: bool=false
@@ -1016,6 +1017,7 @@ func business_action(method: String) -> void:
 	if model.s.business.shift!=previous_shift:
 		run_started=Time.get_datetime_string_from_system()
 		ghost=model.copy_model()
+		ghost_taken_at=0
 		opening_shift=model.s.duplicate(true)
 		selected_station=-1
 		set_floor_drawer("",false)
@@ -1457,9 +1459,14 @@ func set_speed(value: int) -> void:
 	speed=value
 	set_status("Simulation speed: %d×. One tick represents one manufacturing minute." % speed)
 
-func fork_baseline() -> void:
+## #430: a recorded baseline is replaced only after the player agrees; the first capture needs no question.
+func fork_baseline(confirmed: bool=false) -> void:
+	if ghost!=null and ghost.s.minute>0 and not confirmed:
+		shell.confirm_discard(L.f("Replace the saved baseline (minute %d) with minute %d?",[ghost.s.minute,model.s.minute]),fork_baseline.bind(true))
+		return
 	experiment_result={}
 	ghost=model.copy_model()
+	ghost_taken_at=model.s.minute
 	set_status("Baseline captured at %dm. Change your factory; the baseline keeps its original layout and policy." % model.s.minute)
 	refresh()
 
@@ -1536,6 +1543,7 @@ func reset_shift(friday: bool) -> void:
 	experiment_result={}
 	model=Model.new()
 	ghost=null
+	ghost_taken_at=0
 	running=false
 	accumulator=0
 	reset_time_controls()

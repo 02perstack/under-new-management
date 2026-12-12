@@ -13,6 +13,7 @@ const Receiving=preload("res://game/sim/receiving.gd")
 const Warehouse=preload("res://game/sim/warehouse.gd")
 const Shipping=preload("res://game/sim/shipping.gd")
 const SafetyIncidents=preload("res://game/sim/safety_incidents.gd")
+const SafetyWork=preload("res://game/sim/safety_work.gd")
 const Parts=preload("res://game/sim/production_parts.gd")
 const RouteModel=preload("res://game/sim/route_model.gd")
 const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
@@ -3942,7 +3943,7 @@ static func systems() -> Array[Dictionary]:
 		{name="equipment",valid=func(st): return Equipment.valid_state(st),advance=func(sim): if sim.s.has(Equipment.KEY): Equipment.advance(sim)},
 		{name="demand plan",valid=func(st): return CapacityPlan.valid_state(st)},
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
-		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE)},
+		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE) and SafetyWork.valid_state(st)},
 		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},
 		{name="improvement project",valid=func(st): return ProjectRecord.valid_state(st)},
 		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
