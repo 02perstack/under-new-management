@@ -5158,4 +5158,7 @@ const CLASSROOM={
 	"Name the scenario.":"Indica el escenario.",
 	"Evidence must be true/false, numbers or text.":"La evidencia debe ser verdadero/falso, números o texto.",
 	"The attempt book is full.":"El registro de intentos está lleno.",
+	"What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s":"Lo que cuesta: la pérdida esperada en el periodo es $%s con tu trabajo, $%s con el trabajo de referencia y $%s sin servicio planificado. %s",
+	"Your work is within tolerance of the reference.":"Tu trabajo está dentro de la tolerancia respecto a la referencia.",
+	"Your work leaves more loss than the reference.":"Tu trabajo deja más pérdida que la referencia.",
 }

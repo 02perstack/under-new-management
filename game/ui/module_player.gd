@@ -107,8 +107,8 @@ static func render(ctx: Dictionary) -> void:
 		nav.add_child(b)
 	var s: Dictionary=Module.scenario(m,ctx.scenario)
 	label(Text.pick(s.brief,lang()),body)
-	if not s.get("data",{}).is_empty():
-		label("\n".join(data_lines(s.data)),body)
+	if s.has("sheet"): label("\n".join(s.sheet.map(func(line): return Text.pick(line,lang()))),body) # the facts, in both languages
+	elif not s.get("data",{}).is_empty(): label("\n".join(data_lines(s.data)),body)
 	label("%s: %s" % [L.t("What is imperfect"),Text.pick(s.imperfect,lang())],body)
 	var feedback:=VBoxContainer.new()
 	feedback.name="Feedback"
@@ -180,6 +180,9 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		return
 	var right: int=result.items.filter(func(i): return i.ok).size()
 	label(L.f("%d of %d correct",[right,result.items.size()]),feedback)
+	if result.has("consequence"):
+		var c: Dictionary=result.consequence
+		label(L.f("What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s",[L.num(c.mine),L.num(c.reference),L.num(c.none),L.t("Your work is within tolerance of the reference.") if c.ok else L.t("Your work leaves more loss than the reference.")]),feedback)
 	if not result.has("register"): # a register shows its own marks
 		for item in result.items:
 			label("%s: %s" % [str(item.id),L.t("Correct") if item.ok else "%s. %s" % [L.t("Needs another look"),item.explain]],feedback)

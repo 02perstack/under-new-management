@@ -15783,5 +15783,56 @@
     ],
     "dependencies": [],
     "next_action": "Not tried with a screen reader or a physical controller; chart tasks are number entry, not a drawing."
+  },
+  {
+    "id": "ACC-1862",
+    "description": "Method module MA12 MTBF, MTTR and failure rate (tier B): two scenarios and an unfamiliar follow-up with units still running, the plain-average trap, downtime in hours and dollars, worked examples checked against the statistics engine",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma12-mtbf-mttr.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed."
+  },
+  {
+    "id": "ACC-1863",
+    "description": "Method module MA1 Asset Criticality Analysis (tier A): three scenarios and an unfamiliar follow-up, weighted scores, imperfect data, accepted alternative rankings, and the expected loss from where planned-service hours go (module_consequence.gd)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma1-asset-criticality.json",
+      "game/sim/module_consequence.gd"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed."
+  },
+  {
+    "id": "ACC-1864",
+    "description": "Method module MA3 FMECA (tier A): three scenarios and an unfamiliar follow-up, severity, occurrence from MTBF and detection, RPN and criticality, task choice against a time budget, and the RPN-alone misconception",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma3-fmeca.json",
+      "game/sim/module_consequence.gd"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed."
   }
 ]

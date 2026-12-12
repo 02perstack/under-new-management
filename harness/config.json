@@ -149,6 +149,7 @@
     "logic_regression_tests.gd",
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
+    "maintenance_modules_tests.gd",
     "maintenance_tests.gd",
     "management_rows_tests.gd",
     "market_demand_tests.gd",
@@ -1441,6 +1442,10 @@
     },
     "module_player_tests.gd": {
       "pattern": "PASS: module player \\d+ checks: ACC-1860 ACC-1861",
+      "count": 1
+    },
+    "maintenance_modules_tests.gd": {
+      "pattern": "PASS: maintenance modules \\d+ checks: ACC-1862 ACC-1863 ACC-1864",
       "count": 1
     }
   }
