@@ -1,0 +1,802 @@
+{
+	"id": "fi4-break-even",
+	"kind": "method_module",
+	"method_id": "FI4",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Contribution margin and break-even analysis",
+		"es": "Margen de contribución y punto de equilibrio"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Fixed and variable costs. Percentages. Profit = revenue minus cost.",
+		"es": "Costos fijos y variables. Porcentajes. Utilidad = ingresos menos costos."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out contribution per unit, contribution ratio and break-even units and revenue.",
+				"es": "Calcular la contribución por unidad, la razón de contribución y el punto de equilibrio en unidades e ingresos."
+			}
+		},
+		{
+			"id": "target",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the volume for a target profit and the margin of safety against a forecast.",
+				"es": "Hallar el volumen para una utilidad objetivo y el margen de seguridad frente a un pronóstico."
+			}
+		},
+		{
+			"id": "choice",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge two cost structures: find the volume where the better choice flips and defend the choice for an uncertain forecast.",
+				"es": "Juzgar dos estructuras de costos: hallar el volumen en que cambia la mejor opción y defender la elección con un pronóstico incierto."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Managerial or cost accounting textbook, cost-volume-profit chapter (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "One product, linear costs, break-even, target profit, margin of safety, comparing two cost structures.",
+				"es": "Un producto, costos lineales, equilibrio, utilidad objetivo, margen de seguridad, comparación de dos estructuras de costos."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Multi-product sales mix, step-fixed costs, tax, the time value of money (see FI5), capacity limits.",
+				"es": "Mezcla de varios productos, costos fijos escalonados, impuestos, valor del dinero en el tiempo (ver FI5), límites de capacidad."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Price and variable cost per unit are constant and fixed costs do not change with volume. The game's own costing is richer than this; the lesson uses round numbers.",
+				"es": "El precio y el costo variable por unidad son constantes y los costos fijos no cambian con el volumen. El costeo del juego es más rico; la lección usa números redondos."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "One product, one break-even",
+				"es": "Un producto, un punto de equilibrio"
+			},
+			"brief": {
+				"en": "A bracket sells for $25. Materials and direct labour are $15 a unit. Fixed costs are $20,000 a month. Work out contribution per unit, the contribution ratio (% of price) and break-even in units and in revenue.",
+				"es": "Un soporte se vende a $25. Materiales y mano de obra directa cuestan $15 por unidad. Los costos fijos son $20,000 al mes. Calcula la contribución por unidad, la razón de contribución (% del precio) y el equilibrio en unidades y en ingresos."
+			},
+			"data": {
+				"price": 25,
+				"variable_cost": 15,
+				"fixed_cost": 20000
+			},
+			"imperfect": {
+				"en": "The $15 comes from last quarter's average. Machine power is booked as fixed here although part of it varies.",
+				"es": "Los $15 vienen del promedio del trimestre pasado. La energía de las máquinas se registra como fija aunque parte varía."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "cm_unit",
+						"label": "Contribution per unit ($)",
+						"expect": {
+							"value": 10
+						},
+						"why": {
+							"en": "Price minus variable cost: 25 - 15 = 10.",
+							"es": "Precio menos costo variable: 25 - 15 = 10."
+						},
+						"tolerance": 0.01
+					},
+					{
+						"id": "cm_ratio",
+						"label": "Contribution ratio (% of price)",
+						"expect": {
+							"value": 40
+						},
+						"why": {
+							"en": "10 / 25 = 40%. The ratio is a share of price, not of cost.",
+							"es": "10 / 25 = 40%. La razón es parte del precio, no del costo."
+						},
+						"tolerance": 0.1,
+						"errors": [
+							{
+								"near": 66.67,
+								"tolerance": 0.1,
+								"misconception": "ratio_of_cost",
+								"why": {
+									"en": "10 / 15 = 67% divides by cost. The contribution ratio divides by price (revenue).",
+									"es": "10 / 15 = 67% divide entre el costo. La razón de contribución divide entre el precio (ingresos)."
+								}
+							}
+						]
+					},
+					{
+						"id": "be_units",
+						"label": "Break-even (units a month)",
+						"expect": {
+							"value": 2000
+						},
+						"why": {
+							"en": "Fixed costs / contribution per unit = 20,000 / 10 = 2,000.",
+							"es": "Costos fijos / contribución por unidad = 20,000 / 10 = 2,000."
+						},
+						"tolerance": 1,
+						"errors": [
+							{
+								"near": 800,
+								"tolerance": 1,
+								"misconception": "forget_variable",
+								"why": {
+									"en": "20,000 / 25 treats the whole price as if it paid fixed costs. Each unit first pays its own $15 of variable cost; only $10 is left for fixed costs.",
+									"es": "20,000 / 25 trata todo el precio como si pagara costos fijos. Cada unidad primero paga sus $15 variables; solo quedan $10 para los fijos."
+								}
+							}
+						]
+					},
+					{
+						"id": "be_revenue",
+						"label": "Break-even revenue ($ a month)",
+						"expect": {
+							"value": 50000
+						},
+						"why": {
+							"en": "2,000 units x $25 = $50,000 (or 20,000 / 0.40).",
+							"es": "2,000 unidades x $25 = $50,000 (o 20,000 / 0.40)."
+						},
+						"tolerance": 10
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Target profit and margin of safety",
+				"es": "Utilidad objetivo y margen de seguridad"
+			},
+			"brief": {
+				"en": "Same bracket. The owner wants $12,000 profit a month. How many units must be sold? Sales are forecast at 2,600 units. What is the margin of safety as a % of forecast sales?",
+				"es": "El mismo soporte. El dueño quiere $12,000 de utilidad al mes. ¿Cuántas unidades hay que vender? Las ventas se pronostican en 2,600 unidades. ¿Cuál es el margen de seguridad como % de las ventas pronosticadas?"
+			},
+			"data": {
+				"target_profit": 12000,
+				"forecast_units": 2600
+			},
+			"imperfect": {
+				"en": "The 2,600 forecast is a sales estimate with about 15% either way, so the margin of safety is a range, not a point.",
+				"es": "El pronóstico de 2,600 es una estimación con unos 15% de error, así que el margen de seguridad es un rango, no un punto."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "units_target",
+						"label": "Units for a $12,000 profit",
+						"expect": {
+							"value": 3200
+						},
+						"why": {
+							"en": "(Fixed + target) / contribution = (20,000 + 12,000) / 10 = 3,200.",
+							"es": "(Fijos + objetivo) / contribución = (20,000 + 12,000) / 10 = 3,200."
+						},
+						"tolerance": 1,
+						"errors": [
+							{
+								"near": 1200,
+								"tolerance": 1,
+								"misconception": "target_ignores_fixed",
+								"why": {
+									"en": "12,000 / 10 forgets that the first 2,000 units only pay the fixed costs. Add the target to the fixed costs first.",
+									"es": "12,000 / 10 olvida que las primeras 2,000 unidades solo pagan los costos fijos. Suma primero el objetivo a los fijos."
+								}
+							}
+						]
+					},
+					{
+						"id": "mos_pct",
+						"label": "Margin of safety (% of forecast sales)",
+						"expect": {
+							"value": 23.08
+						},
+						"why": {
+							"en": "(2,600 - 2,000) / 2,600 = 23.1%. Sales can fall 23% before the product loses money.",
+							"es": "(2,600 - 2,000) / 2,600 = 23.1%. Las ventas pueden caer 23% antes de perder dinero."
+						},
+						"tolerance": 0.1,
+						"errors": [
+							{
+								"near": 30,
+								"tolerance": 0.1,
+								"misconception": "mos_wrong_base",
+								"why": {
+									"en": "600 / 2,000 uses break-even as the base. Margin of safety is measured against forecast sales.",
+									"es": "600 / 2,000 usa el equilibrio como base. El margen de seguridad se mide contra las ventas pronosticadas."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Automate the line? The cost split decides",
+				"es": "¿Automatizar la línea? La estructura de costos decide"
+			},
+			"brief": {
+				"en": "Line A (today): variable $15 a unit, fixed $20,000. Line B (automated): variable $9 a unit, fixed $38,000, and two jobs move to other work. Price stays $25. Find the volume where the two lines make the same profit. Then find line B's profit at 2,600 units and how much better B is than A at 3,500 units.",
+				"es": "Línea A (hoy): variable $15 por unidad, fijos $20,000. Línea B (automatizada): variable $9 por unidad, fijos $38,000, y dos puestos pasan a otras tareas. El precio sigue en $25. Halla el volumen en que ambas líneas dan la misma utilidad. Luego halla la utilidad de B con 2,600 unidades y cuánto mejor es B que A con 3,500 unidades."
+			},
+			"data": {
+				"a": {
+					"variable": 15,
+					"fixed": 20000
+				},
+				"b": {
+					"variable": 9,
+					"fixed": 38000
+				},
+				"price": 25,
+				"volumes": [
+					2600,
+					3500
+				]
+			},
+			"imperfect": {
+				"en": "Demand could be 2,600 or 3,500 (the sales team will not commit). The extra $18,000 is cash paid whether or not the volume comes; the jobs saved are people the plant must redeploy.",
+				"es": "La demanda podría ser 2,600 o 3,500 (ventas no se compromete). Los $18,000 extra se pagan haya o no volumen; los puestos liberados son personas que la planta debe reubicar."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "indiff",
+						"label": "Volume where A and B earn the same profit (units)",
+						"expect": {
+							"value": 3000
+						},
+						"why": {
+							"en": "Set 10q - 20,000 = 16q - 38,000: q = 18,000 / 6 = 3,000. Below it A is better; above it B is better.",
+							"es": "10q - 20,000 = 16q - 38,000: q = 18,000 / 6 = 3,000. Debajo gana A; encima gana B."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "profit_b_2600",
+						"label": "Profit of line B at 2,600 units ($)",
+						"expect": {
+							"value": 3600
+						},
+						"why": {
+							"en": "16 x 2,600 - 38,000 = 3,600. Line A earns 6,000 at the same volume, so A is better by 2,400.",
+							"es": "16 x 2,600 - 38,000 = 3,600. La línea A gana 6,000 con el mismo volumen: A es mejor por 2,400."
+						},
+						"tolerance": 5,
+						"errors": [
+							{
+								"near": 41600,
+								"tolerance": 5,
+								"misconception": "ignore_fixed_in_choice",
+								"why": {
+									"en": "41,600 is B's contribution before its $38,000 fixed cost. Fixed costs that differ between options belong in the comparison.",
+									"es": "41,600 es la contribución de B antes de sus $38,000 fijos. Los costos fijos que difieren entre opciones deben entrar en la comparación."
+								}
+							}
+						]
+					},
+					{
+						"id": "adv_b_3500",
+						"label": "B's profit minus A's profit at 3,500 units ($)",
+						"expect": {
+							"value": 3000
+						},
+						"why": {
+							"en": "B: 16 x 3,500 - 38,000 = 18,000. A: 10 x 3,500 - 20,000 = 15,000. B is better by 3,000. The better line flips at 3,000 units.",
+							"es": "B: 16 x 3,500 - 38,000 = 18,000. A: 10 x 3,500 - 20,000 = 15,000. B es mejor por 3,000. La mejor línea cambia en 3,000 unidades."
+						},
+						"tolerance": 5
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a clinic visit",
+			"es": "Caso nuevo: una consulta"
+		},
+		"brief": {
+			"en": "A clinic charges $120 a visit. Each visit uses $45 of supplies and paid time. Fixed costs are $30,000 a month. Work out the contribution ratio (%) and the break-even number of visits.",
+			"es": "Una clínica cobra $120 por consulta. Cada consulta usa $45 de insumos y tiempo pagado. Los costos fijos son $30,000 al mes. Calcula la razón de contribución (%) y el número de consultas de equilibrio."
+		},
+		"data": {
+			"price": 120,
+			"variable_cost": 45,
+			"fixed_cost": 30000
+		},
+		"imperfect": {
+			"en": "A service, not a factory: 'variable' cost is judged from rosters.",
+			"es": "Un servicio, no una fábrica: el costo 'variable' se estima desde los turnos."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "cm_ratio",
+					"label": "Contribution ratio (% of price)",
+					"expect": {
+						"value": 62.5
+					},
+					"why": {
+						"en": "(120 - 45) / 120 = 62.5%.",
+						"es": "(120 - 45) / 120 = 62.5%."
+					},
+					"tolerance": 0.1,
+					"errors": [
+						{
+							"near": 166.67,
+							"tolerance": 0.1,
+							"misconception": "ratio_of_cost",
+							"why": {
+								"en": "75 / 45 divides by cost. Divide by the price.",
+								"es": "75 / 45 divide entre el costo. Divide entre el precio."
+							}
+						}
+					]
+				},
+				{
+					"id": "be_units",
+					"label": "Break-even (visits a month)",
+					"expect": {
+						"value": 400
+					},
+					"why": {
+						"en": "30,000 / (120 - 45) = 400.",
+						"es": "30,000 / (120 - 45) = 400."
+					},
+					"tolerance": 1,
+					"errors": [
+						{
+							"near": 250,
+							"tolerance": 1,
+							"misconception": "forget_variable",
+							"why": {
+								"en": "30,000 / 120 ignores the $45 each visit costs.",
+								"es": "30,000 / 120 ignora los $45 que cuesta cada consulta."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No correct break-even.",
+							"es": "Ningún equilibrio correcto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Contribution and break-even units right.",
+							"es": "Contribución y equilibrio en unidades correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.cm_unit",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.be_units",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All four figures right, ratio and revenue included.",
+							"es": "Las cuatro cifras correctas, incluidas razón e ingresos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.cm_unit",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cm_ratio",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.be_units",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.be_revenue",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "target",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Target volume not found.",
+							"es": "No halló el volumen objetivo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Volume for the target profit right.",
+							"es": "Volumen para la utilidad objetivo correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.units_target",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Target volume and margin of safety both right.",
+							"es": "Volumen objetivo y margen de seguridad correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.units_target",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mos_pct",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "choice",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Flip volume not found.",
+							"es": "No halló el volumen de cambio."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Found the volume where the choice flips.",
+							"es": "Halló el volumen en que cambia la elección."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.indiff",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Flip volume, and the result of each choice at both volumes, right.",
+							"es": "Volumen de cambio y resultado de cada elección en ambos volúmenes, correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.indiff",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.profit_b_2600",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.adv_b_3500",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "calc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cm_ratio",
+								"eq": true
+							},
+							{
+								"metric": "ok.be_units",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "forget_variable",
+			"title": {
+				"en": "Break-even is fixed costs divided by the price",
+				"es": "El equilibrio es costos fijos entre el precio"
+			},
+			"explain": {
+				"en": "Each unit pays its variable cost first. Only the contribution (price minus variable cost) is left to cover fixed costs.",
+				"es": "Cada unidad paga primero su costo variable. Solo la contribución (precio menos costo variable) cubre los costos fijos."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.forget_variable",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ratio_of_cost",
+			"title": {
+				"en": "The contribution ratio is a share of cost",
+				"es": "La razón de contribución es parte del costo"
+			},
+			"explain": {
+				"en": "It is contribution divided by price, so it says how many cents of each sales dollar are left after variable cost.",
+				"es": "Es la contribución entre el precio: dice cuántos centavos de cada dólar vendido quedan tras el costo variable."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ratio_of_cost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "target_ignores_fixed",
+			"title": {
+				"en": "A target profit needs only the profit divided by contribution",
+				"es": "Una utilidad objetivo solo necesita la utilidad entre la contribución"
+			},
+			"explain": {
+				"en": "Fixed costs come first. Volume for a target = (fixed costs + target) / contribution per unit.",
+				"es": "Primero van los costos fijos. Volumen objetivo = (costos fijos + objetivo) / contribución por unidad."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.target_ignores_fixed",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "mos_wrong_base",
+			"title": {
+				"en": "Margin of safety is measured from break-even",
+				"es": "El margen de seguridad se mide desde el equilibrio"
+			},
+			"explain": {
+				"en": "It is the drop in sales you can absorb: (forecast - break-even) / forecast.",
+				"es": "Es la caída de ventas que puedes absorber: (pronóstico - equilibrio) / pronóstico."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.mos_wrong_base",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ignore_fixed_in_choice",
+			"title": {
+				"en": "Pick the line with the higher contribution per unit",
+				"es": "Elegir la línea con mayor contribución por unidad"
+			},
+			"explain": {
+				"en": "The line with the higher contribution wins only above the flip volume. Below it the extra fixed cost is not earned back.",
+				"es": "La línea con mayor contribución gana solo sobre el volumen de cambio. Debajo, el costo fijo extra no se recupera."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ignore_fixed_in_choice",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: sort a list of costs into fixed and variable and argue the borderline ones.",
+					"es": "Calentamiento: clasificar costos en fijos y variables y discutir los dudosos."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 1 in pairs; compare answers and the break-even chart.",
+					"es": "Escenario 1 en parejas; comparar respuestas y el gráfico de equilibrio."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 2: target profit and margin of safety; discuss how wrong the forecast can be.",
+					"es": "Escenario 2: utilidad objetivo y margen de seguridad; discutir cuánto puede fallar el pronóstico."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 3: the automation choice; each group argues for A or B with a different forecast.",
+					"es": "Escenario 3: la automatización; cada grupo defiende A o B con un pronóstico distinto."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Unfamiliar clinic case alone, then debrief on the common mistakes.",
+					"es": "Caso nuevo de la clínica en solitario y revisión de errores comunes."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Line B is better above 3,000 units and worse below. Who in the plant carries the risk if volume is 2,600? Who gains if it is 3,500?",
+				"es": "La línea B es mejor sobre 3,000 unidades y peor debajo. ¿Quién en la planta asume el riesgo si el volumen es 2,600? ¿Quién gana si es 3,500?"
+			},
+			{
+				"en": "Which costs in your own area look fixed but would change if volume doubled?",
+				"es": "¿Qué costos de tu área parecen fijos pero cambiarían si el volumen se duplicara?"
+			},
+			{
+				"en": "Why is a high contribution ratio good news only if volume is high enough?",
+				"es": "¿Por qué una razón de contribución alta es buena noticia solo si el volumen es suficiente?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Cost-volume-profit chapter of a managerial accounting textbook (edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Managerial accounting; cost-volume-profit analysis; operations management",
+				"es": "Contabilidad gerencial; análisis costo-volumen-utilidad; gestión de operaciones"
+			}
+		]
+	}
+}

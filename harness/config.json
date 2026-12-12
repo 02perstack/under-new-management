@@ -90,6 +90,7 @@
     "extension_ui_tests.gd",
     "fabrication_tests.gd",
     "factory_edit_tests.gd",
+    "finance_module_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
     "financing_tests.gd",
@@ -1421,6 +1422,10 @@
     },
     "method_module_tests.gd": {
       "pattern": "PASS: method module \\d+ checks: ACC-1703",
+      "count": 1
+    },
+    "finance_module_tests.gd": {
+      "pattern": "PASS: finance modules \\d+ checks: ACC-1900",
       "count": 1
     }
   }

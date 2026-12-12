@@ -1,0 +1,799 @@
+{
+	"id": "fi5-capital-budgeting",
+	"kind": "method_module",
+	"method_id": "FI5",
+	"tier": "A",
+	"wave": 1,
+	"title": {
+		"en": "Capital budgeting: payback, NPV and IRR",
+		"es": "Presupuesto de capital: recuperación, VPN y TIR"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Break-even and contribution (FI4). Percentages and powers. Why a dollar later is worth less than a dollar now.",
+		"es": "Equilibrio y contribución (FI4). Porcentajes y potencias. Por qué un dólar futuro vale menos que uno de hoy."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Compute payback, net present value and internal rate of return for a list of yearly cash flows.",
+				"es": "Calcular la recuperación, el valor presente neto y la tasa interna de retorno de una lista de flujos anuales."
+			}
+		},
+		{
+			"id": "compare",
+			"bloom": "analyse",
+			"text": {
+				"en": "Explain why payback and NPV can rank two options differently, and pick by NPV.",
+				"es": "Explicar por qué la recuperación y el VPN pueden ordenar distinto dos opciones y elegir por VPN."
+			}
+		},
+		{
+			"id": "limits",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge when IRR cannot be trusted (more than one sign change) and what to use instead.",
+				"es": "Juzgar cuándo no se puede confiar en la TIR (más de un cambio de signo) y qué usar en su lugar."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Corporate finance or engineering economics textbook, capital budgeting chapter (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Yearly cash flows at year ends, payback with even flow inside the year, NPV at a chosen rate, IRR, ranking mutually exclusive options.",
+				"es": "Flujos anuales a fin de año, recuperación con flujo uniforme dentro del año, VPN a una tasa elegida, TIR, orden de opciones excluyentes."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Tax, salvage and depreciation (the game uses straight-line depreciation; they are not modelled in these appraisals), inflation, financing, risk-adjusted rates, project sensitivity runs.",
+				"es": "Impuestos, valor de rescate y depreciación (el juego usa depreciación lineal; no entran en estas evaluaciones), inflación, financiamiento, tasas ajustadas por riesgo, análisis de sensibilidad."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Whole-dollar flows at year ends; one discount rate for all years. The game's own appraisal (investment_appraisal.gd) is the single definition used here.",
+				"es": "Flujos en dólares enteros a fin de año; una sola tasa de descuento. La evaluación del juego (investment_appraisal.gd) es la única definición usada."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "One option, three measures",
+				"es": "Una opción, tres medidas"
+			},
+			"brief": {
+				"en": "A new press costs $100,000 and is forecast to return $40,000 at the end of each of 4 years. The discount rate is 10%. Work out payback (years, even flow inside the year), NPV and IRR (%).",
+				"es": "Una prensa nueva cuesta $100,000 y se pronostica que devuelva $40,000 al final de cada uno de 4 años. La tasa de descuento es 10%. Calcula la recuperación (años, flujo uniforme dentro del año), el VPN y la TIR (%)."
+			},
+			"data": {
+				"flows": [
+					-100000,
+					40000,
+					40000,
+					40000,
+					40000
+				],
+				"rate": 0.1
+			},
+			"imperfect": {
+				"en": "The $40,000 a year is a forecast and could be 20% lower. 10% is the finance team's hurdle rate, not a market quote.",
+				"es": "Los $40,000 anuales son un pronóstico y podrían ser 20% menores. El 10% es la tasa mínima del equipo de finanzas, no una cotización."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "payback",
+						"label": "Payback (years)",
+						"expect": {
+							"value": 2.5
+						},
+						"why": {
+							"en": "After 2 years $80,000 is back; the last $20,000 takes half of year 3: 2.5 years.",
+							"es": "A los 2 años se recuperan $80,000; los últimos $20,000 toman medio año 3: 2.5 años."
+						},
+						"tolerance": 0.01
+					},
+					{
+						"id": "npv",
+						"label": "NPV at 10% ($)",
+						"expect": {
+							"value": 26795
+						},
+						"why": {
+							"en": "Discount each flow: 36,364 + 33,058 + 30,053 + 27,321 = 126,795; minus 100,000 = 26,795.",
+							"es": "Descuenta cada flujo: 36,364 + 33,058 + 30,053 + 27,321 = 126,795; menos 100,000 = 26,795."
+						},
+						"tolerance": 5,
+						"errors": [
+							{
+								"near": 60000,
+								"tolerance": 5,
+								"misconception": "no_discounting",
+								"why": {
+									"en": "60,000 adds the flows without discounting (160,000 - 100,000). Money later is worth less than money now.",
+									"es": "60,000 suma los flujos sin descontar (160,000 - 100,000). El dinero futuro vale menos que el de hoy."
+								}
+							}
+						]
+					},
+					{
+						"id": "irr",
+						"label": "IRR (%)",
+						"expect": {
+							"value": 21.86
+						},
+						"why": {
+							"en": "The rate where NPV is zero is 21.9%. Above the 10% hurdle, so the option clears it.",
+							"es": "La tasa que hace el VPN cero es 21.9%. Supera el 10% mínimo, así que la opción lo cumple."
+						},
+						"tolerance": 0.1
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Two presses: fast payback or more value?",
+				"es": "Dos prensas: recuperación rápida o más valor"
+			},
+			"brief": {
+				"en": "Choose one press. Press A costs $100,000 and returns 60,000, 60,000, then nothing. Press B costs $100,000 and returns 20,000, 30,000, 40,000, 80,000 over 4 years. Rate 10%. Compute payback and NPV for both, then enter which has the higher NPV (1 = A, 2 = B).",
+				"es": "Elige una prensa. La A cuesta $100,000 y devuelve 60,000, 60,000 y nada más. La B cuesta $100,000 y devuelve 20,000, 30,000, 40,000, 80,000 en 4 años. Tasa 10%. Calcula recuperación y VPN de ambas y luego indica cuál tiene mayor VPN (1 = A, 2 = B)."
+			},
+			"data": {
+				"a": [
+					-100000,
+					60000,
+					60000,
+					0,
+					0
+				],
+				"b": [
+					-100000,
+					20000,
+					30000,
+					40000,
+					80000
+				],
+				"rate": 0.1
+			},
+			"imperfect": {
+				"en": "Press A's later years are not forecast at all (zero is a guess). Press B's last year depends on a contract not yet signed.",
+				"es": "De la prensa A no hay pronóstico de años posteriores (cero es una suposición). El último año de B depende de un contrato sin firmar."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "payback_a",
+						"label": "Payback of A (years)",
+						"expect": {
+							"value": 1.67
+						},
+						"why": {
+							"en": "60,000 + 60,000 passes 100,000 in year 2: 1 + 40,000 / 60,000 = 1.67.",
+							"es": "60,000 + 60,000 supera 100,000 en el año 2: 1 + 40,000 / 60,000 = 1.67."
+						},
+						"tolerance": 0.01
+					},
+					{
+						"id": "payback_b",
+						"label": "Payback of B (years)",
+						"expect": {
+							"value": 3.13
+						},
+						"why": {
+							"en": "After 3 years 90,000 is back; the last 10,000 takes 1/8 of year 4: 3.125.",
+							"es": "A los 3 años se recuperan 90,000; los últimos 10,000 toman 1/8 del año 4: 3.125."
+						},
+						"tolerance": 0.01
+					},
+					{
+						"id": "npv_a",
+						"label": "NPV of A at 10% ($)",
+						"expect": {
+							"value": 4132
+						},
+						"why": {
+							"en": "54,545 + 49,587 - 100,000 = 4,132.",
+							"es": "54,545 + 49,587 - 100,000 = 4,132."
+						},
+						"tolerance": 5
+					},
+					{
+						"id": "npv_b",
+						"label": "NPV of B at 10% ($)",
+						"expect": {
+							"value": 27669
+						},
+						"why": {
+							"en": "18,182 + 24,793 + 30,053 + 54,641 - 100,000 = 27,669.",
+							"es": "18,182 + 24,793 + 30,053 + 54,641 - 100,000 = 27,669."
+						},
+						"tolerance": 5
+					},
+					{
+						"id": "higher_npv",
+						"label": "Option with the higher NPV (1 = A, 2 = B)",
+						"expect": {
+							"value": 2
+						},
+						"why": {
+							"en": "B adds $23,537 more value even though A pays back sooner. Payback ignores what happens after the money is recovered.",
+							"es": "B aporta $23,537 más de valor aunque A recupere antes. La recuperación ignora lo que ocurre después de recuperar el dinero."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0.01,
+								"misconception": "payback_decides",
+								"why": {
+									"en": "Payback says A, but it ignores all cash after the recovery year and the timing of cash before it. NPV counts everything at today's value.",
+									"es": "La recuperación dice A, pero ignora todo el efectivo posterior y el momento del anterior. El VPN cuenta todo a valor de hoy."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "A project with a clean-up bill",
+				"es": "Un proyecto con costo de cierre"
+			},
+			"brief": {
+				"en": "A quarry extension costs $50,000, returns $130,000 at the end of year 1 and then costs $80,000 to restore the site at the end of year 2. Rate 10%. Work out NPV at 10%. Then find the IRR: how many different rates make NPV zero, and what is the higher one (%)?",
+				"es": "Una ampliación de cantera cuesta $50,000, devuelve $130,000 al final del año 1 y luego cuesta $80,000 restaurar el sitio al final del año 2. Tasa 10%. Calcula el VPN al 10%. Luego halla la TIR: ¿cuántas tasas distintas hacen el VPN cero y cuál es la mayor (%)?"
+			},
+			"data": {
+				"flows": [
+					-50000,
+					130000,
+					-80000
+				],
+				"rate": 0.1
+			},
+			"imperfect": {
+				"en": "The restoration cost is an estimate and a regulator may raise it. The cash flow changes sign twice, so the IRR rule is not safe.",
+				"es": "El costo de restauración es una estimación y el regulador puede subirlo. El flujo cambia de signo dos veces, así que la regla de la TIR no es segura."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "npv10",
+						"label": "NPV at 10% ($)",
+						"expect": {
+							"value": 2066
+						},
+						"why": {
+							"en": "-50,000 + 118,182 - 66,116 = 2,066. Still positive at 10%.",
+							"es": "-50,000 + 118,182 - 66,116 = 2,066. Sigue positivo al 10%."
+						},
+						"tolerance": 5
+					},
+					{
+						"id": "n_irr",
+						"label": "How many rates make NPV zero",
+						"expect": {
+							"value": 2
+						},
+						"why": {
+							"en": "Solving gives 0% and 60%. With two sign changes there can be two IRRs, so one 'IRR' figure means nothing here.",
+							"es": "Resolver da 0% y 60%. Con dos cambios de signo puede haber dos TIR, así que una sola cifra de 'TIR' no significa nada."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0.01,
+								"misconception": "one_irr_always",
+								"why": {
+									"en": "Believing every project has one IRR is wrong when cash flow changes sign more than once. Here NPV is zero at 0% and at 60%.",
+									"es": "Pensar que un proyecto siempre tiene una TIR es erróneo cuando el flujo cambia de signo más de una vez. Aquí el VPN es cero en 0% y en 60%."
+								}
+							}
+						]
+					},
+					{
+						"id": "irr_high",
+						"label": "The higher IRR (%)",
+						"expect": {
+							"value": 60
+						},
+						"why": {
+							"en": "At 60%: -50,000 + 81,250 - 31,250 = 0. NPV is positive between 0% and 60%, so decide by NPV at your hurdle rate, not by an IRR.",
+							"es": "Al 60%: -50,000 + 81,250 - 31,250 = 0. El VPN es positivo entre 0% y 60%, así que decide por el VPN a tu tasa mínima, no por una TIR."
+						},
+						"tolerance": 0.5
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a delivery van",
+			"es": "Caso nuevo: una furgoneta de reparto"
+		},
+		"brief": {
+			"en": "A van costs $80,000 and saves $30,000 a year for 4 years. Rate 12%. Work out payback (years), NPV ($) and IRR (%).",
+			"es": "Una furgoneta cuesta $80,000 y ahorra $30,000 al año durante 4 años. Tasa 12%. Calcula recuperación (años), VPN ($) y TIR (%)."
+		},
+		"data": {
+			"flows": [
+				-80000,
+				30000,
+				30000,
+				30000,
+				30000
+			],
+			"rate": 0.12
+		},
+		"imperfect": {
+			"en": "Savings depend on fuel prices; the 4-year life is a vendor figure.",
+			"es": "Los ahorros dependen del combustible; la vida de 4 años es del proveedor."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "payback",
+					"label": "Payback (years)",
+					"expect": {
+						"value": 2.67
+					},
+					"why": {
+						"en": "After 2 years $60,000 is back; the last $20,000 takes 2/3 of year 3.",
+						"es": "A los 2 años se recuperan $60,000; los últimos $20,000 toman 2/3 del año 3."
+					},
+					"tolerance": 0.01
+				},
+				{
+					"id": "npv",
+					"label": "NPV at 12% ($)",
+					"expect": {
+						"value": 11120
+					},
+					"why": {
+						"en": "30,000 x 3.0373 = 91,120; minus 80,000 = 11,120.",
+						"es": "30,000 x 3.0373 = 91,120; menos 80,000 = 11,120."
+					},
+					"tolerance": 5,
+					"errors": [
+						{
+							"near": 40000,
+							"tolerance": 5,
+							"misconception": "no_discounting",
+							"why": {
+								"en": "40,000 is 120,000 - 80,000 without discounting.",
+								"es": "40,000 es 120,000 - 80,000 sin descontar."
+							}
+						}
+					]
+				},
+				{
+					"id": "irr",
+					"label": "IRR (%)",
+					"expect": {
+						"value": 18.45
+					},
+					"why": {
+						"en": "The rate that makes NPV zero is 18.5%, above 12%.",
+						"es": "La tasa que hace el VPN cero es 18.5%, sobre el 12%."
+					},
+					"tolerance": 0.1
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No correct appraisal.",
+							"es": "Ninguna evaluación correcta."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Payback and NPV right.",
+							"es": "Recuperación y VPN correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.payback",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.npv",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Payback, NPV and IRR all right.",
+							"es": "Recuperación, VPN y TIR correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.payback",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.npv",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.irr",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "compare",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Could not rank the options.",
+							"es": "No pudo ordenar las opciones."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "NPV of both options right.",
+							"es": "VPN de ambas opciones correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.npv_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.npv_b",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Both measures right and the NPV choice made (payback disagrees).",
+							"es": "Ambas medidas correctas y elegida la opción por VPN (la recuperación discrepa)."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.npv_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.npv_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.higher_npv",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.payback_a",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.payback_b",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not question the IRR.",
+							"es": "No cuestionó la TIR."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "NPV with the clean-up cost right.",
+							"es": "VPN con el costo de cierre correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.npv10",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Found that two IRRs exist and where.",
+							"es": "Halló que existen dos TIR y cuáles."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.npv10",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.n_irr",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.irr_high",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "calc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.payback",
+								"eq": true
+							},
+							{
+								"metric": "ok.npv",
+								"eq": true
+							},
+							{
+								"metric": "ok.irr",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "no_discounting",
+			"title": {
+				"en": "Add up the cash flows and subtract the cost",
+				"es": "Sumar los flujos y restar el costo"
+			},
+			"explain": {
+				"en": "A dollar in year 4 is worth less than a dollar now. Discount each flow at the chosen rate before adding.",
+				"es": "Un dólar del año 4 vale menos que uno de hoy. Descuenta cada flujo a la tasa elegida antes de sumar."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.no_discounting",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "payback_decides",
+			"title": {
+				"en": "The fastest payback is the best option",
+				"es": "La recuperación más rápida es la mejor opción"
+			},
+			"explain": {
+				"en": "Payback ignores cash after the recovery year and the timing before it. Mutually exclusive options are ranked by NPV at the hurdle rate.",
+				"es": "La recuperación ignora el efectivo posterior y el momento del anterior. Las opciones excluyentes se ordenan por VPN a la tasa mínima."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.payback_decides",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_irr_always",
+			"title": {
+				"en": "Every project has one IRR",
+				"es": "Todo proyecto tiene una TIR"
+			},
+			"explain": {
+				"en": "With more than one sign change in the cash flows there can be several rates that make NPV zero, or none. The game's tool then says 'ambiguous'. Use NPV.",
+				"es": "Con más de un cambio de signo puede haber varias tasas que hagan el VPN cero, o ninguna. La herramienta del juego dice 'ambigua'. Usa el VPN."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_irr_always",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 150,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: would you take $100 now or $110 in a year? What rate is that?",
+					"es": "Calentamiento: ¿tomas $100 hoy o $110 en un año? ¿Qué tasa es esa?"
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 1: payback, NPV, IRR by hand and then check.",
+					"es": "Escenario 1: recuperación, VPN y TIR a mano y luego verificar."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 2: the two presses; groups argue payback vs NPV before computing.",
+					"es": "Escenario 2: las dos prensas; los grupos discuten recuperación contra VPN antes de calcular."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 3: the clean-up bill and the two IRRs; discuss other projects that end with a cost.",
+					"es": "Escenario 3: el costo de cierre y las dos TIR; discutir otros proyectos que terminan con un costo."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar van case alone.",
+					"es": "Caso nuevo de la furgoneta en solitario."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Debrief: what the forecast uncertainty does to each measure; who is affected by the cash outlay.",
+					"es": "Revisión: qué hace la incertidumbre del pronóstico a cada medida; a quién afecta el desembolso."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Press A pays back in 1.7 years and B in 3.1. When would a manager still choose A? What does that say about the firm's cash?",
+				"es": "La prensa A se recupera en 1.7 años y B en 3.1. ¿Cuándo elegiría A un gerente? ¿Qué dice eso de la caja de la empresa?"
+			},
+			{
+				"en": "Cash flows are forecasts. What happens to NPV if year-4 cash is half? Who owns that forecast?",
+				"es": "Los flujos son pronósticos. ¿Qué pasa con el VPN si el efectivo del año 4 es la mitad? ¿Quién es dueño de ese pronóstico?"
+			},
+			{
+				"en": "Why do lenders and boards still ask for payback?",
+				"es": "¿Por qué los prestamistas y consejos aún piden la recuperación?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Capital budgeting chapter of a corporate finance textbook (edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Corporate finance; engineering economics; project management",
+				"es": "Finanzas corporativas; economía de la ingeniería; gestión de proyectos"
+			}
+		]
+	}
+}

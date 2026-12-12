@@ -15637,5 +15637,23 @@
     ],
     "dependencies": [],
     "next_action": "No screen plays a module yet; calculation, chart and decision tasks have data and marking but no in-game screen. Every module stays draft, not reviewed."
+  },
+  {
+    "id": "ACC-1900",
+    "description": "Method modules FI4 (contribution margin and break-even) and FI5 (capital budgeting: payback, NPV, IRR): tier A data modules with three scenarios and an unfamiliar follow-up, every number checked against the shared statistics engine and the single appraisal model",
+    "release": "v1",
+    "owner": "Method modules: Finance",
+    "acceptance": "tests/finance_module_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/fi4-break-even.json",
+      "Training/modules/fi5-capital-budgeting.json",
+      "tests/module_walk.gd"
+    ],
+    "tests": [
+      "tests/finance_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen plays a module until the module player merges. Both modules stay draft, not reviewed; textbook editions are to be confirmed. Tax and salvage are not modelled."
   }
 ]
