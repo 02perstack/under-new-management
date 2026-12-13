@@ -1126,7 +1126,7 @@ func draw_worker_names(walls: Array,wall_focus) -> void:
 		var overhead=rect.position.y<p.y
 		var anchor_y=rect.end.y+1 if overhead else rect.position.y-1
 		var target=p+Vector2(0,-41 if overhead else 12)*main.zoom
-		main.draw_line(Vector2(rect.get_center().x,anchor_y),target,Color(LABEL_INK,alpha),1.0,true)
+		Batched.line(main,Vector2(rect.get_center().x,anchor_y),target,Color(LABEL_INK,alpha),1.0,true)
 		var plate=rect.grow(2)
 		main.draw_rect(plate,Color(UiTheme.CREAM,alpha))
 		Batched.rect(main,plate,Color(UiTheme.TEAL_DARK,alpha),false,1.0)
