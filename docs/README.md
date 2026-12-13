@@ -56,9 +56,9 @@ Start with the [main README](../README.md) for the project, source preview and f
 | --- | --- |
 | [archive](archive/RELEASE_NOTES_BUILDS10-17.md) | Old release notes, design and implementation backlogs, playtest checklist, handovers |
 | [../harness/recovered](../harness/README.md) | Original roadmap and specifications, preserved unedited |
-| [../harness/BUILD2.md](../harness/BUILD2.md), [BUILD3.md](../harness/BUILD3.md) | Old integration notes |
+| [local integration notes](../harness/local-integration-notes.md), [acceptance batch notes](../harness/acceptance-batch-notes.md) | Old integration notes |
 
-Not on `main` yet: method module documentation (pull request 558).
+Method modules: [METHOD_MODULES.md](METHOD_MODULES.md).
 
 ## Where things are
 
