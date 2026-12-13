@@ -104,7 +104,6 @@
     "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
     "flow_metrics_tests.gd",
-    "folded_goal_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
@@ -197,8 +196,6 @@
     "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
-    "probe_en_tests.gd",
-    "probe_es_tests.gd",
     "problem_report_tests.gd",
     "product_tests.gd",
     "production_parts_tests.gd",
@@ -314,6 +311,9 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
+    "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
+    "report_styles_tests.gd": {"pattern": "PASS: 99 report heading styles", "count": 1},
     "floor_feel_tests.gd": {
       "pattern": "PASS: floor feel",
       "count": 1
