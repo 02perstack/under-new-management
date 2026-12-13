@@ -243,7 +243,7 @@ func alert_responses(game, locale: String) -> void:
 		if response==null: continue
 		await click(game,response)
 		match category:
-			"Equipment": check(game.report_panel.visible and game.session_panels.report_header.text=="MAINTENANCE BOARD","[%s] the repair response opens the maintenance board" % locale)
+			"Equipment": check(game.report_panel.visible and game.session_panels.report_header.text==L.t("MAINTENANCE BOARD"),"[%s] the repair response opens the maintenance board" % locale)
 			"Staffing": check(game.people_panel.visible,"[%s] the staffing response opens the crew file" % locale)
 			"Stock": check(game.inventory_panel.visible and not game.report_panel.visible,"[%s] the stock response opens materials and purchasing" % locale)
 		await escape()

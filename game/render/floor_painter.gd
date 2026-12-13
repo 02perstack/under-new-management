@@ -398,7 +398,7 @@ func dock_label(at: Vector2,caption: String,size: int,ink: Color) -> void:
 	var sign=Rect2(top,extent).grow(3)
 	dock_labels.append(sign)
 	main.draw_rect(sign,UiTheme.CREAM)
-	main.draw_rect(sign,UiTheme.TEAL_DARK,false,1.0)
+	Batched.rect(main,sign,UiTheme.TEAL_DARK,false,1.0)
 	main.draw_string(main.font,at,caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,ink)
 
 ## Receiving, the dock and inbound truck, dispatch and the outbound truck, fixtures and the fleet.
@@ -1129,7 +1129,7 @@ func draw_worker_names(walls: Array,wall_focus) -> void:
 		main.draw_line(Vector2(rect.get_center().x,anchor_y),target,Color(LABEL_INK,alpha),1.0,true)
 		var plate=rect.grow(2)
 		main.draw_rect(plate,Color(UiTheme.CREAM,alpha))
-		main.draw_rect(plate,Color(UiTheme.TEAL_DARK,alpha),false,1.0)
+		Batched.rect(main,plate,Color(UiTheme.TEAL_DARK,alpha),false,1.0)
 		taken.append(plate)
 		name_rects.append(rect)
 		main.draw_string_outline(main.font,rect.position+Vector2(0,main.font.get_ascent(size)),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,Color(1,0.98,0.94,0.85*alpha))

@@ -732,11 +732,6 @@ func make_floor_labels() -> void:
 		var label_for=func(): return "%s %s" % [L.t(Model.TYPES[kind]),L.money(Model.PRICES[kind])]
 		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func(): placement_tool.begin_build(kind))
 		var tip_for=func(): return L.f("Place a %s machine. Choose a floor tile next.",L.t(Model.TYPES[kind]))
-		var art=preload("res://game/render/machine_art.gd")
-		var thumbnail: Image=art.texture(art.machine_id({"kind":kind})).get_image()
-		thumbnail.resize(36,maxi(1,roundi(36.0*thumbnail.get_height()/thumbnail.get_width())),Image.INTERPOLATE_LANCZOS)
-		build_button.icon=ImageTexture.create_from_image(thumbnail)
-		build_button.expand_icon=true
 		build_button.tooltip_text=tip_for.call()
 		money_labels.append([build_button,label_for,tip_for])
 		build_tools.append(build_button)

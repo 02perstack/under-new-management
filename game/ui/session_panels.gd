@@ -644,7 +644,6 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 	# #327: the shift report's key figures; with a Ghost baseline running they carry the comparison.
 	var ghost=host.ghost
 	var kind=Summary.baseline_kind(host.model,ghost,host.ghost_taken_at)
-	if kind=="unmatched": ghost=null
 	for child in comparison.get_children():
 		comparison.remove_child(child)
 		child.queue_free()
@@ -663,9 +662,6 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 	if ghost!=null:
 		pairs.append([str(s.completed),L.f("Shipped · Ghost %d",ghost.s.completed)])
 		pairs.append([L.signed_money(int(s.cash-ghost.s.cash)),L.t("Cash vs Ghost")])
-	if kind=="unmatched" and host.ghost!=null:
-		pairs.append([str(s.completed),L.t("Shipped")])
-		pairs.append([L.money(int(s.cash)),L.t("Cash")+" · Ghost —"])
 	host.hud.set_figures(report_totals,pairs)
 
 
@@ -727,8 +723,15 @@ func layout_panel(panel: PanelContainer) -> void:
 	var target=Vector2(minf(available.x,width*sqrt(text_scale)),minf(available.y,preferred_height))
 	if panel==host.report_panel:
 		report_actions.columns=2 if target.x>=650.0 else 1
+	var top: float=96.0+(available.y-target.y)*0.5
+	# Stay under the caption strip so interface captions never sit on an open panel.
+	if host.hud!=null and logical.y>=700.0: top=maxf(top,host.hud.strip_under+UiTheme.TARGET+4.0)
+	target.y=minf(target.y,logical.y-top-(130.0 if logical.y>=700.0 else 24.0))
 	panel.size=target
-	panel.position=Vector2((logical.x-target.x)*0.5,96.0+(available.y-target.y)*0.5)
+	var left_edge: float=(logical.x-target.x)*0.5
+	# Business is the widest desk: keep the right-hand column free for captions when the window has room.
+	if panel==host.business_panel and logical.x>=1300.0: left_edge=minf(left_edge,maxf(1126.0-target.x,92.0))
+	panel.position=Vector2(left_edge,top)
 
 func size_content(parent: Node, text_scale: float, font_extra: int) -> void:
 	for child in parent.get_children():
