@@ -107,7 +107,7 @@ func build_crate(scene: Node3D, at: Vector3):
 	piece(scene,at+Vector3(0.105,0.22,0.235),Vector3(0.14,0.095,0.012),"e9dfc9")
 
 func build_worker(scene: Node3D, index: int, pose: String="idle"):
-	var uniform: String=["d08a5f","568985","7389aa","bc9a58","536c64"][index]
+	var uniform: String=["ed803e","309b90","517eaf","e9a436","397773"][index]
 	var helmet: String=["f0bf68","e6b96e","eecb84","f1d599","eee1bd"][index]
 	var skin: String=["af7457","e2ad81","94634d","d6a178","c78e69"][index]
 	var step: float=1.0 if pose=="step-left" else (-1.0 if pose=="step-right" else 0.0)
@@ -132,25 +132,30 @@ func build_worker(scene: Node3D, index: int, pose: String="idle"):
 	for x in [-0.115,0.115]:
 		piece(scene,Vector3(x,0.47,0.122),Vector3(0.027,0.23,0.013),"e7c68a")
 	piece(scene,Vector3(0,0.42,0.126),Vector3(0.32,0.031,0.015),"e7c68a")
-	rounded_piece(scene,Vector3(0,0.69,0.025),Vector3(0.29,0.32,0.27),skin)
-	rounded_piece(scene,Vector3(0,0.795,0.025),Vector3(0.34,0.18,0.32),helmet)
-	piece(scene,Vector3(0,0.763,0.085),Vector3(0.33,0.04,0.29),helmet)
-	for x in [-0.053,0.053]:
-		piece(scene,Vector3(x,0.70,0.146),Vector3(0.027,0.031,0.014),"393f43")
+	rounded_piece(scene,Vector3(0,0.74,0.025),Vector3(0.405,0.395,0.38),skin)
+	rounded_piece(scene,Vector3(0,0.88,0.025),Vector3(0.46,0.25,0.44),helmet)
+	rounded_piece(scene,Vector3(0,0.854,0.052),Vector3(0.51,0.056,0.49),helmet)
+	rounded_piece(scene,Vector3(0,0.96,0.025),Vector3(0.07,0.12,0.3),helmet)
+	for side in [-1,1]:
+		rounded_piece(scene,Vector3(side*0.19,0.725,0.035),Vector3(0.07,0.095,0.08),skin)
+		rounded_piece(scene,Vector3(side*0.074,0.743,0.199),Vector3(0.047,0.066,0.036),"312521")
+		rounded_piece(scene,Vector3(side*0.034,0.687,0.201),Vector3(0.035,0.022,0.021),"753f31")
+	rounded_piece(scene,Vector3(0,0.675,0.202),Vector3(0.055,0.022,0.021),"753f31")
 
 	match index:
 		0:
-			piece(scene,Vector3(0,0.702,0.166),Vector3(0.21,0.043,0.018),"5a6567")
-			piece(scene,Vector3(0,0.706,0.178),Vector3(0.18,0.031,0.012),"b1d6ce")
+			piece(scene,Vector3(0,0.745,0.218),Vector3(0.29,0.092,0.018),"324446")
+			for side in [-1,1]:
+				piece(scene,Vector3(side*0.074,0.745,0.231),Vector3(0.115,0.062,0.012),"a3dcd9")
 		1:
 			for side in [-1,1]:
-				rounded_piece(scene,Vector3(side*0.153,0.694,0.034),Vector3(0.10,0.16,0.14),"2e5555")
+				rounded_piece(scene,Vector3(side*0.212,0.727,0.034),Vector3(0.10,0.16,0.14),"2e5555")
 		2:
 			piece(scene,Vector3(0,0.46,0.145),Vector3(0.30,0.25,0.04),"3d5770")
 			piece(scene,Vector3(0.07,0.51,0.17),Vector3(0.10,0.06,0.012),"d5dccb")
 		3:
 			piece(scene,Vector3(0,0.47,0.147),Vector3(0.30,0.055,0.03),"e5ba74")
-			piece(scene,Vector3(0,0.765,0.13),Vector3(0.19,0.035,0.23),"f7d986")
+			piece(scene,Vector3(0,0.87,0.16),Vector3(0.19,0.035,0.23),"f7d986")
 		4:
 			piece(scene,Vector3(0,0.46,0.145),Vector3(0.025,0.24,0.02),"bac4b4")
 	if pose=="carry":
@@ -163,7 +168,7 @@ func build_worker(scene: Node3D, index: int, pose: String="idle"):
 		piece(scene,Vector3(0.136,0.489,0.30),Vector3(0.074,0.048,0.104),"c5904f")
 
 func build_station(scene: Node3D, kind: int):
-	var paint: String=["ce9956","6d9d89","6e89a5"][kind]
+	var paint: String=["dc8838","348c82","547b9c"][kind]
 	piece(scene,Vector3(0,0.08,0),Vector3(1.22,0.16,1.08),"343f42")
 	for x in [-0.47,0.47]:
 		for z in [-0.4,0.4]:
@@ -171,6 +176,9 @@ func build_station(scene: Node3D, kind: int):
 	piece(scene,Vector3(0,0.55,0),Vector3(1.24,0.12,1.08),"b8c0bb")
 	piece(scene,Vector3(0.30,0.33,0.32),Vector3(0.48,0.34,0.30),paint)
 	piece(scene,Vector3(0.30,0.38,0.48),Vector3(0.18,0.035,0.025),"e2d6bb")
+	for x in [-0.46,-0.24]:
+		piece(scene,Vector3(x,0.345,0.35),Vector3(0.21,0.31,0.28),"f1dfbd")
+		piece(scene,Vector3(x,0.43,0.50),Vector3(0.11,0.025,0.025),"354b50")
 	for x in [-0.42,-0.22,0.0,0.22,0.42]:
 		piece(scene,Vector3(x,0.57,0.545),Vector3(0.12,0.037,0.018),"d8af64")
 	for x in [-0.48,0.48]:
@@ -178,9 +186,14 @@ func build_station(scene: Node3D, kind: int):
 	match kind:
 		0:
 			piece(scene,Vector3(0,0.85,-0.18),Vector3(1.11,0.52,0.58),paint)
+			piece(scene,Vector3(0,1.12,-0.18),Vector3(1.15,0.055,0.62),"f4e4c6")
+			for vent in range(4):
+				piece(scene,Vector3(0.56,0.78+vent*0.058,-0.19),Vector3(0.016,0.025,0.30),"433e36")
+			piece(scene,Vector3(0.39,0.96,0.127),Vector3(0.21,0.16,0.04),"294647")
+			piece(scene,Vector3(0.39,0.96,0.151),Vector3(0.16,0.107,0.012),"b2dbd4")
 			piece(scene,Vector3(-0.10,0.88,0.12),Vector3(0.66,0.31,0.025),"3e575d")
 			piece(scene,Vector3(-0.10,0.69,0.28),Vector3(0.55,0.06,0.28),"838d8c")
-			piece(scene,Vector3(0.42,0.88,0.13),Vector3(0.13,0.11,0.06),"9f493f")
+			piece(scene,Vector3(0.42,0.78,0.13),Vector3(0.13,0.11,0.06),"9f493f")
 		1:
 			piece(scene,Vector3(0,0.96,-0.41),Vector3(1.14,0.61,0.09),paint)
 			piece(scene,Vector3(0,1.13,-0.31),Vector3(1.10,0.06,0.24),"c2a878")

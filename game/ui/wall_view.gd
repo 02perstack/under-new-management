@@ -209,7 +209,29 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 			for index in range(1,roundi(length)):
 				var point=start.lerp(finish,float(index)/length)
 				canvas.draw_line(point,point+up,face.darkened(0.12),1.0)
-		if lift>=FULL_HEIGHT and not front and length>=3.0:
+		if lift>=FULL_HEIGHT and not front and not room and length>=3.0:
+			var bays=maxi(1,floori(length/3.0))
+			Batched.line(canvas,start+up*0.89,finish+up*0.89,Color("995933"),maxf(2.0,4.0*zoom),true)
+			for post in range(bays+1):
+				var foot=start.lerp(finish,float(post)/bays)
+				Batched.line(canvas,foot,foot+up,Color("285353"),maxf(2.0,5.0*zoom),true)
+				Batched.line(canvas,foot+up*0.02,foot+up*0.24,Color("163a3d"),maxf(3.0,7.0*zoom),true)
+			for bay in bays:
+				var left=start.lerp(finish,(bay+0.16)/bays)
+				var right=start.lerp(finish,(bay+0.84)/bays)
+				var sill=up*0.32
+				var lintel=up*0.79
+				Batched.polygon(canvas,PackedVector2Array([left+sill,right+sill,right+lintel,left+lintel]),GLASS)
+				Batched.polyline(canvas,PackedVector2Array([left+sill,right+sill,right+lintel,left+lintel,left+sill]),INK,maxf(1.0,1.6*zoom),true)
+				var centre=left.lerp(right,0.5)
+				var rail=up*0.62
+				Batched.polygon(canvas,PackedVector2Array([left+rail,right+rail,right+lintel,left+lintel]),Color("ffedba"))
+				Batched.line(canvas,left+rail,right+rail,Color("356963"),maxf(1.0,1.6*zoom),true)
+				Batched.line(canvas,centre+sill,centre+lintel,Color("214b48"),maxf(1.0,2.0*zoom),true)
+				Batched.line(canvas,left+up*0.27,right+up*0.27,Color("845432"),maxf(1.0,3.0*zoom),true)
+				Batched.line(canvas,left+sill,right+sill,Color("fff0cb"),maxf(1.0,2.0*zoom),true)
+			Batched.line(canvas,start+up*0.11,finish+up*0.11,Color("326961"),maxf(2.0,4.0*zoom),true)
+		elif lift>=FULL_HEIGHT and not front and length>=3.0:
 			var pane_start=start.lerp(finish,0.25)+up*0.35
 			var pane_end=start.lerp(finish,0.46)+up*0.35
 			Batched.polygon(canvas,PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42]),GLASS)

@@ -290,7 +290,7 @@ func update_notice() -> void:
 		notice.add_theme_color_override("font_outline_color",UiTheme.INK)
 		notice.add_theme_constant_override("outline_size",8)
 		main.ui.add_child(notice)
-	notice.visible=not good.is_empty()
+	notice.visible=not main.report_panel.visible and not good.is_empty()
 	if good.is_empty(): return
 	notice.text="\n".join(good.slice(-2).map(func(event): return event.text))
 	notice.modulate.a=news_alpha(good.back())

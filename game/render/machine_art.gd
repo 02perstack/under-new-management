@@ -50,5 +50,24 @@ static func draw(canvas: CanvasItem, station: Dictionary, corners: Array, view_s
 	var sprite: Dictionary=meta().get("machines",{}).get(id,{})
 	if sprite.is_empty() or texture(id)==null: return false
 	var at: Dictionary=placement(sprite,corners,view_size,zoom)
-	SpriteArt.blit(canvas,SpriteArt.pick(canvas,FOLDER,id,at.scale),sprite,at.top,at.scale,at.mirror)
+	# Cast shadow, warm skylight and cool reflected light on the lower panels.
+	var tex: Texture2D=SpriteArt.pick(canvas,FOLDER,id,at.scale)
+	var axes=Vector2(-1 if at.mirror else 1,1)*float(at.scale)
+	var origin: Vector2=at.top-Vector2(sprite.ax,sprite.ay)*axes
+	var extent=Vector2(sprite.w,sprite.h)*axes
+	var corners_uv=PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN])
+	var quad=PackedVector2Array()
+	var shade=PackedVector2Array()
+	var lights=PackedColorArray()
+	var tints=[Color("ffdeba"),Color("aff3de"),Color("b5e7ff"),Color("f5cfaa"),Color("b8d3ef"),Color("d4c2fa"),Color("b4e2d1"),Color("ffdb97")]
+	var tint: Color=tints[int(station.get("kind",0))%8]
+	for uv in corners_uv:
+		var point: Vector2=origin+uv*extent
+		quad.append(point)
+		shade.append(point+Vector2(6,4)*zoom)
+		var x: float=1.0-uv.x if at.mirror else uv.x
+		var light=Color(1.32,1.24,1.12).lerp(Color(0.70,0.80,0.93),uv.y).lerp(tint,0.18)
+		lights.append(light.darkened(0.10*x))
+	canvas.draw_primitive(shade,PackedColorArray([Color(0.15,0.12,0.12,0.24)]),corners_uv,tex)
+	canvas.draw_primitive(quad,lights,corners_uv,tex)
 	return true

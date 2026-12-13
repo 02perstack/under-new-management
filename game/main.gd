@@ -732,6 +732,11 @@ func make_floor_labels() -> void:
 		var label_for=func(): return "%s %s" % [L.t(Model.TYPES[kind]),L.money(Model.PRICES[kind])]
 		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func(): placement_tool.begin_build(kind))
 		var tip_for=func(): return L.f("Place a %s machine. Choose a floor tile next.",L.t(Model.TYPES[kind]))
+		var art=preload("res://game/render/machine_art.gd")
+		var thumbnail: Image=art.texture(art.machine_id({"kind":kind})).get_image()
+		thumbnail.resize(36,maxi(1,roundi(36.0*thumbnail.get_height()/thumbnail.get_width())),Image.INTERPOLATE_LANCZOS)
+		build_button.icon=ImageTexture.create_from_image(thumbnail)
+		build_button.expand_icon=true
 		build_button.tooltip_text=tip_for.call()
 		money_labels.append([build_button,label_for,tip_for])
 		build_tools.append(build_button)
@@ -1190,12 +1195,12 @@ func refresh() -> void:
 		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[model.s.workplace.name,model.s.business.shift,customer_orders])
 	var rush_case: bool=report_dialogs.is_rush_workshop()
 	var promise: int=Investigation.pinned_promise(self)
-	rush_promise_button.visible=promise>=0 and not build_mode
+	rush_promise_button.visible=promise>=0 and not build_mode and active_drawer!="orders" and (hud==null or not hud.desk_open())
 	if promise>=0:
 		rush_promise_button.text=Investigation.promise_label(self,promise)
 		UiTheme.set_accessible(rush_promise_button,rush_promise_button.text,L.t("Open the pinned customer order."))
 	var open_alerts: int=Investigation.alerts(self).size()
-	alerts_button.visible=not build_mode
+	alerts_button.visible=not build_mode and (hud==null or not hud.desk_open())
 	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.","No stoppages or risks right now.")
 	if rush_case:
 		var commitment: Dictionary=model.s.jobs[0]

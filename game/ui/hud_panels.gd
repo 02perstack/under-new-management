@@ -81,6 +81,7 @@ func make_people_panel() -> void:
 	weekly_roster.pressed.connect(func(): ScenarioRosterEditor.open_live(main,weekly_roster,main.people_roster.selected))
 	content.add_child(weekly_roster)
 	var break_button=Button.new()
+	break_button.name="PaidBreak"
 	break_button.text="Schedule paid break · 12m"
 	break_button.pressed.connect(func(): main.report_action(People.start_break.bind(main.model,main.people_roster.selected)); main.refresh())
 	content.add_child(break_button)
@@ -148,6 +149,13 @@ func refresh_people() -> void:
 func update_practice_action(index: int) -> void:
 	if index<0 or index>=main.model.s.workers.size(): return
 	var worker: Dictionary=main.model.s.workers[index]
+	if main.session_panels!=null:
+		var health: Dictionary=worker.get("wellbeing",{})
+		var fatigue: int=int(health.get("fatigue",0))
+		var energy=100-roundi(100.0*fatigue/Wellbeing.FATIGUE_MAX)
+		var skills: Array=worker.skills.map(func(k): return L.t(Model.TYPES[int(k)]))
+		var mood: int=int(health.get("morale",Wellbeing.MORALE_START))
+		main.session_panels.show_worker(worker,", ".join(skills) if not skills.is_empty() else L.t("No qualifications yet"),L.f("Energy %d%% · %s",[energy,L.t(Wellbeing.fatigue_label(fatigue))]),L.f("Mood %d / 100",mood),energy,mood)
 	main.practice_button.text=L.t("Sign off supervised practice…" if Practice.ready(worker) else "Start supervised practice")
 	if Practice.is_active(worker): main.practice_button.text=Practice.summary(main.model,index)
 	var available: bool=Practice.available(main.model,worker)
@@ -204,7 +212,9 @@ func open_training_comparison(index: int) -> void:
 	var forecast: Dictionary=main.model.compare_development(index)
 	lines.append(L.t("Planning estimates (qualification requires any stated sign-off):"))
 	for line in DevelopmentChoice.lines(forecast): lines.append(L.dynamic(line))
-	for row in training_comparison(index):
+	var options=training_comparison(index)
+	main.session_panels.training_card(worker,options)
+	for row in options:
 		lines.append("")
 		lines.append(names[row.option])
 		lines.append("  "+L.dynamic(row.message))
@@ -261,6 +271,7 @@ func talk_to_worker(index: int) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("CREW CLIPBOARD")
 	var worker: Dictionary=main.model.s.workers[index]
+	main.session_panels.conversation_card(worker)
 	var evidence: Array=People.evidence_orders(main.model,worker)
 	main.report_text.text="%s · %s\n\n%s\n\n%s" % [worker.name,People.status(main.model,worker),worker.note,
 		"Open an affected order to review the evidence." if not evidence.is_empty() else "No open shortages, queues or rework to flag in my area."]

@@ -25,7 +25,7 @@ static func moving(activity: String) -> bool:
 ## the phase then comes from progress alone (no clock), so before and after states stay readable.
 static func phase(progress: float, time_s: float, animate: bool) -> float:
 	var p: float=clampf(progress,0.0,1.0)
-	if animate: p+=fmod(maxf(time_s,0.0),1.0)*0.12
+	if animate: p=fposmod(p+maxf(time_s,0.0)*0.65,1.0)
 	return p
 
 
@@ -71,7 +71,36 @@ static func draw(canvas: CanvasItem, point: Vector2, zoom: float, kind: int, act
 	if shape.is_empty(): return
 	var centre: Vector2=point+Vector2(-1,-32)*zoom
 	var colour: Color=Color(str(shape.colour))
+	var tip: Vector2=centre+shape.b*zoom
+	var heel: Vector2=centre+shape.a*zoom
+	var steel=Color("34484e")
+	match kind:
+		0:
+			var hub: Vector2=(heel+tip)*0.5
+			Batched.circle(canvas,hub,5.6*zoom,steel)
+			Batched.circle(canvas,hub,4.5*zoom,Color("c0d0cf"))
+			var angle: float=TAU*shape.phase
+			var spoke=Vector2(cos(angle),sin(angle))*4*zoom
+			Batched.line(canvas,hub-spoke,hub+spoke,Color("697f80"),1.5*zoom,true)
+		1:
+			for x in [-6,6]:
+				var rail=centre+Vector2(x,0)*zoom
+				Batched.line(canvas,rail-Vector2.DOWN*10*zoom,rail+Vector2.DOWN*8*zoom,steel,2*zoom,true)
+			Batched.line(canvas,tip-Vector2.RIGHT*6*zoom,tip+Vector2.RIGHT*6*zoom,Color("ebb357"),4*zoom,true)
+		2,6:
+			var apex=centre-Vector2(0,10)*zoom if kind==2 else heel
+			var spread=Vector2(5,0)*zoom
+			Batched.polygon(canvas,PackedVector2Array([apex,tip+spread,tip-spread]),Color(0.39,0.96,0.83,0.44))
+			Batched.circle(canvas,apex,2.8*zoom,steel)
+		3,4:
+			Batched.circle(canvas,heel if kind==3 else centre,4.0*zoom,steel)
+			Batched.circle(canvas,heel if kind==3 else centre,2.5*zoom,Color("ffc561"))
+		5,7:
+			Batched.circle(canvas,tip,5*zoom,Color(1.0,0.73,0.22,0.28))
+			Batched.circle(canvas,tip,2.4*zoom,Color("fff4bc"))
+	Batched.line(canvas,centre+shape.a*zoom,centre+shape.b*zoom,Color("263c40"),(float(shape.width)+2.0)*zoom,true)
 	Batched.line(canvas,centre+shape.a*zoom,centre+shape.b*zoom,colour,float(shape.width)*zoom,true)
+	if not animate: return
 	for i in int(shape.sparks):
 		var jitter: float=float((spark_tick+i*5)%7)-3.0
 		Batched.circle(canvas,centre+shape.b*zoom+Vector2(jitter*1.4,float(i)*2.0-1.0)*zoom,1.2*zoom,colour)
