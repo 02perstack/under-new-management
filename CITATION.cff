@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this game or simulator in teaching or research, please cite it."
+title: "Under New Management: A Matter of Process"
+type: software
+authors:
+  - given-names: Nathan
+    family-names: Taylor
+repository-code: "https://github.com/02perstack/under-new-management"
+license: MIT
+version: build20-dev
