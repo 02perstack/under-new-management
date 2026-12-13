@@ -4,7 +4,7 @@ _Formerly `Training/Benchmark-Reuse-Build19.md`._
 
 The existing 100-game and 50-game documents were read for this sweep. They are preserved at their original locations; no new external research or gameplay session was performed.
 
-- `FactoryFork-100-Game-UX-Benchmark.md`: a desk benchmark with 100 numbered reference rows, grouped into game families. Entries give a pattern and a proposed Work in Motion adaptation. Its opening ranks eight practical redesign priorities. It explicitly distinguishes directional comparisons from hands-on tests and current-release verification.
+- `FactoryFork-100-Game-UX-Benchmark.md`: a desk benchmark with 100 numbered reference rows, grouped into game families. Entries give a pattern and a proposed Under New Management adaptation. Its opening ranks eight practical redesign priorities. It explicitly distinguishes directional comparisons from hands-on tests and current-release verification.
 - `Work-in-Motion-50-Game-Design-Review.md`: a longer review of 50 distinct games spanning factory, business, sports, city, colony, transport and service management. It uses developer materials, manuals, screenshots and storefronts, including links and specific adaptation/check proposals. Enjoyment statements are hypotheses. Its current-game implementation table describes r36, not the current source.
 
 ## Findings reused in this sweep
