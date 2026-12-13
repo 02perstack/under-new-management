@@ -14,6 +14,7 @@ func run() -> void:
 	await process_frame
 	assert(TranslationServer.get_locale().begins_with("es"))
 	assert(TranslationServer.translate("New game")=="Nueva partida")
+	assert(TranslationServer.translate("%d waiting")=="%d en espera")
 	assert(TranslationServer.translate("Export portable save…")=="Exportar partida portátil…")
 	assert(TranslationServer.translate("Untranslated fallback")=="Untranslated fallback")
 	var title=game.model.s.duplicate(true)
