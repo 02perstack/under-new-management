@@ -80,6 +80,7 @@ static func shapes(worker: Dictionary, pose: String="stand", motion: Dictionary=
 		out.append({"t":"rect","r":Rect2(-8,-31+(1.0-clampf(float(motion.get("lift",1.0)),0.0,1.0))*14.0,16,9.5),"color":Color("#C79A63"),"part":"box"})
 	var hy: float=-42.0
 	out.append({"t":"rect","r":Rect2(-2,hy+4,4,3.4),"color":skin,"part":"neck"})
+	var head_start=out.size()
 	out.append({"t":"circle","c":Vector2(0,hy),"r":7.2,"color":ink,"part":"head_outline"})
 	out.append({"t":"circle","c":Vector2(0,hy),"r":6.4,"color":skin,"part":"head"})
 	if look.headwear!="welding_helmet":
@@ -103,6 +104,23 @@ static func shapes(worker: Dictionary, pose: String="stand", motion: Dictionary=
 			out.append({"t":"rect","r":Rect2(-4.6,hy-4,9.2,3.6),"color":Color("#1F7A64"),"part":"visor"})
 		"face_shield":
 			out.append({"t":"rect","r":Rect2(-7,hy-3.4,14,8),"color":Color(0.65,0.85,0.9,0.55),"part":"hat"})
+	# Enlarge the whole head together so accessories stay registered to the face.
+	var pivot=Vector2(0,hy+5)
+	var factor=1.27
+	var transform=Transform2D.IDENTITY.scaled(Vector2.ONE*factor)
+	transform.origin=pivot*(1.0-factor)
+	for index in range(head_start,out.size()):
+		var shape: Dictionary=out[index]
+		match shape.t:
+			"circle":
+				shape.c=transform*shape.c
+				shape.r*=factor
+			"line":
+				shape.a=transform*shape.a
+				shape.b=transform*shape.b
+				shape.w*=factor
+			"rect": shape.r=transform*shape.r
+			"poly": shape.p=transform*shape.p
 	return out
 
 

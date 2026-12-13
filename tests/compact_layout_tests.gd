@@ -63,6 +63,7 @@ func run() -> void:
 	check(UiTheme.compact_window(Vector2i(1024,640)) and not UiTheme.compact_window(Vector2i(1440,900)) and not UiTheme.compact_window(Vector2i(1920,1080)),"the compact layout starts below 90% of the 1440 × 900 canvas")
 	await check_window(Vector2i(1440,900),false)
 	await check_window(Vector2i(1024,640),true)
+	await check_window(Vector2i(960,600),true)
 	await check_window(Vector2i(1440,900),false)
 	if failures.is_empty():
 		print("PASS: a small window keeps 44-pixel targets and readable text in a compact layout with an icon rail and no overlaps.")

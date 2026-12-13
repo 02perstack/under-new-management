@@ -242,7 +242,8 @@ func budgets() -> void:
 		["load mean (us)",perf.load_us.mean,92000.0,2.0],
 		["save size (bytes)",float(perf.save_bytes),80000.0,1.5],
 		# Re-based 2026-12-09 (owner decision): features had grown the peak to 205.7 MB, limit 225.
-		["peak static memory (MB)",perf.memory.after_save_load.static_peak_mb,160.0,1.5]]
+		# Re-based 2026-12-13 (owner decision): the Workshop visual overhaul raised the peak from 238.4 to 242.5 MB; baseline 166, limit 249.
+		["peak static memory (MB)",perf.memory.after_save_load.static_peak_mb,166.0,1.5]]
 	perf.budgets=[]
 	for row in table:
 		var limit: float=row[2]*row[3]

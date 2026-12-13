@@ -40,8 +40,8 @@ const WARNING_RED=Color("fa8d78")
 const NOTICE_RED=Color("c9503c")
 const PROGRESS_TRACK=Color("18272e")
 const SCREEN_DARK=Color("17313b")
-const YARD=Color("b9bfae")
-const ROAD=Color("777d76")
+const YARD=Color("bdb9a6")
+const ROAD=Color("626d6c")
 const SECTOR_TINTS=[Color.WHITE,Color("a8e0d8"),Color("d6bdf0")]
 const LABEL_COLOURS=[Color("e8743b"),Color("2e9c90"),Color("7a5cc2"),Color("c9503c")]
 const GHOST_TINT=Color(0.55,0.95,0.9)
@@ -58,6 +58,7 @@ var caption_rects: Array[Rect2]=[]
 ## #62: progress bars and the worker names drawn this frame; names move down off these and the captions.
 var bar_rects: Array[Rect2]=[]
 var name_rects: Array[Rect2]=[]
+var dock_labels: Array[Rect2]=[]
 ## #59: the Ghost baseline's people and work drawn over the floor. Reads main.ghost, never writes it.
 var show_ghost: bool=false
 
@@ -200,6 +201,20 @@ func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT, canva
 		Batched.polyline(canvas,pts,outline,1.0,true)
 
 
+# Low-profile mounting shoe with a brass tag and recessed ventilation.
+func machine_mount(center: Vector2,kind: int) -> void:
+	var z: float=main.zoom
+	var enamel: Color=Color(["e57832","269884","468cca","b05837","547098","9567af","67a788","cca035"][kind%8])
+	block(center,5,enamel,1.16)
+	block(center-Vector2(0,4)*z,1,Color("b6c6c2"),1.07)
+	Batched.line(main,center+Vector2(-26,-5)*z,center+Vector2(0,8)*z,Color("ecfbef"),1.4*z,true)
+	for sign_x in [-1,1]:
+		Batched.circle(main,center+Vector2(22*sign_x,-4)*z,1.45*z,Color("334041"))
+	Batched.line(main,center+Vector2(8,7)*z,center+Vector2(19,1.5)*z,Color("ffbf58"),2*z,true)
+	for x in [6,10,14,18]:
+		var v: Vector2=center+Vector2(-x,11-x*0.5)*z
+		Batched.line(main,v,v+Vector2(0,2.5)*z,Color("162e34"),2*z,true)
+
 func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void:
 	var sx=25*main.zoom*scale_value
 	var sy=12.5*main.zoom*scale_value
@@ -221,6 +236,19 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 	canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
 	canvas.draw_set_transform(Vector2.ZERO)
 	FloorArt.draw_floors(canvas,main.model,main.zoom)
+	# Window light falls only on occupied floor tiles. Cache with the static floor.
+	if not main.build_mode and not main.strong_grid:
+		for x in range(main.model.site_width()):
+			for y in range(mini(5,main.model.site_height())):
+				if not main.model.floor_has(Vector2i(x,y)): continue
+				var phase=posmod(x+1,4)
+				var point: Vector2=main.floor_camera.iso(Vector2(x,y))
+				var light=Color(1.0,0.94,0.67,0.34-y*0.06) if phase in [1,2] else Color(0.15,0.27,0.33,0.09-y*0.015)
+				diamond(point,light,Color.TRANSPARENT,canvas)
+				if phase==1:
+					var edge: Vector2=main.floor_camera.iso(Vector2(x-0.42,y))
+					var axis: Vector2=main.floor_camera.iso(Vector2(x,y+0.48))-point
+					Batched.line(canvas,edge-axis,edge+axis,Color(0.26,0.25,0.21,0.14),2*main.zoom,true)
 	var exclusion=Color("8d463e")
 	for tile in Model.SafetyIncidents.restricted_tiles(main.model.s):
 		var point=main.floor_camera.iso(Vector2(tile))
@@ -274,11 +302,42 @@ func draw_yard(canvas: CanvasItem) -> void:
 	var quad=func(a: Vector2, b: Vector2, colour: Color):
 		Batched.polygon(canvas,PackedVector2Array([main.floor_camera.iso(a),main.floor_camera.iso(Vector2(b.x,a.y)),main.floor_camera.iso(b),main.floor_camera.iso(Vector2(a.x,b.y))]),colour)
 	quad.call(Vector2(-3.5,-1.5),Vector2(width+4.5,height+1.5),YARD)
+	# Paving joints, planted verge and kerbs live in the cached yard, behind the playable mesh.
+	for y in range(0,int(height)+1,2):
+		quad.call(Vector2(-3.5,y-0.5),Vector2(width+1.5,y-0.45),Color("a5a595"))
+	quad.call(Vector2(-3.42,-1.42),Vector2(-2.15,height+1.42),Color("858e76"))
+	quad.call(Vector2(-3.36,-1.36),Vector2(-2.25,height+1.36),Color("98b17d"))
+	for row in range(0,int(height)+1,3):
+		var base: Vector2=main.floor_camera.iso(Vector2(-2.85,row))
+		draw_verge_tree(canvas,base,main.zoom*(0.85 if row%2 else 1.0))
+		for i in range(6):
+			var bud: Vector2=main.floor_camera.iso(Vector2(-3.18+0.12*(i%3),row+0.38+0.16*i))
+			Batched.circle(canvas,bud,3.0*main.zoom,Color("568157"))
+			Batched.circle(canvas,bud-Vector2(0,2)*main.zoom,1.8*main.zoom,Color("ffd474") if i%2 else Color("fff5cc"))
+	quad.call(Vector2(width+1.38,-1.5),Vector2(width+3.62,height+1.5),Color("eee4c9"))
 	quad.call(Vector2(width+1.5,-1.5),Vector2(width+3.5,height+1.5),ROAD)
 	var dock: float=main.model.dispatch_cell().y
 	quad.call(Vector2(width-0.5,dock-0.6),Vector2(width+1.5,dock+0.6),ROAD)
+	# A narrow shadow grounds the slab without painting over the dispatch apron.
+	quad.call(Vector2(-0.74,-0.55),Vector2(width-0.43,height-0.28),Color("35444332"))
 	canvas.draw_dashed_line(main.floor_camera.iso(Vector2(width+2.5,-1.5)),main.floor_camera.iso(Vector2(width+2.5,height+1.5)),YARD,maxf(1.0,2.0*main.zoom),9.0*main.zoom)
 
+
+## Small faceted crowns use the same projection and outline weight as the workshop.
+func draw_verge_tree(canvas: CanvasItem, base: Vector2, scale: float) -> void:
+	var v=func(x: float,y: float): return base+Vector2(x,y)*scale
+	Batched.polygon(canvas,PackedVector2Array([v.call(-24,4),v.call(-5,-5),v.call(12,2),v.call(-8,12)]),Color("31473650"))
+	Batched.line(canvas,base,v.call(0,-29),Color("634a37"),5*scale,true)
+	for tuft in [Vector3(-8,-25,12),Vector3(7,-29,14),Vector3(-2,-40,13)]:
+		var top: Vector2=base+Vector2(tuft.x,tuft.y)*scale
+		var r: float=tuft.z*scale
+		var a=top+Vector2(-1,-0.35)*r
+		var b=top+Vector2(0,0.1)*r
+		var c=top+Vector2(1,-0.35)*r
+		var d=Vector2.DOWN*r*0.85
+		Batched.polygon(canvas,PackedVector2Array([a,b,b+d,a+d*0.8]),Color("507c61"))
+		Batched.polygon(canvas,PackedVector2Array([b,c,c+d*0.8,b+d]),Color("77a366"))
+		Batched.polygon(canvas,PackedVector2Array([a,top+Vector2(0,-0.95)*r,c,b]),Color("b6cf76"))
 
 ## Trucks for sites that model no carrier yard: they follow the orders waiting or leaving and the next
 ## supplier delivery. A site with its own shipping or yard truck keeps that one only.
@@ -333,17 +392,30 @@ func _draw() -> void:
 	draw_floor_objects()
 	draw_overlays(walls,wall_focus)
 
+func dock_label(at: Vector2,caption: String,size: int,ink: Color) -> void:
+	var extent=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
+	var top=at-Vector2(0,main.font.get_ascent(size))
+	var sign=Rect2(top,extent).grow(3)
+	dock_labels.append(sign)
+	main.draw_rect(sign,UiTheme.CREAM)
+	Batched.rect(main,sign,UiTheme.TEAL_DARK,false,1.0)
+	main.draw_string(main.font,at,caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,ink)
+
 ## Receiving, the dock and inbound truck, dispatch and the outbound truck, fixtures and the fleet.
 func draw_receiving_and_docks() -> void:
+	dock_labels.clear()
 	var receiving=main.floor_camera.iso(Vector2(main.model.receiving_cell()))
 	diamond(receiving,Color("737853"),FLOOR_GOLD)
 	draw_workshop_sprite(main.workshop_art.pallet,receiving,122.0)
-	main.draw_string(main.font,receiving+Vector2(-60,35),"RECEIVING",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),UiTheme.TANGERINE_DARK)
+	var dock_size: int=maxi(11+floor_text_extra(),main.hud.figure_body)
+	var receiving_text: String=L.t("Receiving").to_upper()
+	var dock_width=main.font.get_string_size(receiving_text,HORIZONTAL_ALIGNMENT_LEFT,-1,dock_size).x
+	var dock_baseline=receiving-Vector2(dock_width/2,48*main.zoom)
+	dock_label(dock_baseline,receiving_text,dock_size,UiTheme.TANGERINE_DARK)
 	var dock: Dictionary=main.model.s.get("supply",{}).get("receiving",{}).get("dock",{})
 	if not dock.is_empty():
 		draw_workshop_sprite(main.workshop_art.crate,receiving+Vector2(18,-5)*main.zoom,42.0)
-		main.draw_string(main.font,receiving+Vector2(-44,-25)*main.zoom,"CHECK IN" if Model.Receiving.ready(dock,main.model.s.minute) else "UNLOADING",
-			HORIZONTAL_ALIGNMENT_LEFT,-1,12+floor_text_extra(),UiTheme.TANGERINE_DARK)
+		dock_label(dock_baseline-Vector2(0,main.font.get_height(dock_size)+8),"CHECK IN" if Model.Receiving.ready(dock,main.model.s.minute) else "UNLOADING",dock_size,UiTheme.TANGERINE_DARK)
 	var inbound_truck: Dictionary=main.model.s.get("supply",{}).get("receiving",{}).get("yard_truck",{})
 	if not inbound_truck.is_empty():
 		var label: String="INBOUND · "+str(inbound_truck.phase).to_upper()
@@ -352,7 +424,9 @@ func draw_receiving_and_docks() -> void:
 	if main.model.s.get("site",{}).has("dispatch"):
 		var dispatch=main.floor_camera.iso(Vector2(main.model.dispatch_cell()))
 		diamond(dispatch,Color("78958d"),Color("32594f"))
-		main.draw_string(main.font,dispatch+Vector2(-31,31),"DISPATCH",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),LABEL_INK)
+		var dispatch_text: String=L.t("Dispatch").to_upper()
+		var dispatch_width=main.font.get_string_size(dispatch_text,HORIZONTAL_ALIGNMENT_LEFT,-1,dock_size).x
+		dock_label(dispatch+Vector2(-dispatch_width/2,31),dispatch_text,dock_size,LABEL_INK)
 		var shipping_config: Dictionary=main.model.s.get("shipping",{})
 		var truck_art=DockTruckArt
 		var truck_minute: float=float(main.model.s.minute)
@@ -453,6 +527,7 @@ func draw_floor_objects() -> void:
 			diamond(p+Vector2(5,4)*main.zoom,Color(0.18,0.14,0.1,0.24))
 			for tile in main.model.station_cells(st):
 				diamond(main.floor_camera.iso(Vector2(tile)),Color("466151") if obj.index==main.selected_station else Color("96998d"),FLOOR_GOLD if obj.index==main.selected_station else Color("797f74"))
+				if not st.has("shape"): machine_mount(main.floor_camera.iso(Vector2(tile)),int(st.kind))
 			diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
 			SectorArt.draw_mat(main,main.model,st,main.zoom)
 			if st.has("shape"):
@@ -462,22 +537,32 @@ func draw_floor_objects() -> void:
 				for tile in tiles: block(main.floor_camera.iso(Vector2(tile)),24.0,c)
 			elif not draw_catalogue_machine(st): draw_machine(p,st.kind,c,main.model.station_level(st))
 			SectorArt.draw_topper(main,main.model,st,main.zoom)
+			if main.model.s.has("supply") and not st.has("shape"):
+				var wear_fraction=clampf(float(st.get("wear",0))/main.model.SERVICE_INTERVAL,0,1)
+				for i in range(int(6*wear_fraction)):
+					var start: Vector2=p+Vector2(-12+4*i,-8+posmod(i*7,5))*main.zoom
+					var end=start+Vector2(3,-1.5)*main.zoom
+					Batched.line(main,start,end,Color("724832"),1.8*main.zoom,true)
+					Batched.line(main,start+Vector2.DOWN*main.zoom,end+Vector2.DOWN*main.zoom,Color("f5ddac"),0.75*main.zoom,true)
 			var activity: String=main.model.station_activity(obj.index)
-			draw_station_status(p+Vector2(20,-21)*main.zoom,activity,machine_state(obj.index))
-			draw_stack_light(p+Vector2(-27,-22)*main.zoom,machine_state(obj.index))
+			var state: String=machine_state(obj.index)
+			draw_station_status(p+Vector2(20,-21)*main.zoom,activity,state)
+			draw_stack_light(p+Vector2(-27,-22)*main.zoom,signal_state(activity,state))
 			var level: int=main.model.station_level(st)
 			for tier in range(1,level):
 				main.draw_rect(Rect2(p+Vector2(-20+tier*7,-24)*main.zoom,Vector2(5,4)*main.zoom),FLOOR_GOLD)
 			if obj.index==main.selected_station:  # #295: machine names show only for the selected machine
 				draw_station_name(p,st,level)
-			if st.busy>=0:
+			if st.busy>=0 and main.model.s.workers[st.busy].task=="Processing":
 				var w=main.model.s.workers[st.busy]
 				var total: int=w.get("processing_total",main.model.processing_time(main.model.s.jobs[w.job]))
-				var amount=clampf(1.0-float(w.remaining)/total,0.0,1.0) if w.task=="Processing" else 0.05
+				var amount=clampf(1.0-float(w.remaining)/maxi(1,total),0.0,1.0)
 				bar_rects.append(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46,4)*main.zoom))
 				main.draw_rect(bar_rects.back(),PROGRESS_TRACK)
 				main.draw_rect(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46*amount,4)*main.zoom),c)
-				MotionArt.draw(main,p,main.zoom,st.kind,activity,amount,float(Time.get_ticks_msec())/1000.0,main.running and not main.reduced_motion,Time.get_ticks_msec()/120)
+				if state=="working" and activity=="Working":
+					var ms: int=Time.get_ticks_msec()
+					MotionArt.draw(main,p,main.zoom,st.kind,activity,amount,float(ms)/1000.0,main.running and not main.reduced_motion,ms/120)
 			if st.get("service_left",0)>0 or st.get("fixture_ready",0)>main.model.s.minute:
 				draw_station_maintenance(p,st)
 		else:
@@ -509,7 +594,7 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 	draw_selected_worker()
 	draw_tracked_order(main.font)
 	draw_queue_badges()
-	draw_worker_names()
+	draw_worker_names(walls,wall_focus)
 	draw_floor_view()
 	if main.model.floor_has(main.hover) and (main.moving or main.build_kind>=0):
 		var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
@@ -642,13 +727,23 @@ func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 const STACK_LAMPS={"working":[0],"starved":[1],"blocked":[1,2],"failed":[2],"serviced":[0,1]}
 const LAMP_COLOURS=[Color("4cb050"),Color("ffc23d"),Color("e0533c")]
 
+## A reservation holds capacity but does not process a part. The hollow diamond distinguishes it from idle.
+static func signal_state(activity: String, state: String) -> String:
+	return "starved" if state=="working" and activity=="Reserved" else state
+
 func draw_stack_light(point: Vector2, state: String) -> void:
 	var zoom: float=main.zoom
 	Batched.line(main,point,point+Vector2(0,10)*zoom,LABEL_INK,2.0*zoom,true)
 	for lamp in 3:
 		var rect=Rect2(point+Vector2(-3,-5.0*(lamp+1))*zoom,Vector2(6,4.4)*zoom)
 		main.draw_rect(rect.grow(0.8*zoom),LABEL_INK)
-		main.draw_rect(rect,LAMP_COLOURS[lamp] if lamp in STACK_LAMPS[state] else Color("55605c"))
+		if lamp in STACK_LAMPS[state]:
+			var lens: Color=LAMP_COLOURS[lamp]
+			Batched.circle(main,rect.get_center(),6.5*zoom,Color(lens,0.22))
+			main.draw_rect(rect,lens)
+			main.draw_rect(Rect2(rect.position,Vector2(rect.size.x,1.3*zoom)),lens.lightened(0.48))
+		else:
+			main.draw_rect(rect,Color("394746"))
 
 
 ## #59: what the Ghost layer shows: the baseline's people and the batches on its floor, by the same rules
@@ -959,24 +1054,86 @@ static func below(rect: Rect2, taken: Array) -> Rect2:
 	return rect
 
 
-## #62: names sit under the selection ring and the fatigue bar, and are drawn after the progress bars
-## and waiting tags so they can move down off them.
-func draw_worker_names() -> void:
-	var size: int=int(11*main.zoom)+floor_text_extra()
-	var taken: Array=caption_rects+bar_rects
-	for index in main.model.s.workers.size():
+## Project the wall only across the label's horizontal span. The full bounding
+## box of a diagonal wall would exclude much of the usable floor.
+static func crosses_wall(rect: Rect2, edges: Array) -> bool:
+	for edge in edges:
+		var left: Vector2=edge[0]
+		var right: Vector2=edge[1]
+		if rect.end.x<left.x or rect.position.x>right.x: continue
+		var span=maxf(0.001,right.x-left.x)
+		var a=lerpf(left.y,right.y,clampf((rect.position.x-left.x)/span,0,1))
+		var b=lerpf(left.y,right.y,clampf((rect.end.x-left.x)/span,0,1))
+		if rect.end.y>=minf(a,b)-edge[2] and rect.position.y<=maxf(a,b): return true
+	return false
+
+func draw_worker_names(walls: Array,wall_focus) -> void:
+	var size: int=maxi(int(11*main.zoom),main.hud.figure_body)+floor_text_extra()
+	var taken: Array=caption_rects+bar_rects+dock_labels
+	var edges: Array=[]
+	var bounds=Rect2(Vector2.ZERO,main.size)
+	for control in [main.hud.worker_card,main.hud.goals_box,main.hud.ghost_button,main.hud.happening_button,main.alerts_button]:
+		if control.is_visible_in_tree(): taken.append(control.get_global_rect())
+	for worker in main.model.s.workers:
+		if worker.has("departed"): continue
+		var feet: Vector2=main.floor_camera.worker_screen_position(worker)
+		taken.append(Rect2(feet-Vector2(11,42)*main.zoom,Vector2(22,48)*main.zoom))
+	var order=range(main.model.s.workers.size())
+	if main.selected_worker in order:
+		order.remove_at(main.selected_worker)
+		order.push_front(main.selected_worker)
+	for index in order:
 		var w: Dictionary=main.model.s.workers[index]
 		if w.has("departed"): continue
 		var alpha: float=main.floor_signals.alpha("worker:%d:name" % index,str(w.name),main.floor_signals.worker_pinned(index))
 		if alpha<=0.0: continue
+		if edges.is_empty():
+			for wall in walls:
+				var a: Vector2=main.floor_camera.iso(wall.a)
+				var b: Vector2=main.floor_camera.iso(wall.b)
+				var height: float=main.wall_view.wall_height(wall,wall_focus)*main.zoom
+				edges.append([a,b,height] if a.x<b.x else [b,a,height])
 		var p: Vector2=main.floor_camera.worker_screen_position(w)
-		var extent: Vector2=main.font.get_string_size(w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
+		var caption: String=w.name
+		if main.hud.dense_crew:
+			var badge: String=main.hud.crew_badge(index)
+			caption=badge+" · "+caption if main.floor_signals.worker_pinned(index) else badge
+		var extent: Vector2=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
 		var top: float=maxf(25.0*main.zoom+floor_text_extra()*0.5,3.0+17.0*main.zoom)
-		var rect: Rect2=below(Rect2(p+Vector2(-extent.x/2.0,top+1.0),extent),taken)
-		taken.append(rect)
+		var rect=Rect2(p+Vector2(-extent.x/2.0,top+1.0),extent)
+		var above=p.y-45.0*main.zoom-extent.y
+		var found=false
+		var centre_x=rect.position.x
+		var offsets=[0.0,-extent.x*0.55,extent.x*0.55,-extent.x,extent.x]
+		if main.hud.dense_crew and caption.length()<=3:
+			offsets.append_array([-extent.x*1.6,extent.x*1.6,-extent.x*2.2,extent.x*2.2])
+		var pitch=extent.y+6
+		for y in [rect.position.y,rect.position.y+pitch,above,above-pitch,above-2*pitch,above-3*pitch]:
+			rect.position.y=y
+			for offset in offsets:
+				rect.position.x=centre_x+offset
+				var padded=rect.grow(3.0)
+				if not bounds.encloses(padded) or crosses_wall(padded,edges): continue
+				var origin=Vector2(rect.get_center().x,rect.end.y+1 if y<p.y else y-1)
+				var target_point=p+Vector2(0,-41 if y<p.y else 12)*main.zoom
+				var leader=Rect2(origin,target_point-origin).abs().grow(1)
+				if dock_labels.any(func(zone): return zone.intersects(leader)): continue
+				if taken.any(func(other): return other.intersects(padded)): continue
+				found=true
+				break
+			if found: break
+		if not found: continue
+		var overhead=rect.position.y<p.y
+		var anchor_y=rect.end.y+1 if overhead else rect.position.y-1
+		var target=p+Vector2(0,-41 if overhead else 12)*main.zoom
+		Batched.line(main,Vector2(rect.get_center().x,anchor_y),target,Color(LABEL_INK,alpha),1.0,true)
+		var plate=rect.grow(2)
+		main.draw_rect(plate,Color(UiTheme.CREAM,alpha))
+		Batched.rect(main,plate,Color(UiTheme.TEAL_DARK,alpha),false,1.0)
+		taken.append(plate)
 		name_rects.append(rect)
-		main.draw_string_outline(main.font,rect.position+Vector2(0,main.font.get_ascent(size)),w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,Color(1,0.98,0.94,0.85*alpha))
-		main.draw_string(main.font,rect.position+Vector2(0,main.font.get_ascent(size)),w.name,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(LABEL_INK,alpha))
+		main.draw_string_outline(main.font,rect.position+Vector2(0,main.font.get_ascent(size)),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,Color(1,0.98,0.94,0.85*alpha))
+		main.draw_string(main.font,rect.position+Vector2(0,main.font.get_ascent(size)),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(LABEL_INK,alpha))
 
 
 func draw_worker_routes() -> void:

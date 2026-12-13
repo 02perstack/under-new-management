@@ -68,6 +68,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
+    "crew_switch_tests.gd",
     "crew_wellbeing_tests.gd",
     "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
@@ -199,6 +200,7 @@
     "product_tests.gd",
     "production_parts_tests.gd",
     "production_surface_tests.gd",
+    "profile_report_tests.gd",
     "project_methods_tests.gd",
     "project_panel_tests.gd",
     "project_record_tests.gd",
@@ -222,6 +224,7 @@
     "regional_network_tests.gd",
     "regional_relay_tests.gd",
     "register_builder_tests.gd",
+    "report_styles_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
     "risk_register_tests.gd",
@@ -308,6 +311,9 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
+    "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
+    "report_styles_tests.gd": {"pattern": "PASS: 99 report heading styles", "count": 1},
     "floor_feel_tests.gd": {
       "pattern": "PASS: floor feel",
       "count": 1

@@ -190,10 +190,43 @@ var camera_buttons: Array[Button]=[]
 var crew_box: PanelContainer
 var crew_row: HBoxContainer
 var crew_scroll: ScrollContainer
+var dense_crew:=false
 var crew_back: Button
 var crew_next: Button
 var avatars: Array[Avatar]=[]
 var worker_card: PanelContainer
+# Use the same appearance and equipment as the procedural figure on the floor.
+class CrewPortrait extends Control:
+	const Look=preload("res://game/render/crew_look.gd")
+	var portrait_mesh: ArrayMesh
+	var face_visible: bool
+	var expression: int=0
+	func _init() -> void:
+		name="CrewPortrait"
+		custom_minimum_size=Vector2(72,72)
+		size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		mouse_filter=Control.MOUSE_FILTER_IGNORE
+		clip_contents=true
+	func present(person: Dictionary) -> void:
+		var next=Look.figure_mesh(person,"stand",{},2.3)
+		var morale: int=int(person.get("wellbeing",{}).get("morale",65))
+		var mood=1 if morale>=60 else (-1 if morale<40 else 0)
+		if next==portrait_mesh and expression==mood: return
+		expression=mood
+		portrait_mesh=next
+		face_visible=Look.appearance(person).headwear not in ["welding_helmet","face_shield"]
+		queue_redraw()
+	func _draw() -> void:
+		if portrait_mesh==null: return
+		Batched.circle(self,Vector2(36,36),35,UiTheme.TEAL_DARK)
+		Batched.circle(self,Vector2(36,36),32,UiTheme.BUTTER_TINT)
+		draw_set_transform(Vector2(36,133),0.0,Vector2.ONE*2.3)
+		draw_mesh(portrait_mesh,null)
+		if face_visible:
+			Batched.polyline(self,PackedVector2Array([Vector2(-1.6,-40.1),Vector2(0,-40.1+0.65*expression),Vector2(1.6,-40.1)]),UiTheme.INK,0.85,true)
+		draw_set_transform(Vector2.ZERO)
+
+var crew_portrait: CrewPortrait
 var worker_name: Label
 var worker_role: Label
 ## #327: each management panel's key numbers as large figures, keyed by panel.
@@ -218,6 +251,7 @@ var card_hint: Label
 var drawer_store: Control
 var minimap: MiniMap
 var status_box: Panel
+var next_goal: Label
 var ghost_button: Button  ## #59: way into the Ghost layer, shown once a baseline exists
 var cancel_move_button: Button
 ## #317: messages are short notices that fade, not a bar. The text stays for screen readers.
@@ -418,6 +452,9 @@ func open_lens_menu() -> void:
 func dock_panels() -> Array[Control]:
 	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]
 
+func desk_open() -> bool:
+	return host.business_panel.visible or host.people_panel.visible or host.report_panel.visible or host.inventory_panel.visible
+
 func install_docking() -> void:
 	for panel in dock_panels(): panel.visibility_changed.connect(dock.bind(panel))
 
@@ -557,6 +594,20 @@ func build_map_and_status() -> void:
 	status_box.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.CREAM,12,UiTheme.INK,2,0))
 	root.add_child(status_box)
 	root.move_child(status_box,0)
+	next_goal=Label.new()
+	next_goal.name="FoldedTicketGoal"
+	next_goal.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	next_goal.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	next_goal.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	next_goal.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
+	var goal_style=UiTheme.panel_style(UiTheme.TEAL_TINT,12,UiTheme.TEAL_DARK,2,0)
+	goal_style.content_margin_top=0
+	goal_style.content_margin_bottom=0
+	goal_style.content_margin_left=12
+	goal_style.content_margin_right=12
+	next_goal.add_theme_stylebox_override("normal",goal_style)
+	next_goal.hide()
+	root.add_child(next_goal)
 	goals_box=Panel.new()
 	goals_box.name="ShiftGoals"
 	goals_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -643,13 +694,23 @@ func make_worker_card() -> void:
 	var stack=VBoxContainer.new()
 	stack.add_theme_constant_override("separation",7)
 	worker_card.add_child(stack)
+	var identity=HBoxContainer.new()
+	identity.add_theme_constant_override("separation",10)
+	stack.add_child(identity)
+	crew_portrait=CrewPortrait.new()
+	identity.add_child(crew_portrait)
+	var details=VBoxContainer.new()
+	details.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	details.alignment=BoxContainer.ALIGNMENT_CENTER
+	identity.add_child(details)
 	worker_name=Label.new()
 	worker_name.theme_type_variation="HeadingLabel"
-	stack.add_child(worker_name)
+	worker_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	details.add_child(worker_name)
 	worker_role=Label.new()
 	worker_role.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	worker_role.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
-	stack.add_child(worker_role)
+	details.add_child(worker_role)
 	worker_profile=Label.new()
 	worker_profile.name="WorkerProfile"
 	worker_profile.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -880,7 +941,9 @@ func layout(is_compact: bool, extra: int) -> void:
 	for label in [clock_value,cash_value,ontime_value]: label.add_theme_font_size_override("font_size",value)
 	# #68 top strip. Left: the clock, cash and on-time chips.
 	var x: float=20.0
-	var chip_widths: Array=[130.0,150.0,120.0] if compact else [104.0,116.0,116.0]
+	for line in [clock_caption,ontime_caption,cash_slip,cash_value.get_parent().get_child(0)]:
+		line.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	var chip_widths: Array=[130.0,188.0,120.0] if compact else [126.0,163.0,148.0]
 	for index in range(1,chips.size()):
 		var width: float=chip_widths[index-1]
 		place(chips[index],Rect2(x,top,width,row_height))
@@ -888,7 +951,12 @@ func layout(is_compact: bool, extra: int) -> void:
 	# Centre: run, pause and speed.
 	var run_width: float=140.0 if compact else 132.0
 	# Run keeps its full type: it widens to its caption, icon and margins instead of shrinking the text.
-	run_width=maxf(run_width,host.play_button.get_theme_font("font").get_string_size(host.play_button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+48.0)
+	var captions=[host.play_button.text]
+	if host.shell!=null:
+		var key_name=L.t(OS.get_keycode_string(host.shell.shortcut("run")))
+		for action in ["Run","Pause"]: captions.append("%s  [%s]" % [L.t(action),key_name])
+	for caption_text in captions:
+		run_width=maxf(run_width,host.play_button.get_theme_font("font").get_string_size(caption_text,HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+56.0)
 	var speed_width: float=maxf(56.0,target) if compact else 44.0
 	for button in speed_buttons:
 		button.custom_minimum_size=Vector2(speed_width,row_height)
@@ -989,6 +1057,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var status_top: float=crew_box.position.y-(46 if compact else 40)
 	place(status_box,Rect2(left,status_top,1200-left,(38 if compact else 32)))
 	place(host.status,Rect2(left+12,status_top+4,1176-left,(30 if compact else 24)),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
+	place(next_goal,Rect2(left,status_top,1200-left,status_box.size.y),host.status.get_theme_font_size("font_size"))
 	host.status.autowrap_mode=TextServer.AUTOWRAP_OFF
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	# #317: the job ticket stands above the notice line; alerts and the other shortcuts sit beside it.
@@ -996,7 +1065,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	notice_left=left
 	ticket_width=notice_width
 	ticket_bottom=status_top-10.0
-	goals_label.add_theme_font_size_override("font_size",body)
+	goals_label.add_theme_font_size_override("font_size",maxi(body,int(UiTheme.on_screen(14.0,window))+extra))
 	ticket_toggle.add_theme_font_size_override("font_size",body-2)
 	place(host.rush_promise_button,Rect2(left+8,ticket_bottom-target-8,notice_width-16,target),body-1)
 	place_goals()
@@ -1015,6 +1084,14 @@ func layout(is_compact: bool, extra: int) -> void:
 	var tools_top: float=status_top-10-ceili(float(host.build_tools.size())/per_row)*(tool_size.y+8)
 	for index in host.build_tools.size():
 		var tool: Button=host.build_tools[index]
+		if index<8:
+			tool.expand_icon=true
+			for state in ["normal","hover","pressed","focus","hover_pressed"]:
+				tool.add_theme_color_override("icon_"+state+"_color",Color.WHITE)
+			tool.add_theme_constant_override("icon_max_width",42 if compact else 38)
+			tool.add_theme_constant_override("h_separation",6)
+			tool.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			tool.alignment=HORIZONTAL_ALIGNMENT_CENTER
 		var row: int=index/per_row
 		var column: int=index%per_row
 		place(tool,Rect2(left+column*(tool_size.x+8),tools_top+row*(tool_size.y+8),tool_size.x,tool_size.y),body)
@@ -1023,6 +1100,12 @@ func layout(is_compact: bool, extra: int) -> void:
 	var grid_width: float=per_row*(tool_size.x+8)-8
 	var spare: bool=count%per_row!=0
 	place(host.build_hint,Rect2(left,tools_top-34,grid_width-(0 if spare else 158),30),body)
+	var ribbon=UiTheme.panel_style(UiTheme.TEAL_DARK,8,UiTheme.INK,1,0)
+	ribbon.set_content_margin_all(0)
+	ribbon.content_margin_left=10
+	host.build_hint.add_theme_stylebox_override("normal",ribbon)
+	host.build_hint.add_theme_color_override("font_color",UiTheme.CREAM)
+	host.build_hint.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	host.build_hint.autowrap_mode=TextServer.AUTOWRAP_OFF
 	host.build_hint.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	var cell: Vector2=Vector2(left+(count%per_row)*(tool_size.x+8),tools_top+(count/per_row)*(tool_size.y+8))
@@ -1073,6 +1156,7 @@ func layout_crew() -> void:
 func crew_arrow(text: String, help: String, direction: int) -> Button:
 	var button=Button.new()
 	button.text=text
+	button.add_theme_font_size_override("font_size",24)
 	button.theme_type_variation="ChipButton"
 	button.custom_minimum_size=Vector2(UiTheme.TARGET,UiTheme.TARGET)
 	button.focus_mode=Control.FOCUS_NONE
@@ -1114,11 +1198,23 @@ func worker_activity(worker: Dictionary) -> String:
 	return task
 
 
+func crew_badge(index: int) -> String:
+	return "%02d" % (index+1)
+
+func reveal_avatar(avatar: Avatar) -> void:
+	# Wait for the roster's container to finish sorting newly added buttons.
+	await crew_scroll.get_tree().process_frame
+	if not is_instance_valid(avatar): return
+	if avatar.is_visible_in_tree() and avatar.chosen:
+		crew_scroll.ensure_control_visible(avatar)
+		layout_crew()
+
 func sync_crew() -> void:
 	var workers: Array=host.model.s.workers
 	var active: Array=[]
 	for index in workers.size():
 		if not workers[index].has("departed"): active.append(index)
+	dense_crew=active.size()>12
 	while avatars.size()<active.size():
 		var avatar=Avatar.new()
 		avatar.focus_mode=Control.FOCUS_ALL
@@ -1134,16 +1230,19 @@ func sync_crew() -> void:
 		var worker: Dictionary=workers[index]
 		var department: Dictionary=worker_department(worker)
 		avatar.set_meta("worker",index)
-		avatar.initial=str(worker.name).left(1).to_upper()
+		avatar.initial=crew_badge(index) if dense_crew else str(worker.name).left(1).to_upper()
 		avatar.ring=Color(str(department.colour))
 		avatar.skin=Color(SKIN[index%SKIN.size()])
 		avatar.state=worker_state(worker)
+		if index==host.selected_worker and not avatar.chosen:
+			reveal_avatar.call_deferred(avatar)
 		avatar.chosen=index==host.selected_worker
 		## Screen-reader equivalent of the floor markers (ACC-020): every marker line is in the name.
 		var markers: String=host.crew_marker_text(worker) if host.has_method("crew_marker_text") else ""
 		var spoken: String=L.f("%s, %s, %s",[worker.name,L.department_name(department),L.t(UiTheme.STATES[avatar.state].word).to_lower()])
 		if not markers.is_empty(): spoken+=", "+markers
 		avatar.set_meta("markers",markers)
+		if dense_crew: spoken="#"+avatar.initial+" · "+spoken
 		UiTheme.set_accessible(avatar,spoken,L.dynamic(worker_activity(worker))+"\n"+(L.f("Floor markers: %s",markers) if not markers.is_empty() else L.t("No floor markers")))
 		var look: int=hash([avatar.initial,avatar.ring,avatar.skin,avatar.state,avatar.chosen])
 		if look!=int(avatar.get_meta("look",0)):
@@ -1161,8 +1260,10 @@ func sync_worker_card() -> void:
 	# #325: an inspected order fills the card when no worker or machine does; picking either one replaces it for good.
 	if not card_kind.is_empty() or not host.active_drawer.is_empty(): host.inspected_order=-1
 	elif host.inspected_order>=0 and host.inspected_order<host.model.s.jobs.size() and not host.build_mode: card_kind="order"
-	worker_card.visible=not card_kind.is_empty()
+	# Docked panels cover the card; showing both left clipped fragments of it around the panel edge.
+	worker_card.visible=not card_kind.is_empty() and not dock_panels().any(func(panel): return panel.visible)
 	for node in worker_section: node.visible=card_kind=="worker" or card_kind=="machine"
+	crew_portrait.visible=card_kind=="worker"
 	worker_profile.visible=card_kind=="worker"
 	worker_statuses.visible=false
 	worker_buttons[0].get_parent().visible=card_kind=="worker"
@@ -1184,6 +1285,7 @@ func sync_worker_card() -> void:
 	var fatigue: int=int(wellbeing.get("fatigue",0))
 	var energy: int=100-roundi(100.0*fatigue/Wellbeing.FATIGUE_MAX)
 	var state: String=worker_state(worker)
+	crew_portrait.present(worker)
 	worker_name.text=str(worker.name)
 	var skills: Array=[]
 	for skill in worker.get("skills",[]): skills.append(L.t(Catalogue.STAGE_NAMES[clampi(int(skill),0,Catalogue.STAGE_NAMES.size()-1)]))
@@ -1193,7 +1295,7 @@ func sync_worker_card() -> void:
 	var morale: int=int(wellbeing.get("morale",Wellbeing.MORALE_START))
 	worker_mood.text=L.f("Mood %d / 100",morale)
 	worker_mood_bar.value=morale
-	worker_now.text=L.f("Now: %s\nState: %s",[L.dynamic(worker_activity(worker)),L.t(UiTheme.STATES[state].word)])
+	worker_now.text=L.f("Now: %s\nState: %s",[L.dynamic(worker_activity(worker)),L.t("On shift" if state=="working" else UiTheme.STATES[state].word)])
 	worker_notice_box.visible=wellbeing.has("notice") or state=="stopped"
 	worker_notice.text=L.t("Notice given · talk to them before they leave." if wellbeing.has("notice") else "Stopped · an incident has interrupted their work.")
 	var licences: Array=worker.get("licences",[]).map(func(licence): return L.t(str(licence)))
@@ -1381,10 +1483,12 @@ func sync() -> void:
 	# #327: the Ghost comparison lives in the shift report's figures, not on the floor.
 	host.compare.visible=false
 	sync_figures()
-	covered=[host.business_panel.visible,crowded()]
-	var floor_cards: bool=not host.build_mode and not drawer_open and not host.business_panel.visible
+	covered=[desk_open(),crowded()]
+	if caption_box!=null: caption_box.visible=not host.report_panel.visible and caption_rows.any(func(row): return int(row.shown)>=0)
+	var floor_cards: bool=not host.build_mode and not drawer_open and not desk_open()
+	host.rush_promise_button.visible=host.rush_promise_button.visible and not desk_open()
 	# #62: a small window's second-row speed buttons would draw over the Business desk.
-	if speed_box!=null: speed_box.visible=not (compact and host.business_panel.visible)
+	if speed_box!=null: speed_box.visible=not host.report_panel.visible and not (compact and desk_open())
 	# #317: the ticket carries the case title and targets; events show as fading notices.
 	host.event_label.visible=false
 	host.mission.visible=false
@@ -1465,19 +1569,26 @@ func sync_goals() -> void:
 	if not practised.is_empty(): lines.append(L.f("Practising: %s",", ".join(practised)))
 	var header: String=L.t("JOB TICKET")
 	# A small window cannot hold the open ticket under a guidance card, so it folds to its icon.
-	if not ticket_chosen: ticket_open=not crowded()
+	if not ticket_chosen: ticket_open=not compact
 	goals_label.text="
 ".join(lines)
 	goals_label.visible=ticket_open
-	# Collapsed, the ticket is a clipboard icon with the number of goals.
+	# Reuse the translated ticket line and progress. Keep the original notice for assistive technology.
+	next_goal.text="" if ticket_open else first_active_line(goals)
+	if next_goal.text.is_empty(): next_goal.hide()
 	ticket_toggle.icon=hud_icon("Orders",18)
-	ticket_toggle.text=("v " if ticket_open else "> ")+(header if ticket_open else str(goals.size()))
+	ticket_toggle.text=("v " if ticket_open else "> ")+header
 	UiTheme.set_accessible(ticket_toggle,L.t("Order ticket"),L.t("Show or hide the current objectives."))
-	goals_box.visible=not host.build_mode and host.active_drawer!="orders"
+	goals_box.visible=not host.build_mode and host.active_drawer!="orders" and not desk_open()
 	UiTheme.set_accessible(goals_box,L.t("Order ticket"),"
 ".join(lines))
 	announce_goals(ShiftGoals.goals(host.model))
 	place_goals()
+
+static func first_active_line(goals: Array) -> String:
+	for goal in goals:
+		if goal.state=="active": return JobTicket.line(goal).trim_prefix("[ ] ")
+	return ""
 
 static func goal_line(goal: Dictionary) -> String:
 	var text: String=L.f(goal.text,goal.args) if not goal.args.is_empty() else L.t(goal.text)
@@ -1523,6 +1634,28 @@ func place_goals() -> void:
 	goals_box.position=Vector2(notice_left,ticket_bottom-goals_box.size.y)
 	goals_label.position=Vector2(14,head+10.0)
 	goals_label.size=Vector2(width-28.0,text_height)
+	layout_floor_shortcuts()
+
+func layout_floor_shortcuts() -> void:
+	if ghost_button==null or camera_box==null: return
+	var buttons=[host.alerts_button,happening_button,ghost_button]
+	var start: float=goals_box.position.x+goals_box.size.x+10.0
+	var available: float=camera_box.position.x-start-24.0
+	var heights: float=ghost_button.size.y
+	var required:=0.0
+	for button in buttons:
+		required+=button.get_combined_minimum_size().x
+	if heights<=0: return
+	if required>available:
+		for i in buttons.size():
+			place(buttons[i],Rect2(notice_left+ticket_width+10,ticket_bottom-heights-i*(heights+8),330 if compact else 260,heights))
+		return
+	var spare: float=floorf((available-required)/3.0)
+	for button in buttons:
+		var span: float=button.get_combined_minimum_size().x+spare
+		place(button,Rect2(start,ticket_bottom-heights,span,heights))
+		start+=span+8.0
+
 
 ## A new message shows for NOTICE_MS, sized to its text, then fades. Reduced motion holds it, then hides it.
 func sync_notice(now_ms: int) -> void:
@@ -1538,8 +1671,10 @@ func sync_notice(now_ms: int) -> void:
 	var alpha: float=0.0
 	if not notice_text.is_empty() and left_ms>0:
 		alpha=1.0 if host.reduced_motion else clampf(float(left_ms)/NOTICE_FADE_MS,0.0,1.0)
+	if host.report_panel.visible or host.people_panel.visible: alpha=0.0
 	status_box.modulate.a=alpha
 	host.status.modulate.a=alpha
+	next_goal.visible=alpha==0.0 and goals_box.visible and not ticket_open and not next_goal.text.is_empty()
 
 ## Player-facing HUD text through localization.gd (ACC-030). Runs on every sync, so switching the
 ## language in Settings updates the HUD without rebuilding it. English ids stay in metadata.
@@ -1640,7 +1775,7 @@ func arrange_captions() -> void:
 		# A label re-measures its wrapped height after a width change; settle the heights once more next frame.
 		arrange_pending=true
 		call_deferred("settle_caption_labels")
-	caption_box.visible=not showing.is_empty()
+	caption_box.visible=not host.report_panel.visible and not showing.is_empty()
 	if not showing.is_empty(): UiTheme.set_accessible(caption_box," / ".join(showing.map(func(row): return row.label.text)))
 
 static func caption_text_height(text: String, width: float, font_size: int) -> float:
@@ -1653,6 +1788,7 @@ func caption_obstacles() -> Array[Rect2]:
 	var nodes: Array=[host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.experiment_panel,host.product_panel,
 		host.help_panel,host.save_panel,worker_card,host.orders_drawer[0],host.station_drawer[0]]
 	if host.build_mode: nodes.append_array(host.build_tools+[catalogue_button,rotate_button])
+	nodes.append_array([ghost_button,happening_button,host.alerts_button])
 	if host.shell!=null and host.shell.guide_card!=null: nodes.append(host.shell.guide_card)
 	if host.workshop_guide!=null: nodes.append(host.workshop_guide)
 	for node in nodes:
@@ -1669,6 +1805,8 @@ func free_caption_slot(showing: Array) -> Dictionary:
 	var tools_bottom: float=minf(bottom,host.build_hint.position.y-6.0)
 	var choices: Array=[[left,bottom,caption_area.size.x],[left,bottom,1130.0-left],[1134.0,bottom,286.0],[left,tools_bottom,caption_area.size.x],
 		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,(goals_box.position.y if goals_box.visible else ticket_bottom)-8.0,212.0]]
+	if host.report_panel.visible:
+		choices.push_front([110.0,895.0,1210.0])
 	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]
 	var stack: Rect2=Rect2()
 	for choice in choices:
@@ -1736,7 +1874,7 @@ func _process(_delta: float) -> void:
 	sync_caption(Time.get_ticks_msec())
 	sync_notice(Time.get_ticks_msec())
 	# The Business desk and the guidance card open and close without a refresh.
-	if host!=null and happening_button!=null and [host.business_panel.visible,crowded()]!=covered: sync()
+	if host!=null and happening_button!=null and [desk_open(),crowded()]!=covered: sync()
 
 var covered: Array=[false,false]
 
@@ -1832,6 +1970,10 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 	while row.get_child_count()<pairs.size():
 		var tile=PanelContainer.new()
 		tile.theme_type_variation="NoteTint"
+		if compact:
+			var face=UiTheme.panel_style(UiTheme.PAPER,10,UiTheme.INK,2,0)
+			face.set_content_margin_all(3)
+			tile.add_theme_stylebox_override("panel",face)
 		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		var stack=VBoxContainer.new()
 		stack.add_theme_constant_override("separation",0)
@@ -1840,6 +1982,13 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 		value.name="Value"
 		value.add_theme_color_override("font_color",UiTheme.INK)
 		stack.add_child(value)
+		if row.has_meta("crew_figures") or row.has_meta("shift_figures"):
+			var marks=["Crew","Clock","Talk","Cash"] if row.has_meta("crew_figures") else ["OnTime","Clock","Orders","Batch","Cash"]
+			var mark=TextureRect.new()
+			mark.texture=hud_icon(marks[row.get_child_count()%marks.size()],26,UiTheme.TEAL_DARK)
+			mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			value.add_child(mark)
+			mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT,Control.PRESET_MODE_MINSIZE)
 		var caption=Label.new()
 		caption.name="Caption"
 		caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -1852,10 +2001,19 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 		extra.queue_free()
 	for index in pairs.size():
 		var tile: PanelContainer=row.get_child(index)
+		if row.has_meta("shift_figures"):
+			var hues=[UiTheme.TEAL_TINT,UiTheme.WARN_TINT if int(pairs[1][0])>0 else UiTheme.PAPER,UiTheme.BUTTER_TINT,UiTheme.PAPER,UiTheme.CREAM]
+			var face=UiTheme.panel_style(hues[index%hues.size()],11,UiTheme.INK,1,0)
+			face.set_content_margin_all(6 if compact else 9)
+			face.content_margin_left=16
+			face.border_width_left=8
+			face.border_color=[UiTheme.TEAL_DARK,Color("bd5534") if int(pairs[1][0])>0 else Color("82796c"),Color("d28b29"),Color("466f94"),Color("785f93")][index%5]
+			tile.add_theme_stylebox_override("panel",face)
 		var value: Label=tile.get_child(0).get_child(0)
 		var caption: Label=tile.get_child(0).get_child(1)
 		value.text=str(pairs[index][0])
 		caption.text=str(pairs[index][1])
+		if value.get_child_count()>0: value.get_child(0).visible=value.text.length()<=7
 		# A narrow panel such as the order book keeps its figures to one line of label.
 		value.add_theme_font_size_override("font_size",figure_body+(9 if compact else 12))
 		caption.add_theme_font_size_override("font_size",figure_body-(3 if compact else 2))

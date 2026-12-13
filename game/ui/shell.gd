@@ -127,7 +127,7 @@ func setup(host) -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	menu_art=TextureRect.new()
-	menu_art.texture=load("res://Art/Menu/backdrop.webp")
+	menu_art.texture=preload("res://game/render/daybreak.gd").morning()
 	menu_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	menu_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	menu_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -147,7 +147,10 @@ func setup(host) -> void:
 	var body=VBoxContainer.new()
 	body.add_theme_constant_override("separation",10)
 	margin.add_child(body)
-	menu_logo=make_logo(Vector2(315,110))
+	menu_logo=make_logo(Vector2(315,94))
+	menu_logo.add_theme_color_override("font_color",Color.TRANSPARENT)
+	menu_logo.add_theme_font_size_override("font_size",30)
+	menu_logo.add_theme_constant_override("line_spacing",-4)
 	body.add_child(menu_logo)
 	BrandPack.attach(menu_logo)
 	back_button=Button.new()
@@ -184,6 +187,60 @@ func setup(host) -> void:
 	apply_window_size()
 	hide()
 
+class WorkshopSign extends Control:
+	func _ready() -> void:
+		mouse_filter=Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		resized.connect(queue_redraw)
+	func line_text(words: String,baseline: float,width: float,cap: int,colour: Color) -> void:
+		var face=UiTheme.heading_font()
+		var px=cap
+		while px>9 and face.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width: px-=1
+		draw_string(face,Vector2(0,baseline),words,HORIZONTAL_ALIGNMENT_CENTER,500,px,colour)
+	func _draw() -> void:
+		var compact=size.y<160
+		var h=142.0 if compact else 355.0
+		var k=minf(size.x/500,size.y/h)
+		draw_set_transform((size-Vector2(500,h)*k)*0.5,0,Vector2.ONE*k)
+		var ink=Color("103637")
+		var gold=Color("ffbf44")
+		var ivory=Color("fff0c8")
+		var orange=Color("ed6334")
+		if not compact:
+			draw_circle(Vector2(251,84),77,gold)
+			for i in 9:
+				var u=Vector2.from_angle(PI+PI*i/8)
+				draw_line(Vector2(251,84)+u*83,Vector2(251,84)+u*97,gold,7,true)
+			draw_rect(Rect2(383,34,37,125),ink)
+			draw_rect(Rect2(390,42,23,69),orange)
+			draw_rect(Rect2(390,60,23,14),ivory)
+			var roof=PackedVector2Array([Vector2(34,115),Vector2(147,56),Vector2(147,109),Vector2(264,53),Vector2(264,108),Vector2(378,54),Vector2(378,101),Vector2(463,115),Vector2(472,295),Vector2(26,295)])
+			draw_colored_polygon(roof,ink)
+			draw_polyline(roof,orange,9,true)
+			for i in 3:
+				for j in 2: draw_rect(Rect2(327+i*28,132+j*23,21,17),ivory)
+			draw_string(UiTheme.heading_font(),Vector2(62,178),"UNDER NEW",HORIZONTAL_ALIGNMENT_LEFT,-1,39,ivory)
+			line_text("MANAGEMENT",247,390,63,ivory)
+			draw_rect(Rect2(43,271,414,57),gold)
+			line_text("A MATTER OF PROCESS",310,365,29,ink)
+			for x in [56,444]: draw_circle(Vector2(x,300),4,ink)
+		else:
+			line_text("UNDER NEW",31,365,33,gold)
+			line_text("MANAGEMENT",87,480,61,ivory)
+			draw_rect(Rect2(64,100,372,39),gold)
+			line_text("A MATTER OF PROCESS",128,352,23,ink)
+			for x in [32,418]:
+				for i in 3: draw_rect(Rect2(x+i*18,12,11,17),orange)
+
+class Skyline extends Control:
+	func _draw() -> void:
+		var mid=size.x*0.5
+		draw_line(Vector2(0,12),Vector2(size.x,12),Color("81a39a"),2)
+		for i in 3:
+			var x=mid-42+i*28
+			draw_colored_polygon(PackedVector2Array([Vector2(x,14),Vector2(x+28,2),Vector2(x+28,23),Vector2(x,23)]),Color("f6b64d"))
+			draw_rect(Rect2(x+6,13,14,6),Color("123c3a"))
+
 func make_logo(minimum: Vector2) -> Label:
 	# Use the existing game typography rather than an obsolete branded image.
 	var logo=Label.new()
@@ -193,7 +250,8 @@ func make_logo(minimum: Vector2) -> Label:
 	logo.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	logo.add_theme_font_override("font",UiTheme.heading_font())
 	logo.add_theme_font_size_override("font_size",42 if minimum.x>400 else 26)
-	logo.add_theme_color_override("font_color",UiTheme.CREAM)
+	logo.add_theme_color_override("font_color",Color.TRANSPARENT)
+	logo.add_child(WorkshopSign.new())
 	logo.custom_minimum_size=minimum
 	logo.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	return logo
@@ -201,16 +259,22 @@ func make_logo(minimum: Vector2) -> Label:
 func make_landing() -> void:
 	landing=CenterContainer.new()
 	landing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	landing.anchor_right=0.44
 	add_child(landing)
 	var body=VBoxContainer.new()
 	body.alignment=BoxContainer.ALIGNMENT_CENTER
 	body.add_theme_constant_override("separation",20)
 	landing.add_child(body)
-	landing_logo=make_logo(Vector2(580,250))
+	landing_logo=make_logo(Vector2(460,180))
+	var sign=UiTheme.panel_style(Color("163f3c"),22,UiTheme.INK)
+	sign.border_color=UiTheme.CARD
+	landing_logo.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+	landing_logo.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
+	landing_logo.add_theme_constant_override("shadow_offset_y",3)
 	body.add_child(landing_logo)
 	BrandPack.attach(landing_logo)
 	landing_button=Button.new()
-	landing_button.text="Enter workshop"
+	landing_button.text=L.t("Enter workshop")
 	landing_button.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
 	landing_button.custom_minimum_size=Vector2(210,50)
 	landing_button.pressed.connect(open_title)
@@ -273,8 +337,9 @@ func add_start_here(card: Button) -> void:
 	mark.add_theme_stylebox_override("normal",UiTheme.button_style(UiTheme.BUTTER,"normal",8))
 	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	mark.offset_left=-150
-	mark.offset_right=-62
+	mark.grow_horizontal=Control.GROW_DIRECTION_BEGIN
+	mark.offset_left=-72
+	mark.offset_right=-72
 	mark.offset_top=6
 	card.add_child(mark)
 
@@ -378,12 +443,14 @@ func style_title_button(button: Button, label: String) -> void:
 		var style: StyleBoxFlat
 		if state=="focus": style=UiTheme.focus_style(14)
 		else:
-			var fill: Color=UiTheme.CREAM
+			var fill: Color=UiTheme.TANGERINE if button==landing_button else UiTheme.CREAM
 			if state=="hover": fill=UiTheme.PEACH
 			if state=="pressed": fill=UiTheme.PEACH.darkened(0.06)
 			if state=="disabled": fill=UiTheme.SAND
 			style=UiTheme.button_style(fill,state,14)
-			style.border_width_left=10
+			if button.has_meta("door") and state=="normal":
+				style.bg_color={"Learn":UiTheme.BUTTER_TINT,"Play":UiTheme.TEAL_TINT,"Train others":UiTheme.PEACH,"Create":UiTheme.PAPER}.get(label,UiTheme.CREAM)
+			style.border_width_left=8
 			style.border_color=accent if state!="disabled" else UiTheme.MUTED
 			style.content_margin_left=20
 			style.content_margin_right=(72 if button.has_meta("door") else 48) if button.text==label or button.has_meta("door") else 17
@@ -496,15 +563,18 @@ func update_menu_layout() -> void:
 	var available_height=maxf(0,logical_size.y-2*MENU_MARGIN-112.0*text_scale)
 	page_center.offset_left=0
 	page_center.offset_right=0
+	if screen.begins_with("door_"):
+		target_width=minf(690*text_scale,available_width)
+		target_height=minf(390*text_scale,logical_size.y-300)
 	if screen==TITLE:
 		page_center.offset_right=-maxf(0.0,logical_size.x*0.56)
 		target_width=maxf(140,minf(425.0*sqrt(text_scale),logical_size.x*0.43-52))
 		available_height=maxf(90,logical_size.y-250)
-		menu_logo.custom_minimum_size.y=minf(128,logical_size.y*0.16)
+		menu_logo.custom_minimum_size.y=minf(102,logical_size.y*0.13)
 		# Room for the title art and every menu button, so Settings, Load game and Quit are not hidden below a fold.
 		var rows: int=menu_box.get_children().filter(func(child): return child is Button).size()+DOORS.size()
 		target_height=(font_size+35)*maxi(rows,6)+88
-	landing_logo.custom_minimum_size=Vector2(minf(580,logical_size.x*0.76),minf(250,logical_size.y*0.42))
+	landing_logo.custom_minimum_size=Vector2(minf(520,logical_size.x*0.41),minf(378,logical_size.y*0.51))
 	menu_scroll.custom_minimum_size=Vector2(minf(target_width,available_width),minf(target_height,available_height))
 	var map=menu_box.get_node_or_null("District")
 	if map!=null:
@@ -522,16 +592,15 @@ func show_page(id: String, title: String, note: String="") -> void:
 	game.refresh()
 	screen=id
 	background.color=Color(UiTheme.INK,0.62 if session_open else 0.78)
-	menu_art.visible=not session_open and id!=LANDING
-	if id==TITLE: background.color=Color(UiTheme.INK,0.12)
-	if id==LANDING: background.color=UiTheme.INK
+	menu_art.visible=not session_open
+	if id in [TITLE,LANDING]: background.color=Color(UiTheme.INK,0.04)
 	landing.visible=id==LANDING
 	page_center.visible=id!=LANDING
 	menu_logo.visible=id==TITLE
 	back_button.visible=id!=TITLE and id!=LANDING
 	back_button.custom_minimum_size.y=theme.default_font_size+20
 	heading.visible=id!=TITLE
-	heading.text=title
+	heading.text=L.t(title)
 	var paper=id in ["campaign","load"]
 	var settings_page=id in ["settings","controls","display","audio"]
 	var surface: Color=UiTheme.CARD if paper else (UiTheme.TEAL_TINT if settings_page else UiTheme.CREAM)
@@ -539,18 +608,31 @@ func show_page(id: String, title: String, note: String="") -> void:
 	var page_style: StyleBoxFlat=UiTheme.panel_style(surface,20)
 	if id==TITLE:
 		# The ivory wordmark needs a dark card; buttons keep their cream faces.
-		page_style=UiTheme.panel_style(Color(UiTheme.INK,0.92),20,UiTheme.TANGERINE)
+		page_style=UiTheme.panel_style(Color("163f3c"),22,UiTheme.INK)
+		page_style.border_color=UiTheme.CARD
 	page_style.content_margin_left=12
 	page_style.content_margin_right=12
 	page_style.content_margin_top=8
 	page_style.content_margin_bottom=8
 	shell_panel.add_theme_stylebox_override("panel",page_style)
-	heading.add_theme_color_override("font_color",UiTheme.INK)
+	var ribbon=UiTheme.panel_style(Color("354767") if settings_page else UiTheme.TEAL_DARK,11,UiTheme.INK,0,0)
+	ribbon.set_content_margin_all(6)
+	ribbon.content_margin_left=24
+	ribbon.border_width_left=9
+	ribbon.border_color=Color("f1ae3c")
+	heading.add_theme_stylebox_override("normal",ribbon)
+	heading.add_theme_color_override("font_color",UiTheme.CREAM)
 	message.add_theme_color_override("font_color",UiTheme.BUTTER if id==TITLE else UiTheme.TANGERINE_DARK)
 	style_menu_buttons(surface,edge)
 	message.text=note
 	Nodes.clear_children(menu_box)
-	if id==TITLE: ScreenArt.attach(menu_box,id)
+	if id==TITLE:
+		var emblem=Skyline.new()
+		emblem.name="ScreenIllustration"
+		emblem.set_meta("illustration_kind","title")
+		emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		emblem.custom_minimum_size.y=26
+		menu_box.add_child(emblem)
 	show()
 	update_menu_layout()
 	page_revision+=1
@@ -580,6 +662,15 @@ func add_action(label: String, action: Callable, disabled: bool=false) -> Button
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.t(description),action)
 	card.set_meta("mode_card",true)
+	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew"}
+	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
+	card.add_theme_color_override("icon_normal_color",Color.WHITE)
+	card.add_theme_constant_override("h_separation",16)
+	var colour=[UiTheme.BUTTER_TINT,UiTheme.TEAL_TINT,UiTheme.PAPER][card.get_index()%3]
+	var face=UiTheme.button_style(colour,"normal",12)
+	face.border_width_left=8
+	face.border_color=UiTheme.TEAL_DARK
+	card.add_theme_stylebox_override("normal",face)
 	card.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	card.custom_minimum_size.y=theme.default_font_size*2+18
 

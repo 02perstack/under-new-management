@@ -1190,12 +1190,12 @@ func refresh() -> void:
 		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[model.s.workplace.name,model.s.business.shift,customer_orders])
 	var rush_case: bool=report_dialogs.is_rush_workshop()
 	var promise: int=Investigation.pinned_promise(self)
-	rush_promise_button.visible=promise>=0 and not build_mode
+	rush_promise_button.visible=promise>=0 and not build_mode and active_drawer!="orders" and (hud==null or not hud.desk_open())
 	if promise>=0:
 		rush_promise_button.text=Investigation.promise_label(self,promise)
 		UiTheme.set_accessible(rush_promise_button,rush_promise_button.text,L.t("Open the pinned customer order."))
 	var open_alerts: int=Investigation.alerts(self).size()
-	alerts_button.visible=not build_mode
+	alerts_button.visible=not build_mode and (hud==null or not hud.desk_open())
 	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.","No stoppages or risks right now.")
 	if rush_case:
 		var commitment: Dictionary=model.s.jobs[0]
