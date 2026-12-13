@@ -167,7 +167,7 @@ python -m harness verify --jobs 2
 ## What is checked, and what is not
 
 - **Automated:** 292 Godot test suites and Python harness tests run on every pull request ([verification](https://github.com/02perstack/under-new-management/actions)). The requirement ledger (`harness/requirements.json`) marks 738 of 777 rows implemented. Implemented is not verified for release.
-- **Not independently reviewed:** no V1 release gate is verified. No educator, safety professional, accessibility reviewer or native Spanish speaker has reviewed the content. No fresh-player or classroom session has been run. The menu artwork was made with an AI image tool and its licence position is unconfirmed ([third-party notices](THIRD_PARTY_NOTICES.md)).
+- **Not independently reviewed:** no V1 release gate is verified. No educator, safety professional, accessibility reviewer or native Spanish speaker has reviewed the content. No fresh-player or classroom session has been run. Some artwork was made with AI image tools and then adapted in code. See [third-party notices](THIRD_PARTY_NOTICES.md).
 - **Machine tested:** performance figures come from one developer machine.
 
 Details: [known limitations](docs/KNOWN_LIMITATIONS.md) · [V1 checklist](docs/V1_RELEASE_CHECKLIST.md).

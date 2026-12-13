@@ -17,7 +17,7 @@ Both were taken from the google/fonts repository (per `Art/README.md`). Keep the
 ## Original and generated assets
 - **Audio** (`Audio/`): six score loops are original, rendered by `Audio/render_score.py`; the 26 equipment, vehicle and site effects in `Audio/SFX` are synthesised by `Audio/render_sfx.py`; ambience and interface sounds are synthesised in `workshop_audio.gd`. No third-party recordings or sample libraries (`Audio/CREDITS.md`).
 - **Sprites and machine art** (`Art/Sprites`, `Art/Machines`, `Art/Floor`): pre-rendered from the project's own models (`Art/workshop_sprite_source.gd`), including the SVG sprites. No third-party art found.
-- **Brand and menu art** (`Art/Brand/`, `Art/Menu/`): the icon, wordmark, splash and menu backdrop are drawn by `harness/art_source/brand.py` from shapes and numbers. The lettering uses the two fonts above. No image-generation tool and no third-party picture was used. Each file's origin is in [Art/PROVENANCE.md](Art/PROVENANCE.md).
+- **Brand and menu art** (`Art/Brand/`, `Art/Menu/`): the icon, wordmark, splash and menu backdrop are drawn by `harness/art_source/brand.py` from shapes and numbers. The lettering uses the two fonts above. Some artwork was made with AI image tools and then adapted in code. No third-party picture was used. Each file's origin is in [Art/PROVENANCE.md](Art/PROVENANCE.md).
 - **Screenshots and animations** (`docs/media/`): captures of this game, in the source package only.
 - **Web loading screen** (Web build): the Godot Engine logo, copyright 2017 Andrea Calabró, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as exported by the engine; the page icon is the project's own `Art/Brand/icon.png`. See `misc/logo` in [GODOT-COPYRIGHT.txt](licenses/GODOT-COPYRIGHT.txt).
 
