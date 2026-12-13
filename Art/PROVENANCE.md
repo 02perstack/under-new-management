@@ -1,6 +1,6 @@
 # Art provenance
 
-Every picture in the repository has a row here. A test (`harness/tests/test_art_provenance.py`) fails when a shipped image has no entry. "Project licence" means the licence in `LICENSE`. No image in this repository was made by an image-generation model, and none was copied from another project or a stock library.
+Every picture in the repository has a row here. A test (`harness/tests/test_art_provenance.py`) fails when a shipped image has no entry. "Project licence" means the licence in `LICENSE`. Some artwork was made with AI image tools and then adapted in code. No picture was copied from another project or a stock library.
 
 | Path | What it is | Origin | Licence |
 |---|---|---|---|
