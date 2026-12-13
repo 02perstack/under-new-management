@@ -127,7 +127,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn('godot --headless --path', steps)
         self.assertIn('--export-release Windows Desktop', steps)
         self.assertIn('--export-release Web', steps)
-        self.assertIn('WorkInMotion.exe', steps); self.assertIn('index.html', steps)
+        self.assertIn('UnderNewManagement.exe', steps); self.assertIn('index.html', steps)
         self.assertIn('git archive --format=zip', steps); self.assertIn('candidate-build12', steps)
         self.assertIn('harness.artifacts', steps); self.assertIn('--build-source-sha256', steps)
         self.assertIn('Work-in-Motion-Evidence-Build12-Candidate.zip', steps)
@@ -136,7 +136,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_web_check_and_zip_use_the_exported_folder(self):
         # Regression (first real release): the artifact check and Web zip pointed at work/web,
-        # but the Web preset exports into work/web/work-in-motion, so harness.artifacts failed a valid export.
+        # but the Web preset exports into work/web/under-new-management, so harness.artifacts failed a valid export.
         web_export = [rel for preset, rel in release.PRESETS if preset == 'Web'][0]
         exported_dir = str((self.plan.work / web_export).parent)
         cmd = self.plan.artifact_cmd('d')
@@ -205,7 +205,7 @@ class ReleaseExecuteTests(unittest.TestCase):
         self.execute()
         manifest = json.loads(self.plan.manifest.read_text(encoding='utf-8'))
         self.assertEqual(manifest['commit'], sh(self.repo, 'rev-parse', 'HEAD').strip())
-        for kind, prefix in (('Source', 'WorkInMotion-Build1/'), ('Windows', ''), ('Web', '')):
+        for kind, prefix in (('Source', 'UnderNewManagement-Build1/'), ('Windows', ''), ('Web', '')):
             listed = manifest['packages'][self.plan.zips[kind].name]['files']
             self.assertEqual([n for n in release.NOTICES if prefix + n not in listed], [], kind)
         self.assertEqual(release.verify_checksums(self.plan.sums), 5)

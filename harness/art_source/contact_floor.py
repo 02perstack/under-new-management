@@ -22,7 +22,7 @@ def main(art, out_html, only=None):
              'h2{font-size:18px;margin:22px 0 8px}div.g{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}'
              'figure{margin:0;background:#E2D8C5;border-radius:8px;padding:8px;text-align:center}'
              'figcaption{font-size:11px;margin-top:4px;max-width:260px}figcaption b{display:block;font-size:12px}</style>'
-             '<h1 style="font-size:22px">Work in Motion — build 8 floor art (real scale, 31 px/m render, shown at render size)</h1>']
+             '<h1 style="font-size:22px">Under New Management — build 8 floor art (real scale, 31 px/m render, shown at render size)</h1>']
     used = set()
     for title, test in GROUPS:
         if only and not any(o in title.lower() for o in only): continue

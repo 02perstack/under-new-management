@@ -18,7 +18,7 @@ from . import perf_report
 from .core import ROOT, now
 from .release import TEMPLATE_VERSION, sha256_file
 
-PRESETS = {'web': ('Web', 'index.html'), 'windows': ('Windows Desktop', 'WorkInMotion.exe')}
+PRESETS = {'web': ('Web', 'index.html'), 'windows': ('Windows Desktop', 'UnderNewManagement.exe')}
 MARK = 'PERFJSON '
 # What the staging copy changes. test_package_content.py fails when a file no longer holds the text.
 PATCHES = (
@@ -82,7 +82,7 @@ def run_windows(build, work, headless):
     for key in ('APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP'):
         (work / 'profile' / key).mkdir(parents=True, exist_ok=True)
         env[key] = str(work / 'profile' / key)
-    done = subprocess.run([str(build / 'WorkInMotion.exe'), *(['--headless'] if headless else [])], cwd=build, env=env,
+    done = subprocess.run([str(build / 'UnderNewManagement.exe'), *(['--headless'] if headless else [])], cwd=build, env=env,
                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=1800)
     return (done.stdout + done.stderr).splitlines(), {}
 

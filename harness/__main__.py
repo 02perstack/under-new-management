@@ -5,7 +5,7 @@ from .core import ROOT, Ledger, doctor, trace_errors, verify, validate_evidence,
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Work in Motion evidence harness')
+    parser = argparse.ArgumentParser(description='Under New Management evidence harness')
     sub = parser.add_subparsers(dest='command', required=True)
     for name in ('doctor','trace','status','release-check'): sub.add_parser(name)
     v = sub.add_parser('verify')
