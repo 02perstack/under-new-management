@@ -160,6 +160,24 @@ func open_detail_report() -> void:
 	main.refresh()
 
 
+## Per-order receipts. A dispatched job and a paid invoice are separate milestones.
+static func order_settlement(job: Dictionary) -> String:
+	if job.has("component_for"): return ""
+	if job.has("returned_at"):
+		return L.t("Payment refunded") if job.has("paid_at") else L.t("Invoice cancelled")
+	var shipments: Array=job.get("shipments",[])
+	if not shipments.is_empty():
+		var collected:=0
+		var due:=0
+		for bill in shipments:
+			if bill.has("paid_at"): collected+=int(bill.amount)
+			else: due+=int(bill.amount)
+		return L.f("Shipment payments %s · outstanding %s",[Model.dollars(collected),Model.dollars(due)])
+	if job.has("paid_at"): return L.f("Customer paid %s",Model.dollars(int(job.price)))
+	if job.has("payment_due"): return L.f("Invoice outstanding %s",Model.dollars(int(job.price)))
+	return ""
+
+
 func inspect_order(id: int, queue_kind: int=-1):
 	if id<0 or id>=main.model.s.jobs.size(): return
 	clear_report_links()

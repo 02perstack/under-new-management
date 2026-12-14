@@ -294,7 +294,7 @@ func bubble_tail(label: Label) -> void:
 	label.draw_colored_polygon(PackedVector2Array([Vector2(2,y-11),Vector2(-17,y+6),Vector2(2,y+10)]),UiTheme.INK)
 	label.draw_colored_polygon(PackedVector2Array([Vector2(3,y-8),Vector2(-12,y+5),Vector2(3,y+7)]),UiTheme.CREAM)
 
-func conversation_card(person: Dictionary) -> void:
+func conversation_card(person: Dictionary, practice: String="") -> void:
 	var row=HBoxContainer.new()
 	row.add_theme_constant_override("separation",24)
 	briefing.add_child(row)
@@ -310,6 +310,7 @@ func conversation_card(person: Dictionary) -> void:
 	nameplate.add_theme_font_override("font",UiTheme.heading_font())
 	var evidence=preload("res://game/sim/people.gd").evidence_orders(host.model,person)
 	var phrase=L.t("No open shortages, queues or rework to flag in my area.") if evidence.is_empty() else L.f("I have %d orders to flag. Can we check them together?",evidence.size())
+	if evidence.is_empty() and not practice.is_empty(): phrase=practice
 	var words=note(speech,phrase,UiTheme.CREAM)
 	var bubble=UiTheme.panel_style(UiTheme.CREAM,19,UiTheme.INK,3,3)
 	bubble.set_content_margin_all(15)
@@ -389,7 +390,10 @@ func order_card(job: Dictionary) -> void:
 			var prefix="> " if current else ("+ " if done else "  ")
 			var op=L.t(preload("res://game/sim/simulation.gd").TYPES[int(route[i])])
 			cell(strip,prefix+"%02d   "%(i+1)+op,"274c68" if current else ("c0e7d3" if done else "e1ecf1"),"ffffff" if current else "253c45")
-	note(briefing,L.dynamic(host.model.reason(job)),UiTheme.CREAM)
+	var settlement: String=host.report_dialogs.order_settlement(job)
+	var detail: String=L.dynamic(host.model.reason(job))
+	if not settlement.is_empty(): detail=settlement+"    /    "+detail
+	note(briefing,detail,UiTheme.CREAM)
 	briefing.show()
 
 var profile: VBoxContainer

@@ -274,6 +274,38 @@ func manage_practice(index: int) -> void:
 	dialog.popup_centered(Vector2i(400,130))
 
 
+## Use the saved booking record. A missed window says nothing about who caused it.
+static func practice_voice(model, index: int) -> String:
+	var worker: Dictionary=model.s.workers[index]
+	var history: Array=worker.get("sign_off_history",[])
+	var window: Dictionary=worker.get("sign_off_window",{})
+	var lines: Array[String]=[]
+	if not history.is_empty():
+		var last: Dictionary=history.back()
+		var process:=L.t(model.TYPES[int(last.kind)])
+		if last.result=="missed":
+			lines.append(L.f("We missed my %s review with %s.",[process,last.assessor]))
+			if history.size()>1 and history[-2].result=="missed" and int(history[-2].kind)==int(last.kind):
+				lines.append(L.t("That's twice now. Can we protect the time?"))
+		elif last.in_window:
+			lines.append(L.f("%s signed me off on %s when we agreed.",[last.assessor,process]))
+		else:
+			lines.append(L.f("%s signed me off on %s outside the original booking.",[last.assessor,process]))
+	if not window.is_empty():
+		lines.append(L.f("I'm booked with %s for %s at minute %d.",[model.s.workers[int(window.assessor)].name,L.t(model.TYPES[int(window.kind)]),int(window.start)]))
+	elif Practice.ready(worker):
+		lines.append(L.f("I've finished practising %s. Who can check my work?",L.t(model.TYPES[int(worker.practice.kind)])))
+	elif Practice.is_active(worker):
+		lines.append(L.dynamic(Practice.summary(model,index)))
+		if worker.has("practice"):
+			var mentor:=int(worker.practice.mentor)
+			if Wellbeing.rapport(model,index,mentor)>=Wellbeing.RAPPORT_FAMILIAR:
+				lines.append(L.f("I've handed work over with %s before. We know each other's routine.",model.s.workers[mentor].name))
+	elif not history.is_empty() and history.back().result=="missed" and int(history.back().kind) in worker.skills:
+		lines.append(L.t("I've since qualified for that work."))
+	return " ".join(lines)
+
+
 func talk_to_worker(index: int) -> void:
 	if index<0 or index>=main.model.s.workers.size(): return
 	if main.people_panel.visible: main.inspector_history.push(main,func(): return reopen_people_observations(index))
@@ -282,11 +314,16 @@ func talk_to_worker(index: int) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("CREW CLIPBOARD")
 	var worker: Dictionary=main.model.s.workers[index]
-	main.session_panels.conversation_card(worker)
+	var voice:=practice_voice(main.model,index)
+	main.session_panels.conversation_card(worker,voice)
 	var evidence: Array=People.evidence_orders(main.model,worker)
 	main.report_text.text="%s · %s\n\n%s\n\n%s" % [worker.name,People.status(main.model,worker),worker.note,
 		"Open an affected order to review the evidence." if not evidence.is_empty() else "No open shortages, queues or rework to flag in my area."]
 	var from_worker=func(): talk_to_worker(index)
+	if not voice.is_empty():
+		main.report_text.text+="\n\n"+voice
+		if worker.has("practice") and not main.model.shift_ended():
+			main.report_dialogs.report_navigation_link(L.t("Review sign-off times"),from_worker,func(): main.people_surface.show_roster())
 	main.report_text.text+="\n\n"+People.development_summary(main.model,worker)+"\n\n"+CrewLook.summary(worker)
 	var wellbeing: String=Wellbeing.summary(main.model,worker)
 	if not wellbeing.is_empty(): main.report_text.text+="\n\n"+L.dynamic(wellbeing)

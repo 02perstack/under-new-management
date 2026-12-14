@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Reports=preload("res://game/ui/report_dialogs.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const SaveValidation = preload("res://game/sim/save_validation.gd")
 const Scenario = preload("res://game/sim/scenario_io.gd")
@@ -19,6 +20,7 @@ func _initialize():
 	var order: Dictionary=model.s.jobs[0]
 	while order.status!="Ready to dispatch" and not model.shift_ended():
 		model.tick()
+	expect(Reports.order_settlement(order).is_empty(),"Inspection is not a receipt.")
 	expect(order.status=="Ready to dispatch","Inspection should move the first order to dispatch.")
 	expect(model.s.completed==0 and model.s.finance.receivables==0,"Inspection must not invoice or complete delivery.")
 	model.tick()
@@ -28,10 +30,12 @@ func _initialize():
 	for minute in range(Model.TRANSIT_TIME):
 		carried+=model.carrying_charge(model.s.minute)
 		model.tick()
+	expect(Reports.order_settlement(order).contains("Invoice"),"Show payment terms after delivery.")
 	expect(order.status=="Delivered" and order.finished==order.delivery_due,"Delivery must occur on the scheduled minute.")
 	expect(model.s.finance.receivables==order.price and model.s.cash==cash_before_delivery-2*Model.TRANSIT_TIME-carried,"Delivery invoices without collecting cash.")
 	for minute in range(Model.PAYMENT_TERM):
 		model.tick()
+	expect(Reports.order_settlement(order).contains("Customer paid"),"Show confirmed collection.")
 	expect(order.paid_at==order.payment_due and model.s.finance.collected==order.price,"Cash must be collected on the due date.")
 	expect(model.validate_state(),"The cash and receivables ledger must reconcile.")
 
@@ -64,6 +68,7 @@ func _initialize():
 	expect(returns.s.finance.collected==paid.price and not unpaid.has("paid_at"),"Returned invoice never collects.")
 	cash=returns.s.cash
 	returns.accept_customer_return(1)
+	expect(Reports.order_settlement(paid)=="Payment refunded" and Reports.order_settlement(unpaid)=="Invoice cancelled","Distinguish refunds and cancelled invoices.")
 	expect(returns.s.cash==cash-paid.price and returns.validate_state(),"Paid return refunds once and reconciles.")
 	expect(not returns.accept_customer_return(1).begins_with("Return accepted"),"Repeat return cannot refund twice.")
 	var source=FileAccess.get_file_as_string("res://Training/revised-eta.json")
@@ -181,6 +186,9 @@ func check_split_shipments() -> void:
 			if step[0]==minute: expect(model.invoice_shipment(int(step[2].id),step[1],step[3],step[4],step[5]).is_empty(),"Shipment %s invoices." % step[1])
 		if minute==30: expect(a.status!="Delivered","A part shipment leaves the order open.")
 		model.advance_logistics()
+		if minute==60:
+			var text:=Reports.order_settlement(a)
+			expect(text.contains(Model.dollars(100)) and text.contains(Model.dollars(300)),"Separate received and due shipments.")
 		if expected.has(minute):
 			expect(model.s.finance.receivables==expected[minute][0] and model.s.finance.collected==expected[minute][1],"At %d AR/receipts should be %s, got %d/%d." % [minute,str(expected[minute]),model.s.finance.receivables,model.s.finance.collected])
 			expect(model.validate_state(),"Split invoices reconcile at %d: %s" % [minute,model.state_problem()])

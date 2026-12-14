@@ -6,6 +6,20 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	"We missed my %s review with %s.":"Se nos pasó mi evaluación de %s con %s.",
+	"That's twice now. Can we protect the time?":"Ya van dos veces. ¿Podemos reservar ese tiempo?",
+	"%s signed me off on %s when we agreed.":"%s me dio el visto bueno en %s a la hora acordada.",
+	"%s signed me off on %s outside the original booking.":"%s me dio el visto bueno en %s fuera del horario acordado.",
+	"I'm booked with %s for %s at minute %d.":"Tengo cita con %s para %s en el minuto %d.",
+	"I've finished practising %s. Who can check my work?":"Ya terminé de practicar %s. ¿Quién puede revisar mi trabajo?",
+	"I've handed work over with %s before. We know each other's routine.":"Ya he hecho relevos con %s. Conocemos nuestras rutinas.",
+	"I've since qualified for that work.":"Desde entonces me he cualificado para ese trabajo.",
+	"Review sign-off times":"Revisar horarios de evaluación",
+	"Payment refunded":"Pago reembolsado",
+	"Invoice cancelled":"Factura anulada",
+	"Shipment payments %s · outstanding %s":"Cobros de envíos %s · pendiente %s",
+	"Customer paid %s":"El cliente pagó %s",
+	"Invoice outstanding %s":"Factura pendiente de %s",
 	"Investigation of the %s at %s: action recorded, check from minute %d.":"Investigación de %s en %s: acción registrada, comprobación desde el minuto %d.",
 	"Investigation closed: the action held. %s":"Investigación cerrada: la acción funcionó. %s",
 	"The corrective action did not hold. Investigation stays open: %s":"La acción correctiva no funcionó. La investigación sigue abierta: %s",
