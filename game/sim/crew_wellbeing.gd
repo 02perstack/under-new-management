@@ -154,6 +154,62 @@ static func pair_key(a: int, b: int) -> String:
 static func rapport(model, a: int, b: int) -> int:
 	return int(model.s.get("crew_rapport",{}).get(pair_key(a,b),0))
 
+## One permanent milestone per process and role. Only recent workplace
+## decisions rotate. References use roster slots, which survive departures.
+const RECENT_LIMIT=8
+const DECISIONS=["kept","broken","ignored","approved","declined","partner"]
+static func remember(model, worker: Dictionary, event: String, kind: int=-1, peer: int=-1) -> void:
+	if not enabled(model): return
+	if not worker.has("wellbeing"): ensure(model)
+	var state: Dictionary=worker.wellbeing
+	var history: Array=state.get("career",[])
+	var first: int=-1
+	var recent:=0
+	for i in history.size():
+		var prior: Dictionary=history[i]
+		if prior.event in DECISIONS:
+			recent+=1
+			if first<0: first=i
+		elif event==prior.event and kind==int(prior.kind): return
+	if event in DECISIONS and recent>=RECENT_LIMIT: history.remove_at(first)
+	history.append({"shift":int(model.s.business.get("shift",1)),"event":event,"kind":kind,"peer":peer})
+	state.career=history
+
+
+static func last_decision(state: Dictionary) -> String:
+	var history: Array=state.get("career",[])
+	for i in range(history.size()-1,-1,-1):
+		var event: String=history[i].event
+		if event in DECISIONS and event!="partner": return event
+	return ""
+
+
+static func valid_career(history, state: Dictionary, worker: Dictionary) -> bool:
+	if not history is Array or history.size()>RECENT_LIMIT+2*PROCESS_COUNT+1: return false
+	var seen: Dictionary={}
+	var previous:=1
+	var recent:=0
+	for item in history:
+		if not item is Dictionary or item.size()!=4 or not item.get("event") is String: return false
+		if not state.get("business") is Dictionary or not Units.whole(state.business.get("shift"),1,MAX_COUNTER): return false
+		if not Units.whole(item.get("shift"),previous,int(state.business.shift)): return false
+		previous=int(item.shift)
+		var skill: bool=item.event in ["qualified","coached"]
+		if not Units.whole(item.get("kind"),0 if skill else -1,PROCESS_COUNT-1 if skill else -1): return false
+		var paired: bool=item.event in ["partner","coached"]
+		if not Units.whole(item.get("peer"),0 if paired else -1,state.workers.size()-1 if paired else -1): return false
+		if paired and is_same(state.workers[int(item.peer)],worker): return false
+		if item.event in DECISIONS:
+			recent+=1
+			if recent>RECENT_LIMIT: return false
+		else:
+			if not skill and item.event!="lead": return false
+			var key: String=item.event+str(int(item.kind))
+			if seen.has(key): return false
+			seen[key]=true
+	return true
+
+
 ## Called when a worker completes an operation. Consecutive operators build working rapport.
 static func record_operation(model, index: int, job: Dictionary) -> void:
 	if not enabled(model): return
@@ -164,6 +220,8 @@ static func record_operation(model, index: int, job: Dictionary) -> void:
 		var value: int=mini(RAPPORT_MAX,int(model.s.crew_rapport.get(key,0))+1)
 		model.s.crew_rapport[key]=value
 		if value==RAPPORT_FAMILIAR:
+			remember(model,model.s.workers[previous],"partner",-1,index)
+			remember(model,model.s.workers[index],"partner",-1,previous)
 			model.log_f("%s and %s now hand work over smoothly.",[model.s.workers[previous].name,model.s.workers[index].name])
 	job.last_operator=index
 
@@ -218,6 +276,10 @@ static func close_shift(model) -> void:
 		else:
 			change+=1
 		change+=close_requests(model,worker,reasons)
+		if int(s.business.get("lead",-1))==index: remember(model,worker,"lead")
+		var request: Dictionary=state.get("request",{})
+		if int(request.get("shift",-1))==shift and request.status in ["ignored","approved","declined"]:
+			remember(model,worker,request.status)
 		if ill: Culture.record(model,worker.name,"sick")
 		if strongest_rapport(model,index)>=RAPPORT_FAMILIAR:
 			change+=2
@@ -229,10 +291,12 @@ static func close_shift(model) -> void:
 			if notice.has("commitment") and int(notice.committed_shift)==shift:
 				var kept: bool=served if notice.commitment=="ambition" else state.fatigue<500
 				notice.commitment_kept=kept
+				remember(model,worker,"kept" if kept else "broken")
 				Culture.record(model,worker.name,"kept" if kept else "broken")
 				reasons.append("retention commitment kept" if kept else "retention commitment broken")
 				if kept:
-					state.morale=clampi(state.morale+8,0,100)
+					var earned: int=10 if notice.get("deferred",false) else 0
+					state.morale=clampi(state.morale+8+earned,0,100)
 					state.erase("notice")
 					model.log_f("%s withdrew their notice. The commitment was kept.",[worker.name])
 				else:
@@ -305,7 +369,9 @@ static func retention_talk(model, index: int, commitment: String) -> String:
 	var shift: int=int(model.s.business.get("shift",1))
 	notice.commitment=commitment
 	notice.committed_shift=shift
-	state.morale=clampi(int(state.morale)+10,0,100)
+	# An unanswered request delays reassurance until the action is delivered.
+	if last_decision(state)=="ignored": notice.deferred=true
+	else: state.morale=clampi(int(state.morale)+10,0,100)
 	var template: String
 	var args: Array
 	if commitment=="rest":
@@ -406,6 +472,7 @@ static func valid(state: Dictionary) -> bool:
 			if not Units.whole(record.get("fatigue"),0,FATIGUE_MAX) or not Units.whole(record.get("morale"),0,100): return false
 			if not valid_ambition(record.get("ambition")) or not record.get("served") is bool or not Units.whole(record.get("unserved_shifts",0),0,1000000): return false
 			if record.has("leaving") and not record.leaving is bool: return false
+			if record.has("career") and not valid_career(record.career,state,worker): return false
 			if record.has("last_review"):
 				var review=record.last_review
 				if not review is Dictionary or not Units.whole(review.get("shift"),1,MAX_COUNTER) or not Units.whole(review.get("change"),-100,100) or not review.get("reasons") is Array: return false
@@ -419,6 +486,7 @@ static func valid(state: Dictionary) -> bool:
 			if record.has("notice"):
 				var notice=record.notice
 				if not notice is Dictionary or not Units.whole(notice.get("given_shift"),1,1000000) or not Units.whole(notice.get("leave_shift"),1,1000000) or not notice.get("cause") is String: return false
+				if notice.has("deferred") and (not notice.deferred is bool or not notice.has("commitment")): return false
 				if notice.has("commitment") and (notice.commitment not in ["rest","ambition"] or not Units.whole(notice.get("committed_shift"),1,1000000)): return false
 		if worker.has("personal_leave"):
 			var leave=worker.personal_leave

@@ -69,6 +69,11 @@ static func shapes(worker: Dictionary, pose: String="stand", motion: Dictionary=
 	var sleeve: Color=Color("#7A4E2D") if "welding_apron" in look.ppe else shirt
 	var arms: Array=[[Vector2(-8.5,-26),Vector2(-8,-18.5)],[Vector2(8.5,-26),Vector2(8,-18.5)]]
 	if pose=="work": arms=[[Vector2(-9,-27),Vector2(-3.5,-23)],[Vector2(9,-27),Vector2(3.5,-23)]]
+	elif pose in ["explain","point"]:
+		arms[1]=[Vector2(10,-30),Vector2(14,-36) if pose=="explain" else Vector2(17,-29)]
+	elif pose in ["observe","try"]:
+		arms[0]=[Vector2(-9,-28),Vector2(-5,-34) if pose=="observe" else Vector2(-3,-26)]
+		arms[1]=[Vector2(9,-27),Vector2(3,-24)]
 	elif pose=="carry": arms=[[Vector2(-9,-28),Vector2(-5.5,-25)],[Vector2(9,-28),Vector2(5.5,-25)]]
 	for i in 2:
 		var shoulder=Vector2(-6.4 if i==0 else 6.4,top+2.5)
@@ -157,7 +162,13 @@ static func motion_for(task: String, moving: bool, step: int, path_left: int, an
 	var lift: float=1.0
 	if task=="Carrying" and path_left<=1: lift=0.5
 	if not animate: lift=1.0 if lift>=0.5 else 0.0
-	return {"swing":swing,"lift":lift}
+	var motion: Dictionary={"swing":swing,"lift":lift}
+	# Fixed pose names bound the mesh cache. Demonstration precedes imitation.
+	if not moving and task in ["Training","Mentoring"]:
+		var beat: int=step%8 if animate else 0
+		if task=="Mentoring": motion.pose="point" if beat<3 else "explain"
+		else: motion.pose="try" if beat>=3 and beat<7 else "observe"
+	return motion
 
 
 static func pose_for(task: String) -> String:
@@ -279,7 +290,7 @@ static func draw_worker(canvas: CanvasItem, point: Vector2, zoom: float, worker:
 		var scale: float=zoom*REAL_SCALE
 		canvas.draw_set_transform(point+Vector2(0,3)*zoom,0.0,Vector2(scale,scale))
 		# #341: a worker at an idle duty (cleaning, calibrating, tidying) uses the working pose.
-		canvas.draw_mesh(figure_mesh(worker,pose_for("Processing" if IdleDuties.working(worker) else str(worker.get("task",""))),motion,scale),null,Transform2D.IDENTITY,tint)
+		canvas.draw_mesh(figure_mesh(worker,motion.get("pose",pose_for("Processing" if IdleDuties.working(worker) else str(worker.get("task","")))),motion,scale),null,Transform2D.IDENTITY,tint)
 		canvas.draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 		return
 	canvas.draw_texture_rect(texture,Rect2(point-Vector2(0.5,0.672)*91.0*zoom,Vector2.ONE*91.0*zoom),false)

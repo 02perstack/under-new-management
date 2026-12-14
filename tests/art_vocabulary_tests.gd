@@ -9,6 +9,7 @@ extends "res://tests/test_case.gd"
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
+const Painter=preload("res://game/render/floor_painter.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const SectorArt=preload("res://game/render/sector_art.gd")
@@ -35,6 +36,19 @@ func run() -> void:
 	quit(1 if not failures.is_empty() else 0)
 
 func process_motion() -> void:
+	for stage in 2:
+		check(Painter.stock_profile(stage,1.0)==Painter.stock_profile(stage+1,0.0),"stock carries into the next stage")
+	check(Painter.stock_profile(0,0.0).x>Painter.stock_profile(0,1.0).x,"cut stock shortens")
+	check(Painter.stock_profile(1,0.0).y<Painter.stock_profile(1,1.0).y,"assembly adds a layer")
+	var worker: Dictionary=Model.new().s.workers[0]
+	var poses: Dictionary={}
+	for task in ["Mentoring","Training"]:
+		for beat in [0,4]:
+			var action:=CrewLook.motion_for(task,false,beat,0,true)
+			poses[hash(CrewLook.shapes(worker,action.pose,action))]=true
+		check(CrewLook.motion_for(task,false,0,0,false)==CrewLook.motion_for(task,false,4,0,false),"still teaching pose")
+		check(not CrewLook.motion_for(task,true,1,1,true).has("pose"),"walking takes precedence")
+	check(poses.size()==4,"demonstration, explanation, observation and imitation are distinct")
 	var names: Dictionary={}
 	var shapes: Dictionary={}
 	for kind in 8:
