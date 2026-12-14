@@ -2078,7 +2078,7 @@ func soundscape_reading() -> Dictionary:
 ## deliveries before a batch of ticks, so sound_equipment() can voice what changed.
 func equipment_snapshot() -> Dictionary:
 	var fleet: Dictionary=model.s.get("fleet",{})
-	return {"worked":model.s.stations.map(func(station): return int(station.get("worked",0))),
+	return {"crane_lifts":model.crane_lifts,"worked":model.s.stations.map(func(station): return int(station.get("worked",0))),
 		"moving":fleet.get("units",[]).map(func(unit): return int(unit.get("move",-1))>=0 or unit.has("duty")),
 		"trucks":fleet.get("trucks",[]).map(func(truck): return str(truck.get("phase",""))),
 		"completed":int(model.s.completed)}
@@ -2100,6 +2100,8 @@ func sound_equipment(before: Dictionary) -> Array[String]:
 	var played: Array[String]=[]
 	equipment_audio.enabled=equipment_sound_enabled()
 	equipment_audio.floor_change(model)
+	if model.crane_lifts>int(before.get("crane_lifts",model.crane_lifts)) and equipment_audio.on_vehicle("lift"):
+		played.append(EquipmentAudioCue.cue_for_vehicle("lift"))
 	var worked: Array=before.get("worked",[])
 	for index in mini(worked.size(),model.s.stations.size()):
 		var station: Dictionary=model.s.stations[index]

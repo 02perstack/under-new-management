@@ -94,6 +94,8 @@ static var PRICES: Array=WorkplaceCatalogue.stage_column("price")
 # check doubles tick cost on dense sites.
 static var check_every_minute: bool=false
 var s: Dictionary
+## Transient lift count catches bookings that begin and end within one fast-forward frame.
+var crane_lifts: int=0
 const LAYOUT_HISTORY_LIMIT = 32
 var layout_history: Array[Dictionary]=[]
 var layout_redo: Array[Dictionary]=[]

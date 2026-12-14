@@ -161,6 +161,12 @@ func gameplay_feed() -> void:
 		check(game.sound_equipment(forced).is_empty() and not audio.enabled,"audio %s=%s silences equipment cues" % setting)
 	game.shell.settings.set_value("audio","muted",false)
 	game.shell.settings.set_value("audio","effects",55)
+	var before_lift: Dictionary=game.equipment_snapshot()
+	game.model.crane_lifts+=2
+	audio.clock_ms+=60000
+	check(game.sound_equipment(before_lift)==["crane_clank"],"two lifts within a frame give one hook sound")
+	audio.clock_ms+=60000
+	check(game.sound_equipment(game.equipment_snapshot()).is_empty(),"an idle crane stays quiet")
 	var forced_on: Dictionary=game.equipment_snapshot()
 	for index in forced_on.worked.size(): forced_on.worked[index]=int(forced_on.worked[index])-1
 	audio.clock_ms+=60000
