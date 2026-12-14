@@ -18,6 +18,7 @@ func run() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	checkpoint_saves(game)
 	damaged_saves(game)
 	checked_backups(game)
 	large_comparisons()
@@ -26,6 +27,23 @@ func run() -> void:
 	crashed_suite()
 	if failures.is_empty(): print("PASS: save and file faults, %d checks" % checks)
 	quit(1 if not failures.is_empty() else 0)
+
+func checkpoint_saves(game) -> void:
+	game.reset_shift(false)
+	game.shell.session_open=true
+	game.model.tick()
+	game.running=true
+	game.toggle_run()
+	check(game.read_slot(3).get("current",{}).get("minute",-1)==game.model.s.minute,"pausing a standard shift checkpoints it")
+	game.model.tick()
+	game.placement_tool.set_build_mode(true)
+	game.placement_tool.set_build_mode(false)
+	check(game.read_slot(3).get("current",{}).get("minute",-1)==game.model.s.minute,"leaving Build checkpoints the floor")
+	game.model.tick()
+	check(game.checkpoint_for_close() and game.read_slot(3).get("current",{}).get("minute",-1)==game.model.s.minute,"window close saves an open shift")
+	game.shell.session_open=false
+	game.model.tick()
+	check(game.checkpoint_for_close() and game.read_slot(3).get("current",{}).get("minute",-1)!=game.model.s.minute,"title screen preserves the last shift")
 
 func damaged_saves(game) -> void:
 	game.reset_shift(false)

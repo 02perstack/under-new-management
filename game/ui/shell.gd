@@ -452,6 +452,7 @@ func style_title_button(button: Button, label: String) -> void:
 
 func open_pause() -> void:
 	if not is_open():
+		if session_open: game.save_game(3)
 		var focus=get_viewport().gui_get_focus_owner()
 		live_focus=weakref(focus) if focus!=null else null
 	session_open=true

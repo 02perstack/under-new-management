@@ -3020,7 +3020,11 @@ func service_cell(index: int) -> Vector2i:
 
 func valid_layout() -> bool:
 	var entry=receiving_cell()
-	if blocked(entry): return false
+	# A single search from receiving covers every outbound target. Reverse routes
+	# still respect one-way aisles and need only a single destination per start.
+	var context=path_context()
+	context.single=false
+	if not floor_has(entry) or context.occupied.has(entry): return false
 	var occupied: Dictionary=belt_occupancy()
 	for station in s.stations:
 		for cell in station_cells(station):
@@ -3029,8 +3033,8 @@ func valid_layout() -> bool:
 	var targets: Array[Vector2i]=[]
 	for incident in s.get("safety_incidents",[]):
 		for tile in incident.get("zone",[]):
-			if blocked(cell_vec(tile)): return false
-	var directional: bool=not Zones.direction_map(s.get("site",{})).is_empty()
+			if not floor_has(cell_vec(tile)) or context.occupied.has(cell_vec(tile)): return false
+	var directional: bool=not context.directions.is_empty()
 	if s.get("site",{}).has("dispatch"): targets.append(dispatch_cell())
 	for link in s.get("links",[]):
 		if not belt_error(link).is_empty(): return false
@@ -3046,17 +3050,20 @@ func valid_layout() -> bool:
 	for job in floor_jobs():
 		if OrderStatus.is_on_floor(job): targets.append(cell_vec(job.cell))
 	for target in targets:
-		if blocked(target) or (target!=entry and path_between(entry,target).is_empty()): return false
-		if directional and target!=entry and path_between(target,entry).is_empty(): return false
-	return warehouse_layout_valid()
+		if target!=entry and route_in(context,entry,target).is_empty(): return false
+		if directional and target!=entry and route_in(context,target,entry,false).is_empty(): return false
+	return warehouse_layout_valid(context)
 
-func warehouse_layout_valid() -> bool:
+func warehouse_layout_valid(context: Dictionary={}) -> bool:
 	var warehouse: Dictionary=s.get("supply",{}).get("warehouse",{})
 	var entry=receiving_cell()
 	for rack in warehouse.get("locations",[]):
+		if context.is_empty():
+			context=path_context()
+			context.single=false
 		var cell=cell_vec(rack.cell)
-		if cell==entry or cell==dispatch_cell() or blocked(cell) or has_service_endpoint(cell): return false
-		if path_between(entry,cell).is_empty() or path_between(cell,entry).is_empty(): return false
+		if cell==entry or cell==dispatch_cell() or context.occupied.has(cell) or has_service_endpoint(cell): return false
+		if route_in(context,entry,cell).is_empty() or route_in(context,cell,entry,false).is_empty(): return false
 	return true
 
 func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, preview: bool = false, dimensions: Vector2i=Vector2i.ONE, price: int = -1) -> String:
@@ -3310,7 +3317,7 @@ func tick() -> void:
 	advance_routed_tasks()
 	if not SiteMarket.moving(s):
 		release_work()
-		assign_work(floor_rules.restrictions,floor_rules.room_tiles)
+		assign_work(floor_rules.restrictions,floor_rules.room_tiles,floor_rules.routes)
 	advance_site_systems()
 	if s.get("business",{}).has("night") and s.minute==int(s.business.night.until):
 		for worker in s.workers: worker.erase("night_off")
@@ -3377,9 +3384,14 @@ func advance_supply_and_costs() -> void:
 	Practice.advance(self)
 
 ## Every worker this minute: rosters, breaks, walking, carrying and processing. Returns the restricted tiles and room map the assignment step reuses.
+func crew_step_allowed(routes: Dictionary, from: Vector2i, to: Vector2i) -> bool:
+	return floor_has(to) and not routes.blocked.has(to) and routes.boundaries.get(from+to,true) and Zones.allows_step(routes.directions,from,to)
+
 func advance_crew() -> Dictionary:
 	var aisle_delays=aisle_entry_delays()
 	var restrictions=SafetyIncidents.restricted_tiles(s)
+	var routes=path_context(Vector2i(-1,-1),restrictions)
+	routes.single=false
 	var room_tiles: Dictionary=PlannerRooms.parse(s.get("site",{})).get("tiles",{})
 	for index in s.workers.size():
 		var w: Dictionary=s.workers[index]
@@ -3409,7 +3421,7 @@ func advance_crew() -> Dictionary:
 		if w.task=="To purchasing office":
 			if not w.path.is_empty():
 				var next=cell_vec(w.path.front())
-				if not blocked(next) and not restrictions.has(next) and walking_step_allowed(cell_vec(w.cell),next):
+				if crew_step_allowed(routes,cell_vec(w.cell),next):
 					w.cell=w.path.pop_front()
 					s.travel+=1
 				else: w.path=[]
@@ -3442,7 +3454,7 @@ func advance_crew() -> Dictionary:
 			var destination=cell_vec(job.cell) if w.task=="To pickup" else service_cell(w.station)
 			if not w.path.is_empty() and not s.get("site",{}).get("rooms",[]).is_empty():
 				var next=cell_vec(w.path.front())
-				if blocked(next) or restrictions.has(next) or not walking_step_allowed(cell_vec(w.cell),next):
+				if not crew_step_allowed(routes,cell_vec(w.cell),next):
 					w.path=[]
 			if w.task=="Carrying" and w.get("heavy",false) and s.minute%2==1: continue
 			if w.path.is_empty() and cell_vec(w.cell)!=destination:
@@ -3522,7 +3534,7 @@ func advance_crew() -> Dictionary:
 				w.job=-1
 				w.station=-1
 				w.task="Available"
-	return {"restrictions":restrictions,"room_tiles":room_tiles}
+	return {"restrictions":restrictions,"room_tiles":room_tiles,"routes":routes}
 
 ## Releases backlog onto the floor within the work-in-progress limit and release rule.
 func release_work() -> void:
@@ -3553,7 +3565,7 @@ func release_work() -> void:
 	advance_automated_transfers()
 
 ## Assigns waiting batches to available qualified workers and free machines, shortest walk first.
-func assign_work(restrictions: Dictionary, room_tiles: Dictionary) -> void:
+func assign_work(restrictions: Dictionary, room_tiles: Dictionary, routes: Dictionary) -> void:
 	var candidates: Array = floor_jobs().filter(func(j): return j.status=="Waiting" and not j.has("vehicle") and not j.has("gate_due") and held_material_lots(j).is_empty())
 	if s.policy=="High value": candidates.sort_custom(func(a,b): return a.price>b.price if a.price!=b.price else a.id<b.id)
 	else: candidates.sort_custom(func(a,b): return a.due<b.due)
@@ -3571,8 +3583,6 @@ func assign_work(restrictions: Dictionary, room_tiles: Dictionary) -> void:
 			process_roster.push_front(preferred)
 		process_rosters.append(process_roster)
 	# Assignment changes no walking obstacle, so one route context serves every candidate this minute.
-	var routes: Dictionary=path_context(Vector2i(-1,-1),restrictions)
-	routes.single=false
 	for job in candidates:
 		if job.stage==ASSEMBLY and s.get("quality_hold",false): continue
 		if restrictions.has(cell_vec(job.cell)): continue
