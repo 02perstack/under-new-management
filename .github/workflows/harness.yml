@@ -20,14 +20,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/wim-godot"
-          cd "$RUNNER_TEMP/wim-godot"
+          mkdir -p "$RUNNER_TEMP/unm-godot"
+          cd "$RUNNER_TEMP/unm-godot"
           curl --fail --silent --show-error --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
           echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  godot.zip' | sha256sum -c -
           unzip -q godot.zip
           mv Godot_v4.7.2-stable_linux.x86_64 godot
           chmod +x godot
-          echo "$RUNNER_TEMP/wim-godot" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/unm-godot" >> "$GITHUB_PATH"
       - name: Execute source gates
         id: source_gates
         run: python -m harness verify
@@ -91,7 +91,7 @@ jobs:
           set -euo pipefail
           tmp="$(cygpath -m "$RUNNER_TEMP")"
           python -m pip install --disable-pip-version-check playwright==1.63.0
-          python -m harness.web_smoke --web "$tmp/build/web/work-in-motion" --evidence "$tmp/smoke"
+          python -m harness.web_smoke --web "$tmp/build/web/under-new-management" --evidence "$tmp/smoke"
       # #47: reported, never gating. A shared runner with no GPU is not a player's computer.
       - name: Measure the Windows release build on the 50-worker site
         continue-on-error: true

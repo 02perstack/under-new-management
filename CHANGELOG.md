@@ -2,7 +2,11 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
-Not yet on `main`: pull request 558 (plant hazard cases, method module foundation).
+## Method modules and brand art
+- Plant hazard cases and the shared method module foundation (#558).
+- Module player screen and saved module progress (#988).
+- Draft method modules for finance, supply, safety, lean and maintenance, not reviewed by a subject expert (#1050, #1051, #1052, #1053, #1057, #1058).
+- New menu art and wordmark (#1005); workshop visual overhaul and panel overlap fixes (#1063).
 
 ## Roles, safety and classroom
 - Role days: data-driven roles with operator, team leader and plant manager pilots (#554). See [ROLE_DAYS.md](docs/ROLE_DAYS.md).

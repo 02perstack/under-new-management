@@ -14,8 +14,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TEMPLATES = Path(os.environ.get('GODOT_TEMPLATES', Path(os.environ.get('APPDATA', Path.home())) / 'Godot/export_templates'))
 TEMPLATE_VERSION = '4.7.2.stable'
-PRESETS = (('Windows Desktop', 'windows/WorkInMotion.exe'), ('Web', 'web/work-in-motion/index.html'))
-WEB_DIR = 'web/work-in-motion'  # the folder the Web preset exports into; the artifact check and Web zip use exactly this
+PRESETS = (('Windows Desktop', 'windows/UnderNewManagement.exe'), ('Web', 'web/under-new-management/index.html'))
+WEB_DIR = 'web/under-new-management'  # the folder the Web preset exports into; the artifact check and Web zip use exactly this
 KINDS = ('Source', 'Windows', 'Web', 'Evidence')
 # Shipped in every payload at the same relative path, so the links inside THIRD_PARTY_NOTICES.md resolve.
 # The whole Training folder ships with them (shipped()): the workshop guides link its scenario files.
@@ -152,7 +152,7 @@ class Plan:
                 str(self.work / WEB_DIR), '--evidence', str(self.evidence), '--build-source-sha256', digest]
 
     def archive_cmd(self):
-        return ['git', 'archive', '--format=zip', f'--prefix=WorkInMotion-Build{self.build}/', '-o',
+        return ['git', 'archive', '--format=zip', f'--prefix=UnderNewManagement-Build{self.build}/', '-o',
                 str(self.zips['Source']), self.tag]
 
     def existing(self):
@@ -269,7 +269,7 @@ def execute(p):
     run(p.artifact_cmd(digest), cwd=p.root)
     p.outputs.mkdir(parents=True, exist_ok=True)
     run(p.archive_cmd(), cwd=p.root)
-    prefix = f'WorkInMotion-Build{p.build}/'
+    prefix = f'UnderNewManagement-Build{p.build}/'
     check_notices(p.zips['Source'], p.root, prefix)
     check_private(p.zips['Source'], prefix)
     with zipfile.ZipFile(p.zips['Source']) as z:

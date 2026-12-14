@@ -24,9 +24,9 @@ class ArtProvenance(unittest.TestCase):
         missing = release.uncovered_assets(tracked_images(), text)
         self.assertEqual(missing, [], 'Add these to Art/PROVENANCE.md: ' + ', '.join(missing[:10]))
 
-    def test_no_claim_of_an_image_generator_or_old_name(self):
-        notices = (ROOT / 'THIRD_PARTY_NOTICES.md').read_text(encoding='utf-8')
-        self.assertNotIn('AI image tool', notices.replace('No image-generation tool', ''))
+    def test_ai_art_is_disclosed_and_old_name_art_is_gone(self):
+        for name in ('Art/PROVENANCE.md', 'THIRD_PARTY_NOTICES.md'):
+            self.assertIn('made with AI image tools', (ROOT / name).read_text(encoding='utf-8'), name)
         self.assertFalse(any('work-in-motion.png' in n or 'workshop.webp' in n for n in tracked_images()))
 
     def test_menu_text_side_is_dark_enough_for_cream_text(self):

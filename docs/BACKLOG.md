@@ -1,4 +1,4 @@
-# Work in Motion development backlog
+# Under New Management development backlog
 
 This is a historical development-work reference, reconciled where noted. Native GitHub issues and Cairn relationships are the operational backlog. Do not create duplicate tasks from this file. Checks that need a person, such as playtests, owner art review, clean-machine runs, native-speaker review and publishing approval, are tracked in [V1_RELEASE_CHECKLIST.md](V1_RELEASE_CHECKLIST.md). They are not backlog items.
 

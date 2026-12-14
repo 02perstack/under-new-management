@@ -1,11 +1,11 @@
 # Under New Management: A Matter of Process — launch guide
 
-The game was formerly called Work in Motion. Existing executable/PCK filenames, repository paths and the custom save directory retain their historical identifiers for compatibility.
+The game was formerly called Work in Motion. The custom save directory and some file-format identifiers keep their historical names so old saves still load.
 
 ## Windows build
 1. Extract the whole ZIP to a folder (spaces in the path are fine).
-2. Keep `WorkInMotion.exe` and `WorkInMotion.pck` together; the runtime is built in.
-3. Run `WorkInMotion.exe`, choose **Enter workshop** on the first launch, then **Learn → Guided First Shift**.
+2. Keep `UnderNewManagement.exe` and `UnderNewManagement.pck` together; the runtime is built in.
+3. Run `UnderNewManagement.exe`, choose **Enter workshop** on the first launch, then **Learn → Guided First Shift**.
 
 Check the ZIP against its SHA-256 manifest before first use (`Get-FileHash <zip> -Algorithm SHA256`).
 

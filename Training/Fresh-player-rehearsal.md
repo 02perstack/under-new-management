@@ -1,4 +1,4 @@
-# Work in Motion fresh-player rehearsal
+# Under New Management fresh-player rehearsal
 
 Give each player the extracted build and launch instructions. Recruit people who have never played, including management-game players and supervisors or facilitators. Have them work individually and speak aloud. Ask for consent before recording.
 
