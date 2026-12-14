@@ -384,6 +384,7 @@ func open_casual_orders() -> void:
 	var offers: Array=opportunity_board(challenge)
 	var shipped=int(main.model.s.completed)
 	var picker=OptionButton.new()
+	picker.name="ContractPicker"
 	picker.custom_minimum_size=Vector2(290,target_height)
 	for index in offers.size():
 		picker.add_item(L.t(offers[index].name)+"   /   "+L.money(int(offers[index].price)))
@@ -405,6 +406,7 @@ func open_casual_orders() -> void:
 		upgrade_target.add_item(main.model.station_name(station))
 	upgrade_row.add_child(upgrade_target)
 	var upgrade=Button.new()
+	upgrade.name="UpgradeMachine"
 	upgrade.custom_minimum_size.y=target_height
 	upgrade.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	upgrade.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -417,6 +419,7 @@ func open_casual_orders() -> void:
 	feedback.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	outcome_row.add_child(feedback)
 	var replay=Button.new()
+	replay.name="ReplayChallenge"
 	replay.text="Replay challenge"
 	replay.custom_minimum_size.y=target_height
 	replay.hide()

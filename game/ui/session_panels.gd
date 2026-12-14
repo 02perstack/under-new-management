@@ -989,7 +989,6 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 	var summary=cell(comparison,L.f("%d shipped  /  %d on time  /  %d late  /  %d still overdue",[host.model.s.completed,on_time,late,totals.overdue]),"184c46","fff4d4")
 	summary.name="DispatchSummary"
 	var scale: int=totals.due
-	if ghost!=null and ghost.s.minute!=host.model.s.minute: ghost=null
 	if ghost!=null: scale=maxi(scale,Insights.totals(ghost).due)
 	outcome_line(L.t("Current plan"),on_time,scale,UiTheme.TEAL_DARK)
 	if ghost!=null:
