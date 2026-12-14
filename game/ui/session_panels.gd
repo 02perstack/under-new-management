@@ -53,7 +53,7 @@ func furniture(panel: PanelContainer,mode: String) -> void:
 	var mat=UiTheme.panel_style(Color("995933") if mode=="paper" else (Color("cfc8b4") if mode=="screen" else Color("edf3eb")),12,Color("252e2e"),4,5)
 	mat.set_content_margin_all(31 if mode!="ledger" else 18)
 	mat.content_margin_top=63 if mode=="paper" else (36 if mode=="screen" else 20)
-	mat.content_margin_bottom=36 if mode!="ledger" else 18
+	mat.content_margin_bottom=36 if mode=="screen" else (22 if mode=="paper" else 18 if mode=="ledger" else 36)
 	panel.add_theme_stylebox_override("panel",mat)
 	panel.queue_redraw()
 
