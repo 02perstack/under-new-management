@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Painter=preload("res://game/render/floor_painter.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
@@ -26,6 +27,14 @@ func verify_pair() -> void:
 	var baseline=model.copy_model()
 	assert(model.mentor_worker(0).contains("20m of Assembly practice"))
 	assert(model.sign_off_worker(0,1).begins_with("Complete supervised practice"))
+	check(Painter.practice_partner(model,0)==1 and Painter.practice_partner(model,1)==0,"selection works from either end")
+	check(Painter.practice_partner(model,2)==-1,"unrelated worker has no partner")
+	original.erase("practice_learner")
+	check(Painter.practice_partner(model,0)==-1,"ignore a stale one-sided assignment")
+	original.practice_learner=0
+	original.trial_absence_until=1
+	check(Painter.practice_partner(model,1)==-1,"hide an absent pair")
+	original.erase("trial_absence_until")
 	assert(Practice.is_active(learner) and Practice.is_active(original))
 	assert(not model.available_for_assignment(learner,0) and not model.available_for_assignment(original,1))
 	for minute in range(10): model.tick()
@@ -40,9 +49,11 @@ func verify_pair() -> void:
 	assert(not SaveValidation.check_state(invalid))
 	var replay=Model.new()
 	replay.s=SaveValidation.normalize(restored_state)
+	check(Painter.practice_partner(replay,0)==1,"restored active pair is visible")
 	while model.s.minute<28:
 		model.tick()
 		replay.tick()
+	check(Painter.practice_partner(model,0)==-1,"sign-off pending has no active partner")
 	assert(Practice.ready(learner) and learner.skills==[0])
 	assert(not Practice.is_active(original) and not original.has("practice_learner"))
 	assert(model.s.workers==replay.s.workers)

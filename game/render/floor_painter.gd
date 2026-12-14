@@ -175,6 +175,7 @@ func draw_crew_markers(font: Font, p: Vector2, index: int) -> void:
 		# #295/#296: important statuses stay; the others fade (or hide under reduced motion) unless hovered or selected.
 		var a: float=main.floor_signals.status_alpha(index,marker.id)
 		if a>0.0:
+			caption_rects.append(plate)
 			main.draw_rect(plate,Color(1,0.98,0.94,0.82*a))
 			if Signals.WORKER_MARKS.has(marker.id): main.floor_signals.draw_status_mark(baseline+Vector2(size*0.5,-size*0.35),size*0.45,marker.id,a)
 			else: draw_marker_shape(baseline+Vector2(size*0.4,-size*0.35),size*0.32,marker.shape,Color(colours.get(marker.id,Color("d8d2c4")),a))
@@ -918,9 +919,35 @@ func draw_station_status(point: Vector2, activity: String, state: String="") -> 
 		_: Batched.arc(main,point,radius*0.62,0.0,TAU,16,FLOOR_INK,1.4*main.zoom,true)
 
 
+## A booking may carry over between shifts. Show only a live, reciprocal pair.
+static func practice_partner(model, selected: int) -> int:
+	var crew: Array=model.s.workers
+	if selected<0 or selected>=crew.size(): return -1
+	var worker: Dictionary=crew[selected]
+	var learner: int=int(worker.get("practice_learner",selected))
+	if learner<0 or learner>=crew.size(): return -1
+	var practice: Dictionary=crew[learner].get("practice",{})
+	if int(practice.get("remaining",0))<=0: return -1
+	var mentor: int=int(practice.get("mentor",-1))
+	if mentor<0 or mentor>=crew.size() or mentor==learner: return -1
+	if selected!=learner and selected!=mentor: return -1
+	if int(crew[mentor].get("practice_learner",-1))!=learner: return -1
+	for index in [learner,mentor]:
+		if crew[index].has("departed") or not Practice.present(model,crew[index]): return -1
+	return mentor if selected==learner else learner
+
+
 func draw_selected_worker() -> void:
 	var focus=main.floor_camera.wall_focus_cell()
 	if focus==null: return
+	var partner:=practice_partner(main.model,main.selected_worker)
+	if partner>=0:
+		# Broken ring distinguishes the partner even without colour or motion.
+		var centre: Vector2=main.floor_camera.worker_screen_position(main.model.s.workers[partner])+Vector2(0,3)
+		for quadrant in 4:
+			var start: float=quadrant*PI/2.0+0.18
+			Batched.arc(main,centre,15*main.zoom,start,start+1.2,8,UiTheme.INK,4.0,true)
+			Batched.arc(main,centre,15*main.zoom,start,start+1.2,8,UiTheme.TANGERINE,2.0,true)
 	var point: Vector2=main.floor_camera.worker_screen_position(main.model.s.workers[main.selected_worker])
 	Batched.arc(main,point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.INK,4.0,true)
 	Batched.arc(main,point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.TANGERINE,2.0,true)
