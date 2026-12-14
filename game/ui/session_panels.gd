@@ -365,10 +365,6 @@ func preview_training(idx: int,options: Array,buttons: Array[Button],output: Lab
 	var deliveries=L.f("%d of %d on time",[data.on_time,data.completed]) if data.completed else L.t("No deliveries in trial")
 	var change=L.signed_money(int(data.cash_change)-int(options[2].cash_change))
 	var message=L.dynamic(data.message)
-	if L.spanish() and str(data.message).contains(" are assigned to "):
-		var pair=str(data.message).split(" are assigned to ")
-		var task=pair[1].split("m of ")
-		if task.size()==2: message=pair[0].replace(" and "," y ")+" · "+task[0]+" min · "+L.t(task[1].trim_suffix(" practice. Sign-off follows."))+" · "+L.t("ready for sign-off")
 	output.text=L.t("Preview only")+"    /    "+L.t("Cash vs defer")+"  "+change+"    /    "+deliveries+"\n"+message
 
 func order_card(job: Dictionary) -> void:

@@ -1,17 +1,15 @@
 extends Node
-const MenuAsset=preload("res://Audio/Workshop10/arrival.wav")
-const ShiftAsset=preload("res://Audio/Workshop10/floor_a.wav")
-const PressureAsset=preload("res://Audio/Workshop10/queue.wav")
-const ResultsAsset=preload("res://Audio/Workshop10/close.wav")
+## Score tracks are paths, loaded when first played, so tracks nobody is hearing take no memory.
+const SCORE_DIR="res://Audio/Workshop10/"
 ## PX-089: the floor plays three loops in turn, and each new shift starts on the next one.
-const SHIFT_LOOPS=[ShiftAsset,preload("res://Audio/Workshop10/floor_b.wav"),preload("res://Audio/Workshop10/floor_c.wav")]
+const SHIFT_LOOPS=[SCORE_DIR+"floor_a.wav",SCORE_DIR+"floor_b.wav",SCORE_DIR+"floor_c.wav"]
 
 const CHANNELS = {"Workshop":45, "Music":32, "Effects":55, "UI":45, "Alerts":60}
 const SCORE = {
-	"menu": MenuAsset,
-	"shift": ShiftAsset,
-	"pressure": PressureAsset,
-	"results": ResultsAsset
+	"menu": SCORE_DIR+"arrival.wav",
+	"shift": SCORE_DIR+"floor_a.wav",
+	"pressure": SCORE_DIR+"queue.wav",
+	"results": SCORE_DIR+"close.wav"
 }
 ## Adaptive score (ACC-089, ACC-972). Contexts and the track, pitch and level each plays. "shift" stays for older callers.
 ## The shift music follows floor pressure: calm, then busy, then pressure (an overdue order, the rush order,
@@ -23,7 +21,7 @@ const LAYERS = {
 	"success": {"track":"results","pitch":1.05946,"db":0.0},
 	"shift": {"track":"shift","pitch":1.0,"db":0.0},
 	"calm": {"track":"shift","pitch":1.0,"db":-2.0},
-	"busy": {"track":"shift","pitch":1.0,"db":0.0},
+	"busy": {"track":"shift","pitch":1.0,"db":1.6},
 	"pressure": {"track":"pressure","pitch":1.0,"db":0.0}
 }
 const BUSY_WAITING = 3
@@ -150,7 +148,7 @@ func turn_page() -> void:
 static func loop_bed(asset: AudioStreamWAV) -> AudioStreamWAV:
 	var sound: AudioStreamWAV=asset.duplicate()
 	sound.loop_mode=AudioStreamWAV.LOOP_FORWARD
-	sound.loop_end=sound.data.size()/2
+	sound.loop_end=roundi(sound.get_length()*sound.mix_rate) # the data is compressed, so its size is not the length
 	return sound
 
 func feedback(cue: String) -> void:
@@ -290,7 +288,7 @@ func set_soundscape(zoom: float, machines: int, vehicles: int, location: Vector2
 func _process(_delta: float) -> void:
 	if current_score!=null and current_score.playing and (transition==null or not transition.is_running()):
 		var duck: bool=Time.get_ticks_msec()<duck_until_ms
-		var target: float=gain_target*(0.48 if duck else (1.2 if music_context=="busy" else 1.0))
+		var target: float=gain_target*(0.48 if duck else 1.0)
 		layer_gain=lerpf(layer_gain,target,1.0-exp(-_delta*(14.0 if duck else 2.8)))
 		set_score_gain(layer_gain,current_score)
 	if ambience==null or not ambience.playing: return
@@ -360,7 +358,7 @@ func set_music_context(context: String) -> void:
 func score_stream(context: String) -> AudioStream:
 	var track_name: String=LAYERS[context].track
 	if track_name!="shift":
-		var track: AudioStreamWAV=SCORE[track_name].duplicate()
+		var track: AudioStreamWAV=load(SCORE[track_name]).duplicate()
 		track.loop_mode=AudioStreamWAV.LOOP_FORWARD
 		track.loop_begin=0
 		track.loop_end=roundi(track.get_length()*track.mix_rate)
@@ -368,7 +366,7 @@ func score_stream(context: String) -> AudioStream:
 	var playlist=AudioStreamPlaylist.new()
 	playlist.loop=true
 	playlist.stream_count=SHIFT_LOOPS.size()
-	for index in SHIFT_LOOPS.size(): playlist.set_list_stream(index,SHIFT_LOOPS[(shift_number+index)%SHIFT_LOOPS.size()])
+	for index in SHIFT_LOOPS.size(): playlist.set_list_stream(index,load(SHIFT_LOOPS[(shift_number+index)%SHIFT_LOOPS.size()]))
 	return playlist
 
 func _input(event: InputEvent) -> void:

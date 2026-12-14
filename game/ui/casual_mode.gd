@@ -180,8 +180,7 @@ func casual_source(challenge: String) -> Dictionary:
 
 
 func casual_contract_minutes(offer: Dictionary) -> int:
-	if offer.name=="Priority brackets": return 42
-	if offer.name=="Precision pump skid": return 112 if main.model.s.workplace.name.ends_with("/ Express Orders") else 165
+	if offer.has("minutes"): return int(offer.minutes)
 	if offer.name=="Pump frame" and main.model.s.workplace.name=="Casual Factory": return 115
 	return (36 if offer.operation_minutes.size()==2 else 65) if main.model.s.workplace.name.ends_with("/ Express Orders") else 100
 
@@ -238,11 +237,13 @@ func opportunity_board(challenge: String) -> Array:
 		heavy.units=8
 		heavy.operation_minutes=[18,24,9,14]
 		heavy.price=2980
+		heavy.minutes=112 if main.model.s.workplace.name.ends_with("/ Express Orders") else 165
 		offers.append(heavy)
 	if reliable_run():
 		var priority: Dictionary=offers[0].duplicate(true)
 		priority.name="Priority brackets"
 		priority.price=1125
+		priority.minutes=42
 		offers.append(priority)
 	return offers
 
@@ -341,7 +342,7 @@ func open_casual_orders() -> void:
 	main.running=false
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Casual Factory"
-	dialog.ok_button_text="Accept order"
+	dialog.ok_button_text=L.t("Accept order")
 	main.add_child(dialog)
 	var book=dialog.add_button(L.t("My workshop"),true)
 	book.name="OwnerBook"
@@ -553,6 +554,7 @@ func open_casual_orders() -> void:
 		var offer: Dictionary=offers[picker.selected].duplicate(true)
 		offer.erase("package")
 		offer.due=main.model.s.minute+casual_contract_minutes(offer)
+		offer.erase("minutes")
 		var error: String=ScenarioIo.add_order(main.model,offer,0,-1,offer.due)
 		if error.is_empty():
 			if main.model.s.supply.stock[offer.material]<offer.units and not main.model.s.supply.incoming.any(func(delivery): return delivery.kind==offer.material):
