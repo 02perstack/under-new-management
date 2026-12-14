@@ -139,10 +139,11 @@ func order_events() -> void:
 	for dialog in game.find_children("*","ConfirmationDialog",true,false): dialog.queue_free()
 	model.s.minute=job.payment_due
 	model.advance_logistics()
-	check(kinds(signals.watch())==["paid"],"collection is told once")
+	signals.orders_dirty=true
+	check(kinds(signals.watch_frame())==["paid"],"collection is told once")
 	check(signals.notice.text.contains("900"),"the cash notice names the sum: "+signals.notice.text)
 	check(game.workshop_audio.cue_times.has("cash") and WorkshopAudio.cue_bus("cash")=="Alerts","collection has its cue on the Alerts volume")
-	check(signals.watch().is_empty(),"cash is not repeated")
+	check(signals.watch_frame().is_empty() and not signals.orders_dirty,"cash is not repeated on idle frames")
 	var late: Dictionary=offer.duplicate(true)
 	late.due=model.s.minute+1
 	check(ScenarioIo.add_order(model,late,0,-1,late.due)=="","a tight order is accepted")

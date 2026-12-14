@@ -108,6 +108,7 @@ func market_copies() -> void:
 	market.firms[0].model=counting
 	var decision: Dictionary={"price":900,"quality_spend":0,"capacity_change":[],"material_orders":[]}
 	check(market.submit(0,0,decision).is_empty() and counting.copies[0]==0 and market.firms[0].price==900,"a price change copies no factory")
+	check(Market.preview(counting,decision).is_empty() and counting.copies[0]==0,"classroom draft skips a no-purchase copy")
 	market.step=1
 	decision.material_orders=[{"material":0,"supplier":0}]
 	check(market.submit(0,1,decision).is_empty() and counting.copies[0]==1,"a purchase is still tried on a copy first")

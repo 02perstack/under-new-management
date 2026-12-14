@@ -118,7 +118,7 @@ func decide(firm: int, role: String, request: Dictionary) -> Dictionary:
 			"supplier": valid=Units.whole(value,0,Model.SUPPLIERS.size()-1)
 		if not valid: return refuse("That value is not allowed.")
 		draft[field]=value if value is bool else (value.map(func(m): return int(m)) if value is Array else int(value))
-	var problem: String=Market.apply(model.copy_model(),decision_of(draft,true))
+	var problem: String=Market.preview(model,decision_of(draft,true))
 	if not problem.is_empty(): return refuse(problem)
 	var before: Array=[drafts[firm],revisions[firm],receipts[firm].duplicate()]
 	drafts[firm]=draft

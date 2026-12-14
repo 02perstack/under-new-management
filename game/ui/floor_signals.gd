@@ -223,7 +223,19 @@ func click_emergency(point: Vector2) -> bool:
 
 ## Looks for new dispatches, deliveries, collections and at-risk orders and starts each effect once.
 ## A loaded or restarted shift is only learned, so old events never replay.
+var orders_dirty=true
+var watched_count=-1
+
+func watch_frame() -> Array:
+	var state: Dictionary=main.model.s
+	if orders_dirty or not is_same(watched,state) or risk_minute!=state.minute or watched_count!=state.jobs.size():
+		return watch()
+	if not effects.is_empty(): age_notices()
+	return []
+
 func watch() -> Array:
+	orders_dirty=false
+	watched_count=main.model.s.jobs.size()
 	var model=main.model
 	var learning: bool=not is_same(watched,model.s)
 	if learning:
@@ -237,28 +249,32 @@ func watch() -> Array:
 		if job.has("component_for"): continue
 		var order: String="%02d" % (int(job.id)+1)
 		if job.status in ["In transit","Delivered"]: tell(found,"truck",job,"")
-		if job.status=="Delivered":
+		if job.status=="Delivered" and not told.has("delivered:%d:" % int(job.id)):
 			var text: String=L.f("Order %s delivered",order)
 			if not credit: text+=" · +"+L.money(int(job.price))
 			tell(found,"delivered",job,text)
-		if job.has("paid_at"): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(job.price))]))
+		if job.has("paid_at") and not told.has("paid:%d:" % int(job.id)): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(job.price))]))
 		for shipment in job.get("shipments",[]):
-			if shipment.has("paid_at"): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(shipment.amount))]),str(shipment.id))
+			if shipment.has("paid_at") and not told.has("paid:%d:%s" % [int(job.id),str(shipment.id)]): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(shipment.amount))]),str(shipment.id))
 	if int(model.s.minute)!=risk_minute:
 		risk_minute=int(model.s.minute)
 		for row in Daily.estimate(model):
 			var job: Dictionary=model.s.jobs[int(row.id)]
-			if row.late and not job.has("component_for") and job.status!="Scheduled":
+			if row.late and not job.has("component_for") and job.status!="Scheduled" and not told.has("risk:%d:" % int(job.id)):
 				tell(found,"risk",job,L.f("Order %s at risk","%02d" % (int(row.id)+1)))
 	if learning: found=[]
 	for event in found:
 		effects.append(event)
 		if event.kind=="paid": main.workshop_audio.play_cue("cash")
 		elif event.kind=="risk": main.workshop_audio.play_cue("risk")
-	effects=effects.filter(func(event): return clock()-int(event.since)<int(NEWS_SECONDS*1000.0))
+	age_notices()
 	if not found.is_empty(): main.queue_redraw()
-	update_notice()
 	return found
+
+func age_notices() -> void:
+	var now=clock()
+	effects=effects.filter(func(event): return now-int(event.since)<int(NEWS_SECONDS*1000.0))
+	update_notice()
 
 func tell(found: Array, kind: String, job: Dictionary, text: String, part: String="") -> void:
 	var key: String="%s:%d:%s" % [kind,int(job.id),part]

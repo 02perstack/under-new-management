@@ -25,6 +25,22 @@ func run() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await frames()
+	check(not game.tick_budget_used(0,11000) and not game.tick_budget_used(1,9999) and game.tick_budget_used(1,10000),"allow one tick and defer further work at 10 ms")
+	var minute=game.model.s.minute
+	var saved=game.autosaved_ms
+	game.model.s.minute=60
+	game.autosaved_ms=0
+	check(not game.periodic_save_due(59999,true) and game.periodic_save_due(60000,true),"fast forward respects the real minute between saves")
+	game.model.s.minute=minute
+	game.autosaved_ms=saved
+	var painter=game.floor_painter
+	painter.next_state_hash_ms=0
+	painter.paused_key(100)
+	painter.paused_key(349)
+	check(painter.next_state_hash_ms==350 and game.PAUSED_REDRAW_MS>=2000,"paused frames reuse the state hash between samples")
+	painter.paused_key(350)
+	check(painter.next_state_hash_ms==600,"paused state is sampled again after a quarter second")
+	painter.next_state_hash_ms=0
 	routes(game)
 	await drawing(game)
 	await minimap(game)
