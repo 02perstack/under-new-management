@@ -180,6 +180,8 @@ func casual_source(challenge: String) -> Dictionary:
 
 
 func casual_contract_minutes(offer: Dictionary) -> int:
+	if offer.name=="Precision pump skid": return 112 if main.model.s.workplace.name.ends_with("/ Express Orders") else 165
+	if offer.name=="Pump frame" and main.model.s.workplace.name=="Casual Factory": return 115
 	return (36 if offer.operation_minutes.size()==2 else 65) if main.model.s.workplace.name.ends_with("/ Express Orders") else 100
 
 
@@ -214,6 +216,29 @@ func advance_casual_maintenance() -> void:
 			main.set_status(main.model.buy_spare())
 
 
+const DeskTheme=preload("res://game/ui/ui_theme.gd")
+
+# These unlocks follow delivered work in the current shop, including after reload.
+func opportunity_board(challenge: String) -> Array:
+	var offers: Array=casual_source(challenge).orders
+	if challenge=="Packaging Changeover": return offers
+	var count=int(main.model.s.completed)
+	if count>=3:
+		var repeat: Dictionary=offers[1].duplicate(true)
+		repeat.name="Guard panel pair"
+		repeat.units=6
+		repeat.operation_minutes=[18,14,8]
+		repeat.price=2090
+		offers.append(repeat)
+	if count>=8:
+		var heavy: Dictionary=offers[2].duplicate(true)
+		heavy.name="Precision pump skid"
+		heavy.units=8
+		heavy.operation_minutes=[18,24,9,14]
+		heavy.price=2980
+		offers.append(heavy)
+	return offers
+
 func open_casual_orders() -> void:
 	main.running=false
 	var dialog=ConfirmationDialog.new()
@@ -238,21 +263,33 @@ func open_casual_orders() -> void:
 		scroller.add_child(body)
 		dialog.add_child(scroller)
 	else: dialog.add_child(body)
+	body.add_theme_constant_override("separation",8)
 	var balance=Label.new()
+	var header=DeskTheme.panel_style(Color("184c46"),5,Color("ffbd57"),0,0)
+	header.border_width_left=10
+	header.set_content_margin_all(12)
+	balance.add_theme_stylebox_override("normal",header)
+	balance.add_theme_color_override("font_color",Color("fff4d4"))
+	balance.add_theme_font_override("font",DeskTheme.heading_font())
 	balance.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	body.add_child(balance)
 	var name: String=main.model.s.workplace.name
 	var challenge: String="First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / ")
-	var offers: Array=casual_source(challenge).orders
+	var offers: Array=opportunity_board(challenge)
+	var shipped=int(main.model.s.completed)
 	var picker=OptionButton.new()
 	picker.custom_minimum_size=Vector2(290,target_height)
 	for index in offers.size():
-		picker.add_item(offers[index].name)
+		picker.add_item(L.t(offers[index].name)+"   /   "+L.money(int(offers[index].price)))
 	picker.set_item_disabled(2,main.model.s.completed==0)
 	body.add_child(picker)
 	var details=Label.new()
 	details.custom_minimum_size=Vector2(290,160 if compact else 92)
 	details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var ticket=DeskTheme.panel_style(Color("fff6d9"),4,Color("b96f35"),1,1)
+	ticket.set_content_margin_all(12)
+	details.add_theme_stylebox_override("normal",ticket)
+	details.add_theme_color_override("font_color",Color("25393a"))
 	body.add_child(details)
 	@warning_ignore("incompatible_ternary")
 	var upgrade_row: Container=HBoxContainer.new() if compact and scale_factor>=0.30 else VBoxContainer.new()
@@ -289,6 +326,42 @@ func open_casual_orders() -> void:
 	stamp.add_theme_color_override("font_color",Color("2e8b57"))
 	stamp.hide()
 	outcome_row.add_child(stamp)
+	var next=Label.new()
+	next.name="NextJob"
+	next.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	next.add_theme_stylebox_override("normal",header)
+	next.add_theme_color_override("font_color",Color("fff4d4"))
+	outcome_row.add_child(next)
+	var track=ProgressBar.new()
+	track.show_percentage=false
+	track.custom_minimum_size.y=12
+	track.add_theme_stylebox_override("fill",DeskTheme.panel_style(Color("ed9d44"),1,Color("ed9d44"),0,0))
+	outcome_row.add_child(track)
+	outcome_row.move_child(next,2)
+	outcome_row.move_child(track,3)
+	var route=HBoxContainer.new()
+	route.alignment=BoxContainer.ALIGNMENT_CENTER
+	outcome_row.add_child(route)
+	outcome_row.move_child(route,2)
+	feedback.hide()
+
+	if challenge=="Packaging Changeover":
+		track.max_value=3
+		var distinct={}
+		for job in main.model.s.jobs:
+			if job.finished>=0 and job.finished<=job.due: distinct[job.name]=true
+		track.value=distinct.size()
+		next.text=L.t(casual_goal(challenge))
+	else:
+		var target=1 if shipped==0 else (3 if shipped<3 else 8)
+		track.max_value=target
+		track.value=mini(target,shipped)
+		var product=L.t(offers[2].name if shipped==0 else ("Guard panel pair" if shipped<3 else "Precision pump skid"))
+		next.text=L.t("All five contracts available") if shipped>=8 else L.t("Next contract")+"   /   "+product+"   "+str(shipped)+" / "+str(target)
+		if shipped in [1,3,8]:
+			next.text=L.t("Unlocked")+"   "+L.t(offers[-1].name)+"\n"+next.text
+		if shipped==0: next.text+="\n"+L.t("Pick a job and watch the crew make it. You can pause to build.")
+
 	replay.pressed.connect(func():
 		dialog.hide()
 		dialog.queue_free()
@@ -301,9 +374,24 @@ func open_casual_orders() -> void:
 		var delivered: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
 		stamp.visible=not delivered.is_empty() and delivered.back().finished<=delivered.back().due
 		var offer: Dictionary=offers[picker.selected]
+		for child in route.get_children():
+			route.remove_child(child)
+			child.queue_free()
+		var machine=preload("res://game/render/machine_art.gd")
+		for i in offer.route.size():
+			var kind=int(offer.route[i])
+			var image=TextureRect.new()
+			image.texture=machine.texture(machine.machine_id({"kind":kind}),true)
+			image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+			image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			image.custom_minimum_size=Vector2(76,56)
+			route.add_child(image)
+			var time=Label.new()
+			time.text=str(offer.operation_minutes[i])+"m   "+(">" if i<offer.route.size()-1 else "")
+			route.add_child(time)
 		var minutes: int=offer.operation_minutes.reduce(func(total, time): return total+int(time),0)
 		details.text=L.f("%s contract · promise in %dm\n%d min processing · %d stock units",[L.money(int(offer.price)),casual_contract_minutes(offer),minutes,offer.units])
-		if main.model.s.completed==0: details.text+="\nFirst delivery unlocks %s." % offers[2].name
+		if main.model.s.completed==0: details.text+="\n"+L.t("Machine time excludes waiting and delivery.")
 		else:
 			var latest: Dictionary=main.model.s.jobs.back()
 			if latest.finished>=0:
@@ -328,6 +416,7 @@ func open_casual_orders() -> void:
 	picker.item_selected.connect(func(_index): update.call())
 	upgrade_target.item_selected.connect(func(_index): update.call())
 	upgrade.pressed.connect(func():
+		feedback.show()
 		feedback.text=main.model.upgrade_equipment(upgrade_target.selected)
 		update.call()
 		main.save_game(3)
@@ -355,7 +444,7 @@ func open_casual_orders() -> void:
 		dialog.queue_free()
 	)
 	dialog.add_theme_constant_override("buttons_min_height",target_height)
-	dialog.popup_centered(Vector2i(1300,710) if compact else Vector2i(350,340))
+	dialog.popup_centered(Vector2i(1300,710) if compact else Vector2i(630,540))
 
 
 func open_site_setup() -> void:
