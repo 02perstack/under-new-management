@@ -1242,7 +1242,7 @@ func sync_crew() -> void:
 		var spoken: String=L.f("%s, %s, %s",[worker.name,L.department_name(department),L.t(UiTheme.STATES[avatar.state].word).to_lower()])
 		if not markers.is_empty(): spoken+=", "+markers
 		avatar.set_meta("markers",markers)
-		if dense_crew: spoken="#"+avatar.initial+" · "+spoken
+		if dense_crew: spoken="#"+avatar.initial+" · "+spoken+" · "+L.t("Hold Alt to show crew numbers")
 		UiTheme.set_accessible(avatar,spoken,L.dynamic(worker_activity(worker))+"\n"+(L.f("Floor markers: %s",markers) if not markers.is_empty() else L.t("No floor markers")))
 		var look: int=hash([avatar.initial,avatar.ring,avatar.skin,avatar.state,avatar.chosen])
 		if look!=int(avatar.get_meta("look",0)):
@@ -1568,6 +1568,15 @@ func sync_goals() -> void:
 	var practised: Array=ConceptIndex.for_session(host.model)
 	if not practised.is_empty(): lines.append(L.f("Practising: %s",", ".join(practised)))
 	var header: String=L.t("JOB TICKET")
+	if host.model.s.get("casual_factory",false) and host.tracked_order>=0 and host.tracked_order<host.model.s.jobs.size():
+		var job: Dictionary=host.model.s.jobs[host.tracked_order]
+		if job.status!="Delivered":
+			var step=L.job(job.name)+"   /   "+L.dynamic(job.status)
+			for worker in host.model.s.workers:
+				if int(worker.get("job",-1))==host.tracked_order and not worker.has("departed"):
+					step+="   /   "+str(worker.name)
+					break
+			lines.push_front(step)
 	# A small window cannot hold the open ticket under a guidance card, so it folds to its icon.
 	if not ticket_chosen: ticket_open=not compact
 	goals_label.text="

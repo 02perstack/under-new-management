@@ -895,6 +895,38 @@ func site_line(entry: Dictionary) -> String:
 	return L.f("%s · %d × %d tiles · %s · deposit %s, price %s, rent %s a shift, fit-out %s",[L.dynamic(str(entry.name)),int(entry.width),int(entry.height),
 		L.t("leased") if entry.tenure=="lease" else L.t("bought"),L.money(int(entry.deposit)),L.money(int(entry.price)),L.money(int(entry.rent)),L.money(Sites.FIT_OUT_PER_TILE*Sites.tiles(entry))])
 
+## The first pin is the current floor. Other pins follow the available listings.
+func site_board(here: String, offers: Array, actions: Array) -> void:
+	if offers.is_empty(): return
+	var panels=main.session_panels
+	var board=HBoxContainer.new()
+	board.name="DistrictListings"
+	panels.briefing.add_child(board)
+	var district=preload("res://game/render/campaign_map_art.gd").new()
+	district.site_names.append(here)
+	for offer in offers: district.site_names.append(L.dynamic(str(offer.name)))
+	board.add_child(district)
+	district.custom_minimum_size=Vector2(320,152)
+	district.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	for i in district.hotspots.size():
+		district.hotspots[i].visible=i<=offers.size()
+	var cards=VBoxContainer.new()
+	cards.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	cards.size_flags_stretch_ratio=1.5
+	board.add_child(cards)
+	panels.cell(cards,"1   "+here+"   /   "+L.t("Current site"),"184c46","fff4d4")
+	for i in offers.size():
+		var offer: Dictionary=offers[i]
+		var title="%d   %s   /   %d × %d" % [i+2,L.dynamic(str(offer.name)),offer.width,offer.height]
+		var terms=L.f("%s upfront · %s rent per shift",[L.money(Sites.outlay(offer)),L.money(int(offer.rent))])
+		panels.cell(cards,title+"\n"+terms,"f7ebd0" if i%2==0 else "d6e7e3","233834")
+		for action in actions[i]:
+			action.tooltip_text=site_line(offer)
+			action.focus_entered.connect(func(): district.selected_site=i+1)
+	district.site_selected.connect(func(index):
+		if index>0 and index<=actions.size(): actions[index-1][0].grab_focus())
+	panels.briefing.show()
+
 func show_sites() -> void:
 	begin("SITES","sites")
 	var here: Dictionary=Sites.record(s(),Sites.current(s()))
@@ -916,13 +948,17 @@ func show_sites() -> void:
 		link(L.f("Switch to %s",L.dynamic(str(entry.name))),func(): act(Sites.switch(model(),str(entry.id)),show_sites))
 	lines.append("")
 	lines.append(L.t("SITE MARKET"))
-	for entry in Sites.offers(s()):
+	var listings=Sites.offers(s())
+	var actions=[]
+	for entry in listings:
 		lines.append(site_line(entry))
-		link(L.f("Relocate to %s",L.dynamic(str(entry.name))),func():
+		var move_button=link(L.f("Relocate to %s",L.dynamic(str(entry.name))),func():
 			move_offer=str(entry.id)
 			move_sell=[]
 			show_move())
-		link(L.f("Open %s as a second site",L.dynamic(str(entry.name))),func(): act(Sites.open_site(model(),str(entry.id)),show_sites))
+		var add_button=link(L.f("Open %s as a second site",L.dynamic(str(entry.name))),func(): act(Sites.open_site(model(),str(entry.id)),show_sites))
+		actions.append([move_button,add_button])
+	site_board(L.dynamic(name),listings,actions)
 	var others: Array=Sites.site_ids(s()).filter(func(id): return id!=Sites.current(s()) and not Sites.record(s(),str(id)).is_empty())
 	if not others.is_empty():
 		lines.append("")

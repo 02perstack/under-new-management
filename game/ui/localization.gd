@@ -5,6 +5,15 @@ extends RefCounted
 
 const Es=preload("res://game/ui/localization_es.gd")
 const PILOT={
+	"Unlock next":"Próximo desbloqueo","Goal met":"Objetivo cumplido","Team overview":"Resumen del equipo",
+	"Current site":"Planta actual","Awaiting payment":"Pendiente de cobro",
+	"Hold Alt to show crew numbers":"Mantén Alt para ver los números del equipo",
+	"Cash after purchase %s":"Caja tras la compra %s",
+	"%s upfront · %s rent per shift":"%s iniciales · %s de alquiler por turno",
+	"No changes made. Choose training from the crew sheet.":"Sin cambios. Elige la formación en la ficha del equipo.",
+	"Accept a job to start the line. Follow the order to dispatch. Upgrade after delivery.":"Acepta un pedido y sigue su recorrido hasta el envío. Mejora después de la entrega.",
+	"%d shipped  /  %d on time  /  %d late  /  %d still overdue":"%d enviados  /  %d a tiempo  /  %d tarde  /  %d pendientes con retraso",
+	"DISTRICT CONTRACT FULFILLED":"CONTRATO DEL DISTRITO CUMPLIDO",
 	"Continue":"Continuar","New game":"Nueva partida","Load game":"Cargar partida",
 	"Settings":"Ajustes","Credits":"Créditos","Quit":"Salir","Back":"Volver",
 	"Quit Under New Management?":"¿Salir de Under New Management?",

@@ -242,11 +242,11 @@ func statements_card(report: Dictionary,week: int) -> void:
 	var flow=[[L.t("Opening cash"),f.opening],[L.t("Operating"),f.operating],[L.t("Investing"),f.investing],[L.t("Financing"),f.financing],[L.t("Net change"),f.net,true],[L.t("Closing cash"),f.closing,true]]
 	for page in [profit,position,flow]:
 		for entry in page: entry[1]=L.money_cents(float(entry[1])/100.0)
-	if tier>0:
-		var summary=HBoxContainer.new()
-		briefing.add_child(summary)
-		for item in [[L.t("Profit"),a.profit],[L.t("Receivables"),b.assets.receivables],[L.t("Closing cash"),f.closing]]:
-			cell(summary,item[0]+"  "+L.money_cents(float(item[1])/100.0),"d6e7e3","153635")
+	var summary=HBoxContainer.new()
+	briefing.add_child(summary)
+	var owed=L.t("Awaiting payment" if tier==0 else "Receivables")
+	for item in [[L.t("Profit"),a.profit],[owed,b.assets.receivables],[L.t("Closing cash"),f.closing]]:
+		cell(summary,item[0]+"  "+L.money_cents(float(item[1])/100.0),"d6e7e3","153635")
 	if tier==2:
 		cell(briefing,L.t("Work in progress")+"  "+L.money_cents(float(b.assets.wip)/100.0)+"    /    "+L.t("Finished goods")+"  "+L.money_cents(float(b.assets.finished_goods)/100.0)+"    /    "+L.t("Standard costs")+"  "+str(standards),"263f58","c8f1ff")
 	cell(briefing,L.f("Week %d",week+1)+"   /   "+L.t("The three statements agree: assets equal liabilities plus equity, and cash flow ends at the cash balance." if report.agrees else "The statements do not agree. Check the journal."),"edf4eb","23483b")
@@ -322,7 +322,7 @@ func conversation_card(person: Dictionary) -> void:
 	briefing.show()
 
 func training_card(person: Dictionary,options: Array) -> void:
-	var banner=cell(briefing,"[ "+str(person.name)+" ]   "+L.f("Training simulation · up to %s",L.duration(60)),"16434a","bbffe2")
+	var banner=cell(briefing,L.t("Preview only")+"   /   "+str(person.name)+"   /   "+L.f("Training simulation · up to %s",L.duration(60)),"16434a","bbffe2")
 	banner.add_theme_font_override("font",UiTheme.heading_font())
 	var table=GridContainer.new()
 	table.columns=4
@@ -344,7 +344,7 @@ func training_card(person: Dictionary,options: Array) -> void:
 		b.toggle_mode=true
 		b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y=54
+		b.custom_minimum_size.y=44
 		b.add_theme_stylebox_override("normal",UiTheme.panel_style(Color("28505c"),4,Color("58979b"),2,0))
 		b.add_theme_color_override("font_color",Color("dcf4f2"))
 		for key in ["pressed","hover_pressed"]:
@@ -364,7 +364,9 @@ func preview_training(idx: int,options: Array,buttons: Array[Button],output: Lab
 	var data: Dictionary=options[idx]
 	var deliveries=L.f("%d of %d on time",[data.on_time,data.completed]) if data.completed else L.t("No deliveries in trial")
 	var change=L.signed_money(int(data.cash_change)-int(options[2].cash_change))
-	var message=L.dynamic(data.message)
+	var message=L.t("No changes made. Choose training from the crew sheet.")
+	if idx!=2 and not data.gained and not data.ready and data.away==0 and data.cost==0:
+		message=L.dynamic(data.message)
 	output.text=L.t("Preview only")+"    /    "+L.t("Cash vs defer")+"  "+change+"    /    "+deliveries+"\n"+message
 
 func order_card(job: Dictionary) -> void:
@@ -654,9 +656,15 @@ func show_worker(person: Dictionary,skills: String,energy: String,mood: String,e
 		render_profile()
 		crew_scroll.scroll_vertical=0
 	portrait.present(person)
-	host.people_roster.text=str(person.name)+"   ·   "+L.dynamic(preload("res://game/sim/people.gd").status(host.model,person))+L.dynamic(preload("res://game/sim/crew_wellbeing.gd").badge(host.model,person))
+	host.people_roster.text=str(person.name)
+	host.people_roster.tooltip_text=L.dynamic(preload("res://game/sim/people.gd").status(host.model,person))+L.dynamic(preload("res://game/sim/crew_wellbeing.gd").badge(host.model,person))
 	skills=L.department_name(host.hud.worker_department(person))+"   /   "+skills
-	skills_line.text=skills
+	skills_line.text=host.people_roster.tooltip_text+"   /   "+skills
+	skills_line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var health: Dictionary=person.get("wellbeing",{})
+	if health.has("ambition"):
+		var aim=preload("res://game/sim/crew_wellbeing.gd").ambition_text(host.model,str(health.ambition))
+		skills_line.text+="\n"+L.f("Ambition · %s.",L.dynamic(aim))
 	energy_line.text=energy
 	mood_line.text=mood
 	gauges[0].value=energy_value
@@ -707,6 +715,7 @@ func setup(game) -> void:
 	report_header.add_theme_font_size_override("font_size",24)
 	report_header.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	primary_action=Button.new()
+	primary_action.theme_type_variation="AccentButton"
 	primary_action.hide()
 	report_content.add_child(primary_action)
 	report_content.move_child(primary_action,1)
@@ -914,8 +923,10 @@ func clear_primary_action() -> void:
 	for action in primary_action.pressed.get_connections():
 		primary_action.pressed.disconnect(action.callable)
 	primary_action.hide()
+	host.report_replay.theme_type_variation="AccentButton"
 
 func pin_report_action(source: Button) -> void:
+	host.report_replay.theme_type_variation=""
 	primary_action.text=source.text
 	primary_action.tooltip_text=source.tooltip_text
 	primary_action.pressed.connect(source.pressed.emit)
@@ -974,7 +985,10 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 	for child in comparison.get_children():
 		comparison.remove_child(child)
 		child.queue_free()
-	var scale: int=Insights.totals(host.model).due
+	var totals=Insights.totals(host.model)
+	var summary=cell(comparison,L.f("%d shipped  /  %d on time  /  %d late  /  %d still overdue",[host.model.s.completed,on_time,late,totals.overdue]),"184c46","fff4d4")
+	summary.name="DispatchSummary"
+	var scale: int=totals.due
 	if ghost!=null: scale=maxi(scale,Insights.totals(ghost).due)
 	outcome_line(L.t("Current plan"),on_time,scale,UiTheme.TEAL_DARK)
 	if ghost!=null:
@@ -991,6 +1005,12 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 		pairs.append([L.signed_money(int(s.cash-ghost.s.cash)),L.t("Cash vs Ghost")])
 	host.hud.set_figures(report_totals,pairs)
 
+
+func district_award() -> void:
+	var win=cell(comparison,L.t("DISTRICT CONTRACT FULFILLED")+"    /    "+L.money(int(host.model.s.cash)),"ffce78","392912")
+	win.name="DistrictAward"
+	win.add_theme_font_override("font",UiTheme.heading_font())
+	comparison.move_child(win,0)
 
 func open_report() -> void:
 	host.report_text.text=L.show(host.report_text.text)
@@ -1062,7 +1082,11 @@ func layout_panel(panel: PanelContainer) -> void:
 		report_actions.columns=2 if target.x>=650.0 else 1
 	var top: float=96.0+(available.y-target.y)*0.5
 	# Stay under the caption strip so interface captions never sit on an open panel.
-	if host.hud!=null and logical.y>=700.0: top=maxf(top,host.hud.strip_under+UiTheme.TARGET+4.0)
+	if host.hud!=null and logical.y>=700.0:
+		top=maxf(top,host.hud.strip_under+UiTheme.TARGET+4.0)
+		if pixels.y<=720 and panel in [host.report_panel,host.people_panel]:
+			top=116.0
+			target.y=available.y
 	target.y=minf(target.y,logical.y-top-(130.0 if logical.y>=700.0 else 24.0))
 	panel.size=target
 	var left_edge: float=(logical.x-target.x)*0.5

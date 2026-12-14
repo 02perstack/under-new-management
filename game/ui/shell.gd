@@ -560,7 +560,9 @@ func update_menu_layout() -> void:
 	page_center.offset_right=0
 	if screen.begins_with("door_"):
 		target_width=minf(690*text_scale,available_width)
-		target_height=minf(390*text_scale,logical_size.y-300)
+		target_height=minf(520*text_scale,logical_size.y-285)
+	if screen in ["settings","casual_start"]:
+		target_height=minf(570*text_scale,logical_size.y-260)
 	if screen==TITLE:
 		page_center.offset_right=-maxf(0.0,logical_size.x*0.56)
 		target_width=maxf(140,minf(425.0*sqrt(text_scale),logical_size.x*0.43-52))
