@@ -25,13 +25,13 @@ A management game and training simulator that teaches how a business really work
 | --- | --- |
 | Continuous improvement | Lean, Kaizen, PDCA, Gemba walks, the eight wastes, 5S, standard work |
 | Problem solving | DMAIC, A3, 8D, poka-yoke |
-| Flow and production | SMED, heijunka, kanban, takt time and line balancing, OEE |
+| Flow and production | Theory of Constraints, value stream mapping, SMED, heijunka, kanban, takt time and line balancing, OEE |
 | Quality | Statistical process control |
-| Maintenance and reliability | Asset criticality, RCM, FMECA, MTBF and MTTR, condition-based and risk-based maintenance |
+| Maintenance and reliability | TPM, asset criticality, RCM, FMECA, MTBF and MTTR, condition-based and risk-based maintenance |
 | Safety | Hazards, controls, incident investigation, stop-work, hierarchy of controls, risk matrix, job safety analysis |
 | Supply chain | Reorder points and EOQ, ABC and XYZ, demand forecasting and forecast accuracy |
 | Finance | Cash, a full double-entry ledger, break-even, payback, NPV and IRR |
-| People and leadership | Cross-training, skills matrix, delegation, coaching, difficult conversations, shift huddles and handovers |
+| People and leadership | Cross-training, skills matrix, delegation, coaching, difficult conversations, shift huddles and handovers, Hoshin Kanri |
 
 The deeper method modules are early drafts. Safety content is for discussion, not certification.
 
