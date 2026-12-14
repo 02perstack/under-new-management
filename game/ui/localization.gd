@@ -26,6 +26,20 @@ const TABLES=[PILOT,Es.UI,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLI
 
 static var installed: Translation
 static var pack_translations: Array=[]
+static var locale_packs: Dictionary={}
+
+static func formats() -> Dictionary:
+	return locale_packs.get(TranslationServer.get_locale(),{}).get("formats",{})
+
+static func symbol() -> String:
+	return formats().get("symbol",currency)
+
+static func decimal_mark() -> String:
+	return "," if spanish() else formats().get("decimal",".")
+
+static func suffix_money() -> bool:
+	return spanish() or formats().get("position","before")=="after"
+
 static var compiled: Array=[]
 
 static func install() -> void:
@@ -42,10 +56,18 @@ static func install() -> void:
 static func load_packs() -> void:
 	for translation in pack_translations: TranslationServer.remove_translation(translation)
 	pack_translations.clear()
+	locale_packs.clear()
 	for pack in Packs.installed():
 		var translation=Translation.new()
 		translation.locale=pack.locale
-		for key in pack.messages: translation.add_message(key,pack.messages[key])
+		locale_packs[translation.locale]=pack
+		pack["numbered"]={}
+		for key in pack.messages:
+			var compiled_message=Packs.numbered(key,pack.messages[key])
+			if compiled_message.is_empty():
+				translation.add_message(key,pack.messages[key])
+			else:
+				pack.numbered[key]=compiled_message
 		TranslationServer.add_translation(translation)
 		pack_translations.append(translation)
 
@@ -59,7 +81,7 @@ static func select_locale(locale: String) -> bool:
 	return true
 
 static func spanish() -> bool:
-	return TranslationServer.get_locale().begins_with("es")
+	return TranslationServer.get_locale()=="es"
 
 ## #75: display preferences. Neither is ever written to a save or read by the simulation.
 const CURRENCIES=["$","€","£"]
@@ -72,7 +94,7 @@ static var amount_pattern: RegEx
 ## inches when asked. By default the text is returned unchanged. Safe to apply twice.
 ## shortcut: reads the measurements out of finished text, so a new unit spelling needs adding here.
 static func show(text: String) -> String:
-	if currency!="$": text=text.replace("$",currency)
+	if symbol()!="$": text=text.replace("$",symbol())
 	if not feet: return text
 	if length_pattern==null:
 		length_pattern=RegEx.create_from_string("(?<![\\d.,])(\\d+(?:[.,]\\d+)*(?:\\s*[×–]\\s*\\d+(?:[.,]\\d+)*)*) (mm|cm|m)(?![A-Za-z0-9²³/])")
@@ -113,14 +135,23 @@ static func t(english: String) -> String:
 
 ## Translates a format template, then fills it. Spanish templates keep the placeholder order.
 static func f(template: String, values) -> String:
-	return show(raw(template) % values)
+	var entry=numbered_entry(template)
+	return show(raw(template) % values if entry.is_empty() else fill_numbered(entry,values))
+
+static func numbered_entry(template: String) -> Dictionary:
+	if locale_packs.is_empty(): return {}
+	return locale_packs.get(TranslationServer.get_locale(),{}).get("numbered",{}).get(template,{})
+
+static func fill_numbered(entry: Dictionary, values) -> String:
+	var args: Array=values if values is Array else [values]
+	return entry.text % entry.order.map(func(index): return args[index])
 
 ## Whole number with the locale's digit grouping (ACC-031). English: comma groups of three
 ## (12,000). Spanish follows CLDR "es": a full stop groups thousands, but only from five digits
 ## (minimum grouping digits 2), so 9000 and 12.000. A minus sign leads in both.
 static func number(value: int) -> String:
 	var digits: String=str(absi(value))
-	var separator: String="," if not spanish() else "."
+	var separator: String="." if spanish() else formats().get("group",",")
 	if not spanish() or digits.length()>4:
 		var grouped: String=""
 		while digits.length()>3:
@@ -136,15 +167,15 @@ static func num(value) -> String:
 	if value is float:
 		if is_finite(value) and value==floorf(value) and absf(value)<1.0e15: return number(int(value))
 		var text: String=str(snappedf(value,0.001))
-		return text.replace(".",",") if spanish() else text
+		return text.replace(".",decimal_mark())
 	return str(value)
 
 ## Dollar amount for display (ACC-031). English keeps the existing "$12,000" form. Spanish puts the
 ## symbol after the amount with a non-breaking space, as Spanish style guides and CLDR "es" do for
 ## every currency: "12.000 $", "-1500 $". Saves and simulation text keep plain numbers.
 static func money(value: int) -> String:
-	if spanish(): return number(value)+" "+currency
-	return currency+number(value)
+	if suffix_money(): return number(value)+" "+symbol()
+	return symbol()+number(value)
 
 ## Signed difference (ACC-062): "+$1,200" / "-$300" in English, "+1200 $" / "-300 $" in Spanish.
 static func signed_money(value: int) -> String:
@@ -154,8 +185,8 @@ static func signed_money(value: int) -> String:
 static func money_cents(value: float) -> String:
 	var cents: int=roundi(absf(value)*100.0)
 	var whole: String=number(cents/100)
-	var text: String=whole+("," if spanish() else ".")+"%02d" % (cents%100)
-	return ("-" if value<0 else "")+(text+"\u00a0"+currency if spanish() else currency+text)
+	var text: String=whole+decimal_mark()+"%02d" % (cents%100)
+	return ("-" if value<0 else "")+(text+"\u00a0"+symbol() if suffix_money() else symbol()+text)
 
 ## Spanish text exists for this key in the shipped tables (used by coverage tests).
 static func has_spanish(key: String) -> bool:
@@ -202,7 +233,7 @@ static func job(name: String) -> String:
 	return t(name)
 
 static func dynamic(text: String) -> String:
-	if text.is_empty() or TranslationServer.get_locale().begins_with("en"): return show(text)
+	if text.is_empty() or TranslationServer.get_locale()=="en": return show(text)
 	var lines: PackedStringArray=text.split("\n")
 	for index in lines.size(): lines[index]=line(lines[index])
 	return show("\n".join(lines))
@@ -216,7 +247,7 @@ static func weekday(name: String) -> String:
 
 static func weekday_short(name: String) -> String:
 	if spanish() and SHORT_DAYS_ES.has(name): return SHORT_DAYS_ES[name]
-	return name.left(3)
+	return locale_packs.get(TranslationServer.get_locale(),{}).get("messages",{}).get(name.left(3),name.left(3))
 
 ## Weekday and day of the shift calendar: "Monday, day 3" / "lunes, día 3" (Spanish weekdays are lower case).
 static func date_label(snapshot: Dictionary) -> String:
@@ -242,9 +273,10 @@ static func line(text: String, depth: int=0, misses=null) -> String:
 	var event: Array=EventText.parse(text)
 	if not event.is_empty():
 		var spanish: String=spanish_entry(event[0]) if misses!=null else raw(event[0])
-		if not spanish.is_empty() and spanish!=event[0]:
+		var entry: Dictionary=numbered_entry(event[0]) if misses==null else {}
+		if not entry.is_empty() or (not spanish.is_empty() and spanish!=event[0]):
 			var values: Array=event[1].map(func(value): return line(value,depth+1,misses) if value is String else value)
-			return spanish % values
+			return spanish % values if entry.is_empty() else fill_numbered(entry,values)
 	# The composed-message patterns are Spanish; another language keeps the English line.
 	if misses==null and not spanish(): return text
 	if compiled.is_empty():
