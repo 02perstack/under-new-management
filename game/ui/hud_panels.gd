@@ -317,14 +317,14 @@ func talk_to_worker(index: int) -> void:
 	var voice:=practice_voice(main.model,index)
 	main.session_panels.conversation_card(worker,voice)
 	var evidence: Array=People.evidence_orders(main.model,worker)
-	main.report_text.text="%s · %s\n\n%s\n\n%s" % [worker.name,People.status(main.model,worker),worker.note,
-		"Open an affected order to review the evidence." if not evidence.is_empty() else "No open shortages, queues or rework to flag in my area."]
+	main.report_text.text="%s · %s\n\n%s\n\n%s" % [worker.name,L.dynamic(People.status(main.model,worker)),L.t(worker.note),
+		L.t("Open an affected order to review the evidence." if not evidence.is_empty() else "No open shortages, queues or rework to flag in my area.")]
 	var from_worker=func(): talk_to_worker(index)
 	if not voice.is_empty():
 		main.report_text.text+="\n\n"+voice
 		if worker.has("practice") and not main.model.shift_ended():
 			main.report_dialogs.report_navigation_link(L.t("Review sign-off times"),from_worker,func(): main.people_surface.show_roster())
-	main.report_text.text+="\n\n"+People.development_summary(main.model,worker)+"\n\n"+CrewLook.summary(worker)
+	main.report_text.text+="\n\n"+L.dynamic(People.development_summary(main.model,worker))+"\n\n"+L.dynamic(CrewLook.summary(worker))
 	var wellbeing: String=Wellbeing.summary(main.model,worker)
 	if not wellbeing.is_empty(): main.report_text.text+="\n\n"+L.dynamic(wellbeing)
 	var notice: Dictionary=worker.get("wellbeing",{}).get("notice",{})

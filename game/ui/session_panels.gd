@@ -382,7 +382,7 @@ func conversation_card(person: Dictionary, practice: String="") -> void:
 	words.add_theme_stylebox_override("normal",bubble)
 	words.draw.connect(bubble_tail.bind(words))
 	var context=host.hud.worker_status_lines(person)
-	var bio=L.dynamic(str(person.get("note","")))
+	var bio=L.t(str(person.get("note","")))
 	if not bio.is_empty(): context.insert(0,bio)
 	if not context.is_empty(): note(speech,"   ·   ".join(context),UiTheme.TEAL_TINT)
 	briefing.show()
@@ -504,7 +504,7 @@ func render_profile() -> void:
 	var record: Dictionary=worker.get("wellbeing",{})
 	if record.has("last_review"):
 		var review: Dictionary=record.last_review
-		facts.append(L.f("Last review · mood %+d",int(review.change))+"   "+L.dynamic(", ".join(review.reasons)))
+		facts.append(L.f("Last review · mood %+d",int(review.change))+"   "+", ".join(review.reasons.map(func(reason): return L.dynamic(reason))))
 	var career: Array=record.get("career",[])
 	if not career.is_empty():
 		note(profile,L.t("Career and commitments"),UiTheme.BUTTER_TINT)
