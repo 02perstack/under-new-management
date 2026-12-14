@@ -378,6 +378,8 @@ func activate_floor_tile(cell: Vector2i) -> void:
 
 
 func _input(event) -> void:
+	if event is InputEventKey and event.keycode==KEY_ALT and not event.echo:
+		main.queue_redraw()
 	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y]:
 		var axis_key:=Vector2i(event.device,event.axis)
 		var previous: int=main.stick_directions.get(axis_key,0)

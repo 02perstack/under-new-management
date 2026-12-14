@@ -568,6 +568,13 @@ func draw_floor_objects() -> void:
 				if state=="working" and activity=="Working":
 					var ms: int=Time.get_ticks_msec()
 					MotionArt.draw(main,p,main.zoom,st.kind,activity,amount,float(ms)/1000.0,main.running and not main.reduced_motion,ms/120)
+					# Follow the live batch along the feed bed. The stock stays still when paused.
+					var feed: float=0.5 if main.reduced_motion else amount
+					var part=p+Vector2(lerpf(-16.0,12.0,feed),10.0)*main.zoom
+					var unit=Vector2(9,5)*main.zoom
+					main.draw_rect(Rect2(part,unit),Color("352e29"))
+					main.draw_rect(Rect2(part+Vector2.ONE*main.zoom,unit-Vector2(2,2)*main.zoom),Color("f9be55"))
+					Batched.line(main,part,part+Vector2.RIGHT*unit.x,Color("fff1c6"),main.zoom,true)
 			if st.get("service_left",0)>0 or st.get("fixture_ready",0)>main.model.s.minute:
 				draw_station_maintenance(p,st)
 		else:
@@ -1090,6 +1097,8 @@ func draw_worker_names(walls: Array,wall_focus) -> void:
 	for index in order:
 		var w: Dictionary=main.model.s.workers[index]
 		if w.has("departed"): continue
+		if main.hud.dense_crew and not main.floor_signals.worker_pinned(index) and not Input.is_key_pressed(KEY_ALT):
+			continue
 		var alpha: float=main.floor_signals.alpha("worker:%d:name" % index,str(w.name),main.floor_signals.worker_pinned(index))
 		if alpha<=0.0: continue
 		if edges.is_empty():

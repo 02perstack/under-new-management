@@ -343,6 +343,7 @@ func open_casual_orders() -> void:
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Casual Factory"
 	dialog.ok_button_text=L.t("Accept order")
+	dialog.get_ok_button().theme_type_variation="AccentButton"
 	main.add_child(dialog)
 	var book=dialog.add_button(L.t("My workshop"),true)
 	book.name="OwnerBook"
@@ -359,11 +360,11 @@ func open_casual_orders() -> void:
 		dialog.theme.default_font_size=maxi(16,ceili(13.0/maxf(scale_factor,0.1)))
 	var body=VBoxContainer.new()
 	body.name="CasualOrderBody"
-	if compact:
+	if compact or scale_factor<0.96:
 		var scroller=ScrollContainer.new()
 		scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 		scroller.follow_focus=true
-		scroller.custom_minimum_size=Vector2(1240,maxi(260,690-target_height))
+		scroller.custom_minimum_size=Vector2(1240 if compact else 610,maxi(260,690-target_height))
 		body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		scroller.add_child(body)
 		dialog.add_child(scroller)
@@ -397,8 +398,7 @@ func open_casual_orders() -> void:
 	details.add_theme_color_override("font_color",Color("25393a"))
 	body.add_child(details)
 	@warning_ignore("incompatible_ternary")
-	var upgrade_row: Container=HBoxContainer.new() if compact and scale_factor>=0.30 else VBoxContainer.new()
-	body.add_child(upgrade_row)
+	var upgrade_row: Container=HBoxContainer.new() if scale_factor>=0.30 else VBoxContainer.new()
 	var upgrade_target=OptionButton.new()
 	upgrade_target.custom_minimum_size.y=target_height
 	for station in main.model.s.stations:
@@ -406,6 +406,8 @@ func open_casual_orders() -> void:
 	upgrade_row.add_child(upgrade_target)
 	var upgrade=Button.new()
 	upgrade.custom_minimum_size.y=target_height
+	upgrade.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	upgrade.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	upgrade_row.add_child(upgrade)
 	var feedback=Label.new()
 	feedback.custom_minimum_size=Vector2(290,34)
@@ -423,7 +425,13 @@ func open_casual_orders() -> void:
 	rating.name="Stars"
 	rating.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	rating.hide()
-	outcome_row.add_child(rating)
+	body.add_child(rating)
+	body.move_child(rating,1)
+	var certificate=DeskTheme.panel_style(Color("fff0be"),6,Color("a76320"),2,1)
+	certificate.set_content_margin_all(10)
+	rating.add_theme_stylebox_override("normal",certificate)
+	rating.add_theme_color_override("font_color",Color("503211"))
+	rating.add_theme_font_override("font",DeskTheme.heading_font())
 	var stamp=Label.new()
 	stamp.name="OnTimeStamp"
 	stamp.text=L.t("ON TIME")
@@ -446,8 +454,10 @@ func open_casual_orders() -> void:
 	outcome_row.move_child(track,3)
 	var route=HBoxContainer.new()
 	route.alignment=BoxContainer.ALIGNMENT_CENTER
-	outcome_row.add_child(route)
-	outcome_row.move_child(route,2)
+	body.add_child(route)
+	body.move_child(route,body.get_children().find(details)+1)
+	outcome_row.move_child(replay,-1)
+	body.add_child(upgrade_row)
 	feedback.hide()
 
 	if challenge=="Packaging Changeover":
@@ -462,12 +472,12 @@ func open_casual_orders() -> void:
 		track.max_value=target
 		track.value=mini(target,shipped)
 		var product=L.t(offers[2].name if shipped==0 else ("Guard panel pair" if shipped<3 else "Precision pump skid"))
-		next.text=L.t("All five standard contracts available") if shipped>=8 else L.t("Next contract")+"   /   "+product+"   "+str(shipped)+" / "+str(target)
+		next.text=L.t("All five standard contracts available") if shipped>=8 else L.t("Unlock next")+"   /   "+product+"   "+str(shipped)+" / "+str(target)
 		if shipped in [1,3,8]:
 			next.text=L.t("Unlocked")+"   "+L.t(offers[2 if shipped==1 else (3 if shipped==3 else 4)].name)+"\n"+next.text
 		if shipped>=3:
 			next.text+="\n"+L.t("Priority work available · 42 min deadline" if reliable_run() else "Three on-time deliveries in a row bring back priority work.")
-		if shipped==0: next.text+="\n"+L.t("Pick a job and watch the crew make it. You can pause to build.")
+		if shipped==0: next.text+="\n"+L.t("Accept a job to start the line. Follow the order to dispatch. Upgrade after delivery.")
 
 	replay.pressed.connect(func():
 		dialog.hide()
@@ -477,7 +487,8 @@ func open_casual_orders() -> void:
 	var update=func():
 		var complete: bool=casual_goal_met(challenge)
 		balance.text=L.f("Cash %s · Delivered %d",[L.money(int(main.model.s.cash)),main.model.s.completed])
-		if complete: balance.text+=" · Goal met"
+		if complete:
+			balance.text=L.t("Goal met")+"   /   "+L.duration(main.model.s.minute)+"   /   "+balance.text
 		var delivered: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
 		stamp.visible=not delivered.is_empty() and delivered.back().finished<=delivered.back().due
 		var offer: Dictionary=offers[picker.selected]
@@ -528,6 +539,9 @@ func open_casual_orders() -> void:
 		var station: Dictionary=main.model.s.stations[station_index]
 		upgrade.text=main.model.equipment_upgrade_quote(station_index)
 		upgrade.disabled=main.model.station_level(station)>=3
+		if not upgrade.disabled:
+			var remaining=int(main.model.s.cash)-main.model.equipment_upgrade_cost(station)
+			upgrade.text+="\n"+L.f("Cash after purchase %s",L.money(remaining))
 		upgrade.tooltip_text="Processing is 15%% faster per tier. %s pauses during commissioning." % main.model.station_name(station)
 		replay.visible=complete
 		rating.visible=ScenarioStarsUi.Stars.finished(main.model)
@@ -567,7 +581,7 @@ func open_casual_orders() -> void:
 		dialog.queue_free()
 	)
 	dialog.add_theme_constant_override("buttons_min_height",target_height)
-	dialog.popup_centered(Vector2i(1300,710) if compact else Vector2i(630,540))
+	dialog.popup_centered(Vector2i(1300,710) if compact else Vector2i(650,540))
 
 
 func open_site_setup() -> void:

@@ -133,6 +133,8 @@ func reopen_people_observations(index: int) -> Control:
 	return main.people_panel.find_child("CrewObservations",true,false)
 
 
+var team_summary: String=""
+
 func refresh_people() -> void:
 	if not main.people_panel.visible: return
 	var previous: int=main.people_roster.selected
@@ -142,7 +144,7 @@ func refresh_people() -> void:
 	main.people_roster.select(clampi(previous,0,main.model.s.workers.size()-1))
 	var has_weekly_roster: bool=main.model.s.workers.any(func(worker): return worker.has("weekly_availability"))
 	var payroll_basis: String=L.t("rostered hours, excluding unpaid breaks") if has_weekly_roster else L.t("all time is paid")
-	main.people_text.text=L.f("%s / hour at current staffing · %s\n\n",[L.money(int(People.hourly_wages(main.model))),payroll_basis])+L.dynamic("\n\n".join(People.observations(main.model)))
+	team_summary=L.f("%s / hour at current staffing · %s\n\n",[L.money(int(People.hourly_wages(main.model))),payroll_basis])+L.dynamic("\n\n".join(People.observations(main.model)))
 	update_practice_action(main.people_roster.selected)
 
 
@@ -151,6 +153,14 @@ func update_practice_action(index: int) -> void:
 	var worker: Dictionary=main.model.s.workers[index]
 	if main.session_panels!=null:
 		var health: Dictionary=worker.get("wellbeing",{})
+		var facts=PackedStringArray([L.dynamic(People.status(main.model,worker))])
+		var colleagues=PackedStringArray()
+		for j in main.model.s.workers.size():
+			if j!=index and not main.model.s.workers[j].has("departed") and Wellbeing.rapport(main.model,index,j)>0:
+				colleagues.append(str(main.model.s.workers[j].name))
+		if not colleagues.is_empty(): facts.append(L.t("Working rapport")+"   "+", ".join(colleagues))
+		if not str(worker.get("note","")).is_empty(): facts.append(L.dynamic(worker.note))
+		main.people_text.text=str(worker.name)+"\n"+"\n".join(facts)+"\n\n"+L.t("Team overview")+"\n"+team_summary
 		var fatigue: int=int(health.get("fatigue",0))
 		var energy=100-roundi(100.0*fatigue/Wellbeing.FATIGUE_MAX)
 		var skills: Array=worker.skills.map(func(k): return L.t(Model.TYPES[int(k)]))
@@ -217,7 +227,8 @@ func open_training_comparison(index: int) -> void:
 	for row in options:
 		lines.append("")
 		lines.append(names[row.option])
-		lines.append("  "+L.dynamic(row.message))
+		if not row.gained and not row.ready and row.away==0 and row.cost==0:
+			lines.append("  "+L.t("Preview only")+"   /   "+L.dynamic(row.message))
 		lines.append("  "+L.f("Net cash change over trial: %s",L.signed_money(int(row.cash_change))))
 		var outcome: String=L.t("skill gained") if row.gained else (L.t("ready for sign-off") if row.ready else L.t("no new skill yet"))
 		lines.append("  "+L.f("Cost %s · learner away %s · mentor away %s · %d delivered · %d on time · %s",[L.signed_money(-int(row.cost)),L.duration(int(row.away)),L.duration(int(row.mentor_away)),int(row.completed),int(row.on_time),outcome]))

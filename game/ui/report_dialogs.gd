@@ -1381,6 +1381,7 @@ func append_campaign_results(lines: Array[String]) -> void:
 		append_campaign_cash_recovery(lines,recovery)
 		return
 	if complete:
+		main.session_panels.district_award()
 		lines.push_front("DISTRICT CONTRACT FULFILLED\nYour crew delivered the industrial equipment commitment. The factory can continue taking orders.")
 		var history: Array=business.get("history",[])
 		for prior in history:
@@ -1393,11 +1394,12 @@ func append_campaign_results(lines: Array[String]) -> void:
 			business.project,"Commissioning checks ready." if blocker.is_empty() else blocker])
 	elif business.sector<Model.SECTORS.size()-1:
 		lines.append("Next sector: "+Model.SECTORS[business.sector+1]+". Fund expansion from Business when trust and cash allow.")
-	report_link("Continue to next shift",func():
+	var proceed=report_link("Continue to next shift",func():
 		main.report_panel.hide()
 		main.business_action("next_business_shift")
 		if main.model.shift_ended(): main.report_panel.show()
 	)
+	main.session_panels.pin_report_action(proceed)
 	report_navigation_link("Review campaign progress",show_report,func(): CampaignProgressUI.show_board(main))
 
 

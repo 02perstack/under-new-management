@@ -40,6 +40,8 @@ func finish(lines: Array) -> void:
 	var links: Array=main.report_links.get_children().filter(func(node): return node is Button and node.visible)
 	if not links.is_empty():
 		var first: Button=links[0]
+		var listings=main.session_panels.briefing.get_node_or_null("DistrictListings")
+		if listings!=null: return # Keep the map in view. Tab moves from Back into its pins.
 		(func(): if is_instance_valid(first) and first.is_inside_tree() and first.is_visible_in_tree(): first.grab_focus()).call_deferred()
 
 func worker_name(index: int) -> String:

@@ -87,6 +87,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(1,1),BASE_SIZE-Vector2(2,2)),Color("a08866"),false,2.0)
 
 func draw_site(point: Vector2, index: int) -> void:
+	if index<hotspots.size() and not hotspots[index].visible: return
 	draw_colored_polygon(PackedVector2Array([point+Vector2(-40,5),point+Vector2(13,-13),point+Vector2(43,4),point+Vector2(-9,24)]),Color(PLOTS[index]))
 	if index==0:
 		draw_polyline(PackedVector2Array([point+Vector2(-26,4),point+Vector2(10,-9),point+Vector2(27,1),point+Vector2(-8,13),point+Vector2(-26,4)]),Color("8c8063"),2,true)
