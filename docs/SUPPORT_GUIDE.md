@@ -9,6 +9,12 @@ This guide applies to the development source preview and locally built packages.
 - **Web saves vanished.** Browser privacy settings or cleared site data remove them; the page warns when the browser blocks storage. Export a portable save regularly.
 - **Language.** Choose it in Settings (English or Español). Spanish is a pilot: reports, order lists and some older panels may still show English. Installed translation packs appear in the same list. Numbers and money follow the chosen language.
 
+  Install up to eight packs. Use a language code such as `esu`, `zh_Hans` or `pt_BR`. The exact codes `en` and `es` are built in. Translate `Mon` through `Sun` for short weekday labels. Missing short names stay in English.
+
+  * Add the optional top-level field `"formats": {"decimal": ",", "group": " ", "symbol": "EUR", "position": "after"}` to display `1 234,56 EUR`. This changes display only. It does not convert prices. Use distinct separators and a single currency sign or three uppercase letters.
+  * To reorder values, translate `%s shipped %d` as `%2$d expédiés par %1$s`. Number every value once from 1, retaining its type and precision. Leave `%%` unchanged for a literal percent sign. Existing translations with values in source order still work.
+
+
 ## Export a save for support
 The quickest report is **Escape → Save problem report…**. It shows you the file before saving it: the build, the save (including names you typed) and the end of the game log with your home folder name removed.
 

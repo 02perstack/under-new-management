@@ -19,8 +19,30 @@ static func placeholders(text: String) -> Array:
 	var pattern=RegEx.create_from_string("%(%|[-+ ]?0?\\d*(\\.\\d+)?[sdifxXocv])")
 	return pattern.search_all(text).map(func(found): return found.get_string())
 
+## Numbered placeholders are compiled once. Never pass their indexes to Godot's % operator.
+static func numbered(key: String, value: String) -> Dictionary:
+	if not value.contains("$"): return {}
+	var original=placeholders(key)
+	if original.size()+original.count("%%")!=key.count("%"): return {}
+	var arguments=original.filter(func(token): return token!="%%")
+	var pattern=RegEx.create_from_string("%%|%([1-9][0-9]?)\\$([-+ ]?0?\\d*(?:\\.\\d+)?[sdifxXocv])")
+	var matches=pattern.search_all(value)
+	if matches.size()!=original.size(): return {}
+	var order: Array=[]
+	var text=""
+	var at=0
+	for token in matches:
+		if token.get_string()=="%%": continue
+		var index=int(token.get_string(1))-1
+		if index>=arguments.size() or index in order or arguments[index]!="%"+token.get_string(2): return {}
+		order.append(index)
+		text+=value.substr(at,token.get_start()-at)+arguments[index]
+		at=token.get_end()
+	if order.is_empty() or order.size()!=arguments.size(): return {}
+	return {"text":text+value.substr(at),"order":order}
+
 static func valid_message(key: String, value: String) -> bool:
-	return value.length()<=MAX_LENGTH and value.count("%")==key.count("%") and placeholders(value)==placeholders(key) \
+	return value.length()<=MAX_LENGTH and value.count("%")==key.count("%") and (placeholders(value)==placeholders(key) or not numbered(key,value).is_empty()) \
 		and value.count("[")<=key.count("[") and Pack.data_only(value)
 
 static func parse(text: String) -> Dictionary:
@@ -28,10 +50,10 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK or not json.data is Dictionary: return {"error":"Translation pack is not valid JSON."}
 	var data: Dictionary=json.data
-	if not Pack.only_keys(data,["format","version","locale","name","messages"]) or data.get("format")!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
+	if not Pack.only_keys(data,["format","version","locale","name","messages","formats"]) or data.get("format")!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
 		return {"error":"Expected a version 1 translation pack."}
 	var locale=data.get("locale")
-	if not locale is String or RegEx.create_from_string("^[a-z]{2,3}(_[A-Z]{2})?$").search(locale)==null or locale.left(2) in ["en","es"]:
+	if not locale is String or RegEx.create_from_string("^[a-z]{2,3}(_[A-Z][a-z]{3})?(_([A-Z]{2}|[0-9]{3}))?\\z").search(locale)==null or locale in ["en","es"]:
 		return {"error":"Use a language code such as fr or pt_BR. English and Spanish are built in."}
 	if not Pack.valid_name(data.get("name")) or data.name.length()>40: return {"error":"The language needs a name of up to 40 characters."}
 	var messages=data.get("messages")
@@ -44,7 +66,17 @@ static func parse(text: String) -> Dictionary:
 		if not valid_message(key,value): return {"error":"Check the placeholders, brackets and links in the translation of: "+key.left(80)}
 		kept[key]=value
 	if kept.is_empty(): return {"error":"The pack has no translated messages."}
-	return {"locale":locale,"name":data.name.strip_edges(),"messages":kept}
+	var formats=data.get("formats",{})
+	if not formats is Dictionary or not Pack.only_keys(formats,["decimal","group","symbol","position"]):
+		return {"error":"Invalid number formats."}
+	var decimal=formats.get("decimal",".")
+	var group=formats.get("group",",")
+	if decimal not in [".",",","\u066b"] or group not in [",","."," ","\u00a0","\u202f","'","","\u066c"] or decimal==group:
+		return {"error":"Choose different decimal and grouping marks."}
+	var symbol=formats.get("symbol","$")
+	if not symbol is String or not RegEx.create_from_string("^(?:\\p{Sc}|[A-Z]{3})\\z").search(symbol) or formats.get("position","before") not in ["before","after"]:
+		return {"error":"Use a currency symbol or three-letter code and before or after."}
+	return {"locale":locale,"name":data.name.strip_edges(),"messages":kept,"formats":formats}
 
 ## Installed packs, skipping any file that no longer validates.
 static func installed() -> Array:
@@ -76,6 +108,7 @@ static func template(tables: Array, case_texts: Array=[]) -> String:
 	var messages: Dictionary={}
 	for table in tables:
 		for key in table: messages[key]="" if str(key).begins_with("catalogue.") else key
+	for day in ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]: messages[day]=day
 	for text in case_texts:
 		if not str(text).is_empty(): messages[str(text)]=str(text)
 	return JSON.stringify({"format":FORMAT,"version":VERSION,"locale":"fr","name":"Français","messages":messages},"\t")

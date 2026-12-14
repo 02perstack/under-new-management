@@ -134,6 +134,12 @@ func minimap(game) -> void:
 ## The opening hour of the 50-person workshop was the slowest stretch: about 18 ms a minute before this work.
 func busy_minutes(game) -> void:
 	load_case(game,"mature-workshop")
+	var started=Time.get_ticks_usec()
+	var valid=true
+	for repeat in 20:
+		if not game.model.valid_layout(): valid=false
+	print("Mature workshop layout validation, us per pass: ",(Time.get_ticks_usec()-started)/20)
+	check(valid,"the mature workshop remains reachable across repeated validation")
 	var times: Array=[]
 	for k in 60:
 		var start: int=Time.get_ticks_usec()

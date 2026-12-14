@@ -26,9 +26,24 @@ func run() -> void:
 
 	var messages={"Keep every promise.":"Tenez chaque promesse.","Watch Assembly.":"Surveillez l'assemblage.","Hint: %s":"Indice : %s",
 		"SITE CASES":"DOSSIERS DU SITE","CASE BRIEF":"RÉSUMÉ DU CAS","Language: %s":"Langue : %s","Panel batch":"Lot de panneaux","Back":""}
-	check(not Packs.install(JSON.stringify(pack(messages))).has("error"),"the pack installs")
+	for code in ["esu","zh_Hans","en_GB","es_MX","zh_Hant_TW","es_419"]:
+		var variant=pack(messages)
+		variant.locale=code
+		check(not Packs.parse(JSON.stringify(variant)).has("error"),"accepted locale "+code)
+	messages["Mon"]="lun."
+	messages["%s shipped %d (100%%)"]="%2$d (100%%) par %1$s"
+	for invalid in ["%1$s %1$s","%2$s %1$d","%2$d","%3$d %1$s","%s %2$d"]:
+		check(not Packs.valid_message("%s %d",invalid),"reject malformed numbered arguments "+invalid)
+	var french=pack(messages)
+	french.formats={"decimal":",","group":" ","symbol":"EUR","position":"after"}
+	check(not Packs.install(JSON.stringify(french)).has("error"),"the pack installs")
 	L.load_packs()
 	check(L.languages().map(func(row): return row[0])==["en","es","fr"] and L.select_locale("fr"),"French can be chosen")
+	check(L.f("%s shipped %d (100%%)",["Al",4])=="4 (100%) par Al","reorder arguments and keep percent signs")
+	check(L.weekday_short("Monday")=="lun." and L.weekday_short("Tuesday")=="Tue","weekday overrides and fallback")
+	check(L.money_cents(1234.56)=="1 234,56\u00a0EUR" and L.num(1.5)=="1,5","pack display formats")
+	french.formats.group=","
+	check(Packs.parse(JSON.stringify(french)).has("error"),"ambiguous separators refused")
 	check(L.t("CASE BRIEF")=="RÉSUMÉ DU CAS" and L.job("Panel batch")=="Lot de panneaux","interface and case text translate")
 	check(L.t("Back")=="Back" and L.t("Mounting plate batch")=="Mounting plate batch","a missing or empty message stays English, not Spanish")
 	var event: String="A line nothing translates."
