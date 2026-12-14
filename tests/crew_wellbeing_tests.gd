@@ -7,6 +7,7 @@ const Crew=preload("res://game/sim/people.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 
 func run() -> void:
+	career_and_trust()
 	fatigue_accumulates_and_slows_work()
 	breaks_and_overnight_recover()
 	rapport_builds_and_speeds_handover()
@@ -31,6 +32,59 @@ func business() -> Model:
 	var model=Model.new()
 	model.start_business(1)
 	return model
+
+func career_and_trust() -> void:
+	const Panels=preload("res://game/ui/session_panels.gd")
+	const Portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait
+	var model=business()
+	model.s.release_paused=true
+	var worker: Dictionary=model.s.workers[0]
+	var mentor: Dictionary=model.s.workers[1]
+	Wellbeing.ensure(model)
+	check(not worker.wellbeing.has("career") and Save.check_state(model.s),"legacy employees need no history")
+	var voices: Dictionary={}
+	for person in model.s.workers: voices[Panels.employee_voice(model,person)]=true
+	check(voices.size()==4,"opening crew express four different priorities")
+	model.mentor_worker(0)
+	for i in 20: model.tick()
+	check(mentor.wellbeing.get("career",[]).any(func(e): return e.event=="coached" and e.peer==0),"mentor remembers completed practice")
+	check(not worker.wellbeing.has("career"),"practice alone never awards a skill")
+	check(model.sign_off_worker(0,1).contains("signed off"),"qualified assessor signs off")
+	var state: Dictionary=worker.wellbeing
+	check(state.get("career",[]).any(func(e): return e.event=="qualified" and e.kind==1),"sign-off records the qualification")
+	for i in 20: Wellbeing.remember(model,worker,"partner",-1,1)
+	check(state.career.size()==1+Wellbeing.RECENT_LIMIT and state.career[0].event=="qualified","milestones survive turnover")
+	var saved=JSON.parse_string(JSON.stringify(model.s))
+	check(Save.check_state(saved),"career records survive JSON")
+	var replay=business()
+	replay.s=Save.normalize(saved)
+	check(replay.s.workers[0].wellbeing.career==state.career,"career survives reload")
+	for bad in [{"event":"forged"},{"peer":0},{"peer":999},{"shift":99},{"kind":0},{"extra":1}]:
+		var invalid=model.s.duplicate(true)
+		invalid.workers[0].wellbeing.career.back().merge(bad,true)
+		check(not Save.check_state(invalid),"reject corrupted history "+str(bad))
+	state.request={"status":"pending","shift":1,"text":"appointment","start":2,"end":12}
+	state.morale=15
+	while not model.shift_ended(): model.tick()
+	model.next_business_shift()
+	check(Wellbeing.last_decision(state)=="ignored" and state.has("notice"),"missed request is remembered")
+	check(Portrait.mood_for(worker)==-2,"notice takes precedence over a smile")
+	var before: int=state.morale
+	Wellbeing.retention_talk(model,0,"rest")
+	check(state.morale==before and state.notice.get("deferred",false),"an unanswered request requires action before reassurance")
+	check(Save.check_state(model.s),"pending agreement survives validation")
+	var broken=model.copy_model()
+	var other: Dictionary=broken.s.workers[0].wellbeing
+	other.fatigue=700
+	Wellbeing.close_shift(broken)
+	check(Wellbeing.last_decision(other)=="broken" and other.has("notice"),"broken promise is not rewarded")
+	model.s.release_paused=true
+	while not model.shift_ended(): model.tick()
+	model.next_business_shift()
+	check(Wellbeing.last_decision(state)=="kept" and not state.has("notice") and state.morale>before,"delivered relief repairs trust")
+	check(Panels.employee_voice(model,worker).contains("stayed"),"employee acknowledges the decision")
+	check(Save.check_state(model.s),"multi-shift record remains loadable")
+
 
 func fatigue_accumulates_and_slows_work() -> void:
 	var model=business()

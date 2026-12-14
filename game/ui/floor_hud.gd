@@ -207,10 +207,16 @@ class CrewPortrait extends Control:
 		size_flags_vertical=Control.SIZE_SHRINK_CENTER
 		mouse_filter=Control.MOUSE_FILTER_IGNORE
 		clip_contents=true
+	static func mood_for(person: Dictionary) -> int:
+		var state: Dictionary=person.get("wellbeing",{})
+		if state.has("notice") or int(state.get("fatigue",0))>=Wellbeing.EXHAUSTED: return -2
+		if int(state.get("fatigue",0))>=Wellbeing.TIRED or int(state.get("morale",65))<40: return -1
+		if int(state.get("morale",65))>=80 or state.get("served",false): return 2
+		return 1 if int(state.get("morale",65))>=60 else 0
+
 	func present(person: Dictionary) -> void:
 		var next=Look.figure_mesh(person,"stand",{},2.3)
-		var morale: int=int(person.get("wellbeing",{}).get("morale",65))
-		var mood=1 if morale>=60 else (-1 if morale<40 else 0)
+		var mood:=mood_for(person)
 		if next==portrait_mesh and expression==mood: return
 		expression=mood
 		portrait_mesh=next
@@ -218,12 +224,17 @@ class CrewPortrait extends Control:
 		queue_redraw()
 	func _draw() -> void:
 		if portrait_mesh==null: return
-		Batched.circle(self,Vector2(36,36),35,UiTheme.TEAL_DARK)
-		Batched.circle(self,Vector2(36,36),32,UiTheme.BUTTER_TINT)
-		draw_set_transform(Vector2(36,133),0.0,Vector2.ONE*2.3)
+		var scale_factor:=minf(size.x,size.y)/72.0
+		var offset: Vector2=size*0.5
+		Batched.circle(self,offset,35*scale_factor,UiTheme.TEAL_DARK)
+		Batched.circle(self,offset,32*scale_factor,UiTheme.BUTTER_TINT)
+		draw_set_transform(offset+Vector2(0,97)*scale_factor,0.0,Vector2.ONE*2.3*scale_factor)
 		draw_mesh(portrait_mesh,null)
 		if face_visible:
-			Batched.polyline(self,PackedVector2Array([Vector2(-1.6,-40.1),Vector2(0,-40.1+0.65*expression),Vector2(1.6,-40.1)]),UiTheme.INK,0.85,true)
+			var bend:=float(expression)*0.68
+			for side in [-1.0,1.0]:
+				Batched.line(self,Vector2(side*1.4,-46.6+bend*0.6),Vector2(side*4.3,-46.6),UiTheme.INK,0.75,true)
+			Batched.polyline(self,PackedVector2Array([Vector2(-2.0,-39.9),Vector2(0,-39.9+bend),Vector2(2.0,-39.9)]),UiTheme.INK,0.9,true)
 		draw_set_transform(Vector2.ZERO)
 
 var crew_portrait: CrewPortrait
@@ -1323,6 +1334,8 @@ func worker_status_lines(worker: Dictionary) -> PackedStringArray:
 	if int(worker.get("training",0))>0: lines.append(L.f("Training · %s left before they can work.",L.duration(int(worker.training))))
 	if worker.has("aisle_wait_tile"): lines.append(L.t("Waiting in an aisle · clear the route so they can pass."))
 	var morale: int=int(wellbeing.get("morale",Wellbeing.MORALE_START))
+	if wellbeing.has("notice") and Wellbeing.last_decision(wellbeing)=="ignored":
+		lines.append(L.t("After an unanswered request, a new promise earns no morale boost until kept."))
 	if wellbeing.has("ambition"):
 		var wish: String=L.dynamic(Wellbeing.ambition_text(model,str(wellbeing.ambition)))
 		if morale<40 and not wellbeing.has("notice"): lines.append(L.f("Low morale · %s. Supporting that lifts their mood.",wish))
