@@ -53,6 +53,18 @@ func process_motion() -> void:
 		var t0: Dictionary=MotionArt.pose(kind,"Working",0.1,0.0,true)
 		var t1: Dictionary=MotionArt.pose(kind,"Working",0.1,0.6,true)
 		check(t0.a!=t1.a or t0.b!=t1.b,"stage %d animates with time when motion is on" % kind)
+	for kind in [1,3,7]:
+		var start:=MotionArt.pose(kind,"Working",0.0,0.0,true)
+		var contact:=MotionArt.pose(kind,"Working",0.58,0.0,true)
+		var hold:=MotionArt.pose(kind,"Working",0.57 if kind==1 else 0.60,0.0,true)
+		var end:=MotionArt.pose(kind,"Working",0.9999,0.0,true)
+		check(contact.b==hold.b and contact.b.distance_to(start.b)>3.0,"stage %d holds contact" % kind)
+		check(start.b.distance_to(end.b)<0.01,"stage %d returns smoothly" % kind)
+		var first:=MotionArt.pose(kind,"Working",0.1,0.0,false)
+		var last:=MotionArt.pose(kind,"Working",0.9,0.0,false)
+		check(first.b.distance_to(last.b)>2.0,"stage %d has distinct mirrored progress stills" % kind)
+		if kind==7:
+			check(not start.contact and contact.contact and not end.contact,"solder glow follows contact")
 	check(names.size()==8,"eight distinct motion names")
 	check(shapes.size()==8,"eight distinct motion shapes at the same progress")
 	check(MotionArt.pose(9,"Working",0.2,0.0,true).is_empty() and MotionArt.pose(-1,"Working",0.2,0.0,true).is_empty(),"unknown stages draw nothing")

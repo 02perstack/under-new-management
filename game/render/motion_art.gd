@@ -29,6 +29,14 @@ static func phase(progress: float, time_s: float, animate: bool) -> float:
 	return p
 
 
+## A single eased approach, contact dwell and return per cycle. Stills follow
+## completion directly so opposite ends of a job never share a mirrored pose.
+static func stroke(ph: float, contact: float, release: float, animate: bool) -> float:
+	if not animate: return ph
+	if ph < contact: return smoothstep(0.0,contact,ph)
+	return 1.0-smoothstep(release,1.0,ph)
+
+
 ## Description of what the moving part draws, in offsets from the machine's work point (sprite pixels,
 ## unscaled). Empty when the station is not Working.
 static func pose(kind: int, activity: String, progress: float, time_s: float, animate: bool) -> Dictionary:
@@ -43,13 +51,13 @@ static func pose(kind: int, activity: String, progress: float, time_s: float, an
 			var edge: Vector2=Vector2(SWING*travel,0)
 			out.a=edge+Vector2(-6,3); out.b=edge+Vector2(6,-3)
 		1: # press: ram strokes straight down and up
-			var head: Vector2=Vector2(0,4*travel)
+			var head: Vector2=Vector2(0,8*stroke(ph,0.42,0.58,animate)-4)
 			out.a=head-Vector2(0,5); out.b=head+Vector2(0,4); out.width=3.0
 		2: # scan: probe sweeps across the part
 			var scan: Vector2=Vector2(7*travel,1)
 			out.a=scan+Vector2(-4,-2); out.b=scan+Vector2(4,2); out.colour="69d4bd"
 		3: # form: bending leaf lifts and drops
-			var lift: float=absf(travel)*6.0
+			var lift: float=stroke(ph,0.58,0.72,animate)*6.0
 			out.a=Vector2(-7,2); out.b=Vector2(7,2-lift); out.width=2.5; out.colour="f7c979"
 		4: # spindle: tool turns, drawn as a spinning bar through the work point
 			var angle: float=TAU*ph*3.0 if animate else PI*clampf(progress,0.0,1.0)
@@ -60,7 +68,9 @@ static func pose(kind: int, activity: String, progress: float, time_s: float, an
 			var nozzle: Vector2=Vector2(8*travel,-2)
 			out.a=nozzle; out.b=nozzle+Vector2(0,7); out.width=3.0; out.colour="8fd6cc"; out.sparks=2
 		7: # solder: iron dips to the board and back
-			var dip: Vector2=Vector2(0,3*absf(travel))
+			var depth:=stroke(ph,0.32,0.68,animate)
+			out.contact=depth>=0.99
+			var dip: Vector2=Vector2(0,4*depth)
 			out.a=dip+Vector2(-5,-6); out.b=dip+Vector2(0,1); out.colour="e8c35a"
 	return out
 
@@ -96,8 +106,9 @@ static func draw(canvas: CanvasItem, point: Vector2, zoom: float, kind: int, act
 			Batched.circle(canvas,heel if kind==3 else centre,4.0*zoom,steel)
 			Batched.circle(canvas,heel if kind==3 else centre,2.5*zoom,Color("ffc561"))
 		5,7:
-			Batched.circle(canvas,tip,5*zoom,Color(1.0,0.73,0.22,0.28))
-			Batched.circle(canvas,tip,2.4*zoom,Color("fff4bc"))
+			if kind==5 or shape.contact:
+				Batched.circle(canvas,tip,5*zoom,Color(1.0,0.73,0.22,0.28))
+				Batched.circle(canvas,tip,2.4*zoom,Color("fff4bc"))
 	Batched.line(canvas,centre+shape.a*zoom,centre+shape.b*zoom,Color("263c40"),(float(shape.width)+2.0)*zoom,true)
 	Batched.line(canvas,centre+shape.a*zoom,centre+shape.b*zoom,colour,float(shape.width)*zoom,true)
 	if not animate: return
