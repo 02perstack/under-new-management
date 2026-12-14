@@ -6,7 +6,7 @@ The factory is yours. Orders are due, a machine has stopped, your best operator 
 
 A management game and training simulator that teaches how a business really works, by letting you run one.
 
-![The title screen: two workers checking a list outside a factory at sunrise](docs/media/title.png)
+![The title screen: a workshop floor with its crew beside the main menu](docs/media/title.png)
 
 ![A heavy fabrication floor in motion: laser cutters, press brake, robot weld cell, paint booth, forklifts and crew](docs/media/heavy-fabrication.gif)
 
