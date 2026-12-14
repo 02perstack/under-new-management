@@ -36,9 +36,267 @@ func report_family(kind: String) -> Array:
 			return ["175653","efa642","OnTime"]
 	return ["175653","efa642","OnTime"]
 
+## The backing, metal clip and CRT surround are behind the real interactive controls.
+var surface_kind=""
+var page_turn: Tween
+var fold=0.0
+var sheet_label=""
+var last_employee=-1
+var tab_buttons: Array[Button]=[]
+var ledger_body: VBoxContainer
+var ledger_pages: Array=[]
+
+func rect(c: Control,x: float,y: float,w: float,h: float,colour: String) -> void:
+	c.draw_rect(Rect2(x,y,w,h),Color(colour))
+
+func furniture(panel: PanelContainer,mode: String) -> void:
+	var mat=UiTheme.panel_style(Color("995933") if mode=="paper" else (Color("cfc8b4") if mode=="screen" else Color("edf3eb")),12,Color("252e2e"),4,5)
+	mat.set_content_margin_all(31 if mode!="ledger" else 18)
+	mat.content_margin_top=63 if mode=="paper" else (36 if mode=="screen" else 20)
+	mat.content_margin_bottom=36 if mode=="screen" else (22 if mode=="paper" else 18 if mode=="ledger" else 36)
+	panel.add_theme_stylebox_override("panel",mat)
+	panel.queue_redraw()
+
+func draw_back(c: PanelContainer) -> void:
+	var mode="paper" if c==host.people_panel else surface_kind
+	var w=c.size.x
+	var h=c.size.y
+	if mode=="paper":
+		for x in range(8,int(w)-6,21):
+			rect(c,x,7,2,h-14,"773e2639")
+		for i in [2,1,0]:
+			rect(c,15+i*3,25+i*4,w-36,h-49,"504538")
+			rect(c,16+i*3,26+i*4,w-38,h-51,"fff9e5" if not i else "dbd4b9")
+		for j in range(76,int(h)-30,34): rect(c,17,j,w-39,1,"8db7c889")
+		rect(c,54,28,2,h-54,"d77b626b")
+		var x=w/2
+		rect(c,x-113,9,226,46,"313f42")
+		rect(c,x-108,12,216,37,"96a6a3")
+		rect(c,x-105,14,210,8,"eef1d8")
+		rect(c,x-111,39,222,6,"5b6c6d")
+		rect(c,x-41,2,82,27,"32484a")
+		rect(c,x-35,6,70,18,"adbeb7")
+		rect(c,x-17,10,34,8,"32484a")
+		for pos in [x-88,x+88]:
+			rect(c,pos-5,24,10,10,"36484a")
+			rect(c,pos-3,27,6,2,"e5e9ce")
+		var corner=22.0+fold*72.0
+		var tip=Vector2(w-22,h-25)
+		c.draw_colored_polygon(PackedVector2Array([tip,tip-Vector2(corner,0),tip-Vector2(0,corner)]),Color("d0b982"))
+		c.draw_line(tip-Vector2(corner,0),tip-Vector2(0,corner),Color("b69a61"),2)
+	elif mode=="screen":
+		rect(c,7,6,w-14,6,"f5edd3")
+		rect(c,8,h-14,w-16,9,"8d8778")
+		rect(c,17,20,w-34,h-50,"5e625b")
+		rect(c,21,24,w-42,h-58,"112b32")
+		for x in range(48,196,9): rect(c,x,h-25,5,9,"4e544f")
+		rect(c,w-106,h-26,25,10,"385553")
+		rect(c,w-102,h-24,17,6,"70ecad")
+		rect(c,w-70,h-27,32,14,"746c5e")
+		rect(c,w-68,h-26,27,9,"ece3cc")
+	elif mode=="ticket":
+		rect(c,6,6,w-12,h-12,"fffbea")
+		for x in [7,w-29]:
+			rect(c,x,7,22,h-14,"d5e7e6")
+			for y in range(22,int(h)-12,28):
+				rect(c,x+5,y-5,12,12,"95a7ac")
+				rect(c,x+6,y-4,10,9,"374957")
+		for y in range(18,int(h)-12,16):
+			for x in [29,w-31]: rect(c,x,y,2,8,"859caa")
+		for y in range(114,int(h)-20,62): rect(c,32,y,w-64,30,"e5f0da")
+	elif mode in ["hazard","steel","terminal"]:
+		var paint="d9a23f" if mode=="hazard" else ("526f7c" if mode=="terminal" else "767e79")
+		rect(c,6,6,w-12,h-12,paint)
+		rect(c,19,23,w-38,h-46,"293337")
+		rect(c,22,26,w-44,h-52,"fff8e4" if mode=="hazard" else "ecf4ef")
+		for y in [10,h-21]:
+			for x in [12,w-24]:
+				rect(c,x,y,12,12,"233941")
+				rect(c,x+1,y,9,9,"dcdacd")
+				rect(c,x+2,y+4,7,2,"52626b")
+			if mode=="hazard":
+				for x in range(38,int(w)-55,34):
+					for i in 12: rect(c,x+i,y+i,16,1,"2a302e")
+			elif mode=="steel":
+				for x in range(45,198,11): rect(c,x,y,6,11,"333b37")
+				rect(c,w-170,y,120,10,"bc7035")
+			else:
+				for i in 3: rect(c,44+20*i,y,12,10,["97f6c9","fff0ac","243642"][i])
+				for x in range(int(w)-177,int(w)-40,8): rect(c,x,y,4,10,"233645")
+	elif mode=="ledger":
+		for x in range(16,int(w)-10,94): rect(c,x,12,1,h-24,"b8cfc3")
+		for y in range(16,int(h)-14,30): rect(c,12,y,w-24,1,"b8cfc3")
+
+func page_number() -> void:
+	var c=host.people_panel
+	c.draw_string(UiTheme.heading_font(),Vector2(41,52),sheet_label,HORIZONTAL_ALIGNMENT_LEFT,-1,20,UiTheme.INK)
+	c.draw_string(UiTheme.heading_font(),Vector2(c.size.x-249,52),L.t("Crew").to_upper(),HORIZONTAL_ALIGNMENT_RIGHT,200,20,UiTheme.INK)
+
+func flip_sheet() -> void:
+	if not host.people_panel.visible: return
+	host.workshop_audio.turn_page()
+	if page_turn!=null: page_turn.kill()
+	fold=0
+	if host.reduced_motion:
+		host.people_panel.queue_redraw()
+		return
+	page_turn=create_tween()
+	page_turn.tween_method(func(f: float):
+		fold=sin(PI*f)
+		host.people_panel.queue_redraw(),0.0,1.0,0.23)
+
+func cell(parent: Control,title: String,fill: String,ink: String,right: bool=false) -> Label:
+	var field=note(parent,title,Color(fill))
+	field.add_theme_color_override("font_color",Color(ink))
+	var style=UiTheme.panel_style(Color(fill),0,Color("a3b8ac") if surface_kind=="ledger" else Color(fill),1,0)
+	style.set_content_margin_all(7)
+	field.add_theme_stylebox_override("normal",style)
+	field.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	field.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	if right: field.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	return field
+
+func accounts(titles: Array,pages: Array) -> void:
+	if pages.is_empty(): return
+	tab_buttons.clear()
+	ledger_pages=pages
+	var tabs=HBoxContainer.new()
+	briefing.add_child(tabs)
+	for i in titles.size():
+		var b=Button.new()
+		b.text=titles[i]
+		b.toggle_mode=true
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size.y=54
+		b.add_theme_stylebox_override("normal",UiTheme.panel_style(Color("dde9e1"),3,Color("78968e"),1,0))
+		b.add_theme_stylebox_override("pressed",UiTheme.panel_style(Color("194f42"),3,Color("194f42"),1,0))
+		b.add_theme_color_override("font_pressed_color",UiTheme.CREAM)
+		b.add_theme_color_override("font_hover_pressed_color",UiTheme.CREAM)
+		b.add_theme_stylebox_override("hover_pressed",b.get_theme_stylebox("pressed"))
+		b.pressed.connect(select_account.bind(i))
+		tab_buttons.append(b)
+		tabs.add_child(b)
+	ledger_body=VBoxContainer.new()
+	ledger_body.add_theme_constant_override("separation",0)
+	briefing.add_child(ledger_body)
+	briefing.show()
+	select_account(0)
+
+func select_account(idx: int) -> void:
+	for i in tab_buttons.size(): tab_buttons[i].set_pressed_no_signal(i==idx)
+	empty_panel(ledger_body)
+	var lines: Array=ledger_pages[idx]
+	for i in lines.size():
+		var record: Array=lines[i]
+		var row=HBoxContainer.new()
+		row.add_theme_constant_override("separation",0)
+		ledger_body.add_child(row)
+		var tint="d6eadc" if record.size()>2 and record[2] else ("fcfffa" if i%2==0 else "eef5ef")
+		var index=cell(row,str(i+1),"c6d8d2","295044",true)
+		index.size_flags_horizontal=Control.SIZE_FILL
+		index.custom_minimum_size.x=60
+		var title=cell(row,str(record[0]),tint,"193b31")
+		title.size_flags_stretch_ratio=2.0
+		var value=cell(row,str(record[1]),tint,"923c29" if str(record[1]).contains("-") else "17392f",true)
+		if record.size()>2 and record[2]: value.add_theme_font_override("font",UiTheme.heading_font())
+	host.report_scroll.scroll_vertical=0
+
+static func finance_level(workers: int,machines: int,budgets: int,standards: int,office: bool=false) -> int:
+	var scaled=workers>=6 or machines>=5
+	if (office or scaled) and budgets>0 and standards>0: return 2
+	return 1 if office or scaled or budgets>0 or standards>0 else 0
+
+func statements_card(report: Dictionary,week: int) -> void:
+	var state: Dictionary=host.model.s
+	var workers=state.workers.filter(func(w): return not w.has("departed")).size()
+	var budgets=state.get("budget_book",{}).get("months",[]).size()
+	var standards=state.get("standard_costs",{}).get("orders",[]).size()
+	var sites=state.stations.size()
+	var office=state.get("site_items",[]).any(func(item): return item.id in ["r04","r05"])
+	var tier=finance_level(workers,sites,budgets,standards,office)
+	var rail=HBoxContainer.new()
+	briefing.add_child(rail)
+	var titles=["Workshop books","Business accounts","Production accounts"]
+	var head=cell(rail,L.t(titles[tier]).to_upper()+("\n" if tier==2 else "   /   ")+L.t("Crew")+" "+str(workers)+"   /   "+L.t("Machines")+" "+str(sites),["775233","215b54","243955"][tier],"fff5cd")
+	head.add_theme_font_override("font",UiTheme.heading_font())
+	head.size_flags_stretch_ratio=2
+	head.tooltip_text=L.t("Expand to six staff or five machines, or build a planning or manager office. Set a budget and freeze an order standard for production accounts.")
+	var desk=host.finance_surface
+	var jumps=[[["Set budget",desk.show_budget]],[["Budget against actual",desk.show_budget],["Standard costs",desk.show_standard]],[["Budget against actual",desk.show_budget],["Standard costs",desk.show_standard],["Activity costing",desk.show_activity]]][tier]
+	for jump in jumps:
+		var link=Button.new()
+		link.text=L.t(jump[0])
+		link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		link.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		link.pressed.connect(jump[1])
+		rail.add_child(link)
+	var a=report.income
+	var b=report.balance
+	var f=report.cash_flow
+	var profit=[[L.t("Revenue"),a.revenue],[L.t("Cost of sales"),-a.cost_of_sales],[L.t("Gross profit"),a.gross_profit,true]]
+	for pair in [["wages","Wages"],["materials","Materials"],["upkeep","Upkeep"],["carrying","Carrying cost"],["site_items","Site items"],["interest","Interest"]]:
+		if a.expenses[pair[0]]!=0: profit.append([L.t(pair[1]),-a.expenses[pair[0]]])
+	profit.append_array([[L.t("Depreciation"),-a.depreciation],[L.t("Profit"),a.profit,true]])
+	var position=[[L.t("Cash"),b.assets.cash],[L.t("Receivables"),b.assets.receivables],[L.t("Raw materials"),b.assets.raw_inventory],[L.t("Work in progress"),b.assets.wip],[L.t("Finished goods"),b.assets.finished_goods],[L.t("Equipment, net"),b.assets.equipment],[L.t("Total assets"),b.total_assets,true],[L.t("Payables"),b.liabilities.payables],[L.t("Loans"),b.liabilities.loans],[L.t("Owner contributions"),b.equity.contributed],[L.t("Retained profit"),b.equity.retained],[L.t("Total liabilities and equity"),b.total_claims,true]]
+	var flow=[[L.t("Opening cash"),f.opening],[L.t("Operating"),f.operating],[L.t("Investing"),f.investing],[L.t("Financing"),f.financing],[L.t("Net change"),f.net,true],[L.t("Closing cash"),f.closing,true]]
+	for page in [profit,position,flow]:
+		for entry in page: entry[1]=L.money_cents(float(entry[1])/100.0)
+	if tier>0:
+		var summary=HBoxContainer.new()
+		briefing.add_child(summary)
+		for item in [[L.t("Profit"),a.profit],[L.t("Receivables"),b.assets.receivables],[L.t("Closing cash"),f.closing]]:
+			cell(summary,item[0]+"  "+L.money_cents(float(item[1])/100.0),"d6e7e3","153635")
+	if tier==2:
+		cell(briefing,L.t("Work in progress")+"  "+L.money_cents(float(b.assets.wip)/100.0)+"    /    "+L.t("Finished goods")+"  "+L.money_cents(float(b.assets.finished_goods)/100.0)+"    /    "+L.t("Standard costs")+"  "+str(standards),"263f58","c8f1ff")
+	cell(briefing,L.f("Week %d",week+1)+"   /   "+L.t("The three statements agree: assets equal liabilities plus equity, and cash flow ends at the cash balance." if report.agrees else "The statements do not agree. Check the journal."),"edf4eb","23483b")
+	accounts([L.t("INCOME STATEMENT"),L.t("BALANCE SHEET"),L.t("CASH FLOW")],[profit,position,flow])
+	if tier<2:
+		cell(briefing,head.tooltip_text,"f8edd0","47381f")
+		if not office and workers<6 and sites<5:
+			var build=Button.new()
+			build.text=L.t("Rooms & work areas")
+			build.pressed.connect(func():
+				host.report_panel.hide()
+				host.open_build_catalogue("site:rooms"))
+			briefing.add_child(build)
+
+func cash_card() -> void:
+	var x: Dictionary=host.model.cash_outlook()
+	if x.is_empty(): return
+	var rows=[[L.t("Opening cash"),L.money_cents(x.opening)],[L.t("Invoices due"),L.money_cents(x.collections)],[L.t("Wages"),L.money_cents(-x.payroll)],[L.t("Carrying cost"),L.money_cents(-x.carrying)],[L.t("Projected close"),L.money_cents(x.close),true],[L.f("Lowest balance · minute %d",x.low_minute),L.money_cents(x.low),true]]
+	var invoices=[]
+	for event in x.events:
+		invoices.append([L.f("Minute %d",event.minute)+"   "+L.t("Next shift or later" if event.minute>x.end else "Invoices due"),L.money_cents(event.amount)])
+	invoices.append([L.t("Invoices due after close"),L.money_cents(x.after_shift),true])
+	var periods=preload("res://game/sim/cash_outlook.gd").ageing(host.model)
+	var aging=[]
+	for band in periods: aging.append([L.t(band.label)+"   ("+str(band.count)+")",L.money_cents(band.amount)])
+	if aging.is_empty(): aging.append([L.t("Receivables"),L.money_cents(0)])
+	accounts([L.t("Cash projection"),L.t("Invoice due dates"),L.t("Receivables by age")],[rows,invoices,aging])
+	cell(briefing,L.t("Assumes the current crew and payment on booked due dates. Excludes purchases, servicing and future orders."),"fff0c5","463f2b")
+
+func budget_card(data: Dictionary) -> void:
+	if data.status=="no_budget": return
+	var grid=GridContainer.new()
+	grid.columns=4
+	briefing.add_child(grid)
+	for key in ["Account","Budget","Actual","Variance"]: cell(grid,L.t(key),"265d4e","fff8e9")
+	for r in data.rows+[{"account":"Total","budget_cents":data.budget_cents,"actual_cents":data.actual_cents,"variance_cents":data.variance_cents}]:
+		cell(grid,L.dynamic(str(r.account)),"e4eee7","163a30")
+		for key in ["budget_cents","actual_cents","variance_cents"]:
+			cell(grid,L.money_cents(float(r[key])/100.0),"fafcf5","903b26" if key=="variance_cents" and r[key]>0 else "17382b",true)
+	cell(briefing,L.t("Positive variance means overspend."),"fff0c5","463f2b")
+	briefing.show()
+
+func bubble_tail(label: Label) -> void:
+	var y=label.size.y*0.5
+	label.draw_colored_polygon(PackedVector2Array([Vector2(2,y-11),Vector2(-17,y+6),Vector2(2,y+10)]),UiTheme.INK)
+	label.draw_colored_polygon(PackedVector2Array([Vector2(3,y-8),Vector2(-12,y+5),Vector2(3,y+7)]),UiTheme.CREAM)
+
 func conversation_card(person: Dictionary) -> void:
 	var row=HBoxContainer.new()
-	row.add_theme_constant_override("separation",14)
+	row.add_theme_constant_override("separation",24)
 	briefing.add_child(row)
 	var portrait_card=preload("res://game/ui/floor_hud.gd").CrewPortrait.new()
 	portrait_card.present(person)
@@ -48,50 +306,66 @@ func conversation_card(person: Dictionary) -> void:
 	row.add_child(speech)
 	var role=L.department_name(host.hud.worker_department(person))
 	var state=L.dynamic(preload("res://game/sim/people.gd").status(host.model,person))
-	var nameplate=note(speech,str(person.name)+"   /   "+role+"   /   "+state,UiTheme.PEACH)
+	var nameplate=note(speech,str(person.name)+"   /   "+role+"   /   "+state,UiTheme.BUTTER_TINT)
 	nameplate.add_theme_font_override("font",UiTheme.heading_font())
-	var words=L.dynamic(str(person.get("note","")))
-	if not words.is_empty(): note(speech,words,UiTheme.CREAM)
-	if preload("res://game/sim/people.gd").evidence_orders(host.model,person).is_empty():
-		note(speech,L.t("No open shortages, queues or rework to flag in my area."),UiTheme.PAPER)
-	else: note(speech,L.t("Open an affected order to review the evidence."),UiTheme.BUTTER_TINT)
+	var evidence=preload("res://game/sim/people.gd").evidence_orders(host.model,person)
+	var phrase=L.t("No open shortages, queues or rework to flag in my area.") if evidence.is_empty() else L.f("I have %d orders to flag. Can we check them together?",evidence.size())
+	var words=note(speech,phrase,UiTheme.CREAM)
+	var bubble=UiTheme.panel_style(UiTheme.CREAM,19,UiTheme.INK,3,3)
+	bubble.set_content_margin_all(15)
+	words.add_theme_stylebox_override("normal",bubble)
+	words.draw.connect(bubble_tail.bind(words))
 	var context=host.hud.worker_status_lines(person)
+	var bio=L.dynamic(str(person.get("note","")))
+	if not bio.is_empty(): context.insert(0,bio)
 	if not context.is_empty(): note(speech,"   ·   ".join(context),UiTheme.TEAL_TINT)
 	briefing.show()
 
 func training_card(person: Dictionary,options: Array) -> void:
-	note(briefing,L.f("TRAINING OPTIONS · %s · the next %s on a copy of this shift",[person.name,L.duration(60)]),UiTheme.BUTTER_TINT)
+	var banner=cell(briefing,"[ "+str(person.name)+" ]   "+L.f("Training simulation · up to %s",L.duration(60)),"16434a","bbffe2")
+	banner.add_theme_font_override("font",UiTheme.heading_font())
 	var table=GridContainer.new()
 	table.columns=4
-	table.add_theme_constant_override("h_separation",6)
+	table.add_theme_constant_override("h_separation",3)
+	table.add_theme_constant_override("v_separation",3)
 	briefing.add_child(table)
+	var output=cell(briefing,"","11333d","fbf0be")
+	var buttons: Array[Button]=[]
 	var titles=["Paid training","Supervised practice","Defer"]
 	for item in ["Training route","Net cash change","Time away","Qualification"]:
-		var heading=note(table,L.t(item),UiTheme.PEACH)
+		var heading=cell(table,L.t(item),"84d3b6","133139")
 		heading.add_theme_font_override("font",UiTheme.heading_font())
 	for i in options.size():
 		var data: Dictionary=options[i]
 		var result="skill gained" if data.gained else ("ready for sign-off" if data.ready else "no new skill yet")
-		var colour=UiTheme.CREAM if i%2==0 else UiTheme.PAPER
-		note(table,L.t(titles[i]),colour)
-		note(table,L.signed_money(data.cash_change)+"\n"+L.f("Fee %s",L.money(data.cost)),colour)
-		note(table,L.f("%s learner · %s mentors",[L.duration(data.away),L.duration(data.mentor_away)]),colour)
-		note(table,L.t(result),UiTheme.TEAL_TINT if data.gained else (UiTheme.BUTTER_TINT if data.ready else colour))
-	note(briefing,L.t("Which route protects deliveries today? Check Details before choosing. The fee is already included in net cash."),UiTheme.TEAL_TINT)
+		var colour="173e48" if i%2==0 else "214e58"
+		var b=Button.new()
+		b.text="%02d   "%(i+1)+L.t(titles[i])
+		b.toggle_mode=true
+		b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y=54
+		b.add_theme_stylebox_override("normal",UiTheme.panel_style(Color("28505c"),4,Color("58979b"),2,0))
+		b.add_theme_color_override("font_color",Color("dcf4f2"))
+		for key in ["pressed","hover_pressed"]:
+			b.add_theme_stylebox_override(key,UiTheme.panel_style(Color("ffce78"),4,Color("fff3c2"),2,0))
+			b.add_theme_color_override("font_"+key+"_color",Color("11333d"))
+		table.add_child(b)
+		buttons.append(b)
+		b.pressed.connect(preview_training.bind(i,options,buttons,output))
+		cell(table,L.signed_money(data.cash_change)+"\n"+L.f("Fee %s",L.money(data.cost)),colour,"fff1d4",true)
+		cell(table,L.f("%s learner · %s mentors",[L.duration(data.away),L.duration(data.mentor_away)]),colour,"cef1e8")
+		cell(table,L.t(result),colour,"8ff4af" if data.gained else ("ffd682" if data.ready else "e2e8eb"))
+	if options.size()==3: preview_training(0,options,buttons,output)
 	briefing.show()
 
-func cash_card() -> void:
-	var outlook: Dictionary=host.model.cash_outlook()
-	if outlook.is_empty(): return
-	var row=HBoxContainer.new()
-	briefing.add_child(row)
-	for key in ["opening","low","close"]:
-		var value: int=int(outlook[key])
-		var cell=note(row,L.t({"opening":"Cash now","low":"Projected low","close":"Projected close"}[key])+"\n"+L.money(value),UiTheme.WARN_TINT if value<0 else (UiTheme.BUTTER_TINT if key=="low" else UiTheme.TEAL_TINT))
-		cell.add_theme_font_override("font",UiTheme.heading_font())
-	note(briefing,L.f("Invoices due %s · Payroll %s · Low point at minute %d",[L.money(int(outlook.collections)),L.money(int(outlook.payroll)),outlook.low_minute]),UiTheme.CREAM)
-	note(briefing,L.t("Assumes the current crew and payment on booked due dates. Excludes purchases, servicing and future orders."),UiTheme.PAPER)
-	briefing.show()
+func preview_training(idx: int,options: Array,buttons: Array[Button],output: Label) -> void:
+	for i in buttons.size(): buttons[i].set_pressed_no_signal(idx==i)
+	var data: Dictionary=options[idx]
+	var deliveries=L.f("%d of %d on time",[data.on_time,data.completed]) if data.completed else L.t("No deliveries in trial")
+	var change=L.signed_money(int(data.cash_change)-int(options[2].cash_change))
+	var message=L.dynamic(data.message)
+	output.text=L.t("Preview only")+"    /    "+L.t("Cash vs defer")+"  "+change+"    /    "+deliveries+"\n"+message
 
 func order_card(job: Dictionary) -> void:
 	var row=HBoxContainer.new()
@@ -102,6 +376,17 @@ func order_card(job: Dictionary) -> void:
 	var minutes: int=job.due-host.model.s.minute
 	if job.status=="Delivered": note(row,L.t("Late" if job.finished>job.due else "On time"))
 	else: note(row,L.f("Due in %s",L.duration(minutes)) if minutes>=0 else L.f("Overdue by %s",L.duration(-minutes)),UiTheme.WARN_TINT if minutes<0 else UiTheme.CREAM)
+	var route: Array=job.get("route",[])
+	if not route.is_empty():
+		var strip=GridContainer.new()
+		strip.columns=mini(4,route.size())
+		briefing.add_child(strip)
+		for i in route.size():
+			var current=i==int(job.get("route_index",0)) and job.status!="Delivered"
+			var done=i<int(job.get("route_index",0)) or job.status=="Delivered"
+			var prefix="> " if current else ("+ " if done else "  ")
+			var op=L.t(preload("res://game/sim/simulation.gd").TYPES[int(route[i])])
+			cell(strip,prefix+"%02d   "%(i+1)+op,"274c68" if current else ("c0e7d3" if done else "e1ecf1"),"ffffff" if current else "253c45")
 	note(briefing,L.dynamic(host.model.reason(job)),UiTheme.CREAM)
 	briefing.show()
 
@@ -131,6 +416,7 @@ func empty_panel(panel: Control) -> void:
 		child.queue_free()
 
 func switch_profile(active: bool) -> void:
+	if profile_switch.has_focus() or active: flip_sheet()
 	crew_home.visible=not active
 	profile.visible=active
 	profile_switch.text=L.t("Actions" if active else "Skills & goals")
@@ -259,7 +545,7 @@ func arrange_actions() -> void:
 	var list=host.people_panel.find_child("Categories",true,false)
 	action_grid=GridContainer.new()
 	action_grid.add_theme_constant_override("h_separation",10)
-	action_grid.add_theme_constant_override("v_separation",8)
+	action_grid.add_theme_constant_override("v_separation",10)
 	var actions=list.get_children().filter(func(node): return node is Button)
 	list.add_child(action_grid)
 	var symbols=["Crew","Upgrade","Investigate","Talk","Orders","Clock","Crew","Business"]
@@ -271,9 +557,13 @@ func arrange_actions() -> void:
 		button.add_theme_constant_override("h_separation",12)
 		button.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols[i%8],22)
 		var tint=UiTheme.TEAL_TINT if i<3 else (UiTheme.CREAM if i<6 else UiTheme.BUTTER_TINT)
-		var tile=UiTheme.panel_style(tint,10,UiTheme.INK,1,2)
+		var tile=UiTheme.panel_style(tint,6,UiTheme.INK,1,1)
+		tile.border_width_left=9
+		tile.border_color=Color("327975" if i<3 else ("884969" if i<6 else "be732c"))
 		tile.set_content_margin_all(10)
 		button.add_theme_stylebox_override("normal",tile)
+	if actions.size()==8:
+		for i in [3,5,2,0,1,4,7,6]: action_grid.move_child(actions[i],-1)
 
 var portrait
 var skills_line: Label
@@ -312,6 +602,7 @@ func crew_banner(content: Control) -> PanelContainer:
 	line.add_theme_constant_override("separation",12)
 	panel.add_child(line)
 	portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait.new()
+	portrait.custom_minimum_size=Vector2(100,100)
 	line.add_child(portrait)
 	var identity=VBoxContainer.new()
 	identity.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -354,6 +645,10 @@ func crew_banner(content: Control) -> PanelContainer:
 
 func show_worker(person: Dictionary,skills: String,energy: String,mood: String,energy_value: int,mood_value: int) -> void:
 	selected_person=person
+	if host.people_panel.visible and last_employee>=0 and last_employee!=host.people_roster.selected: flip_sheet()
+	last_employee=host.people_roster.selected
+	sheet_label=L.t("Staff file")+"   %02d / %02d" % [last_employee+1,host.people_roster.item_count]
+	host.people_panel.queue_redraw()
 	profile_switch.text=L.t("Actions" if profile_switch.button_pressed else "Skills & goals")
 	if profile!=null and profile.visible:
 		render_profile()
@@ -398,6 +693,8 @@ static func install(game):
 
 func setup(game) -> void:
 	host=game
+	host.people_panel.draw.connect(draw_back.bind(host.people_panel))
+	host.report_panel.draw.connect(draw_back.bind(host.report_panel))
 	focus_ring=UiTheme.focus_style()
 	var report_content: VBoxContainer=host.report_scroll.get_parent()
 	report_actions=GridContainer.new()
@@ -437,7 +734,9 @@ func setup(game) -> void:
 	var business_header=make_header(business_content,1)
 	business_header.text="OPERATIONS DESK"
 	var crew_content: Control=host.people_panel.get_child(0)
-	apply_surface(host.people_panel,"2f3025","b7aa71")
+	furniture(host.people_panel,"paper")
+	host.people_panel.draw.connect(page_number)
+
 	var crew_header=crew_banner(crew_content)
 	# #327: list on the left, key figures as cards in the middle, the panel's text as the detail on the right.
 	cards["business"]=make_cards()
@@ -539,6 +838,15 @@ func set_report_style(kind: String) -> void:
 	story.hide()
 	report_home.show()
 	var family=report_family(kind)
+	surface_kind="screen" if kind=="TRAINING OPTIONS" else ("paper" if kind=="CREW CLIPBOARD" else ("ledger" if family[0]=="245540" else ""))
+	if kind in ["ORDER TRAVELER","COMPONENT TRAVELER","SHIFT REPORT","SHIFT HANDOVER","OVERNIGHT HANDOVER","SHIFT EVENT LOG"]: surface_kind="ticket"
+	if kind in ["SAFETY CLIPBOARD","RISK REGISTER","HAZARDS AND EGRESS","SAFETY REPORTS"]: surface_kind="hazard"
+	if kind in ["MAINTENANCE WORK ORDERS","MAINTENANCE BOARD","MACHINE BOARD"]: surface_kind="steel"
+	if kind in ["DOCK TERMINAL","STOCK TERMINAL","SHIPPING TERMINAL"]: surface_kind="terminal"
+	if kind in ["WORK CLIPBOARD","LOT INSPECTION","GEMBA WALK","FLOOR WALK"]: surface_kind="paper"
+	tab_buttons.clear()
+	ledger_pages=[]
+	host.report_panel.queue_redraw()
 	var icon: TextureRect=report_header.get_node_or_null("DepartmentIcon")
 	if icon==null:
 		icon=TextureRect.new()
@@ -562,8 +870,23 @@ func set_report_style(kind: String) -> void:
 		if action==host.report_replay or action==host.report_back: continue
 		action.visible=can_export
 	var terminal: bool=kind in ["STOCK TERMINAL","DOCK TERMINAL","SHIPPING TERMINAL"]
+	if kind=="MAINTENANCE WORK ORDERS":
+		var maintenance=preload("res://game/sim/maintenance.gd")
+		var book: Dictionary=host.model.s.get(maintenance.KEY,{})
+		var row=HBoxContainer.new()
+		briefing.add_child(row)
+		var broken=host.model.s.stations.filter(func(st): return st.get("broken",false)).size()
+		cell(row,L.t("Machines")+"   /   "+str(host.model.s.stations.size()),"39494b","fffaf0")
+		cell(row,L.t("Broken")+"   /   "+str(broken),"ffcf87" if broken else "c6e9d9","283737")
+		cell(row,L.t("Spares")+"   /   "+str(host.model.s.get("supply",{}).get("spares",0)),"39494b","fffaf0")
+		if book.is_empty():
+			note(briefing,L.t("Work orders are not in use on this floor; machines are serviced from the machine drawer."),UiTheme.CREAM)
+		else:
+			for line in maintenance.order_lines(host.model).slice(0,3): note(briefing,L.dynamic(line),UiTheme.CREAM)
+			if book.orders.is_empty(): note(briefing,L.t("No work orders yet."),UiTheme.CREAM)
+		briefing.show()
 	if kind in ["ORDER TRAVELER","COMPONENT TRAVELER"] and host.inspected_order>=0 and host.inspected_order<host.model.s.jobs.size(): order_card(host.model.s.jobs[host.inspected_order])
-	if kind=="CASH OUTLOOK": cash_card()
+	if kind in ["CASH OUTLOOK","CASH FORECAST","FINANCE DESK"]: cash_card()
 	if can_export:
 		apply_surface(host.report_panel,"eee4cc","ac8960")
 	elif terminal:
@@ -580,6 +903,10 @@ func set_report_style(kind: String) -> void:
 		apply_surface(host.report_panel,"29372d","9cab72")
 	else:
 		apply_surface(host.report_panel,"302d24","ae956b")
+	if surface_kind!="": furniture(host.report_panel,surface_kind)
+	if surface_kind=="screen":
+		band.bg_color=Color("0f2c36")
+		band.border_color=Color("8beebe")
 	report_header.add_theme_color_override("font_color",UiTheme.CREAM)
 	host.report_text.add_theme_color_override("font_color",UiTheme.INK)
 
@@ -678,6 +1005,15 @@ func open_report() -> void:
 	host.report_back.grab_focus()
 	host.report_scroll.scroll_vertical=0
 	reset_report_scroll.call_deferred()
+	if not tab_buttons.is_empty() and not get_tree().process_frame.is_connected(focus_ledger):
+		get_tree().process_frame.connect(focus_ledger,CONNECT_ONE_SHOT)
+
+func focus_ledger() -> void:
+	if tab_buttons.is_empty(): return
+	var first=tab_buttons[0]
+	if is_instance_valid(first) and first.is_visible_in_tree() and first in tab_buttons:
+		first.grab_focus()
+		host.report_scroll.scroll_vertical=0
 
 func reset_report_scroll() -> void:
 	if not is_inside_tree(): return
@@ -717,6 +1053,7 @@ func layout_panel(panel: PanelContainer) -> void:
 			action_grid.columns=2 if row.vertical and pixels.x>=800 else 1
 		if panel==host.people_panel and row.vertical:
 			row.move_child(row.get_node("Categories"),0)
+			cards["crew"].columns=4 if pixels.x>=900 else 2
 	var width=690.0 if panel==host.inventory_panel else 1024.0
 	var available=Vector2(maxf(1.0,logical.x-48.0),maxf(1.0,logical.y-172.0))
 	var preferred_height=540.0 if panel==host.inventory_panel else 660.0
@@ -750,6 +1087,7 @@ func size_content(parent: Node, text_scale: float, font_extra: int) -> void:
 func visibility_changed(panel: PanelContainer) -> void:
 	if host.hud!=null and host.alert_inbox.stack!=null: host.alert_inbox.rebuild()
 	if panel.visible:
+		if panel==host.people_panel: last_employee=-1
 		if panel==host.people_panel and profile_switch!=null and profile_switch.button_pressed: profile_switch.button_pressed=false
 		var focus=get_viewport().gui_get_focus_owner()
 		if focus!=null and not is_panel_control(focus): previous_focus=weakref(focus)

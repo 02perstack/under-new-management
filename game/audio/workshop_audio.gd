@@ -1,17 +1,15 @@
 extends Node
-const MenuAsset=preload("res://Audio/menu.wav")
-const ShiftAsset=preload("res://Audio/shift.wav")
-const PressureAsset=preload("res://Audio/pressure.wav")
-const ResultsAsset=preload("res://Audio/results.wav")
+## Score tracks are paths, loaded when first played, so tracks nobody is hearing take no memory.
+const SCORE_DIR="res://Audio/Workshop10/"
 ## PX-089: the floor plays three loops in turn, and each new shift starts on the next one.
-const SHIFT_LOOPS=[ShiftAsset,preload("res://Audio/shift_b.wav"),preload("res://Audio/shift_c.wav")]
+const SHIFT_LOOPS=[SCORE_DIR+"floor_a.wav",SCORE_DIR+"floor_b.wav",SCORE_DIR+"floor_c.wav"]
 
 const CHANNELS = {"Workshop":45, "Music":32, "Effects":55, "UI":45, "Alerts":60}
 const SCORE = {
-	"menu": MenuAsset,
-	"shift": ShiftAsset,
-	"pressure": PressureAsset,
-	"results": ResultsAsset
+	"menu": SCORE_DIR+"arrival.wav",
+	"shift": SCORE_DIR+"floor_a.wav",
+	"pressure": SCORE_DIR+"queue.wav",
+	"results": SCORE_DIR+"close.wav"
 }
 ## Adaptive score (ACC-089, ACC-972). Contexts and the track, pitch and level each plays. "shift" stays for older callers.
 ## The shift music follows floor pressure: calm, then busy, then pressure (an overdue order, the rush order,
@@ -19,11 +17,11 @@ const SCORE = {
 const LAYERS = {
 	"menu": {"track":"menu","pitch":1.0,"db":0.0},
 	"results": {"track":"results","pitch":1.0,"db":0.0},
-	"planning": {"track":"menu","pitch":0.94,"db":-4.0},
-	"success": {"track":"results","pitch":1.12,"db":0.0},
+	"planning": {"track":"menu","pitch":1.0,"db":-4.0},
+	"success": {"track":"results","pitch":1.05946,"db":0.0},
 	"shift": {"track":"shift","pitch":1.0,"db":0.0},
 	"calm": {"track":"shift","pitch":1.0,"db":-2.0},
-	"busy": {"track":"shift","pitch":1.08,"db":0.0},
+	"busy": {"track":"shift","pitch":1.0,"db":1.6},
 	"pressure": {"track":"pressure","pitch":1.0,"db":0.0}
 }
 const BUSY_WAITING = 3
@@ -33,9 +31,9 @@ const RELAX_SECONDS = 6.0
 const INTENSITY_RANK = {"calm":0,"busy":1,"pressure":2}
 const CROSSFADE_SECONDS = 1.25
 const SAMPLE_RATE = 22050
-## Event cues (ACC-210). Every cue is a short original tone pattern [[hertz, seconds], ...] with a distinct shape
+## Event cues (ACC-210). Foley overrides procedural fallback patterns.
 ## and a visible caption, so a muted player gets the same meaning at the same moment. "ambient" cues repeat while
-## machines work and are not captioned. Rendered procedurally, no files.
+## machines work and are not captioned.
 const EVENT_CUES = {
 	"fault": {"text":"Fault: a machine has stopped.","kind":"urgent","notes":[[880,0.07],[620,0.07],[880,0.07],[620,0.07],[880,0.1]],"gain":0.2},
 	"late": {"text":"Late delivery: the order missed its promise.","kind":"warning","notes":[[440,0.16],[330,0.2]],"gain":0.18},
@@ -64,6 +62,11 @@ const ZOOM_NEAR = 1.3
 const ZOOM_FAR = 0.7
 const ALERT_DUCK_DB = -6.0
 const ALERT_DUCK_SECONDS = 0.6
+var page_player: AudioStreamPlayer
+var page_count=0
+var layer_gain=1.0
+var gain_target=1.0
+var current_score: AudioStreamPlayer
 var ambience: AudioStreamPlayer
 var score_players: Array[AudioStreamPlayer]=[]
 var music_context: String=""
@@ -96,14 +99,15 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	get_tree().node_added.connect(wire_control)
 	if DisplayServer.get_name()=="headless": return
-	ambience=make_player("Workshop",make_wave(2.0,55.0,0.055,true))
+	page_player=make_player("UI",preload("res://Audio/Workshop10/paper.wav"))
+	ambience=make_player("Workshop",loop_bed(preload("res://Audio/Workshop10/room.wav")))
 	for index in 2:
 		var player=make_player("Music",null)
 		player.volume_db=-60.0
 		score_players.append(player)
 	for cue in EVENT_CUES: cues[cue]=make_player(cue_bus(cue),cue_stream(cue))
-	layer_players.machines=make_player("Workshop",make_wave(1.6,110.0,0.05,true))
-	layer_players.movement=make_player("Workshop",make_wave(1.2,72.0,0.05,true))
+	layer_players.machines=make_player("Workshop",loop_bed(preload("res://Audio/Workshop10/drive.wav")))
+	layer_players.movement=make_player("Workshop",loop_bed(preload("res://Audio/Workshop10/travel.wav")))
 	for layer in layer_players: layer_players[layer].volume_db=-60.0
 
 ## One place gives every control under the game its interface sound, so no screen has to remember to.
@@ -134,6 +138,19 @@ func menu_pick(_id: int) -> void:
 	click()
 
 ## "panel", "confirm" or "refuse".
+func turn_page() -> void:
+	feedback_ms=Time.get_ticks_msec()
+	page_count+=1
+	if page_player==null or (OS.has_feature("web") and not audio_unlocked): return
+	page_player.pitch_scale=[0.98,1.04,1.0][page_count%3]
+	page_player.play()
+
+static func loop_bed(asset: AudioStreamWAV) -> AudioStreamWAV:
+	var sound: AudioStreamWAV=asset.duplicate()
+	sound.loop_mode=AudioStreamWAV.LOOP_FORWARD
+	sound.loop_end=roundi(sound.get_length()*sound.mix_rate) # the data is compressed, so its size is not the length
+	return sound
+
 func feedback(cue: String) -> void:
 	feedback_ms=Time.get_ticks_msec()
 	play_cue(cue)
@@ -208,8 +225,21 @@ static func cue_bus(cue: String) -> String:
 	if kind in ["urgent","warning","success"]: return "Alerts"
 	return "UI" if kind=="interface" else "Effects"
 
-## Pure and deterministic: the tone pattern of a cue as a mono 22.05 kHz stream.
+const FOLEY={
+	"ui":preload("res://Audio/Workshop10/key.wav"),
+	"panel":preload("res://Audio/Workshop10/drawer.wav"),
+	"confirm":preload("res://Audio/Workshop10/latch.wav"),
+	"refuse":preload("res://Audio/Workshop10/reject.wav"),
+	"placement":preload("res://Audio/Workshop10/stamp.wav"),
+	"action":preload("res://Audio/Workshop10/ratchet.wav"),
+	"cycle":preload("res://Audio/Workshop10/air.wav"),
+	"complete":preload("res://Audio/Workshop10/relay.wav"),
+	"cash":preload("res://Audio/Workshop10/coin.wav"),
+	"delivery":preload("res://Audio/Workshop10/printer.wav"),
+	"commission":preload("res://Audio/Workshop10/rattle.wav")
+}
 static func cue_stream(cue: String) -> AudioStreamWAV:
+	if FOLEY.has(cue): return FOLEY[cue]
 	var info: Dictionary=EVENT_CUES[cue]
 	var samples=PackedByteArray()
 	for note in info.notes:
@@ -256,6 +286,11 @@ func set_soundscape(zoom: float, machines: int, vehicles: int, location: Vector2
 		elif db<=-59.0 and player.playing: player.stop()
 
 func _process(_delta: float) -> void:
+	if current_score!=null and current_score.playing and (transition==null or not transition.is_running()):
+		var duck: bool=Time.get_ticks_msec()<duck_until_ms
+		var target: float=gain_target*(0.48 if duck else 1.0)
+		layer_gain=lerpf(layer_gain,target,1.0-exp(-_delta*(14.0 if duck else 2.8)))
+		set_score_gain(layer_gain,current_score)
 	if ambience==null or not ambience.playing: return
 	set_soundscape(layer_state.zoom,layer_state.machines,layer_state.vehicles,layer_state.location)
 
@@ -288,6 +323,7 @@ func set_music_context(context: String) -> void:
 	if OS.has_feature("web") and not audio_unlocked:
 		pending_web_context=context
 		return
+	var previous=music_context
 	music_context=context
 	# Menu and results end a shift; the next time the floor is heard it is a new one.
 	if context in ["menu","results","success"]: between_shifts=true
@@ -297,17 +333,23 @@ func set_music_context(context: String) -> void:
 	music_log.append({"context":context,"ms":Time.get_ticks_msec()})
 	if music_log.size()>MUSIC_LOG_MAX: music_log.pop_front()
 	if score_players.is_empty(): return
+	var layer: Dictionary=LAYERS[context]
+	gain_target=db_to_linear(float(layer.db))
+	if current_score!=null and current_score.playing and LAYERS.has(previous) and LAYERS[previous].track==layer.track:
+		current_score.pitch_scale=float(layer.pitch)
+		return
 	if transition!=null and transition.is_running(): transition.kill()
 	var incoming=score_players[next_player]
 	var outgoing=score_players[1-next_player]
 	next_player=1-next_player
-	var layer: Dictionary=LAYERS[context]
+	current_score=incoming
+	layer_gain=gain_target
 	incoming.stream=score_stream(context)
 	incoming.pitch_scale=float(layer.pitch)
 	incoming.volume_db=-60.0
 	incoming.play()
 	transition=create_tween().set_parallel(true)
-	transition.tween_method(set_score_gain.bind(incoming),0.001,1.0,CROSSFADE_SECONDS)
+	transition.tween_method(set_score_gain.bind(incoming),0.001,gain_target,CROSSFADE_SECONDS)
 	if outgoing.playing:
 		transition.tween_method(set_score_gain.bind(outgoing),db_to_linear(outgoing.volume_db),0.001,CROSSFADE_SECONDS)
 		transition.chain().tween_callback(outgoing.stop)
@@ -316,7 +358,7 @@ func set_music_context(context: String) -> void:
 func score_stream(context: String) -> AudioStream:
 	var track_name: String=LAYERS[context].track
 	if track_name!="shift":
-		var track: AudioStreamWAV=SCORE[track_name].duplicate()
+		var track: AudioStreamWAV=load(SCORE[track_name]).duplicate()
 		track.loop_mode=AudioStreamWAV.LOOP_FORWARD
 		track.loop_begin=0
 		track.loop_end=roundi(track.get_length()*track.mix_rate)
@@ -324,7 +366,7 @@ func score_stream(context: String) -> AudioStream:
 	var playlist=AudioStreamPlaylist.new()
 	playlist.loop=true
 	playlist.stream_count=SHIFT_LOOPS.size()
-	for index in SHIFT_LOOPS.size(): playlist.set_list_stream(index,SHIFT_LOOPS[(shift_number+index)%SHIFT_LOOPS.size()])
+	for index in SHIFT_LOOPS.size(): playlist.set_list_stream(index,load(SHIFT_LOOPS[(shift_number+index)%SHIFT_LOOPS.size()]))
 	return playlist
 
 func _input(event: InputEvent) -> void:

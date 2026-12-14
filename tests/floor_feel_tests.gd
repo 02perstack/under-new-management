@@ -27,7 +27,8 @@ func run() -> void:
 	states_and_products()
 	trucks()
 	for track in WorkshopAudio.SCORE:
-		check(WorkshopAudio.SCORE[track].get_length()>=20.0,"the %s loop is at least 20 seconds, got %.1f" % [track,WorkshopAudio.SCORE[track].get_length()])
+		var length: float=load(WorkshopAudio.SCORE[track]).get_length()
+		check(length>=20.0,"the %s loop is at least 20 seconds, got %.1f" % [track,length])
 	var first:=Rect2(0,0,40,10)
 	check(not WallView.clear_of(first,[first]).intersects(first),"a second room sign moves clear of the first")
 	root.size=Vector2i(1440,900)

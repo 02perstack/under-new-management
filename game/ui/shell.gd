@@ -127,7 +127,7 @@ func setup(host) -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	menu_art=TextureRect.new()
-	menu_art.texture=preload("res://game/render/daybreak.gd").morning()
+	preload("res://game/render/daybreak.gd").mount(menu_art)
 	menu_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	menu_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	menu_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -199,38 +199,32 @@ class WorkshopSign extends Control:
 		draw_string(face,Vector2(0,baseline),words,HORIZONTAL_ALIGNMENT_CENTER,500,px,colour)
 	func _draw() -> void:
 		var compact=size.y<160
-		var h=142.0 if compact else 355.0
+		var h=142.0 if compact else 310.0
 		var k=minf(size.x/500,size.y/h)
 		draw_set_transform((size-Vector2(500,h)*k)*0.5,0,Vector2.ONE*k)
-		var ink=Color("103637")
-		var gold=Color("ffbf44")
-		var ivory=Color("fff0c8")
-		var orange=Color("ed6334")
-		if not compact:
-			draw_circle(Vector2(251,84),77,gold)
-			for i in 9:
-				var u=Vector2.from_angle(PI+PI*i/8)
-				draw_line(Vector2(251,84)+u*83,Vector2(251,84)+u*97,gold,7,true)
-			draw_rect(Rect2(383,34,37,125),ink)
-			draw_rect(Rect2(390,42,23,69),orange)
-			draw_rect(Rect2(390,60,23,14),ivory)
-			var roof=PackedVector2Array([Vector2(34,115),Vector2(147,56),Vector2(147,109),Vector2(264,53),Vector2(264,108),Vector2(378,54),Vector2(378,101),Vector2(463,115),Vector2(472,295),Vector2(26,295)])
-			draw_colored_polygon(roof,ink)
-			draw_polyline(roof,orange,9,true)
-			for i in 3:
-				for j in 2: draw_rect(Rect2(327+i*28,132+j*23,21,17),ivory)
-			draw_string(UiTheme.heading_font(),Vector2(62,178),"UNDER NEW",HORIZONTAL_ALIGNMENT_LEFT,-1,39,ivory)
-			line_text("MANAGEMENT",247,390,63,ivory)
-			draw_rect(Rect2(43,271,414,57),gold)
-			line_text("A MATTER OF PROCESS",310,365,29,ink)
-			for x in [56,444]: draw_circle(Vector2(x,300),4,ink)
-		else:
+		var ink=Color("102324")
+		var gold=Color("ffba47")
+		var ivory=Color("fff0cd")
+		if compact:
 			line_text("UNDER NEW",31,365,33,gold)
 			line_text("MANAGEMENT",87,480,61,ivory)
 			draw_rect(Rect2(64,100,372,39),gold)
 			line_text("A MATTER OF PROCESS",128,352,23,ink)
-			for x in [32,418]:
-				for i in 3: draw_rect(Rect2(x+i*18,12,11,17),orange)
+			return
+		draw_rect(Rect2(4,24,496,270),ink)
+		draw_rect(Rect2(0,12,494,268),Color("bd6637"))
+		draw_rect(Rect2(0,8,494,260),gold)
+		draw_rect(Rect2(9,17,476,242),Color("153739"))
+		for x in [26,466]:
+			for y in [35,241]:
+				draw_rect(Rect2(x-5,y-5,11,11),Color("aac0ae"))
+				draw_line(Vector2(x-3,y+3),Vector2(x+3,y-3),ink,2)
+		for x in [41,393]:
+			for i in 3: draw_rect(Rect2(x+21*i,64,11,18),gold)
+		line_text("UNDER NEW",87,232,42,gold)
+		line_text("MANAGEMENT",157,450,65,ivory)
+		draw_rect(Rect2(50,188,394,48),Color("f7dfad"))
+		line_text("A MATTER OF PROCESS",222,376,28,ink)
 
 class Skyline extends Control:
 	func _draw() -> void:

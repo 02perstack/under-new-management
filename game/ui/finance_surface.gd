@@ -271,6 +271,7 @@ func show_statements() -> void:
 	if not report.available:
 		lines.append(L.t("No statements: the journal does not cover this week."))
 	else:
+		main.session_panels.statements_card(report,index)
 		var income: Dictionary=report.income
 		lines.append(L.t("INCOME STATEMENT"))
 		lines.append(statement_row(L.t("Revenue"),income.revenue))
@@ -771,6 +772,7 @@ func show_budget(drill: bool=false) -> void:
 	begin("BUDGET AGAINST ACTUAL","budget")
 	var month: int=int(model().s.minute)/Budget.MONTH_MINUTES
 	var v: Dictionary=Budget.variance(model(),month)
+	main.session_panels.budget_card(v)
 	var lines: Array=[L.f("Month %d (minutes %d-%d%s). Spending is read from the ledger; a positive variance is adverse (overspent), a negative one favourable.",[month+1,int(v.from),int(v.to),"" if v.get("complete",false) else L.t(", in progress")])]
 	if v.status=="no_budget": lines.append(L.t("No budget was frozen before this month, so there is nothing to compare against. Set next month's budget below."))
 	else:

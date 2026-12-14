@@ -172,5 +172,8 @@ func _start_player(stream: AudioStream) -> void:
 		players.append(player)
 	WorkshopAudio.ensure_bus(BUS)
 	player.bus=BUS
+	# Reduce dense banks of simultaneous tools without changing the Effects slider.
+	player.volume_db=GAIN_DB-1.25*maxi(0,voices.size()-1)
+	player.pitch_scale=[1.0,0.993,1.007][voices.size()%3]
 	player.stream=stream
 	if not silent: player.play()

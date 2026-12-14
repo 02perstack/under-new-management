@@ -15,7 +15,8 @@ Under New Management: A Matter of Process (formerly Work in Motion) bundles the 
 Both were taken from the google/fonts repository (per `Art/README.md`). Keep the licence files beside the fonts.
 
 ## Original and generated assets
-- **Audio** (`Audio/`): six score loops are original, rendered by `Audio/render_score.py`; the 26 equipment, vehicle and site effects in `Audio/SFX` are synthesised by `Audio/render_sfx.py`; ambience and interface sounds are synthesised in `workshop_audio.gd`. No third-party recordings or sample libraries (`Audio/CREDITS.md`).
+- **Workshop score** (`Audio/Workshop10/`): newly synthesised adaptations of public-domain Bach BWV 846 (1866), Petzold BWV Anh. 114 (1725 notebook) and Beethoven Symphony No. 9 (1826), plus procedural effects. See `Audio/Workshop10/CREDITS.md`.
+- **Legacy score and equipment** (`Audio/`): six score loops are original, rendered by `Audio/render_score.py`; the 26 equipment, vehicle and site effects in `Audio/SFX` are synthesised by `Audio/render_sfx.py`; ambience and interface sounds are synthesised in `workshop_audio.gd`. No third-party recordings or sample libraries (`Audio/CREDITS.md`).
 - **Sprites and machine art** (`Art/Sprites`, `Art/Machines`, `Art/Floor`): pre-rendered from the project's own models (`Art/workshop_sprite_source.gd`), including the SVG sprites. No third-party art found.
 - **Brand and menu art** (`Art/Brand/`, `Art/Menu/`): the icon, wordmark, splash and menu backdrop are drawn by `harness/art_source/brand.py` from shapes and numbers. The lettering uses the two fonts above. Some artwork was made with AI image tools and then adapted in code. No third-party picture was used. Each file's origin is in [Art/PROVENANCE.md](Art/PROVENANCE.md).
 - **Screenshots and animations** (`docs/media/`): captures of this game, in the source package only.

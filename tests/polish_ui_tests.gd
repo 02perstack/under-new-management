@@ -402,7 +402,9 @@ func music_logic() -> void:
 	check(audio.choose_context("shift",calm,0.1)=="calm","back on the floor reads the floor again")
 	for context in ["menu","results","shift","calm","busy","pressure"]:
 		check(Audio.LAYERS.has(context) and Audio.SCORE.has(Audio.LAYERS[context].track),"music context %s plays a shipped track" % context)
-	check(Audio.LAYERS.busy.pitch>Audio.LAYERS.calm.pitch and Audio.LAYERS.pressure.track!=Audio.LAYERS.calm.track,"busy is quicker than calm and pressure has its own track")
+	check(Audio.LAYERS.busy.db>Audio.LAYERS.calm.db and Audio.LAYERS.pressure.track!=Audio.LAYERS.calm.track,"busy is louder than calm and pressure has its own track")
+	var bed: AudioStreamWAV=Audio.loop_bed(load("res://Audio/Workshop10/room.wav"))
+	check(absf(float(bed.loop_end)/bed.mix_rate-bed.get_length())<0.01,"an ambience loop plays its whole recording before repeating")
 	var source: String=FileAccess.get_file_as_string("res://game/audio/workshop_audio.gd")
 	check(not source.contains("AudioStreamPlayer2D") and not source.contains("AudioStreamPlayer3D"),"the music uses no positional audio players")
 	check(audio.get_children().all(func(node): return not (node is AudioStreamPlayer2D or node is AudioStreamPlayer3D)),"the audio node holds no positional players")
