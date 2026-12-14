@@ -3440,6 +3440,7 @@ func advance_crew() -> Dictionary:
 					log_event("%s completed the mentoring assignment." % w.name if w.train_kind==-2 else "%s: the revised assembly setup is ready." % w.name)
 					continue
 				w.skills.append(w.train_kind)
+				Wellbeing.remember(self,w,"qualified",int(w.train_kind))
 				w.task="Available"
 				s.training+=1
 				log_event("%s qualified for %s." % [w.name,TYPES[w.train_kind]])

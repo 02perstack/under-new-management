@@ -175,6 +175,7 @@ func draw_crew_markers(font: Font, p: Vector2, index: int) -> void:
 		# #295/#296: important statuses stay; the others fade (or hide under reduced motion) unless hovered or selected.
 		var a: float=main.floor_signals.status_alpha(index,marker.id)
 		if a>0.0:
+			caption_rects.append(plate)
 			main.draw_rect(plate,Color(1,0.98,0.94,0.82*a))
 			if Signals.WORKER_MARKS.has(marker.id): main.floor_signals.draw_status_mark(baseline+Vector2(size*0.5,-size*0.35),size*0.45,marker.id,a)
 			else: draw_marker_shape(baseline+Vector2(size*0.4,-size*0.35),size*0.32,marker.shape,Color(colours.get(marker.id,Color("d8d2c4")),a))
@@ -571,10 +572,7 @@ func draw_floor_objects() -> void:
 					# Follow the live batch along the feed bed. The stock stays still when paused.
 					var feed: float=0.5 if main.reduced_motion else amount
 					var part=p+Vector2(lerpf(-16.0,12.0,feed),10.0)*main.zoom
-					var unit=Vector2(9,5)*main.zoom
-					main.draw_rect(Rect2(part,unit),Color("352e29"))
-					main.draw_rect(Rect2(part+Vector2.ONE*main.zoom,unit-Vector2(2,2)*main.zoom),Color("f9be55"))
-					Batched.line(main,part,part+Vector2.RIGHT*unit.x,Color("fff1c6"),main.zoom,true)
+					draw_stock(part,st.kind,amount,main.model.s.jobs[w.job])
 			if st.get("service_left",0)>0 or st.get("fixture_ready",0)>main.model.s.minute:
 				draw_station_maintenance(p,st)
 		else:
@@ -583,8 +581,10 @@ func draw_floor_objects() -> void:
 			Batched.circle(main,p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
 			var taking_steps: bool=main.running and not main.reduced_motion and (not w.path.is_empty() or Model.IdleDuties.walking(w)) and not w.has("aisle_wait_tile") and main.model.within_worker_calendar(w)
 			var step: int=floori(Time.get_ticks_msec()/190.0)+obj.index if taking_steps else 0
+			if w.task in ["Training","Mentoring"] and not taking_steps:
+				step=floori(Time.get_ticks_msec()/340.0)
 			CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
-				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion))
+				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion and (w.task not in ["Training","Mentoring"] or Practice.present(main.model,w))))
 			# #73: a carried batch shows the same product label as one standing on the floor.
 			if w.task=="Carrying" and int(w.job)>=0:
 				var look: Dictionary=product_look(main.model.s.jobs[w.job])
@@ -702,6 +702,29 @@ func dispatch_batch_position(job: Dictionary) -> Vector2:
 	if main.reduced_motion or not main.running or main.speed>4: return start
 	var finish=main.floor_camera.iso(Vector2(main.model.cell_vec(route[step+1])))
 	return start.lerp(finish,clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0))
+
+
+## Stock changes shape with operation progress, never with wall time.
+static func stock_profile(kind: int, amount: float) -> Vector2:
+	if kind==0: return Vector2(15.0-6.0*clampf(amount,0.0,1.0),5)
+	if kind==1: return Vector2(9,5+3*clampf(amount,0.0,1.0))
+	if kind==2: return Vector2(9,8)
+	return Vector2(9,5)
+
+
+func draw_stock(part: Vector2, kind: int, amount: float, job: Dictionary) -> void:
+	var z: float=main.zoom
+	var size:=stock_profile(kind,amount)
+	var origin:=part-Vector2(0,size.y-5)*z
+	var colour: Color=product_look(job).get("colour",Color("f9be55"))
+	main.draw_rect(Rect2(origin,size*z),Color("352e29"))
+	main.draw_rect(Rect2(origin+Vector2.ONE*z,(size-Vector2(2,2))*z),colour)
+	if kind in [1,2]:
+		main.draw_rect(Rect2(origin+Vector2(0,size.y-5)*z,Vector2(size.x,1)*z),Color("352e29"))
+	if kind==2:
+		# Scan stripe indicates inspection progress, never a quality verdict.
+		main.draw_rect(Rect2(origin+Vector2(1+6*amount,0)*z,Vector2(1.5,size.y)*z),Color("bffff1"))
+	Batched.line(main,origin,origin+Vector2.RIGHT*size.x*z,Color("fff1c6"),z,true)
 
 
 ## #73: each product type has its own look: the crate is tinted by sector and carries its module's label.
@@ -918,9 +941,35 @@ func draw_station_status(point: Vector2, activity: String, state: String="") -> 
 		_: Batched.arc(main,point,radius*0.62,0.0,TAU,16,FLOOR_INK,1.4*main.zoom,true)
 
 
+## A booking may carry over between shifts. Show only a live, reciprocal pair.
+static func practice_partner(model, selected: int) -> int:
+	var crew: Array=model.s.workers
+	if selected<0 or selected>=crew.size(): return -1
+	var worker: Dictionary=crew[selected]
+	var learner: int=int(worker.get("practice_learner",selected))
+	if learner<0 or learner>=crew.size(): return -1
+	var practice: Dictionary=crew[learner].get("practice",{})
+	if int(practice.get("remaining",0))<=0: return -1
+	var mentor: int=int(practice.get("mentor",-1))
+	if mentor<0 or mentor>=crew.size() or mentor==learner: return -1
+	if selected!=learner and selected!=mentor: return -1
+	if int(crew[mentor].get("practice_learner",-1))!=learner: return -1
+	for index in [learner,mentor]:
+		if crew[index].has("departed") or not Practice.present(model,crew[index]): return -1
+	return mentor if selected==learner else learner
+
+
 func draw_selected_worker() -> void:
 	var focus=main.floor_camera.wall_focus_cell()
 	if focus==null: return
+	var partner:=practice_partner(main.model,main.selected_worker)
+	if partner>=0:
+		# Broken ring distinguishes the partner even without colour or motion.
+		var centre: Vector2=main.floor_camera.worker_screen_position(main.model.s.workers[partner])+Vector2(0,3)
+		for quadrant in 4:
+			var start: float=quadrant*PI/2.0+0.18
+			Batched.arc(main,centre,15*main.zoom,start,start+1.2,8,UiTheme.INK,4.0,true)
+			Batched.arc(main,centre,15*main.zoom,start,start+1.2,8,UiTheme.TANGERINE,2.0,true)
 	var point: Vector2=main.floor_camera.worker_screen_position(main.model.s.workers[main.selected_worker])
 	Batched.arc(main,point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.INK,4.0,true)
 	Batched.arc(main,point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.TANGERINE,2.0,true)

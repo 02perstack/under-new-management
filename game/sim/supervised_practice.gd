@@ -56,6 +56,7 @@ static func advance(model) -> void:
 			learner.train_kind=-1
 			mentor.task="Available"
 			mentor.train_kind=-1
+			model.Wellbeing.remember(model,mentor,"coached",int(practice.kind),int(mentor.practice_learner))
 			mentor.erase("practice_learner")
 			model.log_event("%s completed supervised %s practice and is ready for sign-off." % [
 				learner.name,model.TYPES[practice.kind]])
@@ -75,6 +76,7 @@ static func sign_off(model, learner_index: int, mentor_index: int) -> String:
 		record_history(model,learner,window,"completed",in_window,mentor.name)
 		learner.erase("sign_off_window")
 	learner.skills.append(kind)
+	model.Wellbeing.remember(model,learner,"qualified",kind)
 	learner.erase("practice")
 	model.s.training+=1
 	var message="%s signed off %s for %s." % [mentor.name,learner.name,model.TYPES[kind]]

@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Painter=preload("res://game/render/floor_painter.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
@@ -26,6 +27,14 @@ func verify_pair() -> void:
 	var baseline=model.copy_model()
 	assert(model.mentor_worker(0).contains("20m of Assembly practice"))
 	assert(model.sign_off_worker(0,1).begins_with("Complete supervised practice"))
+	check(Painter.practice_partner(model,0)==1 and Painter.practice_partner(model,1)==0,"selection works from either end")
+	check(Painter.practice_partner(model,2)==-1,"unrelated worker has no partner")
+	original.erase("practice_learner")
+	check(Painter.practice_partner(model,0)==-1,"ignore a stale one-sided assignment")
+	original.practice_learner=0
+	original.trial_absence_until=1
+	check(Painter.practice_partner(model,1)==-1,"hide an absent pair")
+	original.erase("trial_absence_until")
 	assert(Practice.is_active(learner) and Practice.is_active(original))
 	assert(not model.available_for_assignment(learner,0) and not model.available_for_assignment(original,1))
 	for minute in range(10): model.tick()
@@ -40,9 +49,11 @@ func verify_pair() -> void:
 	assert(not SaveValidation.check_state(invalid))
 	var replay=Model.new()
 	replay.s=SaveValidation.normalize(restored_state)
+	check(Painter.practice_partner(replay,0)==1,"restored active pair is visible")
 	while model.s.minute<28:
 		model.tick()
 		replay.tick()
+	check(Painter.practice_partner(model,0)==-1,"sign-off pending has no active partner")
 	assert(Practice.ready(learner) and learner.skills==[0])
 	assert(not Practice.is_active(original) and not original.has("practice_learner"))
 	assert(model.s.workers==replay.s.workers)
@@ -104,9 +115,13 @@ func history_texts(model) -> Array:
 ## ACC-255, PX-046: allocate learner and assessor time, warn about conflicts and record
 ## completion or a missed window in the roster record and the shift history.
 func verify_sign_off_windows() -> void:
+	const Hud=preload("res://game/ui/hud_panels.gd")
 	var model=Model.new()
 	model.s.release_paused=true
 	check(model.mentor_worker(0).contains("Assembly practice"),"Mara practises Assembly with Jules")
+	var familiar=model.copy_model()
+	familiar.s.crew_rapport={"0:1":4}
+	check(Hud.practice_voice(familiar,0).contains("routine") and not Hud.practice_voice(model,0).contains("routine"),"familiarity requires recorded handovers")
 	check(not Practice.schedule_sign_off(model,1,2,25).ok,"a worker without practice cannot be booked")
 	check(not Practice.schedule_sign_off(model,0,3,25).ok,"Sam is not qualified to assess Assembly")
 	check(not Practice.schedule_sign_off(model,0,2,-1).ok,"windows cannot start in the past")
@@ -122,6 +137,7 @@ func verify_sign_off_windows() -> void:
 	while model.s.minute<23: model.tick()
 	check(Practice.ready(model.s.workers[0]),"practice is complete")
 	check(model.sign_off_worker(0,2).contains("signed off"),"Ren signs off inside the window")
+	check(Hud.practice_voice(model,0).contains("when we agreed"),"recognise an honoured booking")
 	var record: Dictionary=model.s.workers[0].sign_off_history.back()
 	check(record.result=="completed" and record.in_window and record.assessor=="Ren" and not model.s.workers[0].has("sign_off_window"),"completion is recorded on the roster: "+str(record))
 	check(history_texts(model).any(func(text): return text.contains("completed Assembly sign-off with Ren in the booked window")),"completion enters the shift history")
@@ -129,7 +145,17 @@ func verify_sign_off_windows() -> void:
 	var lost: Dictionary=missed.s.workers[0].sign_off_history.back() if missed.s.workers[0].has("sign_off_history") else {}
 	check(lost.get("result","")=="missed" and not missed.s.workers[0].has("sign_off_window") and Practice.ready(missed.s.workers[0]),"a window that passes is recorded as missed: "+str(lost))
 	check(history_texts(missed).any(func(text): return text.contains("missed the Assembly sign-off window 22m–28m with Ren")),"the missed window enters the shift history")
+	var before:=hash(missed.s)
+	var voice:=Hud.practice_voice(missed,0)
+	check(voice.contains("missed") and voice.contains("Ren") and voice.contains("Who can check"),"recall a miss and request review")
+	check(before==hash(missed.s),"conversation leaves the booking untouched")
 	check(Practice.schedule_sign_off(missed,0,1,40).ok,"another window can be booked after a miss")
+	var restored:=Model.new()
+	restored.s=SaveValidation.normalize(JSON.parse_string(JSON.stringify(missed.s)))
+	var next:=Hud.practice_voice(restored,0)
+	while restored.s.minute<50: restored.tick()
+	check(Hud.practice_voice(restored,0).contains("twice"),"a second missed commitment changes the conversation")
+	check(next.contains("Ren") and next.contains("40") and not next.contains("Who can check"),"remember both the miss and replacement after loading")
 	check(SaveValidation.check_state(missed.s) and SaveValidation.check_state(model.s),"windows and history are valid in saves")
 	for crafted in [["assessor",0],["kind",2],["end",200]]:
 		var bad: Dictionary=missed.s.duplicate(true)

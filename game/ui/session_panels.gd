@@ -2,6 +2,7 @@ extends Node
 
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
+const CrewMemory=preload("res://game/sim/crew_wellbeing.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const DESIGN_SIZE=Vector2(1440,900)
 ## Former dark surfaces mapped to toybox tints; each board keeps its own identity colour.
@@ -289,12 +290,71 @@ func budget_card(data: Dictionary) -> void:
 	cell(briefing,L.t("Positive variance means overspend."),"fff0c5","463f2b")
 	briefing.show()
 
+## The same saved evidence drives the employee's words and the career view.
+static func employee_voice(model, person: Dictionary) -> String:
+	var state: Dictionary=person.get("wellbeing",{})
+	# Before the first tick (or immediately after hiring), project the exact
+	# roster defaults without letting a conversation mutate a save or ghost.
+	if state.is_empty() and CrewMemory.enabled(model):
+		for slot in model.s.workers.size():
+			if is_same(model.s.workers[slot],person):
+				state=CrewMemory.default_record(person.name,slot)
+				break
+	if state.is_empty(): return L.t("No open shortages, queues or rework to flag in my area.")
+	if person.has("departed"): return L.t("Left the company")
+	var notice: Dictionary=state.get("notice",{})
+	if notice.get("deferred",false): return L.t("I need to see that happen before I change my mind.")
+	if notice.has("commitment"):
+		return L.t("We agreed on a lighter load. How will we cover my work?") if notice.commitment=="rest" else L.t("We agreed to work on my goal this shift.")
+	if state.get("request",{}).get("status","")=="pending":
+		var question:=L.t("Have you had a chance to look at my time off?")
+		var review: Dictionary=state.get("last_review",{})
+		if "retention commitment kept" in review.get("reasons",[]) and int(review.shift)+1==int(model.s.business.shift):
+			return L.t("You followed through. That's why I stayed.")+" "+question
+		return question
+	if int(state.get("fatigue",0))>=CrewMemory.TIRED: return L.t("I need a break before the next batch.")
+	if CrewMemory.last_decision(state)=="ignored": return L.t("I never heard back about my time off. What will change?")
+	if not notice.is_empty(): return L.t("I'm thinking of leaving. Can we talk about this shift?")
+	var history: Array=state.get("career",[])
+	if not history.is_empty():
+		var last: Dictionary=history.back()
+		if int(last.shift)+1>=int(model.s.business.shift):
+			match last.event:
+				"kept": return L.t("You followed through. That's why I stayed.")
+				"qualified": return L.f("I've qualified for %s. Can I take the next batch?",L.t(model.TYPES[int(last.kind)]))
+				"coached": return L.f("I showed %s the process. Can we check how they're getting on?",model.s.workers[int(last.peer)].name)
+				"partner": return L.f("%s and I have worked out a good handover.",model.s.workers[int(last.peer)].name)
+				"lead": return L.t("I'm covering the team. Which order comes first?")
+	if state.get("served",false): return L.t("I got to work on my goal today.")
+	match state.get("ambition","steady"):
+		"mentor": return L.t("Who could use a hand learning my job?")
+		"broaden": return L.t("Could I learn another process this shift?")
+		"priorities": return L.t("Which job should I put first if the queue grows?")
+		"steady": return L.t("I'd like to keep this rhythm going.")
+	return L.f("Can I take more %s work today?",L.t(model.TYPES[int(str(state.ambition).get_slice(":",1))]))
+
+
+static func milestone(model, entry: Dictionary) -> String:
+	var skill: String=L.t(model.TYPES[int(entry.kind)]) if int(entry.kind)>=0 else ""
+	var peer: String=model.s.workers[int(entry.peer)].name if int(entry.peer)>=0 else ""
+	match entry.event:
+		"qualified": return L.f("Qualified for %s",skill)
+		"coached": return L.f("Coached %s in %s",[peer,skill])
+		"lead": return L.t("First shift as team lead")
+		"partner": return L.f("Established a handover routine with %s",peer)
+		"kept": return L.t("Manager kept the agreement. Notice withdrawn.")
+		"broken": return L.t("Manager missed the agreed change.")
+		"approved": return L.t("Time off approved")
+		"declined": return L.t("Time off declined")
+	return L.t("Time off request went unanswered")
+
+
 func bubble_tail(label: Label) -> void:
 	var y=label.size.y*0.5
 	label.draw_colored_polygon(PackedVector2Array([Vector2(2,y-11),Vector2(-17,y+6),Vector2(2,y+10)]),UiTheme.INK)
 	label.draw_colored_polygon(PackedVector2Array([Vector2(3,y-8),Vector2(-12,y+5),Vector2(3,y+7)]),UiTheme.CREAM)
 
-func conversation_card(person: Dictionary) -> void:
+func conversation_card(person: Dictionary, practice: String="") -> void:
 	var row=HBoxContainer.new()
 	row.add_theme_constant_override("separation",24)
 	briefing.add_child(row)
@@ -309,14 +369,20 @@ func conversation_card(person: Dictionary) -> void:
 	var nameplate=note(speech,str(person.name)+"   /   "+role+"   /   "+state,UiTheme.BUTTER_TINT)
 	nameplate.add_theme_font_override("font",UiTheme.heading_font())
 	var evidence=preload("res://game/sim/people.gd").evidence_orders(host.model,person)
-	var phrase=L.t("No open shortages, queues or rework to flag in my area.") if evidence.is_empty() else L.f("I have %d orders to flag. Can we check them together?",evidence.size())
+	var phrase=employee_voice(host.model,person) if evidence.is_empty() else L.f("I have %d orders to flag. Can we check them together?",evidence.size())
+	# Current operational evidence and personal commitments take precedence
+	# over historical feedback. The complete assessment stays in the notes.
+	var health: Dictionary=person.get("wellbeing",{})
+	var urgent: bool=health.has("notice") or health.get("request",{}).get("status","")=="pending" or int(health.get("fatigue",0))>=CrewMemory.TIRED
+	if evidence.is_empty() and not urgent and not practice.is_empty() and (person.has("practice") or person.has("practice_learner") or health.is_empty()):
+		phrase=practice
 	var words=note(speech,phrase,UiTheme.CREAM)
 	var bubble=UiTheme.panel_style(UiTheme.CREAM,19,UiTheme.INK,3,3)
 	bubble.set_content_margin_all(15)
 	words.add_theme_stylebox_override("normal",bubble)
 	words.draw.connect(bubble_tail.bind(words))
 	var context=host.hud.worker_status_lines(person)
-	var bio=L.dynamic(str(person.get("note","")))
+	var bio=L.t(str(person.get("note","")))
 	if not bio.is_empty(): context.insert(0,bio)
 	if not context.is_empty(): note(speech,"   ·   ".join(context),UiTheme.TEAL_TINT)
 	briefing.show()
@@ -389,7 +455,10 @@ func order_card(job: Dictionary) -> void:
 			var prefix="> " if current else ("+ " if done else "  ")
 			var op=L.t(preload("res://game/sim/simulation.gd").TYPES[int(route[i])])
 			cell(strip,prefix+"%02d   "%(i+1)+op,"274c68" if current else ("c0e7d3" if done else "e1ecf1"),"ffffff" if current else "253c45")
-	note(briefing,L.dynamic(host.model.reason(job)),UiTheme.CREAM)
+	var settlement: String=host.report_dialogs.order_settlement(job)
+	var detail: String=L.dynamic(host.model.reason(job))
+	if not settlement.is_empty(): detail=settlement+"    /    "+detail
+	note(briefing,detail,UiTheme.CREAM)
 	briefing.show()
 
 var profile: VBoxContainer
@@ -435,7 +504,24 @@ func render_profile() -> void:
 	var record: Dictionary=worker.get("wellbeing",{})
 	if record.has("last_review"):
 		var review: Dictionary=record.last_review
-		facts.append(L.f("Last review · mood %+d",int(review.change))+"   "+L.dynamic(", ".join(review.reasons)))
+		facts.append(L.f("Last review · mood %+d",int(review.change))+"   "+", ".join(review.reasons.map(func(reason): return L.dynamic(reason))))
+	var career: Array=record.get("career",[])
+	if not career.is_empty():
+		note(profile,L.t("Career and commitments"),UiTheme.BUTTER_TINT)
+		var earlier:=VBoxContainer.new()
+		for pos in range(career.size()-1,-1,-1):
+			var entry: Dictionary=career[pos]
+			var tint: Color=UiTheme.WARN_TINT if entry.event in ["ignored","broken"] else UiTheme.TEAL_TINT
+			var parent:=profile if pos>=career.size()-3 else earlier
+			note(parent,L.f("Shift %d",[int(entry.shift)])+"    /    "+milestone(model,entry),tint)
+		if earlier.get_child_count()>0:
+			var toggle:=CheckButton.new()
+			toggle.text=L.f("Show %d earlier entries",earlier.get_child_count())
+			toggle.toggled.connect(earlier.set_visible)
+			profile.add_child(toggle)
+			earlier.hide()
+			profile.add_child(earlier)
+		else: earlier.free()
 	var colleagues=PackedStringArray()
 	var index: int=host.people_roster.selected
 	for j in model.s.workers.size():
