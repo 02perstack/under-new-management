@@ -4,6 +4,7 @@ const Panels=preload("res://game/ui/session_panels.gd")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()
+	check(game.production_surface_module==null and game.freight_surface_module==null,"desks are not constructed with the scene")
 	root.add_child(game)
 	if DisplayServer.get_name()=="headless": root.size=Vector2i(640,360)
 	await settle()
@@ -13,6 +14,10 @@ func run() -> void:
 	game.shell.settings.set_value("accessibility","floor_text",true)
 	manager.layout_all()
 	game.launch_business(1)
+	var production=game.production_surface
+	var freight=game.freight_surface
+	check(production.main==game and game.production_surface==production,"routing keeps its host and state")
+	check(freight.main==game and game.freight_surface==freight,"freight keeps its host and state")
 	game.open_business()
 	await settle()
 	assert(fits(game.business_panel,game.ui),"Business fits the usable canvas.")
@@ -55,6 +60,9 @@ func run() -> void:
 	tap(KEY_ESCAPE)
 	await settle()
 	assert(not game.people_panel.visible and root.gui_get_focus_owner()==game.crew_toggle,"Escape returns focus to Crew.")
+	if not failures.is_empty():
+		quit(1)
+		return
 	print("PASS: %s Business, Inventory, Report and Crew remain in view with large floor text and keyboard focus." % root.size)
 	quit()
 
