@@ -1161,7 +1161,7 @@ func draw_queue_badges() -> void:
 	for index in main.model.s.stations.size():
 		var kind: int=main.model.s.stations[index].kind
 		if counts[kind]==0 or main.queue_badges.has(kind): continue
-		var caption: String="%d waiting" % counts[kind]
+		var caption: String=String(TranslationServer.translate("%d waiting")) % counts[kind]
 		var font_size: int=13+floor_text_extra()
 		var width: float=maxf(84.0,main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x+16.0)
 		var badge: Rect2=reserve_caption(Rect2(main.floor_camera.iso(Vector2(main.model.service_cell(index)))+Vector2(-36,22),Vector2(width,font_size+10)))

@@ -3918,6 +3918,7 @@ const PRODUCTION={
 	"Escalated to the general manager":"Escalado a la dirección general",
 	"Escalated to the owner":"Escalado a la propiedad",
 	"waiting":"en espera",
+	"%d waiting":"%d en espera",
 	"restart":"arranque",
 	"a maintenance technician":"un técnico de mantenimiento",
 	"a spare part":"un repuesto",
