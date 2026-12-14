@@ -82,7 +82,6 @@ func rebuild(focus_name: String="") -> void:
 func header(text: String) -> Label:
 	var label:=Label.new()
 	label.text=text
-	label.add_theme_color_override("font_color",Color(0.85,0.9,1.0))
 	return label
 
 func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
