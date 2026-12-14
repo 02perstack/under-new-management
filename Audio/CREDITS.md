@@ -1,5 +1,7 @@
 # Under New Management audio credits
 
+The active Workshop10 mix uses synthesised adaptations of Bach, Petzold and Beethoven and procedural effects. See [score sources and credits](Workshop10/CREDITS.md).
+
 The six original score loops (including the two alternate floor loops shift_b and shift_c) were composed for Under New Management and synthesised by the included render_score.py script. The workshop ambience and sound effects are synthesised by workshop_audio.gd. No third-party recordings or sample libraries are included. To regenerate the score WAV files, run python Audio/render_score.py from the project folder, then allow Godot to reimport them.
 
 ## Equipment, vehicle and site sound effects (Audio/SFX)
