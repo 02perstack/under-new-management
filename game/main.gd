@@ -155,12 +155,10 @@ const AlertInbox=preload("res://game/ui/alert_inbox.gd")
 const ExperimentUi=preload("res://game/ui/experiment_ui.gd")
 const HudPanels=preload("res://game/ui/hud_panels.gd")
 const CasualMode=preload("res://game/ui/casual_mode.gd")
-const ProductionSurface=preload("res://game/ui/production_surface.gd")
 const FloorCallouts=preload("res://game/ui/floor_callouts.gd")
 const FloorSignals=preload("res://game/ui/floor_signals.gd")
 const ForemanGuide=preload("res://game/ui/foreman_guide.gd")
 const InventorySurface=preload("res://game/ui/inventory_surface.gd")
-const FreightSurface=preload("res://game/ui/freight_surface.gd")
 const GhostEvidenceUi=preload("res://game/ui/ghost_evidence_ui.gd")
 const LayoutRoutesUi=preload("res://game/ui/layout_routes_ui.gd")
 const DebriefBoardUi=preload("res://game/ui/debrief_board.gd")
@@ -270,7 +268,11 @@ var experiment_ui=ExperimentUi.new(self)
 var hud_panels=HudPanels.new(self)
 var casual_mode=CasualMode.new(self)
 ## Production definition surface, status vocabulary and floor callouts.
-var production_surface=ProductionSurface.new(self)
+var production_surface:
+	get:
+		if production_surface_module==null: production_surface_module=load("res://game/ui/production_surface.gd").new(self)
+		return production_surface_module
+var production_surface_module=null
 var floor_callouts=FloorCallouts.new(self)
 ## #295/#296/#298: fading floor labels, worker status marks and emergency icons.
 var floor_signals=FloorSignals.new(self)
@@ -278,7 +280,11 @@ var floor_signals=FloorSignals.new(self)
 var foreman=ForemanGuide.new(self)
 ## Inventory ledger, dock, scheduling rules, constraint and timed flow in the game.
 var inventory_surface=InventorySurface.new(self)
-var freight_surface=FreightSurface.new(self)
+var freight_surface:
+	get:
+		if freight_surface_module==null: freight_surface_module=load("res://game/ui/freight_surface.gd").new(self)
+		return freight_surface_module
+var freight_surface_module=null
 var ghost_evidence=GhostEvidenceUi.new(self)
 var layout_routes=LayoutRoutesUi.new(self)
 var debrief_board
