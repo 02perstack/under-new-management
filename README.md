@@ -1,25 +1,29 @@
 # Under New Management
 
-**Experience is expensive. So I built a place to practise.**
+**I turn messy operations into systems people can learn from.**
 
-A factory management game that lets you make the hard calls before they cost real money: late orders, stretched people, tight cash. Run a shift, try a better plan, and see which one wins.
+A factory management game where every call has a cost: the late order, the machine that stops, the person you have not trained yet. Make a plan, run the shift, then try a better one.
 
-![A running shift on a heavy fabrication floor, with machines, workers, forklifts and the shift goals](docs/media/heavy-fabrication.gif)
+![The title screen: two workers checking a list outside a factory at sunrise](docs/media/title.png)
 
-## Why hire the person who built this
+![A heavy fabrication floor in motion: laser cutters, press brake, robot weld cell, paint booth, forklifts and crew](docs/media/heavy-fabrication.gif)
 
-I am **Nathan Taylor**, a general manager and operations professional with experience across trades, Defence, construction, manufacturing and business management.
+## About me
 
-- **I fix the system, not just the symptom.** Orders, people, quality, safety and cash are one model here, because that is how a business behaves.
-- **I test before I commit.** Two plans, same starting point, results side by side.
-- **I develop people.** Guided shifts, practice cases and tools for trainers.
-- **I ship.** A working game in English and Spanish, built with AI tools I direct, and checked by 292 automated test suites.
+I am **Nathan Taylor**, an operations leader with a hands-on technical background. I have worked across construction, manufacturing, Defence, trades and business management, on the things that decide whether a business delivers: people, margin, budgets, procurement, safety, quality and the systems that tie them together.
 
-**[Connect on LinkedIn](https://www.linkedin.com/in/nathan-taylor02/)** · [See my other operations tools](https://github.com/NathanTaylorOps)
+I built this because judgement in those areas is usually learned the expensive way.
 
-![Title screen with the Learn, Play, Train others and Create menus](docs/media/title.png)
+What it shows about how I work:
 
-## See for yourself
+- **I see the whole operation.** Orders, crew, machines, safety and cash move together here.
+- **I test before I commit.** Two plans, the same starting point, results side by side.
+- **I build people up.** Guided shifts, practice cases and tools for trainers.
+- **I get things built.** English and Spanish, AI tools under my direction, 292 automated test suites behind it.
+
+**[Connect with me on LinkedIn](https://www.linkedin.com/in/nathan-taylor02/)** · [My other operations tools](https://github.com/NathanTaylorOps)
+
+## Run it
 
 With [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) installed:
 
@@ -29,6 +33,4 @@ godot --headless --path under-new-management --import
 godot --path under-new-management
 ```
 
-It is a development preview: no packaged download yet, and no outside educator or safety professional has reviewed it ([limits](docs/KNOWN_LIMITATIONS.md)). Some artwork was made with AI image tools and then adapted in code.
-
-[How it is built](docs/TECHNICAL.md) · [Docs](docs/README.md) · [Feedback](https://github.com/02perstack/under-new-management/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [MIT licence](LICENSE)
+[How it is built](docs/TECHNICAL.md) · [Known limits](docs/KNOWN_LIMITATIONS.md) · [Docs](docs/README.md) · [Feedback](https://github.com/02perstack/under-new-management/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [MIT licence](LICENSE)
