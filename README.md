@@ -1,51 +1,53 @@
 # Under New Management: A Matter of Process
 
-An open-source industrial management game and training simulator, built in Godot 4. You run a factory: lay out the floor, plan people and orders, and compare two decisions under the same starting conditions.
+**I turned what running real operations taught me into a game that teaches it.**
+
+A factory management game and training simulator. You plan the floor, the people and the orders, then see what your decision did to delivery, cash and the team. Open source, built in Godot 4, in English and Spanish.
 
 [![Source verification](https://github.com/02perstack/under-new-management/actions/workflows/harness.yml/badge.svg?branch=main)](https://github.com/02perstack/under-new-management/actions/workflows/harness.yml)
 [![Licence: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 [![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478cbf)](https://godotengine.org/download/archive/4.7.2-stable/)
 
-![A running shift on the heavy fabrication floor: machines, workers, forklifts and the job ticket](docs/media/heavy-fabrication.gif)
+![A running shift on a heavy fabrication floor, with machines, workers, forklifts and the shift goals](docs/media/heavy-fabrication.gif)
 
-**Status:** development preview. It runs from source. There is no packaged release yet, and no educator or safety professional has reviewed the content.
+## Built by Nathan Taylor
 
-## Try it
+I am a general manager and operations professional with experience across trades, Defence, construction, manufacturing and business management. My work has covered people, delivery, estimating and margin, budgeting, procurement, safety, quality and business systems. This project puts those trade-offs on screen, so someone can practise them before the cost is real.
 
-Install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/), then:
+[LinkedIn](https://www.linkedin.com/in/nathan-taylor02/) · [Portfolio of operations tools](https://github.com/NathanTaylorOps)
 
-```text
-git clone https://github.com/02perstack/under-new-management.git
-godot --headless --path under-new-management --import
-godot --path under-new-management
-```
+## What this says about how I work
 
-Choose **Learn**, then the first shift guide. The second command imports the art and sound and is needed once. `godot` means the Godot program; use its full path if it is not on yours.
+| I can | Evidence here |
+| --- | --- |
+| Turn operating experience into working systems | A factory simulation covering orders, people, quality, maintenance, safety, logistics and a double-entry ledger ([`game/sim/`](game/sim)) |
+| Make trade-offs visible | Ghost mode runs two plans from the same starting point and compares delivery, cash, labour and utilisation |
+| Think about developing people | Guided first shift, learner cases, role days and tools for trainers ([classroom guide](docs/CLASSROOM.md)) |
+| Hold work to a standard | 292 automated test suites, and `main` only accepts changes that pass them |
+| Be straight about what is not done | [Known limitations](docs/KNOWN_LIMITATIONS.md) and [the release checklist](docs/V1_RELEASE_CHECKLIST.md) are public |
+| Lead AI-assisted delivery | I set the requirements, operating rules and acceptance. AI tools write much of the code |
 
-## What is in it
+## What you can do in it
 
-- **Ways to play:** a guided first shift, casual factory, campaign, industry circuit, daily seeded challenge, sandbox and a market against computer rivals.
-- **Ghost comparison:** run your plan beside a baseline and compare delivery, cash, labour and utilisation. Results are simulated, not measured from a workplace.
-- **Six sector floors:** fabrication, electronics, cleanroom, food, moulding and warehouse.
-- **Methods:** learner cases for PDCA, DMAIC, A3, 8D, SMED, SPC, kanban, heijunka, standard work, 5S and poka-yoke. Draft method modules are not yet reviewed by a subject expert.
-- **For trainers:** workshop cases, a SCORM 1.2 package and a class market hosted on the instructor's computer. Not yet tried in a real class ([guide](docs/CLASSROOM.md)).
-- **Your own scenarios:** a site designer and data-only scenario packs.
+- **Run a shift.** Schedule orders, place machines, assign and cross-train people, respond when equipment stops.
+- **Test a decision first.** Would a second machine help more than a better layout? Run both and compare.
+- **Practise improvement methods.** PDCA, DMAIC, A3, 8D, SMED, SPC, kanban, heijunka, standard work, 5S and poka-yoke, where you name the method after you have used it.
+- **Work six kinds of floor.** Fabrication, electronics, cleanroom, food, moulding and warehouse.
+- **Teach with it.** Workshop cases, a SCORM 1.2 package and a class market run from the instructor's computer.
 
 ![Title screen with the Learn, Play, Train others and Create menus](docs/media/title.png)
 
-## What this demonstrates
+![The factory floor with the interface in Spanish](docs/media/spanish.png)
 
-| Skill | Where to look |
+## For technical reviewers
+
+| Area | What is there |
 | --- | --- |
-| Simulation modelling | [`game/sim/`](game/sim): a minute-by-minute factory model with a double-entry ledger |
-| Interface engineering | [`game/ui/`](game/ui), [`game/render/`](game/render): isometric floor, panels, small-window layout |
-| Test automation | [`tests/`](tests): 292 Godot suites; [`harness/`](harness): a Python runner that traces requirements to tests |
-| CI/CD | [Workflows](.github/workflows): every pull request is verified, packaged and smoke-tested in a browser |
-| Localisation | English and Spanish, plus installable translation packs |
+| Game | About 75,000 lines of GDScript: [simulation](game/sim), [interface](game/ui), [isometric rendering](game/render), [site planner](game/planner) |
+| Testing | 292 Godot suites and a [Python harness](harness) that traces requirements to tests |
+| CI/CD | [GitHub Actions](.github/workflows) verifies, packages and browser-tests changes to the game |
 | Accessibility | Keyboard-only play, text sizes, reduced motion, remappable keys ([what is not tested](docs/ACCESSIBILITY.md)) |
-| Documentation | [Docs index](docs/README.md), [known limitations](docs/KNOWN_LIMITATIONS.md) |
-
-## Architecture
+| Localisation | English, a Spanish pilot and installable translation packs |
 
 ```mermaid
 flowchart LR
@@ -59,37 +61,30 @@ flowchart LR
   Tests -.verify.-> UI
 ```
 
-## Tests
+## Try it
+
+Install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/), then:
 
 ```text
-python -m harness verify --jobs 2
+git clone https://github.com/02perstack/under-new-management.git
+godot --headless --path under-new-management --import
+godot --path under-new-management
 ```
 
-Needs Python 3.11 or later and Godot 4.7.2 (set `GODOT_BIN` if it is not on your path). It runs 292 Godot suites and the harness unit tests. Some suites check timing and can fail on a slower or busy machine. The requirement ledger marks 738 of 777 rows implemented; implemented does not mean accepted for release.
+Choose **Learn**, then the first shift guide. The second command is needed once. `godot` means the Godot program; use its full path if it is not on yours.
 
-## Spanish
+To run the tests (Python 3.11 or later): `python -m harness verify --jobs 2`. Some suites check timing and can fail on a busy machine.
 
-![The same factory floor with the interface in Spanish](docs/media/spanish.png)
+## Where it stands
 
-The Spanish version is a pilot. No native speaker has reviewed it, and some text still shows in English.
+A development preview that runs from source. There is no packaged release or hosted web version yet. No educator or safety professional has reviewed the content, the Spanish has not been checked by a native speaker, and screen readers, controllers and touch are not verified. It is not accredited, and the safety content is discussion material, never safety instruction.
 
-## Limits
+Next: a packaged Windows pre-release, outside review and more languages. See the [milestones](https://github.com/02perstack/under-new-management/milestones).
 
-- Not accredited, and not a predictor of real workplace performance.
-- The safety content has not been reviewed by a qualified person. Treat it as discussion material, never as safety instruction.
-- Screen readers, controllers and touch are not verified.
-- The browser build is built in CI but is not hosted anywhere yet.
+## Tools
 
-## Roadmap
+Built with [Claude Code](https://claude.com/claude-code), [Cairn](https://github.com/maxfelker/cairn) and [Ponytail](https://github.com/DietrichGebert/ponytail). Some artwork was made with AI image tools and then adapted in code ([notices](THIRD_PARTY_NOTICES.md)).
 
-Planned work is in [issues](https://github.com/02perstack/under-new-management/issues) and [milestones](https://github.com/02perstack/under-new-management/milestones). Next: a packaged Windows pre-release, outside review of the content and more languages.
+Feedback from people who do this work is welcome: [open an issue](https://github.com/02perstack/under-new-management/issues/new/choose).
 
-## AI-assisted development
-
-I build this with AI coding tools, mainly [Claude Code](https://claude.com/claude-code), with [Cairn](https://github.com/maxfelker/cairn) for planning and [Ponytail](https://github.com/DietrichGebert/ponytail). I decide the requirements, the operating rules and what gets accepted. Changes reach `main` through pull requests that must pass the automated checks. Some artwork was made with AI image tools and then adapted in code ([notices](THIRD_PARTY_NOTICES.md)).
-
-## Who built it
-
-Nathan Taylor, a general manager and operations professional with experience across trades, Defence, construction, manufacturing and business management. [Portfolio](https://github.com/NathanTaylorOps). To get in touch, [open an issue](https://github.com/02perstack/under-new-management/issues/new/choose).
-
-[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT licence](LICENSE)
+[Docs](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT licence](LICENSE)
