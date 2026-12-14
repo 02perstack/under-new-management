@@ -34,8 +34,8 @@ jobs:
           engine_asset="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           template_asset="Godot_v${GODOT_VERSION}_export_templates.tpz"
           release="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
-          mkdir -p "$RUNNER_TEMP/wim-godot"
-          cd "$RUNNER_TEMP/wim-godot"
+          mkdir -p "$RUNNER_TEMP/unm-godot"
+          cd "$RUNNER_TEMP/unm-godot"
           curl --fail --silent --show-error --location --retry 3 --output "$engine_asset" "$release/$engine_asset"
           curl --fail --silent --show-error --location --retry 3 --output "$template_asset" "$release/$template_asset"
           printf '%s  %s\n%s  %s\n' "$GODOT_SHA256" "$engine_asset" "$TEMPLATE_SHA256" "$template_asset" | sha256sum -c -
@@ -45,12 +45,12 @@ jobs:
           mkdir -p "$template_dir"
           unzip -p "$template_asset" templates/web_nothreads_release.zip > "$template_dir/web_nothreads_release.zip"
           test -s "$template_dir/web_nothreads_release.zip"
-          echo "$RUNNER_TEMP/wim-godot" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/unm-godot" >> "$GITHUB_PATH"
       - name: Build browser edition
         shell: bash
         run: |
           set -euo pipefail
-          export_dir="$RUNNER_TEMP/wim-site"
+          export_dir="$RUNNER_TEMP/unm-site"
           mkdir -p "$export_dir"
           godot --headless --path . --export-release Web "$export_dir/index.html"
           for asset in index.html index.js index.pck index.wasm; do
@@ -62,7 +62,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ${{ runner.temp }}/wim-site
+          path: ${{ runner.temp }}/unm-site
 
   deploy:
     if: github.ref == 'refs/heads/main'

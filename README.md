@@ -92,7 +92,7 @@ The objective is not simply to teach what these methods are, but to explore why,
 
 Individual methodology implementations and assessments are at different stages of development. Several have playable practice floors and learner cases that ask you to name the method only after you have used it (PDCA, DMAIC, A3, 8D, SMED, SPC, kanban, heijunka, standard work, 5S, poka-yoke, Kaizen events and Gemba walks each have a case or game system; see `game/sim/` and `Training/cases/`).
 
-**The standard.** The owner's bar is that every method and training area should be taught at college level, not as a slogan. That bar is a decision and a goal, not a result: no course or lecturer has validated it yet. A shared module framework for method teaching (statistics, register builder, rubric engine, case builder) is in review as [pull request 558](https://github.com/02perstack/under-new-management/pull/558) and is not on `main`.
+**The standard.** The owner's bar is that every method and training area should be taught at college level, not as a slogan. That bar is a decision and a goal, not a result: no course or lecturer has validated it yet. A shared module framework for method teaching (statistics, register builder, rubric engine, case builder) is on `main` ([pull request 558](https://github.com/02perstack/under-new-management/pull/558)), with a module player screen and draft modules in `Training/modules/`. No subject expert has reviewed the drafts.
 
 [Methodology registry](docs/programme/methodology-registry.json) · [Method learner cases](Training/cases/method-cases.json)
 
@@ -104,7 +104,7 @@ Not claimed: no person who does these jobs has checked any role, and there is no
 
 ## Safety training
 
-Built in the source: hazard evidence on the floor, controls, incident reporting and investigation, worker concerns, stop-work, and a record of the jurisdiction and source each safety lesson rests on (`game/sim/hazards.gd`, `safety_work.gd`, `safety_incidents.gd`, `safety_basis.gd`; tests `safety_work_tests.gd`). Plant hazard cases (guarding, stored energy, electrical, mobile plant, work at height, confined space, hot work and heavy lifts) are in [pull request 558](https://github.com/02perstack/under-new-management/pull/558) and are not on `main`.
+Built in the source: hazard evidence on the floor, controls, incident reporting and investigation, worker concerns, stop-work, and a record of the jurisdiction and source each safety lesson rests on (`game/sim/hazards.gd`, `safety_work.gd`, `safety_incidents.gd`, `safety_basis.gd`; tests `safety_work_tests.gd`). Plant hazard cases (guarding, stored energy, electrical, mobile plant, work at height, confined space, hot work and heavy lifts) are also on `main` (`Training/plant-hazards/`; tests `plant_hazard_cases_tests.gd`).
 
 The game certifies no compliance, qualifies nobody for hazardous work and gives no hazardous task procedure. **No qualified safety professional has reviewed this content** (`safety_basis.gd` records "Not reviewed by a qualified person"). Treat it as discussion material, never as safety instruction.
 
@@ -166,8 +166,8 @@ python -m harness verify --jobs 2
 
 ## What is checked, and what is not
 
-- **Automated:** about 280 Godot test suites and Python harness tests run on every pull request ([verification](https://github.com/02perstack/under-new-management/actions)). The requirement ledger (`harness/requirements.json`) marks 714 of 753 rows implemented. Implemented is not verified for release.
-- **Not independently reviewed:** no V1 release gate is verified. No educator, safety professional, accessibility reviewer or native Spanish speaker has reviewed the content. No fresh-player or classroom session has been run. The menu artwork was made with an AI image tool and its licence position is unconfirmed ([third-party notices](THIRD_PARTY_NOTICES.md)).
+- **Automated:** 292 Godot test suites and Python harness tests run on every pull request ([verification](https://github.com/02perstack/under-new-management/actions)). The requirement ledger (`harness/requirements.json`) marks 738 of 777 rows implemented. Implemented is not verified for release.
+- **Not independently reviewed:** no V1 release gate is verified. No educator, safety professional, accessibility reviewer or native Spanish speaker has reviewed the content. No fresh-player or classroom session has been run. Some artwork was made with AI image tools and then adapted in code. See [third-party notices](THIRD_PARTY_NOTICES.md).
 - **Machine tested:** performance figures come from one developer machine.
 
 Details: [known limitations](docs/KNOWN_LIMITATIONS.md) · [V1 checklist](docs/V1_RELEASE_CHECKLIST.md).
@@ -177,10 +177,9 @@ Details: [known limitations](docs/KNOWN_LIMITATIONS.md) · [V1 checklist](docs/V
 | Stage | State |
 |---|---|
 | Source preview, verification harness, MIT licence | Built |
-| Role days, safety work, classroom delivery, web export | Built in source, not independently reviewed |
-| Plant hazard cases and method module framework | In review ([pull request 558](https://github.com/02perstack/under-new-management/pull/558)) |
+| Role days, safety work, plant hazard cases, method module framework, classroom delivery, web export | Built in source, not independently reviewed |
 | Waves 0 to 5 and release readiness | Planned: see the [milestones](https://github.com/02perstack/under-new-management/milestones) |
-| College-level method training epic | Planned: not yet filed as a single epic; follow the "Methods wave 1 to 4" milestones |
+| College-level method training | Planned, with some draft modules on `main`: follow the "Methods wave 1 to 4" milestones |
 | Packaged public release, public web address | Not started; needs the owner's decision after review |
 
 [Changelog](CHANGELOG.md) · [All documents](docs/README.md)
@@ -189,7 +188,7 @@ Details: [known limitations](docs/KNOWN_LIMITATIONS.md) · [V1 checklist](docs/V
 
 Created by Nathan Taylor, a General Manager and operations professional with experience across trades, Defence, construction, manufacturing and business management.
 
-Developed using Godot, GDScript, AI-assisted software development and a Python verification harness, supported by [Cairn](https://github.com/maxfelker/cairn) and [Ponytail](https://github.com/maxfelker/ponytail).
+Developed using Godot, GDScript, AI-assisted software development and a Python verification harness, supported by [Cairn](https://github.com/maxfelker/cairn) and [Ponytail](https://github.com/DietrichGebert/ponytail).
 
 **Current status:** Active development preview. The source is available, but a packaged public release and independent educational validation remain outstanding.
 

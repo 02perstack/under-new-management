@@ -1,1 +1,1 @@
-"""Work in Motion evidence harness. Standard library only."""
+"""Under New Management evidence harness. Standard library only."""

@@ -56,7 +56,7 @@ class PackageContentTests(unittest.TestCase):
             release.check_private(archive)
 
     def test_a_clean_package_passes(self):
-        self.check({'WorkInMotion.pck': pck('res://game/main.gdc', 'Training/rush-order.json'),
+        self.check({'UnderNewManagement.pck': pck('res://game/main.gdc', 'Training/rush-order.json'),
                     'fixtures/format2-sandbox-save.json': '{"current":{},"ghost":null}'})
 
     def test_saves_credentials_logs_and_home_paths_fail(self):
