@@ -40,11 +40,12 @@ func career_and_trust() -> void:
 	model.s.release_paused=true
 	var worker: Dictionary=model.s.workers[0]
 	var mentor: Dictionary=model.s.workers[1]
-	Wellbeing.ensure(model)
-	check(not worker.wellbeing.has("career") and Save.check_state(model.s),"legacy employees need no history")
+	var original:=hash(model.s)
 	var voices: Dictionary={}
 	for person in model.s.workers: voices[Panels.employee_voice(model,person)]=true
-	check(voices.size()==4,"opening crew express four different priorities")
+	check(voices.size()==4 and hash(model.s)==original,"four priorities are readable before the first tick without changing state")
+	Wellbeing.ensure(model)
+	check(not worker.wellbeing.has("career") and Save.check_state(model.s),"legacy employees need no history")
 	model.mentor_worker(0)
 	for i in 20: model.tick()
 	check(mentor.wellbeing.get("career",[]).any(func(e): return e.event=="coached" and e.peer==0),"mentor remembers completed practice")

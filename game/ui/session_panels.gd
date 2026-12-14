@@ -293,6 +293,13 @@ func budget_card(data: Dictionary) -> void:
 ## The same saved evidence drives the employee's words and the career view.
 static func employee_voice(model, person: Dictionary) -> String:
 	var state: Dictionary=person.get("wellbeing",{})
+	# Before the first tick (or immediately after hiring), project the exact
+	# roster defaults without letting a conversation mutate a save or ghost.
+	if state.is_empty() and CrewMemory.enabled(model):
+		for slot in model.s.workers.size():
+			if is_same(model.s.workers[slot],person):
+				state=CrewMemory.default_record(person.name,slot)
+				break
 	if state.is_empty(): return L.t("No open shortages, queues or rework to flag in my area.")
 	if person.has("departed"): return L.t("Left the company")
 	var notice: Dictionary=state.get("notice",{})
