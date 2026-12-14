@@ -161,7 +161,7 @@ static func run_parked(model) -> void:
 		Practice.advance(model)
 		var rules: Dictionary=model.advance_crew()
 		model.release_work()
-		model.assign_work(rules.restrictions,rules.room_tiles)
+		model.assign_work(rules.restrictions,rules.room_tiles,rules.routes)
 		if model.s.has(Equipment.KEY): Equipment.advance(model)
 		if model.s.has(RoomWorks.KEY): RoomWorks.advance(model)
 		section.erase("away")

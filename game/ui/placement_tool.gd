@@ -31,9 +31,11 @@ func choose_machine_hint() -> String:
 	return L.f("Choose a machine. Press %s for keyboard placement.",OS.get_keycode_string(main.shell.floor_shortcut()))
 
 
-func set_build_mode(enabled: bool) -> void:
+func set_build_mode(enabled: bool, checkpoint: bool=true) -> void:
 	if main.keyboard_floor: main.floor_camera.set_keyboard_floor(false)
-	if main.build_mode and not enabled: keep_plan()
+	if main.build_mode and not enabled:
+		keep_plan()
+		if checkpoint and main.shell.session_open: main.save_game(3)
 	var entering: bool=enabled and not main.build_mode
 	main.build_mode=enabled
 	cancel_tool()

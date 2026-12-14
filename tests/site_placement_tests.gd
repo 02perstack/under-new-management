@@ -264,6 +264,7 @@ func crane_rule_direction() -> void:
 	check(Cranes.serving(model.s,model.s.stations[1]).is_empty() and Rooms.setup_minutes(model,job,3)==3,"an overhead crane needs a licensed operator")
 	model.s.workers[2].licences=["crane"]
 	check(Rooms.setup_minutes(model,job,3)==2,"crane-served heavy machine changes over in half the time (rounded up)")
+	check(model.crane_lifts==1,"only the successful booking signals a lift")
 	check(job.trace.any(func(line): return str(line).contains("lifted by crane")),"the order trace records the crane")
 	check(Rooms.setup_minutes(model,job,1)==1,"never below one minute")
 	model.s.stations[1].max_workpiece.kg=50

@@ -124,6 +124,7 @@ static func setup_minutes(model, job: Dictionary, base: int) -> int:
 		var operator: Dictionary=free_operator(model,setter,zone)
 		if operator.is_empty(): continue
 		# Limit: the booking lasts the planned setup minutes; a paused setup does not extend it.
+		model.crane_lifts+=1
 		operator.crane={"bounds":zone.bounds.duplicate(),"until":int(model.s.minute)+minutes}
 		if int(operator.get("job",-1))<0: operator.task=model.Vehicles.DUTY
 		model.trace_order(job,"%s: heavy tooling lifted by crane, setup cut from %dm to %dm." % [zone.name,base,minutes])

@@ -14,6 +14,9 @@ static func open(shell) -> void:
 	shell.game.add_child(dialog)
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
+	var limit=Label.new()
+	limit.text="Install up to %d language packs." % Packs.MAX_PACKS
+	body.add_child(limit)
 	var picker=OptionButton.new()
 	picker.name="InstalledPacks"
 	picker.accessibility_name="Installed languages"

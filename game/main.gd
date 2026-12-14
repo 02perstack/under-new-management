@@ -317,6 +317,9 @@ func _ready() -> void:
 		return
 	theme=UiTheme.build()
 	DialogFit.watch(get_tree())
+	if get_tree().current_scene==self:
+		get_tree().auto_accept_quit=false
+		get_tree().root.close_requested.connect(request_window_close)
 	add_child(workshop_art)
 	add_child(workshop_audio)
 	equipment_audio.silent=DisplayServer.get_name()=="headless"
@@ -332,7 +335,7 @@ func _ready() -> void:
 	blueprint_panel=LayoutTools.new(self)
 	add_child(blueprint_panel)
 	build_tools.append(button_at("Blueprints",Rect2(924,774,192,38),blueprint_panel.open_blueprints))
-	placement_tool.set_build_mode(false)
+	placement_tool.set_build_mode(false,false)
 	var shift_plan=ShiftPlanUi.new()
 	add_child(shift_plan)
 	shift_plan.setup(self)
@@ -378,6 +381,16 @@ func _ready() -> void:
 		get_tree().quit()
 	if "--smoke-session" in OS.get_cmdline_user_args():
 		call_deferred("smoke_packaged_session")
+
+func checkpoint_for_close() -> bool:
+	return not shell.session_open or save_game(3)
+
+func request_window_close() -> void:
+	if checkpoint_for_close():
+		get_tree().quit()
+	else:
+		running=false
+		shell.confirm_discard("Autosave failed. Quit without saving?",func(): get_tree().quit())
 
 func smoke_packaged_session() -> void:
 	var mode: String="resume" if "--smoke-resume" in OS.get_cmdline_user_args() else "create"
@@ -1431,7 +1444,7 @@ func toggle_run() -> void:
 		report_dialogs.show_report()
 		return
 	running=not running
-	if not running and model.s.get("casual_factory",false): save_game(3)
+	if not running: save_game(3)
 	if running and warehouse_report_open:
 		report_panel.hide()
 		warehouse_report_open=false
@@ -1538,7 +1551,7 @@ func reset_shift(friday: bool) -> void:
 	inspected_order=-1
 	opening_shift={}
 	set_floor_drawer("",false)
-	placement_tool.set_build_mode(false)
+	placement_tool.set_build_mode(false,false)
 	product_panel.hide()
 	people_panel.hide()
 	experiment_panel.hide()
@@ -1696,34 +1709,35 @@ func slot_paths(slot: int) -> Array[String]:
 ## Slot path -> MD5 of the file there, for saves this session has already validated.
 var save_checked: Dictionary={}
 
-func save_game(slot: int=0, item_name: String="") -> void:
+func save_game(slot: int=0, item_name: String="") -> bool:
 	var paths=slot_paths(slot)
 	var f=FileAccess.open(paths[2],FileAccess.WRITE)
 	if f==null:
 		refuse("Save failed: could not open local save file. Check free disk space, then save again.")
-		return
+		return false
 	f.store_string(JSON.stringify({"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"name":item_name,"current":model.s,"ghost":ghost.s if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}))
 	f.flush()
 	var write_error=f.get_error()
 	f.close()
 	if write_error!=OK:
 		refuse("Save failed while writing. Previous save retained. Free some disk space, then save again.")
-		return
+		return false
 	if read_candidate(paths[2]).is_empty():
 		refuse("Save failed validation. Previous save retained. Save again, or choose another slot.")
-		return
+		return false
 	var checked: String=FileAccess.get_md5(paths[2])
 	# Re-reading a long game's previous save doubled the cost of saving; skip it while those bytes are the ones checked.
 	if save_checked.get(paths[0],"-")==FileAccess.get_md5(paths[0]) or not read_candidate(paths[0]).is_empty():
 		var backup_error=DirAccess.copy_absolute(ProjectSettings.globalize_path(paths[0]),ProjectSettings.globalize_path(paths[1]))
 		if backup_error!=OK:
 			refuse("Could not back up the previous save. Previous save retained. Choose another slot.")
-			return
+			return false
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(paths[2]),ProjectSettings.globalize_path(paths[0]))!=OK:
 		refuse("Could not replace the save. Previous save retained. Close programs using the file, or choose another slot.")
-		return
+		return false
 	save_checked[paths[0]]=checked
 	if slot!=3: set_status(L.f("√ Saved both timelines to %s at %s.",[slot_label(slot,item_name),Time.get_time_string_from_system().left(5)]))
+	return true
 
 func read_slot(slot: int) -> Dictionary:
 	var paths=slot_paths(slot)
@@ -1862,7 +1876,7 @@ func restore_save_data(data: Dictionary) -> void:
 	selected_worker=-1
 	accumulator=0
 	reset_time_controls()
-	placement_tool.set_build_mode(false)
+	placement_tool.set_build_mode(false,false)
 	set_status("Recovered the previous save from backup. Paused for review." if data.get("recovered",false) else "Shift and baseline restored. Paused for review.")
 	shell.restore_guide(data.get("guide_progress",{}))
 	refresh()
@@ -2085,7 +2099,7 @@ func soundscape_reading() -> Dictionary:
 ## deliveries before a batch of ticks, so sound_equipment() can voice what changed.
 func equipment_snapshot() -> Dictionary:
 	var fleet: Dictionary=model.s.get("fleet",{})
-	return {"worked":model.s.stations.map(func(station): return int(station.get("worked",0))),
+	return {"crane_lifts":model.crane_lifts,"worked":model.s.stations.map(func(station): return int(station.get("worked",0))),
 		"moving":fleet.get("units",[]).map(func(unit): return int(unit.get("move",-1))>=0 or unit.has("duty")),
 		"trucks":fleet.get("trucks",[]).map(func(truck): return str(truck.get("phase",""))),
 		"completed":int(model.s.completed)}
@@ -2107,6 +2121,8 @@ func sound_equipment(before: Dictionary) -> Array[String]:
 	var played: Array[String]=[]
 	equipment_audio.enabled=equipment_sound_enabled()
 	equipment_audio.floor_change(model)
+	if model.crane_lifts>int(before.get("crane_lifts",model.crane_lifts)) and equipment_audio.on_vehicle("lift"):
+		played.append(EquipmentAudioCue.cue_for_vehicle("lift"))
 	var worked: Array=before.get("worked",[])
 	for index in mini(worked.size(),model.s.stations.size()):
 		var station: Dictionary=model.s.stations[index]
