@@ -111,7 +111,7 @@ const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 var pan = Vector2.ZERO
 var floor_backdrop
 ## A paused floor is redrawn when what it shows changes, and at least this often as a backstop.
-const PAUSED_REDRAW_MS=250
+const PAUSED_REDRAW_MS=3000
 var paused_floor_key: int=0
 var soundscape_key: Array=[]
 var pressure_key: Array=[]
@@ -1080,6 +1080,8 @@ func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
 	queue_redraw()
 
 func refresh() -> void:
+	floor_signals.orders_dirty=true
+	floor_painter.next_state_hash_ms=0
 	var next_order: int=next_scheduled_order()
 	game_menu.get_popup().set_item_disabled(7,running or next_order<0)
 	var order_clock: int=next_order+Model.OPENING_CLOCK_MINUTE
@@ -1898,8 +1900,14 @@ func shift_succeeded() -> bool:
 		elif job.due<model.s.minute: return false
 	return shipped
 
+func tick_budget_used(ticks: int, elapsed_usec: int) -> bool:
+	return ticks>0 and elapsed_usec>=TICK_BUDGET_USEC
+
+func periodic_save_due(now_ms: int, paced: bool) -> bool:
+	return (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0 and (not paced or now_ms-autosaved_ms>=AUTOSAVE_REAL_MS)
+
 func _process(delta) -> void:
-	floor_signals.watch()
+	floor_signals.watch_frame()
 	var tool_cue: String=equipment_audio.floor_change(model)
 	if not tool_cue.is_empty():
 		equipment_audio.enabled=equipment_sound_enabled()
@@ -1923,7 +1931,7 @@ func _process(delta) -> void:
 		# One autosave per frame: several triggers can land in the same minute, and each save parses two files.
 		var autosave_due: bool=false
 		while accumulator>=SECONDS_PER_TICK and ticks<MAX_TICKS_PER_FRAME:
-			if paced and ticks>0 and Time.get_ticks_usec()-began>=TICK_BUDGET_USEC: break
+			if paced and tick_budget_used(ticks,Time.get_ticks_usec()-began): break
 			ticks+=1
 			accumulator-=SECONDS_PER_TICK
 			model.tick()
@@ -1937,8 +1945,7 @@ func _process(delta) -> void:
 				autosave_due=true
 			if model.s.get("casual_factory",false): casual_mode.advance_casual_maintenance()
 			var workshop_checkpoint: bool=workshop_guide.after_tick()
-			if (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0 \
-				and (not paced or Time.get_ticks_msec()-autosaved_ms>=AUTOSAVE_REAL_MS): autosave_due=true
+			if periodic_save_due(Time.get_ticks_msec(),paced): autosave_due=true
 			if model.night_over():
 				advance_until=-1
 				accumulator=0.0

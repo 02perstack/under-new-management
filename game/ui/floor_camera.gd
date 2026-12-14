@@ -9,7 +9,6 @@ const Batched=preload("res://game/render/batched.gd")
 const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
-const SECONDS_PER_TICK = 0.3
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
 const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
 const DEFAULT_ZOOM = 1.25
@@ -81,7 +80,7 @@ func worker_screen_position(worker: Dictionary) -> Vector2:
 	var target=Vector2(main.model.cell_vec(IdleDuties.shown_cell(worker)))+side_by_side(worker,IdleDuties.shown_cell,0)
 	if main.reduced_motion or not main.running or main.speed>4: return iso(target)
 	var previous=Vector2(main.model.cell_vec(IdleDuties.shown_previous(worker)))+side_by_side(worker,IdleDuties.shown_previous,1)
-	return iso(previous.lerp(target,clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0)))
+	return iso(previous.lerp(target,clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0)))
 
 
 ## Tile -> the people drawn on it, [now, a minute ago]. Held for one redraw only, so it cannot go stale:

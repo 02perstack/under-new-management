@@ -233,8 +233,8 @@ func submit(index: int, at_step: int, decision) -> String:
 	if not problem.is_empty(): return problem
 	# Try every command on a copy first, so a late refusal cannot leave an earlier command applied.
 	# A price or market change runs no command, so it needs no copy of the factory.
-	if not decision.capacity_change.is_empty() or not decision.material_orders.is_empty() or int(decision.quality_spend)>0:
-		problem=apply(firm.model.copy_model(),decision)
+	problem=preview(firm.model,decision)
+	if has_commands(decision):
 		if not problem.is_empty(): return problem
 		apply(firm.model,decision)
 	firm.price=int(decision.price)
@@ -273,6 +273,12 @@ static func valid_change(change) -> bool:
 
 ## Runs a well-formed decision's commands in order. Returns the first refusal, in the model's own words.
 ## A model command that refuses leaves its state as it was, which is how a refusal is told from a success.
+static func has_commands(decision: Dictionary) -> bool:
+	return not decision.capacity_change.is_empty() or not decision.material_orders.is_empty() or int(decision.quality_spend)>0
+
+static func preview(model, decision: Dictionary) -> String:
+	return apply(model.copy_model(),decision) if has_commands(decision) else ""
+
 static func apply(model, decision: Dictionary) -> String:
 	var commands: Array[Callable]=[]
 	for change in decision.capacity_change:

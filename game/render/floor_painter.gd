@@ -17,7 +17,6 @@ const FLOOR_INK = UiTheme.FLOOR_INK
 const FLOOR_GOLD = UiTheme.FLOOR_GOLD
 const FLOOR_TEAL = UiTheme.FLOOR_TEAL
 static var COLORS: Array=WorkplaceCatalogue.stage_column("color").map(func(hex): return Color(hex))
-const SECONDS_PER_TICK = 0.3
 const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
 const MachineArt = preload("res://game/render/machine_art.gd")
@@ -374,9 +373,15 @@ func backdrop_key() -> int:
 
 ## While the shift is paused nothing on the floor animates, so the floor is redrawn only when this changes.
 ## Changes made through the interface also ask for a redraw directly; this catches the rest.
-func paused_key() -> int:
+var next_state_hash_ms: int=0
+var paused_state_hash: int=0
+
+func paused_key(now_ms: int=Time.get_ticks_msec()) -> int:
+	if now_ms>=next_state_hash_ms:
+		paused_state_hash=hash([main.model.s,main.ghost.s if main.ghost!=null else null])
+		next_state_hash_ms=now_ms+250
 	var tool=main.placement_tool
-	return hash([backdrop_key(),main.model.s,main.ghost.s if main.ghost!=null else null,main.hover,main.selected_station,main.selected_worker,
+	return hash([backdrop_key(),paused_state_hash,main.hover,main.selected_station,main.selected_worker,
 		main.tracked_order,main.build_kind,main.moving,main.floor_view,main.keyboard_floor,main.placement_rotation,main.placement_error,
 		main.placement_preview,main.placement_findings,main.pending_paste,main.owner_pos,main.walking,main.reduced_motion,main.active_drawer,
 		tool.selecting_region if "selecting_region" in tool else null,main.running,show_ghost])
@@ -430,13 +435,13 @@ func draw_receiving_and_docks() -> void:
 		var shipping_config: Dictionary=main.model.s.get("shipping",{})
 		var truck_art=DockTruckArt
 		var truck_minute: float=float(main.model.s.minute)
-		if main.running and not main.reduced_motion: truck_minute+=clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0)
+		if main.running and not main.reduced_motion: truck_minute+=clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0)
 		var truck_pose: Dictionary=truck_art.outbound_pose(shipping_config,main.model.s.jobs,truck_minute)
 		if not truck_pose.is_empty():
 			var truck_cell=Vector2(main.model.cell_vec(truck_pose.cell)) if truck_pose.has("cell") else Vector2(main.model.dispatch_cell())+Vector2(truck_pose.offset,0)
 			truck_art.draw_at(main,main.floor_camera.iso(truck_cell),main.zoom,main.font,truck_pose)
 	var yard_minute: float=float(main.model.s.minute)
-	if main.running and not main.reduced_motion: yard_minute+=clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0)
+	if main.running and not main.reduced_motion: yard_minute+=clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0)
 	for truck in yard_trucks(main.model,yard_minute):
 		DockTruckArt.draw_at(main,main.floor_camera.iso(truck.at),main.zoom,main.font,truck)
 	FloorArt.draw_fixtures(main,main.model,main.zoom)
@@ -689,7 +694,7 @@ func dispatch_batch_position(job: Dictionary) -> Vector2:
 	var start=main.floor_camera.iso(Vector2(main.model.cell_vec(route[step])))
 	if main.reduced_motion or not main.running or main.speed>4: return start
 	var finish=main.floor_camera.iso(Vector2(main.model.cell_vec(route[step+1])))
-	return start.lerp(finish,clampf(main.accumulator/SECONDS_PER_TICK,0.0,1.0))
+	return start.lerp(finish,clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0))
 
 
 ## #73: each product type has its own look: the crate is tinted by sector and carries its module's label.

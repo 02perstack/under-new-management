@@ -73,9 +73,8 @@ func apply() -> void:
 	if result.has("error"):
 		feedback.text=Sound.refused(self,result.error)
 		return
-	var file=FileAccess.open(Fit.FILE,FileAccess.WRITE)
-	if file!=null: file.store_string(JSON.stringify(result.data,"\t"))
-	feedback.text=summary(result)+("" if file!=null else "\n"+L.t("Could not save the comparison."))
+	var saved=preload("res://game/ui/document_exchange.gd").write_text(Fit.FILE,JSON.stringify(result.data,"\t"))
+	feedback.text=summary(result)+("" if saved.has("saved") else "\n"+L.t("Could not save the comparison."))
 
 static func summary(result: Dictionary) -> String:
 	var data: Dictionary=result.data
