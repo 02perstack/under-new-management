@@ -110,6 +110,18 @@ func run() -> void:
 			game.advance_casual_maintenance()
 		assert(game.model.s.completed==index+1 and game.model.validate_state())
 	assert(game.model.s.cash>1400 and game.model.s.business.shift>1)
+	assert(game.casual_mode.opportunity_board("Lean Start").size()>=5)
+	assert(game.casual_mode.opportunity_board("Packaging Changeover").size()==3)
+	var streak_model=game.model
+	var sandbox=game.model.copy_model()
+	game.model=sandbox
+	for job in sandbox.s.jobs.slice(-3): job.due=job.finished
+	assert(game.casual_mode.reliable_run())
+	assert(game.casual_mode.opportunity_board("First Workshop").back().name=="Priority brackets")
+	sandbox.s.jobs.back().due-=1
+	assert(not game.casual_mode.reliable_run())
+	assert(game.casual_mode.opportunity_board("First Workshop").size()==5)
+	game.model=streak_model
 	print("PASS: 12 mixed orders from Lean Start with stock purchasing and maintenance over %d shifts." % game.model.s.business.shift)
 	await process_frame
 	game.open_casual_orders()

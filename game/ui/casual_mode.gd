@@ -180,6 +180,7 @@ func casual_source(challenge: String) -> Dictionary:
 
 
 func casual_contract_minutes(offer: Dictionary) -> int:
+	if offer.name=="Priority brackets": return 42
 	if offer.name=="Precision pump skid": return 112 if main.model.s.workplace.name.ends_with("/ Express Orders") else 165
 	if offer.name=="Pump frame" and main.model.s.workplace.name=="Casual Factory": return 115
 	return (36 if offer.operation_minutes.size()==2 else 65) if main.model.s.workplace.name.ends_with("/ Express Orders") else 100
@@ -216,6 +217,7 @@ func advance_casual_maintenance() -> void:
 			main.set_status(main.model.buy_spare())
 
 
+const Sites=preload("res://game/sim/site_market.gd")
 const DeskTheme=preload("res://game/ui/ui_theme.gd")
 
 # These unlocks follow delivered work in the current shop, including after reload.
@@ -237,7 +239,103 @@ func opportunity_board(challenge: String) -> Array:
 		heavy.operation_minutes=[18,24,9,14]
 		heavy.price=2980
 		offers.append(heavy)
+	if reliable_run():
+		var priority: Dictionary=offers[0].duplicate(true)
+		priority.name="Priority brackets"
+		priority.price=1125
+		offers.append(priority)
 	return offers
+
+func reliable_run() -> bool:
+	var finished: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
+	if finished.size()<3: return false
+	finished.sort_custom(func(a,b): return a.finished<b.finished or (a.finished==b.finished and a.id<b.id))
+	return finished.slice(-3).all(func(job): return job.finished<=job.due and not job.has("returned_at"))
+
+# Derive the owner's board from the save. Unlocks survive reload without a second career save.
+func receipt(job: Dictionary) -> String:
+	if job.has("returned_at"): return L.t("Returned")
+	if job.has("paid_at"): return L.t("Paid")+"  "+L.money(int(job.price))
+	if not job.has("payment_due"): return L.t("Delivered")
+	var wait=maxi(0,int(job.payment_due)-int(main.model.s.minute))
+	return L.t("Invoiced")+"  "+L.money(int(job.price))+"   /   "+L.t("Payment due")+"  "+L.duration(wait)
+
+func career_stage() -> int:
+	var state: Dictionary=main.model.s
+	var n=Sites.count(state)
+	if n>=3 and main.model.on_time()>=20:
+		var proven={}
+		for job in state.jobs:
+			if job.finished>=0 and job.finished<=job.due and not job.has("returned_at"):
+				var site=str(job.get("site",Sites.HOME))
+				if not Sites.record(state,site).is_empty(): proven[site]=true
+		if proven.size()>=3: return 5
+	if n>=2: return 4
+	if state.completed>=8 and state.stations.size()>=4: return 3
+	if state.completed>=3 and state.stations.any(func(m): return main.model.station_level(m)>1 and m.get("fixture_ready",0)<=state.minute): return 2
+	return 1 if state.completed>0 else 0
+
+func open_owner_book() -> void:
+	main.running=false
+	main.clear_report_links()
+	var panels=main.session_panels
+	panels.set_report_style("DAILY MANAGEMENT")
+	panels.report_header.text=L.t("MY WORKSHOP")
+	var page=panels.briefing
+	var state: Dictionary=main.model.s
+	var stage=career_stage()
+	var levels=["First customer","Local workshop","Production team","Growing factory","Regional operator","Industrial leader"]
+	var goals=["Pick a job and watch the crew make it. You can pause to build.","Deliver three jobs and finish a Mk 2 upgrade.","Deliver eight jobs and build a fourth machine.","Open a second site when you can cover the fit-out and wages.","Deliver on time from three sites and reach twenty on-time jobs.","Keep all sites staffed and protect delivery promises."]
+	var band=HBoxContainer.new()
+	page.add_child(band)
+	for i in levels.size():
+		panels.cell(band,"%02d "%(i+1)+L.t(levels[i]),"ffcb69" if i==stage else ("315d53" if i<stage else "d8e3dc"),"fff4d1" if i<stage else "173739")
+	panels.cell(page,L.t("Build a production line here or switch sites before accepting an order.") if state.stations.is_empty() else L.t(goals[stage]),"164744","fff0bf")
+	var shortcuts=HBoxContainer.new()
+	page.add_child(shortcuts)
+	for item in [["Build",build_floor],["Sites",main.operations_desk.show_sites],["Crew",open_staff],["Delegation",main.people_surface.show_delegation],["Cash outlook",main.hud_panels.open_cash_outlook]]:
+		var button=Button.new()
+		button.text=L.t(item[0])
+		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		button.pressed.connect(item[1])
+		shortcuts.add_child(button)
+	var figures=HBoxContainer.new()
+	page.add_child(figures)
+	for item in [["Cash",L.money(int(state.cash))],["Invoices due",L.money(int(state.get("finance",{}).get("receivables",0)))],["On time",str(main.model.on_time())+" / "+str(state.completed)]]:
+		panels.cell(figures,L.t(item[0])+"   "+item[1],"d9eee2","173730")
+	var sites: Array=Sites.data(state).get("list",[])
+	if sites.is_empty(): sites=[{"id":Sites.current(state),"name":"Main site","rent":0}]
+	sites=sites.duplicate()
+	sites.sort_custom(func(a,b): return a.id==Sites.current(state) and b.id!=a.id)
+	for site in sites:
+		var here=site.id==Sites.current(state)
+		var floor: Dictionary=state if here else Sites.data(state).parked[site.id].floor
+		var row=HBoxContainer.new()
+		page.add_child(row)
+		panels.cell(row,("> " if here else "")+L.dynamic(site.name),"284b60","fff4cb")
+		panels.cell(row,L.t("Machines")+"  "+str(floor.stations.size())+"   /   "+L.t("Crew")+"  "+str(floor.workers.size()),"e1edf3","173346")
+		panels.cell(row,L.t("Rent per shift")+"  "+L.money(int(site.rent)),"e1edf3","173346",true)
+	var offers=Sites.offers(state)
+	if not offers.is_empty():
+		var offer=offers[0]
+		var quote=Sites.open_quote(main.model,offer.id)
+		var cost=Sites.outlay(offer)
+		var caption=L.dynamic(offer.name)+"   /   "+L.t("Opening cost")+"  "+L.money(cost)+"   /   "+L.t("Rent per shift")+"  "+L.money(int(offer.rent))
+		panels.cell(page,caption+"\n"+(L.t("One employee moves. Budget for machines on the empty floor.") if quote.ok else quote.error),"ffebc9","4a3927")
+	page.show()
+	main.report_text.text=L.t("A delivery creates an invoice. Cash arrives when the customer pays.")
+	main.report_link(L.t("Orders"),func():
+		main.report_panel.hide()
+		open_casual_orders())
+	main.open_detail_report()
+
+func build_floor() -> void:
+	main.report_panel.hide()
+	main.open_build_catalogue()
+
+func open_staff() -> void:
+	main.hud_panels.open_people()
 
 func open_casual_orders() -> void:
 	main.running=false
@@ -245,6 +343,12 @@ func open_casual_orders() -> void:
 	dialog.title="Casual Factory"
 	dialog.ok_button_text="Accept order"
 	main.add_child(dialog)
+	var book=dialog.add_button(L.t("My workshop"),true)
+	book.name="OwnerBook"
+	book.pressed.connect(func():
+		dialog.hide()
+		dialog.queue_free()
+		open_owner_book.call_deferred())
 	var window_size: Vector2i=main.get_window().size
 	var scale_factor:=minf(window_size.x/1440.0,window_size.y/900.0)
 	var compact: bool=scale_factor<0.72
@@ -357,9 +461,11 @@ func open_casual_orders() -> void:
 		track.max_value=target
 		track.value=mini(target,shipped)
 		var product=L.t(offers[2].name if shipped==0 else ("Guard panel pair" if shipped<3 else "Precision pump skid"))
-		next.text=L.t("All five contracts available") if shipped>=8 else L.t("Next contract")+"   /   "+product+"   "+str(shipped)+" / "+str(target)
+		next.text=L.t("All five standard contracts available") if shipped>=8 else L.t("Next contract")+"   /   "+product+"   "+str(shipped)+" / "+str(target)
 		if shipped in [1,3,8]:
-			next.text=L.t("Unlocked")+"   "+L.t(offers[-1].name)+"\n"+next.text
+			next.text=L.t("Unlocked")+"   "+L.t(offers[2 if shipped==1 else (3 if shipped==3 else 4)].name)+"\n"+next.text
+		if shipped>=3:
+			next.text+="\n"+L.t("Priority work available · 42 min deadline" if reliable_run() else "Three on-time deliveries in a row bring back priority work.")
 		if shipped==0: next.text+="\n"+L.t("Pick a job and watch the crew make it. You can pause to build.")
 
 	replay.pressed.connect(func():
@@ -387,7 +493,7 @@ func open_casual_orders() -> void:
 			image.custom_minimum_size=Vector2(76,56)
 			route.add_child(image)
 			var time=Label.new()
-			time.text=str(offer.operation_minutes[i])+"m   "+(">" if i<offer.route.size()-1 else "")
+			time.text=str(int(offer.operation_minutes[i]))+"m   "+(">" if i<offer.route.size()-1 else "")
 			route.add_child(time)
 		var minutes: int=offer.operation_minutes.reduce(func(total, time): return total+int(time),0)
 		details.text=L.f("%s contract · promise in %dm\n%d min processing · %d stock units",[L.money(int(offer.price)),casual_contract_minutes(offer),minutes,offer.units])
@@ -396,12 +502,27 @@ func open_casual_orders() -> void:
 			var latest: Dictionary=main.model.s.jobs.back()
 			if latest.finished>=0:
 				details.text+="\nLast delivery: %s." % ("on time" if latest.finished<=latest.due else "late")
+		if offer.name=="Priority brackets": details.text+="\n"+L.t("A late delivery closes priority work until you rebuild your streak.")
+		if not delivered.is_empty():
+			details.text+="\n"+receipt(delivered.back())
 		var stock_needed: bool=main.model.s.supply.stock[offer.material]<offer.units
 		var incoming: bool=main.model.s.supply.incoming.any(func(delivery): return delivery.kind==offer.material)
 		var restock_cost: int=main.model.material_quote(offer.material,0)
 		if stock_needed:
 			details.text+=L.t("\nStock already on order.") if incoming else L.f("\nRestock on acceptance: %s.",L.money(int(restock_cost)))
 		dialog.get_ok_button().disabled=stock_needed and not incoming and main.model.s.cash<restock_cost
+		if main.model.s.stations.is_empty():
+			upgrade.text=L.t("Build")
+			upgrade.disabled=true
+			dialog.get_ok_button().disabled=true
+			details.text+="\n"+L.t("Open My workshop to build or switch sites.")
+			return
+		if Sites.count(main.model.s)>1:
+			for kind in offer.route:
+				if not main.model.s.stations.any(func(m): return int(m.kind)==int(kind)) or not main.model.s.workers.any(func(w): return not w.has("departed") and kind in w.skills):
+					dialog.get_ok_button().disabled=true
+					details.text+="\n"+L.t("Missing equipment or crew skill")+"  /  "+L.t(Model.TYPES[int(kind)])
+					break
 		var station_index: int=upgrade_target.selected
 		var station: Dictionary=main.model.s.stations[station_index]
 		upgrade.text=main.model.equipment_upgrade_quote(station_index)
@@ -428,7 +549,7 @@ func open_casual_orders() -> void:
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():
-		if picker.is_item_disabled(picker.selected) or dialog.get_ok_button().disabled: return
+		if picker.is_item_disabled(picker.selected) or dialog.get_ok_button().disabled or main.model.s.stations.is_empty(): return
 		var offer: Dictionary=offers[picker.selected].duplicate(true)
 		offer.erase("package")
 		offer.due=main.model.s.minute+casual_contract_minutes(offer)
