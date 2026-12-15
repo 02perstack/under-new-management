@@ -1,5 +1,7 @@
 # Classroom delivery
 
+Training providers host everything themselves; see [SELF_HOSTING.md](SELF_HOSTING.md) for the browser edition, central learner saves and backups.
+
 Two things an instructor can run. Neither has been tried on a real learning platform or in a real classroom.
 
 ## A case in a learning platform (SCORM 1.2, #145)

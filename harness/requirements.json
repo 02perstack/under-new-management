@@ -15992,5 +15992,139 @@
       "HC-43"
     ],
     "next_action": "Source checks only. Still open: the owner has not chosen the pass mark (#1016) or the release version (#1018); the save-compatibility policy is written as current behaviour, not an approved promise (#1023); each document instruction, the website scan in a real Pages run and the exact packages need a person on a frozen candidate."
+  },
+  {
+    "id": "ACC-2340",
+    "description": "A portable save exported by the game in one browser is stored on the provider's class save host and opens in the game in another browser (#230, #152)",
+    "release": "v1",
+    "owner": "Classroom",
+    "acceptance": "A portable save exported by the game in one browser is stored on the provider's class save host and opens in the game in another browser (#230, #152)",
+    "status": "implemented",
+    "sources": [
+      "game/sim/save_store.gd",
+      "game/save_host.gd",
+      "docs/SELF_HOSTING.md"
+    ],
+    "tests": [
+      "tests/save_host_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Tried with two simulated browsers and once in a real browser on one computer; a second machine and a packaged Web build are owed."
+  },
+  {
+    "id": "ACC-2341",
+    "description": "A stale upload never replaces a newer central save, and a retried upload after a lost reply has one effect (#230)",
+    "release": "v1",
+    "owner": "Classroom",
+    "acceptance": "A stale upload never replaces a newer central save, and a retried upload after a lost reply has one effect (#230)",
+    "status": "implemented",
+    "sources": [
+      "game/sim/save_store.gd"
+    ],
+    "tests": [
+      "tests/save_host_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-2342",
+    "description": "An invalid, malformed or oversized save is refused and the central save is kept (#230)",
+    "release": "v1",
+    "owner": "Classroom",
+    "acceptance": "An invalid, malformed or oversized save is refused and the central save is kept (#230)",
+    "status": "implemented",
+    "sources": [
+      "game/sim/save_store.gd"
+    ],
+    "tests": [
+      "tests/save_host_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-2343",
+    "description": "The instructor adds and revokes learner codes for a class roster, with no billing, seat limit or licence end date (#151, free version)",
+    "release": "v1",
+    "owner": "Classroom",
+    "acceptance": "The instructor adds and revokes learner codes for a class roster, with no billing, seat limit or licence end date (#151, free version)",
+    "status": "implemented",
+    "sources": [
+      "game/sim/save_store.gd",
+      "game/save_host.gd"
+    ],
+    "tests": [
+      "tests/save_host_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Organisation-level administration across several classes is not built; one host folder is one class."
+  },
+  {
+    "id": "ACC-2344",
+    "description": "One learner or class cannot reach another's save: the code alone decides, and naming another learner or class changes nothing (#153)",
+    "release": "v1",
+    "owner": "Classroom",
+    "acceptance": "One learner or class cannot reach another's save: the code alone decides, and naming another learner or class changes nothing (#153)",
+    "status": "implemented",
+    "sources": [
+      "game/sim/save_store.gd",
+      "docs/SELF_HOSTING.md"
+    ],
+    "tests": [
+      "tests/save_host_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Threat model in docs/SELF_HOSTING.md; no independent review."
+  },
+  {
+    "id": "ACC-2345",
+    "description": "The class save host reopens its roster, saves and receipts from disk and leaves an unreadable class untouched (#230)",
+    "release": "v1",
+    "owner": "Classroom",
+    "acceptance": "The class save host reopens its roster, saves and receipts from disk and leaves an unreadable class untouched (#230)",
+    "status": "implemented",
+    "sources": [
+      "game/sim/save_store.gd"
+    ],
+    "tests": [
+      "tests/save_host_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-2346",
+    "description": "Saves of up to 2 MiB reach the class save host over a real connection with the class market's request limits and headers (#230)",
+    "release": "v1",
+    "owner": "Classroom",
+    "acceptance": "Saves of up to 2 MiB reach the class save host over a real connection with the class market's request limits and headers (#230)",
+    "status": "implemented",
+    "sources": [
+      "game/save_host.gd",
+      "game/market_host.gd"
+    ],
+    "tests": [
+      "tests/save_host_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Plain HTTP; HTTPS is the provider's reverse proxy (docs/SELF_HOSTING.md)."
+  },
+  {
+    "id": "ACC-2347",
+    "description": "Every message and page word of the class save host has Spanish (#230)",
+    "release": "v1",
+    "owner": "Classroom",
+    "acceptance": "Every message and page word of the class save host has Spanish (#230)",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/save_host.gd"
+    ],
+    "tests": [
+      "tests/save_host_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

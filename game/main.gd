@@ -2,6 +2,7 @@ extends Control
 const BusinessDesk=preload("res://game/ui/business_desk.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
 const MarketHost=preload("res://game/market_host.gd")
+const SaveHost=preload("res://game/save_host.gd")
 const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
 const Units=preload("res://game/sim/units.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
@@ -322,6 +323,9 @@ var production_button: Button
 func _ready() -> void:
 	if MarketHost.requested(): # #132: only when the instructor asks for it
 		MarketHost.take_over(self)
+		return
+	if SaveHost.saves_requested(): # #230: only when the provider asks for it
+		SaveHost.start_saves(self)
 		return
 	theme=UiTheme.build()
 	DialogFit.watch(get_tree())

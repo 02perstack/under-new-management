@@ -12,6 +12,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - Role days: data-driven roles with operator, team leader and plant manager pilots (#554). See [ROLE_DAYS.md](docs/ROLE_DAYS.md).
 - Safety work: hazard evidence, controls, incident investigation, concerns, jurisdiction basis (#555); safety screens say what the exercise rests on (#549).
 - SCORM 1.2 package for one case and a class market host on the instructor's computer (#437). See [CLASSROOM.md](docs/CLASSROOM.md).
+- Self-hosting guide for training providers and a class save host with learner-code rosters (#230, #151). See [SELF_HOSTING.md](docs/SELF_HOSTING.md).
 - Headless multi-firm market, computer rivals, quarter rounds, class seed, league table (#372, #389, #399); long-game saving and slow market rounds fixed (#401).
 - Instructor cohort view, course rule, calibration fit, curriculum tracks (#367); instructor screens reachable (#382); completion record, shift debrief and class team comparison (#387).
 - Learner record from finished runs and run scoring (#352); fixes for learner record, course rule and CSV formula injection (#370).
