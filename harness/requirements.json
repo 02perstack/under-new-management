@@ -16269,5 +16269,75 @@
     ],
     "dependencies": [],
     "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2142",
+    "description": "Composed play messages translate through declared templates instead of Spanish-only regexes (#83)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "message_templates_tests.gd: each of the 350+ messages moved from Es.PATTERNS to EventText.MESSAGES has Spanish with the same placeholders, is declared once, and a logged line translates through its own template; the Spanish-only pattern count cannot grow (148 left).",
+    "status": "implemented",
+    "sources": [
+      "game/sim/event_text.gd",
+      "game/ui/localization.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "148 Spanish-only patterns remain (alternations, optional parts, money and reordered arguments). Native Spanish review."
+  },
+  {
+    "id": "ACC-2143",
+    "description": "A name in a composed message stays exactly as written; logged numbers keep their digits (#83 Stage 69 IL04)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "message_templates_tests.gd: a worker named Back or Continue (or with %s, \u00f1, \u00ab\u00bb) stays as written in Spanish; Order 05 keeps 05; translatable arguments still translate; an opaque name is not a coverage miss.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/event_text.gd",
+      "game/ui/localization.gd"
+    ],
+    "tests": [
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The 160 older TEMPLATES still translate every text argument; mark their name arguments opaque. Saves keep plain English text."
+  },
+  {
+    "id": "ACC-2144",
+    "description": "A pack language translates messages written during play (#999)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "message_templates_tests.gd: an installed French pack translates a converted message with a name kept as written; English is unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/translation_pack.gd"
+    ],
+    "tests": [
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Criterion 3 is partial: the remaining 148 patterns are still Spanish-only, so a pack shows those lines in English."
+  },
+  {
+    "id": "ACC-2145",
+    "description": "The blank pack template shows the English of catalogue entries and of interface strings set in code (#1002)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "translation_pack_tests.gd and message_templates_tests.gd: catalogue entries carry the catalogue's English and a translation with 50% is accepted; every literal the code puts on screen (L.t/L.f, Control text, items, tabs) is in the template with its English, and a new one fails the suite until listed in interface_strings.gd.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/translation_pack.gd",
+      "game/ui/interface_strings.gd"
+    ],
+    "tests": [
+      "tests/message_templates_tests.gd",
+      "tests/translation_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Text built from variables only is not found by the source scan. No translator has used the template."
   }
 ]
