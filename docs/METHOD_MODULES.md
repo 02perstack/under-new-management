@@ -4,7 +4,7 @@ This page is for the person who builds a Wave 1 method module (for example MA12 
 
 A module is **one JSON file** in `Training/modules/`. You write data, not code. If you need a new formula, add it to the statistics library with a worked-example test.
 
-The only example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start.
+The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 20 files in `Training/modules/` (count on 2026-12-15) are authored draft modules: being in the folder does not mean a module is reachable in the game, reviewed by a subject expert or ready to teach.
 
 ## The four pieces
 

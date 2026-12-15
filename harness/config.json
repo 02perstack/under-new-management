@@ -19,6 +19,7 @@
   },
   "godot_suites": [
     "a3_method_tests.gd",
+    "access_marker_tests.gd",
     "accessibility_combined_tests.gd",
     "activity_costing_tests.gd",
     "aisle_rule_ui_tests.gd",
@@ -313,6 +314,7 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "access_marker_tests.gd": {"pattern": "PASS: access marker \\d+ checks: PF-90\\b", "count": 1},
     "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
     "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
     "report_styles_tests.gd": {"pattern": "PASS: 99 report heading styles", "count": 1},
