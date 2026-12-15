@@ -6,17 +6,57 @@ const SiteAreas=preload("res://game/sim/site_areas.gd")
 
 const DOOR_DIRECTIONS={"west":Vector2i.LEFT,"east":Vector2i.RIGHT,"north":Vector2i.UP,"south":Vector2i.DOWN}
 
+## A room's tiles: the painted set when it has one, else its whole `bounds` rectangle.
+static func cells(room: Dictionary) -> Array:
+	var found: Array=[]
+	if room.has("tiles"):
+		for tile in room.tiles: found.append(Vector2i(int(tile[0]),int(tile[1])))
+		return found
+	var b=room.get("bounds",[])
+	if not b is Array or b.size()!=4: return found
+	for y in range(int(b[1]),int(b[1])+int(b[3])):
+		for x in range(int(b[0]),int(b[0])+int(b[2])): found.append(Vector2i(x,y))
+	return found
+
+## Every tile shares a side with the rest, so the shape is one room.
+static func connected(tiles: Array) -> bool:
+	if tiles.is_empty(): return false
+	var left: Dictionary={}
+	for tile in tiles: left[tile]=true
+	var queue: Array=[tiles[0]]
+	left.erase(tiles[0])
+	while not queue.is_empty():
+		var at: Vector2i=queue.pop_back()
+		for step in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
+			if left.erase(at+step): queue.append(at+step)
+	return left.is_empty()
+
+## A saved tile list lies inside the room's bounds, without repeats.
+static func valid_tiles(room: Dictionary) -> bool:
+	if not room.has("tiles"): return true
+	var tiles=room.tiles
+	var b: Array=room.bounds
+	var rect=Rect2i(int(b[0]),int(b[1]),int(b[2]),int(b[3]))
+	if not tiles is Array or tiles.is_empty() or tiles.size()>rect.get_area(): return false
+	var seen: Dictionary={}
+	for tile in tiles:
+		if not tile is Array or tile.size()!=2 or not Zones.coordinate(tile[0],rect.end.x) or not Zones.coordinate(tile[1],rect.end.y): return false
+		var cell=Vector2i(int(tile[0]),int(tile[1]))
+		if not rect.has_point(cell) or seen.has(cell): return false
+		seen[cell]=true
+	return true
+
 static func valid_doors(room: Dictionary, site: Dictionary) -> bool:
 	var doors=room.get("doors",[])
 	if not doors is Array or doors.size()>64: return false
 	var b: Array=room.bounds
-	var rect=Rect2i(int(b[0]),int(b[1]),int(b[2]),int(b[3]))
+	var own: Array=cells(room)
 	var extent=Rect2i(0,0,int(site.width),int(site.height))
 	for door in doors:
 		if not door is Array or door.size()!=3 or not Zones.coordinate(door[0],site.width) or not Zones.coordinate(door[1],site.height) or not door[2] is String or not DOOR_DIRECTIONS.has(door[2]): return false
 		var cell=Vector2i(int(door[0]),int(door[1]))
 		var outside: Vector2i=cell+DOOR_DIRECTIONS[door[2]]
-		if not rect.has_point(cell) or rect.has_point(outside) or not extent.has_point(outside): return false
+		if not cell in own or outside in own or not extent.has_point(outside): return false
 	return true
 
 static func parse(site: Dictionary) -> Dictionary:
@@ -47,16 +87,15 @@ static func parse(site: Dictionary) -> Dictionary:
 			return {"error":"Enter a work room origin and size in tiles."}
 		if not Zones.coordinate(bounds[2],site.width-bounds[0]+1) or bounds[2]==0 or not Zones.coordinate(bounds[3],site.height-bounds[1]+1) or bounds[3]==0:
 			return {"error":"The work room must fit within the site."}
+		if not valid_tiles(room): return {"error":"The work room's painted tiles must lie inside its bounds."}
 		if not valid_doors(room,site): return {"error":"Room doors must open across the room perimeter onto the site."}
 		var floor_count=0
-		for y in range(int(bounds[1]),int(bounds[1]+bounds[3])):
-			for x in range(int(bounds[0]),int(bounds[0]+bounds[2])):
-				var cell=Vector2i(x,y)
-				if occupied.has(cell): return {"error":"Work rooms may not overlap."}
-				occupied[cell]=true
-				if mask.is_empty() or (y<mask.size() and mask[y] is String and x<mask[y].length() and mask[y][x]=="."):
-					room_tiles[cell]=room
-					floor_count+=1
+		for cell in cells(room):
+			if occupied.has(cell): return {"error":"Work rooms may not overlap."}
+			occupied[cell]=true
+			if mask.is_empty() or (cell.y<mask.size() and mask[cell.y] is String and cell.x<mask[cell.y].length() and mask[cell.y][cell.x]=="."):
+				room_tiles[cell]=room
+				floor_count+=1
 		if floor_count==0: return {"error":"Each work room needs at least one floor tile."}
 	return {"tiles":room_tiles}
 
@@ -174,29 +213,26 @@ static func room_edges(model, room: Dictionary) -> Array:
 	var door: Vector2i=Vector2i(left+columns/2,top+rows-1) if columns>=2 or rows<2 else Vector2i(left+columns-1,top+rows/2)
 	var door_side: Vector2i=Vector2i.DOWN if columns>=2 or rows<2 else Vector2i.RIGHT
 	var edges: Array=[]
+	var own: Dictionary={}
+	for tile in cells(room): own[tile]=true
 	var best=-1
 	var closest=2147483647
-	for y in range(top,top+rows):
-		for x in range(left,left+columns):
-			var cell=Vector2i(x,y)
-			for direction in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
-				var outside: Vector2i=cell+direction
-				var inside_room: bool=outside.x>=left and outside.x<left+columns and outside.y>=top and outside.y<top+rows
-				if inside_room or outside.x<0 or outside.y<0 or outside.x>=model.site_width() or outside.y>=model.site_height(): continue
-				edges.append([cell,direction,false])
-				var distance: int=cell.distance_squared_to(door)*4+(0 if direction==door_side else 1)
-				if distance>=closest: continue
-				var shared=false
-				for other in model.s.site.rooms:
-					if other==room: continue
-					var b=other.get("bounds",[]) if other is Dictionary else []
-					if not b is Array or b.size()!=4: continue
-					if Rect2i(int(b[0]),int(b[1]),int(b[2]),int(b[3])).has_point(outside):
-						shared=true
-						break
-				if not shared:
-					closest=distance
-					best=edges.size()-1
+	for cell in own:
+		for direction in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
+			var outside: Vector2i=cell+direction
+			if own.has(outside) or outside.x<0 or outside.y<0 or outside.x>=model.site_width() or outside.y>=model.site_height(): continue
+			edges.append([cell,direction,false])
+			var distance: int=cell.distance_squared_to(door)*4+(0 if direction==door_side else 1)
+			if distance>=closest: continue
+			var shared=false
+			for other in model.s.site.rooms:
+				if other==room: continue
+				if other is Dictionary and outside in cells(other):
+					shared=true
+					break
+			if not shared:
+				closest=distance
+				best=edges.size()-1
 	if room.get("doors",[]).is_empty():
 		if best>=0: edges[best][2]=true
 	else:

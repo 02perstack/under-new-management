@@ -8,6 +8,7 @@ Every picture in the repository has a row here. A test (`harness/tests/test_art_
 | `Art/Brand/wordmark.png` | Title lettering "Under New Management: A Matter of Process" beside the icon mark | `harness/art_source/brand.py`. Lettering uses the project's two OFL fonts (below) | Project licence; lettering from SIL OFL 1.1 fonts |
 | `Art/Brand/workshop-sign.png` | Boot sign rendered in Godot 4.7.2 | `game/ui/shell.gd` WorkshopSign at 640 × 400 with project heading font | Project licence and SIL OFL 1.1 font |
 | `Art/Brand/splash.png` | Start-up splash: the wordmark on dark teal | `harness/art_source/brand.py` | Project licence |
+| `Art/Catalogue/spread.jpg`, `Art/Catalogue/slip.jpg`, `Art/Catalogue/desk.jpg`, `Art/Catalogue/leather.jpg`, `Art/Catalogue/stain.png`, `Art/Catalogue/curl.png`, `Art/Catalogue/paperclip.png` | Build catalogue: paper spread, order slip, desk, book cloth, coffee ring, page curl, paperclip | Drawn procedurally by `harness/art_source/catalogue.py` (Pillow and NumPy, fixed seed) | Project licence |
 | `Art/Menu/backdrop.webp` | Menu background: an isometric factory cutaway in the game's palette | `harness/art_source/brand.py` | Project licence |
 | `Art/Floor/` (also `Art/Floor/hd/`) | Floor finishes, vehicles, crew, docks and site items | `harness/art_source/render_floor.py` from `floor_models.py` and `people.py` | Project licence |
 | `Art/Machines/` (also `Art/Machines/hd/`) | Machine pictures | `harness/art_source/render_sprites.py` from `models.py` | Project licence |
@@ -16,9 +17,13 @@ Every picture in the repository has a row here. A test (`harness/tests/test_art_
 
 To regenerate the brand art, run `python harness/art_source/brand.py` from the project root. It needs Pillow. The outputs are reproducible.
 
+## Catalogue
+
+`Art/Catalogue/*.jpg` and `*.png` (paper spread, order slip, desk, book cloth, coffee ring, page curl, paperclip) are drawn procedurally by `harness/art_source/catalogue.py` (Python, Pillow and NumPy, fixed seed). No outside image or AI tool is used. Rerun the script to regenerate them.
+
 ## Fonts
 
-`Art/Fonts/Baloo2-Variable.ttf` and `Art/Fonts/Nunito-Variable.ttf` are not project art. They are SIL Open Font License 1.1 fonts, listed in `THIRD_PARTY_NOTICES.md`.
+`Art/Fonts/Baloo2-Variable.ttf` and `Art/Fonts/Nunito-Variable.ttf` are not project art. They are SIL Open Font License 1.1 fonts, and `Art/Fonts/STIXGeneral*.ttf` is the STIX Fonts licence (STIX Fonts Project), all listed in `THIRD_PARTY_NOTICES.md`.
 
 ## Retired
 

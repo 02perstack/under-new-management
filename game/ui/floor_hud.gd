@@ -281,6 +281,10 @@ var goals_model=null  ## the model goal_states belongs to; a new game or a load 
 var happening_button: Button
 var catalogue_button: Button
 var rotate_button: Button
+const BuildShelf=preload("res://game/ui/build_shelf.gd")
+const SitePlacement=preload("res://game/sim/site_placement.gd")
+var shelf: PanelContainer
+var rooms_button: Button
 var caption_box: Control  ## AlertCaption: the stack of caption rows
 var caption_label: Label  ## the newest caption's text
 var caption_rows: Array=[]  ## {"cue","kind","ms","until","shown","panel","label"}; shown=-1 while waiting
@@ -655,7 +659,17 @@ func build_map_and_status() -> void:
 	catalogue_button=host.button_at(L.t("Catalogue…"),Rect2(0,0,10,10),func(): host.open_build_catalogue())
 	catalogue_button.theme_type_variation="AccentButton"
 	host.build_tools.append(catalogue_button)
+	shelf=BuildShelf.new()
+	host.ui.add_child(shelf)
+	shelf.setup(host)
 	# #43: turning the tool needs an on-screen control, not only the R key.
+	rooms_button=host.button_at(L.t("Draw room"),Rect2(0,0,10,10),func():
+		if not host.placement_tool.painted.is_empty():
+			host.placement_tool.build_painted()
+			return
+		host.cancel_tool()
+		shelf.rooms_open=not shelf.rooms_open
+		host.refresh())
 	rotate_button=host.button_at(L.t("Rotate"),Rect2(0,0,10,10),func(): host.floor_camera.rotate_tool())
 	cancel_move_button=host.button_at(L.t("Cancel move"),Rect2(0,0,10,10),func():
 		host.cancel_tool()
@@ -1110,7 +1124,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var count: int=host.build_tools.size()
 	var grid_width: float=per_row*(tool_size.x+8)-8
 	var spare: bool=count%per_row!=0
-	place(host.build_hint,Rect2(left,tools_top-34,grid_width-(0 if spare else 158),30),body)
+	place(host.build_hint,Rect2(left,tools_top-34,grid_width-(158 if spare else 316),30),body)
 	var ribbon=UiTheme.panel_style(UiTheme.TEAL_DARK,8,UiTheme.INK,1,0)
 	ribbon.set_content_margin_all(0)
 	ribbon.content_margin_left=10
@@ -1119,9 +1133,12 @@ func layout(is_compact: bool, extra: int) -> void:
 	host.build_hint.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	host.build_hint.autowrap_mode=TextServer.AUTOWRAP_OFF
 	host.build_hint.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	shelf.size=Vector2(grid_width,118)
+	shelf.position=Vector2(left,tools_top-tool_size.y-14-shelf.size.y)
 	var cell: Vector2=Vector2(left+(count%per_row)*(tool_size.x+8),tools_top+(count/per_row)*(tool_size.y+8))
 	rotate_slot=Rect2(cell if spare else Vector2(left+grid_width-150,tools_top-tool_size.y-8),Vector2(150,tool_size.y))
 	place(rotate_button,rotate_slot,body)
+	place(rooms_button,Rect2(left+grid_width-(150 if spare else 308),tools_top-tool_size.y-8,150,tool_size.y),body)
 	# Inspector column and drawers sit under the overlay row.
 	place(worker_card,Rect2(1138,overlay_top,284,0))
 	worker_card.custom_minimum_size.x=(360 if compact else 284)
@@ -1510,6 +1527,13 @@ func sync() -> void:
 	# #43: moving a machine from its card also gets on-screen Rotate and Cancel.
 	var card_move: bool=host.moving and not host.build_mode
 	rotate_button.visible=host.build_mode or host.moving
+	rooms_button.visible=host.build_mode
+	if not host.build_mode or host.build_kind>=0 or host.moving: shelf.rooms_open=false
+	var drawing: bool=host.build_mode and (shelf.rooms_open or SitePlacement.layer(host.site_build_id)=="zone")
+	var painting: bool=not host.placement_tool.painted.is_empty()
+	rooms_button.text=L.f("Build · %s",L.money(host.placement_tool.paint_price())) if painting else L.t("Draw room")
+	# The floor stays clear while a room is being painted.
+	shelf.sync(-1 if painting else (shelf.ROOMS if drawing else (host.build_kind if host.build_mode else -1)))
 	rotate_button.position=Vector2(1260,camera_box.position.y-rotate_slot.size.y-8) if card_move else rotate_slot.position
 	cancel_move_button.visible=card_move
 	cancel_move_button.position=rotate_button.position-Vector2(rotate_slot.size.x+20,0)
@@ -1810,7 +1834,7 @@ func caption_obstacles() -> Array[Rect2]:
 	var rects: Array[Rect2]=[]
 	var nodes: Array=[host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.experiment_panel,host.product_panel,
 		host.help_panel,host.save_panel,worker_card,host.orders_drawer[0],host.station_drawer[0]]
-	if host.build_mode: nodes.append_array(host.build_tools+[catalogue_button,rotate_button])
+	if host.build_mode: nodes.append_array(shelf.cards.get_children()+host.build_tools+[catalogue_button,rooms_button,rotate_button])
 	nodes.append_array([ghost_button,happening_button,host.alerts_button])
 	if host.shell!=null and host.shell.guide_card!=null: nodes.append(host.shell.guide_card)
 	if host.workshop_guide!=null: nodes.append(host.workshop_guide)

@@ -26,14 +26,16 @@ func fresh_game() -> void:
 
 func menu_button(label: String) -> Button:
 	if label=="Back": return game.shell.back_button if game.shell.back_button.visible else null
-	for child in game.shell.menu_box.get_children():
-		if child is Button and child.text.split("\n")[0]==label: return child
+	for child in game.shell.menu_box.find_children("*","Button",true,false): # includes the title's utility row
+		if child.text.split("\n")[0]==label: return child
 	return null
 
 func labels() -> Array[String]:
 	var found: Array[String]=[]
 	for child in game.shell.menu_box.get_children():
 		if child is Button: found.append(child.text.split("\n")[0])
+		elif child.name=="UtilityRow":
+			for small in child.get_children(): found.append(small.text)
 	return found
 
 func run() -> void:

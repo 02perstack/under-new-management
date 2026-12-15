@@ -5880,6 +5880,7 @@
     ],
     "tests": [
       "catalogue_access_tests.gd",
+      "build_shelf_tests.gd",
       "ui_restyle_tests.gd"
     ],
     "dependencies": [
