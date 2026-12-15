@@ -144,6 +144,7 @@
     "leadership_cases_tests.gd",
     "leadership_timing_tests.gd",
     "lean_modules_tests.gd",
+    "learn_path_tests.gd",
     "learner_record_tests.gd",
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
@@ -313,6 +314,7 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "learn_path_tests.gd": {"pattern": "PASS: learn path \\d+ checks: PF-70 PF-72\\b", "count": 1},
     "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
     "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
     "report_styles_tests.gd": {"pattern": "PASS: 99 report heading styles", "count": 1},
