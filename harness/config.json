@@ -226,6 +226,7 @@
     "regional_network_tests.gd",
     "regional_relay_tests.gd",
     "register_builder_tests.gd",
+    "replay_objectives_tests.gd",
     "report_styles_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
@@ -315,6 +316,10 @@
   "completion": {
     "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
     "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
+    "replay_objectives_tests.gd": {
+      "pattern": "PASS: \\d+ replay objective checks",
+      "count": 1
+    },
     "report_styles_tests.gd": {"pattern": "PASS: 99 report heading styles", "count": 1},
     "floor_feel_tests.gd": {
       "pattern": "PASS: floor feel",
