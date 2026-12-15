@@ -346,7 +346,10 @@ func _ready() -> void:
 	placement_tool.set_build_mode(false,false)
 	var shift_plan=ShiftPlanUi.new()
 	add_child(shift_plan)
-	shift_plan.setup(self)
+	var pause_for_plan=func():
+		running=false
+		cancel_tool()
+	shift_plan.setup(func(): return model,pause_for_plan,refresh,set_status)
 	optional_toolbar.append(button_at("Shift plan",Rect2(706,32,112,42),shift_plan.open_plan))
 	floor_tools=MenuButton.new()
 	floor_tools.text="Manage"
@@ -378,7 +381,7 @@ func _ready() -> void:
 	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
 		shell.open_start()
 	set_status("Welcome to First Shift. Press Run to observe, or fork a baseline before changing the layout.")
-	Scorm.launch(self) # #145: a learning package opens its case
+	Scorm.launch(start_workplace_case,func(): return model,set_status) # #145: a learning package opens its case
 	if "--qa" in OS.get_cmdline_user_args():
 		for i in range(60): model.tick()
 		refresh()

@@ -2,13 +2,21 @@ extends AcceptDialog
 
 const People=preload("res://game/sim/people.gd")
 
-var game
+var model_now: Callable
+var pause: Callable
+var refresh: Callable
+var set_status: Callable
 var summary: Label
 var pickers: Array[OptionButton]=[]
 var rows: Array[HBoxContainer]=[]
 
-func setup(owner_game) -> void:
-	game=owner_game
+## `pause` stops the clock and any placement tool before the plan opens.
+func setup(current_model: Callable, pause_game: Callable, refresh_view: Callable, show_status: Callable) -> void:
+	model_now=current_model
+	pause=pause_game
+	refresh=refresh_view
+	set_status=show_status
+	var model=model_now.call()
 	title="Shift plan"
 	ok_button_text="Apply crew plan"
 	confirmed.connect(save_plan)
@@ -17,12 +25,12 @@ func setup(owner_game) -> void:
 	add_child(content)
 	summary=Label.new()
 	content.add_child(summary)
-	for kind in game.model.TYPES.size():
+	for kind in model.TYPES.size():
 		var row=HBoxContainer.new()
 		content.add_child(row)
 		rows.append(row)
 		var label=Label.new()
-		label.text=game.model.TYPES[kind]
+		label.text=model.TYPES[kind]
 		label.custom_minimum_size.x=110
 		row.add_child(label)
 		var picker=OptionButton.new()
@@ -31,9 +39,8 @@ func setup(owner_game) -> void:
 		pickers.append(picker)
 
 func open_plan() -> void:
-	var model=game.model
-	game.running=false
-	game.cancel_tool()
+	var model=model_now.call()
+	pause.call()
 	var lines: Array[String]=["%d open orders · WIP limit %d · %s dispatch" % [model.open_orders(),model.s.cap,model.s.policy],
 		"Choose a preferred worker. Other qualified workers cover when needed.",
 		"Coverage looks ahead 30m using known availability. Live assignments can change it.",""]
@@ -62,12 +69,12 @@ func open_plan() -> void:
 		if kind not in used: continue
 		lines.append("%s: %d qualified, %d free, %d available stations%s" % [model.TYPES[kind],forecast.qualified,available,stations,gap])
 	summary.text="\n".join(lines)
-	game.refresh()
+	refresh.call()
 	popup_centered()
 
 func save_plan() -> void:
 	var preferences: Array=[]
 	for picker in pickers:
 		preferences.append(picker.get_selected_id()-1)
-	game.set_status(game.model.set_crew_plan(preferences))
-	game.refresh()
+	set_status.call(model_now.call().set_crew_plan(preferences))
+	refresh.call()
