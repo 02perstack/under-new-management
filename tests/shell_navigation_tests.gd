@@ -114,6 +114,8 @@ func settle() -> void:
 func find_button(parent: Node, label: String) -> Button:
 	for child in parent.get_children():
 		if child is Button and child.text.split("\n")[0]==label: return child
+		var inner: Button=find_button(child,label) if child is HBoxContainer else null
+		if inner!=null: return inner
 	return null
 
 func tap(key: Key) -> void:
