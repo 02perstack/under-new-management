@@ -164,6 +164,7 @@ func update_placement() -> void:
 	var rotate_key: String=OS.get_keycode_string(main.shell.shortcut("rotate"))
 	var select_hint: String=L.t("Enter places") if main.keyboard_floor else L.f("Click to place or press %s for floor cursor",OS.get_keycode_string(main.shell.floor_shortcut()))
 	var message: String=L.f("%s · %s rotates · Ctrl+Z undoes",[select_hint,rotate_key]) if main.placement_error.is_empty() else L.f("%s  [%s rotates]",[RefusalAdvice.add(L.dynamic(main.placement_error)),rotate_key])
+	if main.build_kind>=0: message+="  ·  "+L.t("Shift places more")
 	if not main.placement_preview.is_empty(): message+="  ·  "+SitePlacement.preview_text(main.placement_preview)
 	if main.build_mode: main.build_hint.text=message
 	main.set_status(message)
@@ -263,14 +264,21 @@ static func site_plan(model, id: String, cell: Vector2i, rotation: int, size: Ve
 
 func place_site_item(cell: Vector2i) -> void:
 	var message: String
+	var cash: float=main.model.s.cash
 	if main.site_moving>=0: message=SitePlacement.move(main.model,main.site_moving,cell,main.placement_rotation)
 	else: message=SitePlacement.place(main.model,main.site_build_id,cell,main.placement_rotation,main.site_size)
 	if SitePlacement.succeeded(main.model):
 		main.workshop_audio.play_cue("placement")
-		cancel_tool()
+		main.floor_camera.pop_cost(cell,cash-float(main.model.s.cash))
+		if main.site_moving>=0 or not Input.is_key_pressed(KEY_SHIFT): cancel_tool()
 		main.set_status(message)
 	else: main.refuse(message)
 	main.refresh()
+
+
+## A resizable area that is being placed (not moved).
+func drawable() -> bool:
+	return not main.site_build_id.is_empty() and main.site_moving<0 and SitePlacement.resizable(main.site_build_id)
 
 
 func resize_site_tool(step: Vector2i) -> void:

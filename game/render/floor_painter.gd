@@ -624,6 +624,19 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 		draw_placement_findings()
 	draw_room_works()
 	draw_site_preview()
+	if main.placement_tool.drawable() and main.model.floor_has(main.hover):
+		# Size and price follow the corner being dragged.
+		var size_text: String="%d × %d · %s" % [main.site_size.x,main.site_size.y,L.money(SitePlacement.price(main.site_build_id,main.site_size))]
+		var corner: Vector2=main.floor_camera.iso(Vector2(main.hover+main.site_size-Vector2i.ONE))+Vector2(-50,34)*main.zoom
+		main.draw_string_outline(main.font,corner,size_text,HORIZONTAL_ALIGNMENT_LEFT,-1,17+floor_text_extra(),6,UiTheme.CREAM)
+		main.draw_string(main.font,corner,size_text,HORIZONTAL_ALIGNMENT_LEFT,-1,17+floor_text_extra(),UiTheme.INK)
+	for pop in main.cost_pops:
+		var age: float=0.0 if main.reduced_motion else clampf(float(Time.get_ticks_msec()-pop.at)/main.POP_MS,0.0,1.0)
+		var spot: Vector2=main.floor_camera.iso(Vector2(pop.cell))
+		if not main.reduced_motion: Batched.arc(main,spot,(10+34*age)*main.zoom,0,TAU,24,Color(FLOOR_GOLD,1.0-age),3*main.zoom,true)
+		var at: Vector2=spot+Vector2(-24,-44-30*age)*main.zoom
+		main.draw_string_outline(main.font,at,pop.text,HORIZONTAL_ALIGNMENT_LEFT,-1,18+floor_text_extra(),6,UiTheme.CREAM)
+		main.draw_string(main.font,at,pop.text,HORIZONTAL_ALIGNMENT_LEFT,-1,18+floor_text_extra(),WARNING_RED)
 
 
 ## #290-#292: a room under works is hatched red and tagged closed; a resize shows the new walls in gold.
