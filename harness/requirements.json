@@ -15998,7 +15998,7 @@
     "description": "Performance thresholds recorded per build",
     "release": "v1",
     "owner": "Simulation and saves",
-    "acceptance": "tests/performance_tests.gd keeps an editor and a release baseline for every regression budget and applies the one for the build it runs in (OS.is_debug_build()); release baselines are the slowest of three CI headless Windows release-export runs on main and say so; a measure not recorded for a build is reported as not recorded, never checked against another build's number. harness/perf_report.py prints the thresholds table with the build and its source.",
+    "acceptance": "tests/performance_tests.gd keeps an editor and a headless-release baseline for every regression budget and applies the one for the build it runs in (debug, web, headless or rendered release); headless-release baselines are the slowest of three CI headless Windows release-export runs on main and say so; web and rendered release builds have none recorded yet; a measure not recorded for a build is reported as not recorded, never checked against another build's number. harness/perf_report.py prints the thresholds table with the build and its source.",
     "status": "implemented",
     "sources": [
       "tests/performance_tests.gd",

@@ -70,7 +70,8 @@ class PerfReportTests(unittest.TestCase):
     def test_suite_records_editor_and_release_thresholds(self):
         """ACC-2240: performance_tests.gd keeps one baseline per build and picks the one for the build it runs in."""
         suite = (ROOT / 'tests' / 'performance_tests.gd').read_text(encoding='utf-8')
-        self.assertIn('var build: String="editor" if OS.is_debug_build() else "release"', suite)
+        self.assertIn('var build: String="editor" if OS.is_debug_build() else ("web release" if OS.has_feature("web") else ("headless release"', suite)
+        self.assertIn('(row[3] if build=="headless release" else -1.0)', suite)
         rows = re.findall(r'^\t\t\["([^"]+)",.*,([-\w.]+),([-\d.]+),[\d.]+\]', suite, re.M)
         self.assertEqual(len(rows), 11, rows)
         recorded = [name for name, _, release in rows if float(release) > 0]

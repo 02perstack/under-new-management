@@ -229,14 +229,15 @@ func measure_frames(game, speed: int) -> void:
 ## Owner approved 2026-12-10: save size and memory baselines raised to 80000 bytes and 160 MB after feature growth.
 ## They are regression ceilings, not the 60 fps target: the baseline is currently far above 16.7 ms per
 ## frame at 60x, which the evidence file lists as the main hotspot.
-## #47: thresholds are recorded per build. "editor" rows are the local runs above; "release" rows are the slowest
+## #47: thresholds are recorded per build. "editor" rows are the local runs above; "headless release" rows are the slowest
 ## of three headless Windows release-export runs of this suite in CI on main (0ac491f, d371b50, 35bf0f8, 2026-12-15,
 ## shared runner, Xeon Platinum 8370C, 4 logical CPUs, no GPU), same factors. -1 means not recorded for that build:
-## release builds count no static memory, and the CI report did not print the Ghost frame.
+## release builds count no static memory, and the CI report did not print the Ghost frame. Web and rendered release
+## builds have no recorded thresholds: they are reported, never held to another build's numbers.
 const RELEASE_SOURCE="slowest of 3 CI headless Windows release runs on main 0ac491f, d371b50, 35bf0f8 (2026-12-15, Xeon 8370C, 4 CPUs, no GPU)"
 func budgets() -> void:
-	var build: String="editor" if OS.is_debug_build() else "release"
-	var table: Array=[ # name, measured, editor baseline, release baseline, factor
+	var build: String="editor" if OS.is_debug_build() else ("web release" if OS.has_feature("web") else ("headless release" if DisplayServer.get_name()=="headless" else "rendered release"))
+	var table: Array=[ # name, measured, editor baseline, headless release baseline, factor
 		["tick mean (us)",perf.tick_us.mean,6500.0,5200.0,2.0],
 		["tick p95 (us)",perf.tick_us.p95,32000.0,9850.0,2.0],
 		["tick max (us)",perf.tick_us.max,44500.0,21840.0,2.5],
@@ -250,10 +251,11 @@ func budgets() -> void:
 		# Re-based 2026-12-09 (owner decision): features had grown the peak to 205.7 MB, limit 225.
 		# Re-based 2026-12-13 (owner decision): the Workshop visual overhaul raised the peak from 238.4 to 242.5 MB; baseline 166, limit 249.
 		["peak static memory (MB)",perf.memory.after_save_load.static_peak_mb,166.0,-1.0,1.5]]
-	perf.thresholds={"build":build,"source":RELEASE_SOURCE if build=="release" else "slowest of four local headless editor runs (see the comment above budgets())"}
+	var sources: Dictionary={"editor":"slowest of four local headless editor runs (see the comment above budgets())","headless release":RELEASE_SOURCE}
+	perf.thresholds={"build":build,"source":sources.get(build,"none recorded for this build yet")}
 	perf.budgets=[]
 	for row in table:
-		var baseline: float=row[2] if build=="editor" else row[3]
+		var baseline: float=row[2] if build=="editor" else (row[3] if build=="headless release" else -1.0)
 		if baseline<0.0:
 			perf.budgets.append({"name":row[0],"measured":row[1],"build":build,"budget":null})
 			continue
