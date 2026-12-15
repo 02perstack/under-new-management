@@ -175,6 +175,7 @@
     "method_floor_library_tests.gd",
     "method_module_tests.gd",
     "module_player_tests.gd",
+    "muted_keyboard_tests.gd",
     "name_after_cases_tests.gd",
     "new_stage_content_tests.gd",
     "operations_desk_tests.gd",
@@ -279,6 +280,7 @@
     "site_placement_tests.gd",
     "site_stock_tests.gd",
     "skills_matrix_tests.gd",
+    "soundscape_trace_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
     "standard_cost_tests.gd",
@@ -325,6 +327,10 @@
     },
     "market_session_tests.gd": {
       "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ",
+      "count": 1
+    },
+    "muted_keyboard_tests.gd": {
+      "pattern": "PASS: muted keyboard \\d+ checks: ACC-2162 .*ACC-2163 .*ACC-2164 ",
       "count": 1
     },
     "safety_work_tests.gd": {
@@ -1303,6 +1309,10 @@
     },
     "skills_matrix_tests.gd": {
       "pattern": "Skills matrix: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "soundscape_trace_tests.gd": {
+      "pattern": "PASS: soundscape trace \\d+ checks: ACC-2159 .*ACC-2160 .*ACC-2161 ",
       "count": 1
     },
     "spc_practice_tests.gd": {
