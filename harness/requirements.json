@@ -16002,5 +16002,24 @@
     ],
     "dependencies": [],
     "next_action": "No manual dispatch command was added: the line reports custody the simulation records. The first retained promise celebration (#430, #320), a guide prompt tying to the line, and the inspect who/what/when drill-down are not wired here; no human playtest."
+  },
+  {
+    "id": "ACC-2137",
+    "description": "#434 Stage 56 reduced help across connected shifts: an authored case may carry a guidance block whose level shows the evidence source (1), only an optional question (2) or hints on request (3); hints taken are counted in the save, validated on load and written to the learner record as hints_used",
+    "release": "v1",
+    "owner": "Learning progression",
+    "acceptance": "tests/guidance_ladder_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/guidance_ladder.gd",
+      "game/ui/workshop_guide.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/guidance_ladder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Support only. The three Stage 56 shift cases (wrong-bottleneck, late-kit/held-shipment, parts-at-the-bench variants with guidance blocks and versioned expected results) are scenario authoring in Training/** and are not done. No human pilot; hint text is case content."
   }
 ]
