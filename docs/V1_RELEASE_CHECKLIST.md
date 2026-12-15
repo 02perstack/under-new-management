@@ -45,7 +45,7 @@ Items marked *owner-reported* were reported done on 2026-12-07; **no evidence re
 | [ ] Input responsiveness on the real renderer at high speed with Ghost; wall-clock assertions classified in the concurrency plan (audit A16) | open | PX-099, HC-32, AUD-12 | Candidate acceptance | candidate | needs human sign-off; `performance_tests.gd` and `market_performance_tests.gd` run alone, but the timing assertions in `people_surface_tests.gd` and `speed_tests.gd` are not yet classified |
 | [ ] Audible QA on exact Windows and Web builds | open | PX-090 | Art, accessibility, sound | candidate | needs human sign-off |
 | [ ] Owner review: hero workshop, sectors, crew legibility, process motion, machine recognition | open | PX-021, PX-022, PX-024, PX-026, HC-25, HC-26, HC-29, HF-25 | Art, accessibility, sound | candidate | needs human sign-off |
-| [ ] Role and benchmark reviews; specialist scenarios checked with subject experts | open | HC-34, HC-37, HC-38, HC-39, AUD-11 | Ghost and Workshops; Live and review | candidate; subject experts | needs human sign-off |
+| [ ] Role and benchmark reviews; specialist scenarios checked with subject experts | open | HC-34, HC-37, HC-38, HC-39, AUD-11 | Ghost and Workshops; Live and review | candidate; subject experts | needs human sign-off; record game benchmarks on the [equivalent-task worksheet](BENCHMARK_TASKS.md) |
 
 ## 4. Other V1 ledger rows still to accept
 
