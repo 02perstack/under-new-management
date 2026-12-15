@@ -850,7 +850,6 @@ const HUD={
 	"Order release: Open":"Liberación de pedidos: abierta","Order release: Paused":"Liberación de pedidos: en pausa",
 	"25m at list price":"25 min a precio de tarifa","Early payment":"Pago anticipado","10m with 6% discount":"10 min con 6 % de descuento",
 	"Extended terms":"Plazo ampliado","45m with 8% premium":"45 min con 8 % de recargo",
-	"Deliver %s by shift minute %d, with %d orders on time.":"Entrega %s antes del minuto %d del turno, con %d pedidos a tiempo.",
 	"Also deliver %s by shift minute %d.":"Entrega también %s antes del minuto %d del turno.",
 	"Close with at least %s cash.":"Cierra con al menos %s de efectivo.","Optional mastery · %s":"Dominio opcional · %s",
 	"Keep that batch clear of fit rework.":"Mantén ese lote sin retrabajo de ajuste.",

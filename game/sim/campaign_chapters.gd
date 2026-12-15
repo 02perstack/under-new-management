@@ -132,7 +132,6 @@ static func brief(model) -> Dictionary:
 		"mastery":mastery_goal,
 		# #1004: the parts of the English lines above, so a screen can compose them in the player's language.
 		"intro":definition[1],"plan":definition[4],"extra":briefing.trim_prefix(definition[1]+" "+definition[4]).strip_edges(),
-		"primary_name":primary.name,"primary_minute":primary.due-model.shift_start(),
 		"mastery_name":mastery.name,"mastery_minute":mastery.due-model.shift_start(),"mastery_condition":condition.goal,
 		"cash_target":CASH_RESERVES[business.sector] if business.chapters.current.get("mastery_rule","")=="cash_reserve" else -1,
 		"best":business.chapters.best.get(current.kind,0),

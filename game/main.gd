@@ -1237,7 +1237,7 @@ func refresh() -> void:
 
 ## #1004: the campaign chapter brief in the player's language, composed from its parts.
 func chapter_commitment(chapter: Dictionary) -> String:
-	return L.f("Deliver %s by shift minute %d, with %d orders on time.",[L.job(chapter.primary_name),chapter.primary_minute,model.delivery_target()])
+	return L.dynamic(chapter.commitment)  # translated by its composed-message pattern (an event template after #1108)
 
 func chapter_brief_text(chapter: Dictionary) -> String:
 	var description: String=L.t(chapter.intro)+" "+L.t(chapter.plan)
