@@ -3983,6 +3983,12 @@ static func systems() -> Array[Dictionary]:
 		{name="site market",valid=func(st): return SiteMarket.valid_state(st),advance=func(sim): SiteMarket.advance(sim)},
 		{name="root cause evidence",valid=func(st): return RcaEvidence.valid(st)},
 		{name="method modules",valid=func(st): return MethodModules.valid_state(st)},
+		{name="safety authority",valid=func(st): return preload("res://game/sim/safety_authority.gd").valid_state(st)},
+		{name="safety ergonomics",valid=func(st): return preload("res://game/sim/safety_ergonomics.gd").valid_state(st)},
+		{name="safety drills",valid=func(st): return preload("res://game/sim/safety_drills.gd").valid_state(st)},
+		{name="safety recovery",valid=func(st): return preload("res://game/sim/safety_recovery.gd").valid_state(st)},
+		{name="safety psychosocial",valid=func(st): return preload("res://game/sim/safety_psychosocial.gd").valid_state(st)},
+		{name="safety walk",valid=func(st): return preload("res://game/sim/safety_walk.gd").valid_state(st)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])
 	return registered

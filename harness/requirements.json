@@ -15752,6 +15752,107 @@
     "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
   },
   {
+    "id": "ACC-2501",
+    "description": "#445 Authorised work: attendance, competence (delivered process skills) and authorisation shown separately for employees and contractors; high-risk work missing any of them is blocked with the reason",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_authority_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_authority.gd"
+    ],
+    "tests": [
+      "tests/safety_authority_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording. The gate is not yet called by work dispatch."
+  },
+  {
+    "id": "ACC-2502",
+    "description": "#447 Ergonomic conditions: reach, force, repetition and carry bands give a task demand score; design changes lower it; exposure is shown shift by shift for the current and a proposed design",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_ergonomics_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_ergonomics.gd",
+      "game/sim/hazards.gd"
+    ],
+    "tests": [
+      "tests/safety_ergonomics_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
+  },
+  {
+    "id": "ACC-2503",
+    "description": "#448 Emergency drills: defined scenarios run against the live crew and the hazard model's emergency route; gaps, response time and fixes are debriefed in non-graphic words; a drill moves no work or money",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_drills_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_drills.gd",
+      "game/sim/hazards.gd"
+    ],
+    "tests": [
+      "tests/safety_drills_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
+  },
+  {
+    "id": "ACC-2504",
+    "description": "#449 Resource recovery: the scrap stream from the environmental measures becomes landfill, recycling, sorting and reuse options with cost, value back, labour, landfill and avoided carbon side by side; no money is posted",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_recovery_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_recovery.gd",
+      "game/sim/environment_rollup.gd"
+    ],
+    "tests": [
+      "tests/safety_recovery_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording. Rates are named teaching assumptions."
+  },
+  {
+    "id": "ACC-2505",
+    "description": "#450 Psychosocial work design: five team factors (demands from crew fatigue and queue, control, support, role clarity, change), design controls, and a team pressure index over several shifts; no person is rated and nothing is a diagnosis",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_psychosocial_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_psychosocial.gd",
+      "game/sim/crew_wellbeing.gd"
+    ],
+    "tests": [
+      "tests/safety_psychosocial_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
+  },
+  {
+    "id": "ACC-2506",
+    "description": "#533 Hazard-hunt safety walk: findings frozen from real floor evidence stay hidden; right machine and category score, no time term, notes capped; debrief lists misses and where to look; reporting is never penalised",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_walk_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_walk.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_walk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
+  },
+  {
     "id": "ACC-1860",
     "description": "Module player save section: attempts at method modules are kept in the optional method_modules section, validated, capped and small; old saves load unchanged",
     "release": "v1",
