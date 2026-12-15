@@ -5393,4 +5393,5 @@ const CLASSROOM={
 	"What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s":"Lo que cuesta: la pérdida esperada en el periodo es $%s con tu trabajo, $%s con el trabajo de referencia y $%s sin servicio planificado. %s",
 	"Your work is within tolerance of the reference.":"Tu trabajo está dentro de la tolerancia respecto a la referencia.",
 	"Your work leaves more loss than the reference.":"Tu trabajo deja más pérdida que la referencia.",
+	"Use a point for decimals, for example 1.5 m.":"Usa un punto para los decimales, por ejemplo 1.5 m.",
 }

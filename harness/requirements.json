@@ -15968,5 +15968,23 @@
     ],
     "dependencies": [],
     "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed. The follow-up uses module_consequence.gd, not maintenance.gd compare_policies, which has no cost-of-failure or criticality input."
+  },
+  {
+    "id": "ACC-1990",
+    "description": "Layout preflight residuals (#1044 Stage 58): a decimal comma such as 1,5 m is refused instead of read as 15 m, a route step with no machine of its kind is a missing-equipment finding, the pickup warning follows the run horizon, and a duplicate machine name in a layout import is refused with the draft unchanged",
+    "release": "v1",
+    "owner": "Build and Sandbox",
+    "acceptance": "tests/layout_preflight_residual_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/units.gd",
+      "game/sim/scenario_preflight.gd",
+      "game/sim/scenario_layout.gd"
+    ],
+    "tests": [
+      "tests/layout_preflight_residual_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person. HF-22 bins, aisle/rack location hierarchy and per-area route ports remain open."
   }
 ]
