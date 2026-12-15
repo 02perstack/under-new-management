@@ -110,9 +110,10 @@ func keyboard_checks(game) -> void:
 	check(screen.detail_panel.is_ancestor_of(focus()) if focus()!=null else false,"Place is inside the detail panel")
 	await key(KEY_ESCAPE)
 	check(screen.visible and focus()==screen.cards[screen.selected],"Escape in the detail panel returns to the card without closing")
+	screen.cards[columns-1].grab_focus()
+	await settle(1)
 	await key(KEY_RIGHT)
-	var last_in_row: bool=(screen.selected%columns)==columns-1 or screen.selected==screen.cards.size()-1
-	if last_in_row: check(focus()==screen.place_button,"Right from the last card in a row reaches Place")
+	check(focus()==screen.place_button,"Right from the last card in a row reaches Place")
 	screen.cards[0].grab_focus()
 	await settle(1)
 	await key(KEY_ENTER)
