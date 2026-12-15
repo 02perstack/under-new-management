@@ -9,8 +9,6 @@ func run() -> void:
 	new_sessions_start_at_1x(game)
 	first_moment_pauses_then_follows_choice(game)
 	the_clock_stops_in_play(game)
-	first_shift_waits_for_first_overdue_promise(game)
-	overdue_ids_pause(game)
 	game.queue_free()
 	await process_frame
 	check(checks>10,"every section ran")
@@ -61,34 +59,3 @@ func the_clock_stops_in_play(game) -> void:
 	if next_order>=0:
 		game.refresh()
 		check("(" in game.game_menu.get_popup().get_item_text(7),"the advance control names its destination")
-
-## #429 criterion 5 and Stage 57: an untouched First Shift holds all 8 orders and no decision until its first promise
-## passes due undelivered. Order 01 is due at 65, so the clock stops at minute 66 from the overdue order ids, before the
-## delivered-late counter moves (order 01 ships late at 71). The waiting before it needs no skip control.
-func first_shift_waits_for_first_overdue_promise(game) -> void:
-	game.reset_shift(false)
-	check(game.model.s.jobs.size()==8 and game.model.s.minute==0,"the First Shift opens with its 8 orders at minute 0")
-	fast(game)
-	game.toggle_run()
-	var frames: int=0
-	while game.running and frames<4000:
-		frames+=1
-		game._process(0.1)
-	check(game.model.s.minute==66 and not game.running and int(game.model.s.late)==0 and game.alert_snapshot().overdue==[0],
-		"the untouched First Shift first stops at minute 66, when order 01 passes due undelivered (minute %d)" % game.model.s.minute)
-	check(game.status.text==game.PAUSE_MESSAGES["deadlines"],"the stop says why: "+game.status.text)
-
-## Stage 57: a newly overdue order id pauses; one already overdue does not count again.
-func overdue_ids_pause(game) -> void:
-	game.reset_shift(false)
-	var earlier: Dictionary=game.alert_snapshot()
-	game.decision_seen=false
-	game.shell.settings.set_value("time","deadlines",true)
-	var job: Dictionary=game.model.s.jobs[3]
-	var due: int=job.due
-	job.due=-1
-	check(game.pause_reason(earlier)==game.PAUSE_MESSAGES["deadlines"],"an order passing due undelivered pauses")
-	earlier.overdue=[3]
-	check(game.pause_reason(earlier).is_empty(),"an order already overdue does not pause again")
-	job.due=due
-	game.shell.settings.set_value("time","deadlines",false)

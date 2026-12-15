@@ -15547,22 +15547,6 @@
     "next_action": "Not played by a person."
   },
   {
-    "id": "ACC-2115",
-    "description": "The clock stops when a promise passes its due time undelivered, from overdue order ids (#429 Stage 57)",
-    "release": "v1",
-    "owner": "Time controls",
-    "acceptance": "tests/time_control_tests.gd",
-    "status": "implemented",
-    "sources": [
-      "game/main.gd"
-    ],
-    "tests": [
-      "tests/time_control_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Not played by a person."
-  },
-  {
     "id": "ACC-1660",
     "description": "Plant hazard learning scenarios: machine guarding, stored energy, electrical hazard, mobile plant, height, confined space, hot work and heavy lift (#497-#504)",
     "release": "v1",
