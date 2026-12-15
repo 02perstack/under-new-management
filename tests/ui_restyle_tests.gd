@@ -127,6 +127,10 @@ func geometry_checks() -> void:
 	for wall in rooms: room_length+=wall.a.distance_to(wall.b)
 	check(is_equal_approx(room_length,2*(4+3)-1),"room is walled on four sides with one doorway")
 	check(rooms.all(func(wall): return wall.name=="QC lab"),"room walls carry the room name for signage")
+	for turn in 4:
+		view.turn=turn
+		check(view.sign_walls(walls).size()==1,"a room has one sign however its walls are split, at turn %d" % turn)
+	view.turn=0
 	var front: Array=walls.filter(func(wall): return view.faces_camera(wall))
 	var back: Array=walls.filter(func(wall): return not view.faces_camera(wall))
 	check(not front.is_empty() and not back.is_empty(),"some walls face the camera and some are back walls")
