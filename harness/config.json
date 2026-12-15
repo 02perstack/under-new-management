@@ -173,6 +173,7 @@
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
     "method_module_tests.gd",
+    "missed_order_recovery_tests.gd",
     "module_player_tests.gd",
     "name_after_cases_tests.gd",
     "new_stage_content_tests.gd",
@@ -494,6 +495,10 @@
     },
     "message_gap_tests.gd": {
       "pattern": "PASS: message gaps",
+      "count": 1
+    },
+    "missed_order_recovery_tests.gd": {
+      "pattern": "PASS: missed order recovery",
       "count": 1
     },
     "factory_edit_tests.gd": {

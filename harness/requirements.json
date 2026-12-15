@@ -16172,5 +16172,22 @@
     ],
     "dependencies": [],
     "next_action": "Other panels in game/ui still take the main scene; convert them as features touch them (#80)."
+  },
+  {
+    "id": "ACC-2120",
+    "description": "#431 criteria 1-2: the end-of-shift report traces the longest-waiting missed order to its due minute, delivery or open state, recorded wait and order record, then offers 'Continue with this plan' and 'Try another plan' with what each keeps, stating neither is the only answer",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/missed_order_recovery_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/missed_order_recovery_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#431 criteria 3-4 (a retry point at a decision point, and proof that retrying keeps what the screen says) remain open; #433 owns the decision-point bookmark. Not checked in a played build."
   }
 ]
