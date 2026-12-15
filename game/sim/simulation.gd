@@ -920,7 +920,11 @@ func spend_to(amount: int, account: String, ref: String="") -> void:
 	if s.has("finance"): s.finance.expenses+=amount
 	Ledger.move(self,amount,account,"cash","buy",ref)
 
+## A market customer pays this share of the price for an order that arrives after its due time (Market.RULES 2).
+const MARKET_LATE_PERCENT=70
+
 func deliver_order(job: Dictionary) -> void:
+	if job.has("market") and s.minute>job.due: job.price=roundi(job.price*MARKET_LATE_PERCENT/100.0)
 	# Cost of sales is recognised once, at the delivery boundary, from whatever the order carries.
 	recognise_sale(job)
 	job.status="Delivered"
