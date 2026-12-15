@@ -29,5 +29,12 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 - Utility loss affects power only ([#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541)).
 - Multiplayer, online saves and rival AI were brought into scope at product level (#100, #103); which parts belong to V1 is not decided.
 
+## Earlier limitations re-checked (#1039)
+Re-checked on main at 8f4d3d9 (2026-12-15); each is fixed and covered by a passing headless suite, so none is listed above. Automated checks only, not a person's review.
+- Upkeep on upgrades and site items: `tests/core_build10_tests.gd` (invested value and carrying cost include upgrades and site items).
+- Floor text that ignored Larger floor text: `tests/floor_look_tests.gd` (vehicle, dock and truck captions) and `tests/polish_ui_tests.gd` (station, badge, door and dispatch captions).
+- Site keys M, Delete, `[` and `]` that could not be remapped: `tests/polish_ui_tests.gd` (remappable with W, Q and E; pushed key events follow the new key).
+- Small preflight text at 800×600: `tests/scenario_preflight_tests.gd` (text at least 16 px at 800×600). Seeing it at that window size still needs a person (above).
+
 ## Open in the requirement register
 The 39 open rows are all V1 and are listed in the [V1 checklist](V1_RELEASE_CHECKLIST.md): mostly acceptance by a person on a release candidate, plus HF-22 (area templates), which is only partly built.
