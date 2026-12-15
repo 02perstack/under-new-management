@@ -112,14 +112,61 @@ static func engraving() -> ShaderMaterial:
 	material_out.shader=shader
 	return material_out
 
-## A double rule with square corner blocks around each advertisement.
+## Each advert is printed on the page: a dotted rule under it, and a red pencil ring when chosen.
 class Frame extends Control:
+	var chosen: bool=false
+
 	func _draw() -> void:
-		var area=Rect2(Vector2(2,2),size-Vector2(4,4))
-		draw_rect(area,SEPIA,false,3.0)
-		draw_rect(area.grow(-5),SEPIA,false,1.0)
-		for corner in [area.position,Vector2(area.end.x-8,area.position.y),Vector2(area.position.x,area.end.y-8),area.end-Vector2(8,8)]:
-			draw_rect(Rect2(corner,Vector2(8,8)),SEPIA)
+		for x in range(6,int(size.x)-6,9): draw_rect(Rect2(x,size.y-3,3,2),Color(SEPIA,0.6))
+		if not chosen: return
+		# Two uneven passes of a pencil round the whole advert.
+		for pass_index in 2:
+			var points:=PackedVector2Array()
+			for step in 74:
+				var angle: float=TAU*step/68.0+pass_index*0.5
+				var wobble: float=1.0+0.012*sin(angle*3.0+pass_index*2.0)
+				var unit:=Vector2(cos(angle),sin(angle))
+				var square:=Vector2(signf(unit.x)*pow(absf(unit.x),0.35),signf(unit.y)*pow(absf(unit.y),0.35))
+				points.append(size*0.5+square*(size*0.5-Vector2(3+pass_index*3,4))*wobble)
+			draw_polyline(points,Color(STAMP,0.75-pass_index*0.3),2.5,true)
+
+## A mug was set down here.
+static func coffee_stain(page: Control, centre: Vector2, radius: float) -> void:
+	var coffee:=Color("7a4a1f")
+	page.draw_circle(centre,radius,Color(coffee,0.06))
+	for band in 3:
+		page.draw_arc(centre+Vector2(band,-band),radius-band*2.5,0.3*band,TAU*0.86+0.5*band,64,Color(coffee,0.2-band*0.05),5.0-band,true)
+	for drop in [Vector2(1.25,0.5),Vector2(1.42,0.7),Vector2(-0.6,1.3)]:
+		page.draw_circle(centre+drop*radius,radius*0.07,Color(coffee,0.22))
+
+## A turned-up page corner; `side` is -1 for the left page and 1 for the right.
+static func curl(corner: Button, side: int) -> void:
+	var box: Vector2=corner.size
+	var tip:=Vector2(box.x if side>0 else 0.0,box.y)
+	var along:=Vector2(tip.x-side*box.x*0.9,box.y)
+	var up:=Vector2(tip.x,box.y*0.1)
+	var fold:=Vector2(tip.x-side*box.x*0.72,box.y*0.24)
+	corner.draw_colored_polygon(PackedVector2Array([along,tip,up]),Color(SEPIA,0.4))
+	var flap:=PackedVector2Array([along,fold,up])
+	corner.draw_colored_polygon(flap,Color.WHITE if corner.is_hovered() else Color("fff7e2"))
+	flap.append(along)
+	corner.draw_polyline(flap,Color(SEPIA,0.8),1.5,true)
+
+## The order slip is a loose sheet held by a paperclip.
+static func clip_slip(slip: Control) -> void:
+	var x: float=slip.size.x-40
+	var steel:=Color("8d8f94")
+	for loop in [[12.0,-12.0,40.0],[7.0,-5.0,30.0]]:
+		var half: float=loop[0]
+		slip.draw_arc(Vector2(x,loop[1]+half),half,PI,TAU,16,steel,3.0,true)
+		slip.draw_line(Vector2(x-half,loop[1]+half),Vector2(x-half,loop[2]),steel,3.0,true)
+		slip.draw_line(Vector2(x+half,loop[1]+half),Vector2(x+half,loop[2]),steel,3.0,true)
+
+## The desk under the book.
+static func wood(desk: Control) -> void:
+	for line in 60:
+		var y: float=fposmod(line*47.7,desk.size.y)
+		desk.draw_rect(Rect2(fposmod(line*211.0,desk.size.x)-200,y,240+line%7*60,2),Color(0,0,0,0.16))
 
 ## Foxing and worn edges on the page, drawn from a fixed pattern so it never shimmers.
 static func age_paper(page: Control) -> void:
@@ -128,6 +175,47 @@ static func age_paper(page: Control) -> void:
 		page.draw_rect(Rect2(at,Vector2.ONE*(2 if index%9 else 4)),Color(SEPIA,0.09))
 	for ring in 4:
 		page.draw_rect(Rect2(Vector2.ZERO,page.size).grow(-3-ring*4),Color(SEPIA,0.11-ring*0.025),false,4.0)
+	# The gutter: both pages curve down into the binding.
+	var middle: float=page.size.x*0.5
+	for step in 14:
+		page.draw_rect(Rect2(middle-28+step*2,0,(14-step)*4,page.size.y),Color(SEPIA,0.016))
+	page.draw_rect(Rect2(middle-1,0,2,page.size.y),Color(SEPIA,0.55))
+	thumbed(page,int(page.get_meta("leaf",0)))
+
+
+## Handling marks. Each spread wears differently, and the same spread always the same way.
+static func thumbed(page: Control, leaf: int) -> void:
+	var wide: float=page.size.x
+	var tall: float=page.size.y
+	# The edges of the leaves underneath.
+	for sheet_edge in 4:
+		for x in [3.0+sheet_edge*3.0,wide-4.0-sheet_edge*3.0]:
+			page.draw_line(Vector2(x,4+sheet_edge*5),Vector2(x,tall-4-sheet_edge*2),Color(SEPIA,0.3-sheet_edge*0.05),1.0)
+	# Grubby thumbs where pages are turned.
+	for thumb in [[wide-30.0,tall-96.0,0.6],[wide-44.0,tall-62.0,-0.3],[34.0,tall-84.0,-0.7]]:
+		page.draw_set_transform(Vector2(thumb[0],thumb[1]),thumb[2],Vector2(1.0,1.5))
+		for ring in 3: page.draw_circle(Vector2.ZERO,17.0-ring*4.0,Color(SEPIA,0.045))
+		page.draw_set_transform(Vector2.ZERO)
+	# A crease from being folded back on itself.
+	var from:=Vector2(wide*(0.56+0.07*(leaf%5)),0)
+	var to:=Vector2(wide,tall*(0.14+0.05*(leaf%4)))
+	page.draw_line(from,to,Color(SEPIA,0.22),1.0,true)
+	page.draw_line(from+Vector2(2,1),to+Vector2(2,1),Color(1,1,1,0.55),2.0,true)
+	# A dog-eared top corner.
+	var ear: float=30.0+6.0*(leaf%3)
+	page.draw_colored_polygon(PackedVector2Array([Vector2(wide-ear,0),Vector2(wide,0),Vector2(wide,ear)]),Color(SEPIA,0.45))
+	page.draw_colored_polygon(PackedVector2Array([Vector2(wide-ear,0),Vector2(wide-ear,ear),Vector2(wide,ear)]),Color("fff7e2"))
+	page.draw_polyline(PackedVector2Array([Vector2(wide-ear,0),Vector2(wide-ear,ear),Vector2(wide,ear)]),Color(SEPIA,0.7),1.0,true)
+	# A marker flag someone left sticking out.
+	var flag:=Rect2(wide-16,tall*(0.24+0.13*(leaf%4)),30,17)
+	page.draw_rect(flag,[UiTheme.TANGERINE,UiTheme.TEAL,UiTheme.BUTTER][leaf%3])
+	page.draw_rect(flag,Color(SEPIA,0.6),false,1.0)
+	# The mug does not land on every page.
+	match leaf%3:
+		0:
+			coffee_stain(page,Vector2(wide-92,84),52.0)
+			coffee_stain(page,Vector2(wide-134,114),31.0)
+		1: coffee_stain(page,Vector2(70,tall-60),46.0)
 
 ## The words a machine earns against the others sold for the same job.
 static func stamps(machine: Dictionary) -> Array[String]:
@@ -213,6 +301,11 @@ var cards: Array[Button]=[]
 var entries: Array=[]
 var category_panel: ScrollContainer
 var page_number: Label
+var flip: Control
+var pages: Control
+var flip_at: float=1.0
+var flip_side: int=1
+var flip_tween: Tween
 var header: HFlowContainer
 ## [control, property, english] fixed texts re-applied on open so a locale change takes effect.
 var fixed_texts: Array=[]
@@ -227,6 +320,7 @@ func setup(game) -> void:
 	backdrop.bg_color=DESK
 	add_theme_stylebox_override("panel",backdrop)
 	theme=book_theme()
+	draw.connect(wood.bind(self))
 	var margin=MarginContainer.new()
 	for side in ["left","right","top","bottom"]: margin.add_theme_constant_override("margin_"+side,18)
 	add_child(margin)
@@ -246,10 +340,19 @@ static func book_theme() -> Theme:
 	for type in ["NoteTint","ChipPanel","CashChipPanel"]:
 		if source.has_stylebox("panel",type): theme_out.set_stylebox("panel",type,squared(source.get_stylebox("panel",type)))
 	for state in ["normal","focus"]: theme_out.set_stylebox(state,"LineEdit",squared(source.get_stylebox(state,"LineEdit")))
-	for pair in [["CardButton",PAGE],["CardButtonOn",Color("f6d9b4")]]:
+	for type in ["CardButton","CardButtonOn"]:
 		for state in ["normal","hover","pressed","hover_pressed","disabled"]:
-			var face: StyleBoxFlat=sheet(pair[1] if state!="hover" else pair[1].darkened(0.04),0,0)
-			theme_out.set_stylebox(state,pair[0],face)
+			theme_out.set_stylebox(state,type,sheet(Color(SEPIA,0.07 if state=="hover" else 0.0),0,0))
+	# Filters read as printed words, the chosen one underlined.
+	for type in ["ChipButton","ChipButtonOn"]:
+		for state in ["normal","hover","pressed","hover_pressed","disabled"]:
+			var word: StyleBoxFlat=sheet(Color(SEPIA,0.08 if state=="hover" else 0.0),0,6)
+			if type=="ChipButtonOn":
+				word.border_width_bottom=3
+				word.border_color=STAMP
+			theme_out.set_stylebox(state,type,word)
+		for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
+			theme_out.set_color(state,type,SEPIA)
 	return theme_out
 
 static func squared(box: StyleBox) -> StyleBox:
@@ -290,6 +393,7 @@ func build_header(page: VBoxContainer) -> void:
 	fixed(title,"Build")
 	title_chip.add_child(title)
 	header.add_child(title_chip)
+	title_chip.visible=false
 	budget_value=chip(header,"BUDGET","CashChipPanel")
 	site_value=chip(header,"SITE","ChipPanel")
 	var spacer=Control.new()
@@ -345,6 +449,7 @@ func build_body(page: VBoxContainer) -> void:
 	left_page.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	left_page.add_theme_stylebox_override("panel",sheet(PAGE,2,12))
 	left_page.draw.connect(age_paper.bind(left_page))
+	pages=left_page
 	spread.add_child(left_page) # one sheet; the spine is drawn down its middle
 	var centre=VBoxContainer.new()
 	centre.add_theme_constant_override("separation",10)
@@ -356,19 +461,28 @@ func build_body(page: VBoxContainer) -> void:
 	masthead.add_theme_color_override("font_color",STAMP)
 	fixed(masthead,"═══  UNDER NEW MANAGEMENT · SUPPLY CATALOGUE  ═══")
 	centre.add_child(masthead)
+	var heads=HBoxContainer.new()
+	heads.add_theme_constant_override("separation",30)
+	centre.add_child(heads)
+	var left_head=VBoxContainer.new()
+	var right_head=VBoxContainer.new()
+	right_head.alignment=BoxContainer.ALIGNMENT_END
+	for half in [left_head,right_head]:
+		half.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		heads.add_child(half)
 	title_label=Label.new()
 	title_label.theme_type_variation="HeadingLabel"
 	title_label.add_theme_font_override("font",pixel_font())
 	title_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	centre.add_child(title_label)
+	left_head.add_child(title_label)
 	subtitle_label=Label.new()
 	subtitle_label.theme_type_variation="CaptionLabel"
 	subtitle_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	centre.add_child(subtitle_label)
+	left_head.add_child(subtitle_label)
 	filter_row=HBoxContainer.new()
 	filter_row.name="Filters"
 	filter_row.add_theme_constant_override("separation",8)
-	centre.add_child(filter_row)
+	right_head.add_child(filter_row)
 	for index in FILTERS.size():
 		var chip_button=Button.new()
 		chip_button.name="Filter%d" % index
@@ -381,23 +495,27 @@ func build_body(page: VBoxContainer) -> void:
 	card_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	card_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	card_scroll.follow_focus=true
+	card_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	centre.add_child(card_scroll)
 	grid=GridContainer.new()
 	grid.name="Cards"
 	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation",30) # the gutter the spine runs down
-	grid.draw.connect(draw_spine)
 	grid.add_theme_constant_override("v_separation",12)
 	ring_room(card_scroll).add_child(grid)
 	var turner=HBoxContainer.new()
-	turner.alignment=BoxContainer.ALIGNMENT_CENTER
-	turner.add_theme_constant_override("separation",14)
 	centre.add_child(turner)
-	turn_button(turner,"◄ Previous page",-1)
+	turn_corner(turner,"◄ Previous page",-1)
 	page_number=Label.new()
 	page_number.theme_type_variation="CaptionLabel"
+	page_number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	page_number.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	turner.add_child(page_number)
-	turn_button(turner,"Next page ►",1)
+	turn_corner(turner,"Next page ►",1)
+	flip=Control.new()
+	flip.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	flip.draw.connect(draw_flip)
+	left_page.add_child(flip)
 	card_scroll.get_v_scroll_bar().value_changed.connect(func(_value): show_page_number())
 	card_scroll.gui_input.connect(wheel_turns_page)
 	card_scroll.resized.connect(func(): fit_cards.call_deferred()) # the page height is only known once laid out
@@ -409,6 +527,7 @@ func build_body(page: VBoxContainer) -> void:
 	gap.custom_minimum_size.x=14
 	body.add_child(gap)
 	body.add_child(detail_panel)
+	detail_panel.draw.connect(clip_slip.bind(detail_panel))
 	detail_scroll=ScrollContainer.new()
 	detail_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	detail_scroll.follow_focus=true
@@ -527,23 +646,41 @@ func caption(parent: Control, text: String) -> void:
 
 
 ## Mouse shortcut only: keyboard and controller turn pages by moving between the machines.
-func turn_button(parent: Control, text: String, step: int) -> void:
+func turn_corner(parent: Control, text: String, side: int) -> void:
 	var button=Button.new()
 	button.focus_mode=Control.FOCUS_NONE
-	button.custom_minimum_size.y=UiTheme.TARGET
-	fixed(button,text)
-	button.pressed.connect(func(): turn_page(step))
+	button.custom_minimum_size=Vector2(72,56)
+	for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]:
+		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	fixed(button,text,"tooltip_text")
+	button.draw.connect(curl.bind(button,side))
+	button.mouse_entered.connect(button.queue_redraw)
+	button.mouse_exited.connect(button.queue_redraw)
+	button.pressed.connect(func(): turn_page(side))
 	parent.add_child(button)
 
 
+## A leaf sweeping over from one page to the other.
+func draw_flip() -> void:
+	if flip_at>=1.0: return
+	var width: float=flip.size.x*0.5
+	var edge: float=width+width*cos(flip_at*PI)*flip_side
+	var lift: float=sin(flip_at*PI)*26.0
+	var leaf:=PackedVector2Array([Vector2(width,0),Vector2(edge,-lift),Vector2(edge,flip.size.y-lift),Vector2(width,flip.size.y)])
+	if absf(edge-width)<2.0: return
+	flip.draw_colored_polygon(leaf,PAGE.darkened(0.04+0.1*sin(flip_at*PI)))
+	flip.draw_line(leaf[1],leaf[2],Color(SEPIA,0.8),2.0,true)
+
+
+func animate_flip(side: int) -> void:
+	if host.reduced_motion: return
+	flip_side=side
+	if flip_tween!=null: flip_tween.kill()
+	flip_tween=create_tween()
+	flip_tween.tween_method(func(value: float): flip_at=value; flip.queue_redraw(),0.0,1.0,0.35)
+
+
 ## A spread is two rows: two machines on the left page, two on the right.
-func draw_spine() -> void:
-	if grid.columns<2 or cards.is_empty(): return
-	var middle: float=cards[0].position.x+cards[0].size.x+grid.get_theme_constant("h_separation")*0.5
-	grid.draw_rect(Rect2(middle-6,0,12,grid.size.y),Color(COVER,0.12))
-	grid.draw_rect(Rect2(middle-1,0,2,grid.size.y),Color(COVER.darkened(0.45),0.7))
-
-
 func spread_height() -> float:
 	return 2.0*(cards[0].custom_minimum_size.y+grid.get_theme_constant("v_separation")) if not cards.is_empty() else 1.0
 
@@ -558,6 +695,7 @@ func spread_count() -> int:
 
 ## Turning past either end of a section opens the next one, so it reads as one book.
 func turn_page(step: int) -> void:
+	animate_flip(step)
 	var target: int=current_spread()+step
 	if (target<0 or target>=spread_count()) and search.text.strip_edges().is_empty():
 		var sections: Array=tab_buttons.keys()
@@ -581,6 +719,8 @@ func wheel_turns_page(event: InputEvent) -> void:
 func show_page_number() -> void:
 	var left: int=2*mini(current_spread(),spread_count()-1)+1
 	page_number.text=L.f("PAGES %d–%d OF %d",[left,left+1,2*spread_count()])
+	pages.set_meta("leaf",tab_buttons.keys().find(tab)*7+left/2)
+	pages.queue_redraw()
 
 
 ## Captions sit on the dark desk beside the book, so they print light.
@@ -630,6 +770,10 @@ func refresh_tab_texts() -> void:
 		var button: Button=tab_buttons[id]
 		var on: bool=id==tab
 		button.text=(SELECTED_MARK if on else "")+"%s · %d" % [tab_title(id),tab_count(id)]
+		for state in ["normal","hover","pressed","hover_pressed"]:
+			var paper: StyleBoxFlat=sheet(PAGE if on else PAGE.darkened(0.2 if state=="normal" else 0.1),0,8)
+			paper.content_margin_left=12
+			button.add_theme_stylebox_override(state,paper)
 		UiTheme.set_accessible(button,L.f("%s tab, %d items",[tab_title(id),tab_count(id)])+(", "+L.t("selected") if on else ""))
 
 
@@ -967,8 +1111,7 @@ func make_card(entry: Dictionary, index: int) -> Button:
 func tag(parent: Control, text: String, fill: Color, meaning: String) -> PanelContainer:
 	var box=PanelContainer.new()
 	box.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var style=UiTheme.panel_style(fill,0,UiTheme.INK,2,0)
-	style.anti_aliasing=false
+	var style=sheet(Color.TRANSPARENT,0,0) if fill!=UiTheme.PEACH else sheet(fill,0,0)
 	style.content_margin_left=5
 	style.content_margin_right=5
 	style.content_margin_top=0
@@ -1030,6 +1173,9 @@ func show_detail() -> void:
 		card.theme_type_variation="CardButtonOn" if on else "CardButton"
 		var mark: Control=card.find_child("SelectedMark",true,false)
 		if mark!=null: mark.visible=on
+		var frame: Frame=card.get_child(1)
+		frame.chosen=on
+		frame.queue_redraw()
 		UiTheme.set_accessible(card,str(card.get_meta("spoken",""))+(", "+L.t("selected") if on else ""),str(card.get_meta("described","")))
 	Nodes.clear_children(detail_facts)
 	feedback.text=""
@@ -1191,7 +1337,6 @@ func fit_cards() -> void:
 		if is_instance_valid(card): card.custom_minimum_size.y=tallest
 	# Room for a whole last spread, so a section with a spare row still turns to a fresh page.
 	grid.custom_minimum_size.y=spread_count()*spread_height()-grid.get_theme_constant("v_separation")
-	grid.queue_redraw()
 	show_page_number()
 
 
