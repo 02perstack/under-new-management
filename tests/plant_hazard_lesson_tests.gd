@@ -1,0 +1,50 @@
+extends "res://tests/test_case.gd"
+## ACC-1974: the plant hazard lesson screen (#497-#504). Reachable from the case files, lists every case in
+## Training/plant-hazards, plays a response to its debrief, follow-up and labelled sources, and shows Spanish.
+const Ui=preload("res://game/ui/plant_hazard_ui.gd")
+const CasesUi=preload("res://game/ui/method_cases_ui.gd")
+const L=preload("res://game/ui/localization.gd")
+
+func link(game, text: String) -> Button:
+	for button in game.report_links.get_children():
+		if button.text==text: return button
+	return null
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	var cases: Array=Ui.cases()
+	check(cases.size()>=8,"the screen reads every listed case (%d)" % cases.size())
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.launch_business(1)
+	for frame in 3: await process_frame
+	CasesUi.show_list(game)
+	var door: Button=link(game,L.t("Plant hazard lessons (draft, not reviewed)"))
+	check(door!=null,"the case files link to the hazard lessons")
+	if door: door.pressed.emit()
+	check(game.report_text.text.contains("draft, not reviewed") and game.report_text.text.contains("not a task procedure"),"the list carries the draft label")
+	for entry in cases:
+		check(link(game,str(entry.title))!=null,"the list offers "+str(entry.id))
+	for entry in cases:
+		Ui.show_case(game,str(entry.id))
+		check(game.report_text.text.contains(str(entry.evidence_trail[0])) and game.report_text.text.contains("Draft, not reviewed"),str(entry.id)+" shows its evidence and review status")
+		check(entry.responses.all(func(r): return link(game,str(r.label))!=null),str(entry.id)+" offers every response")
+		var bad: Dictionary=entry.responses.filter(func(r): return not r.defensible)[0]
+		link(game,str(bad.label)).pressed.emit()
+		var shown: String=game.report_text.text
+		check(shown.contains("Not a defensible response") and shown.contains(str(bad.debrief)) and shown.contains(str(bad.cost)),str(entry.id)+" debriefs the response with its cost")
+		check(shown.contains(str(entry.follow_up.principle)) and shown.contains("federal OSHA") and shown.contains("New South Wales") and shown.contains("not legal advice"),str(entry.id)+" shows the follow-up and labelled sources")
+		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
+	L.select_locale("es")
+	Ui.show_case(game,str(cases[0].id))
+	check(game.report_text.text.contains(str(cases[0].es.situation)) and link(game,str(cases[0].responses[0].es.label))!=null,"the lesson shows Spanish when Spanish is chosen")
+	L.select_locale("en")
+	if failures.is_empty():
+		print("PASS: plant hazard lesson %d checks: ACC-1974" % checks)
+		quit(0)
+	else:
+		for failure in failures: printerr(failure)
+		print("FAIL: %d plant hazard lesson checks failed." % failures.size())
+		quit(1)
