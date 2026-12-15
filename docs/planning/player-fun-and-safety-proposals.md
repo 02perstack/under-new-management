@@ -149,3 +149,26 @@ Not yet answered: how Offworld Trading Company shows supply chains, Planet Zoo s
 
 ## Working notes
 The full research notes and the play review are kept outside the repo (workspace of the review session). Key sources: Game Accessibility Guidelines, Xbox Accessibility Guidelines, Safe Work Australia and state regulators, OSHA 29 CFR 1910 standards and OSHA 2254, ISO 45001, ANSI/ASSP Z490.1, PEARLS, Deci, Koestner and Ryan 1999, Keith and Frese 2008, Burke 2006, Factorio Friday Facts 255 and 412, and the xAPI serious games profile.
+
+---
+## 11. Current state vs proposal (second playtest, 2026-12-14)
+Checked by scripts and screenshots of the real screens, not by a human at the controls. Each row says what the game does now, so a proposal above can be marked done, partly done or still open.
+
+| Area | What the game does now (observed) | Proposal | Gap |
+|---|---|---|---|
+| Market | The market works when firms have machines. Over 13 shifts against the three computer rivals, price 1,300 gave the player $73k cash against $55k at 900, with fewer orders (65 against 84). Price 700 gave $39k. The price-cutting rival never came first. Everyone, rivals included, delivered 0 to 14% on time and it cost nothing visible. A bigger quarter-long run kept the same order. | PF-06, PF-07, PF-78 | New PF-130 |
+| Market screen | One long scrolling form (stock lots, fixture, upgrade, markets, supplier) that opened scrolled down partway; table headings use "Contribution" and "Cost of sales". | PF-81, PF-104 | New PF-131 |
+| Industry Circuit | Three districts (packaging, plastics, high assurance), not more. With no input, district 1 fails (1 on time of 2 needed) but districts 2 and 3 pass (3 of 3 and 2 of 2, all paid). | PF-02, PF-76 | New PF-132 |
+| Workshop library | A search box, a role filter, a dropdown of cases, a text summary, import pack and Start. Works; looks like a form. | PF-80, PF-81 | Card layout still open |
+| Run a workshop (session) | Case dropdown, time limit, pause rule, session code, objectives, open and save session pack. No live view of learners and no debrief step in this screen. | PF-30, PF-120 | Open |
+| Build mode | Matches the earlier review: eight generic price buttons plus a Catalogue button (two price lists), floating Draw room and Rotate buttons, a tutorial card that stays up and wraps oddly ("So far: 0."). | PF-90, PF-91 | Open |
+| Audio | More than assumed: three floor music loops and a calm, busy, pressure layer that follows the floor, a crossfade, a relax delay, captions for every non-ambient cue, alert ducking, room, machine and movement layers that follow zoom, real recorded sounds for ui, panel, confirm, refuse, placement, delivery and cash, five volume channels. Not heard by me. | PF-128 | Mostly built. Open: variation on repeated UI sounds (only page turns and equipment voices vary), a written sound-priority list, and a listening pass by a human |
+| Alerts | Delivery toast prints over the Alerts buttons (seen in two screenshots). | PF-08 | Open |
+| Learn tutorial | Guided shift works; tutorial card stays up while building. | PF-77 | Open |
+
+### New proposals from this pass
+| ID | Proposal | Pri | Evidence |
+|---|---|---|---|
+| PF-130 | Make price a real trade-off in Market: demand should drop faster as price rises, late delivery should cost orders or price, and a quarter run should have more than one winning plan. Check with several bot strategies after each change. | P1 | P: price 1,300 beat 900 and 700 |
+| PF-131 | Rebuild the Market screen as a few steps (price, quality, capacity, suppliers) with plain words and a result card, instead of one long form. | P2 | P: screenshot |
+| PF-132 | Give the circuit stages stakes so doing nothing fails every district, and add more districts over time. | P2 | P: idle runs |
