@@ -15992,5 +15992,61 @@
       "HC-43"
     ],
     "next_action": "Source checks only. Still open: the owner has not chosen the pass mark (#1016) or the release version (#1018); the save-compatibility policy is written as current behaviour, not an approved promise (#1023); each document instruction, the website scan in a real Pages run and the exact packages need a person on a frozen candidate."
+  },
+  {
+    "id": "ACC-2240",
+    "description": "Performance thresholds recorded per build",
+    "release": "v1",
+    "owner": "Simulation and saves",
+    "acceptance": "tests/performance_tests.gd keeps an editor and a release baseline for every regression budget and applies the one for the build it runs in (OS.is_debug_build()); release baselines are the slowest of three CI headless Windows release-export runs on main and say so; a measure not recorded for a build is reported as not recorded, never checked against another build's number. harness/perf_report.py prints the thresholds table with the build and its source.",
+    "status": "implemented",
+    "sources": [
+      "tests/performance_tests.gd",
+      "harness/perf_report.py",
+      "harness/perf_release.py"
+    ],
+    "tests": [
+      "harness/tests/test_perf_report.py",
+      "tests/performance_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-094"
+    ],
+    "next_action": "Release thresholds come from a shared CI runner with no GPU: a rendered release run on a player-like computer (web and Windows) still needs recording before any frame-rate claim (#47)."
+  },
+  {
+    "id": "ACC-2241",
+    "description": "No unmeasured worker-count claim",
+    "release": "v1",
+    "owner": "Simulation and saves",
+    "acceptance": "A Python test fails if README.md or any top-level docs/*.md claims the game supports or handles a number of workers, and if docs/PERFORMANCE.md or docs/KNOWN_LIMITATIONS.md names a worker count other than the one measured (Training/mature-workshop.json). docs/PERFORMANCE.md keeps 'No worker count is claimed as supported.'",
+    "status": "implemented",
+    "sources": [
+      "docs/PERFORMANCE.md",
+      "docs/KNOWN_LIMITATIONS.md"
+    ],
+    "tests": [
+      "harness/tests/test_perf_report.py"
+    ],
+    "dependencies": [
+      "ACC-2240"
+    ],
+    "next_action": "Store and press text outside the repository are not scanned; check them by hand before publishing (#47)."
+  },
+  {
+    "id": "ACC-2242",
+    "description": "One theme readable in every button state",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/theme_contrast_tests.gd builds UiTheme (the single theme used by the title, menus, panels and floor HUD) and checks every Button variation's text against its opaque normal, hover, pressed and hover-pressed faces at WCAG 4.5:1, and the focus ring at 3:1 on cream and sand. Authored colours only.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd"
+    ],
+    "tests": [
+      "tests/theme_contrast_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Rendered side-by-side captures (title, floor, catalogue, desks, report) and owner visual sign-off of one reference sheet remain human work (#61)."
   }
 ]

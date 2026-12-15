@@ -1,5 +1,7 @@
 import importlib.util
+import json
 import pathlib
+import re
 import tempfile
 import unittest
 
@@ -51,6 +53,42 @@ class PerfReportTests(unittest.TestCase):
     def test_missing_exports_are_reported_not_invented(self):
         text = perf_report.render(PERF, [])
         self.assertIn('No .pck or .wasm files were found', text)
+
+    def test_thresholds_name_their_build(self):
+        """ACC-2240: the report says which build the thresholds were recorded on and marks unrecorded rows."""
+        perf = dict(PERF, frame8_with_ghost_us=STAT, thresholds={'build': 'release', 'source': 'CI runs'}, budgets=[
+            {'name': 'tick mean (us)', 'measured': 120.5, 'build': 'release', 'baseline': 5200.0, 'factor': 2.0, 'budget': 10400.0},
+            {'name': 'peak static memory (MB)', 'measured': 0.0, 'build': 'release', 'budget': None}])
+        text = perf_report.render(perf, [])
+        self.assertIn('## Thresholds (release build)', text)
+        self.assertIn('Recorded from: CI runs.', text)
+        self.assertIn('| tick mean (us) | 120.5 | 5200.0 | 2.0 | 10400.0 |', text)
+        self.assertIn('| peak static memory (MB) | 0.0 | not recorded for this build | - | - |', text)
+        self.assertIn('Regression budgets exceeded: none.', text)
+        self.assertIn('| 8 ticks with the Ghost comparison |', text)
+
+    def test_suite_records_editor_and_release_thresholds(self):
+        """ACC-2240: performance_tests.gd keeps one baseline per build and picks the one for the build it runs in."""
+        suite = (ROOT / 'tests' / 'performance_tests.gd').read_text(encoding='utf-8')
+        self.assertIn('var build: String="editor" if OS.is_debug_build() else "release"', suite)
+        rows = re.findall(r'^\t\t\["([^"]+)",.*,([-\w.]+),([-\d.]+),[\d.]+\]', suite, re.M)
+        self.assertEqual(len(rows), 11, rows)
+        recorded = [name for name, _, release in rows if float(release) > 0]
+        self.assertGreaterEqual(len(recorded), 9)
+
+    def test_no_unmeasured_worker_count_claim(self):
+        """ACC-2241: published docs name only the measured site's worker count, and never claim one as supported."""
+        site = json.loads((ROOT / 'Training' / 'mature-workshop.json').read_text(encoding='utf-8'))
+        measured = len(site['workers'])
+        files = [ROOT / 'README.md'] + sorted((ROOT / 'docs').glob('*.md'))
+        claim = re.compile(r'\b(supports?|handles?|copes? with|up to|scales? to)\b[^.\n]{0,40}?\b\d+\+?\s+(workers|staff|employees)\b', re.I)
+        for path in files:
+            text = path.read_text(encoding='utf-8')
+            self.assertIsNone(claim.search(text), '%s claims a worker count' % path.name)
+            if path.name in ('PERFORMANCE.md', 'KNOWN_LIMITATIONS.md'):
+                for count in re.findall(r'\b(\d+)\s+workers\b', text):
+                    self.assertEqual(int(count), measured, '%s names %s workers; %d were measured' % (path.name, count, measured))
+        self.assertIn('No worker count is claimed as supported.', (ROOT / 'docs' / 'PERFORMANCE.md').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

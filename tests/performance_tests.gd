@@ -229,24 +229,35 @@ func measure_frames(game, speed: int) -> void:
 ## Owner approved 2026-12-10: save size and memory baselines raised to 80000 bytes and 160 MB after feature growth.
 ## They are regression ceilings, not the 60 fps target: the baseline is currently far above 16.7 ms per
 ## frame at 60x, which the evidence file lists as the main hotspot.
+## #47: thresholds are recorded per build. "editor" rows are the local runs above; "release" rows are the slowest
+## of three headless Windows release-export runs of this suite in CI on main (0ac491f, d371b50, 35bf0f8, 2026-12-15,
+## shared runner, Xeon Platinum 8370C, 4 logical CPUs, no GPU), same factors. -1 means not recorded for that build:
+## release builds count no static memory, and the CI report did not print the Ghost frame.
+const RELEASE_SOURCE="slowest of 3 CI headless Windows release runs on main 0ac491f, d371b50, 35bf0f8 (2026-12-15, Xeon 8370C, 4 CPUs, no GPU)"
 func budgets() -> void:
-	var table: Array=[
-		["tick mean (us)",perf.tick_us.mean,6500.0,2.0],
-		["tick p95 (us)",perf.tick_us.p95,32000.0,2.0],
-		["tick max (us)",perf.tick_us.max,44500.0,2.5],
-		["8-tick frame p95 (us)",perf.frame8_us.p95,241500.0,2.0],
-		["8-tick frame with Ghost p95 (us)",perf.frame8_with_ghost_us.p95,GHOST_BASELINE,2.0],
-		["floor draw default zoom p95 (us)",perf.draw.default_zoom.p95,97000.0,2.0],
-		["floor draw max zoom p95 (us)",perf.draw.max_zoom.p95,89000.0,2.0],
-		["save mean (us)",perf.save_us.mean,181000.0,2.0],
-		["load mean (us)",perf.load_us.mean,92000.0,2.0],
-		["save size (bytes)",float(perf.save_bytes),80000.0,1.5],
+	var build: String="editor" if OS.is_debug_build() else "release"
+	var table: Array=[ # name, measured, editor baseline, release baseline, factor
+		["tick mean (us)",perf.tick_us.mean,6500.0,5200.0,2.0],
+		["tick p95 (us)",perf.tick_us.p95,32000.0,9850.0,2.0],
+		["tick max (us)",perf.tick_us.max,44500.0,21840.0,2.5],
+		["8-tick frame p95 (us)",perf.frame8_us.p95,241500.0,52740.0,2.0],
+		["8-tick frame with Ghost p95 (us)",perf.frame8_with_ghost_us.p95,GHOST_BASELINE,-1.0,2.0],
+		["floor draw default zoom p95 (us)",perf.draw.default_zoom.p95,97000.0,17310.0,2.0],
+		["floor draw max zoom p95 (us)",perf.draw.max_zoom.p95,89000.0,18820.0,2.0],
+		["save mean (us)",perf.save_us.mean,181000.0,27980.0,2.0],
+		["load mean (us)",perf.load_us.mean,92000.0,65610.0,2.0],
+		["save size (bytes)",float(perf.save_bytes),80000.0,107602.0,1.5],
 		# Re-based 2026-12-09 (owner decision): features had grown the peak to 205.7 MB, limit 225.
 		# Re-based 2026-12-13 (owner decision): the Workshop visual overhaul raised the peak from 238.4 to 242.5 MB; baseline 166, limit 249.
-		["peak static memory (MB)",perf.memory.after_save_load.static_peak_mb,166.0,1.5]]
+		["peak static memory (MB)",perf.memory.after_save_load.static_peak_mb,166.0,-1.0,1.5]]
+	perf.thresholds={"build":build,"source":RELEASE_SOURCE if build=="release" else "slowest of four local headless editor runs (see the comment above budgets())"}
 	perf.budgets=[]
 	for row in table:
-		var limit: float=row[2]*row[3]
-		perf.budgets.append({"name":row[0],"measured":row[1],"baseline":row[2],"factor":row[3],"budget":limit})
-		check(float(row[1])<=limit,"budget %s: measured %s exceeds %s (baseline %s x %s)" % [row[0],str(row[1]),str(limit),str(row[2]),str(row[3])])
+		var baseline: float=row[2] if build=="editor" else row[3]
+		if baseline<0.0:
+			perf.budgets.append({"name":row[0],"measured":row[1],"build":build,"budget":null})
+			continue
+		var limit: float=baseline*row[4]
+		perf.budgets.append({"name":row[0],"measured":row[1],"build":build,"baseline":baseline,"factor":row[4],"budget":limit})
+		check(float(row[1])<=limit,"%s budget %s: measured %s exceeds %s (baseline %s x %s)" % [build,row[0],str(row[1]),str(limit),str(baseline),str(row[4])])
 	check(perf.save_bytes<1048576,"a mature-shift save stays under 1 MiB")
