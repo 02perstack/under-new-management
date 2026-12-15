@@ -747,8 +747,8 @@ static func material_state(model, job: Dictionary) -> String:
 func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 	if main.tracked_order>=0 and int(job.get("id",-1))==main.tracked_order:
 		var radius=size*0.41*main.zoom
-		main.draw_arc(point,radius,0,TAU,24,UiTheme.INK,5*main.zoom,true)
-		main.draw_arc(point,radius,0,TAU,24,FLOOR_GOLD,2.5*main.zoom,true)
+		Batched.arc(main,point,radius,0,TAU,24,UiTheme.INK,5*main.zoom,true)
+		Batched.arc(main,point,radius,0,TAU,24,FLOOR_GOLD,2.5*main.zoom,true)
 	var look: Dictionary=product_look(job)
 	var texture: Texture2D=main.workshop_art.crate
 	if texture!=null:
