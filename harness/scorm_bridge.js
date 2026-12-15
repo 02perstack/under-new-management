@@ -27,7 +27,8 @@
       var ok = true, status = get("cmi.core.lesson_status");
       if (typeof score === "number" && isFinite(score)) {
         var kept = parseFloat(get("cmi.core.score.raw"));
-        var best = Math.round(Math.max(0, Math.min(100, score), isFinite(kept) ? kept : 0));
+        // #1016: cut to two decimals, never round up, so 74.999 cannot become a pass.
+        var best = Math.floor(Math.max(0, Math.min(100, score), isFinite(kept) ? kept : 0) * 100) / 100;
         var mark = parseFloat(get("cmi.student_data.mastery_score"));
         if (!isFinite(mark)) mark = (window.unmCase || {}).passMark;
         ok = set("cmi.core.score.min", 0) && set("cmi.core.score.max", 100) && set("cmi.core.score.raw", best);
