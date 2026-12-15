@@ -157,6 +157,7 @@
     "maintenance_tests.gd",
     "management_rows_tests.gd",
     "market_demand_tests.gd",
+    "market_late_pay_tests.gd",
     "market_performance_tests.gd",
     "market_round_tests.gd",
     "market_screen_tests.gd",
@@ -195,6 +196,7 @@
     "planner_terrain_ui_tests.gd",
     "plant_gap_tests.gd",
     "plant_hazard_cases_tests.gd",
+    "plant_hazard_lesson_tests.gd",
     "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
@@ -319,6 +321,7 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "market_late_pay_tests.gd": {"pattern": "PASS: market late pay \\d+ checks: PF-130\\b", "count": 1},
     "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
     "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
     "report_styles_tests.gd": {"pattern": "PASS: 99 report heading styles", "count": 1},
@@ -1040,6 +1043,10 @@
     },
     "plant_hazard_cases_tests.gd": {
       "pattern": "PASS: plant hazard cases \\d+ checks",
+      "count": 1
+    },
+    "plant_hazard_lesson_tests.gd": {
+      "pattern": "PASS: plant hazard lesson \\d+ checks: ACC-1974",
       "count": 1
     },
     "poka_yoke_tests.gd": {
