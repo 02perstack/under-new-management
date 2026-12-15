@@ -442,6 +442,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "campaign_story_tests.gd": {
+      "pattern": "PASS: campaign story bridges",
+      "count": 1
+    },
     "campaign_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -824,6 +828,10 @@
     },
     "keyboard_journey_tests.gd": {
       "pattern": "PASS: keyboard journey \\d+ checks: ACC-268 .*ACC-269 ",
+      "count": 1
+    },
+    "layout_preflight_residual_tests.gd": {
+      "pattern": "PASS: layout preflight residuals",
       "count": 1
     },
     "layout_routes_tests.gd": {
