@@ -170,7 +170,7 @@ Checked by scripts and screenshots of the real screens, not by a human at the co
 ### New proposals from this pass
 | ID | Proposal | Pri | Evidence |
 |---|---|---|---|
-| PF-130 | Make price a real trade-off in Market: demand should drop faster as price rises, late delivery should cost orders or price, and a quarter run should have more than one winning plan. Check with several bot strategies after each change. | P1 | P: price 1,300 beat 900 and 700 |
+| PF-130 | Make price a real trade-off in Market. Tested: making demand more sensitive to price (exponent 2 to 3 and 4) does not fix it; 1,100 still beats 900 ($67k against $55k) and 700 stays far behind. The cause is that late orders pay in full (on time was 1 to 14% for every firm) and cost of sales barely rises with volume. So the fix is a late-delivery price cut or lost repeat orders, plus a volume cost, then re-check with bots. Changing it needs a new market RULES number. | P1 | P: bot runs at three exponents |
 | PF-131 | Rebuild the Market screen as a few steps (price, quality, capacity, suppliers) with plain words and a result card, instead of one long form. | P2 | P: screenshot |
 | PF-132 | Give the circuit stages stakes so doing nothing fails every district, and add more districts over time. | P2 | P: idle runs |
 | PF-133 | Make the three campaign origins play differently (starting pressure, first decision, event mix and goal), so choosing one is a real choice. Today their results are close. | P2 | P: scripted runs of all three origins |
