@@ -16323,5 +16323,21 @@
     ],
     "dependencies": [],
     "next_action": "Text built from variables only is not found by the source scan. No translator has used the template."
+  },
+  {
+    "id": "ACC-1976",
+    "description": "The untouched First Shift holds its 8 orders with no decision until minute 71, where the clock stops for the first late delivery (#429 criterion 5, owner map of 11 December 2026)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd: from minute 0 at 60x the untouched First Shift first stops at minute 71 with one late delivery and says why.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
   }
 ]
