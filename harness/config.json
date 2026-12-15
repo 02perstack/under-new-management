@@ -116,6 +116,7 @@
     "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
     "glossary_tests.gd",
+    "guidance_ladder_tests.gd",
     "guided_journey_tests.gd",
     "guided_shift_tests.gd",
     "handling_tests.gd",
@@ -734,6 +735,10 @@
     },
     "guided_shift_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "guidance_ladder_tests.gd": {
+      "pattern": "PASS: guidance fades from evidence to question to hints on request",
       "count": 1
     },
     "guided_journey_tests.gd": {

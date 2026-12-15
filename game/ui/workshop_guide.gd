@@ -1,6 +1,7 @@
 extends PanelContainer
 
 const GuideState=preload("res://game/sim/workshop_guide_state.gd")
+const Ladder=preload("res://game/sim/guidance_ladder.gd")
 const L=preload("res://game/ui/localization.gd")
 const TRANSFER_PATH="res://Training/revised-eta.json"
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
@@ -48,7 +49,7 @@ func setup(host) -> void:
 	instruction.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(instruction)
 	note_button=Button.new()
-	note_button.pressed.connect(func(): open_note(note_key))
+	note_button.pressed.connect(func(): take_hint() if note_key=="hint" else open_note(note_key))
 	body.add_child(note_button)
 	evidence_button=Button.new()
 	evidence_button.pressed.connect(open_evidence)
@@ -61,6 +62,8 @@ func setup(host) -> void:
 
 func activate_case(source: String) -> void:
 	var authored=JSON.parse_string(source)
+	var ladder: Dictionary=Ladder.from_case(authored)
+	if not ladder.is_empty(): game.model.set_record(Ladder.KEY,ladder)
 	if game.is_rush_workshop():
 		activate_rush()
 	elif authored is Dictionary and authored.get("guided_case")==GuideState.FIRST_SHIFT_AWAY:
@@ -99,9 +102,13 @@ func after_tick() -> bool:
 
 func _process(_delta: float) -> void:
 	var exercise=guide()
-	visible=exercise.get("kind")==GuideState.FIRST_SHIFT_AWAY and suppressed_model!=game.model and not game.shell.is_open() and game.active_drawer!="orders" \
+	var ladder: bool=exercise.get("kind")!=GuideState.FIRST_SHIFT_AWAY and Ladder.level(game.model.s)>0
+	visible=(exercise.get("kind")==GuideState.FIRST_SHIFT_AWAY or ladder) and suppressed_model!=game.model and not game.shell.is_open() and game.active_drawer!="orders" \
 		and not game.report_panel.visible and not game.business_panel.visible and not game.model.shift_ended()
 	if not visible: return
+	if ladder:
+		show_ladder()
+		return
 	var minute: int=game.model.s.minute
 	var first: Dictionary=game.model.s.jobs[exercise.orders[0]]
 	if prediction_available() and not exercise.notes.has("prediction"):
@@ -119,8 +126,29 @@ func show_prompt(title: String, text: String, key: String) -> void:
 	note_key=key
 	var action="Edit" if guide().notes.has(key) else "Record"
 	note_button.text="%s %s" % [action,key]
+	evidence_button.show()
+	note_button.show()
 	evidence_button.text="Inspect kit order"
 	note_button.tooltip_text="Pause to record your "+key+"."
+
+## #434: the case's guidance at its level. Level 3 shows only the hints the learner asked for.
+func show_ladder() -> void:
+	var state: Dictionary=game.model.s
+	var level: int=Ladder.level(state)
+	var title: String=L.t(["Shift guidance · evidence shown","Shift guidance · optional question","Shift guidance · help on request"][level-1])
+	var lines: Array=[Ladder.prompt(state)] if level<Ladder.ON_REQUEST else [L.t("Find the evidence yourself. Ask for a hint if you are stuck; each hint is recorded.")]
+	lines.append_array(Ladder.shown_hints(state))
+	var text: String="\n".join(lines)
+	if heading.text!=title: heading.text=title
+	if instruction.text!=text: instruction.text=text
+	note_key="hint"
+	evidence_button.hide()
+	note_button.visible=Ladder.hints_left(state)>0
+	note_button.text=L.t("Ask for a hint (%d left)") % Ladder.hints_left(state)
+
+func take_hint() -> void:
+	if game.model.take_guidance_hint().is_empty(): return
+	game.set_status(L.t("Hint recorded: %d used this shift.") % Ladder.hints_used(game.model.s))
 
 func open_evidence() -> void:
 	var exercise=guide()

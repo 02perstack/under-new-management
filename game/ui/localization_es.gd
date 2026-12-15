@@ -6,6 +6,12 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	"Shift guidance · evidence shown":"Guía del turno · evidencia indicada",
+	"Shift guidance · optional question":"Guía del turno · pregunta opcional",
+	"Shift guidance · help on request":"Guía del turno · ayuda a petición",
+	"Find the evidence yourself. Ask for a hint if you are stuck; each hint is recorded.":"Busca la evidencia por tu cuenta. Pide una pista si te atascas; cada pista queda registrada.",
+	"Ask for a hint (%d left)":"Pedir una pista (quedan %d)",
+	"Hint recorded: %d used this shift.":"Pista registrada: %d usadas en este turno.",
 	"Work queue":"Cola de trabajo",
 	"Next shift":"Turno siguiente",
 	"Qualified processes":"Procesos cualificados",

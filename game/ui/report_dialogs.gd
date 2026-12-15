@@ -24,6 +24,7 @@ const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const SafetyBasis=preload("res://game/sim/safety_incidents.gd")
 const LEADERSHIP_CASE="rush-order.json"
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
 const RunRubric=preload("res://game/sim/run_rubric.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
@@ -999,7 +1000,7 @@ func record_finished_run() -> void:
 	var scenario: String=str(main.model.s.workplace.name) if main.model.is_workplace() else main.model.mode()
 	var record=LearnerRecord.new()
 	record.load_record()
-	recorded_attempt=record.record_run(scenario,outcome,main.run_started)
+	recorded_attempt=record.record_run(scenario,outcome,main.run_started,GuidanceLadder.hints_used(main.model.s))
 	if not recorded_attempt.is_empty(): main.model.mark_learner_attempt(shift,recorded_attempt)
 	rubric_levels={}
 
