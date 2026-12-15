@@ -9,6 +9,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,9 @@ KINDS = ('Source', 'Windows', 'Web', 'Evidence')
 NOTICES = ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/GODOT-LICENSE.txt', 'licenses/GODOT-COPYRIGHT.txt',
            'Art/Fonts/Baloo2-OFL.txt', 'Art/Fonts/Nunito-OFL.txt', 'Art/Fonts/STIX-OFL.txt', 'docs/LAUNCH_GUIDE.md', 'docs/SUPPORT_GUIDE.md',
            'docs/KNOWN_LIMITATIONS.md', 'docs/RELEASE_NOTES.md', 'docs/PERFORMANCE.md', 'Training/Workshop.md', 'Training/Playtest-feedback.md')
+
+# #1019: the player documents that must name the version being packaged.
+VERSION_DOCS = ('docs/RELEASE_NOTES.md', 'docs/KNOWN_LIMITATIONS.md', 'docs/LAUNCH_GUIDE.md', 'docs/SUPPORT_GUIDE.md')
 
 FONTS = ('.ttf', '.otf', '.woff', '.woff2')
 ASSETS = FONTS + ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico', '.wav', '.ogg', '.mp3', '.mp4', '.webm', '.glb')
@@ -62,6 +66,30 @@ def check_notices(archive, root, prefix=''):
         for name in shipped(root):
             if prefix + name not in names or z.read(prefix + name) != (Path(root) / name).read_bytes():
                 raise ValueError(f'Notice missing or changed in {Path(archive).name}: {name}')
+
+
+def game_version(root):
+    m = re.search(r'^config/version="([^"]+)"', (Path(root) / 'project.godot').read_text(encoding='utf-8'), re.M)
+    if not m: raise ValueError('project.godot has no config/version')
+    return m.group(1)
+
+
+def check_versions(root):
+    """Every player document names the version in project.godot (#1018, #1019); returns it."""
+    version = game_version(root)
+    named = re.compile(r'(?<![\w-])' + re.escape(version) + r'(?![\w-])')
+    stale = [d for d in VERSION_DOCS if not named.search((Path(root) / d).read_text(encoding='utf-8'))]
+    if stale: raise ValueError(f'These documents do not name version {version}: ' + ', '.join(stale))
+    return version
+
+
+def check_site(folder, root=ROOT):
+    """The website (pages.yml) is exported apart from the packages; give it the same notice and private-data gate (#1021)."""
+    with tempfile.TemporaryDirectory() as temp:
+        archive = Path(temp) / 'site.zip'
+        zip_tree([folder], archive, flat=True)
+        check_notices(archive, root)
+        check_private(archive)
 
 
 def uncovered_assets(names, notices):
@@ -166,6 +194,7 @@ class Plan:
 
     def dry_run(self):
         yield f'require clean tree and {self.tag} == HEAD (before and after export)'
+        yield 'version: project.godot config/version, named in ' + ', '.join(VERSION_DOCS) + '; recorded in the manifest'
         yield ' '.join(self.import_cmd())
         yield 'source digest: harness.core.source_digest(root)'
         yield f'copy export templates {self.templates} -> {self.template_dir()} (fail if source missing)'
@@ -221,14 +250,14 @@ def verify_checksums(sums):
     return n
 
 
-def write_manifest(p, commit, digest):
+def write_manifest(p, commit, digest, version):
     packages = {}
     for archive in p.zips.values():
         with zipfile.ZipFile(archive) as z:
             members = {n: hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not n.endswith('/')}
         packages[archive.name] = {'sha256': sha256_file(archive), 'files': members}
     with open(p.manifest, 'x', encoding='utf-8', newline='') as f:
-        json.dump({'build': p.build, 'tag': p.tag, 'commit': commit, 'source_sha256': digest, 'packages': packages}, f, indent=1)
+        json.dump({'build': p.build, 'version': version, 'tag': p.tag, 'commit': commit, 'source_sha256': digest, 'packages': packages}, f, indent=1)
 
 
 def run(cmd, env=None, log=None, cwd=ROOT):
@@ -246,6 +275,7 @@ def execute(p):
     refuse_overwrite(p)
     if not (p.templates).is_dir(): raise FileNotFoundError(f'Export templates not found: {p.templates}. Set --templates.')
     commit = require_candidate(p.root, p.tag)
+    version = check_versions(p.root)
     for d in (p.work / 'windows', p.work / WEB_DIR):
         if d.exists() and any(d.iterdir()): raise FileExistsError(f'Stale export folder would be packaged: {d}')
     for d in p.profile_env().values(): Path(d).mkdir(parents=True, exist_ok=True)
@@ -283,7 +313,7 @@ def execute(p):
         check_notices(p.zips[kind], p.root)
         check_private(p.zips[kind])
     zip_tree(p.evidence_members(), p.zips['Evidence'])
-    write_manifest(p, commit, digest)
+    write_manifest(p, commit, digest, version)
     print('checksums verified:', write_checksums([*p.zips.values(), p.manifest], p.sums))
 
 
