@@ -74,6 +74,12 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(all(s['sent'] for s in result['seen']))
         self.assertEqual(1, result['finished'])
 
+    def test_both_sides_of_the_pass_mark(self):
+        # #1016: the package mark is 75 here; a score just under it fails even where rounding would reach it.
+        for score, want in ((74, 'failed'), (74.5, 'failed'), (74.999, 'failed'), (75, 'passed'), (75.001, 'passed'), (76, 'passed')):
+            self.assertEqual(want, self.lms([score])['seen'][0]['status'], score)
+        self.assertEqual('74.99', self.lms([74.999])['seen'][0]['raw'])
+
     def test_the_platform_mastery_score_wins_over_the_package(self):
         self.assertEqual('failed', self.lms([80], {'cmi.student_data.mastery_score': '90'})['seen'][0]['status'])
         self.assertEqual('passed', self.lms([50], {'cmi.student_data.mastery_score': '50'})['seen'][0]['status'])

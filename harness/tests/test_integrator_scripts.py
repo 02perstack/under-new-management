@@ -182,7 +182,8 @@ class ReleaseExecuteTests(unittest.TestCase):
         self.base = Path(t.name); self.repo = self.base / 'repo'; self.repo.mkdir()
         sh(self.repo, 'init', '-b', 'main')
         sh(self.repo, 'config', 'core.autocrlf', 'false')
-        for name in release.NOTICES: put(self.repo, name, name + '\n')
+        for name in release.NOTICES: put(self.repo, name, name + ' build1-dev\n')
+        put(self.repo, 'project.godot', 'config/version="build1-dev"\n')
         put(self.repo, '.gitignore', '/harness/runtime/\n/harness/evidence/\n')
         sh(self.repo, 'add', '-A'); sh(self.repo, 'commit', '-m', 'base'); sh(self.repo, '-c', 'tag.gpgSign=false', '-c', 'tag.forceSignAnnotated=false', 'tag', 'candidate')
         put(self.repo, 'harness/evidence/current-acceptance.json', '{}')
@@ -205,10 +206,17 @@ class ReleaseExecuteTests(unittest.TestCase):
         self.execute()
         manifest = json.loads(self.plan.manifest.read_text(encoding='utf-8'))
         self.assertEqual(manifest['commit'], sh(self.repo, 'rev-parse', 'HEAD').strip())
+        self.assertEqual(manifest['version'], 'build1-dev')
         for kind, prefix in (('Source', 'UnderNewManagement-Build1/'), ('Windows', ''), ('Web', '')):
             listed = manifest['packages'][self.plan.zips[kind].name]['files']
             self.assertEqual([n for n in release.NOTICES if prefix + n not in listed], [], kind)
         self.assertEqual(release.verify_checksums(self.plan.sums), 5)
+
+    def test_document_naming_another_version_fails(self):
+        put(self.repo, 'docs/SUPPORT_GUIDE.md', 'Support for build11-dev\n')
+        sh(self.repo, 'commit', '-am', 'stale'); sh(self.repo, '-c', 'tag.gpgSign=false', 'tag', '-f', 'candidate')
+        with self.assertRaisesRegex(ValueError, 'docs/SUPPORT_GUIDE.md'): self.execute()
+        self.assertFalse(self.plan.outputs.exists())
 
     def test_dirty_source_fails(self):
         put(self.repo, 'untracked.gd', 'x')
