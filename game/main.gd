@@ -84,6 +84,8 @@ var floor_return_focus: WeakRef
 var floor_cursor_button: Button
 var hover = Vector2i(-1,-1)
 var placement_rotation: int=0
+var cost_pops: Array=[]
+const POP_MS=900
 var placement_error: String=""
 ## Planner: the live placement preview (site_placement.gd machine_preview), its overlay
 ## findings, a blueprint waiting to be pasted (copy, starter cells) and the copy clipboard.
@@ -1929,6 +1931,9 @@ func periodic_save_due(now_ms: int, paced: bool) -> bool:
 
 func _process(delta) -> void:
 	floor_signals.watch_frame()
+	if not cost_pops.is_empty():
+		cost_pops=cost_pops.filter(func(pop): return Time.get_ticks_msec()-pop.at<POP_MS)
+		queue_redraw()
 	var tool_cue: String=equipment_audio.floor_change(model)
 	if not tool_cue.is_empty():
 		equipment_audio.enabled=equipment_sound_enabled()

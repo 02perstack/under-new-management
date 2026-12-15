@@ -30,6 +30,10 @@ var dragging: bool=false
 var drag_copy: bool=false
 ## #228: Shift cycles backwards through the stacked objects.
 var pick_backwards: bool=false
+const NO_CELL:=Vector2i(-9999,-9999)
+## Corner where a drag to draw a room began.
+var area_start: Vector2i=NO_CELL
+var erasing: bool=false
 ## HC-24: where the left button went down on the floor; moving past PAN_SLOP grabs the view.
 const PAN_SLOP=8.0
 var pan_press: Vector2=Vector2.INF
@@ -121,6 +125,7 @@ func floor_point(point: Vector2) -> Vector2:
 
 func _gui_input(event) -> void:
 	if event is InputEventMouseMotion:
+		if area_start!=NO_CELL: drag_area(from_screen(event.position))
 		var held_left: bool=event.button_mask&MOUSE_BUTTON_MASK_LEFT and pan_press!=Vector2.INF
 		if held_left and not panning and event.position.distance_to(pan_press)>PAN_SLOP:
 			panning=true
@@ -133,17 +138,21 @@ func _gui_input(event) -> void:
 		var tile=from_screen(event.position)
 		if drag_station>=0 and not dragging and tile!=drag_origin and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
 			start_drag()
-		if tile!=main.hover:
+		if area_start==NO_CELL and tile!=main.hover:
 			main.hover=tile
 			main.placement_tool.update_placement()
+	if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_RIGHT and area_start!=NO_CELL: finish_area()
 	if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		pan_press=Vector2.INF
 		panning=false
+		if area_start!=NO_CELL: finish_area()
 		finish_drag(from_screen(event.position))
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_WHEEL_UP: zoom_camera(0.1,event.position)
 		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: zoom_camera(-0.1,event.position)
-		elif event.button_index==MOUSE_BUTTON_RIGHT: rotate_tool()
+		elif event.button_index==MOUSE_BUTTON_RIGHT:
+			if main.placement_tool.drawable(): start_area(from_screen(event.position),true)
+			else: rotate_tool()
 		elif event.button_index==MOUSE_BUTTON_LEFT:
 			if main.keyboard_floor: set_keyboard_floor(false)
 			if not main.moving and main.build_kind<0 and not main.walking and not main.placement_tool.selecting_region and main.pending_paste.is_empty():
@@ -170,6 +179,10 @@ func _gui_input(event) -> void:
 				and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and station_on(pressed_cell)<0:
 				var hit: int=station_at_point(event.position)
 				if hit>=0: pressed_cell=main.model.cell_vec(main.model.s.stations[hit].cell)
+			# A room or zone is drawn by dragging and placed on release.
+			if main.placement_tool.drawable():
+				start_area(pressed_cell,event.ctrl_pressed)
+				return
 			pick_backwards=event.shift_pressed
 			activate_floor_tile(pressed_cell)
 			pick_backwards=false
@@ -177,6 +190,41 @@ func _gui_input(event) -> void:
 			drag_station=main.selected_station if main.build_mode and not main.moving and main.build_kind<0 and not main.placement_tool.site_tool_active() and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and main.selected_station>=0 and pressed_cell in main.model.station_cells(main.model.s.stations[main.selected_station]) else -1
 			drag_origin=pressed_cell
 			pan_press=event.position if drag_station<0 else Vector2.INF
+
+
+## "-$1,050" lifting off the spot just paid for.
+func pop_cost(cell: Vector2i, spent: float) -> void:
+	if spent>0.0: main.cost_pops.append({"cell":cell,"text":"-"+L.money(int(spent)),"at":Time.get_ticks_msec()})
+
+
+func drag_area(tile: Vector2i) -> void:
+	if not main.placement_tool.drawable():
+		area_start=NO_CELL
+		return
+	var limit: int=SitePlacement.MAX_AREA-1
+	var end: Vector2i=area_start+(tile-area_start).clamp(Vector2i(-limit,-limit),Vector2i(limit,limit))
+	var size: Vector2i=(end-area_start).abs()+Vector2i.ONE
+	var corner: Vector2i=Vector2i(mini(area_start.x,end.x),mini(area_start.y,end.y))
+	if size==main.site_size and corner==main.hover: return
+	main.site_size=size
+	main.hover=corner
+	main.placement_tool.update_placement()
+
+
+func start_area(cell: Vector2i, erase: bool) -> void:
+	if not main.model.floor_has(cell): return
+	area_start=cell
+	erasing=erase
+	main.hover=cell
+	main.site_size=Vector2i.ONE
+	pan_press=Vector2.INF
+	main.hud.shelf.visible=false # clear the floor while painting
+	main.queue_redraw()
+
+
+func finish_area() -> void:
+	area_start=NO_CELL
+	if main.placement_tool.drawable(): main.placement_tool.paint(Rect2i(main.hover,main.site_size),erasing)
 
 
 func station_on(cell: Vector2i) -> int:
@@ -317,7 +365,8 @@ func activate_floor_tile(cell: Vector2i) -> void:
 		main.placement_tool.paste_at(cell)
 		return
 	if main.placement_tool.site_tool_active():
-		main.placement_tool.place_site_item(cell)
+		if main.placement_tool.painted.is_empty(): main.placement_tool.place_site_item(cell)
+		else: main.placement_tool.build_painted()
 		return
 	if main.build_kind>=0 or main.moving:
 		var site_error: String=SitePlacement.machine_blocker(main.model,cell,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1)
@@ -325,11 +374,15 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			main.refuse(site_error)
 			return
 		var template_price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
+		var cash: float=main.model.s.cash
 		var message: String=main.model.place(main.build_kind if main.build_kind>=0 else main.model.s.stations[main.selected_station].kind,cell,main.selected_station if main.moving else -1,main.placement_rotation,false,Vector2i.ONE if main.moving else main.build_footprint,template_price)
 		if message.begins_with("Layout updated"):
 			if not main.moving and not main.pending_template.is_empty(): main.placement_tool.apply_catalogue_template(main.pending_template)
 			main.workshop_audio.play_cue("placement")
-			main.placement_tool.cancel_tool()
+			pop_cost(cell,cash-float(main.model.s.cash))
+			# Shift keeps the same machine in hand for the next one.
+			if not main.moving and Input.is_key_pressed(KEY_SHIFT): main.placement_tool.update_placement()
+			else: main.placement_tool.cancel_tool()
 			if main.keyboard_floor: message+=" Enter inspects the placed machine. Tab returns to tools."
 			main.set_status(message)
 		else: main.refuse(message)

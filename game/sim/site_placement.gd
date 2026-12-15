@@ -205,6 +205,7 @@ static func items(state: Dictionary) -> Array:
 static func item_cells(item: Dictionary) -> Array:
 	var cells: Array=[]
 	if layer(str(item.id))=="truck": return cells
+	if item.has("tiles"): return PlannerRooms.cells(item)
 	for y in int(item.size[1]):
 		for x in int(item.size[0]): cells.append(Vector2i(int(item.cell[0])+x,int(item.cell[1])+y))
 	return cells
@@ -362,14 +363,15 @@ static func rect_overlaps(a: Array, b: Array) -> bool:
 	return a[0]<b[0]+b[2] and b[0]<a[0]+a[2] and a[1]<b[1]+b[3] and b[1]<a[1]+a[3]
 
 ## Validates a placement (or a move when ignore_uid>=0). Returns "" or the reason.
-static func check(model, id: String, cell: Vector2i, rotation: int=0, size: Vector2i=Vector2i.ZERO, ignore_uid: int=-1) -> String:
+static func check(model, id: String, cell: Vector2i, rotation: int=0, size: Vector2i=Vector2i.ZERO, ignore_uid: int=-1, tiles: Array=[]) -> String:
 	if model.shift_ended(): return L.t("Restart the shift to change the layout.")
 	if not placeable(id): return L.t("Choose a catalogue item.")
 	if items(model.s).size()>=MAX_ITEMS and ignore_uid<0: return L.f("This site already has %d placed items.",MAX_ITEMS)
 	var dims: Vector2i=dims_for(model,id,cell,rotation,size)
 	if dims.x<1 or dims.y<1 or dims.x>MAX_AREA or dims.y>MAX_AREA: return L.f("Areas are 1 to %d tiles per side.",MAX_AREA)
-	var cells: Array=cells_of(cell,dims)
+	var cells: Array=cells_of(cell,dims) if tiles.is_empty() else tiles
 	var kind: String=layer(id)
+	if not tiles.is_empty() and not PlannerRooms.connected(tiles): return L.t("The painted tiles must join up into one room.")
 	var effect: String=effect_for(model.s,id)
 	for tile in cells:
 		if tile.x<0 or tile.y<0 or tile.x>=model.site_width() or tile.y>=model.site_height(): return L.f("%s does not fit on the floor there.",L.row_text(row(id),"name"))
@@ -422,7 +424,8 @@ static func check(model, id: String, cell: Vector2i, rotation: int=0, size: Vect
 			if ignore_uid<0 and rooms.size()>=MAX_ROOMS: return L.f("The site already has %d rooms.",MAX_ROOMS)
 			var bounds: Array=[cell.x,cell.y,dims.x,dims.y]
 			for room in rooms:
-				if str(room.get("name",""))!=own and room.get("bounds") is Array and rect_overlaps(bounds,room.bounds): return L.t("Rooms may not overlap.")
+				if str(room.get("name",""))!=own and room.get("bounds") is Array and rect_overlaps(bounds,room.bounds) \
+					and PlannerRooms.cells(room).any(func(t): return t in cells): return L.t("Rooms may not overlap.")
 			for work in model.s.get("room_works",[]):
 				if work.kind=="resize" and str(work.room)!=own and rect_overlaps(bounds,work.to): return L.t("Rooms may not overlap.")
 			if not cells.any(func(t): return model.floor_has(t)): return L.t("A room needs at least one floor tile.")
@@ -584,18 +587,21 @@ static func ensure_fleet(model) -> void:
 		"walkways":[],"crossings":[],"lanes":[],"rack_heights_m":[],"placed":true}
 
 ## Places a catalogue item. Returns a message starting with "Placed" on success.
-static func place(model, id: String, cell: Vector2i, rotation: int=0, size: Vector2i=Vector2i.ZERO) -> String:
+## `tiles` paints a room tile by tile; `cell` and `size` are then their bounding box.
+static func place(model, id: String, cell: Vector2i, rotation: int=0, size: Vector2i=Vector2i.ZERO, tiles: Array=[]) -> String:
 	model.set_meta("site_done",false)
-	var error: String=check(model,id,cell,rotation,size)
+	var error: String=check(model,id,cell,rotation,size,-1,tiles)
 	if not error.is_empty(): return error
 	var dims: Vector2i=dims_for(model,id,cell,rotation,size)
-	var cost: int=price(id,dims)
+	var painted: bool=not tiles.is_empty() and tiles.size()<dims.x*dims.y # a full rectangle stays a plain room
+	var cost: int=price(id,Vector2i(tiles.size(),1) if painted else dims)
 	if model.s.cash<cost: return L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	var before: Dictionary=snapshot(model.s)
 	if not model.s.get("site_items") is Array: model.s.site_items=[]
 	var uid: int=int(model.s.get("site_item_next",0))
 	var item: Dictionary={"uid":uid,"id":id,"section":str(row(id).section),"cell":[cell.x,cell.y],"rotation":posmod(rotation,4),
 		"size":[dims.x,dims.y],"cost":cost,"effect":effect_for(model.s,id)}
+	if painted: item.tiles=tiles.map(func(t): return [t.x,t.y])
 	var applied: String=apply(model,item)
 	if not applied.is_empty():
 		restore(model,before)
@@ -644,6 +650,7 @@ static func apply(model, item: Dictionary) -> String:
 			item.link=unique_name(site.rooms.map(func(r): return r.name),str(entry.name))
 			site.rooms.append({"name":item.link,"kind":str(item.id),"bounds":[cell.x,cell.y,dims.x,dims.y],"capacity":16,"access":"qualified",
 				"purpose":ROOM_PURPOSE.get(item.id,"work")})
+			if item.has("tiles"): site.rooms.back().tiles=item.tiles.duplicate(true)
 			if PlannerRooms.parse(site).has("error"): return L.t("That room does not fit the site plan.")
 		"crane":
 			var names: Array=Cranes.zones(model.s).map(func(z): return z.name)
@@ -890,7 +897,11 @@ static func move(model, uid: int, cell: Vector2i, rotation: int=-1) -> String:
 		var unit: Dictionary=model.s.fleet.units[unit_index(model.s,str(item.link))]
 		if int(unit.move)>=0 or unit.has("duty") or int(unit.operator)>=0: blocker=L.f("Wait until %s is parked and idle.",item.link)
 	if not blocker.is_empty(): return blocker
-	var error: String=check(model,str(item.id),cell,rotation,size,uid)
+	var shifted: Array=[]
+	if item.has("tiles"):
+		var by: Vector2i=cell-model.cell_vec(item.cell)
+		shifted=item_cells(item).map(func(t): return t+by)
+	var error: String=check(model,str(item.id),cell,rotation,size,uid,shifted)
 	if not error.is_empty(): return error
 	if model.s.cash<MOVE_COST: return L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	var before: Dictionary=snapshot(model.s)
@@ -907,7 +918,11 @@ static func move(model, uid: int, cell: Vector2i, rotation: int=-1) -> String:
 			model.s.supply.warehouse.locations[rack_index(model.s,str(item.link))].cell=[face.x,face.y]
 		"room":
 			for room in model.s.site.rooms:
-				if str(room.name)==str(item.link): room.bounds=[cell.x,cell.y,dims.x,dims.y]
+				if str(room.name)==str(item.link):
+					room.bounds=[cell.x,cell.y,dims.x,dims.y]
+					if not shifted.is_empty():
+						room.tiles=shifted.map(func(t): return [t.x,t.y])
+						item.tiles=room.tiles.duplicate(true)
 		"wall":
 			unapply(model,item)
 	item.cell=[cell.x,cell.y]
@@ -978,6 +993,7 @@ static func valid(state) -> bool:
 		if int(cell[0])+int(size[0])>MAX_SITE or int(cell[1])+int(size[1])>MAX_SITE: return false
 		if not Units.whole(item.get("rotation"),0,3) or not Units.whole(item.get("cost"),1,10000000): return false
 		if item.has("link") and (not item.link is String or item.link.length()>60): return false
+		if item.has("tiles") and (item.effect!="room" or not PlannerRooms.valid_tiles({"tiles":item.tiles,"bounds":[cell[0],cell[1],size[0],size[1]]})): return false
 		if not linked(state,item): return false
 	return true
 

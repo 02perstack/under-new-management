@@ -13,6 +13,7 @@ extends RefCounted
 ## - site.fixtures [{item, cell:[x,y], rotation 0|1}]: placed catalogue storage, packing, handling
 ##   fixtures and site items. These are art only (the overhead and jib cranes have no simulation
 ##   behaviour) and are ignored by the simulation.
+const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const Batched=preload("res://game/render/batched.gd")
 
 const META_PATH="res://Art/Floor/sprites.json"
@@ -98,7 +99,7 @@ static func room_kits(room: Dictionary, blocked: Dictionary={}) -> Dictionary:
 	for dy in range(0,int(b[3]),2):
 		for dx in range(0,int(b[2]),2):
 			var cell: Vector2i=Vector2i(int(b[0])+dx,int(b[1])+dy)
-			if blocked.has(cell): continue
+			if blocked.has(cell) or (room.has("tiles") and not cell in PlannerRooms.cells(room)): continue
 			found[cell]=kits[(int(dx/2.0)+int(dy/2.0))%kits.size()]
 	return found
 
@@ -185,9 +186,8 @@ static func room_tiles(model, room: Dictionary) -> Array:
 	var tiles: Array=[]
 	var b=room.get("bounds",[])
 	if not b is Array or b.size()!=4: return tiles
-	for y in range(int(b[1]),int(b[1])+int(b[3])):
-		for x in range(int(b[0]),int(b[0])+int(b[2])):
-			if model.floor_has(Vector2i(x,y)): tiles.append(Vector2i(x,y))
+	for cell in PlannerRooms.cells(room):
+		if model.floor_has(cell): tiles.append(cell)
 	return tiles
 
 
