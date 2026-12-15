@@ -159,6 +159,7 @@
     "maintenance_tests.gd",
     "management_rows_tests.gd",
     "market_demand_tests.gd",
+    "market_oracle_tests.gd",
     "market_performance_tests.gd",
     "market_round_tests.gd",
     "market_screen_tests.gd",
@@ -892,6 +893,10 @@
     },
     "market_demand_tests.gd": {
       "pattern": "PASS: market demand \\d+ checks: ACC-962 ACC-963 ",
+      "count": 1
+    },
+    "market_oracle_tests.gd": {
+      "pattern": "PASS: market oracle \\d+ checks: ACC-2153 ACC-2154 ACC-2155 ",
       "count": 1
     },
     "market_performance_tests.gd": {

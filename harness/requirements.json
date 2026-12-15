@@ -16004,5 +16004,60 @@
     ],
     "dependencies": [],
     "next_action": "Draft English text, not reviewed; Spanish is a draft translation. Automated checks only; not played by a person. No unlock or score change."
+  },
+  {
+    "id": "ACC-2153",
+    "description": "Market Stage 55 paper oracle: three firms at prices 600/900/1200 share fixed demand by relative pull, booked face value is not revenue, ties go to the earlier firm slot (#129)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_oracle_tests.gd: 18 orders split 11 trade/7 urgent; pulls 36:16:9 give trade 6/3/2 and urgent 4/2/1, totals 10/5/3, nothing unmet; contract face value 6480/4860/3840 with no sales yet; equal firms give leftovers to earlier slots; a price of 1 takes all 18 and never more.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_oracle_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-962"
+    ],
+    "next_action": "Owner review: the allocation does not cap by future capacity (accepted demand is commitment pressure); no elasticity or calibration claim."
+  },
+  {
+    "id": "ACC-2154",
+    "description": "Market Stage 65 boundary: a common price change moves no total demand; relative attraction is not aggregate demand elasticity (#129)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_oracle_tests.gd: two identical firms, seed 0, demand 12 split 7/5 at 450, 900 and 1800 alike; booked price 5850, 11700 and 23400.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_oracle_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-962"
+    ],
+    "next_action": "A willingness-to-buy or outside-option model needs explicit owner approval and a new rules number."
+  },
+  {
+    "id": "ACC-2155",
+    "description": "The market screen shows last shift's demand and orders that went to no firm apart from still-open orders, and states that total demand is fixed and that demand won differs from sales (#166)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_oracle_tests.gd: the screen states the fixed-demand boundary and shows the market report's own demand and unmet count after a shift; Spanish entries exist.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/market_panel.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/market_oracle_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-964"
+    ],
+    "next_action": "Local market save on restart (audit A11) waits for the owner to agree the persistence boundary under #132/#166."
   }
 ]

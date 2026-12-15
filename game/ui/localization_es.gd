@@ -641,6 +641,8 @@ const UI={
 	"Market":"Mercado",
 	"Sell against three computer rivals.":"Venda frente a tres rivales controlados por el ordenador.",
 	"Step %d · the market asks for %d orders each shift.":"Paso %d · el mercado pide %d pedidos cada turno.",
+	"Last shift the market asked for %d orders and %d went to no firm. Orders still open are shown under Open.":"En el último turno el mercado pidió %d pedidos y %d no fueron a ninguna empresa. Los pedidos aún abiertos aparecen en Abiertos.",
+	"Total demand is fixed each shift: price moves orders between firms, it does not bring more customers. New orders and Share are demand won; Delivered is sales.":"La demanda total es fija en cada turno: el precio mueve pedidos entre empresas, no atrae más clientes. Pedidos nuevos y Cuota son demanda ganada; Entregados son ventas.",
 	"Your firm":"Su empresa",
 	"Price cutter":"Rebajador de precios",
 	"Quality leader":"Líder en calidad",
