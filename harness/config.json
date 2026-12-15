@@ -157,6 +157,7 @@
     "maintenance_tests.gd",
     "management_rows_tests.gd",
     "market_demand_tests.gd",
+    "market_late_pay_tests.gd",
     "market_performance_tests.gd",
     "market_round_tests.gd",
     "market_screen_tests.gd",
@@ -314,6 +315,7 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "market_late_pay_tests.gd": {"pattern": "PASS: market late pay \\d+ checks: PF-130\\b", "count": 1},
     "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
     "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
     "report_styles_tests.gd": {"pattern": "PASS: 99 report heading styles", "count": 1},

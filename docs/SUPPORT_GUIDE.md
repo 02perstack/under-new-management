@@ -1,6 +1,6 @@
 # Under New Management: A Matter of Process — support guide
 
-This guide applies to the development source preview and locally built packages. See the [project README](../README.md) for current distribution status. Do not assume a local preview is an approved release.
+Version: build20-dev. This guide applies to the development source preview and locally built packages. See the [project README](../README.md) for current distribution status. Do not assume a local preview is an approved release.
 
 ## Common problems
 - **Continue is missing or a save won't load.** Continue appears once a save can be read. The game keeps a backup copy and shows "Recovered from backup" when it uses it. It rejects invalid or hand-edited saves instead of loading them. Copy your save folder first (see [LAUNCH_GUIDE.md](LAUNCH_GUIDE.md)), then try importing a portable save.
