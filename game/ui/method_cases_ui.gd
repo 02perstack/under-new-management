@@ -21,6 +21,7 @@ static func show_list(game) -> void:
 		lines.append("%s · %s" % [shown,status(game.model,id)])
 		game.report_link(shown,func(): show_case(game,id))
 	game.report_link(L.t("Method modules (draft, not reviewed)"),func(): ModulePlayer.show_list(game))
+	game.report_link(L.t("Plant hazard lessons (draft, not reviewed)"),func(): preload("res://game/ui/plant_hazard_ui.gd").show_list(game))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
 
