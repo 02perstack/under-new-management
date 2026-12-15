@@ -15968,5 +15968,103 @@
     ],
     "dependencies": [],
     "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed. The follow-up uses module_consequence.gd, not maintenance.gd compare_policies, which has no cost-of-failure or criticality input."
+  },
+  {
+    "id": "ACC-2159",
+    "description": "#74 Stage 71: a deterministic wall-clock control trace through the adaptive score: calm, busy at three waiting, pressure on a hold, calm only after six continuous calm seconds, planning on pause, results at the close; a new risk cancels the relaxation; each change logged once",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/soundscape_trace_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd"
+    ],
+    "tests": [
+      "tests/soundscape_trace_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Headless source trace only: no audio was played or listened to. The human listening checklist in #74 Stage 71 (Windows and visible Web) remains open. Crossfade gain curves, clicks and loop seams are not measurable headless; the Web unlock and 1x/60x paths are not exercised (choose_context takes the frame delta, not simulation speed: main.gd _process)."
+  },
+  {
+    "id": "ACC-2160",
+    "description": "#74 Stage 71: layer gain oracle at zoom 1.3 with 3 machines and 2 vehicles is room -10 dB, machines -13 dB, movement -14.8 dB; an alert ducks each active layer by 6 dB; no machines or vehicles is -60 dB (internal gains, not measured loudness)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/soundscape_trace_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd"
+    ],
+    "tests": [
+      "tests/soundscape_trace_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Headless source trace only: no audio was played or listened to. The human listening checklist in #74 Stage 71 (Windows and visible Web) remains open."
+  },
+  {
+    "id": "ACC-2161",
+    "description": "#74 Stage 71: with Master and every channel muted during a context change a fault still records its visible caption, and the soundscape layer gains never change a channel volume set in Settings",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/soundscape_trace_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd"
+    ],
+    "tests": [
+      "tests/soundscape_trace_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Headless source trace only: no audio was played or listened to. The human listening checklist in #74 Stage 71 (Windows and visible Web) remains open."
+  },
+  {
+    "id": "ACC-2162",
+    "description": "#42 Stage 73: a muted, reduced-motion, largest-text keyboard journey by pushed keys only counts presses per task, keeps focus on a visible control inside the window after each transition, returns with Shift+Tab, and navigation never starts the shift or moves the clock",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless at 960x600 in English only; Spanish, the normal desktop size and the full title to export to quit journey of #42 are still open, as are human observations on the exact artifact."
+  },
+  {
+    "id": "ACC-2163",
+    "description": "#42 Stage 73: holding the remapped Run key toggles the shift once; typing it into the order search types the letter and does not start the shift; after Tab leaves the field the key runs the shift once",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; physical keyboard repeat not tested."
+  },
+  {
+    "id": "ACC-2164",
+    "description": "#42 Stage 73: Escape closes a keyboard-opened shift report without opening the pause menu and focus returns to a visible control (the panel's own invoker, else Run), with sound muted and reduced motion on throughout",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The Run fallback is used when the invoker was inside a panel that also closed (Review in the business desk). Nested confirmations, alert jumps and browser focus leaving the canvas are still open."
   }
 ]

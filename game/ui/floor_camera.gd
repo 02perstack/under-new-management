@@ -582,6 +582,8 @@ func _unhandled_key_input(event) -> void:
 			main.placement_tool.cancel_tool()
 			main.set_floor_drawer("",false)
 			if not had_overlay: main.shell.open_pause()
+			# #42: after the panels' own focus restore, a keyboard close never leaves focus nowhere; Run is the fallback.
+			elif not main.keyboard_floor: (func(): if main.get_viewport().gui_get_focus_owner()==null and main.play_button.is_visible_in_tree(): main.play_button.grab_focus()).call_deferred()
 		KEY_BRACKETLEFT: main.placement_tool.resize_site_tool(Vector2i(0,-1) if event.shift_pressed else Vector2i(-1,0))
 		KEY_BRACKETRIGHT: main.placement_tool.resize_site_tool(Vector2i(0,1) if event.shift_pressed else Vector2i(1,0))
 		KEY_DELETE:
