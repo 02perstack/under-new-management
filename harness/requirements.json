@@ -15984,5 +15984,23 @@
     ],
     "dependencies": [],
     "next_action": "Visibility only. Canvas label overlaps (worker names under rings and progress bars, long station names in Your First Shift Away), rendered screenshots at the supported sizes and focus order are not checked."
+  },
+  {
+    "id": "ACC-2125",
+    "description": "The followed order's job ticket line reads the Stage 57 first-delivery script from recorded state: customer waiting, stage complete and next, blocked for its recorded reason, sent to dispatch, released to carrier, reached the customer on time or N minutes late grouped with the invoice and due minute, then received; each change is said once on the status line (#432)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "first_delivery_feedback_tests.gd: each script line from model state; dispatch and carrier never mention the customer or money; delivery and invoice in one tick read as one line and never as cash until paid_at; two same-tick deliveries keep their own order, timing and amount; a partial shipment says 20 of 40 shipped and the invoice owed; Spanish reads; the ticket shows the line, a change is announced once, and save and reload restore it without repeating it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/job_ticket.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/first_delivery_feedback_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No manual dispatch command was added: the line reports custody the simulation records. The first retained promise celebration (#430, #320), a guide prompt tying to the line, and the inspect who/what/when drill-down are not wired here; no human playtest."
   }
 ]
