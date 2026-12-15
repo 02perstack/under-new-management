@@ -29,11 +29,26 @@ const RING_ROOM=8
 const DESK=Color("3d2b23")
 const COVER=Color("8f3b2c")
 const PAGE=Color("f7ecd4")
+## Invented makers, one per production stage, and the line each one sells with.
+const MAKERS=[
+	["HARROW & FINCH","Straight cuts. No second thoughts."],
+	["BELLAMY BENCHWORKS","Everything within arm's reach."],
+	["TRUELINE INSTRUMENTS","If it's out, you'll know."],
+	["OAKSHAW FORMING","Bent to your will."],
+	["PELLMAN MACHINE TOOL","Holds tolerance all shift."],
+	["ARCWELL WELDING","Joins that stay joined."],
+	["GLOSS & GRAIN","The finish your customer sees."],
+	["CORVALE ELECTRICAL","Wired right, first time."],
+]
+const HOUSE_MAKER=["UNM SUPPLY CO.","Everything else your floor needs."]
+const SEPIA=Color("4a3122")
+const STAMP=Color("a3301f")
 const SQUARED=["Button","CardButton","CardButtonOn","ChipButton","ChipButtonOn","AccentButton","TealButton"]
 ## Every fixed player-facing template this screen shows; localization_coverage_tests.gd checks each
 ## has Spanish text, and checks the source has no other literal assigned to a visible property.
 const UI_STRINGS=["Build","BUDGET","SITE","Search machines and capabilities","Search the catalogue","Done building",
-	"PRODUCTION STAGES","UNM SUPPLY CO. · PAGE %d OF %d","No. %d","All","Fits my floor","Affordable","Search: %s","%d machines match",
+	"PRODUCTION STAGES","ORDER FORM","═══  UNDER NEW MANAGEMENT · SUPPLY CATALOGUE  ═══","Best price","Fastest","PAGES %d–%d OF %d","Bar and tube","Sheet and plate","Boards and mixed materials","Benches and kits","Pressing and fitting","Lines and large builds","Checking and measuring","Testing and release","Bending and curving","Punching and stamping","Shaping and pressing","Milling","Turning and repair","Holes and bores","Precision finishing","Arc welding","Sheet and stud welding","Other joining","Surface preparation","Coating and curing","Cosmetic finish","Wiring and looms","Boards and soldering","No. %d","◄ Previous page","Next page ►",
+	"%d min per batch · up to %d kg · %s kW","Straight cuts. No second thoughts.","Everything within arm's reach.","If it's out, you'll know.","Bent to your will.","Holds tolerance all shift.","Joins that stay joined.","The finish your customer sees.","Wired right, first time.","Everything else your floor needs.","All","Fits my floor","Affordable","Search: %s","%d machines match",
 	"%d machines · each handles different stock, sizes and volumes","%d items · placed and sized in the site planner",
 	"%s tab, %d items","selected","Selected","Footprint in tiles","Crew skill","Install cost","%s slots","Capacity","%s kg","Load",
 	"Licence","Driver licence needed","Ability multiplier","%s, %d by %d tiles, crew skill %s, install $%s","%s · %s department",
@@ -55,6 +70,74 @@ static func art_texture(id: String, machine: bool) -> Texture2D:
 		var found: Texture2D=FloorArt.texture(id+suffix)
 		if found!=null: return found
 	return null
+
+## What each machine is for. The book lists a section's machines in these groups.
+const THEMES=[
+	["Bar and tube",["m00","m01","m09"]],
+	["Sheet and plate",["m03","m04","m05","m06"]],
+	["Boards and mixed materials",["m02","m07","m08"]],
+	["Benches and kits",["m50","m51","m52"]],
+	["Pressing and fitting",["m53","m54","m55"]],
+	["Lines and large builds",["m56","m57","m58","m59"]],
+	["Checking and measuring",["m70","m71","m72","m73","m74"]],
+	["Testing and release",["m75","m76","m77","m78","m79"]],
+	["Bending and curving",["m10","m11","m16","m17"]],
+	["Punching and stamping",["m12","m13","m14"]],
+	["Shaping and pressing",["m15","m18","m19"]],
+	["Milling",["m20","m21","m22"]],
+	["Turning and repair",["m23","m24"]],
+	["Holes and bores",["m25","m26","m29"]],
+	["Precision finishing",["m27","m28"]],
+	["Arc welding",["m30","m31","m32","m36"]],
+	["Sheet and stud welding",["m33","m34","m35"]],
+	["Other joining",["m37","m38","m39"]],
+	["Surface preparation",["m40","m41","m42","m43","m44"]],
+	["Coating and curing",["m45","m46","m47","m49"]],
+	["Cosmetic finish",["m48"]],
+	["Wiring and looms",["m60","m61","m64","m65","m66"]],
+	["Boards and soldering",["m62","m63","m67","m68","m69"]],
+]
+
+static func theme_index(id: String) -> int:
+	for index in THEMES.size():
+		if id in THEMES[index][1]: return index
+	return THEMES.size()
+
+
+## Prints the pictures in one brown ink, like a period mail-order engraving.
+static func engraving() -> ShaderMaterial:
+	var shader:=Shader.new()
+	shader.code="shader_type canvas_item;\nvoid fragment(){ float l=dot(COLOR.rgb,vec3(0.3,0.59,0.11)); COLOR.rgb=mix(vec3(0.23,0.14,0.09),vec3(0.96,0.90,0.76),smoothstep(0.05,0.95,l)); }"
+	var material_out:=ShaderMaterial.new()
+	material_out.shader=shader
+	return material_out
+
+## A double rule with square corner blocks around each advertisement.
+class Frame extends Control:
+	func _draw() -> void:
+		var area=Rect2(Vector2(2,2),size-Vector2(4,4))
+		draw_rect(area,SEPIA,false,3.0)
+		draw_rect(area.grow(-5),SEPIA,false,1.0)
+		for corner in [area.position,Vector2(area.end.x-8,area.position.y),Vector2(area.position.x,area.end.y-8),area.end-Vector2(8,8)]:
+			draw_rect(Rect2(corner,Vector2(8,8)),SEPIA)
+
+## Foxing and worn edges on the page, drawn from a fixed pattern so it never shimmers.
+static func age_paper(page: Control) -> void:
+	for index in 420:
+		var at:=Vector2(fposmod(index*137.31,page.size.x-6),fposmod(index*71.77+index*index*0.93,page.size.y-6))
+		page.draw_rect(Rect2(at,Vector2.ONE*(2 if index%9 else 4)),Color(SEPIA,0.09))
+	for ring in 4:
+		page.draw_rect(Rect2(Vector2.ZERO,page.size).grow(-3-ring*4),Color(SEPIA,0.11-ring*0.025),false,4.0)
+
+## The words a machine earns against the others sold for the same job.
+static func stamps(machine: Dictionary) -> Array[String]:
+	var found: Array[String]=[]
+	var rivals: Array=Catalogue.machines(int(machine.stage)).filter(func(other): return theme_index(str(other.id))==theme_index(str(machine.id)))
+	if rivals.size()<2: return found
+	if rivals.all(func(other): return str(other.id)==str(machine.id) or Catalogue.game_price(other)>Catalogue.game_price(machine)): found.append("Best price")
+	if rivals.all(func(other): return str(other.id)==str(machine.id) or int(other.minutes)>int(machine.minutes)): found.append("Fastest")
+	return found
+
 
 class Glyph extends Control:
 	var colour: Color=UiTheme.TANGERINE
@@ -163,6 +246,10 @@ static func book_theme() -> Theme:
 	for type in ["NoteTint","ChipPanel","CashChipPanel"]:
 		if source.has_stylebox("panel",type): theme_out.set_stylebox("panel",type,squared(source.get_stylebox("panel",type)))
 	for state in ["normal","focus"]: theme_out.set_stylebox(state,"LineEdit",squared(source.get_stylebox(state,"LineEdit")))
+	for pair in [["CardButton",PAGE],["CardButtonOn",Color("f6d9b4")]]:
+		for state in ["normal","hover","pressed","hover_pressed","disabled"]:
+			var face: StyleBoxFlat=sheet(pair[1] if state!="hover" else pair[1].darkened(0.04),0,0)
+			theme_out.set_stylebox(state,pair[0],face)
 	return theme_out
 
 static func squared(box: StyleBox) -> StyleBox:
@@ -257,14 +344,18 @@ func build_body(page: VBoxContainer) -> void:
 	var left_page=PanelContainer.new()
 	left_page.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	left_page.add_theme_stylebox_override("panel",sheet(PAGE,2,12))
-	spread.add_child(left_page)
+	left_page.draw.connect(age_paper.bind(left_page))
+	spread.add_child(left_page) # one sheet; the spine is drawn down its middle
 	var centre=VBoxContainer.new()
 	centre.add_theme_constant_override("separation",10)
 	left_page.add_child(centre)
-	var spine=ColorRect.new()
-	spine.color=COVER.darkened(0.45)
-	spine.custom_minimum_size.x=8
-	spread.add_child(spine)
+	var masthead=Label.new()
+	masthead.theme_type_variation="CaptionLabel"
+	masthead.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	masthead.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	masthead.add_theme_color_override("font_color",STAMP)
+	fixed(masthead,"═══  UNDER NEW MANAGEMENT · SUPPLY CATALOGUE  ═══")
+	centre.add_child(masthead)
 	title_label=Label.new()
 	title_label.theme_type_variation="HeadingLabel"
 	title_label.add_theme_font_override("font",pixel_font())
@@ -294,18 +385,30 @@ func build_body(page: VBoxContainer) -> void:
 	grid=GridContainer.new()
 	grid.name="Cards"
 	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation",12)
+	grid.add_theme_constant_override("h_separation",30) # the gutter the spine runs down
+	grid.draw.connect(draw_spine)
 	grid.add_theme_constant_override("v_separation",12)
 	ring_room(card_scroll).add_child(grid)
+	var turner=HBoxContainer.new()
+	turner.alignment=BoxContainer.ALIGNMENT_CENTER
+	turner.add_theme_constant_override("separation",14)
+	centre.add_child(turner)
+	turn_button(turner,"◄ Previous page",-1)
 	page_number=Label.new()
 	page_number.theme_type_variation="CaptionLabel"
-	page_number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	centre.add_child(page_number)
+	turner.add_child(page_number)
+	turn_button(turner,"Next page ►",1)
+	card_scroll.get_v_scroll_bar().value_changed.connect(func(_value): show_page_number())
+	card_scroll.gui_input.connect(wheel_turns_page)
+	card_scroll.resized.connect(func(): fit_cards.call_deferred()) # the page height is only known once laid out
 	detail_panel=PanelContainer.new()
 	detail_panel.name="SelectedItem"
 	detail_panel.custom_minimum_size.x=300
-	detail_panel.add_theme_stylebox_override("panel",sheet(PAGE,2,12))
-	spread.add_child(detail_panel)
+	detail_panel.add_theme_stylebox_override("panel",sheet(PAGE,2,12,6))
+	var gap=Control.new()
+	gap.custom_minimum_size.x=14
+	body.add_child(gap)
+	body.add_child(detail_panel)
 	detail_scroll=ScrollContainer.new()
 	detail_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	detail_scroll.follow_focus=true
@@ -314,6 +417,10 @@ func build_body(page: VBoxContainer) -> void:
 	detail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	detail.add_theme_constant_override("separation",10)
 	ring_room(detail_scroll).add_child(detail)
+	var form_title=Label.new()
+	form_title.theme_type_variation="CaptionLabel"
+	fixed(form_title,"ORDER FORM")
+	detail.add_child(form_title)
 	detail_name=Label.new()
 	detail_name.theme_type_variation="HeadingLabel"
 	detail_name.add_theme_font_override("font",pixel_font())
@@ -417,6 +524,63 @@ func caption(parent: Control, text: String) -> void:
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	fixed(label,text)
 	parent.add_child(label)
+
+
+## Mouse shortcut only: keyboard and controller turn pages by moving between the machines.
+func turn_button(parent: Control, text: String, step: int) -> void:
+	var button=Button.new()
+	button.focus_mode=Control.FOCUS_NONE
+	button.custom_minimum_size.y=UiTheme.TARGET
+	fixed(button,text)
+	button.pressed.connect(func(): turn_page(step))
+	parent.add_child(button)
+
+
+## A spread is two rows: two machines on the left page, two on the right.
+func draw_spine() -> void:
+	if grid.columns<2 or cards.is_empty(): return
+	var middle: float=cards[0].position.x+cards[0].size.x+grid.get_theme_constant("h_separation")*0.5
+	grid.draw_rect(Rect2(middle-6,0,12,grid.size.y),Color(COVER,0.12))
+	grid.draw_rect(Rect2(middle-1,0,2,grid.size.y),Color(COVER.darkened(0.45),0.7))
+
+
+func spread_height() -> float:
+	return 2.0*(cards[0].custom_minimum_size.y+grid.get_theme_constant("v_separation")) if not cards.is_empty() else 1.0
+
+
+func current_spread() -> int:
+	return roundi(card_scroll.scroll_vertical/spread_height())
+
+
+func spread_count() -> int:
+	return maxi(1,ceili(cards.size()/float(2*maxi(1,grid.columns))))
+
+
+## Turning past either end of a section opens the next one, so it reads as one book.
+func turn_page(step: int) -> void:
+	var target: int=current_spread()+step
+	if (target<0 or target>=spread_count()) and search.text.strip_edges().is_empty():
+		var sections: Array=tab_buttons.keys()
+		select_tab(sections[posmod(sections.find(tab)+step,sections.size())])
+		if step<0: show_spread.call_deferred(spread_count()-1)
+		return
+	show_spread(clampi(target,0,spread_count()-1))
+
+
+func show_spread(index: int) -> void:
+	card_scroll.scroll_vertical=roundi(index*spread_height())
+	show_page_number()
+
+
+func wheel_turns_page(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or event.button_index not in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]: return
+	if event.pressed: turn_page(1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
+	card_scroll.accept_event()
+
+
+func show_page_number() -> void:
+	var left: int=2*mini(current_spread(),spread_count()-1)+1
+	page_number.text=L.f("PAGES %d–%d OF %d",[left,left+1,2*spread_count()])
 
 
 ## Captions sit on the dark desk beside the book, so they print light.
@@ -564,6 +728,11 @@ static func install_cost(spec: Array) -> int:
 
 func rebuild_cards() -> void:
 	entries=current_entries()
+	if entries.all(func(entry): return entry.has("machine")):
+		entries.sort_custom(func(a,b):
+			var one: int=theme_index(str(a.machine.id))
+			var two: int=theme_index(str(b.machine.id))
+			return str(a.machine.id)<str(b.machine.id) if one==two else one<two)
 	for index in filter_buttons.size():
 		filter_buttons[index].theme_type_variation="ChipButtonOn" if index==filter else "ChipButton"
 		filter_buttons[index].button_pressed=index==filter
@@ -579,8 +748,6 @@ func rebuild_cards() -> void:
 	else:
 		title_label.text=tab_title(tab)
 		subtitle_label.text=L.f(Placement.TEXT.tab_subtitle,entries.size())
-	var pages: Array=tab_buttons.keys()
-	page_number.text=L.f("UNM SUPPLY CO. · PAGE %d OF %d",[pages.find(tab)+1,pages.size()])
 	for card in cards:
 		grid.remove_child(card)
 		card.queue_free()
@@ -590,6 +757,7 @@ func rebuild_cards() -> void:
 		grid.add_child(card)
 		cards.append(card)
 	selected=clampi(selected,0,maxi(0,entries.size()-1))
+	card_scroll.scroll_vertical=0
 	show_detail()
 	layout()
 
@@ -665,6 +833,7 @@ func focus_place() -> void:
 func make_card(entry: Dictionary, index: int) -> Button:
 	var card=Button.new()
 	card.name="Card%d" % index
+	card.size_flags_horizontal=Control.SIZE_EXPAND_FILL # the two pages share the width evenly
 	card.focus_mode=Control.FOCUS_ALL
 	card.clip_contents=true
 	card.pressed.connect(func(): selected=index; show_detail())
@@ -679,36 +848,58 @@ func make_card(entry: Dictionary, index: int) -> Button:
 	stack.offset_bottom=-10
 	stack.add_theme_constant_override("separation",4)
 	card.add_child(stack)
+	var stage_maker: Array=MAKERS[int(entry.machine.stage)%MAKERS.size()] if entry.has("machine") else HOUSE_MAKER
+	var band: Color=Color(str(Catalogue.stage(int(entry.machine.stage)).get("colour","#e8743b"))) if entry.has("machine") else UiTheme.TEAL
+	var theme_at: int=theme_index(str(entry.machine.id)) if entry.has("machine") else THEMES.size()
+	var masthead=PanelContainer.new()
+	masthead.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	masthead.add_theme_stylebox_override("panel",sheet(band.lerp(PAGE,0.55),2,3))
+	stack.add_child(masthead)
+	var theme_name=Label.new()
+	theme_name.name="Theme"
+	theme_name.text=L.t(THEMES[theme_at][0]) if theme_at<THEMES.size() else tab_title(tab)
+	theme_name.add_theme_font_override("font",pixel_font())
+	theme_name.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	theme_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	theme_name.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	masthead.add_child(theme_name)
 	var number=Label.new()
 	number.name="Number"
 	number.theme_type_variation="CaptionLabel"
 	number.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	number.text=L.f("No. %d",(tab_buttons.keys().find(tab)+1)*100+index+1)
+	number.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	number.text="%s · %s" % [stage_maker[0],L.f("No. %d",(tab_buttons.keys().find(tab)+1)*100+index+1)]
 	stack.add_child(number)
+	var advert=HBoxContainer.new()
+	advert.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	advert.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	advert.add_theme_constant_override("separation",8)
+	stack.add_child(advert)
 	var glyph=Glyph.new()
 	glyph.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	glyph.name="Art"
 	glyph.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	glyph.custom_minimum_size.y=96
-	stack.add_child(glyph)
+	glyph.custom_minimum_size=Vector2(132,110)
+	glyph.material=engraving()
+	advert.add_child(glyph)
+	var words=VBoxContainer.new()
+	words.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation",2)
+	advert.add_child(words)
 	var title=Label.new()
 	title.name="Name"
 	title.add_theme_font_override("font",UiTheme.heading_font())
 	title.add_theme_constant_override("line_spacing",-8)
 	title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	title.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	stack.add_child(title)
+	words.add_child(title)
 	var does=Label.new()
 	does.name="Does"
 	does.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	does.max_lines_visible=2
-	does.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	does.clip_text=true
-	does.custom_minimum_size.y=1
-	does.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	does.add_theme_color_override("font_color",Color("4a4038"))
 	does.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	stack.add_child(does)
+	words.add_child(does)
 	var tags=HFlowContainer.new()
 	tags.name="Tags"
 	tags.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -727,6 +918,13 @@ func make_card(entry: Dictionary, index: int) -> Button:
 		glyph.texture=art_texture(str(machine.id),true)
 		title.text=L.machine_name(machine)
 		does.text=L.machine_capability(machine)
+		var specs=Label.new()
+		specs.name="Specs"
+		specs.theme_type_variation="CaptionLabel"
+		specs.text=L.f("%d min per batch · up to %d kg · %s kW",[spec[4],spec[5],L.num(machine.power_kw)])
+		specs.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		specs.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		words.add_child(specs)
 		var skill: String=L.stage_name(int(machine.skill),Catalogue.stage(int(machine.skill)))
 		tag(tags,"%d × %d" % [spec[2],spec[3]],UiTheme.CREAM,"Footprint in tiles")
 		tag(tags,skill,UiTheme.CREAM,"Crew skill")
@@ -749,6 +947,14 @@ func make_card(entry: Dictionary, index: int) -> Button:
 		if Placement.placeable(str(row.id)): tag(tags,L.money(Placement.price(str(row.id))),UiTheme.TEAL_TINT,"Install cost")
 		spoken=title.text
 		described=does.text
+	if entry.has("machine"):
+		for word in stamps(entry.machine):
+			var stamp: PanelContainer=tag(tags,L.t(word).to_upper(),PAGE,word)
+			stamp.get_child(0).add_theme_color_override("font_color",STAMP)
+	var frame=Frame.new()
+	frame.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.add_child(frame)
 	var mark=tag(tags,SELECTED_MARK+L.t("Selected"),UiTheme.PEACH,"selected")
 	mark.name="SelectedMark"
 	mark.visible=false
@@ -957,10 +1163,10 @@ func layout() -> void:
 	search.custom_minimum_size.x=220 if compact else 300
 	var screen_width: float=minf(size.x,host.ui.size.x) if host.ui!=null else size.x
 	var sides: float=maxf(category_panel.custom_minimum_size.x,category_panel.get_combined_minimum_size().x)+maxf(detail_panel.custom_minimum_size.x,detail_panel.get_combined_minimum_size().x)
-	var available: float=maxf(320.0,screen_width-36-sides-32-2*RING_ROOM-card_scroll.get_v_scroll_bar().get_combined_minimum_size().x-4)
-	grid.columns=clampi(int(available/(230.0 if compact else 152.0)),1,5)
-	var card_width: float=floorf((available-12*(grid.columns-1)-14)/grid.columns)
-	for card in cards: card.custom_minimum_size=Vector2(card_width,(330 if compact else 228)+font_extra*14)
+	var available: float=maxf(320.0,screen_width-36-sides-82-2*RING_ROOM-card_scroll.get_v_scroll_bar().get_combined_minimum_size().x-4)
+	grid.columns=1 if compact or available<520 else 2 # two facing pages
+	var card_width: float=floorf((available-grid.get_theme_constant("h_separation")*(grid.columns-1)-14)/grid.columns)
+	for card in cards: card.custom_minimum_size=Vector2(card_width,page_base())
 	title_label.add_theme_font_size_override("font_size",(36 if compact else 28)+font_extra)
 	detail_name.add_theme_font_size_override("font_size",(30 if compact else 21)+font_extra)
 	for button in tab_buttons.values():
@@ -970,14 +1176,23 @@ func layout() -> void:
 	update_focus_chain.call_deferred()
 
 
+## A page fills the view, so scrolling moves on to the next machines.
+func page_base() -> float:
+	return maxf((230 if compact else 200)+font_extra*14,(card_scroll.size.y-2*RING_ROOM-grid.get_theme_constant("v_separation"))*0.5)
+
+
 ## Cards in a row share the tallest card's height; a long (translated) name or large text makes the
 ## card taller instead of being cut off.
 func fit_cards() -> void:
-	var base: float=(330 if compact else 228)+font_extra*14
+	var tallest: float=page_base()
 	for card in cards:
-		if not is_instance_valid(card): continue
-		var stack: Control=card.get_child(0)
-		card.custom_minimum_size.y=maxf(base,stack.get_combined_minimum_size().y+18)
+		if is_instance_valid(card): tallest=maxf(tallest,card.get_child(0).get_combined_minimum_size().y+18)
+	for card in cards:
+		if is_instance_valid(card): card.custom_minimum_size.y=tallest
+	# Room for a whole last spread, so a section with a spare row still turns to a fresh page.
+	grid.custom_minimum_size.y=spread_count()*spread_height()-grid.get_theme_constant("v_separation")
+	grid.queue_redraw()
+	show_page_number()
 
 
 func apply_fonts(root: Node, body_size: int=-1) -> void:
