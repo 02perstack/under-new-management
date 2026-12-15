@@ -127,6 +127,7 @@ func begin_move() -> void:
 
 func cancel_tool() -> void:
 	selecting_region=false
+	painted.clear()
 	region_start=Vector2i(-1,-1)
 	paste_source={}
 	paste_turns=0
@@ -271,6 +272,66 @@ func place_site_item(cell: Vector2i) -> void:
 		main.workshop_audio.play_cue("placement")
 		main.floor_camera.pop_cost(cell,cash-float(main.model.s.cash))
 		if main.site_moving>=0 or not Input.is_key_pressed(KEY_SHIFT): cancel_tool()
+		main.set_status(message)
+	else: main.refuse(message)
+	main.refresh()
+
+
+## Tiles painted for the room being drawn: drags add, right or Ctrl drags erase, Build places them.
+var painted: Dictionary={}
+
+
+func paint(area: Rect2i, erase: bool) -> void:
+	var next: Dictionary=painted.duplicate()
+	for cell in SitePlacement.cells_of(area.position,area.size):
+		if erase: next.erase(cell)
+		elif main.model.floor_has(cell): next[cell]=true
+	var span: Rect2i=span_of(next.keys())
+	if span.size.x>SitePlacement.MAX_AREA or span.size.y>SitePlacement.MAX_AREA:
+		main.refuse(L.f("Areas are 1 to %d tiles per side.",SitePlacement.MAX_AREA))
+		return
+	painted=next
+	main.site_size=Vector2i.ONE
+	var message: String=L.f("%d tiles · %s. Drag to add, right-drag to erase, then Build.",[painted.size(),L.money(paint_price())])
+	if painted.is_empty(): message=L.t("Drag across the floor to paint the room.")
+	else:
+		var error: String=paint_error()
+		if not error.is_empty(): message=error
+	main.build_hint.text=message
+	main.set_status(message)
+	main.refresh()
+	main.queue_redraw()
+
+
+static func span_of(cells: Array) -> Rect2i:
+	if cells.is_empty(): return Rect2i()
+	var low: Vector2i=cells[0]
+	var high: Vector2i=cells[0]
+	for cell in cells:
+		low=low.min(cell)
+		high=high.max(cell)
+	return Rect2i(low,high-low+Vector2i.ONE)
+
+
+func paint_price() -> int:
+	return SitePlacement.price(main.site_build_id,Vector2i(painted.size(),1))
+
+
+func paint_error() -> String:
+	var span: Rect2i=span_of(painted.keys())
+	return SitePlacement.check(main.model,main.site_build_id,span.position,0,span.size,-1,painted.keys())
+
+
+func build_painted() -> void:
+	if painted.is_empty(): return
+	var span: Rect2i=span_of(painted.keys())
+	var cash: float=main.model.s.cash
+	var message: String=SitePlacement.place(main.model,main.site_build_id,span.position,0,span.size,painted.keys())
+	if SitePlacement.succeeded(main.model):
+		main.workshop_audio.play_cue("placement")
+		main.floor_camera.pop_cost(span.get_center(),cash-float(main.model.s.cash))
+		painted.clear()
+		if not Input.is_key_pressed(KEY_SHIFT): cancel_tool()
 		main.set_status(message)
 	else: main.refuse(message)
 	main.refresh()

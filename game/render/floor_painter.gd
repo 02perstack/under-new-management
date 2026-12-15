@@ -624,7 +624,7 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 		draw_placement_findings()
 	draw_room_works()
 	draw_site_preview()
-	if main.placement_tool.drawable() and main.model.floor_has(main.hover):
+	if main.placement_tool.drawable() and main.placement_tool.painted.is_empty() and main.model.floor_has(main.hover):
 		# Size and price follow the corner being dragged.
 		var size_text: String="%d × %d · %s" % [main.site_size.x,main.site_size.y,L.money(SitePlacement.price(main.site_build_id,main.site_size))]
 		var corner: Vector2=main.floor_camera.iso(Vector2(main.hover+main.site_size-Vector2i.ONE))+Vector2(-50,34)*main.zoom
@@ -1002,10 +1002,16 @@ func draw_site_preview() -> void:
 		var index: int=SitePlacement.find(main.model.s,main.selected_item)
 		if index>=0:
 			for cell in SitePlacement.item_cells(main.model.s.site_items[index]): diamond(main.floor_camera.iso(Vector2(cell)),Color(FLOOR_GOLD,0.12),FLOOR_GOLD)
+	var painted: Dictionary=main.placement_tool.painted
+	if not painted.is_empty():
+		var tint: Color=FLOOR_TEAL if main.placement_tool.paint_error().is_empty() else WARNING_RED
+		for cell in painted: diamond(main.floor_camera.iso(Vector2(cell)),Color(tint,0.4),tint)
+		if main.floor_camera.area_start==main.floor_camera.NO_CELL: return
 	if not main.placement_tool.site_tool_active() or not Rect2i(0,0,main.model.site_width(),main.model.site_height()).has_point(main.hover): return
 	var id: String=main.placement_tool.site_tool_id()
 	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
 	var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
+	if main.floor_camera.area_start!=main.floor_camera.NO_CELL and main.floor_camera.erasing: color=WARNING_RED
 	for cell in SitePlacement.cells_of(main.hover,dims): diamond(main.floor_camera.iso(Vector2(cell)),Color(color,0.22),color)
 	if SitePlacement.layer(id)=="object":
 		var access: Vector2i=SitePlacement.access_tile(main.hover,dims,main.placement_rotation)

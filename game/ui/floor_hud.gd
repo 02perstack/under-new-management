@@ -664,6 +664,9 @@ func build_map_and_status() -> void:
 	shelf.setup(host)
 	# #43: turning the tool needs an on-screen control, not only the R key.
 	rooms_button=host.button_at(L.t("Draw room"),Rect2(0,0,10,10),func():
+		if not host.placement_tool.painted.is_empty():
+			host.placement_tool.build_painted()
+			return
 		host.cancel_tool()
 		shelf.rooms_open=not shelf.rooms_open
 		host.refresh())
@@ -1527,7 +1530,10 @@ func sync() -> void:
 	rooms_button.visible=host.build_mode
 	if not host.build_mode or host.build_kind>=0 or host.moving: shelf.rooms_open=false
 	var drawing: bool=host.build_mode and (shelf.rooms_open or SitePlacement.layer(host.site_build_id)=="zone")
-	shelf.sync(shelf.ROOMS if drawing else (host.build_kind if host.build_mode else -1))
+	var painting: bool=not host.placement_tool.painted.is_empty()
+	rooms_button.text=L.f("Build · %s",L.money(host.placement_tool.paint_price())) if painting else L.t("Draw room")
+	# The floor stays clear while a room is being painted.
+	shelf.sync(-1 if painting else (shelf.ROOMS if drawing else (host.build_kind if host.build_mode else -1)))
 	rotate_button.position=Vector2(1260,camera_box.position.y-rotate_slot.size.y-8) if card_move else rotate_slot.position
 	cancel_move_button.visible=card_move
 	cancel_move_button.position=rotate_button.position-Vector2(rotate_slot.size.x+20,0)

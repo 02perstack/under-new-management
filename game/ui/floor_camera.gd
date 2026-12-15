@@ -33,6 +33,7 @@ var pick_backwards: bool=false
 const NO_CELL:=Vector2i(-9999,-9999)
 ## Corner where a drag to draw a room began.
 var area_start: Vector2i=NO_CELL
+var erasing: bool=false
 ## HC-24: where the left button went down on the floor; moving past PAN_SLOP grabs the view.
 const PAN_SLOP=8.0
 var pan_press: Vector2=Vector2.INF
@@ -124,6 +125,7 @@ func floor_point(point: Vector2) -> Vector2:
 
 func _gui_input(event) -> void:
 	if event is InputEventMouseMotion:
+		if area_start!=NO_CELL: drag_area(from_screen(event.position))
 		var held_left: bool=event.button_mask&MOUSE_BUTTON_MASK_LEFT and pan_press!=Vector2.INF
 		if held_left and not panning and event.position.distance_to(pan_press)>PAN_SLOP:
 			panning=true
@@ -136,10 +138,10 @@ func _gui_input(event) -> void:
 		var tile=from_screen(event.position)
 		if drag_station>=0 and not dragging and tile!=drag_origin and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
 			start_drag()
-		if area_start!=NO_CELL: drag_area(tile)
-		elif tile!=main.hover:
+		if area_start==NO_CELL and tile!=main.hover:
 			main.hover=tile
 			main.placement_tool.update_placement()
+	if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_RIGHT and area_start!=NO_CELL: finish_area()
 	if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		pan_press=Vector2.INF
 		panning=false
@@ -148,7 +150,9 @@ func _gui_input(event) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_WHEEL_UP: zoom_camera(0.1,event.position)
 		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN: zoom_camera(-0.1,event.position)
-		elif event.button_index==MOUSE_BUTTON_RIGHT: rotate_tool()
+		elif event.button_index==MOUSE_BUTTON_RIGHT:
+			if main.placement_tool.drawable(): start_area(from_screen(event.position),true)
+			else: rotate_tool()
 		elif event.button_index==MOUSE_BUTTON_LEFT:
 			if main.keyboard_floor: set_keyboard_floor(false)
 			if not main.moving and main.build_kind<0 and not main.walking and not main.placement_tool.selecting_region and main.pending_paste.is_empty():
@@ -176,11 +180,8 @@ func _gui_input(event) -> void:
 				var hit: int=station_at_point(event.position)
 				if hit>=0: pressed_cell=main.model.cell_vec(main.model.s.stations[hit].cell)
 			# A room or zone is drawn by dragging and placed on release.
-			if main.placement_tool.drawable() and main.model.floor_has(pressed_cell):
-				area_start=pressed_cell
-				main.hover=pressed_cell
-				pan_press=Vector2.INF
-				main.hud.shelf.visible=false # clear the floor while drawing; the release brings it back
+			if main.placement_tool.drawable():
+				start_area(pressed_cell,event.ctrl_pressed)
 				return
 			pick_backwards=event.shift_pressed
 			activate_floor_tile(pressed_cell)
@@ -210,9 +211,20 @@ func drag_area(tile: Vector2i) -> void:
 	main.placement_tool.update_placement()
 
 
+func start_area(cell: Vector2i, erase: bool) -> void:
+	if not main.model.floor_has(cell): return
+	area_start=cell
+	erasing=erase
+	main.hover=cell
+	main.site_size=Vector2i.ONE
+	pan_press=Vector2.INF
+	main.hud.shelf.visible=false # clear the floor while painting
+	main.queue_redraw()
+
+
 func finish_area() -> void:
 	area_start=NO_CELL
-	if main.placement_tool.drawable(): activate_floor_tile(main.hover)
+	if main.placement_tool.drawable(): main.placement_tool.paint(Rect2i(main.hover,main.site_size),erasing)
 
 
 func station_on(cell: Vector2i) -> int:
@@ -353,7 +365,8 @@ func activate_floor_tile(cell: Vector2i) -> void:
 		main.placement_tool.paste_at(cell)
 		return
 	if main.placement_tool.site_tool_active():
-		main.placement_tool.place_site_item(cell)
+		if main.placement_tool.painted.is_empty(): main.placement_tool.place_site_item(cell)
+		else: main.placement_tool.build_painted()
 		return
 	if main.build_kind>=0 or main.moving:
 		var site_error: String=SitePlacement.machine_blocker(main.model,cell,main.placement_rotation,Vector2i.ONE if main.moving else main.build_footprint,main.selected_station if main.moving else -1)

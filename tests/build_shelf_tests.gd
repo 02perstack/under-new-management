@@ -64,6 +64,52 @@ func run() -> void:
 	check(game.placement_tool.drawable() and shelf.visible,"picking a room type arms the floor drawing")
 	game.hud.rooms_button.pressed.emit()
 	check(not shelf.visible and game.site_build_id.is_empty(),"the button closes the rooms again")
+	# Painting an L-shaped room tile by tile.
+	game.restart()
+	game.shell.enter_session()
+	game.set_build_mode(true)
+	game.begin_site_build("r01" if "r01" in rooms else rooms[0])
+	var tool=game.placement_tool
+	var free: Vector2i=Vector2i(-1,-1)
+	for y in range(1,game.model.site_height()-3):
+		for x in range(1,game.model.site_width()-3):
+			if free.x<0 and SitePlacement.check(game.model,game.site_build_id,Vector2i(x,y),0,Vector2i(3,3)).is_empty(): free=Vector2i(x,y)
+	tool.paint(Rect2i(free,Vector2i(3,3)),false)
+	tool.paint(Rect2i(free+Vector2i(1,1),Vector2i(2,2)),true)
+	check(tool.painted.size()==5 and not shelf.visible and tool.paint_error().is_empty(),"drags add and erase tiles: %d, %s" % [tool.painted.size(),tool.paint_error()])
+	var rooms_before: int=game.model.s.get("site",{}).get("rooms",[]).size()
+	game.hud.rooms_button.pressed.emit()
+	var built: Array=game.model.s.site.rooms
+	check(built.size()==rooms_before+1 and built.back().tiles.size()==5,"Build makes the painted shape a room")
+	check(game.model.s.site_items.back().tiles.size()==5 and SitePlacement.item_cells(game.model.s.site_items.back()).size()==5,"the item covers only its painted tiles")
+	var walls: Array=game.wall_view.segments(game.model).filter(func(wall): return wall.kind=="room" and wall.name==built.back().name)
+	var length: float=0.0
+	for wall in walls: length+=wall.a.distance_to(wall.b)
+	check(is_equal_approx(length,12.0-1.0),"walls follow the L shape, less one doorway: %s" % length)
+	check(SitePlacement.valid(game.model.s) and game.model.validate_state(),"a painted room is a valid save")
+	var painted_item: Dictionary=game.model.s.site_items.back()
+	var home: Vector2i=game.model.cell_vec(painted_item.cell)
+	var uid: int=int(painted_item.uid)
+	var target: Vector2i=Vector2i(-1,-1)
+	for y in range(1,game.model.site_height()-3):
+		for x in range(1,game.model.site_width()-3):
+			var at=Vector2i(x,y)
+			if target.x<0 and at!=home and SitePlacement.check(game.model,str(painted_item.id),at,0,Vector2i(3,3),uid,SitePlacement.item_cells(painted_item).map(func(t): return t+at-home)).is_empty(): target=at
+	SitePlacement.move(game.model,uid,target)
+	var moved: Dictionary=game.model.s.site.rooms.back()
+	check(SitePlacement.succeeded(game.model) and moved.tiles.size()==5 and int(moved.bounds[0])==target.x and SitePlacement.valid(game.model.s),"a painted room moves with its shape")
+	SitePlacement.undo(game.model)
+	check(int(game.model.s.site.rooms.back().bounds[0])==home.x and game.model.s.site.rooms.back().tiles.size()==5,"undo puts the painted room back")
+	game.save_game(7,"Painted room")
+	game.restart()
+	game.load_game(7)
+	check(game.model.s.site.rooms.back().get("tiles",[]).size()==5,"the shape survives save and load")
+	game.begin_site_build(rooms[0])
+	tool.paint(Rect2i(Vector2i(0,0),Vector2i(1,1)),false)
+	tool.paint(Rect2i(Vector2i(3,3),Vector2i(1,1)),false)
+	check(not tool.paint_error().is_empty(),"separate blobs are refused")
+	game.cancel_tool()
+	check(tool.painted.is_empty(),"cancel clears the paint")
 	game.queue_free()
 	for frame in 3: await process_frame
 	if failures.is_empty(): print("PASS: build shelf, drawn rooms and keep-placing (%d checks)." % checks)
