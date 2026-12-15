@@ -16189,5 +16189,85 @@
     ],
     "dependencies": [],
     "next_action": "#431 criteria 3-4 (a retry point at a decision point, and proof that retrying keeps what the screen says) remain open; #433 owns the decision-point bookmark. Not checked in a played build."
+  },
+  {
+    "id": "ACC-2105",
+    "description": "A long game keeps every order record (no trimming or renumbering of order ids) while per-minute work reads only the live, unsettled orders",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2106",
+    "description": "Open-order count and warehouse load, read every minute and every frame, use live orders and match the whole-history answer",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2107",
+    "description": "Save growth per completed shift is measured on a legacy campaign (about 26-28 KB, ledger lines and order records) and guarded against regressions; not a capacity guarantee",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2108",
+    "description": "A long save round-trips: it validates, its ledger reconciles, order ids are kept and the same live orders are rebuilt",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2109",
+    "description": "A restored long game starts and plays a further shift with a reconciling ledger",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
   }
 ]

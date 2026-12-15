@@ -153,6 +153,7 @@
     "localization_money_tests.gd",
     "localization_tests.gd",
     "logic_regression_tests.gd",
+    "long_history_tests.gd",
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
     "maintenance_modules_tests.gd",
@@ -318,6 +319,7 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "long_history_tests.gd": {"pattern": "PASS: long history \\d+ checks: ACC-2105 ACC-2106 ACC-2107 ACC-2108 ACC-2109", "count": 1},
     "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
     "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
     "replay_objectives_tests.gd": {
