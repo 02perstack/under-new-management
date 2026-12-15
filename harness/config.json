@@ -168,6 +168,7 @@
     "measured_terrain_tests.gd",
     "menu_gap_tests.gd",
     "message_gap_tests.gd",
+    "message_templates_tests.gd",
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
     "method_module_tests.gd",
@@ -486,6 +487,10 @@
     },
     "message_gap_tests.gd": {
       "pattern": "PASS: message gaps",
+      "count": 1
+    },
+    "message_templates_tests.gd": {
+      "pattern": "PASS: composed messages translate through templates",
       "count": 1
     },
     "factory_edit_tests.gd": {
