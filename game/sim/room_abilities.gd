@@ -66,7 +66,8 @@ static func room_at(state: Dictionary, cell) -> Dictionary:
 	if not rooms is Array or not cell is Array or cell.size()!=2: return {}
 	for room in rooms:
 		var bounds=room.get("bounds",[])
-		if bounds is Array and bounds.size()==4 and cell[0]>=bounds[0] and cell[0]<bounds[0]+bounds[2] and cell[1]>=bounds[1] and cell[1]<bounds[1]+bounds[3]:
+		if bounds is Array and bounds.size()==4 and cell[0]>=bounds[0] and cell[0]<bounds[0]+bounds[2] and cell[1]>=bounds[1] and cell[1]<bounds[1]+bounds[3] \
+			and (not room.has("tiles") or room.tiles.any(func(t): return int(t[0])==int(cell[0]) and int(t[1])==int(cell[1]))):
 			return room
 	return {}
 

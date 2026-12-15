@@ -8,8 +8,11 @@ func settle(frames: int=3) -> void:
 
 func names(shell) -> Array[String]:
 	var found: Array[String]=[]
+	# Load, Settings, Credits and Quit sit together in the utility row.
 	for child in shell.menu_box.get_children():
 		if child is Button: found.append(child.text.split("\n")[0])
+		elif child.name=="UtilityRow":
+			for small in child.get_children(): found.append(small.text)
 	return found
 
 func clear_saves(game) -> void:
@@ -28,7 +31,7 @@ func run() -> void:
 	shell.open_title()
 	await settle()
 	var title: Array[String]=names(shell)
-	check(title.slice(0,4)==["Learn","Play","Train others","Create"] and title.slice(4)==["Load game","Settings","Credits","Quit"],"new player title: four doors then Load, Settings, Credits, Quit: "+str(title))
+	check(title.slice(0,5)==["Start your first shift","Learn","Play","Train others","Create"] and title.slice(5)==["Load game","Settings","Credits","Quit"],"new player title: four doors then Load, Settings, Credits, Quit: "+str(title))
 	check(not title.has("Continue"),"no Continue without a save")
 	check(shell.menu_box.find_children("StartHere","Label",true,false).size()==1,"a new player sees one Start here mark")
 	var learn: Button=shell.menu_box.get_children().filter(func(c): return c is Button and c.text.begins_with("Learn"))[0]
@@ -51,7 +54,7 @@ func run() -> void:
 	var order: Array[Control]=shell.update_tab_order()
 	var texts: Array[String]=[]
 	for control in order: if control is Button and control!=shell.back_button: texts.append(control.text.split("\n")[0])
-	check(texts==["Learn","Play","Train others","Create","Load game","Settings","Credits","Quit"],"Tab order follows the doors: "+str(texts))
+	check(texts==["Start your first shift","Learn","Play","Train others","Create","Load game","Settings","Credits","Quit"],"Tab order follows the doors: "+str(texts))
 	# Each door's contents.
 	var contents={"Learn":["Guided First Shift"],"Play":["Casual Factory","Campaign","Industry Circuit","Today's challenge","Sandbox practice","Market"],
 		"Train others":["Workshop scenarios","Run a workshop"],"Create":["Design a site (advanced)","Scenario packs (advanced)","Brand pack"]}

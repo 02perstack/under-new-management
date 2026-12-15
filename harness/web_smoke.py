@@ -94,7 +94,7 @@ def journey(player):
     check(page.evaluate('document.activeElement.tagName') == 'CANVAS', 'the canvas does not have focus after boot')
     yield 'boot at the subpath with the canvas focused'
 
-    player.keys('Enter', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Enter workshop, Play, Sandbox practice
+    player.keys('Enter', 'Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Enter workshop; first-shift button, Learn, Play; Sandbox practice
     player.wait(2000)
     first_path = player.export('export-start.json')
     first = json.loads(first_path.read_text(encoding='utf-8'))['current']

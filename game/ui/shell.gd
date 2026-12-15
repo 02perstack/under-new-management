@@ -301,8 +301,14 @@ func open_title() -> void:
 	var slot=latest_slot()
 	if slot>=0:
 		var data: Dictionary=game.read_slot(slot)
-		title_action("Continue",func(): open_saved(slot),false,save_description(data))
-		menu_box.add_child(SaveThumbnail.node(data.get("current",{})))
+		title_action("Continue",func(): open_saved(slot),false)
+		menu_box.add_child(continue_card(data))
+	else:
+		# Someone who has never saved gets one obvious first step, as well as the four doors.
+		var first=add_action("Start your first shift",start_guide)
+		first.name="FirstShift"
+		first.theme_type_variation="AccentButton"
+		first.custom_minimum_size.y=theme.default_font_size+34
 	for door in DOORS:
 		var id: String=door[0]
 		var card=add_action(L.t(id)+"
@@ -310,10 +316,52 @@ func open_title() -> void:
 		card.set_meta("door",id)
 		style_title_button(card,id)
 		if id=="Learn" and slot<0: add_start_here(card)
-	title_action("Load game",open_load)
-	title_action("Settings",open_settings)
-	title_action("Credits",open_credits)
-	if not OS.has_feature("web"): title_action("Quit",func(): get_tree().quit())
+	var utility=HBoxContainer.new()
+	utility.name="UtilityRow"
+	utility.add_theme_constant_override("separation",8)
+	menu_box.add_child(utility)
+	for entry in [["Load game",open_load],["Settings",open_settings],["Credits",open_credits]]+([] if OS.has_feature("web") else [["Quit",func(): get_tree().quit()]]):
+		var small=add_action(entry[0],entry[1])
+		menu_box.remove_child(small)
+		utility.add_child(small)
+		small.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		small.clip_text=true
+		small.add_theme_font_size_override("font_size",maxi(13,theme.default_font_size-3))
+
+## save_description in the player's language, part by part ("Shift 1" fills Spanish "Turno %d").
+func describe_save(data: Dictionary) -> String:
+	var lines: Array[String]=[]
+	for line in save_description(data).split("\n"):
+		var parts: Array[String]=[]
+		for part in line.split(" · "):
+			var number=RegEx.create_from_string("^(.*?)(\\d+)$").search(part)
+			if number!=null and not part.contains(":") and not part.contains("-"): parts.append(L.f(number.get_string(1)+"%d",int(number.get_string(2))))
+			else: parts.append(L.dynamic(part))
+		lines.append(" · ".join(parts))
+	return "\n".join(lines)
+
+## What Continue will open: the floor as you left it beside where you were, like a bookmark.
+func continue_card(data: Dictionary) -> Control:
+	var card=PanelContainer.new()
+	card.name="ContinueCard"
+	var face=UiTheme.panel_style(Color("1f5a55"),10,UiTheme.INK,2,0)
+	face.border_color=UiTheme.CARD
+	face.set_content_margin_all(8)
+	card.add_theme_stylebox_override("panel",face)
+	var row=HBoxContainer.new()
+	row.add_theme_constant_override("separation",12)
+	card.add_child(row)
+	var picture=SaveThumbnail.node(data.get("current",{}))
+	picture.custom_minimum_size=Vector2(112,72)
+	row.add_child(picture)
+	var note=Label.new()
+	note.text=describe_save(data)
+	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	note.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	note.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	note.add_theme_color_override("font_color",UiTheme.CREAM)
+	row.add_child(note)
+	return card
 
 const DOORS=[
 	["Learn","First shift guide","Guided first shift, one step at a time."],
@@ -457,7 +505,7 @@ func open_pause() -> void:
 		live_focus=weakref(focus) if focus!=null else null
 	session_open=true
 	show_page(PAUSE,"Shift paused")
-	add_action("Resume",close_menu)
+	add_action("Resume",close_menu).theme_type_variation="AccentButton" # the one thing most people want here
 	add_action("Save game",func():
 		close_menu()
 		game.open_save_panel(true)
@@ -600,7 +648,7 @@ func show_page(id: String, title: String, note: String="") -> void:
 	back_button.custom_minimum_size.y=theme.default_font_size+20
 	heading.visible=id!=TITLE
 	heading.text=L.t(title)
-	var paper=id in ["campaign","load"]
+	var paper=id in ["campaign","load",PAUSE]
 	var settings_page=id in ["settings","controls","display","audio"]
 	var surface: Color=UiTheme.CARD if paper else (UiTheme.TEAL_TINT if settings_page else UiTheme.CREAM)
 	var edge: Color=UiTheme.INK
