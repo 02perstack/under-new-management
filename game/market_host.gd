@@ -11,6 +11,8 @@ const L=preload("res://game/ui/localization.gd")
 const FLAG="--market-host"
 const DEFAULT_PORT=8910
 const MAX_CLIENTS=256
+## One computer cannot take every place: a browser opens about six at a time (#1015).
+const MAX_PER_ADDRESS=16
 const MAX_HEAD=4096
 const MAX_BODY=4096
 const TIMEOUT_MS=10000
@@ -81,8 +83,9 @@ func _process(_delta: float) -> void:
 func poll() -> void:
 	while server.is_connection_available():
 		var peer: StreamPeerTCP=server.take_connection()
-		if clients.size()>=MAX_CLIENTS: peer.disconnect_from_host()
-		else: clients.append({"peer":peer,"in":PackedByteArray(),"out":PackedByteArray(),"since":Time.get_ticks_msec()})
+		var address: String=peer.get_connected_host()
+		if clients.size()>=MAX_CLIENTS or clients.filter(func(c): return c.address==address).size()>=MAX_PER_ADDRESS: peer.disconnect_from_host()
+		else: clients.append({"peer":peer,"address":address,"in":PackedByteArray(),"out":PackedByteArray(),"since":Time.get_ticks_msec()})
 	for client in clients.duplicate():
 		if not serve(client):
 			client.peer.disconnect_from_host()
@@ -95,8 +98,10 @@ func serve(client: Dictionary) -> bool:
 	if peer.get_status()!=StreamPeerTCP.STATUS_CONNECTED: return false
 	if client.out.is_empty():
 		var waiting: int=mini(peer.get_available_bytes(),MAX_HEAD+MAX_BODY+1-client.in.size())
-		if waiting>0: client.in.append_array(peer.get_data(waiting)[1])
-		client.out=respond(client.in)
+		# Read again only when bytes arrived, so a slow sender costs nothing between them (#1015).
+		if waiting>0:
+			client.in.append_array(peer.get_data(waiting)[1])
+			client.out=respond(client.in)
 	if not client.out.is_empty():
 		var sent: Array=peer.put_partial_data(client.out)
 		if sent[0]!=OK: return false
@@ -117,6 +122,10 @@ func respond(bytes: PackedByteArray) -> PackedByteArray:
 	var headers: Dictionary={}
 	for line in head.slice(1):
 		headers[line.get_slice(":",0).strip_edges().to_lower()]=line.substr(line.find(":")+1).strip_edges()
+	# Only an address typed as a number: a web page that renames its own site to this computer is refused (#1015).
+	var host: String=str(headers.get("host",""))
+	host=host.trim_prefix("[").get_slice("]",0) if host.begins_with("[") else host.get_slice(":",0)
+	if not (host.is_valid_ip_address() or host=="localhost"): return reply(421,"")
 	if head[0].begins_with("GET / "): return reply(200,Page.html(),"text/html")
 	if not head[0].begins_with("POST /api "): return reply(404,"")
 	# A page on another site cannot send this type without being asked first, and is never answered.
@@ -143,7 +152,7 @@ static func translated(answer: Dictionary) -> Dictionary:
 
 static func reply(status: int, body: String, type: String="text/plain") -> PackedByteArray:
 	var content: PackedByteArray=body.to_utf8_buffer()
-	var head: String="HTTP/1.1 %d %s\r\nContent-Type: %s; charset=utf-8\r\nContent-Length: %d\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'\r\n\r\n" % [status,"OK" if status==200 else "Refused",type,content.size()]
+	var head: String="HTTP/1.1 %d %s\r\nContent-Type: %s; charset=utf-8\r\nContent-Length: %d\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'\r\n\r\n" % [status,"OK" if status==200 else "Refused",type,content.size()]
 	var out: PackedByteArray=head.to_utf8_buffer()
 	out.append_array(content)
 	return out
