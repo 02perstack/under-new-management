@@ -15551,7 +15551,7 @@
     "description": "Plant hazard learning scenarios: machine guarding, stored energy, electrical hazard, mobile plant, height, confined space, hot work and heavy lift (#497-#504)",
     "release": "v1",
     "owner": "People, safety and continuity",
-    "acceptance": "plant_hazard_cases_tests.gd plays each case's three responses on a Business 1 floor through the safety report book: two defensible responses stop the machine, refuse an early restart, restart only after investigation, action and evidence and differ in held minutes; the third keeps the machine running and stays exposed. Each case has a three-fact evidence trail, an unfamiliar follow-up, English and Spanish text, New South Wales and federal OSHA sources with type and version labels, and the review status 'not reviewed by a qualified person'. Not delivered: the lesson screen, hazard labels for electrical, height and confined space, and the qualified-person check (#497-#504 criterion 5).",
+    "acceptance": "plant_hazard_cases_tests.gd plays each case's three responses on a Business 1 floor through the safety report book: two defensible responses stop the machine, refuse an early restart, restart only after investigation, action and evidence and differ in held minutes; the third keeps the machine running and stays exposed. Each case has a three-fact evidence trail, an unfamiliar follow-up, English and Spanish text, New South Wales and federal OSHA sources with type and version labels, and the review status 'not reviewed by a qualified person'. Not delivered: hazard labels for electrical, height and confined space, and the qualified-person check (#497-#504 criterion 5).",
     "status": "implemented",
     "sources": [
       "Training/plant-hazards/plant-hazard-cases.json",
@@ -15564,7 +15564,7 @@
       "ACC-300"
     ],
     "notes": "Proved by: plant_hazard_cases_tests.gd:one_case, plant_hazard_cases_tests.gd:play. Jurisdiction labels use the case review and source fields; migrate to the #439 mechanism when it lands.",
-    "next_action": "Data and measured responses proven headless; a qualified person must check each case before it is called reviewed, and a lesson screen must present it."
+    "next_action": "Data and measured responses proven headless; a qualified person must check each case before it is called reviewed; the lesson screen is ACC-1974."
   },
   {
     "id": "ACC-1700",
@@ -15968,5 +15968,24 @@
     ],
     "dependencies": [],
     "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed. The follow-up uses module_consequence.gd, not maintenance.gd compare_policies, which has no cost-of-failure or criticality input."
+  },
+  {
+    "id": "ACC-1974",
+    "description": "Plant hazard lesson screen (#497-#504): opened from the case files, lists every case in Training/plant-hazards, shows the situation, evidence trail and review status, plays any response to its benefit, cost, debrief, unfamiliar follow-up and labelled sources, in English and Spanish",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "tests/plant_hazard_lesson_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/method_cases_ui.gd"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1660"
+    ],
+    "next_action": "Draft, not reviewed by a qualified person (#497-#504 criterion 5). Response benefit and cost have no Spanish in the case data yet and show in English. Not played by a person."
   }
 ]
