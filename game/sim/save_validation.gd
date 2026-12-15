@@ -10,6 +10,7 @@ const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const ReplayObjectives=preload("res://game/sim/replay_objectives.gd")
 const Reflection=preload("res://game/sim/reflection.gd")
 
 ## JSON numbers load as floats; whole floats become ints. Every save, comparison and scenario reader uses this.
@@ -134,6 +135,7 @@ static func valid_core(state) -> bool:
 					if not evidence is String or evidence.length()>120: return false
 			if record.has("review_shift") and (not valid_counter_record(record,["review_shift","review_on_time"]) or not numbers(record,["review_cash"])): return false
 	if state.get("workplace",{}).has("commitment") and not valid_commitment(state.workplace.commitment,state.jobs): return false
+	if state.get("workplace",{}).has("objective_variants") and not ReplayObjectives.problem(state.workplace.objective_variants).is_empty(): return false
 	if state.has("finance") and not numbers(state.finance,["opening_cash","receivables","collected","expenses","next_dispatch"]): return false
 	if state.get("finance",{}).has("recovery_funding") and not numbers(state.finance,["recovery_funding"]): return false
 	if state.has("finance") and state.finance.has("shift"):
