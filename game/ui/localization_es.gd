@@ -474,6 +474,8 @@ const UI={
 	"Boards and soldering":"Placas y soldadura blanda",
 	"Under New Management · Supply Catalogue":"Under New Management · Catálogo de suministros",
 	"Best price":"Mejor precio",
+	"The Rush Order":"El pedido urgente",
+	"Start your first shift":"Empieza tu primer turno",
 	"Can't afford":"Sin fondos",
 	"Not available":"No disponible",
 	"Not available now":"No disponible ahora",
