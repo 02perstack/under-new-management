@@ -624,6 +624,19 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 		draw_placement_findings()
 	draw_room_works()
 	draw_site_preview()
+	if main.placement_tool.drawable() and main.placement_tool.painted.is_empty() and main.model.floor_has(main.hover):
+		# Size and price follow the corner being dragged.
+		var size_text: String="%d × %d · %s" % [main.site_size.x,main.site_size.y,L.money(SitePlacement.price(main.site_build_id,main.site_size))]
+		var corner: Vector2=main.floor_camera.iso(Vector2(main.hover+main.site_size-Vector2i.ONE))+Vector2(-50,34)*main.zoom
+		main.draw_string_outline(main.font,corner,size_text,HORIZONTAL_ALIGNMENT_LEFT,-1,17+floor_text_extra(),6,UiTheme.CREAM)
+		main.draw_string(main.font,corner,size_text,HORIZONTAL_ALIGNMENT_LEFT,-1,17+floor_text_extra(),UiTheme.INK)
+	for pop in main.cost_pops:
+		var age: float=0.0 if main.reduced_motion else clampf(float(Time.get_ticks_msec()-pop.at)/main.POP_MS,0.0,1.0)
+		var spot: Vector2=main.floor_camera.iso(Vector2(pop.cell))
+		if not main.reduced_motion: Batched.arc(main,spot,(10+34*age)*main.zoom,0,TAU,24,Color(FLOOR_GOLD,1.0-age),3*main.zoom,true)
+		var at: Vector2=spot+Vector2(-24,-44-30*age)*main.zoom
+		main.draw_string_outline(main.font,at,pop.text,HORIZONTAL_ALIGNMENT_LEFT,-1,18+floor_text_extra(),6,UiTheme.CREAM)
+		main.draw_string(main.font,at,pop.text,HORIZONTAL_ALIGNMENT_LEFT,-1,18+floor_text_extra(),WARNING_RED)
 
 
 ## #290-#292: a room under works is hatched red and tagged closed; a resize shows the new walls in gold.
@@ -989,10 +1002,16 @@ func draw_site_preview() -> void:
 		var index: int=SitePlacement.find(main.model.s,main.selected_item)
 		if index>=0:
 			for cell in SitePlacement.item_cells(main.model.s.site_items[index]): diamond(main.floor_camera.iso(Vector2(cell)),Color(FLOOR_GOLD,0.12),FLOOR_GOLD)
+	var painted: Dictionary=main.placement_tool.painted
+	if not painted.is_empty():
+		var tint: Color=FLOOR_TEAL if main.placement_tool.paint_error().is_empty() else WARNING_RED
+		for cell in painted: diamond(main.floor_camera.iso(Vector2(cell)),Color(tint,0.4),tint)
+		if main.floor_camera.area_start==main.floor_camera.NO_CELL: return
 	if not main.placement_tool.site_tool_active() or not Rect2i(0,0,main.model.site_width(),main.model.site_height()).has_point(main.hover): return
 	var id: String=main.placement_tool.site_tool_id()
 	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
 	var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
+	if main.floor_camera.area_start!=main.floor_camera.NO_CELL and main.floor_camera.erasing: color=WARNING_RED
 	for cell in SitePlacement.cells_of(main.hover,dims): diamond(main.floor_camera.iso(Vector2(cell)),Color(color,0.22),color)
 	if SitePlacement.layer(id)=="object":
 		var access: Vector2i=SitePlacement.access_tile(main.hover,dims,main.placement_rotation)

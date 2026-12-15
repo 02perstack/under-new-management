@@ -30,6 +30,7 @@
     "brand_pack_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
+    "build_shelf_tests.gd",
     "building_gap_tests.gd",
     "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
@@ -1363,6 +1364,10 @@
     },
     "translation_pack_tests.gd": {
       "pattern": "PASS: a case plays end to end in an installed translation pack",
+      "count": 1
+    },
+    "build_shelf_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "ui_restyle_tests.gd": {

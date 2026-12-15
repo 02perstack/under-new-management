@@ -108,4 +108,14 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertTrue(set(GATE_EVIDENCE) == {g['id'] for g in s['gates']})
 
 
+    def test_checklist_names_every_open_requirement(self):
+        # #78 / HC-43: an open ledger row with no checklist item would drop out of release review.
+        import json, re
+        root = Path(core.ROOT)
+        rows = json.loads((root/'harness/requirements.json').read_text(encoding='utf-8'))
+        checklist = (root/'docs/V1_RELEASE_CHECKLIST.md').read_text(encoding='utf-8')
+        missing = [r['id'] for r in rows if r['status'] != 'implemented' and not re.search(r'\b%s\b' % re.escape(r['id']), checklist)]
+        self.assertEqual([], missing, 'open requirement rows missing from docs/V1_RELEASE_CHECKLIST.md')
+
+
 if __name__ == '__main__': unittest.main()

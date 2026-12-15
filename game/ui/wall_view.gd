@@ -149,7 +149,10 @@ func segments(model) -> Array:
 		for edge in PlannerRooms.room_edges(model,room):
 			if not edge[2] and model.floor_has(edge[0]) and model.floor_has(edge[0]+edge[1]):
 				edges.append([edge[0],edge[1]])
-		result.append_array(merge(edges,"room",str(room.get("name",""))))
+		var sides: Array=merge(edges,"room",str(room.get("name","")))
+		var id: int=result.size() # unique per room, even when two rooms share a name
+		for side in sides: side.room=id
+		result.append_array(sides)
 	return result
 
 
@@ -191,6 +194,7 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 	var ordered: Array=walls.filter(func(segment): return faces_camera(segment)==front)
 	ordered.sort_custom(func(first,second): return depth((first.a+first.b)*0.5)<depth((second.a+second.b)*0.5))
 	var signs: Array[Rect2]=[]
+	var signed: Array=[] if front or font==null else sign_walls(walls,focus)
 	for segment in ordered:
 		var start: Vector2=iso.call(segment.a)
 		var finish: Vector2=iso.call(segment.b)
@@ -236,7 +240,7 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 			var pane_end=start.lerp(finish,0.46)+up*0.35
 			Batched.polygon(canvas,PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42]),GLASS)
 			Batched.polyline(canvas,PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42,pane_start]),INK,maxf(1.0,1.5*zoom),true)
-		if lift>=FULL_HEIGHT and not front and room and font!=null and not str(segment.name).is_empty() and length>=2.0:
+		if segment in signed:
 			var centre=start.lerp(finish,0.5)+up*0.55
 			var caption: String=sign_caption(str(segment.name))
 			var size: int=maxi(9,int(10*zoom))+(canvas.floor_painter.floor_text_extra() if "floor_painter" in canvas else 0)
@@ -251,6 +255,17 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		Batched.line(canvas,start+up,finish+up,INK,maxf(3.0,6.0*zoom),true)
 		Batched.line(canvas,start+up,finish+up,CAP,maxf(1.5,3.2*zoom),true)
 		Batched.line(canvas,start,finish,INK,maxf(1.5,2.5*zoom),true)
+
+
+## One sign per room: its longest back wall standing at full height (a doorway splits a wall in pieces).
+func sign_walls(walls: Array, focus=null) -> Array:
+	var best: Dictionary={}
+	for segment in walls:
+		var length: float=segment.a.distance_to(segment.b)
+		if segment.kind!="room" or str(segment.name).is_empty() or length<2.0: continue
+		if faces_camera(segment) or wall_height(segment,focus)<FULL_HEIGHT: continue
+		if not best.has(segment.room) or length>best[segment.room].a.distance_to(best[segment.room].b): best[segment.room]=segment
+	return best.values()
 
 
 ## #62: a room sign that would cover an earlier one moves up above it.

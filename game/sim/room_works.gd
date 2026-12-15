@@ -60,18 +60,19 @@ static func minutes(kind: String, tiles: int) -> int:
 
 
 ## What stands in `rect`: {machines, crew, stock, items} as display names.
-static func contents(model, rect: Rect2i) -> Dictionary:
+static func contents(model, rect: Rect2i, tiles: Array=[]) -> Dictionary:
+	var inside:=func(cell: Vector2i): return rect.has_point(cell) if tiles.is_empty() else cell in tiles
 	var found: Dictionary={"machines":[],"crew":[],"stock":[],"items":[]}
 	for station in model.s.stations:
-		if model.station_cells(station).any(func(cell): return rect.has_point(cell)): found.machines.append(model.station_name(station))
+		if model.station_cells(station).any(func(cell): return inside.call(cell)): found.machines.append(model.station_name(station))
 	for worker in model.s.workers:
-		if not worker.has("departed") and rect.has_point(model.cell_vec(worker.cell)): found.crew.append(str(worker.name))
+		if not worker.has("departed") and inside.call(model.cell_vec(worker.cell)): found.crew.append(str(worker.name))
 	var locations: Array=model.s.get("supply",{}).get("warehouse",{}).get("locations",[])
 	for index in locations.size():
-		if rect.has_point(model.cell_vec(locations[index].cell)) and model.warehouse_load(index)>0: found.stock.append(str(locations[index].name))
+		if inside.call(model.cell_vec(locations[index].cell)) and model.warehouse_load(index)>0: found.stock.append(str(locations[index].name))
 	for item in Placement.items(model.s):
 		if Placement.layer(str(item.id))=="zone": continue
-		if Placement.item_cells(item).any(func(cell): return rect.has_point(cell)) and not found.stock.has(str(item.get("link",""))):
+		if Placement.item_cells(item).any(func(cell): return inside.call(cell)) and not found.stock.has(str(item.get("link",""))):
 			found.items.append(Placement.label(item))
 	return found
 
@@ -87,7 +88,7 @@ static func misfits(model) -> Array[String]:
 	var flags: Array[String]=[]
 	for room in model.s.get("site",{}).get("rooms",[]):
 		if not room is Dictionary or room.get("purpose","work")=="work": continue
-		var found: Dictionary=contents(model,rect_of(room.bounds))
+		var found: Dictionary=contents(model,rect_of(room.bounds),PlannerRooms.cells(room))
 		for name in names(found,["machines","stock","items"]): flags.append(L.f("%s does not fit %s.",[name,room.name]))
 	return flags
 
@@ -116,6 +117,9 @@ static func quote(model, uid: int, kind: String, arg=null) -> Dictionary:
 	var room: Dictionary=room_of(model.s,item)
 	if room.is_empty() or kind not in KINDS:
 		result.error=L.t("Select a placed room first.")
+		return result
+	if kind=="resize" and room.has("tiles"):
+		result.error=L.t("A painted room keeps its shape. Dismantle it and paint it again.")
 		return result
 	if model.shift_ended():
 		result.error=L.t("Start a new shift to change the layout.")
