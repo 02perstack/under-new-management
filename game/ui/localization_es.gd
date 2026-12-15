@@ -449,6 +449,8 @@ const UI={
 
 	# Build catalogue screen
 	"Build":"Construir","BUDGET":"PRESUPUESTO","SITE":"PLANTA","Search machines and capabilities":"Buscar máquinas y capacidades",
+	"UNM SUPPLY CO. · PAGE %d OF %d":"SUMINISTROS UNM · PÁGINA %d DE %d",
+	"No. %d":"N.º %d",
 	"Search the catalogue":"Buscar en el catálogo","Done building":"Terminar de construir","PRODUCTION STAGES":"ETAPAS DE PRODUCCIÓN",
 	"Storage":"Almacenaje","Handling & vehicles":"Manutención y vehículos","Packing & shipping":"Embalaje y expedición",
 	"Rooms & work areas":"Salas y zonas de trabajo","Docks, yard & walls":"Muelles, patio y muros",

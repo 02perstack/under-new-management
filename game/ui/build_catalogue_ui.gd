@@ -25,10 +25,15 @@ const FILTERS=["All","Fits my floor","Affordable"]
 const SELECTED_MARK="• "
 ## Padding inside scroll areas so the 4 px focus ring drawn outside a control is never clipped.
 const RING_ROOM=8
+## The printed 16-bit catalogue: a desk, a bound book and two paper pages.
+const DESK=Color("3d2b23")
+const COVER=Color("8f3b2c")
+const PAGE=Color("f7ecd4")
+const SQUARED=["Button","CardButton","CardButtonOn","ChipButton","ChipButtonOn","AccentButton","TealButton"]
 ## Every fixed player-facing template this screen shows; localization_coverage_tests.gd checks each
 ## has Spanish text, and checks the source has no other literal assigned to a visible property.
 const UI_STRINGS=["Build","BUDGET","SITE","Search machines and capabilities","Search the catalogue","Done building",
-	"PRODUCTION STAGES","All","Fits my floor","Affordable","Search: %s","%d machines match",
+	"PRODUCTION STAGES","UNM SUPPLY CO. · PAGE %d OF %d","No. %d","All","Fits my floor","Affordable","Search: %s","%d machines match",
 	"%d machines · each handles different stock, sizes and volumes","%d items · placed and sized in the site planner",
 	"%s tab, %d items","selected","Selected","Footprint in tiles","Crew skill","Install cost","%s slots","Capacity","%s kg","Load",
 	"Licence","Driver licence needed","Ability multiplier","%s, %d by %d tiles, crew skill %s, install $%s","%s · %s department",
@@ -60,11 +65,12 @@ class Glyph extends Control:
 	func _draw() -> void:
 		var ink=UiTheme.INK
 		var area=Rect2(Vector2(4,4),size-Vector2(8,8))
-		draw_rect(area,UiTheme.SAND)
-		for x in range(12,int(area.size.x),18):
-			draw_line(area.position+Vector2(x,0),area.position+Vector2(x,area.size.y),Color(ink,0.065))
-		for y in range(12,int(area.size.y),18):
-			draw_line(area.position+Vector2(0,y),area.position+Vector2(area.size.x,y),Color(ink,0.065))
+		draw_rect(area,colour.lerp(UiTheme.CREAM,0.72))
+		# Checkerboard dither, fading in toward the foot of the picture, as old printed sprites did.
+		for y in range(int(area.size.y*0.45),int(area.size.y)-3,4):
+			for x in range((y/4%2)*4,int(area.size.x)-3,8):
+				draw_rect(Rect2(area.position+Vector2(x,y),Vector2(4,4)),Color(colour,0.28))
+		draw_rect(area,ink,false,2.0)
 		if texture!=null:
 			var fit: float=minf((area.size.x-4)/texture.get_width(),(area.size.y-4)/texture.get_height())
 			var drawn: Vector2=Vector2(texture.get_size())*fit
@@ -123,6 +129,7 @@ var filter_buttons: Array[Button]=[]
 var cards: Array[Button]=[]
 var entries: Array=[]
 var category_panel: ScrollContainer
+var page_number: Label
 var header: HFlowContainer
 ## [control, property, english] fixed texts re-applied on open so a locale change takes effect.
 var fixed_texts: Array=[]
@@ -134,8 +141,9 @@ func setup(game) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	var backdrop=StyleBoxFlat.new()
-	backdrop.bg_color=UiTheme.PAPER
+	backdrop.bg_color=DESK
 	add_theme_stylebox_override("panel",backdrop)
+	theme=book_theme()
 	var margin=MarginContainer.new()
 	for side in ["left","right","top","bottom"]: margin.add_theme_constant_override("margin_"+side,18)
 	add_child(margin)
@@ -144,6 +152,41 @@ func setup(game) -> void:
 	margin.add_child(page)
 	build_header(page)
 	build_body(page)
+
+## The game's own button and note styles with square, hard-edged corners.
+static func book_theme() -> Theme:
+	var source: Theme=UiTheme.build()
+	var theme_out:=Theme.new()
+	for type in SQUARED:
+		for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]:
+			if source.has_stylebox(state,type): theme_out.set_stylebox(state,type,squared(source.get_stylebox(state,type)))
+	for type in ["NoteTint","ChipPanel","CashChipPanel"]:
+		if source.has_stylebox("panel",type): theme_out.set_stylebox("panel",type,squared(source.get_stylebox("panel",type)))
+	for state in ["normal","focus"]: theme_out.set_stylebox(state,"LineEdit",squared(source.get_stylebox(state,"LineEdit")))
+	return theme_out
+
+static func squared(box: StyleBox) -> StyleBox:
+	var copy: StyleBox=box.duplicate()
+	if copy is StyleBoxFlat:
+		copy.set_corner_radius_all(0)
+		copy.anti_aliasing=false
+	return copy
+
+## The heading face without smoothing, for a printed-pixel look on large titles only.
+static func pixel_font() -> Font:
+	var face: Font=UiTheme.heading_font().duplicate(true)
+	var file: FontFile=face.base_font.duplicate() if face is FontVariation and face.base_font is FontFile else null
+	if file!=null:
+		file.antialiasing=TextServer.FONT_ANTIALIASING_NONE
+		file.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_DISABLED
+		face.base_font=file
+	return face
+
+static func sheet(fill: Color, border: int, padding: int, shadow: int=0) -> StyleBoxFlat:
+	var style: StyleBoxFlat=UiTheme.panel_style(fill,0,Color(0,0,0,0.45),border,shadow)
+	style.anti_aliasing=false
+	for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]: style.set_content_margin(side,padding)
+	return style
 
 ## Title, search and the Done button.
 func build_header(page: VBoxContainer) -> void:
@@ -184,7 +227,7 @@ func build_header(page: VBoxContainer) -> void:
 func build_body(page: VBoxContainer) -> void:
 	var body=HBoxContainer.new()
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation",16)
+	body.add_theme_constant_override("separation",0) # index tabs sit against the book
 	page.add_child(body)
 	category_panel=ScrollContainer.new()
 	category_panel.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -196,19 +239,35 @@ func build_body(page: VBoxContainer) -> void:
 	category_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	category_box.add_theme_constant_override("separation",6)
 	ring_room(category_panel).add_child(category_box)
-	caption(category_box,"PRODUCTION STAGES")
+	desk_caption(category_box,"PRODUCTION STAGES")
 	var stages: Array=Catalogue.data().get("stages",[])
 	for index in stages.size():
 		add_tab("stage:%d" % index,Color(str(stages[index].get("colour","#e8743b"))))
-	caption(category_box,"SITE")
+	desk_caption(category_box,"SITE")
 	for site_tab in SITE_TABS:
 		add_tab("site:"+site_tab[0],Color.TRANSPARENT)
+	var book=PanelContainer.new()
+	book.name="Book"
+	book.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	book.add_theme_stylebox_override("panel",sheet(COVER,3,10,6))
+	body.add_child(book)
+	var spread=HBoxContainer.new()
+	spread.add_theme_constant_override("separation",0)
+	book.add_child(spread)
+	var left_page=PanelContainer.new()
+	left_page.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	left_page.add_theme_stylebox_override("panel",sheet(PAGE,2,12))
+	spread.add_child(left_page)
 	var centre=VBoxContainer.new()
-	centre.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	centre.add_theme_constant_override("separation",10)
-	body.add_child(centre)
+	left_page.add_child(centre)
+	var spine=ColorRect.new()
+	spine.color=COVER.darkened(0.45)
+	spine.custom_minimum_size.x=8
+	spread.add_child(spine)
 	title_label=Label.new()
 	title_label.theme_type_variation="HeadingLabel"
+	title_label.add_theme_font_override("font",pixel_font())
 	title_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	centre.add_child(title_label)
 	subtitle_label=Label.new()
@@ -238,10 +297,15 @@ func build_body(page: VBoxContainer) -> void:
 	grid.add_theme_constant_override("h_separation",12)
 	grid.add_theme_constant_override("v_separation",12)
 	ring_room(card_scroll).add_child(grid)
+	page_number=Label.new()
+	page_number.theme_type_variation="CaptionLabel"
+	page_number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	centre.add_child(page_number)
 	detail_panel=PanelContainer.new()
 	detail_panel.name="SelectedItem"
 	detail_panel.custom_minimum_size.x=300
-	body.add_child(detail_panel)
+	detail_panel.add_theme_stylebox_override("panel",sheet(PAGE,2,12))
+	spread.add_child(detail_panel)
 	detail_scroll=ScrollContainer.new()
 	detail_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	detail_scroll.follow_focus=true
@@ -252,6 +316,7 @@ func build_body(page: VBoxContainer) -> void:
 	ring_room(detail_scroll).add_child(detail)
 	detail_name=Label.new()
 	detail_name.theme_type_variation="HeadingLabel"
+	detail_name.add_theme_font_override("font",pixel_font())
 	detail_name.add_theme_constant_override("line_spacing",-8)
 	detail_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(detail_name)
@@ -352,6 +417,12 @@ func caption(parent: Control, text: String) -> void:
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	fixed(label,text)
 	parent.add_child(label)
+
+
+## Captions sit on the dark desk beside the book, so they print light.
+func desk_caption(parent: Control, text: String) -> void:
+	caption(parent,text)
+	parent.get_child(-1).add_theme_color_override("font_color",PAGE)
 
 
 func add_tab(id: String, swatch: Color) -> void:
@@ -508,6 +579,8 @@ func rebuild_cards() -> void:
 	else:
 		title_label.text=tab_title(tab)
 		subtitle_label.text=L.f(Placement.TEXT.tab_subtitle,entries.size())
+	var pages: Array=tab_buttons.keys()
+	page_number.text=L.f("UNM SUPPLY CO. · PAGE %d OF %d",[pages.find(tab)+1,pages.size()])
 	for card in cards:
 		grid.remove_child(card)
 		card.queue_free()
@@ -606,7 +679,14 @@ func make_card(entry: Dictionary, index: int) -> Button:
 	stack.offset_bottom=-10
 	stack.add_theme_constant_override("separation",4)
 	card.add_child(stack)
+	var number=Label.new()
+	number.name="Number"
+	number.theme_type_variation="CaptionLabel"
+	number.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	number.text=L.f("No. %d",(tab_buttons.keys().find(tab)+1)*100+index+1)
+	stack.add_child(number)
 	var glyph=Glyph.new()
+	glyph.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	glyph.name="Art"
 	glyph.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	glyph.custom_minimum_size.y=96
@@ -681,7 +761,8 @@ func make_card(entry: Dictionary, index: int) -> Button:
 func tag(parent: Control, text: String, fill: Color, meaning: String) -> PanelContainer:
 	var box=PanelContainer.new()
 	box.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var style=UiTheme.panel_style(fill,8,UiTheme.INK,2,0)
+	var style=UiTheme.panel_style(fill,0,UiTheme.INK,2,0)
+	style.anti_aliasing=false
 	style.content_margin_left=5
 	style.content_margin_right=5
 	style.content_margin_top=0
