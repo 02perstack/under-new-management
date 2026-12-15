@@ -457,7 +457,7 @@ func open_pause() -> void:
 		live_focus=weakref(focus) if focus!=null else null
 	session_open=true
 	show_page(PAUSE,"Shift paused")
-	add_action("Resume",close_menu)
+	add_action("Resume",close_menu).theme_type_variation="AccentButton" # the one thing most people want here
 	add_action("Save game",func():
 		close_menu()
 		game.open_save_panel(true)
@@ -600,7 +600,7 @@ func show_page(id: String, title: String, note: String="") -> void:
 	back_button.custom_minimum_size.y=theme.default_font_size+20
 	heading.visible=id!=TITLE
 	heading.text=L.t(title)
-	var paper=id in ["campaign","load"]
+	var paper=id in ["campaign","load",PAUSE]
 	var settings_page=id in ["settings","controls","display","audio"]
 	var surface: Color=UiTheme.CARD if paper else (UiTheme.TEAL_TINT if settings_page else UiTheme.CREAM)
 	var edge: Color=UiTheme.INK
