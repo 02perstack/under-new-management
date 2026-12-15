@@ -854,7 +854,8 @@ func calendar_snapshot() -> Dictionary:
 
 func open_orders() -> int:
 	var count: int=0
-	for job in live_jobs(): # #1034: sandbox reads this every minute per worker; a settled order is delivered or consumed
+	# #1034: stays a whole-history scan; live_jobs() caches the settled prefix, and a reopened order would be missed.
+	for job in s.jobs:
 		if not job.has("component_for") and job.status!="Delivered": count+=1
 	return count
 
