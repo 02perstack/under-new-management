@@ -11,6 +11,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) bundles the 
 |---|---|---|---|
 | Baloo 2 (variable), `Art/Fonts/Baloo2-Variable.ttf` | Headings | SIL Open Font License 1.1 | [Baloo2-OFL.txt](Art/Fonts/Baloo2-OFL.txt) |
 | Nunito (variable), `Art/Fonts/Nunito-Variable.ttf` | Body text | SIL Open Font License 1.1 | [Nunito-OFL.txt](Art/Fonts/Nunito-OFL.txt) |
+| STIX General, Bold and Italic, `Art/Fonts/STIXGeneral*.ttf` | Catalogue print type | STIX Font License (OFL-based) | [STIX-OFL.txt](Art/Fonts/STIX-OFL.txt) |
 
 Both were taken from the google/fonts repository (per `Art/README.md`). Keep the licence files beside the fonts.
 

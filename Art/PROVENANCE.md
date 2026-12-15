@@ -16,9 +16,13 @@ Every picture in the repository has a row here. A test (`harness/tests/test_art_
 
 To regenerate the brand art, run `python harness/art_source/brand.py` from the project root. It needs Pillow. The outputs are reproducible.
 
+## Catalogue
+
+`Art/Catalogue/*.jpg` and `*.png` (paper spread, order slip, desk, book cloth, coffee ring, page curl, paperclip) are drawn procedurally by `harness/art_source/catalogue.py` (Python, Pillow and NumPy, fixed seed). No outside image or AI tool is used. Rerun the script to regenerate them.
+
 ## Fonts
 
-`Art/Fonts/Baloo2-Variable.ttf` and `Art/Fonts/Nunito-Variable.ttf` are not project art. They are SIL Open Font License 1.1 fonts, listed in `THIRD_PARTY_NOTICES.md`.
+`Art/Fonts/Baloo2-Variable.ttf` and `Art/Fonts/Nunito-Variable.ttf` are not project art. They are SIL Open Font License 1.1 fonts, and `Art/Fonts/STIXGeneral*.ttf` is the STIX Fonts licence (STIX Fonts Project), all listed in `THIRD_PARTY_NOTICES.md`.
 
 ## Retired
 
