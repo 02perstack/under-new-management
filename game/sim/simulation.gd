@@ -740,7 +740,7 @@ func warehouse_load(location: int) -> int:
 	for lot in s.supply.lots:
 		if lot.location==location: units+=lot.remaining
 	if location>=0:
-		for job in s.jobs:
+		for job in live_jobs(): # #1034: drawn every frame; a settled order holds no warehouse stock
 			units+=Warehouse.reserved_at(job,location)
 	return units
 
@@ -853,7 +853,7 @@ func calendar_snapshot() -> Dictionary:
 
 func open_orders() -> int:
 	var count: int=0
-	for job in s.jobs:
+	for job in live_jobs(): # #1034: sandbox reads this every minute per worker; a settled order is delivered or consumed
 		if not job.has("component_for") and job.status!="Delivered": count+=1
 	return count
 
