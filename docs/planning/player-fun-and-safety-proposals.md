@@ -148,7 +148,7 @@ From the visual consistency review. Built already: catalogue, build shelf, room 
 Not yet answered: how Offworld Trading Company shows supply chains, Planet Zoo staff systems, independent evidence on teacher workload, simulation hazard-recognition outcomes with controls, long-term retention of safety games, and real employer-reported results from training sims. Also unplayed: Market, Industry Circuit, build-mode feel, facilitator mode, other campaign origins, audio.
 
 ## Working notes
-The full research notes and the play review are kept outside the repo (workspace of the review session). Key sources: Game Accessibility Guidelines, Xbox Accessibility Guidelines, Safe Work Australia and state regulators, OSHA 29 CFR 1910 standards and OSHA 2254, ISO 45001, ANSI/ASSP Z490.1, PEARLS, Deci, Koestner and Ryan 1999, Keith and Frese 2008, Burke 2006, Factorio Friday Facts 255 and 412, and the xAPI serious games profile.
+The full research notes and the play review are in [player-fun-research/](player-fun-research/README.md). Key sources: Game Accessibility Guidelines, Xbox Accessibility Guidelines, Safe Work Australia and state regulators, OSHA 29 CFR 1910 standards and OSHA 2254, ISO 45001, ANSI/ASSP Z490.1, PEARLS, Deci, Koestner and Ryan 1999, Keith and Frese 2008, Burke 2006, Factorio Friday Facts 255 and 412, and the xAPI serious games profile.
 
 ---
 ## 11. Current state vs proposal (second playtest, 2026-12-14)
@@ -175,3 +175,20 @@ Checked by scripts and screenshots of the real screens, not by a human at the co
 | PF-132 | Give the circuit stages stakes so doing nothing fails every district, and add more districts over time. | P2 | P: idle runs |
 | PF-133 | Make the three campaign origins play differently (starting pressure, first decision, event mix and goal), so choosing one is a real choice. Today their results are close. | P2 | P: scripted runs of all three origins |
 | PF-134 | Catalogue at 1280x800 (the small-screen target): the book shows one machine card per two-page spread, the right-hand page is nearly empty and the next card is cut off, so the "at least four machines per spread" idea is lost. The page, the stage list and the search box all crowd; the grey italic spec line is small and low contrast; "1 batches out" needs a singular form. Re-flow the cards across both pages and shrink the side panels on small windows. | P1 | P: screenshot at 1280x800 |
+
+## 12. Items found missing in a cross-check against the working notes
+The working notes are now in [player-fun-research/](player-fun-research/README.md). Checking their 77 backlog items and the build and placement reviews against the lists above found these not yet recorded.
+| ID | Proposal | Pri | Source |
+|---|---|---|---|
+| PF-140 | Daily challenge with a spoiler-free share card; let players name machines and crew. | P3 | backlog 20 |
+| PF-141 | Optional foreman voice; replay-loop export; shared layout packs; a "debrief now or later" choice. | P3 | backlog 22 |
+| PF-142 | A consequence line for every failed method step. | P2 | backlog 37 |
+| PF-143 | Printable table version of key exercises for classrooms without screens. | P3 | backlog 38 |
+| PF-144 | Measure safety work by behaviour (what the player did on the floor), not only quiz answers. | P1 | backlog 40 |
+| PF-145 | Hide advanced desks until later in Learn; segment replays into short clips. | P2 | backlog 8 |
+| PF-146 | Room rating (size, access, light, furniture) with the reason it is low, and a requirements card showing what a room still needs. | P2 | build-mode plan |
+| PF-147 | Multi-select to move or sell several items; tile ruler and alignment guides; build animation and sound; keyboard and controller painting. | P2 | build-mode plan |
+| PF-148 | Autosave before any large demolition so work is never lost. | P1 | build-mode plan |
+| PF-149 | Distinct pictures for similar catalogue machines (band saw and cold saw, flat cutters and tube laser); recent and favourite machines; a pick key to copy the machine under the cursor. | P2 | placement review |
+| PF-150 | Settings with real sliders (volume, text size) instead of cycling buttons; regroup Create (site designer, packs, branding) and tidy Credits. | P2 | start-menu design |
+
