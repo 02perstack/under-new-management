@@ -16,7 +16,7 @@ Done since:
 - `docs/archive/` and `harness/recovered/` now say they are frozen; their 34 links to files never in this repository are expected.
 - Every live Markdown link resolves, and every file in `docs/` is linked from an index.
 
-Still waiting for the owner: decisions 1, 2, 4, 5 and 6 below (agent files, internal folders, Work in Motion leftovers, menu artwork, private vulnerability reporting).
+Still waiting for the owner: decisions 1, 2, 4 and 6 below (agent files, internal folders, Work in Motion leftovers, private vulnerability reporting). Decision 5 is settled: the menu art and wordmark were replaced with code-drawn brand art in 58f4e7a (see `Art/PROVENANCE.md`).
 
 Not checked: binary art and sound files, scenes and assets for orphans (only scripts and documents were searched by name), the git history of removed files, and the 34 other local worktrees' contents.
 
