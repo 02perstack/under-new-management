@@ -84,6 +84,13 @@ static func draw(canvas: CanvasItem, point: Vector2, zoom: float, kind: int, act
 	var tip: Vector2=centre+shape.b*zoom
 	var heel: Vector2=centre+shape.a*zoom
 	var steel=Color("34484e")
+	# The stock beneath the moving tool advances with completed work, even when paused.
+	var feed=centre+Vector2(8.0*clampf(progress,0,1)-4.0,7.0)*zoom
+	var span=Vector2(10,-2)*zoom
+	Batched.line(canvas,feed-span,feed+span,steel,5.0*zoom,true)
+	Batched.line(canvas,feed-span,feed+span,Color("538b69" if kind==7 else "c1d1ce"),3.0*zoom,true)
+	if kind in [0,3,4]:
+		Batched.line(canvas,feed-Vector2(1,2)*zoom,feed+Vector2(1,2)*zoom,Color("e48b39"),2*zoom,true)
 	match kind:
 		0:
 			var hub: Vector2=(heel+tip)*0.5

@@ -243,8 +243,12 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 				if not main.model.floor_has(Vector2i(x,y)): continue
 				var phase=posmod(x+1,4)
 				var point: Vector2=main.floor_camera.iso(Vector2(x,y))
-				var light=Color(1.0,0.94,0.67,0.34-y*0.06) if phase in [1,2] else Color(0.15,0.27,0.33,0.09-y*0.015)
+				var light=Color(1.0,0.86,0.48,0.42-y*0.08) if phase in [1,2] else Color(0.15,0.27,0.33,0.09-y*0.015)
 				diamond(point,light,Color.TRANSPARENT,canvas)
+				if phase in [1,2] and y<3:
+					var bar: Vector2=main.floor_camera.iso(Vector2(x+0.44,y))-point
+					var inset: Vector2=main.floor_camera.iso(Vector2(x,y+0.04))-point
+					Batched.line(canvas,point-bar+inset,point+bar+inset,Color(0.31,0.25,0.19,0.12),2.5*main.zoom,true)
 				if phase==1:
 					var edge: Vector2=main.floor_camera.iso(Vector2(x-0.42,y))
 					var axis: Vector2=main.floor_camera.iso(Vector2(x,y+0.48))-point
@@ -741,6 +745,10 @@ static func material_state(model, job: Dictionary) -> String:
 
 
 func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
+	if main.tracked_order>=0 and int(job.get("id",-1))==main.tracked_order:
+		var radius=size*0.41*main.zoom
+		main.draw_arc(point,radius,0,TAU,24,UiTheme.INK,5*main.zoom,true)
+		main.draw_arc(point,radius,0,TAU,24,FLOOR_GOLD,2.5*main.zoom,true)
 	var look: Dictionary=product_look(job)
 	var texture: Texture2D=main.workshop_art.crate
 	if texture!=null:
@@ -1191,7 +1199,8 @@ func draw_worker_names(walls: Array,wall_focus) -> void:
 		var target=p+Vector2(0,-41 if overhead else 12)*main.zoom
 		Batched.line(main,Vector2(rect.get_center().x,anchor_y),target,Color(LABEL_INK,alpha),1.0,true)
 		var plate=rect.grow(2)
-		main.draw_rect(plate,Color(UiTheme.CREAM,alpha))
+		main.draw_rect(plate,Color(FLOOR_GOLD if index==main.selected_worker else UiTheme.CREAM,alpha))
+		Batched.line(main,plate.position,Vector2(plate.position.x,plate.end.y),Color(UiTheme.TEAL_DARK,alpha),3.0,true)
 		Batched.rect(main,plate,Color(UiTheme.TEAL_DARK,alpha),false,1.0)
 		taken.append(plate)
 		name_rects.append(rect)

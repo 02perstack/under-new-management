@@ -31,7 +31,9 @@ func run() -> void:
 	check(button_named(game.report_panel,"Debrief board")==null,"no board link without a Ghost baseline")
 	game.report_panel.hide()
 	game.fork_baseline()
-	for minute in 40: game.model.tick()
+	for minute in 40:
+		game.model.tick()
+		game.ghost.tick()
 	game.model.s.cash+=500
 	game.model.s.completed+=2
 	game.model.s.late+=1
@@ -68,9 +70,9 @@ func run() -> void:
 	check(board.find_child("ExportPage",true,false)!=null,"the board offers the one-page debrief")
 	var level=load("res://game/sim/simulation.gd").new()
 	level.s=game.ghost.s.duplicate(true)
-	level.s.minute=game.model.s.minute
-	var page: String=board.page(game.model,level,"We will ship <two>.")
-	check(board.page(game.model,game.ghost,"").contains("No Ghost covering the same period"),"a Ghost at another minute is not compared")
+	level.s.minute=game.model.s.minute-1
+	var page: String=board.page(game.model,game.ghost,"We will ship <two>.")
+	check(board.page(game.model,level,"").contains("No Ghost covering the same period"),"a Ghost at another minute is not compared")
 	var points: Array=load("res://game/sim/flow_metrics.gd").wip_series(game.model,int(game.model.s.minute))
 	check(points.size()==40 and page.contains("40 minutes recorded"),"the page charts the 40 recorded minutes (%d)" % points.size())
 	check(page.contains("<svg") and page.contains("Order timeline") and page.contains(rows[1].ghost_text) and page.contains("&lt;two&gt;"),"the page holds the chart, the timeline, the Ghost comparison and the escaped prediction")

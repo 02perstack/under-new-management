@@ -61,6 +61,10 @@ class Glyph extends Control:
 		var ink=UiTheme.INK
 		var area=Rect2(Vector2(4,4),size-Vector2(8,8))
 		draw_rect(area,UiTheme.SAND)
+		for x in range(12,int(area.size.x),18):
+			draw_line(area.position+Vector2(x,0),area.position+Vector2(x,area.size.y),Color(ink,0.065))
+		for y in range(12,int(area.size.y),18):
+			draw_line(area.position+Vector2(0,y),area.position+Vector2(area.size.x,y),Color(ink,0.065))
 		if texture!=null:
 			var fit: float=minf((area.size.x-4)/texture.get_width(),(area.size.y-4)/texture.get_height())
 			var drawn: Vector2=Vector2(texture.get_size())*fit
@@ -605,7 +609,7 @@ func make_card(entry: Dictionary, index: int) -> Button:
 	var glyph=Glyph.new()
 	glyph.name="Art"
 	glyph.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	glyph.custom_minimum_size.y=64
+	glyph.custom_minimum_size.y=96
 	stack.add_child(glyph)
 	var title=Label.new()
 	title.name="Name"

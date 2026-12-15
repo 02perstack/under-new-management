@@ -98,10 +98,10 @@ static func panel_style(fill: Color=CREAM, radius: int=16, shadow: Color=INK, ou
 
 ## Button face; vertical margins keep every button at least 44 px tall at body size.
 static func button_style(fill: Color, state: String="normal", radius: int=12) -> StyleBoxFlat:
-	var offset: int=3
+	var offset: int=2
 	if state=="pressed": offset=1
 	if state=="disabled": offset=0
-	var style=panel_style(fill,radius,INK,OUTLINE,offset)
+	var style=panel_style(fill,radius,INK,2 if state=="normal" else OUTLINE,offset)
 	if state=="disabled": style.border_color=MUTED
 	style.content_margin_left=14
 	style.content_margin_right=14

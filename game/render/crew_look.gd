@@ -19,6 +19,12 @@ static func look_key(worker: Dictionary) -> String:
 ## Each entry: {"t":"rect"|"circle"|"line"|"poly", ...}. Pure data so tests can inspect it.
 ## `motion` (optional): {"swing": -1|0|1 lifts the left or right foot a step, "lift": 0..1 raises the
 ## carried box from the ground (pickup) to chest height (carried)}. Empty keeps the old static figure.
+static func expression(worker: Dictionary) -> int:
+	var state: Dictionary=worker.get("wellbeing",{})
+	if int(state.get("fatigue",0))>=600: return -2
+	var mood=int(state.get("morale",65))
+	return -1 if mood<45 else (1 if mood>=70 else 0)
+
 static func shapes(worker: Dictionary, pose: String="stand", motion: Dictionary={}) -> Array:
 	var look: Dictionary=appearance(worker)
 	var key: String=look_key(worker)
@@ -83,7 +89,8 @@ static func shapes(worker: Dictionary, pose: String="stand", motion: Dictionary=
 		out.append({"t":"circle","c":arms[i][1],"r":2.1,"color":hand,"part":"glove" if hand!=skin else "hand"})
 	if pose=="carry":
 		out.append({"t":"rect","r":Rect2(-8,-31+(1.0-clampf(float(motion.get("lift",1.0)),0.0,1.0))*14.0,16,9.5),"color":Color("#C79A63"),"part":"box"})
-	var hy: float=-42.0
+	var feeling=expression(worker)
+	var hy: float=-40.5 if feeling==-2 else -42.0
 	out.append({"t":"rect","r":Rect2(-2,hy+4,4,3.4),"color":skin,"part":"neck"})
 	var head_start=out.size()
 	out.append({"t":"circle","c":Vector2(0,hy),"r":7.2,"color":ink,"part":"head_outline"})
@@ -92,6 +99,11 @@ static func shapes(worker: Dictionary, pose: String="stand", motion: Dictionary=
 		out.append_array(hair_shapes(int(look.hair_style),hair,hy))
 		out.append({"t":"circle","c":Vector2(-2.2,hy-0.3),"r":0.85,"color":Color("#2A2622"),"part":"eye"})
 		out.append({"t":"circle","c":Vector2(2.2,hy-0.3),"r":0.85,"color":Color("#2A2622"),"part":"eye"})
+		var smile=0.85*signi(feeling)
+		for side in [-1,1]:
+			out.append({"t":"line","a":Vector2(side*2,hy+2.9),"b":Vector2(0,hy+2.9+smile),"w":0.95,"color":ink,"part":"expression"})
+			if feeling<0:
+				out.append({"t":"line","a":Vector2(side,hy-1.8),"b":Vector2(side*3.6,hy-2.4),"w":0.85,"color":ink,"part":"brow"})
 	if (look.glasses or "safety_glasses" in look.ppe) and look.headwear!="welding_helmet":
 		out.append({"t":"rect","r":Rect2(-5.2,hy-1.6,10.4,2.4),"color":Color(0.65,0.85,0.9,0.8),"part":"glasses"})
 	if "ear_defenders" in look.ppe:
@@ -188,7 +200,7 @@ static var _figures: Dictionary={}
 const FIGURE_CACHE_LIMIT=256
 
 static func cached_shapes(worker: Dictionary, pose: String, motion: Dictionary) -> Array:
-	var key: int=hash([worker.get("name",""),worker.get("department",""),worker.get("skills",[]),worker.get("appearance",null),pose,int(motion.get("swing",0)),int(float(motion.get("lift",1.0))*4.0)])
+	var key: int=hash([expression(worker),worker.get("name",""),worker.get("department",""),worker.get("skills",[]),worker.get("appearance",null),pose,int(motion.get("swing",0)),int(float(motion.get("lift",1.0))*4.0)])
 	var list=_figures.get(key)
 	if list==null:
 		if _figures.size()>=FIGURE_CACHE_LIMIT: _figures.clear()
@@ -232,7 +244,7 @@ static var _meshes: Dictionary={}
 const CIRCLE_SEGMENTS=14
 
 static func figure_mesh(worker: Dictionary, pose: String, motion: Dictionary, scale: float) -> ArrayMesh:
-	var key: int=hash([worker.get("name",""),worker.get("department",""),worker.get("skills",[]),worker.get("appearance",null),pose,
+	var key: int=hash([expression(worker),worker.get("name",""),worker.get("department",""),worker.get("skills",[]),worker.get("appearance",null),pose,
 		int(motion.get("swing",0)),int(float(motion.get("lift",1.0))*4.0),snappedf(scale,0.05)])
 	var mesh=_meshes.get(key)
 	if mesh==null:

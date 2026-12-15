@@ -262,10 +262,25 @@ func statements_card(report: Dictionary,week: int) -> void:
 				host.open_build_catalogue("site:rooms"))
 			briefing.add_child(build)
 
+func desk_snapshot(pairs: Array) -> void:
+	var row=HBoxContainer.new()
+	row.name="DeskSnapshot"
+	briefing.add_child(row)
+	for pair in pairs:
+		var col=VBoxContainer.new()
+		col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation",0)
+		row.add_child(col)
+		cell(col,str(pair[0]),"254742","ffffff")
+		var figure=cell(col,str(pair[1]),"ffdfaa" if pair[2] else "d9ede6","143831")
+		figure.add_theme_font_override("font",UiTheme.heading_font())
+	briefing.show()
+
 func cash_card() -> void:
 	var x: Dictionary=host.model.cash_outlook()
 	if x.is_empty(): return
 	var rows=[[L.t("Opening cash"),L.money_cents(x.opening)],[L.t("Invoices due"),L.money_cents(x.collections)],[L.t("Wages"),L.money_cents(-x.payroll)],[L.t("Carrying cost"),L.money_cents(-x.carrying)],[L.t("Projected close"),L.money_cents(x.close),true],[L.f("Lowest balance · minute %d",x.low_minute),L.money_cents(x.low),true]]
+	rows.push_front(rows.pop_back())
 	var invoices=[]
 	for event in x.events:
 		invoices.append([L.f("Minute %d",event.minute)+"   "+L.t("Next shift or later" if event.minute>x.end else "Invoices due"),L.money_cents(event.amount)])
@@ -442,7 +457,9 @@ func order_card(job: Dictionary) -> void:
 	ticket.add_theme_font_override("font",UiTheme.heading_font())
 	note(row,L.dynamic(job.status),UiTheme.TEAL_TINT)
 	var minutes: int=job.due-host.model.s.minute
-	if job.status=="Delivered": note(row,L.t("Late" if job.finished>job.due else "On time"))
+	if job.status=="Delivered":
+		var delta=int(job.finished)-int(job.due)
+		note(row,L.t("Late" if delta>0 else "On time")+"  (%+d min)"%delta,UiTheme.WARN_TINT if delta>0 else UiTheme.TEAL_TINT)
 	else: note(row,L.f("Due in %s",L.duration(minutes)) if minutes>=0 else L.f("Overdue by %s",L.duration(-minutes)),UiTheme.WARN_TINT if minutes<0 else UiTheme.CREAM)
 	var route: Array=job.get("route",[])
 	if not route.is_empty():
@@ -466,6 +483,8 @@ var profile_switch: Button
 var story: VBoxContainer
 var crew_home: Control
 var report_home: Control
+var short_message=false
+var directory=false
 var selected_person: Dictionary={}
 
 func note(parent: Control,message: String,tint: Color=UiTheme.PAPER) -> Label:
@@ -910,6 +929,8 @@ func set_report_style(kind: String) -> void:
 	briefing.hide()
 	report_header.text=kind
 	var paper: bool=kind=="SHIFT REPORT"
+	short_message=false
+	directory=kind in ["FINANCE DESK","PEOPLE DESK","SAFETY AND QUALITY DESK","OUTBOUND DESK","PRODUCTION DESK"]
 	report_totals.visible=paper
 	comparison.visible=paper
 	report_header.text=L.t(kind)
@@ -981,7 +1002,7 @@ func set_report_style(kind: String) -> void:
 			if book.orders.is_empty(): note(briefing,L.t("No work orders yet."),UiTheme.CREAM)
 		briefing.show()
 	if kind in ["ORDER TRAVELER","COMPONENT TRAVELER"] and host.inspected_order>=0 and host.inspected_order<host.model.s.jobs.size(): order_card(host.model.s.jobs[host.inspected_order])
-	if kind in ["CASH OUTLOOK","CASH FORECAST","FINANCE DESK"]: cash_card()
+	if kind in ["CASH OUTLOOK","CASH FORECAST"]: cash_card()
 	if can_export:
 		apply_surface(host.report_panel,"eee4cc","ac8960")
 	elif terminal:
@@ -1074,16 +1095,17 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 	var totals=Insights.totals(host.model)
 	var summary=cell(comparison,L.f("%d shipped  /  %d on time  /  %d late  /  %d still overdue",[host.model.s.completed,on_time,late,totals.overdue]),"184c46","fff4d4")
 	summary.name="DispatchSummary"
+	var clock_matches: bool=kind in ["snapshot","rerun"]
+	if not clock_matches or (host.model.s.completed==0 and ghost.s.completed==0):
+		if ghost!=null and not clock_matches:
+			cell(comparison,L.t("No matching baseline")+"   /   "+L.t("Current plan")+" %dm   /   "%host.model.s.minute+L.t("Ghost snapshot")+" %dm"%ghost.s.minute,"fff0c5","463f2b")
+		ghost=null
 	var scale: int=totals.due
 	if ghost!=null: scale=maxi(scale,Insights.totals(ghost).due)
-	outcome_line(L.t("Current plan"),on_time,scale,UiTheme.TEAL_DARK)
+	if ghost!=null: outcome_line(L.t("Current plan"),on_time,scale,UiTheme.TEAL_DARK)
 	if ghost!=null:
 		outcome_line(L.t("Ghost rerun" if kind=="rerun" else "Ghost snapshot"),ghost.on_time(),scale,Color("785f93"))
-	else:
-		var note=Label.new()
-		note.text=L.t("No matching baseline")
-		note.add_theme_color_override("font_color",UiTheme.MUTED)
-		comparison.add_child(note)
+
 	var s: Dictionary=host.model.s
 	var pairs: Array=[[str(on_time),L.t("On time")],[str(late),L.t("Late") if ghost==null else L.f("Late · Ghost %d",ghost.s.late)],[str(open_orders),L.t("Open")]]
 	if ghost!=null:
@@ -1102,7 +1124,8 @@ func open_report() -> void:
 	host.report_text.text=L.show(host.report_text.text)
 	if not briefing.visible and not report_totals.visible and not host.report_text.text.strip_edges().is_empty():
 		var first=host.report_text.text.split("\n",false)
-		if not first.is_empty():
+		short_message=first.size()==1 and host.report_links.get_child_count()==0 and first[0].length()<250
+		if first.size()>1 and host.report_links.get_child_count()>0:
 			note(briefing,first[0].left(240)+("…" if first[0].length()>240 else ""),UiTheme.CREAM)
 			briefing.show()
 	host.report_panel.show()
@@ -1155,6 +1178,12 @@ func layout_panel(panel: PanelContainer) -> void:
 			label.add_theme_font_size_override("font_size",maxi(host.hud.figure_body,32) if font_extra>0 and pixels.x<=720 else host.hud.figure_body)
 	for row in panel.find_children("PanelLayout","BoxContainer",true,false):
 		PanelLayout.fit(row,minf(logical.x-48.0,800.0*sqrt(text_scale)),font_extra>0 or text_scale>1.25)
+		if panel==host.report_panel:
+			host.report_links.columns=1
+			if directory and not row.vertical and row.get_node("Categories").visible:
+				row.vertical=true
+				row.move_child(row.get_node("Categories"),3)
+				host.report_links.columns=3 if logical.x>=1152 else 2
 		if panel==host.people_panel and action_grid!=null:
 			action_grid.columns=2 if row.vertical and pixels.x>=800 else 1
 		if panel==host.people_panel and row.vertical:
@@ -1165,12 +1194,15 @@ func layout_panel(panel: PanelContainer) -> void:
 	var preferred_height=540.0 if panel==host.inventory_panel else 660.0
 	var target=Vector2(minf(available.x,width*sqrt(text_scale)),minf(available.y,preferred_height))
 	if panel==host.report_panel:
+		if short_message and font_extra==0:
+			target.x=minf(target.x,690*sqrt(text_scale))
+			target.y=minf(target.y,275*text_scale)
 		report_actions.columns=2 if target.x>=650.0 else 1
 	var top: float=96.0+(available.y-target.y)*0.5
 	# Stay under the caption strip so interface captions never sit on an open panel.
 	if host.hud!=null and logical.y>=700.0:
 		top=maxf(top,host.hud.strip_under+UiTheme.TARGET+4.0)
-		if pixels.y<=720 and panel in [host.report_panel,host.people_panel]:
+		if pixels.y<=720 and panel in [host.report_panel,host.people_panel] and not (panel==host.report_panel and short_message):
 			top=116.0
 			target.y=available.y
 	target.y=minf(target.y,logical.y-top-(130.0 if logical.y>=700.0 else 24.0))
@@ -1210,6 +1242,7 @@ func report_links_changed() -> void:
 	# #327: the links sit in the narrow list column, so long names wrap there instead of widening the panel.
 	for link in host.report_links.get_children():
 		if link is Button:
+			link.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 			link.text=L.show(link.text)
 			link.clip_text=true
 			link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

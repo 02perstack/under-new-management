@@ -38,6 +38,17 @@ static func show_board(game) -> void:
 		game.report_navigation_link("Review chapter order",func(): show_board(game),func(): game.inspect_order(brief.primary_id))
 	var record: Dictionary=business.get("expansion_record",{})
 	var just_commissioned: bool=record.get("accepted_shift",-1)==business.shift-1 and business.shift>1
+	var panels=game.session_panels
+	var ribbon=panels.cell(panels.briefing,milestone(model),"ffce78" if just_commissioned or model.business_goal_met() else "204d49","392912" if just_commissioned or model.business_goal_met() else "fff5dc")
+	ribbon.add_theme_font_override("font",preload("res://game/ui/ui_theme.gd").heading_font())
+	var stages=GridContainer.new()
+	stages.columns=mini(3,Model.SECTORS.size())
+	panels.briefing.add_child(stages)
+	for idx in Model.SECTORS.size():
+		var fill="ffdb88" if idx==business.sector else ("c5e9d9" if idx<business.sector else "ece7df")
+		var marker="> " if idx==business.sector else ("+ " if idx<business.sector else "")
+		panels.cell(stages,marker+"%02d  "%(idx+1)+L.t(Model.SECTORS[idx]),fill,"203636")
+	panels.briefing.show()
 	if business.project>0:
 		var checks: Array[Dictionary]=model.commissioning_readiness()
 		var ready: int=checks.filter(func(check): return check.ready).size()

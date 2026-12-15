@@ -150,6 +150,8 @@ static func page(model, ghost, prediction: String) -> String:
 	# Both branches are compared over the same period or not at all.
 	if ghost!=null and int(ghost.s.minute)!=horizon: ghost=null
 	var body: Array=["<p>Minute %d to %d (simulated).</p>" % [start,horizon]]
+	var actual: Dictionary=preload("res://game/ui/report_insights.gd").totals(model)
+	body.append(Record.table(["Shipped","On time","Late","Overdue"],[[str(model.s.completed),str(actual.on_time),str(actual.late),str(actual.overdue)]]))
 	if not prediction.is_empty(): body.append("<p><strong>Prediction</strong> "+Report.escape(prediction)+"</p>")
 	body.append("<h2>Work in progress</h2>"+wip_chart(model,ghost,start,horizon))
 	body.append("<h2>Order timeline</h2>"+order_timeline(model,start,horizon))

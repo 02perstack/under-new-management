@@ -62,7 +62,7 @@ func run() -> void:
 	# Shift report, then with a Ghost baseline.
 	game.show_report()
 	await settle()
-	await figures(game.session_panels.report_totals,"the shift report",3 if game.ghost==null else 5)
+	await figures(game.session_panels.report_totals,"the shift report",3)
 	check(game.report_text.get_theme_font_size("font_size")==body,"the report text uses the HUD's body size")
 	game.report_panel.hide()
 	game.fork_baseline()
@@ -71,6 +71,12 @@ func run() -> void:
 	game.refresh()
 	await settle()
 	check(not game.compare.visible,"the Ghost comparison no longer shows on the floor")
+	game.show_report()
+	await settle()
+	await figures(game.session_panels.report_totals,"unmatched clocks keep actuals only",3)
+	check(game.session_panels.comparison.get_child(1).text.contains("No matching baseline"),"explain the clock mismatch")
+	for minute in 30: game.ghost.tick()
+	game.model.s.completed+=1
 	game.show_report()
 	await settle()
 	await figures(game.session_panels.report_totals,"the shift report with a Ghost",5)

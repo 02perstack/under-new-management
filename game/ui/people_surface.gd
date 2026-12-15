@@ -104,6 +104,9 @@ func open_desk() -> void:
 	var roles: int=state.get("roles",{}).size()
 	var open_cases: int=state.get("cases",[]).filter(func(record): return record.state!="verified").size()
 	var gaps: Array=People.next_shift_coverage(model())
+	main.session_panels.desk_snapshot([[L.t("Crew"),present_crew().size(),false],
+		[L.t("Delegation"),"%d / %d"%[roles,Delegation.ROLE_ORDER.size()],false],
+		[L.t("Site cases"),open_cases,open_cases>0],[L.t("coverage gap"),gaps.size(),gaps.size()>0]])
 	var lines: Array=[L.f("PEOPLE DESK · shift %d · minute %d · %d people",[shift(),int(model().s.minute),present_crew().size()])]
 	lines.append(L.f("%d of %d roles delegated · %d open site case(s) · %d coverage gap(s) next shift",[roles,Delegation.ROLE_ORDER.size(),open_cases,gaps.size()]))
 	link(L.t("Delegation"),func(): show_delegation())
@@ -459,8 +462,21 @@ func show_roster() -> void:
 	begin("ROSTER BOARD","roster")
 	var window: Array=People.next_shift_window(model())
 	var lines: Array=[L.f("ROSTER BOARD · next shift minutes %d–%d",[int(window[0]),int(window[1])])]
+	var panels=main.session_panels
+	var table=GridContainer.new()
+	table.name="ShiftCoverage"
+	table.columns=3
+	panels.briefing.add_child(table)
+	panels.briefing.show()
+	for title in ["Crew","Skills matrix","Next shift"]:
+		panels.cell(table,L.t(title),"70405b","ffffff")
 	for index in present_crew():
 		var worker: Dictionary=model().s.workers[index]
+		var fill="f4e8ef" if table.get_child_count()%2 else "fffaf2"
+		var available=People.available_minutes(model(),worker,window)
+		panels.cell(table,str(worker.name),fill,"402636")
+		panels.cell(table," / ".join(worker.skills.map(func(kind): return L.t(model().TYPES[int(kind)]))),fill,"402636")
+		panels.cell(table,"%d / %d min"%[available,int(window[1])-int(window[0])],"ffe0a6" if available<int(window[1])-int(window[0]) else "c0e7d3","253c45",true)
 		var notes: Array=[]
 		if People.onboarding(model(),worker): notes.append(L.t("onboarding"))
 		if People.restriction_active(model(),worker): notes.append(L.f("restricted: no %s",", ".join(worker.restricted_duties.roles.map(func(role): return L.t(role)))))
@@ -469,7 +485,7 @@ func show_roster() -> void:
 		var booked=worker.get("sign_off_window",{})
 		if booked is Dictionary and not booked.is_empty(): notes.append(L.f("sign-off %dm–%dm with %s",[int(booked.start),int(booked.end),worker_name(int(booked.assessor))]))
 		for entry in worker.get("reserved_work",[]): notes.append(L.f("reserved %dm–%dm: %s",[int(entry.start),int(entry.end),L.dynamic(str(entry.reason))]))
-		lines.append(L.f("%s · %s · %d of %dm available next shift%s",[worker.name," / ".join(worker.skills.map(func(kind): return L.t(model().TYPES[int(kind)]))),
+		if not notes.is_empty(): lines.append(L.f("%s · %s · %d of %dm available next shift%s",[worker.name," / ".join(worker.skills.map(func(kind): return L.t(model().TYPES[int(kind)]))),
 			People.available_minutes(model(),worker,window),int(window[1])-int(window[0])," · "+" · ".join(notes) if not notes.is_empty() else ""]))
 		for entry in worker.get("sign_off_history",[]):
 			lines.append("  "+L.f("%s sign-off %dm–%dm with %s: %s at minute %d (%s)",[L.t(model().TYPES[int(entry.kind)]),int(entry.start),int(entry.end),entry.assessor,
