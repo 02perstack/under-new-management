@@ -44,7 +44,7 @@ None of these can be run honestly yet: there are no trained judges and no pilot 
 | Name-after cases: 5S, poka-yoke, Hoshin checklists | `five_s.gd`, `poka_yoke.gd`, `hoshin.gd` | Keep: every required step shown (100%, conjunctive). | No change needed |
 | Name-after cases with one computed answer (p-chart, kanban cards, heijunka, takt) | `name_after_cases.gd` | Keep: the exact computed answer. | No change needed |
 | Method modules, weighted rubric | `Training/modules/*.json` `rubric.pass`, `game/sim/rubric_engine.gd` | Raise `min_pct` from 60 to 70 for college-level modules; 80 for the three safety modules; keep `min_each_level` 1 and the unfamiliar (transfer) case. Per module below. | **No: window B files.** For window B to apply. |
-| Plant hazard lessons (#497–#504, PR #1107) | not on main yet | Every safety-critical item right (non-compensatory), at least 80% overall, retries allowed. | **No: not merged; other lane.** |
+| Plant hazard lessons (#497–#504) | `game/ui/plant_hazard_ui.gd` (PR #1107): a lesson screen with no scored check yet | When a check is added: every safety-critical item right (non-compensatory), at least 80% overall, retries allowed. | **No: nothing is scored yet; other lane.** |
 | Scenario stars, campaign chapter mastery, industry campaign stages | `scenario_stars.gd`, `campaign_chapters.gd`, `industry_campaign.gd` | Game ratings and goals shown to the player, not assessments. No pass mark. | Out of scope |
 
 ### Why these values
