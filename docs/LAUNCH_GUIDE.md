@@ -1,5 +1,7 @@
 # Under New Management: A Matter of Process — launch guide
 
+Version: build20-dev (development preview, not a release). The packaging check (`harness/release.py`) refuses a package whose version in `project.godot` this guide does not name.
+
 The game was formerly called Work in Motion. The custom save directory and some file-format identifiers keep their historical names so old saves still load.
 
 ## Windows build
