@@ -5394,4 +5394,10 @@ const CLASSROOM={
 	"Your work is within tolerance of the reference.":"Tu trabajo está dentro de la tolerancia respecto a la referencia.",
 	"Your work leaves more loss than the reference.":"Tu trabajo deja más pérdida que la referencia.",
 	"Use a point for decimals, for example 1.5 m.":"Usa un punto para los decimales, por ejemplo 1.5 m.",
+	"The workshop has an order book. Your first job is to give it a credible plan.":"El taller tiene una cartera de pedidos. Tu primera tarea es darle un plan creíble.",
+	"There is now more than one sort of work here. A decision you make for one bench can become someone else's queue.":"Ahora hay más de un tipo de trabajo. Una decisión que tomas para un banco puede convertirse en la cola de otra persona.",
+	"The business is no longer small enough for you to remember every promise. The people running it need a reliable way to know what is next.":"El negocio ya no es tan pequeño como para que recuerdes cada promesa. Quienes lo dirigen necesitan una forma fiable de saber qué viene después.",
+	"The district needs the replacement drive. The regular customers haven't stopped needing theirs.":"El distrito necesita el accionamiento de repuesto. Los clientes habituales no han dejado de necesitar el suyo.",
+	"Delivered as promised. This chapter's responsibility was not evidenced this shift.":"Entregado según lo prometido. La responsabilidad de este capítulo no quedó demostrada en este turno.",
+	"Earlier electrical mastery shortened the scheduled outage from 40 to 30 minutes.":"El dominio eléctrico anterior acortó la parada programada de 40 a 30 minutos.",
 }

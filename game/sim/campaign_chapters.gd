@@ -31,6 +31,15 @@ const RESPONSIBILITIES={
 	"industrial":["monitor","Monitor the floor: review the daily actions you assigned and close the ones whose condition has cleared."],
 	"finale":["approve","Approve the recovery: decide the GM exceptions the daily meeting raises during the Assembly outage."],
 }
+## #441 Stage 70 (draft English, not reviewed): one line per chapter that carries the story into the briefing.
+const BRIDGES={
+	"fabrication":"The workshop has an order book. Your first job is to give it a credible plan.",
+	"electrical":"There is now more than one sort of work here. A decision you make for one bench can become someone else's queue.",
+	"industrial":"The business is no longer small enough for you to remember every promise. The people running it need a reliable way to know what is next.",
+	"finale":"The district needs the replacement drive. The regular customers haven't stopped needing theirs.",
+}
+## Delivered but the chapter's role was not exercised: say so plainly, without a competence claim.
+const UNEVIDENCED="Delivered as promised. This chapter's responsibility was not evidenced this shift."
 const MAX_MILESTONES=64
 const MAX_MILESTONE_NAMES=64
 const MAX_NAME_LENGTH=80
@@ -118,14 +127,14 @@ static func brief(model) -> Dictionary:
 	var briefing: String=definition[1]+" "+definition[4]
 	if current.kind==FINALE and current.outage_minutes>0:
 		briefing+=" Assembly outage: shift minute 25 for %dm." % current.outage_minutes
-		if current.outage_minutes==30: briefing+=" Earlier electrical mastery shortened recovery."
+		if current.outage_minutes==30: briefing+=" Earlier electrical mastery shortened the scheduled outage from 40 to 30 minutes."
 	if current.kind==FINALE:
 		for condition in finale_conditions(model).slice(1): briefing+=" "+condition.effect
 	var condition=mastery_condition(model,mastery)
 	var mastery_goal="Also deliver %s by shift minute %d." % [mastery.name,mastery.due-model.shift_start()]
 	if not condition.goal.is_empty(): mastery_goal+=" "+condition.goal
 	return {
-		"id":current.kind,"title":definition[0],"description":briefing,
+		"id":current.kind,"title":definition[0],"description":briefing,"bridge":BRIDGES[current.kind],
 		"primary_id":primary.id,"mastery_id":mastery.id,
 		"commitment":"Deliver %s by shift minute %d, with %d orders on time." % [
 			primary.name,primary.due-model.shift_start(),model.delivery_target()],

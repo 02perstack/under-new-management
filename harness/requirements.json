@@ -15986,5 +15986,23 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only; not played by a person. HF-22 bins, aisle/rack location hierarchy and per-area route ports remain open."
+  },
+  {
+    "id": "ACC-1991",
+    "description": "Campaign story arc (#441 Stage 70): each chapter briefing carries its draft bridge line, the finale names the outage that earlier electrical mastery shortened from 40 to 30 minutes, and a delivered chapter whose responsibility was not exercised says so in the debrief without a competence claim",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "tests/campaign_story_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/campaign_story_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft English text, not reviewed; Spanish is a draft translation. Automated checks only; not played by a person. No unlock or score change."
   }
 ]

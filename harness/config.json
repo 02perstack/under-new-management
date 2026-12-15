@@ -44,6 +44,7 @@
     "campaign_chapters_tests.gd",
     "campaign_end_to_end_tests.gd",
     "campaign_map_tests.gd",
+    "campaign_story_tests.gd",
     "campaign_tests.gd",
     "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",

@@ -1186,7 +1186,7 @@ func refresh() -> void:
 		var workplace: Dictionary=model.s.get("workplace",{})
 		business_text.text="%s  /  SHIFT %d\nNext contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s" % [workplace.name if workplace.has("name") else Model.SECTORS[b.sector],b.shift,b.contract,"Owner" if b.lead<0 else model.s.workers[b.lead].name,"%d qualifying shifts left" % b.project if b.project>0 else "No active project", "Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned."]
 		if not chapter.is_empty():
-			business_text.text+="\n\n%s\n%s\n%s\nOptional mastery · %s\n" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery]
+			business_text.text+="\n\n%s\n%s\n%s\n%s\nOptional mastery · %s\n" % [chapter.title,L.t(chapter.bridge),chapter.description,chapter.commitment,chapter.mastery]
 		business_text.text+="\n"+model.quality_status()
 		var expansion_review: String=model.expansion_review_summary()
 		if not expansion_review.is_empty(): business_text.text+="\n"+expansion_review
