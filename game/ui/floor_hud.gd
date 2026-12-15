@@ -468,7 +468,7 @@ func dock_panels() -> Array[Control]:
 	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]
 
 func desk_open() -> bool:
-	return host.business_panel.visible or host.people_panel.visible or host.report_panel.visible or host.inventory_panel.visible
+	return dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible)
 
 func install_docking() -> void:
 	for panel in dock_panels(): panel.visibility_changed.connect(dock.bind(panel))

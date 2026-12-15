@@ -180,6 +180,15 @@ func clear_business() -> void:
 	game.business_panel.hide()
 	await settle()
 	check(game.hud.happening_button.visible and game.hud.speed_box.visible,"closing the desk brings them back")
+	var others: Dictionary={"help":game.help_panel,"save":game.save_panel,"product":game.product_panel,"experiment":game.experiment_panel}
+	for which in others:
+		var panel: Control=others[which]
+		panel.show()
+		await settle()
+		check(not game.hud.happening_button.visible and not game.hud.ghost_button.visible,"#62: the floor shortcuts leave the %s panel clear" % which)
+		panel.hide()
+		await settle()
+	check(game.hud.happening_button.visible,"closing the last panel brings the floor shortcuts back")
 
 func refusals() -> void:
 	var dialog:=ConfirmationDialog.new()
