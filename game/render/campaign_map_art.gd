@@ -10,6 +10,7 @@ const TARGET_SIZE=Vector2(88,66)
 const MAP_INK=Color("513e30")
 var site_names: Array[String]=[]
 var hotspots: Array[Button]=[]
+var awards: Array[int]=[]
 var hovered_site: int=-1
 var selected_site: int=0:
 	set(value):
@@ -89,7 +90,16 @@ func _draw() -> void:
 func draw_site(point: Vector2, index: int) -> void:
 	if index<hotspots.size() and not hotspots[index].visible: return
 	draw_colored_polygon(PackedVector2Array([point+Vector2(-40,5),point+Vector2(13,-13),point+Vector2(43,4),point+Vector2(-9,24)]),Color(PLOTS[index]))
+	if selected_site==index:
+		draw_polyline(PackedVector2Array([point+Vector2(-40,5),point+Vector2(13,-13),point+Vector2(43,4),point+Vector2(-9,24),point+Vector2(-40,5)]),Color("155248"),3,true)
+	if index in awards:
+		var post=point+Vector2(-32,6)
+		draw_line(post,post-Vector2(0,38),MAP_INK,2)
+		draw_colored_polygon(PackedVector2Array([post-Vector2(0,38),post+Vector2(20,-32),post-Vector2(0,24)]),Color("16604d"))
 	if index==0:
+		for offset in [Vector2(-16,0),Vector2(6,-7),Vector2(15,1)]:
+			draw_line(point+offset,point+offset-Vector2(0,10),Color("b9612d"),4)
+			draw_circle(point+offset-Vector2(0,10),2,Color("fff3ce"))
 		draw_polyline(PackedVector2Array([point+Vector2(-26,4),point+Vector2(10,-9),point+Vector2(27,1),point+Vector2(-8,13),point+Vector2(-26,4)]),Color("8c8063"),2,true)
 		return
 	var front=point+Vector2(-23,6)
@@ -100,6 +110,18 @@ func draw_site(point: Vector2, index: int) -> void:
 	draw_colored_polygon(PackedVector2Array([front,lower,lower+height,front+height]),Color("b08864"))
 	draw_colored_polygon(PackedVector2Array([lower,back,back+height,lower+height]),Color("ead3a9"))
 	draw_colored_polygon(PackedVector2Array([front+height,side+height,back+height,lower+height]),Color(ROOFS[index]))
+	for x in [0,10,20]:
+		var ridge=front+height+Vector2(x,-x*0.35)
+		draw_line(ridge,ridge+Vector2(21,10),Color(1,1,1,0.32),2,true)
+	if index==2:
+		for x in [-32,-22]:
+			draw_rect(Rect2(point+Vector2(x,4),Vector2(9,7)),Color("845335"))
+			draw_rect(Rect2(point+Vector2(x,4),Vector2(9,2)),Color("ebc886"))
+	if index==3:
+		var dial=point+Vector2(9,-22)
+		draw_circle(dial,10,MAP_INK)
+		draw_circle(dial,8,Color("fff2c7"))
+		draw_polyline(PackedVector2Array([dial-Vector2(0,6),dial,dial+Vector2(5,2)]),MAP_INK,2,true)
 	for offset in [5,17,29]:
 		var window=lower+Vector2(offset,-offset*0.37-13)
 		draw_rect(Rect2(window,Vector2(7,5)),Color("5c7574"))

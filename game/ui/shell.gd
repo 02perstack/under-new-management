@@ -437,7 +437,7 @@ func style_title_button(button: Button, label: String) -> void:
 		var style: StyleBoxFlat
 		if state=="focus": style=UiTheme.focus_style(14)
 		else:
-			var fill: Color=UiTheme.TANGERINE if button==landing_button else UiTheme.CREAM
+			var fill: Color=UiTheme.TANGERINE if button==landing_button or label=="Continue" else UiTheme.CREAM
 			if state=="hover": fill=UiTheme.PEACH
 			if state=="pressed": fill=UiTheme.PEACH.darkened(0.06)
 			if state=="disabled": fill=UiTheme.SAND
@@ -561,6 +561,8 @@ func update_menu_layout() -> void:
 	if screen.begins_with("door_"):
 		target_width=minf(690*text_scale,available_width)
 		target_height=minf(520*text_scale,logical_size.y-285)
+	if screen=="load":
+		target_height=minf(maxf(170,menu_box.get_combined_minimum_size().y+18),available_height)
 	if screen in ["settings","casual_start"]:
 		target_height=minf(570*text_scale,logical_size.y-260)
 	if screen==TITLE:
@@ -663,10 +665,11 @@ func add_mode(title: String, description: String, action: Callable) -> void:
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_color_override("icon_normal_color",Color.WHITE)
 	card.add_theme_constant_override("h_separation",16)
-	var colour=[UiTheme.BUTTER_TINT,UiTheme.TEAL_TINT,UiTheme.PAPER][card.get_index()%3]
+	var colour=UiTheme.PAPER
+	card.add_theme_stylebox_override("hover",UiTheme.button_style(UiTheme.TEAL_TINT,"hover",12))
 	var face=UiTheme.button_style(colour,"normal",12)
 	face.border_width_left=8
-	face.border_color=UiTheme.TEAL_DARK
+	face.border_color=Color({"Campaign":"b15a2c","Industry Circuit":"43587a","Market":"235d47","Today\'s challenge":"865675"}.get(title,"245d56"))
 	card.add_theme_stylebox_override("normal",face)
 	card.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	card.custom_minimum_size.y=theme.default_font_size*2+18
@@ -824,6 +827,8 @@ func open_campaign() -> void:
 	]
 	var map=CampaignMapArt.new()
 	map.name="District"
+	for origin in 3:
+		if campaign_progress.get_value("origin_%d"%origin,"completed",false): map.awards.append(origin)
 	for choice in choices: map.site_names.append(choice[0])
 	map.site_selected.connect(select_campaign_site)
 	menu_box.add_child(map)
@@ -980,11 +985,16 @@ func save_description(data: Dictionary) -> String:
 func open_load() -> void:
 	return_screen=PAUSE if session_open else TITLE
 	show_page("load","Load a saved shift")
+	if latest_slot()<0 and not session_open:
+		add_action(L.t("Guided First Shift"),start_guide).theme_type_variation="AccentButton"
+		add_action(L.t("Play"),func(): open_door("Play"))
+		return
 	for slot in range(4):
 		var data: Dictionary=game.read_slot(slot)
 		var label: String=game.slot_label(slot,"")
 		if not data.is_empty():
 			label+="\n"+save_description(data)
+			menu_box.add_child(SaveThumbnail.node(data.get("current",{})))
 		else:
 			label+="  ·  Empty"
 		add_action(label,func():

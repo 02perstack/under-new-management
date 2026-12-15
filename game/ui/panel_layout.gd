@@ -71,10 +71,21 @@ static func scroll_summary(button: Button,expanded: bool) -> void:
 static func fit(row: BoxContainer, width: float, large_text: bool) -> void:
 	var stacked: bool=large_text or width<700.0
 	row.vertical=stacked
+	var figures=row.get_node("CardsColumn/Cards")
+	var list=row.get_node("Categories")
+	var detail=row.get_node("SelectedItem")
+	var has_cards: bool=figures.visible
+	row.get_node("CardsColumn").visible=has_cards
+	# Report actions are wrapped in a VBox. An empty wrapper needs no column.
+	list.visible=list.get_children().any(func(child):
+		return child.visible and (not child is VBoxContainer and not child is GridContainer or child.get_child_count()>0))
+	detail.size_flags_horizontal=Control.SIZE_FILL if has_cards else Control.SIZE_EXPAND_FILL
+	detail.size_flags_stretch_ratio=1.7 if list.visible else 1.0
+	detail.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
 	var disclosure: Button=row.get_node("DetailToggle")
-	disclosure.visible=stacked
+	disclosure.visible=stacked and (has_cards or list.visible)
 	disclosure.text=("- " if disclosure.button_pressed else "+ ")+L.t("DETAILS")
-	row.get_node("SelectedItem").visible=not stacked or disclosure.button_pressed
+	row.get_node("SelectedItem").visible=not disclosure.visible or disclosure.button_pressed
 	row.move_child(row.get_node("Categories"),3 if stacked else 0)
 	row.move_child(disclosure,1 if stacked else 3)
 	row.get_node("CardsColumn/Cards").columns=2 if stacked else 1

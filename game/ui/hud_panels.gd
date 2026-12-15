@@ -165,6 +165,7 @@ func update_practice_action(index: int) -> void:
 		var energy=100-roundi(100.0*fatigue/Wellbeing.FATIGUE_MAX)
 		var skills: Array=worker.skills.map(func(k): return L.t(Model.TYPES[int(k)]))
 		var mood: int=int(health.get("morale",Wellbeing.MORALE_START))
+		main.hud.sync_figures()
 		main.session_panels.show_worker(worker,", ".join(skills) if not skills.is_empty() else L.t("No qualifications yet"),L.f("Energy %d%% · %s",[energy,L.t(Wellbeing.fatigue_label(fatigue))]),L.f("Mood %d / 100",mood),energy,mood)
 	main.practice_button.text=L.t("Sign off supervised practice…" if Practice.ready(worker) else "Start supervised practice")
 	if Practice.is_active(worker): main.practice_button.text=Practice.summary(main.model,index)
@@ -336,6 +337,17 @@ func talk_to_worker(index: int) -> void:
 		main.report_dialogs.report_link(L.t("Agree a lighter load (rest now, finish below 50% fatigue)"),func(): retention_commitment(index,"rest"))
 		main.report_dialogs.report_link(L.t("Commit to their ambition this shift"),func(): retention_commitment(index,"ambition"))
 	if not main.model.shift_ended():
+		var health: Dictionary=worker.get("wellbeing",{})
+		if health.is_empty() and Wellbeing.enabled(main.model): health=Wellbeing.default_record(worker.name,index)
+		var aim: String=health.get("ambition","")
+		if aim.begins_with("process:"):
+			var kind=int(aim.get_slice(":",1))
+			if kind>=0 and kind<Model.TYPES.size():
+				main.report_dialogs.report_navigation_link(L.t("Work queue")+"   /   "+L.t(Model.TYPES[kind]),from_worker,func(): inspect_queue(kind))
+		elif aim=="broaden":
+			main.report_dialogs.report_navigation_link(L.t("Compare training options"),from_worker,func(): open_training_comparison(index))
+		elif aim=="mentor" or aim=="priorities":
+			main.report_dialogs.report_navigation_link(L.t("Roster board"),from_worker,func(): main.people_surface.show_roster())
 		main.report_dialogs.report_link(L.t("Teach a job (four steps)"),func(): open_teaching(index))
 		main.report_dialogs.report_link(L.t("Have a difficult conversation"),func(): open_conversation(index))
 		for case_id in Leadership.short_cases().get("cases",{}):

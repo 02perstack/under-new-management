@@ -1479,8 +1479,23 @@ func show_report() -> void:
 		lines.append("Outbound staging: %d of %d slots" % [Model.Shipping.staging_used(main.model),main.model.s.shipping.staging_slots])
 		report_navigation_link("Inspect packing and shipping",show_report,show_shipping)
 	if main.model.s.has("safety_incidents"): report_navigation_link("Review safety incidents",show_report,show_safety_incidents)
+	# Prioritise open customer commitments, then the most delayed delivered job.
+	var focus: Dictionary={}
+	for job in main.model.s.jobs:
+		if job.has("component_for"): continue
+		if job.status!="Delivered":
+			if focus.is_empty() or focus.status=="Delivered" or job.due<focus.due: focus=job
+		elif job.finished>job.due and (focus.is_empty() or (focus.status=="Delivered" and job.finished-job.due>focus.finished-focus.due)):
+			focus=job
+	if not focus.is_empty():
+		var id: int=focus.id
+		var remaining: int=int(focus.due)-int(main.model.s.minute)
+		var caption=L.f("Due in %s",L.duration(remaining)) if remaining>=0 else L.f("Overdue by %s",L.duration(-remaining))
+		if focus.status=="Delivered": caption=L.t("Late")+"  +"+L.duration(int(focus.finished-focus.due))
+		report_navigation_link("#%02d   "%(id+1)+L.job(focus.name)+"   /   "+caption,show_report,func(): inspect_order(id))
+		main.report_links.get_child(-1).theme_type_variation="AccentButton"
 	report_navigation_link("Improvement projects",show_report,func(): ProjectPanel.show(self,main))
-	if main.ghost!=null:
+	if main.ghost!=null and main.ghost.s.minute==main.model.s.minute:
 		report_navigation_link("Debrief board",show_report,func(): main.debrief_board.open())
 		report_navigation_link("Compare material routes",show_report,func(): main.layout_routes.open())
 		report_link(L.t("Save team result file"),func():
@@ -1529,7 +1544,7 @@ func show_report() -> void:
 		if not history.is_empty():
 			var last: Dictionary=history[0]
 			lines.append(L.f("Previous shift: %d on time, %d shipped, %s cash.",[last.on_time,last.shipped,L.money(int(last.cash))]))
-	if main.ghost!=null:
+	if main.ghost!=null and main.ghost.s.minute==main.model.s.minute:
 		var baseline_quality: Dictionary=main.ghost.quality_metrics()
 		if baseline_quality.first_checks>0:
 			lines.append("Ghost quality: %d/%d first pass   •   %s rework" % [baseline_quality.first_passes,baseline_quality.first_checks,L.duration(int(baseline_quality.rework_minutes))])
@@ -1598,6 +1613,9 @@ func offer_celebration() -> void:
 	settings.save(main.shell.SETTINGS_PATH)
 	var banner=report_link(ShiftSummary.celebration_text()+" "+L.t("(press to dismiss)"),func(): pass)
 	banner.name="Celebration"
+	banner.theme_type_variation="AccentButton"
+	banner.icon=main.hud.hud_icon("OnTime",30)
+	main.report_links.move_child(banner,0)
 	banner.pressed.connect(banner.queue_free)
 	# A timer child dies with the banner, so a report rebuilt first leaves no stale callback behind.
 	var timer:=Timer.new()

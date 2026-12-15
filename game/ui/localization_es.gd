@@ -6,6 +6,12 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	"Work queue":"Cola de trabajo",
+	"Next shift":"Turno siguiente",
+	"Qualified processes":"Procesos cualificados",
+	"Recorded milestones":"Hitos registrados",
+	"Colleagues with rapport":"Compañeros con afinidad",
+	"Peak rapport":"Afinidad máxima",
 	"We missed my %s review with %s.":"Se nos pasó mi evaluación de %s con %s.",
 	"That's twice now. Can we protect the time?":"Ya van dos veces. ¿Podemos reservar ese tiempo?",
 	"%s signed me off on %s when we agreed.":"%s me dio el visto bueno en %s a la hora acordada.",

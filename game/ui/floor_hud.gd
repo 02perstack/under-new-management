@@ -1581,15 +1581,16 @@ func sync_goals() -> void:
 	var practised: Array=ConceptIndex.for_session(host.model)
 	if not practised.is_empty(): lines.append(L.f("Practising: %s",", ".join(practised)))
 	var header: String=L.t("JOB TICKET")
-	if host.model.s.get("casual_factory",false) and host.tracked_order>=0 and host.tracked_order<host.model.s.jobs.size():
+	if host.tracked_order>=0 and host.tracked_order<host.model.s.jobs.size():
 		var job: Dictionary=host.model.s.jobs[host.tracked_order]
 		if job.status!="Delivered":
-			var step=L.job(job.name)+"   /   "+L.dynamic(job.status)
+			var step="#%02d   "%(host.tracked_order+1)+L.job(job.name)+"   /   "+L.dynamic(job.status)
 			for worker in host.model.s.workers:
 				if int(worker.get("job",-1))==host.tracked_order and not worker.has("departed"):
 					step+="   /   "+str(worker.name)
 					break
 			lines.push_front(step)
+			header="#%02d   "%(host.tracked_order+1)+L.dynamic(job.status)
 	# A small window cannot hold the open ticket under a guidance card, so it folds to its icon.
 	if not ticket_chosen: ticket_open=not compact
 	goals_label.text="
@@ -2005,7 +2006,7 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 		value.add_theme_color_override("font_color",UiTheme.INK)
 		stack.add_child(value)
 		if row.has_meta("crew_figures") or row.has_meta("shift_figures"):
-			var marks=["Crew","Clock","Talk","Cash"] if row.has_meta("crew_figures") else ["OnTime","Clock","Orders","Batch","Cash"]
+			var marks=["Build","Clock","Crew","Talk"] if row.has_meta("crew_figures") else ["OnTime","Clock","Orders","Batch","Cash"]
 			var mark=TextureRect.new()
 			mark.texture=hud_icon(marks[row.get_child_count()%marks.size()],26,UiTheme.TEAL_DARK)
 			mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -2056,17 +2057,20 @@ func sync_figures() -> void:
 			[L.money(int(s.cash)),L.t("Cash")],["%d / 6" % int(business.get("trust",0)),L.t("Customer trust")],
 			["%d / %d" % [model.on_time(),s.completed],L.t("On time")],[str(int(business.get("shift",1))),L.t("Shift")]])
 	if host.people_panel!=null and host.people_text!=null:
-		var active: Array=s.workers.filter(func(worker): return not worker.has("departed"))
-		var energy: float=0.0
-		var mood: float=0.0
-		for worker in active:
-			var wellbeing: Dictionary=worker.get("wellbeing",{})
-			energy+=100.0-100.0*int(wellbeing.get("fatigue",0))/Wellbeing.FATIGUE_MAX
-			mood+=int(wellbeing.get("morale",Wellbeing.MORALE_START))
-		var count: int=maxi(1,active.size())
-		set_figures(figure_row("crew",host.people_text.get_parent(),host.people_text.get_index()),[
-			[str(active.size()),L.t("Crew")],["%d%%" % roundi(energy/count),L.t("Average energy")],
-			[str(roundi(mood/count)),L.t("Average mood")],[L.money(roundi(60.0*model.wage_per_minute())),L.t("Wages per hour")]])
+		var index: int=host.people_roster.selected
+		if index>=0 and index<s.workers.size():
+			var person: Dictionary=s.workers[index]
+			var peers=0
+			var peak=0
+			for other in s.workers.size():
+				if other==index or s.workers[other].has("departed"): continue
+				var bond=Wellbeing.rapport(model,index,other)
+				if bond>0: peers+=1
+				peak=maxi(peak,bond)
+			set_figures(figure_row("crew",host.people_text.get_parent(),host.people_text.get_index()),[
+				[str(person.skills.size()),L.t("Qualified processes")],
+				[str(person.get("wellbeing",{}).get("career",[]).size()),L.t("Recorded milestones")],
+				[str(peers),L.t("Colleagues with rapport")],[str(peak),L.t("Peak rapport")]])
 	if figure_rows.has("orders"):
 		var late_now: int=0
 		var due_soon: int=0

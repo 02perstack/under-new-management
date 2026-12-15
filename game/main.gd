@@ -208,7 +208,7 @@ var experiment_plan
 var experiment_baseline
 var experiment_running: bool=false
 var report_text: Label
-var report_links: VBoxContainer
+var report_links: GridContainer
 var report_replay: Button
 var opening_shift: Dictionary={}
 var run_started: String=Time.get_datetime_string_from_system() # #141: start of the run the learner record will log
@@ -788,7 +788,8 @@ func make_report_panel() -> void:
 	report_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	report_scroll.add_child(report_body)
 	report_body.add_child(report_text)
-	report_links=VBoxContainer.new()
+	report_links=GridContainer.new()
+	report_links.columns=1
 	report_body.add_child(report_links)
 	report_panel.visibility_changed.connect(func():
 		if report_panel.visible: report_scroll.set_deferred("scroll_vertical",0)

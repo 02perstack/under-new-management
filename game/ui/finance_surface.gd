@@ -82,6 +82,11 @@ func open_desk() -> void:
 		return
 	ensure_baseline()
 	var forecast: Dictionary=CashOutlook.forecast(model())
+	var cash: Dictionary=model().cash_outlook()
+	if not cash.is_empty():
+		main.session_panels.desk_snapshot([[L.t("Opening cash"),L.money_cents(cash.opening),false],
+			[L.f("Lowest balance · minute %d",cash.low_minute),L.money_cents(cash.low),cash.low<0],
+			[L.t("Projected close"),L.money_cents(cash.close),cash.close<0]])
 	var lines: Array=[L.f("FINANCE DESK · shift %d · minute %d · cash %s",[int(model().s.business.shift),int(model().s.minute),L.money(int(model().s.cash))])]
 	if not forecast.is_empty():
 		lines.append(L.f("Forecast close %s · earned %s · received %s",[L.money(int(forecast.close)),L.money(int(forecast.earned)),L.money(int(forecast.received))]))
