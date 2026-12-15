@@ -1471,7 +1471,8 @@ func pause_reason(before: Dictionary) -> String:
 	var now: Dictionary=alert_snapshot()
 	var changed: Array=[]
 	if now.faults>int(before.faults) or now.incidents>int(before.incidents): changed.append("critical")
-	if now.late>int(before.late): changed.append("deadlines")
+	# A promise passing its due time undelivered counts at once, not only when it is finally delivered late.
+	if now.late>int(before.late) or now.overdue.any(func(id): return not id in before.get("overdue",[])): changed.append("deadlines")
 	if now.orders>int(before.orders): changed.append("commitments")
 	for kind in changed:
 		if not decision_seen or bool(shell.settings.get_value("time",kind,false)):
@@ -2071,7 +2072,8 @@ func alert_snapshot() -> Dictionary:
 	return {"minute":int(model.s.minute),"worked":worked,"faults":faults,"training":int(model.s.training),
 		"completed":int(model.s.completed),"late":int(model.s.late),
 		"orders":model.s.jobs.reduce(func(count,job): return count+int(not job.has("component_for")),0),
-		"incidents":model.s.get("safety_incidents",[]).size()}
+		"incidents":model.s.get("safety_incidents",[]).size(),
+		"overdue":model.s.jobs.filter(func(job): return not job.has("component_for") and int(job.finished)<0 and model.s.minute>int(job.due)).map(func(job): return int(job.id))}
 
 ## Plays the cue for each event since `before`: a new fault, a commissioned fixture, finished training and a
 ## delivery that shipped late or on time (plus the ambient machine cycle at 1×). Each captioned cue reaches the
