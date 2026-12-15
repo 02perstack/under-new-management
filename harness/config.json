@@ -230,6 +230,7 @@
     "returns_tests.gd",
     "revised_eta_tests.gd",
     "risk_register_tests.gd",
+    "role_cases_tests.gd",
     "role_day_tests.gd",
     "room_abilities_tests.gd",
     "room_works_tests.gd",
@@ -1138,6 +1139,10 @@
     },
     "role_day_tests.gd": {
       "pattern": "PASS: role days \\d+ checks: #451 ",
+      "count": 1
+    },
+    "role_cases_tests.gd": {
+      "pattern": "PASS: role cases \\d+ checks: seven role days ",
       "count": 1
     },
     "room_abilities_tests.gd": {
