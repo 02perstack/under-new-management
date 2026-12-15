@@ -69,6 +69,23 @@ class PackageContentTests(unittest.TestCase):
             with self.subTest(name=name, data=data[:20]), self.assertRaisesRegex(ValueError, 'Private data'):
                 self.check({name: data})
 
+    def test_website_export_gets_the_same_gate(self):
+        # #1021: pages.yml builds the website apart from the packages and runs check_site on it before upload.
+        self.assertIn('check_site(', (ROOT / '.github/workflows/pages.yml').read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp) / 'site'
+            release.stage_notices(ROOT, site)
+            (site / 'index.html').write_text('<html></html>')
+            release.check_site(site, ROOT)
+            (site / 'autosave.json').write_text('{}')
+            with self.assertRaisesRegex(ValueError, 'Private data'): release.check_site(site, ROOT)
+            (site / 'autosave.json').unlink(); (site / 'LICENSE').write_text('changed')
+            with self.assertRaisesRegex(ValueError, 'Notice missing or changed'): release.check_site(site, ROOT)
+
+    def test_player_documents_name_the_version(self):
+        # #1019: run on the source tree; integrate.py bumps the version, so the docs must follow before a release.
+        self.assertEqual(release.check_versions(ROOT), release.game_version(ROOT))
+
 
 if __name__ == '__main__':
     unittest.main()
