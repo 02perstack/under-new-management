@@ -1,0 +1,315 @@
+{
+ "version": 1,
+ "status": "draft, not reviewed by an assessment specialist; awaiting owner review (#1016). Reasons and sources: docs/PASS_MARKS.md",
+ "case_outcome": {
+  "default": 80,
+  "rule": "Score is the percentage of the case's orders shipped on time. Pass = at least 80% of orders on time AND at least one order more than a passive run (no decisions, machines serviced) ships on time. mark = floor(100 * orders needed / orders). null = even a passive run ships every order on time, so the outcome cannot tell a pass: the package reports completed with its score and no pass or fail.",
+  "cases": {
+   "assurance-release": {
+    "mark": null,
+    "orders": 2,
+    "passive_on_time": 2
+   },
+   "belt-clearance": {
+    "mark": 87,
+    "orders": 8,
+    "passive_on_time": 2
+   },
+   "cash-commitment": {
+    "mark": 80,
+    "orders": 5,
+    "passive_on_time": 2
+   },
+   "control-panel-build": {
+    "mark": 80,
+    "orders": 5,
+    "passive_on_time": 0
+   },
+   "electrical-reference": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "fabrication-shop": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "first-shift-away": {
+    "mark": 83,
+    "orders": 6,
+    "passive_on_time": 1
+   },
+   "fit-check": {
+    "mark": 83,
+    "orders": 6,
+    "passive_on_time": 1
+   },
+   "heavy-equipment-reference": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 1
+   },
+   "held-shipment": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "late-kit": {
+    "mark": 83,
+    "orders": 6,
+    "passive_on_time": 3
+   },
+   "live-regional-network": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 1
+   },
+   "machined-pump-parts": {
+    "mark": 100,
+    "orders": 4,
+    "passive_on_time": 0
+   },
+   "mature-workshop": {
+    "mark": null,
+    "orders": 17,
+    "passive_on_time": 17
+   },
+   "method-drifting-gate": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "method-go-and-see": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "method-mix-and-the-clock": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "method-six-minutes-a-unit": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "method-the-bench-that-eats-minutes": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "method-the-kaizen-event": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "method-two-cards-short": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "method-wrong-part": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "night-shift-fabrication": {
+    "mark": 100,
+    "orders": 2,
+    "passive_on_time": 0
+   },
+   "packaging-changeover": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 1
+   },
+   "parts-at-the-bench": {
+    "mark": null,
+    "orders": 2,
+    "passive_on_time": 2
+   },
+   "plastics-tooling": {
+    "mark": null,
+    "orders": 3,
+    "passive_on_time": 3
+   },
+   "regional-supply-relay": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 1
+   },
+   "revised-eta": {
+    "mark": 100,
+    "orders": 4,
+    "passive_on_time": 2
+   },
+   "revisioned-parts": {
+    "mark": 100,
+    "orders": 2,
+    "passive_on_time": 1
+   },
+   "rush-order": {
+    "mark": 83,
+    "orders": 6,
+    "passive_on_time": 3
+   },
+   "sector-cleanroom": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "sector-electronics": {
+    "mark": 80,
+    "orders": 5,
+    "passive_on_time": 0
+   },
+   "sector-esd-excursion": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "sector-fabrication": {
+    "mark": 80,
+    "orders": 5,
+    "passive_on_time": 1
+   },
+   "sector-food": {
+    "mark": 100,
+    "orders": 4,
+    "passive_on_time": 0
+   },
+   "sector-moulding": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "sector-warehouse": {
+    "mark": 100,
+    "orders": 2,
+    "passive_on_time": 0
+   },
+   "sheet-metal-enclosures": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "short-delivery": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "showcase-distribution-centre": {
+    "mark": 83,
+    "orders": 6,
+    "passive_on_time": 4
+   },
+   "showcase-electronics-assembly": {
+    "mark": 80,
+    "orders": 5,
+    "passive_on_time": 1
+   },
+   "showcase-food-packaging": {
+    "mark": 100,
+    "orders": 6,
+    "passive_on_time": 5
+   },
+   "showcase-heavy-fabrication": {
+    "mark": 80,
+    "orders": 5,
+    "passive_on_time": 1
+   },
+   "showcase-small-fabrication": {
+    "mark": 100,
+    "orders": 4,
+    "passive_on_time": 1
+   },
+   "two-loads-cart-transfer": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-forklift-transfer": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-mixed-fleet": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-one-dock": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-routed-receiving": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-split-shipment": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-staffed-fleet": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-staffed-loading": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-staffed-receiving": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-timed-loading": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "two-loads-yard-approach": {
+    "mark": 100,
+    "orders": 3,
+    "passive_on_time": 0
+   },
+   "wrong-bottleneck": {
+    "mark": 87,
+    "orders": 8,
+    "passive_on_time": 1
+   }
+  }
+ },
+ "course_level": {
+  "default": {
+   "min_score": 75,
+   "case_floor": 50
+  },
+  "rule": "Mean of the mandatory cases' assessed process scores (best assessed attempt of each) must reach min_score, and no mandatory case may score below case_floor.",
+  "levels": {
+   "frontline": {
+    "min_score": 75,
+    "case_floor": 50
+   },
+   "manager": {
+    "min_score": 75,
+    "case_floor": 50
+   },
+   "executive": {
+    "min_score": 75,
+    "case_floor": 50
+   },
+   "mba": {
+    "min_score": 80,
+    "case_floor": 50
+   }
+  }
+ }
+}

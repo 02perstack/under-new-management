@@ -1129,19 +1129,21 @@ func show_cohort_view() -> void:
 	var lines: Array[String]=[L.t("Instructor view. Import each learner's exported record below."),
 		L.f("Counting the %s assessed attempt per learner and case; unassessed attempts are shown but never counted as zero.",L.t(cohort_policy)),""]
 	for row in view.rows:
-		lines.append("%s · %s: %s (%d attempts)" % [row.name if not row.name.is_empty() else row.learner_id.left(6),row.case,L.t("not assessed") if row.score==null else "%d/100" % int(row.score),row.attempts])
+		var shown: Array=[row.first,row.latest,row.best].map(func(v): return L.t("not assessed") if v==null else "%d/100" % int(v))
+		lines.append(L.f("%s · %s: %s (first %s, latest %s, best %s; %d attempts)",[row.name if not row.name.is_empty() else row.learner_id.left(6),row.case,
+			L.t("not assessed") if row.score==null else "%d/100" % int(row.score),shown[0],shown[1],shown[2],row.attempts]))
 	for c in view.by_case:
 		var s: Dictionary=view.by_case[c]
 		lines.append(L.f("%s: mean %s, coverage %d of %d learners",[c,"-" if s.mean==null else "%.1f" % s.mean,s.assessed,s.learners]))
 	for period in CohortView.by_period(view): lines.append(L.f("%s: mean %.1f over %d scored cases",[period,CohortView.by_period(view)[period].mean,CohortView.by_period(view)[period].n]))
-	lines.append("\n"+L.t("PROPOSED pass levels: the mean of a level's cases must reach the mark, each one completed and assessed."))
+	lines.append("\n"+L.t("DRAFT pass levels: each learner's best attempt counts. The mean of a level's cases must reach the mark, no case may be below the case floor, and each case must be completed and assessed."))
 	var passed: Array=[] # [record, level] for every certificate on offer
 	var offered:={}
 	for level in rule.get("levels",{}):
 		var needed: Dictionary=CohortView.level_rule(rule,level)
-		lines.append(L.f("%s: at least %d/100 on %s",[L.t(str(level).capitalize()),int(needed.min_score),", ".join(needed.mandatory_cases)]))
+		lines.append(L.f("%s: at least %d/100 on average, no case below %d, on %s",[L.t(str(level).capitalize()),int(needed.min_score),int(needed.case_floor),", ".join(needed.mandatory_cases)]))
 		for r in records:
-			var verdict: Dictionary=CohortView.evaluate(r,needed,cohort_policy)
+			var verdict: Dictionary=CohortView.evaluate(r,needed)
 			var who: String=r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)
 			lines.append("  %s: %s %s" % [who,L.t("passes") if verdict.passes else L.t("does not pass"),"; ".join(verdict.reasons)])
 			if verdict.passes and not offered.has(r.learner_id+level):
