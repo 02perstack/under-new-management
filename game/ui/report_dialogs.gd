@@ -1028,6 +1028,13 @@ func show_run_scoring() -> void:
 	lines.append(L.f("Process score: %s",L.t("pending (not every criterion assessed)") if process.pending else "%d/100" % int(process.total)))
 	lines.append(L.f("Game outcome: %s",L.t("not recorded") if result.outcome.score==null else "%d/100" % int(result.outcome.score)))
 	lines.append(L.t("Neither is a certificate or a verified competency."))
+	# #33: only the assessor marks transfer; the mark is saved at once and listed apart on the completion record.
+	var kind: String="practice"
+	for a in record.data.attempts: if a.attempt_id==recorded_attempt: kind=a.get("evidence","practice")
+	report_link(L.t("Attempt type: independent transfer (unfamiliar case, no help)") if kind=="transfer" else L.t("Attempt type: practice"),func():
+		var problem: String=record.update_attempt(recorded_attempt,{"evidence":"practice" if kind=="transfer" else "transfer"})
+		if not problem.is_empty(): main.set_status(problem)
+		show_run_scoring())
 	report_link(L.t("Save this assessment to the learner record"),func():
 		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
 		main.set_status(L.t("Assessment saved.") if problem.is_empty() else problem)

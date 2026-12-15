@@ -2,6 +2,8 @@
 
 Two things an instructor can run. Neither has been tried on a real learning platform or in a real classroom.
 
+For a first class with new supervisors, start with the [75-minute introductory session](INTRO_SESSION.md) (draft, not reviewed).
+
 ## A case in a learning platform (SCORM 1.2, #145)
 
 Export the web build, then wrap one case around it:
