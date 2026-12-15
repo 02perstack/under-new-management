@@ -971,14 +971,14 @@ static func shipped_units(job: Dictionary) -> int:
 	for shipment in job.get("shipments",[]): total+=int(shipment.units)
 	return total
 
-## Units of `item` the inventory ledger shipped as `shipment`, less the units any order already invoiced against it.
+## Units of `item` the inventory ledger shipped as `shipment` that no order has invoiced yet. A shipment belongs to
+## the first order that invoices it (#21 Stage 51), so once invoiced none of its units can bill another order.
 func uninvoiced_shipped(shipment: String, item: String) -> int:
+	for job in s.jobs:
+		if job.get("ledger_item","")==item and job.get("shipments",[]).any(func(invoiced): return invoiced.id==shipment): return 0
 	var total: int=0
 	for record in s.get(InventoryPolicy.KEY,{}).get("lots",[]):
 		if record.state=="shipped" and record.shipment==shipment and record.item==item: total+=int(record.quantity)
-	for job in s.jobs:
-		for invoiced in job.get("shipments",[]):
-			if invoiced.id==shipment and job.get("ledger_item","")==item: total-=int(invoiced.units)
 	return total
 
 ## Invoices one delivered ledger shipment of an order split into `ordered` units of `item`. Amounts are cumulative
