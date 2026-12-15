@@ -491,7 +491,7 @@ func show_receiving() -> void:
 		report_link("Put away stock in warehouse",func(): show_warehouse(-1,show_receiving))
 	report_link("Materials and purchasing",main.hud_panels.open_inventory)
 	if main.inventory_surface.has_ledger(): report_link(L.t("Dock appointments"),main.inventory_surface.show_dock)
-	RegionalNetworkUI.add_controls(main,lines)
+	RegionalNetworkUI.add_controls(func(): return main.model,lines,report_link,main.set_status,show_receiving,main)
 	main.report_text.text="\n\n".join(lines)
 	main.report_panel.show()
 	main.report_scroll.scroll_vertical=0

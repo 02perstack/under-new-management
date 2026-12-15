@@ -14,13 +14,13 @@ static func page(code: String):
 	if fake.is_valid(): return fake.call(code)
 	return JavaScriptBridge.eval(code,true) if OS.has_feature("web") else null
 
-static func launch(game) -> void:
+static func launch(start_case: Callable, current_model: Callable, set_status: Callable) -> void:
 	case_name=""
 	var text=page("window.unmCase ? window.unmCase.text : ''")
 	if not text is String or text.is_empty(): return
-	var error: String=game.start_workplace_case(text)
-	if error.is_empty(): case_name=str(game.model.s.workplace.name)
-	else: game.set_status(L.t("The case in this learning package could not be opened: ")+L.dynamic(error))
+	var error: String=start_case.call(text)
+	if error.is_empty(): case_name=str(current_model.call().s.workplace.name)
+	else: set_status.call(L.t("The case in this learning package could not be opened: ")+L.dynamic(error))
 
 ## score: 0..100, or null when the case has nothing to score. Returns the line to show, or "" if not packaged.
 static func report(model, score) -> String:

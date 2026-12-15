@@ -181,6 +181,7 @@
     "organisation_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
+    "panel_callbacks_tests.gd",
     "panel_figures_tests.gd",
     "panel_layout_tests.gd",
     "partial_blueprint_tests.gd",
@@ -961,6 +962,10 @@
     },
     "packaging_tests.gd": {
       "pattern": "PASS: packaging profiles, packing stations, label holds, staging, consolidation, vehicle fit and axle-load preview\\.",
+      "count": 1
+    },
+    "panel_callbacks_tests.gd": {
+      "pattern": "PASS: panel callbacks \\d+ checks: ACC-2148 ",
       "count": 1
     },
     "panel_figures_tests.gd": {

@@ -16151,5 +16151,26 @@
     ],
     "dependencies": [],
     "next_action": "Trade-offs are not yet shown on a screen."
+  },
+  {
+    "id": "ACC-2148",
+    "description": "The shift plan, regional transfer and SCORM launch panels take the model and the callbacks they use, not the main scene (#80)",
+    "release": "v1",
+    "owner": "UI",
+    "acceptance": "tests/panel_callbacks_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shift_plan_ui.gd",
+      "game/ui/regional_network_ui.gd",
+      "game/ui/scorm.gd"
+    ],
+    "tests": [
+      "tests/panel_callbacks_tests.gd",
+      "tests/scorm_tests.gd",
+      "tests/shift_plan_tests.gd",
+      "tests/regional_network_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Other panels in game/ui still take the main scene; convert them as features touch them (#80)."
   }
 ]
