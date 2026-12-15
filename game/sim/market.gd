@@ -22,7 +22,7 @@ const Draws=preload("res://game/sim/draws.gd")
 ## `percent` and wants delivery `sooner` minutes before a normal due time.
 const MARKETS=[{"name":"Trade accounts","weight":3,"percent":100,"sooner":0},{"name":"Urgent buyers","weight":2,"percent":120,"sooner":40}]
 ## Shared outside events (#131). A new RULES number means two results are not comparable.
-const RULES=1
+const RULES=2 # 2: a late order pays Model.MARKET_LATE_PERCENT of its price
 const SWING_PERCENT=25
 const LATE_CHANCE=0.1
 const LATE_MINUTES=110
