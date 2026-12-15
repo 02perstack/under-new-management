@@ -13,7 +13,18 @@ Each item below is in the source; none has been accepted by a person on a releas
 - Three save slots, an autosave, a backup copy, portable save export and import, and a problem report file.
 - English and a Spanish pilot. Keyboard and mouse.
 
+## Saves from earlier versions
+Current behaviour, tested in source; the owner has not yet approved it as a promise (#1023):
+- A save from an earlier format (the original 18 November 2026 campaign save, format 2 and format 3) is migrated to the current format 4 when it loads. Tests: `tests/save_format_tests.gd` with `fixtures/baseline-2026-11-18-campaign-save.json` and the three `fixtures/format2-*-save.json` saves, loaded through an empty slot.
+- A save from a newer format is refused, not downgraded. Saves are not promised to open in older versions.
+- Not checked on a release package: opening a save made by an earlier published build, because none has been published.
+
 ## Changes in the release packaging (2026-12-10)
 - The Web page now says so when a game file fails to load, and when the browser blocks storage.
 - The game packs no longer contain the project's `docs/` folder or the test save fixtures.
 - Packages carry these notes, the known limitations and the whole `Training/` folder as loose files.
+
+## Changes in the release packaging (2026-12-15)
+- Packaging refuses to run unless these notes, the known limitations, the launch guide and the support guide name the version in `project.godot`; the manifest records that version.
+- The website export gets the same notice and private-data check as the packages before it is uploaded.
+- A learning-platform score just under the pass mark (for example 74.999 against 75) now fails instead of rounding up to a pass.
