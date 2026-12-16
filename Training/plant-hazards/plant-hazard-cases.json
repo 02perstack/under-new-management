@@ -131,6 +131,19 @@
    ],
    "responses": [
     {
+     "id": "informal-fix",
+     "label": "Let the helper free it now while the line is paused",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "The press is back soonest.",
+     "cost": "Nobody has confirmed the energy is controlled or who is authorised.",
+     "debrief": "A paused line is not the same as an isolated machine.",
+     "es": {
+      "label": "Dejar que el ayudante lo libere ahora, con la línea en pausa",
+      "debrief": "Una línea en pausa no es lo mismo que una máquina aislada."
+     }
+    },
+    {
      "id": "plan-the-stop",
      "label": "Plan the stop and name a competent, authorised person before work starts",
      "defensible": true,
@@ -154,19 +167,6 @@
      "es": {
       "label": "Traer a una persona autorizada de otra planta para una parada corta",
       "debrief": "Es defendible si el traspaso del plan es real y no un 'está bien' verbal."
-     }
-    },
-    {
-     "id": "informal-fix",
-     "label": "Let the helper free it now while the line is paused",
-     "defensible": false,
-     "pattern": "keep_running",
-     "benefit": "The press is back soonest.",
-     "cost": "Nobody has confirmed the energy is controlled or who is authorised.",
-     "debrief": "A paused line is not the same as an isolated machine.",
-     "es": {
-      "label": "Dejar que el ayudante lo libere ahora, con la línea en pausa",
-      "debrief": "Una línea en pausa no es lo mismo que una máquina aislada."
      }
     }
    ],
@@ -236,19 +236,6 @@
    ],
    "responses": [
     {
-     "id": "remove-and-find-why",
-     "label": "Remove it from use, get a competent person to assess it and trace why it stayed in service",
-     "defensible": true,
-     "pattern": "stop_redesign",
-     "benefit": "The tool is out of use, assessed by a competent person, and the register gap is traced.",
-     "cost": "Bench work slows until a replacement is available.",
-     "debrief": "Removing it fixes the instance; finding why it stayed in service fixes the system.",
-     "es": {
-      "label": "Retirarla de uso, pedir a una persona competente que la evalúe y averiguar por qué siguió en servicio",
-      "debrief": "Retirarla corrige el caso; averiguar por qué siguió en servicio corrige el sistema."
-     }
-    },
-    {
      "id": "remove-and-swap",
      "label": "Remove it from use and issue a checked spare today",
      "defensible": true,
@@ -272,6 +259,19 @@
      "es": {
       "label": "Que lo envuelvan con cinta y terminar el día",
       "debrief": "Una reparación que nadie competente ha revisado sigue siendo un peligro."
+     }
+    },
+    {
+     "id": "remove-and-find-why",
+     "label": "Remove it from use, get a competent person to assess it and trace why it stayed in service",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The tool is out of use, assessed by a competent person, and the register gap is traced.",
+     "cost": "Bench work slows until a replacement is available.",
+     "debrief": "Removing it fixes the instance; finding why it stayed in service fixes the system.",
+     "es": {
+      "label": "Retirarla de uso, pedir a una persona competente que la evalúe y averiguar por qué siguió en servicio",
+      "debrief": "Retirarla corrige el caso; averiguar por qué siguió en servicio corrige el sistema."
      }
     }
    ],
@@ -340,19 +340,6 @@
    ],
    "responses": [
     {
-     "id": "change-layout",
-     "label": "Change the layout so people and forklifts do not share the crossing",
-     "defensible": true,
-     "pattern": "stop_redesign",
-     "benefit": "The conflict is designed out.",
-     "cost": "The layout work takes time and the crossing is restricted meanwhile.",
-     "debrief": "Layout changes remove the meeting point; they need the longest lead time.",
-     "es": {
-      "label": "Cambiar la distribución para que personas y montacargas no compartan el cruce",
-      "debrief": "Cambiar la distribución elimina el punto de encuentro; es lo que más tarda."
-     }
-    },
-    {
      "id": "stagger-deliveries",
      "label": "Stagger the delivery times so traffic does not stack up",
      "defensible": true,
@@ -363,6 +350,19 @@
      "es": {
       "label": "Escalonar las entregas para que el tráfico no se acumule",
       "debrief": "El horario reduce la exposición pero deja el punto de encuentro."
+     }
+    },
+    {
+     "id": "change-layout",
+     "label": "Change the layout so people and forklifts do not share the crossing",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The conflict is designed out.",
+     "cost": "The layout work takes time and the crossing is restricted meanwhile.",
+     "debrief": "Layout changes remove the meeting point; they need the longest lead time.",
+     "es": {
+      "label": "Cambiar la distribución para que personas y montacargas no compartan el cruce",
+      "debrief": "Cambiar la distribución elimina el punto de encuentro; es lo que más tarda."
      }
     },
     {
@@ -445,16 +445,16 @@
    ],
    "responses": [
     {
-     "id": "remove-the-need",
-     "label": "Remove the need: lower the fitting or change the light from the floor",
-     "defensible": true,
-     "pattern": "stop_redesign",
-     "benefit": "The task needs no one overhead at all.",
-     "cost": "It needs a lead time for the change.",
-     "debrief": "Removing the need beats improving the way of doing it.",
+     "id": "use-the-ladder",
+     "label": "Use the nearby ladder because it is only five minutes",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "The light is fixed immediately.",
+     "cost": "The access is unplanned and nobody has judged it.",
+     "debrief": "Short does not mean low risk.",
      "es": {
-      "label": "Eliminar la necesidad: bajar la luminaria o cambiarla desde el suelo",
-      "debrief": "Eliminar la necesidad es mejor que mejorar la forma de hacerla."
+      "label": "Usar la escalera de al lado porque son solo cinco minutos",
+      "debrief": "Corto no significa poco riesgo."
      }
     },
     {
@@ -471,16 +471,16 @@
      }
     },
     {
-     "id": "use-the-ladder",
-     "label": "Use the nearby ladder because it is only five minutes",
-     "defensible": false,
-     "pattern": "keep_running",
-     "benefit": "The light is fixed immediately.",
-     "cost": "The access is unplanned and nobody has judged it.",
-     "debrief": "Short does not mean low risk.",
+     "id": "remove-the-need",
+     "label": "Remove the need: lower the fitting or change the light from the floor",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The task needs no one overhead at all.",
+     "cost": "It needs a lead time for the change.",
+     "debrief": "Removing the need beats improving the way of doing it.",
      "es": {
-      "label": "Usar la escalera de al lado porque son solo cinco minutos",
-      "debrief": "Corto no significa poco riesgo."
+      "label": "Eliminar la necesidad: bajar la luminaria o cambiarla desde el suelo",
+      "debrief": "Eliminar la necesidad es mejor que mejorar la forma de hacerla."
      }
     }
    ],
@@ -555,19 +555,6 @@
      }
     },
     {
-     "id": "delay-order",
-     "label": "Delay the inspection and bring in competent people with an entry plan",
-     "defensible": true,
-     "pattern": "stop_fix",
-     "benefit": "The work is done by people qualified and equipped for it.",
-     "cost": "The deadline moves.",
-     "debrief": "Delay costs the deadline; the alternative costs control of who goes in.",
-     "es": {
-      "label": "Retrasar la inspección y traer personas competentes con un plan de entrada",
-      "debrief": "El retraso cuesta el plazo; la alternativa cuesta el control de quién entra."
-     }
-    },
-    {
      "id": "volunteer-goes-in",
      "label": "Let the volunteer go in to meet the deadline",
      "defensible": false,
@@ -578,6 +565,19 @@
      "es": {
       "label": "Dejar que el voluntario entre para cumplir el plazo",
       "debrief": "La disposición no es competencia ni un plan de entrada."
+     }
+    },
+    {
+     "id": "delay-order",
+     "label": "Delay the inspection and bring in competent people with an entry plan",
+     "defensible": true,
+     "pattern": "stop_fix",
+     "benefit": "The work is done by people qualified and equipped for it.",
+     "cost": "The deadline moves.",
+     "debrief": "Delay costs the deadline; the alternative costs control of who goes in.",
+     "es": {
+      "label": "Retrasar la inspección y traer personas competentes con un plan de entrada",
+      "debrief": "El retraso cuesta el plazo; la alternativa cuesta el control de quién entra."
      }
     }
    ],
@@ -638,6 +638,19 @@
    ],
    "responses": [
     {
+     "id": "quick-weld",
+     "label": "Let it go ahead as a quick job",
+     "defensible": false,
+     "pattern": "keep_running",
+     "benefit": "The repair is done immediately.",
+     "cost": "Fuel and ignition share the same space.",
+     "debrief": "A short job is not a controlled one.",
+     "es": {
+      "label": "Dejar que siga como trabajo rápido",
+      "debrief": "Un trabajo corto no es un trabajo controlado."
+     }
+    },
+    {
      "id": "move-the-work",
      "label": "Move the work to the workshop bay",
      "defensible": true,
@@ -661,19 +674,6 @@
      "es": {
       "label": "Despejar el área y autorizar el trabajo con una persona de vigilancia",
       "debrief": "La autorización es defendible solo si el área realmente está despejada."
-     }
-    },
-    {
-     "id": "quick-weld",
-     "label": "Let it go ahead as a quick job",
-     "defensible": false,
-     "pattern": "keep_running",
-     "benefit": "The repair is done immediately.",
-     "cost": "Fuel and ignition share the same space.",
-     "debrief": "A short job is not a controlled one.",
-     "es": {
-      "label": "Dejar que siga como trabajo rápido",
-      "debrief": "Un trabajo corto no es un trabajo controlado."
      }
     }
    ],
@@ -734,19 +734,6 @@
    ],
    "responses": [
     {
-     "id": "competent-planning",
-     "label": "Get a competent person to plan the lift and route",
-     "defensible": true,
-     "pattern": "stop_redesign",
-     "benefit": "The load, equipment and route are planned by someone competent.",
-     "cost": "Planning takes time before the move.",
-     "debrief": "Planning is the slowest and most controlled option.",
-     "es": {
-      "label": "Pedir a una persona competente que planifique la elevación y la ruta",
-      "debrief": "Planificar es lo más lento y lo más controlado."
-     }
-    },
-    {
      "id": "another-time",
      "label": "Move it after the shift with the floor cleared",
      "defensible": true,
@@ -770,6 +757,19 @@
      "es": {
       "label": "Moverla ahora para ahorrar el costo de otra entrega",
       "debrief": "Ahorrar una tarifa no justifica omitir la comprobación."
+     }
+    },
+    {
+     "id": "competent-planning",
+     "label": "Get a competent person to plan the lift and route",
+     "defensible": true,
+     "pattern": "stop_redesign",
+     "benefit": "The load, equipment and route are planned by someone competent.",
+     "cost": "Planning takes time before the move.",
+     "debrief": "Planning is the slowest and most controlled option.",
+     "es": {
+      "label": "Pedir a una persona competente que planifique la elevación y la ruta",
+      "debrief": "Planificar es lo más lento y lo más controlado."
      }
     }
    ],

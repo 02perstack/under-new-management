@@ -2,6 +2,8 @@
 
 Two things an instructor can run. Neither has been tried on a real learning platform or in a real classroom.
 
+For a first class with new supervisors, start with the [75-minute introductory session](INTRO_SESSION.md) (draft, not reviewed).
+
 ## A case in a learning platform (SCORM 1.2, #145)
 
 Export the web build, then wrap one case around it:
@@ -14,7 +16,7 @@ python -m harness.scorm Training/rush-order.json --web <web folder> --out rush-o
 Upload the zip as a SCORM 1.2 package. The platform receives:
 
 - **Score:** the percentage of the case's orders delivered on time, 0 to 100. It is the game result, not an assessed score.
-- **Pass or fail:** against the platform's mastery score, or the package's `--pass-mark` (default 75, not yet agreed with a course owner).
+- **Pass or fail:** against the platform's mastery score, or else the case's own pass mark from `game/data/pass_marks.json` (draft, see [PASS_MARKS.md](PASS_MARKS.md); `--pass-mark` replaces it). A case whose passive run already ships every order on time has no mark: it reports "completed" with its score, never pass or fail.
 - **Completion:** when the shift ends. A learner who leaves earlier stays "incomplete".
 
 Rules to know:
@@ -63,3 +65,15 @@ The host is off unless you start it, and stops when you close it.
 - Someone on the network can slow or block the host by flooding it.
 - Requests are limited to 8 KB, two addresses and plain JSON; no objects are decoded from the network. No file on your computer is served.
 - The session folder holds the codes. Treat it like a password list.
+
+### Running it for a class: security notes for providers
+
+Training providers host the market themselves. A project-internal review by an AI tool, not an independent one, is in [SECURITY_REVIEW_MARKET.md](SECURITY_REVIEW_MARKET.md). Before a class:
+
+- **Network:** a private network you control. Never public or guest Wi-Fi, and never forward the port or put the host on the internet.
+- **Listen on one adapter:** add `bind=<this computer's LAN address>` so the host does not also listen on a VPN, hotspot or public adapter. Allow the app through the firewall for private networks only.
+- **Keep the instructor code off the network:** open the instructor page on the host computer itself at `http://127.0.0.1:8910` (or your `port`). Only team codes then travel over the network.
+- **Open by number:** students type the address the window shows, such as `http://192.168.1.20:8910`. Computer names (`http://teacher-pc:8910`) are refused, so a web page elsewhere cannot pose as the host.
+- **One computer, 16 connections:** a computer that opens more is refused. Several students sharing one computer and one browser is fine; students behind a router that gives them all one address share the 16.
+- **New class, new folder:** codes never expire. A new `folder` gives new codes and leaves the old ones useless. Delete a finished class's folder when its results are no longer needed; it holds codes but no names.
+- **Logs:** the window and Godot's log in your user data folder show the instructor code. Do not share either while the class runs.

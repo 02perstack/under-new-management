@@ -9,6 +9,10 @@ const VERSION=1
 const NAME_MAX=40
 const REFLECTION_MAX=2000
 const STATUSES=["completed","abandoned"]
+## #33: practice (the default when absent) or an independent transfer attempt on an unfamiliar case. Only a person
+## marks an attempt as transfer; finishing shifts never does, and a transfer score is evidence, not proof of learning.
+const EVIDENCE=["practice","transfer"]
+const L=preload("res://game/ui/localization.gd")
 const Report=preload("res://game/sim/experiment_report.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
@@ -84,6 +88,19 @@ func set_assessment(attempt_id: String, levels: Dictionary, result: Dictionary) 
 		return "" if save_record() else "could not save"
 	return "no such attempt"
 
+## Changes fields of one attempt (#33, e.g. {"evidence":"transfer"}) and saves. A change that would make the attempt
+## invalid is refused and nothing is changed. Returns "" or why not.
+func update_attempt(attempt_id: String, changes: Dictionary) -> String:
+	for a in data.attempts:
+		if a.attempt_id!=attempt_id: continue
+		var changed: Dictionary=a.duplicate(true)
+		changed.merge(changes,true)
+		var problem: String=_attempt_problem(changed)
+		if not problem.is_empty(): return problem
+		a.merge(changes,true)
+		return "" if save_record() else "could not save"
+	return "no such attempt"
+
 ## Instructor side: keeps an exported record in the cohort folder, one file per learner, so a newer export replaces it.
 static func add_to_cohort(text: String, folder: String="user://cohort") -> bool:
 	var parsed=quiet_parse(text)
@@ -123,6 +140,7 @@ static func _attempt_problem(a: Dictionary) -> String:
 	if not a.get("attempt_id","") is String or a.get("attempt_id","").is_empty(): return "attempt needs attempt_id"
 	if not a.get("scenario","") is String or a.get("scenario","").is_empty(): return "attempt needs scenario"
 	if not a.get("status","") in STATUSES: return "bad status"
+	if not a.get("evidence","practice") in EVIDENCE: return "bad evidence"
 	for k in ["outcome_score","process_score"]:
 		var v=a.get(k,null) # null means not assessed
 		if v!=null and not ((v is float or v is int) and v>=0 and v<=100): return k+" must be 0..100 or null"
@@ -171,16 +189,33 @@ static func completion_record(record: Dictionary) -> Dictionary:
 		var found: Array=concepts(case)
 		return "%s: %s" % [case,"; ".join(found) if not found.is_empty() else "no concepts are listed for this case"])
 	var notice: String="This is a completion record. It is not proof of accreditation or competence."
+	var transfer: Array=transfer_lines(record)
 	var lines: Array=[title,notice,summary]
 	if done.size()>rows.size(): lines.append("%d earlier attempts are not listed." % (done.size()-rows.size()))
 	for row in rows: lines.append("%s (version %s), completed %s: game result %s, assessed score %s" % row)
 	lines.append("Concepts practised")
 	lines.append_array(practised)
+	lines.append_array(transfer)
 	var body: Array=["<p><strong>%s</strong></p><p>%s</p>" % [Report.escape(notice),Report.escape(summary)]]
 	if done.size()>rows.size(): body.append("<p>%d earlier attempts are not listed.</p>" % (done.size()-rows.size()))
 	body.append(table(heads,rows))
 	body.append("<h2>Concepts practised</h2><ul>"+"".join(practised.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
+	body.append("<h2>%s</h2>" % Report.escape(transfer[0])+"".join(transfer.slice(1).map(func(line): return "<p>"+Report.escape(line)+"</p>")))
 	return {"text":"\n".join(lines),"html":printable(title,body)}
+
+## #33: transfer evidence apart from practice. Every attempt a person marked as transfer is listed, an interrupted one
+## too, with the hints the game recorded; nothing is inferred from completed practice.
+static func transfer_lines(record: Dictionary) -> Array:
+	var lines: Array=[L.t("Transfer evidence"),L.t("Completed cases are practice. They do not show that learning transfers to a new case or to work.")]
+	var marked: Array=record.attempts.filter(func(a): return a.get("evidence","practice")=="transfer")
+	if marked.is_empty(): lines.append(L.t("No transfer attempt is recorded. An instructor marks one after an unfamiliar case run without help."))
+	for a in marked:
+		var hints: int=int(a.get("hints_used",0))
+		var state: String=L.t("interrupted, not assessed") if a.status!="completed" else (L.t("not assessed") if a.get("process_score")==null else L.f("assessed score %d/100",int(a.process_score)))
+		lines.append(L.f("%s (version %s), %s: %s; hints recorded by the game: %d%s",[a.scenario,str(int(a.get("scenario_version",1))),str(a.get("finished","")).left(10),state,hints,
+			"" if hints==0 else " · "+L.t("help given, so not independent")]))
+	if not marked.is_empty(): lines.append(L.t("A transfer score is evidence a person judged, not proof of learning."))
+	return lines
 
 ## #144: only for a level the caller has already evaluated as passed. Says what it is not.
 static func certificate(record: Dictionary, level: String, mean: float, rule: Dictionary) -> Dictionary:

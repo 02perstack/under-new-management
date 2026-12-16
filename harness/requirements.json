@@ -12321,7 +12321,7 @@
     "dependencies": [
       "ACC-820"
     ],
-    "next_action": "The threshold and mandatory case list are placeholders until the course owner agrees them."
+    "next_action": "The marks now come from game/data/pass_marks.json (ACC-2321): drafts awaiting owner review (#1016). The mandatory case lists are still placeholders until the course owner agrees them."
   },
   {
     "id": "ACC-822",
@@ -15006,7 +15006,7 @@
       "tests/business_gap_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The course owner has not agreed the pass marks."
+    "next_action": "The marks now come from game/data/pass_marks.json (ACC-2321): drafts awaiting owner review (#1016). The mandatory case lists are still placeholders until the course owner agrees them."
   },
   {
     "id": "ACC-1466",
@@ -15427,7 +15427,7 @@
       "harness/tests/test_scorm.py"
     ],
     "dependencies": [],
-    "next_action": "Checked against a fake platform only; the pass mark of 75 is not agreed."
+    "next_action": "Checked against a fake platform only. The per-case marks (ACC-2322) are drafts awaiting owner review (#1016)."
   },
   {
     "id": "ACC-1610",
@@ -15551,7 +15551,7 @@
     "description": "Plant hazard learning scenarios: machine guarding, stored energy, electrical hazard, mobile plant, height, confined space, hot work and heavy lift (#497-#504)",
     "release": "v1",
     "owner": "People, safety and continuity",
-    "acceptance": "plant_hazard_cases_tests.gd plays each case's three responses on a Business 1 floor through the safety report book: two defensible responses stop the machine, refuse an early restart, restart only after investigation, action and evidence and differ in held minutes; the third keeps the machine running and stays exposed. Each case has a three-fact evidence trail, an unfamiliar follow-up, English and Spanish text, New South Wales and federal OSHA sources with type and version labels, and the review status 'not reviewed by a qualified person'. Not delivered: the lesson screen, hazard labels for electrical, height and confined space, and the qualified-person check (#497-#504 criterion 5).",
+    "acceptance": "plant_hazard_cases_tests.gd plays each case's three responses on a Business 1 floor through the safety report book: two defensible responses stop the machine, refuse an early restart, restart only after investigation, action and evidence and differ in held minutes; the third keeps the machine running and stays exposed. Each case has a three-fact evidence trail, an unfamiliar follow-up, English and Spanish text, New South Wales and federal OSHA sources with type and version labels, and the review status 'not reviewed by a qualified person'. Not delivered: hazard labels for electrical, height and confined space, and the qualified-person check (#497-#504 criterion 5).",
     "status": "implemented",
     "sources": [
       "Training/plant-hazards/plant-hazard-cases.json",
@@ -15564,7 +15564,7 @@
       "ACC-300"
     ],
     "notes": "Proved by: plant_hazard_cases_tests.gd:one_case, plant_hazard_cases_tests.gd:play. Jurisdiction labels use the case review and source fields; migrate to the #439 mechanism when it lands.",
-    "next_action": "Data and measured responses proven headless; a qualified person must check each case before it is called reviewed, and a lesson screen must present it."
+    "next_action": "Data and measured responses proven headless; a qualified person must check each case before it is called reviewed; the lesson screen is ACC-1974."
   },
   {
     "id": "ACC-1700",
@@ -15750,6 +15750,107 @@
     ],
     "dependencies": [],
     "next_action": "No screen plays a module until the module player merges. Draft, not reviewed: a subject expert must confirm sources and wording."
+  },
+  {
+    "id": "ACC-2501",
+    "description": "#445 Authorised work: attendance, competence (delivered process skills) and authorisation shown separately for employees and contractors; high-risk work missing any of them is blocked with the reason",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_authority_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_authority.gd"
+    ],
+    "tests": [
+      "tests/safety_authority_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording. The gate is not yet called by work dispatch."
+  },
+  {
+    "id": "ACC-2502",
+    "description": "#447 Ergonomic conditions: reach, force, repetition and carry bands give a task demand score; design changes lower it; exposure is shown shift by shift for the current and a proposed design",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_ergonomics_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_ergonomics.gd",
+      "game/sim/hazards.gd"
+    ],
+    "tests": [
+      "tests/safety_ergonomics_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
+  },
+  {
+    "id": "ACC-2503",
+    "description": "#448 Emergency drills: defined scenarios run against the live crew and the hazard model's emergency route; gaps, response time and fixes are debriefed in non-graphic words; a drill moves no work or money",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_drills_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_drills.gd",
+      "game/sim/hazards.gd"
+    ],
+    "tests": [
+      "tests/safety_drills_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
+  },
+  {
+    "id": "ACC-2504",
+    "description": "#449 Resource recovery: the scrap stream from the environmental measures becomes landfill, recycling, sorting and reuse options with cost, value back, labour, landfill and avoided carbon side by side; no money is posted",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_recovery_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_recovery.gd",
+      "game/sim/environment_rollup.gd"
+    ],
+    "tests": [
+      "tests/safety_recovery_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording. Rates are named teaching assumptions."
+  },
+  {
+    "id": "ACC-2505",
+    "description": "#450 Psychosocial work design: five team factors (demands from crew fatigue and queue, control, support, role clarity, change), design controls, and a team pressure index over several shifts; no person is rated and nothing is a diagnosis",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_psychosocial_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_psychosocial.gd",
+      "game/sim/crew_wellbeing.gd"
+    ],
+    "tests": [
+      "tests/safety_psychosocial_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
+  },
+  {
+    "id": "ACC-2506",
+    "description": "#533 Hazard-hunt safety walk: findings frozen from real floor evidence stay hidden; right machine and category score, no time term, notes capped; debrief lists misses and where to look; reporting is never penalised",
+    "release": "v1",
+    "owner": "Safety management (window B)",
+    "acceptance": "tests/safety_walk_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_walk.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_walk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
   },
   {
     "id": "ACC-1860",
@@ -16341,6 +16442,25 @@
     "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
   },
   {
+    "id": "ACC-1974",
+    "description": "Plant hazard lesson screen (#497-#504): opened from the case files, lists every case in Training/plant-hazards, shows the situation, evidence trail and review status, plays any response to its benefit, cost, debrief, unfamiliar follow-up and labelled sources, in English and Spanish",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "tests/plant_hazard_lesson_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/method_cases_ui.gd"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1660"
+    ],
+    "next_action": "Draft, not reviewed by a qualified person (#497-#504 criterion 5). Response benefit and cost have no Spanish in the case data yet and show in English. Not played by a person."
+  },
+  {
     "id": "ACC-1980",
     "description": "Release evidence gates (#78, #1016, #1018, #1019, #1021, #1023): packaging refuses to run unless the release notes, known limitations, launch guide and support guide name the project.godot version, which the manifest records; the Pages website export gets the same notice and private-data check as the packages; a SCORM score just under the pass mark never rounds up to a pass; every open requirement row is named in the V1 checklist",
     "release": "v1",
@@ -16363,5 +16483,425 @@
       "HC-43"
     ],
     "next_action": "Source checks only. Still open: the owner has not chosen the pass mark (#1016) or the release version (#1018); the save-compatibility policy is written as current behaviour, not an approved promise (#1023); each document instruction, the website scan in a real Pages run and the exact packages need a person on a frozen candidate."
+  },
+  {
+    "id": "ACC-2200",
+    "description": "A shipment belongs to the order that invoices it first (#21 Stage 51): another order with the same item revision cannot bill its units, repeated invoices add nothing, and a split price invoices to the cent",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "order_allocation_tests.gd: two open orders for guard@1; order A invoices one unit of a two-unit shipment, the state survives a save round trip, order B and a repeat by A are refused without changing state, A's 10001 price over three single-unit shipments invoices 3333, 3334 and 3334 and delivers once, B still invoices its own shipment, and the ledger reconciles.",
+    "status": "implemented",
+    "sources": [
+      "simulation.gd",
+      "inventory_surface.gd"
+    ],
+    "tests": [
+      "order_allocation_tests.gd"
+    ],
+    "dependencies": [
+      "HC-14",
+      "HC-15"
+    ],
+    "notes": "Proved by: simulation.gd:uninvoiced_shipped, simulation.gd:invoice_shipment, order_allocation_tests.gd:run",
+    "next_action": "Headless model proof only. #21 still needs the full staffed-loading, rejects/rework and delayed-delivery journey on screen, and a person to check the invoice dialog."
+    },
+  {
+    "id": "ACC-2300",
+    "description": "The class market host refuses renamed-site requests, cannot be framed, limits one computer to 16 connections and reads a slow request only when bytes arrive (#1015)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "tests/market_session_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/market_host.gd",
+      "docs/SECURITY_REVIEW_MARKET.md",
+      "docs/CLASSROOM.md"
+    ],
+    "tests": [
+      "tests/market_session_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1613"
+    ],
+    "next_action": "Project-internal review by an AI tool, not an independent one. Not tried across two machines, on Wi-Fi or with a packaged build."
+  },
+  {
+    "id": "ACC-2240",
+    "description": "Performance thresholds recorded per build",
+    "release": "v1",
+    "owner": "Simulation and saves",
+    "acceptance": "tests/performance_tests.gd keeps an editor and a headless-release baseline for every regression budget and applies the one for the build it runs in (debug, web, headless or rendered release); headless-release baselines are the slowest of three CI headless Windows release-export runs on main and say so; web and rendered release builds have none recorded yet; a measure not recorded for a build is reported as not recorded, never checked against another build's number. harness/perf_report.py prints the thresholds table with the build and its source.",
+    "status": "implemented",
+    "sources": [
+      "tests/performance_tests.gd",
+      "harness/perf_report.py",
+      "harness/perf_release.py"
+    ],
+    "tests": [
+      "harness/tests/test_perf_report.py",
+      "tests/performance_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-094"
+    ],
+    "next_action": "Release thresholds come from a shared CI runner with no GPU: a rendered release run on a player-like computer (web and Windows) still needs recording before any frame-rate claim (#47)."
+  },
+  {
+    "id": "ACC-2241",
+    "description": "No unmeasured worker-count claim",
+    "release": "v1",
+    "owner": "Simulation and saves",
+    "acceptance": "A Python test fails if README.md or any top-level docs/*.md claims the game supports or handles a number of workers, and if docs/PERFORMANCE.md or docs/KNOWN_LIMITATIONS.md names a worker count other than the one measured (Training/mature-workshop.json). docs/PERFORMANCE.md keeps 'No worker count is claimed as supported.'",
+    "status": "implemented",
+    "sources": [
+      "docs/PERFORMANCE.md",
+      "docs/KNOWN_LIMITATIONS.md"
+    ],
+    "tests": [
+      "harness/tests/test_perf_report.py"
+    ],
+    "dependencies": [
+      "ACC-2240"
+    ],
+    "next_action": "Store and press text outside the repository are not scanned; check them by hand before publishing (#47)."
+  },
+  {
+    "id": "ACC-2242",
+    "description": "One theme readable in every button state",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/theme_contrast_tests.gd builds UiTheme (the single theme used by the title, menus, panels and floor HUD) and checks every Button variation's text against its opaque normal, hover, pressed and hover-pressed faces at WCAG 4.5:1, and the focus ring at 3:1 on cream and sand. Authored colours only.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd"
+    ],
+    "tests": [
+      "tests/theme_contrast_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Rendered side-by-side captures (title, floor, catalogue, desks, report) and owner visual sign-off of one reference sheet remain human work (#61)."
+  },
+  {
+    "id": "ACC-2280",
+    "description": "Transfer evidence apart from practice (#33): an assessor marks a scored attempt as independent transfer; the completion record lists transfer attempts separately with hints and interruptions and never infers transfer from completed shifts",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "learner_record_tests.gd: an invalid evidence kind is refused and changes nothing; a marked transfer attempt is saved, listed under Transfer evidence with its assessed score or not assessed, its recorded hints flagged as help given, an abandoned one as interrupted; practice never appears there; the run scoring screen toggles the mark",
+    "status": "implemented",
+    "sources": [
+      "game/sim/learner_record.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/learner_record_tests.gd"
+    ],
+    "dependencies": [
+      "PX-080"
+    ],
+    "next_action": "Source checks only. Still open (#33): an independent facilitator session with an unfamiliar case, assessed by a person; no learner data exists and no learning claim is made."
+  },
+  {
+    "id": "ACC-2281",
+    "description": "Introductory 75-minute instructor session pack (#436): preparation, timed plan, fallback, debrief, prediction sheet, instructor record and independent pilot condition, labelled draft",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "harness/tests/test_intro_session.py: the plan sums to 75 minutes in the agreed parts, the draft and no-pilot statements are present, every named screen label exists in the game, the named cases exist and links resolve",
+    "status": "implemented",
+    "sources": [
+      "docs/INTRO_SESSION.md",
+      "docs/CLASSROOM.md"
+    ],
+    "tests": [
+      "harness/tests/test_intro_session.py"
+    ],
+    "dependencies": [
+      "PX-100"
+    ],
+    "next_action": "Document checks only. Still open (#436): an instructor who did not build the game runs it without the author and records timings; the purpose-built #434 shift cases and the Stage 39 method export gap are separate."
+  },
+  {
+    "id": "ACC-2320",
+    "description": "Each case's learning-platform pass mark is data (game/data/pass_marks.json, default 80% of orders on time per type): at least 80% of orders on time and at least one order more than a passive run; a case a passive run already completes on time has no mark (#1016)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/pass_marks_tests.gd re-runs every Training case passively and checks the stored order count, passive result and mark; one order fewer fails, the needed count passes, the passive run fails; no stale case entries.",
+    "status": "implemented",
+    "sources": [
+      "game/data/pass_marks.json",
+      "docs/PASS_MARKS.md",
+      "export_presets.cfg"
+    ],
+    "tests": [
+      "tests/pass_marks_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1602"
+    ],
+    "next_action": "Draft values, not reviewed by an assessment specialist; the owner reviews the per-assessment values in docs/PASS_MARKS.md (#1016). Whether instructors may override a mark is not decided, so nothing here lets them."
+  },
+  {
+    "id": "ACC-2321",
+    "description": "Each course level takes its pass mark and a per-case floor from game/data/pass_marks.json (frontline, manager and executive 75, MBA 80, no mandatory case below 50); a pass counts each learner's best assessed attempt (#1016, #102, #144)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "cohort_view_tests.gd: levels read the data file; 74.999 fails and 75 passes; a mean above the mark with one case under the floor fails; 82 then 60 passes on the best attempt but not on the latest; pass_marks_tests.gd checks every rule level has a mark.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/localization_es.gd",
+      "game/data/pass_marks.json"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd",
+      "tests/pass_marks_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-821",
+      "ACC-1465"
+    ],
+    "next_action": "Draft values, not reviewed by an assessment specialist; the owner reviews the per-assessment values in docs/PASS_MARKS.md (#1016). Whether instructors may override a mark is not decided, so nothing here lets them."
+  },
+  {
+    "id": "ACC-2322",
+    "description": "The SCORM package uses the case's own pass mark by default and, for a case without one, omits the mastery score and reports completed with the score, never failed (#1016, #145)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "harness/tests/test_scorm.py: rush-order packages with mastery score 83 and 5 of 6 on time passes while 4 of 6 fails; fabrication-shop packages with no mastery score and reports completed; a platform mastery score still wins; a fractional mark is refused.",
+    "status": "implemented",
+    "sources": [
+      "harness/scorm.py",
+      "harness/scorm_bridge.js",
+      "docs/CLASSROOM.md"
+    ],
+    "tests": [
+      "harness/tests/test_scorm.py"
+    ],
+    "dependencies": [
+      "ACC-1601",
+      "ACC-1602"
+    ],
+    "next_action": "Draft values, not reviewed by an assessment specialist; the owner reviews the per-assessment values in docs/PASS_MARKS.md (#1016). Whether instructors may override a mark is not decided, so nothing here lets them. No real learning platform was tested."
+  },
+  {
+    "id": "ACC-2323",
+    "description": "The instructor cohort view shows each learner's first, latest and best assessed attempt per case beside the counted one; unassessed stays 'not assessed', never zero (#102)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "cohort_view_tests.gd: every policy's row carries first 40, latest 60 and best 90 for the same attempts; an unassessed-only row has all three null.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-820"
+    ],
+    "next_action": "A person should check the cohort screen in English and Spanish."
+  },
+  {
+    "id": "ACC-2540",
+    "description": "#466 A player can work as a warehouse manager: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-SL-01 two promises, one despatch team, recomputed from its stated assumptions: reordering alone fails, an approved temporary picker for a fixed $45 meets both cut-offs (B 29, A 37), renegotiation keeps the original miss visible",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2541",
+    "description": "#467 A player can work as a maintenance manager: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-SL-03 maintenance window with competing duties, recomputed from its stated assumptions: repairing Q first in the window before P's spare arrives meets both promises (Q 50, P 65) while P stops by minute 40; P first leaves Q 20 late",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2542",
+    "description": "#468 A player can work as a quality manager: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-SL-02 the serial-number trail, recomputed from its stated assumptions: conservative hold of 14 of 20 boards, release of 2 only on proven genealogy, and after test 13 finished and 3 raw eligible with 4 rejected, reconciled to 20",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2543",
+    "description": "#483 A player can work as a finance controller: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-XF-09 profitable growth and working-capital funding, recomputed from its stated assumptions: profit rising while cash falls to -26000, 28000 committed to hold a 2000 reserve, and the week-late receipt leaving the loan case 280 short; the funding decision is escalated to the CFO",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2544",
+    "description": "#489 A player can work as a operations director: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case CP05 local versus group improvement, recomputed from its stated assumptions: the group 93.333% used while site A is 20 short, a cross-site move that fixes capacity but is 5 late against a due time, and site safety work left to the site",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2545",
+    "description": "#490 A player can work as a chief financial officer: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-XF-09 profitable growth and working-capital funding, recomputed from its stated assumptions: equity, loan and customer-advance policies (50% breaches the reserve, 52% is the least whole percent) and a commitment over the delegated limit refused",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2546",
+    "description": "#495 A player can work as a board director: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case CP08 ask the question that changes the decision, recomputed from its stated assumptions: a $1000 project leaving cash 500 short of reserve, conditional approval on at least $500 of confirmed funding, and the floor task left to management",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2260",
+    "description": "Spanish business panel (#1004): the business status, contract, dispatch lead, expansion, quality and order release, payment terms, lead authority and the campaign chapter brief (title, description, commitment and optional mastery) are composed through localization.gd, and the floor mission line shows the chapter commitment in Spanish; the localisation coverage walk now includes the business status and the mission line",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "tests/localization_coverage_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/sim/campaign_chapters.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Spanish is a draft, not reviewed by a native speaker (#1004 criterion 2). Still English on some screens: the status line, the event log, the materials status and report body (simulation text), the finale chapter's extra sentences and the review countdown on the quality line."
+  },
+  {
+    "id": "ACC-2265",
+    "description": "Screen-reader names (#231): on the title, new game, settings and pause menus, the floor HUD and the report, business, materials, crew and experiment panels, every visible control a player can focus has text or an accessible name, in English and Spanish; the experiment panel's text fields and number boxes are named",
+    "release": "v1",
+    "owner": "Accessibility",
+    "acceptance": "tests/screen_reader_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/experiment_ui.gd"
+    ],
+    "tests": [
+      "tests/screen_reader_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Headless check of the names given to Godot's accessibility tree only. Not checked with a real screen reader or a person who uses one; other dialogs and planner screens are not walked."
+  },
+  {
+    "id": "ACC-2266",
+    "description": "Floor cursor speech (#231): the status line is a polite live region, and moving the keyboard floor cursor with no tool in hand puts the tile, the machine there with its state, the people there, or Empty floor on it, in English and Spanish",
+    "release": "v1",
+    "owner": "Accessibility",
+    "acceptance": "tests/screen_reader_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/screen_reader_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Whether a screen reader actually speaks the live region on each platform is unverified; needs a pinned Windows export with NVDA and a person who uses a screen reader (#231 criterion 2). Orders are not yet on the cursor or in the floor list."
+  },
+  {
+    "id": "ACC-2267",
+    "description": "Floor reader list (#231): the floor reader node's accessible description lists every machine with its name, tile and state (its problem first) after the emergencies and worker labels, in English and Spanish",
+    "release": "v1",
+    "owner": "Accessibility",
+    "acceptance": "tests/screen_reader_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/screen_reader_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not checked with a real screen reader. Open orders, selection and available actions are not in the list yet (Stage 73)."
   }
 ]

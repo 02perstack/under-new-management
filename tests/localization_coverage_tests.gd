@@ -425,9 +425,10 @@ func compare_walk(english: Dictionary, spanish: Dictionary, names: Array, label:
 				check(false,"%s: English \"%s\" left in Spanish %s on %s (%s)" % [label,spanish_parts[index],key.get_slice(":",1),spanish[key].control.name,after.replace("\n"," | ")])
 
 ## ACC-080: build mode (hints before and while placing) and the report, business, materials, crew and
-## experiment panels, walked in both languages with the same no-English-left rule. Skipped, each for a
-## reason outside this text: the business and materials status labels and the report body are composed
-## from simulation text (contract, quality and order lines), and the crew observations likewise.
+## experiment panels, walked in both languages with the same no-English-left rule, including the business
+## status and campaign chapter brief (#1004, ACC-2260). Skipped, each for a reason outside this text: the
+## materials status label and the report body are composed from simulation text (order lines), and the
+## crew observations likewise.
 func panel_walk() -> void:
 	if DisplayServer.get_name()=="headless": root.size=Vector2i(1440,900)
 	var game=load("res://main.tscn").instantiate()
@@ -466,7 +467,7 @@ func panel_walk() -> void:
 		build_tools.append(await snapshot(game,locale,game.ui,[game.status,game.mission,game.event_label,game.hud.worker_card]))
 	compare_walk(build_tools[0],build_tools[1],names,"build mode HUD")
 	game.set_build_mode(false)
-	var legacy: Array=[game.status,game.mission,game.event_label,game.business_text,game.inventory_text]
+	var legacy: Array=[game.status,game.mission,game.event_label,game.inventory_text]
 	for entry in [["report","show_report",game.report_panel],["business","open_business",game.business_panel],["materials","open_inventory",game.inventory_panel],
 			["crew","open_people",game.people_panel],["experiment","open_experiment",game.experiment_panel]]:
 		var shown_rows: Array=[]
@@ -482,6 +483,10 @@ func panel_walk() -> void:
 		compare_walk(shown_rows[0],shown_rows[1],names,"%s panel" % entry[0])
 		entry[2].hide()
 	L.select_locale("es")
+	game.open_business()
+	await settle()
+	check(game.business_text.text.contains("Dominio opcional · Entrega también") and game.business_text.text.contains("Liberación de pedidos"),"ACC-2260: business panel shows the chapter brief and status in Spanish: "+game.business_text.text.replace("\n"," | "))
+	game.business_panel.hide()
 	game.open_people()
 	await settle()
 	check(game.people_text.text.contains("/ hora con la plantilla actual") and RegEx.create_from_string("\\$\\s*\\d").search(game.people_text.text)==null,"crew panel header in Spanish money: "+game.people_text.text.split("
@@ -513,11 +518,9 @@ func live_ui_walk() -> void:
 	# they are walked. Still skipped, each for a reason outside main.gd text:
 	#  - status: a one-shot message set by the action that caused it (here select_worker); refresh()
 	#    does not recompose it, so after a locale switch it keeps the language it was written in.
-	#  - mission: the business mission template is Spanish, but it embeds the campaign chapter title and
-	#    commitment from campaign_chapters.gd, which has no Spanish yet.
 	#  - event_label: simulation.gd log events composed in English ("Installed %s ($%d)." and others),
 	#    with no L.dynamic patterns yet.
-	var legacy: Array=[game.status,game.mission,game.event_label]
+	var legacy: Array=[game.status,game.event_label]
 	for window in [Vector2i(1440,900),Vector2i(800,600)]:
 		root.size=window
 		game.layout_floor_toolbar()
