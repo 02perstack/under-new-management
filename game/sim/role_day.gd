@@ -21,10 +21,13 @@ const Projects=preload("res://game/sim/project_record.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const Quote=preload("res://game/sim/quote_model.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
+const Environment=preload("res://game/sim/environment_rollup.gd")
+const People=preload("res://game/sim/people.gd")
+const Talk=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -41,6 +44,9 @@ static func text(entry, spanish: bool=false) -> String:
 ## What a role can read from the model. The role's `sees` list picks from these; nothing else is shown.
 static func facts() -> Dictionary:
 	return {
+		"development_goals":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("development_goals",[]).size(),0)),
+		"reserved_windows":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("reserved_work",[]).size(),0)),
+		"environment_energy":func(m): return "%.2f" % Environment.totals(m).energy_kwh,
 		"booked_due":func(m): return str(m.s.get("business",{}).get("booked_bid",{}).get("due",-1)),
 		"booked_price":func(m): return str(m.s.get("business",{}).get("booked_bid",{}).get("price",0)),
 		"receivables":func(m): return str(m.s.get("finance",{}).get("receivables",0)),
@@ -178,6 +184,28 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 					if not shipment.has("paid_at"): outstanding+=int(shipment.amount)
 			var agreed: bool=balanced and outstanding==int(model.s.finance.receivables)
 			return {"ok":agreed,"text":str(outstanding),"account_evidence":{"agreed":agreed,"outstanding":outstanding,"ledger_cents":Ledger.balance(model,"receivables"),"collected":int(model.s.finance.collected)}}
+		"environment_compare":
+			var baseline=model.copy_model()
+			var option=model.copy_model()
+			baseline.s.release_paused=false
+			option.s.release_paused=false
+			if not option.set_wip_cap(int(d.cap)).is_empty(): return {"ok":false,"text":"Invalid release cap."}
+			var result: Dictionary=Environment.compare(baseline,option,int(d.minutes))
+			var comparable: bool=int(result.current.ran)>0 and result.current.ran==result.option.ran
+			return {"ok":comparable,"text":str(result.current.ran),"environment_evidence":result}
+		"conversation": return Talk.hold(model,int(d.worker),str(d.topic),str(d.approach))
+		"reserve_adjustment":
+			var reserved: String=People.reserve_work(model,int(d.worker),int(d.start),int(d.end),str(d.reason))
+			return {"ok":reserved.contains("reserved"),"text":reserved}
+		"development_goal":
+			var goal: String=People.start_development_goal(model,int(d.worker),int(d.kind))
+			return {"ok":goal.contains("set a goal"),"text":goal}
+		"development_review":
+			var review: String=People.review_development_goal(model,int(d.worker),str(d.note))
+			return {"ok":review.contains("follow-up was recorded"),"text":review}
+		"labour_preview":
+			var plan: Dictionary=People.labour_plan(model,d.demand)
+			return {"ok":not plan.get("rows",[]).is_empty(),"text":str(plan.get("rows",[]).size()),"labour_evidence":plan}
 		"receive_stock":
 			var received: String=model.check_in_delivery(int(d.held),int(d.rejected))
 			return {"ok":received.begins_with("Checked in"),"text":received}
@@ -256,6 +284,8 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	var comparisons: Array=[]
 	var quote_evidence: Array=[]
 	var account_evidence: Array=[]
+	var environment_evidence: Array=[]
+	var labour_evidence: Array=[]
 	for minute in range(int(role.setup.run)+1):
 		for d in role.decisions:
 			if int(d.at)!=minute: continue
@@ -267,12 +297,19 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 			if result.has("comparison"): comparisons.append(result.comparison)
 			if result.has("quote_evidence"): quote_evidence.append_array(result.quote_evidence)
 			if result.has("account_evidence"): account_evidence.append(result.account_evidence)
+			if result.has("environment_evidence"): environment_evidence.append(result.environment_evidence)
+			if result.has("labour_evidence"): labour_evidence.append(result.labour_evidence)
 		if minute<int(role.setup.run): model.tick()
 	var counts: Dictionary={"concerns":Safety.indicators(model.s).concerns_raised,"stops":Safety.indicators(model.s).stops,
 		"on_time":model.on_time(),"cash":model.dollars(int(model.s.cash)),"done":done.size(),"escalated":escalated.size(),
 		"refused":refused.size(),"learner_skills":model.s.workers[0].skills.size(),"training":int(model.s.training),
 		"spares":int(model.s.supply.get("spares",0)),"quality_held":int(model.s.get("quality_hold",false)),
 		"quality_reviewed":int(model.s.get("quality_standard",false)),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+	counts["environment_pairs"]=environment_evidence.filter(func(row): return int(row.current.ran)>0 and row.current.ran==row.option.ran).size()
+	counts["labour_previews"]=labour_evidence.size()
+	counts["reserved_windows"]=model.s.workers.reduce(func(total,w): return total+w.get("reserved_work",[]).size(),0)
+	counts["development_goals"]=model.s.workers.reduce(func(total,w): return total+w.get("development_goals",[]).size(),0)
+	counts["conversations"]=model.s.get("leadership",{}).get("trust",{}).values().reduce(func(total,row): return total+row.get("talks",[]).size(),0)
 	counts["quoted_options"]=quote_evidence.size()
 	var booked: Dictionary=model.s.get("business",{}).get("booked_bid",{})
 	counts["booked_quote"]=int(booked.has("quote"))
@@ -312,4 +349,4 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	for key in counts: debrief=debrief.replace("{%s}" % key,str(counts[key]))
 	return {"id":id,"view":view(model,id,spanish),"counts":counts,"goals":goals,"debrief":debrief,"valid":model.validate_state(),
 		"tradeoffs":role.tradeoffs.map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)}),
-		"review":role.review.status,"comparisons":comparisons,"quote_evidence":quote_evidence,"account_evidence":account_evidence}
+		"review":role.review.status,"comparisons":comparisons,"quote_evidence":quote_evidence,"account_evidence":account_evidence,"environment_evidence":environment_evidence,"labour_evidence":labour_evidence}
