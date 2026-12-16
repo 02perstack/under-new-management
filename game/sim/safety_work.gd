@@ -106,6 +106,61 @@ static func bypass(model, id: int) -> String:
 	if area.is_empty(): return "Choose a recorded hazard area."
 	return "Protection is not traded away: no cost, time or output is gained by leaving it out. Fit a control instead."
 
+# ------------------------------------------------------------------ Draft control challenge (#535 #536 #538)
+## Read-only choice and prediction layer over the existing hazard comparison. The budget is a
+## teaching constraint in the same currency units as Hazards.apply_control. There is no new
+## safety simulation, spend, reward or persistent state. A hypothetical baseline is never a
+## permission to operate, and an exposure index is never a count or probability of injuries.
+const CHALLENGE_MAX_MINUTES=120
+const CHALLENGE_PREDICTIONS=["","lower","same","higher"]
+
+static func control_challenge_options(model, id: int, budget: int) -> Array:
+	var area: Dictionary=Hazards.find_area(model,id)
+	if area.is_empty() or budget<0: return []
+	var specs: Dictionary=Hazards.KINDS[area.kind].controls
+	var design_fitted: bool=area.controls.any(func(c): return specs[c].type=="design")
+	var needs_design: bool=area.kind in EQUIPMENT_KINDS and not design_fitted
+	var rows: Array=rank_controls(model,id)
+	for row in rows:
+		row.required=needs_design and row.type=="design"
+		row.protection_blocked=needs_design and row.type!="design"
+		row.affordable=int(row.cost)<=budget and float(model.s.cash)>=int(row.cost)
+		row.selectable=not row.fitted and not row.protection_blocked and row.affordable
+	return rows
+
+## The prediction is optional and only compared with the result, never scored. Unknown conditions,
+## already installed controls, insufficient funds and missing required protection cannot launch a
+## comparison. Both runs are copies made inside Hazards.compare_control, not actual shifts.
+static func run_control_challenge(model, id: int, control: String, budget: int, minutes: int, prediction: String="") -> Dictionary:
+	if budget<0 or minutes<1 or minutes>CHALLENGE_MAX_MINUTES or prediction not in CHALLENGE_PREDICTIONS:
+		return {"ok":false,"reason":"invalid_input"}
+	var selected: Dictionary={}
+	for row in control_challenge_options(model,id,budget):
+		if row.control==control: selected=row
+	if selected.is_empty(): return {"ok":false,"reason":"unknown_control"}
+	if selected.fitted: return {"ok":false,"reason":"already_fitted"}
+	if selected.protection_blocked: return {"ok":false,"reason":"required_protection"}
+	if not selected.affordable: return {"ok":false,"reason":"budget"}
+	var compared: Dictionary=Hazards.compare_control(model,id,control,minutes)
+	if compared.has("error"): return {"ok":false,"reason":"comparison_unavailable","detail":compared.error}
+	if not compared.get("same_orders",false): return {"ok":false,"reason":"comparison_unavailable"}
+	var a: Dictionary=compared.without
+	var b: Dictionary=compared.with
+	var delta: float=float(a.exposure)-float(b.exposure)
+	# Zero worked minutes on either run mean that a lower total cannot establish a better
+	# control at comparable work. Keep the observed totals but mark the inference unknown.
+	var observable: bool=int(a.worked_minutes)>0 and int(b.worked_minutes)>0
+	var direction: String="unknown"
+	if observable:
+		direction="same" if is_zero_approx(delta) else ("lower" if delta>0.0 else "higher")
+	var per_work_lower: bool=observable and float(b.per_worked_minute)<float(a.per_worked_minute)
+	return {"ok":true,"comparison":compared,"budget":budget,"control_cost":int(selected.cost),
+		"budget_remaining":budget-int(selected.cost),"minutes":minutes,"prediction":prediction,
+		"observed":direction,"prediction_matches":null if prediction=="" or not observable else prediction==direction,
+		"avoided_exposure_index":maxf(0.0,delta),"comparable_work_observed":observable,
+		"per_worked_minute_lower":per_work_lower,"recognition_evidence":observable and delta>0.0 and per_work_lower,
+		"limits":["simulated_exposure_only","baseline_not_permission","no_injury_prediction","no_automatic_reward"]}
+
 # ------------------------------------------------------------------ Incident investigation (#446)
 
 static func incident(model, index: int) -> Dictionary:
