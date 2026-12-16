@@ -40,6 +40,8 @@ func run() -> void:
 	check(issue_of(m,func(x): x.scenarios[2].difficulty=1).contains("rise"),"difficulty must rise")
 	check(issue_of(m,func(x): x.erase("follow_up_case")).contains("unique id"),"the unfamiliar follow-up case is required")
 	check(issue_of(m,func(x): x.follow_up_case.follow_up=false).contains("follow_up true"),"the follow-up case is flagged as such")
+	check(not issue_of(m,func(x): x.rubric.outcomes[0].levels[1]["when"]={"all":[{"metric":"f1:complete","eq":true}]}).contains("does not exist"),"a level may grade the unfamiliar case by its id")
+	check(issue_of(m,func(x): x.rubric.outcomes[0].levels[1]["when"]={"all":[{"metric":"zz:complete","eq":true}]}).contains("does not exist"),"a level may not name an unknown case")
 	check(issue_of(m,func(x): x.scenarios[2].task.register="nope").contains("register the module does not define"),"a register task must name a defined register")
 	check(issue_of(m,func(x): x.scenarios[0].task.type="quiz").contains("task type"),"task types are register, calculation, chart or decision")
 	check(issue_of(m,func(x): x.scenarios[0].task.items[0].expect={"stat":"eval","args":[]}).contains("expected value"),"an item must have a usable expected value")
