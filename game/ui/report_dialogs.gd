@@ -1431,7 +1431,7 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 			show_report()
 		))
 	elif recovery=="recovery":
-		# HC-06 (Build 16B): Supported and Standard stay recoverable after the bridge; the plan is offered here.
+		# HC-06: Supported and Standard stay recoverable after the bridge; the plan is offered here.
 		lines.insert(1,L.t("The one-time bridge is used. Agree a recovery plan to cover the deficit, or replay or load an earlier save."))
 		for option in main.model.solvency().options: lines.insert(2,L.dynamic(option))
 		var plan_link: Button=report_link(L.t("Agree a recovery plan"),func():

@@ -2,6 +2,22 @@
 
 Findings only. This pull request deleted, moved or rewrote nothing. Every item that would delete files, rewrite text outside the documents added here, or touch git history is marked **needs owner decision**. Counts come from `git ls-files` and `git grep` on `main` at the time of writing and will drift.
 
+## Status on 15 December 2026
+
+Re-checked on `main` after the window A and B pull requests. The findings below are kept as written on 11 December.
+
+Done since:
+
+- `/.claude/` is in `.gitignore`.
+- Build-numbered comments: one left in game code (`report_dialogs.gd`), removed. `tests/save_integrity_tests.gd` names the real `build-4` save fixture and stays.
+- Build-numbered file names are gone (`Training/Benchmark-Reuse.md`; the harness batch notes are linked from the [documentation index](README.md)).
+- Branches: GitHub holds `main` and the open pull request branches only. Merged and superseded branches (the `helper/*` branches and three `fix/*` branches whose work landed in #1083) were deleted.
+- Worktrees: 27 merged, clean worktrees and 77 merged local branches were removed. Worktrees with uncommitted changes were kept.
+- `docs/archive/` and `harness/recovered/` now say they are frozen; their 34 links to files never in this repository are expected.
+- Every live Markdown link resolves, and every file in `docs/` is linked from an index.
+
+Still waiting for the owner: decisions 1, 2, 4 and 6 below (agent files, internal folders, Work in Motion leftovers, private vulnerability reporting). Decision 5 is settled: the menu art and wordmark were replaced with code-drawn brand art in 58f4e7a (see `Art/PROVENANCE.md`).
+
 Not checked: binary art and sound files, scenes and assets for orphans (only scripts and documents were searched by name), the git history of removed files, and the 34 other local worktrees' contents.
 
 ## (a) AI-tool footprints and old build comments
