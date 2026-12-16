@@ -16331,5 +16331,138 @@
       "ACC-820"
     ],
     "next_action": "A person should check the cohort screen in English and Spanish."
+  },
+  {
+    "id": "ACC-2540",
+    "description": "#466 A player can work as a warehouse manager: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-SL-01 two promises, one despatch team, recomputed from its stated assumptions: reordering alone fails, an approved temporary picker for a fixed $45 meets both cut-offs (B 29, A 37), renegotiation keeps the original miss visible",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2541",
+    "description": "#467 A player can work as a maintenance manager: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-SL-03 maintenance window with competing duties, recomputed from its stated assumptions: repairing Q first in the window before P's spare arrives meets both promises (Q 50, P 65) while P stops by minute 40; P first leaves Q 20 late",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2542",
+    "description": "#468 A player can work as a quality manager: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-SL-02 the serial-number trail, recomputed from its stated assumptions: conservative hold of 14 of 20 boards, release of 2 only on proven genealogy, and after test 13 finished and 3 raw eligible with 4 rejected, reconciled to 20",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2543",
+    "description": "#483 A player can work as a finance controller: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-XF-09 profitable growth and working-capital funding, recomputed from its stated assumptions: profit rising while cash falls to -26000, 28000 committed to hold a 2000 reserve, and the week-late receipt leaving the loan case 280 short; the funding decision is escalated to the CFO",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2544",
+    "description": "#489 A player can work as a operations director: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case CP05 local versus group improvement, recomputed from its stated assumptions: the group 93.333% used while site A is 20 short, a cross-site move that fixes capacity but is 5 late against a due time, and site safety work left to the site",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2545",
+    "description": "#490 A player can work as a chief financial officer: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case UNM-XF-09 profitable growth and working-capital funding, recomputed from its stated assumptions: equity, loan and customer-advance policies (50% breaches the reserve, 52% is the least whole percent) and a commitment over the delegated limit refused",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2546",
+    "description": "#495 A player can work as a board director: a role day played as data over the one simulation (role_day.gd) with sourced research, Spanish text and the drafted case CP08 ask the question that changes the decision, recomputed from its stated assumptions: a $1000 project leaving cash 500 short of reserve, conditional approval on at least $500 of confirmed funding, and the floor task left to management",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "tests/role_cases_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_cases.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_cases_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
   }
 ]
