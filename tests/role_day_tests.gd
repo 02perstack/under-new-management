@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
-const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager"]
+const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
@@ -68,6 +68,18 @@ func run() -> void:
 			if result.comparisons.size()==1: check(result.comparisons[0].origins.difference=="counterfactual","difference explicitly counterfactual")
 		if id=="project_manager":
 			check(result.counts.project_steps==1 and result.counts.project_links==1 and result.counts.refused==1,"premature benefit check refused")
+		if id in ["estimator","sales_representative","commercial_manager"]:
+			check(result.quote_evidence.size()==2 and result.counts.booked_quote==1,id+" compares actual quote economics and retains a booked estimate")
+			for quote in result.quote_evidence:
+				check(quote.has("margin") and quote.has("cash_out") and quote.has("contribution_per_scarce_minute"),id+" reports margin, cash and scarce capacity")
+		if id=="sales_representative":
+			check(result.counts.refused==1,"second booking refused")
+		if id=="customer_service_officer":
+			check(result.counts.revised_commitment==1 and result.counts.refused==1,"one accepted commitment change only")
+		if id=="accounts_officer":
+			check(result.account_evidence.size()==3 and result.counts.account_checks==3 and result.counts.returned_orders==1,"three reconciliations and one return")
+			if result.account_evidence.size()==3:
+				check(result.account_evidence[0].outstanding>result.account_evidence[1].outstanding and result.account_evidence[2].outstanding==0,"invoice cancellation and subsequent collection are distinct")
 		print(id,result.counts,result.goals.map(func(g): return g.met))
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
