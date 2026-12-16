@@ -19,10 +19,12 @@ const Capacity=preload("res://game/sim/capacity_plan.gd")
 const Kaizen=preload("res://game/sim/kaizen_event.gd")
 const Projects=preload("res://game/sim/project_record.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
+const Quote=preload("res://game/sim/quote_model.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -39,6 +41,10 @@ static func text(entry, spanish: bool=false) -> String:
 ## What a role can read from the model. The role's `sees` list picks from these; nothing else is shown.
 static func facts() -> Dictionary:
 	return {
+		"booked_due":func(m): return str(m.s.get("business",{}).get("booked_bid",{}).get("due",-1)),
+		"booked_price":func(m): return str(m.s.get("business",{}).get("booked_bid",{}).get("price",0)),
+		"receivables":func(m): return str(m.s.get("finance",{}).get("receivables",0)),
+		"collected":func(m): return str(m.s.get("finance",{}).get("collected",0)),
 		"floor_cover":func(m): return str(Delegation.acting(m,"floor").get("index",-1)),
 		"plan_months":func(m): return str(Capacity.months(m).size()),
 		"kaizen_trials":func(m): return str(Kaizen.book(m).get("trials",[]).size()),
@@ -137,6 +143,34 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			if int(plan.s.cap)!=int(d.cap) or plan.s.cap==baseline.s.cap: return {"ok":false,"text":"No distinct flow trial."}
 			var tested: Dictionary=Experiment.run_configured(plan,baseline,"Role flow trial","A different WIP cap may change delivery and cash.",int(d.minutes),{"outage_minutes":10})
 			return {"ok":int(tested.comparable_trials)>0,"text":str(tested.comparable_trials),"comparison":tested}
+		"quote_compare":
+			var quotes: Array=[]
+			for index in d.indices:
+				var estimate: Dictionary=Quote.preview(model,int(index),bool(d.get("relaxed",false)))
+				if estimate.has("error"): return {"ok":false,"text":str(estimate.error)}
+				quotes.append(Quote.economics(estimate))
+			return {"ok":quotes.size()>=2,"text":str(quotes.size()),"quote_evidence":quotes}
+		"book_quote":
+			# Quote.book in this baseline can replace the stored estimate after a refused second booking.
+			# Refuse before calling it; retain the original commercial commitment and estimate.
+			if model.s.get("business",{}).has("booked_bid"): return {"ok":false,"text":"One bid is already booked for next shift."}
+			var booked_quote: String=Quote.book(model,int(d.index),bool(d.get("relaxed",false)))
+			return {"ok":booked_quote.begins_with("Customer commitment"),"text":booked_quote}
+		"revise_commitment":
+			var revised: String=model.revise_booked_bid()
+			return {"ok":revised.begins_with("Commitment revised"),"text":revised}
+		"return_order":
+			var returned: String=model.accept_customer_return(int(d.order))
+			return {"ok":returned.begins_with("Return accepted"),"text":returned}
+		"reconcile_accounts":
+			var balanced: bool=Ledger.reconciles(model.s) and Ledger.valid_journal(model.s) and Ledger.custody_problem(model.s).is_empty()
+			var outstanding: int=0
+			for job in model.s.jobs:
+				if job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at"): outstanding+=int(job.price)
+				for shipment in job.get("shipments",[]):
+					if not shipment.has("paid_at"): outstanding+=int(shipment.amount)
+			var agreed: bool=balanced and outstanding==int(model.s.finance.receivables)
+			return {"ok":agreed,"text":str(outstanding),"account_evidence":{"agreed":agreed,"outstanding":outstanding,"ledger_cents":Ledger.balance(model,"receivables"),"collected":int(model.s.finance.collected)}}
 		"receive_stock":
 			var received: String=model.check_in_delivery(int(d.held),int(d.rejected))
 			return {"ok":received.begins_with("Checked in"),"text":received}
@@ -179,6 +213,18 @@ static func _setup(model, setup: Dictionary) -> void:
 	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
 	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)
 	model.buy_material(0)
+	if setup.get("account_fixture",false):
+		# Authored opening delivered invoices, posted via the ordinary delivery path (finance suite fixture).
+		model.deliver_order(model.s.jobs[0])
+		model.deliver_order(model.s.jobs[1])
+	if setup.get("quote_fixture",false):
+		# Same opening capacity fixture as quote_actual_tests; normal lot and receipt accounting.
+		model.set_wip_cap(24)
+		var extra: int=80-int(model.s.supply.stock[0])
+		model.append_material_lot(0,extra,"Opening teaching stock",int(model.s.minute))
+		model.s.supply.stock[0]+=extra
+		model.s.supply.received[0]+=extra
+		for station in model.s.stations: station.process_minutes=1
 
 ## Plays one role's day on a fresh model. A player decision outside `may` is escalated, not performed; a decision
 ## marked "by" another role is that role's scripted answer to the player (it is how choices reach other roles).
@@ -199,6 +245,8 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	var escalated: Array[String]=[]
 	var refused: Array[String]=[]
 	var comparisons: Array=[]
+	var quote_evidence: Array=[]
+	var account_evidence: Array=[]
 	for minute in range(int(role.setup.run)+1):
 		for d in role.decisions:
 			if int(d.at)!=minute: continue
@@ -208,12 +256,24 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 			var result: Dictionary=_apply(model,d)
 			(done if result.get("ok",false) else refused).append(str(result.get("text","")))
 			if result.has("comparison"): comparisons.append(result.comparison)
+			if result.has("quote_evidence"): quote_evidence.append_array(result.quote_evidence)
+			if result.has("account_evidence"): account_evidence.append(result.account_evidence)
 		if minute<int(role.setup.run): model.tick()
 	var counts: Dictionary={"concerns":Safety.indicators(model.s).concerns_raised,"stops":Safety.indicators(model.s).stops,
 		"on_time":model.on_time(),"cash":model.dollars(int(model.s.cash)),"done":done.size(),"escalated":escalated.size(),
 		"refused":refused.size(),"learner_skills":model.s.workers[0].skills.size(),"training":int(model.s.training),
 		"spares":int(model.s.supply.get("spares",0)),"quality_held":int(model.s.get("quality_hold",false)),
 		"quality_reviewed":int(model.s.get("quality_standard",false)),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+	counts["quoted_options"]=quote_evidence.size()
+	var booked: Dictionary=model.s.get("business",{}).get("booked_bid",{})
+	counts["booked_quote"]=int(booked.has("quote"))
+	counts["revised_commitment"]=int(booked.get("revised",false))
+	counts["booked_price"]=int(booked.get("price",0))
+	counts["booked_due"]=int(booked.get("due",-1))
+	counts["returned_orders"]=model.s.jobs.filter(func(j): return j.has("returned_at")).size()
+	counts["account_checks"]=account_evidence.filter(func(row): return row.agreed).size()
+	counts["receivables"]=int(model.s.get("finance",{}).get("receivables",0))
+	counts["collected"]=int(model.s.get("finance",{}).get("collected",0))
 	counts["backup_decisions"]=model.s.get("delegation",{}).get("audit",[]).filter(func(a): return str(a.authority).begins_with("backup") and a.result=="done").size()
 	counts["plan_months"]=Capacity.months(model).size()
 	counts["kaizen_trials"]=Kaizen.book(model).get("trials",[]).size()
@@ -243,4 +303,4 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	for key in counts: debrief=debrief.replace("{%s}" % key,str(counts[key]))
 	return {"id":id,"view":view(model,id,spanish),"counts":counts,"goals":goals,"debrief":debrief,"valid":model.validate_state(),
 		"tradeoffs":role.tradeoffs.map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)}),
-		"review":role.review.status,"comparisons":comparisons}
+		"review":role.review.status,"comparisons":comparisons,"quote_evidence":quote_evidence,"account_evidence":account_evidence}
