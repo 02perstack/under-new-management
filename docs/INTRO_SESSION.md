@@ -11,12 +11,39 @@
 - Safety content is for discussion only. The game and the workshop are free.
 - Words learners need, in plain language: a **promise** is the minute the customer was told; a **safe stop** is stopping work that is unsafe, even if an order is late; **resource minutes** are the minutes a machine or person can really work; **work in progress** is started work not yet finished.
 
+## Objectives, misconceptions and prepared version
+
+By the end, a learner can:
+
+1. Name the constraint on a shift from evidence, not from the largest visible queue.
+2. Predict an intervention's effect on promise, safe stop, resource minutes and work in progress, and say what would change their mind.
+3. Compare two plans at the same minute and explain the difference.
+4. Name one next test and who would run it.
+
+Common misconceptions to listen for:
+
+- "The busiest machine is the bottleneck." Check the queue in front of the limiting resource first.
+- "Keeping everyone busy raises output." Extra work in progress can lengthen waiting.
+- "A late order means a bad decision." A good decision can still have a poor outcome (debrief question 5).
+- "Stopping for safety is a failure." A safe stop is part of the plan and is not marked down.
+
+**Prepared for (fill in before the session; do not guess):**
+
+- Game version and checksum: ______ (the same for every learner).
+- Scenario case versions used: ______ (to be confirmed by the maintainer for this edition).
+- Learner data kept: only pseudonyms and exported files kept on the instructor's machine. Check [privacy notes](PRIVACY.md) before exporting.
+- Licence: the game and workshop are described as free in this page; the licence texts are in the release notes or third-party notices to be confirmed for this edition.
+- Support route: see [support guide](SUPPORT_GUIDE.md). Name the contact for this session: ______.
+- Supported computers: ______ (to be confirmed from the launch guide for this edition).
+- Version rule: if the game says a version or save is unsupported, stop and use the fallback. Do not carry on with a changed copy, and do not splice a new run into a prepared one.
+
 ## Before learners arrive (about 30 minutes)
 
 1. Write down the game version and checksum you were given. Every learner uses the same one.
 2. Launch it on each machine you will use, with no network. Check sound, text size and any accessibility settings a learner has asked for.
 3. Take the real route once: title screen, **Train others → Workshop scenarios**, choose a case, **Start selected case**. **Train others → Run a workshop** shows one case with its objectives and a timer.
 4. Dry-run each case below to its end: reset it, export the learner record (**Learner record and teaching notes → Export learner record**) and open the saved file.
+4a. Reset check: after a reset, compare the opening minute, cash, orders and queues with the printed opening. If they differ, record the case as not reset-reliable and use the printed opening instead.
 5. Keep answer keys and teaching notes away from learners.
 6. Print the opening of each case and the fallback sheet (below) in case a computer fails.
 7. Use the fictional cases only. Collect no real employee or customer names.
@@ -45,6 +72,16 @@ The three shift cases follow the owner's #434 plan (machine limit, then missing 
 - **A computer fails during assessment:** keep the attempt and the minute it stopped, mark it interrupted, and offer an equivalent attempt later. Do not join scores from two runs.
 - **An answer you did not expect but can defend:** write down the learner's reason and evidence, and mark it for review, not wrong.
 
+## Decision timeline for the debrief
+
+For each learner, list their significant decisions in minute order. Use the prediction sheet for the "knew then" and "expected" columns.
+
+| Case and minute | Decision | What they knew then | What they expected | What followed (from the record) | Evidence that changed their view |
+|---|---|---|---|---|---|
+| | | | | | |
+
+Walk through two or three rows with each learner. Do not rewrite a decision from hindsight; the "knew then" column is what counts.
+
 ## Debrief questions
 
 1. What did you think was limiting the shop?
@@ -54,6 +91,15 @@ The three shift cases follow the owner's #434 plan (machine limit, then missing 
 5. Why can a good decision still have a poor outcome?
 
 End with: *Name the decision, the evidence, the trade-off and one next test. Try it again on one unfamiliar case. Completing a session is not a qualification.*
+
+### Participant takeaway (hand out at the end)
+
+- My decision and the evidence for it: ______
+- The trade-off I accepted: ______
+- My next test, and when I will run it: ______
+- A question I still have: ______
+
+This card is a record for the learner. It is not a score or a certificate.
 
 ## Marking the unfamiliar case as transfer
 
