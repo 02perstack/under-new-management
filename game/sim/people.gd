@@ -14,7 +14,7 @@ const Units=preload("res://game/sim/units.gd")
 const CANDIDATES=[
 	{"name":"Avery","skills":[0,1],"note":"Fabricator who wants to develop as a mentor"},
 	{"name":"Dani","skills":[1,2],"note":"Assembler interested in quality and process design"},
-	# Replacement pool: only reachable once a departure frees a place on the six-person crew.
+	# Legacy quick hire reaches these after departures; a reviewed shortlist may select any available candidate within the same crew cap.
 	{"name":"Kit","skills":[0],"note":"Steady cutter who prefers predictable work"},
 	{"name":"Noor","skills":[2],"note":"Inspector keen to learn other processes"},
 	{"name":"Tomas","skills":[1,2],"note":"Assembler who wants more Assembly work"},
