@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
+const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
@@ -31,9 +32,28 @@ func run() -> void:
 	check(results.production_operator.goals.all(func(g): return g.met),"the operator day meets its goals")
 	check(results.team_leader.counts.audit_refused>=1,"the team leader meets the edge of their authority")
 	check(results.plant_manager.counts.audit_refused>=1 and results.plant_manager.counts.done>=1,"the manager's limit refuses a move after one lands")
+	for id in DRAFTS:
+		check(roles.has(id),id+" has draft content")
+		var result: Dictionary=RoleDay.run(id)
+		check(not result.is_empty(),id+" produces a result")
+		if result.is_empty(): continue
+		check(result.valid,id+" leaves a valid model state")
+		check(result.review==RoleDay.UNCHECKED,id+" does not claim practitioner review")
+		check(result.debrief.find("{")<0,id+" fills all debrief placeholders")
+		var spanish: Dictionary=RoleDay.run(id,true)
+		check(spanish.debrief.find("{")<0 and spanish.debrief!=result.debrief,id+" provides a complete Spanish debrief")
+		check(result.goals.all(func(g): return g.met),id+" scripted objectives are met")
+		check("cash" not in result.view.sees.map(func(row): return row.id),id+" cannot see company cash")
+		if id in ["new_starter","worker_safety_representative"]:
+			check(result.counts.concerns>=1 and result.counts.escalated==1,id+" reports a real concern and cannot execute the repair")
+		if id=="internal_auditor":
+			check(result.counts.audit_refused>=1 and result.counts.escalated==1,id+" sees actual refusal and cannot make an operational purchase")
+		if id=="shift_supervisor":
+			check(result.counts.audit_refused>=1,id+" cannot purchase using floor delegation")
+		print(id,result.counts,result.goals.map(func(g): return g.met))
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
-		print("PASS: role days %d checks: #451 three pilot roles run as data over the one simulation with sourced research, Spanish text and no claimed expert check." % checks)
+		print("PASS: role days %d checks: #451 pilot and draft roles run as data over the one simulation with sourced research, Spanish text and no claimed expert check." % checks)
 		quit(0)
 	else:
 		print("FAIL: %d role day checks failed." % failures.size())
