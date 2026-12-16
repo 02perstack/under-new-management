@@ -123,7 +123,7 @@ static func accept_adjustment(model, worker: int, representative: int, requested
 	var count: int=model.s.workers[worker].get("reserved_work",[]).size()
 	var result: String=reserve_work(model,worker,int(window[0]),int(window[1]),"Consulted protected time")
 	if model.s.workers[worker].get("reserved_work",[]).size()!=count+1: return {"ok":false,"reason":result}
-	model.log_event("Consulted protected time for %s with representative %s." % [model.s.workers[worker].name,model.s.workers[representative].name])
+	model.log_f("Consulted protected time for %s with representative %s.",[model.s.workers[worker].name,model.s.workers[representative].name])
 	return {"ok":true,"window":window,"review":review}
 
 static func start_break(model, index: int) -> String:
