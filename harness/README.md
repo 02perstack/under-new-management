@@ -43,7 +43,7 @@ logs, the before/after source manifest and the pass rule are unchanged, and
 `report.json` lists gates in configured order (plus `jobs`, `serial_suites`,
 `wall_seconds`). Suites that open a network port or write into `res://` are detected
 and run alone after the pool, with the reason in `serial_suites`; config
-`serial_suites` (`{suite: reason}`) adds owner-declared cases. None are needed today.
+`serial_suites` (`{suite: reason}`) adds owner-declared cases. Four are declared today (the performance, speed, market performance and full campaign suites); see `harness/config.json`.
 
 ### Symbol-bound review records (HAR-011)
 
@@ -62,7 +62,7 @@ simulates file vs symbol staleness without writing records.
 
 ## Scope and references
 
-- `requirements.json`: authoritative implementation-status ledger. The 5 December 2026 reviewed source baseline contains 475 rows, including 230 original IDs; 381 marked implemented and 94 open. Counts are historical; derive current status from the ledger. Implementation is distinct from independently reviewed acceptance. See [programme scope crosswalk](../docs/programme/release-scope-crosswalk.json) for the dated traceability review; unresolved expansion allocation is not an approval.
+- `requirements.json`: authoritative implementation-status ledger. The 5 December 2026 source baseline (an automated check, not a human review) contained 475 rows, including 230 original IDs; 381 marked implemented and 94 open. Counts are historical; derive current status from the ledger. Implementation is distinct from independently reviewed acceptance. See [programme scope crosswalk](../docs/programme/release-scope-crosswalk.json) for the dated traceability review; unresolved expansion allocation is not an approval.
 - `recovered/`: roadmap, scope audit, manufacturing spec, review framework,
   full coverage CSV and original-ID evidence leads, preserved rather than rewritten.
 - `release-gates.json`: product, artifact and platform blockers.
@@ -78,6 +78,6 @@ later implementation can validate the full product release policy.
 Stdlib-only helpers that reproduce the manual integration steps; each has `--help` and `--dry-run`.
 
 - `python -m harness.integrate BRANCH... [--build N]`: no-ff merges into `main` as the harness identity. Conflicts are allowed only in `harness/config.json` and `harness/requirements.json`, resolved by structural union (base/ours/theirs; list items keyed by `id`/`name`/`suite`/`path`; a one-sided change wins; a real two-sided conflict or any other file aborts the merge cleanly). Re-sorts `godot_suites`/`completion`, optionally sets `config/version="buildN-dev"`, runs `trace`, commits.
-- `python -m harness.release --build N --tag TAG --verify-run DIR [--rereview-run DIR]`: records the source digest, exports Windows/Web in an isolated profile under `harness/runtime/exportN/` (templates copied from `--templates`), writes `provenance.json`, runs `harness.artifacts`, builds the four `Work-in-Motion-*-BuildN-Candidate.zip` packages plus `BuildN-Candidate-MANIFEST.json` and `BuildN-Candidate-SHA256SUMS.txt`, and self-checks. It requires a clean checkout at `TAG`, puts the licence, notices and guides in each payload and refuses to overwrite existing packages. CI runs it on Windows and keeps only the manifest, checksums and logs.
+- `python -m harness.release --build N --tag TAG --verify-run DIR [--rereview-run DIR]`: records the source digest, exports Windows/Web in an isolated profile under `harness/runtime/exportN/` (templates copied from `--templates`), writes `provenance.json`, runs `harness.artifacts`, builds the four `UnderNewManagement-*-BuildN-Candidate.zip` packages plus `BuildN-Candidate-MANIFEST.json` and `BuildN-Candidate-SHA256SUMS.txt`, and self-checks. It requires a clean checkout at `TAG`, puts the licence, notices and guides in each payload and refuses to overwrite existing packages. CI runs it on Windows and keeps only the manifest, checksums and logs.
 
 Tests use temporary git repos and fixtures. Never point `integrate` or `release` at the real `main` or `outputs` without the owner's go-ahead.

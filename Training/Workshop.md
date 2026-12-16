@@ -1,6 +1,6 @@
 # Under New Management: A Matter of Process workshop pack
 
-Use these single-shift cases with managers, supervisors, and executives. Allow 30–45 minutes per case. On Windows, extract the ZIP and open **UnderNewManagement.exe** with its PCK beside it. From the title choose **New game → Workshop scenarios**, select the case, then choose **Start selected case**. For a custom case, use **Business → Workplace scenario import → Open scenario JSON…**, select the file, then choose **Start scenario**. Both routes capture a Ghost baseline at the opening minute. The cases use illustrative costs and timings. Some define their own roster.
+Use these single-shift cases with managers, supervisors, and executives. Allow 30–45 minutes per case. On Windows, extract the ZIP and open **UnderNewManagement.exe** with its PCK beside it. From the title choose **Train others → Workshop scenarios**, select the case, then choose **Start selected case**. For a custom case, use **Business → Workplace scenario import → Open scenario JSON…**, select the file, then choose **Start scenario**. Both routes capture a Ghost baseline at the opening minute. The cases use illustrative costs and timings. Some define their own roster.
 
 1. **Brief (5 minutes).** Assign roles: operations owns delivery, supply owns stock, quality owns containment, and finance owns cash. Give each role its own concern. Ask the group to agree on two measures and one constraint before making a change.
 2. **Predict (5 minutes).** Write the intervention, why it should work, what it could worsen, and what result would change your mind. Record the baseline minute.
@@ -37,10 +37,10 @@ For cross-functional training, let each person inspect one perspective first, th
 
 Keep the first score and score the transfer case separately. Record the learner's explanation in their own words and any hint needed to produce it.
 
-These original exercises draw on the [MIT Sloan Beer Game](https://mitsloan.mit.edu/teaching-resources-library/mit-sloan-beer-game-online) for delayed supply decisions, [Littlefield Technologies](https://trial.responsive.net/littlefield/intro.html) for capacity and queues, Everest (Wharton) for competing role priorities, [Capsim Capstone](https://www.capsim.com/product-catalog/business-simulations/capstone) for cross-functional trade-offs, and the [Toyota Production System](https://global.toyota/en/company/vision-and-philosophy/production-system/) for flow and quality at the source. The late-kit case models one factory, so it cannot reproduce the upstream bullwhip effect across multiple supply-chain tiers.
-# Your First Shift Away
+These original exercises draw on the [MIT Sloan Beer Game](https://mitsloan.mit.edu/teaching-resources-library/mit-sloan-beer-game-online) for delayed supply decisions, [Littlefield Technologies](https://trial.responsive.net/littlefield/intro.html) for capacity and queues, Everest (Wharton) for competing role priorities, [Capsim Capstone](https://www.capsim.com/product-catalog/business-simulations/capstone) for cross-functional trade-offs, and the [Toyota Production System](https://global.toyota/en/company/vision-and-philosophy/production-system/) for flow and quality at the source. The late-kit case models one factory, so it cannot reproduce the upstream bullwhip effect across multiple supply-chain tiers. This project has no affiliation with, or endorsement from, these products or their owners.
+## Your First Shift Away
 
-Open **New game → Workshop scenarios → Your First Shift Away**. Ask the owner, production lead and commercial observer to predict the effect of delegation on on-time delivery and closing cash.
+Open **Train others → Workshop scenarios → Your First Shift Away**. Ask the owner, production lead and commercial observer to predict the effect of delegation on on-time delivery and closing cash.
 
 1. Before running, use **Record prediction** to name a delivery promise or cash outcome. In **Business**, use **Rotate dispatch lead** to appoint a lead and **Change lead purchasing limit** to set their budget. To buy directly, open **Materials and purchasing**. Use **Record decision** to capture the choice and the commitment it protects.
 2. Assembly stops at minute 72 and returns at minute 92. The workshop pauses at both checkpoints. Inspect the kit order to distinguish stock shortage, fit failure and downtime. Use **Record recovery** to explain the response and then run to shift close.
@@ -55,7 +55,7 @@ Open **New game → Workshop scenarios → Your First Shift Away**. Ask the owne
 
 ## The Rush Order
 
-Open **New game → Workshop scenarios → The Rush Order**. A customer is offering $1,980 for a control module by minute 190. Electrical kits are missing. Assembly goes offline between minutes 48 and 64, and Sam is unavailable between minutes 65 and 90. Ren is the only person initially qualified for Assembly and can also inspect. Ask the group to decide which promises to protect and how much cash and crew time to commit.
+Open **Train others → Workshop scenarios → The Rush Order**. A customer is offering $1,980 for a control module by minute 190. Electrical kits are missing. Assembly goes offline between minutes 48 and 64, and Sam is unavailable between minutes 65 and 90. Ren is the only person initially qualified for Assembly and can also inspect. Ask the group to decide which promises to protect and how much cash and crew time to commit.
 
 1. Before unpausing, predict delivery, unfinished work, and closing cash. Choose whether to conserve cash, buy standard or express kits, cross-train Jules for Assembly, or shorten a handoff by moving Assembly.
 2. Pause during the outage and after Sam returns. Check whether Assembly is waiting for material, unavailable, or occupied. Inspect the rush order and one regular order. Record any change in priority or intervention.
@@ -67,7 +67,7 @@ Record whether learners connect the delivery outcome to both material and labour
 
 ## Sandbox traffic and access exercise
 
-1. Open **New game → Design a site**. Mark a storage area, a handoff area and a walking aisle. Identify one place where someone carrying a batch may meet another worker. The zone marks describe the intended use of the floor.
+1. Open **Create → Design a site (advanced)**. Mark a storage area, a handoff area and a walking aisle. Identify one place where someone carrying a batch may meet another worker. The zone marks describe the intended use of the floor.
 2. Open **Study traffic** and run 120 simulated minutes. Select a shared-route or overlap tile. Record loaded and unladen steps, how many people occupied the tile at once, and any opposing crossings.
 3. Close the study, move one station in **Machines**, and rerun the same duration. Compare the traffic counts and check the detour to that station in **Check clearance**. Record whether the change moved a problem to another aisle.
 4. Start the revised scenario and compare delivery and travel with the original layout in a separate run. Explain where the layout helped, which commitments changed, and what measurements you would take on a real shop floor.

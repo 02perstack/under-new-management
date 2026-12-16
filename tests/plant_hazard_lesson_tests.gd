@@ -30,16 +30,20 @@ func run() -> void:
 	for entry in cases:
 		Ui.show_case(game,str(entry.id))
 		check(game.report_text.text.contains(str(entry.evidence_trail[0])) and game.report_text.text.contains("Draft, not reviewed"),str(entry.id)+" shows its evidence and review status")
+		var basis: String=Ui.basis_line(entry)
+		check(basis.contains("New South Wales") and basis.contains("federal OSHA") and basis.contains("Draft, not reviewed by a qualified person") and game.report_text.text.contains(basis),str(entry.id)+" names the jurisdictions it rests on, unreviewed")
 		check(entry.responses.all(func(r): return link(game,str(r.label))!=null),str(entry.id)+" offers every response")
 		var bad: Dictionary=entry.responses.filter(func(r): return not r.defensible)[0]
 		link(game,str(bad.label)).pressed.emit()
 		var shown: String=game.report_text.text
 		check(shown.contains("Not a defensible response") and shown.contains(str(bad.debrief)) and shown.contains(str(bad.cost)),str(entry.id)+" debriefs the response with its cost")
 		check(shown.contains(str(entry.follow_up.principle)) and shown.contains("federal OSHA") and shown.contains("New South Wales") and shown.contains("not legal advice"),str(entry.id)+" shows the follow-up and labelled sources")
+		check(entry.sources.all(func(s): return shown.contains(str(s.url)) and shown.contains(str(s.type))),str(entry.id)+" shows each source's link and type")
 		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
 	L.select_locale("es")
 	Ui.show_case(game,str(cases[0].id))
 	check(game.report_text.text.contains(str(cases[0].es.situation)) and link(game,str(cases[0].responses[0].es.label))!=null,"the lesson shows Spanish when Spanish is chosen")
+	check(game.report_text.text.contains("Se basa en") and game.report_text.text.contains("Borrador, sin revisar"),"the basis line shows Spanish when Spanish is chosen")
 	L.select_locale("en")
 	if failures.is_empty():
 		print("PASS: plant hazard lesson %d checks: ACC-1974" % checks)

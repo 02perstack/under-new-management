@@ -125,6 +125,10 @@ func verify() -> void:
 		dialogs[0].file_selected.emit(export_path)
 		var exported=SaveValidation.normalize(JSON.parse_string(FileAccess.get_file_as_string(export_path)))
 		assert(exported.original_scores==[2,2,2,2] and exported.transfer_scores==[1,1,1,1])
+		# #33: the export names its rubric, leaves hints and facilitator judgement unrecorded, and never claims transfer
+		var raw=JSON.parse_string(FileAccess.get_file_as_string(export_path))
+		assert(raw.rubric_version==1 and raw.hints_used==null and raw.facilitator_judgement==null)
+		assert(String(raw.claim).contains("not proof of transfer"))
 	print("PASS: guided workshop prediction, decision, outage and recovery pauses, save validation, debrief, replay and transfer.")
 	quit()
 

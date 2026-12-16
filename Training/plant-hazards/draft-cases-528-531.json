@@ -1,0 +1,429 @@
+{
+  "version": 1,
+  "note": "Draft radiation, young-worker, lone-work and fitness-for-work scenarios (#528-#531). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources are to be confirmed. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "jurisdiction_profiles": [
+    "New South Wales",
+    "federal OSHA (general industry)"
+  ],
+  "run": {
+    "floor_ticks": 24,
+    "report_at": 5,
+    "restart_at_fix": 12,
+    "restart_at_redesign": 30,
+    "run_to": 45
+  },
+  "cases": [
+    {
+      "id": "radiation-source-control",
+      "issue": 528,
+      "title": "A controlled source in an inspection tool",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "An inspection crew wants to use a portable gauge with a controlled radioactive source on a weld job next week. The gauge belongs to a contractor, and the crew lead has not seen a licence.",
+      "evidence_trail": [
+        "The gauge's label shows a licence number, but the licence itself has not been provided to the site.",
+        "The gauge is kept in an unlocked cabinet in the training room.",
+        "The contractor's records list one operator, and the job needs two people on site for the work."
+      ],
+      "responses": [
+        {
+          "id": "confirm-licence-and-control",
+          "label": "Confirm licensed people, controlled access and records before the gauge is brought on site",
+          "defensible": true,
+          "pattern": "confirm_licence_and_control",
+          "benefit": "The work only goes ahead with licensed operators, controlled access and records in place.",
+          "cost": "The job is delayed until licence and access checks are done.",
+          "debrief": "Confirming licences, access and records first is what keeps a controlled source controlled.",
+          "es": {
+            "label": "Confirmar personal con licencia, acceso controlado y registros antes de que el medidor llegue a la planta",
+            "benefit": "El trabajo solo avanza con operadores con licencia, acceso controlado y registros completos.",
+            "cost": "El trabajo se retrasa hasta que se completan las comprobaciones de licencia y acceso.",
+            "debrief": "Confirmar primero licencias, acceso y registros es lo que mantiene controlada una fuente controlada."
+          }
+        },
+        {
+          "id": "hold-and-secure",
+          "label": "Ask the contractor to hold the job, and set up a secure store and a named responsible person before any use",
+          "defensible": true,
+          "pattern": "hold_and_secure",
+          "benefit": "The site gets a secure store and a named person before the source is used.",
+          "cost": "The contractor's schedule slips, and the cost rises.",
+          "debrief": "Holding the job until a secure store and a responsible person exist is defensible when the site is not yet ready.",
+          "es": {
+            "label": "Pedir al contratista que aplace el trabajo y preparar un almacén seguro y una persona responsable antes de cualquier uso",
+            "benefit": "La planta obtiene un almacén seguro y una persona designada antes de usar la fuente.",
+            "cost": "El calendario del contratista se retrasa y el coste sube.",
+            "debrief": "Aplazar el trabajo hasta que existan un almacén seguro y una persona responsable es defendible cuando la planta aún no está preparada."
+          }
+        },
+        {
+          "id": "trust-contractor",
+          "label": "Let the crew use the gauge next week on the contractor's word that everything is in order",
+          "defensible": false,
+          "pattern": "trust_contractor",
+          "benefit": "The weld job keeps its date, and the crew does not need to chase paperwork.",
+          "cost": "A controlled source is used without licence checks or secure storage, and nobody on site can show who is responsible.",
+          "debrief": "A contractor's word is not a licence record. The site must see the evidence itself.",
+          "es": {
+            "label": "Dejar que el equipo use el medidor la próxima semana con la palabra del contratista de que todo está en orden",
+            "benefit": "El trabajo de soldadura mantiene la fecha, y el equipo no tiene que perseguir papeles.",
+            "cost": "Una fuente controlada se usa sin comprobación de licencias ni almacenamiento seguro, y nadie en la planta puede demostrar quién es responsable.",
+            "debrief": "La palabra de un contratista no es un registro de licencia. La planta debe ver la evidencia por sí misma."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A moisture gauge in the store",
+        "situation": "A moisture gauge with a sealed source is kept in the site store, which is shared with general tools. What would you ask before it stays there?",
+        "principle": "A controlled source is controlled by where it is kept and who is responsible for it, not by how small it is.",
+        "es": {
+          "title": "Un medidor de humedad en el almacén",
+          "situation": "Un medidor de humedad con una fuente sellada se guarda en el almacén de la planta, que comparten las herramientas generales. ¿Qué preguntarías antes de dejarlo allí?",
+          "principle": "Una fuente controlada se controla por dónde se guarda y quién es responsable de ella, no por lo pequeña que sea."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Una fuente controlada en una herramienta de inspección",
+        "situation": "Un equipo de inspección quiere usar la próxima semana un medidor portátil con una fuente radiactiva controlada en un trabajo de soldadura. El medidor es de un contratista, y la jefa de equipo no ha visto ninguna licencia.",
+        "evidence_trail": [
+          "La etiqueta del medidor muestra un número de licencia, pero la licencia en sí no se ha entregado a la planta.",
+          "El medidor se guarda en un armario sin cerrar en la sala de formación.",
+          "Los registros del contratista indican un solo operador, y el trabajo necesita dos personas en la planta."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "young-worker-induction",
+      "issue": 529,
+      "title": "A keen starter who wants to help with everything",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A new starter, sixteen years old, wants to help on every job, including the press line, and the supervisor is glad of the extra hands. The starter has not yet had a full induction.",
+      "evidence_trail": [
+        "The starter's induction paperwork is not complete, and the first-week checklist is not signed.",
+        "The starter has been seen on the press line twice without a supervisor.",
+        "The starter says they did not ask questions because they did not want to look slow."
+      ],
+      "responses": [
+        {
+          "id": "limits-and-supervise",
+          "label": "Set clear limits on the tasks, make supervision explicit, and make it safe to ask questions",
+          "defensible": true,
+          "pattern": "set_limits_and_supervise",
+          "benefit": "The starter learns the work within boundaries and supervision, and questions are welcome.",
+          "cost": "The supervisor gives up some of the extra help in the short term.",
+          "debrief": "Clear limits and supervision protect a young worker and make the help useful rather than risky.",
+          "es": {
+            "label": "Fijar límites claros en las tareas, hacer explícita la supervisión y facilitar que se pueda preguntar",
+            "benefit": "La persona aprende el trabajo dentro de límites y con supervisión, y las preguntas son bienvenidas.",
+            "cost": "El supervisor renuncia a parte de la ayuda extra a corto plazo.",
+            "debrief": "Los límites claros y la supervisión protegen a una persona joven y hacen que su ayuda sea útil en lugar de arriesgada."
+          }
+        },
+        {
+          "id": "induct-first",
+          "label": "Complete the induction first, keep the starter off the press line until it is done, and check in each shift",
+          "defensible": true,
+          "pattern": "induct_first",
+          "benefit": "The starter knows the risks before using them, and the supervisor checks progress.",
+          "cost": "The starter's eagerness is slowed, and some jobs are delayed.",
+          "debrief": "Finishing the induction before press work is defensible: nobody can judge what they have not been shown.",
+          "es": {
+            "label": "Terminar primero la acogida, mantener a la persona lejos de la prensa hasta entonces y revisar cada turno",
+            "benefit": "La persona conoce los riesgos antes de usarlos, y el supervisor revisa el avance.",
+            "cost": "El entusiasmo de la persona se frena y algunos trabajos se retrasan.",
+            "debrief": "Terminar la acogida antes del trabajo en la prensa es defendible: nadie puede juzgar lo que no le han enseñado."
+          }
+        },
+        {
+          "id": "use-eagerness",
+          "label": "Let the starter help with everything, since they are keen and the supervisor is short of hands",
+          "defensible": false,
+          "pattern": "use_eagerness",
+          "benefit": "The jobs get done, and the starter feels valued.",
+          "cost": "A young worker is on a press without a full induction or supervision, and nobody has noticed how often.",
+          "debrief": "Keenness is not competence. Using it to fill gaps puts the least experienced person where the risk is greatest.",
+          "es": {
+            "label": "Dejar que la persona ayude en todo, ya que tiene ganas y el supervisor va corto de manos",
+            "benefit": "Los trabajos se hacen, y la persona se siente valorada.",
+            "cost": "Una persona joven trabaja en una prensa sin acogida completa ni supervisión, y nadie ha notado con qué frecuencia.",
+            "debrief": "El entusiasmo no es competencia. Usarlo para tapar huecos pone a la persona menos experimentada donde el riesgo es mayor."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A cleaner who wants to fix the guard",
+        "situation": "An older cleaner offers to adjust a guard that rattles, because they have done it before at another site. What do you need to know before accepting?",
+        "principle": "Experience at another site is not authority to change a guard on this one.",
+        "es": {
+          "title": "Una limpiadora que quiere arreglar la protección",
+          "situation": "Una limpiadora veterana se ofrece a ajustar una protección que traquetea, porque lo ha hecho antes en otra planta. ¿Qué necesitas saber antes de aceptar?",
+          "principle": "La experiencia en otra planta no da autoridad para cambiar una protección en esta."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Una persona nueva que quiere ayudar en todo",
+        "situation": "Una persona de dieciséis años, recién llegada, quiere ayudar en todos los trabajos, incluida la línea de prensas, y el supervisor agradece las manos extra. La persona todavía no ha tenido la acogida completa.",
+        "evidence_trail": [
+          "La documentación de acogida de la persona no está completa, y la lista de la primera semana no está firmada.",
+          "Se ha visto a la persona en la línea de prensas dos veces sin supervisor.",
+          "La persona dice que no hacía preguntas porque no quería parecer lenta."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "lone-work-arrangement",
+      "issue": 530,
+      "title": "A late job with one person on site",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A late delivery needs a van unloaded at the depot at nine at night, and only one person is rostered to be on site. The depot has no alarm link, and the phone signal is weak in the yard.",
+      "evidence_trail": [
+        "The roster lists one person for the late shift, and the second person went home at six.",
+        "The phone signal is weak near the loading doors, and the emergency button is at the far end of the building.",
+        "A previous lone worker reported feeling unsafe in the yard after dark and asked for a second person, which was refused."
+      ],
+      "responses": [
+        {
+          "id": "timing-or-two",
+          "label": "Change the timing so the job is done with two people on site, or move it to a safer time",
+          "defensible": true,
+          "pattern": "change_timing_or_two",
+          "benefit": "Two people are on site, or the job is done when a second person is available.",
+          "cost": "The delivery is later, and the customer may complain.",
+          "debrief": "Changing the timing or sending two people removes the lone-work risk rather than managing it.",
+          "es": {
+            "label": "Cambiar la hora para hacer el trabajo con dos personas en la planta, o pasarlo a un momento más seguro",
+            "benefit": "Hay dos personas en la planta, o el trabajo se hace cuando hay una segunda persona disponible.",
+            "cost": "La entrega llega más tarde, y el cliente puede quejarse.",
+            "debrief": "Cambiar la hora o enviar a dos personas elimina el riesgo de trabajar solo en lugar de gestionarlo."
+          }
+        },
+        {
+          "id": "lone-work-arrangements",
+          "label": "Keep one person, but add a check-in arrangement, a working alarm link and a clear emergency route before the job starts",
+          "defensible": true,
+          "pattern": "lone_work_arrangements",
+          "benefit": "The lone worker has a check-in, a reliable way to get help and a route out.",
+          "cost": "The arrangements take setup and must be checked each time, and they cannot fully replace a second person.",
+          "debrief": "Lone-work arrangements are defensible when they are tested before the job and the worker agrees they are safe.",
+          "es": {
+            "label": "Mantener a una persona, pero añadir antes del trabajo un sistema de contacto periódico, un enlace de alarma que funcione y una ruta de emergencia clara",
+            "benefit": "La persona que trabaja sola tiene contacto periódico, una forma fiable de pedir ayuda y una salida.",
+            "cost": "Las medidas requieren preparación y comprobación cada vez, y no pueden sustituir del todo a una segunda persona.",
+            "debrief": "Las medidas de trabajo en solitario son defendibles cuando se prueban antes del trabajo y la persona acepta que son seguras."
+          }
+        },
+        {
+          "id": "call-if-needed",
+          "label": "Send the one rostered person and tell them to call if they need help",
+          "defensible": false,
+          "pattern": "call_if_needed",
+          "benefit": "The delivery goes on time with no extra cost.",
+          "cost": "A person in a dark yard with weak signal relies on a call they may not be able to make.",
+          "debrief": "Telling someone to call if needed assumes the call can be made. It is not a plan for an isolated worker.",
+          "es": {
+            "label": "Enviar a la única persona programada y decirle que llame si necesita ayuda",
+            "benefit": "La entrega sale a tiempo y sin coste extra.",
+            "cost": "Una persona en un patio oscuro con poca señal depende de una llamada que quizá no pueda hacer.",
+            "debrief": "Decir a alguien que llame si lo necesita supone que la llamada se puede hacer. No es un plan para una persona aislada."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A cleaner on a night contract",
+        "situation": "A cleaner works alone at a site every evening, and the contract does not mention check-ins. What would you look for before the next shift?",
+        "principle": "Lone work is a standing arrangement, not a single job, so check it as one.",
+        "es": {
+          "title": "Una limpiadora con contrato de noche",
+          "situation": "Una limpiadora trabaja sola en una instalación cada tarde, y el contrato no menciona los contactos periódicos. ¿Qué buscarías antes del siguiente turno?",
+          "principle": "El trabajo en solitario es un acuerdo permanente, no un trabajo puntual, así que revísalo como tal."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Un trabajo tarde con una sola persona en la planta",
+        "situation": "Una entrega tardía necesita que se descargue una furgoneta en el depósito a las nueve de la noche, y solo hay una persona programada para estar en la planta. El depósito no tiene enlace de alarma, y la señal del teléfono es débil en el patio.",
+        "evidence_trail": [
+          "El turno de noche tiene una sola persona programada, y la segunda se fue a casa a las seis.",
+          "La señal del teléfono es débil junto a las puertas de carga, y el botón de emergencia está al fondo del edificio.",
+          "Una persona que trabajó sola antes dijo sentirse insegura en el patio de noche y pidió una segunda persona, pero se le negó."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "fitness-for-work-concern",
+      "issue": 531,
+      "title": "A colleague who seems unfit to drive",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A colleague who drives a reach truck seems unsteady and slow to answer, and smells of alcohol at the start of the shift. The colleague is popular and has not been reported before.",
+      "evidence_trail": [
+        "Two people have noticed the same signs this week, and neither has said anything directly to the colleague.",
+        "The reach truck logbook shows a near miss with a pallet at the end of the last shift.",
+        "The supervisor has heard informally that the colleague has been struggling with a family matter."
+      ],
+      "responses": [
+        {
+          "id": "remove-privately-and-support",
+          "label": "Remove the colleague from the risk privately now, check on them, and follow the fitness-for-work process",
+          "defensible": true,
+          "pattern": "remove_privately_and_support",
+          "benefit": "The risk is removed at once, the colleague is treated privately, and support can be offered.",
+          "cost": "The colleague is upset, and the shift loses a driver.",
+          "debrief": "Removing someone from risk privately protects everyone and treats the colleague with respect.",
+          "es": {
+            "label": "Apartar a la persona del riesgo en privado ahora, preguntarle cómo está y seguir el proceso de aptitud para el trabajo",
+            "benefit": "El riesgo desaparece de inmediato, la persona se trata en privado y se puede ofrecer apoyo.",
+            "cost": "La persona se disgusta, y el turno pierde a un conductor.",
+            "debrief": "Apartar a alguien del riesgo en privado protege a todos y trata a la persona con respeto."
+          }
+        },
+        {
+          "id": "assess-and-support",
+          "label": "Stop the truck, speak with the colleague with a second manager present, and arrange an assessment and support",
+          "defensible": true,
+          "pattern": "assess_and_support",
+          "benefit": "A proper assessment is made with support, and the risk is paused while it happens.",
+          "cost": "The shift is disrupted, and the conversation is hard.",
+          "debrief": "A supported conversation and assessment are defensible, provided the equipment is stopped while they happen.",
+          "es": {
+            "label": "Parar la carretilla, hablar con la persona con un segundo responsable presente, y organizar una evaluación y apoyo",
+            "benefit": "Se hace una evaluación adecuada con apoyo, y el riesgo queda en pausa mientras tanto.",
+            "cost": "El turno se altera, y la conversación es difícil.",
+            "debrief": "Una conversación y una evaluación con apoyo son defendibles, siempre que el equipo esté parado mientras tanto."
+          }
+        },
+        {
+          "id": "delay-and-mention",
+          "label": "Let the colleague finish the shift and mention it to them at the end of the week",
+          "defensible": false,
+          "pattern": "delay_and_mention",
+          "benefit": "The shift keeps its driver, and the conversation can be put off for now.",
+          "cost": "The colleague keeps operating a reach truck while unfit, and the near miss could become an injury.",
+          "debrief": "Delaying a fitness concern while equipment is in use leaves the risk running for the rest of the shift.",
+          "es": {
+            "label": "Dejar que la persona termine el turno y mencionárselo al final de la semana",
+            "benefit": "El turno mantiene a su conductor, y la conversación puede aplazarse por ahora.",
+            "cost": "La persona sigue manejando una carretilla sin estar en condiciones, y el casi accidente podría acabar en lesión.",
+            "debrief": "Aplazar una preocupación de aptitud mientras el equipo está en uso deja el riesgo activo durante el resto del turno."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A driver who seems fine",
+        "situation": "A driver has passed their fitness check, but a colleague says they have been unusually tired for a week. What does a pass tell you, and what does it not?",
+        "principle": "A check on one day is a snapshot; ongoing concerns still count.",
+        "es": {
+          "title": "Un conductor que parece bien",
+          "situation": "Un conductor ha pasado su revisión de aptitud, pero un compañero dice que lleva una semana inusualmente cansado. ¿Qué te dice un resultado positivo, y qué no te dice?",
+          "principle": "Una revisión en un día es una foto fija; las preocupaciones que siguen existiendo siguen contando."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Un compañero que parece no estar en condiciones de conducir",
+        "situation": "Un compañero que conduce una carretilla retráctil parece inestable y tarda en responder, y huele a alcohol al empezar el turno. Es popular y nunca antes se había informado de nada.",
+        "evidence_trail": [
+          "Dos personas han notado los mismos signos esta semana, y ninguna le ha dicho nada directamente al compañero.",
+          "El registro de la carretilla muestra un casi accidente con una paleta al final del último turno.",
+          "El supervisor ha oído de forma informal que el compañero pasa por un mal momento familiar."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    }
+  ]
+}

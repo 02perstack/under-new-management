@@ -1,0 +1,1302 @@
+{
+	"id": "qu2-process-capability",
+	"kind": "method_module",
+	"method_id": "QU2",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Process capability: Cp and Cpk (QU2)",
+		"es": "Capacidad de proceso: Cp y Cpk (QU2)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Control charts (QU1), mean and standard deviation, the normal distribution (STAT).",
+		"es": "Gráficos de control (QU1), media y desviación estándar, la distribución normal (STAT)."
+	},
+	"outcomes": [
+		{
+			"id": "compute",
+			"bloom": "apply",
+			"text": {
+				"en": "Compute Cp and Cpk from a mean, a standard deviation and specification limits.",
+				"es": "Calcular Cp y Cpk con media, desviación estándar y límites de especificación."
+			}
+		},
+		{
+			"id": "diagnose",
+			"bloom": "analyse",
+			"text": {
+				"en": "Separate a centring problem from a spread problem, and short-term from overall variation.",
+				"es": "Separar un problema de centrado de uno de dispersión, y la variación de corto plazo de la global."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether a capability figure may be inferred at all.",
+				"es": "Juzgar si se puede inferir una cifra de capacidad."
+			}
+		},
+		{
+			"id": "report",
+			"bloom": "create",
+			"text": {
+				"en": "Build a capability action report that states, per line, whether to report and what to do next.",
+				"es": "Construir un informe de acción que diga, por línea, si se informa y qué hacer."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6, process capability, https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm (web page read 2026-12-15; edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Two-sided Cp and Cpk, centring against spread, within against overall standard deviation, conditions for using the figures.",
+				"es": "Cp y Cpk bilaterales, centrado frente a dispersión, desviación interna frente a global, condiciones de uso."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Confidence intervals, one-sided or non-normal capability, Cpm, defect-rate conversion, estimating sigma from raw data.",
+				"es": "Intervalos de confianza, capacidad unilateral o no normal, Cpm, conversión a tasa de defectos, estimar sigma desde datos."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Standard deviations are given, not estimated. No capability threshold is universal; any minimum here is one stated by the case.",
+				"es": "Las desviaciones se dan, no se estiman. Ningún umbral de capacidad es universal; el mínimo que aparezca es del caso."
+			},
+			{
+				"en": "The game marks the table entries; the instructor marks the written report (revision, spec authority, gauge evidence, sample size).",
+				"es": "El juego corrige las entradas de la tabla; el instructor corrige el informe escrito (revisión, autoridad de la especificación, evidencia del calibre, tamaño de muestra)."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "A process off centre",
+				"es": "Un proceso descentrado"
+			},
+			"brief": {
+				"en": "Treat the process as stable and normal. Compute all four indices.",
+				"es": "Considera el proceso estable y normal. Calcula los cuatro índices."
+			},
+			"sheet": [
+				{
+					"en": "LSL 8, USL 20, mean 16, standard deviation 2",
+					"es": "LIE 8, LSS 20, media 16, desviación estándar 2"
+				},
+				{
+					"en": "Cp = (USL - LSL) / 6σ. Cpk = the smaller of (USL - mean) / 3σ and (mean - LSL) / 3σ.",
+					"es": "Cp = (LSS - LIE) / 6σ. Cpk = el menor de (LSS - media) / 3σ y (media - LIE) / 3σ."
+				},
+				{
+					"en": "Cpu = (USL - mean) / 3σ. Cpl = (mean - LSL) / 3σ.",
+					"es": "Cpu = (LSS - media) / 3σ. Cpl = (media - LIE) / 3σ."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The sample size behind the mean and standard deviation is not given.",
+				"es": "No se indica el tamaño de muestra de la media y la desviación."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "cp",
+						"label": {
+							"en": "Cp",
+							"es": "Cp"
+						},
+						"expect": {
+							"value": 1.0
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "Tolerance width over six standard deviations: 1.0000.",
+							"es": "Ancho de tolerancia entre seis desviaciones: 1.0000."
+						},
+						"errors": [
+							{
+								"near": 2.0,
+								"tolerance": 0.01,
+								"misconception": "three_sigma_cp",
+								"why": {
+									"en": "Cp divides the width by 6 standard deviations, not 3.",
+									"es": "Cp divide el ancho entre 6 desviaciones, no 3."
+								}
+							}
+						]
+					},
+					{
+						"id": "cpk",
+						"label": {
+							"en": "Cpk",
+							"es": "Cpk"
+						},
+						"expect": {
+							"value": 0.6667
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "The nearer limit over three standard deviations: 0.6667.",
+							"es": "El límite más cercano entre tres desviaciones: 0.6667."
+						},
+						"errors": [
+							{
+								"near": 1.0,
+								"tolerance": 0.005,
+								"misconception": "cp_is_cpk",
+								"why": {
+									"en": "That is Cp, which ignores where the mean sits.",
+									"es": "Eso es Cp, que ignora dónde está la media."
+								}
+							},
+							{
+								"near": 1.333333,
+								"tolerance": 0.005,
+								"misconception": "farther_limit",
+								"why": {
+									"en": "That is the farther limit. Cpk takes the smaller side.",
+									"es": "Ese es el límite lejano. Cpk toma el lado menor."
+								}
+							}
+						]
+					},
+					{
+						"id": "cpu",
+						"label": {
+							"en": "Cpu",
+							"es": "Cpu"
+						},
+						"expect": {
+							"value": 0.6667
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "(20 - 16) / 6 = 0.6667.",
+							"es": "(20 - 16) / 6 = 0,6667."
+						}
+					},
+					{
+						"id": "cpl",
+						"label": {
+							"en": "Cpl",
+							"es": "Cpl"
+						},
+						"expect": {
+							"value": 1.3333
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "(16 - 8) / 6 = 1.3333.",
+							"es": "(16 - 8) / 6 = 1,3333."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Centre or tighten?",
+				"es": "¿Centrar o reducir?"
+			},
+			"brief": {
+				"en": "A shaft process is stable and normal. Engineering offers two projects: move the mean to 10.0 mm, or halve the standard deviation and leave the mean. Compute Cp and Cpk now, then Cpk for each project.",
+				"es": "Un proceso de ejes es estable y normal. Ingeniería ofrece dos proyectos: llevar la media a 10,0 mm, o reducir a la mitad la desviación y dejar la media. Calcula Cp y Cpk actuales y el Cpk de cada proyecto."
+			},
+			"sheet": [
+				{
+					"en": "LSL 9.8 mm, USL 10.2 mm, mean 10.1 mm, standard deviation 0.05 mm",
+					"es": "LIE 9,8 mm, LSS 10,2 mm, media 10,1 mm, desviación 0,05 mm"
+				},
+				{
+					"en": "Cp = (USL - LSL) / 6σ. Cpk = the smaller of (USL - mean) / 3σ and (mean - LSL) / 3σ.",
+					"es": "Cp = (LSS - LIE) / 6σ. Cpk = el menor de (LSS - media) / 3σ y (media - LIE) / 3σ."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Neither project has been tried; feasibility and cost are unknown.",
+				"es": "Ningún proyecto se ha probado; se desconocen viabilidad y coste."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "cp",
+						"label": {
+							"en": "Cp",
+							"es": "Cp"
+						},
+						"expect": {
+							"value": 1.3333
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "Tolerance width over six standard deviations: 1.3333.",
+							"es": "Ancho de tolerancia entre seis desviaciones: 1.3333."
+						},
+						"errors": [
+							{
+								"near": 2.666667,
+								"tolerance": 0.01,
+								"misconception": "three_sigma_cp",
+								"why": {
+									"en": "Cp divides the width by 6 standard deviations, not 3.",
+									"es": "Cp divide el ancho entre 6 desviaciones, no 3."
+								}
+							}
+						]
+					},
+					{
+						"id": "cpk",
+						"label": {
+							"en": "Cpk",
+							"es": "Cpk"
+						},
+						"expect": {
+							"value": 0.6667
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "The nearer limit over three standard deviations: 0.6667.",
+							"es": "El límite más cercano entre tres desviaciones: 0.6667."
+						},
+						"errors": [
+							{
+								"near": 1.333333,
+								"tolerance": 0.005,
+								"misconception": "cp_is_cpk",
+								"why": {
+									"en": "That is Cp, which ignores where the mean sits.",
+									"es": "Eso es Cp, que ignora dónde está la media."
+								}
+							},
+							{
+								"near": 2.0,
+								"tolerance": 0.005,
+								"misconception": "farther_limit",
+								"why": {
+									"en": "That is the farther limit. Cpk takes the smaller side.",
+									"es": "Ese es el límite lejano. Cpk toma el lado menor."
+								}
+							}
+						]
+					},
+					{
+						"id": "cpk_centre",
+						"label": {
+							"en": "Cpk if the mean moves to 10.0 mm",
+							"es": "Cpk si la media pasa a 10,0 mm"
+						},
+						"expect": {
+							"value": 1.3333
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "0.2 / (3 × 0.05) = 1.333.",
+							"es": "0,2 / (3 × 0,05) = 1,333."
+						}
+					},
+					{
+						"id": "cpk_tight",
+						"label": {
+							"en": "Cpk if the standard deviation halves",
+							"es": "Cpk si la desviación se reduce a la mitad"
+						},
+						"expect": {
+							"value": 1.3333
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "0.1 / (3 × 0.025) = 1.333. Same index, different cost and risk.",
+							"es": "0,1 / (3 × 0,025) = 1,333. Mismo índice, distinto coste y riesgo."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Within and overall",
+				"es": "Interna y global"
+			},
+			"brief": {
+				"en": "The same shaft has a within-subgroup and an overall standard deviation. Compute Cpk with the within value and Ppk with the overall value (same formula as Cpk).",
+				"es": "El mismo eje tiene una desviación dentro de subgrupos y otra global. Calcula Cpk con la interna y Ppk con la global (misma fórmula que Cpk)."
+			},
+			"sheet": [
+				{
+					"en": "LSL 9.8 mm, USL 10.2 mm, mean 10.0 mm",
+					"es": "LIE 9,8 mm, LSS 10,2 mm, media 10,0 mm"
+				},
+				{
+					"en": "Within 0.05 mm, overall 0.10 mm",
+					"es": "Interna 0,05 mm, global 0,10 mm"
+				},
+				{
+					"en": "Cp = (USL - LSL) / 6σ. Cpk = the smaller of (USL - mean) / 3σ and (mean - LSL) / 3σ.",
+					"es": "Cp = (LSS - LIE) / 6σ. Cpk = el menor de (LSS - media) / 3σ y (media - LIE) / 3σ."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The gap does not say what differs between subgroups: shift, batch or tool.",
+				"es": "La diferencia no dice qué cambia entre subgrupos: turno, lote o herramienta."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "cpk",
+						"label": {
+							"en": "Cpk (within)",
+							"es": "Cpk (interna)"
+						},
+						"expect": {
+							"value": 1.3333
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "0.2 / (3 × 0.05) = 1.333.",
+							"es": "0,2 / (3 × 0,05) = 1,333."
+						},
+						"errors": [
+							{
+								"near": 0.666667,
+								"tolerance": 0.005,
+								"misconception": "one_sigma",
+								"why": {
+									"en": "That used the overall standard deviation.",
+									"es": "Eso usó la desviación global."
+								}
+							}
+						]
+					},
+					{
+						"id": "ppk",
+						"label": {
+							"en": "Ppk (overall)",
+							"es": "Ppk (global)"
+						},
+						"expect": {
+							"value": 0.6667
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "0.2 / (3 × 0.10) = 0.667. The gap calls for investigation; it does not prove a cause.",
+							"es": "0,2 / (3 × 0,10) = 0,667. La diferencia pide investigar; no prueba una causa."
+						},
+						"errors": [
+							{
+								"near": 1.333333,
+								"tolerance": 0.005,
+								"misconception": "one_sigma",
+								"why": {
+									"en": "That used the within standard deviation.",
+									"es": "Eso usó la desviación interna."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Five lines, one report",
+				"es": "Cinco líneas, un informe"
+			},
+			"brief": {
+				"en": "Sales wants a capability figure for five lines. For each, say whether you would report one now and what happens next.",
+				"es": "Ventas quiere la capacidad de cinco líneas. Di para cada una si informarías una cifra ahora y qué se hace después."
+			},
+			"sheet": [
+				{
+					"en": "Line A: chart has three points outside limits this week. Calculated Cp 1.6, Cpk 1.5.",
+					"es": "Línea A: el gráfico tiene tres puntos fuera esta semana. Cp calculado 1,6, Cpk 1,5."
+				},
+				{
+					"en": "Line B: stable chart, but the gauge reads in steps of 0.2 mm on a tolerance 0.4 mm wide.",
+					"es": "Línea B: gráfico estable, pero el calibre lee en pasos de 0,2 mm en una tolerancia de 0,4 mm."
+				},
+				{
+					"en": "Line C: stable, adequate gauge, normal. Cp 2.0, Cpk 0.67. The mean can be adjusted.",
+					"es": "Línea C: estable, calibre adecuado, normal. Cp 2,0, Cpk 0,67. La media se puede ajustar."
+				},
+				{
+					"en": "Line D: stable, adequate gauge, normal. Cp 0.67, Cpk 0.67, mean at mid-tolerance.",
+					"es": "Línea D: estable, calibre adecuado, normal. Cp 0,67, Cpk 0,67, media en el centro."
+				},
+				{
+					"en": "Line E: stable, adequate gauge, normal. Cp 1.6, Cpk 1.5 against a required 1.33.",
+					"es": "Línea E: estable, calibre adecuado, normal. Cp 1,6, Cpk 1,5 frente a un mínimo exigido de 1,33."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The summaries hide sample sizes and when the data were taken.",
+				"es": "Los resúmenes ocultan tamaños de muestra y fechas."
+			},
+			"task": {
+				"type": "register",
+				"register": "report"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 5,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: bottle filling",
+			"es": "Caso nuevo: llenado de botellas"
+		},
+		"brief": {
+			"en": "A filler is stable and normal. Compute Cp and Cpk, then Cpk if the mean moved to 500 mL.",
+			"es": "Una llenadora es estable y normal. Calcula Cp y Cpk, y el Cpk si la media pasara a 500 mL."
+		},
+		"sheet": [
+			{
+				"en": "LSL 495 mL, USL 505 mL, mean 502 mL, standard deviation 1.2 mL",
+				"es": "LIE 495 mL, LSS 505 mL, media 502 mL, desviación 1,2 mL"
+			},
+			{
+				"en": "Cp = (USL - LSL) / 6σ. Cpk = the smaller of (USL - mean) / 3σ and (mean - LSL) / 3σ.",
+				"es": "Cp = (LSS - LIE) / 6σ. Cpk = el menor de (LSS - media) / 3σ y (media - LIE) / 3σ."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The scale was last calibrated before a product change.",
+			"es": "La báscula se calibró antes de un cambio de producto."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "cp",
+					"label": {
+						"en": "Cp",
+						"es": "Cp"
+					},
+					"expect": {
+						"value": 1.3889
+					},
+					"tolerance": 0.005,
+					"why": {
+						"en": "Tolerance width over six standard deviations: 1.3889.",
+						"es": "Ancho de tolerancia entre seis desviaciones: 1.3889."
+					},
+					"errors": [
+						{
+							"near": 2.777778,
+							"tolerance": 0.01,
+							"misconception": "three_sigma_cp",
+							"why": {
+								"en": "Cp divides the width by 6 standard deviations, not 3.",
+								"es": "Cp divide el ancho entre 6 desviaciones, no 3."
+							}
+						}
+					]
+				},
+				{
+					"id": "cpk",
+					"label": {
+						"en": "Cpk",
+						"es": "Cpk"
+					},
+					"expect": {
+						"value": 0.8333
+					},
+					"tolerance": 0.005,
+					"why": {
+						"en": "The nearer limit over three standard deviations: 0.8333.",
+						"es": "El límite más cercano entre tres desviaciones: 0.8333."
+					},
+					"errors": [
+						{
+							"near": 1.388889,
+							"tolerance": 0.005,
+							"misconception": "cp_is_cpk",
+							"why": {
+								"en": "That is Cp, which ignores where the mean sits.",
+								"es": "Eso es Cp, que ignora dónde está la media."
+							}
+						},
+						{
+							"near": 1.944444,
+							"tolerance": 0.005,
+							"misconception": "farther_limit",
+							"why": {
+								"en": "That is the farther limit. Cpk takes the smaller side.",
+								"es": "Ese es el límite lejano. Cpk toma el lado menor."
+							}
+						}
+					]
+				},
+				{
+					"id": "cpk_centre",
+					"label": {
+						"en": "Cpk if the mean is 500 mL",
+						"es": "Cpk si la media es 500 mL"
+					},
+					"expect": {
+						"value": 1.3889
+					},
+					"tolerance": 0.005,
+					"why": {
+						"en": "Centred, Cpk equals Cp: 5 / 3.6 = 1.389.",
+						"es": "Centrado, Cpk es igual a Cp: 5 / 3,6 = 1,389."
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"report": {
+			"id": "report",
+			"title": {
+				"en": "Capability action report",
+				"es": "Informe de capacidad"
+			},
+			"rows": [
+				{
+					"id": "a",
+					"label": {
+						"en": "Line A",
+						"es": "Línea A"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "Line B",
+						"es": "Línea B"
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "Line C",
+						"es": "Línea C"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "Line D",
+						"es": "Línea D"
+					}
+				},
+				{
+					"id": "e",
+					"label": {
+						"en": "Line E",
+						"es": "Línea E"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "report",
+					"kind": "choice",
+					"label": {
+						"en": "Report a capability figure now?",
+						"es": "¿Informar capacidad ahora?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No, not yet",
+								"es": "No, todavía no"
+							}
+						}
+					]
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"label": {
+						"en": "Next step",
+						"es": "Siguiente paso"
+					},
+					"choices": [
+						{
+							"id": "centre",
+							"label": {
+								"en": "Centre the process",
+								"es": "Centrar el proceso"
+							}
+						},
+						{
+							"id": "tighten",
+							"label": {
+								"en": "Reduce the spread",
+								"es": "Reducir la dispersión"
+							}
+						},
+						{
+							"id": "chart",
+							"label": {
+								"en": "Stabilise the control chart first",
+								"es": "Estabilizar antes el gráfico de control"
+							}
+						},
+						{
+							"id": "gauge",
+							"label": {
+								"en": "Fix the measurement first",
+								"es": "Arreglar antes la medición"
+							}
+						},
+						{
+							"id": "monitor",
+							"label": {
+								"en": "Keep running and monitoring",
+								"es": "Seguir y vigilar"
+							}
+						},
+						{
+							"id": "design",
+							"label": {
+								"en": "Ask the design owner and customer about the tolerance",
+								"es": "Consultar la tolerancia al diseño y al cliente"
+							}
+						}
+					]
+				}
+			],
+			"answer": {
+				"cells": {
+					"a.report": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "A capability figure needs a stable process, a fit gauge and a known distribution.",
+							"es": "La capacidad exige proceso estable, calibre apto y distribución conocida."
+						}
+					},
+					"a.next": {
+						"accept": [
+							"chart"
+						],
+						"why": {
+							"en": "Remove what blocks the inference first; then Cp against Cpk says whether centring or spread is the problem.",
+							"es": "Quita antes lo que impide inferir; después Cp frente a Cpk dice si falla el centrado o la dispersión."
+						}
+					},
+					"b.report": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "A capability figure needs a stable process, a fit gauge and a known distribution.",
+							"es": "La capacidad exige proceso estable, calibre apto y distribución conocida."
+						}
+					},
+					"b.next": {
+						"accept": [
+							"gauge"
+						],
+						"why": {
+							"en": "Remove what blocks the inference first; then Cp against Cpk says whether centring or spread is the problem.",
+							"es": "Quita antes lo que impide inferir; después Cp frente a Cpk dice si falla el centrado o la dispersión."
+						}
+					},
+					"c.report": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "A capability figure needs a stable process, a fit gauge and a known distribution.",
+							"es": "La capacidad exige proceso estable, calibre apto y distribución conocida."
+						}
+					},
+					"c.next": {
+						"accept": [
+							"centre"
+						],
+						"why": {
+							"en": "Remove what blocks the inference first; then Cp against Cpk says whether centring or spread is the problem.",
+							"es": "Quita antes lo que impide inferir; después Cp frente a Cpk dice si falla el centrado o la dispersión."
+						}
+					},
+					"d.report": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "A capability figure needs a stable process, a fit gauge and a known distribution.",
+							"es": "La capacidad exige proceso estable, calibre apto y distribución conocida."
+						}
+					},
+					"d.next": {
+						"accept": [
+							"tighten",
+							"design"
+						],
+						"why": {
+							"en": "Remove what blocks the inference first; then Cp against Cpk says whether centring or spread is the problem.",
+							"es": "Quita antes lo que impide inferir; después Cp frente a Cpk dice si falla el centrado o la dispersión."
+						}
+					},
+					"e.report": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "A capability figure needs a stable process, a fit gauge and a known distribution.",
+							"es": "La capacidad exige proceso estable, calibre apto y distribución conocida."
+						}
+					},
+					"e.next": {
+						"accept": [
+							"monitor"
+						],
+						"why": {
+							"en": "Remove what blocks the inference first; then Cp against Cpk says whether centring or spread is the problem.",
+							"es": "Quita antes lo que impide inferir; después Cp frente a Cpk dice si falla el centrado o la dispersión."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "compute",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cp",
+								"eq": true
+							},
+							{
+								"metric": "ok.cpk",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "diagnose",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cpk_centre",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "compute",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Indices not right.",
+							"es": "Índices incorrectos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Cp and Cpk right once.",
+							"es": "Cp y Cpk correctos una vez."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.cp",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cpk",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Right on both processes.",
+							"es": "Correctos en ambos procesos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.cp",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cpk",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cp",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cpk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "diagnose",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Centring and spread not separated.",
+							"es": "No separa centrado y dispersión."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Both projects evaluated.",
+							"es": "Evalúa ambos proyectos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.cpk_centre",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cpk_tight",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also separates within from overall.",
+							"es": "También separa interna y global."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.cpk_centre",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cpk_tight",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.cpk",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.ppk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Reports figures that cannot be inferred.",
+							"es": "Informa cifras no inferibles."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Blocks the unstable line.",
+							"es": "Bloquea la línea inestable."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.a.report",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Blocks unstable and poor-gauge lines.",
+							"es": "Bloquea la inestable y la de mal calibre."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.a.report",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.b.report",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "report",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No usable report.",
+							"es": "Sin informe útil."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Right next step for centring and spread.",
+							"es": "Paso correcto en centrado y dispersión."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.c.next",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.d.next",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Right next step for every line.",
+							"es": "Paso correcto en todas las líneas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.a.next",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.b.next",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.c.next",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.d.next",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.e.next",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "cp_is_cpk",
+			"title": {
+				"en": "Cp says the process is capable",
+				"es": "Cp dice que el proceso es capaz"
+			},
+			"explain": {
+				"en": "Cp ignores where the mean is. Read Cpk with it.",
+				"es": "Cp ignora dónde está la media. Léelo con Cpk."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cp_is_cpk",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "farther_limit",
+			"title": {
+				"en": "Either side will do",
+				"es": "Vale cualquier lado"
+			},
+			"explain": {
+				"en": "Cpk is set by the nearer limit.",
+				"es": "El límite más cercano fija Cpk."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.farther_limit",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "three_sigma_cp",
+			"title": {
+				"en": "Cp uses three standard deviations",
+				"es": "Cp usa tres desviaciones"
+			},
+			"explain": {
+				"en": "Cp compares the full width with six.",
+				"es": "Cp compara el ancho total con seis."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.three_sigma_cp",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_sigma",
+			"title": {
+				"en": "There is only one standard deviation",
+				"es": "Solo hay una desviación estándar"
+			},
+			"explain": {
+				"en": "Say which estimate you used; within and overall answer different questions.",
+				"es": "Di qué estimación usaste; interna y global responden a preguntas distintas."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_sigma",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "capability_without_stability",
+			"title": {
+				"en": "A computed Cpk is always reportable",
+				"es": "Un Cpk calculado siempre se puede informar"
+			},
+			"explain": {
+				"en": "An unstable process has no predictable capability.",
+				"es": "Un proceso inestable no tiene capacidad predecible."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.a.report",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Stability and measurement before capability.",
+					"es": "Estabilidad y medición antes de la capacidad."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1: centring against spread.",
+					"es": "Escenario 1: centrado frente a dispersión."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 2: compare two projects with the same index.",
+					"es": "Escenario 2: comparar dos proyectos con el mismo índice."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 3: within and overall.",
+					"es": "Escenario 3: interna y global."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 4 and a written capability report in groups.",
+					"es": "Escenario 4 y un informe de capacidad escrito en grupos."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar follow-up alone.",
+					"es": "Caso nuevo en solitario."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Both projects give Cpk 1.33. Which would you fund, and what would you verify first?",
+				"es": "Los dos proyectos dan Cpk 1,33. ¿Cuál financiarías y qué verificarías antes?"
+			},
+			{
+				"en": "Widening the tolerance raises the index. Who may approve that, and on what evidence?",
+				"es": "Ampliar la tolerancia sube el índice. ¿Quién puede aprobarlo y con qué evidencia?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6, https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm (web page read 2026-12-15; edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; process capability; design tolerances",
+				"es": "Gestión de la calidad; capacidad de proceso; tolerancias de diseño"
+			}
+		]
+	}
+}

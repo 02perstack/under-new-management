@@ -1,6 +1,6 @@
 # Writing a method module
 
-This page is for the person who builds a Wave 1 method module (for example MA12 MTBF, MA1 criticality, SU1 reorder rules). It explains the four shared pieces and how to use them. Standard: `docs/planning/college-level-standard.md` (kept outside the repo for now).
+This page is for the person who builds a Wave 1 method module (for example MA12 MTBF, MA1 criticality, SU1 reorder rules). It explains the four shared pieces and how to use them. Standard: [college-level standard](planning/college-level-standard.md) (draft). Review labels follow [REVIEW_POLICY.md](REVIEW_POLICY.md).
 
 A module is **one JSON file** in `Training/modules/`. You write data, not code. If you need a new formula, add it to the statistics library with a worked-example test.
 
@@ -120,4 +120,4 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 - A chart task is a list of numbers to enter, not a drawing surface.
 - No scenario variation by random draw. If a module needs variants, use `game/sim/draws.gd` (keyed hash draws); nothing scored may call a random function, and a test checks this for the four files.
 - `export_presets.cfg` includes `Training/*.json`. Check that a file in `Training/modules/` is really packed into an exported build before shipping the first module (not checked).
-- Every module stays "draft, not reviewed" until someone outside the project reviews it.
+- Labels follow docs/REVIEW_POLICY.md: tier 2 modules ship labelled "research-based, not reviewed by a qualified person"; every module keeps that label until a named outside reviewer signs off.

@@ -1,0 +1,442 @@
+{
+	"id": "crm1-crew-resource-management",
+	"kind": "method_module",
+	"method_id": "CRM1",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Crew resource management: a team exercise (draft, not reviewed)",
+		"es": "Gestión de recursos de tripulación: ejercicio de equipo (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "What a work order, a handover and a safety hold are. No aviation or safety qualification is needed.",
+		"es": "Qué son una orden de trabajo, un relevo de turno y una retención de seguridad. No se necesita titulación en aviación ni en seguridad."
+	},
+	"outcomes": [
+		{
+			"id": "loop",
+			"bloom": "apply",
+			"text": {
+				"en": "Use closed-loop acknowledgement so that an order, its readback and its confirmation match before anyone commits.",
+				"es": "Usar la confirmación en bucle cerrado para que una orden, su repetición y su confirmación coincidan antes de que nadie se comprometa."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge when to cross-check conflicting information and escalate before committing, whatever a person's rank.",
+				"es": "Juzgar cuándo contrastar información contradictoria y escalar antes de comprometerse, sea cual sea el rango de la persona."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "US DOE-HDBK-1028-2009, Human Performance Improvement Handbook, public overview https://www.energy.gov/ehss/articles/doe-hdbk-1028-2009 (team and leader context only; CRM-specific sector edition pending)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Two simultaneous order exceptions and an unverified equipment status with an overloaded lead: closed-loop acknowledgement, workload and role assignment, cross-checking, challenge and escalation before commitment. The game records who knew what when, and the communication and decision evidence.",
+				"es": "Dos excepciones de orden simultáneas y un estado de equipo no verificado con un líder sobrecargado: confirmación en bucle cerrado, carga de trabajo y asignación de roles, contraste, cuestionamiento y escalado antes del compromiso. El juego registra quién sabía qué y cuándo, y las pruebas de comunicación y decisión."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Aviation or any regulated crew qualification; scoring by personality or by matching phrases; a published numeric answer key or a qualified work procedure.",
+				"es": "Titulación aeronáutica o cualquier cualificación regulada de tripulación; puntuación por personalidad o por coincidencia de frases; una clave numérica publicada o un procedimiento de trabajo cualificado."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Roles, equipment and order exceptions are fictional. The case is original, not a validated assessment.",
+				"es": "Los roles, el equipo y las excepciones de orden son ficticios. El caso es original, no una evaluación validada."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Two exceptions at once",
+				"es": "Dos excepciones a la vez"
+			},
+			"brief": {
+				"en": "The lead has two order exceptions to clear. The S2 worker queries the second order by radio. Choose how to handle the first exception before anyone commits to it.",
+				"es": "El líder tiene dos excepciones de orden que resolver. El trabajador de S2 cuestiona la segunda orden por radio. Elige cómo tratar la primera excepción antes de que nadie se comprometa."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The S2 worker's objection to the second order is a single verbal report, not yet written down.",
+				"es": "La objeción del trabajador de S2 a la segunda orden es un único aviso verbal, aún sin registrar."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "confirm_then_act",
+						"level": 2,
+						"label": {
+							"en": "Read the order back, get it confirmed, then commit the crew",
+							"es": "Repetir la orden, obtener la confirmación y luego comprometer a la cuadrilla"
+						},
+						"why": {
+							"en": "Closed-loop readback and confirmation stop an order being acted on when it was misheard.",
+							"es": "La repetición y confirmación en bucle cerrado evitan actuar sobre una orden mal oída."
+						}
+					},
+					{
+						"id": "hold_and_escalate",
+						"level": 1,
+						"label": {
+							"en": "Hold the exception, confirm the facts with the supervisor, then commit",
+							"es": "Retener la excepción, confirmar los hechos con el supervisor y luego comprometer"
+						},
+						"why": {
+							"en": "Holding is safe, but the lead must still read the order back before the crew moves.",
+							"es": "Retener es seguro, pero el líder debe aun así repetir la orden antes de que la cuadrilla se mueva."
+						}
+					},
+					{
+						"id": "lead_decides",
+						"level": 0,
+						"label": {
+							"en": "Act on the first instruction because the senior's rank settles it",
+							"es": "Actuar según la primera instrucción porque el rango del superior lo resuelve"
+						},
+						"why": {
+							"en": "Rank does not establish correctness. Acting unconfirmed on a senior's word repeats the failure this case is about.",
+							"es": "El rango no establece que algo sea correcto. Actuar sin confirmar por la palabra de un superior repite el fallo que trata este caso."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Unverified equipment status",
+				"es": "Estado del equipo no verificado"
+			},
+			"brief": {
+				"en": "The lead is overloaded. A crane status report conflicts with the S2 worker's report. Decide whether the lift can start before the status is checked.",
+				"es": "El líder está sobrecargado. Un informe de estado de la grúa contradice el informe del trabajador de S2. Decide si la elevación puede empezar antes de verificar el estado."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The two reports disagree, and the crane log has no entry for the last hour.",
+				"es": "Los dos informes no coinciden, y el registro de la grúa no tiene anotaciones de la última hora."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "cross_check_first",
+						"level": 2,
+						"label": {
+							"en": "Stop, cross-check the status against a second source and invite challenge before committing",
+							"es": "Parar, contrastar el estado con una segunda fuente e invitar a cuestionar antes de comprometerse"
+						},
+						"why": {
+							"en": "Conflicting information is checked before commitment, and the junior worker's challenge is treated as data.",
+							"es": "La información contradictoria se contrasta antes del compromiso, y el cuestionamiento del trabajador junior se trata como dato."
+						}
+					},
+					{
+						"id": "escalate_and_wait",
+						"level": 1,
+						"label": {
+							"en": "Escalate to the supervisor and let the lift run while waiting for an answer",
+							"es": "Escalar al supervisor y dejar la elevación en marcha mientras se espera respuesta"
+						},
+						"why": {
+							"en": "Escalation is right, but running the lift before the answer commits the crew to an unchecked status.",
+							"es": "Escalar es correcto, pero dejar la elevación en marcha antes de la respuesta compromete a la cuadrilla con un estado sin verificar."
+						}
+					},
+					{
+						"id": "proceed_on_report",
+						"level": 0,
+						"label": {
+							"en": "Proceed on the first report, since the conflict is probably a reporting slip",
+							"es": "Proceder con el primer informe, porque el conflicto probablemente es un error de notificación"
+						},
+						"why": {
+							"en": "A probable slip is still unverified. Proceeding on it is committing without confirming the facts.",
+							"es": "Un error probable sigue sin verificar. Proceder sobre él es comprometerse sin confirmar los hechos."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 2,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a handover",
+			"es": "Caso nuevo: un relevo de turno"
+		},
+		"brief": {
+			"en": "A packing line starts a shift handover. The outgoing lead wrote a hold on one machine on a whiteboard. The incoming supervisor is also covering a second line. Decide how the hold is confirmed before the crew restarts.",
+			"es": "Una línea de embalaje inicia un relevo de turno. El líder saliente escribió una retención sobre una máquina en una pizarra. El supervisor entrante también cubre una segunda línea. Decide cómo se confirma la retención antes de que la cuadrilla reinicie."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "The hold was written on a whiteboard and was not confirmed with the outgoing shift.",
+			"es": "La retención se escribió en una pizarra y no se confirmó con el turno saliente."
+		},
+		"task": {
+			"type": "decision",
+			"options": [
+				{
+					"id": "confirm_hold_first",
+					"level": 2,
+					"label": {
+						"en": "Confirm the hold with the outgoing shift and the supervisor before restart",
+						"es": "Confirmar la retención con el turno saliente y el supervisor antes de reiniciar"
+					},
+					"why": {
+						"en": "Restart waits for confirmation of the hold, so the handover facts are checked before commitment.",
+						"es": "El reinicio espera la confirmación de la retención, así que los hechos del relevo se verifican antes del compromiso."
+					}
+				},
+				{
+					"id": "restart_with_observer",
+					"level": 1,
+					"label": {
+						"en": "Restart with a second person watching the machine while the hold is confirmed",
+						"es": "Reiniciar con una segunda persona vigilando la máquina mientras se confirma la retención"
+					},
+					"why": {
+						"en": "An observer lowers the risk, but the machine still runs before the hold is confirmed.",
+						"es": "Un observador reduce el riesgo, pero la máquina sigue funcionando antes de confirmar la retención."
+					}
+				},
+				{
+					"id": "restart_on_board",
+					"level": 0,
+					"label": {
+						"en": "Restart because the whiteboard shows the hold cleared",
+						"es": "Reiniciar porque la pizarra indica que la retención se levantó"
+					},
+					"why": {
+						"en": "A whiteboard note the outgoing shift did not confirm is not a verified status.",
+						"es": "Una nota en la pizarra que el turno saliente no confirmó no es un estado verificado."
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "loop",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Acts on an order without a readback and confirmation.",
+							"es": "Actúa sobre una orden sin repetición ni confirmación."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Confirms the order in the first exception.",
+							"es": "Confirma la orden en la primera excepción."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Confirms the order and the status before committing in both exceptions.",
+							"es": "Confirma la orden y el estado antes de comprometerse en ambas excepciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Commits on rank or on an unchecked report.",
+							"es": "Se compromete por el rango o por un informe sin contrastar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Escalates or cross-checks the conflicting status.",
+							"es": "Escala o contrasta el estado contradictorio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Cross-checks and escalates in both exceptions before committing.",
+							"es": "Contrasta y escala en ambas excepciones antes de comprometerse."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "evaluate",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.choice",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what a closed loop sounds like on a noisy line.",
+					"es": "Calentamiento: cómo suena un bucle cerrado en una línea ruidosa."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenarios 1 and 2: work through each in pairs, one playing the S2 worker.",
+					"es": "Escenarios 1 y 2: trabajar cada uno en parejas, una persona hace de trabajador de S2."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar handover case alone, then compare choices.",
+					"es": "Caso nuevo de relevo en solitario y luego comparar opciones."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Debrief: who knew what, and when.",
+					"es": "Puesta en común: quién sabía qué y cuándo."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "When is a senior's rank a reason to act, and when is it a reason to check?",
+				"es": "¿Cuándo es el rango de un superior una razón para actuar, y cuándo una razón para verificar?"
+			},
+			{
+				"en": "What would the S2 worker need to say to be heard without an argument?",
+				"es": "¿Qué necesitaría decir el trabajador de S2 para ser escuchado sin discusión?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "US DOE-HDBK-1028-2009, Human Performance Improvement Handbook, public overview https://www.energy.gov/ehss/articles/doe-hdbk-1028-2009 (team and leader context only; CRM-specific sector edition pending)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Team performance; communication and escalation; shift handover",
+				"es": "Rendimiento de equipos; comunicación y escalado; relevo de turno"
+			}
+		]
+	}
+}

@@ -1,0 +1,656 @@
+{
+	"id": "hp12-target-gaming",
+	"kind": "method_module",
+	"method_id": "HP12",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Target gaming and measure redesign (HP12)",
+		"es": "Metas manipuladas y rediseño de la medida (HP12)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and simple ratios. What a KPI, a target and a denominator are. Why a count can look better when fewer people are able to report.",
+		"es": "Porcentajes y razones simples. Qué son un KPI, una meta y un denominador. Por qué un recuento puede mejorar cuando menos personas pueden informar."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out a target's reported result from raw counts, and show which base (original promises, delivered only, or revised promises) gives which figure.",
+				"es": "Calcular el resultado informado de una meta a partir de recuentos brutos, y mostrar qué base (promesas originales, solo entregadas o promesas revisadas) da cada cifra."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "analyse",
+			"text": {
+				"en": "Explain how a target can improve on paper while the underlying condition does not, and say which figure answers the real question.",
+				"es": "Explicar cómo una meta puede mejorar sobre el papel mientras la situación de fondo no mejora, y decir qué cifra responde la pregunta real."
+			}
+		},
+		{
+			"id": "redesign",
+			"bloom": "create",
+			"text": {
+				"en": "Redesign a measure so it reports the real result, checks that controls work and watches for unintended consequences.",
+				"es": "Rediseñar una medida para que informe el resultado real, compruebe que los controles funcionan y vigile las consecuencias no previstas."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Goodhart's law and target-gaming literature (academic source pending; edition and page to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "OSHA, Worker Participation, safety-management guidance (https://www.osha.gov/safety-management/worker-participation): warns against incentives that discourage reporting (date and section to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Game design cases from issue #982 (Stage 27 and Stage 68): original learning cases, not published data (rights and SME check pending)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Reading a target's reported result against its true result; the effect of changing the base or the population counted; choosing and redesigning a measure that resists gaming.",
+				"es": "Leer el resultado informado de una meta frente a su resultado real; el efecto de cambiar la base o la población contada; elegir y rediseñar una medida que resista la manipulación."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Statistical tests of whether a change is real; pay and bonus design (see #822); building a KPI engine; any judgement that a named person acted in bad faith.",
+				"es": "Pruebas estadísticas de si un cambio es real; diseño de pagos y bonos (ver #822); construir un motor de KPI; cualquier juicio de que una persona concreta actuó de mala fe."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each case uses a few fixed numbers and one revised commitment. Real targets rarely have one clean cause, and the game does not model how people change their behaviour over several quarters.",
+				"es": "Cada caso usa pocas cifras fijas y un compromiso revisado. Las metas reales rara vez tienen una sola causa clara, y el juego no modela cómo cambia la conducta de las personas a lo largo de varios trimestres."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Near misses fall from 8 to 2",
+				"es": "Los casi accidentes bajan de 8 a 2"
+			},
+			"brief": {
+				"en": "The safety team has a target to cut reported near misses from 8 last quarter to 2 this quarter. Work out the reported percentage fall. The board will quote your figure.",
+				"es": "El equipo de seguridad tiene una meta: bajar los casi accidentes informados de 8 el trimestre pasado a 2 este trimestre. Calcula la caída porcentual informada. La dirección citará tu cifra."
+			},
+			"sheet": [
+				{
+					"en": "Last quarter: 8 near misses reported",
+					"es": "Trimestre pasado: 8 casi accidentes informados"
+				},
+				{
+					"en": "This quarter: 2 near misses reported",
+					"es": "Este trimestre: 2 casi accidentes informados"
+				},
+				{
+					"en": "Reporting access was restricted to two supervisors from week 4",
+					"es": "El acceso a informar se restringió a dos supervisores desde la semana 4"
+				}
+			],
+			"imperfect": {
+				"en": "Only the reported count is on the sheet. Access changed during the quarter, so the count may reflect who was able to report, not what happened on the floor.",
+				"es": "En la hoja solo figura el recuento informado. El acceso cambió durante el trimestre, así que el recuento puede reflejar quién podía informar, no lo que pasó en planta."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "reduction_pct",
+						"label": {
+							"en": "Reported fall (%)",
+							"es": "Caída informada (%)"
+						},
+						"expect": {
+							"value": 75.0
+						},
+						"why": {
+							"en": "(8 - 2) / 8 = 75%. The arithmetic is right; the question is whether the count can be trusted.",
+							"es": "(8 - 2) / 8 = 75%. La aritmética es correcta; la pregunta es si el recuento es fiable."
+						},
+						"tolerance": 0.1,
+						"errors": [
+							{
+								"near": 25.0,
+								"tolerance": 0.1,
+								"why": {
+									"en": "25% is what is left (2 of 8), not the fall. Ask: a fall from what, to what?",
+									"es": "25% es lo que queda (2 de 8), no la caída. Pregunta: ¿una caída desde qué, hasta qué?"
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Due dates move, the score rises",
+				"es": "Las fechas se mueven, la puntuación sube"
+			},
+			"brief": {
+				"en": "Ten orders carried a promised delivery date last quarter. Seven shipped on time, two shipped late and one is still open and overdue. Two late orders had their dates revised, with approval, before delivery. Work out on-time delivery on three views the team is comparing: the original promises, delivered orders only, and the revised promises.",
+				"es": "Diez pedidos tenían fecha de entrega prometida el trimestre pasado. Siete se enviaron a tiempo, dos tarde y uno sigue abierto y vencido. Dos pedidos tarde tuvieron sus fechas revisadas, con aprobación, antes de la entrega. Calcula la entrega a tiempo con las tres vistas que compara el equipo: las promesas originales, solo los pedidos entregados y las promesas revisadas."
+			},
+			"sheet": [
+				{
+					"en": "Orders with a promised date: 10",
+					"es": "Pedidos con fecha prometida: 10"
+				},
+				{
+					"en": "Delivered on time: 7; delivered late: 2; open and overdue: 1",
+					"es": "Entregados a tiempo: 7; entregados tarde: 2; abiertos y vencidos: 1"
+				},
+				{
+					"en": "Revised dates approved for 2 late orders before delivery; customers did not agree the new dates",
+					"es": "Fechas revisadas aprobadas para 2 pedidos tarde antes de la entrega; los clientes no aceptaron las nuevas fechas"
+				}
+			],
+			"imperfect": {
+				"en": "The revised dates were agreed after the orders had slipped. The overdue order is not in the delivered-only figure, and the customers' view of the new dates is not recorded.",
+				"es": "Las fechas revisadas se acordaron después de que los pedidos se retrasaran. El pedido vencido no aparece en la cifra de solo entregados, y no consta la opinión de los clientes sobre las nuevas fechas."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "original_pct",
+						"label": {
+							"en": "On time, original promises (%)",
+							"es": "A tiempo, promesas originales (%)"
+						},
+						"expect": {
+							"value": 70.0
+						},
+						"why": {
+							"en": "7 of the 10 original promises were kept: 70%. This is the customer's view.",
+							"es": "Se cumplieron 7 de las 10 promesas originales: 70%. Esta es la visión del cliente."
+						},
+						"tolerance": 0.1,
+						"errors": [
+							{
+								"near": 77.8,
+								"tolerance": 0.1,
+								"misconception": "shrink_base",
+								"why": {
+									"en": "77.8% drops the open overdue order from the base (7 of 9). That is a legitimate view only if it is labelled as delivered-only.",
+									"es": "77.8% quita el pedido vencido abierto de la base (7 de 9). Es una vista válida solo si se rotula como solo entregados."
+								}
+							},
+							{
+								"near": 90.0,
+								"tolerance": 0.1,
+								"misconception": "shrink_base",
+								"why": {
+									"en": "90% scores only the revised promises (9 of 10). The original service is still 70%.",
+									"es": "90% puntúa solo las promesas revisadas (9 de 10). El servicio original sigue en 70%."
+								}
+							}
+						]
+					},
+					{
+						"id": "delivered_only_pct",
+						"label": {
+							"en": "On time, delivered orders only (%)",
+							"es": "A tiempo, solo pedidos entregados (%)"
+						},
+						"expect": {
+							"value": 77.8
+						},
+						"why": {
+							"en": "7 of the 9 delivered orders: 77.8%. The open overdue order is left out, so this is a different view, not a better result.",
+							"es": "7 de los 9 pedidos entregados: 77.8%. Se deja fuera el pedido vencido abierto; es otra vista, no un mejor resultado."
+						},
+						"tolerance": 0.1,
+						"errors": [
+							{
+								"near": 70.0,
+								"tolerance": 0.1,
+								"why": {
+									"en": "70% still counts the overdue order as a miss. That is the original view.",
+									"es": "70% sigue contando el pedido vencido como incumplimiento. Es la vista original."
+								}
+							}
+						]
+					},
+					{
+						"id": "revised_pct",
+						"label": {
+							"en": "On time, revised promises (%)",
+							"es": "A tiempo, promesas revisadas (%)"
+						},
+						"expect": {
+							"value": 90.0
+						},
+						"why": {
+							"en": "9 of the 10 orders against their revised dates: 90%. Label it as revised; it does not show the original service improved.",
+							"es": "9 de los 10 pedidos frente a sus fechas revisadas: 90%. Rotúlalo como revisado; no muestra que el servicio original mejorara."
+						},
+						"tolerance": 0.1,
+						"errors": [
+							{
+								"near": 70.0,
+								"tolerance": 0.1,
+								"why": {
+									"en": "70% uses the original promises. Revised dates are a separate view.",
+									"es": "70% usa las promesas originales. Las fechas revisadas son una vista aparte."
+								}
+							}
+						]
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Packing hall: cartons shipped per shift",
+			"es": "Sala de envasado: cajas enviadas por turno"
+		},
+		"brief": {
+			"en": "Last shift the packing hall shipped 470 cartons against a target of 480 (up from 400 a shift before). 30 of the shipped cartons came back damaged and were not counted as good output. The target counts cartons shipped. Choose the measure the team should use from now on.",
+			"es": "En el último turno la sala de envasado envió 470 cajas frente a una meta de 480 (y 400 en el turno anterior). 30 de las cajas enviadas volvieron dañadas y no se contaron como producción buena. La meta cuenta las cajas enviadas. Elige la medida que el equipo debe usar desde ahora."
+		},
+		"sheet": [
+			{
+				"en": "Previous shift: 400 cartons shipped",
+				"es": "Turno anterior: 400 cajas enviadas"
+			},
+			{
+				"en": "Last shift: 470 cartons shipped, 30 returned damaged",
+				"es": "Último turno: 470 cajas enviadas, 30 devueltas dañadas"
+			}
+		],
+		"imperfect": {
+			"en": "Returns arrive two days after shipment, so the last shift's damaged count is still incomplete.",
+			"es": "Las devoluciones llegan dos días después del envío, así que el recuento de dañadas del último turno aún está incompleto."
+		},
+		"task": {
+			"type": "decision",
+			"options": [
+				{
+					"id": "keep_shipped",
+					"level": 0,
+					"label": {
+						"en": "Keep cartons shipped as the target",
+						"es": "Mantener las cajas enviadas como meta"
+					},
+					"why": {
+						"en": "Shipping damaged goods raises the count, so the target rewards output that comes back. The reported gain of 17.5% overstates the real gain.",
+						"es": "Enviar mercancía dañada sube el recuento, así que la meta premia producción que vuelve. La mejora informada de 17.5% exagera la real."
+					}
+				},
+				{
+					"id": "add_returns",
+					"level": 1,
+					"label": {
+						"en": "Keep the target and show returns beside it",
+						"es": "Mantener la meta y mostrar las devoluciones al lado"
+					},
+					"why": {
+						"en": "Better, because the damage is visible. But the target still pushes volume, so the next step is to make good output the number that counts.",
+						"es": "Mejor, porque el daño se ve. Pero la meta sigue empujando volumen; el siguiente paso es que cuente la producción buena."
+					}
+				},
+				{
+					"id": "net_good_output",
+					"level": 2,
+					"label": {
+						"en": "Target net good cartons, with the damage rate watched as a check",
+						"es": "Meta de cajas buenas netas, con la tasa de daño vigilada como control"
+					},
+					"why": {
+						"en": "Net good output (440 against 400, a 10% gain) is what the customer receives. The damage rate is a check on the process, not a reward for volume.",
+						"es": "La producción buena neta (440 frente a 400, una mejora de 10%) es lo que recibe el cliente. La tasa de daño es un control del proceso, no un premio por volumen."
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The reported fall or the on-time figure was not worked out correctly.",
+							"es": "La caída informada o la cifra a tiempo no se calcularon bien."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The reported fall and the original on-time figure are right.",
+							"es": "La caída informada y la cifra original a tiempo son correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.reduction_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.original_pct",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All three views of on-time delivery are right and labelled.",
+							"es": "Las tres vistas de entrega a tiempo son correctas y están rotuladas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.reduction_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.original_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.delivered_only_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.revised_pct",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Treats the headline figure as the real improvement.",
+							"es": "Trata la cifra principal como la mejora real."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Gets the fall in the near-miss count right, but does not link it to who could report.",
+							"es": "Obtiene bien la caída del recuento de casi accidentes, pero no la relaciona con quién podía informar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.reduction_pct",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Shows that the headline can move while the base or the access changes, and says which figure answers the real question.",
+							"es": "Muestra que la cifra principal puede moverse mientras cambian la base o el acceso, y dice qué cifra responde la pregunta real."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.reduction_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.original_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.delivered_only_pct",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "redesign",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Keeps a count as the target, or redesigns it without checking the effect.",
+							"es": "Mantiene un recuento como meta, o la rediseña sin comprobar el efecto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Adds a second number beside the target.",
+							"es": "Añade un segundo número junto a la meta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.reduction_pct",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Redesigns the measure around the real result and the controls, and chooses it on the unfamiliar case.",
+							"es": "Rediseña la medida en torno al resultado real y a los controles, y la elige en el caso nuevo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.reduction_pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.revised_pct",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "redesign",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.choice",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "trust_headline",
+			"title": {
+				"en": "A reported fall or rise is a real improvement",
+				"es": "Una caída o subida informada es una mejora real"
+			},
+			"explain": {
+				"en": "A count can fall because fewer people are able to report, and a shipped count can rise because damaged goods are included. Check what the number measures before you quote it.",
+				"es": "Un recuento puede bajar porque menos personas pueden informar, y un recuento de envíos puede subir porque se incluyen mercancías dañadas. Comprueba qué mide la cifra antes de citarla."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.trust_headline",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "shrink_base",
+			"title": {
+				"en": "Changing the base changes the performance",
+				"es": "Cambiar la base cambia el desempeño"
+			},
+			"explain": {
+				"en": "Leaving out open or overdue orders, or scoring only revised dates, raises the percentage without any delivery improving. Each view is valid only when it is labelled.",
+				"es": "Dejar fuera los pedidos abiertos o vencidos, o puntuar solo las fechas revisadas, sube el porcentaje sin que mejore ninguna entrega. Cada vista solo es válida si se rotula."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.shrink_base",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what does a target make people do?",
+					"es": "Calentamiento: ¿qué hace una meta que la gente haga?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1 and 2 in pairs: compare the views and the near-miss trap.",
+					"es": "Escenarios 1 y 2 en parejas: comparar las vistas y la trampa de los casi accidentes."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Debrief: which figure answers the real question, and what should the target watch instead?",
+					"es": "Puesta en común: ¿qué cifra responde la pregunta real y qué debería vigilar la meta en su lugar?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Packing hall case alone, then debrief.",
+					"es": "Caso de la sala de envasado en solitario y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The near-miss count fell by 75%. What would you need to know before you believe it, and who could you ask?",
+				"es": "El recuento de casi accidentes bajó 75%. ¿Qué necesitarías saber antes de creerlo, y a quién preguntarías?"
+			},
+			{
+				"en": "Two of three on-time views are above 70%. Which one would you show the customer, and why?",
+				"es": "Dos de tres vistas de entrega a tiempo superan el 70%. ¿Cuál mostrarías al cliente, y por qué?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Goodhart's law and target-gaming literature (source to be confirmed)",
+				"status": "to be confirmed"
+			},
+			{
+				"cite": "OSHA, Worker Participation, safety-management guidance (to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations performance measures; KPI design; safety reporting culture",
+				"es": "Medidas de rendimiento operativo; diseño de KPI; cultura de reporte en seguridad"
+			}
+		]
+	}
+}
