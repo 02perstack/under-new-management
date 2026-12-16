@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
-const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector"]
+const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
@@ -50,6 +50,9 @@ func run() -> void:
 			check(result.counts.audit_refused>=1 and result.counts.escalated==1,id+" sees actual refusal and cannot make an operational purchase")
 		if id=="shift_supervisor":
 			check(result.counts.audit_refused>=1,id+" cannot purchase using floor delegation")
+		if id in ["procurement_officer","supply_chain_manager"]:
+			check(result.counts.suppliers_observed==2 and result.counts.supplier_late>=1 and result.counts.supplier_short>=3,id+" exposes observed late and short receipts")
+			check(result.counts.done>=1,id+" commits an actual order")
 		print(id,result.counts,result.goals.map(func(g): return g.met))
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
