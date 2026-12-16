@@ -1,0 +1,596 @@
+{
+	"id": "us11-workers-comp-two-states",
+	"kind": "method_module",
+	"method_id": "US11",
+	"tier": "C",
+	"wave": 4,
+	"title": {
+		"en": "One claim under two states' workers' compensation rules",
+		"es": "Un caso bajo las reglas de compensación laboral de dos estados"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and simple multiplication. What a weekly cap is. What a notice deadline is. Reading a rule that depends on the place where the claim is made.",
+		"es": "Porcentajes y multiplicación simple. Qué es un tope semanal. Qué es un plazo de aviso. Leer una regla que depende del lugar donde se presenta el caso."
+	},
+	"outcomes": [
+		{
+			"id": "rules",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the weekly benefit for one claim under each of two fictional rule sets, including a cap.",
+				"es": "Calcular el beneficio semanal de un caso con cada uno de dos conjuntos de reglas ficticios, incluido un tope."
+			}
+		},
+		{
+			"id": "route",
+			"bloom": "analyse",
+			"text": {
+				"en": "Decide which rule set governs a claim, and which deadline and first step come from that rule set only.",
+				"es": "Decidir qué conjunto de reglas rige un caso, y qué plazo y primer paso vienen solo de ese conjunto."
+			}
+		},
+		{
+			"id": "limits",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a claim in an unfamiliar case: say which numbers can be trusted, which need a source check, and who must review the legal step.",
+				"es": "Juzgar un caso nuevo: decir qué cifras son fiables, cuáles necesitan verificar la fuente y quién debe revisar el paso legal."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "U.S. Department of Labor, workers' compensation pages (https://www.dol.gov/general/topic/workcomp and https://www.dol.gov/agencies/owcp/wc). Each state's own statute and current edition: to be confirmed.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Weekly benefit as a share of average weekly wage with a cap, notice deadlines, and why one state's rule must not be used for another state's claim. Two fictional rule sets, labelled as such in the game.",
+				"es": "Beneficio semanal como parte del salario semanal medio con tope, plazos de aviso, y por qué la regla de un estado no debe usarse para el caso de otro. Dos conjuntos de reglas ficticios, marcados así en el juego."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Real state laws and figures, federal programs, medical treatment, diagnosis, claim adjudication, return-to-work plans, employer liability and legal advice.",
+				"es": "Leyes y cifras reales de los estados, programas federales, tratamiento médico, diagnóstico, resolución de casos, planes de regreso al trabajo, responsabilidad del empleador y asesoría legal."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each fictional rule set has one benefit formula, one cap and one notice deadline. No waiting days, partial disability, offsets or appeals. The numbers are teaching values, not any state's figures.",
+				"es": "Cada conjunto ficticio tiene una fórmula de beneficio, un tope y un plazo de aviso. Sin días de espera, incapacidad parcial, compensaciones ni apelaciones. Las cifras son valores didácticos, no cifras de ningún estado."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Weekly benefit in each state",
+				"es": "Beneficio semanal en cada estado"
+			},
+			"brief": {
+				"en": "Fictional rule set NORTH: weekly benefit is two-thirds of average weekly wage (AWW), capped at $1,000 a week. Fictional rule set SOUTH: weekly benefit is 60% of AWW, capped at $700 a week. A worker's AWW is $1,400. Work out the weekly benefit under NORTH, under SOUTH, and the difference.",
+				"es": "Conjunto de reglas ficticio NORTE: el beneficio semanal es dos tercios del salario semanal medio (SSM), con tope de $1,000 a la semana. Conjunto ficticio SUR: el beneficio semanal es el 60% del SSM, con tope de $700 a la semana. El SSM del trabajador es $1,400. Calcula el beneficio semanal con NORTE, con SUR y la diferencia."
+			},
+			"data": {
+				"aww": 1400,
+				"north": {
+					"rate": 0.666667,
+					"cap": 1000
+				},
+				"south": {
+					"rate": 0.6,
+					"cap": 700
+				}
+			},
+			"imperfect": {
+				"en": "The claim file does not say in which state the injury happened. Both rule sets are worked here because the brief names both.",
+				"es": "El expediente no dice en qué estado ocurrió la lesión. Se calculan ambos conjuntos porque el enunciado nombra los dos."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "north",
+						"label": "Weekly benefit under NORTH ($)",
+						"expect": {
+							"value": 933.33
+						},
+						"why": {
+							"en": "2/3 x 1,400 = 933.33. This is under the $1,000 cap, so the cap does not apply.",
+							"es": "2/3 x 1.400 = 933,33. Está por debajo del tope de $1.000, así que el tope no se aplica."
+						},
+						"tolerance": 0.5,
+						"errors": []
+					},
+					{
+						"id": "south",
+						"label": "Weekly benefit under SOUTH ($)",
+						"expect": {
+							"value": 700
+						},
+						"why": {
+							"en": "60% x 1,400 = 840, but the SOUTH cap is $700. The benefit is $700.",
+							"es": "60% x 1.400 = 840, pero el tope de SUR es $700. El beneficio es $700."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 840,
+								"tolerance": 0.5,
+								"misconception": "cap_missed",
+								"why": {
+									"en": "840 is the rate before the cap. Apply the cap after the rate.",
+									"es": "840 es la tasa antes del tope. Aplica el tope después de la tasa."
+								}
+							}
+						]
+					},
+					{
+						"id": "difference",
+						"label": "Difference, NORTH minus SOUTH ($ a week)",
+						"expect": {
+							"value": 233.33
+						},
+						"why": {
+							"en": "933.33 - 700 = 233.33 a week. The two rule sets differ because of both the rate and the cap.",
+							"es": "933,33 - 700 = 233,33 a la semana. Las dos reglas difieren por la tasa y por el tope."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 93.33,
+								"tolerance": 0.5,
+								"misconception": "other_state_rule",
+								"why": {
+									"en": "93.33 compares NORTH's benefit with SOUTH's rate before its cap. That mixes two rule sets. Use each state's own rate and cap.",
+									"es": "93,33 compara el beneficio de NORTE con la tasa de SUR antes de su tope. Eso mezcla dos conjuntos de reglas. Usa la tasa y el tope propios de cada estado."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Which rule and which first step",
+				"es": "Qué regla y qué primer paso"
+			},
+			"brief": {
+				"en": "A worker in a NORTH claim was hurt on Monday and told the supervisor on Friday. Under NORTH (fictional) the notice deadline is 10 days from the injury. Under SOUTH (fictional) it is 30 days. The worker is not sure which state's rules apply. Choose the first step.",
+				"es": "Un trabajador de un caso NORTE se lesionó el lunes y avisó al supervisor el viernes. Según NORTE (ficticio) el plazo de aviso es de 10 días desde la lesión. Según SUR (ficticio) es de 30 días. El trabajador no está seguro de qué reglas aplican. Elige el primer paso."
+			},
+			"data": {
+				"injury_day": 1,
+				"reported_day": 5,
+				"north_deadline_days": 10,
+				"south_deadline_days": 30
+			},
+			"imperfect": {
+				"en": "The claim does not yet say where the injury happened, so which rule set applies is not settled. The report date is a supervisor's note, not a verified time.",
+				"es": "El caso aún no dice dónde ocurrió la lesión, así que no está claro qué conjunto de reglas aplica. La fecha del informe es una nota del supervisor, no una hora verificada."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "wait",
+						"label": {
+							"en": "Wait and see whether the worker's condition gets better before writing anything down.",
+							"es": "Esperar a ver si la condición del trabajador mejora antes de anotar nada."
+						},
+						"level": 0,
+						"why": {
+							"en": "Waiting can lose the notice deadline and the record of the verified incident. Record the facts first.",
+							"es": "Esperar puede hacer perder el plazo de aviso y el registro del incidente verificado. Registra primero los hechos."
+						}
+					},
+					{
+						"id": "north_only",
+						"label": {
+							"en": "Record the incident, confirm where it happened, and apply NORTE's 10-day deadline now, while sending the worker to competent assistance.",
+							"es": "Registrar el incidente, confirmar dónde ocurrió y aplicar el plazo de 10 días de NORTE ya, mientras se envía al trabajador a asistencia competente."
+						},
+						"level": 1,
+						"why": {
+							"en": "Partly right: the deadline is correct only if the claim is under NORTH. Confirm the state before relying on it.",
+							"es": "Parcialmente bien: el plazo es correcto solo si el caso es de NORTE. Confirma el estado antes de confiar en él."
+						}
+					},
+					{
+						"id": "record_route",
+						"label": {
+							"en": "Record the incident and the date reported with confidentiality, route the worker to competent assistance now, and confirm which state's notice rule applies before using any deadline.",
+							"es": "Registrar el incidente y la fecha del aviso con confidencialidad, enviar al trabajador a asistencia competente ahora, y confirmar qué regla de aviso de qué estado aplica antes de usar cualquier plazo."
+						},
+						"level": 2,
+						"why": {
+							"en": "This protects the worker and keeps the record. It also refuses to use one state's deadline for a claim that may fall under the other. Legal review comes after.",
+							"es": "Esto protege al trabajador y conserva el registro. También evita usar el plazo de un estado para un caso que puede ser del otro. La revisión legal viene después."
+						}
+					},
+					{
+						"id": "south_longer",
+						"label": {
+							"en": "Use SOUTH's 30-day deadline because it is longer, so there is no rush.",
+							"es": "Usar el plazo de 30 días de SUR porque es más largo, así que no hay prisa."
+						},
+						"level": 0,
+						"why": {
+							"en": "Never choose the longer deadline by guess. It may belong to the other state's rules, and the claim may already be late.",
+							"es": "Nunca elijas el plazo más largo por suposición. Puede pertenecer a las reglas del otro estado, y el caso podría ya estar fuera de plazo."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a lower wage",
+			"es": "Caso nuevo: un salario más bajo"
+		},
+		"brief": {
+			"en": "Same fictional rule sets: NORTH pays two-thirds of AWW, capped at $1,000 a week; SOUTH pays 60% of AWW, capped at $700 a week. A worker's AWW is $600. Work out the weekly benefit under NORTH and under SOUTH.",
+			"es": "Mismos conjuntos ficticios: NORTE paga dos tercios del SSM, con tope de $1,000 a la semana; SUR paga el 60% del SSM, con tope de $700 a la semana. El SSM del trabajador es $600. Calcula el beneficio semanal con NORTE y con SUR."
+		},
+		"data": {
+			"aww": 600
+		},
+		"imperfect": {
+			"en": "No state is named for the claim, so the answer must say which rule set each figure comes from.",
+			"es": "No se nombra el estado del caso, así que la respuesta debe decir de qué conjunto sale cada cifra."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "north",
+					"label": "Weekly benefit under NORTH ($)",
+					"expect": {
+						"value": 400
+					},
+					"why": {
+						"en": "2/3 x 600 = 400. Under the cap.",
+						"es": "2/3 x 600 = 400. Por debajo del tope."
+					},
+					"tolerance": 0.5
+				},
+				{
+					"id": "south",
+					"label": "Weekly benefit under SOUTH ($)",
+					"expect": {
+						"value": 360
+					},
+					"why": {
+						"en": "60% x 600 = 360. Under the cap.",
+						"es": "60% x 600 = 360. Por debajo del tope."
+					},
+					"tolerance": 0.5
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "rules",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No benefit worked out under the rule sets.",
+							"es": "No se calculó ningún beneficio con los conjuntos de reglas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "One state's benefit right.",
+							"es": "El beneficio de un estado correcto."
+						},
+						"when": {
+							"any": [
+								{
+									"metric": "s1:ok.north",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.south",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Both benefits and the difference right, with the cap applied.",
+							"es": "Ambos beneficios y la diferencia correctos, con el tope aplicado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.north",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.south",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.difference",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "route",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "First step chosen would lose the record or the deadline.",
+							"es": "El primer paso elegido haría perder el registro o el plazo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Record and care started, but the state is not confirmed before a deadline is used.",
+							"es": "Registro y atención iniciados, pero el estado no se confirma antes de usar un plazo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Record, care and state confirmation in that order.",
+							"es": "Registro, atención y confirmación del estado, en ese orden."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Unfamiliar case not worked.",
+							"es": "Caso nuevo no resuelto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "One benefit right on the unfamiliar case.",
+							"es": "Un beneficio correcto en el caso nuevo."
+						},
+						"when": {
+							"any": [
+								{
+									"metric": "ok.north",
+									"eq": true
+								},
+								{
+									"metric": "ok.south",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Both benefits right on the unfamiliar case, with each figure tied to its rule set.",
+							"es": "Ambos beneficios correctos en el caso nuevo, con cada cifra ligada a su conjunto de reglas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "ok.north",
+									"eq": true
+								},
+								{
+									"metric": "ok.south",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "rules",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.north",
+								"eq": true
+							},
+							{
+								"metric": "ok.south",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "cap_missed",
+			"title": {
+				"en": "The cap is applied before the rate, or not at all",
+				"es": "El tope se aplica antes de la tasa, o no se aplica"
+			},
+			"explain": {
+				"en": "A benefit cap limits the final weekly figure. Work the rate first, then compare with the cap.",
+				"es": "Un tope de beneficio limita la cifra semanal final. Calcula primero la tasa y luego compara con el tope."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cap_missed",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "other_state_rule",
+			"title": {
+				"en": "Using one state's rule for the other state's claim",
+				"es": "Usar la regla de un estado para el caso del otro"
+			},
+			"explain": {
+				"en": "Each state's benefit, cap and deadline come only from that state's own rules. Check which state governs the claim before using a figure.",
+				"es": "El beneficio, el tope y el plazo de cada estado vienen solo de sus propias reglas. Comprueba qué estado rige el caso antes de usar una cifra."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.other_state_rule",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 45,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: why a benefit can depend on where the claim is made. Ask who decides which rules apply.",
+					"es": "Calentamiento: por qué un beneficio puede depender de dónde se presenta el caso. Pregunta quién decide qué reglas aplican."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenarios 1 and 2: work the two fictional rule sets by hand, then choose the first step and name the confirmation still needed.",
+					"es": "Escenarios 1 y 2: calcular los dos conjuntos ficticios a mano, luego elegir el primer paso y nombrar la confirmación que aún falta."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar case alone, then debrief the two common mistakes and the limits of the fictional rules.",
+					"es": "Caso nuevo en solitario, luego revisión de los dos errores comunes y de los límites de las reglas ficticias."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The fictional NORTH rule pays more here. Does a higher benefit mean the worker is better off overall? What else would you need to know?",
+				"es": "La regla ficticia NORTE paga más aquí. ¿Un beneficio mayor significa que el trabajador está mejor en conjunto? ¿Qué más necesitarías saber?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "U.S. Department of Labor workers' compensation pages (edition and each state's statute to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Human resources and workers' compensation; claims administration; comparing jurisdictions",
+				"es": "Recursos humanos y compensación laboral; administración de casos; comparar jurisdicciones"
+			}
+		]
+	}
+}
