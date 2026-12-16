@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
-const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator"]
+const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
@@ -57,6 +57,17 @@ func run() -> void:
 			check(result.counts.receipts==2 and result.counts.rack_units==5,id+" observes real putaway and separate receiving lots")
 		if id=="dispatch_coordinator":
 			check(result.counts.collection_booked==1 and result.counts.refused>=1,id+" books one actual collection without duplicate purchase")
+		if id=="department_manager":
+			check(result.counts.backup_decisions==1 and result.counts.audit_refused>=1,"qualified backup shares the budget")
+		if id=="production_planner":
+			check(result.counts.plan_months==1 and result.counts.refused==1,"frozen plan cannot be overwritten")
+		if id=="continuous_improvement_lead":
+			check(result.counts.kaizen_trials==2 and result.counts.kaizen_better==1 and result.counts.kaizen_reported==1,"real bench trials retain failed evidence")
+		if id=="process_engineer":
+			check(result.counts.comparable_trials==2 and result.comparisons.size()==1,"paired control and disruption result returned")
+			if result.comparisons.size()==1: check(result.comparisons[0].origins.difference=="counterfactual","difference explicitly counterfactual")
+		if id=="project_manager":
+			check(result.counts.project_steps==1 and result.counts.project_links==1 and result.counts.refused==1,"premature benefit check refused")
 		print(id,result.counts,result.goals.map(func(g): return g.met))
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
