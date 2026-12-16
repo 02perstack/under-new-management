@@ -13,10 +13,12 @@ const Delegation=preload("res://game/sim/delegation.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const Supplier=preload("res://game/sim/supplier_performance.gd")
+const Scenario=preload("res://game/sim/scenario_io.gd")
+const Shipping=preload("res://game/sim/shipping.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -33,6 +35,10 @@ static func text(entry, spanish: bool=false) -> String:
 ## What a role can read from the model. The role's `sees` list picks from these; nothing else is shown.
 static func facts() -> Dictionary:
 	return {
+		"receiving_units":func(m): return str(m.warehouse_load(-1)),
+		"rack_units":func(m): return str(m.warehouse_load(0))+" / "+str(m.warehouse_load(1)),
+		"collection_minute":func(m): return str(m.s.get("shipping",{}).get("extra_pickup",{}).get("minute",-1)),
+		"dispatch_count":func(m): return str(m.s.jobs.filter(func(j): return j.has("dispatched_at")).size()),
 		"supplier_evidence":func(m): return "\n".join(Supplier.lines(m,Supplier.compare(m,0,2,0,16))),
 		"cash":func(m): return m.dollars(int(m.s.cash)),
 		"learner_skills":func(m): return str(m.s.workers[0].skills.size()),
@@ -92,6 +98,21 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return {"ok":stopped.contains("stopped"),"text":stopped}
 		"act":
 			return Delegation.act(model,str(d.role),str(d.action),int(d.get("target",-1)),int(d.get("minutes",0)))
+		"receive_stock":
+			var received: String=model.check_in_delivery(int(d.held),int(d.rejected))
+			return {"ok":received.begins_with("Checked in"),"text":received}
+		"putaway":
+			var moved: String=model.move_stock_lot(int(d.lot),int(d.destination))
+			return {"ok":moved.begins_with("Moving"),"text":moved}
+		"sample_lot":
+			var sampled: String=model.record_lot_sample(int(d.lot),1,0,str(d.note))
+			return {"ok":sampled.contains("0 of 1 failed"),"text":sampled}
+		"release_lot":
+			var released: String=model.set_material_lot_hold(int(d.lot),false)
+			return {"ok":released.contains("released"),"text":released}
+		"extra_collection":
+			var booked: String=Shipping.book_extra_pickup(model)
+			return {"ok":booked.begins_with("Extra collection booked"),"text":booked}
 		"supplier_order":
 			var ordered: String=model.buy_material(int(d.material),int(d.supplier))
 			return {"ok":ordered.contains("Arrival"),"text":ordered}
@@ -125,8 +146,14 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	var role: Dictionary=roles().get(id,{})
 	if role.is_empty(): return {}
 	var model=Model.new()
-	model.s.release_paused=true
-	_setup(model,role.setup)
+	if role.setup.get("case","")=="two_loads_one_dock":
+		var parsed: Dictionary=Scenario.parse(FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json"))
+		if not parsed.has("model"): return {}
+		model=parsed.model
+		if role.setup.get("pause_release",false): model.s.release_paused=true
+	else:
+		model.s.release_paused=true
+		_setup(model,role.setup)
 	var done: Array[String]=[]
 	var escalated: Array[String]=[]
 	var refused: Array[String]=[]
@@ -144,6 +171,12 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 		"refused":refused.size(),"learner_skills":model.s.workers[0].skills.size(),"training":int(model.s.training),
 		"spares":int(model.s.supply.get("spares",0)),"quality_held":int(model.s.get("quality_hold",false)),
 		"quality_reviewed":int(model.s.get("quality_standard",false)),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+	counts["rack_units"]=0
+	counts["receipts"]=model.s.get("supply",{}).get("receiving",{}).get("receipts",[]).size()
+	counts["collection_booked"]=int(model.s.get("shipping",{}).has("extra_pickup"))
+	counts["dispatch_count"]=model.s.jobs.filter(func(j): return j.has("dispatched_at")).size()
+	if model.s.get("supply",{}).has("warehouse"):
+		counts["rack_units"]=model.warehouse_load(1)
 	var supplier_rows: Array=Supplier.compare(model,0,2,0,16).get("rows",[])
 	counts["suppliers_observed"]=supplier_rows.filter(func(row): return row.observed).size()
 	counts["supplier_late"]=supplier_rows.reduce(func(total,row): return total+int(row.late),0)
