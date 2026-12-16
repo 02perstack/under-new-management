@@ -259,6 +259,7 @@
     "save_file_faults_tests.gd",
     "save_format_tests.gd",
     "save_history_log_tests.gd",
+    "save_host_tests.gd",
     "save_integrity_tests.gd",
     "save_recovery_tests.gd",
     "scenario_basics_editor_tests.gd",
@@ -1242,6 +1243,10 @@
     },
     "save_history_log_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "save_host_tests.gd": {
+      "pattern": "PASS: save host \\d+ checks: ACC-2340 ACC-2341 ACC-2342 ACC-2343 ACC-2344 ACC-2345 ACC-2346 ACC-2347 ",
       "count": 1
     },
     "save_integrity_tests.gd": {
