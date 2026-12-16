@@ -38,12 +38,19 @@ static func show_list(game) -> void:
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
 
+## The jurisdictions a lesson rests on (from its sources, in order), with its review status.
+static func basis_line(entry: Dictionary) -> String:
+	var places: Array[String]=[]
+	for source in entry.get("sources",[]):
+		if not places.has(str(source.jurisdiction)): places.append(str(source.jurisdiction))
+	return "%s: %s\n%s" % [L.t("Rests on"),"; ".join(PackedStringArray(places)),L.t("Draft, not reviewed by a qualified person")]
+
 static func show_case(game, id: String, chosen: int=-1) -> void:
 	var entry: Dictionary=find_case(id)
 	if entry.is_empty(): return show_list(game)
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSON")
-	var lines: Array[String]=[str(text(entry,"title")),L.t("Draft, not reviewed by a qualified person"),str(text(entry,"situation"))]
+	var lines: Array[String]=[str(text(entry,"title")),basis_line(entry),str(text(entry,"situation"))]
 	lines.append(L.t("Evidence")+"\n"+"\n".join(Array(text(entry,"evidence_trail")).map(func(fact): return "- "+str(fact))))
 	if chosen<0:
 		lines.append(L.t("Which response would you choose?"))
@@ -60,7 +67,7 @@ static func show_case(game, id: String, chosen: int=-1) -> void:
 			lines.append("%s · %s\n%s\n%s" % [L.t("Follow-up"),str(text(follow,"title")),str(text(follow,"situation")),str(text(follow,"principle"))])
 		var sources: Array[String]=[]
 		for source in entry.get("sources",[]):
-			sources.append("- %s · %s · %s\n  %s" % [str(source.jurisdiction),str(source.type),str(source.title),str(source.version)])
+			sources.append("- %s · %s · %s\n  %s · %s" % [str(source.jurisdiction),str(source.type),str(source.title),str(source.version),str(source.url)])
 		lines.append(L.t("Sources (not legal advice)")+"\n"+"\n".join(sources))
 		game.report_link(L.t("Try another response"),func(): show_case(game,id))
 	game.report_link(L.t("All hazard lessons"),func(): show_list(game))
