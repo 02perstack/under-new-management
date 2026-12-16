@@ -27,6 +27,7 @@ Start with the [main README](../README.md) for the project, source preview and f
 | [V1_RELEASE_CHECKLIST.md](V1_RELEASE_CHECKLIST.md) | Person checks and release gates; no gate is verified yet |
 | [RELEASE_NOTES.md](RELEASE_NOTES.md) | What is in the current source build |
 | [CLASSROOM.md](CLASSROOM.md) | SCORM 1.2 package and class market host, with what each exposes |
+| [INTRO_SESSION.md](INTRO_SESSION.md) | 75-minute introductory session for an instructor: preparation, plan, fallback, debrief and record sheets (draft) |
 | [TRAINING.md](TRAINING.md) | What a trainer can use today, what is draft and what is planned |
 | [ROADMAP.md](ROADMAP.md) | Where the game is going |
 | [ROLE_DAYS.md](ROLE_DAYS.md) | The role-day framework, three pilots, 37 planned roles |

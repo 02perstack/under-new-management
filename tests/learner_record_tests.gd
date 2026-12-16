@@ -27,8 +27,34 @@ func completion_record() -> void:
 	assert(Record.concepts("No such case").is_empty())
 	assert(page.html.contains("Sam &lt;b&gt;") and not page.html.contains("Sam <b>") and page.html.contains("80/100"))
 
+## #33: transfer is marked by a person, listed apart from practice, with hints and interruptions shown; never inferred.
+func transfer_evidence() -> void:
+	var practice: Dictionary=attempt("t0",90.0)
+	var none: Dictionary=Record.completion_record({"learner_id":"abc","display_name":"","attempts":[practice]})
+	assert(none.text.contains("No transfer attempt is recorded") and not none.text.contains("A transfer score is evidence"),none.text)
+	var r=Record.new("user://learner_record_test_transfer.json")
+	assert(r.add_attempt(practice)=="")
+	var hinted: Dictionary=attempt("t1",75.0); hinted.scenario="Repair depot"
+	var clean: Dictionary=attempt("t2"); clean.hints_used=0; clean.scenario="Repair depot"
+	var cut: Dictionary=attempt("t3"); cut.status="abandoned"; cut.scenario="Repair depot"
+	for a in [hinted,clean,cut]: assert(r.add_attempt(a)=="")
+	for id in ["t1","t2","t3"]: assert(r.update_attempt(id,{"evidence":"transfer"})=="")
+	assert(r.update_attempt("t0",{"evidence":"exam"})=="bad evidence" and not r.data.attempts[0].has("evidence"),"a bad change changes nothing")
+	assert(r.update_attempt("nope",{"evidence":"transfer"})=="no such attempt")
+	var bad: Dictionary=attempt("t4"); bad["evidence"]="certified"
+	assert(r.add_attempt(bad)=="bad evidence")
+	var page: Dictionary=Record.completion_record(r.data)
+	assert(page.text.contains("Repair depot (version 1), 2026-12-08: assessed score 75/100; hints recorded by the game: 1 · help given, so not independent"),page.text)
+	assert(page.text.contains("Repair depot (version 1), 2026-12-08: not assessed; hints recorded by the game: 0\n"),page.text)
+	assert(page.text.contains("interrupted, not assessed") and page.text.contains("not proof of learning") and not page.text.contains("rush-order.json (version 1), 2026-12-08: assessed"))
+	assert(page.html.contains("<h2>Transfer evidence</h2>"))
+	var again=Record.new(r.path)
+	assert(again.load_record()=="" and again.data.attempts[1].evidence=="transfer","the mark is saved")
+	DirAccess.remove_absolute(r.path)
+
 func run() -> void:
 	completion_record()
+	transfer_evidence()
 	var path="user://learner_record_test.json"
 	for f in DirAccess.get_files_at("user://"): if f.begins_with("learner_record_test"): DirAccess.remove_absolute("user://"+f)
 	var r=Record.new(path)
@@ -118,6 +144,14 @@ func run() -> void:
 	assert(named.data.display_name=="Sam")
 	assert(press.call("Cohort and course view (instructor)") and press.call("Import a learner record"))
 	close_files.call()
+	# #33: the assessor marks the scored run as a transfer attempt and back
+	assert(named.add_attempt(attempt("s1"))=="" and named.save_record())
+	game.report_dialogs.recorded_attempt="s1"
+	game.report_dialogs.show_run_scoring()
+	assert(press.call("Attempt type: practice"))
+	assert(press.call("Attempt type: independent transfer (unfamiliar case, no help)"))
+	named.load_record()
+	assert(named.data.attempts[0].evidence=="practice")
 	for label in ["Curriculum tracks","Calibration fit report"]:
 		game.report_dialogs.show_learner_record()
 		assert(press.call(label),label)

@@ -16209,5 +16209,43 @@
     ],
     "dependencies": [],
     "next_action": "Rendered side-by-side captures (title, floor, catalogue, desks, report) and owner visual sign-off of one reference sheet remain human work (#61)."
+  },
+  {
+    "id": "ACC-2280",
+    "description": "Transfer evidence apart from practice (#33): an assessor marks a scored attempt as independent transfer; the completion record lists transfer attempts separately with hints and interruptions and never infers transfer from completed shifts",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "learner_record_tests.gd: an invalid evidence kind is refused and changes nothing; a marked transfer attempt is saved, listed under Transfer evidence with its assessed score or not assessed, its recorded hints flagged as help given, an abandoned one as interrupted; practice never appears there; the run scoring screen toggles the mark",
+    "status": "implemented",
+    "sources": [
+      "game/sim/learner_record.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/learner_record_tests.gd"
+    ],
+    "dependencies": [
+      "PX-080"
+    ],
+    "next_action": "Source checks only. Still open (#33): an independent facilitator session with an unfamiliar case, assessed by a person; no learner data exists and no learning claim is made."
+  },
+  {
+    "id": "ACC-2281",
+    "description": "Introductory 75-minute instructor session pack (#436): preparation, timed plan, fallback, debrief, prediction sheet, instructor record and independent pilot condition, labelled draft",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "harness/tests/test_intro_session.py: the plan sums to 75 minutes in the agreed parts, the draft and no-pilot statements are present, every named screen label exists in the game, the named cases exist and links resolve",
+    "status": "implemented",
+    "sources": [
+      "docs/INTRO_SESSION.md",
+      "docs/CLASSROOM.md"
+    ],
+    "tests": [
+      "harness/tests/test_intro_session.py"
+    ],
+    "dependencies": [
+      "PX-100"
+    ],
+    "next_action": "Document checks only. Still open (#436): an instructor who did not build the game runs it without the author and records timings; the purpose-built #434 shift cases and the Stage 39 method export gap are separate."
   }
 ]
