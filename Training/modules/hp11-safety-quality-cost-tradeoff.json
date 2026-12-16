@@ -483,32 +483,32 @@
 					}
 				]
 			}
-		]
-	},
-	"follow_up": {
-		"scenario": "f1",
-		"required": true,
-		"outcomes": [
-			{
-				"id": "calc",
-				"when": {
-					"all": [
-						{
-							"metric": "ok.shortfall_units",
-							"eq": true
-						},
-						{
-							"metric": "ok.incremental_cost",
-							"eq": true
-						},
-						{
-							"metric": "ok.net_contribution",
-							"eq": true
-						}
-					]
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "calc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.shortfall_units",
+								"eq": true
+							},
+							{
+								"metric": "ok.incremental_cost",
+								"eq": true
+							},
+							{
+								"metric": "ok.net_contribution",
+								"eq": true
+							}
+						]
+					}
 				}
-			}
-		]
+			]
+		}
 	},
 	"misconceptions": [
 		{
