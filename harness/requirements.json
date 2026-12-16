@@ -12321,7 +12321,7 @@
     "dependencies": [
       "ACC-820"
     ],
-    "next_action": "The threshold and mandatory case list are placeholders until the course owner agrees them."
+    "next_action": "The marks now come from game/data/pass_marks.json (ACC-2321): drafts awaiting owner review (#1016). The mandatory case lists are still placeholders until the course owner agrees them."
   },
   {
     "id": "ACC-822",
@@ -15006,7 +15006,7 @@
       "tests/business_gap_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The course owner has not agreed the pass marks."
+    "next_action": "The marks now come from game/data/pass_marks.json (ACC-2321): drafts awaiting owner review (#1016). The mandatory case lists are still placeholders until the course owner agrees them."
   },
   {
     "id": "ACC-1466",
@@ -15427,7 +15427,7 @@
       "harness/tests/test_scorm.py"
     ],
     "dependencies": [],
-    "next_action": "Checked against a fake platform only; the pass mark of 75 is not agreed."
+    "next_action": "Checked against a fake platform only. The per-case marks (ACC-2322) are drafts awaiting owner review (#1016)."
   },
   {
     "id": "ACC-1610",
@@ -16247,5 +16247,89 @@
       "PX-100"
     ],
     "next_action": "Document checks only. Still open (#436): an instructor who did not build the game runs it without the author and records timings; the purpose-built #434 shift cases and the Stage 39 method export gap are separate."
+  },
+  {
+    "id": "ACC-2320",
+    "description": "Each case's learning-platform pass mark is data (game/data/pass_marks.json, default 80% of orders on time per type): at least 80% of orders on time and at least one order more than a passive run; a case a passive run already completes on time has no mark (#1016)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/pass_marks_tests.gd re-runs every Training case passively and checks the stored order count, passive result and mark; one order fewer fails, the needed count passes, the passive run fails; no stale case entries.",
+    "status": "implemented",
+    "sources": [
+      "game/data/pass_marks.json",
+      "docs/PASS_MARKS.md",
+      "export_presets.cfg"
+    ],
+    "tests": [
+      "tests/pass_marks_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1602"
+    ],
+    "next_action": "Draft values, not reviewed by an assessment specialist; the owner reviews the per-assessment values in docs/PASS_MARKS.md (#1016). Whether instructors may override a mark is not decided, so nothing here lets them."
+  },
+  {
+    "id": "ACC-2321",
+    "description": "Each course level takes its pass mark and a per-case floor from game/data/pass_marks.json (frontline, manager and executive 75, MBA 80, no mandatory case below 50); a pass counts each learner's best assessed attempt (#1016, #102, #144)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "cohort_view_tests.gd: levels read the data file; 74.999 fails and 75 passes; a mean above the mark with one case under the floor fails; 82 then 60 passes on the best attempt but not on the latest; pass_marks_tests.gd checks every rule level has a mark.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/localization_es.gd",
+      "game/data/pass_marks.json"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd",
+      "tests/pass_marks_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-821",
+      "ACC-1465"
+    ],
+    "next_action": "Draft values, not reviewed by an assessment specialist; the owner reviews the per-assessment values in docs/PASS_MARKS.md (#1016). Whether instructors may override a mark is not decided, so nothing here lets them."
+  },
+  {
+    "id": "ACC-2322",
+    "description": "The SCORM package uses the case's own pass mark by default and, for a case without one, omits the mastery score and reports completed with the score, never failed (#1016, #145)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "harness/tests/test_scorm.py: rush-order packages with mastery score 83 and 5 of 6 on time passes while 4 of 6 fails; fabrication-shop packages with no mastery score and reports completed; a platform mastery score still wins; a fractional mark is refused.",
+    "status": "implemented",
+    "sources": [
+      "harness/scorm.py",
+      "harness/scorm_bridge.js",
+      "docs/CLASSROOM.md"
+    ],
+    "tests": [
+      "harness/tests/test_scorm.py"
+    ],
+    "dependencies": [
+      "ACC-1601",
+      "ACC-1602"
+    ],
+    "next_action": "Draft values, not reviewed by an assessment specialist; the owner reviews the per-assessment values in docs/PASS_MARKS.md (#1016). Whether instructors may override a mark is not decided, so nothing here lets them. No real learning platform was tested."
+  },
+  {
+    "id": "ACC-2323",
+    "description": "The instructor cohort view shows each learner's first, latest and best assessed attempt per case beside the counted one; unassessed stays 'not assessed', never zero (#102)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "cohort_view_tests.gd: every policy's row carries first 40, latest 60 and best 90 for the same attempts; an unassessed-only row has all three null.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-820"
+    ],
+    "next_action": "A person should check the cohort screen in English and Spanish."
   }
 ]

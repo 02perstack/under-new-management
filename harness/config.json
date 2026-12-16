@@ -14,6 +14,7 @@
     "market_demand_tests.gd": 300,
     "market_round_tests.gd": 300,
     "economy_balance_tests.gd": 300,
+    "pass_marks_tests.gd": 300,
     "proof_crowded_build_tests.gd": 240,
     "proof_save_tests.gd": 240
   },
@@ -185,6 +186,7 @@
     "panel_layout_tests.gd",
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
+    "pass_marks_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
     "performance_tests.gd",
@@ -1001,6 +1003,10 @@
     },
     "partial_blueprint_ui_tests.gd": {
       "pattern": "PASS:\\ partial\\ blueprint\\ UI\\ selects,",
+      "count": 1
+    },
+    "pass_marks_tests.gd": {
+      "pattern": "PASS: pass marks are per case and per level",
       "count": 1
     },
     "people_surface_tests.gd": {
