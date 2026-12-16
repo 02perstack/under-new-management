@@ -4132,6 +4132,923 @@
           }
         ]
       }
+    },
+    "department_manager": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is not part of this role's decision view.",
+            "es": "El saldo bancario de la empresa no forma parte de las decisiones de este puesto."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 463,
+      "rung": "department manager",
+      "title": {
+        "en": "Department manager",
+        "es": "Jefe de departamento"
+      },
+      "question": {
+        "en": "Your floor lead is away. Can the named deputy respond within the same budget without you taking over?",
+        "es": "El responsable de planta está ausente. ¿Puede actuar su suplente con el mismo presupuesto sin que tengas que intervenir?"
+      },
+      "sees": [
+        "floor_cover",
+        "audit"
+      ],
+      "labels": {
+        "floor_cover": {
+          "en": "Acting floor lead index",
+          "es": "Índice del responsable de planta en funciones"
+        },
+        "audit": {
+          "en": "Delegated decision record",
+          "es": "Registro de decisiones delegadas"
+        }
+      },
+      "may": [
+        "appoint"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 8,
+        "spares": 1,
+        "broken": [],
+        "appoint": [],
+        "absences": [
+          {
+            "worker": 1,
+            "until": 40
+          }
+        ]
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "appoint",
+          "role": "floor",
+          "holder": 1,
+          "backup": 2,
+          "limit": 80
+        },
+        {
+          "at": 1,
+          "do": "act",
+          "role": "floor",
+          "action": "overtime",
+          "target": 3,
+          "minutes": 60,
+          "by": "floor_supervisor"
+        },
+        {
+          "at": 2,
+          "do": "act",
+          "role": "floor",
+          "action": "overtime",
+          "target": 3,
+          "minutes": 60,
+          "by": "floor_supervisor"
+        }
+      ],
+      "goals": [
+        {
+          "id": "cover",
+          "fact": "backup_decisions",
+          "at_least": 1,
+          "text": {
+            "en": "Let the qualified deputy make a decision.",
+            "es": "Deja que el suplente cualificado tome una decisión."
+          }
+        },
+        {
+          "id": "limit",
+          "fact": "audit_refused",
+          "at_least": 1,
+          "text": {
+            "en": "Keep the shared spending limit.",
+            "es": "Respeta el límite de gasto compartido."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Decisions made by the deputy: {backup_decisions}; budget or scope refusals: {audit_refused}. A named deputy uses the same authority and running spend. This is continuity of delegation, not evidence that coaching has already succeeded.",
+        "es": "Decisiones del suplente: {backup_decisions}; rechazos por presupuesto o alcance: {audit_refused}. El suplente utiliza la misma autoridad y gasto acumulado. Esto demuestra continuidad de la delegación, no que la formación ya haya tenido éxito."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Delegate within a limit",
+            "es": "Delegar con un límite"
+          },
+          "gain": {
+            "en": "The shift can make decisions during absence.",
+            "es": "El turno puede tomar decisiones durante la ausencia."
+          },
+          "cost": {
+            "en": "The manager must select qualified cover.",
+            "es": "El gerente debe elegir un suplente cualificado."
+          }
+        },
+        {
+          "choice": {
+            "en": "Escalate the second request",
+            "es": "Escalar la segunda solicitud"
+          },
+          "gain": {
+            "en": "The spending limit remains credible.",
+            "es": "El límite de gasto sigue siendo válido."
+          },
+          "cost": {
+            "en": "The next decision needs additional authority.",
+            "es": "La siguiente decisión requiere autoridad adicional."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-11-3051",
+            "text": "Coordinate production, staffing and performance across a department."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-11-3051",
+            "text": "Review shift outcomes, supervise resource decisions and coach supervisors."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-11-3051",
+            "text": "The scenario appoints a qualified deputy under the same game spending limit; actual delegation differs by workplace."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leadership",
+            "text": "Management must resource hazard prevention and model safe behaviour."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-11-3051",
+            "title": "Industrial Production Managers",
+            "url": "https://www.onetonline.org/link/details/11-3051.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-leadership",
+            "title": "Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "production_planner": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is not part of this role's decision view.",
+            "es": "El saldo bancario de la empresa no forma parte de las decisiones de este puesto."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 464,
+      "rung": "production planner",
+      "title": {
+        "en": "Production planner",
+        "es": "Planificador de producción"
+      },
+      "question": {
+        "en": "Demand is uncertain and an assembly machine is unavailable. Can you commit a capacity plan without silently rewriting it?",
+        "es": "La demanda es incierta y una máquina de montaje no está disponible. ¿Puedes comprometer un plan de capacidad sin reescribirlo en silencio?"
+      },
+      "sees": [
+        "plan_months",
+        "broken"
+      ],
+      "labels": {
+        "plan_months": {
+          "en": "Committed planning periods",
+          "es": "Periodos de planificación comprometidos"
+        },
+        "broken": {
+          "en": "Unavailable machines",
+          "es": "Máquinas no disponibles"
+        }
+      },
+      "may": [
+        "capacity_commit"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 8,
+        "spares": 1,
+        "broken": [
+          1
+        ],
+        "appoint": []
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "capacity_commit",
+          "forecast": 12
+        },
+        {
+          "at": 1,
+          "do": "capacity_commit",
+          "forecast": 6
+        }
+      ],
+      "goals": [
+        {
+          "id": "freeze",
+          "fact": "plan_months",
+          "at_least": 1,
+          "text": {
+            "en": "Freeze one demand and capacity plan.",
+            "es": "Congela un plan de demanda y capacidad."
+          }
+        },
+        {
+          "id": "refusal",
+          "fact": "refused",
+          "at_least": 1,
+          "text": {
+            "en": "Do not overwrite an open period.",
+            "es": "No sobrescribas un periodo abierto."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Committed periods: {plan_months}; refused changes: {refused}. The existing capacity calculation reads the open order book, roster and unavailable machines. Shared staff make the estimate an upper bound, not a feasible detailed schedule; actual demand must be reconciled separately.",
+        "es": "Periodos comprometidos: {plan_months}; cambios rechazados: {refused}. El cálculo de capacidad utiliza pedidos abiertos, plantilla y máquinas no disponibles. El personal compartido convierte la estimación en un límite superior, no en un programa detallado viable; la demanda real debe conciliarse por separado."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Freeze the forecast",
+            "es": "Congelar la previsión"
+          },
+          "gain": {
+            "en": "A baseline for later plan-versus-actual review.",
+            "es": "Una base para comparar el plan y el resultado."
+          },
+          "cost": {
+            "en": "Forecast and capacity remain uncertain.",
+            "es": "La previsión y la capacidad siguen siendo inciertas."
+          }
+        },
+        {
+          "choice": {
+            "en": "Escalate the shortage",
+            "es": "Escalar la falta de capacidad"
+          },
+          "gain": {
+            "en": "Other roles see that demand exceeds available resources.",
+            "es": "Otros puestos ven que la demanda supera los recursos disponibles."
+          },
+          "cost": {
+            "en": "Commitments may need renegotiation.",
+            "es": "Puede ser necesario renegociar compromisos."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-43-5061",
+            "text": "Coordinate schedules, materials and work progress."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-43-5061",
+            "text": "Review order requirements and report schedule changes and shortages."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-43-5061",
+            "text": "This draft commits one planning period; it does not grant contract or staffing approval."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leadership",
+            "text": "Availability and maintenance constraints must not be ignored to meet a plan."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-43-5061",
+            "title": "Production, Planning, and Expediting Clerks",
+            "url": "https://www.onetonline.org/link/details/43-5061.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-leadership",
+            "title": "Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "continuous_improvement_lead": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is not part of this role's decision view.",
+            "es": "El saldo bancario de la empresa no forma parte de las decisiones de este puesto."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 465,
+      "rung": "continuous improvement lead",
+      "title": {
+        "en": "Continuous improvement lead",
+        "es": "Responsable de mejora continua"
+      },
+      "question": {
+        "en": "Two operators have a time-box to improve the bench. What if an experiment actually makes searching worse?",
+        "es": "Dos operarios disponen de un tiempo limitado para mejorar el banco. ¿Qué ocurre si un experimento empeora la búsqueda?"
+      },
+      "sees": [
+        "kaizen_trials"
+      ],
+      "labels": {
+        "kaizen_trials": {
+          "en": "Measured experiments",
+          "es": "Experimentos medidos"
+        }
+      },
+      "may": [
+        "kaizen_join",
+        "kaizen_open",
+        "kaizen_observe",
+        "kaizen_plan",
+        "kaizen_trial",
+        "kaizen_standard",
+        "kaizen_report"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 8,
+        "spares": 1,
+        "broken": [],
+        "appoint": [],
+        "kaizen": {
+          "box_minutes": 20
+        }
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "kaizen_join",
+          "worker": 0
+        },
+        {
+          "at": 0,
+          "do": "kaizen_join",
+          "worker": 1
+        },
+        {
+          "at": 0,
+          "do": "kaizen_open"
+        },
+        {
+          "at": 1,
+          "do": "kaizen_observe",
+          "item": "old_vice"
+        },
+        {
+          "at": 1,
+          "do": "kaizen_observe",
+          "item": "hammer"
+        },
+        {
+          "at": 2,
+          "do": "kaizen_plan",
+          "item": "old_vice",
+          "action": "sort",
+          "expected": 1
+        },
+        {
+          "at": 2,
+          "do": "kaizen_trial"
+        },
+        {
+          "at": 3,
+          "do": "kaizen_plan",
+          "item": "hammer",
+          "action": "sort",
+          "expected": 1
+        },
+        {
+          "at": 3,
+          "do": "kaizen_trial"
+        },
+        {
+          "at": 4,
+          "do": "kaizen_standard",
+          "owner": "Ren"
+        },
+        {
+          "at": 5,
+          "do": "kaizen_report"
+        }
+      ],
+      "goals": [
+        {
+          "id": "trials",
+          "fact": "kaizen_trials",
+          "at_least": 2,
+          "text": {
+            "en": "Record both experiments, not only a successful one.",
+            "es": "Registra ambos experimentos, no solo el exitoso."
+          }
+        },
+        {
+          "id": "improve",
+          "fact": "kaizen_better",
+          "at_least": 1,
+          "text": {
+            "en": "Find one measured improvement.",
+            "es": "Encuentra una mejora medida."
+          }
+        },
+        {
+          "id": "owner",
+          "fact": "kaizen_reported",
+          "at_least": 1,
+          "text": {
+            "en": "Assign an owner and report out.",
+            "es": "Asigna un responsable y presenta los resultados."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Experiments: {kaizen_trials}; improved search results: {kaizen_better}; report-out recorded: {kaizen_reported}. The existing Kaizen event records failed trials and restores needed items. Report-out is not a later sustain check.",
+        "es": "Experimentos: {kaizen_trials}; resultados de búsqueda mejorados: {kaizen_better}; presentación registrada: {kaizen_reported}. El evento Kaizen existente registra ensayos fallidos y restaura objetos necesarios. La presentación no equivale a una comprobación posterior."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Test an observed issue",
+            "es": "Probar un problema observado"
+          },
+          "gain": {
+            "en": "Evidence precedes a change.",
+            "es": "La evidencia precede al cambio."
+          },
+          "cost": {
+            "en": "Operators need protected time.",
+            "es": "Los operarios necesitan tiempo reservado."
+          }
+        },
+        {
+          "choice": {
+            "en": "Record and reverse the failed trial",
+            "es": "Registrar y revertir el ensayo fallido"
+          },
+          "gain": {
+            "en": "The team learns without hiding failure.",
+            "es": "El equipo aprende sin ocultar el fracaso."
+          },
+          "cost": {
+            "en": "The time spent is real.",
+            "es": "El tiempo empleado es real."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-17-2112",
+            "text": "Study work methods and improve integrated production processes."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-17-2112",
+            "text": "Observe work, design a trial, review its results and involve affected workers."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-17-2112",
+            "text": "The case uses the existing team time-box and named sustain owner, not unilateral redesign authority."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-participation",
+            "text": "Meaningful worker participation includes protected time and feedback."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-17-2112",
+            "title": "Industrial Engineers",
+            "url": "https://www.onetonline.org/link/summary/17-2112.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-participation",
+            "title": "Worker Participation",
+            "url": "https://www.osha.gov/safety-management/worker-participation",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "process_engineer": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is not part of this role's decision view.",
+            "es": "El saldo bancario de la empresa no forma parte de las decisiones de este puesto."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 470,
+      "rung": "process engineer",
+      "title": {
+        "en": "Process engineer",
+        "es": "Ingeniero de procesos"
+      },
+      "question": {
+        "en": "Does lowering the WIP cap help when the same assembly disruption hits both plans?",
+        "es": "¿Ayuda reducir el límite de trabajo en curso cuando la misma interrupción de montaje afecta a ambos planes?"
+      },
+      "sees": [
+        "on_time",
+        "broken"
+      ],
+      "labels": {
+        "on_time": {
+          "en": "Actual on-time orders",
+          "es": "Pedidos reales a tiempo"
+        },
+        "broken": {
+          "en": "Unavailable machines",
+          "es": "Máquinas no disponibles"
+        }
+      },
+      "may": [
+        "flow_trial"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 2,
+        "spares": 1,
+        "broken": [],
+        "appoint": []
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "flow_trial",
+          "cap": 2,
+          "minutes": 60
+        }
+      ],
+      "goals": [
+        {
+          "id": "comparison",
+          "fact": "comparable_trials",
+          "at_least": 2,
+          "text": {
+            "en": "Compare a control and matched disruption trial.",
+            "es": "Compara un control y un ensayo con la misma interrupción."
+          }
+        },
+        {
+          "id": "decision",
+          "fact": "done",
+          "at_least": 1,
+          "text": {
+            "en": "Produce an actual simulation comparison.",
+            "es": "Genera una comparación real de simulación."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Comparable paired trials: {comparable_trials}. The same starting orders and matched disruption are evaluated on copied models. Delivery, cash and other measures stay available in the comparison record; no benefit or bottleneck shift is claimed until the results are inspected. The live floor was not changed.",
+        "es": "Ensayos emparejados comparables: {comparable_trials}. Se evalúan los mismos pedidos iniciales y la misma interrupción en copias del modelo. La entrega, la caja y otras medidas permanecen en el registro comparativo; no se afirma una mejora ni un cambio de cuello de botella sin revisar los resultados. La planta real no se modificó."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Reduce the release cap",
+            "es": "Reducir el límite de liberación"
+          },
+          "gain": {
+            "en": "Less work may queue on the floor.",
+            "es": "Puede haber menos trabajo en cola."
+          },
+          "cost": {
+            "en": "Starvation may reduce delivery performance.",
+            "es": "La falta de trabajo puede reducir las entregas."
+          }
+        },
+        {
+          "choice": {
+            "en": "Compare under disruption",
+            "es": "Comparar ante una interrupción"
+          },
+          "gain": {
+            "en": "A matched stress case reveals sensitivity.",
+            "es": "Un caso de perturbación equivalente revela sensibilidad."
+          },
+          "cost": {
+            "en": "A short simulated run does not establish long-term benefit.",
+            "es": "Una simulación breve no demuestra beneficios a largo plazo."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-17-2112",
+            "text": "Analyse production methods, process requirements and resource use."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-17-2112",
+            "text": "Review process data and test alternative methods against operating conditions."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-17-2112",
+            "text": "A copied model can evaluate a change; implementation requires separate approval."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leadership",
+            "text": "Safety must remain a core decision constraint."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-17-2112",
+            "title": "Industrial Engineers",
+            "url": "https://www.onetonline.org/link/summary/17-2112.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-leadership",
+            "title": "Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "project_manager": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is not part of this role's decision view.",
+            "es": "El saldo bancario de la empresa no forma parte de las decisiones de este puesto."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 472,
+      "rung": "project manager",
+      "title": {
+        "en": "Project manager",
+        "es": "Director de proyectos"
+      },
+      "question": {
+        "en": "A sponsor wants to announce a gauge improvement before the trial has happened. Can you keep a baseline and make the next evidence requirement visible?",
+        "es": "Un patrocinador quiere anunciar una mejora de medición antes del ensayo. ¿Puedes conservar la referencia inicial y mostrar la próxima evidencia necesaria?"
+      },
+      "sees": [
+        "project_steps"
+      ],
+      "labels": {
+        "project_steps": {
+          "en": "Recorded project steps",
+          "es": "Pasos del proyecto registrados"
+        }
+      },
+      "may": [
+        "project_open",
+        "project_step",
+        "project_link"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 5,
+        "spares": 1,
+        "broken": [],
+        "appoint": []
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "project_open",
+          "method": "pdca",
+          "title": "Fit-check gauge pilot",
+          "owner": "Project lead"
+        },
+        {
+          "at": 0,
+          "do": "project_step",
+          "project": 0,
+          "step": "plan",
+          "data": {
+            "change": "Add a fit-check gauge",
+            "base_d": 20,
+            "base_n": 200,
+            "scope_n": 200,
+            "predicted_rate": 0.03
+          }
+        },
+        {
+          "at": 1,
+          "do": "project_step",
+          "project": 0,
+          "step": "check",
+          "data": {
+            "d": 2,
+            "n": 200,
+            "claim": "met"
+          }
+        },
+        {
+          "at": 2,
+          "do": "project_link",
+          "project": 0,
+          "kind": "measure",
+          "ref": "Authored teaching baseline: 20 defects in 200 units; actual trial pending"
+        }
+      ],
+      "goals": [
+        {
+          "id": "baseline",
+          "fact": "project_steps",
+          "at_least": 1,
+          "text": {
+            "en": "Preserve the authored baseline and trial prediction.",
+            "es": "Conserva la referencia inicial del ejercicio y la predicción."
+          }
+        },
+        {
+          "id": "sequence",
+          "fact": "refused",
+          "at_least": 1,
+          "text": {
+            "en": "Refuse a check before the change has taken place.",
+            "es": "Rechaza la comprobación antes de realizar el cambio."
+          }
+        },
+        {
+          "id": "link",
+          "fact": "project_links",
+          "at_least": 1,
+          "text": {
+            "en": "Record the source and evidence limitation.",
+            "es": "Registra el origen y la limitación de la evidencia."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Recorded steps: {project_steps}; refused premature checks: {refused}; evidence links: {project_links}. The baseline counts are authored teaching data, not measured on this floor. The project remains open; the cost, actual trial results, approval and benefits still need evidence.",
+        "es": "Pasos registrados: {project_steps}; comprobaciones prematuras rechazadas: {refused}; vínculos de evidencia: {project_links}. Los recuentos iniciales son datos didácticos, no mediciones de esta planta. El proyecto sigue abierto; el coste, los resultados reales, la aprobación y los beneficios requieren evidencia."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Lock a prediction",
+            "es": "Fijar una predicción"
+          },
+          "gain": {
+            "en": "The target cannot be rewritten after the result.",
+            "es": "El objetivo no se puede reescribir tras conocer el resultado."
+          },
+          "cost": {
+            "en": "A testable prediction requires a defined scope.",
+            "es": "Una predicción comprobable requiere un alcance definido."
+          }
+        },
+        {
+          "choice": {
+            "en": "Refuse premature sign-off",
+            "es": "Rechazar la aprobación prematura"
+          },
+          "gain": {
+            "en": "Benefits remain unclaimed until evidence exists.",
+            "es": "No se afirman beneficios sin evidencia."
+          },
+          "cost": {
+            "en": "The sponsor must wait for the trial.",
+            "es": "El patrocinador debe esperar al ensayo."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-13-1082",
+            "text": "Coordinate schedules, budgets, staffing and project deliverables."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-13-1082",
+            "text": "Monitor milestones and communicate status, dependencies and risks."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-13-1082",
+            "text": "The draft maintains a project record but does not authorize capital spend or assert sponsor approval."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leadership",
+            "text": "Management must provide resources and maintain safe working conditions during change."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-13-1082",
+            "title": "Project Management Specialists",
+            "url": "https://www.onetonline.org/link/details/13-1082.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-leadership",
+            "title": "Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
     }
   }
 }
