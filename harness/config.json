@@ -330,7 +330,7 @@
       "count": 1
     },
     "market_session_tests.gd": {
-      "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ",
+      "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ACC-2300 ",
       "count": 1
     },
     "safety_work_tests.gd": {

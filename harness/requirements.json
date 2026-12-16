@@ -16112,5 +16112,25 @@
       "HC-43"
     ],
     "next_action": "Source checks only. Still open: the owner has not chosen the pass mark (#1016) or the release version (#1018); the save-compatibility policy is written as current behaviour, not an approved promise (#1023); each document instruction, the website scan in a real Pages run and the exact packages need a person on a frozen candidate."
+    },
+  {
+    "id": "ACC-2300",
+    "description": "The class market host refuses renamed-site requests, cannot be framed, limits one computer to 16 connections and reads a slow request only when bytes arrive (#1015)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "tests/market_session_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/market_host.gd",
+      "docs/SECURITY_REVIEW_MARKET.md",
+      "docs/CLASSROOM.md"
+    ],
+    "tests": [
+      "tests/market_session_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1613"
+    ],
+    "next_action": "Project-internal review by an AI tool, not an independent one. Not tried across two machines, on Wi-Fi or with a packaged build."
   }
 ]
