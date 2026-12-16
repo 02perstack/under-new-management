@@ -17,10 +17,14 @@ Plain status for the owner. The checklist items below are unchanged: nothing is 
 - Open PRs needing decisions: #1144 and #1146 (follow-up structure), #1137 (waiting for real shift data from issue 972), #1172 (save log, behind main).
 - Campaign test timeout: issue #1177, to fix the test rather than raise the limit.
 
-**Candidates for V2, after launch.** Owner to confirm. None of these is decided yet.
+**Decided for V2, after launch (owner, 16 Dec 2026).** Labelled `v2-deferred` on the issues.
+- Screen reader support (#231). V1 claims keyboard and mouse only.
+- Languages other than English and Spanish (#83, #562, #999, #1002, #1006 to #1013). English and Spanish stay in V1, verified by the owner.
+
+**Candidates for V2, not yet decided.** Owner to confirm.
 - Multiplayer, online or cloud saves, and rival AI at product level (#100, #103).
 - V2 player profiles (#141 local learner record is separate and stays in V1 scope).
-- Screen reader, physical controller and touch support (V1 claims keyboard and mouse only, per HC-30).
+- Physical controller and touch support (V1 claims keyboard and mouse only, per HC-30).
 - Area templates, if they are not built for V1 (HF-22).
 
 
