@@ -5049,6 +5049,871 @@
           }
         ]
       }
+    },
+    "estimator": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is outside the authority of this exercise.",
+            "es": "El saldo bancario de la empresa queda fuera de la autoridad de este ejercicio."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 477,
+      "rung": "estimator",
+      "title": {
+        "en": "Estimator",
+        "es": "Estimador de costes"
+      },
+      "question": {
+        "en": "Two bids compete for the same machines. Which quote protects margin without assuming that a projected delivery is certain?",
+        "es": "Dos ofertas compiten por las mismas máquinas. ¿Qué presupuesto protege el margen sin dar por segura una entrega prevista?"
+      },
+      "sees": [
+        "booked_due",
+        "booked_price"
+      ],
+      "labels": {
+        "booked_due": {
+          "en": "Committed due minute",
+          "es": "Minuto de entrega comprometido"
+        },
+        "booked_price": {
+          "en": "Committed price",
+          "es": "Precio comprometido"
+        }
+      },
+      "may": [
+        "quote_compare"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 5,
+        "spares": 1,
+        "broken": [],
+        "appoint": [],
+        "quote_fixture": true
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "quote_compare",
+          "indices": [
+            0,
+            1
+          ]
+        },
+        {
+          "at": 1,
+          "do": "book_quote",
+          "index": 0,
+          "by": "sales"
+        }
+      ],
+      "goals": [
+        {
+          "id": "compare",
+          "fact": "quoted_options",
+          "at_least": 2,
+          "text": {
+            "en": "Calculate two genuine quote options.",
+            "es": "Calcula dos opciones de presupuesto reales."
+          }
+        },
+        {
+          "id": "preserve",
+          "fact": "booked_quote",
+          "at_least": 1,
+          "text": {
+            "en": "Preserve the estimate attached to the sales commitment.",
+            "es": "Conserva la estimación vinculada al compromiso comercial."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Quotes compared: {quoted_options}; attached estimate: {booked_quote}. The existing quote engine calculates labour, materials, capacity, timing and estimated margin. Its returned economic evidence allows comparison; the estimate is not realised profit. Actual job reconciliation still requires delivery.",
+        "es": "Presupuestos comparados: {quoted_options}; estimación adjunta: {booked_quote}. El motor calcula mano de obra, materiales, capacidad, plazos y margen estimado. La evidencia permite comparar; la estimación no es beneficio realizado. La conciliación requiere la entrega."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Quote the tighter promise",
+            "es": "Presupuestar el plazo más ajustado"
+          },
+          "gain": {
+            "en": "Potentially higher quoted price.",
+            "es": "Precio presupuestado potencialmente mayor."
+          },
+          "cost": {
+            "en": "Less room for disruptions.",
+            "es": "Menos margen para interrupciones."
+          }
+        },
+        {
+          "choice": {
+            "en": "Include capacity evidence",
+            "es": "Incluir evidencia de capacidad"
+          },
+          "gain": {
+            "en": "Visible assumptions and constraints.",
+            "es": "Supuestos y restricciones visibles."
+          },
+          "cost": {
+            "en": "The estimate may reveal a bid should be declined.",
+            "es": "La estimación puede revelar que conviene rechazar una oferta."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-13-1051",
+            "text": "Analyse costs and prepare estimates using data and specifications."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-13-1051",
+            "text": "Review inputs, estimate labour and materials, and compare cost outcomes."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-13-1051",
+            "text": "In this exercise the estimator advises; sales books the commitment."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leadership",
+            "text": "Allow for safety resources rather than assuming unsafe shortcuts."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-13-1051",
+            "title": "Cost Estimators",
+            "url": "https://www.onetonline.org/search/task/choose/13-1051.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-leadership",
+            "title": "Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "sales_representative": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is outside the authority of this exercise.",
+            "es": "El saldo bancario de la empresa queda fuera de la autoridad de este ejercicio."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 479,
+      "rung": "sales representative",
+      "title": {
+        "en": "Sales representative",
+        "es": "Representante de ventas"
+      },
+      "question": {
+        "en": "A customer can accept a later delivery for a lower price. Can you book a realistic promise without double-selling the same slot?",
+        "es": "Un cliente puede aceptar una entrega posterior por un precio menor. ¿Puedes comprometer un plazo realista sin vender dos veces la misma capacidad?"
+      },
+      "sees": [
+        "booked_due",
+        "booked_price"
+      ],
+      "labels": {
+        "booked_due": {
+          "en": "Committed due minute",
+          "es": "Minuto de entrega comprometido"
+        },
+        "booked_price": {
+          "en": "Committed price",
+          "es": "Precio comprometido"
+        }
+      },
+      "may": [
+        "quote_compare",
+        "book_quote"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 5,
+        "spares": 1,
+        "broken": [],
+        "appoint": [],
+        "quote_fixture": true
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "quote_compare",
+          "indices": [
+            0,
+            1
+          ],
+          "relaxed": true
+        },
+        {
+          "at": 1,
+          "do": "book_quote",
+          "index": 0,
+          "relaxed": true
+        },
+        {
+          "at": 2,
+          "do": "book_quote",
+          "index": 1
+        }
+      ],
+      "goals": [
+        {
+          "id": "evidence",
+          "fact": "quoted_options",
+          "at_least": 2,
+          "text": {
+            "en": "Review two options before committing.",
+            "es": "Revisa dos opciones antes de comprometerte."
+          }
+        },
+        {
+          "id": "commit",
+          "fact": "booked_quote",
+          "at_least": 1,
+          "text": {
+            "en": "Book a real customer commitment.",
+            "es": "Registra un compromiso real con el cliente."
+          }
+        },
+        {
+          "id": "limit",
+          "fact": "refused",
+          "at_least": 1,
+          "text": {
+            "en": "Respect the one-booking limit.",
+            "es": "Respeta el límite de una reserva."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Quoted options: {quoted_options}; booked price: {booked_price}; due minute: {booked_due}; refused bookings: {refused}. Relaxed terms trade price for time. A projected delivery is not a guarantee; a second booking is refused rather than overwriting the first.",
+        "es": "Opciones presupuestadas: {quoted_options}; precio comprometido: {booked_price}; minuto de entrega: {booked_due}; reservas rechazadas: {refused}. Las condiciones flexibles intercambian precio por tiempo. Una entrega prevista no es garantía; la segunda reserva se rechaza sin sustituir la primera."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Negotiate relaxed terms",
+            "es": "Negociar condiciones flexibles"
+          },
+          "gain": {
+            "en": "More delivery time.",
+            "es": "Más tiempo de entrega."
+          },
+          "cost": {
+            "en": "Lower agreed price.",
+            "es": "Menor precio acordado."
+          }
+        },
+        {
+          "choice": {
+            "en": "Decline the second booking",
+            "es": "Rechazar la segunda reserva"
+          },
+          "gain": {
+            "en": "Preserve existing commitments.",
+            "es": "Conserva los compromisos existentes."
+          },
+          "cost": {
+            "en": "Lose a potential sale.",
+            "es": "Se pierde una venta potencial."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-41-4012",
+            "text": "Discuss customer requirements, explain products and arrange orders."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-41-4012",
+            "text": "Review available products, quotations and terms with customers."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-41-4012",
+            "text": "The scenario uses a fixed offer and one booking; it does not simulate unrestricted negotiation."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leadership",
+            "text": "Commercial promises must account for safe production capacity."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-41-4012",
+            "title": "Sales Representatives, Wholesale and Manufacturing",
+            "url": "https://www.onetonline.org/search/task/choose/41-4012.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-leadership",
+            "title": "Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "customer_service_officer": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is outside the authority of this exercise.",
+            "es": "El saldo bancario de la empresa queda fuera de la autoridad de este ejercicio."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 480,
+      "rung": "customer service officer",
+      "title": {
+        "en": "Customer service officer",
+        "es": "Agente de atención al cliente"
+      },
+      "question": {
+        "en": "A booked promise needs more time. What can you change once, and what does the concession cost?",
+        "es": "Un compromiso de entrega necesita más tiempo. ¿Qué puedes cambiar una vez y cuánto cuesta la concesión?"
+      },
+      "sees": [
+        "booked_due",
+        "booked_price"
+      ],
+      "labels": {
+        "booked_due": {
+          "en": "Committed due minute",
+          "es": "Minuto de entrega comprometido"
+        },
+        "booked_price": {
+          "en": "Committed price",
+          "es": "Precio comprometido"
+        }
+      },
+      "may": [
+        "revise_commitment"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 5,
+        "spares": 1,
+        "broken": [],
+        "appoint": [],
+        "quote_fixture": true
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "book_quote",
+          "index": 1,
+          "by": "sales"
+        },
+        {
+          "at": 1,
+          "do": "revise_commitment"
+        },
+        {
+          "at": 2,
+          "do": "revise_commitment"
+        }
+      ],
+      "goals": [
+        {
+          "id": "change",
+          "fact": "revised_commitment",
+          "at_least": 1,
+          "text": {
+            "en": "Record a single accepted change.",
+            "es": "Registra un único cambio aceptado."
+          }
+        },
+        {
+          "id": "limit",
+          "fact": "refused",
+          "at_least": 1,
+          "text": {
+            "en": "Do not promise repeated extensions.",
+            "es": "No prometas ampliaciones repetidas."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Revised commitment: {revised_commitment}; price: {booked_price}; due minute: {booked_due}; refused requests: {refused}. The existing customer agreement adds 15 minutes for an 8 percent discount. A second change is refused. This is a booked-order change, not evidence of a resolved complaint or improved loyalty.",
+        "es": "Compromiso revisado: {revised_commitment}; precio: {booked_price}; minuto de entrega: {booked_due}; solicitudes rechazadas: {refused}. El acuerdo añade 15 minutos a cambio de un descuento del 8 por ciento. Un segundo cambio se rechaza. Es una modificación del pedido, no evidencia de una reclamación resuelta o mayor fidelidad."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Agree to the extension",
+            "es": "Aceptar la ampliación"
+          },
+          "gain": {
+            "en": "More time for delivery.",
+            "es": "Más tiempo para entregar."
+          },
+          "cost": {
+            "en": "An explicit price concession.",
+            "es": "Una concesión explícita de precio."
+          }
+        },
+        {
+          "choice": {
+            "en": "Escalate another change",
+            "es": "Escalar otro cambio"
+          },
+          "gain": {
+            "en": "Avoid unsupported promises.",
+            "es": "Evita promesas sin respaldo."
+          },
+          "cost": {
+            "en": "Requires a decision outside this case.",
+            "es": "Requiere una decisión fuera de este caso."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-43-4051",
+            "text": "Handle inquiries, complaints and order adjustments, keeping records."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-43-4051",
+            "text": "Investigate the issue, communicate the outcome and record agreed changes."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-43-4051",
+            "text": "The exercise permits one existing negotiated change, not discretionary refunds."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leadership",
+            "text": "Never promise a delivery that depends on bypassing safety controls."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-43-4051",
+            "title": "Customer Service Representatives",
+            "url": "https://www.onetonline.org/search/task/choose/43-4051.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-leadership",
+            "title": "Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "commercial_manager": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is outside the authority of this exercise.",
+            "es": "El saldo bancario de la empresa queda fuera de la autoridad de este ejercicio."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 481,
+      "rung": "commercial manager",
+      "title": {
+        "en": "Commercial manager",
+        "es": "Director comercial"
+      },
+      "question": {
+        "en": "The biggest quoted margin may not be the best use of the scarce machine or cash. Compare the two options before choosing.",
+        "es": "El mayor margen presupuestado puede no ser el mejor uso de la máquina escasa o de la caja. Compara las dos opciones antes de elegir."
+      },
+      "sees": [
+        "booked_due",
+        "booked_price"
+      ],
+      "labels": {
+        "booked_due": {
+          "en": "Committed due minute",
+          "es": "Minuto de entrega comprometido"
+        },
+        "booked_price": {
+          "en": "Committed price",
+          "es": "Precio comprometido"
+        }
+      },
+      "may": [
+        "quote_compare",
+        "book_quote"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 5,
+        "spares": 1,
+        "broken": [],
+        "appoint": [],
+        "quote_fixture": true
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "quote_compare",
+          "indices": [
+            0,
+            1
+          ]
+        },
+        {
+          "at": 1,
+          "do": "book_quote",
+          "index": 1
+        }
+      ],
+      "goals": [
+        {
+          "id": "mix",
+          "fact": "quoted_options",
+          "at_least": 2,
+          "text": {
+            "en": "Compare contribution, cash timing and scarce capacity.",
+            "es": "Compara contribución, plazos de cobro y capacidad escasa."
+          }
+        },
+        {
+          "id": "decision",
+          "fact": "booked_quote",
+          "at_least": 1,
+          "text": {
+            "en": "Make one actual commitment.",
+            "es": "Realiza un compromiso real."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Economic options: {quoted_options}; booked price: {booked_price}. Each quote provides estimated margin, cash committed before receipt, projected collection timing and contribution per scarce minute. The scripted booking is not asserted to be optimal. Customer concentration and actual profitability need a longer observation window.",
+        "es": "Opciones económicas: {quoted_options}; precio comprometido: {booked_price}. Cada presupuesto ofrece margen estimado, caja comprometida antes del cobro, plazo previsto de cobro y contribución por minuto escaso. No se afirma que la reserva del guion sea óptima. La concentración de clientes y la rentabilidad real requieren más observación."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Prefer a larger margin",
+            "es": "Preferir un margen mayor"
+          },
+          "gain": {
+            "en": "Higher estimated contribution per order.",
+            "es": "Mayor contribución estimada por pedido."
+          },
+          "cost": {
+            "en": "May tie up cash or scarce capacity longer.",
+            "es": "Puede inmovilizar caja o capacidad durante más tiempo."
+          }
+        },
+        {
+          "choice": {
+            "en": "Compare constraint economics",
+            "es": "Comparar economía de la restricción"
+          },
+          "gain": {
+            "en": "Makes resource trade-offs explicit.",
+            "es": "Hace explícitos los intercambios de recursos."
+          },
+          "cost": {
+            "en": "Estimates remain uncertain until delivery.",
+            "es": "Las estimaciones siguen siendo inciertas hasta la entrega."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-11-2022",
+            "text": "Coordinate sales and review demand, customer preferences and profitability."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-11-2022",
+            "text": "Evaluate sales evidence, terms and commercial performance."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-11-2022",
+            "text": "The draft compares two bids and books one; portfolio and strategic pricing authority remain outside scope."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leadership",
+            "text": "Include safe operating resources in commercial decisions."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-11-2022",
+            "title": "Sales Managers",
+            "url": "https://www.onetonline.org/search/task/choose/11-2022.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-leadership",
+            "title": "Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "accounts_officer": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is outside the authority of this exercise.",
+            "es": "El saldo bancario de la empresa queda fuera de la autoridad de este ejercicio."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 482,
+      "rung": "accounts officer",
+      "title": {
+        "en": "Accounts officer",
+        "es": "Auxiliar de contabilidad"
+      },
+      "question": {
+        "en": "Two opening invoices are outstanding. One customer return cancels a receivable; the other customer pays. Can you reconcile without counting either twice?",
+        "es": "Hay dos facturas iniciales pendientes. Una devolución cancela una cuenta por cobrar y el otro cliente paga. ¿Puedes conciliar sin contar ninguna dos veces?"
+      },
+      "sees": [
+        "receivables",
+        "collected"
+      ],
+      "labels": {
+        "receivables": {
+          "en": "Outstanding receivables",
+          "es": "Cuentas por cobrar pendientes"
+        },
+        "collected": {
+          "en": "Collected payments",
+          "es": "Pagos cobrados"
+        }
+      },
+      "may": [
+        "reconcile_accounts"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 30,
+        "spares": 1,
+        "broken": [],
+        "appoint": [],
+        "account_fixture": true
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "reconcile_accounts"
+        },
+        {
+          "at": 1,
+          "do": "return_order",
+          "order": 0,
+          "by": "customer_service"
+        },
+        {
+          "at": 2,
+          "do": "return_order",
+          "order": 0,
+          "by": "customer_service"
+        },
+        {
+          "at": 3,
+          "do": "reconcile_accounts"
+        },
+        {
+          "at": 30,
+          "do": "reconcile_accounts"
+        }
+      ],
+      "goals": [
+        {
+          "id": "checks",
+          "fact": "account_checks",
+          "at_least": 3,
+          "text": {
+            "en": "Reconcile three actual ledger states.",
+            "es": "Concilia tres estados reales del libro mayor."
+          }
+        },
+        {
+          "id": "return",
+          "fact": "returned_orders",
+          "at_least": 1,
+          "text": {
+            "en": "Retain one cancelled invoice and prevent duplicate returns.",
+            "es": "Conserva una factura cancelada e impide devoluciones duplicadas."
+          }
+        },
+        {
+          "id": "payment",
+          "fact": "collected",
+          "at_least": 1,
+          "text": {
+            "en": "Observe a genuine customer payment.",
+            "es": "Observa un cobro real."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Reconciliations: {account_checks}; returned orders: {returned_orders}; outstanding receivables: {receivables}; collected: {collected}. The opening deliveries are authored fixtures posted through the normal invoice path. A return cancels unpaid debt, while collection moves a receivable into cash. The normal journal and custody checks verify the record; no manual adjustment is used.",
+        "es": "Conciliaciones: {account_checks}; pedidos devueltos: {returned_orders}; cuentas pendientes: {receivables}; cobros: {collected}. Las entregas iniciales son datos del ejercicio contabilizados mediante facturación normal. Una devolución cancela deuda pendiente, mientras el cobro transforma una cuenta por cobrar en caja. Las comprobaciones del diario y la custodia verifican el registro; no se utiliza un ajuste manual."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Trace the return",
+            "es": "Rastrear la devolución"
+          },
+          "gain": {
+            "en": "Outstanding debt is reduced exactly once.",
+            "es": "La deuda pendiente se reduce una sola vez."
+          },
+          "cost": {
+            "en": "Requires the originating order record.",
+            "es": "Requiere el registro del pedido original."
+          }
+        },
+        {
+          "choice": {
+            "en": "Reconcile collections",
+            "es": "Conciliar cobros"
+          },
+          "gain": {
+            "en": "Distinguishes invoices from payments.",
+            "es": "Distingue facturas de cobros."
+          },
+          "cost": {
+            "en": "A discrepancy needs investigation, not an invented balancing entry.",
+            "es": "Una discrepancia requiere investigación, no un asiento inventado."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-43-3031",
+            "text": "Record financial transactions and check accuracy of figures and records."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-43-3031",
+            "text": "Reconcile receipts, accounts and discrepancies with supporting documents."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-43-3031",
+            "text": "The exercise checks accounts; the scripted customer-service role owns the return decision."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leadership",
+            "text": "Budget and record safety spending accurately rather than concealing it."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-43-3031",
+            "title": "Bookkeeping, Accounting, and Auditing Clerks",
+            "url": "https://www.onetonline.org/search/task/choose/43-3031.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-leadership",
+            "title": "Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
     }
   }
 }
