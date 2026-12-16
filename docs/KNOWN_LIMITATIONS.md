@@ -1,6 +1,6 @@
 # Known limitations
 
-Position on 2026-12-10 (build20-dev). This is not a release. Native GitHub issues are the backlog; the [V1 checklist](V1_RELEASE_CHECKLIST.md) holds the person checks and gates. Earlier findings and sweep history are in this file's git history.
+Position on 2026-12-16 (build20-dev). This is not a release. Native GitHub issues are the backlog; the [V1 checklist](V1_RELEASE_CHECKLIST.md) holds the person checks and gates. Earlier findings and sweep history are in this file's git history.
 
 Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 807 rows, 768 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
@@ -18,7 +18,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 
 ## Not verified (needs a person)
 - Screen reader, physical controller and touch. V1 claims keyboard and mouse only.
-- Spanish: a pilot with no native-speaker review. Some screens still show English.
+- Spanish: a pilot not yet verified by the owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md). Some screens still show English.
 - Fresh-player sessions, facilitator session and learning transfer, balance (checked by scripted runs only).
 - Owner review of art, motion, equipment tiers, crew legibility and sound.
 - The exact Windows ZIP on a clean system. Only Windows 11 on the developer's machine has been exercised.

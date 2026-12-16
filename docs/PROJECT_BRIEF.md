@@ -1,5 +1,7 @@
 # Under New Management: A Matter of Process — master project brief
 
+> **Historical document.** This is the original design brief from early December 2026. Later owner decisions, recorded on GitHub issues and in [V1_RELEASE_CHECKLIST.md](V1_RELEASE_CHECKLIST.md), supersede it where they differ.
+
 Status: accepted direction plus explicitly labelled implementation proposals. The user authorised moving from planning into building on 13 November 2026 and chose Work in Motion as the name. Earlier builds and audits use Factory / Fork. On 5 December 2026 the owner selected Under New Management: A Matter of Process as the new public product name. Preserve historical names and identifiers where necessary for source provenance, links, packages and save compatibility. The naming decision is not a trademark clearance opinion.
 
 ## Public-access mission — 5 December 2026
@@ -132,9 +134,9 @@ Initial automated evidence: deterministic replay, unique job reservations, cash 
 
 Final name and branding; exact sector catalogue; art pipeline; session length; map scale; camera rotation; product editor boundaries; relationships detail; human-factors calibration; scenario progression; difficulty economics; disruption frequency; audio; controller support; modding; accessibility targets; multiplayer; commercial release model; staffing/budget; distribution and support. Use current defaults only where necessary for a bounded milestone and record changes here.
 
-## 17. Master continuation prompt
+## 17. (Removed)
 
-Continue Under New Management from the existing working project. Read this brief and README first, inspect the current simulation and tests, and preserve accepted user decisions. State the next bounded milestone and its acceptance criteria. Implement complete gameplay paths rather than isolated screens. Keep operating rules independent of rendering and test resource conservation and state persistence whenever affected. Preserve deterministic comparisons, explain changes in operating terms, and label illustrative assumptions honestly. Do not silently claim future features as implemented. Treat the current procedural assets as a prototype art direction. Validate in the actual game and report both checks performed and limitations. Improve usability and enjoyment alongside technical depth; do not add named management methods as unexplained numerical bonuses. Update this brief and README to match the delivered behaviour.
+An earlier working prompt was removed from the public brief.
 
 ## 18. Research starting points
 

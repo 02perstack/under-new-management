@@ -1,5 +1,7 @@
 # Code review: better ways to do things, and the Rust question
 
+> **Working note.** Written by an AI coding agent for the project owner during planning. Kept for background; it is not approved scope.
+
 Written 10 December 2026 from `origin/main` at `a1107c5`. Timings come from `docs/PERFORMANCE.md` on `claude/integrate-batch7` (pull request 426). Nothing was run, and no code, issues or pull requests were changed. Line numbers are from `origin/main`; your local folder is on another branch, so a link may open a few lines off.
 
 **How far this review went.** I read the main loop, the simulation tick, walking routes, save and load, the main floor drawing, the new class-market server and the web and CI settings. I did **not** read every line: most screens (`game/ui`, `game/planner`) and most of the Python harness were only searched or not opened.

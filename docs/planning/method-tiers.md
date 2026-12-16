@@ -1,5 +1,7 @@
 # Method tiers and build order
 
+> **Working note.** Written by an AI coding agent for the project owner during planning. Kept for background; it is not approved scope.
+
 Planning only. No game code changed. Date: 2026-12-11. Draft for owner approval.
 
 This turns the 391 methods in `methods-catalogue.md` into tiers and a build order, using the bar in `college-level-standard.md`. Every method is taught at college level; the tier only sets how much material (A = full module, B = focused module, C = short lesson). Nothing here is reviewed by a subject expert. Every module stays "draft, not reviewed" until outside people check it.

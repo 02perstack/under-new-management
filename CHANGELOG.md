@@ -2,6 +2,15 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Since 13 December 2026
+- Workshop and career: casual contracts linked to a workshop career, priority work and the live site market (#1076, #1077); workshop progress, people and expansion easier to follow (#1083, #1084); employee career records and practice follow-through (#1090, #1092); highlighted practice partner (#1088); distinct tool strokes (#1086).
+- Building and visuals: build from the floor with a picture shelf and drag-drawn rooms (#1098); one sign per room (#1097); a two-page supply catalogue (#1099); visual consistency and report layout fixes (#1096, #1100, #1103); readable method lesson headings (#1075).
+- Safety and learning: plant hazard lesson screen (#1107) and draft hazard lessons, not reviewed (#1161, #1166); hazard cases vary where the unsafe option sits (#1102); safety manager systems (#1110); role days from warehouse to board director (#1120); draft per-assessment pass marks (#1118); transfer attempts and the 75-minute instructor session (#1117, #1126); rubric levels may grade the unfamiliar follow-up case (#1165); every training module is checked to load (#1151).
+- Market and orders: class market host hardened (#1112); a late order pays 70% of its price (#1105); a shipment cannot invoice a second order (#1113).
+- Spanish and accessibility: Spanish business panel, planner dialogs and floor queue badge (#1116, #1162, #1070); screen-reader floor text (#1116).
+- Performance: production and freight panels load on demand (#1094); less paused floor work and safer calibration saves (#1079); per-build performance thresholds and theme contrast checks (#1115).
+- Release and project: one version named across Source, Windows and Web packages (#1106, #1132); third-party notices for bundled assets (#1138); citation file and issue templates (#1067); leftover old names renamed (#1068); README rewritten with current screenshots (#1071, #1074, #1078); benchmark worksheet (#1114); review policy for release (#1174); faster CI for document-only and module-only changes (#1072, #1158).
+
 ## Method modules and brand art
 - Plant hazard cases and the shared method module foundation (#558).
 - Module player screen and saved module progress (#988).

@@ -1,21 +1,18 @@
-# Under New Management: A Matter of Process — development entry point
+# Under New Management: A Matter of Process — notes for AI coding agents
 
-Keep this file short. Read only the selected issue, relevant architecture and source/test leads. This is a navigation and safety contract, not a second backlog or release authority.
+Claude Code reads this file automatically. People should start with the [README](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-| Question | Authority |
+| Question | Where to look |
 |---|---|
-| What to deliver | Live native GitHub issue, native children and current Cairn architecture |
-| Approved scope | Recorded owner decisions and applicable release policy; [dated decision index](docs/programme/decision-reconciliation.json) is a lookup |
-| What exists | Exact current source and `harness/requirements.json` implementation status |
-| What is verified | Revision-bound harness acceptance records, exact artifact evidence and applicable human review |
-| Development workflow | [CONTRIBUTING.md](CONTRIBUTING.md), [harness README](harness/README.md) |
-| Support | [Programme index](docs/programme/README.md), [priority packets](docs/programme/priority-context-packets.json), [historical research tools](docs/research/implementation-readiness/CLAUDE-QUICKSTART.md) |
-| Expansion | [Planning proposals](docs/planning/cairn-expansion/README.md); never automatically approved |
+| What to build | The GitHub issue being worked on, its parent epic and their comments |
+| What is approved | Owner decisions recorded on issues and in [docs/V1_RELEASE_CHECKLIST.md](docs/V1_RELEASE_CHECKLIST.md); review rules in [docs/REVIEW_POLICY.md](docs/REVIEW_POLICY.md) |
+| What exists | The current source and the implementation ledger `harness/requirements.json` |
+| What is verified | Harness reports from `python -m harness verify`, and human reviews that name the reviewer and date |
+| How to work | [CONTRIBUTING.md](CONTRIBUTING.md) and the [harness README](harness/README.md) |
 
-1. Check live issue/parent/children, owner decisions, current HEAD, active PRs and actual local worktrees. Do not restart closed work.
-2. For current context, use `node docs/research/implementation-readiness/context.mjs ISSUE --current --cairn-provider ABSOLUTE_PATH` with the trusted installed Cairn GitHub provider path resolved by Cairn. This returns only the live issue and ancestors with comments, native children and closing changes; it does not replace Cairn checks. Retrieve one relevant historical packet, source symbols and fixture IDs only as needed. For old packets use `node docs/research/implementation-readiness/context.mjs ISSUE --strict` (read-only Git/gh). Exit 3 or unavailable checks require review; unknown/new issues require current Cairn context. Never bypass drift as approval.
-3. Declare requirement IDs, bounded acceptance and exact write set; coordinate central simulation, persistence and UI integration owners. No duplicate model or unrelated edits.
-4. Run trace, isolated focused checks, full harness verify; retain real logs and source digest. Record human/platform gates separately. No invented evidence.
-5. Request independent review and explicit approval of the exact integration or publication candidate. No force push, destructive cleanup or automatic release.
+1. Check the live issue, open pull requests and current `main` first. Do not redo closed work.
+2. Name the requirement IDs you cover and the files you will change. Do not duplicate a model or make unrelated edits.
+3. Run `python -m harness trace`, the focused checks and `python -m harness verify`, and keep the real logs. Never invent evidence, and never label anything "reviewed" without a named person and date.
+4. Ask for review before merging. No force pushes, no destructive clean-up and no releases: releases stay with the owner.
 
-For finance use [current handover](docs/programme/financial-handover.md); #167 is closed; #168–172 extend accrual. For research integrity use `node docs/programme/validate.mjs` and `node docs/research/implementation-readiness/reference-check.mjs`. Neither is runtime proof. Do not load the full 316-item audit or 301-item crosswalk into each implementation session.
+`docs/programme/` and `docs/research/implementation-readiness/` are dated records and research tools, not tasks. Finance work starts from [docs/programme/financial-handover.md](docs/programme/financial-handover.md).

@@ -8,7 +8,7 @@ recorded, never performed) and calls existing actions: `Delegation.act`, `Safety
 `Teaching`, `Huddle`, `train`. The simulation's own authority rules still apply to anything performed. There is no
 second simulation. `tests/role_day_tests.gd` checks the data of every role and runs the three pilot days.
 
-Pilots: #452 production operator, #461 team leader, #488 plant manager.
+Pilots: #452 production operator, #461 team leader, #488 plant manager. The data file now holds ten roles; the other seven are drafts that the test checks for completeness.
 
 ## Not claimed
 

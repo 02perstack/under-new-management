@@ -22,7 +22,7 @@ What the game supports today, what proves it and what is missing. "Tested" means
 ## Partly covered
 
 - **Controller:** `tests/controller_tests.gd` injects controller button events. That is not a physical controller. The V1 claim is keyboard and mouse only ([known limitations](KNOWN_LIMITATIONS.md)).
-- **Spanish:** a pilot with no native-speaker review. Some screens still show English.
+- **Spanish:** a pilot not yet verified by the owner (the Spanish reviewer under the [review policy](REVIEW_POLICY.md)). Some screens still show English.
 
 ## Gaps (not built or not verified)
 

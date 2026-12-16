@@ -14,7 +14,7 @@ Nothing here has been trialled in a real classroom yet. Treat it as practice and
 | Class market on the instructor's computer ([setup](CLASSROOM.md)) | Playable |
 | One case as a SCORM 1.2 package ([setup and limits](CLASSROOM.md)) | Playable |
 | A session an outside instructor can run from supplied materials | Planned ([#436](https://github.com/02perstack/under-new-management/issues/436)) |
-| Cohort scoring and certification | Planned ([#102](https://github.com/02perstack/under-new-management/issues/102)) |
+| Cohort scoring (practice records; no certification) | Planned ([#102](https://github.com/02perstack/under-new-management/issues/102)) |
 
 ## Method lessons (draft)
 

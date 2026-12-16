@@ -1,7 +1,7 @@
 # Review policy
 
-Status: proposed by the project owner for approval. Until approved, the rules in
-`docs/METHOD_MODULES.md` and `docs/planning/college-level-standard.md` still apply.
+Status: approved by the project owner on 16 December 2026. Where `docs/METHOD_MODULES.md` or
+`docs/planning/college-level-standard.md` disagree with this policy, this policy applies.
 
 ## Principle
 

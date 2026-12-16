@@ -2,8 +2,8 @@
 
 | Area | What is there |
 | --- | --- |
-| Game | About 75,000 lines of GDScript: [simulation](../game/sim), [interface](../game/ui), [isometric rendering](../game/render), [site planner](../game/planner) |
-| Testing | 292 Godot suites and a [Python harness](../harness) that traces requirements to tests |
+| Game | About 79,000 lines of GDScript: [simulation](../game/sim), [interface](../game/ui), [isometric rendering](../game/render), [site planner](../game/planner) |
+| Testing | 308 Godot suites and a [Python harness](../harness) that traces requirements to tests |
 | CI/CD | [GitHub Actions](../.github/workflows) verifies, packages and browser-tests changes to the game |
 | Accessibility | Keyboard-only play, text sizes, reduced motion, remappable keys ([what is not tested](ACCESSIBILITY.md)) |
 | Localisation | English, a Spanish pilot and installable translation packs |

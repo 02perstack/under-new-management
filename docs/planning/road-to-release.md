@@ -1,6 +1,8 @@
 # Under New Management: road to release
 
-Written 10 December 2026 from `main` after pull request 407. Human testing is left out, as you asked.
+> **Working note.** Written by an AI coding agent for the project owner during planning. Kept for background; it is not approved scope.
+
+Written 10 December 2026 from `main` after pull request 407. Human testing is out of scope for this note.
 
 ## Where you are
 
@@ -176,7 +178,7 @@ Six more topics (#258 to #263) are about running the project rather than the gam
 
 ## Not in this plan
 
-Human checks, as you asked: playtests, listening, visual sign-off and classroom trials (#33, #38, #39, #42, #61, #74).
+Human checks (out of scope here): playtests, listening, visual sign-off and classroom trials (#33, #38, #39, #42, #61, #74).
 
 ---
 

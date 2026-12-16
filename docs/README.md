@@ -10,7 +10,7 @@ Start with the [main README](../README.md) for the project, source preview and f
 | Educators | [Workshop pack](../Training/Workshop.md), [industry workshops](../Training/Industry-Workshops.md) |
 | Contributors | [Contribution guide](../CONTRIBUTING.md), [live issues](https://github.com/02perstack/under-new-management/issues) |
 | Developers and agents | [Development entry point](../CLAUDE.md), [harness](../harness/README.md) |
-| Reviewers | [Project brief](PROJECT_BRIEF.md), [CI](https://github.com/02perstack/under-new-management/actions), [release checklist](V1_RELEASE_CHECKLIST.md), [known limitations](KNOWN_LIMITATIONS.md) |
+| Reviewers | [Review policy](REVIEW_POLICY.md), [CI](https://github.com/02perstack/under-new-management/actions), [release checklist](V1_RELEASE_CHECKLIST.md), [known limitations](KNOWN_LIMITATIONS.md) |
 
 ## Document index and status
 
@@ -30,15 +30,18 @@ Start with the [main README](../README.md) for the project, source preview and f
 | [INTRO_SESSION.md](INTRO_SESSION.md) | 75-minute introductory session for an instructor: preparation, plan, fallback, debrief and record sheets (draft) |
 | [TRAINING.md](TRAINING.md) | What a trainer can use today, what is draft and what is planned |
 | [ROADMAP.md](ROADMAP.md) | Where the game is going |
-| [ROLE_DAYS.md](ROLE_DAYS.md) | The role-day framework, three pilots, 37 planned roles |
+| [ROLE_DAYS.md](ROLE_DAYS.md) | The role-day framework: ten roles in data, three pilot days, the rest planned |
+| [REVIEW_POLICY.md](REVIEW_POLICY.md) | What "reviewed" means and who reviews each kind of content |
+| [METHOD_MODULES.md](METHOD_MODULES.md) | How a method module is written |
+| [PASS_MARKS.md](PASS_MARKS.md) | Pass marks for each assessment and why they were chosen (draft) |
+| [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md) | File-by-file licence and source map for fonts, pictures and sounds |
+| [SECURITY_REVIEW_MARKET.md](SECURITY_REVIEW_MARKET.md) | AI-assisted security self-assessment of the class market server (not independent) |
 | [PERFORMANCE.md](PERFORMANCE.md) | Release-build timings on one machine and what is left |
 | [BENCHMARK_TASKS.md](BENCHMARK_TASKS.md) | Blank worksheet for the hands-on benchmark against the three approved games (#39) |
 | [ACCESSIBILITY.md](ACCESSIBILITY.md) | Tested accessibility features and gaps |
 | [PRIVACY.md](PRIVACY.md) | What the game stores and what the classroom features carry |
-| [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | The accepted project direction and naming history |
 | [../CHANGELOG.md](../CHANGELOG.md) | Merged changes grouped by theme |
 | [../SECURITY.md](../SECURITY.md) | How to report a security problem |
-| [CLEANUP_REPORT.md](CLEANUP_REPORT.md) | Repository tidy-up findings and decisions waiting for the owner |
 
 ### Planning
 
@@ -58,11 +61,24 @@ Start with the [main README](../README.md) for the project, source preview and f
 
 | Document | What it holds |
 | --- | --- |
-| [archive](archive/RELEASE_NOTES_BUILDS10-17.md) | Old release notes, design and implementation backlogs, playtest checklist, handovers |
+| [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | The original design brief and naming history (5 December 2026); later decisions supersede it |
+| [archive](archive/RELEASE_NOTES_BUILDS10-17.md) | Old release notes, design and implementation backlogs, playtest checklist, build handover notes |
 | [../harness/recovered](../harness/README.md) | Original roadmap and specifications, preserved unedited |
 | [local integration notes](../harness/local-integration-notes.md), [acceptance batch notes](../harness/acceptance-batch-notes.md) | Old integration notes |
 
-Method modules: [METHOD_MODULES.md](METHOD_MODULES.md).
+## IDs you will meet
+
+Issues, docs and code comments use short IDs to trace work. They are bookkeeping, not product names.
+
+| Prefix | Meaning |
+|---|---|
+| `#123` | A GitHub issue or pull request |
+| `HC-`, `HF-`, `PX-`, `ACC-`, `HAR-` | Rows in the implementation ledger `harness/requirements.json` (core requirements, human factors, player experience, acceptance checks, harness) |
+| `AUD-`, `MF-`, `WIM-` | Findings from earlier audits and research, kept in `docs/programme`, `docs/research` and `docs/archive` |
+| `MA`, `SA`, `QU`, `SU`, `PE`, `DA`, `HP` plus a number | A method in the methods catalogue (maintenance, safety, quality, supply, people, data, human performance) |
+| `US`, `CA`, `AU` plus a number | A regional compliance method (United States, Canada, Australia) |
+| Review tier 1, 2, 3 | Review classes in [REVIEW_POLICY.md](REVIEW_POLICY.md): mechanics, legal and safety, other languages |
+| Module size A, B, C | How large a method module is (labels `tier-a/b/c`); unrelated to review tiers |
 
 ## Where things are
 
