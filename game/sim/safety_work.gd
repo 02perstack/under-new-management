@@ -400,6 +400,8 @@ static func worker_credits(model, station: int) -> Array:
 		if area.is_empty() or int(area.station)!=station or idea.control not in area.controls: continue
 		var spec: Dictionary=Hazards.KINDS[area.kind].controls[idea.control]
 		if report.get("action",{}).get("text")!=spec.title: continue
+		# A later attempt may use the same title, but it is not the original trial.
+		if int(report.action.minute)!=int(idea.minute): continue
 		if int(report.verified.minute)<int(idea.minute): continue
 		rows.append({"report":int(report.id),"worker":int(idea.worker),"name":model.s.workers[int(idea.worker)].name,"control":spec.title})
 	return rows
