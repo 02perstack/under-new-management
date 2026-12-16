@@ -3010,6 +3010,14 @@ const STEPS=[Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
 func operational_path(start: Vector2i, target: Vector2i) -> Array:
 	return path_between(start,target,Vector2i(-1,-1),SafetyIncidents.restricted_tiles(s))
 
+## The tile the operator stands on for a machine of `footprint` placed at `cell` and turned `rotation`; the placement preview uses it too.
+static func service_tile(cell: Vector2i, rotation: int, footprint: Vector2i) -> Vector2i:
+	var size: Vector2i=Vector2i(footprint.y,footprint.x) if rotation%2==1 else footprint
+	var offset: Vector2i=SERVICE_DIRECTIONS[rotation]
+	if offset==Vector2i.DOWN: offset.y=size.y
+	if offset==Vector2i.RIGHT: offset.x=size.x
+	return cell+offset
+
 func service_cell(index: int) -> Vector2i:
 	var station: Dictionary=s.stations[index]
 	var size=footprint_size(station)
