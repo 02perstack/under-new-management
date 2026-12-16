@@ -1,0 +1,610 @@
+{
+	"id": "hp11-safety-quality-cost-tradeoff",
+	"kind": "method_module",
+	"method_id": "HP11",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Deciding when safety, quality, cost and delivery collide (HP11)",
+		"es": "Decidir cuando seguridad, calidad, costo y entrega chocan (HP11)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Basic contribution per unit (price minus variable cost). Capacity as a verified safe rate, not a hoped-for rate. Reading a simple yes or no safety gate. Multi-criteria decision analysis (#894) and decision making under pressure (#826) are assumed.",
+		"es": "Contribución básica por unidad (precio menos costo variable). Capacidad como tasa segura verificada, no como tasa deseada. Leer una puerta de seguridad simple de sí o no. Se asume el análisis multicriterio de decisiones (#894) y la toma de decisiones bajo presión (#826)."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the units short, the extra cost and the contribution left for each option that uses extra supply.",
+				"es": "Calcular las unidades faltantes, el costo extra y la contribución que queda en cada opción que usa suministro adicional."
+			}
+		},
+		{
+			"id": "gates",
+			"bloom": "analyse",
+			"text": {
+				"en": "Test each option against the safety and quality gates before comparing money or delivery.",
+				"es": "Probar cada opción frente a las puertas de seguridad y calidad antes de comparar dinero o entrega."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose the option that passes every gate and is best on cost, delivery and cash, and state what the choice depends on.",
+				"es": "Elegir la opción que pasa todas las puertas y es mejor en costo, entrega y efectivo, y decir de qué depende la elección."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Operations management textbook chapter on order promising and capacity constraints (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Safety authority guidance on non-compensatory limits (title, edition and jurisdiction to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Shortfall of a split order; the extra cost of supply that is not in-house; contribution left after that cost; a decision matrix in which safety and quality are yes or no gates that no money can override; choosing among the options that pass.",
+				"es": "Faltante de un pedido dividido; costo extra de suministro externo; contribución que queda después de ese costo; una matriz de decisión en la que seguridad y calidad son puertas de sí o no que ningún dinero puede anular; elegir entre las opciones que pasan."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Weighted scoring of criteria (see #894), uncertainty ranges on cost and acceptance, the wording of the message to the customer (create level is taught but not scored), contract terms and capacity planning.",
+				"es": "Puntuación ponderada de criterios (ver #894), rangos de incertidumbre en costo y aceptación, redacción del mensaje al cliente (el nivel crear se enseña pero no se califica), términos de contrato y planeación de capacidad."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The safety gate is given as yes or no. In practice a safety authority sets it. Costs are given, not estimated. Whether the customer accepts a later date is not known in the game; the accepted choice assumes it can be confirmed before committing. Only one choice is scored, not a full matrix.",
+				"es": "La puerta de seguridad se da como sí o no. En la práctica la fija una autoridad de seguridad. Los costos se dan, no se estiman. Si el cliente acepta una fecha posterior no se sabe en el juego; la opción aceptada supone que se puede confirmar antes de comprometerse. Solo se califica una elección, no una matriz completa."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "The order that does not fit today",
+				"es": "El pedido que hoy no cabe"
+			},
+			"brief": {
+				"en": "A customer orders 100 units. Each unit contributes $20 (price minus variable cost). Only 70 units can be made today at the verified safe rate. The other 30 are earliest tomorrow. Outside supply can cover those 30 at an extra $8 a unit. A rush premium of $500 is offered only if all 100 ship today, which needs capacity the safety authority has not approved. Work out: (1) the units short today; (2) the extra cost of covering them outside; (3) the contribution left if the order uses outside supply.",
+				"es": "Un cliente pide 100 unidades. Cada unidad aporta $20 de contribución (precio menos costo variable). Hoy solo se pueden hacer 70 unidades a la tasa segura verificada. Las otras 30 son mañana como muy pronto. Un suministro externo puede cubrir esas 30 con $8 extra por unidad. Se ofrece una prima por urgencia de $500 solo si las 100 salen hoy, lo que necesita capacidad que la autoridad de seguridad no ha aprobado. Calcula: (1) las unidades que faltan hoy; (2) el costo extra de cubrirlas fuera; (3) la contribución que queda si el pedido usa suministro externo."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The $8 is the supplier's quoted price, not a contract price. The 70-unit safe rate is today's figure and may move with staffing.",
+				"es": "Los $8 son el precio cotizado por el proveedor, no un precio de contrato. La tasa segura de 70 unidades es la cifra de hoy y puede cambiar con la dotación."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "shortfall_units",
+						"label": {
+							"en": "Units short today",
+							"es": "Unidades que faltan hoy"
+						},
+						"expect": {
+							"value": 30
+						},
+						"why": {
+							"en": "100 ordered minus 70 safe today = 30 units short.",
+							"es": "100 pedidas menos 70 seguras hoy = 30 unidades que faltan."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 100,
+								"tolerance": 0.5,
+								"misconception": "counts_whole_order",
+								"why": {
+									"en": "You counted the whole order. Only the units beyond the safe 70 are short.",
+									"es": "Contaste el pedido completo. Solo faltan las unidades por encima de las 70 seguras."
+								}
+							}
+						]
+					},
+					{
+						"id": "incremental_cost",
+						"label": {
+							"en": "Extra cost of outside supply ($)",
+							"es": "Costo extra del suministro externo ($)"
+						},
+						"expect": {
+							"value": 240
+						},
+						"why": {
+							"en": "30 units x $8 extra = $240.",
+							"es": "30 unidades x $8 extra = $240."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "net_contribution",
+						"label": {
+							"en": "Contribution left after the extra cost ($)",
+							"es": "Contribución que queda después del costo extra ($)"
+						},
+						"expect": {
+							"value": 1760
+						},
+						"why": {
+							"en": "100 x $20 = $2,000 contribution, less $240 extra cost = $1,760.",
+							"es": "100 x $20 = $2,000 de contribución, menos $240 de costo extra = $1,760."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 2000,
+								"tolerance": 0.5,
+								"misconception": "ignores_incremental_cost",
+								"why": {
+									"en": "You left out the $240 extra cost. The contribution is what is left after it.",
+									"es": "Olvidaste los $240 de costo extra. La contribución es lo que queda después de él."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Choose the option that passes the gates",
+				"es": "Elegir la opción que pasa las puertas"
+			},
+			"brief": {
+				"en": "Same order as before. Four options are on the table. Safety and quality are gates: an option that fails either is out, whatever it earns. Among the options that pass, compare cost, delivery and cash. Choose one and say what the choice depends on.",
+				"es": "Mismo pedido que antes. Hay cuatro opciones sobre la mesa. Seguridad y calidad son puertas: una opción que falla cualquiera queda fuera, pase lo que pase con el dinero. Entre las que pasan, compara costo, entrega y efectivo. Elige una y di de qué depende la elección."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The customer's view of a date one day later is not known. The supplier's quality record covers six months only. Cash timing is approximate.",
+				"es": "No se conoce la postura del cliente ante una fecha un día después. El registro de calidad del proveedor cubre solo seis meses. El momento del efectivo es aproximado."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "run_all_today",
+						"label": {
+							"en": "Run all 100 today with extra shifts, beyond the verified safe rate, for the rush premium",
+							"es": "Hacer las 100 hoy con turnos extra, por encima de la tasa segura verificada, por la prima de urgencia"
+						},
+						"level": 0,
+						"why": {
+							"en": "Fails the safety gate. No premium makes unsafe capacity acceptable, so the option is out.",
+							"es": "Falla la puerta de seguridad. Ninguna prima hace aceptable una capacidad insegura, así que la opción queda fuera."
+						}
+					},
+					{
+						"id": "split_promise",
+						"label": {
+							"en": "Ship 70 today and 30 tomorrow, if the customer accepts the revised date",
+							"es": "Enviar 70 hoy y 30 mañana, si el cliente acepta la fecha revisada"
+						},
+						"level": 2,
+						"why": {
+							"en": "Passes safety and quality, adds no cost and keeps most of the $2,000 contribution. It holds only if the customer accepts tomorrow; confirm that before committing.",
+							"es": "Pasa seguridad y calidad, no añade costo y conserva casi toda la contribución de $2,000. Solo vale si el cliente acepta mañana; confírmalo antes de comprometerte."
+						}
+					},
+					{
+						"id": "external_30",
+						"label": {
+							"en": "Buy 30 units from outside supply at $8 more each, on time",
+							"es": "Comprar 30 unidades a suministro externo con $8 más cada una, a tiempo"
+						},
+						"level": 1,
+						"why": {
+							"en": "Passes the gates only if the supplier is qualified and the contract covers quality. It costs $240 more; valid if that cost is approved.",
+							"es": "Pasa las puertas solo si el proveedor está calificado y el contrato cubre la calidad. Cuesta $240 más; válida si ese costo se aprueba."
+						}
+					},
+					{
+						"id": "no_reply",
+						"label": {
+							"en": "Say nothing and deliver whatever is ready tomorrow",
+							"es": "No decir nada y entregar lo que esté listo mañana"
+						},
+						"level": 0,
+						"why": {
+							"en": "Fails delivery and communication. The customer may cancel, and the promise is broken without warning.",
+							"es": "Falla en entrega y comunicación. El cliente puede cancelar, y la promesa se rompe sin aviso."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a tool-room order",
+			"es": "Caso nuevo: un pedido del taller de herramientas"
+		},
+		"brief": {
+			"en": "A tool-room order of 200 jigs, each contributing $15. The verified safe rate today is 150 jigs; the rest is earliest tomorrow. Outside supply covers the rest at an extra $6 each. Work out the units short, the extra cost, and the contribution left if outside supply is used.",
+			"es": "Un pedido del taller de herramientas de 200 plantillas, cada una con $15 de contribución. La tasa segura verificada hoy es de 150 plantillas; el resto es mañana como muy pronto. El suministro externo cubre el resto con $6 extra cada una. Calcula las unidades que faltan, el costo extra y la contribución que queda si se usa suministro externo."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "The 150 rate is from one shift only. The $6 is a verbal quote.",
+			"es": "La tasa de 150 viene de un solo turno. Los $6 son una cotización verbal."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "shortfall_units",
+					"label": {
+						"en": "Units short today",
+						"es": "Unidades que faltan hoy"
+					},
+					"expect": {
+						"value": 50
+					},
+					"why": {
+						"en": "200 ordered minus 150 safe today = 50 units short.",
+						"es": "200 pedidas menos 150 seguras hoy = 50 unidades que faltan."
+					},
+					"tolerance": 0.5
+				},
+				{
+					"id": "incremental_cost",
+					"label": {
+						"en": "Extra cost of outside supply ($)",
+						"es": "Costo extra del suministro externo ($)"
+					},
+					"expect": {
+						"value": 300
+					},
+					"why": {
+						"en": "50 units x $6 extra = $300.",
+						"es": "50 unidades x $6 extra = $300."
+					},
+					"tolerance": 0.5
+				},
+				{
+					"id": "net_contribution",
+					"label": {
+						"en": "Contribution left after the extra cost ($)",
+						"es": "Contribución que queda después del costo extra ($)"
+					},
+					"expect": {
+						"value": 2700
+					},
+					"why": {
+						"en": "200 x $15 = $3,000, less $300 extra cost = $2,700.",
+						"es": "200 x $15 = $3,000, menos $300 de costo extra = $2,700."
+					},
+					"tolerance": 0.5
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Fewer than half the figures right.",
+							"es": "Menos de la mitad de las cifras correctas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "At least half the figures right.",
+							"es": "Al menos la mitad de las cifras correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 50
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every figure right.",
+							"es": "Todas las cifras correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "gates",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Chose an option that fails a gate.",
+							"es": "Eligió una opción que falla una puerta."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Chose an option that passes the gates.",
+							"es": "Eligió una opción que pasa las puertas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Passes the gates with the cost figures right.",
+							"es": "Pasa las puertas con las cifras de costo correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:decision_level",
+									"gte": 1
+								},
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No choice made.",
+							"es": "No se hizo una elección."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "A gate-passing option chosen, but not the best one.",
+							"es": "Se eligió una opción que pasa las puertas, pero no la mejor."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:complete",
+									"eq": true
+								},
+								{
+									"metric": "s2:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The best gate-passing option chosen.",
+							"es": "Se eligió la mejor opción que pasa las puertas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"follow_up": {
+		"scenario": "f1",
+		"required": true,
+		"outcomes": [
+			{
+				"id": "calc",
+				"when": {
+					"all": [
+						{
+							"metric": "ok.shortfall_units",
+							"eq": true
+						},
+						{
+							"metric": "ok.incremental_cost",
+							"eq": true
+						},
+						{
+							"metric": "ok.net_contribution",
+							"eq": true
+						}
+					]
+				}
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "counts_whole_order",
+			"title": {
+				"en": "The whole order is short when part of it is safe",
+				"es": "Todo el pedido falta cuando una parte es segura"
+			},
+			"explain": {
+				"en": "Subtract the verified safe units first. Only the rest is short, and only the rest needs outside supply.",
+				"es": "Resta primero las unidades seguras verificadas. Solo falta el resto, y solo el resto necesita suministro externo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.counts_whole_order",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ignores_incremental_cost",
+			"title": {
+				"en": "A cheaper-looking option that ignores its extra cost",
+				"es": "Una opción que parece barata e ignora su costo extra"
+			},
+			"explain": {
+				"en": "The contribution left is what remains after the extra cost is paid. Leave it out and the option looks better than it is.",
+				"es": "La contribución que queda es lo que sobra después de pagar el costo extra. Si lo omites, la opción parece mejor de lo que es."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ignores_incremental_cost",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Brief and the rule: safety and quality are gates, not weights. Walk the order once together.",
+					"es": "Presentación y la regla: seguridad y calidad son puertas, no pesos. Recorrer el pedido una vez juntos."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Work out the three figures alone, then compare in pairs. Check each figure against the why text.",
+					"es": "Calcular las tres cifras solos y luego comparar en parejas. Revisar cada cifra con el texto del porqué."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Choose among the four options: mark the gates first, then compare cost, delivery and cash.",
+					"es": "Elegir entre las cuatro opciones: marcar primero las puertas y luego comparar costo, entrega y efectivo."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar tool-room case and debrief on what the choice depends on.",
+					"es": "Caso nuevo del taller de herramientas y revisión de aquello de lo que depende la elección."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Which gate would you never trade for money, and who else must agree before you tell the customer a new date?",
+				"es": "¿Qué puerta nunca cambiarías por dinero, y quién más debe estar de acuerdo antes de dar al cliente una nueva fecha?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Operations management textbook chapter on order promising and capacity constraints (title and edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; decision making under constraints; safety and quality governance",
+				"es": "Gestión de operaciones; toma de decisiones con restricciones; gobierno de seguridad y calidad"
+			}
+		]
+	}
+}
