@@ -196,8 +196,8 @@
 			},
 			"data": {},
 			"imperfect": {
-				"en": "The open concern is still being checked. One closure has not been seen on site since it was marked.",
-				"es": "La inquietud abierta todavía se está revisando. Un cierre no se ha visto en sitio desde que se marcó."
+				"en": "The open concern is still being checked.",
+				"es": "La inquietud abierta todavía se está revisando."
 			},
 			"task": {
 				"type": "decision",
@@ -217,20 +217,20 @@
 					{
 						"id": "named_open",
 						"label": {
-							"en": "Send: 80% closed, one open concern named with its owner and date, the unchecked closure flagged.",
-							"es": "Enviar: 80% cerradas, una inquietud abierta nombrada con responsable y fecha, el cierre sin revisar señalado."
+							"en": "Send: 80% closed, one open concern named with its owner and date.",
+							"es": "Enviar: 80% cerradas, una inquietud abierta nombrada con responsable y fecha."
 						},
 						"level": 1,
 						"why": {
-							"en": "Honest about the open item and the gap. It does not yet say which closures were verified, so the plant manager cannot tell how much holds.",
-							"es": "Honesto sobre el asunto abierto y el vacío. Aún no dice qué cierres se verificaron, así que el gerente no sabe cuánto se mantiene."
+							"en": "Honest about the open item. It does not yet say which closures were verified, so the plant manager cannot tell how much holds.",
+							"es": "Honesto sobre el asunto abierto. Aún no dice qué cierres se verificaron, así que el gerente no sabe cuánto se mantiene."
 						}
 					},
 					{
 						"id": "verified_plan",
 						"label": {
-							"en": "Send: four fixes verified on site, one open with owner and date, the unchecked closure scheduled for a visit, and what you need from the plant manager.",
-							"es": "Enviar: cuatro soluciones verificadas en sitio, una abierta con responsable y fecha, el cierre sin revisar programado para una visita, y lo que necesitas del gerente de planta."
+							"en": "Send: four fixes verified on site, one open with owner and date, and what you need from the plant manager.",
+							"es": "Enviar: cuatro soluciones verificadas en sitio, una abierta con responsable y fecha, y lo que necesitas del gerente de planta."
 						},
 						"level": 2,
 						"why": {
