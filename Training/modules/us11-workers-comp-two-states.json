@@ -444,11 +444,11 @@
 						"when": {
 							"any": [
 								{
-									"metric": "ok.north",
+									"metric": "f1:ok.north",
 									"eq": true
 								},
 								{
-									"metric": "ok.south",
+									"metric": "f1:ok.south",
 									"eq": true
 								}
 							]
@@ -467,11 +467,11 @@
 						"when": {
 							"all": [
 								{
-									"metric": "ok.north",
+									"metric": "f1:ok.north",
 									"eq": true
 								},
 								{
-									"metric": "ok.south",
+									"metric": "f1:ok.south",
 									"eq": true
 								}
 							]
