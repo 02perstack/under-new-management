@@ -24,10 +24,13 @@ const Ledger=preload("res://game/sim/ledger.gd")
 const Environment=preload("res://game/sim/environment_rollup.gd")
 const People=preload("res://game/sim/people.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
+const Capital=preload("res://game/sim/capital_plan.gd")
+const Board=preload("res://game/sim/board_pack.gd")
+const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -44,6 +47,10 @@ static func text(entry, spanish: bool=false) -> String:
 ## What a role can read from the model. The role's `sees` list picks from these; nothing else is shown.
 static func facts() -> Dictionary:
 	return {
+		"product_revision":func(m): return str(m.s.get("business",{}).get("product_plan",{}).get("revision",0)),
+		"capital_projects":func(m): return str(m.s.get(Capital.KEY,{}).get("projects",[]).size()),
+		"board_targets":func(m): return str(m.s.get(Board.KEY,{}).get("quarters",[]).size()),
+		"customer_terms":func(m): return str(m.s.get("business",{}).get("customer_terms",0)),
 		"development_goals":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("development_goals",[]).size(),0)),
 		"reserved_windows":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("reserved_work",[]).size(),0)),
 		"environment_energy":func(m): return "%.2f" % Environment.totals(m).energy_kwh,
@@ -210,6 +217,33 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			for index in model.s.workers.size():
 				plan.available_minutes.append({"worker":index,"minutes":People.available_minutes(model,model.s.workers[index],plan.window)})
 			return {"ok":not plan.get("rows",[]).is_empty(),"text":str(plan.get("rows",[]).size()),"labour_evidence":plan}
+		"product_revision":
+			var before: Array=model.s.jobs.duplicate(true)
+			var revised: String=model.set_product_plan(int(d.module),int(d.quantity))
+			return {"ok":revised.contains("saved for the next shift"),"text":revised,"executive_evidence":{"kind":"product","existing_orders_unchanged":before==model.s.jobs}}
+		"capital_compare":
+			var options: Dictionary=Capital.compare(model,str(d.first),str(d.second),int(d.budget))
+			return {"ok":not options.has("error"),"text":str(options.get("error","")),"executive_evidence":{"kind":"capital","result":options}}
+		"commission_plan":
+			var project: Dictionary=Capital.plan_project(model,str(d.option),str(d.owner))
+			return {"ok":not project.has("error"),"text":str(project.get("error",""))}
+		"commission_launch":
+			var launched: String=Capital.launch(model,str(d.project))
+			return {"ok":launched.contains("launched:"),"text":launched}
+		"board_commit":
+			var committed: String=Board.commit(model,int(d.quarter),int(d.revenue),int(d.on_time_percent))
+			return {"ok":committed.contains("targets frozen") or (committed.contains("committed") and not committed.contains("already")),"text":committed}
+		"board_read":
+			var pack: Dictionary=Board.pack(model,int(d.quarter))
+			return {"ok":pack.balanced,"text":str(pack.complete),"executive_evidence":{"kind":"board","result":pack}}
+		"strategy_compare":
+			var live=model.copy_model()
+			live.s.release_paused=false
+			var result: Dictionary=Strategy.run(live,str(d.first),str(d.second))
+			return {"ok":not result.has("error"),"text":str(result.get("error","")),"executive_evidence":{"kind":"strategy","result":result}}
+		"customer_terms":
+			var terms: String=model.rotate_customer_terms()
+			return {"ok":terms.begins_with("Next shift"),"text":terms}
 		"receive_stock":
 			var received: String=model.check_in_delivery(int(d.held),int(d.rejected))
 			return {"ok":received.begins_with("Checked in"),"text":received}
@@ -290,6 +324,7 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	var account_evidence: Array=[]
 	var environment_evidence: Array=[]
 	var labour_evidence: Array=[]
+	var executive_evidence: Array=[]
 	for minute in range(int(role.setup.run)+1):
 		for d in role.decisions:
 			if int(d.at)!=minute: continue
@@ -303,12 +338,22 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 			if result.has("account_evidence"): account_evidence.append(result.account_evidence)
 			if result.has("environment_evidence"): environment_evidence.append(result.environment_evidence)
 			if result.has("labour_evidence"): labour_evidence.append(result.labour_evidence)
+			if result.has("executive_evidence"): executive_evidence.append(result.executive_evidence)
 		if minute<int(role.setup.run): model.tick()
 	var counts: Dictionary={"concerns":Safety.indicators(model.s).concerns_raised,"stops":Safety.indicators(model.s).stops,
 		"on_time":model.on_time(),"cash":model.dollars(int(model.s.cash)),"done":done.size(),"escalated":escalated.size(),
 		"refused":refused.size(),"learner_skills":model.s.workers[0].skills.size(),"training":int(model.s.training),
 		"spares":int(model.s.supply.get("spares",0)),"quality_held":int(model.s.get("quality_hold",false)),
 		"quality_reviewed":int(model.s.get("quality_standard",false)),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+	counts["product_revision"]=int(model.s.get("business",{}).get("product_plan",{}).get("revision",0))
+	counts["product_preserved"]=executive_evidence.filter(func(row): return row.kind=="product" and row.existing_orders_unchanged).size()
+	counts["capital_projects"]=model.s.get(Capital.KEY,{}).get("projects",[]).size()
+	counts["capital_planned"]=model.s.get(Capital.KEY,{}).get("projects",[]).filter(func(p): return p.state=="planned").size()
+	counts["capital_comparisons"]=executive_evidence.filter(func(row): return row.kind=="capital" and not row.result.has("error")).size()
+	counts["board_targets"]=model.s.get(Board.KEY,{}).get("quarters",[]).size()
+	counts["board_reads"]=executive_evidence.filter(func(row): return row.kind=="board" and row.result.balanced).size()
+	counts["strategy_pairs"]=executive_evidence.filter(func(row): return row.kind=="strategy" and not row.result.has("error")).size()
+	counts["customer_terms"]=int(model.s.get("business",{}).get("customer_terms",0))
 	counts["environment_pairs"]=environment_evidence.filter(func(row): return int(row.current.ran)>0 and row.current.ran==row.option.ran).size()
 	counts["labour_previews"]=labour_evidence.size()
 	counts["reserved_windows"]=model.s.workers.reduce(func(total,w): return total+w.get("reserved_work",[]).size(),0)
@@ -353,4 +398,4 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	for key in counts: debrief=debrief.replace("{%s}" % key,str(counts[key]))
 	return {"id":id,"view":view(model,id,spanish),"counts":counts,"goals":goals,"debrief":debrief,"valid":model.validate_state(),
 		"tradeoffs":role.tradeoffs.map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)}),
-		"review":role.review.status,"comparisons":comparisons,"quote_evidence":quote_evidence,"account_evidence":account_evidence,"environment_evidence":environment_evidence,"labour_evidence":labour_evidence}
+		"review":role.review.status,"comparisons":comparisons,"quote_evidence":quote_evidence,"account_evidence":account_evidence,"environment_evidence":environment_evidence,"labour_evidence":labour_evidence,"executive_evidence":executive_evidence}
