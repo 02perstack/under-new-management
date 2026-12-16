@@ -5914,6 +5914,528 @@
           }
         ]
       }
+    },
+    "environmental_officer": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "Company bank balance is outside this exercise.",
+            "es": "El saldo bancario de la empresa queda fuera de este ejercicio."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 476,
+      "rung": "environmental officer",
+      "title": {
+        "en": "Environmental officer",
+        "es": "Responsable ambiental"
+      },
+      "question": {
+        "en": "Can a change in release policy reduce energy and waste without simply doing less useful work?",
+        "es": "¿Puede un cambio en la política de liberación reducir energía y residuos sin limitarse a producir menos trabajo útil?"
+      },
+      "sees": [
+        "environment_energy",
+        "on_time"
+      ],
+      "labels": {
+        "environment_energy": {
+          "en": "Metered game electricity (kWh)",
+          "es": "Electricidad medida en el juego (kWh)"
+        },
+        "on_time": {
+          "en": "Orders on time",
+          "es": "Pedidos a tiempo"
+        }
+      },
+      "may": [
+        "environment_compare"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 8,
+        "spares": 1,
+        "broken": [],
+        "appoint": []
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "environment_compare",
+          "cap": 2,
+          "minutes": 60
+        }
+      ],
+      "goals": [
+        {
+          "id": "pair",
+          "fact": "environment_pairs",
+          "at_least": 1,
+          "text": {
+            "en": "Compare both plans over the same observation window.",
+            "es": "Compara ambos planes durante el mismo periodo."
+          }
+        },
+        {
+          "id": "evidence",
+          "fact": "done",
+          "at_least": 1,
+          "text": {
+            "en": "Read the existing environment and delivery measurements.",
+            "es": "Consulta las mediciones ambientales y de entrega existentes."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Comparable environmental pairs: {environment_pairs}. Inspect energy, machine minutes, scrap, rework, delivery and cash together. A lower absolute energy total is not automatically an efficiency gain. The electricity factor and machine draw are teaching assumptions, not a site carbon inventory. No live change was adopted.",
+        "es": "Pares ambientales comparables: {environment_pairs}. Examina energía, minutos de máquina, residuos, retrabajo, entregas y caja en conjunto. Un total menor de energía no implica automáticamente mayor eficiencia. El factor eléctrico y el consumo son supuestos didácticos, no un inventario de carbono del centro. No se adoptó ningún cambio real."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Reduce release pressure",
+            "es": "Reducir presión de liberación"
+          },
+          "gain": {
+            "en": "May limit unnecessary work and congestion.",
+            "es": "Puede limitar trabajo innecesario y congestión."
+          },
+          "cost": {
+            "en": "May also reduce completed orders.",
+            "es": "También puede reducir los pedidos completados."
+          }
+        },
+        {
+          "choice": {
+            "en": "Compare outcomes together",
+            "es": "Comparar resultados en conjunto"
+          },
+          "gain": {
+            "en": "Prevents an isolated energy target from masking poor service.",
+            "es": "Evita que un objetivo energético aislado oculte un mal servicio."
+          },
+          "cost": {
+            "en": "Requires comparable observation and a later real-world check.",
+            "es": "Requiere observación comparable y comprobación posterior."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-19-2041",
+            "text": "Assess environmental conditions and identify ways to reduce impacts."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-19-2041",
+            "text": "Collect evidence, compare alternatives and communicate findings."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-19-2041",
+            "text": "This exercise evaluates options only; it does not authorize process changes or certify compliance."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-participation",
+            "text": "Workers should participate in identifying environmental and safety concerns."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-19-2041",
+            "title": "Environmental Scientists and Specialists, Including Health",
+            "url": "https://www.onetonline.org/link/details/19-2041.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": false
+          },
+          {
+            "id": "osha-participation",
+            "title": "Worker Participation",
+            "url": "https://www.osha.gov/safety-management/worker-participation",
+            "publisher": "US OSHA",
+            "read_in_this_build": false
+          }
+        ]
+      }
+    },
+    "people_adviser": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "Company bank balance is outside this exercise.",
+            "es": "El saldo bancario de la empresa queda fuera de este ejercicio."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 484,
+      "rung": "people adviser",
+      "title": {
+        "en": "People adviser",
+        "es": "Asesor de personal"
+      },
+      "question": {
+        "en": "A colleague asks for a protected appointment window. Can you listen and reserve time without making assumptions about their health?",
+        "es": "Un compañero pide un periodo protegido para una cita. ¿Puedes escuchar y reservar tiempo sin hacer suposiciones sobre su salud?"
+      },
+      "sees": [
+        "reserved_windows"
+      ],
+      "labels": {
+        "reserved_windows": {
+          "en": "Protected time windows",
+          "es": "Periodos de tiempo protegidos"
+        }
+      },
+      "may": [
+        "conversation",
+        "reserve_adjustment",
+        "labour_preview"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 8,
+        "spares": 1,
+        "broken": [],
+        "appoint": []
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "conversation",
+          "worker": 0,
+          "topic": "attendance",
+          "approach": "listen_first"
+        },
+        {
+          "at": 1,
+          "do": "reserve_adjustment",
+          "worker": 0,
+          "start": 10,
+          "end": 20,
+          "reason": "Agreed protected appointment window"
+        },
+        {
+          "at": 2,
+          "do": "labour_preview",
+          "demand": {
+            "operators": 200,
+            "quality": 100
+          }
+        }
+      ],
+      "goals": [
+        {
+          "id": "listen",
+          "fact": "conversations",
+          "at_least": 1,
+          "text": {
+            "en": "Record a listening-first conversation.",
+            "es": "Registra una conversación que empieza por escuchar."
+          }
+        },
+        {
+          "id": "window",
+          "fact": "reserved_windows",
+          "at_least": 1,
+          "text": {
+            "en": "Protect the agreed time.",
+            "es": "Protege el tiempo acordado."
+          }
+        },
+        {
+          "id": "coverage",
+          "fact": "labour_previews",
+          "at_least": 1,
+          "text": {
+            "en": "Inspect next-shift coverage separately.",
+            "es": "Examina por separado la cobertura del turno siguiente."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Conversations: {conversations}; protected windows: {reserved_windows}; staffing previews: {labour_previews}. The window is a concrete reservation, not a diagnosis. The next-shift plan is a separate preview; it does not prove same-shift coverage or fulfillment of the appointment. Check with the colleague and supervisor before adopting a roster.",
+        "es": "Conversaciones: {conversations}; periodos protegidos: {reserved_windows}; previsiones de personal: {labour_previews}. El periodo es una reserva concreta, no un diagnóstico. El plan del turno siguiente es una previsión separada; no demuestra cobertura del turno actual ni cumplimiento de la cita. Consulta al compañero y al supervisor antes de adoptar un horario."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Listen before deciding",
+            "es": "Escuchar antes de decidir"
+          },
+          "gain": {
+            "en": "Clarifies the request without guessing.",
+            "es": "Aclara la solicitud sin adivinar."
+          },
+          "cost": {
+            "en": "Requires time and a follow-up.",
+            "es": "Requiere tiempo y seguimiento."
+          }
+        },
+        {
+          "choice": {
+            "en": "Reserve the time",
+            "es": "Reservar el tiempo"
+          },
+          "gain": {
+            "en": "Makes the agreement visible to work planning.",
+            "es": "Hace visible el acuerdo en la planificación."
+          },
+          "cost": {
+            "en": "Coverage must still be checked.",
+            "es": "Aún debe comprobarse la cobertura."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-13-1071",
+            "text": "Support employee relations, recruitment and personnel processes."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-13-1071",
+            "text": "Listen to concerns, maintain records and coordinate with managers."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-13-1071",
+            "text": "This draft records a requested time window, not medical or legal determinations."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-participation",
+            "text": "Invite participation and protect people from retaliation."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-13-1071",
+            "title": "Human Resources Specialists",
+            "url": "https://www.onetonline.org/link/details/13-1071.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": false
+          },
+          {
+            "id": "osha-participation",
+            "title": "Worker Participation",
+            "url": "https://www.osha.gov/safety-management/worker-participation",
+            "publisher": "US OSHA",
+            "read_in_this_build": false
+          }
+        ]
+      }
+    },
+    "chief_people_officer": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "Company bank balance is outside this exercise.",
+            "es": "El saldo bancario de la empresa queda fuera de este ejercicio."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 491,
+      "rung": "chief people officer",
+      "title": {
+        "en": "Chief people officer",
+        "es": "Director de personas"
+      },
+      "question": {
+        "en": "A future leader needs evidence of capability. Can you set a development goal without declaring competence before the work is done?",
+        "es": "Un futuro líder necesita evidencia de capacidad. ¿Puedes establecer un objetivo de desarrollo sin declarar competencia antes de realizar el trabajo?"
+      },
+      "sees": [
+        "development_goals",
+        "floor_cover"
+      ],
+      "labels": {
+        "development_goals": {
+          "en": "Recorded development goals",
+          "es": "Objetivos de desarrollo registrados"
+        },
+        "floor_cover": {
+          "en": "Acting floor lead index",
+          "es": "Índice del responsable de planta en funciones"
+        }
+      },
+      "may": [
+        "development_goal",
+        "development_review",
+        "appoint",
+        "labour_preview"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 8,
+        "spares": 1,
+        "broken": [],
+        "appoint": []
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "development_goal",
+          "worker": 0,
+          "kind": 0
+        },
+        {
+          "at": 1,
+          "do": "development_review",
+          "worker": 0,
+          "note": "Review only after actual operations"
+        },
+        {
+          "at": 2,
+          "do": "appoint",
+          "role": "floor",
+          "holder": 1,
+          "backup": 2,
+          "limit": 80
+        },
+        {
+          "at": 3,
+          "do": "labour_preview",
+          "demand": {
+            "operators": 200,
+            "supervisors": 50
+          }
+        }
+      ],
+      "goals": [
+        {
+          "id": "goal",
+          "fact": "development_goals",
+          "at_least": 1,
+          "text": {
+            "en": "Record one evidence-based development goal.",
+            "es": "Registra un objetivo de desarrollo basado en evidencia."
+          }
+        },
+        {
+          "id": "guard",
+          "fact": "refused",
+          "at_least": 1,
+          "text": {
+            "en": "Refuse premature development review.",
+            "es": "Rechaza una revisión prematura del desarrollo."
+          }
+        },
+        {
+          "id": "plan",
+          "fact": "labour_previews",
+          "at_least": 1,
+          "text": {
+            "en": "Preview available qualified cover.",
+            "es": "Previsualiza la cobertura cualificada disponible."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Development goals: {development_goals}; premature decisions refused: {refused}; staffing previews: {labour_previews}. A goal is a commitment to gather evidence. Delegation uses the existing qualified cover rules. Neither a goal nor a preview proves leadership competence or a five-year succession outcome.",
+        "es": "Objetivos de desarrollo: {development_goals}; decisiones prematuras rechazadas: {refused}; previsiones de personal: {labour_previews}. Un objetivo compromete a reunir evidencia. La delegación utiliza las reglas de cobertura cualificada existentes. Ni un objetivo ni una previsión demuestran competencia de liderazgo ni un resultado de sucesión a cinco años."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Set a measured goal",
+            "es": "Establecer un objetivo medible"
+          },
+          "gain": {
+            "en": "Future evidence is explicit.",
+            "es": "La evidencia futura queda explícita."
+          },
+          "cost": {
+            "en": "Development takes real operating time.",
+            "es": "El desarrollo requiere tiempo operativo real."
+          }
+        },
+        {
+          "choice": {
+            "en": "Appoint qualified cover",
+            "es": "Nombrar cobertura cualificada"
+          },
+          "gain": {
+            "en": "Provides continuity under the same limits.",
+            "es": "Proporciona continuidad con los mismos límites."
+          },
+          "cost": {
+            "en": "Does not substitute for long-term succession planning.",
+            "es": "No sustituye la planificación de sucesión a largo plazo."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-11-3121",
+            "text": "Coordinate workforce strategy, employee relations and development."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-11-3121",
+            "text": "Review workforce needs and development evidence with leaders."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-11-3121",
+            "text": "This scenario delegates within existing limits; it does not appoint executive successors."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-participation",
+            "text": "Provide resources and support for worker participation."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-11-3121",
+            "title": "Human Resources Managers",
+            "url": "https://www.onetonline.org/link/details/11-3121.00",
+            "publisher": "US Department of Labor, O*NET",
+            "read_in_this_build": false
+          },
+          {
+            "id": "osha-participation",
+            "title": "Worker Participation",
+            "url": "https://www.osha.gov/safety-management/worker-participation",
+            "publisher": "US OSHA",
+            "read_in_this_build": false
+          }
+        ]
+      }
     }
   }
 }
