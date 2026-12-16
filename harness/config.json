@@ -19,6 +19,13 @@
     "proof_save_tests.gd": 240
   },
   "godot_suites": [
+    "replay_objectives_tests.gd",
+    "panel_callbacks_tests.gd",
+    "missed_order_recovery_tests.gd",
+    "message_templates_tests.gd",
+    "long_history_tests.gd",
+    "guidance_ladder_tests.gd",
+    "first_delivery_feedback_tests.gd",
     "a3_method_tests.gd",
     "access_marker_tests.gd",
     "accessibility_combined_tests.gd",
@@ -330,6 +337,34 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "panel_callbacks_tests.gd": {
+      "pattern": "PASS: panel callbacks \\d+ checks: ACC-2148 ",
+      "count": 1
+    },
+    "guidance_ladder_tests.gd": {
+      "pattern": "PASS: guidance fades from evidence to question to hints on request",
+      "count": 1
+    },
+    "first_delivery_feedback_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "message_templates_tests.gd": {
+      "pattern": "PASS: composed messages translate through templates",
+      "count": 1
+    },
+    "missed_order_recovery_tests.gd": {
+      "pattern": "PASS: missed order recovery",
+      "count": 1
+    },
+    "replay_objectives_tests.gd": {
+      "pattern": "PASS: \\d+ replay objective checks",
+      "count": 1
+    },
+    "long_history_tests.gd": {
+      "pattern": "PASS: long history \\d+ checks: ACC-2105 ACC-2106 ACC-2107 ACC-2108 ACC-2109",
+      "count": 1
+    },
     "access_marker_tests.gd": {"pattern": "PASS: access marker \\d+ checks: PF-90\\b", "count": 1},
     "market_late_pay_tests.gd": {"pattern": "PASS: market late pay \\d+ checks: PF-130\\b", "count": 1},
     "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
