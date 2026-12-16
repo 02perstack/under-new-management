@@ -1,6 +1,6 @@
 # Roadmap
 
-Planned work, not promises and not dates. The owner's V1 scope decision is recorded in the [V1 release checklist](V1_RELEASE_CHECKLIST.md). The detail lives in the [open issues](https://github.com/02perstack/under-new-management/issues) and [milestones](https://github.com/02perstack/under-new-management/milestones).
+Planned work, not promises and not dates. The owner's V1 scope decision is recorded in the [V1 release checklist](V1_RELEASE_CHECKLIST.md). The [roadmap board](https://github.com/users/02perstack/projects/1) shows the epics and release work. The detail lives in the [open issues](https://github.com/02perstack/under-new-management/issues) and [milestones](https://github.com/02perstack/under-new-management/milestones).
 
 ## Next: easy to try
 

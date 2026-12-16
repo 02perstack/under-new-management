@@ -64,7 +64,7 @@ The aim is affordable management training that reaches a college-level standard.
 2. **Then:** workplace hazard situations, and job roles from operator and apprentice to storeperson.
 3. **Later:** more job roles, a wider catalogue of management methods, regional workplace law and more languages.
 
-[Full roadmap](docs/ROADMAP.md)
+[Full roadmap](docs/ROADMAP.md) · [Roadmap board](https://github.com/users/02perstack/projects/1) · [Start here](https://github.com/02perstack/under-new-management/issues/1185)
 
 ## Play it
 
