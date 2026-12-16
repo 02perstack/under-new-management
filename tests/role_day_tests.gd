@@ -65,7 +65,9 @@ func run() -> void:
 			check(result.counts.kaizen_trials==2 and result.counts.kaizen_better==1 and result.counts.kaizen_reported==1,"real bench trials retain failed evidence")
 		if id=="process_engineer":
 			check(result.counts.comparable_trials==2 and result.comparisons.size()==1,"paired control and disruption result returned")
-			if result.comparisons.size()==1: check(result.comparisons[0].origins.difference=="counterfactual","difference explicitly counterfactual")
+			if result.comparisons.size()==1:
+				var origins: Dictionary=result.comparisons[0].origins
+				check(not origins.is_empty() and origins.values().all(func(row): return row.get("difference")=="counterfactual"),"each metric difference explicitly counterfactual")
 		if id=="project_manager":
 			check(result.counts.project_steps==1 and result.counts.project_links==1 and result.counts.refused==1,"premature benefit check refused")
 		if id in ["estimator","sales_representative","commercial_manager"]:
