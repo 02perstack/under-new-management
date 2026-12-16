@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "note": "Draft noise-exposure and workplace hazard scenarios (#506-#510). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources are to be confirmed. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "jurisdiction_profiles": [
+    "New South Wales",
+    "federal OSHA (general industry)"
+  ],
+  "run": {
+    "floor_ticks": 24,
+    "report_at": 5,
+    "restart_at_fix": 12,
+    "restart_at_redesign": 30,
+    "run_to": 45
+  },
+  "cases": [
+    {
+      "id": "noise-exposure",
+      "issue": 506,
+      "title": "The press that is wearing down hearing",
+      "station": 0,
+      "sim_hazard": "Noise",
+      "situation": "A press on the night shift is loud enough that people shout to be heard across the cell. Operators say they have stopped noticing it. Output is behind and the supervisor wants the press at full rate.",
+      "evidence_trail": [
+        "A noise survey from last year shows levels above the exposure limit at the press, but the report was filed without action.",
+        "Two operators reported ringing in the ears after shifts; neither was logged as an incident.",
+        "The press is older than the others on the floor and its drive rattles when run fast."
+      ],
+      "responses": [
+        {
+          "id": "change-source",
+          "label": "Change the source: replace or retune the drive so the press runs quieter",
+          "defensible": true,
+          "pattern": "eliminate_source",
+          "benefit": "The noise is removed at the origin, so it reaches nobody on the floor, now or later.",
+          "cost": "The press is stopped for the change and the order is late.",
+          "debrief": "Removing the source cost the most time now but protects everyone near the press, not only those wearing protection.",
+          "es": {
+            "label": "Cambiar la fuente: sustituir o reajustar el accionamiento para que la prensa suene menos",
+            "benefit": "El ruido se elimina en origen, así que no llega a nadie de la planta, ni ahora ni después.",
+            "cost": "La prensa se para durante el cambio y el pedido llega tarde.",
+            "debrief": "Eliminar la fuente costó más tiempo ahora, pero protege a todos los que trabajan cerca de la prensa, no solo a quienes llevan protección."
+          }
+        },
+        {
+          "id": "enclose-and-move",
+          "label": "Enclose the press and move operators away while it runs",
+          "defensible": true,
+          "pattern": "enclose",
+          "benefit": "Exposure falls for the people nearby without waiting for a long rebuild.",
+          "cost": "The enclosure takes time to design, and the press is harder to reach for adjustment.",
+          "debrief": "Enclosure reduces exposure from the source; it is defensible when the source cannot change yet.",
+          "es": {
+            "label": "Cerrar la prensa con una cabina y alejar a los operarios mientras funciona",
+            "benefit": "La exposición baja para la gente cercana sin esperar a una reforma larga.",
+            "cost": "La cabina tarda en diseñarse y la prensa es más difícil de ajustar.",
+            "debrief": "La cabina reduce la exposición desde la fuente; es defendible cuando la fuente aún no puede cambiar."
+          }
+        },
+        {
+          "id": "protection-only",
+          "label": "Issue hearing protection and keep the press at full rate",
+          "defensible": false,
+          "pattern": "protection_only",
+          "benefit": "Output stays on plan and nothing changes on the floor.",
+          "cost": "Exposure continues for everyone, and protection only works if it is worn all the time.",
+          "debrief": "Protection is the last control. Relying on it alone leaves the source running and the exposure unchanged.",
+          "es": {
+            "label": "Dar protección auditiva y mantener la prensa a plena velocidad",
+            "benefit": "La producción se mantiene según el plan y nada cambia en la planta.",
+            "cost": "La exposición continúa, y la protección solo sirve si se lleva siempre.",
+            "debrief": "La protección es el último control. Confiar solo en ella deja la fuente funcionando y la exposición igual."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "Another line, the same trade-off",
+        "situation": "A bottling line is loud near its capper, and maintenance says a quieter part would take a month to source. Which evidence would you ask for before deciding?",
+        "principle": "Controls at the source protect people who never chose to wear protection.",
+        "es": {
+          "title": "Otra línea, el mismo compromiso",
+          "situation": "Una línea de embotellado es ruidosa junto a su tapadora, y mantenimiento dice que una pieza más silenciosa tardaría un mes en llegar. ¿Qué evidencia pedirías antes de decidir?",
+          "principle": "Los controles en el origen protegen a personas que nunca eligieron llevar protección."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "La prensa que desgasta el oído",
+        "situation": "Una prensa del turno de noche hace tanto ruido que la gente tiene que gritar para oírse en toda la celda. Los operarios dicen que ya no lo notan. La producción va atrasada y el supervisor quiere la prensa a plena velocidad.",
+        "evidence_trail": [
+          "Un estudio de ruido del año pasado muestra niveles por encima del límite junto a la prensa, pero el informe se archivó sin acciones.",
+          "Dos operarios comunicaron zumbido en los oídos tras los turnos; ninguno se registró como incidente.",
+          "La prensa es más antigua que las demás de la planta y su accionamiento vibra cuando va rápido."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "airborne-contaminant",
+      "issue": 507,
+      "title": "The haze that comes with output",
+      "station": 0,
+      "sim_hazard": "Dust",
+      "situation": "A fine haze shows over the grinding bay whenever output climbs. Operators wipe their faces and say it is part of the job. The bay is one of the busiest, and a customer audit is due next month.",
+      "evidence_trail": [
+        "Air sampling on a heavy shift measured dust above the limit near the grinding bay; the result sits in a folder, not the safety file.",
+        "The haze appears only when batch size goes up, which is when the extraction hood catches the least.",
+        "Staff say masks fog up, so they are taken off during long runs."
+      ],
+      "responses": [
+        {
+          "id": "change-process",
+          "label": "Change the process so less dust is made per part",
+          "defensible": true,
+          "pattern": "change_process",
+          "benefit": "Less contaminant is created in the first place, so the bay stays cleaner at any output.",
+          "cost": "Process changes need trials, and output may dip while the method is tested.",
+          "debrief": "Changing the process removes most of the dust at its origin, so the hood has less to catch.",
+          "es": {
+            "label": "Cambiar el proceso para generar menos polvo por pieza",
+            "benefit": "Se genera menos contaminante desde el principio, así que la zona se mantiene más limpia a cualquier producción.",
+            "cost": "Los cambios de proceso necesitan pruebas, y la producción puede bajar mientras se prueba el método.",
+            "debrief": "Cambiar el proceso elimina la mayor parte del polvo en su origen; la campana tiene menos que captar."
+          }
+        },
+        {
+          "id": "extract-at-source",
+          "label": "Fit source extraction, test that it captures the haze at full output, and keep the process as is",
+          "defensible": true,
+          "pattern": "extract_at_source",
+          "benefit": "The contaminant is captured where it starts, without changing the work.",
+          "cost": "The hood needs upkeep and may not capture everything at the largest batch size.",
+          "debrief": "Extraction at the source is defensible when it is tested at full output, not just when it is installed.",
+          "es": {
+            "label": "Instalar extracción en el origen, comprobar que capta la neblina a plena producción y mantener el proceso",
+            "benefit": "El contaminante se capta donde empieza, sin cambiar el trabajo.",
+            "cost": "La campana necesita mantenimiento y puede no captar todo con el lote más grande.",
+            "debrief": "La extracción en el origen es defendible cuando se prueba a plena producción, no solo cuando se instala."
+          }
+        },
+        {
+          "id": "masks-only",
+          "label": "Issue masks and keep running large batches as they are",
+          "defensible": false,
+          "pattern": "masks_only",
+          "benefit": "Output stays high and nothing has to be changed or bought.",
+          "cost": "Everyone in the bay breathes the dust, and masks fog up and come off during long runs.",
+          "debrief": "Masks are the last control; relying on them alone leaves the contaminant in the air.",
+          "es": {
+            "label": "Dar mascarillas y seguir con lotes grandes como hasta ahora",
+            "benefit": "La producción se mantiene alta y no hay que cambiar ni comprar nada.",
+            "cost": "Todos en la zona respiran el polvo, y las mascarillas se empañan y se quitan en las tandas largas.",
+            "debrief": "Las mascarillas son el último control; confiar solo en ellas deja el contaminante en el aire."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A cleaner with no smell",
+        "situation": "A cleaning product is swapped for a cheaper one that has no smell. What do you need to see before the change goes ahead?",
+        "principle": "A missing smell is not evidence that a contaminant is absent.",
+        "es": {
+          "title": "Un limpiador sin olor",
+          "situation": "Un producto de limpieza se cambia por otro más barato que no tiene olor. ¿Qué necesitas ver antes de que el cambio siga adelante?",
+          "principle": "La falta de olor no es prueba de que no haya contaminante."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "La neblina que llega con la producción",
+        "situation": "Se ve una neblina fina sobre la zona de amolado cada vez que sube la producción. Los operarios se limpian la cara y dicen que es parte del trabajo. Es una de las zonas más activas y una auditoría de cliente llega el mes que viene.",
+        "evidence_trail": [
+          "Un muestreo de aire en un turno muy cargado midió polvo por encima del límite junto a la zona de amolado; el resultado está en una carpeta, no en el archivo de seguridad.",
+          "La neblina aparece solo cuando sube el tamaño del lote, que es cuando la campana de extracción capta menos.",
+          "El personal dice que las mascarillas se empañan, así que se las quitan en las tandas largas."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "hazardous-chemical-intake",
+      "issue": 508,
+      "title": "The cheaper product with the unfamiliar label",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A cheaper degreaser arrives in a drum with a short safety data sheet. The buyer has already promised it to the cleaning crew for Monday. Nobody on the floor has used it before.",
+      "evidence_trail": [
+        "The safety data sheet runs to four pages and lists two hazards that the current product does not have.",
+        "The supplier says the product is safe for general use but gives no storage or ventilation advice.",
+        "The cleaning crew uses the current product in a small room with no extraction."
+      ],
+      "responses": [
+        {
+          "id": "hold-and-assess",
+          "label": "Keep the current product until the new product's hazards are assessed for this room",
+          "defensible": true,
+          "pattern": "hold_and_assess",
+          "benefit": "The hazards are understood before anyone is exposed, and the crew keeps a known product.",
+          "cost": "The cheaper product is delayed and the saving is lost for a month.",
+          "debrief": "Holding the drum until its hazards are known costs little compared with exposing the crew to an unknown product.",
+          "es": {
+            "label": "Mantener el producto actual hasta evaluar los riesgos del nuevo en esta sala",
+            "benefit": "Los riesgos se conocen antes de que nadie se exponga, y el equipo mantiene un producto conocido.",
+            "cost": "El producto más barato se retrasa y el ahorro se pierde durante un mes.",
+            "debrief": "Retener el bidón hasta conocer sus riesgos cuesta poco comparado con exponer al equipo a un producto desconocido."
+          }
+        },
+        {
+          "id": "change-handling",
+          "label": "Accept the product, but change storage, ventilation and training before first use",
+          "defensible": true,
+          "pattern": "change_handling",
+          "benefit": "The product can be used once the risks are controlled before the crew touches it.",
+          "cost": "Handling changes take time and depend on the crew following them every time.",
+          "debrief": "Changing handling is defensible only when the controls are in place and checked before first use.",
+          "es": {
+            "label": "Aceptar el producto, pero cambiar el almacenamiento, la ventilación y la formación antes del primer uso",
+            "benefit": "El producto puede usarse si los riesgos están controlados antes de que el equipo lo toque.",
+            "cost": "Los cambios de manejo llevan tiempo y dependen de que el equipo los siga siempre.",
+            "debrief": "Cambiar el manejo solo es defendible si los controles están en marcha y se comprueban antes del primer uso."
+          }
+        },
+        {
+          "id": "use-as-supplied",
+          "label": "Use it on Monday as the supplier advises, since the sheet says it is safe for general use",
+          "defensible": false,
+          "pattern": "use_as_supplied",
+          "benefit": "The Monday schedule holds and the saving is kept.",
+          "cost": "The crew handles a product whose hazards nobody has assessed, in a room without extraction.",
+          "debrief": "A supplier's general reassurance is not an assessment of the hazards in your own room.",
+          "es": {
+            "label": "Usarlo el lunes como indica el proveedor, porque la ficha dice que es seguro para uso general",
+            "benefit": "El calendario del lunes se mantiene y el ahorro se conserva.",
+            "cost": "El equipo maneja un producto cuyos riesgos nadie ha evaluado, en una sala sin extracción.",
+            "debrief": "La tranquilidad general de un proveedor no es una evaluación de los riesgos en tu propia sala."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A new adhesive with a long data sheet",
+        "situation": "A supplier sends a new adhesive with a seven-page data sheet and a note that it is the same as before. Who should read the sheet before the first order?",
+        "principle": "Ask who has checked the product against your own room, not who says it is familiar.",
+        "es": {
+          "title": "Un adhesivo nuevo con una ficha larga",
+          "situation": "Un proveedor envía un adhesivo nuevo con una ficha de siete páginas y una nota que dice que es igual que el anterior. ¿Quién debe leer la ficha antes del primer pedido?",
+          "principle": "Pregunta quién ha comprobado el producto en tu propia sala, no quién dice que es conocido."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Un producto barato con una etiqueta desconocida",
+        "situation": "Un desengrasante más barato llega en un bidón con una ficha de seguridad corta. El comprador ya lo ha prometido al equipo de limpieza para el lunes. Nadie en la planta lo ha usado antes.",
+        "evidence_trail": [
+          "La ficha de seguridad tiene cuatro páginas y enumera dos peligros que el producto actual no tiene.",
+          "El proveedor dice que el producto es seguro para uso general, pero no da consejos de almacenamiento ni de ventilación.",
+          "El equipo de limpieza usa el producto actual en una sala pequeña sin extracción."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "repetitive-manual-task",
+      "issue": 509,
+      "title": "The station where shoulders ache",
+      "station": 0,
+      "sim_hazard": "Lifting",
+      "situation": "Four people at the packing station report sore shoulders. The job means reaching above the shoulder to place each carton, and the target has risen by a fifth this quarter.",
+      "evidence_trail": [
+        "Reports of shoulder pain have clustered at this station over three months and none at the one beside it.",
+        "The carton shelf sits above shoulder height, and the reach is measured at the far edge of the bench.",
+        "The target rose this quarter, and the station runs a short break schedule."
+      ],
+      "responses": [
+        {
+          "id": "change-reach",
+          "label": "Bring the carton supply to waist height and cut the reach at the bench",
+          "defensible": true,
+          "pattern": "change_reach",
+          "benefit": "Load and reach are reduced for everyone at the station, not only the most affected.",
+          "cost": "Re-laying the station takes a day and may slow the line briefly.",
+          "debrief": "Changing the reach removes the cause of the strain rather than asking people to endure it.",
+          "es": {
+            "label": "Bajar el suministro de cajas a la altura de la cintura y reducir el alcance en la mesa",
+            "benefit": "Se reducen la carga y el alcance para todos los del puesto, no solo para los más afectados.",
+            "cost": "Recolocar el puesto lleva un día y puede ralentizar la línea un rato.",
+            "debrief": "Cambiar el alcance elimina la causa de la tensión en lugar de pedir a la gente que la aguante."
+          }
+        },
+        {
+          "id": "add-equipment",
+          "label": "Add a lift assist and a stand so cartons are presented at the right height",
+          "defensible": true,
+          "pattern": "add_equipment",
+          "benefit": "Lifting is shared with equipment and each carton is reached over a shorter distance.",
+          "cost": "Equipment needs checking, space and training, and it may not fix the repetition alone.",
+          "debrief": "Equipment is defensible when it changes the reach or force. A tool that only adds steps does not.",
+          "es": {
+            "label": "Añadir un elevador de ayuda y un soporte para presentar las cajas a la altura correcta",
+            "benefit": "La elevación se comparte con el equipo y cada caja se alcanza a menor distancia.",
+            "cost": "El equipo necesita revisión, espacio y formación, y quizá no resuelva la repetición por sí solo.",
+            "debrief": "El equipo es defendible cuando cambia el alcance o la fuerza. Una herramienta que solo añade pasos no lo es."
+          }
+        },
+        {
+          "id": "rest-only",
+          "label": "Keep the target and offer the sore staff a rest",
+          "defensible": false,
+          "pattern": "rest_only",
+          "benefit": "The target stays unchanged and the station keeps running as it does.",
+          "cost": "The strain returns each shift because the job itself has not changed.",
+          "debrief": "Rest helps the person for a while but leaves the reach, force and repetition that caused the pain.",
+          "es": {
+            "label": "Mantener el objetivo y ofrecer descanso al personal con molestias",
+            "benefit": "El objetivo no cambia y el puesto sigue funcionando igual.",
+            "cost": "La tensión vuelve cada turno porque el trabajo en sí no ha cambiado.",
+            "debrief": "El descanso ayuda a la persona un tiempo, pero deja el alcance, la fuerza y la repetición que causan el dolor."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A sorting task with the same pattern",
+        "situation": "A sorting team reports sore wrists after a new scanner was added, and the team lead wants to keep the scanner. What would you need to see before deciding?",
+        "principle": "Repetition and reach are properties of the work, so check the work before the person.",
+        "es": {
+          "title": "Una tarea de clasificación con el mismo patrón",
+          "situation": "Un equipo de clasificación reporta muñecas doloridas desde que se añadió un escáner, y la jefa de equipo quiere mantenerlo. ¿Qué necesitarías ver antes de decidir?",
+          "principle": "La repetición y el alcance son propiedades del trabajo, así que revisa el trabajo antes que a la persona."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "El puesto donde duelen los hombros",
+        "situation": "Cuatro personas del puesto de empaquetado reportan hombros doloridos. El trabajo obliga a alcanzar por encima del hombro para colocar cada caja, y el objetivo ha subido una quinta parte este trimestre.",
+        "evidence_trail": [
+          "Las molestias de hombro se han concentrado en este puesto durante tres meses, y ninguna en el de al lado.",
+          "La estantería de cajas está por encima de la altura del hombro, y el alcance se mide en el extremo lejano de la mesa.",
+          "El objetivo subió este trimestre, y el puesto tiene un horario de pausas corto."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "heat-and-deadline",
+      "issue": 510,
+      "title": "A hot week and a large order",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "The forecast is 36 degrees for the week. A large order has landed with a short deadline, and the warehouse crew works in a steel shed where the afternoon temperature climbs above the rest of the site.",
+      "evidence_trail": [
+        "Last summer's heat log shows the shed reached the top of the heat band twice in the afternoons.",
+        "Two people fainted in the last heatwave, and the incident was not recorded as a heat illness.",
+        "The order was promised by sales before anyone checked the crew's hours or the cooling."
+      ],
+      "responses": [
+        {
+          "id": "change-timing",
+          "label": "Move the heavy work to the cooler early hours and cut the afternoon load",
+          "defensible": true,
+          "pattern": "change_timing",
+          "benefit": "Exposure to the hottest part of the day falls, and the work still gets done.",
+          "cost": "Early starts cost overtime, and the customer may ask why the order moved.",
+          "debrief": "Changing the timing protects the crew from the worst hours and keeps the promise in another form.",
+          "es": {
+            "label": "Pasar el trabajo pesado a las primeras horas, más frescas, y reducir la carga de la tarde",
+            "benefit": "La exposición a la parte más calurosa del día baja, y el trabajo se hace igual.",
+            "cost": "Los inicios tempranos cuestan horas extra, y el cliente puede preguntar por qué se movió el pedido.",
+            "debrief": "Cambiar el horario protege al equipo de las horas peores y cumple la promesa de otra forma."
+          }
+        },
+        {
+          "id": "cool-and-rotate",
+          "label": "Cool the shed with fans and water, rotate breaks, and keep the order with a smaller daily target",
+          "defensible": true,
+          "pattern": "cool_and_rotate",
+          "benefit": "The crew keeps the order while cooling and breaks are in place.",
+          "cost": "Cooling works only if it is maintained, and a smaller daily target pushes the finish later.",
+          "debrief": "Cooling with rotated breaks is defensible if the crew can rest and the work is still paced to the heat.",
+          "es": {
+            "label": "Refrescar la nave con ventiladores y agua, rotar las pausas y mantener el pedido con un objetivo diario menor",
+            "benefit": "El equipo cumple el pedido mientras el enfriamiento y las pausas están en marcha.",
+            "cost": "El enfriamiento solo funciona si se mantiene, y un objetivo diario menor retrasa la entrega.",
+            "debrief": "Enfriar con pausas rotadas es defendible si el equipo puede descansar y el trabajo sigue el ritmo del calor."
+          }
+        },
+        {
+          "id": "push-through",
+          "label": "Keep the schedule and ask the crew to push through the afternoon",
+          "defensible": false,
+          "pattern": "push_through",
+          "benefit": "The date is met, and nobody has to explain a change to the customer.",
+          "cost": "The crew works through the hottest hours, where heat illness is already known to happen.",
+          "debrief": "Asking people to push through known heat puts their health on the schedule. That is not a plan.",
+          "es": {
+            "label": "Mantener el calendario y pedir al equipo que aguante la tarde",
+            "benefit": "Se cumple la fecha y nadie tiene que explicar un cambio al cliente.",
+            "cost": "El equipo trabaja en las horas más calurosas, donde ya se sabe que ocurren golpes de calor.",
+            "debrief": "Pedir que se aguante el calor conocido pone la salud de la gente en el calendario. Eso no es un plan."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A cold store with a rush",
+        "situation": "A cold store starts running a double shift in a freezer room during a peak week. What needs to be decided before the shift starts?",
+        "principle": "Extremes of temperature change the safe pace of work, not only the people who work in them.",
+        "es": {
+          "title": "Una cámara fría con prisas",
+          "situation": "Una cámara fría empieza a trabajar en doble turno dentro de un congelador durante una semana punta. ¿Qué hay que decidir antes de que empiece el turno?",
+          "principle": "Los extremos de temperatura cambian el ritmo seguro del trabajo, no solo a las personas que trabajan en ellos."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Una semana de calor y un pedido grande",
+        "situation": "La previsión marca 36 grados para la semana. Ha llegado un pedido grande con un plazo corto, y el equipo de almacén trabaja en una nave metálica donde la temperatura de la tarde sube por encima del resto de la planta.",
+        "evidence_trail": [
+          "El registro de calor del verano pasado muestra que la nave llegó dos veces al nivel máximo de la banda de calor por la tarde.",
+          "Dos personas se desmayaron en la última ola de calor, y el incidente no se registró como enfermedad por calor.",
+          "Ventas prometió el pedido antes de que nadie revisara las horas del equipo ni el enfriamiento."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    }
+  ]
+}
