@@ -120,4 +120,4 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 - A chart task is a list of numbers to enter, not a drawing surface.
 - No scenario variation by random draw. If a module needs variants, use `game/sim/draws.gd` (keyed hash draws); nothing scored may call a random function, and a test checks this for the four files.
 - `export_presets.cfg` includes `Training/*.json`. Check that a file in `Training/modules/` is really packed into an exported build before shipping the first module (not checked).
-- Every module stays "draft, not reviewed" until someone outside the project reviews it.
+- Labels follow docs/REVIEW_POLICY.md: tier 2 modules ship labelled "research-based, not reviewed by a qualified person"; every module keeps that label until a named outside reviewer signs off.

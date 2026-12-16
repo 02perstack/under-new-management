@@ -12,7 +12,7 @@ Planned work, not promises and not dates. The detail lives in the [open issues](
 
 - 32 hazard situations and safety games.
 - Job roles on the floor, then team leaders and supervisors.
-- Expert review of the safety material ([#992](https://github.com/02perstack/under-new-management/issues/992)).
+- Post-release expert review of the safety material, per docs/REVIEW_POLICY.md ([#992](https://github.com/02perstack/under-new-management/issues/992)).
 
 ## Later: the whole business
 
