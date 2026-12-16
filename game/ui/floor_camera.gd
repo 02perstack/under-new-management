@@ -498,6 +498,9 @@ func handle_floor_cursor(event: InputEventKey) -> bool:
 			main.hover=next
 			keep_floor_cursor_in_view()
 			main.placement_tool.update_placement()
+			# #231: with no tool in hand, the status line (a polite live region) says what is under the cursor.
+			if main.build_kind<0 and not main.moving and not main.placement_tool.site_tool_active() and not main.placement_tool.selecting_region and main.pending_paste.is_empty():
+				main.set_status(main.floor_signals.cell_text(next))
 			main.queue_redraw()
 		return true
 	if event.echo: return false
