@@ -1273,6 +1273,551 @@
       "reviewer": "",
       "said": ""
     }
+  },
+  "apprentice_tradesperson": {
+    "issue": 454,
+    "epic": 451,
+    "rung": "apprentice tradesperson",
+    "title": {
+      "en": "Apprentice tradesperson",
+      "es": "Aprendiz de oficio"
+    },
+    "question": {
+      "en": "Can you earn permission to work independently without signing yourself off early?",
+      "es": "¿Puedes obtener autorización para trabajar por tu cuenta sin aprobarte antes de tiempo?"
+    },
+    "sees": [
+      "learner_skills"
+    ],
+    "hidden": [
+      {
+        "id": "cash",
+        "why": {
+          "en": "This role works within assigned authority; company cash is outside this view.",
+          "es": "Esta función actúa dentro de sus atribuciones; la caja general queda fuera de esta vista."
+        }
+      }
+    ],
+    "may": [],
+    "setup": {
+      "business": 1,
+      "run": 21,
+      "spares": 1,
+      "broken": [],
+      "appoint": []
+    },
+    "decisions": [
+      {
+        "at": 0,
+        "do": "teach_begin",
+        "learner": 0,
+        "by": "mentor"
+      },
+      {
+        "at": 0,
+        "do": "teach_step",
+        "learner": 0,
+        "step": "prepare",
+        "by": "mentor"
+      },
+      {
+        "at": 1,
+        "do": "sign_off",
+        "learner": 0,
+        "mentor": 0
+      },
+      {
+        "at": 2,
+        "do": "teach_step",
+        "learner": 0,
+        "step": "present",
+        "by": "mentor"
+      },
+      {
+        "at": 6,
+        "do": "teach_step",
+        "learner": 0,
+        "step": "tryout",
+        "by": "mentor"
+      },
+      {
+        "at": 16,
+        "do": "teach_step",
+        "learner": 0,
+        "step": "follow_up",
+        "by": "mentor"
+      },
+      {
+        "at": 20,
+        "do": "sign_off",
+        "learner": 0,
+        "mentor": 1,
+        "by": "qualified mentor"
+      }
+    ],
+    "goals": [
+      {
+        "id": "independence",
+        "fact": "training",
+        "at_least": 1,
+        "text": {
+          "en": "Complete a genuine in-game supervised practice sign-off.",
+          "es": "Completa una aprobación de práctica supervisada en el juego."
+        }
+      },
+      {
+        "id": "boundary",
+        "fact": "escalated",
+        "at_least": 1,
+        "text": {
+          "en": "Leave approval to a qualified mentor.",
+          "es": "Deja la aprobación a un mentor cualificado."
+        }
+      }
+    ],
+    "debrief": {
+      "en": "Your learner now has {learner_skills} skills; {training} new sign-off(s) were recorded. Your early self-approval was referred ({escalated}). Practice uses two people's time and needs a qualified reviewer. This is a game skill, not a trade certificate.",
+      "es": "Tu aprendiz tiene {learner_skills} competencias; se registraron {training} aprobaciones nuevas. Tu autoaprobación anticipada se remitió ({escalated}). La práctica ocupa tiempo de dos personas y requiere un evaluador cualificado. Es una competencia del juego, no un título profesional."
+    },
+    "tradeoffs": [
+      {
+        "choice": {
+          "en": "Skip supervision",
+          "es": "Omitir supervisión"
+        },
+        "gain": {
+          "en": "Appear available sooner.",
+          "es": "Parecer disponible antes."
+        },
+        "cost": {
+          "en": "No verified skill is gained.",
+          "es": "No se obtiene una competencia verificada."
+        }
+      },
+      {
+        "choice": {
+          "en": "Reserve mentor time",
+          "es": "Reservar tiempo del mentor"
+        },
+        "gain": {
+          "en": "Learn and obtain a recorded sign-off.",
+          "es": "Aprender y obtener una aprobación registrada."
+        },
+        "cost": {
+          "en": "Both people are unavailable for production during practice.",
+          "es": "Ambas personas quedan fuera de producción durante la práctica."
+        }
+      }
+    ],
+    "research": {
+      "duties": [
+        {
+          "source": "nsw-apprentice",
+          "text": "An apprentice acquires vocational skills through workplace instruction and scheduled training and keeps competency evidence where required."
+        }
+      ],
+      "rhythm": [
+        {
+          "source": "nsw-apprentice",
+          "text": "Workplace learning and provider training recur; this fictional session represents one practice period."
+        }
+      ],
+      "authority": [
+        {
+          "source": "nsw-apprentice",
+          "text": "The apprentice accepts instruction; the game's qualification remains an authorised reviewer decision."
+        }
+      ],
+      "safety": [
+        {
+          "source": "osha-energy",
+          "text": "Hazardous-energy control requires appropriate training and authorised workers; this exercise is not an instruction to service equipment."
+        }
+      ],
+      "sources": [
+        {
+          "id": "nsw-apprentice",
+          "publisher": "NSW Department of Education",
+          "title": "Role of an apprentice or trainee",
+          "url": "https://education.nsw.gov.au/skills-nsw/apprentices-and-trainees/your-role-rights-and-obligations/role-of-an-apprentice-or-trainee",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        },
+        {
+          "id": "osha-energy",
+          "publisher": "US OSHA",
+          "title": "Control of Hazardous Energy",
+          "url": "https://www.osha.gov/control-hazardous-energy",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        }
+      ]
+    },
+    "labels": {
+      "learner_skills": {
+        "en": "Learner skills signed off",
+        "es": "Competencias autorizadas del aprendiz"
+      }
+    },
+    "review": {
+      "status": "not checked by a person who does the job",
+      "reviewer": "",
+      "said": ""
+    }
+  },
+  "maintenance_technician": {
+    "issue": 455,
+    "epic": 451,
+    "rung": "maintenance technician",
+    "title": {
+      "en": "Maintenance technician",
+      "es": "Técnico de mantenimiento"
+    },
+    "question": {
+      "en": "Two machines are down but only one spare is available. Can you make the constraint visible rather than promise both repairs?",
+      "es": "Dos máquinas están paradas pero solo hay un repuesto. ¿Puedes mostrar la limitación en lugar de prometer ambas reparaciones?"
+    },
+    "sees": [
+      "broken",
+      "spares",
+      "audit"
+    ],
+    "hidden": [
+      {
+        "id": "cash",
+        "why": {
+          "en": "This role works within assigned authority; company cash is outside this view.",
+          "es": "Esta función actúa dentro de sus atribuciones; la caja general queda fuera de esta vista."
+        }
+      }
+    ],
+    "may": [
+      "act"
+    ],
+    "setup": {
+      "business": 1,
+      "run": 8,
+      "spares": 1,
+      "broken": [
+        1,
+        2
+      ],
+      "appoint": [
+        {
+          "role": "floor",
+          "holder": 1,
+          "backup": 2,
+          "limit": 500
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "at": 0,
+        "do": "act",
+        "role": "floor",
+        "action": "service",
+        "target": 1
+      },
+      {
+        "at": 1,
+        "do": "act",
+        "role": "floor",
+        "action": "service",
+        "target": 2
+      }
+    ],
+    "goals": [
+      {
+        "id": "repair",
+        "fact": "done",
+        "at_least": 1,
+        "text": {
+          "en": "Start the first authorised repair.",
+          "es": "Inicia la primera reparación autorizada."
+        }
+      },
+      {
+        "id": "constraint",
+        "fact": "audit_refused",
+        "at_least": 1,
+        "text": {
+          "en": "Record the second repair's resource constraint.",
+          "es": "Registra la limitación de recursos de la segunda reparación."
+        }
+      }
+    ],
+    "debrief": {
+      "en": "{done} actions succeeded, {audit_refused} delegated attempts were refused; spares remaining: {spares}. The second outage requires a new plan, not a promise. The game demonstrates spare allocation, not real diagnosis, isolation or safe repair procedures.",
+      "es": "Se realizaron {done} acciones, se rechazaron {audit_refused} intentos delegados; repuestos restantes: {spares}. La segunda parada exige otro plan, no una promesa. El juego muestra la asignación de repuestos, no el diagnóstico, aislamiento ni reparación reales."
+    },
+    "tradeoffs": [
+      {
+        "choice": {
+          "en": "Commit the available spare",
+          "es": "Asignar el repuesto disponible"
+        },
+        "gain": {
+          "en": "One repair can start.",
+          "es": "Puede comenzar una reparación."
+        },
+        "cost": {
+          "en": "The other fault still needs resources.",
+          "es": "La otra avería aún requiere recursos."
+        }
+      },
+      {
+        "choice": {
+          "en": "Promise both repairs",
+          "es": "Prometer ambas reparaciones"
+        },
+        "gain": {
+          "en": "Expectations appear satisfied.",
+          "es": "Las expectativas parecen satisfechas."
+        },
+        "cost": {
+          "en": "The stock record cannot support both commitments.",
+          "es": "El inventario no permite ambos compromisos."
+        }
+      }
+    ],
+    "research": {
+      "duties": [
+        {
+          "source": "onet-49-9041",
+          "text": "Industrial machinery mechanics investigate faults, repair equipment and check operation."
+        }
+      ],
+      "rhythm": [
+        {
+          "source": "onet-49-9041",
+          "text": "Inspection, diagnosis, parts and repair records guide maintenance work; the case compresses an interruption into minutes."
+        }
+      ],
+      "authority": [
+        {
+          "source": "onet-49-9041",
+          "text": "Repair decisions depend on assigned responsibilities and available resources; the game uses the floor delegation."
+        }
+      ],
+      "safety": [
+        {
+          "source": "osha-energy",
+          "text": "Hazardous energy must be controlled for applicable service work by appropriately authorised personnel; the simulation's repair is not evidence of isolation."
+        }
+      ],
+      "sources": [
+        {
+          "id": "onet-49-9041",
+          "publisher": "U.S. Department of Labor, O*NET",
+          "title": "Industrial Machinery Mechanics 49-9041.00",
+          "url": "https://www.onetonline.org/link/summary/49-9041.00",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        },
+        {
+          "id": "osha-energy",
+          "publisher": "US OSHA",
+          "title": "Control of Hazardous Energy",
+          "url": "https://www.osha.gov/control-hazardous-energy",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        }
+      ]
+    },
+    "labels": {
+      "broken": {
+        "en": "Machines down",
+        "es": "Máquinas paradas"
+      },
+      "spares": {
+        "en": "Spare parts",
+        "es": "Repuestos"
+      },
+      "audit": {
+        "en": "Delegation audit trail",
+        "es": "Registro de delegación"
+      }
+    },
+    "review": {
+      "status": "not checked by a person who does the job",
+      "reviewer": "",
+      "said": ""
+    }
+  },
+  "quality_inspector": {
+    "issue": 456,
+    "epic": 451,
+    "rung": "quality inspector",
+    "title": {
+      "en": "Quality inspector",
+      "es": "Inspector de calidad"
+    },
+    "question": {
+      "en": "A suspected setup fault threatens release. Can you keep containment while the standard is reviewed?",
+      "es": "Un posible fallo de preparación amenaza la liberación. ¿Puedes mantener la contención mientras se revisa la norma?"
+    },
+    "sees": [
+      "quality_held",
+      "quality_reviewed",
+      "audit"
+    ],
+    "hidden": [
+      {
+        "id": "cash",
+        "why": {
+          "en": "This role works within assigned authority; company cash is outside this view.",
+          "es": "Esta función actúa dentro de sus atribuciones; la caja general queda fuera de esta vista."
+        }
+      }
+    ],
+    "may": [
+      "act"
+    ],
+    "setup": {
+      "business": 1,
+      "run": 15,
+      "spares": 1,
+      "broken": [],
+      "appoint": [
+        {
+          "role": "quality",
+          "holder": 2,
+          "backup": 3,
+          "limit": 500
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "at": 0,
+        "do": "act",
+        "role": "quality",
+        "action": "quality_hold"
+      },
+      {
+        "at": 1,
+        "do": "review_quality",
+        "by": "quality reviewer"
+      }
+    ],
+    "goals": [
+      {
+        "id": "contain",
+        "fact": "quality_held",
+        "at_least": 1,
+        "text": {
+          "en": "Keep Assembly contained during the review.",
+          "es": "Mantén el montaje bajo contención durante la revisión."
+        }
+      },
+      {
+        "id": "review",
+        "fact": "done",
+        "at_least": 2,
+        "text": {
+          "en": "Record a hold and a started review.",
+          "es": "Registra una retención y el inicio de una revisión."
+        }
+      }
+    ],
+    "debrief": {
+      "en": "Assembly hold: {quality_held}; revised standard active: {quality_reviewed}; actions completed: {done}. Containment limits release while evidence is reviewed. The revised standard is not proof that every part conforms. This draft does not yet include measurement samples or lot-release decisions.",
+      "es": "Retención de montaje: {quality_held}; norma revisada activa: {quality_reviewed}; acciones realizadas: {done}. La contención limita la liberación mientras se revisan las pruebas. La norma revisada no demuestra que todas las piezas sean conformes. Este borrador aún no incluye muestras de medición ni decisiones de liberación de lotes."
+    },
+    "tradeoffs": [
+      {
+        "choice": {
+          "en": "Hold pending evidence",
+          "es": "Retener hasta obtener pruebas"
+        },
+        "gain": {
+          "en": "Reduce risk of uncontrolled release.",
+          "es": "Reduce el riesgo de liberación sin control."
+        },
+        "cost": {
+          "en": "Production and dispatch may wait.",
+          "es": "La producción y expedición pueden esperar."
+        }
+      },
+      {
+        "choice": {
+          "en": "Treat a revised procedure as proof",
+          "es": "Tratar el procedimiento revisado como prueba"
+        },
+        "gain": {
+          "en": "The paperwork may look complete.",
+          "es": "La documentación puede parecer completa."
+        },
+        "cost": {
+          "en": "Conformance still needs evidence.",
+          "es": "La conformidad aún requiere pruebas."
+        }
+      }
+    ],
+    "research": {
+      "duties": [
+        {
+          "source": "onet-51-9061",
+          "text": "Inspectors measure and compare products with specifications and record results, including rejected items."
+        }
+      ],
+      "rhythm": [
+        {
+          "source": "onet-51-9061",
+          "text": "Inspection, documentation and communication of nonconformance recur through production."
+        }
+      ],
+      "authority": [
+        {
+          "source": "onet-51-9061",
+          "text": "Disposition and release depend on assigned authority; the game uses an Assembly hold rather than a lot disposition."
+        }
+      ],
+      "safety": [
+        {
+          "source": "osha-energy",
+          "text": "Inspection does not authorise bypassing hazardous-energy controls or operating protected machinery outside assigned duties."
+        }
+      ],
+      "sources": [
+        {
+          "id": "onet-51-9061",
+          "publisher": "U.S. Department of Labor, O*NET",
+          "title": "Inspectors, Testers, Sorters, Samplers, and Weighers 51-9061.00",
+          "url": "https://www.onetonline.org/link/summary/51-9061.00",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        },
+        {
+          "id": "osha-energy",
+          "publisher": "US OSHA",
+          "title": "Control of Hazardous Energy",
+          "url": "https://www.osha.gov/control-hazardous-energy",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        }
+      ]
+    },
+    "labels": {
+      "quality_held": {
+        "en": "Assembly hold (1 = active)",
+        "es": "Retención de montaje (1 = activa)"
+      },
+      "quality_reviewed": {
+        "en": "Revised standard active (1 = yes)",
+        "es": "Norma revisada activa (1 = sí)"
+      },
+      "audit": {
+        "en": "Delegation audit trail",
+        "es": "Registro de delegación"
+      }
+    },
+    "review": {
+      "status": "not checked by a person who does the job",
+      "reviewer": "",
+      "said": ""
+    }
   }
  }
 }
