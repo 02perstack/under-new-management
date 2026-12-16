@@ -99,8 +99,11 @@ static func adjustment_options(model, worker: int, requested: Array, alternative
 	for window in [requested,alternative]:
 		if window.size()!=2 or not Units.whole(window[0],int(next[0]),int(next[1])-1) or not Units.whole(window[1],int(window[0])+1,int(next[1])): return {"error":"Choose a valid next-shift window."}
 		var fork=model.copy_model()
+		var count: int=fork.s.workers[worker].get("reserved_work",[]).size()
+		for existing in fork.s.workers[worker].get("reserved_work",[]):
+			if int(existing.start)<int(window[1]) and int(window[0])<int(existing.end): return {"error":"A proposal overlaps an existing reservation."}
 		var message: String=reserve_work(fork,worker,int(window[0]),int(window[1]),"Consulted protected time")
-		if not message.contains("reserved"): return {"error":message}
+		if fork.s.workers[worker].get("reserved_work",[]).size()!=count+1: return {"error":message}
 		var plan: Dictionary=labour_plan(fork,demand)
 		rows.append({"window":window.duplicate(),"plan":plan,"available":available_minutes(fork,fork.s.workers[worker],next)})
 	return {"baseline":baseline,"options":rows,"worker":worker,"requested":requested.duplicate(),"alternative":alternative.duplicate()}
@@ -117,8 +120,9 @@ static func accept_adjustment(model, worker: int, representative: int, requested
 	var selected: Dictionary=review.options[choice]
 	if not selected.plan.within_coverage: return {"ok":false,"reason":"coverage_gap","review":review}
 	var window: Array=selected.window
+	var count: int=model.s.workers[worker].get("reserved_work",[]).size()
 	var result: String=reserve_work(model,worker,int(window[0]),int(window[1]),"Consulted protected time")
-	if not result.contains("reserved"): return {"ok":false,"reason":result}
+	if model.s.workers[worker].get("reserved_work",[]).size()!=count+1: return {"ok":false,"reason":result}
 	model.log_event("Consulted protected time for %s with representative %s." % [model.s.workers[worker].name,model.s.workers[representative].name])
 	return {"ok":true,"window":window,"review":review}
 
