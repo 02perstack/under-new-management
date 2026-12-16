@@ -581,7 +581,7 @@ I name no textbook per row. The standard requires named sources with edition; I 
 3. **Statistics engine with worked-example tests (STAT).** MTBF, Weibull, SPC, Cpk, EOQ, forecasting error, sampling, DOE and regression all need correct, tested calculations matching published worked examples. Today the repo has hand-checkable formulas but no shared library or worked-example tests. About 60 methods need it.
 4. **Scheduling and roster (SCHED).** Work planning, backlog, rostering, dispatching, dock slots, shutdowns and S&OP all sit on scheduling.gd, which is "model and schema". Changes there touch many saves and replays.
 5. **Finance model (FIN).** Payback, NPV, life-cycle cost, repair-or-replace, make-or-buy, cost of poor quality and the capital cases need one finance model. investment_appraisal.gd has no tax or salvage and capital_plan.gd has its own option list; two models would conflict. The owner's depreciation choice (straight-line) is not yet posted to GitHub.
-6. **Expert review cannot come from us.** All modules stay "draft, not reviewed". If the owner wants the word "reviewed" anywhere, reviewers must be found outside the project; this may be the real limit on the schedule.
+6. **Expert review cannot come from us.** Tier 2 modules ship before review, labelled "research-based, not reviewed by a qualified person"; tier 1 and 3 follow docs/REVIEW_POLICY.md. The word "reviewed" needs a named reviewer from outside the project; reviewers are not yet named, so this may be the real limit on the schedule.
 7. **Volume.** 391 methods, even with 162 short lessons, is a multi-year content effort. Wave 1 is 23 methods; I would not plan beyond wave 2 until wave 1 has been played and marked.
 8. **Regional packs.** The regional methods need a pack switch that changes laws, units, currency and spelling together, plus qualified legal review per jurisdiction. Without it they cannot be taught honestly. Wrong or stale law is worse than none, so they come last.
 9. **Soft-skill methods** (negotiation, conflict, coaching, ethics) are hard to mark without luck or opinion affecting the score, which the standard forbids. They are placed late for that reason.
@@ -595,7 +595,7 @@ Criticality (MA1) before FMECA (MA3), RCM (MA2), risk-based maintenance (MA4) an
 1. Approve the tier sizes, or move particular methods up or down.
 2. Approve Wave 1 as the first build, and decide whether to pause after it for play and marking.
 3. Approve building the case builder, rubric engine, register builder and statistics engine before any Wave 1 module.
-4. Decide how to find outside subject experts, or accept that "draft, not reviewed" stays on every module.
+4. Decide how to find outside subject experts for post-release review (open in docs/REVIEW_POLICY.md).
 5. Decide which textbooks the modules cite; I have not confirmed any edition.
 6. Confirm the finance model: one model for payback, NPV and life-cycle cost, with the straight-line depreciation decision posted.
 7. Decide whether the 162 tier C lessons wait until all A and B methods of a role are done, or ship alongside.
