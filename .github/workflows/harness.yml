@@ -18,7 +18,8 @@ jobs:
       package: ${{ steps.scope.outputs.package }}
     steps:
       - uses: actions/checkout@v7
-      # A pull request that only edits repository documents builds the same game, so it skips packaging.
+      # A pull request that only edits repository documents, or only Training/modules/*.json, skips packaging.
+      # Every pull request runs the full source gates. Packaging is the only step skipped for module-only PRs.
       - name: Decide whether packaging is needed
         id: scope
         shell: bash
@@ -30,7 +31,7 @@ jobs:
           package=true
           if [ -n "$PR" ]; then
             files="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')"
-            if ! grep -qvE '^(docs/|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|(README|CHANGELOG|CONTRIBUTING|CODE_OF_CONDUCT|SECURITY|CLAUDE)\.md$|CITATION\.cff$)' <<<"$files"; then
+            if ! grep -qvE '^(docs/|Training/modules/[^/]+\.json$|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|(README|CHANGELOG|CONTRIBUTING|CODE_OF_CONDUCT|SECURITY|CLAUDE)\.md$|CITATION\.cff$)' <<<"$files"; then
               package=false
             fi
           fi
@@ -38,15 +39,27 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+      # The cache key is the version and checksum, so a new pin is a new key. The cache holds only the download:
+      # the checksum is checked on every run, and a file that fails it is downloaded again.
+      - name: Restore checksum-pinned engine download
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/unm-godot-download
+          key: godot-4.7.2-linux-x86_64-cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
       - name: Install checksum-pinned baseline engine
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/unm-godot"
+          sum=cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+          mkdir -p "$RUNNER_TEMP/unm-godot-download" "$RUNNER_TEMP/unm-godot"
+          cd "$RUNNER_TEMP/unm-godot-download"
+          if ! sha256sum -c --status <<<"$sum  godot.zip" 2>/dev/null; then
+            rm -f godot.zip
+            curl --fail --silent --show-error --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          fi
+          echo "$sum  godot.zip" | sha256sum -c -
           cd "$RUNNER_TEMP/unm-godot"
-          curl --fail --silent --show-error --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
-          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  godot.zip' | sha256sum -c -
-          unzip -q godot.zip
+          unzip -q -o "$RUNNER_TEMP/unm-godot-download/godot.zip"
           mv Godot_v4.7.2-stable_linux.x86_64 godot
           chmod +x godot
           echo "$RUNNER_TEMP/unm-godot" >> "$GITHUB_PATH"
