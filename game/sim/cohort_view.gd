@@ -5,6 +5,8 @@ extends RefCounted
 const Units=preload("res://game/sim/units.gd")
 const POLICIES=["latest","best","first"]
 const RULE_FILE="res://Training/course-rule.json"
+## #1016: per-level pass marks (draft, docs/PASS_MARKS.md). They replace the rule file's min_score.
+const MARKS_FILE="res://game/data/pass_marks.json"
 const GhostVariants=preload("res://game/sim/ghost_variants.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
@@ -34,13 +36,13 @@ static func cohort(records: Array, policy: String="latest") -> Dictionary:
 	for cell in cells.values():
 		var assessed: Array=cell.attempts.filter(func(a): return a.get("process_score")!=null)
 		assessed.sort_custom(func(x,y): return str(x.get("finished",""))<str(y.get("finished","")))
-		var pick=null
+		# #102: first, latest and best are always kept, so a view counting one still shows the others.
+		var picks:={"first":null,"latest":null,"best":null}
 		if not assessed.is_empty():
-			match policy:
-				"latest": pick=assessed[-1]
-				"first": pick=assessed[0]
-				_: pick=assessed.reduce(func(m,a): return a if a.process_score>m.process_score else m)
-		rows.append({"learner_id":cell.learner_id,"name":cell.name,"case":cell.case,"rubric_version":cell.rubric_version,"attempts":cell.attempts.size(),
+			picks={"first":assessed[0],"latest":assessed[-1],"best":assessed.reduce(func(m,a): return a if a.process_score>m.process_score else m)}
+		var pick=picks[policy]
+		for p in picks: picks[p]=null if picks[p]==null else float(picks[p].process_score)
+		rows.append({"first":picks.first,"latest":picks.latest,"best":picks.best,"learner_id":cell.learner_id,"name":cell.name,"case":cell.case,"rubric_version":cell.rubric_version,"attempts":cell.attempts.size(),
 			"attempt_ids":cell.attempts.map(func(a): return a.attempt_id),"score":null if pick==null else float(pick.process_score),
 			"period":"" if pick==null else str(pick.get("finished","")).left(7)})
 	rows.sort_custom(func(x,y): return "%s|%s" % [x.learner_id,x.case]<"%s|%s" % [y.learner_id,y.case])
@@ -70,13 +72,18 @@ static func load_rule() -> Dictionary:
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(RULE_FILE))
 	return parsed if parsed is Dictionary else {}
 
-## One course level's rule from the rule file, in the shape evaluate() takes.
+## One course level's rule from the rule file, in the shape evaluate() takes, with that level's pass mark and case floor
+## from MARKS_FILE (or its default). Returns no mark at all if MARKS_FILE is unreadable, so nothing can pass by accident.
 static func level_rule(rule: Dictionary, level: String) -> Dictionary:
-	return rule.get("levels",{}).get(level,{}).merged({"rubric_version":rule.get("rubric_version")})
+	var marks=JSON.parse_string(FileAccess.get_file_as_string(MARKS_FILE))
+	var course: Dictionary=marks.get("course_level",{}) if marks is Dictionary else {}
+	var mark: Dictionary=course.get("levels",{}).get(level,course.get("default",{"min_score":INF,"case_floor":INF}))
+	return rule.get("levels",{}).get(level,{}).merged({"rubric_version":rule.get("rubric_version"),"min_score":mark.min_score,"case_floor":mark.case_floor},true)
 
-## Proposed pass rule: every mandatory case needs an assessed, completed attempt, and the mean of the mandatory cases'
-## selected scores must reach min_score. Returns {passes, reasons, mean, missing}. Missing or unassessed never qualifies.
-static func evaluate(record: Dictionary, rule: Dictionary, policy: String="latest") -> Dictionary:
+## Draft pass rule: every mandatory case needs an assessed, completed attempt; the mean of the mandatory cases' selected
+## scores must reach min_score and none may be below case_floor (if the rule has one). A pass counts each learner's best
+## attempt (#102 decision). Returns {passes, reasons, mean, missing}. Missing or unassessed never qualifies.
+static func evaluate(record: Dictionary, rule: Dictionary, policy: String="best") -> Dictionary:
 	var view: Dictionary=cohort([record],policy)
 	if view.has("error"): return {"passes":false,"reasons":[view.error],"mean":null,"missing":[]}
 	var scores:={}
@@ -91,6 +98,8 @@ static func evaluate(record: Dictionary, rule: Dictionary, policy: String="lates
 		var total:=0.0
 		for c in rule.mandatory_cases: total+=scores[c]
 		mean=total/rule.mandatory_cases.size()
+		for c in rule.mandatory_cases:
+			if scores[c]<float(rule.get("case_floor",0)): reasons.append("%s scored %.1f, below the case floor of %.1f" % [c,scores[c],float(rule.case_floor)])
 		if mean<rule.min_score: reasons.append("mean %.1f is below %.1f" % [mean,float(rule.min_score)])
 	return {"passes":reasons.is_empty() and mean!=null,"reasons":reasons,"mean":mean,"missing":missing}
 

@@ -232,6 +232,10 @@ func open_experiment() -> void:
 		return
 	main.experiment_minutes.max_value=mini(remaining,Model.SHIFT_LENGTH)
 	main.report_panel.hide()
+	# #231: these fields have no caption a screen reader ties to them, so each gets a name in the shown language.
+	for field in [main.experiment_name,main.experiment_hypothesis,main.experiment_followup]: field.accessibility_name=L.t(field.placeholder_text)
+	main.experiment_minutes.accessibility_name=L.t("Minutes per run")
+	for key in main.experiment_limits: main.experiment_limits[key].accessibility_name=L.t(main.experiment_limits[key].get_parent().get_child(0).text)
 	main.experiment_panel.show()
 
 

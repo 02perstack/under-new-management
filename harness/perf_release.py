@@ -3,8 +3,9 @@
 Usage: python -m harness.perf_release --target web|windows [--headless] [--sizes EXPORT_DIR] [--godot GODOT] [--templates DIR]
 A staging copy of the tracked files is exported with the benchmark as its main loop, so the engine, the
 renderer and the game code are the release ones; the game packages themselves hold no benchmark.
-Writes perf.json and report.md under harness/runtime/perf-release/<target>. Budget breaches are reported,
-not failed: the budgets were set on the editor build.
+Writes perf.json and report.md under harness/runtime/perf-release/<target>. A headless release build is held to
+the thresholds recorded in performance_tests.gd from the CI runner; web and rendered builds have none recorded yet.
+Breaches are reported, not failed, because another machine is not that runner.
 """
 from pathlib import Path
 import argparse

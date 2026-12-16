@@ -135,7 +135,7 @@ func request(host, text: String) -> String:
 	return got.get_string_from_utf8()
 
 func api(host, body: String) -> String:
-	return request(host,"POST /api HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s" % [body.length(),body])
+	return request(host,"POST /api HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s" % [body.length(),body])
 
 ## As the page sends it: every non-ASCII character escaped.
 func ascii(text: String) -> String:
@@ -151,7 +151,7 @@ func network(text: String) -> void:
 	host.session=made("c")
 	check(host.start(0,"127.0.0.1")==OK,"The save host listens when started.")
 	var c1: String=codes(host.session)[1]
-	var page: String=request(host,"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
+	var page: String=request(host,"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
 	check(page.begins_with("HTTP/1.1 200") and page.contains("Class saves") and not page.contains(host.session.host_code) and not page.contains(c1),"The page is served and holds no code.")
 	check(request(host,"GET /roster.save HTTP/1.1\r\n\r\n").begins_with("HTTP/1.1 404"),"No file is served.")
 	check(request(host,"POST /api HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n{}" % (host.max_body+1)).begins_with("HTTP/1.1 413"),"An oversized body is refused.")
