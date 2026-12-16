@@ -1,0 +1,711 @@
+{
+	"id": "hp5-demand-driven-buffers",
+	"kind": "method_module",
+	"method_id": "HP5",
+	"tier": "B",
+	"wave": 4,
+	"title": {
+		"en": "Demand-driven buffers compared with MRP under a demand swing",
+		"es": "Colchones impulsados por la demanda frente a MRP ante un cambio de demanda"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Stock on hand, open supply and demand as quantities per period. Net flow. Reorder point and safety stock (SU1). What MRP plans from (SU3 and the forecast, SU4 accuracy). Units must match across all items.",
+		"es": "Existencias disponibles, suministro abierto y demanda como cantidades por periodo. Flujo neto. Punto de reorden y existencia de seguridad (SU1). Desde qué planifica MRP (SU3 y el pronóstico, SU4 precisión). Las unidades deben coincidir en todos los artículos."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the net flow of a buffered item and the order it triggers, using the buffer zones given.",
+				"es": "Calcular el flujo neto de un artículo con colchón y el pedido que dispara, usando las zonas de colchón dadas."
+			}
+		},
+		{
+			"id": "trigger",
+			"bloom": "analyse",
+			"text": {
+				"en": "Analyse where a buffered item sits in its zones after a demand swing, and separate qualified demand from raw forecast.",
+				"es": "Analizar en qué zona queda un artículo con colchón tras un cambio de demanda, y separar la demanda calificada del pronóstico bruto."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a buffer against conventional MRP under the same seeded demand, stating what each one reacts to and what it cannot see.",
+				"es": "Juzgar un colchón frente a MRP convencional con la misma demanda, diciendo a qué reacciona cada uno y qué no puede ver."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Demand Driven Institute, DDMRP conceptual overview, https://www.demanddriveninstitute.com/ddmrp (conceptual overview verified; detailed method edition, rights and parameter validation pending)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Operations planning textbook, chapter on material requirements planning and buffer or safety stock (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Net flow from on hand, open supply and qualified demand; buffer zones (top of red, top of yellow, top of green) as given; the order that restores top of green when the net flow is at or below top of yellow; a demand swing compared with MRP on the same seeded demand.",
+				"es": "Flujo neto a partir de disponible, suministro abierto y demanda calificada; zonas de colchón (tope de rojo, tope de amarillo, tope de verde) tal como se dan; el pedido que restituye el tope de verde cuando el flujo neto está en o por debajo del tope de amarillo; un cambio de demanda comparado con MRP con la misma demanda."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Buffer sizing formulas and their adjustment factors, lead-time and variability calculations, multi-level buffers, pack-size rounding, capacity limits, proprietary algorithms and parameter validation, MRP lot sizing and pegging.",
+				"es": "Fórmulas de dimensionamiento de colchones y sus factores de ajuste, cálculos de plazo y variabilidad, colchones multinivel, redondeo a tamaño de empaque, límites de capacidad, algoritmos propietarios y validación de parámetros, dimensionamiento de lotes de MRP y pegging."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Buffer zones are fictional workshop values given in the data, not validated parameters. Net flow is one period at a time. Qualified demand is an estimate. Sources disagree or are unconfirmed on buffer sizing, so the module uses only the given numbers. The replay is a teaching sketch, not the planning system.",
+				"es": "Las zonas de colchón son valores ficticios de taller dados en los datos, no parámetros validados. El flujo neto es de un periodo a la vez. La demanda calificada es una estimación. Las fuentes no coinciden o no están confirmadas sobre el dimensionamiento de colchones, así que el módulo usa solo los números dados. La repetición es un esquema didáctico, no el sistema de planificación."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Net flow and the order it triggers",
+				"es": "Flujo neto y el pedido que dispara"
+			},
+			"brief": {
+				"en": "A buffered item has 50 on hand, 30 on open supply and 40 of qualified demand this period. Top of yellow is 60 and top of green is 100. Work out the net flow (on hand + open supply - qualified demand). If the net flow is at or below top of yellow, the order restores top of green: order = top of green - net flow. Give the net flow and the proposed order.",
+				"es": "Un artículo con colchón tiene 50 disponibles, 30 en suministro abierto y 40 de demanda calificada en este periodo. El tope de amarillo es 60 y el tope de verde es 100. Calcula el flujo neto (disponible + suministro abierto - demanda calificada). Si el flujo neto está en o por debajo del tope de amarillo, el pedido restituye el tope de verde: pedido = tope de verde - flujo neto. Da el flujo neto y el pedido propuesto."
+			},
+			"data": {
+				"on_hand": 50,
+				"open_supply": 30,
+				"qualified_demand": 40,
+				"top_yellow": 60,
+				"top_green": 100
+			},
+			"imperfect": {
+				"en": "The 40 is an estimate from the sales desk, and the buffer zones are fictional workshop values.",
+				"es": "Los 40 son una estimación del área de ventas, y las zonas de colchón son valores ficticios de taller."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "net_flow",
+						"label": {
+							"en": "Net flow (units)",
+							"es": "Flujo neto (unidades)"
+						},
+						"expect": {
+							"value": 40
+						},
+						"why": {
+							"en": "50 on hand + 30 open supply - 40 qualified demand = 40.",
+							"es": "50 disponibles + 30 suministro abierto - 40 demanda calificada = 40."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 10,
+								"tolerance": 0.5,
+								"misconception": "ignored_open_supply",
+								"why": {
+									"en": "10 leaves out the 30 already on open supply. Net flow counts what is on order as well as what is on hand.",
+									"es": "10 deja fuera los 30 ya en suministro abierto. El flujo neto cuenta lo pedido además de lo disponible."
+								}
+							}
+						]
+					},
+					{
+						"id": "proposed_order",
+						"label": {
+							"en": "Proposed order (units)",
+							"es": "Pedido propuesto (unidades)"
+						},
+						"expect": {
+							"value": 60
+						},
+						"why": {
+							"en": "Net flow 40 is at or below top of yellow 60, so the order restores top of green: 100 - 40 = 60.",
+							"es": "El flujo neto 40 está en o por debajo del tope de amarillo 60, así que el pedido restituye el tope de verde: 100 - 40 = 60."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 90,
+								"tolerance": 0.5,
+								"misconception": "ignored_open_supply",
+								"why": {
+									"en": "90 is 100 - 10, which uses the net flow without open supply. Use the net flow of 40 and order 60.",
+									"es": "90 es 100 - 10, que usa el flujo neto sin suministro abierto. Usa el flujo neto de 40 y pide 60."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A demand spike inside the buffer",
+				"es": "Un pico de demanda dentro del colchón"
+			},
+			"brief": {
+				"en": "The same zones (top of yellow 60, top of green 100). This period: 35 on hand, 20 on open supply, and qualified demand of 30 after a one-off customer call-off. Work out the net flow and the proposed order, using the same rule as before. Then say in one line whether the spike should change the order.",
+				"es": "Las mismas zonas (tope de amarillo 60, tope de verde 100). En este periodo: 35 disponibles, 20 en suministro abierto y demanda calificada de 30 tras un llamado puntual de un cliente. Calcula el flujo neto y el pedido propuesto con la misma regla. Luego di en una línea si el pico debe cambiar el pedido."
+			},
+			"data": {
+				"on_hand": 35,
+				"open_supply": 20,
+				"qualified_demand": 30,
+				"top_yellow": 60,
+				"top_green": 100
+			},
+			"imperfect": {
+				"en": "The 30 includes one customer call-off that may not repeat. The record of earlier qualified demand is not given.",
+				"es": "Los 30 incluyen un llamado puntual de un cliente que quizá no se repita. No se da el registro de demanda calificada anterior."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "net_flow",
+						"label": {
+							"en": "Net flow (units)",
+							"es": "Flujo neto (unidades)"
+						},
+						"expect": {
+							"value": 25
+						},
+						"why": {
+							"en": "35 + 20 - 30 = 25.",
+							"es": "35 + 20 - 30 = 25."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "proposed_order",
+						"label": {
+							"en": "Proposed order (units)",
+							"es": "Pedido propuesto (unidades)"
+						},
+						"expect": {
+							"value": 75
+						},
+						"why": {
+							"en": "Net flow 25 is at or below top of yellow 60, so the order is 100 - 25 = 75. The spike does not change the rule; the note on it is the judgement.",
+							"es": "El flujo neto 25 está en o por debajo del tope de amarillo 60, así que el pedido es 100 - 25 = 75. El pico no cambia la regla; la nota sobre él es el juicio."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 25,
+								"tolerance": 0.5,
+								"misconception": "order_equals_net_flow",
+								"why": {
+									"en": "25 is the net flow, not the order. The order brings the buffer back to top of green.",
+									"es": "25 es el flujo neto, no el pedido. El pedido devuelve el colchón al tope de verde."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Buffer or MRP under a demand swing",
+				"es": "Colchón o MRP ante un cambio de demanda"
+			},
+			"brief": {
+				"en": "Same item as scenario 2, with the same zones. Daily demand over five days was 10, 10, 30, 10, 10 (one spike, not forecast). MRP would plan from the forecast and open orders, so it would not see the spike until the forecast changes. The buffer reacts to qualified demand as it arrives. Which way of planning do you use for this item this week? Choose one option and give the reason.",
+				"es": "El mismo artículo del escenario 2, con las mismas zonas. La demanda diaria en cinco días fue 10, 10, 30, 10, 10 (un solo pico, no pronosticado). MRP planificaría desde el pronóstico y los pedidos abiertos, así que no vería el pico hasta que cambie el pronóstico. El colchón reacciona a la demanda calificada conforme llega. ¿Qué forma de planificar usas para este artículo esta semana? Elige una opción y da la razón."
+			},
+			"data": {
+				"demand_days": [
+					10,
+					10,
+					30,
+					10,
+					10
+				],
+				"on_hand": 35,
+				"open_supply": 20,
+				"top_yellow": 60,
+				"top_green": 100
+			},
+			"imperfect": {
+				"en": "The 30 is one observation. No forecast for that day is given, and the forecast accuracy record is not given.",
+				"es": "El 30 es una sola observación. No se da pronóstico para ese día ni el registro de precisión del pronóstico."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "buffer",
+						"label": {
+							"en": "Keep the buffer: order on the trigger and check the spike against the record of qualified demand before the next cycle",
+							"es": "Mantener el colchón: pedir según el disparador y revisar el pico contra el registro de demanda calificada antes del siguiente ciclo"
+						},
+						"level": 2,
+						"why": {
+							"en": "The buffer reacts to demand as it arrives and needs no forecast, so the spike is seen this period. The judgement about repeat demand is still the buyer's to make.",
+							"es": "El colchón reacciona a la demanda conforme llega y no necesita pronóstico, así que el pico se ve en este periodo. El juicio sobre si la demanda se repite sigue siendo del comprador."
+						}
+					},
+					{
+						"id": "mrp",
+						"label": {
+							"en": "Switch this item to MRP and plan from the forecast, keeping the buffer for the rest",
+							"es": "Pasar este artículo a MRP y planificar desde el pronóstico, manteniendo el colchón para el resto"
+						},
+						"level": 1,
+						"why": {
+							"en": "MRP is defensible where the forecast is reliable, but it reads the spike only after the forecast changes. Partial credit: the choice is reasonable, not the one the buffer logic gives here.",
+							"es": "MRP es defendible donde el pronóstico es fiable, pero solo lee el pico cuando cambia el pronóstico. Crédito parcial: la elección es razonable, no la que da la lógica del colchón aquí."
+						}
+					},
+					{
+						"id": "wait",
+						"label": {
+							"en": "Do nothing until the spike repeats",
+							"es": "No hacer nada hasta que el pico se repita"
+						},
+						"level": 0,
+						"why": {
+							"en": "Waiting risks a stock-out: net flow is already below top of yellow, so the order is due now.",
+							"es": "Esperar arriesga un faltante: el flujo neto ya está por debajo del tope de amarillo, así que el pedido corresponde ahora."
+						}
+					}
+				]
+			}
+		}
+	],
+	"registers": {},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Net flow not worked out on the first case.",
+							"es": "Flujo neto no calculado en el primer caso."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Net flow right on the first case.",
+							"es": "Flujo neto correcto en el primer caso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.net_flow",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Net flow and order right on both buffered cases.",
+							"es": "Flujo neto y pedido correctos en ambos casos con colchón."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.net_flow",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.proposed_order",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.net_flow",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.proposed_order",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "trigger",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Order not tied to the zone the item is in.",
+							"es": "Pedido no ligado a la zona del artículo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Order right for the spike case.",
+							"es": "Pedido correcto en el caso del pico."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.proposed_order",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Zone and order right on the spike case, with the net flow right too.",
+							"es": "Zona y pedido correctos en el caso del pico, con el flujo neto también correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.net_flow",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.proposed_order",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Chose to wait on a spike that already breached the zone.",
+							"es": "Eligió esperar ante un pico que ya superó la zona."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Chose a defensible planning method, but not the one the buffer logic gives.",
+							"es": "Eligió un método de planificación defendible, pero no el que da la lógica del colchón."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Kept the buffer and gave the reason it reacts to qualified demand as it arrives.",
+							"es": "Mantuvo el colchón y dio la razón de que reacciona a la demanda calificada conforme llega."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "calc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.net_flow",
+								"eq": true
+							},
+							{
+								"metric": "ok.proposed_order",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "ignored_open_supply",
+			"title": {
+				"en": "Net flow forgets what is already on order",
+				"es": "El flujo neto olvida lo que ya está pedido"
+			},
+			"explain": {
+				"en": "Net flow is on hand plus open supply minus qualified demand. Leaving out open supply makes the buffer look empty and over-orders.",
+				"es": "El flujo neto es disponible más suministro abierto menos demanda calificada. Dejar fuera el suministro abierto hace que el colchón parezca vacío y se sobrepide."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ignored_open_supply",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "order_equals_net_flow",
+			"title": {
+				"en": "The order is the net flow",
+				"es": "El pedido es el flujo neto"
+			},
+			"explain": {
+				"en": "The order restores top of green: top of green minus net flow. The net flow is only the position to measure against the zones.",
+				"es": "El pedido restituye el tope de verde: tope de verde menos flujo neto. El flujo neto es solo la posición que se mide contra las zonas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.order_equals_net_flow",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ignored_trigger",
+			"title": {
+				"en": "The buffer always orders up to top of green",
+				"es": "El colchón siempre pide hasta el tope de verde"
+			},
+			"explain": {
+				"en": "A buffer orders only when net flow falls to or below top of yellow. Above it, there is no order, even if top of green is not reached.",
+				"es": "Un colchón pide solo cuando el flujo neto baja a o por debajo del tope de amarillo. Por encima, no hay pedido, aunque no se llegue al tope de verde."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ignored_trigger",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what does a buffer react to, and what does MRP read?",
+					"es": "Calentamiento: ¿a qué reacciona un colchón y qué lee MRP?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1 alone, then pairs compare the open-supply line.",
+					"es": "Escenario 1 en solitario, luego en parejas comparar la línea de suministro abierto."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 2: the spike inside the zone; discuss whether a one-off call-off should change the rule.",
+					"es": "Escenario 2: el pico dentro de la zona; debatir si un llamado puntual debe cambiar la regla."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Scenario 3: buffer or MRP under the same swing, then the reasons.",
+					"es": "Escenario 3: colchón o MRP ante el mismo cambio, luego las razones."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar spare-part case alone, then debrief.",
+					"es": "Caso nuevo de repuesto en solitario, luego puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The spike was a single customer call-off. What evidence would make you change the buffer zones rather than the order?",
+				"es": "El pico fue un solo llamado de un cliente. ¿Qué evidencia te haría cambiar las zonas del colchón en vez del pedido?"
+			},
+			{
+				"en": "Where does the buffer stop working when demand is not known until it arrives, and what would you check first?",
+				"es": "¿Dónde deja de funcionar el colchón cuando la demanda no se conoce hasta que llega, y qué revisarías primero?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Demand Driven Institute, DDMRP conceptual overview (edition and rights to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Inventory planning; buffer and safety stock; MRP versus pull-based replenishment",
+				"es": "Planificación de inventarios; colchón y existencia de seguridad; MRP frente a reposición por jalón"
+			}
+		]
+	},
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a packing-line spare part",
+			"es": "Caso nuevo: una pieza de repuesto de la línea de envasado"
+		},
+		"brief": {
+			"en": "A spare seal has 80 on hand and nothing on open supply. Qualified demand this period is 15. Top of yellow is 40 and top of green is 70. Work out the net flow and whether an order is triggered, and if so how many to order.",
+			"es": "Un sello de repuesto tiene 80 disponibles y nada en suministro abierto. La demanda calificada de este periodo es 15. El tope de amarillo es 40 y el tope de verde es 70. Calcula el flujo neto y si se dispara un pedido y, si es así, cuántos pedir."
+		},
+		"data": {
+			"on_hand": 80,
+			"open_supply": 0,
+			"qualified_demand": 15,
+			"top_yellow": 40,
+			"top_green": 70
+		},
+		"imperfect": {
+			"en": "The 15 is from a single period, and the buffer zones are not confirmed for this part.",
+			"es": "Los 15 vienen de un solo periodo, y las zonas de colchón no están confirmadas para esta pieza."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "net_flow",
+					"label": {
+						"en": "Net flow (units)",
+						"es": "Flujo neto (unidades)"
+					},
+					"expect": {
+						"value": 65
+					},
+					"why": {
+						"en": "80 + 0 - 15 = 65.",
+						"es": "80 + 0 - 15 = 65."
+					},
+					"tolerance": 0.5
+				},
+				{
+					"id": "proposed_order",
+					"label": {
+						"en": "Proposed order (units)",
+						"es": "Pedido propuesto (unidades)"
+					},
+					"expect": {
+						"value": 0
+					},
+					"why": {
+						"en": "Net flow 65 is above top of yellow 40, so no order is triggered. Order 0.",
+						"es": "El flujo neto 65 está por encima del tope de amarillo 40, así que no se dispara pedido. Pedido 0."
+					},
+					"tolerance": 0.5,
+					"errors": [
+						{
+							"near": 5,
+							"tolerance": 0.5,
+							"misconception": "ignored_trigger",
+							"why": {
+								"en": "5 orders up to top of green even though net flow is above top of yellow. The buffer orders only when the net flow falls to or below top of yellow.",
+								"es": "5 pide hasta el tope de verde aunque el flujo neto está por encima del tope de amarillo. El colchón pide solo cuando el flujo neto baja a o por debajo del tope de amarillo."
+							}
+						}
+					]
+				}
+			]
+		}
+	}
+}
