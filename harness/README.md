@@ -15,6 +15,9 @@ python -m harness plan baseline-check HAR-001 HAR-004 --max-attempts 2 --budget-
 python -m harness run baseline-check
 python -m harness status
 python -m harness release-check
+# Later versions: check eligibility, never publish or approve.
+python -m harness release-check --release v2
+python -m harness release-check --release v3
 ```
 
 `run` returns nonzero and persists `blocked` if verification fails. `verify` runs
@@ -81,3 +84,21 @@ Stdlib-only helpers that reproduce the manual integration steps; each has `--hel
 - `python -m harness.release --build N --tag TAG --verify-run DIR [--rereview-run DIR]`: records the source digest, exports Windows/Web in an isolated profile under `harness/runtime/exportN/` (templates copied from `--templates`), writes `provenance.json`, runs `harness.artifacts`, builds the four `Work-in-Motion-*-BuildN-Candidate.zip` packages plus `BuildN-Candidate-MANIFEST.json` and `BuildN-Candidate-SHA256SUMS.txt`, and self-checks. It requires a clean checkout at `TAG`, puts the licence, notices and guides in each payload and refuses to overwrite existing packages. CI runs it on Windows and keeps only the manifest, checksums and logs.
 
 Tests use temporary git repos and fixtures. Never point `integrate` or `release` at the real `main` or `outputs` without the owner's go-ahead.
+
+### Later release readiness (#567, #1048, #1049)
+
+This is an operating procedure, not a new release policy or a second scope ledger. The live GitHub milestones/issues, recorded owner decisions, `harness/release-gates.json` and evidence validator remain authoritative. The historical release scope crosswalk is a lookup, not an approval.
+
+| Candidate | Predecessor | Required gate | Scope check before requesting review |
+|---|---|---|---|
+| V2 | Verified and owner-frozen V1 | V2 | Every live V2 issue closed on evidence or explicitly moved with owner approval |
+| V3 | Verified and owner-frozen V2 | V3 | Every live V3 issue closed on evidence or explicitly moved with owner approval |
+
+1. Obtain the actual predecessor's retained, owner-approved freeze record and exact artifacts; record its repository commit, release name, approving owner and artifact paths/SHA-256 hashes. Do not replace this with a CI badge or synthetic example. Preserve the predecessor files separately from the new candidate.
+2. Review the live release milestone (including parent/child issues and deferred issues). Save the dated issue inventory and evidence links for closures or approved moves. A draft, merged PR or implementation ledger entry is not by itself acceptance. The current machine gate does not query live GitHub or enforce this issue-by-issue step; an independent reviewer must check it.
+3. From a clean, explicitly approved candidate revision, run trace, full verification, package generation and platform/player-journey checks on the exact artifacts. Keep source digest, logs and manifest checksums. Apply the review policy to technical, training, safety, regional and language material; do not claim human review from CI alone. Language pilots and deferred scope must be distinguished from completed release content.
+4. Retain the named independent review record: current validator expects type `platform-acceptance` for V2/V3, `passed`, exact current `source_sha256`, reviewer distinct from recorder, observations, and artifact paths and SHA-256 hashes. Attach the dated scope review and supporting evidence in those observations or referenced files. Do not create a passed record until the work has actually been reviewed.
+5. Only after the evidence exists, use the existing policy gate with the appropriate evidence and `predecessor_freeze` paths, and run `python -m harness release-check --release v2` or `--release v3`. Non-zero exit means blocked; zero means eligibility for owner approval, not permission to release. The predecessor record itself is accepted by the current validator on its declared release, commit, owner approval and matching artifacts; the independent reviewer must confirm the earlier verification record as well. The validator does not authenticate the named owner or reviewer.
+6. Obtain explicit owner approval for the exact publication candidate, retain the new freeze record and artifacts, then follow the existing publishing procedure. Do not automatically advance the next release or mutate the predecessor's evidence.
+
+At the 2026-12-16 main baseline `c3da8e1`, V1's four gates were open, V2 and V3 blocked, and neither later release could be frozen. No change in gate status or scope approval is implied by this procedure or the CLI option.
