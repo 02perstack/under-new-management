@@ -12,10 +12,11 @@ const Model=preload("res://game/sim/simulation.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
+const Supplier=preload("res://game/sim/supplier_performance.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -32,6 +33,7 @@ static func text(entry, spanish: bool=false) -> String:
 ## What a role can read from the model. The role's `sees` list picks from these; nothing else is shown.
 static func facts() -> Dictionary:
 	return {
+		"supplier_evidence":func(m): return "\n".join(Supplier.lines(m,Supplier.compare(m,0,2,0,16))),
 		"cash":func(m): return m.dollars(int(m.s.cash)),
 		"learner_skills":func(m): return str(m.s.workers[0].skills.size()),
 		"spares":func(m): return str(m.s.supply.get("spares",0)),
@@ -90,6 +92,9 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return {"ok":stopped.contains("stopped"),"text":stopped}
 		"act":
 			return Delegation.act(model,str(d.role),str(d.action),int(d.get("target",-1)),int(d.get("minutes",0)))
+		"supplier_order":
+			var ordered: String=model.buy_material(int(d.material),int(d.supplier))
+			return {"ok":ordered.contains("Arrival"),"text":ordered}
 		"teach_begin": return {"ok":Teaching.begin(model,int(d.learner)).contains("practice"),"text":"Teaching begun."}
 		"teach_step": return Teaching.step(model,int(d.learner),str(d.step))
 		"sign_off":
@@ -110,6 +115,7 @@ static func _setup(model, setup: Dictionary) -> void:
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
+	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)
 	model.buy_material(0)
 
 ## Plays one role's day on a fresh model. A player decision outside `may` is escalated, not performed; a decision
@@ -138,6 +144,11 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 		"refused":refused.size(),"learner_skills":model.s.workers[0].skills.size(),"training":int(model.s.training),
 		"spares":int(model.s.supply.get("spares",0)),"quality_held":int(model.s.get("quality_hold",false)),
 		"quality_reviewed":int(model.s.get("quality_standard",false)),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+	var supplier_rows: Array=Supplier.compare(model,0,2,0,16).get("rows",[])
+	counts["suppliers_observed"]=supplier_rows.filter(func(row): return row.observed).size()
+	counts["supplier_late"]=supplier_rows.reduce(func(total,row): return total+int(row.late),0)
+	counts["supplier_short"]=supplier_rows.reduce(func(total,row): return total+int(row.short),0)
+	counts["supplier_orders"]=model.s.supply.get("purchases",[]).size()
 	var goals: Array=[]
 	for goal in role.goals:
 		goals.append({"id":goal.id,"text":text(goal.text,spanish),"met":int(counts.get(goal.fact,0))>=int(goal.at_least)})
