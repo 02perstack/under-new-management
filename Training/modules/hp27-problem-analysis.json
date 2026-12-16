@@ -1,0 +1,567 @@
+{
+  "id": "hp27-problem-analysis",
+  "kind": "method_module",
+  "method_id": "HP27",
+  "tier": "B",
+  "wave": 2,
+  "title": {
+    "en": "Problem analysis: IS / IS NOT and a discriminating test",
+    "es": "Análisis de problemas: ES / NO ES y una prueba que discrimina"
+  },
+  "review": {
+    "state": "draft",
+    "reviewer": "",
+    "date": ""
+  },
+  "prior_knowledge": {
+    "en": "Cause and effect reasoning. Reading a simple defect log. The idea that a test should separate two explanations.",
+    "es": "Razonamiento causa-efecto. Leer un registro sencillo de defectos. La idea de que una prueba debe separar dos explicaciones."
+  },
+  "outcomes": [
+    {
+      "id": "ident",
+      "bloom": "analyse",
+      "text": {
+        "en": "Separate what the defect is from what it is not, by what, where, when and extent, and list the differences and changes.",
+        "es": "Separar lo que es el defecto de lo que no es, por qué, dónde, cuándo y alcance, y listar las diferencias y los cambios."
+      }
+    },
+    {
+      "id": "test",
+      "bloom": "evaluate",
+      "text": {
+        "en": "Choose a check that separates a candidate cause from its alternatives, given a fact that rules out the simple explanation.",
+        "es": "Elegir una comprobación que separe una causa posible de sus alternativas, dado un hecho que descarta la explicación simple."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "cite": "Kepner-Tregoe-style problem analysis (proprietary method; primary source and rights pending)",
+      "status": "to be confirmed"
+    }
+  ],
+  "scope": {
+    "covers": [
+      {
+        "en": "Problem specification by what, where, when and extent; IS / IS NOT comparison; difference and change lists; candidate causes; a discriminating test.",
+        "es": "Especificación del problema por qué, dónde, cuándo y alcance; comparación ES / NO ES; listas de diferencias y cambios; causas posibles; una prueba que discrimina."
+      }
+    ],
+    "not_covered": [
+      {
+        "en": "Worksheets or templates of the proprietary method, decision analysis, potential problem analysis, any certification claim, a numeric answer key.",
+        "es": "Hojas o plantillas del método propietario, análisis de decisiones, análisis de problemas potenciales, cualquier afirmación de certificación, una clave numérica."
+      }
+    ],
+    "simplifications": [
+      {
+        "en": "Each case has one defect and a small set of candidate causes. Real cases have more.",
+        "es": "Cada caso tiene un defecto y pocas causas posibles. Los casos reales tienen más."
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "s1",
+      "difficulty": 1,
+      "follow_up": false,
+      "title": {
+        "en": "Defect on the new revision",
+        "es": "Defecto en la nueva revisión"
+      },
+      "brief": {
+        "en": "Rev C brackets leak at the seal test on both shifts. Rev B never leaked. Fill in the IS / IS NOT facts, then score each candidate cause against them and rank the candidates. Rev C passes on fixture 2 in the same weeks.",
+        "es": "Los soportes Rev C pierden en la prueba de sello en ambos turnos. La Rev B nunca perdió. Completa los hechos ES / NO ES, luego puntúa cada causa posible frente a ellos y ordénalas. La Rev C pasa en el fixture 2 en las mismas semanas."
+      },
+      "data": {},
+      "imperfect": {
+        "en": "The leak counts come from an end-of-shift tally, and fixture 2 was not logged in full on night shift.",
+        "es": "Los conteos de fugas vienen de un recuento al final del turno, y el fixture 2 no se registró completo en el turno de noche."
+      },
+      "task": {
+        "type": "register",
+        "register": "ident_s1"
+      }
+    },
+    {
+      "id": "s2",
+      "difficulty": 2,
+      "follow_up": false,
+      "title": {
+        "en": "Test the fixture cause",
+        "es": "Probar la causa del fixture"
+      },
+      "brief": {
+        "en": "The top candidate is fixture 1 with Rev C. Choose the next check. It must separate the fixture from the revision, because a test that both fixtures pass or fail on the same way cannot tell them apart.",
+        "es": "La causa principal es el fixture 1 con la Rev C. Elige la siguiente comprobación. Debe separar el fixture de la revisión, porque una prueba en la que ambos fixtures fallan o pasan igual no los distingue."
+      },
+      "data": {},
+      "imperfect": {
+        "en": "Only four weeks of data exist for fixture 2, and its operators changed in week three.",
+        "es": "Solo hay cuatro semanas de datos del fixture 2, y sus operarios cambiaron en la semana tres."
+      },
+      "task": {
+        "type": "decision",
+        "options": [
+          {
+            "id": "swap",
+            "label": {
+              "en": "Move the Rev C parts to fixture 2 and the Rev B parts to fixture 1, then run both shifts",
+              "es": "Pasar las piezas Rev C al fixture 2 y las Rev B al fixture 1, y probar ambos turnos"
+            },
+            "level": 2,
+            "why": {
+              "en": "If the leak follows the fixture, the fixture is the cause; if it follows the part, it is the revision. This separates them.",
+              "es": "Si la fuga sigue al fixture, la causa es el fixture; si sigue a la pieza, es la revisión. Esto los separa."
+            }
+          },
+          {
+            "id": "rerun_old",
+            "label": {
+              "en": "Re-run Rev B on both shifts",
+              "es": "Repetir la Rev B en ambos turnos"
+            },
+            "level": 1,
+            "why": {
+              "en": "This confirms the old revision passes, but does not separate the fixture from the revision.",
+              "es": "Esto confirma que la revisión anterior pasa, pero no separa el fixture de la revisión."
+            }
+          },
+          {
+            "id": "retrain",
+            "label": {
+              "en": "Retrain operators on night shift",
+              "es": "Reentrenar a los operarios del turno de noche"
+            },
+            "level": 0,
+            "why": {
+              "en": "The defect appears on both shifts, so shift training does not test the candidate cause.",
+              "es": "El defecto aparece en ambos turnos, así que el reentrenamiento no prueba la causa candidata."
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "follow_up_case": {
+    "id": "f1",
+    "difficulty": 3,
+    "follow_up": true,
+    "title": {
+      "en": "Unfamiliar case: labels fail on nights only",
+      "es": "Caso nuevo: etiquetas fallan solo de noche"
+    },
+    "brief": {
+      "en": "A warehouse's new pallet label fails to scan on night shift only. The same label scans on day shift with the same scanner. Choose the check that separates the label from the night-shift scanner set-up.",
+      "es": "Una etiqueta nueva de pallet de un almacén no se lee solo en el turno de noche. La misma etiqueta se lee de día con el mismo escáner. Elige la comprobación que separa la etiqueta de la configuración del escáner de noche."
+    },
+    "data": {},
+    "imperfect": {
+      "en": "Error counts for nights come from a paper log kept for part of the shift only.",
+      "es": "Los conteos de errores de noche vienen de un registro en papel llevado solo parte del turno."
+    },
+    "task": {
+      "type": "decision",
+      "options": [
+        {
+          "id": "cross",
+          "label": {
+            "en": "Swap the label stock and the scanners between the two shifts and log both",
+            "es": "Intercambiar etiquetas y escáneres entre los dos turnos y registrar ambos"
+          },
+          "level": 2,
+          "why": {
+            "en": "The errors should follow the variable that differs. This is a discriminating test.",
+            "es": "Los errores deben seguir a la variable que cambia. Es una prueba que discrimina."
+          }
+        },
+        {
+          "id": "retrain",
+          "label": {
+            "en": "Retrain the night-shift staff on scanning",
+            "es": "Reentrenar al personal de noche en el escaneo"
+          },
+          "level": 1,
+          "why": {
+            "en": "Plausible, but it does not separate the label from the scanner set-up.",
+            "es": "Plausible, pero no separa la etiqueta de la configuración del escáner."
+          }
+        },
+        {
+          "id": "scrap",
+          "label": {
+            "en": "Withdraw the new label layout now",
+            "es": "Retirar ya la nueva disposición de etiqueta"
+          },
+          "level": 0,
+          "why": {
+            "en": "It acts before the cause is known, and the same layout scans on days.",
+            "es": "Actúa antes de conocer la causa, y la misma disposición se lee de día."
+          }
+        }
+      ]
+    }
+  },
+  "registers": {
+    "ident_s1": {
+      "id": "ident_s1",
+      "title": {
+        "en": "Candidate causes against the IS / IS NOT facts",
+        "es": "Causas posibles frente a los hechos ES / NO ES"
+      },
+      "scales": {
+        "s5": {
+          "min": 1,
+          "max": 5,
+          "labels": {
+            "1": {
+              "en": "Does not fit",
+              "es": "No encaja"
+            },
+            "3": {
+              "en": "Partly fits",
+              "es": "Encaja en parte"
+            },
+            "5": {
+              "en": "Fits every fact",
+              "es": "Encaja con todos los hechos"
+            }
+          }
+        }
+      },
+      "columns": [
+        {
+          "id": "fit",
+          "kind": "score",
+          "scale": "s5",
+          "label": {
+            "en": "Fit to the facts",
+            "es": "Ajuste a los hechos"
+          }
+        },
+        {
+          "id": "contra",
+          "kind": "choice",
+          "label": {
+            "en": "Explains why the same revision works on fixture 2?",
+            "es": "Explica por qué la misma revisión funciona en el fixture 2?"
+          },
+          "choices": [
+            {
+              "id": "yes",
+              "label": {
+                "en": "Yes",
+                "es": "Sí"
+              }
+            },
+            {
+              "id": "no",
+              "label": {
+                "en": "No",
+                "es": "No"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unclear",
+                "es": "No está claro"
+              }
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": "fixture",
+          "label": {
+            "en": "Rev C fails only on fixture 1 (fixture and revision interact)",
+            "es": "Rev C falla solo en el fixture 1 (fixture y revisión interactúan)"
+          }
+        },
+        {
+          "id": "rev_only",
+          "label": {
+            "en": "Rev C itself is faulty (a material or tolerance change)",
+            "es": "La Rev C es defectuosa en sí (cambio de material o tolerancia)"
+          }
+        },
+        {
+          "id": "shift",
+          "label": {
+            "en": "Shift method (the two shifts assemble differently)",
+            "es": "Método del turno (los dos turnos ensamblan distinto)"
+          }
+        },
+        {
+          "id": "gauge",
+          "label": {
+            "en": "Leak test changed when rev C started",
+            "es": "La prueba de fuga cambió al empezar la Rev C"
+          }
+        }
+      ],
+      "rank": {
+        "by": "fit",
+        "order": "desc",
+        "why_inconsistent": {
+          "en": "Rank by Fit to the facts, highest first. Your order does not follow your own scores.",
+          "es": "Ordena por Ajuste a los hechos, de mayor a menor. Tu orden no sigue tus propias puntuaciones."
+        }
+      },
+      "answer": {
+        "cells": {
+          "fixture.fit": {
+            "accept": [
+              4,
+              5
+            ],
+            "why": {
+              "en": "Rev C leaks on fixture 1 on both shifts and never on fixture 2, so the fixture-revision pair matches every fact.",
+              "es": "La Rev C pierde en el fixture 1 en ambos turnos y nunca en el fixture 2, así que la pareja fixture-revisión encaja con todos los hechos."
+            }
+          },
+          "rev_only.fit": {
+            "accept": [
+              1,
+              2
+            ],
+            "why": {
+              "en": "Rev C is the only change, but the same revision passes on fixture 2, so the revision alone cannot be the whole cause.",
+              "es": "La Rev C es el único cambio, pero la misma revisión pasa en el fixture 2, así que la revisión sola no puede ser toda la causa."
+            }
+          },
+          "shift.fit": {
+            "accept": [
+              1,
+              2
+            ],
+            "why": {
+              "en": "The defect appears on both shifts, so the shift does not separate what fails from what passes.",
+              "es": "El defecto aparece en ambos turnos, así que el turno no separa lo que falla de lo que pasa."
+            }
+          },
+          "gauge.fit": {
+            "accept": [
+              1,
+              2
+            ],
+            "why": {
+              "en": "The leak test is the same on the old revision, which passes, so the gauge does not explain the new failure.",
+              "es": "La prueba de fuga es la misma con la revisión anterior, que pasa, así que el instrumento no explica el nuevo fallo."
+            }
+          }
+        },
+        "rank": {
+          "accept": [
+            [
+              "fixture"
+            ]
+          ],
+          "top": 1,
+          "match": "set"
+        }
+      }
+    }
+  },
+  "rubric": {
+    "pass": {
+      "min_pct": 60,
+      "min_each_level": 1
+    },
+    "outcomes": [
+      {
+        "id": "ident",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Candidate causes not scored from the facts.",
+              "es": "Causas posibles no puntuadas con los hechos."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "The fixture candidate scored right.",
+              "es": "La causa del fixture puntuada bien."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s1:ok.fixture.fit",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "All candidates scored and ranked from their scores.",
+              "es": "Todas las causas puntuadas y ordenadas según sus puntuaciones."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s1:complete",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:rank_consistent",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:rank_ok",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:cells_pct",
+                  "gte": 75
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "test",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "No check separates the candidates.",
+              "es": "Ninguna comprobación separa las causas."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "A check is chosen but does not separate fixture from revision.",
+              "es": "Se elige una comprobación, pero no separa fixture de revisión."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:decision_level",
+                  "gte": 1
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "The discriminating check is chosen.",
+              "es": "Se elige la comprobación que discrimina."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:decision_level",
+                  "gte": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "follow_up": {
+      "scenario": "f1",
+      "required": true,
+      "outcomes": [
+        {
+          "id": "test",
+          "when": {
+            "all": [
+              {
+                "metric": "decision_level",
+                "gte": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "misconceptions": [],
+  "instructor": {
+    "session_minutes": 120,
+    "plan": [
+      {
+        "minutes": 20,
+        "activity": {
+          "en": "Warm-up: describe a defect in what, where, when and extent, and say what it is not.",
+          "es": "Calentamiento: describir un defecto por qué, dónde, cuándo y alcance, y decir qué no es."
+        }
+      },
+      {
+        "minutes": 40,
+        "activity": {
+          "en": "Scenario 1 in pairs: fill the IS / IS NOT register and rank the candidates; compare the fit scores.",
+          "es": "Escenario 1 en parejas: completar el registro ES / NO ES y ordenar las causas; comparar las puntuaciones de ajuste."
+        }
+      },
+      {
+        "minutes": 30,
+        "activity": {
+          "en": "Scenario 2: choose the check that separates fixture from revision.",
+          "es": "Escenario 2: elegir la comprobación que separa fixture de revisión."
+        }
+      },
+      {
+        "minutes": 30,
+        "activity": {
+          "en": "Follow-up case alone, then debrief: why does the same-revision-works fact matter?",
+          "es": "Caso de seguimiento individual, luego puesta en común: ¿por qué importa el hecho de que la misma revisión funcione?"
+        }
+      }
+    ],
+    "discussion": [
+      {
+        "en": "The same revision passes on fixture 2. What does that rule out, and what does it leave open?",
+        "es": "La misma revisión pasa en el fixture 2. ¿Qué descarta eso y qué deja abierto?"
+      }
+    ],
+    "reading": [
+      {
+        "cite": "Kepner-Tregoe-style problem analysis chapter (title and edition to be confirmed)",
+        "status": "to be confirmed"
+      }
+    ],
+    "course_topics": [
+      {
+        "en": "Quality engineering; problem solving; human performance and organisational learning.",
+        "es": "Ingeniería de calidad; resolución de problemas; desempeño humano y aprendizaje organizacional."
+      }
+    ]
+  }
+}
