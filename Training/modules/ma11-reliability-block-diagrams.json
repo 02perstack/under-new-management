@@ -1,0 +1,1061 @@
+{
+  "id": "ma11-reliability-block-diagrams",
+  "kind": "method_module",
+  "method_id": "MA11",
+  "tier": "B",
+  "wave": 2,
+  "title": {
+    "en": "Reliability block diagrams: series, parallel and standby (MA11)",
+    "es": "Diagramas de bloques de fiabilidad: serie, paralelo y reserva (MA11)"
+  },
+  "review": {
+    "state": "draft",
+    "reviewer": "",
+    "date": ""
+  },
+  "prior_knowledge": {
+    "en": "MTBF, MTTR and availability (MA12). Multiplying probabilities and using 1 minus a probability.",
+    "es": "MTBF, MTTR y disponibilidad (MA12). Multiplicar probabilidades y usar 1 menos una probabilidad."
+  },
+  "outcomes": [
+    {
+      "id": "design",
+      "bloom": "create",
+      "text": {
+        "en": "Draw a line as series blocks and parallel groups.",
+        "es": "Dibujar una línea como bloques en serie y grupos en paralelo."
+      }
+    },
+    {
+      "id": "calc",
+      "bloom": "apply",
+      "text": {
+        "en": "Work out line reliability and availability from the diagram.",
+        "es": "Calcular la fiabilidad y la disponibilidad de la línea a partir del diagrama."
+      }
+    },
+    {
+      "id": "analyse",
+      "bloom": "analyse",
+      "text": {
+        "en": "Find what a shared dependency or a shared path does to redundancy.",
+        "es": "Ver qué hace una dependencia o un camino compartido a la redundancia."
+      }
+    },
+    {
+      "id": "judge",
+      "bloom": "evaluate",
+      "text": {
+        "en": "Judge whether a standby unit is worth its cost, and which one.",
+        "es": "Juzgar si una unidad de reserva compensa su coste, y cuál."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 8.1.8.3 parallel model, https://itl.nist.gov/div898/handbook/apr/section1/apr183.htm (edition to be confirmed)",
+      "status": "to be confirmed"
+    }
+  ],
+  "scope": {
+    "covers": [
+      {
+        "en": "Series and active parallel blocks, mission reliability, steady-state availability and the yearly value of a standby unit.",
+        "es": "Bloques en serie y paralelo activo, fiabilidad de misión, disponibilidad estacionaria y valor anual de una unidad de reserva."
+      }
+    ],
+    "not_covered": [
+      {
+        "en": "Common-cause failures in numbers, switching failures, cold standby, k-out-of-n groups, shared repair crews and safety system design.",
+        "es": "Fallos de causa común cuantificados, fallos de conmutación, reserva en frío, grupos k de n, equipos de reparación compartidos y diseño de sistemas de seguridad."
+      }
+    ],
+    "simplifications": [
+      {
+        "en": "Units are independent, a standby switches perfectly and repairs do not wait for a crew. Mission reliability and availability are different quantities and are not mixed. The diagram is entered as a table of places, not drawn.",
+        "es": "Las unidades son independientes, la reserva conmuta sin fallo y las reparaciones no esperan equipo. Fiabilidad de misión y disponibilidad son magnitudes distintas y no se mezclan. El diagrama se introduce como tabla de posiciones, no se dibuja."
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "s1",
+      "difficulty": 1,
+      "follow_up": false,
+      "title": {
+        "en": "Draw the filling line",
+        "es": "Dibuja la línea de llenado"
+      },
+      "brief": {
+        "en": "The planner needs a block diagram of the filling line. Say for each unit whether it is a series block or a branch of a parallel group.",
+        "es": "El planificador necesita un diagrama de bloques de la línea de llenado. Indica para cada unidad si es un bloque en serie o una rama de un grupo en paralelo."
+      },
+      "sheet": [
+        {
+          "en": "Bottles pass the infeed conveyor, then the filler, then the capper.",
+          "es": "Las botellas pasan por el transportador, la llenadora y la tapadora."
+        },
+        {
+          "en": "The filler has pump 1 and pump 2; either one alone keeps full rate.",
+          "es": "La llenadora tiene las bombas 1 y 2; una sola mantiene el ritmo completo."
+        },
+        {
+          "en": "One air compressor supplies the capper and both pumps.",
+          "es": "Un solo compresor de aire alimenta la tapadora y las dos bombas."
+        }
+      ],
+      "imperfect": {
+        "en": "The drawing on file is old and does not show the air supply.",
+        "es": "El plano archivado es antiguo y no muestra el aire."
+      },
+      "data": {},
+      "task": {
+        "type": "register",
+        "register": "rbd"
+      }
+    },
+    {
+      "id": "s2",
+      "difficulty": 2,
+      "follow_up": false,
+      "title": {
+        "en": "Chance of getting through a shift",
+        "es": "Probabilidad de terminar el turno"
+      },
+      "brief": {
+        "en": "Using the diagram: conveyor, capper and air compressor in series, the two pumps in parallel. Work out the chance the line runs a whole 8-hour shift with one pump only and with both.",
+        "es": "Con el diagrama: transportador, tapadora y compresor en serie, las dos bombas en paralelo. Calcula la probabilidad de que la línea aguante un turno de 8 horas con una sola bomba y con las dos."
+      },
+      "sheet": [
+        {
+          "en": "Chance of no failure in one 8-hour shift: conveyor 0.98, each pump 0.9, capper 0.95, air compressor 0.99.",
+          "es": "Probabilidad de no fallar en un turno de 8 horas: transportador 0.98, cada bomba 0.9, tapadora 0.95, compresor 0.99."
+        }
+      ],
+      "imperfect": {
+        "en": "The pump figures come from a few months of records, and both pumps share one strainer that is not in the figures.",
+        "es": "Las cifras de las bombas vienen de pocos meses y ambas comparten un filtro que no está en las cifras."
+      },
+      "data": {},
+      "task": {
+        "type": "calculation",
+        "items": [
+          {
+            "id": "single",
+            "label": {
+              "en": "Line reliability with one pump (0 to 1)",
+              "es": "Fiabilidad con una bomba (0 a 1)"
+            },
+            "expect": {
+              "value": 0.8295
+            },
+            "tolerance": 0.0005,
+            "why": {
+              "en": "0.98 x 0.9 x 0.95 x 0.99 = 0.8295.",
+              "es": "0.98 x 0.9 x 0.95 x 0.99 = 0.8295."
+            },
+            "errors": []
+          },
+          {
+            "id": "pair",
+            "label": {
+              "en": "Reliability of the pump pair (0 to 1)",
+              "es": "Fiabilidad del par de bombas (0 a 1)"
+            },
+            "expect": {
+              "value": 0.99
+            },
+            "tolerance": 0.0005,
+            "why": {
+              "en": "1 - 0.1 x 0.1 = 0.99.",
+              "es": "1 - 0,1 x 0,1 = 0,99."
+            },
+            "errors": [
+              {
+                "near": 0.81,
+                "tolerance": 0.0005,
+                "why": {
+                  "en": "Multiplying the reliabilities is the series rule.",
+                  "es": "Multiplicar las fiabilidades es la regla de serie."
+                },
+                "misconception": "parallel_as_series"
+              }
+            ]
+          },
+          {
+            "id": "line",
+            "label": {
+              "en": "Line reliability with both pumps (0 to 1)",
+              "es": "Fiabilidad con las dos bombas (0 a 1)"
+            },
+            "expect": {
+              "value": 0.9125
+            },
+            "tolerance": 0.0005,
+            "why": {
+              "en": "0.99 x 0.98 x 0.95 x 0.99 = 0.9125. The pair cannot lift the line above the units in series.",
+              "es": "0,99 x 0,98 x 0,95 x 0,99 = 0.9125. El par no puede elevar la línea por encima de las unidades en serie."
+            },
+            "errors": [
+              {
+                "near": 0.7466,
+                "tolerance": 0.0005,
+                "why": {
+                  "en": "The pumps are in parallel, not series.",
+                  "es": "Las bombas están en paralelo, no en serie."
+                },
+                "misconception": "parallel_as_series"
+              },
+              {
+                "near": 0.99,
+                "tolerance": 0.0005,
+                "why": {
+                  "en": "The other three units are still in series with the pair.",
+                  "es": "Las otras tres unidades siguen en serie con el par."
+                },
+                "misconception": "redundancy_covers_all"
+              }
+            ]
+          },
+          {
+            "id": "strainer",
+            "label": {
+              "en": "Line reliability with both pumps if the shared strainer has reliability 0.96 (0 to 1)",
+              "es": "Fiabilidad con las dos bombas si el filtro compartido tiene fiabilidad 0,96 (0 a 1)"
+            },
+            "expect": {
+              "value": 0.876
+            },
+            "tolerance": 0.0005,
+            "why": {
+              "en": "Put the strainer in series: 0.9125 x 0.96 = 0.8760.",
+              "es": "Pon el filtro en serie: 0.9125 x 0,96 = 0.8760."
+            },
+            "errors": [
+              {
+                "near": 0.9125,
+                "tolerance": 0.0005,
+                "why": {
+                  "en": "The strainer is shared, so both branches depend on it.",
+                  "es": "El filtro es compartido: ambas ramas dependen de él."
+                },
+                "misconception": "redundancy_covers_all"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "difficulty": 3,
+      "follow_up": false,
+      "title": {
+        "en": "Which standby is worth buying?",
+        "es": "¿Qué reserva compensa comprar?"
+      },
+      "brief": {
+        "en": "Finance will buy one standby unit: a second pump or a second capper. Work out availability with one pump and one capper, then the yearly net value of each option (value of the extra running hours minus its yearly cost).",
+        "es": "Finanzas comprará una unidad de reserva: una segunda bomba o una segunda tapadora. Calcula la disponibilidad con una bomba y una tapadora y después el valor neto anual de cada opción (valor de las horas ganadas menos su coste anual)."
+      },
+      "sheet": [
+        {
+          "en": "Infeed conveyor: MTBF 990 h, MTTR 10 h.",
+          "es": "Transportador: MTBF 990 h, MTTR 10 h."
+        },
+        {
+          "en": "Pump: MTBF 190 h, MTTR 10 h.",
+          "es": "Bomba: MTBF 190 h, MTTR 10 h."
+        },
+        {
+          "en": "Capper: MTBF 380 h, MTTR 20 h.",
+          "es": "Tapadora: MTBF 380 h, MTTR 20 h."
+        },
+        {
+          "en": "Air compressor: MTBF 1980 h, MTTR 20 h.",
+          "es": "Compresor: MTBF 1980 h, MTTR 20 h."
+        },
+        {
+          "en": "All in series when there is one pump and one capper. A standby of the same type runs in parallel.",
+          "es": "Todo en serie con una bomba y una tapadora. Una reserva del mismo tipo trabaja en paralelo."
+        },
+        {
+          "en": "6000 planned running hours a year; each lost hour costs $300.",
+          "es": "6000 horas de marcha previstas al año; cada hora perdida cuesta $300."
+        },
+        {
+          "en": "Yearly cost of a standby: pump $30000, capper $80000.",
+          "es": "Coste anual de la reserva: bomba $30000, tapadora $80000."
+        }
+      ],
+      "imperfect": {
+        "en": "Repair times assume the part is in stores; it often is not.",
+        "es": "Los tiempos de reparación suponen que el repuesto está en almacén; a menudo no está."
+      },
+      "data": {},
+      "task": {
+        "type": "calculation",
+        "items": [
+          {
+            "id": "base",
+            "label": {
+              "en": "Line availability today (0 to 1)",
+              "es": "Disponibilidad actual (0 a 1)"
+            },
+            "expect": {
+              "value": 0.8845
+            },
+            "tolerance": 0.0005,
+            "why": {
+              "en": "0.99 x 0.95 x 0.95 x 0.99 = 0.8845, each unit MTBF / (MTBF + MTTR).",
+              "es": "0,99 x 0,95 x 0,95 x 0,99 = 0.8845, cada unidad MTBF / (MTBF + MTTR)."
+            },
+            "errors": []
+          },
+          {
+            "id": "net_pump",
+            "label": {
+              "en": "Yearly net value of a standby pump ($)",
+              "es": "Valor neto anual de la bomba de reserva ($)"
+            },
+            "expect": {
+              "value": 49608.6225
+            },
+            "tolerance": 250,
+            "why": {
+              "en": "(0.9288 - 0.8845) x 6000 x 300 - 30000 = 49609.",
+              "es": "(0.9288 - 0.8845) x 6000 x 300 - 30000 = 49609."
+            },
+            "errors": [
+              {
+                "near": 79608.6225,
+                "tolerance": 250,
+                "why": {
+                  "en": "Take off the yearly cost of the standby.",
+                  "es": "Resta el coste anual de la reserva."
+                },
+                "misconception": "ignore_standby_cost"
+              }
+            ]
+          },
+          {
+            "id": "net_capper",
+            "label": {
+              "en": "Yearly net value of a standby capper ($)",
+              "es": "Valor neto anual de la tapadora de reserva ($)"
+            },
+            "expect": {
+              "value": -391.3775
+            },
+            "tolerance": 250,
+            "why": {
+              "en": "(0.9288 - 0.8845) x 6000 x 300 - 80000 = -391.",
+              "es": "(0.9288 - 0.8845) x 6000 x 300 - 80000 = -391."
+            },
+            "errors": [
+              {
+                "near": 79608.6225,
+                "tolerance": 250,
+                "why": {
+                  "en": "Take off the yearly cost of the standby.",
+                  "es": "Resta el coste anual de la reserva."
+                },
+                "misconception": "ignore_standby_cost"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "follow_up_case": {
+    "id": "f1",
+    "difficulty": 4,
+    "follow_up": true,
+    "title": {
+      "en": "Unfamiliar case: two packing lanes",
+      "es": "Caso nuevo: dos carriles de envasado"
+    },
+    "brief": {
+      "en": "Two packing lanes run side by side; either lane alone meets demand. Each lane is a sealer then a labeller, and a case cannot cross from one lane to the other. One printer feeds both lanes. Work out the reliability of one lane, of the two lanes together and of the whole system.",
+      "es": "Dos carriles de envasado trabajan en paralelo; uno solo cubre la demanda. Cada carril es una selladora y una etiquetadora, y una caja no puede pasar de un carril al otro. Una impresora alimenta ambos. Calcula la fiabilidad de un carril, de los dos juntos y del sistema completo."
+    },
+    "sheet": [
+      {
+        "en": "Chance of no failure in the mission: each sealer 0.9, each labeller 0.95, printer 0.97.",
+        "es": "Probabilidad de no fallar en la misión: cada selladora 0.9, cada etiquetadora 0.95, impresora 0.97."
+      }
+    ],
+    "imperfect": {
+      "en": "Both lanes use the same film roll supplier; a bad batch is not in the figures.",
+      "es": "Ambos carriles usan el mismo proveedor de film; un lote malo no está en las cifras."
+    },
+    "data": {},
+    "task": {
+      "type": "calculation",
+      "items": [
+        {
+          "id": "lane",
+          "label": {
+            "en": "One lane (0 to 1)",
+            "es": "Un carril (0 a 1)"
+          },
+          "expect": {
+            "value": 0.855
+          },
+          "tolerance": 0.0005,
+          "why": {
+            "en": "0.90 x 0.95 = 0.855.",
+            "es": "0,90 x 0,95 = 0,855."
+          },
+          "errors": []
+        },
+        {
+          "id": "lanes",
+          "label": {
+            "en": "Two lanes together (0 to 1)",
+            "es": "Los dos carriles (0 a 1)"
+          },
+          "expect": {
+            "value": 0.979
+          },
+          "tolerance": 0.0005,
+          "why": {
+            "en": "1 - (1 - 0.855) squared = 0.9790.",
+            "es": "1 - (1 - 0,855) al cuadrado = 0.9790."
+          },
+          "errors": [
+            {
+              "near": 0.731,
+              "tolerance": 0.0005,
+              "why": {
+                "en": "The lanes are in parallel.",
+                "es": "Los carriles están en paralelo."
+              },
+              "misconception": "parallel_as_series"
+            },
+            {
+              "near": 0.9875,
+              "tolerance": 0.0005,
+              "why": {
+                "en": "That assumes a case can switch lanes between stages. It cannot.",
+                "es": "Eso supone que una caja cambia de carril entre etapas. No puede."
+              },
+              "misconception": "pair_each_stage"
+            }
+          ]
+        },
+        {
+          "id": "system",
+          "label": {
+            "en": "Whole system with the printer (0 to 1)",
+            "es": "Sistema completo con la impresora (0 a 1)"
+          },
+          "expect": {
+            "value": 0.9496
+          },
+          "tolerance": 0.0005,
+          "why": {
+            "en": "0.9790 x 0.97 = 0.9496.",
+            "es": "0.9790 x 0.97 = 0.9496."
+          },
+          "errors": [
+            {
+              "near": 0.979,
+              "tolerance": 0.0005,
+              "why": {
+                "en": "The printer is shared and in series.",
+                "es": "La impresora es compartida y va en serie."
+              },
+              "misconception": "redundancy_covers_all"
+            },
+            {
+              "near": 0.9579,
+              "tolerance": 0.0005,
+              "why": {
+                "en": "Do not pair stage by stage; pair whole lanes.",
+                "es": "No emparejes etapa por etapa; empareja carriles completos."
+              },
+              "misconception": "pair_each_stage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "registers": {
+    "rbd": {
+      "id": "rbd",
+      "title": {
+        "en": "Block diagram of the filling line",
+        "es": "Diagrama de bloques de la línea de llenado"
+      },
+      "columns": [
+        {
+          "id": "place",
+          "kind": "choice",
+          "label": {
+            "en": "Place in the diagram",
+            "es": "Posición en el diagrama"
+          },
+          "choices": [
+            {
+              "id": "series",
+              "label": {
+                "en": "Series block on the main path",
+                "es": "Bloque en serie en el camino principal"
+              }
+            },
+            {
+              "id": "parallel",
+              "label": {
+                "en": "Branch of a parallel group",
+                "es": "Rama de un grupo en paralelo"
+              }
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": "conveyor",
+          "label": {
+            "en": "Infeed conveyor",
+            "es": "Transportador de entrada"
+          }
+        },
+        {
+          "id": "pump1",
+          "label": {
+            "en": "Filler pump 1",
+            "es": "Bomba de llenado 1"
+          }
+        },
+        {
+          "id": "pump2",
+          "label": {
+            "en": "Filler pump 2",
+            "es": "Bomba de llenado 2"
+          }
+        },
+        {
+          "id": "capper",
+          "label": {
+            "en": "Capper",
+            "es": "Tapadora"
+          }
+        },
+        {
+          "id": "air",
+          "label": {
+            "en": "Air compressor",
+            "es": "Compresor de aire"
+          }
+        }
+      ],
+      "answer": {
+        "cells": {
+          "conveyor.place": {
+            "accept": [
+              "series"
+            ],
+            "why": {
+              "en": "The line stops if this unit fails: series.",
+              "es": "La línea para si esta unidad falla: serie."
+            }
+          },
+          "pump1.place": {
+            "accept": [
+              "parallel"
+            ],
+            "why": {
+              "en": "Either pump alone keeps full rate: the two are in parallel.",
+              "es": "Una sola bomba mantiene el ritmo completo: las dos están en paralelo."
+            }
+          },
+          "pump2.place": {
+            "accept": [
+              "parallel"
+            ],
+            "why": {
+              "en": "Either pump alone keeps full rate: the two are in parallel.",
+              "es": "Una sola bomba mantiene el ritmo completo: las dos están en paralelo."
+            }
+          },
+          "capper.place": {
+            "accept": [
+              "series"
+            ],
+            "why": {
+              "en": "The line stops if this unit fails: series.",
+              "es": "La línea para si esta unidad falla: serie."
+            }
+          },
+          "air.place": {
+            "accept": [
+              "series"
+            ],
+            "why": {
+              "en": "The line stops if this unit fails: series.",
+              "es": "La línea para si esta unidad falla: serie."
+            }
+          }
+        }
+      }
+    }
+  },
+  "rubric": {
+    "pass": {
+      "min_pct": 60,
+      "min_each_level": 1
+    },
+    "follow_up": {
+      "scenario": "f1",
+      "required": true,
+      "outcomes": [
+        {
+          "id": "calc",
+          "when": {
+            "all": [
+              {
+                "metric": "ok.lane",
+                "eq": true
+              },
+              {
+                "metric": "ok.lanes",
+                "eq": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "analyse",
+          "when": {
+            "all": [
+              {
+                "metric": "ok.system",
+                "eq": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "id": "design",
+        "weight": 1,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Not shown.",
+              "es": "No demostrado."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Pumps drawn in parallel.",
+              "es": "Bombas en paralelo."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s1:ok.pump1.place",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.pump2.place",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Every unit placed correctly, air supply included.",
+              "es": "Todas las unidades bien colocadas, incluido el aire."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s1:ok.pump1.place",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.pump2.place",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.conveyor.place",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.capper.place",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.air.place",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "calc",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Not shown.",
+              "es": "No demostrado."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Pair and line reliability right.",
+              "es": "Fiabilidad del par y de la línea correctas."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:ok.pair",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.line",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Availability right as well.",
+              "es": "También la disponibilidad."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:ok.pair",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.line",
+                  "eq": true
+                },
+                {
+                  "metric": "s3:ok.base",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "analyse",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Not shown.",
+              "es": "No demostrado."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Shared strainer put in series.",
+              "es": "Filtro compartido en serie."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:ok.strainer",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "One-pump and two-pump cases right.",
+              "es": "Casos con una y dos bombas correctos."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:ok.strainer",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.single",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.line",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "judge",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Not shown.",
+              "es": "No demostrado."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Standby pump's net value right.",
+              "es": "Valor neto de la bomba correcto."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s3:ok.net_pump",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Both options valued, so they can be compared.",
+              "es": "Ambas opciones valoradas para compararlas."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s3:ok.net_pump",
+                  "eq": true
+                },
+                {
+                  "metric": "s3:ok.net_capper",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "misconceptions": [
+    {
+      "id": "parallel_as_series",
+      "title": {
+        "en": "Every block is multiplied",
+        "es": "Todos los bloques se multiplican"
+      },
+      "explain": {
+        "en": "Series needs all to work. Parallel fails only when all branches fail: 1 minus the product of failures.",
+        "es": "La serie exige que todo funcione. El paralelo falla solo si fallan todas las ramas: 1 menos el producto de los fallos."
+      },
+      "exposed_by": [
+        "s2",
+        "f1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.parallel_as_series",
+            "eq": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "redundancy_covers_all",
+      "title": {
+        "en": "A standby protects the whole line",
+        "es": "Una reserva protege toda la línea"
+      },
+      "explain": {
+        "en": "Shared units stay in series with the redundant pair.",
+        "es": "Las unidades compartidas siguen en serie con el par redundante."
+      },
+      "exposed_by": [
+        "s2",
+        "f1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.redundancy_covers_all",
+            "eq": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "pair_each_stage",
+      "title": {
+        "en": "Two lanes are the same as a spare at every stage",
+        "es": "Dos carriles equivalen a una reserva en cada etapa"
+      },
+      "explain": {
+        "en": "Without cross-over, a whole lane is one branch.",
+        "es": "Sin cruce, cada carril completo es una rama."
+      },
+      "exposed_by": [
+        "f1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.pair_each_stage",
+            "eq": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ignore_standby_cost",
+      "title": {
+        "en": "Extra availability is all profit",
+        "es": "La disponibilidad extra es todo beneficio"
+      },
+      "explain": {
+        "en": "Set the value of the hours against the yearly cost of the standby.",
+        "es": "Compara el valor de las horas con el coste anual de la reserva."
+      },
+      "exposed_by": [
+        "s3"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.ignore_standby_cost",
+            "eq": true
+          }
+        ]
+      }
+    }
+  ],
+  "instructor": {
+    "session_minutes": 60,
+    "plan": [
+      {
+        "minutes": 10,
+        "activity": {
+          "en": "Warm-up: what stops the line if it fails?",
+          "es": "Calentamiento: ¿qué para la línea si falla?"
+        }
+      },
+      {
+        "minutes": 10,
+        "activity": {
+          "en": "Scenario 1: draw the line on paper, then enter it.",
+          "es": "Escenario 1: dibujar la línea en papel e introducirla."
+        }
+      },
+      {
+        "minutes": 15,
+        "activity": {
+          "en": "Scenario 2: series, parallel and the shared strainer.",
+          "es": "Escenario 2: serie, paralelo y el filtro compartido."
+        }
+      },
+      {
+        "minutes": 15,
+        "activity": {
+          "en": "Scenario 3: value both standby options and defend a choice.",
+          "es": "Escenario 3: valorar ambas reservas y defender una elección."
+        }
+      },
+      {
+        "minutes": 10,
+        "activity": {
+          "en": "Unfamiliar two-lane case alone, then debrief.",
+          "es": "Caso nuevo de los dos carriles en solitario y puesta en común."
+        }
+      }
+    ],
+    "discussion": [
+      {
+        "en": "The pump figures ignore common-cause failure. What would you check before trusting the parallel result?",
+        "es": "Las cifras de las bombas ignoran la causa común. ¿Qué comprobarías antes de fiarte del resultado en paralelo?"
+      }
+    ],
+    "reading": [
+      {
+        "cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 8.1.8.3 parallel model, https://itl.nist.gov/div898/handbook/apr/section1/apr183.htm (edition to be confirmed)",
+        "status": "to be confirmed"
+      }
+    ],
+    "course_topics": [
+      {
+        "en": "Reliability engineering basics; maintenance management; operations performance",
+        "es": "Fundamentos de fiabilidad; gestión del mantenimiento; rendimiento operativo"
+      }
+    ]
+  }
+}
