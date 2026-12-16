@@ -15,7 +15,7 @@ const Teaching=preload("res://game/sim/teaching.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -33,6 +33,10 @@ static func text(entry, spanish: bool=false) -> String:
 static func facts() -> Dictionary:
 	return {
 		"cash":func(m): return m.dollars(int(m.s.cash)),
+		"learner_skills":func(m): return str(m.s.workers[0].skills.size()),
+		"spares":func(m): return str(m.s.supply.get("spares",0)),
+		"quality_held":func(m): return str(int(m.s.get("quality_hold",false))),
+		"quality_reviewed":func(m): return str(int(m.s.get("quality_standard",false))),
 		"on_time":func(m): return str(m.on_time()),
 		"broken":func(m): return ", ".join(m.s.stations.filter(func(st): return st.get("broken",false)).map(func(st): return m.station_name(st))),
 		"concerns":func(m): return str(Safety.indicators(m.s).concerns_raised),
@@ -88,6 +92,12 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return Delegation.act(model,str(d.role),str(d.action),int(d.get("target",-1)),int(d.get("minutes",0)))
 		"teach_begin": return {"ok":Teaching.begin(model,int(d.learner)).contains("practice"),"text":"Teaching begun."}
 		"teach_step": return Teaching.step(model,int(d.learner),str(d.step))
+		"sign_off":
+			var signed: String=model.sign_off_worker(int(d.learner),int(d.mentor))
+			return {"ok":signed.contains("signed off"),"text":signed}
+		"review_quality":
+			var reviewed: String=model.review_quality_hold()
+			return {"ok":reviewed.begins_with("Review started"),"text":reviewed}
 		"train":
 			var trained: String=model.train(int(d.worker))
 			return {"ok":not trained.is_empty(),"text":trained}
@@ -125,7 +135,9 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 		if minute<int(role.setup.run): model.tick()
 	var counts: Dictionary={"concerns":Safety.indicators(model.s).concerns_raised,"stops":Safety.indicators(model.s).stops,
 		"on_time":model.on_time(),"cash":model.dollars(int(model.s.cash)),"done":done.size(),"escalated":escalated.size(),
-		"refused":refused.size(),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+		"refused":refused.size(),"learner_skills":model.s.workers[0].skills.size(),"training":int(model.s.training),
+		"spares":int(model.s.supply.get("spares",0)),"quality_held":int(model.s.get("quality_hold",false)),
+		"quality_reviewed":int(model.s.get("quality_standard",false)),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
 	var goals: Array=[]
 	for goal in role.goals:
 		goals.append({"id":goal.id,"text":text(goal.text,spanish),"met":int(counts.get(goal.fact,0))>=int(goal.at_least)})
