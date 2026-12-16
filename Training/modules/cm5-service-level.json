@@ -301,6 +301,10 @@
           "es": "Meta del contrato: 80% resuelto en 24 horas"
         }
       ],
+      "imperfect": {
+        "en": "The 83% leaves out the 2 open cases past 24 hours, so it is a count of closed cases only, not of all requests.",
+        "es": "El 83% deja fuera los 2 casos abiertos después de 24 horas, así que es un conteo solo de casos cerrados, no de todas las solicitudes."
+      },
       "task": {
         "type": "decision",
         "options": [
