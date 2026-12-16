@@ -260,3 +260,5 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 	for r in inst.reading: out.append("- %s (%s)" % [r.cite,r.status])
 	for c in inst.course_topics: out.append("- %s" % t.call(c))
 	return "\n".join(out)+"\n"
+
+## ci timing test: throwaway comment, not for merge
