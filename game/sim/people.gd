@@ -21,7 +21,7 @@ const CANDIDATES=[
 	{"name":"Lena","skills":[0,1],"note":"Experienced maker who wants to mentor"}
 ]
 
-static func hire(model) -> String:
+static func hire(model, candidate_index: int=-1) -> String:
 	if not model.s.has("business") or model.shift_ended():
 		return "Recruit during an active business shift."
 	var count: int=CrewWellbeing.active_count(model.s.workers)
@@ -43,7 +43,11 @@ static func hire(model) -> String:
 			break
 		if not cell.is_empty(): break
 	if cell.is_empty(): return "There is no accessible floor tile for a new hire."
-	var candidate: Dictionary=available[0].duplicate(true)
+	var selected: Dictionary=available[0]
+	if candidate_index!=-1:
+		if candidate_index<0 or candidate_index>=CANDIDATES.size() or CANDIDATES[candidate_index].name in names: return "Choose an available candidate."
+		selected=CANDIDATES[candidate_index]
+	var candidate: Dictionary=selected.duplicate(true)
 	candidate.merge({"cell":cell,"previous":cell.duplicate(),"path":[],"job":-1,"station":-1,
 		"task":"Available","remaining":0,"training":0,"train_kind":-1,"worked":0,"wage":NEW_HIRE_WAGE,
 		"onboarding":{"until_shift":int(model.s.business.get("shift",1))+ONBOARDING_SHIFTS}})
@@ -53,6 +57,70 @@ static func hire(model) -> String:
 	var message="%s joined for $%d and earns $36/hr." % [candidate.name,HIRE_COST]
 	model.log_event(message)
 	return message
+
+## #543: the same task-related qualification rubric for every available candidate.
+## The review contains no names, portraits, demographic attributes, or inferred ability.
+## IDs are local catalogue indices; this is a teaching shortlist, not a validated hiring assessment.
+static func recruitment_review(model, required: Array, desirable: Array=[]) -> Dictionary:
+	if required.is_empty(): return {"error":"Specify at least one required process skill."}
+	var distinct: Array=[]
+	for skill in required+desirable:
+		if not Units.whole(skill,0,model.TYPES.size()-1) or int(skill) in distinct: return {"error":"Choose distinct valid process skills."}
+		distinct.append(int(skill))
+	var names: Array=model.s.workers.map(func(w): return w.name)
+	var rows: Array=[]
+	for index in CANDIDATES.size():
+		var person: Dictionary=CANDIDATES[index]
+		if person.name in names: continue
+		var missing: Array=required.filter(func(skill): return int(skill) not in person.skills)
+		var optional: Array=desirable.filter(func(skill): return int(skill) in person.skills)
+		rows.append({"candidate":index,"required_met":missing.is_empty(),"missing":missing,"desirable_met":optional,"skills":person.skills.duplicate()})
+	return {"required":required.duplicate(),"desirable":desirable.duplicate(),"rows":rows}
+
+## Recalculate against the actual current pool; a stale choice or failed criterion never spends money.
+static func hire_reviewed(model, required: Array, desirable: Array, candidate_index: int) -> String:
+	var review: Dictionary=recruitment_review(model,required,desirable)
+	if review.has("error"): return str(review.error)
+	for row in review.rows:
+		if int(row.candidate)!=candidate_index: continue
+		if not row.required_met: return "Candidate does not yet meet the recorded required skills."
+		return hire(model,candidate_index)
+	return "Choose an available candidate."
+
+## A bounded negotiated work-window proposal, with identical demand and real availability on each copy.
+## Neither side's preference, consent nor a private reason is inferred. No live changes are made here.
+static func adjustment_options(model, worker: int, requested: Array, alternative: Array, demand: Dictionary) -> Dictionary:
+	if not model.s.has("business") or model.shift_ended() or worker<0 or worker>=model.s.workers.size() or model.s.workers[worker].has("departed"):
+		return {"error":"Choose an active colleague during an open business shift."}
+	var next: Array=next_shift_window(model)
+	if demand.is_empty() or not demand.keys().all(func(role): return role in LABOUR_ROLES and Units.whole(demand[role],1,100000)): return {"error":"Choose valid next-shift work demand."}
+	var baseline: Dictionary=labour_plan(model,demand)
+	var rows: Array=[]
+	for window in [requested,alternative]:
+		if window.size()!=2 or not Units.whole(window[0],int(next[0]),int(next[1])-1) or not Units.whole(window[1],int(window[0])+1,int(next[1])): return {"error":"Choose a valid next-shift window."}
+		var fork=model.copy_model()
+		var message: String=reserve_work(fork,worker,int(window[0]),int(window[1]),"Consulted protected time")
+		if not message.contains("reserved"): return {"error":message}
+		var plan: Dictionary=labour_plan(fork,demand)
+		rows.append({"window":window.duplicate(),"plan":plan,"available":available_minutes(fork,fork.s.workers[worker],next)})
+	return {"baseline":baseline,"options":rows,"worker":worker,"requested":requested.duplicate(),"alternative":alternative.duplicate()}
+
+## Representative and colleague responses are explicit inputs from an authored exercise, not generated
+## approval. A counteroffer or refusal leaves the roster untouched. This is not legal consultation advice.
+static func accept_adjustment(model, worker: int, representative: int, requested: Array, alternative: Array, demand: Dictionary, choice: int, colleague_agrees: bool, representative_agrees: bool) -> Dictionary:
+	if representative<0 or representative>=model.s.workers.size() or representative==worker or model.s.workers[representative].has("departed"):
+		return {"ok":false,"reason":"distinct_representative_required"}
+	if not colleague_agrees or not representative_agrees: return {"ok":false,"reason":"consultation_open"}
+	if choice not in [0,1]: return {"ok":false,"reason":"choose_consulted_option"}
+	var review: Dictionary=adjustment_options(model,worker,requested,alternative,demand)
+	if review.has("error"): return {"ok":false,"reason":review.error}
+	var selected: Dictionary=review.options[choice]
+	if not selected.plan.within_coverage: return {"ok":false,"reason":"coverage_gap","review":review}
+	var window: Array=selected.window
+	var result: String=reserve_work(model,worker,int(window[0]),int(window[1]),"Consulted protected time")
+	if not result.contains("reserved"): return {"ok":false,"reason":result}
+	model.log_event("Consulted protected time for %s with representative %s." % [model.s.workers[worker].name,model.s.workers[representative].name])
+	return {"ok":true,"window":window,"review":review}
 
 static func start_break(model, index: int) -> String:
 	if not model.s.has("business") or model.shift_ended(): return "Schedule breaks during an active business shift."
