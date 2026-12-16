@@ -1,6 +1,6 @@
 # Third-party packages used by the asset and web-smoke tools (the verify harness itself needs none).
 # Dependabot watches this file.
-pillow==12.3.0
+pillow==13.0.0
 numpy==2.4.4
 scipy==1.17.1
 playwright==1.63.0
