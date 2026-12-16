@@ -11,6 +11,9 @@ func issue_of(m: Dictionary, edit: Callable) -> String:
 
 func run() -> void:
 	check(Module.list().has("framework-example"),"modules are found in Training/modules")
+	for id in Module.list(): # a module no other suite names must still open in the player
+		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
+		check(any.has("module"),"%s loads: %s" % [id,any.get("error","")])
 	var loaded: Dictionary=Module.load_file(Module.DIR+"framework-example.json")
 	check(loaded.has("module"),"the framework example loads: "+str(loaded.get("error","")))
 	var m: Dictionary=loaded.module
