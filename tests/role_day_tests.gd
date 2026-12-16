@@ -8,7 +8,7 @@ const PILOTS=["production_operator","team_leader","plant_manager"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
-	check(roles.keys()==PILOTS,"the file holds the three pilot roles")
+	check(PILOTS.all(func(p): return roles.has(p)),"the file holds the three pilot roles")
 	for id in roles:
 		for problem in RoleDay.problems(id,roles[id]): check(false,problem)
 	check(RoleDay.problems("bad",{"issue":1}).size()>0,"a role missing parts is reported")

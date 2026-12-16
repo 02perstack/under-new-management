@@ -13,14 +13,14 @@ from harness.core import ROOT
 
 # A fake platform: runs the bridge, calls finish() with each score and prints what the platform holds after each.
 FAKE_LMS = '''
-const [bridge, cmi, scores, mode] = [process.argv[1], ...process.argv.slice(2).map(a => JSON.parse(a))];
+const [bridge, cmi, scores, mode, mark] = [process.argv[1], ...process.argv.slice(2).map(a => JSON.parse(a))];
 let finished = 0, leave;
 const API = mode === "none" ? undefined : {
   LMSInitialize: () => "true", LMSGetValue: k => cmi[k] ?? "", LMSCommit: () => "true",
   LMSSetValue: (k, v) => { cmi[k] = v; return "true"; }, LMSFinish: () => { finished++; return "true"; }
 };
 const top = { API }; top.parent = top;
-global.window = { parent: top, unmCase: { passMark: 75 }, addEventListener: (_, f) => { leave = f; } };
+global.window = { parent: top, unmCase: { passMark: mark }, addEventListener: (_, f) => { leave = f; } };
 require(bridge);
 const seen = scores.map(s => ({ sent: window.unmScorm.finish(s), status: cmi["cmi.core.lesson_status"], raw: cmi["cmi.core.score.raw"] }));
 leave(); leave();
@@ -51,19 +51,31 @@ class PackageTests(unittest.TestCase):
             held = json.loads(z.read('unm_case.js').decode().removeprefix('window.unmCase = ').rstrip(';\n'))
             self.assertEqual({'text': case.read_text(encoding='utf-8'), 'passMark': 60}, held)
 
+    def test_the_package_takes_the_case_s_own_mark(self):
+        # #1016 (ACC-2322): rush-order needs 5 of its 6 orders on time (83); a case a passive run already passes has no mark.
+        self.assertEqual(83, scorm.case_mark(ROOT / 'Training/rush-order.json'))
+        self.assertIsNone(scorm.case_mark(ROOT / 'Training/fabrication-shop.json'))
+        self.assertEqual(80, scorm.case_mark(ROOT / 'Training/not-listed.json'))
+        for case, mark in (('rush-order', '83'), ('fabrication-shop', None)):
+            with zipfile.ZipFile(scorm.package(ROOT / f'Training/{case}.json', self.web, self.root / f'{case}.zip')) as z:
+                found = parseString(z.read('imsmanifest.xml')).getElementsByTagName('adlcp:masteryscore')
+                self.assertEqual(mark, found[0].firstChild.data if found else None)
+                held = json.loads(z.read('unm_case.js').decode().removeprefix('window.unmCase = ').rstrip(';\n'))
+                self.assertEqual(None if mark is None else int(mark), held['passMark'])
+
     def test_package_refuses_what_could_not_run(self):
         case = ROOT / 'Training/rush-order.json'
         empty = self.root / 'empty.json'; empty.write_text('{"name": "x"}')
-        for args in ((empty, self.web, 75), (case, self.root, 75), (case, self.web, 101)):
+        for args in ((empty, self.web, 75), (case, self.root, 75), (case, self.web, 101), (case, self.web, 75.5)):
             with self.assertRaises(ValueError): scorm.package(args[0], args[1], self.root / 'no.zip', args[2])
         self.assertFalse((self.root / 'no.zip').exists())
 
 
 @unittest.skipUnless(shutil.which('node'), 'node is not installed')
 class BridgeTests(unittest.TestCase):
-    def lms(self, scores, cmi=None, mode='api'):
+    def lms(self, scores, cmi=None, mode='api', mark=75):
         cmi = {'cmi.core.lesson_status': 'not attempted', **(cmi or {})}
-        run = subprocess.run([shutil.which('node'), '-e', FAKE_LMS, str(scorm.BRIDGE), json.dumps(cmi), json.dumps(scores), json.dumps(mode)],
+        run = subprocess.run([shutil.which('node'), '-e', FAKE_LMS, str(scorm.BRIDGE), json.dumps(cmi), json.dumps(scores), json.dumps(mode), json.dumps(mark)],
                              capture_output=True, text=True, timeout=60)
         self.assertEqual(0, run.returncode, run.stderr)
         return json.loads(run.stdout)
@@ -79,6 +91,16 @@ class BridgeTests(unittest.TestCase):
         for score, want in ((74, 'failed'), (74.5, 'failed'), (74.999, 'failed'), (75, 'passed'), (75.001, 'passed'), (76, 'passed')):
             self.assertEqual(want, self.lms([score])['seen'][0]['status'], score)
         self.assertEqual('74.99', self.lms([74.999])['seen'][0]['raw'])
+
+    def test_a_per_case_mark_on_both_sides(self):
+        # rush-order: 5 of 6 on time is 83.33 and passes 83; 4 of 6 is 66.66 and fails.
+        for score, want in ((100 * 4 / 6, 'failed'), (82.999, 'failed'), (100 * 5 / 6, 'passed'), (100, 'passed')):
+            self.assertEqual(want, self.lms([score], mark=83)['seen'][0]['status'], score)
+
+    def test_a_case_without_a_mark_is_completed_never_failed(self):
+        seen = self.lms([0, 100], mark=None)['seen']
+        self.assertEqual([('completed', '0'), ('completed', '100')], [(s['status'], s['raw']) for s in seen])
+        self.assertEqual('failed', self.lms([40], {'cmi.student_data.mastery_score': '50'}, mark=None)['seen'][0]['status'])
 
     def test_the_platform_mastery_score_wins_over_the_package(self):
         self.assertEqual('failed', self.lms([80], {'cmi.student_data.mastery_score': '90'})['seen'][0]['status'])
