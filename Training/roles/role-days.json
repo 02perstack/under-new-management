@@ -6058,14 +6058,16 @@
             "title": "Environmental Scientists and Specialists, Including Health",
             "url": "https://www.onetonline.org/link/details/19-2041.00",
             "publisher": "US Department of Labor, O*NET",
-            "read_in_this_build": false
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
           },
           {
             "id": "osha-participation",
             "title": "Worker Participation",
             "url": "https://www.osha.gov/safety-management/worker-participation",
             "publisher": "US OSHA",
-            "read_in_this_build": false
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
           }
         ]
       }
@@ -6093,8 +6095,8 @@
         "es": "Asesor de personal"
       },
       "question": {
-        "en": "A colleague asks for a protected appointment window. Can you listen and reserve time without making assumptions about their health?",
-        "es": "Un compañero pide un periodo protegido para una cita. ¿Puedes escuchar y reservar tiempo sin hacer suposiciones sobre su salud?"
+        "en": "A colleague requests a protected appointment during the next shift. Can you preserve the time and review qualified coverage without asking for private medical details?",
+        "es": "Un compañero solicita tiempo protegido para una cita durante el próximo turno. ¿Puedes conservar ese tiempo y revisar la cobertura cualificada sin pedir datos médicos privados?"
       },
       "sees": [
         "reserved_windows"
@@ -6129,8 +6131,8 @@
           "at": 1,
           "do": "reserve_adjustment",
           "worker": 0,
-          "start": 10,
-          "end": 20,
+          "start": 230,
+          "end": 240,
           "reason": "Agreed protected appointment window"
         },
         {
@@ -6172,8 +6174,8 @@
         }
       ],
       "debrief": {
-        "en": "Conversations: {conversations}; protected windows: {reserved_windows}; staffing previews: {labour_previews}. The window is a concrete reservation, not a diagnosis. The next-shift plan is a separate preview; it does not prove same-shift coverage or fulfillment of the appointment. Check with the colleague and supervisor before adopting a roster.",
-        "es": "Conversaciones: {conversations}; periodos protegidos: {reserved_windows}; previsiones de personal: {labour_previews}. El periodo es una reserva concreta, no un diagnóstico. El plan del turno siguiente es una previsión separada; no demuestra cobertura del turno actual ni cumplimiento de la cita. Consulta al compañero y al supervisor antes de adoptar un horario."
+        "en": "Conversations: {conversations}; protected windows: {reserved_windows}; staffing previews: {labour_previews}. The requested time is reserved in the next shift, and the existing labour planner accounts for that window. The preview is not a committed roster or proof that the appointment occurred. Check the proposed coverage with the colleague and supervisor.",
+        "es": "Conversaciones: {conversations}; periodos protegidos: {reserved_windows}; previsiones de personal: {labour_previews}. Se reserva el tiempo solicitado durante el próximo turno y el planificador de personal tiene en cuenta ese periodo. La previsión no es un horario confirmado ni prueba de que se realizó la cita. Comprueba la cobertura propuesta con el compañero y el supervisor."
       },
       "tradeoffs": [
         {
@@ -6236,14 +6238,16 @@
             "title": "Human Resources Specialists",
             "url": "https://www.onetonline.org/link/details/13-1071.00",
             "publisher": "US Department of Labor, O*NET",
-            "read_in_this_build": false
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
           },
           {
             "id": "osha-participation",
             "title": "Worker Participation",
             "url": "https://www.osha.gov/safety-management/worker-participation",
             "publisher": "US OSHA",
-            "read_in_this_build": false
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
           }
         ]
       }
@@ -6425,14 +6429,16 @@
             "title": "Human Resources Managers",
             "url": "https://www.onetonline.org/link/details/11-3121.00",
             "publisher": "US Department of Labor, O*NET",
-            "read_in_this_build": false
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
           },
           {
             "id": "osha-participation",
             "title": "Worker Participation",
             "url": "https://www.osha.gov/safety-management/worker-participation",
             "publisher": "US OSHA",
-            "read_in_this_build": false
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
           }
         ]
       }
