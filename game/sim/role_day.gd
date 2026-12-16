@@ -21,7 +21,7 @@ const Projects=preload("res://game/sim/project_record.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const Quote=preload("res://game/sim/quote_model.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
-const Environment=preload("res://game/sim/environment_rollup.gd")
+const EnvRollup=preload("res://game/sim/environment_rollup.gd")
 const People=preload("res://game/sim/people.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
@@ -46,7 +46,7 @@ static func facts() -> Dictionary:
 	return {
 		"development_goals":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("development_goals",[]).size(),0)),
 		"reserved_windows":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("reserved_work",[]).size(),0)),
-		"environment_energy":func(m): return "%.2f" % Environment.totals(m).energy_kwh,
+		"environment_energy":func(m): return "%.2f" % EnvRollup.totals(m).energy_kwh,
 		"booked_due":func(m): return str(m.s.get("business",{}).get("booked_bid",{}).get("due",-1)),
 		"booked_price":func(m): return str(m.s.get("business",{}).get("booked_bid",{}).get("price",0)),
 		"receivables":func(m): return str(m.s.get("finance",{}).get("receivables",0)),
@@ -190,7 +190,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			baseline.s.release_paused=false
 			option.s.release_paused=false
 			if not option.set_wip_cap(int(d.cap)).is_empty(): return {"ok":false,"text":"Invalid release cap."}
-			var result: Dictionary=Environment.compare(baseline,option,int(d.minutes))
+			var result: Dictionary=EnvRollup.compare(baseline,option,int(d.minutes))
 			var comparable: bool=int(result.current.ran)>0 and result.current.ran==result.option.ran
 			return {"ok":comparable,"text":str(result.current.ran),"environment_evidence":result}
 		"conversation": return Talk.hold(model,int(d.worker),str(d.topic),str(d.approach))
