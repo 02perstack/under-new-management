@@ -550,7 +550,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 45,
+		"session_minutes": 35,
 		"plan": [
 			{
 				"minutes": 10,
