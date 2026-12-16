@@ -2,6 +2,55 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Unreleased
+- Guided shift fixes, concept lists, report arithmetic and display units (#406).
+- Worker wishes need the matching action; MF-029 is power only (#408).
+- Business issues: player-facing gaps closed (#411).
+- Mark 38 built requirements as implemented (#412).
+- Site item previews, unit settings and clearer messages (#413).
+- Close HF-30, MF-041, MF-042, AUD-09 and PX-055 (#415).
+- Building and floor: eight partly built rows closed; HF-22 stays partial (#416).
+- Close HC-13, HC-16, HC-19, HF-14 and HF-18: belt safety, handling limits, vehicle feed, unattended night (#418).
+- Refresh the v1 release checklist; MF-029 implemented for power only (#420).
+- Placement previews and three small panels show only what they use (#421).
+- Check the catalogue price in the machine placement preview (#422).
+- Skip optional operations from the order timeline; close small interface gaps (#425).
+- Plant hazard learning scenarios (#553).
+- Shared pieces for method modules: statistics, register builder, rubric engine, case builder (#556).
+- Clean up build-history comments, leftover names and .gitignore (#987).
+- Rename leftover Work in Motion file, folder and CI names; add citation file and issue templates (#1067, #1068).
+- Translate the floor queue badge into Spanish (#1070).
+- Run four suites at once and skip packaging for document-only changes (#1072, #1073).
+- Make method lesson column headings readable (#1075).
+- Extend casual contracts and upgrade the workshop, crew, finance and audio interfaces (#1076).
+- Connect Casual Factory to a workshop career, priority work and the live site market (#1077).
+- Reduce paused floor work; protect calibration saves and market previews (#1079).
+- Protect workshop progress, share floor routes and localise the interface (#1083).
+- Make workshop progress, people and expansion easier to follow (#1084).
+- Distinct contact and return strokes for press, forming and soldering tools (#1086).
+- Highlight the active practice partner when selecting a mentor or learner (#1088).
+- Show practice follow-through and trace workshop orders through payment (#1090).
+- Employee career record; past commitments shape the next conversation (#1092).
+- Load production and freight panels on demand to reduce workshop startup memory (#1094).
+- Improve workshop visuals, responsive reports and employee decisions (#1096).
+- Give each room one sign (#1097).
+- Build from the floor: picture shelf and drag-drawn rooms (#1098).
+- Catalogue: a two-page mail-order supply catalogue (#1099).
+- Visual consistency across catalogue, build shelf, room signs and pause menu (#1100).
+- Hazard cases vary where the unsafe option sits (#1102).
+- Market: a late order pays 70% of its price (#1105).
+- Release evidence: version-named documents, website privacy scan and pass-mark boundary (#1106).
+- Plant hazard lesson screen (#1107).
+- Safety manager systems: authorised work, ergonomics, drills, recovery, work design and safety walk (#1110).
+- Mark frozen folders and refresh the cleanup report (#1111).
+- Harden the class market host (#1112).
+- A shipment cannot invoice a second order (#1113).
+- Spanish business panel and screen-reader floor text (#1116).
+- Mark transfer attempts and add the 75-minute instructor session (#1117).
+- Per-assessment draft pass marks (#1118).
+- Per-build performance thresholds and theme contrast checks (#1115).
+- Role days from warehouse to board director (#1120).
+
 ## Method modules and brand art
 - Plant hazard cases and the shared method module foundation (#558).
 - Module player screen and saved module progress (#988).
