@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
-const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager"]
+const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
@@ -53,6 +53,10 @@ func run() -> void:
 		if id in ["procurement_officer","supply_chain_manager"]:
 			check(result.counts.suppliers_observed==2 and result.counts.supplier_late>=1 and result.counts.supplier_short>=3,id+" exposes observed late and short receipts")
 			check(result.counts.done>=1,id+" commits an actual order")
+		if id=="storeperson":
+			check(result.counts.receipts==2 and result.counts.rack_units==5,id+" observes real putaway and separate receiving lots")
+		if id=="dispatch_coordinator":
+			check(result.counts.collection_booked==1 and result.counts.refused>=1,id+" books one actual collection without duplicate purchase")
 		print(id,result.counts,result.goals.map(func(g): return g.met))
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
