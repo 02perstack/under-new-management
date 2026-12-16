@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 
 ## #132: the class market's authority, its saved state (ACC-1610, ACC-1611, ACC-1612) and its network host
-## (ACC-1613), reached over a real local connection.
+## (ACC-1613), reached over a real local connection, and its #1015 security fixes (ACC-2300).
 const Session=preload("res://game/sim/market_session.gd")
 const Host=preload("res://game/market_host.gd")
 const Market=preload("res://game/sim/market.gd")
@@ -15,7 +15,7 @@ func run() -> void:
 	saved_state()
 	network()
 	clear()
-	if failures.is_empty(): print("PASS: market session %d checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 " % checks)
+	if failures.is_empty(): print("PASS: market session %d checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ACC-2300 " % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func clear() -> void:
@@ -104,8 +104,8 @@ func saved_state() -> void:
 	file.close()
 	check(Session.open(folder.path_join("b")) is String and FileAccess.get_file_as_string(folder.path_join("b").path_join("market.save"))=="not a market","An unreadable session is refused and left as it is.")
 
-## One request over a real connection; the host is polled by hand.
-func request(host, text: String) -> String:
+## One request over a real connection; the host is polled by hand. `rest` follows a moment later.
+func request(host, text: String, rest: String="") -> String:
 	var peer=StreamPeerTCP.new()
 	peer.connect_to_host("127.0.0.1",host.server.get_local_port())
 	var sent: bool=false
@@ -118,17 +118,43 @@ func request(host, text: String) -> String:
 			if not sent:
 				peer.put_data(text.to_utf8_buffer())
 				sent=true
+			elif not rest.is_empty() and Time.get_ticks_msec()-start>100:
+				peer.put_data(rest.to_utf8_buffer())
+				rest=""
 			if peer.get_available_bytes()>0: got.append_array(peer.get_data(peer.get_available_bytes())[1])
 		elif sent: break
 		OS.delay_msec(1)
 	return got.get_string_from_utf8()
 
 func api(host, body: String, type: String="application/json") -> String:
-	return request(host,"POST /api HTTP/1.1\r\nHost: x\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s" % [type,body.length(),body])
+	return request(host,"POST /api HTTP/1.1\r\nHost: 127.0.0.1:8910\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s" % [type,body.length(),body])
 
 func look(host, code: String) -> Dictionary:
 	var answer: String=api(host,JSON.stringify({"code":code,"action":"view"}))
 	return JSON.parse_string(answer.get_slice("\r\n\r\n",1))
+
+## #1015: the fixes of docs/SECURITY_REVIEW_MARKET.md.
+func security(host) -> void:
+	for named in ["evil.example","evil.example:8910","192.168.1.5.evil.example",""]:
+		check(request(host,"GET / HTTP/1.1\r\nHost: %s\r\n\r\n" % named).begins_with("HTTP/1.1 421"),"A site renamed to this computer is refused: '%s'." % named)
+	for typed in ["localhost:8910","[::1]:8910","10.0.0.2"]:
+		check(request(host,"GET / HTTP/1.1\r\nHost: %s\r\n\r\n" % typed).begins_with("HTTP/1.1 200"),"An address typed as a number is served: %s." % typed)
+	check(request(host,"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").contains("frame-ancestors 'none'"),"No other site can frame the page.")
+	check(request(host,"GET / HTTP/1.1\r\nHo","st: 127.0.0.1\r\n\r\n").begins_with("HTTP/1.1 200"),"A request that arrives in pieces is still answered.")
+	var held: Array=[]
+	for i in Host.MAX_PER_ADDRESS+4:
+		var peer=StreamPeerTCP.new()
+		peer.connect_to_host("127.0.0.1",host.server.get_local_port())
+		held.append(peer)
+	var start: int=Time.get_ticks_msec()
+	while Time.get_ticks_msec()-start<2000:
+		for peer in held: peer.poll()
+		host.poll()
+		OS.delay_msec(5)
+	check(host.clients.size()==Host.MAX_PER_ADDRESS,"One computer holds at most %d connections: %d." % [Host.MAX_PER_ADDRESS,host.clients.size()])
+	for peer in held: peer.disconnect_from_host()
+	host.poll()
+	host.clients.clear()
 
 func network() -> void:
 	var host=Host.new()
@@ -136,14 +162,15 @@ func network() -> void:
 	check(host.start(0,"127.0.0.1")==OK,"The host listens when started.")
 	var a: String=code_of(host.session,0,"sales")
 	var b: String=code_of(host.session,1,"sales")
-	var page: String=request(host,"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
+	var page: String=request(host,"GET / HTTP/1.1\r\nHost: 127.0.0.1:8910\r\n\r\n")
 	check(page.begins_with("HTTP/1.1 200") and page.contains("Class market") and not page.contains(host.session.host_code) and not page.contains(a),"The page is served and holds no code.")
-	check(request(host,"GET /market.save HTTP/1.1\r\n\r\n").begins_with("HTTP/1.1 404"),"No file is served.")
+	check(request(host,"GET /market.save HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").begins_with("HTTP/1.1 404"),"No file is served.")
 	check(api(host,"{}","text/plain").begins_with("HTTP/1.1 415"),"A form from another site is refused.")
 	check(api(host,"{").begins_with("HTTP/1.1 400") and api(host,"x".repeat(Host.MAX_BODY+1)).begins_with("HTTP/1.1 413"),"A broken or oversized body is refused.")
 	check(request(host,"GET / HTTP/1.1\r\nX: "+"x".repeat(Host.MAX_HEAD)).begins_with("HTTP/1.1 431"),"Endless headers are refused.")
 	check(api(host,"[".repeat(2000)).begins_with("HTTP/1.1 400"),"Deep nesting is refused.")
 	check(api(host,JSON.stringify({"code":"zz","action":"view"})).contains("\"ok\":false"),"An unknown code learns nothing.")
+	security(host)
 	var before_a: Dictionary=look(host,a)
 	var change: Dictionary={"code":a,"action":"decide","id":"n1","round":int(before_a.round),"revision":int(before_a.revision),"changes":{"price":810}}
 	check(api(host,JSON.stringify(change)).contains("\"revision\":1"),"A decision arrives over the network.")

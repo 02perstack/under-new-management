@@ -56,6 +56,8 @@ def render(perf, sizes=()):
         lines.append(stat_row('Simulation tick (full shift, %s ticks)' % perf.get('shift_ticks', '?'), perf['tick_us']))
     if 'frame8_us' in perf:
         lines.append(stat_row('8 ticks = one frame at 60x', perf['frame8_us']))
+    if 'frame8_with_ghost_us' in perf:
+        lines.append(stat_row('8 ticks with the Ghost comparison', perf['frame8_with_ghost_us']))
     draw = perf.get('draw', {})
     for key, label in (('default_zoom', 'Floor draw, default zoom'), ('max_zoom', 'Floor draw, max zoom')):
         if key in draw:
@@ -76,8 +78,18 @@ def render(perf, sizes=()):
         for point, m in memory.items():
             lines.append('| %s | %s | %s | %s | %s | %s |' % (point, m.get('static_mb'), m.get('static_peak_mb'), m.get('objects'), m.get('nodes'), m.get('resources')))
     if perf.get('budgets'):
-        over = [b['name'] for b in perf['budgets'] if b['measured'] > b['budget']]
+        recorded = [b for b in perf['budgets'] if b.get('budget') is not None]
+        over = [b['name'] for b in recorded if b['measured'] > b['budget']]
         lines += ['', 'Regression budgets exceeded: %s.' % (', '.join(over) or 'none')]
+        th = perf.get('thresholds')
+        if th:  # #47: say which build the thresholds were recorded on, never apply one build's to another
+            lines += ['', '## Thresholds (%s build)' % th['build'], '', 'Recorded from: %s.' % th['source'], '',
+                      '| Measure | Measured | Baseline | Factor | Threshold |', '|---|---|---|---|---|']
+            for b in perf['budgets']:
+                if b.get('budget') is None:
+                    lines.append('| %s | %s | not recorded for this build | - | - |' % (b['name'], b['measured']))
+                else:
+                    lines.append('| %s | %s | %s | %s | %s |' % (b['name'], b['measured'], b['baseline'], b['factor'], b['budget']))
     lines += ['', '## Export sizes', '']
     if sizes:
         lines += ['| File | Size |', '|---|---|'] + ['| %s | %s |' % (name, fmt_mb(size)) for name, size in sizes]

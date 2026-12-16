@@ -366,7 +366,34 @@ func all_labels() -> Array:
 		if w.has("departed"): continue
 		var marks: Array=worker_marks(w).map(func(m): return L.t(m.status))
 		out.append(w.name+(" · "+", ".join(marks) if not marks.is_empty() else ""))
+	# #231: every machine with its tile and state, so the floor can be read without the picture.
+	for index in main.model.s.stations.size(): out.append(machine_text(index))
 	return out
+
+## #231: one machine as a screen reader hears it: name, tile and state (its problem first).
+func machine_text(index: int) -> String:
+	var model=main.model
+	var station: Dictionary=model.s.stations[index]
+	var cell: Vector2i=model.cell_vec(station.cell)
+	var issue: String=main.hud_panels.machine_issue(index)
+	return L.f("%s · tile %d,%d · %s",[L.t(model.station_name(station)),cell.x,cell.y,L.t(issue if not issue.is_empty() else model.station_activity(index))])
+
+## #231: what is on one floor tile, for the keyboard floor cursor: the tile, then any machine and people.
+func cell_text(cell: Vector2i) -> String:
+	var model=main.model
+	var parts: Array=[L.f("Tile %d,%d",[cell.x,cell.y])]
+	if not model.floor_has(cell): return L.f("%s · %s",[parts[0],L.t("Outside the floor")])
+	var empty: bool=true
+	for index in model.s.stations.size():
+		if cell in model.station_cells(model.s.stations[index]):
+			parts[0]=machine_text(index)
+			empty=false
+	for w in model.s.workers:
+		if not w.has("departed") and model.cell_vec(IdleDuties.shown_cell(w))==cell:
+			parts.append(str(w.name))
+			empty=false
+	if empty: parts.append(L.t("Empty floor"))
+	return " · ".join(parts)
 
 func update_reader() -> void:
 	if main.ui==null: return

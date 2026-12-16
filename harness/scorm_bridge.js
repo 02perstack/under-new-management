@@ -32,7 +32,8 @@
         var mark = parseFloat(get("cmi.student_data.mastery_score"));
         if (!isFinite(mark)) mark = (window.unmCase || {}).passMark;
         ok = set("cmi.core.score.min", 0) && set("cmi.core.score.max", 100) && set("cmi.core.score.raw", best);
-        status = best >= mark ? "passed" : "failed";
+        // A case without a pass mark (null: its outcome cannot tell a pass) is completed with its score, never failed.
+        status = typeof mark === "number" && isFinite(mark) ? (best >= mark ? "passed" : "failed") : (status === "passed" ? status : "completed");
       } else if (status !== "passed" && status !== "failed") {
         status = "completed";
       }
