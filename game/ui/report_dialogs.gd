@@ -24,6 +24,7 @@ const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const SafetyBasis=preload("res://game/sim/safety_incidents.gd")
 const LEADERSHIP_CASE="rush-order.json"
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
 const RunRubric=preload("res://game/sim/run_rubric.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
@@ -490,7 +491,7 @@ func show_receiving() -> void:
 		report_link("Put away stock in warehouse",func(): show_warehouse(-1,show_receiving))
 	report_link("Materials and purchasing",main.hud_panels.open_inventory)
 	if main.inventory_surface.has_ledger(): report_link(L.t("Dock appointments"),main.inventory_surface.show_dock)
-	RegionalNetworkUI.add_controls(main,lines)
+	RegionalNetworkUI.add_controls(func(): return main.model,lines,report_link,main.set_status,show_receiving,main)
 	main.report_text.text="\n\n".join(lines)
 	main.report_panel.show()
 	main.report_scroll.scroll_vertical=0
@@ -999,7 +1000,7 @@ func record_finished_run() -> void:
 	var scenario: String=str(main.model.s.workplace.name) if main.model.is_workplace() else main.model.mode()
 	var record=LearnerRecord.new()
 	record.load_record()
-	recorded_attempt=record.record_run(scenario,outcome,main.run_started)
+	recorded_attempt=record.record_run(scenario,outcome,main.run_started,GuidanceLadder.hints_used(main.model.s))
 	if not recorded_attempt.is_empty(): main.model.mark_learner_attempt(shift,recorded_attempt)
 	rubric_levels={}
 
@@ -1600,6 +1601,8 @@ func show_report() -> void:
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
 	if main.session_ended():
 		head.append("\n".join(ShiftSummary.build(main.model,main.ghost,main.ghost_taken_at)))
+		var recovery: String=Insights.recovery(main.model,main.report_replay.visible)
+		if not recovery.is_empty(): head.append(recovery)
 		offer_celebration()
 	head.append(Insights.comparison(main.model,main.ghost))
 	var traded: String=Insights.trade_off(main.model,main.ghost,main.shell.previous_attempt(main.model))

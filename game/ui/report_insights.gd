@@ -61,13 +61,39 @@ static func trade_off(model, ghost, previous: Dictionary={}) -> String:
 	if previous.is_empty(): return line
 	return L.f("PREVIOUS ATTEMPT (minute %d): %d on time, %d missed, %s cash.",[int(previous.minute),int(previous.on_time),int(previous.late),L.money(int(previous.cash))])+" "+promises(previous)+"\n"+line
 
-## One experiment for the order that has waited longest among the late ones, only when the cause is known now.
-static func suggestion(model) -> String:
+## The late customer order (delivered late or open past due) that waited longest; {} when none is late.
+static func worst_late(model) -> Dictionary:
 	var worst: Dictionary={}
 	for job in model.s.jobs:
 		if job.has("component_for"): continue
 		var late: bool=job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute
 		if late and (worst.is_empty() or job.wait>worst.wait): worst=job
+	return worst
+
+## #431: the missed promise traced to what its record holds, then two responses with what each keeps.
+## Neither is presented as the only answer; the original due minute is never rewritten.
+static func recovery(model, can_replay: bool) -> String:
+	var job: Dictionary=worst_late(model)
+	if job.is_empty(): return ""
+	var lines: Array[String]=[L.t("A MISSED PROMISE AND TWO WAYS ON")]
+	if job.status=="Delivered": lines.append(L.f("%s was due at minute %d and was delivered at minute %d.",[L.job(job.name),int(job.due),int(job.finished)]))
+	else: lines.append(L.f("%s was due at minute %d and is still open at minute %d.",[L.job(job.name),int(job.due),int(model.s.minute)]))
+	lines.append(L.f("Recorded wait: %s in queues or blocked.",L.duration(int(job.wait))))
+	var record: Array=job.get("trace",[])
+	if record.is_empty(): lines.append(L.t("No step-by-step record was kept for this order."))
+	else:
+		lines.append(L.t("Order record:"))
+		for line in record.slice(-4): lines.append("  "+L.dynamic(str(line)))
+	if job.status!="Delivered": lines.append(L.f("Waiting now: %s",L.dynamic(model.reason(job))))
+	lines.append(L.t("Continue with this plan: the floor, cash and order book stay as they are. The order keeps its original due minute on record."))
+	if can_replay: lines.append(L.t("Try another plan: Replay this shift starts again from the shift's opening state. Layout, people, cash and orders go back to that state; this attempt's result is kept as your previous attempt."))
+	else: lines.append(L.t("Try another plan: this save has no shift opening snapshot, so it cannot be replayed from here. Load an earlier save or plan the change for the next shift."))
+	lines.append(L.t("These are two reasonable options, not the only ones."))
+	return "\n".join(lines)
+
+## One experiment for the order that has waited longest among the late ones, only when the cause is known now.
+static func suggestion(model) -> String:
+	var worst: Dictionary=worst_late(model)
 	if worst.is_empty(): return L.t("No order is late, so there is no delay to experiment on.")
 	var lead: String=L.f("Biggest delay: %s, %s waiting.",[L.job(worst.name),L.duration(int(worst.wait))])
 	if worst.status=="Delivered": return lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
