@@ -18,6 +18,7 @@ Plain status for the owner. The checklist items below are unchanged: nothing is 
 - Campaign test timeout: issue #1177, to fix the test rather than raise the limit.
 
 **Decided for V2, after launch (owner, 16 Dec 2026).** Labelled `v2-deferred` on the issues.
+- Publishing a V2 and a V3 release (#1048, #1049). These are later versions, not V1.
 - Screen reader support (#231). V1 claims keyboard and mouse only.
 - Languages other than English and Spanish (#83, #562, #999, #1002, #1006 to #1013). English and Spanish stay in V1, verified by the owner.
 
