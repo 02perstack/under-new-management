@@ -5436,6 +5436,8 @@ const RITUALS={
 	"Ship %s…":"Enviar %s…",
 	"Invoice %s":"Facturar %s",
 	"Invoice shipment %s…":"Facturar el envío %s…",
+	"Book a customer return from %s…":"Registrar una devolución del cliente de %s…",
+	"Customer return from %s":"Devolución del cliente de %s",
 	"Units the order asked for":"Unidades que pedía el pedido",
 	"%s invoiced.":"%s facturado.",
 	"Stock the output of WO %d":"Almacenar la producción de la OT %d",
