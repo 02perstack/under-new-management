@@ -185,7 +185,7 @@ static func rubric_issue(module: Dictionary) -> String:
 			var issue: String=condition_issue(l.get("when",null),"rubric %s level %d" % [id,i])
 			if issue!="": return issue
 			for name in metric_names(l.when):
-				if not name.split(":")[0] in scenario_ids or not ":" in name: return "rubric: %s names a scenario that does not exist (use scenario:metric)" % name
+				if not name.split(":")[0] in scenario_ids+[str(module.get("follow_up_case",{}).get("id","-"))] or not ":" in name: return "rubric: %s names a scenario that does not exist (use scenario:metric)" % name # the unfamiliar case grades its own outcome levels
 	for id in outcome_ids:
 		if not id in seen: return "rubric: learning outcome %s has no rubric levels" % id
 	var follow: Dictionary=rubric.get("follow_up",{})
