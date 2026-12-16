@@ -5549,6 +5549,7 @@ const CLASSROOM={
 	"Benefit":"Beneficio",
 	"Cost":"Costo",
 	"Sources (not legal advice)":"Fuentes (no es asesoría legal)",
+	"Rests on":"Se basa en",
 	"Try another response":"Probar otra respuesta",
 	"All hazard lessons":"Todas las lecciones de peligros",
 }
