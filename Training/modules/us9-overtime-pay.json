@@ -1,0 +1,509 @@
+{
+	"id": "us9-overtime-pay",
+	"kind": "method_module",
+	"method_id": "US9",
+	"tier": "C",
+	"wave": 4,
+	"title": {
+		"en": "Classifying workers and paying overtime (US9)",
+		"es": "Clasificar trabajadores y pagar horas extra (US9)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Hourly pay, a weekly total of hours, and the idea of a regular rate. Payroll basics from the rostering module (#810): shift patterns and overtime.",
+		"es": "Pago por hora, total semanal de horas y la idea de tarifa regular. Nociones de nómina del módulo de turnos (#810): patrones de turno y horas extra."
+	},
+	"outcomes": [
+		{
+			"id": "pay",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out a weekly gross pay for a covered nonexempt worker with overtime above 40 hours, using the regular rate and the 1.5 times premium.",
+				"es": "Calcular el salario bruto semanal de un trabajador sujeto a horas extra y no exento con más de 40 horas, usando la tarifa regular y el recargo de 1,5 veces."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide whether a worker is exempt or nonexempt by checking duties and pay basis against the rules, and say when the answer needs a qualified reviewer.",
+				"es": "Decidir si un trabajador está exento o no exento comprobando funciones y base de pago frente a las normas, e indicar cuándo la respuesta necesita un revisor cualificado."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "US Fair Labor Standards Act, overtime provision (1.5 times the regular rate over 40 hours in a workweek). Edition and section to be confirmed",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "US Department of Labor, Wage and Hour Division guidance on overtime and exemptions (URLs to be confirmed by the module writer)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Weekly overtime pay for hourly nonexempt workers under the federal 40-hour rule, with a worked example, and the difference between exempt status and independent-contractor status as separate questions.",
+				"es": "Pago semanal de horas extra para trabajadores por hora no exentos según la regla federal de 40 horas, con un ejemplo resuelto, y la diferencia entre estar exento y ser contratista independiente como preguntas separadas."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "State overtime and daily overtime rules, the current salary threshold for exemptions, bonuses and other pay that changes the regular rate, union contracts, rest breaks, and any payroll tax or deduction.",
+				"es": "Normas estatales y diarias de horas extra, el umbral salarial vigente para las exenciones, primas y otros pagos que cambian la tarifa regular, convenios colectivos, descansos y cualquier impuesto o deducción de nómina."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "One workweek of 40 hours, a single regular rate, no other pay. The follow-up case is a judgement with no single correct pay figure. This is not legal advice and not a payroll system.",
+				"es": "Una semana laboral de 40 horas, una sola tarifa regular y ningún otro pago. El caso de seguimiento es un juicio sin una única cifra de pago correcta. No es asesoramiento jurídico ni un sistema de nómina."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Three hourly workers, one week",
+				"es": "Tres trabajadores por hora, una semana"
+			},
+			"brief": {
+				"en": "A worked example comes first. Then, for each of the three workers, work out the gross pay for the week.",
+				"es": "Primero un ejemplo resuelto. Después, para cada uno de los tres trabajadores, calcula el salario bruto de la semana."
+			},
+			"sheet": [
+				{
+					"en": "Worked example: 42 hours at $20 an hour. Hours up to 40 are paid at $20: 40 x 20 = $800. The 2 hours over 40 are paid at 1.5 x $20 = $30: 2 x 30 = $60. Gross pay = $860.",
+					"es": "Ejemplo resuelto: 42 horas a 20 $ la hora. Las horas hasta 40 se pagan a 20 $: 40 x 20 = 800 $. Las 2 horas por encima de 40 se pagan a 1,5 x 20 $ = 30 $: 2 x 30 = 60 $. Salario bruto = 860 $."
+				},
+				{
+					"en": "Ana: 45 hours at $20 an hour. Ben: 38 hours at $18 an hour. Chi: 52 hours at $16 an hour. Each is hourly, covered, nonexempt, with no other pay that week.",
+					"es": "Ana: 45 horas a 20 $ la hora. Ben: 38 horas a 18 $ la hora. Chi: 52 horas a 16 $ la hora. Los tres cobran por hora, están sujetos a horas extra, no están exentos y no tienen otro pago esa semana."
+				}
+			],
+			"imperfect": {
+				"en": "Chi's hours are rounded to the nearest half hour, and the sheet does not say whether a 15-minute break is paid. Use the hours as written and say what you assumed.",
+				"es": "Las horas de Chi están redondeadas a la media hora más cercana, y la hoja no dice si un descanso de 15 minutos está pagado. Usa las horas tal como están escritas y di qué supusiste."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "ana",
+						"label": {
+							"en": "Ana, gross pay for the week ($)",
+							"es": "Ana, salario bruto de la semana ($)"
+						},
+						"expect": {
+							"value": 950
+						},
+						"why": {
+							"en": "40 x $20 = $800, and 5 hours over 40 at $30 = $150. Total $950.",
+							"es": "40 x 20 $ = 800 $, y 5 horas por encima de 40 a 30 $ = 150 $. Total 950 $."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 1350,
+								"tolerance": 0.5,
+								"misconception": "overtime_on_all_hours",
+								"why": {
+									"en": "$1,350 pays all 45 hours at the overtime rate. Only the hours over 40 get the 1.5 times premium.",
+									"es": "1.350 $ paga las 45 horas a tarifa de horas extra. Solo las horas por encima de 40 tienen el recargo de 1,5 veces."
+								}
+							}
+						]
+					},
+					{
+						"id": "ben",
+						"label": {
+							"en": "Ben, gross pay for the week ($)",
+							"es": "Ben, salario bruto de la semana ($)"
+						},
+						"expect": {
+							"value": 684
+						},
+						"why": {
+							"en": "38 x $18 = $684. No overtime, because he is under 40 hours.",
+							"es": "38 x 18 $ = 684 $. Sin horas extra, porque está por debajo de 40 horas."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "chi",
+						"label": {
+							"en": "Chi, gross pay for the week ($)",
+							"es": "Chi, salario bruto de la semana ($)"
+						},
+						"expect": {
+							"value": 928
+						},
+						"why": {
+							"en": "40 x $16 = $640, and 12 hours over 40 at $24 = $288. Total $928.",
+							"es": "40 x 16 $ = 640 $, y 12 horas por encima de 40 a 24 $ = 288 $. Total 928 $."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 1248,
+								"tolerance": 0.5,
+								"misconception": "overtime_on_all_hours",
+								"why": {
+									"en": "$1,248 pays all 52 hours at the overtime rate. Only the 12 hours over 40 get the premium.",
+									"es": "1.248 $ paga las 52 horas a tarifa de horas extra. Solo las 12 horas por encima de 40 tienen el recargo."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "f1",
+			"difficulty": 2,
+			"follow_up": true,
+			"title": {
+				"en": "Unfamiliar case: a bakery supervisor",
+				"es": "Caso nuevo: una supervisora de panadería"
+			},
+			"brief": {
+				"en": "A bakery pays its supervisor a fixed weekly salary and asks whether she can be left off overtime pay. Her job title is 'shift supervisor'. Choose what to do next.",
+				"es": "Una panadería paga a su supervisora un salario semanal fijo y pregunta si puede quedar fuera del pago de horas extra. Su puesto es «supervisora de turno». Elige qué hacer a continuación."
+			},
+			"imperfect": {
+				"en": "The job title is known, but the duties are described only in one sentence, and the sheet does not say how much time she spends on shop-floor work.",
+				"es": "El puesto es conocido, pero las funciones solo se describen en una frase, y la hoja no dice cuánto tiempo dedica al trabajo de producción."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "salary_only",
+						"label": {
+							"en": "Treat her as exempt, because she is paid a fixed salary",
+							"es": "Tratarla como exenta, porque cobra un salario fijo"
+						},
+						"level": 0,
+						"why": {
+							"en": "A fixed salary is one test, not the answer. Exemption depends on duties and pay basis together, and a salary alone does not decide it.",
+							"es": "Un salario fijo es una prueba, no la respuesta. La exención depende a la vez de las funciones y de la base de pago, y el salario por sí solo no lo decide."
+						}
+					},
+					{
+						"id": "pay_all_overtime",
+						"label": {
+							"en": "Pay overtime to everyone in the shift, without checking",
+							"es": "Pagar horas extra a todos del turno, sin comprobar nada"
+						},
+						"level": 1,
+						"why": {
+							"en": "Paying more than the rule needs avoids one risk but does not answer the question, and it is not a check of the rule.",
+							"es": "Pagar más de lo que exige la norma evita un riesgo, pero no responde a la pregunta ni comprueba la norma."
+						}
+					},
+					{
+						"id": "check_duties",
+						"label": {
+							"en": "Check the duties, the pay basis and the state rules, then refer the decision to a qualified reviewer",
+							"es": "Comprobar las funciones, la base de pago y las normas estatales, y remitir la decisión a un revisor cualificado"
+						},
+						"level": 2,
+						"why": {
+							"en": "Exempt status depends on the duties tests and pay basis, and state law can differ. A qualified person for the jurisdiction makes the final call.",
+							"es": "El estatus de exento depende de las pruebas de funciones y de la base de pago, y la ley estatal puede ser distinta. Una persona cualificada para la jurisdicción toma la decisión final."
+						}
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 45,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Read the worked example together: why do only the hours over 40 get the premium?",
+					"es": "Leer juntos el ejemplo resuelto: ¿por qué solo las horas por encima de 40 tienen recargo?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1 alone: gross pay for Ana, Ben and Chi.",
+					"es": "Escenario 1 en solitario: salario bruto de Ana, Ben y Chi."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Compare answers in pairs; agree the assumption made about Chi's rounded hours.",
+					"es": "Comparar respuestas en parejas; acordar la suposición sobre las horas redondeadas de Chi."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar bakery case alone: choose the next step and say who must confirm it.",
+					"es": "Caso nuevo de la panadería en solitario: elegir el siguiente paso y decir quién debe confirmarlo."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Debrief: what would change the answer for the supervisor, and what would not?",
+					"es": "Puesta en común: ¿qué cambiaría la respuesta para la supervisora, y qué no?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A job title is not a test for exemption. Which facts about the supervisor would you need to ask for, and which would you ignore?",
+				"es": "Un puesto no es una prueba de exención. ¿Qué hechos sobre la supervisora pedirías, y cuáles ignorarías?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "US Fair Labor Standards Act, overtime provision. Edition and section to be confirmed",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Human resource management; payroll and labour law; team leadership",
+				"es": "Gestión de recursos humanos; nómina y derecho laboral; liderazgo de equipos"
+			}
+		]
+	},
+	"registers": {},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "decide",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.choice",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "pay",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Gross pay not worked out.",
+							"es": "Salario bruto sin calcular."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Overtime applied correctly to Ana and Chi.",
+							"es": "Horas extra aplicadas correctamente a Ana y Chi."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ana",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.chi",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Correct pay for all three, with no overtime for Ben.",
+							"es": "Pago correcto de los tres, sin horas extra para Ben."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ana",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ben",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.chi",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Exempt status decided on salary or title alone.",
+							"es": "El estatus de exento decidido solo por el salario o el puesto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Hours over 40 are not paid extra for a worker who did not exceed 40.",
+							"es": "Las horas por encima de 40 no se pagan de más a quien no las superó."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ben",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Duties and pay basis checked, and the decision referred to a qualified reviewer.",
+							"es": "Funciones y base de pago comprobadas, y la decisión remitida a un revisor cualificado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ana",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ben",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.chi",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "overtime_on_all_hours",
+			"title": {
+				"en": "Overtime premium applies to every hour",
+				"es": "El recargo de horas extra se aplica a todas las horas"
+			},
+			"explain": {
+				"en": "The 1.5 times premium applies only to hours over 40 in the workweek. Hours up to 40 are paid at the regular rate.",
+				"es": "El recargo de 1,5 veces se aplica solo a las horas por encima de 40 en la semana laboral. Las horas hasta 40 se pagan a la tarifa regular."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.overtime_on_all_hours",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "salary_means_exempt",
+			"title": {
+				"en": "A fixed salary makes a worker exempt",
+				"es": "Un salario fijo hace exento al trabajador"
+			},
+			"explain": {
+				"en": "A fixed salary is one part of the test. Exemption also depends on duties, and on the rules in force for the jurisdiction.",
+				"es": "Un salario fijo es una parte de la prueba. La exención depende también de las funciones y de las normas vigentes en la jurisdicción."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.salary_means_exempt",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "job_title_decides",
+			"title": {
+				"en": "The job title decides exemption",
+				"es": "El puesto decide la exención"
+			},
+			"explain": {
+				"en": "Exemption depends on criteria applied to the actual duties, not on the name of the job.",
+				"es": "La exención depende de criterios aplicados a las funciones reales, no del nombre del puesto."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.job_title_decides",
+						"eq": true
+					}
+				]
+			}
+		}
+	]
+}
