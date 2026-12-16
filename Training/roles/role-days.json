@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Role days (#451). A role is data over the one simulation: what it sees, what is hidden, the decisions it may make, the day's goals and the debrief. game/sim/role_day.gd plays a role's day on a fresh model; a decision outside `may` is escalated, never performed. Research is a record for reviewers (English); every player-facing string has Spanish. Source entries are cited by publisher, title and number; their wording was NOT re-read when this was written and nothing here quotes them. review.status is never advanced by code: it changes only when a person who does the job has checked the role and what they said is recorded. The portrayal is a game portrayal, not a claim that it matches any workplace.",
+ "note": "Role days (#451). A role is data over the one simulation: what it sees, what is hidden, the decisions it may make, the day's goals and the debrief. game/sim/role_day.gd plays a role's day on a fresh model; a decision outside `may` is escalated, never performed. Research is a record for reviewers (English); every player-facing string has Spanish. Source entries are cited by publisher, title and number; their wording was NOT re-read when this was written and nothing here quotes them. review.status is never advanced by code: it changes only when a person who does the job has checked the role and what they said is recorded. The portrayal is a game portrayal, not a claim that it matches any workplace. Four additional draft roles (#453 #459 #462 #485) cite public pages read on 2026-12-16; earlier roles retain their original source flags. These are scripted demonstrations, not interactive role days or qualifications.",
  "roles": {
   "production_operator": {
    "issue": 452,
@@ -507,6 +507,772 @@
     ]
    },
    "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "new_starter": {
+    "issue": 453,
+    "epic": 451,
+    "rung": "new starter",
+    "title": {
+      "en": "New starter",
+      "es": "Persona recién incorporada"
+    },
+    "question": {
+      "en": "Your first morning: the mentor is busy and a nearby guard appears loose. Who can help you learn the task without guessing?",
+      "es": "Tu primera mañana: el mentor está ocupado y una protección cercana parece suelta. ¿Quién puede ayudarte a aprender sin improvisar?"
+    },
+    "sees": [
+      "broken",
+      "concerns"
+    ],
+    "hidden": [
+      {
+        "id": "cash",
+        "why": {
+          "en": "Company spending is not part of your induction.",
+          "es": "El gasto de la empresa no forma parte de tu inducción."
+        }
+      },
+      {
+        "id": "audit",
+        "why": {
+          "en": "Ask the supervisor who owns decisions rather than reading management records.",
+          "es": "Pregunta al supervisor quién toma las decisiones en vez de consultar registros de gestión."
+        }
+      }
+    ],
+    "may": [
+      "report"
+    ],
+    "setup": {
+      "business": 1,
+      "run": 10,
+      "spares": 1,
+      "broken": [
+        1
+      ],
+      "appoint": [
+        {
+          "role": "floor",
+          "holder": 1,
+          "backup": 2,
+          "limit": 500
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "at": 0,
+        "do": "report",
+        "worker": 0,
+        "station": 2,
+        "hazard": "Guard fault",
+        "note": "During induction: loose guard observed; ask supervisor before using station"
+      },
+      {
+        "at": 1,
+        "do": "act",
+        "role": "floor",
+        "action": "service",
+        "target": 1
+      },
+      {
+        "at": 2,
+        "by": "mentor",
+        "do": "teach_begin",
+        "learner": 0
+      },
+      {
+        "at": 2,
+        "by": "mentor",
+        "do": "teach_step",
+        "learner": 0,
+        "step": "prepare"
+      },
+      {
+        "at": 4,
+        "by": "mentor",
+        "do": "teach_step",
+        "learner": 0,
+        "step": "present"
+      },
+      {
+        "at": 6,
+        "by": "floor lead",
+        "do": "stop_work",
+        "worker": 1,
+        "station": 2,
+        "hazard": "Guard fault",
+        "note": "Induction concern; protect the station pending investigation"
+      }
+    ],
+    "goals": [
+      {
+        "id": "report_clue",
+        "fact": "concerns",
+        "at_least": 1,
+        "text": {
+          "en": "Record what you noticed during induction.",
+          "es": "Registra lo que observaste durante la inducción."
+        }
+      },
+      {
+        "id": "ask_before_acting",
+        "fact": "escalated",
+        "at_least": 1,
+        "text": {
+          "en": "Refer the repair to an authorised colleague.",
+          "es": "Remite la reparación a una persona autorizada."
+        }
+      }
+    ],
+    "debrief": {
+      "en": "You recorded {concerns} concern(s), and {escalated} repair decision(s) were referred. The mentor and lead attempted the next steps: {done} actions succeeded, {refused} were refused. Learning takes time, but a rushed demonstration is not evidence of competence. You may avoid unsafe work; referral here is for repairing machinery, not permission to protect yourself.",
+      "es": "Registraste {concerns} aviso(s) y remitiste {escalated} decisión(es) de reparación. El mentor y el responsable intentaron los siguientes pasos: {done} acciones realizadas y {refused} rechazadas. Aprender lleva tiempo; una demostración apresurada no demuestra competencia. Puedes evitar un trabajo inseguro; aquí se deriva la reparación, no la protección personal."
+    },
+    "tradeoffs": [
+      {
+        "choice": {
+          "en": "Guess how to repair it",
+          "es": "Improvisar la reparación"
+        },
+        "gain": {
+          "en": "Avoid asking for help at first.",
+          "es": "Evitas pedir ayuda al principio."
+        },
+        "cost": {
+          "en": "You may exceed your training and create another hazard.",
+          "es": "Puedes superar tu formación y crear otro peligro."
+        }
+      },
+      {
+        "choice": {
+          "en": "Report and seek supervised practice",
+          "es": "Avisar y pedir práctica supervisada"
+        },
+        "gain": {
+          "en": "Make the concern visible and learn with support.",
+          "es": "Haces visible el problema y aprendes con apoyo."
+        },
+        "cost": {
+          "en": "The mentor must make time for you.",
+          "es": "El mentor debe dedicarte tiempo."
+        }
+      }
+    ],
+    "research": {
+      "duties": [
+        {
+          "source": "swa-induction",
+          "text": "Induction introduces the task, workplace and people before independent work."
+        }
+      ],
+      "rhythm": [
+        {
+          "source": "swa-induction",
+          "text": "This fictional first morning uses an induction, a demonstration and a check of understanding rather than assuming a fixed industry timetable."
+        }
+      ],
+      "authority": [
+        {
+          "source": "swa-induction",
+          "text": "Training should establish safe procedures and relevant contacts; equipment repair is outside this fictional starter's assigned work."
+        }
+      ],
+      "safety": [
+        {
+          "source": "swa-induction",
+          "text": "Induction covers hazards, controls, emergency arrangements and access to support; understanding must be demonstrated."
+        }
+      ],
+      "sources": [
+        {
+          "id": "swa-induction",
+          "publisher": "Safe Work Australia",
+          "title": "Provide induction and workplace safety training for new workers",
+          "url": "https://www.safeworkaustralia.gov.au/safety-topic/managing-health-and-safety/training-and-supporting-your-workers-stay-safe-work/provide-induction-and-workplace-safety-training-new-workers",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        }
+      ]
+    },
+    "labels": {
+      "broken": {
+        "en": "Machines down",
+        "es": "Máquinas paradas"
+      },
+      "concerns": {
+        "en": "Concerns recorded",
+        "es": "Avisos registrados"
+      }
+    },
+    "review": {
+      "status": "not checked by a person who does the job",
+      "reviewer": "",
+      "said": ""
+    }
+  },
+  "worker_safety_representative": {
+    "issue": 459,
+    "epic": 451,
+    "rung": "worker safety representative",
+    "title": {
+      "en": "Worker safety representative",
+      "es": "Representante de seguridad de los trabajadores"
+    },
+    "question": {
+      "en": "Two colleagues report the same guard concern. Can you turn what they saw into an accountable response without taking over maintenance?",
+      "es": "Dos compañeros avisan de la misma protección. ¿Puedes convertir sus observaciones en una respuesta responsable sin asumir el mantenimiento?"
+    },
+    "sees": [
+      "concerns",
+      "broken"
+    ],
+    "hidden": [
+      {
+        "id": "cash",
+        "why": {
+          "en": "The representative raises safety matters; company cash is not required for this case.",
+          "es": "El representante plantea asuntos de seguridad; la caja de la empresa no es necesaria en este caso."
+        }
+      }
+    ],
+    "may": [
+      "report"
+    ],
+    "setup": {
+      "business": 1,
+      "run": 8,
+      "spares": 1,
+      "broken": [
+        1
+      ],
+      "appoint": [
+        {
+          "role": "floor",
+          "holder": 1,
+          "backup": 2,
+          "limit": 500
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "at": 0,
+        "do": "report",
+        "worker": 3,
+        "station": 2,
+        "hazard": "Guard fault",
+        "note": "Colleague reports guard movement; request follow-up"
+      },
+      {
+        "at": 1,
+        "do": "act",
+        "role": "floor",
+        "action": "service",
+        "target": 1
+      },
+      {
+        "at": 2,
+        "by": "floor lead",
+        "do": "stop_work",
+        "worker": 1,
+        "station": 2,
+        "hazard": "Guard fault",
+        "note": "Representative raised guard concern; hold pending investigation"
+      }
+    ],
+    "goals": [
+      {
+        "id": "voice",
+        "fact": "concerns",
+        "at_least": 1,
+        "text": {
+          "en": "Put the work group's concern on the record.",
+          "es": "Registra el aviso del grupo de trabajo."
+        }
+      },
+      {
+        "id": "separate_ownership",
+        "fact": "escalated",
+        "at_least": 1,
+        "text": {
+          "en": "Refer machinery repairs rather than assuming maintenance authority.",
+          "es": "Remite las reparaciones sin asumir autoridad de mantenimiento."
+        }
+      }
+    ],
+    "debrief": {
+      "en": "The concern is recorded ({concerns}); {escalated} repair decision(s) went outside your role. The lead attempted a protective hold ({stops} recorded). A report is not proof of a repair. This exercise only models reporting and referral; it does not model a trained representative's statutory powers or limit anyone's right to cease unsafe work.",
+      "es": "El aviso consta en el registro ({concerns}); {escalated} decisión(es) de reparación quedaron fuera de tu función. El responsable intentó una parada de protección ({stops} registradas). Un aviso no demuestra una reparación. El ejercicio solo modela aviso y derivación; no modela las facultades legales de un representante formado ni limita el derecho a dejar un trabajo inseguro."
+    },
+    "tradeoffs": [
+      {
+        "choice": {
+          "en": "Promise a repair yourself",
+          "es": "Prometer una reparación por tu cuenta"
+        },
+        "gain": {
+          "en": "A quick answer may reassure colleagues briefly.",
+          "es": "Una respuesta rápida puede tranquilizar brevemente."
+        },
+        "cost": {
+          "en": "You cannot substantiate the fix and may overstep your remit.",
+          "es": "No puedes demostrar la reparación y puedes exceder tu función."
+        }
+      },
+      {
+        "choice": {
+          "en": "Document the concern and request follow-up",
+          "es": "Documentar el aviso y pedir seguimiento"
+        },
+        "gain": {
+          "en": "The concern has a traceable record for management.",
+          "es": "El aviso queda registrado para la dirección."
+        },
+        "cost": {
+          "en": "You must return to colleagues with evidence, not assurances.",
+          "es": "Debes volver con pruebas, no solo promesas."
+        }
+      }
+    ],
+    "research": {
+      "duties": [
+        {
+          "source": "nsw-hsr",
+          "text": "An elected HSR represents a work group and investigates its safety complaints."
+        }
+      ],
+      "rhythm": [
+        {
+          "source": "nsw-hsr",
+          "text": "Gathering concerns and monitoring management's response are role functions; this short fictional case is not a prescribed daily schedule."
+        }
+      ],
+      "authority": [
+        {
+          "source": "nsw-hsr",
+          "text": "NSW HSRs have defined inspection and information powers; specified training is required for issuing a PIN or directing cessation. The present exercise does not implement those statutory powers."
+        }
+      ],
+      "safety": [
+        {
+          "source": "nsw-hsr",
+          "text": "The HSR may inquire into risks and monitor controls; confidential personal information is protected."
+        }
+      ],
+      "sources": [
+        {
+          "id": "nsw-hsr",
+          "publisher": "SafeWork NSW",
+          "title": "Role of Health and Safety Representatives (HSRs)",
+          "url": "https://www.safework.nsw.gov.au/legal-obligations/employer-business-obligations/duty-to-consult/health-and-safety-representatives-hsrs",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        }
+      ]
+    },
+    "labels": {
+      "concerns": {
+        "en": "Concerns recorded",
+        "es": "Avisos registrados"
+      },
+      "broken": {
+        "en": "Machines down",
+        "es": "Máquinas paradas"
+      }
+    },
+    "review": {
+      "status": "not checked by a person who does the job",
+      "reviewer": "",
+      "said": ""
+    }
+  },
+  "shift_supervisor": {
+    "issue": 462,
+    "epic": 460,
+    "rung": "shift supervisor",
+    "title": {
+      "en": "Shift supervisor",
+      "es": "Supervisor de turno"
+    },
+    "question": {
+      "en": "A machine is down at handover and the crew needs a clear priority. Can you protect the shift without committing money outside your delegation?",
+      "es": "Una máquina está parada en el relevo y el equipo necesita una prioridad clara. ¿Puedes proteger el turno sin comprometer dinero fuera de tu delegación?"
+    },
+    "sees": [
+      "broken",
+      "concerns",
+      "on_time",
+      "audit"
+    ],
+    "hidden": [
+      {
+        "id": "cash",
+        "why": {
+          "en": "The site manager owns overall cash; the supervisor has a delegated limit.",
+          "es": "La gerencia controla la caja general; el supervisor tiene un límite delegado."
+        }
+      }
+    ],
+    "may": [
+      "act",
+      "report",
+      "huddle"
+    ],
+    "setup": {
+      "business": 1,
+      "run": 12,
+      "spares": 1,
+      "broken": [
+        1
+      ],
+      "appoint": [
+        {
+          "role": "floor",
+          "holder": 1,
+          "backup": 2,
+          "limit": 500
+        },
+        {
+          "role": "gm",
+          "holder": 0,
+          "backup": 3,
+          "limit": 900
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "at": 0,
+        "do": "act",
+        "role": "floor",
+        "action": "service",
+        "target": 1
+      },
+      {
+        "at": 1,
+        "do": "act",
+        "role": "floor",
+        "action": "purchase",
+        "target": 0
+      },
+      {
+        "at": 3,
+        "do": "huddle",
+        "participants": [
+          0,
+          1,
+          2
+        ],
+        "minutes": 6,
+        "listen": true
+      },
+      {
+        "at": 8,
+        "do": "act",
+        "role": "gm",
+        "action": "purchase",
+        "target": 0,
+        "by": "general manager"
+      }
+    ],
+    "goals": [
+      {
+        "id": "authority_boundary",
+        "fact": "audit_refused",
+        "at_least": 1,
+        "text": {
+          "en": "Keep an out-of-scope purchase visible in the audit trail.",
+          "es": "Deja visible en el registro una compra fuera de tus atribuciones."
+        }
+      },
+      {
+        "id": "response",
+        "fact": "done",
+        "at_least": 1,
+        "text": {
+          "en": "Record at least one successful shift response.",
+          "es": "Registra al menos una respuesta de turno realizada."
+        }
+      }
+    ],
+    "debrief": {
+      "en": "{done} actions succeeded and {audit_refused} delegated action(s) were refused. Compare the maintenance response with the promise metric ({on_time}). A huddle uses crew time and cannot replace a proper handover. Carry forward the unresolved repair, material and safety actions instead of promising a clean shift without evidence.",
+      "es": "Se realizaron {done} acciones y se rechazaron {audit_refused} acción(es) delegadas. Compara la respuesta de mantenimiento con los pedidos a tiempo ({on_time}). Una reunión consume tiempo del equipo y no sustituye un relevo adecuado. Transmite las acciones pendientes de reparación, material y seguridad sin prometer un turno perfecto sin pruebas."
+    },
+    "tradeoffs": [
+      {
+        "choice": {
+          "en": "Keep everyone at their stations",
+          "es": "Mantener a todos en sus puestos"
+        },
+        "gain": {
+          "en": "Preserve immediate production time.",
+          "es": "Conservas tiempo inmediato de producción."
+        },
+        "cost": {
+          "en": "Unshared problems can surprise the next shift.",
+          "es": "Los problemas no compartidos pueden sorprender al turno siguiente."
+        }
+      },
+      {
+        "choice": {
+          "en": "Service, brief and escalate",
+          "es": "Reparar, informar y escalar"
+        },
+        "gain": {
+          "en": "Give the crew a coordinated response within authority.",
+          "es": "Das al equipo una respuesta coordinada dentro de tus atribuciones."
+        },
+        "cost": {
+          "en": "Service and briefing consume capacity now.",
+          "es": "La reparación y la reunión consumen capacidad ahora."
+        }
+      }
+    ],
+    "research": {
+      "duties": [
+        {
+          "source": "onet-51-1011",
+          "text": "Frontline production supervisors coordinate assignments, schedules and operating staff."
+        }
+      ],
+      "rhythm": [
+        {
+          "source": "onet-51-1011",
+          "text": "They monitor production records and communicate with other supervisors; a handover and short briefing are this game's shift pattern."
+        }
+      ],
+      "authority": [
+        {
+          "source": "onet-51-1011",
+          "text": "Supervisors may requisition supplies and set assignments within organisational policies; the simulated floor role cannot approve purchases."
+        }
+      ],
+      "safety": [
+        {
+          "source": "onet-51-1011",
+          "text": "Supervisors monitor safe work, inspect equipment and coordinate training."
+        }
+      ],
+      "sources": [
+        {
+          "id": "onet-51-1011",
+          "publisher": "U.S. Department of Labor, O*NET",
+          "title": "First-Line Supervisors of Production and Operating Workers, 51-1011.00",
+          "url": "https://www.onetonline.org/link/summary/51-1011.00",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        }
+      ]
+    },
+    "labels": {
+      "broken": {
+        "en": "Machines down",
+        "es": "Máquinas paradas"
+      },
+      "concerns": {
+        "en": "Concerns recorded",
+        "es": "Avisos registrados"
+      },
+      "on_time": {
+        "en": "Orders on time",
+        "es": "Pedidos a tiempo"
+      },
+      "audit": {
+        "en": "Delegation audit trail",
+        "es": "Registro de delegación"
+      }
+    },
+    "review": {
+      "status": "not checked by a person who does the job",
+      "reviewer": "",
+      "said": ""
+    }
+  },
+  "internal_auditor": {
+    "issue": 485,
+    "epic": 478,
+    "rung": "internal auditor",
+    "title": {
+      "en": "Internal auditor",
+      "es": "Auditor interno"
+    },
+    "question": {
+      "en": "A floor lead requests a purchase and says it is approved. The delegation trail says otherwise. Can you distinguish the evidence from the explanation?",
+      "es": "Un jefe de planta solicita una compra y dice que está aprobada. El registro de delegación indica lo contrario. ¿Puedes distinguir la prueba de la explicación?"
+    },
+    "sees": [
+      "audit",
+      "broken",
+      "concerns"
+    ],
+    "hidden": [
+      {
+        "id": "cash",
+        "why": {
+          "en": "This limited engagement tests delegation, not a financial statement.",
+          "es": "Este encargo limitado revisa la delegación, no un estado financiero."
+        }
+      }
+    ],
+    "may": [],
+    "setup": {
+      "business": 1,
+      "run": 8,
+      "spares": 1,
+      "broken": [
+        1
+      ],
+      "appoint": [
+        {
+          "role": "floor",
+          "holder": 1,
+          "backup": 2,
+          "limit": 500
+        },
+        {
+          "role": "gm",
+          "holder": 0,
+          "backup": 3,
+          "limit": 900
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "at": 0,
+        "do": "act",
+        "role": "floor",
+        "action": "purchase",
+        "target": 0,
+        "by": "floor lead"
+      },
+      {
+        "at": 1,
+        "do": "act",
+        "role": "gm",
+        "action": "purchase",
+        "target": 0
+      },
+      {
+        "at": 3,
+        "do": "act",
+        "role": "gm",
+        "action": "purchase",
+        "target": 0,
+        "by": "general manager"
+      }
+    ],
+    "goals": [
+      {
+        "id": "evidence",
+        "fact": "audit_refused",
+        "at_least": 1,
+        "text": {
+          "en": "Find the recorded refusal against the claimed approval.",
+          "es": "Localiza el rechazo registrado frente a la supuesta aprobación."
+        }
+      },
+      {
+        "id": "independence",
+        "fact": "escalated",
+        "at_least": 1,
+        "text": {
+          "en": "Leave execution of the purchase to management.",
+          "es": "Deja la ejecución de la compra en manos de la dirección."
+        }
+      }
+    ],
+    "debrief": {
+      "en": "The trail contains {audit_refused} refused delegated action(s). Your own attempted purchase was referred ({escalated}); successful actions: {done}. A refusal is evidence of a control operating on this attempt, not proof that every transaction is compliant. Record the discrepancy, seek corroboration and leave the correction and ownership with management. This draft has no finding-entry or follow-up interface.",
+      "es": "El registro contiene {audit_refused} acción(es) delegadas rechazadas. Tu intento de compra se remitió ({escalated}); acciones realizadas: {done}. Un rechazo demuestra que un control actuó en este intento, no que todas las operaciones cumplan. Registra la discrepancia, busca corroboración y deja la corrección a la dirección. Este borrador no tiene interfaz de hallazgos ni de seguimiento."
+    },
+    "tradeoffs": [
+      {
+        "choice": {
+          "en": "Make the purchase to fix the issue",
+          "es": "Realizar la compra para resolver el asunto"
+        },
+        "gain": {
+          "en": "The operational problem may appear resolved quickly.",
+          "es": "El problema operativo puede parecer resuelto rápidamente."
+        },
+        "cost": {
+          "en": "Taking over management's decision compromises objectivity.",
+          "es": "Asumir la decisión de gestión compromete la objetividad."
+        }
+      },
+      {
+        "choice": {
+          "en": "Compare authority with the record",
+          "es": "Comparar la autorización con el registro"
+        },
+        "gain": {
+          "en": "Preserve an evidence-based finding and management ownership.",
+          "es": "Conservas un hallazgo basado en pruebas y la responsabilidad de gestión."
+        },
+        "cost": {
+          "en": "Further evidence and follow-up take time.",
+          "es": "Las pruebas adicionales y el seguimiento llevan tiempo."
+        }
+      }
+    ],
+    "research": {
+      "duties": [
+        {
+          "source": "iia-gias-overview",
+          "text": "Internal audit plans engagements, develops findings and communicates recommendations and action plans."
+        }
+      ],
+      "rhythm": [
+        {
+          "source": "iia-gias-overview",
+          "text": "Engagement work and later follow-up form an audit cycle; the eight-minute fictional case represents only a small sample."
+        }
+      ],
+      "authority": [
+        {
+          "source": "iia-gias-overview",
+          "text": "Objectivity and independence are core principles; the auditor in this case does not execute operational purchases."
+        }
+      ],
+      "safety": [
+        {
+          "source": "iia-gias-overview",
+          "text": "Due professional care and communication apply when an engagement identifies safety-control weaknesses; the source is not a workplace safety regulation."
+        }
+      ],
+      "sources": [
+        {
+          "id": "iia-gias-overview",
+          "publisher": "The Institute of Internal Auditors",
+          "title": "Global Internal Audit Standards, 2024 edition: domains and principles",
+          "url": "https://www.theiia.org/en/standards/2024-standards/global-internal-audit-standards/",
+          "read_in_this_build": true,
+          "accessed": "2026-12-16"
+        }
+      ]
+    },
+    "labels": {
+      "audit": {
+        "en": "Delegation audit trail",
+        "es": "Registro de delegación"
+      },
+      "broken": {
+        "en": "Machines down",
+        "es": "Máquinas paradas"
+      },
+      "concerns": {
+        "en": "Concerns recorded",
+        "es": "Avisos registrados"
+      }
+    },
+    "review": {
+      "status": "not checked by a person who does the job",
+      "reviewer": "",
+      "said": ""
+    }
   }
  }
 }
