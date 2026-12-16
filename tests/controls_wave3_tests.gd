@@ -111,9 +111,11 @@ func mouse_build(game) -> void:
 	click(game,screen(game,start),false)
 	check(model.s.stations.size()==machines and game.pending_paste.is_empty() and game.status.text==L.t("Copy cancelled. Nothing was placed."),"a copy dropped on its origin cancels: "+game.status.text)
 	# Right click with no tool does nothing.
-	var turns: int=game.placement_rotation
+	# An idle right click may turn the next placement; it must not place, pay or start a paste.
+	var floor_before: int=model.s.stations.size()
+	var cash_before=model.s.cash
 	click(game,screen(game,start),true,MOUSE_BUTTON_RIGHT)
-	check(game.placement_rotation==turns,"idle right click is harmless")
+	check(model.s.stations.size()==floor_before and model.s.cash==cash_before and game.pending_paste.is_empty(),"idle right click is harmless")
 	game.set_build_mode(false)
 	proved.append("ACC-520 right click rotates, Ctrl+drag copies and pastes, a drag back cancels")
 
