@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
-const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer","environmental_officer","people_adviser","chief_people_officer"]
+const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer","environmental_officer","people_adviser","chief_people_officer","small_business_owner","chief_commercial_officer","chief_technology_officer","chief_executive_officer","product_design_engineer","systems_manager"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
@@ -97,6 +97,18 @@ func run() -> void:
 				check(before.available_minutes.slice(1)==after.available_minutes.slice(1),"no unrelated workers lose time")
 		if id=="chief_people_officer":
 			check(result.counts.development_goals==1 and result.counts.refused==1 and result.counts.labour_previews==1,"evidence-based development and qualified cover")
+		if id=="small_business_owner":
+			check(result.counts.audit_refused>=1,"owner's purchasing delegation enforces a limit")
+		if id=="chief_commercial_officer":
+			check(result.quote_evidence.size()==2 and result.counts.customer_terms==1,"future terms after comparing customer economics")
+		if id=="chief_technology_officer":
+			check(result.counts.capital_comparisons==1 and result.counts.capital_planned==1,"investment options and named capability project")
+		if id=="chief_executive_officer":
+			check(result.counts.board_targets==1 and result.counts.board_reads==1 and result.counts.strategy_pairs==1 and result.counts.refused>=1,"frozen target and paired strategy evidence")
+		if id=="product_design_engineer":
+			check(result.counts.product_revision==2 and result.counts.product_preserved==2 and result.counts.refused==1,"future revision preserves committed orders and refuses incompatible module")
+		if id=="systems_manager":
+			check(result.counts.capital_planned==1 and result.counts.refused==1,"not-ready capability launch remains blocked")
 		print(id,result.counts,result.goals.map(func(g): return g.met))
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
