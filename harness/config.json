@@ -270,6 +270,7 @@
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
     "scorm_tests.gd",
+    "screen_reader_tests.gd",
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
@@ -368,6 +369,10 @@
     },
     "scorm_tests.gd": {
       "pattern": "PASS: scorm \\d+ checks: ACC-1600 ",
+      "count": 1
+    },
+    "screen_reader_tests.gd": {
+      "pattern": "PASS: screen reader text: \\d+ focusable controls named",
       "count": 1
     },
     "shift_glance_tests.gd": {

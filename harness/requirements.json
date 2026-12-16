@@ -16464,5 +16464,73 @@
     ],
     "dependencies": [],
     "next_action": "Draft, not reviewed: no one who does the job has checked it and the review status stays 'not checked by a person who does the job'. Research sources are cited but were not re-read in this build. The case arithmetic is a paper oracle checked by pure functions; the simulation does not model its schedule, lots or funding, so the role day plays with the existing report, act and huddle decisions. Partly meets its issue until a practitioner review is recorded."
+  },
+  {
+    "id": "ACC-2260",
+    "description": "Spanish business panel (#1004): the business status, contract, dispatch lead, expansion, quality and order release, payment terms, lead authority and the campaign chapter brief (title, description, commitment and optional mastery) are composed through localization.gd, and the floor mission line shows the chapter commitment in Spanish; the localisation coverage walk now includes the business status and the mission line",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "tests/localization_coverage_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/sim/campaign_chapters.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Spanish is a draft, not reviewed by a native speaker (#1004 criterion 2). Still English on some screens: the status line, the event log, the materials status and report body (simulation text), the finale chapter's extra sentences and the review countdown on the quality line."
+  },
+  {
+    "id": "ACC-2265",
+    "description": "Screen-reader names (#231): on the title, new game, settings and pause menus, the floor HUD and the report, business, materials, crew and experiment panels, every visible control a player can focus has text or an accessible name, in English and Spanish; the experiment panel's text fields and number boxes are named",
+    "release": "v1",
+    "owner": "Accessibility",
+    "acceptance": "tests/screen_reader_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/experiment_ui.gd"
+    ],
+    "tests": [
+      "tests/screen_reader_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Headless check of the names given to Godot's accessibility tree only. Not checked with a real screen reader or a person who uses one; other dialogs and planner screens are not walked."
+  },
+  {
+    "id": "ACC-2266",
+    "description": "Floor cursor speech (#231): the status line is a polite live region, and moving the keyboard floor cursor with no tool in hand puts the tile, the machine there with its state, the people there, or Empty floor on it, in English and Spanish",
+    "release": "v1",
+    "owner": "Accessibility",
+    "acceptance": "tests/screen_reader_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/screen_reader_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Whether a screen reader actually speaks the live region on each platform is unverified; needs a pinned Windows export with NVDA and a person who uses a screen reader (#231 criterion 2). Orders are not yet on the cursor or in the floor list."
+  },
+  {
+    "id": "ACC-2267",
+    "description": "Floor reader list (#231): the floor reader node's accessible description lists every machine with its name, tile and state (its problem first) after the emergencies and worker labels, in English and Spanish",
+    "release": "v1",
+    "owner": "Accessibility",
+    "acceptance": "tests/screen_reader_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/screen_reader_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not checked with a real screen reader. Open orders, selection and available actions are not in the list yet (Stage 73)."
   }
 ]
