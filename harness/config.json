@@ -251,6 +251,7 @@
     "safety_authority_tests.gd",
     "safety_drills_tests.gd",
     "safety_ergonomics_tests.gd",
+    "safety_evidence_exercises_tests.gd",
     "safety_method_modules_tests.gd",
     "safety_psychosocial_tests.gd",
     "safety_recovery_tests.gd",
