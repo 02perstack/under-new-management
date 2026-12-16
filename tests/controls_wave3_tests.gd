@@ -113,7 +113,7 @@ func mouse_build(game) -> void:
 	# Right click with no tool does nothing.
 	var turns: int=game.placement_rotation
 	click(game,screen(game,start),true,MOUSE_BUTTON_RIGHT)
-	check(game.placement_rotation!=turns or true,"idle right click is harmless")
+	check(game.placement_rotation==turns,"idle right click is harmless")
 	game.set_build_mode(false)
 	proved.append("ACC-520 right click rotates, Ctrl+drag copies and pastes, a drag back cancels")
 

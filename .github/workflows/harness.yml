@@ -17,7 +17,9 @@ jobs:
     outputs:
       package: ${{ steps.scope.outputs.package }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       # A pull request that only edits repository documents, or only Training/modules/*.json, skips packaging.
       # Every pull request runs the full source gates. Packaging is the only step skipped for module-only PRs.
       - name: Decide whether packaging is needed
@@ -36,13 +38,13 @@ jobs:
             fi
           fi
           echo "package=$package" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.11'
       # The cache key is the version and checksum, so a new pin is a new key. The cache holds only the download:
       # the checksum is checked on every run, and a file that fails it is downloaded again.
       - name: Restore checksum-pinned engine download
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/unm-godot-download
           key: godot-4.7.2-linux-x86_64-cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
@@ -63,6 +65,8 @@ jobs:
           mv Godot_v4.7.2-stable_linux.x86_64 godot
           chmod +x godot
           echo "$RUNNER_TEMP/unm-godot" >> "$GITHUB_PATH"
+      - name: Install Pillow for the art contrast check
+        run: python -m pip install --disable-pip-version-check pillow==12.3.0
       - name: Execute source gates
         id: source_gates
         run: python -m harness verify
@@ -71,7 +75,7 @@ jobs:
         run: python docs/research/implementation-readiness/focused_verify.py --ci-failure
       - name: Preserve all evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: harness-evidence
           path: harness/evidence/
@@ -85,11 +89,13 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.11'
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: harness-evidence
           path: harness/evidence
@@ -141,7 +147,7 @@ jobs:
       # The repository is public, so keep the record only: uploading the packages would distribute an unapproved build.
       - name: Preserve manifest, checksums and build logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-record
           path: |

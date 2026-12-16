@@ -246,7 +246,7 @@ const BACKUP_PATH = "user://first_shift.backup.json"
 const PENDING_PATH = "user://first_shift.pending.json"
 const AUTOSAVE_INTERVAL = 60
 ## A save keeps up to three copies of the game, each about 20 KB larger every shift, so this is some 1,000 shifts.
-## shortcut: history is never trimmed, and saving slows as it grows; trim settled orders and old entries if that hurts.
+## shortcut: history is never trimmed, and saving slows as it grows; trim settled orders and old entries if that hurts (#1034).
 const MAX_SAVE_BYTES = 67108864
 var save_panel: PanelContainer
 var save_selector: OptionButton
@@ -1520,7 +1520,7 @@ func update_placement() -> void: placement_tool.update_placement()
 func toggle_walk() -> void:
 	walking=not walking
 	placement_tool.cancel_tool()
-	set_status("Walk mode: click a reachable floor tile. The owner is an observer in this prototype." if walking else "Management mode: select a station or inspect an order.")
+	set_status("Walk mode: click a reachable floor tile. In walk mode you watch the floor and cannot give orders." if walking else "Management mode: select a station or inspect an order.")
 
 func switch_scenario() -> void:
 	var friday: bool=not model.s.get("friday",false)

@@ -4,7 +4,7 @@ Players, educators, people who do these jobs, translators and developers are wel
 
 ## Set up
 
-You need Python 3.11 or later (standard library only) and the Godot 4.7.2 console build. Set `GODOT_BIN` if Godot is not on your path.
+You need Python 3.11 or later (the harness uses the standard library only; the art, audio and web-smoke tools need the packages in `harness/requirements-tools.txt`) and the Godot 4.7.2 console build. Set `GODOT_BIN` if Godot is not on your path.
 
 ```text
 python -m harness trace
