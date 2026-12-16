@@ -31,7 +31,7 @@ Use a closing keyword only when the whole issue is met.
 There are no published releases yet. Each one follows these steps.
 
 1. Set `config/version` in `project.godot` and add a [CHANGELOG](CHANGELOG.md) entry.
-2. Merge to `main` with checks passing.
+2. Merge to `main` with checks passing. Content review follows [docs/REVIEW_POLICY.md](docs/REVIEW_POLICY.md).
 3. Build with `./Build-Windows.ps1` (see [build instructions](docs/DEPLOY.md)).
 4. Tag the commit and publish a GitHub release, marked pre-release until the [release checklist](docs/V1_RELEASE_CHECKLIST.md) is met. The maintainer approves publishing.
 
