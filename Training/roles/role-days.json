@@ -3724,6 +3724,414 @@
         "reviewer": "",
         "said": ""
       }
+    },
+    "storeperson": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is not part of this role's view.",
+            "es": "El saldo bancario de la empresa no forma parte de la vista de este puesto."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 457,
+      "rung": "storeperson",
+      "title": {
+        "en": "Storeperson",
+        "es": "Almacenero"
+      },
+      "question": {
+        "en": "A short delivery arrives requiring inspection. Where can it wait without blocking the next receipt?",
+        "es": "Llega una entrega incompleta que requiere inspección. ¿Dónde puede esperar sin bloquear la siguiente recepción?"
+      },
+      "sees": [
+        "receiving_units",
+        "rack_units"
+      ],
+      "labels": {
+        "receiving_units": {
+          "en": "Receiving area units",
+          "es": "Unidades en recepción"
+        },
+        "rack_units": {
+          "en": "Sheet / component rack units",
+          "es": "Unidades en estantes de chapa / componentes"
+        }
+      },
+      "may": [
+        "receive_stock",
+        "putaway"
+      ],
+      "setup": {
+        "case": "two_loads_one_dock",
+        "run": 45,
+        "pause_release": true
+      },
+      "decisions": [
+        {
+          "at": 14,
+          "do": "receive_stock",
+          "held": 5,
+          "rejected": 0
+        },
+        {
+          "at": 21,
+          "do": "receive_stock",
+          "held": 0,
+          "rejected": 0
+        },
+        {
+          "at": 21,
+          "do": "putaway",
+          "lot": 1,
+          "destination": 1
+        },
+        {
+          "at": 32,
+          "do": "sample_lot",
+          "lot": 1,
+          "note": "Connector checked",
+          "by": "quality_inspector"
+        },
+        {
+          "at": 32,
+          "do": "release_lot",
+          "lot": 1,
+          "by": "quality_inspector"
+        },
+        {
+          "at": 33,
+          "do": "receive_stock",
+          "held": 0,
+          "rejected": 0
+        },
+        {
+          "at": 34,
+          "do": "putaway",
+          "lot": 2,
+          "destination": 0
+        }
+      ],
+      "goals": [
+        {
+          "id": "receipt",
+          "fact": "receipts",
+          "at_least": 2,
+          "text": {
+            "en": "Record both deliveries without mixing held and available material.",
+            "es": "Registra ambas entregas sin mezclar material retenido y disponible."
+          }
+        },
+        {
+          "id": "putaway",
+          "fact": "rack_units",
+          "at_least": 5,
+          "text": {
+            "en": "Move the five inspected components to the assigned rack.",
+            "es": "Traslada los cinco componentes inspeccionados al estante asignado."
+          }
+        },
+        {
+          "id": "capacity",
+          "fact": "refused",
+          "at_least": 1,
+          "text": {
+            "en": "Recognise the intake capacity limit rather than bypassing it.",
+            "es": "Reconoce el límite de recepción en lugar de ignorarlo."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Recorded receipts: {receipts}; component rack units: {rack_units}; refused moves: {refused}. Putting stock away frees receiving space, but material on hold remains unavailable until a quality reviewer releases it. This draft pauses production to isolate the storage decision; picking under production pressure remains a later exercise.",
+        "es": "Recepciones registradas: {receipts}; unidades en el estante de componentes: {rack_units}; movimientos rechazados: {refused}. Ubicar el material libera espacio de recepción, pero el material retenido no está disponible hasta que calidad lo libera. Este borrador pausa la producción para aislar la decisión de almacenamiento; la preparación bajo presión de producción queda para otro ejercicio."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Leave stock at receiving",
+            "es": "Dejar material en recepción"
+          },
+          "gain": {
+            "en": "Avoid a transfer immediately.",
+            "es": "Evita un traslado inmediato."
+          },
+          "cost": {
+            "en": "The next load can be blocked by capacity.",
+            "es": "La siguiente entrega puede quedar bloqueada por falta de espacio."
+          }
+        },
+        {
+          "choice": {
+            "en": "Move the held lot to its rack",
+            "es": "Trasladar el lote retenido a su estante"
+          },
+          "gain": {
+            "en": "Free intake space without releasing the hold.",
+            "es": "Libera espacio de recepción sin levantar la retención."
+          },
+          "cost": {
+            "en": "The transfer needs time and a clear route.",
+            "es": "El traslado requiere tiempo y una ruta despejada."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-53-7065",
+            "text": "Receive, identify, store and retrieve materials; inspect shipments for correct fulfilment."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-43-5071",
+            "text": "Check receipts, discrepancies and records as goods arrive; prepare stock for the next requirement."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-43-5071",
+            "text": "Inventory clerks record and reconcile discrepancies. This case separates stock movement from quality release as a scenario-specific responsibility."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-warehouse",
+            "text": "Respect storage capacity and unobstructed access; handling equipment needs appropriate safe operation."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-43-5071",
+            "title": "Shipping, Receiving, and Inventory Clerks",
+            "url": "https://www.onetonline.org/link/details/43-5071.00",
+            "publisher": "U.S. Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "onet-53-7065",
+            "title": "Stockers and Order Fillers",
+            "url": "https://www.onetonline.org/link/details/53-7065.00",
+            "publisher": "U.S. Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-warehouse",
+            "title": "Warehousing: Hazards and Solutions",
+            "url": "https://www.osha.gov/warehousing/hazards-solutions",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "dispatch_coordinator": {
+      "epic": 451,
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "The company bank balance is not part of this role's view.",
+            "es": "El saldo bancario de la empresa no forma parte de la vista de este puesto."
+          }
+        }
+      ],
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "issue": 458,
+      "rung": "dispatch coordinator",
+      "title": {
+        "en": "Dispatch coordinator",
+        "es": "Coordinador de expediciones"
+      },
+      "question": {
+        "en": "Can an additional collection help the workshop without promising that goods will be ready before they actually are?",
+        "es": "¿Puede una recogida adicional ayudar al taller sin prometer que los productos estarán listos antes de que lo estén realmente?"
+      },
+      "sees": [
+        "collection_minute",
+        "dispatch_count"
+      ],
+      "labels": {
+        "collection_minute": {
+          "en": "Additional collection minute",
+          "es": "Minuto de recogida adicional"
+        },
+        "dispatch_count": {
+          "en": "Orders dispatched",
+          "es": "Pedidos expedidos"
+        }
+      },
+      "may": [
+        "extra_collection"
+      ],
+      "setup": {
+        "case": "two_loads_one_dock",
+        "run": 50,
+        "pause_release": false
+      },
+      "decisions": [
+        {
+          "at": 14,
+          "do": "receive_stock",
+          "held": 5,
+          "rejected": 0,
+          "by": "storeperson"
+        },
+        {
+          "at": 21,
+          "do": "putaway",
+          "lot": 1,
+          "destination": 1,
+          "by": "storeperson"
+        },
+        {
+          "at": 30,
+          "do": "extra_collection"
+        },
+        {
+          "at": 31,
+          "do": "extra_collection"
+        },
+        {
+          "at": 32,
+          "do": "sample_lot",
+          "lot": 1,
+          "note": "Connector checked",
+          "by": "quality_inspector"
+        },
+        {
+          "at": 32,
+          "do": "release_lot",
+          "lot": 1,
+          "by": "quality_inspector"
+        },
+        {
+          "at": 33,
+          "do": "receive_stock",
+          "held": 0,
+          "rejected": 0,
+          "by": "storeperson"
+        },
+        {
+          "at": 34,
+          "do": "putaway",
+          "lot": 2,
+          "destination": 0,
+          "by": "storeperson"
+        }
+      ],
+      "goals": [
+        {
+          "id": "booking",
+          "fact": "collection_booked",
+          "at_least": 1,
+          "text": {
+            "en": "Book one actual additional collection.",
+            "es": "Reserva una recogida adicional real."
+          }
+        },
+        {
+          "id": "duplicate",
+          "fact": "refused",
+          "at_least": 1,
+          "text": {
+            "en": "Recognise that the extra collection cannot be booked twice.",
+            "es": "Reconoce que no se puede reservar dos veces la recogida adicional."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "Additional collection booked: {collection_booked}; orders actually dispatched by the observation cut-off: {dispatch_count}. A booked vehicle is not a shipped order. Compare readiness, capacity and the original promise before committing the fee. This script observes a booking and a duplicate refusal; it does not establish a rescued delivery.",
+        "es": "Recogida adicional reservada: {collection_booked}; pedidos realmente expedidos al cierre de la observación: {dispatch_count}. Un vehículo reservado no equivale a un pedido expedido. Compara la disponibilidad, la capacidad y la promesa original antes de comprometer el coste. Este guion observa una reserva y el rechazo de una duplicada; no demuestra una entrega recuperada."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Book the extra collection",
+            "es": "Reservar la recogida adicional"
+          },
+          "gain": {
+            "en": "A real earlier collection becomes available.",
+            "es": "Se habilita una recogida anterior real."
+          },
+          "cost": {
+            "en": "The fee is incurred even if no load is ready.",
+            "es": "Se incurre en el coste aunque no haya carga lista."
+          }
+        },
+        {
+          "choice": {
+            "en": "Use the planned pickup",
+            "es": "Utilizar la recogida prevista"
+          },
+          "gain": {
+            "en": "No extra collection fee.",
+            "es": "Sin coste adicional de recogida."
+          },
+          "cost": {
+            "en": "Readiness and capacity can still threaten the promise.",
+            "es": "La disponibilidad y la capacidad pueden seguir amenazando la promesa."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "onet-43-5071",
+            "text": "Arrange shipments and verify shipment records, destination and discrepancies."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "onet-43-5071",
+            "text": "Coordinate outgoing transport against readiness, priorities and available space."
+          }
+        ],
+        "authority": [
+          {
+            "source": "onet-43-5071",
+            "text": "The clerk coordinates shipments; the case allows one fixed-price additional collection, not unlimited contracting authority."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-warehouse",
+            "text": "Keep loading areas clear and respect vehicle and handling limitations; never treat a deadline as permission to skip safe checks."
+          }
+        ],
+        "sources": [
+          {
+            "id": "onet-43-5071",
+            "title": "Shipping, Receiving, and Inventory Clerks",
+            "url": "https://www.onetonline.org/link/details/43-5071.00",
+            "publisher": "U.S. Department of Labor, O*NET",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          },
+          {
+            "id": "osha-warehouse",
+            "title": "Warehousing: Hazards and Solutions",
+            "url": "https://www.osha.gov/warehousing/hazards-solutions",
+            "publisher": "US OSHA",
+            "read_in_this_build": true,
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
     }
   }
 }
