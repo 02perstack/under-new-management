@@ -205,6 +205,10 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return {"ok":review.contains("follow-up was recorded"),"text":review}
 		"labour_preview":
 			var plan: Dictionary=People.labour_plan(model,d.demand)
+			# Expose actual available regular minutes, not health information or assumptions about identity.
+			plan["available_minutes"]=[]
+			for index in model.s.workers.size():
+				plan.available_minutes.append({"worker":index,"minutes":People.available_minutes(model,model.s.workers[index],plan.window)})
 			return {"ok":not plan.get("rows",[]).is_empty(),"text":str(plan.get("rows",[]).size()),"labour_evidence":plan}
 		"receive_stock":
 			var received: String=model.check_in_delivery(int(d.held),int(d.rejected))
