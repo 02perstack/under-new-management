@@ -273,19 +273,19 @@
 			"es": "Caso nuevo: una línea de embotellado"
 		},
 		"brief": {
-			"en": "A bottling line you have not seen before. Use the same method from the record alone: find the three factors, OEE and the total loss.",
-			"es": "Una línea de embotellado que no has visto antes. Usa el mismo método solo con el registro: halla los tres factores, el OEE y la pérdida total."
+			"en": "A bottling line you have not seen before. Use the same method from the record alone: find the three factors, OEE and the total loss. The ideal cycle is 0.5 min per piece.",
+			"es": "Una línea de embotellado que no has visto antes. Usa el mismo método solo con el registro: halla los tres factores, el OEE y la pérdida total. El ciclo ideal es de 0,5 min por pieza."
 		},
 		"sheet": [
 			{
-				"en": "Shift record: planned production time 600 min. Breakdown 90 min. Setup 30 min. Ideal cycle 0.5 min per bottle batch. Pieces made 800. Good pieces 760.",
-				"es": "Registro de turno: tiempo de producción planificado 600 min. Avería 90 min. Cambio 30 min. Ciclo ideal 0,5 min por lote de botellas. Piezas fabricadas 800. Piezas buenas 760."
+				"en": "Shift record: planned production time 600 min. Breakdown 90 min. Setup 30 min. Ideal cycle 0.5 min per piece. Pieces made 800. Good pieces 760.",
+				"es": "Registro de turno: tiempo de producción planificado 600 min. Avería 90 min. Cambio 30 min. Ciclo ideal 0,5 min por pieza. Piezas fabricadas 800. Piezas buenas 760."
 			}
 		],
 		"data": {},
 		"imperfect": {
-			"en": "Ideal cycle is given per batch, not per piece; the record does not say which convention the plant uses.",
-			"es": "El ciclo ideal se da por lote, no por pieza; el registro no dice qué convención usa la planta."
+			"en": "Breakdown and setup are logged as whole minutes.",
+			"es": "La avería y el cambio se registran en minutos enteros."
 		},
 		"task": {
 			"type": "calculation",
