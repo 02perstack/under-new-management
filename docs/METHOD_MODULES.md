@@ -1,6 +1,6 @@
 # Writing a method module
 
-This page is for the person who builds a Wave 1 method module (for example MA12 MTBF, MA1 criticality, SU1 reorder rules). It explains the four shared pieces and how to use them. Standard: `docs/planning/college-level-standard.md` (kept outside the repo for now).
+This page is for the person who builds a Wave 1 method module (for example MA12 MTBF, MA1 criticality, SU1 reorder rules). It explains the four shared pieces and how to use them. Standard: [college-level standard](planning/college-level-standard.md) (draft). Review labels follow [REVIEW_POLICY.md](REVIEW_POLICY.md).
 
 A module is **one JSON file** in `Training/modules/`. You write data, not code. If you need a new formula, add it to the statistics library with a worked-example test.
 

@@ -32,7 +32,7 @@ Bots and scripts played these on 2026-12-14 ([proposals, section 11](planning/pl
 
 ## Not verified (needs a person)
 - Screen reader, physical controller and touch. V1 claims keyboard and mouse only.
-- Spanish: a pilot with no native-speaker review. Some screens still show English.
+- Spanish: a pilot not yet verified by the owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md). Some screens still show English.
 - Fresh-player sessions, facilitator session and learning transfer, balance (checked by scripted runs only).
 - Owner review of art, motion, equipment tiers, crew legibility and sound.
 - The exact Windows ZIP on a clean system. Only Windows 11 on the developer's machine has been exercised.

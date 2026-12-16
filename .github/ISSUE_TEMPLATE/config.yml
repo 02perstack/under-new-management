@@ -2,4 +2,4 @@ blank_issues_enabled: true
 contact_links:
   - name: Support guide
     url: https://github.com/02perstack/under-new-management/blob/main/docs/SUPPORT_GUIDE.md
-    about: Common problems with saves, the browser version and settings.
+    about: Common problems with saves, settings, language packs and the web build.

@@ -2,6 +2,12 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Mid-December batch (16 December)
+- Draft method modules, not reviewed by a subject expert: service level, TPM pillars, failure-mode monitoring, control charts, process capability, gauge study, autonomous maintenance, reliability block diagrams and the human-performance and regional compliance drafts (#1129, #1130, #1131, #1133, #1134, #1135, #1136, #1139, #1140, #1141, #1142, #1143, #1146, #1147, #1148, #1149, #1152, #1153, #1155, #1156, #1157); every training module is checked to load (#1151).
+- Draft hazard lessons, not reviewed (#1161, #1163, #1164, #1166, #1167); each hazard lesson shows its jurisdictions, review status and sources (#1127); a rubric level may grade the unfamiliar follow-up case (#1165); transfer assessment export names its rubric (#1150).
+- Customer returns from shipped lots get a route (#1169); settled orders go to an append-only history log so saving stays flat (#1172); Spanish for the planner dialogs (#1162).
+- Release and project: one version named across all packages (#1132); third-party notices (#1138); faster CI for module-only changes (#1158); review policy (#1174); docs brought up to date and checklist reconciled (#1122, #1123, #1124, #1125, #1126, #1128, #1175, #1176, #1178); professional clean-up of docs, licence and AI disclosure (#1182); CI actions pinned and code comments tidied (#1184).
+
 ## Building, catalogue and workshop look (December)
 - Build from the floor: a picture shelf and drag-drawn rooms (#1098); one sign per room (#1097); a two-page mail-order supply catalogue (#1099); one look for the catalogue, build shelf, room signs and pause menu (#1100).
 - Workshop visuals, responsive reports and employee decisions (#1096); press, forming and soldering tools with their own strokes (#1086).

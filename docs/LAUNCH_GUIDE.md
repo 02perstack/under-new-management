@@ -2,7 +2,9 @@
 
 Version: build20-dev (development preview, not a release). The packaging check (`harness/release.py`) refuses a package whose version in `project.godot` this guide does not name.
 
-The game was formerly called Work in Motion. The custom save directory and some file-format identifiers keep their historical names so old saves still load.
+**No packaged build is published yet.** The Windows and web steps below apply once a release is on the project's GitHub releases page. To play now, run from source as described in the [README](../README.md#play-it).
+
+The game was formerly called Work in Motion, and before that Factory / Fork. The custom save directory and some file-format identifiers keep their historical names so old saves still load.
 
 ## Windows build
 1. Extract the whole ZIP to a folder (spaces in the path are fine).

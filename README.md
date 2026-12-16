@@ -1,10 +1,16 @@
 # Under New Management: A Matter of Process
 
+[![Verification](https://github.com/02perstack/under-new-management/actions/workflows/harness.yml/badge.svg?branch=main)](https://github.com/02perstack/under-new-management/actions/workflows/harness.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+![Status: development preview](https://img.shields.io/badge/status-development%20preview-orange.svg)
+
 **Experience is expensive. This isn't.**
+
+> **Status:** development preview (`build20-dev`). There is no packaged release yet, so to play you run it from source (see [Play it](#play-it)). Method lessons are drafts. Safety and legal content is research-based and has not been reviewed by a qualified person, so it is for practice and discussion, not certification.
 
 The factory is yours. Orders are due, a machine has stopped, your best operator is the only one who can run it, and the cash is tight. Make the call, run the shift and see what it cost.
 
-A management game and training simulator that teaches how a business really works, by letting you run one.
+A management game and training simulator where you learn how a business works by practising running one.
 
 ![The title screen: a workshop floor with its crew beside the main menu](docs/media/title.png)
 
@@ -29,7 +35,7 @@ You solve the problem first. Then the game tells you that what you did has a nam
 
 ![A case file: four decisions about a faster machine that shipped nothing extra, then the method is named](docs/media/case-file.gif)
 
-| Area | Playable now |
+| Area | In the preview (draft lessons, not reviewed) |
 | --- | --- |
 | Improvement and problem solving | Lean, Kaizen, PDCA, Gemba walks, the eight wastes, 5S, standard work, DMAIC, A3, 8D, poka-yoke |
 | Flow and quality | Theory of Constraints, value stream mapping, SMED, heijunka, kanban, takt time, OEE, statistical process control |
@@ -38,7 +44,7 @@ You solve the problem first. Then the game tells you that what you did has a nam
 | Supply and finance | Reorder points, ABC and XYZ, forecasting, full double-entry ledger, break-even, payback, NPV, IRR |
 | People | Cross-training, skills matrix, delegation, coaching, difficult conversations, huddles, Hoshin Kanri |
 
-The deeper method lessons are early drafts, and for now they open from the case files in the campaign progress report. Safety content is for practice and discussion, not certification.
+Most of these methods appear as decisions in the simulation. The deeper method lessons are early drafts that no expert has reviewed yet; for now they open from the case files in the campaign progress report. Safety content is for practice and discussion, not certification.
 
 ## Safety you can act on
 
@@ -52,17 +58,17 @@ Run a timed workshop, build your own sites and scenarios, package a case for a l
 
 ## Where it is going
 
-The aim is college-level management training that anyone can afford.
+The aim is affordable management training that reaches a college-level standard. That standard is still a draft, and no lesson meets it yet.
 
 1. **Next:** a browser version, so nobody has to install anything.
-2. **Then:** 32 workplace hazard situations, and job roles from operator and apprentice to storeperson.
-3. **Later:** 40 job roles in all, 391 management methods, regional workplace law and more languages.
+2. **Then:** workplace hazard situations, and job roles from operator and apprentice to storeperson.
+3. **Later:** more job roles, a wider catalogue of management methods, regional workplace law and more languages.
 
-[Full roadmap](docs/ROADMAP.md)
+[Full roadmap](docs/ROADMAP.md) · [Roadmap board](https://github.com/users/02perstack/projects/1) · [Start here](https://github.com/02perstack/under-new-management/issues/1185)
 
 ## Play it
 
-Free and open source, in English and Spanish. With [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) installed:
+Free and open source. In English, with a Spanish pilot (some screens are still in English). No packaged download is published yet. With [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) installed:
 
 ```text
 git clone https://github.com/02perstack/under-new-management.git
@@ -73,5 +79,11 @@ godot --path under-new-management
 ## Made by
 
 **Nathan Taylor**, an operations leader with experience across construction, manufacturing, Defence, trades and business management. [Connect on LinkedIn](https://www.linkedin.com/in/nathan-taylor02/)
+
+**How it is made:** the game is designed and directed by Nathan and built with AI assistance. Claude Code (Anthropic) wrote much of the code, tests and documentation, and an automated test harness checks every change. All artwork was made with AI image tools (ChatGPT and Claude). See [Art/PROVENANCE.md](Art/PROVENANCE.md) for details.
+
+## Licence
+
+The code, art, audio, training content and documentation are released under the [MIT licence](LICENSE), unless a file or [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) says otherwise (fonts, the Godot Engine, and O*NET data each carry their own terms).
 
 [How it is built](docs/TECHNICAL.md) · [Known limits](docs/KNOWN_LIMITATIONS.md) · [Docs](docs/README.md) · [Feedback](https://github.com/02perstack/under-new-management/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [MIT licence](LICENSE)
