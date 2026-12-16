@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "note": "Draft control, storage and racking scenarios (#522, #524, #525, #526, #527). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources are to be confirmed. Issue #523 is a parent tracker for #524-#531 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "jurisdiction_profiles": [
+    "New South Wales",
+    "federal OSHA (general industry)"
+  ],
+  "run": {
+    "floor_ticks": 24,
+    "report_at": 5,
+    "restart_at_fix": 12,
+    "restart_at_redesign": 30,
+    "run_to": 45
+  },
+  "cases": [
+    {
+      "id": "refuse-pressure-to-skip",
+      "issue": 522,
+      "title": "The manager who wants the interlock bypassed",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A production manager asks a shift lead to run a machine with its interlock bypassed for the afternoon, because a customer visit is due and the line is behind. The shift lead has the authority to say no.",
+      "evidence_trail": [
+        "The interlock trips whenever the cover is opened for a clearance, and the bypass key is kept in the manager's drawer.",
+        "The customer visit is on the schedule for two o'clock, and the line is two hours behind.",
+        "The shift lead has refused a bypass before and was overruled by the manager the next day."
+      ],
+      "responses": [
+        {
+          "id": "refuse-offer-escalate",
+          "label": "Say no, offer another route to the output, and escalate the instruction in writing",
+          "defensible": true,
+          "pattern": "refuse_offer_escalate",
+          "benefit": "The control stays in place, the shift lead is supported, and the instruction is on record.",
+          "cost": "The visit may see a slower line, and the manager is annoyed.",
+          "debrief": "Refusing, offering another way to the output and escalating makes the decision visible to the people who can own it.",
+          "es": {
+            "label": "Negarse, ofrecer otra forma de sacar la producción y escalar la instrucción por escrito",
+            "benefit": "El control se mantiene, la persona responsable del turno tiene apoyo y la instrucción queda registrada.",
+            "cost": "La visita puede ver una línea más lenta, y el jefe se enfada.",
+            "debrief": "Negarse, ofrecer otra vía para la producción y escalar hace visible la decisión ante quienes pueden responder por ella."
+          }
+        },
+        {
+          "id": "stop-and-decide",
+          "label": "Stop the machine, hold the line, and ask the site safety lead to decide with the manager that day",
+          "defensible": true,
+          "pattern": "stop_and_decide",
+          "benefit": "The decision is made with the person responsible for safety, not under pressure on the floor.",
+          "cost": "The line stops, and the visit is disrupted.",
+          "debrief": "Stopping and bringing in the safety lead is defensible when the pressure to bypass cannot be resolved on the shift.",
+          "es": {
+            "label": "Parar la máquina, retener la línea y pedir a la persona responsable de seguridad que decida con el jefe ese día",
+            "benefit": "La decisión la toma quien responde por la seguridad, no bajo presión en la planta.",
+            "cost": "La línea se para y la visita se altera.",
+            "debrief": "Parar y traer a la persona responsable de seguridad es defendible cuando la presión para anular la protección no se puede resolver en el turno."
+          }
+        },
+        {
+          "id": "bypass-for-afternoon",
+          "label": "Bypass the interlock for the afternoon and reinstate it after the visit, since the manager is responsible",
+          "defensible": false,
+          "pattern": "bypass_for_afternoon",
+          "benefit": "The customer sees a full line, and the manager's schedule holds.",
+          "cost": "A machine runs with its protection bypassed, and the next person to clear it has no warning.",
+          "debrief": "A bypass made under pressure is taken on by whoever is on the machine, and it can outlast the visit.",
+          "es": {
+            "label": "Anular el enclavamiento por la tarde y restablecerlo después de la visita, porque el responsable es el jefe",
+            "benefit": "El cliente ve una línea llena, y el calendario del jefe se mantiene.",
+            "cost": "Una máquina funciona con su protección anulada, y quien la despeje después no tiene aviso.",
+            "debrief": "Un bypass hecho bajo presión lo asume quien esté en la máquina, y puede durar más que la visita."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A supplier who wants the cover off",
+        "situation": "A supplier's engineer asks for a cover to be removed while the machine runs, saying it is standard for the test. What do you say, and to whom?",
+        "principle": "Protection is not removed for convenience; whoever asks has to own the change.",
+        "es": {
+          "title": "Un proveedor que quiere quitar la cubierta",
+          "situation": "El ingeniero de un proveedor pide quitar una cubierta mientras la máquina funciona, porque dice que es lo habitual en la prueba. ¿Qué respondes, y a quién?",
+          "principle": "La protección no se quita por comodidad; quien lo pide tiene que responder por el cambio."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "El jefe que quiere anular el enclavamiento",
+        "situation": "Un jefe de producción pide a un responsable de turno que haga funcionar una máquina con el enclavamiento anulado por la tarde, porque hay una visita de cliente y la línea va retrasada. El responsable de turno tiene autoridad para decir que no.",
+        "evidence_trail": [
+          "El enclavamiento salta cada vez que se abre la cubierta para un despeje, y la llave de anulación la guarda el jefe en un cajón.",
+          "La visita del cliente está programada a las dos, y la línea va dos horas atrasada.",
+          "El responsable de turno ya se negó antes a anularlo y el jefe lo desautorizó al día siguiente."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "slip-hazard-source",
+      "issue": 524,
+      "title": "The leak that keeps getting mopped",
+      "station": 0,
+      "sim_hazard": "Spill",
+      "situation": "A leak from a cooling line keeps pooling by the packing bench. Staff mop it every hour, and the floor is slippery again within the shift. A new trolley route runs through the same spot.",
+      "evidence_trail": [
+        "The maintenance log shows six mopping call-outs for the same spot in a month, and no repair ticket.",
+        "Staff say the drain beside the bench is blocked, and the floor slopes towards the bench.",
+        "Two near-miss cards describe a slip by the bench during the afternoon."
+      ],
+      "responses": [
+        {
+          "id": "fix-source",
+          "label": "Fix the source of the leak and clear the drain, then keep the floor dry as a check",
+          "defensible": true,
+          "pattern": "fix_source",
+          "benefit": "The water stops arriving, so the slip risk falls for everyone who uses the route.",
+          "cost": "The cooling line is stopped while the fix is made.",
+          "debrief": "Fixing the source removes the cause. Mopping only moves the problem to the next hour.",
+          "es": {
+            "label": "Reparar el origen de la fuga y desatascar el desagüe, y luego comprobar que el suelo se mantiene seco",
+            "benefit": "El agua deja de llegar, así que el riesgo de resbalón baja para todos los que usan el paso.",
+            "cost": "La línea de refrigeración se para mientras se hace la reparación.",
+            "debrief": "Reparar el origen elimina la causa. Fregar solo traslada el problema a la siguiente hora."
+          }
+        },
+        {
+          "id": "drain-and-reroute",
+          "label": "Change the drainage and keep people and trolleys away from the spot until it is fixed",
+          "defensible": true,
+          "pattern": "drain_and_reroute",
+          "benefit": "People and trolleys avoid the wet area while the source and drain are sorted.",
+          "cost": "The route is longer, and the trolley schedule slips.",
+          "debrief": "Rerouting is defensible as a holding measure when the source takes time, not as the fix itself.",
+          "es": {
+            "label": "Cambiar el drenaje y mantener a personas y carros lejos de la zona hasta que se arregle",
+            "benefit": "Personas y carros evitan la zona mojada mientras se resuelven el origen y el desagüe.",
+            "cost": "La ruta es más larga, y el horario de los carros se retrasa.",
+            "debrief": "Desviar el paso es defendible como medida provisional cuando el origen tarda; no es la solución en sí."
+          }
+        },
+        {
+          "id": "mop-and-sign",
+          "label": "Keep mopping every hour and put out a wet floor sign",
+          "defensible": false,
+          "pattern": "mop_and_sign",
+          "benefit": "The line keeps running, and the sign shows the floor is being looked after.",
+          "cost": "The leak continues, and the floor is slippery between mops, which is when people fall.",
+          "debrief": "A sign warns people about the hazard; it does not remove it, and the mop only covers the leak for an hour.",
+          "es": {
+            "label": "Seguir fregando cada hora y poner un cartel de suelo mojado",
+            "benefit": "La línea sigue funcionando, y el cartel muestra que el suelo se atiende.",
+            "cost": "La fuga continúa, y el suelo resbala entre fregados, que es cuando la gente se cae.",
+            "debrief": "Un cartel avisa del peligro; no lo elimina, y la fregona solo tapa la fuga una hora."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A drip from a roof gutter",
+        "situation": "A drip from a roof gutter runs onto a loading dock every rainy day, and the site manager says it is part of the building. What would you ask first?",
+        "principle": "A recurring wet spot is a design fault until someone shows otherwise.",
+        "es": {
+          "title": "Una gotera del canalón del tejado",
+          "situation": "Una gotera del canalón del tejado cae sobre el muelle de carga cada día de lluvia, y el responsable de la planta dice que es parte del edificio. ¿Qué preguntarías primero?",
+          "principle": "Una zona mojada que se repite es un defecto de diseño hasta que alguien demuestre lo contrario."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "La fuga que siempre se friega",
+        "situation": "Una fuga de una línea de refrigeración se acumula junto a la mesa de empaquetado. El personal friega cada hora y, en el turno, el suelo vuelve a estar resbaladizo. Un nuevo recorrido de carros pasa por el mismo punto.",
+        "evidence_trail": [
+          "El registro de mantenimiento muestra seis avisos de fregado en el mismo punto en un mes, y ningún parte de reparación.",
+          "El personal dice que el desagüe junto a la mesa está atascado, y el suelo baja hacia la mesa.",
+          "Dos tarjetas de casi accidente describen un resbalón junto a la mesa por la tarde."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "protective-equipment-fit",
+      "issue": 525,
+      "title": "Gloves that do not suit the task",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "Operators on the cleaning line wear thick gloves that slow their grip and tear on the sharp edge of the cutting tray. The supervisor says the gloves are the problem, and purchasing is looking at a cheaper pair.",
+      "evidence_trail": [
+        "Three gloves have torn at the tray edge in a fortnight, and the cuts reported were minor.",
+        "Operators say the thick gloves make them drop small parts, and some have started working without gloves at the edge.",
+        "The tray edges have not been checked since the tray was replaced."
+      ],
+      "responses": [
+        {
+          "id": "remove-then-choose",
+          "label": "Remove the sharp edge first, then choose gloves that suit the task and that operators can use",
+          "defensible": true,
+          "pattern": "remove_then_choose",
+          "benefit": "The cut risk is removed at the tray, and the glove choice follows from the real task.",
+          "cost": "The tray needs changing or re-finishing, and the line pauses.",
+          "debrief": "Removing the hazard first leaves a smaller job for the gloves, and the gloves are then chosen for the task.",
+          "es": {
+            "label": "Eliminar primero el borde afilado y luego elegir guantes adecuados para la tarea y que los operarios puedan usar",
+            "benefit": "El riesgo de corte se elimina en la bandeja, y la elección de guantes se basa en la tarea real.",
+            "cost": "La bandeja hay que cambiarla o repasarla, y la línea se para.",
+            "debrief": "Quitar primero el peligro deja un trabajo menor para los guantes, que se eligen después según la tarea."
+          }
+        },
+        {
+          "id": "trial-and-review",
+          "label": "Trial two glove types with operators on the line for a week, and keep the tray edge under review",
+          "defensible": true,
+          "pattern": "trial_and_review",
+          "benefit": "Operators' experience shapes the choice, and the tray edge is checked during the trial.",
+          "cost": "The cut risk stays for the trial week, and the trial needs careful recording.",
+          "debrief": "A trial is defensible when it runs alongside the hazard fix, not in place of it.",
+          "es": {
+            "label": "Probar dos tipos de guante con operarios en la línea durante una semana, y mantener el borde de la bandeja bajo revisión",
+            "benefit": "La experiencia de los operarios guía la elección, y el borde de la bandeja se revisa durante la prueba.",
+            "cost": "El riesgo de corte continúa durante la semana de prueba, y la prueba necesita un registro cuidadoso.",
+            "debrief": "Una prueba es defendible cuando se hace junto a la corrección del peligro, no en lugar de ella."
+          }
+        },
+        {
+          "id": "cheaper-and-care",
+          "label": "Buy the cheaper gloves and tell operators to take more care at the edge",
+          "defensible": false,
+          "pattern": "cheaper_and_care",
+          "benefit": "The cost falls, and the purchasing target is met.",
+          "cost": "The hazard at the tray stays, and operators are asked to manage a cut risk with their attention.",
+          "debrief": "Asking for more care leaves the edge in place. Gloves cannot protect against a hazard that has not been removed.",
+          "es": {
+            "label": "Comprar los guantes más baratos y pedir a los operarios más cuidado en el borde",
+            "benefit": "El coste baja y se cumple el objetivo de compras.",
+            "cost": "El peligro de la bandeja sigue, y se pide a los operarios que controlen un riesgo de corte con su atención.",
+            "debrief": "Pedir más cuidado deja el borde como está. Los guantes no protegen de un peligro que no se ha eliminado."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "Eye protection on a grinder",
+        "situation": "Operators on a grinder say the visor fogs, and they have started lifting it. Purchasing wants a cheaper visor. What would you check first?",
+        "principle": "Protection that stops being worn is a design problem, not a discipline problem.",
+        "es": {
+          "title": "Protección ocular en una amoladora",
+          "situation": "Los operarios de una amoladora dicen que la pantalla se empaña y han empezado a levantarla. Compras quiere una pantalla más barata. ¿Qué comprobarías primero?",
+          "principle": "La protección que deja de usarse es un problema de diseño, no de disciplina."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Guantes que no sirven para la tarea",
+        "situation": "Los operarios de la línea de limpieza llevan guantes gruesos que les quitan agarre y se rompen en el borde afilado de la bandeja de corte. El supervisor dice que el problema son los guantes, y compras mira un par más barato.",
+        "evidence_trail": [
+          "En dos semanas se han roto tres guantes en el borde de la bandeja, y los cortes comunicados fueron leves.",
+          "Los operarios dicen que los guantes gruesos hacen que se les caigan piezas pequeñas, y algunos han empezado a trabajar sin guantes en el borde.",
+          "Los bordes de la bandeja no se han revisado desde que se cambió la bandeja."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "flammable-storage",
+      "issue": 526,
+      "title": "Containers collecting by the work",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "Solvent containers have started collecting by the assembly benches, some left open between jobs. The team says it is quicker to keep them close, and the storage cage is on the far side of the building.",
+      "evidence_trail": [
+        "Four solvent containers were found open at the benches on a walk round, two of them within reach of a heater.",
+        "The storage cage is locked, and its key is held by one person who is off on alternate weeks.",
+        "The inventory shows more solvent in the work area than the approved quantity for that area."
+      ],
+      "responses": [
+        {
+          "id": "storage-limits",
+          "label": "Set a storage plan with limits by area, keep ignition sources away, and return containers to the cage between uses",
+          "defensible": true,
+          "pattern": "set_storage_limits",
+          "benefit": "The amount at each bench is limited, and ignition sources are kept away.",
+          "cost": "Trips to the cage add time, and the team has to plan the day's solvent.",
+          "debrief": "Setting storage and quantity limits by area makes the risk visible and keeps it small.",
+          "es": {
+            "label": "Establecer un plan de almacenamiento con límites por zona, alejar las fuentes de ignición y devolver los envases al almacén entre usos",
+            "benefit": "La cantidad en cada mesa queda limitada, y las fuentes de ignición se mantienen alejadas.",
+            "cost": "Los viajes al almacén cuestan tiempo, y el equipo tiene que planificar el disolvente del día.",
+            "debrief": "Fijar límites de almacenamiento y cantidad por zona hace visible el riesgo y lo mantiene pequeño."
+          }
+        },
+        {
+          "id": "separate-and-limit",
+          "label": "Move the heater and bench work away from the solvent until a proper flammables store is in place, and keep quantities small meanwhile",
+          "defensible": true,
+          "pattern": "separate_and_limit",
+          "benefit": "Ignition is separated from the solvent while a proper store is arranged.",
+          "cost": "The bench layout changes, and the team loses space for a while.",
+          "debrief": "Separation and small quantities are defensible as a bridge to a proper store, not as an end state.",
+          "es": {
+            "label": "Alejar el calefactor y el trabajo de las mesas del disolvente hasta tener un almacén adecuado, y mantener cantidades pequeñas mientras tanto",
+            "benefit": "La ignición queda separada del disolvente mientras se organiza un almacén adecuado.",
+            "cost": "La distribución de las mesas cambia, y el equipo pierde espacio durante un tiempo.",
+            "debrief": "Separar y limitar cantidades es defendible como puente hacia un almacén adecuado, no como estado final."
+          }
+        },
+        {
+          "id": "leave-as-is",
+          "label": "Leave the containers where they are, since the team has been fine so far",
+          "defensible": false,
+          "pattern": "leave_as_is",
+          "benefit": "The work is quicker, and nobody has to change how they store anything.",
+          "cost": "Open containers near a heat source can ignite, and the team has no plan for when they do.",
+          "debrief": "Having been fine so far is not a storage plan. The quantity and ignition control decide the risk.",
+          "es": {
+            "label": "Dejar los envases donde están, porque hasta ahora el equipo ha estado bien",
+            "benefit": "El trabajo es más rápido, y nadie tiene que cambiar cómo almacena nada.",
+            "cost": "Los envases abiertos cerca de una fuente de calor pueden encenderse, y el equipo no tiene plan para ese caso.",
+            "debrief": "Haber estado bien hasta ahora no es un plan de almacenamiento. La cantidad y el control de ignición deciden el riesgo."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A paint store behind a fire door",
+        "situation": "A paint store sits behind a fire door that is often propped open for deliveries. What decides whether the store is safe?",
+        "principle": "A store is judged by its quantities, its ignition control and its doors, not only by its walls.",
+        "es": {
+          "title": "Un almacén de pintura tras una puerta cortafuegos",
+          "situation": "Un almacén de pintura está tras una puerta cortafuegos que a menudo se deja abierta para los repartos. ¿Qué decide si el almacén es seguro?",
+          "principle": "Un almacén se juzga por sus cantidades, su control de ignición y sus puertas, no solo por sus paredes."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Envases inflamables junto al trabajo",
+        "situation": "Los envases de disolvente empiezan a acumularse junto a las mesas de montaje, algunos abiertos entre trabajos. El equipo dice que es más rápido tenerlos cerca, y el almacén está al otro lado del edificio.",
+        "evidence_trail": [
+          "En una ronda se encontraron cuatro envases de disolvente abiertos en las mesas, dos de ellos al alcance de un calefactor.",
+          "El almacén está cerrado con llave, y la llave la guarda una persona que libra en semanas alternas.",
+          "El inventario muestra más disolvente en la zona de trabajo que la cantidad aprobada para esa zona."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "damaged-racking",
+      "issue": 527,
+      "title": "A forklift clips the racking",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A forklift clips an upright on a high rack, and the top beam sags. Pallets are still on the rack above the damaged bay, and the site is due to resume picking at seven.",
+      "evidence_trail": [
+        "The upright has a visible bend, and the beam is out of its clip on one side.",
+        "The rack's load plate shows the bay was rated for a lower load than the pallets now on it.",
+        "The forklift driver says the damage was there before, and an earlier clip was never logged."
+      ],
+      "responses": [
+        {
+          "id": "unload-and-assess",
+          "label": "Unload the damaged bay under competent direction, cordon it off, and have a qualified person assess the rack before any reuse",
+          "defensible": true,
+          "pattern": "unload_and_assess",
+          "benefit": "The load is removed safely, and the rack is judged before it is used again.",
+          "cost": "Picking is delayed, and the team is put on careful unloading.",
+          "debrief": "Unloading under direction and assessment before reuse stops the rack being loaded beyond its condition.",
+          "es": {
+            "label": "Descargar la zona dañada bajo dirección competente, acordonarla y que una persona cualificada evalúe el bastidor antes de volver a usarlo",
+            "benefit": "La carga se retira con seguridad, y el bastidor se juzga antes de volver a usarlo.",
+            "cost": "La preparación se retrasa, y el equipo pasa a descargar con mucho cuidado.",
+            "debrief": "Descargar bajo dirección y evaluar antes de reutilizar evita cargar el bastidor más allá de su estado."
+          }
+        },
+        {
+          "id": "cordon-and-specialist",
+          "label": "Cordon off the bay, stop picking on the rack, and bring in a racking specialist to inspect and repair before picking resumes",
+          "defensible": true,
+          "pattern": "cordon_and_specialist",
+          "benefit": "The rack stays out of use until a specialist has judged it.",
+          "cost": "The rack is out for longer, and picks move to another area.",
+          "debrief": "Keeping the rack out of use until a specialist judges it is defensible when the unloading itself is not clearly safe.",
+          "es": {
+            "label": "Acordonar la zona, parar la preparación en el bastidor y traer a un especialista en estanterías para inspeccionar y reparar antes de reanudar",
+            "benefit": "El bastidor queda fuera de uso hasta que un especialista lo juzgue.",
+            "cost": "El bastidor está fuera más tiempo, y las órdenes pasan a otra zona.",
+            "debrief": "Mantener el bastidor fuera de uso hasta que un especialista lo juzgue es defendible cuando la descarga tampoco es claramente segura."
+          }
+        },
+        {
+          "id": "reopen-and-avoid",
+          "label": "Reopen the rack at seven and tell staff to avoid the damaged bay",
+          "defensible": false,
+          "pattern": "reopen_and_avoid",
+          "benefit": "Picking starts on time, and the schedule holds.",
+          "cost": "The pallets above the damaged bay stay in place, and the beam may fail while people work below.",
+          "debrief": "Telling people to avoid a bay does not make a damaged rack safe while it is still loaded.",
+          "es": {
+            "label": "Reabrir el bastidor a las siete y pedir al personal que evite la zona dañada",
+            "benefit": "La preparación empieza a tiempo y se cumple el calendario.",
+            "cost": "Las paletas sobre la zona dañada se quedan, y la viga puede fallar mientras la gente trabaja debajo.",
+            "debrief": "Pedir a la gente que evite una zona no hace seguro un bastidor dañado mientras sigue cargado."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A dent in an aisle frame",
+        "situation": "A driver dents the end frame of a pallet rack in a narrow aisle and says it is only cosmetic. What would you need to see before the aisle is used again?",
+        "principle": "A dent is evidence of impact; judge the frame by its condition, not by how it looks.",
+        "es": {
+          "title": "Una abolladura en el marco de un pasillo",
+          "situation": "Un conductor abolla el marco final de un bastidor de paletas en un pasillo estrecho y dice que es solo estético. ¿Qué necesitarías ver antes de volver a usar el pasillo?",
+          "principle": "Una abolladura es evidencia de un impacto; juzga el marco por su estado, no por su aspecto."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Un bastidor golpeado por una carretilla",
+        "situation": "Una carretilla golpea un montante de un bastidor alto, y la viga superior se hunde. Hay paletas todavía en el bastidor sobre la zona dañada, y la planta debe reanudar la preparación a las siete.",
+        "evidence_trail": [
+          "El montante tiene una curvatura visible, y la viga se ha salido de su enganche por un lado.",
+          "La placa de carga del bastidor muestra que la zona estaba calculada para una carga menor que las paletas que tiene ahora.",
+          "El conductor dice que el daño ya estaba antes, y un golpe anterior nunca se registró."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    }
+  ]
+}
