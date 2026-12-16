@@ -262,6 +262,7 @@
 			"min_pct": 60,
 			"min_each_level": 1
 		},
+		"follow_up": {"scenario": "f1"},
 		"outcomes": [
 			{
 				"id": "metrics",
