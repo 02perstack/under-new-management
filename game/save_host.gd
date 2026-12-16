@@ -22,10 +22,11 @@ func _init() -> void:
 	max_body=Store.MAX_SAVE_BYTES+4096
 
 func _ready() -> void:
-	var chosen: Dictionary={"port":str(SAVE_PORT),"folder":"user://class_saves","lang":"en","bind":"*"}
+	var chosen: Dictionary={"port":str(SAVE_PORT),"folder":"user://class_saves","lang":"en","bind":"*","hosts":""}
 	for arg in OS.get_cmdline_user_args():
 		var pair: PackedStringArray=arg.split("=",true,1)
 		if pair.size()==2 and chosen.has(pair[0]): chosen[pair[0]]=pair[1]
+	for entry in chosen.hosts.split(",",false): allowed_hosts.append(entry.strip_edges().to_lower())
 	L.install()
 	L.select_locale(chosen.lang)
 	Engine.max_fps=30

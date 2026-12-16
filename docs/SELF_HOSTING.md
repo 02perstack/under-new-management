@@ -52,6 +52,7 @@ From source: `godot --headless --path . -- --save-host folder=...`.
 | `folder` | `user://class_saves` | Where the class's roster and saves are kept. One folder is one class. |
 | `port` | 8911 | Port learners connect to |
 | `bind` | `*` | Network address to listen on; `127.0.0.1` when a reverse proxy sits in front |
+| `hosts` | none | Comma-separated host names learners use, such as `hosts=saves.acme.example` behind a reverse proxy. Requests to any other name are refused; numeric addresses and `localhost` always work. |
 | `lang` | `en` | `en` or `es` |
 
 The window (or console) shows the address learners open and your **instructor code**.

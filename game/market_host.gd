@@ -20,6 +20,8 @@ const TIMEOUT_MS=10000
 var session
 ## Largest request body; game/save_host.gd allows a whole save.
 var max_body: int=MAX_BODY
+## Host names answered besides numeric addresses and localhost, lower case: the name a reverse proxy forwards.
+var allowed_hosts: PackedStringArray=[]
 var server:=TCPServer.new()
 ## {peer, in: PackedByteArray, out: PackedByteArray, since}
 var clients: Array=[]
@@ -127,7 +129,7 @@ func respond(bytes: PackedByteArray) -> PackedByteArray:
 	# Only an address typed as a number: a web page that renames its own site to this computer is refused (#1015).
 	var host: String=str(headers.get("host",""))
 	host=host.trim_prefix("[").get_slice("]",0) if host.begins_with("[") else host.get_slice(":",0)
-	if not (host.is_valid_ip_address() or host=="localhost"): return reply(421,"")
+	if not (host.is_valid_ip_address() or host=="localhost" or host.to_lower() in allowed_hosts): return reply(421,"")
 	if head[0].begins_with("GET / "): return reply(200,page(),"text/html")
 	if not head[0].begins_with("POST /api "): return reply(404,"")
 	# A page on another site cannot send this type without being asked first, and is never answered.

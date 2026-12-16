@@ -153,8 +153,11 @@ func network(text: String) -> void:
 	var c1: String=codes(host.session)[1]
 	var page: String=request(host,"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
 	check(page.begins_with("HTTP/1.1 200") and page.contains("Class saves") and not page.contains(host.session.host_code) and not page.contains(c1),"The page is served and holds no code.")
-	check(request(host,"GET /roster.save HTTP/1.1\r\n\r\n").begins_with("HTTP/1.1 404"),"No file is served.")
-	check(request(host,"POST /api HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n{}" % (host.max_body+1)).begins_with("HTTP/1.1 413"),"An oversized body is refused.")
+	check(request(host,"GET / HTTP/1.1\r\nHost: saves.example.org\r\n\r\n").begins_with("HTTP/1.1 421"),"A host name is refused unless the provider lists it.")
+	host.allowed_hosts=PackedStringArray(["saves.example.org"])
+	check(request(host,"GET / HTTP/1.1\r\nHost: Saves.Example.org:443\r\n\r\n").begins_with("HTTP/1.1 200") and request(host,"GET / HTTP/1.1\r\nHost: other.example.org\r\n\r\n").begins_with("HTTP/1.1 421"),"A listed host name, as a reverse proxy forwards it, is answered; any other name is still refused.")
+	check(request(host,"GET /roster.save HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").begins_with("HTTP/1.1 404"),"No file is served.")
+	check(request(host,"POST /api HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n{}" % (host.max_body+1)).begins_with("HTTP/1.1 413"),"An oversized body is refused.")
 	var sent: Dictionary=answer(api(host,ascii(JSON.stringify({"code":c1,"action":"save","id":"n1","revision":0,"save":text}))))
 	check(sent.get("ok")==true and sent.revision==1,"A whole save arrives over the network.")
 	var loaded: Dictionary=answer(api(host,JSON.stringify({"code":c1,"action":"load"})))
