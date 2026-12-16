@@ -2,6 +2,37 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Building, catalogue and workshop look (December)
+- Build from the floor: a picture shelf and drag-drawn rooms (#1098); one sign per room (#1097); a two-page mail-order supply catalogue (#1099); one look for the catalogue, build shelf, room signs and pause menu (#1100).
+- Workshop visuals, responsive reports and employee decisions (#1096); press, forming and soldering tools with their own strokes (#1086).
+
+## Casual Factory and the workshop career
+- Casual contracts extended; workshop, crew, finance and audio screens upgraded (#1076); Casual Factory connected to a workshop career, priority work and the live site market (#1077).
+- Workshop progress, people and expansion easier to follow (#1084); the active practice partner highlighted (#1088); practice follow-through and orders traced through payment (#1090); employee career records (#1092); combined in #1095.
+
+## Safety, roles and learning (December)
+- Plant hazard lesson screen for the eight hazard cases, opened from the case files (#1107); the unsafe option no longer always sits last (#1102). Draft, not reviewed.
+- Safety manager systems as game logic, with no screen yet: authorised work, ergonomics, emergency drills, resource recovery, work design and a safety walk (#1110).
+- Seven more role days, from warehouse manager to board director, as data with no screen yet (#1120). See [ROLE_DAYS.md](docs/ROLE_DAYS.md).
+- Transfer attempts marked and a 75-minute introductory session ([INTRO_SESSION.md](docs/INTRO_SESSION.md)) (#1117); draft pass marks per assessment ([PASS_MARKS.md](docs/PASS_MARKS.md)) (#1118); equivalent-task benchmark worksheet ([BENCHMARK_TASKS.md](docs/BENCHMARK_TASKS.md)) (#1114).
+- Method modules and the module player combined (#1055, #1056, #1059); method lesson column headings readable (#1075).
+
+## Market and orders (December)
+- A late market order pays 70% of its price, market rules 2 (#1105).
+- Class market host hardened after its review ([SECURITY_REVIEW_MARKET.md](docs/SECURITY_REVIEW_MARKET.md)) (#1112).
+- A shipment can no longer invoice a second order (#1113).
+
+## Interface, performance and saves (December)
+- Spanish business panel and screen-reader text for the floor (#1116); floor queue badge in Spanish (#1070); more of the interface localised, workshop progress protected and floor routes shared (#1083).
+- Per-build performance thresholds and theme contrast checks (#1115); production and freight panels load on demand to cut startup memory (#1094); a paused floor does less work, and calibration saves and market previews are protected (#1079).
+
+## Release evidence and project (December)
+- Documents name the version, the website export gets a privacy scan, and a score just under the pass mark fails (#1106).
+- Code review and language research reports (#1060); stale facts and links fixed (#1064); AI-made artwork stated (#1065); shorter contributing guide (#1066); citation file and issue templates (#1067); leftover Work in Motion names renamed (#1068); combined in #1069.
+- README rewritten with current pictures, training and roadmap pages (#1071, #1074, #1078); planning docs, README refresh and cleanup combined (#1054); player fun, training and safety proposals (#1101); frozen folders marked and the cleanup report refreshed (#1111).
+- CI ran four suites at once and skipped packaging for document-only changes (#1072), then returned to the default concurrency (#1073).
+- Combined integration pull request: #1121.
+
 ## Method modules and brand art
 - Plant hazard cases and the shared method module foundation (#558).
 - Module player screen and saved module progress (#988).

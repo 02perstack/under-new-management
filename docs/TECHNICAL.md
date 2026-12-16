@@ -2,8 +2,9 @@
 
 | Area | What is there |
 | --- | --- |
-| Game | About 75,000 lines of GDScript: [simulation](../game/sim), [interface](../game/ui), [isometric rendering](../game/render), [site planner](../game/planner) |
-| Testing | 292 Godot suites and a [Python harness](../harness) that traces requirements to tests |
+| Game | About 79,000 lines of GDScript: [simulation](../game/sim), [interface](../game/ui), [isometric rendering](../game/render), [site planner](../game/planner) |
+| Testing | 306 Godot suites (about 45,000 more lines of GDScript) and a [Python harness](../harness) that traces requirements to tests |
+| How it is built | Most code and documents are written with AI coding agents (Claude Code) under the owner's direction, one pull request at a time, each checked by the harness in CI. [CLAUDE.md](../CLAUDE.md) is the agents' entry point; work is planned as GitHub issues with [Cairn](../CONTRIBUTING.md#planning-with-cairn) |
 | CI/CD | [GitHub Actions](../.github/workflows) verifies, packages and browser-tests changes to the game |
 | Accessibility | Keyboard-only play, text sizes, reduced motion, remappable keys ([what is not tested](ACCESSIBILITY.md)) |
 | Localisation | English, a Spanish pilot and installable translation packs |

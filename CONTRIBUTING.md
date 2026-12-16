@@ -22,6 +22,24 @@ python -m harness verify --jobs 2
 
 Use a closing keyword only when the whole issue is met.
 
+## Planning with Cairn
+
+GitHub issues are the backlog, and Cairn (a Claude Code plugin) is how coding agents plan and deliver them. Cairn keeps nothing outside GitHub: plans, decisions and progress live in issues, comments and pull requests.
+
+| Kind | Marked by | Title | Parent |
+| --- | --- | --- | --- |
+| Epic | `epic` label | An outcome for one persona: "Trainers can run a group workshop" | none |
+| Feature | Feature type and `feature` label | One capability: "A trainer can export a cohort's results" | its epic, as a native sub-issue |
+| Task | Task type and `task` label | One engineering step: "Add the cohort export button" | its feature |
+| Bug | Bug type and `bug` label | What goes wrong for the player | a feature or none |
+
+1. **An idea is not tracked until it has an issue.** Documents in [docs/planning](docs/planning) are inputs and proposals, never approved scope. When the owner approves an item, it becomes an issue, and the document gets that issue number next to the item.
+2. **Order of work:** plan the epic, break it into features, record the epic's architecture (one `<!-- cairn key=architecture -->` comment on the epic), break a feature into tasks, then build. Each feature is one pull request, and each task is a commit on it.
+3. **Decisions go on the issue,** as `**Decision:**`, `**Question:**` or `**Blocked:**` comments. Never edit a posted comment; post a new one.
+4. **A pull request that finishes part of an issue says `Part of #n`,** never a closing word.
+
+Ask in plain words: "plan this idea: …", "break down epic #102", "design the architecture for epic #102", "break down feature #145", "work on #145", "is #1104 ready?", "prepare a release". Cairn asks before it merges or publishes.
+
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/): `type: what changed`, where type is `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `ci` or `chore`. Say what changed for the reader, for example `fix: keep the floor from redrawing while paused`.

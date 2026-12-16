@@ -51,6 +51,7 @@ From source: `godot --path . -- --market-host teams=6 rivals=2` (add `--headless
 The window shows the address students open, and your instructor code. Join as instructor with that code to see one join code per firm and role, and to run each round. Windows may ask to allow the app on your network: allow private networks only.
 
 - **Roles:** Sales sets price and customer markets; Operations buys the fixture and machine upgrade; Purchasing picks the supplier. Several students may share a code.
+- **Late orders** are paid 70% of their price (market rules 2, #1105), so cutting price to win volume you cannot deliver on time costs money.
 - **A team that sends nothing** keeps its last price, markets and supplier.
 - **Rounds** run when you press the button. A 30-firm quarter takes about 6 minutes, and pages answer slowly meanwhile.
 - **Saving:** every accepted decision and every finished round. Start again with the same `folder` to continue; the saved teams, rivals, seed and round length are kept. A host stopped mid-round reopens at the last finished round. Use a new folder for a new class.
