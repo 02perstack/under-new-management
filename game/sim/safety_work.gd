@@ -277,6 +277,73 @@ static func consult(model, id: int, worker: int, note: String) -> String:
 static func overdue(model, record: Dictionary) -> bool:
 	return record.has("due") and not record.has("verified") and int(model.s.minute)>int(record.due)
 
+# ------------------------------------------------------------------ Evidence exercise (#534, #537)
+## A read-only case file over actual recorded events. Current floor evidence is deliberately
+## separate: a condition seen now does not prove that it existed at the incident.
+## Role names identify teaching packets, not access control or a real investigator's authority.
+static func detective_case(model, index: int) -> Dictionary:
+	var event: Dictionary=incident(model,index)
+	if event.is_empty() or int(event.minute)>int(model.s.minute): return {}
+	var station: int=int(event.station)
+	var cards: Array=[{"id":"incident","source":"incident_record","role":"supervisor","minute":int(event.minute),"hazard":event.hazard}]
+	for report in Safety.reports(model.s):
+		if int(report.station)!=station or int(report.minute)>int(model.s.minute): continue
+		var id: String="report_%d" % int(report.id)
+		cards.append({"id":id,"source":"worker_account","role":"worker","minute":int(report.minute),"worker":int(report.by),"note":report.note,"hazard":report.hazard})
+		for attempt in range(report.get("history",[]).size()):
+			var old: Dictionary=report.history[attempt]
+			if old.has("restart"):
+				cards.append({"id":id+"_restart_%d" % attempt,"source":"restart_record","role":"safety","minute":int(old.restart.minute)})
+			if old.has("failed"):
+				cards.append({"id":id+"_failed_%d" % attempt,"source":"verification_record","role":"safety","minute":int(old.failed.minute),"held":false})
+		if report.has("restart"):
+			cards.append({"id":id+"_restart","source":"restart_record","role":"safety","minute":int(report.restart.minute)})
+		if report.has("verified"):
+			cards.append({"id":id+"_verified","source":"verification_record","role":"safety","minute":int(report.verified.minute),"held":true})
+	if event.has("controlled_at"):
+		cards.append({"id":"control","source":"control_record","role":"supervisor","minute":int(event.controlled_at)})
+	cards=cards.filter(func(card): return int(card.minute)<=int(model.s.minute))
+	# Stable identifiers, not a disclosed answer order. Notes are accounts rather than established facts.
+	cards.sort_custom(func(a,b): return str(a.id)<str(b.id))
+	var packets: Dictionary={}
+	for role in ["worker","supervisor","safety"]:
+		packets[role]=cards.filter(func(card): return card.role==role)
+	return {"cards":cards,"packets":packets,"current_conditions":assess_station(model,station).evidence,
+		"unknowns":["causal_links","account_accuracy","historical_floor_conditions"],"pauses":["share_accounts","agree_sequence","agree_response"]}
+
+## Evaluate chronology only. Same-minute events can appear in either order. Missing evidence,
+## duplicated cards or unknown IDs cannot produce a successful chronology. Causation remains open.
+static func detective_sequence(case_file: Dictionary, ordered: Array) -> Dictionary:
+	var cards: Array=case_file.get("cards",[])
+	if cards.is_empty(): return {"valid":false,"ordered":false}
+	var by_id: Dictionary={}
+	for card in cards: by_id[card.id]=int(card.minute)
+	var seen: Dictionary={}
+	var inversions: int=0
+	var previous: int=-1
+	for id in ordered:
+		if not by_id.has(id) or seen.has(id): return {"valid":false,"ordered":false}
+		seen[id]=true
+		var minute: int=by_id[id]
+		if minute<previous: inversions+=1
+		previous=minute
+	return {"valid":seen.size()==cards.size(),"ordered":seen.size()==cards.size() and inversions==0,
+		"missing":cards.size()-seen.size(),"inversions":inversions,"unknowns":case_file.get("unknowns",[]).duplicate()}
+
+## Compare independent team proposals without rewarding a faster restart, fewer reports or blame.
+## These are teaching prompts, not authorization to resume work.
+static func team_response(case_file: Dictionary, ordered: Array, proposed: Array) -> Dictionary:
+	var sequence: Dictionary=detective_sequence(case_file,ordered)
+	var allowed: Array=["preserve_reports","maintain_protection","consult_workers","check_conditions","verify_correction"]
+	var selected: Array=[]
+	for choice in proposed:
+		if choice not in allowed or choice in selected: return {"valid":false}
+		selected.append(choice)
+	var missing: Array=allowed.filter(func(choice): return choice not in selected)
+	return {"valid":sequence.valid,"chronology":sequence.ordered,"missing_safeguards":missing,
+		"ready_for_facilitator":sequence.valid and sequence.ordered and missing.is_empty(),
+		"restart_authorised":false,"unknowns":case_file.get("unknowns",[]).duplicate()}
+
 # ------------------------------------------------------------------ Validation
 
 static func valid_state(state: Dictionary) -> bool:
