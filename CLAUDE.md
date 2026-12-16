@@ -8,6 +8,7 @@ Keep this file short. Read only the selected issue, relevant architecture and so
 | Approved scope | Recorded owner decisions and applicable release policy; [dated decision index](docs/programme/decision-reconciliation.json) is a lookup |
 | What exists | Exact current source and `harness/requirements.json` implementation status |
 | What is verified | Revision-bound harness acceptance records, exact artifact evidence and applicable human review |
+| Review rules | [docs/REVIEW_POLICY.md](docs/REVIEW_POLICY.md): tiers for mechanics, legal and safety content, and other languages. Tier 2 ships before review, labelled; the "reviewed" label needs a named reviewer |
 | Development workflow | [CONTRIBUTING.md](CONTRIBUTING.md), [harness README](harness/README.md) |
 | Support | [Programme index](docs/programme/README.md), [priority packets](docs/programme/priority-context-packets.json), [historical research tools](docs/research/implementation-readiness/CLAUDE-QUICKSTART.md) |
 | Expansion | [Planning proposals](docs/planning/cairn-expansion/README.md); never automatically approved |
