@@ -139,11 +139,11 @@ $("download").addEventListener("click", async () => {
   link.click();
   URL.revokeObjectURL(link.href);
 });
-async function upload(base) {
+async function upload(base, replacing) {
   $("replace").hidden = true;
   $("status").textContent = w("Uploading…");
   try {
-    const answer = await call({ ...pending, revision: base });
+    const answer = await call({ ...pending, revision: base, replace: replacing });
     if (answer.conflict) { revision = answer.revision; $("replace").hidden = false; $("status").textContent = answer.reason; return; }
     if (!answer.ok) { $("status").textContent = answer.reason; return; }
     pending = null;
@@ -156,10 +156,10 @@ $("upload").addEventListener("submit", async e => {
   const text = await $("file").files[0].text();
   // The same file sent again keeps its id, so a lost reply cannot store it twice.
   if (!pending || pending.save !== text) pending = { code, action: "save", id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), save: text };
-  upload(revision);
+  upload(revision, false);
 });
 // Only after the learner chose to: the newer save on the server is replaced, never merged.
-$("replace").addEventListener("click", () => { if (pending) upload(revision); });
+$("replace").addEventListener("click", () => { if (pending) upload(revision, true); });
 $("add").addEventListener("submit", async e => { e.preventDefault(); show(await call({ code, action: "add", count: Number($("count").value) })); });
 </script>
 </html>

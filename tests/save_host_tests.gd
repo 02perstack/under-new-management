@@ -23,6 +23,7 @@ func run() -> void:
 	game.save_name.text="Señora's shift"
 	var text: String=game.portable_save_text()
 	central(text)
+	conflict_retry(text)
 	roster()
 	isolation(text)
 	reopen(text)
@@ -33,7 +34,7 @@ func run() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 func clear() -> void:
-	for sub in ["a","b","c","d"]:
+	for sub in ["a","b","c","d","e"]:
 		var path: String=folder.path_join(sub)
 		if not DirAccess.dir_exists_absolute(path): continue
 		for name in DirAccess.get_files_at(path): DirAccess.remove_absolute(path.path_join(name))
@@ -47,8 +48,18 @@ func made(sub: String, count: int=2):
 func codes(store) -> Array:
 	return store.learners.keys()
 
-func upload(store, code: String, text: String, base: int, id: String) -> Dictionary:
-	return store.handle({"code":code,"action":"save","id":id,"revision":base,"save":text})
+func upload(store, code: String, text: String, base: int, id: String, replace: bool=false) -> Dictionary:
+	return store.handle({"code":code,"action":"save","id":id,"revision":base,"save":text,"replace":replace})
+
+## The page retries a refused upload with the same id; only a Replace press may store it over the newer save.
+func conflict_retry(text: String) -> void:
+	var store=made("e")
+	var a1: String=codes(store)[0]
+	check(upload(store,a1,text,0,"u1")=={"ok":true,"revision":1},"A save is on the class server as revision 1.")
+	var mine: String=text.replace("Señora's shift","Retry shift")
+	check(upload(store,a1,mine,0,"r1").get("conflict")==true,"A stale upload is refused with the newer revision.")
+	check(upload(store,a1,mine,1,"r1").get("conflict")==true and store.handle({"code":a1,"action":"load"})=={"ok":true,"revision":1,"save":text},"Uploading again after a conflict keeps the newer save.")
+	check(upload(store,a1,mine,1,"r1",true)=={"ok":true,"revision":2} and store.handle({"code":a1,"action":"load"}).save==mine,"Replace stores the learner's save over the newer one.")
 
 func central(text: String) -> void:
 	var store=made("a")
@@ -67,7 +78,7 @@ func central(text: String) -> void:
 	# Browser Y, still on revision 0, is refused and revision 1 is kept.
 	var stale: Dictionary=upload(store,a1,other,0,"y1")
 	check(stale.get("conflict")==true and stale.revision==1 and store.handle({"code":a1,"action":"load"}).save==text,"A stale upload never replaces the newer save.")
-	check(upload(store,a1,other,1,"y1")=={"ok":true,"revision":2} and store.handle({"code":a1,"action":"load"}).save==other,"After seeing revision 1 the learner may choose to replace it.")
+	check(upload(store,a1,other,1,"y1",true)=={"ok":true,"revision":2} and store.handle({"code":a1,"action":"load"}).save==other,"After seeing revision 1 the learner may choose to replace it.")
 	for bad in ["not json","{}",JSON.stringify({"version":2,"current":{}}),text.replace("\"cash\":","\"cash\":\"x\",\"was\":"),"x".repeat(Store.MAX_SAVE_BYTES+1)]:
 		check(not upload(store,a1,bad,2,"bad").ok and store.handle({"code":a1,"action":"load"}).save==other,"An invalid save is refused and the stored save is kept.")
 	for bad in [null,[],{},{"code":a1},{"code":a1,"action":"save"},{"code":a1,"action":"save","id":"x".repeat(41),"revision":2,"save":text},

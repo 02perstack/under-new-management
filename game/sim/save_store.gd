@@ -21,6 +21,8 @@ var folder: String
 var host_code: String=""
 ## Learner code to {"n": file number, "revoked": bool}.
 var learners: Dictionary={}
+## Upload ids the class server refused as stale. Only a Replace (replace: true) may reuse one of them.
+var conflicted: Dictionary={}
 var save_problem: String=""
 
 ## Opens the class saved in `path`, or starts one there. Returns the store, or why it could not (a String).
@@ -102,7 +104,10 @@ func store_save(code: String, request: Dictionary) -> Dictionary:
 	if receipts.has(id):
 		return {"ok":true,"revision":receipts[id].revision} if receipts[id].digest==digest else refuse("This upload id was already used for another save.")
 	var expected=request.get("revision")
-	if (not expected is float and not expected is int) or expected!=revision:
+	# A retry of a refused upload gets the newer revision from the refusal, so it is refused again unless the learner chose Replace.
+	if (not expected is float and not expected is int) or expected!=revision or (conflicted.has(id) and request.get("replace")!=true):
+		conflicted[id]=true
+		while conflicted.size()>KEPT_RECEIPTS: conflicted.erase(conflicted.keys()[0])
 		return {"ok":false,"conflict":true,"revision":revision,"reason":"A newer save is on the class server. Download it, or choose to replace it with yours."}
 	if text.to_utf8_buffer().size()>MAX_SAVE_BYTES: return refuse("This save is too large for the class server.")
 	if not valid(text): return refuse("This is not a portable save this version of the game can open. The save on the class server was kept.")
@@ -111,6 +116,7 @@ func store_save(code: String, request: Dictionary) -> Dictionary:
 	# Text, revision and receipts are one file, so they commit together.
 	if not write("learner-%d.save" % learners[code].n,{"version":VERSION,"revision":revision+1,"text":text,"receipts":receipts}):
 		return refuse("The class server could not store the save. Keep your downloaded copy and tell your instructor.")
+	conflicted.erase(id)
 	return {"ok":true,"revision":revision+1}
 
 ## The same checks a portable save import makes before it may replace a shift.
