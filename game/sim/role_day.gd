@@ -146,7 +146,9 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 		"quote_compare":
 			var quotes: Array=[]
 			for index in d.indices:
-				var estimate: Dictionary=Quote.preview(model,int(index),bool(d.get("relaxed",false)))
+				var forecast=model.copy_model()
+				forecast.s.release_paused=false
+				var estimate: Dictionary=Quote.preview(forecast,int(index),bool(d.get("relaxed",false)))
 				if estimate.has("error"): return {"ok":false,"text":str(estimate.error)}
 				quotes.append(Quote.economics(estimate))
 			return {"ok":quotes.size()>=2,"text":str(quotes.size()),"quote_evidence":quotes}
@@ -154,7 +156,12 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# Quote.book in this baseline can replace the stored estimate after a refused second booking.
 			# Refuse before calling it; retain the original commercial commitment and estimate.
 			if model.s.get("business",{}).has("booked_bid"): return {"ok":false,"text":"One bid is already booked for next shift."}
-			var booked_quote: String=Quote.book(model,int(d.index),bool(d.get("relaxed",false)))
+			var forecast=model.copy_model()
+			forecast.s.release_paused=false
+			var estimate: Dictionary=Quote.preview(forecast,int(d.index),bool(d.get("relaxed",false)))
+			if estimate.has("error"): return {"ok":false,"text":str(estimate.error)}
+			var booked_quote: String=model.book_bid(int(d.index),bool(d.get("relaxed",false)))
+			if booked_quote.begins_with("Customer commitment"): model.s.business.booked_bid.quote=Quote.compact(estimate)
 			return {"ok":booked_quote.begins_with("Customer commitment"),"text":booked_quote}
 		"revise_commitment":
 			var revised: String=model.revise_booked_bid()
@@ -220,6 +227,8 @@ static func _setup(model, setup: Dictionary) -> void:
 	if setup.get("quote_fixture",false):
 		# Same opening capacity fixture as quote_actual_tests; normal lot and receipt accounting.
 		model.set_wip_cap(24)
+		model.ensure_material_lots()
+		# The live role day stays paused, but the quote must project a running floor.
 		var extra: int=80-int(model.s.supply.stock[0])
 		model.append_material_lot(0,extra,"Opening teaching stock",int(model.s.minute))
 		model.s.supply.stock[0]+=extra
