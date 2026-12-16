@@ -1,5 +1,7 @@
 # Reusing the existing benchmark research
 
+> Codes in brackets, such as PX-071 or ACC-290, link this text to rows in the project's requirements ledger. Build numbers such as "build 17C" name the development build that added a feature. See [IDs you will meet](../docs/README.md#ids-you-will-meet).
+
 _Formerly `Training/Benchmark-Reuse-Build19.md`._
 
 The existing 100-game and 50-game documents were read for this sweep. They are preserved at their original locations; no new external research or gameplay session was performed.

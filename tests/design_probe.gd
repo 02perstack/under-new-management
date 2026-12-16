@@ -1,10 +1,11 @@
 extends "res://tests/test_case.gd"
+## Manual visual probe, not a test suite: harness/config.json does not run it. Images go to user://, not the project folder.
 const L=preload("res://game/ui/localization.gd")
 var game
 func snap(id):
 	for i in 6: await process_frame
 	await RenderingServer.frame_post_draw
-	var path="res://%s_%s_%d_%s.png"%[OS.get_environment("PASS_ID"),OS.get_environment("PROBE_LANG"),root.size.x,id]
+	var path="user://%s_%s_%d_%s.png"%[OS.get_environment("PASS_ID"),OS.get_environment("PROBE_LANG"),root.size.x,id]
 	check(root.get_texture().get_image().save_png(path)==OK,"saved "+id)
 func run():
 	L.install()
