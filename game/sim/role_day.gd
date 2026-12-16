@@ -12,10 +12,25 @@ const Model=preload("res://game/sim/simulation.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
+const Supplier=preload("res://game/sim/supplier_performance.gd")
+const Scenario=preload("res://game/sim/scenario_io.gd")
+const Shipping=preload("res://game/sim/shipping.gd")
+const Capacity=preload("res://game/sim/capacity_plan.gd")
+const Kaizen=preload("res://game/sim/kaizen_event.gd")
+const Projects=preload("res://game/sim/project_record.gd")
+const Experiment=preload("res://game/sim/experiment.gd")
+const Quote=preload("res://game/sim/quote_model.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
+const EnvRollup=preload("res://game/sim/environment_rollup.gd")
+const People=preload("res://game/sim/people.gd")
+const Talk=preload("res://game/sim/difficult_conversation.gd")
+const Capital=preload("res://game/sim/capital_plan.gd")
+const Board=preload("res://game/sim/board_pack.gd")
+const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -32,7 +47,31 @@ static func text(entry, spanish: bool=false) -> String:
 ## What a role can read from the model. The role's `sees` list picks from these; nothing else is shown.
 static func facts() -> Dictionary:
 	return {
+		"product_revision":func(m): return str(m.s.get("business",{}).get("product_plan",{}).get("revision",0)),
+		"capital_projects":func(m): return str(m.s.get(Capital.KEY,{}).get("projects",[]).size()),
+		"board_targets":func(m): return str(m.s.get(Board.KEY,{}).get("quarters",[]).size()),
+		"customer_terms":func(m): return str(m.s.get("business",{}).get("customer_terms",0)),
+		"development_goals":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("development_goals",[]).size(),0)),
+		"reserved_windows":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("reserved_work",[]).size(),0)),
+		"environment_energy":func(m): return "%.2f" % EnvRollup.totals(m).energy_kwh,
+		"booked_due":func(m): return str(m.s.get("business",{}).get("booked_bid",{}).get("due",-1)),
+		"booked_price":func(m): return str(m.s.get("business",{}).get("booked_bid",{}).get("price",0)),
+		"receivables":func(m): return str(m.s.get("finance",{}).get("receivables",0)),
+		"collected":func(m): return str(m.s.get("finance",{}).get("collected",0)),
+		"floor_cover":func(m): return str(Delegation.acting(m,"floor").get("index",-1)),
+		"plan_months":func(m): return str(Capacity.months(m).size()),
+		"kaizen_trials":func(m): return str(Kaizen.book(m).get("trials",[]).size()),
+		"project_steps":func(m): return str(m.s.get(Projects.KEY,[{}])[0].get("steps",[]).size()) if not m.s.get(Projects.KEY,[]).is_empty() else "0",
+		"receiving_units":func(m): return str(m.warehouse_load(-1)),
+		"rack_units":func(m): return str(m.warehouse_load(0))+" / "+str(m.warehouse_load(1)),
+		"collection_minute":func(m): return str(m.s.get("shipping",{}).get("extra_pickup",{}).get("minute",-1)),
+		"dispatch_count":func(m): return str(m.s.jobs.filter(func(j): return j.has("dispatched_at")).size()),
+		"supplier_evidence":func(m): return "\n".join(Supplier.lines(m,Supplier.compare(m,0,2,0,16))),
 		"cash":func(m): return m.dollars(int(m.s.cash)),
+		"learner_skills":func(m): return str(m.s.workers[0].skills.size()),
+		"spares":func(m): return str(m.s.supply.get("spares",0)),
+		"quality_held":func(m): return str(int(m.s.get("quality_hold",false))),
+		"quality_reviewed":func(m): return str(int(m.s.get("quality_standard",false))),
 		"on_time":func(m): return str(m.on_time()),
 		"broken":func(m): return ", ".join(m.s.stations.filter(func(st): return st.get("broken",false)).map(func(st): return m.station_name(st))),
 		"concerns":func(m): return str(Safety.indicators(m.s).concerns_raised),
@@ -76,6 +115,9 @@ static func problems(id: String, role: Dictionary) -> Array:
 static func _both(entry) -> bool:
 	return entry is Dictionary and str(entry.get("en","")).length()>3 and str(entry.get("es","")).length()>3 and entry.es!=entry.en
 
+static func _empty_ok(message: String) -> Dictionary:
+	return {"ok":message.is_empty(),"text":message}
+
 static func _apply(model, d: Dictionary) -> Dictionary:
 	match str(d["do"]):
 		"report":
@@ -86,8 +128,148 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return {"ok":stopped.contains("stopped"),"text":stopped}
 		"act":
 			return Delegation.act(model,str(d.role),str(d.action),int(d.get("target",-1)),int(d.get("minutes",0)))
+		"appoint":
+			var assigned: String=Delegation.appoint(model,str(d.role),int(d.holder),int(d.backup),int(d.limit))
+			return {"ok":assigned.contains("backup"),"text":assigned}
+		"capacity_commit":
+			var committed: String=Capacity.commit(model,int(d.forecast))
+			return {"ok":committed.contains("committed:") ,"text":committed}
+		"kaizen_join": return _empty_ok(Kaizen.join(model,int(d.worker)))
+		"kaizen_open": return _empty_ok(Kaizen.open(model))
+		"kaizen_observe": return _empty_ok(Kaizen.observe(model,str(d.item)))
+		"kaizen_plan": return _empty_ok(Kaizen.plan(model,str(d.item),str(d.action),int(d.expected)))
+		"kaizen_trial":
+			var trial: String=Kaizen.trial(model)
+			return {"ok":trial.begins_with("Trial:"),"text":trial}
+		"kaizen_standard": return _empty_ok(Kaizen.standardise(model,str(d.owner)))
+		"kaizen_report": return _empty_ok(Kaizen.report_out(model))
+		"project_open": return _empty_ok(Projects.open(model,str(d.method),str(d.title),str(d.owner)))
+		"project_step": return _empty_ok(Projects.step(model,int(d.project),str(d.step),d.data))
+		"project_link": return _empty_ok(Projects.link(model,int(d.project),str(d.kind),str(d.ref)))
+		"flow_trial":
+			# Compare the existing simulation on copied states; never commit a preview to the live floor.
+			var baseline=model.copy_model()
+			var plan=model.copy_model()
+			baseline.s.release_paused=false
+			plan.s.release_paused=false
+			plan.set_wip_cap(int(d.cap))
+			if int(plan.s.cap)!=int(d.cap) or plan.s.cap==baseline.s.cap: return {"ok":false,"text":"No distinct flow trial."}
+			var tested: Dictionary=Experiment.run_configured(plan,baseline,"Role flow trial","A different WIP cap may change delivery and cash.",int(d.minutes),{"outage_minutes":10})
+			return {"ok":int(tested.comparable_trials)>0,"text":str(tested.comparable_trials),"comparison":tested}
+		"quote_compare":
+			var quotes: Array=[]
+			for index in d.indices:
+				var forecast=model.copy_model()
+				forecast.s.release_paused=false
+				var estimate: Dictionary=Quote.preview(forecast,int(index),bool(d.get("relaxed",false)))
+				if estimate.has("error"): return {"ok":false,"text":str(estimate.error)}
+				quotes.append(Quote.economics(estimate))
+			return {"ok":quotes.size()>=2,"text":str(quotes.size()),"quote_evidence":quotes}
+		"book_quote":
+			# Quote.book in this baseline can replace the stored estimate after a refused second booking.
+			# Refuse before calling it; retain the original commercial commitment and estimate.
+			if model.s.get("business",{}).has("booked_bid"): return {"ok":false,"text":"One bid is already booked for next shift."}
+			var forecast=model.copy_model()
+			forecast.s.release_paused=false
+			var estimate: Dictionary=Quote.preview(forecast,int(d.index),bool(d.get("relaxed",false)))
+			if estimate.has("error"): return {"ok":false,"text":str(estimate.error)}
+			var booked_quote: String=model.book_bid(int(d.index),bool(d.get("relaxed",false)))
+			if booked_quote.begins_with("Customer commitment"): model.s.business.booked_bid.quote=Quote.compact(estimate)
+			return {"ok":booked_quote.begins_with("Customer commitment"),"text":booked_quote}
+		"revise_commitment":
+			var revised: String=model.revise_booked_bid()
+			return {"ok":revised.begins_with("Commitment revised"),"text":revised}
+		"return_order":
+			var returned: String=model.accept_customer_return(int(d.order))
+			return {"ok":returned.begins_with("Return accepted"),"text":returned}
+		"reconcile_accounts":
+			var balanced: bool=Ledger.reconciles(model.s) and Ledger.valid_journal(model.s) and Ledger.custody_problem(model.s).is_empty()
+			var outstanding: int=0
+			for job in model.s.jobs:
+				if job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at"): outstanding+=int(job.price)
+				for shipment in job.get("shipments",[]):
+					if not shipment.has("paid_at"): outstanding+=int(shipment.amount)
+			var agreed: bool=balanced and outstanding==int(model.s.finance.receivables)
+			return {"ok":agreed,"text":str(outstanding),"account_evidence":{"agreed":agreed,"outstanding":outstanding,"ledger_cents":Ledger.balance(model,"receivables"),"collected":int(model.s.finance.collected)}}
+		"environment_compare":
+			var baseline=model.copy_model()
+			var option=model.copy_model()
+			baseline.s.release_paused=false
+			option.s.release_paused=false
+			if not option.set_wip_cap(int(d.cap)).is_empty(): return {"ok":false,"text":"Invalid release cap."}
+			var result: Dictionary=EnvRollup.compare(baseline,option,int(d.minutes))
+			var comparable: bool=int(result.current.ran)>0 and result.current.ran==result.option.ran
+			return {"ok":comparable,"text":str(result.current.ran),"environment_evidence":result}
+		"conversation": return Talk.hold(model,int(d.worker),str(d.topic),str(d.approach))
+		"reserve_adjustment":
+			var reserved: String=People.reserve_work(model,int(d.worker),int(d.start),int(d.end),str(d.reason))
+			return {"ok":reserved.contains("reserved"),"text":reserved}
+		"development_goal":
+			var goal: String=People.start_development_goal(model,int(d.worker),int(d.kind))
+			return {"ok":goal.contains("set a goal"),"text":goal}
+		"development_review":
+			var review: String=People.review_development_goal(model,int(d.worker),str(d.note))
+			return {"ok":review.contains("follow-up was recorded"),"text":review}
+		"labour_preview":
+			var plan: Dictionary=People.labour_plan(model,d.demand)
+			# Expose actual available regular minutes, not health information or assumptions about identity.
+			plan["available_minutes"]=[]
+			for index in model.s.workers.size():
+				plan.available_minutes.append({"worker":index,"minutes":People.available_minutes(model,model.s.workers[index],plan.window)})
+			return {"ok":not plan.get("rows",[]).is_empty(),"text":str(plan.get("rows",[]).size()),"labour_evidence":plan}
+		"product_revision":
+			var before: Array=model.s.jobs.duplicate(true)
+			var revised: String=model.set_product_plan(int(d.module),int(d.quantity))
+			return {"ok":revised.contains("saved for the next shift"),"text":revised,"executive_evidence":{"kind":"product","existing_orders_unchanged":before==model.s.jobs}}
+		"capital_compare":
+			var options: Dictionary=Capital.compare(model,str(d.first),str(d.second),int(d.budget))
+			return {"ok":not options.has("error"),"text":str(options.get("error","")),"executive_evidence":{"kind":"capital","result":options}}
+		"commission_plan":
+			var project: Dictionary=Capital.plan_project(model,str(d.option),str(d.owner))
+			return {"ok":not project.has("error"),"text":str(project.get("error",""))}
+		"commission_launch":
+			var launched: String=Capital.launch(model,str(d.project))
+			return {"ok":launched.contains("launched:"),"text":launched}
+		"board_commit":
+			var committed: String=Board.commit(model,int(d.quarter),int(d.revenue),int(d.on_time_percent))
+			return {"ok":committed.contains("targets frozen") or (committed.contains("committed") and not committed.contains("already")),"text":committed}
+		"board_read":
+			var pack: Dictionary=Board.pack(model,int(d.quarter))
+			return {"ok":pack.balanced,"text":str(pack.complete),"executive_evidence":{"kind":"board","result":pack}}
+		"strategy_compare":
+			var live=model.copy_model()
+			live.s.release_paused=false
+			var result: Dictionary=Strategy.run(live,str(d.first),str(d.second))
+			return {"ok":not result.has("error"),"text":str(result.get("error","")),"executive_evidence":{"kind":"strategy","result":result}}
+		"customer_terms":
+			var terms: String=model.rotate_customer_terms()
+			return {"ok":terms.begins_with("Next shift"),"text":terms}
+		"receive_stock":
+			var received: String=model.check_in_delivery(int(d.held),int(d.rejected))
+			return {"ok":received.begins_with("Checked in"),"text":received}
+		"putaway":
+			var moved: String=model.move_stock_lot(int(d.lot),int(d.destination))
+			return {"ok":moved.begins_with("Moving"),"text":moved}
+		"sample_lot":
+			var sampled: String=model.record_lot_sample(int(d.lot),1,0,str(d.note))
+			return {"ok":sampled.contains("0 of 1 failed"),"text":sampled}
+		"release_lot":
+			var released: String=model.set_material_lot_hold(int(d.lot),false)
+			return {"ok":released.contains("released"),"text":released}
+		"extra_collection":
+			var booked: String=Shipping.book_extra_pickup(model)
+			return {"ok":booked.begins_with("Extra collection booked"),"text":booked}
+		"supplier_order":
+			var ordered: String=model.buy_material(int(d.material),int(d.supplier))
+			return {"ok":ordered.contains("Arrival"),"text":ordered}
 		"teach_begin": return {"ok":Teaching.begin(model,int(d.learner)).contains("practice"),"text":"Teaching begun."}
 		"teach_step": return Teaching.step(model,int(d.learner),str(d.step))
+		"sign_off":
+			var signed: String=model.sign_off_worker(int(d.learner),int(d.mentor))
+			return {"ok":signed.contains("signed off"),"text":signed}
+		"review_quality":
+			var reviewed: String=model.review_quality_hold()
+			return {"ok":reviewed.begins_with("Review started"),"text":reviewed}
 		"train":
 			var trained: String=model.train(int(d.worker))
 			return {"ok":not trained.is_empty(),"text":trained}
@@ -100,7 +282,24 @@ static func _setup(model, setup: Dictionary) -> void:
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
+	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
+	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
+	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)
 	model.buy_material(0)
+	if setup.get("account_fixture",false):
+		# Authored opening delivered invoices, posted via the ordinary delivery path (finance suite fixture).
+		model.deliver_order(model.s.jobs[0])
+		model.deliver_order(model.s.jobs[1])
+	if setup.get("quote_fixture",false):
+		# Same opening capacity fixture as quote_actual_tests; normal lot and receipt accounting.
+		model.set_wip_cap(24)
+		model.ensure_material_lots()
+		# The live role day stays paused, but the quote must project a running floor.
+		var extra: int=80-int(model.s.supply.stock[0])
+		model.append_material_lot(0,extra,"Opening teaching stock",int(model.s.minute))
+		model.s.supply.stock[0]+=extra
+		model.s.supply.received[0]+=extra
+		for station in model.s.stations: station.process_minutes=1
 
 ## Plays one role's day on a fresh model. A player decision outside `may` is escalated, not performed; a decision
 ## marked "by" another role is that role's scripted answer to the player (it is how choices reach other roles).
@@ -109,11 +308,23 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	var role: Dictionary=roles().get(id,{})
 	if role.is_empty(): return {}
 	var model=Model.new()
-	model.s.release_paused=true
-	_setup(model,role.setup)
+	if role.setup.get("case","")=="two_loads_one_dock":
+		var parsed: Dictionary=Scenario.parse(FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json"))
+		if not parsed.has("model"): return {}
+		model=parsed.model
+		if role.setup.get("pause_release",false): model.s.release_paused=true
+	else:
+		model.s.release_paused=true
+		_setup(model,role.setup)
 	var done: Array[String]=[]
 	var escalated: Array[String]=[]
 	var refused: Array[String]=[]
+	var comparisons: Array=[]
+	var quote_evidence: Array=[]
+	var account_evidence: Array=[]
+	var environment_evidence: Array=[]
+	var labour_evidence: Array=[]
+	var executive_evidence: Array=[]
 	for minute in range(int(role.setup.run)+1):
 		for d in role.decisions:
 			if int(d.at)!=minute: continue
@@ -122,10 +333,64 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 				continue
 			var result: Dictionary=_apply(model,d)
 			(done if result.get("ok",false) else refused).append(str(result.get("text","")))
+			if result.has("comparison"): comparisons.append(result.comparison)
+			if result.has("quote_evidence"): quote_evidence.append_array(result.quote_evidence)
+			if result.has("account_evidence"): account_evidence.append(result.account_evidence)
+			if result.has("environment_evidence"): environment_evidence.append(result.environment_evidence)
+			if result.has("labour_evidence"): labour_evidence.append(result.labour_evidence)
+			if result.has("executive_evidence"): executive_evidence.append(result.executive_evidence)
 		if minute<int(role.setup.run): model.tick()
 	var counts: Dictionary={"concerns":Safety.indicators(model.s).concerns_raised,"stops":Safety.indicators(model.s).stops,
 		"on_time":model.on_time(),"cash":model.dollars(int(model.s.cash)),"done":done.size(),"escalated":escalated.size(),
-		"refused":refused.size(),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+		"refused":refused.size(),"learner_skills":model.s.workers[0].skills.size(),"training":int(model.s.training),
+		"spares":int(model.s.supply.get("spares",0)),"quality_held":int(model.s.get("quality_hold",false)),
+		"quality_reviewed":int(model.s.get("quality_standard",false)),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+	counts["product_revision"]=int(model.s.get("business",{}).get("product_plan",{}).get("revision",0))
+	counts["product_preserved"]=executive_evidence.filter(func(row): return row.kind=="product" and row.existing_orders_unchanged).size()
+	counts["capital_projects"]=model.s.get(Capital.KEY,{}).get("projects",[]).size()
+	counts["capital_planned"]=model.s.get(Capital.KEY,{}).get("projects",[]).filter(func(p): return p.state=="planned").size()
+	counts["capital_comparisons"]=executive_evidence.filter(func(row): return row.kind=="capital" and not row.result.has("error")).size()
+	counts["board_targets"]=model.s.get(Board.KEY,{}).get("quarters",[]).size()
+	counts["board_reads"]=executive_evidence.filter(func(row): return row.kind=="board" and row.result.balanced).size()
+	counts["strategy_pairs"]=executive_evidence.filter(func(row): return row.kind=="strategy" and not row.result.has("error")).size()
+	counts["customer_terms"]=int(model.s.get("business",{}).get("customer_terms",0))
+	counts["environment_pairs"]=environment_evidence.filter(func(row): return int(row.current.ran)>0 and row.current.ran==row.option.ran).size()
+	counts["labour_previews"]=labour_evidence.size()
+	counts["reserved_windows"]=model.s.workers.reduce(func(total,w): return total+w.get("reserved_work",[]).size(),0)
+	counts["development_goals"]=model.s.workers.reduce(func(total,w): return total+w.get("development_goals",[]).size(),0)
+	counts["conversations"]=model.s.get("leadership",{}).get("trust",{}).values().reduce(func(total,row): return total+row.get("talks",[]).size(),0)
+	counts["quoted_options"]=quote_evidence.size()
+	var booked: Dictionary=model.s.get("business",{}).get("booked_bid",{})
+	counts["booked_quote"]=int(booked.has("quote"))
+	counts["revised_commitment"]=int(booked.get("revised",false))
+	counts["booked_price"]=int(booked.get("price",0))
+	counts["booked_due"]=int(booked.get("due",-1))
+	counts["returned_orders"]=model.s.jobs.filter(func(j): return j.has("returned_at")).size()
+	counts["account_checks"]=account_evidence.filter(func(row): return row.agreed).size()
+	counts["receivables"]=int(model.s.get("finance",{}).get("receivables",0))
+	counts["collected"]=int(model.s.get("finance",{}).get("collected",0))
+	counts["backup_decisions"]=model.s.get("delegation",{}).get("audit",[]).filter(func(a): return str(a.authority).begins_with("backup") and a.result=="done").size()
+	counts["plan_months"]=Capacity.months(model).size()
+	counts["kaizen_trials"]=Kaizen.book(model).get("trials",[]).size()
+	counts["kaizen_better"]=Kaizen.book(model).get("trials",[]).filter(func(t): return int(t.after)<int(t.before)).size()
+	counts["kaizen_reported"]=int(int(Kaizen.book(model).get("closed",-1))>=0)
+	counts["project_steps"]=0
+	counts["project_links"]=0
+	for project in model.s.get(Projects.KEY,[]):
+		counts.project_steps+=project.steps.size()
+		counts.project_links+=project.evidence.size()
+	counts["comparable_trials"]=comparisons.reduce(func(total,c): return total+int(c.comparable_trials),0)
+	counts["rack_units"]=0
+	counts["receipts"]=model.s.get("supply",{}).get("receiving",{}).get("receipts",[]).size()
+	counts["collection_booked"]=int(model.s.get("shipping",{}).has("extra_pickup"))
+	counts["dispatch_count"]=model.s.jobs.filter(func(j): return j.has("dispatched_at")).size()
+	if model.s.get("supply",{}).has("warehouse"):
+		counts["rack_units"]=model.warehouse_load(1)
+	var supplier_rows: Array=Supplier.compare(model,0,2,0,16).get("rows",[])
+	counts["suppliers_observed"]=supplier_rows.filter(func(row): return row.observed).size()
+	counts["supplier_late"]=supplier_rows.reduce(func(total,row): return total+int(row.late),0)
+	counts["supplier_short"]=supplier_rows.reduce(func(total,row): return total+int(row.short),0)
+	counts["supplier_orders"]=model.s.supply.get("purchases",[]).size()
 	var goals: Array=[]
 	for goal in role.goals:
 		goals.append({"id":goal.id,"text":text(goal.text,spanish),"met":int(counts.get(goal.fact,0))>=int(goal.at_least)})
@@ -133,4 +398,4 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	for key in counts: debrief=debrief.replace("{%s}" % key,str(counts[key]))
 	return {"id":id,"view":view(model,id,spanish),"counts":counts,"goals":goals,"debrief":debrief,"valid":model.validate_state(),
 		"tradeoffs":role.tradeoffs.map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)}),
-		"review":role.review.status}
+		"review":role.review.status,"comparisons":comparisons,"quote_evidence":quote_evidence,"account_evidence":account_evidence,"environment_evidence":environment_evidence,"labour_evidence":labour_evidence,"executive_evidence":executive_evidence}
