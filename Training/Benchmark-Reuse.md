@@ -13,7 +13,7 @@ The existing 100-game and 50-game documents were read for this sweep. They are p
 
 The 100-game benchmark's construction priority specifically asks for partial-cell previews, rotation, costs/conflicts and reversible placement on a populated floor. That directly supports the partial-blueprint work in WIM-014. Its Ghost priority asks for aligned time, explicit absolute results and trade-offs rather than one score. The new machine-upgrade teaching comparison uses one saved opening and observation horizon, reports local processing and customer results separately, and discloses unequal investment in the capacity alternative.
 
-The 50-game review's Factory/automation entries likewise favor visible connected cells, order-level evidence and same-clock comparisons. Its business examples stress cash low points and pricing versus cash timing. Those findings support showing lowest cash alongside closing cash in the measured teaching comparison. They are design rationale, not fresh acceptance proof.
+The 50-game review's Factory/automation entries likewise favour visible connected cells, order-level evidence and same-clock comparisons. Its business examples stress cash low points and pricing versus cash timing. Those findings support showing lowest cash alongside closing cash in the measured teaching comparison. They are design rationale, not fresh acceptance proof.
 
 ## Limits and remaining work (HC-38 / WIM-047)
 

@@ -26,7 +26,7 @@ An early review cannot close a lot corrective action, an ineffective later revie
 
 ## Design verification and diagnosis (PX-077)
 
-Design verification (belt clearance, Inspection moved) is checked against declared requirements. Diagnosis (wrong bottleneck) uses observed waiting jobs by stage to find the constraint. The two cases use different scenarios and methods.
+Design verification (belt clearance, Inspection moved) is checked against declared requirements. Diagnosis (wrong bottleneck) uses observed waiting orders by stage to find the constraint. The two cases use different scenarios and methods.
 
 ## Local incentive backfire (PX-078)
 
