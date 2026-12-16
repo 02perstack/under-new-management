@@ -50,6 +50,8 @@ func _initialize() -> void:
 	labour_plan_across_roles()
 	stale_labour_plan()
 	optimal_labour_allocation()
+	inclusive_recruitment()
+	consulted_adjustment()
 	print("People build 16A: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
 		print("PASS: staffing costs, paid breaks, dispatch exclusion, Ghost isolation, recruitment cap and worker observations; ACC-252 next-shift coverage gaps and ACC-253 labour plans (%d checks)." % checks)
@@ -188,3 +190,49 @@ func labour_plan_across_roles() -> void:
 	var rested: Dictionary=control.s.workers[0].wellbeing
 	check(int(tired.fatigue)-int(rested.fatigue)==People.OVERTIME_FATIGUE and int(rested.morale)-int(tired.morale)==People.OVERTIME_MORALE,"shift 3 opens with Mara tired after two shifts of overtime: %s / %s" % [tired,rested])
 	check(model.s.events.any(func(event): return str(event).contains("Mara starts shift 3 tired after 2 shifts of overtime")),"the consequence is in the shift log")
+
+
+## #543: identical job-related rubric, real recruitment cost, no mutation on a refusal.
+func inclusive_recruitment() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	var before: String=JSON.stringify(model.s)
+	var review: Dictionary=People.recruitment_review(model,[2],[1])
+	check(review.rows.size()>=3 and JSON.stringify(model.s)==before,"shortlist is a pure read of several candidates")
+	check(review.rows.all(func(row): return not row.has("name") and not row.has("note")),"candidate evidence does not reveal name or personal notes")
+	check(review.rows.filter(func(row): return row.required_met).all(func(row): return 2 in row.skills),"required criterion is identical across the pool")
+	check(People.recruitment_review(model,[2],[2]).has("error"),"duplicate rubric criteria refused")
+	check(People.hire_reviewed(model,[2],[1],0).contains("does not yet meet") and JSON.stringify(model.s)==before,"unqualified selection changes nothing")
+	var cash: float=model.s.cash
+	var chosen: String=People.hire_reviewed(model,[2],[1],1)
+	check(chosen.contains("Dani") and model.s.workers.back().name=="Dani" and is_equal_approx(model.s.cash,cash-People.HIRE_COST),"reviewed selection hires the actual candidate at the normal cost")
+	var hired: String=JSON.stringify(model.s)
+	check(People.hire_reviewed(model,[2],[1],1).contains("available") and JSON.stringify(model.s)==hired,"stale shortlist cannot hire the same person twice")
+	check(valid(model),"reviewed hire preserves model and save validity")
+
+## #543: a worker and representative must both agree; the selected window affects the existing plan.
+func consulted_adjustment() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	var before: String=JSON.stringify(model.s)
+	var next: Array=People.next_shift_window(model)
+	var first: Array=[int(next[0])+10,int(next[0])+20]
+	var second: Array=[int(next[0])+30,int(next[0])+40]
+	var demand: Dictionary={"operators":60,"quality":60}
+	var review: Dictionary=People.adjustment_options(model,0,first,second,demand)
+	check(not review.has("error") and JSON.stringify(model.s)==before,"alternative coverage previews leave the live roster unchanged")
+	if review.has("error"): return
+	check(review.options.size()==2 and review.options[0].window==first and review.options[1].window==second,"requested and counteroffer windows are separate")
+	check(not People.accept_adjustment(model,0,1,first,second,demand,0,true,false).ok and JSON.stringify(model.s)==before,"representative refusal leaves the proposal open")
+	check(not People.accept_adjustment(model,0,1,first,second,demand,1,false,true).ok and JSON.stringify(model.s)==before,"worker refusal leaves the proposal open")
+	check(not People.accept_adjustment(model,0,0,first,second,demand,1,true,true).ok and JSON.stringify(model.s)==before,"worker is not their own representative in this exercise")
+	var agreed: Dictionary=People.accept_adjustment(model,0,1,first,second,demand,1,true,true)
+	check(agreed.ok,"both explicit responses permit the selected counteroffer")
+	if not agreed.ok: return
+	check(People.reserved_at(model.s.workers[0],int(second[0]))=="Consulted protected time" and People.reserved_at(model.s.workers[0],int(first[0])).is_empty(),"only the agreed window is reserved")
+	check(People.available_minutes(model,model.s.workers[0],next)==int(review.options[1].available),"real availability matches the reviewed proposal")
+	var committed: String=JSON.stringify(model.s)
+	check(not People.accept_adjustment(model,0,1,first,second,demand,1,true,true).ok and JSON.stringify(model.s)==committed,"repeat cannot duplicate the reservation")
+	check(valid(model),"negotiated reservation preserves save validity")
