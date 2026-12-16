@@ -2,6 +2,8 @@
 
 Two things an instructor can run. Neither has been tried on a real learning platform or in a real classroom.
 
+For a first class with new supervisors, start with the [75-minute introductory session](INTRO_SESSION.md) (draft, not reviewed).
+
 ## A case in a learning platform (SCORM 1.2, #145)
 
 Export the web build, then wrap one case around it:
@@ -14,7 +16,7 @@ python -m harness.scorm Training/rush-order.json --web <web folder> --out rush-o
 Upload the zip as a SCORM 1.2 package. The platform receives:
 
 - **Score:** the percentage of the case's orders delivered on time, 0 to 100. It is the game result, not an assessed score.
-- **Pass or fail:** against the platform's mastery score, or the package's `--pass-mark` (default 75, not yet agreed with a course owner).
+- **Pass or fail:** against the platform's mastery score, or else the case's own pass mark from `game/data/pass_marks.json` (draft, see [PASS_MARKS.md](PASS_MARKS.md); `--pass-mark` replaces it). A case whose passive run already ships every order on time has no mark: it reports "completed" with its score, never pass or fail.
 - **Completion:** when the shift ends. A learner who leaves earlier stays "incomplete".
 
 Rules to know:

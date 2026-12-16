@@ -78,6 +78,10 @@ func run() -> void:
 	for p in Cohort.POLICIES: picked[p]=Cohort.cohort([multi],p).rows[0]
 	assert(picked.latest.score==60.0 and picked.best.score==90.0 and picked.first.score==40.0)
 	assert(picked.latest.attempt_ids==["m1","m2","m3","m4"] and picked.latest.attempts==4)
+	# #102: whichever attempt the view counts, the row also shows first, latest and best; unassessed is never a zero
+	for p in Cohort.POLICIES: assert([picked[p].first,picked[p].latest,picked[p].best]==[40.0,60.0,90.0])
+	var none=Cohort.cohort([rec("n",[att("n1","The fit check",null)])]).rows[0]
+	assert([none.first,none.latest,none.best,none.score]==[null,null,null,null])
 	assert(Cohort.cohort([multi],"mean").has("error"))
 	var periods=Cohort.by_period(Cohort.cohort([multi],"latest"))
 	assert(periods.has("2026-12") and periods["2026-12"].mean==60.0)
@@ -91,7 +95,10 @@ func run() -> void:
 	for level in catalogue.tracks:
 		var owned: Array=catalogue.cases.filter(func(c): return c.primary_track==level).map(func(c): return Curriculum.case_name(c.scenario))
 		assert(Cohort.level_rule(file_rule,level).mandatory_cases==owned,level+" "+str(owned))
-		assert(Cohort.level_rule(file_rule,level).min_score==75)
+		# #1016: the mark and floor come from game/data/pass_marks.json, not the rule file's single 75
+		var marks: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Cohort.MARKS_FILE)).course_level.levels[level]
+		assert(Cohort.level_rule(file_rule,level).min_score==marks.min_score and Cohort.level_rule(file_rule,level).case_floor==marks.case_floor)
+	assert(Cohort.level_rule(file_rule,"mba").min_score==80 and Cohort.level_rule(file_rule,"frontline").min_score==75)
 	# the rule itself: 6 of 8 (75) and every mandatory case completed and assessed
 	var rule={"rubric_version":1,"min_score":75,"mandatory_cases":["The Rush Order","The fit check"]}
 	var good=rec("g",[att("g1","The Rush Order",75.0),att("g2","The fit check",87.5)])
@@ -105,5 +112,17 @@ func run() -> void:
 	assert(not Cohort.evaluate(abandoned,rule).passes)
 	var low=rec("l",[att("l1","The Rush Order",50.0),att("l2","The fit check",87.5)])
 	assert(not Cohort.evaluate(low,rule).passes and Cohort.evaluate(low,rule).mean==68.75)
+	# the case floor: a mean above the mark does not hide one case below the floor; equal to the floor is enough
+	var floored={"rubric_version":1,"min_score":75,"case_floor":50,"mandatory_cases":["The Rush Order","The fit check"]}
+	var lopsided=rec("o",[att("o1","The Rush Order",100.0),att("o2","The fit check",49.9)])
+	assert(not Cohort.evaluate(lopsided,{"rubric_version":1,"min_score":74,"case_floor":50,"mandatory_cases":["The Rush Order","The fit check"]}).passes)
+	assert(Cohort.evaluate(rec("e",[att("e1","The Rush Order",100.0),att("e2","The fit check",50.0)]),floored).passes)
+	# both sides of the mark: 74.999 fails, 75 passes
+	assert(not Cohort.evaluate(rec("b",[att("b1","The Rush Order",74.998),att("b2","The fit check",75.0)]),floored).passes)
+	assert(Cohort.evaluate(rec("c",[att("c1","The Rush Order",75.0),att("c2","The fit check",75.0)]),floored).passes)
+	# #102: a pass counts the best attempt, whichever the instructor's view shows; 82 then 60 still passes at 75
+	var retried=rec("r",[att("r1","The Rush Order",82.0,"2026-12-01T09:00:00"),att("r2","The Rush Order",60.0,"2026-12-02T09:00:00"),att("r3","The fit check",80.0)])
+	assert(Cohort.evaluate(retried,floored).passes and Cohort.evaluate(retried,floored).mean==81.0)
+	assert(not Cohort.evaluate(retried,floored,"latest").passes)
 	print("PASS: cohort view aggregates once, shows policy and applies the proposed pass levels")
 	quit(0)

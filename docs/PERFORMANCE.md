@@ -32,6 +32,13 @@ Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 worke
 - Giving each worker and machine its own canvas item (moved, not repainted) was **not built**. In the instrumented run, taking all worker drawing script out saved about 11 ms of a 46 ms frame at 1×; about 8 ms of that was the position scan above, since fixed, so little is left to gain for workers.
 - At 60× a tick (median about 5 ms, up to 38) is the limit on how fast game time can pass.
 
+## Thresholds per build (#47)
+`tests/performance_tests.gd` holds one regression baseline per build and applies the one for the build it runs in; the report names that build. A threshold is the baseline times 2 (2.5 for single maxima, 1.5 for save size and memory). They catch large regressions on the machine they were recorded on; they are not frame-rate targets.
+
+- **Editor (debug) build:** the slowest of four local headless runs (see the comment above `budgets()`).
+- **Headless release build:** the slowest of three CI headless Windows release-export runs on main, 2026-12-15 (commits `0ac491f`, `d371b50`, `35bf0f8`; shared runner, Xeon Platinum 8370C, 4 logical CPUs, no GPU). Tick mean 5.20 ms, p95 9.85 ms, max 21.84 ms; eight ticks p95 52.74 ms; floor draw p95 17.31 ms (default zoom) and 18.82 ms (max zoom); save 27.98 ms; load 65.61 ms; save 107,602 bytes. Static memory and the Ghost frame are not recorded for this build: release builds count no static memory, and the CI report did not print the Ghost row (it does now).
+- **Browser and rendered Windows release builds:** no threshold recorded; their reports say so. The 2026-12-11 browser numbers above are one run on one machine.
+
 ## Sizes of the real browser export
 | File | Size |
 |---|---|

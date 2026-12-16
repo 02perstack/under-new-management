@@ -14,6 +14,7 @@
     "market_demand_tests.gd": 300,
     "market_round_tests.gd": 300,
     "economy_balance_tests.gd": 300,
+    "pass_marks_tests.gd": 300,
     "proof_crowded_build_tests.gd": 240,
     "proof_save_tests.gd": 240
   },
@@ -177,6 +178,7 @@
     "new_stage_content_tests.gd",
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
+    "order_allocation_tests.gd",
     "organisation_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
@@ -184,6 +186,7 @@
     "panel_layout_tests.gd",
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
+    "pass_marks_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
     "performance_tests.gd",
@@ -232,6 +235,7 @@
     "returns_tests.gd",
     "revised_eta_tests.gd",
     "risk_register_tests.gd",
+    "role_cases_tests.gd",
     "role_day_tests.gd",
     "room_abilities_tests.gd",
     "room_works_tests.gd",
@@ -266,6 +270,7 @@
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
     "scorm_tests.gd",
+    "screen_reader_tests.gd",
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
@@ -301,6 +306,7 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "theme_contrast_tests.gd",
     "time_control_tests.gd",
     "title_doors_tests.gd",
     "tpm_practice_tests.gd",
@@ -363,6 +369,10 @@
     },
     "scorm_tests.gd": {
       "pattern": "PASS: scorm \\d+ checks: ACC-1600 ",
+      "count": 1
+    },
+    "screen_reader_tests.gd": {
+      "pattern": "PASS: screen reader text: \\d+ focusable controls named",
       "count": 1
     },
     "shift_glance_tests.gd": {
@@ -969,6 +979,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "order_allocation_tests.gd": {
+      "pattern": "PASS: order allocation \\d+ checks: ACC-2200",
+      "count": 1
+    },
     "organisation_tests.gd": {
       "pattern": "PASS: [0-9]+ organisation checks",
       "count": 1
@@ -995,6 +1009,10 @@
     },
     "partial_blueprint_ui_tests.gd": {
       "pattern": "PASS:\\ partial\\ blueprint\\ UI\\ selects,",
+      "count": 1
+    },
+    "pass_marks_tests.gd": {
+      "pattern": "PASS: pass marks are per case and per level",
       "count": 1
     },
     "people_surface_tests.gd": {
@@ -1175,6 +1193,10 @@
     },
     "role_day_tests.gd": {
       "pattern": "PASS: role days \\d+ checks: #451 ",
+      "count": 1
+    },
+    "role_cases_tests.gd": {
+      "pattern": "PASS: role cases \\d+ checks: seven role days ",
       "count": 1
     },
     "room_abilities_tests.gd": {
@@ -1385,6 +1407,10 @@
     },
     "teaching_tests.gd": {
       "pattern": "PASS: teaching \\d+ checks: ACC-308 ",
+      "count": 1
+    },
+    "theme_contrast_tests.gd": {
+      "pattern": "PASS: every UiTheme button variation keeps 4\\.5:1 text in every active state and the focus ring keeps 3:1 \\(\\d+ checks\\)\\.",
       "count": 1
     },
     "title_doors_tests.gd": {

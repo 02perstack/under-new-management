@@ -14,11 +14,20 @@ from .core import ROOT
 from .release import NOTICES
 
 BRIDGE = Path(__file__).with_name('scorm_bridge.js')
-# A default awaiting the course owner; the platform's own mastery score replaces it.
-PASS_MARK = 75
+# #1016: per-case pass marks (draft, docs/PASS_MARKS.md); the platform's own mastery score replaces them.
+MARKS = Path(ROOT) / 'game/data/pass_marks.json'
+
+
+def case_mark(case, marks=MARKS):
+    """The case's on-time pass mark, the type default if the case is not listed, or None when the outcome cannot tell a pass."""
+    outcome = json.loads(Path(marks).read_text(encoding='utf-8'))['case_outcome']
+    entry = outcome['cases'].get(Path(case).stem)
+    return outcome['default'] if entry is None else entry['mark']
 
 
 def manifest(title, identifier, pass_mark, files):
+    # No mastery score where the case has no pass mark, so the platform does not turn "completed" into pass or fail.
+    mastery = '' if pass_mark is None else f'        <adlcp:masteryscore>{pass_mark}</adlcp:masteryscore>\n'
     listed = '\n'.join(f'      <file href={quoteattr(name)}/>' for name in files)
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <manifest identifier={quoteattr(identifier)} version="1.0"
@@ -30,8 +39,7 @@ def manifest(title, identifier, pass_mark, files):
       <title>{escape(title)}</title>
       <item identifier="case" identifierref="game">
         <title>{escape(title)}</title>
-        <adlcp:masteryscore>{pass_mark}</adlcp:masteryscore>
-      </item>
+{mastery}      </item>
     </organization>
   </organizations>
   <resources>
@@ -43,9 +51,11 @@ def manifest(title, identifier, pass_mark, files):
 '''
 
 
-def package(case, web, out, pass_mark=PASS_MARK, root=ROOT):
+def package(case, web, out, mark='case', root=ROOT):
+    """mark: 'case' for the case's own mark from MARKS, a whole number 0..100, or None for no pass or fail."""
     case, web, out = Path(case), Path(web), Path(out)
-    if not 0 <= pass_mark <= 100: raise ValueError('The pass mark is from 0 to 100')
+    pass_mark = case_mark(case) if mark == 'case' else mark
+    if pass_mark is not None and not (isinstance(pass_mark, int) and 0 <= pass_mark <= 100): raise ValueError('The pass mark is a whole number from 0 to 100')
     text = case.read_text(encoding='utf-8')
     data = json.loads(text)
     # The game validates the whole case when it opens it; try the package before giving it to learners.
@@ -75,10 +85,10 @@ def main(argv=None):
     parser.add_argument('case', help='case file, for example Training/rush-order.json')
     parser.add_argument('--web', required=True, help='folder holding the exported Web build')
     parser.add_argument('--out', required=True, help='zip file to write')
-    parser.add_argument('--pass-mark', type=int, default=PASS_MARK, help='on-time percentage that passes (default %(default)s)')
+    parser.add_argument('--pass-mark', type=int, help="on-time percentage that passes (default: the case's mark in game/data/pass_marks.json)")
     args = parser.parse_args(argv)
     try:
-        print(package(args.case, args.web, args.out, args.pass_mark))
+        print(package(args.case, args.web, args.out, 'case' if args.pass_mark is None else args.pass_mark))
     except (ValueError, OSError) as exc:
         print('BLOCKED: ' + str(exc), file=sys.stderr)
         return 1

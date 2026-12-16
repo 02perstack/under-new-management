@@ -760,6 +760,7 @@ func make_floor_labels() -> void:
 	event_label=label_at("",Vector2(32,788),Vector2(270,70),12,MUTED)
 	status_panel=panel(Rect2(18,858,1404,32))
 	status=label_at("",Vector2(32,862),Vector2(1372,25),13,GOLD)
+	status.accessibility_live=AccessibilityServer.LIVE_POLITE  # #231: screen readers announce each status message
 
 ## Field guide and the report panel with its export and experiment actions.
 func make_report_panel() -> void:
@@ -1179,30 +1180,30 @@ func refresh() -> void:
 		mission.text=L.f("%s   •   Shift %d   •   Close at %dm\nDeliver at least %d orders on time to earn customer trust.",[L.t(Model.SECTORS[b.sector]),b.shift,model.shift_limit(),model.delivery_target()])
 		var chapter=Model.Chapters.brief(model)
 		if not chapter.is_empty():
-			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,L.t(chapter.commitment)])
+			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,chapter_commitment(chapter)])
 		if model.is_sandbox():
 			mission.text=L.f("Practice sandbox   •   Shift %d\nThe shift closes when all orders are delivered.",b.shift)
 		# #311: a workshop case names its own workplace.
 		var workplace: Dictionary=model.s.get("workplace",{})
-		business_text.text="%s  /  SHIFT %d\nNext contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s" % [workplace.name if workplace.has("name") else Model.SECTORS[b.sector],b.shift,b.contract,"Owner" if b.lead<0 else model.s.workers[b.lead].name,"%d qualifying shifts left" % b.project if b.project>0 else "No active project", "Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned."]
+		business_text.text=L.f("%s  /  SHIFT %d\nNext contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s",[workplace.name if workplace.has("name") else L.t(Model.SECTORS[b.sector]),b.shift,L.t(b.contract),L.t("Owner") if b.lead<0 else model.s.workers[b.lead].name,L.f("%d qualifying shifts left",b.project) if b.project>0 else L.t("No active project"),L.t("Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned.")])
 		if not chapter.is_empty():
-			business_text.text+="\n\n%s\n%s\n%s\nOptional mastery · %s\n" % [chapter.title,chapter.description,chapter.commitment,chapter.mastery]
-		business_text.text+="\n"+model.quality_status()
+			business_text.text+="\n\n"+chapter_brief_text(chapter)+"\n"
+		business_text.text+="\n"+L.dynamic(model.quality_status())
 		var expansion_review: String=model.expansion_review_summary()
-		if not expansion_review.is_empty(): business_text.text+="\n"+expansion_review
+		if not expansion_review.is_empty(): business_text.text+="\n"+L.dynamic(expansion_review)
 		if b.has("difficulty") and not model.is_sandbox() and not model.is_workplace():
 			business_text.text+=L.f("\n%s difficulty · %s bridge balance",[L.t(Model.DIFFICULTIES[b.difficulty]),L.money(int(b.get("bridge_due",0)))])
 		if b.project>0:
 			var readiness: String=model.commissioning_summary()
-			if not readiness.is_empty(): business_text.text+="\nCommissioning readiness\n"+readiness
+			if not readiness.is_empty(): business_text.text+="\n"+L.t("Commissioning readiness")+"\n"+L.dynamic(readiness)
 		var terms: String=model.customer_terms_label()
-		if not terms.is_empty(): business_text.text+="\nNext payment terms: "+terms
+		if not terms.is_empty(): business_text.text+="\n"+L.f("Next payment terms: %s",[L.dynamic(terms)])
 		if b.lead>=0:
-			business_text.text+="\nLead authority: "+("Quality holds after two fit failures" if b.get("lead_authority",false) else "Owner controls quality holds")
+			business_text.text+="\n"+L.f("Lead authority: %s",[L.t("Quality holds after two fit failures" if b.get("lead_authority",false) else "Owner controls quality holds")])
 			business_text.text+=L.f("\nLead purchasing: %s spent of %s this shift",[L.money(int(b.get("lead_spend",0))),L.money(int(b.get("purchase_limit",0)))])
 			var backup: int=b.get("purchasing_backup",-1)
-			business_text.text+=" · Backup: "+(model.s.workers[backup].name if backup>=0 else "None")
-		if b.has("lead_decision"): business_text.text+="\n"+b.lead_decision
+			business_text.text+=L.f(" · Backup: %s",[model.s.workers[backup].name if backup>=0 else L.t("None")])
+		if b.has("lead_decision"): business_text.text+="\n"+L.dynamic(b.lead_decision)
 	elif model.s.get("friday",false):
 		game_menu.get_popup().set_item_text(4,"First Shift")
 		mission.text=L.f("FRIDAY RUSH   •   Close at %dm   •   Rush due at %dm\nTargets: rush on time, %d on-time shipments, %s closing cash.",[Model.RUSH_CLOSE,Model.RUSH_DUE,Model.FRIDAY_ON_TIME_TARGET,L.money(int(Model.FRIDAY_CASH_TARGET))])
@@ -1225,7 +1226,7 @@ func refresh() -> void:
 		var commitment: Dictionary=model.s.jobs[0]
 		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,L.t(str(commitment.status)),L.dynamic(model.reason(commitment))])
 	if not model.s.has("business"):
-		business_text.text="NO BUSINESS OPEN\nStart a business from New game on the title screen."
+		business_text.text=L.t("NO BUSINESS OPEN\nStart a business from New game on the title screen.")
 	if active_drawer=="orders": refresh_orders()
 	hud_panels.refresh_station_details()
 	alert_inbox.update()
@@ -1233,6 +1234,18 @@ func refresh() -> void:
 	if hud!=null: hud.sync()
 	fit_button_text()
 	queue_redraw()
+
+## #1004: the campaign chapter brief in the player's language, composed from its parts.
+func chapter_commitment(chapter: Dictionary) -> String:
+	return L.dynamic(chapter.commitment)  # translated by its composed-message pattern (an event template after #1108)
+
+func chapter_brief_text(chapter: Dictionary) -> String:
+	var description: String=L.t(chapter.intro)+" "+L.t(chapter.plan)
+	if not chapter.extra.is_empty(): description+=" "+L.dynamic(chapter.extra)
+	var mastery: String=L.f("Also deliver %s by shift minute %d.",[L.job(chapter.mastery_name),chapter.mastery_minute])
+	if chapter.cash_target>=0: mastery+=" "+L.f("Close with at least %s cash.",[L.money(chapter.cash_target)])
+	elif not chapter.mastery_condition.is_empty(): mastery+=" "+L.t(chapter.mastery_condition)
+	return "%s\n%s\n%s\n%s" % [L.t(chapter.title),description,chapter_commitment(chapter),L.f("Optional mastery · %s",[mastery])]
 
 func refresh_orders() -> void:
 	var query=order_filter.text.strip_edges().to_lower()

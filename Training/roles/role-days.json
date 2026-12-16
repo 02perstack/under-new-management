@@ -154,6 +154,359 @@
     ]
    },
    "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "warehouse_manager": {
+   "issue": 466,
+   "epic": 460,
+   "rung": "warehouse manager",
+   "case": "UNM-SL-01",
+   "title": {"en": "Warehouse manager", "es": "Jefe de almacén"},
+   "question": {"en": "Two client orders share one picker, one packer and one loader. Order B must leave at minute 30 and order A at minute 45. Picking A first gets B loaded at 47; picking B first still loads B at 35. Which change gets both away on time, and who has to agree to it? (Draft case UNM-SL-01, not reviewed.)", "es": "Dos pedidos de clientes comparten un preparador, un embalador y un cargador. El pedido B debe salir en el minuto 30 y el A en el 45. Si preparas primero A, B termina de cargarse en el 47; si preparas primero B, B se carga igualmente en el 35. ¿Qué cambio hace que ambos salgan a tiempo y quién tiene que aprobarlo? (Caso borrador UNM-SL-01, sin revisar.)"},
+   "sees": ["on_time", "audit"],
+   "labels": {"on_time": {"en": "Orders on time", "es": "Pedidos a tiempo"}, "audit": {"en": "Decisions made for you and by you", "es": "Decisiones tomadas por ti y por otros en tu nombre"}},
+   "hidden": [
+    {"id": "cash", "why": {"en": "Company cash is finance's; you see the fee a decision costs, not the bank balance.", "es": "La caja de la empresa es de finanzas; ves lo que cuesta una decisión, no el saldo del banco."}}
+   ],
+   "may": ["act", "huddle"],
+   "setup": {"business": 1, "run": 8, "spares": 1, "broken": [], "appoint": [{"role": "dock", "holder": 0, "backup": 3, "limit": 700}]},
+   "decisions": [
+    {"at": 0, "do": "huddle", "participants": [0, 1, 2], "minutes": 5, "listen": true},
+    {"at": 6, "do": "act", "role": "dock", "action": "purchase", "target": 0},
+    {"at": 7, "do": "act", "role": "dock", "action": "purchase", "target": 1}
+   ],
+   "goals": [
+    {"id": "huddle_first", "fact": "done", "at_least": 2, "text": {"en": "Hold the huddle before releasing work, then make a move inside your limit.", "es": "Haz la reunión antes de liberar el trabajo y luego un movimiento dentro de tu límite."}},
+    {"id": "limit", "fact": "audit_refused", "at_least": 1, "text": {"en": "Meet your spending limit: a move over it is refused and goes to the manager.", "es": "Encuentra tu límite de gasto: lo que lo supera se rechaza y pasa al gerente."}}
+   ],
+   "debrief": {"en": "The bottleneck is picking: reordering alone cannot meet both cut-offs (A first: B loaded at 47 for 30; B first: B loaded at 35). An approved temporary picker for a fixed $45 splits B's picking so B loads at 29 and A at 37. Asking the client to move B's cut-off to 40 also works, but the original promise is still missed and must stay visible. $45 saves $15 only if a $60 late charge is really owed. Today: {done} moves done, {audit_refused} refused by your limit, orders on time: {on_time}.", "es": "El cuello de botella es la preparación: cambiar el orden no basta para cumplir los dos cortes (A primero: B cargado en el 47 para el 30; B primero: B cargado en el 35). Un preparador temporal aprobado por un precio fijo de 45 $ divide la preparación de B, que se carga en el 29, y A en el 37. Pedir al cliente que mueva el corte de B al 40 también sirve, pero la promesa original se incumple igualmente y debe seguir visible. Los 45 $ ahorran 15 $ solo si de verdad se debe una penalización de 60 $. Hoy: {done} movimientos hechos, {audit_refused} rechazados por tu límite, pedidos a tiempo: {on_time}."},
+   "tradeoffs": [
+    {"choice": {"en": "Pay for the temporary picker", "es": "Pagar al preparador temporal"}, "gain": {"en": "Both orders leave on their original promise.", "es": "Ambos pedidos salen con su promesa original."}, "cost": {"en": "A $45 fee, and someone must check the person is qualified and free.", "es": "Un coste de 45 $, y alguien debe comprobar que la persona está cualificada y libre."}},
+    {"choice": {"en": "Ask the client to move B's cut-off", "es": "Pedir al cliente que mueva el corte de B"}, "gain": {"en": "No fee, and B-first meets the new times (B 35, A 43).", "es": "Sin coste, y con B primero se cumplen los nuevos horarios (B 35, A 43)."}, "cost": {"en": "The original promise is broken and the relationship carries it.", "es": "La promesa original se rompe y la relación lo sufre."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "Plans, directs and coordinates storage and distribution activities, including staffing, schedules and meeting delivery commitments.", "source": "onet-11-3071"}
+    ],
+    "rhythm": [
+     {"text": "Daily planning of labour against outbound cut-offs, with escalation when a commitment is at risk.", "source": "onet-11-3071"}
+    ],
+    "authority": [
+     {"text": "Release and resource decisions sit with the warehouse; customer promise changes sit with customer service and finance verifies fees. The game models this as a spending limit and a huddle, not as a fact about any workplace.", "source": "iso-45001"}
+    ],
+    "safety": [
+     {"text": "Warehousing hazards include powered trucks, docks, manual handling and stacking; only trained, authorised people operate trucks and load.", "source": "osha-3220"}
+    ],
+    "sources": [
+     {"id": "onet-11-3071", "publisher": "U.S. Department of Labor, O*NET", "title": "Summary report for 11-3071.00, Transportation, Storage, and Distribution Managers", "read_in_this_build": false},
+     {"id": "osha-3220", "publisher": "U.S. OSHA", "title": "Worker Safety Series: Warehousing (OSHA 3220)", "read_in_this_build": false},
+     {"id": "iso-45001", "publisher": "ISO", "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "maintenance_manager": {
+   "issue": 467,
+   "epic": 460,
+   "rung": "maintenance manager",
+   "case": "UNM-SL-03",
+   "title": {"en": "Maintenance manager", "es": "Jefe de mantenimiento"},
+   "question": {"en": "One technician. Machine Q is stopped and its spare is on hand; machine P is running but must stop by minute 40 for a service whose spare arrives at minute 20. Q's order is due at 75, P's at 70. Which job goes first so both promises hold, without running P past its limit? (Draft case UNM-SL-03, not reviewed.)", "es": "Un técnico. La máquina Q está parada y su repuesto está disponible; la máquina P funciona pero debe parar antes del minuto 40 para una revisión cuyo repuesto llega en el minuto 20. El pedido de Q vence en el 75 y el de P en el 70. ¿Qué trabajo va primero para que se cumplan ambas promesas sin hacer funcionar P más allá de su límite? (Caso borrador UNM-SL-03, sin revisar.)"},
+   "sees": ["broken", "on_time", "concerns"],
+   "labels": {"broken": {"en": "Machines down", "es": "Máquinas paradas"}, "on_time": {"en": "Orders on time", "es": "Pedidos a tiempo"}, "concerns": {"en": "Concerns raised today", "es": "Avisos de hoy"}},
+   "hidden": [
+    {"id": "cash", "why": {"en": "You manage a maintenance budget, not the company's bank balance.", "es": "Gestionas un presupuesto de mantenimiento, no el saldo de la empresa."}}
+   ],
+   "may": ["act", "huddle"],
+   "setup": {"business": 1, "run": 8, "spares": 1, "broken": [1], "appoint": [{"role": "floor", "holder": 1, "backup": 2, "limit": 500}]},
+   "decisions": [
+    {"at": 0, "do": "act", "role": "floor", "action": "service", "target": 1},
+    {"at": 2, "do": "huddle", "participants": [0, 1, 2], "minutes": 4, "listen": true},
+    {"at": 6, "do": "act", "role": "floor", "action": "stop_work", "target": 2},
+    {"at": 7, "do": "act", "role": "floor", "action": "purchase", "target": 0}
+   ],
+   "goals": [
+    {"id": "repair_first", "fact": "done", "at_least": 3, "text": {"en": "Repair the stopped machine first, hand over, and stop the other one inside its limit.", "es": "Repara primero la máquina parada, haz el relevo y para la otra dentro de su límite."}},
+    {"id": "extra_help", "fact": "audit_refused", "at_least": 1, "text": {"en": "Find the edge of your authority: buying extra stock is not in your role and is refused.", "es": "Encuentra el límite de tu autoridad: comprar más material no te corresponde y se rechaza."}}
+   ],
+   "debrief": {"en": "Serving P first (20 to 45) leaves Q's repair until 65 and Q's order at 95: 20 late. Repairing Q first (0 to 20) uses the window before P's spare arrives: Q finishes at 50 and P at 65, or P runs its order out by 40 and is serviced 40 to 65. The technician is busy 45 of 80 minutes, so 35 are left for surprises. If Q's spare slips to 25, Q-first still works with no slack (Q at 75); one more minute and it does not, so you propose a revised promise or approved extra help, never a bypass. Today: {done} actions done, {audit_refused} refused as outside your role, orders on time: {on_time}.", "es": "Revisar P primero (20 a 45) deja la reparación de Q hasta el 65 y su pedido en el 95: 20 minutos tarde. Reparar Q primero (0 a 20) aprovecha el hueco antes de que llegue el repuesto de P: Q termina en el 50 y P en el 65, o P completa su pedido antes del 40 y se revisa de 40 a 65. El técnico está ocupado 45 de 80 minutos, así que quedan 35 para imprevistos. Si el repuesto de Q se retrasa al 25, Q primero sigue funcionando sin margen (Q en el 75); un minuto más y ya no, así que propones una nueva promesa o ayuda adicional aprobada, nunca saltarse la seguridad. Hoy: {done} acciones hechas, {audit_refused} rechazadas por estar fuera de tu función, pedidos a tiempo: {on_time}."},
+   "tradeoffs": [
+    {"choice": {"en": "Fix the loudest breakdown first", "es": "Arreglar primero la avería más urgente"}, "gain": {"en": "The machine everyone is looking at runs again.", "es": "La máquina que todos miran vuelve a funcionar."}, "cost": {"en": "Planned work slips and the next breakdown is already coming.", "es": "El trabajo planificado se retrasa y la próxima avería ya se acerca."}},
+    {"choice": {"en": "Protect the planned window", "es": "Proteger el hueco planificado"}, "gain": {"en": "Both promises hold and time is left for surprises.", "es": "Se cumplen ambas promesas y queda tiempo para imprevistos."}, "cost": {"en": "You must say no to an urgent request for a while.", "es": "Tienes que decir que no a una petición urgente durante un rato."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "Supervises and coordinates mechanics and repairers, assigns and schedules work, and checks completed work.", "source": "onet-49-1011"}
+    ],
+    "rhythm": [
+     {"text": "Daily balance of breakdown calls against planned and preventive work, with handovers between shifts.", "source": "onet-49-1011"}
+    ],
+    "authority": [
+     {"text": "Who may release a machine back to production is set by the employer's programme; the game models it as the floor role's allowed actions.", "source": "iso-45001"}
+    ],
+    "safety": [
+     {"text": "Servicing machines requires control of hazardous energy by lockout or tagout, done by authorised employees.", "source": "osha-1910-147"}
+    ],
+    "sources": [
+     {"id": "onet-49-1011", "publisher": "U.S. Department of Labor, O*NET", "title": "Summary report for 49-1011.00, First-Line Supervisors of Mechanics, Installers, and Repairers", "read_in_this_build": false},
+     {"id": "osha-1910-147", "publisher": "U.S. OSHA", "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)", "read_in_this_build": false},
+     {"id": "iso-45001", "publisher": "ISO", "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "quality_manager": {
+   "issue": 468,
+   "epic": 460,
+   "rung": "quality manager",
+   "case": "UNM-SL-02",
+   "title": {"en": "Quality manager", "es": "Jefe de calidad"},
+   "question": {"en": "A supplier alert covers lot R1. Twenty boards came from lots R1 and R2; job B mixed both lots and lost which board came from which. What do you hold now, what may still ship, and what proof would let you release more? (Draft case UNM-SL-02, not reviewed.)", "es": "Un aviso del proveedor afecta al lote R1. Veinte placas proceden de los lotes R1 y R2; el trabajo B mezcló ambos lotes y perdió qué placa venía de cuál. ¿Qué retienes ahora, qué puede seguir saliendo y qué prueba te permitiría liberar más? (Caso borrador UNM-SL-02, sin revisar.)"},
+   "sees": ["on_time", "concerns", "audit"],
+   "labels": {"on_time": {"en": "Orders on time", "es": "Pedidos a tiempo"}, "concerns": {"en": "Concerns raised today", "es": "Avisos de hoy"}, "audit": {"en": "Decisions made for you and by you", "es": "Decisiones tomadas por ti y por otros en tu nombre"}},
+   "hidden": [
+    {"id": "cash", "why": {"en": "The cost of a hold is real, but company cash is finance's; you decide on evidence, not on the balance.", "es": "El coste de una retención es real, pero la caja es de finanzas; decides con pruebas, no según el saldo."}}
+   ],
+   "may": ["act", "huddle"],
+   "setup": {"business": 1, "run": 6, "spares": 1, "broken": [], "appoint": [{"role": "quality", "holder": 2, "backup": 3, "limit": 500}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]},
+   "decisions": [
+    {"at": 0, "do": "act", "role": "quality", "action": "quality_hold"},
+    {"at": 1, "do": "stop_work", "worker": 2, "station": 0, "hazard": "Obstruction", "note": "Shared process under R1 alert"},
+    {"at": 2, "by": "floor lead", "do": "act", "role": "floor", "action": "stop_work", "target": 0},
+    {"at": 3, "do": "huddle", "participants": [0, 1, 2], "minutes": 4, "listen": true}
+   ],
+   "goals": [
+    {"id": "contain", "fact": "done", "at_least": 3, "text": {"en": "Hold the suspect work and record why.", "es": "Retén el trabajo sospechoso y anota por qué."}},
+    {"id": "ask_floor", "fact": "escalated", "at_least": 1, "text": {"en": "Ask the floor lead to stop the shared process; stopping the line is their call.", "es": "Pide al jefe de turno que pare el proceso compartido; parar la línea le corresponde a él."}}
+   ],
+   "debrief": {"en": "Before any test, hold everything that may contain R1: job A's 6, all of job B's 6 (its mapping is lost) and 2 unused R1 boards, 14 in all. Job C's 4 and 2 unused R2 boards stay eligible: 14 + 6 = 20. Proving which 2 of B's boards are R2 releases those 2 (12 held, 8 eligible); it does not create stock. If the test then rejects R1 boards 3, 4, 7 and 12, 13 finished boards (A 4, B 5, C 4) and 3 raw ones are eligible and 4 are rejected: A is 2 short, B 1 short, C complete. Never release in proportion before the trail is proven. Today: {done} actions done, {escalated} request(s) passed to the floor lead.", "es": "Antes de cualquier prueba, retén todo lo que pueda contener R1: las 6 del trabajo A, las 6 del trabajo B (se perdió su trazabilidad) y 2 placas R1 sin usar, 14 en total. Las 4 del trabajo C y 2 placas R2 sin usar siguen aptas: 14 + 6 = 20. Demostrar cuáles 2 placas de B son de R2 libera esas 2 (12 retenidas, 8 aptas); no crea existencias. Si después la prueba rechaza las placas R1 3, 4, 7 y 12, quedan aptas 13 placas terminadas (A 4, B 5, C 4) y 3 sin usar, y se rechazan 4: a A le faltan 2, a B 1 y C está completo. Nunca liberes en proporción antes de demostrar la trazabilidad. Hoy: {done} acciones hechas, {escalated} petición(es) pasada(s) al jefe de turno."},
+   "tradeoffs": [
+    {"choice": {"en": "Hold wide until the trail is proven", "es": "Retener mucho hasta demostrar la trazabilidad"}, "gain": {"en": "No suspect board reaches a customer.", "es": "Ninguna placa sospechosa llega a un cliente."}, "cost": {"en": "Orders wait and customers must be told.", "es": "Los pedidos esperan y hay que avisar a los clientes."}},
+    {"choice": {"en": "Release in proportion to keep orders moving", "es": "Liberar en proporción para que sigan los pedidos"}, "gain": {"en": "More ships today.", "es": "Hoy sale más."}, "cost": {"en": "You cannot say which boards are good, so a defect may reach a customer first.", "es": "No puedes decir qué placas están bien, así que un defecto puede llegar antes al cliente."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "Plans, directs and coordinates quality assurance programmes and formulates quality control policies.", "source": "onet-11-3051-01"}
+    ],
+    "rhythm": [
+     {"text": "Regular review of nonconformities and corrective actions, with escalation when a customer may be affected.", "source": "onet-11-3051-01"}
+    ],
+    "authority": [
+     {"text": "Nonconforming outputs are identified and controlled to prevent unintended use or delivery; release needs authorisation and retained records.", "source": "iso-9001"}
+    ],
+    "safety": [
+     {"text": "Leaders act on reported hazards and support worker participation, including in quality checks on the floor.", "source": "osha-rp-2016"}
+    ],
+    "sources": [
+     {"id": "onet-11-3051-01", "publisher": "U.S. Department of Labor, O*NET", "title": "Summary report for 11-3051.01, Quality Control Systems Managers", "read_in_this_build": false},
+     {"id": "iso-9001", "publisher": "ISO", "title": "ISO 9001:2015 Quality management systems, clauses 8.5.2 and 8.7", "read_in_this_build": false},
+     {"id": "osha-rp-2016", "publisher": "U.S. OSHA", "title": "Recommended Practices for Safety and Health Programs (2016)", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "finance_controller": {
+   "issue": 483,
+   "epic": 478,
+   "rung": "finance controller",
+   "case": "UNM-XF-09",
+   "title": {"en": "Finance controller", "es": "Controller financiero"},
+   "question": {"en": "Orders grow from $12,000 to $24,000 a week and every week makes a profit, yet cash is heading to minus $26,000 before the first customer pays. Where is the money going, what is forecast rather than real, and what do you take to the CFO? (Draft case UNM-XF-09, not reviewed.)", "es": "Los pedidos crecen de 12.000 $ a 24.000 $ por semana y todas las semanas dan beneficio, pero la caja va camino de menos 26.000 $ antes de que pague el primer cliente. ¿Adónde va el dinero, qué es previsión y no realidad, y qué llevas al director financiero? (Caso borrador UNM-XF-09, sin revisar.)"},
+   "sees": ["cash", "on_time", "audit"],
+   "labels": {"cash": {"en": "Cash", "es": "Caja"}, "on_time": {"en": "Orders on time", "es": "Pedidos a tiempo"}, "audit": {"en": "Decisions made for you and by you", "es": "Decisiones tomadas por ti y por otros en tu nombre"}},
+   "hidden": [
+    {"id": "bench_detail", "why": {"en": "You see costs and timing in the ledger; why a machine stopped you learn by asking operations.", "es": "Ves costes y plazos en el libro; por qué se paró una máquina lo sabes preguntando a operaciones."}}
+   ],
+   "may": ["huddle"],
+   "setup": {"business": 1, "run": 6, "spares": 1, "broken": [], "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 900}]},
+   "decisions": [
+    {"at": 0, "do": "huddle", "participants": [0, 1], "minutes": 4, "listen": true},
+    {"at": 4, "do": "act", "role": "gm", "action": "purchase", "target": 0},
+    {"at": 5, "by": "chief financial officer", "do": "act", "role": "gm", "action": "purchase", "target": 0}
+   ],
+   "goals": [
+    {"id": "ask", "fact": "done", "at_least": 2, "text": {"en": "Check the timing with operations, then let the CFO decide.", "es": "Comprueba los plazos con operaciones y deja que decida el director financiero."}},
+    {"id": "escalate", "fact": "escalated", "at_least": 1, "text": {"en": "Escalate the funding gap; do not approve spending outside your role.", "es": "Escala el déficit de financiación; no apruebes gastos fuera de tu función."}}
+   ],
+   "debrief": {"en": "Profit is $4,000, $6,000 and $8,000, but costs are paid before customers pay two weeks later, so cash closes at $2,000, then minus $10,000, and falls to minus $26,000 in week 3 before the first receipt. Keeping a $2,000 reserve at every moment needs $28,000 committed up front. Equity: week 3 low $2,000, close $14,000. A loan: $280 interest, close $13,720. If the week 1 customer pays a week late, the equity plan closes at exactly $2,000 and the loan plan at $1,720, $280 below reserve. Forecast sales are not cash, a deposit is not revenue and loan principal is not an expense. Today: {done} done, {escalated} escalated to the CFO, cash {cash}.", "es": "El beneficio es 4.000 $, 6.000 $ y 8.000 $, pero los costes se pagan antes de que los clientes paguen dos semanas después, así que la caja cierra en 2.000 $, luego en menos 10.000 $, y cae a menos 26.000 $ en la semana 3 antes del primer cobro. Mantener una reserva de 2.000 $ en todo momento exige 28.000 $ comprometidos desde el principio. Con capital: mínimo de 2.000 $ en la semana 3 y cierre de 14.000 $. Con un préstamo: 280 $ de intereses y cierre de 13.720 $. Si el cliente de la semana 1 paga una semana tarde, el plan con capital cierra justo en 2.000 $ y el del préstamo en 1.720 $, 280 $ por debajo de la reserva. Las ventas previstas no son caja, un anticipo no es ingreso y el principal de un préstamo no es un gasto. Hoy: {done} hechas, {escalated} escaladas al director financiero, caja {cash}."},
+   "tradeoffs": [
+    {"choice": {"en": "Report profit and move on", "es": "Informar del beneficio y seguir"}, "gain": {"en": "The numbers look good today.", "es": "Hoy los números parecen buenos."}, "cost": {"en": "The business runs out of cash in week 3 while still profitable.", "es": "La empresa se queda sin caja en la semana 3 aunque siga siendo rentable."}},
+    {"choice": {"en": "Build a rolling cash forecast and escalate", "es": "Hacer una previsión de caja móvil y escalar"}, "gain": {"en": "The CFO sees the trough in time to fund it.", "es": "El director financiero ve el mínimo a tiempo para financiarlo."}, "cost": {"en": "You must challenge others' timing and wait for a decision that is not yours.", "es": "Tienes que cuestionar los plazos de otros y esperar una decisión que no es tuya."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "Directs financial activities such as preparing budgets, financial reports and cash forecasts for decision makers.", "source": "onet-11-3031-01"},
+     {"text": "A cash flow forecast sets expected receipts and payments by period, separately from profit.", "source": "bvic-forecast"}
+    ],
+    "rhythm": [
+     {"text": "Regular reconciliation of actual cash against the forecast, with the forecast rolled forward each period.", "source": "bvic-forecast"}
+    ],
+    "authority": [
+     {"text": "Cash flows are classified as operating, investing or financing; borrowing and repaying principal are financing, not expense.", "source": "ifrs-ias-7"}
+    ],
+    "safety": [
+     {"text": "Top management provides the resources the safety system needs, so safety spending is not a lever to close a cash gap.", "source": "iso-45001"}
+    ],
+    "sources": [
+     {"id": "onet-11-3031-01", "publisher": "U.S. Department of Labor, O*NET", "title": "Summary report for 11-3031.01, Treasurers and Controllers", "read_in_this_build": false},
+     {"id": "bvic-forecast", "publisher": "Business Victoria", "title": "Cash flow forecasting (https://business.vic.gov.au/business-information/finance/cash-flow/cash-flow-forecasting)", "read_in_this_build": false},
+     {"id": "ifrs-ias-7", "publisher": "IFRS Foundation", "title": "IAS 7 Statement of Cash Flows (https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/)", "read_in_this_build": false},
+     {"id": "iso-45001", "publisher": "ISO", "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "operations_director": {
+   "issue": 489,
+   "epic": 487,
+   "rung": "operations director",
+   "case": "CP05",
+   "title": {"en": "Operations director", "es": "Director de operaciones"},
+   "question": {"en": "Site A needs 100 qualified machine-minutes this week and has 80; site B needs 40 and has 70. Moving 20 minutes of work to B costs $50 and 10 minutes of transport. Is the group short or not, and what do you decide that a site manager cannot? (Draft case CP05, not reviewed.)", "es": "La planta A necesita 100 minutos-máquina cualificados esta semana y tiene 80; la planta B necesita 40 y tiene 70. Pasar 20 minutos de trabajo a B cuesta 50 $ y 10 minutos de transporte. ¿Le falta capacidad al grupo o no, y qué decides tú que no puede decidir un jefe de planta? (Caso borrador CP05, sin revisar.)"},
+   "sees": ["cash", "on_time", "concerns", "audit"],
+   "labels": {"cash": {"en": "Cash", "es": "Caja"}, "on_time": {"en": "Orders on time", "es": "Pedidos a tiempo"}, "concerns": {"en": "Concerns raised today", "es": "Avisos de hoy"}, "audit": {"en": "Decisions made for you and by you", "es": "Decisiones tomadas por ti y por otros en tu nombre"}},
+   "hidden": [
+    {"id": "bench_detail", "why": {"en": "You lead across sites; bench detail reaches you through each site's reports and managers.", "es": "Diriges varias plantas; el detalle de cada puesto te llega por los informes y jefes de cada planta."}}
+   ],
+   "may": ["huddle", "act"],
+   "setup": {"business": 1, "run": 8, "spares": 1, "broken": [1], "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 900}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]},
+   "decisions": [
+    {"at": 0, "do": "huddle", "participants": [0, 1], "minutes": 4, "listen": true},
+    {"at": 4, "do": "stop_work", "worker": 0, "station": 2, "hazard": "Guard fault", "note": "Site report: guard loose"},
+    {"at": 5, "by": "site manager", "do": "act", "role": "floor", "action": "service", "target": 1},
+    {"at": 6, "do": "act", "role": "gm", "action": "purchase", "target": 0}
+   ],
+   "goals": [
+    {"id": "arbitrate", "fact": "done", "at_least": 3, "text": {"en": "Settle the cross-site question, then let the site act.", "es": "Resuelve la cuestión entre plantas y deja actuar a la planta."}},
+    {"id": "delegate", "fact": "escalated", "at_least": 1, "text": {"en": "Leave safety and machine work with the site's own managers.", "es": "Deja la seguridad y el trabajo de las máquinas a los jefes de cada planta."}}
+   ],
+   "debrief": {"en": "The group uses 140 of 150 machine-minutes (93.333%), yet A alone is 20 short. Moving 20 minutes to B leaves A at 80 of 80, B at 60 of 70 and 10 spare. But capacity is not a promise: with transport 0 to 10 and work 10 to 30, a job due at 25 is 5 late. A local subcontractor at $80 delivering by 25 costs $30 more and may protect the commitment; cash and other priorities decide. Your part is arbitration and asking for evidence, not running machines: {escalated} decision(s) went back to the site. Today: {done} done, orders on time: {on_time}.", "es": "El grupo usa 140 de 150 minutos-máquina (93,333 %), pero A sola tiene 20 de menos. Pasar 20 minutos a B deja A en 80 de 80, B en 60 de 70 y 10 libres. Pero la capacidad no es una promesa: con transporte de 0 a 10 y trabajo de 10 a 30, un trabajo que vence en el 25 llega 5 minutos tarde. Un subcontratista local por 80 $ que entrega antes del 25 cuesta 30 $ más y puede proteger el compromiso; deciden la caja y otras prioridades. Tu papel es arbitrar y pedir pruebas, no manejar máquinas: {escalated} decisión(es) volvieron a la planta. Hoy: {done} hechas, pedidos a tiempo: {on_time}."},
+   "tradeoffs": [
+    {"choice": {"en": "Let each site solve its own shortfall", "es": "Dejar que cada planta resuelva su falta"}, "gain": {"en": "Clear local ownership.", "es": "Responsabilidad local clara."}, "cost": {"en": "A buys help while B has spare minutes.", "es": "A compra ayuda mientras B tiene minutos libres."}},
+    {"choice": {"en": "Move work across sites", "es": "Mover trabajo entre plantas"}, "gain": {"en": "The group uses capacity it already has.", "es": "El grupo usa la capacidad que ya tiene."}, "cost": {"en": "Transport time can break a due date that capacity alone seemed to meet.", "es": "El tiempo de transporte puede romper un plazo que la capacidad sola parecía cumplir."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "Top executives devise strategies and policies and coordinate operational activities; responsibilities vary with the size of the organisation.", "source": "bls-top-exec"}
+    ],
+    "rhythm": [
+     {"text": "Reviews performance reports over weeks and months and meets managers, rather than making shift-by-shift decisions.", "source": "bls-top-exec"}
+    ],
+    "authority": [
+     {"text": "Top management assigns responsibilities and authorities, so local managers keep safety and quality execution at their site.", "source": "iso-45001"}
+    ],
+    "safety": [
+     {"text": "Management leadership is the first element of a safety programme, shown by resources and follow-up, not by doing the floor work.", "source": "osha-rp-2016"}
+    ],
+    "sources": [
+     {"id": "bls-top-exec", "publisher": "U.S. Bureau of Labor Statistics", "title": "Occupational Outlook Handbook: Top Executives (https://www.bls.gov/ooh/management/top-executives.htm)", "read_in_this_build": false},
+     {"id": "iso-45001", "publisher": "ISO", "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4", "read_in_this_build": false},
+     {"id": "osha-rp-2016", "publisher": "U.S. OSHA", "title": "Recommended Practices for Safety and Health Programs (2016)", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "chief_financial_officer": {
+   "issue": 490,
+   "epic": 487,
+   "rung": "chief financial officer",
+   "case": "UNM-XF-09",
+   "title": {"en": "Chief financial officer", "es": "Director financiero"},
+   "question": {"en": "Profitable growth needs $28,000 before the first customer pays. Equity, a loan or customer advances could cover it, and the forecasts disagree. Which do you back, what reserve do you hold, and what will you tell the board? (Draft case UNM-XF-09, not reviewed.)", "es": "El crecimiento rentable necesita 28.000 $ antes de que pague el primer cliente. Podrían cubrirlo capital, un préstamo o anticipos de clientes, y las previsiones no coinciden. ¿Cuál respaldas, qué reserva mantienes y qué le dirás al consejo? (Caso borrador UNM-XF-09, sin revisar.)"},
+   "sees": ["cash", "on_time", "audit"],
+   "labels": {"cash": {"en": "Cash", "es": "Caja"}, "on_time": {"en": "Orders on time", "es": "Pedidos a tiempo"}, "audit": {"en": "Decisions made for you and by you", "es": "Decisiones tomadas por ti y por otros en tu nombre"}},
+   "hidden": [
+    {"id": "bench_detail", "why": {"en": "Capacity and maintenance evidence comes from operations; you challenge it, you do not see it first hand.", "es": "Las pruebas de capacidad y mantenimiento vienen de operaciones; las cuestionas, no las ves directamente."}}
+   ],
+   "may": ["act", "huddle"],
+   "setup": {"business": 1, "run": 8, "spares": 1, "broken": [], "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 900}]},
+   "decisions": [
+    {"at": 0, "do": "huddle", "participants": [0, 1], "minutes": 4, "listen": true},
+    {"at": 4, "do": "act", "role": "gm", "action": "purchase", "target": 0},
+    {"at": 5, "do": "act", "role": "gm", "action": "purchase", "target": 1},
+    {"at": 6, "do": "act", "role": "gm", "action": "purchase", "target": 2}
+   ],
+   "goals": [
+    {"id": "challenge", "fact": "done", "at_least": 2, "text": {"en": "Challenge the forecast, then commit inside the delegated limit.", "es": "Cuestiona la previsión y luego comprométete dentro del límite delegado."}},
+    {"id": "limit", "fact": "audit_refused", "at_least": 1, "text": {"en": "A commitment over the delegated limit is refused and goes to the board.", "es": "Un compromiso por encima del límite delegado se rechaza y pasa al consejo."}}
+   ],
+   "debrief": {"en": "Without funding, cash would fall to minus $26,000. Equity of $28,000: profit $18,000, week 3 low $2,000, close $14,000. A $28,000 loan at 1%: profit $17,720, close $13,720, and a current ratio of 1.99 that does not prove it can be repaid. A 50% advance never goes negative but its week 3 low of $1,000 breaches the reserve; at least 51.85% is needed, so 52% gives a low of $2,080 and close $7,840. If a customer pays a week late, the loan plan closes at $1,720 and breaches the reserve. Several policies can be defended; none earns a bonus for borrowing, and safety and wages are not funding levers. Today: {done} done, {audit_refused} over the delegated limit, cash {cash}.", "es": "Sin financiación, la caja caería a menos 26.000 $. Con 28.000 $ de capital: beneficio de 18.000 $, mínimo de 2.000 $ en la semana 3 y cierre de 14.000 $. Con un préstamo de 28.000 $ al 1 %: beneficio de 17.720 $, cierre de 13.720 $ y una ratio corriente de 1,99 que no demuestra que se pueda devolver. Un anticipo del 50 % nunca deja la caja en negativo, pero su mínimo de 1.000 $ en la semana 3 rompe la reserva; hace falta al menos un 51,85 %, así que con un 52 % el mínimo es de 2.080 $ y el cierre de 7.840 $. Si un cliente paga una semana tarde, el plan del préstamo cierra en 1.720 $ y rompe la reserva. Se pueden defender varias políticas; ninguna gana un premio por endeudarse, y la seguridad y los salarios no son palancas de financiación. Hoy: {done} hechas, {audit_refused} por encima del límite delegado, caja {cash}."},
+   "tradeoffs": [
+    {"choice": {"en": "Borrow", "es": "Pedir un préstamo"}, "gain": {"en": "Owners keep their share and growth goes ahead.", "es": "Los propietarios conservan su parte y el crecimiento sigue adelante."}, "cost": {"en": "Interest, a repayment date, and less room if a customer pays late.", "es": "Intereses, una fecha de devolución y menos margen si un cliente paga tarde."}},
+    {"choice": {"en": "Ask customers for advances", "es": "Pedir anticipos a los clientes"}, "gain": {"en": "No interest and no new owners.", "es": "Sin intereses y sin nuevos propietarios."}, "cost": {"en": "Customers may refuse, and below 52% the reserve is breached.", "es": "Los clientes pueden negarse y, por debajo del 52 %, se rompe la reserva."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "Plans, directs and coordinates financial activities, including capital, funding and financial reporting to senior management and the board.", "source": "onet-11-3031"}
+    ],
+    "rhythm": [
+     {"text": "Cash is checked against obligations and collections regularly, and the cash flow statement is kept by period.", "source": "bgov-cash-flow"}
+    ],
+    "authority": [
+     {"text": "Financing cash flows (equity, borrowing, repayment) are reported separately from operating cash flows.", "source": "ifrs-ias-7"},
+     {"text": "Directors can be personally exposed if a company incurs debts while unable to pay them (Australian law; other jurisdictions differ).", "source": "asic-insolvency"}
+    ],
+    "safety": [
+     {"text": "Top management ensures resources for the safety system, so safety and employee obligations are not discretionary funding levers.", "source": "iso-45001"}
+    ],
+    "sources": [
+     {"id": "onet-11-3031", "publisher": "U.S. Department of Labor, O*NET", "title": "Summary report for 11-3031.00, Financial Managers", "read_in_this_build": false},
+     {"id": "bgov-cash-flow", "publisher": "Australian Government, business.gov.au", "title": "Set up a cash flow statement (https://business.gov.au/finance/cash-flow/set-up-a-cash-flow-statement)", "read_in_this_build": false},
+     {"id": "ifrs-ias-7", "publisher": "IFRS Foundation", "title": "IAS 7 Statement of Cash Flows (https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/)", "read_in_this_build": false},
+     {"id": "asic-insolvency", "publisher": "Australian Securities and Investments Commission", "title": "Insolvency for directors (https://www.asic.gov.au/regulatory-resources/insolvency/insolvency-for-directors/)", "read_in_this_build": false},
+     {"id": "iso-45001", "publisher": "ISO", "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
+  },
+  "board_director": {
+   "issue": 495,
+   "epic": 487,
+   "rung": "board counterpart",
+   "case": "CP08",
+   "title": {"en": "Board director", "es": "Consejero"},
+   "question": {"en": "Management asks the board to approve a $1,000 project. Cash is $1,600, $800 of commitments fall due before any benefit, and the reserve is $300. A $700 receipt is forecast but uncertain and late. What one question changes this decision? (Draft case CP08, not reviewed.)", "es": "La dirección pide al consejo que apruebe un proyecto de 1.000 $. La caja es de 1.600 $, vencen 800 $ de compromisos antes de cualquier beneficio y la reserva es de 300 $. Se prevé un cobro de 700 $, pero es incierto y llega tarde. ¿Qué única pregunta cambia esta decisión? (Caso borrador CP08, sin revisar.)"},
+   "sees": ["cash", "concerns", "audit"],
+   "labels": {"cash": {"en": "Cash", "es": "Caja"}, "concerns": {"en": "Concerns raised today", "es": "Avisos de hoy"}, "audit": {"en": "Decisions made for you and by you", "es": "Decisiones tomadas por ti y por otros en tu nombre"}},
+   "hidden": [
+    {"id": "bench_detail", "why": {"en": "A director oversees through evidence from management; running the floor is not the board's job.", "es": "Un consejero supervisa con las pruebas que aporta la dirección; dirigir la planta no es tarea del consejo."}}
+   ],
+   "may": ["huddle"],
+   "setup": {"business": 1, "run": 6, "spares": 1, "broken": [1], "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 900}]},
+   "decisions": [
+    {"at": 0, "do": "huddle", "participants": [0], "minutes": 4, "listen": true},
+    {"at": 4, "do": "act", "role": "gm", "action": "service", "target": 1},
+    {"at": 5, "by": "general manager", "do": "act", "role": "gm", "action": "service", "target": 1}
+   ],
+   "goals": [
+    {"id": "ask", "fact": "done", "at_least": 2, "text": {"en": "Ask for the evidence and let management act on it.", "es": "Pide las pruebas y deja que la dirección actúe."}},
+    {"id": "not_manage", "fact": "escalated", "at_least": 1, "text": {"en": "Leave the floor task to management; the board does not run machines.", "es": "Deja la tarea de la planta a la dirección; el consejo no maneja máquinas."}}
+   ],
+   "debrief": {"en": "The project leaves $600, and after $800 of commitments cash is minus $200: $500 short of the $300 reserve. The forecast $700 arrives after the bills and is not guaranteed. The board can ask for verified timing, defer, ask for alternatives, or approve on condition that at least $500 of funding is confirmed before spending; $400 would still be $100 short, and $500 covers the reserve only, not longer solvency. An unresolved safety concern needs an owner and resources before affected work; it is never traded for margin. Today: {done} done, {escalated} left to management, concerns on record: {concerns}.", "es": "El proyecto deja 600 $ y, tras 800 $ de compromisos, la caja queda en menos 200 $: 500 $ por debajo de la reserva de 300 $. Los 700 $ previstos llegan después de los pagos y no están garantizados. El consejo puede pedir plazos verificados, aplazar, pedir alternativas o aprobar con la condición de que se confirmen al menos 500 $ de financiación antes de gastar; con 400 $ seguirían faltando 100 $, y 500 $ cubren solo la reserva, no la solvencia a más largo plazo. Un problema de seguridad sin resolver necesita un responsable y recursos antes del trabajo afectado; nunca se cambia por margen. Hoy: {done} hechas, {escalated} dejadas a la dirección, avisos registrados: {concerns}."},
+   "tradeoffs": [
+    {"choice": {"en": "Approve on the profit case", "es": "Aprobar por el beneficio previsto"}, "gain": {"en": "The project starts now.", "es": "El proyecto empieza ya."}, "cost": {"en": "Cash goes $500 below reserve before any benefit arrives.", "es": "La caja queda 500 $ por debajo de la reserva antes de que llegue ningún beneficio."}},
+    {"choice": {"en": "Approve on condition of confirmed funding", "es": "Aprobar con la condición de una financiación confirmada"}, "gain": {"en": "The reserve holds if the receipt is late.", "es": "La reserva se mantiene si el cobro se retrasa."}, "cost": {"en": "The project may wait, and management must come back with evidence.", "es": "El proyecto puede esperar y la dirección debe volver con pruebas."}}
+   ],
+   "research": {
+    "duties": [
+     {"text": "The board guides corporate strategy, monitors management performance and oversees risk management and internal controls.", "source": "oecd-g20-2023"}
+    ],
+    "rhythm": [
+     {"text": "The board meets periodically, reviews papers from management and follows up its conditions at the next meeting.", "source": "oecd-g20-2023"}
+    ],
+    "authority": [
+     {"text": "Directors oversee and may set conditions; management implements. Legal duties and board structures vary by jurisdiction.", "source": "oecd-g20-2023"},
+     {"text": "Directors can be personally exposed if a company incurs debts while unable to pay them (Australian law; other jurisdictions differ).", "source": "asic-insolvency"}
+    ],
+    "safety": [
+     {"text": "Top management takes overall accountability for health and safety and ensures resources are available.", "source": "iso-45001"}
+    ],
+    "sources": [
+     {"id": "oecd-g20-2023", "publisher": "OECD", "title": "G20/OECD Principles of Corporate Governance 2023, chapter V (https://www.oecd.org/en/publications/g20-oecd-principles-of-corporate-governance-2023_ed750b30-en/full-report/component-8.html)", "read_in_this_build": false},
+     {"id": "asic-insolvency", "publisher": "Australian Securities and Investments Commission", "title": "Insolvency for directors (https://www.asic.gov.au/regulatory-resources/insolvency/insolvency-for-directors/)", "read_in_this_build": false},
+     {"id": "iso-45001", "publisher": "ISO", "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4", "read_in_this_build": false}
+    ]
+   },
+   "review": {"status": "not checked by a person who does the job", "reviewer": "", "said": ""}
   }
  }
 }
