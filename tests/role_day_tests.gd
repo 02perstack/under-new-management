@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
-const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer"]
+const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer","environmental_officer","people_adviser","chief_people_officer"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
@@ -80,6 +80,21 @@ func run() -> void:
 			check(result.account_evidence.size()==3 and result.counts.account_checks==3 and result.counts.returned_orders==1,"three reconciliations and one return")
 			if result.account_evidence.size()==3:
 				check(result.account_evidence[0].outstanding>result.account_evidence[1].outstanding and result.account_evidence[2].outstanding==0,"invoice cancellation and subsequent collection are distinct")
+		if id=="environmental_officer":
+			check(result.environment_evidence.size()==1 and result.counts.environment_pairs==1,"equal-duration environmental comparison")
+			if result.environment_evidence.size()==1:
+				var pair: Dictionary=result.environment_evidence[0]
+				for branch in [pair.current,pair.option]:
+					check(branch.has("energy_kwh") and branch.has("carbon_kg") and branch.has("scrap_cents") and branch.has("delivered") and branch.has("machine_minutes"),"environmental evidence includes output and waste")
+		if id=="people_adviser":
+			check(result.counts.reserved_windows==1 and result.counts.conversations==1 and result.labour_evidence.size()==2,"listening and protected appointment with paired coverage")
+			if result.labour_evidence.size()==2:
+				var before: Dictionary=result.labour_evidence[0]
+				var after: Dictionary=result.labour_evidence[1]
+				check(before.window==after.window and int(before.available_minutes[0].minutes)-int(after.available_minutes[0].minutes)==10,"reserved appointment removes ten regular minutes from the next-shift window")
+				check(before.available_minutes.slice(1)==after.available_minutes.slice(1),"no unrelated workers lose time")
+		if id=="chief_people_officer":
+			check(result.counts.development_goals==1 and result.counts.refused==1 and result.counts.labour_previews==1,"evidence-based development and qualified cover")
 		print(id,result.counts,result.goals.map(func(g): return g.met))
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
