@@ -70,6 +70,12 @@ Recorded answers (decisions, not acceptance):
 | Removed-module decisions and approved methods | see links | [BACKLOG.md](BACKLOG.md), [decision reconciliation](programme/decision-reconciliation.json) | Recorded scope, not new approval |
 | Multiplayer, online/cloud saves, rival AI restored at product level | #100, #103 | [#100](https://github.com/02perstack/under-new-management/issues/100#issuecomment-7398208463), [#103](https://github.com/02perstack/under-new-management/issues/103#issuecomment-7398209011) | V1 allocation of each affected variant is not inferred; V2 player profiles deferred; local learner record ([#141](https://github.com/02perstack/under-new-management/issues/141#issuecomment-7443761986)) is separate |
 | V1 input claim is keyboard and mouse | HC-30 | [#10](https://github.com/02perstack/under-new-management/issues/10#issuecomment-7395881962) | Screen reader, controller, touch are separate claims |
+| V1 includes all open issues (owner, 15 Dec 2026) | HC-43, #78 | [#78](https://github.com/02perstack/under-new-management/issues/78) | Replaces the earlier 1.0/1.x/2 split proposed in `docs/planning/road-to-release.md`; release still needs every gate here |
+| Training providers host their own server (owner, 15 Dec 2026) | #1014, #563 | [#1014](https://github.com/02perstack/under-new-management/issues/1014) | The project ships self-hosting instructions; it runs no hosted service |
+| Pass marks set per assessment from research, not one universal mark (owner, 15 Dec 2026) | #1016, #102 | [#1016](https://github.com/02perstack/under-new-management/issues/1016) | Research and per-assessment values still to do; instructor override not decided |
+| No paid code signing; the launch guide explains the Windows warning (owner, 15 Dec 2026) | #1022 | [#1022](https://github.com/02perstack/under-new-management/issues/1022) | Launch guide updated |
+| First release is version 1.0.0 (owner, 15 Dec 2026) | #1018, #1019 | [#1018](https://github.com/02perstack/under-new-management/issues/1018) | `project.godot` stays `build20-dev` until the release freeze; documents then name 1.0.0 |
+| Menu art replaced with code-drawn brand art (58f4e7a) | HC-41, #1020 | [Art/PROVENANCE.md](../Art/PROVENANCE.md) | Owner confirms the AI-assisted pieces listed there before release |
 
 Outstanding gates (leave unchecked until evidence/approval exists):
 
