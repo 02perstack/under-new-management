@@ -6,6 +6,8 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	"Consulted protected time for %s with representative %s.":"Se acordó tiempo protegido para %s con el representante %s.",
+	"Consulted protected time":"Tiempo protegido acordado",
 	"Work queue":"Cola de trabajo",
 	"Next shift":"Turno siguiente",
 	"Qualified processes":"Procesos cualificados",
