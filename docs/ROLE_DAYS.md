@@ -8,7 +8,7 @@ recorded, never performed) and calls existing actions: `Delegation.act`, `Safety
 `Teaching`, `Huddle`, `train`. The simulation's own authority rules still apply to anything performed. There is no
 second simulation. `tests/role_day_tests.gd` checks the data of every role and runs the three pilot days; `tests/role_cases_tests.gd` runs the seven later roles.
 
-Built (ten roles, data only): pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
+Original ten roles, data only: pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
 
 ## Not claimed
 
@@ -26,7 +26,7 @@ Copy a pilot entry. Fill `research` (every claim names a listed source), `sees` 
 `setup`, `decisions`, `goals` (`fact` is a key of `counts` in `run`), Spanish for every player-facing string, and keep
 `review.status` unchanged. `problems()` reports anything missing.
 
-## The other 30 roles
+## Thirty additional role drafts — original planning map
 
 Size: **S** = data only (about 1 day); **M** = data plus one new fact reader or decision kind in `role_day.gd` that calls an
 existing action; **L** = needs simulation support first (a new thing to decide that the model does not yet have).
@@ -64,5 +64,44 @@ existing action; **L** = needs simulation support first (a new thing to decide t
 | 493 | Chief technology officer | none for technology strategy | L |
 | 494 | Chief executive | strategy ledger, hoshin | M |
 
-Mapping is by system names in `game/sim/`; each estimate needs checking against that system when the role is built.
+Mapping is the historical system/size estimate; the additional drafts use the existing paths described below and do not complete every mapped capability.
 Every role also needs its research recorded and a person who does the job to check it; neither can be done by code.
+
+
+## Integration candidate — 16 December 2026
+
+40 scripted roles (10 original entries preserved exactly, 30 added). Source stack #1170 → #1180 → #1181 → #1183 → #1186 → #1188; source head `203d93ac85b6a6cc70766fb60a71bc2674fb63fd`, verification succeeded there. This candidate copies the three role files onto main `e3ab7ae7c73f878e5a387a7e6bee1fcb1510a018` after confirming that those three files are unchanged from the stack merge base `034a663d5e8383cc6c11b161b03b72ac931f5247`. Main's documentation and review policy are retained. A new integrated verification and owner play-through are required. The dated notes below describe original draft scope; follow the current review policy and live issue acceptance, and do not label a practitioner review without a named reviewer and date. No interactive role interface, issue closure or requirement status change is claimed.
+
+## Draft slice: #453, #459, #462, #485
+
+The four entries added in this slice run through the existing scripted `RoleDay.run` path. They introduce no new simulation or user interface. The new starter refers equipment repair and receives scripted mentor responses; the representative records concerns and refers maintenance; the supervisor encounters a denied purchase and uses existing service/huddle actions; the auditor sees delegation evidence and cannot execute a purchase. The scenarios deliberately distinguish the game's delegation model from a person's real-world rights to cease unsafe work. The representative's statutory powers, investigation/verification workflow, interactive decisions, actual shift handover and auditor finding/follow-up UI remain unimplemented by this slice. The tests exercise the scripts, not professional competence or the complete issue acceptance. No practitioner review is claimed.
+
+Research: Safe Work Australia's induction guidance; SafeWork NSW's HSR guidance; O*NET 51-1011.00; IIA's public overview of the Global Internal Audit Standards. URLs and access date are recorded in each new entry. Existing source flags and role entries are unchanged. Exact write set for the expanded batch: `Training/roles/role-days.json`, `game/sim/role_day.gd`, `tests/role_day_tests.gd`, `docs/ROLE_DAYS.md`. Existing ledger requirements PX-043/PX-044 (delegation/audit) and existing teaching, safety and huddle paths are reused; no new acceptance IDs or status advances are asserted. Before integration, run current Cairn context, trace, isolated role tests and full harness; review Spanish and safety representation with practitioners. The connector cannot execute the installed Cairn provider, inspect local worktrees, or run Godot, so this is a review-only candidate.
+
+## Expanded draft slice: #454, #455, #456
+
+The apprentice uses existing supervised practice and qualified mentor sign-off, with a premature self-approval escalated. The maintenance technician encounters two outages and one spare through the existing service and delegation paths; this is a resource allocation exercise, not a fault diagnosis or hazardous-energy procedure. The quality inspector initiates an Assembly hold and a scripted reviewer starts the existing quality review; measurement sampling, lot release and pattern recognition still need implementation. The role adapter exposes existing skills, spares and quality facts, plus sign-off and review actions. These scenarios remain scripted rather than interactive. Research is recorded from NSW Department of Education, O*NET 49-9041.00 and 51-9061.00, and OSHA hazardous-energy guidance. No practitioner review or executed runtime evidence is asserted. The same Cairn, harness, translation and human review gates apply.
+
+### Procurement and supply-chain drafts (#473, #474)
+
+These scripted days use `SupplierPerformance.configure`, the ordinary material-purchase path and real delivery records. The opening Standard order is compared with an Economy order scripted to be eight minutes late and three units short. The supply-chain day also uses a delegated replenishment order. No supplier contracts, multi-site network, negotiation, interactive player choice or verified resilience result is claimed. The source notes cite O*NET and OSHA; a practitioner must still review the role. Supplier evidence values currently reuse existing English report lines, pending localized presentation. Tests assert actual receipts, late and short quantities, valid state and bilingual debriefs; they have not been executed in this connector.
+
+### Storeperson and dispatch coordinator drafts (#457, #458)
+
+Both roles load the existing Two Loads, One Dock scenario via Scenario.parse. The storeperson moves a held receipt to a rack, encounters intake capacity and receives a separate scripted quality decision. The dispatch coordinator books an extra collection once through Shipping, observes the actual dispatch count and sees a duplicate refused. These are scripted slices, not interactive picking or load sequencing; no rescued delivery is claimed. The storeperson scenario pauses production to isolate putaway. Source notes cite O*NET occupational tasks and OSHA warehouse guidance, accessed 16 December 2026. No practitioner review is claimed. The tests use the existing role suite; connector cannot execute Cairn or the harness.
+
+### Operations management and engineering drafts (#463–465, #470, #472)
+
+These five scripted role days reuse delegated authority and backup coverage (ACC-250), capacity-plan commitment (ACC-321), the Kaizen team/time-box and measured trials (ACC-600), the existing paired Ghost experiment, and ordered PDCA project records (ACC-301/302). The department case exercises shared limits during an absence, not completed leadership development. The planner freezes one period, not a detailed finite schedule. The CI lead reports out after a beneficial and a failed bench trial; sustain checks remain open. The engineer compares alternative WIP caps on copies under matched disruption; the result is counterfactual and is not adopted. The PM records an explicitly authored baseline and refuses a premature benefit check. No project benefit or approval is claimed. All five require player-facing interaction and practitioner review. Research source URLs and access dates are in the role records. Stacked on the logistics draft to avoid parallel changes; no acceptance-status advancement. Local Cairn/worktrees and Godot are unavailable in this connector.
+
+### Commercial and accounting drafts (#477, #479–482)
+
+Five scripted role days reuse the existing bid projection and quote economics (ACC-220/226), campaign booking and renegotiation, and double-entry ledger (#167) and order return/collection mechanisms. Quotes are projections on a running copy; the role floor is paused. The estimator and commercial manager compare margin, cash timing and scarce minutes, and sales retains one booking. Customer service records one agreed change; the accounts scenario reconciles two authored opening invoices through real return and payment transactions. No invented balancing entry, realised margin, optimal portfolio, customer loyalty gain or interactive negotiation is claimed. O*NET role sources and OSHA leadership guidance are recorded in the data. Practitioner review, localized presentation of underlying numeric evidence, interactive choices and runtime verification remain open. Stacked on the operations draft; no acceptance ledger change.
+
+### Environment and people drafts (#476, #484, #491; partial #543)
+
+Three scripted role days reuse the environment rollup (ACC-317), difficult conversations (ACC-309), existing worker reservations, labour planning and development goals, and delegated authority (ACC-250). The environmental case compares equal-duration copied runs, exposing energy, assumed partial carbon, scrap, rework and delivered output without claiming savings or compliance. The people adviser listens and protects a ten-minute next-shift appointment; paired labour previews expose actual available minutes before and after without private medical details. This exercises the adjustment part of #543 only; shared-language briefing, fair selection from multiple candidates and representative negotiation remain open. The CPO sets a development goal, refuses premature review and previews qualified cover; no competence or long-term succession result is claimed. O*NET occupational references and OSHA worker participation guidance checked 16 December 2026. These are draft scripted exercises; interactive player decisions, practitioner review and runtime verification remain pending. No requirements ledger status change.
+
+### Executive and engineering role drafts (#486, #492–494, #471, #475)
+
+Six scripted exercises reuse existing delegation (ACC-250), commercial quote economics (ACC-220/226), capital comparison and commissioning (ACC-222/223), quarterly board pack (ACC-316), paired ledger strategy comparison (ACC-1542) and revisioned product configuration. Owner delegation has a bounded spend; CCO compares bids and rotates future payment terms; CTO compares capital options and records a planned capability; CEO freezes targets, reads an incomplete quarter and compares copied strategies; product engineer saves a compatible future revision without mutating existing orders; systems manager uses equipment commissioning as a limited readiness analogy. Market exits, long-term business survival, digital access/security/software migration, detailed customer acceptance, and multi-year strategy effects are not yet simulated by these exercises. O*NET occupational descriptions consulted 16 December 2026; authority and safety statements are exercise constraints, not jurisdiction-specific advice. No practitioner review or interactive role UI claimed. Local Cairn and Godot checks unavailable; CI and independent review remain required.
