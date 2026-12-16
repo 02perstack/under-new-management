@@ -356,7 +356,10 @@
         "rank": {
           "accept": [
             [
-              "fixture"
+              "fixture",
+              "rev_only",
+              "shift",
+              "gauge"
             ]
           ],
           "top": 1,
