@@ -16112,6 +16112,27 @@
       "HC-43"
     ],
     "next_action": "Source checks only. Still open: the owner has not chosen the pass mark (#1016) or the release version (#1018); the save-compatibility policy is written as current behaviour, not an approved promise (#1023); each document instruction, the website scan in a real Pages run and the exact packages need a person on a frozen candidate."
+  },
+  {
+    "id": "ACC-2200",
+    "description": "A shipment belongs to the order that invoices it first (#21 Stage 51): another order with the same item revision cannot bill its units, repeated invoices add nothing, and a split price invoices to the cent",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "order_allocation_tests.gd: two open orders for guard@1; order A invoices one unit of a two-unit shipment, the state survives a save round trip, order B and a repeat by A are refused without changing state, A's 10001 price over three single-unit shipments invoices 3333, 3334 and 3334 and delivers once, B still invoices its own shipment, and the ledger reconciles.",
+    "status": "implemented",
+    "sources": [
+      "simulation.gd",
+      "inventory_surface.gd"
+    ],
+    "tests": [
+      "order_allocation_tests.gd"
+    ],
+    "dependencies": [
+      "HC-14",
+      "HC-15"
+    ],
+    "notes": "Proved by: simulation.gd:uninvoiced_shipped, simulation.gd:invoice_shipment, order_allocation_tests.gd:run",
+    "next_action": "Headless model proof only. #21 still needs the full staffed-loading, rejects/rework and delayed-delivery journey on screen, and a person to check the invoice dialog."
     },
   {
     "id": "ACC-2300",
