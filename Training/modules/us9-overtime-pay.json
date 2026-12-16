@@ -164,66 +164,66 @@
 					}
 				]
 			}
-		},
-		{
-			"id": "f1",
-			"difficulty": 2,
-			"follow_up": true,
-			"title": {
-				"en": "Unfamiliar case: a bakery supervisor",
-				"es": "Caso nuevo: una supervisora de panadería"
-			},
-			"brief": {
-				"en": "A bakery pays its supervisor a fixed weekly salary and asks whether she can be left off overtime pay. Her job title is 'shift supervisor'. Choose what to do next.",
-				"es": "Una panadería paga a su supervisora un salario semanal fijo y pregunta si puede quedar fuera del pago de horas extra. Su puesto es «supervisora de turno». Elige qué hacer a continuación."
-			},
-			"imperfect": {
-				"en": "The job title is known, but the duties are described only in one sentence, and the sheet does not say how much time she spends on shop-floor work.",
-				"es": "El puesto es conocido, pero las funciones solo se describen en una frase, y la hoja no dice cuánto tiempo dedica al trabajo de producción."
-			},
-			"task": {
-				"type": "decision",
-				"options": [
-					{
-						"id": "salary_only",
-						"label": {
-							"en": "Treat her as exempt, because she is paid a fixed salary",
-							"es": "Tratarla como exenta, porque cobra un salario fijo"
-						},
-						"level": 0,
-						"why": {
-							"en": "A fixed salary is one test, not the answer. Exemption depends on duties and pay basis together, and a salary alone does not decide it.",
-							"es": "Un salario fijo es una prueba, no la respuesta. La exención depende a la vez de las funciones y de la base de pago, y el salario por sí solo no lo decide."
-						}
-					},
-					{
-						"id": "pay_all_overtime",
-						"label": {
-							"en": "Pay overtime to everyone in the shift, without checking",
-							"es": "Pagar horas extra a todos del turno, sin comprobar nada"
-						},
-						"level": 1,
-						"why": {
-							"en": "Paying more than the rule needs avoids one risk but does not answer the question, and it is not a check of the rule.",
-							"es": "Pagar más de lo que exige la norma evita un riesgo, pero no responde a la pregunta ni comprueba la norma."
-						}
-					},
-					{
-						"id": "check_duties",
-						"label": {
-							"en": "Check the duties, the pay basis and the state rules, then refer the decision to a qualified reviewer",
-							"es": "Comprobar las funciones, la base de pago y las normas estatales, y remitir la decisión a un revisor cualificado"
-						},
-						"level": 2,
-						"why": {
-							"en": "Exempt status depends on the duties tests and pay basis, and state law can differ. A qualified person for the jurisdiction makes the final call.",
-							"es": "El estatus de exento depende de las pruebas de funciones y de la base de pago, y la ley estatal puede ser distinta. Una persona cualificada para la jurisdicción toma la decisión final."
-						}
-					}
-				]
-			}
 		}
 	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 2,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a bakery supervisor",
+			"es": "Caso nuevo: una supervisora de panadería"
+		},
+		"brief": {
+			"en": "A bakery pays its supervisor a fixed weekly salary and asks whether she can be left off overtime pay. Her job title is 'shift supervisor'. Choose what to do next.",
+			"es": "Una panadería paga a su supervisora un salario semanal fijo y pregunta si puede quedar fuera del pago de horas extra. Su puesto es «supervisora de turno». Elige qué hacer a continuación."
+		},
+		"imperfect": {
+			"en": "The job title is known, but the duties are described only in one sentence, and the sheet does not say how much time she spends on shop-floor work.",
+			"es": "El puesto es conocido, pero las funciones solo se describen en una frase, y la hoja no dice cuánto tiempo dedica al trabajo de producción."
+		},
+		"task": {
+			"type": "decision",
+			"options": [
+				{
+					"id": "salary_only",
+					"label": {
+						"en": "Treat her as exempt, because she is paid a fixed salary",
+						"es": "Tratarla como exenta, porque cobra un salario fijo"
+					},
+					"level": 0,
+					"why": {
+						"en": "A fixed salary is one test, not the answer. Exemption depends on duties and pay basis together, and a salary alone does not decide it.",
+						"es": "Un salario fijo es una prueba, no la respuesta. La exención depende a la vez de las funciones y de la base de pago, y el salario por sí solo no lo decide."
+					}
+				},
+				{
+					"id": "pay_all_overtime",
+					"label": {
+						"en": "Pay overtime to everyone in the shift, without checking",
+						"es": "Pagar horas extra a todos del turno, sin comprobar nada"
+					},
+					"level": 1,
+					"why": {
+						"en": "Paying more than the rule needs avoids one risk but does not answer the question, and it is not a check of the rule.",
+						"es": "Pagar más de lo que exige la norma evita un riesgo, pero no responde a la pregunta ni comprueba la norma."
+					}
+				},
+				{
+					"id": "check_duties",
+					"label": {
+						"en": "Check the duties, the pay basis and the state rules, then refer the decision to a qualified reviewer",
+						"es": "Comprobar las funciones, la base de pago y las normas estatales, y remitir la decisión a un revisor cualificado"
+					},
+					"level": 2,
+					"why": {
+						"en": "Exempt status depends on the duties tests and pay basis, and state law can differ. A qualified person for the jurisdiction makes the final call.",
+						"es": "El estatus de exento depende de las pruebas de funciones y de la base de pago, y la ley estatal puede ser distinta. Una persona cualificada para la jurisdicción toma la decisión final."
+					}
+				}
+			]
+		}
+	},
 	"instructor": {
 		"session_minutes": 45,
 		"plan": [
