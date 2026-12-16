@@ -98,10 +98,31 @@
 				"en": "Ten shifts ran while a material delivery was two days late. Shift leads changed the sequence early and told the planner. Count the shifts that met service through an authorised change, and the shifts where the margin was thin.",
 				"es": "Diez turnos funcionaron mientras una entrega de material llevaba dos días de retraso. Los jefes de turno cambiaron la secuencia pronto y avisaron al planificador. Cuenta los turnos que cumplieron el servicio con un cambio autorizado, y los turnos con margen escaso."
 			},
-			"data": {},
+			"data": {
+				"illustrative": {
+					"en": "Illustrative shift record written by the module author for drafting. It is not taken from a real delay log. An expert must check it before anyone relies on it.",
+					"es": "Registro de turnos ilustrativo, escrito por el autor del módulo para el borrador. No procede de un registro real de retrasos. Una persona experta debe revisarlo antes de que alguien dependa de él."
+				},
+				"legend": {
+					"en": "service: met = the shift met service. change: authorised = an agreed change kept the sequence; none = no change needed. margin: thin = little left before a control or service was lost; ok = margin left.",
+					"es": "servicio: met = el turno cumplió el servicio. cambio: authorised = un cambio acordado mantuvo la secuencia; none = no hizo falta cambio. margen: thin = poco margen antes de perder un control o el servicio; ok = margen disponible."
+				},
+				"shifts": [
+					{"shift": 1, "service": "met", "change": "authorised", "margin": "thin"},
+					{"shift": 2, "service": "met", "change": "authorised", "margin": "ok"},
+					{"shift": 3, "service": "met", "change": "authorised", "margin": "thin"},
+					{"shift": 4, "service": "met", "change": "authorised", "margin": "ok"},
+					{"shift": 5, "service": "met", "change": "authorised", "margin": "thin"},
+					{"shift": 6, "service": "met", "change": "authorised", "margin": "ok"},
+					{"shift": 7, "service": "met", "change": "authorised", "margin": "ok"},
+					{"shift": 8, "service": "met", "change": "none", "margin": "ok"},
+					{"shift": 9, "service": "met", "change": "none", "margin": "ok"},
+					{"shift": 10, "service": "met", "change": "none", "margin": "ok"}
+				]
+			},
 			"imperfect": {
-				"en": "The delay log counts shifts, not the margin each shift had left. Two shift notes are missing.",
-				"es": "El registro de retrasos cuenta turnos, no el margen que quedaba en cada uno. Faltan dos notas de turno."
+				"en": "The delay log counts shifts, not the margin each shift had left.",
+				"es": "El registro de retrasos cuenta turnos, no el margen que quedaba en cada uno."
 			},
 			"task": {
 				"type": "calculation",
