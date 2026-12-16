@@ -6122,6 +6122,14 @@
       "decisions": [
         {
           "at": 0,
+          "do": "labour_preview",
+          "demand": {
+            "operators": 200,
+            "quality": 100
+          }
+        },
+        {
+          "at": 0,
           "do": "conversation",
           "worker": 0,
           "topic": "attendance",
@@ -6166,10 +6174,10 @@
         {
           "id": "coverage",
           "fact": "labour_previews",
-          "at_least": 1,
+          "at_least": 2,
           "text": {
-            "en": "Inspect next-shift coverage separately.",
-            "es": "Examina por separado la cobertura del turno siguiente."
+            "en": "Compare next-shift coverage before and after reserving the requested time.",
+            "es": "Compara la cobertura del próximo turno antes y después de reservar el tiempo solicitado."
           }
         }
       ],
