@@ -7,7 +7,10 @@ from .core import ROOT, Ledger, doctor, trace_errors, verify, validate_evidence,
 def main():
     parser = argparse.ArgumentParser(description='Under New Management evidence harness')
     sub = parser.add_subparsers(dest='command', required=True)
-    for name in ('doctor','trace','status','release-check'): sub.add_parser(name)
+    for name in ('doctor','trace','status'): sub.add_parser(name)
+    release = sub.add_parser('release-check')
+    release.add_argument('--release', choices=('v1','v2','v3'), default='v1',
+                         help='check eligibility for the selected release; does not approve or publish it')
     v = sub.add_parser('verify')
     v.add_argument('--jobs', type=int, default=None,
                    help='concurrent Godot suites (default: config "jobs" or min(6, cpu_count//2); 1 = serial)')
@@ -26,7 +29,7 @@ def main():
         elif args.command == 'verify':
             path=verify(jobs=args.jobs); print(path); validate_evidence(path); return 0
         elif args.command == 'release-check':
-            result=release_status()
+            result=release_status(release=args.release)
             print(json.dumps(result,indent=2)); return int(not result['release_verified'])
         else:
             ledger=Ledger(ROOT/'harness/state/ledger.sqlite3')
