@@ -5,6 +5,7 @@ extends RefCounted
 ## its template and no hand-written regex. Saved logs keep plain English text and translate the same way.
 
 const TEMPLATES=[
+	"Consulted protected time for %s with representative %s.",
 	"%s goes home for the night after the job in hand.",
 	"The floor runs unattended until the morning.",
 	"The unattended night is over. The morning report is ready.",
