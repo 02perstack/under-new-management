@@ -192,3 +192,114 @@ The working notes are now in [player-fun-research/](player-fun-research/README.m
 | PF-149 | Distinct pictures for similar catalogue machines (band saw and cold saw, flat cutters and tube laser); recent and favourite machines; a pick key to copy the machine under the cursor. | P2 | placement review |
 | PF-150 | Settings with real sliders (volume, text size) instead of cycling buttons; regroup Create (site designer, packs, branding) and tidy Credits. | P2 | start-menu design |
 
+## 13. Issue status (16 December 2026)
+
+Checked against all issues and pull requests and against `main` at `f724ca1` by reading the code, not by playing. **No issue names a PF ID yet**, so the issue column lists issues that cover the same idea. "none" means no issue covers it: 66 of the 105 proposals. Each needs the owner's approval before it becomes an issue (see [CONTRIBUTING.md](../../CONTRIBUTING.md#planning-with-cairn)). When an issue is created, put its number here.
+
+| ID | Issue | On `main` |
+|---|---|---|
+| PF-01 | none | Not built. Difficulty changes starting cash, morale thresholds and the cash bridge only (`simulation.gd`, `crew_wellbeing.gd`, `cash_outlook.gd`) |
+| PF-02 | none (related #38) | Not re-checked. Open PR #1108 reports the untouched First Shift waits for a decision at minute 71, which disagrees with the bot run above |
+| PF-03 | none | Not built |
+| PF-04 | none | Daily seeded challenge exists; no twist |
+| PF-05 | none | A cash bridge exists (`cash_outlook.gd`); no alarm or rescue plan |
+| PF-06 | none | Market only: a late order pays 70% (#1105). Campaign unchanged |
+| PF-07 | none | Not built |
+| PF-08 | none | Fix in open PR #1103 |
+| PF-09 | none | Not built |
+| PF-10 | none | Not built |
+| PF-11 | #431, #69 (partly) | Worst missed order traced in open PR #1108; no next-hour forecast |
+| PF-12 | none | Not built |
+| PF-13 | none | Stars and personal bests exist; no three scores or history |
+| PF-14 | none | Not built |
+| PF-20 | none | Not built. Marked as an owner decision here, but no issue or decision comment records it |
+| PF-21 | none | Not built |
+| PF-22 | none | Not built |
+| PF-23 | none | Not built |
+| PF-24 | none | Not built |
+| PF-30 | #907; #321 (closed) | A debrief board exists (#321); the five-phase format is not built |
+| PF-31 | none (related #33, #208) | Not built |
+| PF-32 | #542, #33, #909 (overlap) | Not built |
+| PF-33 | none | Not built |
+| PF-34 | none | Not built |
+| PF-35 | none | Not checked (the market has a league table) |
+| PF-36 | #436; #147 (closed) | Teaching notes exist; a wrapper on every case not checked |
+| PF-37 | #663 (takt, partly) | Dice-style round not built |
+| PF-38 | #436, #33 | No outcome claims are published |
+| PF-39 | #434 (partly), #909 | Guidance levels 1 to 3 in open PR #1108 |
+| PF-40 | none | A causal-chain debrief exists for one case only (ACC-155) |
+| PF-50 | #496, #1041 | Lesson screen merged (#1107), opened from the campaign report only; no learner record |
+| PF-51 | none for the rest | Unsafe option position now varies (#1102); every case still has three options |
+| PF-52 | none (related #600) | Controls ranked by reduction (`safety_work.gd`); no hierarchy labels |
+| PF-53 | #990 | Waits for the owner's list of sources |
+| PF-54 | #992 (V2 milestone) | Not started |
+| PF-55 | none | Not built |
+| PF-56 | #962, #941 (partly) | Not built |
+| PF-57 | #506, #508, #509, #516, #517, #518, #525, #939, #951 | Not built; #508, #860 and #951 overlap |
+| PF-58 | #941 | Not built |
+| PF-59 | none (related #102) | Not built |
+| PF-60 | #993, #439, #952 | Jurisdiction basis exists (`safety_basis.gd`); no selector |
+| PF-61 | #533 | Logic merged (#1110); no screen |
+| PF-62 | #515, #610, #438 (overlap) | Not built |
+| PF-63 | #538 (partly) | Not built |
+| PF-70 | #253 (partly) | Learn has one card; open PR #1104 adds two |
+| PF-71 | #451, #1041 | Ten roles as data; nothing in `game/` calls them |
+| PF-72 | none | Open PR #1104 |
+| PF-73 | #38 (playtest) | Not built |
+| PF-74 | none | Not done |
+| PF-75 | none | Not done |
+| PF-76 | #496, #505, #514, #523 | Eight of 32 built as drafts |
+| PF-77 | none | Not built |
+| PF-78 | #129, #166 | Market oracles in open PR #1109; no human playthrough |
+| PF-80 | none | Not built |
+| PF-81 | none | Not built |
+| PF-82 | none (related #540) | Not built |
+| PF-83 | #289 (closed) | Back button exists; keep it through any menu rework |
+| PF-84 | not needed | Built |
+| PF-90 | none | Access marker fix in open PR #1103; the rest not built |
+| PF-91 | none | Not built |
+| PF-92 | #1044 (partly) | Preflight checks in open PR #1109; no verdict at the cursor |
+| PF-93 | none | Layout undo and redo exist (`simulation.gd`), not for every action |
+| PF-94 | none | Not built |
+| PF-95 | none | Copy and paste of a station exists (`layout_tools.gd`); no Ctrl+C or Ctrl+V found |
+| PF-96 | none | Not built |
+| PF-97 | none | Needs an owner decision (changes money rules) |
+| PF-98 | #290, #291, #292 (closed) | Rooms resize, renovate and demolish; walls, doors and plan mode not built |
+| PF-99 | #1044 (partly) | Not built |
+| PF-100 | none | Four lenses exist (`floor_hud.gd`); no dimming |
+| PF-101 | #222 (closed) | Alert jump exists; no bottleneck marker |
+| PF-102 | none | Not built |
+| PF-103 | none | Fatigue notes exist; no reason line for unhappiness |
+| PF-104 | #327 | List, cards and detail built (#357); no "more" fold |
+| PF-110 | none | Not built |
+| PF-111 | none | Not built |
+| PF-112 | none | Not built |
+| PF-113 | none | Not built |
+| PF-114 | none | Not built |
+| PF-115 | none | No colour-blind mode or check found |
+| PF-120 | #102 (partly) | Cohort view exists; no live view |
+| PF-121 | #145 (partly) | SCORM 1.2 for one case; no xAPI |
+| PF-122 | #209 | Team comparison exists (#66); split floors not built |
+| PF-123 | #565, #1023 | Autosave and a backup copy exist; the rest not checked |
+| PF-124 | #1004 (partly) | Not built |
+| PF-125 | #42 (partly) | Text sizes exist; no UI scale option found |
+| PF-126 | #42 | Not checked |
+| PF-127 | none for the audit | `ACCESSIBILITY.md` exists; guidelines audit not done |
+| PF-128 | #74 | Mostly built (section 11) |
+| PF-129 | #47, #1043 | Measuring first |
+| PF-130 | none | Late price cut merged (#1105); bot re-check not recorded |
+| PF-131 | #166 (partly) | Not built |
+| PF-132 | none | Not built |
+| PF-133 | none (ledger HC-01 open) | Not built |
+| PF-134 | none | Not built |
+| PF-140 | none | Not built |
+| PF-141 | none | Not built |
+| PF-142 | none | Not built |
+| PF-143 | none | Not built |
+| PF-144 | none (related #496) | Not built |
+| PF-145 | none | Not built |
+| PF-146 | none | Not built |
+| PF-147 | none | Not built |
+| PF-148 | none | Not built |
+| PF-149 | none | Not built |
+| PF-150 | none | Not built |

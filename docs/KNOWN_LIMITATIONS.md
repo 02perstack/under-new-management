@@ -1,8 +1,8 @@
 # Known limitations
 
-Position on 2026-12-10 (build20-dev). This is not a release. Native GitHub issues are the backlog; the [V1 checklist](V1_RELEASE_CHECKLIST.md) holds the person checks and gates. Earlier findings and sweep history are in this file's git history.
+Position on 2026-12-16 (build20-dev, `main` at `f724ca1`). This is not a release. Native GitHub issues are the backlog; the [V1 checklist](V1_RELEASE_CHECKLIST.md) holds the person checks and gates. Earlier findings and sweep history are in this file's git history.
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 777 rows, 738 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 807 rows, 768 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -15,6 +15,20 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 - The browser's title menu has no **Quit**.
 - If the browser blocks storage, the page says so and saves are lost when it closes.
 - Only Chrome is exercised by the automated smoke test (keyboard, software rendering, local address). Edge, Firefox, Safari, phones, tablets, touch, sound and a hosted address are not verified. No public browser address exists yet.
+
+## Built but not reachable from a menu
+These exist in the source and pass their tests, but a player cannot open them from a menu yet ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
+- **Role days:** ten roles (operator, team leader, plant manager, warehouse, maintenance and quality managers, finance controller, operations director, chief financial officer, board director) run as data with no screen ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
+- **Safety manager systems:** authorised work, ergonomics, emergency drills, resource recovery, work design and the safety walk are game logic with no screen ([#445](https://github.com/02perstack/under-new-management/issues/445), [#447](https://github.com/02perstack/under-new-management/issues/447), [#448](https://github.com/02perstack/under-new-management/issues/448), [#449](https://github.com/02perstack/under-new-management/issues/449), [#450](https://github.com/02perstack/under-new-management/issues/450), [#533](https://github.com/02perstack/under-new-management/issues/533)).
+- **Comparing layouts, a shift change time and an order revision** have no caller ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
+- **Case files, method modules and plant hazard lessons** open only from a link in the campaign progress report, not from Learn. Module and hazard attempts are not written to the learner record.
+
+## Seen in scripted play, not yet checked by a person
+Bots and scripts played these on 2026-12-14 ([proposals, section 11](planning/player-fun-and-safety-proposals.md)). A human playtest may differ.
+- Difficulty (Supported, Standard, Hard) changes starting cash, crew morale thresholds and the cash bridge, but not breakdowns, order volume, due dates or supplier delay.
+- Shift events become rare after the third or fourth shift for a competent player.
+- In the campaign a late delivery is still paid in full. In the market a late order now pays 70% ([#1105](https://github.com/02perstack/under-new-management/pull/1105)).
+- Today's challenge and two of the three Industry Circuit districts pass with no input. Whether the First Shift does is disputed and needs a re-check.
 
 ## Not verified (needs a person)
 - Screen reader, physical controller and touch. V1 claims keyboard and mouse only.

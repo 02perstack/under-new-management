@@ -1,5 +1,7 @@
 # Code review: better ways to do things, and the Rust question
 
+**Status on 16 December 2026:** each finding below now has an issue. Fixed and closed: 1 (#1024), 2 (#1025), 3 (#1026), 4 (#1027), 6 (#1029), 7 (#1030), 8 (#1031), 9 (#1032), 12 (#1033). Still open: 5 drawing shapes (#1028), 10 screens depend on the main script (#80), 11 history is never trimmed (#1034), and the Rust decision from measurements (#1043). The text below is the 10 December review, unchanged.
+
 Written 10 December 2026 from `origin/main` at `a1107c5`. Timings come from `docs/PERFORMANCE.md` on `claude/integrate-batch7` (pull request 426). Nothing was run, and no code, issues or pull requests were changed. Line numbers are from `origin/main`; your local folder is on another branch, so a link may open a few lines off.
 
 **How far this review went.** I read the main loop, the simulation tick, walking routes, save and load, the main floor drawing, the new class-market server and the web and CI settings. I did **not** read every line: most screens (`game/ui`, `game/planner`) and most of the Python harness were only searched or not opened.

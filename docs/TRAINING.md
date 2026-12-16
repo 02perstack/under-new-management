@@ -13,8 +13,10 @@ Nothing here has been trialled in a real classroom yet. Treat it as practice and
 | Debrief page, team comparison and learner record | Playable |
 | Class market on the instructor's computer ([setup](CLASSROOM.md)) | Playable |
 | One case as a SCORM 1.2 package ([setup and limits](CLASSROOM.md)) | Playable |
-| A session an outside instructor can run from supplied materials | Planned ([#436](https://github.com/02perstack/under-new-management/issues/436)) |
-| Cohort scoring and certification | Planned ([#102](https://github.com/02perstack/under-new-management/issues/102)) |
+| Plant hazard lessons: eight cases, opened from the case files | Draft |
+| A 75-minute introductory session an outside instructor can run ([plan](INTRO_SESSION.md)) | Draft; not yet run by anyone ([#436](https://github.com/02perstack/under-new-management/issues/436)) |
+| Cohort view and a certificate at a pass level ([draft pass marks](PASS_MARKS.md)) | Playable |
+| Progress across a programme inside a learning platform | Planned ([#102](https://github.com/02perstack/under-new-management/issues/102), [#145](https://github.com/02perstack/under-new-management/issues/145)) |
 
 ## Method lessons (draft)
 
@@ -36,6 +38,6 @@ Score machines, build a register, set a reorder point or work out NPV. The game 
 
 ## Planned for workers
 
-- **Job roles** ([#451](https://github.com/02perstack/under-new-management/issues/451)): production operator, new starter, apprentice, maintenance technician, quality inspector, storeperson, dispatch coordinator, safety representative and more. Three pilot roles exist in the engine with no screen yet.
-- **32 hazard situations** ([#496](https://github.com/02perstack/under-new-management/issues/496), [#505](https://github.com/02perstack/under-new-management/issues/505), [#514](https://github.com/02perstack/under-new-management/issues/514), [#523](https://github.com/02perstack/under-new-management/issues/523)): guarding, stored energy, mobile plant, heights, manual tasks, fatigue, pressure to skip a control and more.
-- **Safety games** ([#532](https://github.com/02perstack/under-new-management/issues/532)): hazard walk, incident detective, controls on a budget.
+- **Job roles** ([#451](https://github.com/02perstack/under-new-management/issues/451)): production operator, new starter, apprentice, maintenance technician, quality inspector, storeperson, dispatch coordinator, safety representative and more. Ten roles exist in the engine as data, with no screen yet ([ROLE_DAYS.md](ROLE_DAYS.md)).
+- **32 hazard situations** ([#496](https://github.com/02perstack/under-new-management/issues/496), [#505](https://github.com/02perstack/under-new-management/issues/505), [#514](https://github.com/02perstack/under-new-management/issues/514), [#523](https://github.com/02perstack/under-new-management/issues/523)): guarding, stored energy, mobile plant, heights, manual tasks, fatigue, pressure to skip a control and more. The first eight (plant hazards) are playable as drafts.
+- **Safety games** ([#532](https://github.com/02perstack/under-new-management/issues/532)): hazard walk, incident detective, controls on a budget. The safety walk exists as game logic with no screen yet.
