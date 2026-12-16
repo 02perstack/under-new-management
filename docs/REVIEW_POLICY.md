@@ -20,10 +20,10 @@ This policy changes *when* expert review happens, not whether the label is hones
 
 ## Rules for tier 2 (legal and safety)
 
-1. Use three primary sources (law text, regulator guidance, recognised standards). Record each in the module's `sources` with a jurisdiction, a type and a checked date.
+1. Use three sources from a university or a recognised professional institute (for example a university law or safety department, or a chartered safety body). Law text and regulator guidance may be cited alongside them. Record each in the module's `sources` with a jurisdiction, a type and a checked date.
 2. Where the three disagree, the module states the disagreement and does not pick one silently.
 3. The in-game label reads "Research-based, not reviewed by a qualified person" until the named review is recorded.
-4. A tier 2 module may ship before review only if it is labelled and cited. It must not be used as a qualification or certificate.
+4. Tier 2 modules ship before review, labelled and cited as above. They must not be used as a qualification or certificate.
 
 ## Rules for tier 3 (other languages)
 
@@ -37,8 +37,8 @@ This policy changes *when* expert review happens, not whether the label is hones
 - Releases stay with the owner.
 - Every change still goes through the merge gate, and central files stay single-writer.
 
-## Open decisions for the owner
+## Decisions
 
-1. Which three sources are the standard for each jurisdiction in tier 2.
-2. Whether tier 2 content may ship before review, or must wait for it.
-3. Who the named reviewers are, post-release.
+1. **Sources (decided):** university or recognised professional institute level, as in rule 1 above.
+2. **Shipping (decided):** tier 2 content ships before review, labelled and cited.
+3. **Reviewers (open):** not yet named. Until a reviewer is recorded, the label stays on.
