@@ -9,6 +9,8 @@ The game was formerly called Work in Motion. The custom save directory and some 
 2. Keep `UnderNewManagement.exe` and `UnderNewManagement.pck` together; the runtime is built in.
 3. Run `UnderNewManagement.exe`, choose **Enter workshop** on the first launch, then **Learn → Guided First Shift**.
 
+The program is not code-signed (owner decision, #1022), so Windows may show "Windows protected your PC" or an unknown-publisher warning on first run. Check the ZIP against its manifest as below, then choose **More info → Run anyway**. Only do this for a ZIP downloaded from the project's GitHub releases page.
+
 Check the ZIP against its SHA-256 manifest before first use (`Get-FileHash <zip> -Algorithm SHA256`).
 
 To run from source instead, open `project.godot` in Godot 4.7.2 and press F5.
