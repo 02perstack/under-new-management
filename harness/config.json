@@ -196,6 +196,7 @@
     "physical_freight_tests.gd",
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
+    "planner_spanish_tests.gd",
     "planner_terrain_ui_tests.gd",
     "plant_gap_tests.gd",
     "plant_hazard_cases_tests.gd",
@@ -893,6 +894,10 @@
     },
     "ledger_tests.gd": {
       "pattern": "Ledger: 0 failures\\.",
+      "count": 1
+    },
+    "planner_spanish_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "localization_coverage_tests.gd": {
