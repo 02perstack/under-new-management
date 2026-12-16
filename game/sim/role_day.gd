@@ -15,10 +15,14 @@ const Teaching=preload("res://game/sim/teaching.gd")
 const Supplier=preload("res://game/sim/supplier_performance.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Shipping=preload("res://game/sim/shipping.gd")
+const Capacity=preload("res://game/sim/capacity_plan.gd")
+const Kaizen=preload("res://game/sim/kaizen_event.gd")
+const Projects=preload("res://game/sim/project_record.gd")
+const Experiment=preload("res://game/sim/experiment.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -35,6 +39,10 @@ static func text(entry, spanish: bool=false) -> String:
 ## What a role can read from the model. The role's `sees` list picks from these; nothing else is shown.
 static func facts() -> Dictionary:
 	return {
+		"floor_cover":func(m): return str(Delegation.acting(m,"floor").get("index",-1)),
+		"plan_months":func(m): return str(Capacity.months(m).size()),
+		"kaizen_trials":func(m): return str(Kaizen.book(m).get("trials",[]).size()),
+		"project_steps":func(m): return str(m.s.get(Projects.KEY,[{}])[0].get("steps",[]).size()) if not m.s.get(Projects.KEY,[]).is_empty() else "0",
 		"receiving_units":func(m): return str(m.warehouse_load(-1)),
 		"rack_units":func(m): return str(m.warehouse_load(0))+" / "+str(m.warehouse_load(1)),
 		"collection_minute":func(m): return str(m.s.get("shipping",{}).get("extra_pickup",{}).get("minute",-1)),
@@ -88,6 +96,9 @@ static func problems(id: String, role: Dictionary) -> Array:
 static func _both(entry) -> bool:
 	return entry is Dictionary and str(entry.get("en","")).length()>3 and str(entry.get("es","")).length()>3 and entry.es!=entry.en
 
+static func _empty_ok(message: String) -> Dictionary:
+	return {"ok":message.is_empty(),"text":message}
+
 static func _apply(model, d: Dictionary) -> Dictionary:
 	match str(d["do"]):
 		"report":
@@ -98,6 +109,34 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return {"ok":stopped.contains("stopped"),"text":stopped}
 		"act":
 			return Delegation.act(model,str(d.role),str(d.action),int(d.get("target",-1)),int(d.get("minutes",0)))
+		"appoint":
+			var assigned: String=Delegation.appoint(model,str(d.role),int(d.holder),int(d.backup),int(d.limit))
+			return {"ok":assigned.contains("backup"),"text":assigned}
+		"capacity_commit":
+			var committed: String=Capacity.commit(model,int(d.forecast))
+			return {"ok":committed.contains("committed:") ,"text":committed}
+		"kaizen_join": return _empty_ok(Kaizen.join(model,int(d.worker)))
+		"kaizen_open": return _empty_ok(Kaizen.open(model))
+		"kaizen_observe": return _empty_ok(Kaizen.observe(model,str(d.item)))
+		"kaizen_plan": return _empty_ok(Kaizen.plan(model,str(d.item),str(d.action),int(d.expected)))
+		"kaizen_trial":
+			var trial: String=Kaizen.trial(model)
+			return {"ok":trial.begins_with("Trial:"),"text":trial}
+		"kaizen_standard": return _empty_ok(Kaizen.standardise(model,str(d.owner)))
+		"kaizen_report": return _empty_ok(Kaizen.report_out(model))
+		"project_open": return _empty_ok(Projects.open(model,str(d.method),str(d.title),str(d.owner)))
+		"project_step": return _empty_ok(Projects.step(model,int(d.project),str(d.step),d.data))
+		"project_link": return _empty_ok(Projects.link(model,int(d.project),str(d.kind),str(d.ref)))
+		"flow_trial":
+			# Compare the existing simulation on copied states; never commit a preview to the live floor.
+			var baseline=model.copy_model()
+			var plan=model.copy_model()
+			baseline.s.release_paused=false
+			plan.s.release_paused=false
+			plan.set_wip_cap(int(d.cap))
+			if int(plan.s.cap)!=int(d.cap) or plan.s.cap==baseline.s.cap: return {"ok":false,"text":"No distinct flow trial."}
+			var tested: Dictionary=Experiment.run_configured(plan,baseline,"Role flow trial","A different WIP cap may change delivery and cash.",int(d.minutes),{"outage_minutes":10})
+			return {"ok":int(tested.comparable_trials)>0,"text":str(tested.comparable_trials),"comparison":tested}
 		"receive_stock":
 			var received: String=model.check_in_delivery(int(d.held),int(d.rejected))
 			return {"ok":received.begins_with("Checked in"),"text":received}
@@ -136,6 +175,8 @@ static func _setup(model, setup: Dictionary) -> void:
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
+	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
+	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
 	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)
 	model.buy_material(0)
 
@@ -157,6 +198,7 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	var done: Array[String]=[]
 	var escalated: Array[String]=[]
 	var refused: Array[String]=[]
+	var comparisons: Array=[]
 	for minute in range(int(role.setup.run)+1):
 		for d in role.decisions:
 			if int(d.at)!=minute: continue
@@ -165,12 +207,24 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 				continue
 			var result: Dictionary=_apply(model,d)
 			(done if result.get("ok",false) else refused).append(str(result.get("text","")))
+			if result.has("comparison"): comparisons.append(result.comparison)
 		if minute<int(role.setup.run): model.tick()
 	var counts: Dictionary={"concerns":Safety.indicators(model.s).concerns_raised,"stops":Safety.indicators(model.s).stops,
 		"on_time":model.on_time(),"cash":model.dollars(int(model.s.cash)),"done":done.size(),"escalated":escalated.size(),
 		"refused":refused.size(),"learner_skills":model.s.workers[0].skills.size(),"training":int(model.s.training),
 		"spares":int(model.s.supply.get("spares",0)),"quality_held":int(model.s.get("quality_hold",false)),
 		"quality_reviewed":int(model.s.get("quality_standard",false)),"audit_refused":model.s.get("delegation",{}).get("audit",[]).filter(func(a): return a.result=="refused").size()}
+	counts["backup_decisions"]=model.s.get("delegation",{}).get("audit",[]).filter(func(a): return str(a.authority).begins_with("backup") and a.result=="done").size()
+	counts["plan_months"]=Capacity.months(model).size()
+	counts["kaizen_trials"]=Kaizen.book(model).get("trials",[]).size()
+	counts["kaizen_better"]=Kaizen.book(model).get("trials",[]).filter(func(t): return int(t.after)<int(t.before)).size()
+	counts["kaizen_reported"]=int(int(Kaizen.book(model).get("closed",-1))>=0)
+	counts["project_steps"]=0
+	counts["project_links"]=0
+	for project in model.s.get(Projects.KEY,[]):
+		counts.project_steps+=project.steps.size()
+		counts.project_links+=project.evidence.size()
+	counts["comparable_trials"]=comparisons.reduce(func(total,c): return total+int(c.comparable_trials),0)
 	counts["rack_units"]=0
 	counts["receipts"]=model.s.get("supply",{}).get("receiving",{}).get("receipts",[]).size()
 	counts["collection_booked"]=int(model.s.get("shipping",{}).has("extra_pickup"))
@@ -189,4 +243,4 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	for key in counts: debrief=debrief.replace("{%s}" % key,str(counts[key]))
 	return {"id":id,"view":view(model,id,spanish),"counts":counts,"goals":goals,"debrief":debrief,"valid":model.validate_state(),
 		"tradeoffs":role.tradeoffs.map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)}),
-		"review":role.review.status}
+		"review":role.review.status,"comparisons":comparisons}
