@@ -14,8 +14,7 @@ Pilots: #452 production operator, #461 team leader, #488 plant manager.
 
 * **No one who does the job has checked any role.** `review.status` is `not checked by a person who does the job`; the test
   rejects any other value, and code never changes it. Issue criterion 5 of each role stays open.
-* Sources are cited by publisher, title and number with `read_in_this_build: false`. Their wording was not re-read and is
-  not quoted. Re-read each one when the reviewer is found.
+* Original role sources retain `read_in_this_build: false`. Four new draft roles cite public guidance read on 16 December 2026; none of this constitutes practitioner approval. Recheck sources with the reviewer.
 * Stop-work authority for operators is a game setting (the sim gives it to the acting floor lead and general manager),
   not a statement about any workplace.
 * There is no screen yet. `RoleDay.view(model,id)` returns what the role sees; `RoleDay.run(id)` returns goals and debrief.
@@ -26,7 +25,7 @@ Copy a pilot entry. Fill `research` (every claim names a listed source), `sees` 
 `setup`, `decisions`, `goals` (`fact` is a key of `counts` in `run`), Spanish for every player-facing string, and keep
 `review.status` unchanged. `problems()` reports anything missing.
 
-## The other 37 roles
+## Further roles and integration status
 
 Size: **S** = data only (about 1 day); **M** = data plus one new fact reader or decision kind in `role_day.gd` that calls an
 existing action; **L** = needs simulation support first (a new thing to decide that the model does not yet have).
@@ -73,3 +72,9 @@ existing action; **L** = needs simulation support first (a new thing to decide t
 
 Mapping is by system names in `game/sim/`; each estimate needs checking against that system when the role is built.
 Every role also needs its research recorded and a person who does the job to check it; neither can be done by code.
+
+## Draft slice: #453, #459, #462, #485
+
+The four entries added in this slice run through the existing scripted `RoleDay.run` path. They introduce no new simulation or user interface. The new starter refers equipment repair and receives scripted mentor responses; the representative records concerns and refers maintenance; the supervisor encounters a denied purchase and uses existing service/huddle actions; the auditor sees delegation evidence and cannot execute a purchase. The scenarios deliberately distinguish the game's delegation model from a person's real-world rights to cease unsafe work. The representative's statutory powers, investigation/verification workflow, interactive decisions, actual shift handover and auditor finding/follow-up UI remain unimplemented by this slice. The tests exercise the scripts, not professional competence or the complete issue acceptance. No practitioner review is claimed.
+
+Research: Safe Work Australia's induction guidance; SafeWork NSW's HSR guidance; O*NET 51-1011.00; IIA's public overview of the Global Internal Audit Standards. URLs and access date are recorded in each new entry. Existing source flags and role entries are unchanged. Exact write set: `Training/roles/role-days.json`, `tests/role_day_tests.gd`, `docs/ROLE_DAYS.md`. Existing ledger requirements PX-043/PX-044 (delegation/audit) and existing teaching, safety and huddle paths are reused; no new acceptance IDs or status advances are asserted. Before integration, run current Cairn context, trace, isolated role tests and full harness; review Spanish and safety representation with practitioners. The connector cannot execute the installed Cairn provider, inspect local worktrees, or run Godot, so this is a review-only candidate.
