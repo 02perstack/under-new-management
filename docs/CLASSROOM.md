@@ -63,3 +63,15 @@ The host is off unless you start it, and stops when you close it.
 - Someone on the network can slow or block the host by flooding it.
 - Requests are limited to 8 KB, two addresses and plain JSON; no objects are decoded from the network. No file on your computer is served.
 - The session folder holds the codes. Treat it like a password list.
+
+### Running it for a class: security notes for providers
+
+Training providers host the market themselves. A project-internal review by an AI tool, not an independent one, is in [SECURITY_REVIEW_MARKET.md](SECURITY_REVIEW_MARKET.md). Before a class:
+
+- **Network:** a private network you control. Never public or guest Wi-Fi, and never forward the port or put the host on the internet.
+- **Listen on one adapter:** add `bind=<this computer's LAN address>` so the host does not also listen on a VPN, hotspot or public adapter. Allow the app through the firewall for private networks only.
+- **Keep the instructor code off the network:** open the instructor page on the host computer itself at `http://127.0.0.1:8910` (or your `port`). Only team codes then travel over the network.
+- **Open by number:** students type the address the window shows, such as `http://192.168.1.20:8910`. Computer names (`http://teacher-pc:8910`) are refused, so a web page elsewhere cannot pose as the host.
+- **One computer, 16 connections:** a computer that opens more is refused. Several students sharing one computer and one browser is fine; students behind a router that gives them all one address share the 16.
+- **New class, new folder:** codes never expire. A new `folder` gives new codes and leaves the old ones useless. Delete a finished class's folder when its results are no longer needed; it holds codes but no names.
+- **Logs:** the window and Godot's log in your user data folder show the instructor code. Do not share either while the class runs.

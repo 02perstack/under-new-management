@@ -27,7 +27,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 ## Scope (owner decisions)
 - Out of V1: procedural generation (the seeded challenge stays), player XP, a separate research tree, voice acting, spatial audio, live ops. Player profiles are deferred to V2.
 - Utility loss affects power only ([#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541)).
-- Multiplayer, online saves and rival AI were brought into scope at product level (#100, #103); which parts belong to V1 is not decided.
+- Multiplayer, online saves and rival AI were brought into scope at product level (#100, #103); the owner has since put all open issues in V1 (15 December 2026).
 
 ## Open in the requirement register
 The 39 open rows are all V1 and are listed in the [V1 checklist](V1_RELEASE_CHECKLIST.md): mostly acceptance by a person on a release candidate, plus HF-22 (area templates), which is only partly built.

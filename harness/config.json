@@ -197,6 +197,7 @@
     "planner_terrain_ui_tests.gd",
     "plant_gap_tests.gd",
     "plant_hazard_cases_tests.gd",
+    "plant_hazard_lesson_tests.gd",
     "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
@@ -242,7 +243,13 @@
     "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
+    "safety_authority_tests.gd",
+    "safety_drills_tests.gd",
+    "safety_ergonomics_tests.gd",
     "safety_method_modules_tests.gd",
+    "safety_psychosocial_tests.gd",
+    "safety_recovery_tests.gd",
+    "safety_walk_tests.gd",
     "safety_work_tests.gd",
     "save_file_faults_tests.gd",
     "save_format_tests.gd",
@@ -324,11 +331,35 @@
       "count": 1
     },
     "market_session_tests.gd": {
-      "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ",
+      "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ACC-2300 ",
       "count": 1
     },
     "safety_work_tests.gd": {
       "pattern": "Safety work: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_walk_tests.gd": {
+      "pattern": "Safety walk: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_psychosocial_tests.gd": {
+      "pattern": "Safety psychosocial: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_recovery_tests.gd": {
+      "pattern": "Safety recovery: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_drills_tests.gd": {
+      "pattern": "Safety drills: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_ergonomics_tests.gd": {
+      "pattern": "Safety ergonomics: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_authority_tests.gd": {
+      "pattern": "Safety authority: \\d+ checks, 0 failures\\.",
       "count": 1
     },
     "scorm_tests.gd": {
@@ -1017,6 +1048,10 @@
     },
     "plant_hazard_cases_tests.gd": {
       "pattern": "PASS: plant hazard cases \\d+ checks",
+      "count": 1
+    },
+    "plant_hazard_lesson_tests.gd": {
+      "pattern": "PASS: plant hazard lesson \\d+ checks: ACC-1974",
       "count": 1
     },
     "poka_yoke_tests.gd": {
