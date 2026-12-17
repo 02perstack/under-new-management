@@ -1849,6 +1849,8 @@ const PLACE={
 	"Expansion benefits reviewed: %d on time, %s closing cash.":"Beneficios de la ampliación revisados: %d a tiempo, caja final %s.",
 	"Commissioned %s.":"%s puesto en marcha.",
 	"Customer demand %s: %d orders this shift%s.":"Demanda de clientes %s: %d pedidos este turno%s.",
+	"Recruiting is available in a business campaign":"Puedes contratar en una campaña de empresa",
+	"Recruiting opens when the next shift starts":"Podrás contratar cuando empiece el próximo turno",
 	"Shift %d starts in %s. Customer trust %d/6.":"El turno %d empieza en %s. Confianza de clientes %d/6.",
 	"%s repair started.":"Reparación de %s iniciada.",
 	"%s preventive service missed. Review the station before scheduling again.":"Se perdió el servicio preventivo de %s. Revisa la estación antes de programarlo de nuevo.",
