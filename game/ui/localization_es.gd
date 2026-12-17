@@ -5538,6 +5538,8 @@ const RITUALS={
 	"Run the night unattended to 08:00":"Dejar la noche sin supervisión hasta las 08:00",
 	"Advance to next scheduled order (%s)":"Avanzar al siguiente pedido programado (%s)",
 	"Paused: a fault or safety incident needs attention.":"En pausa: una avería o un incidente de seguridad necesita atención.",
+	"Scheduled order received. Review the new commitment.":"Ha llegado el pedido programado. Revisa el nuevo compromiso.",
+	"Paused: a machine stop or quality hold needs attention.":"En pausa: una máquina parada o una retención de calidad necesita atención.",
 	"Paused: a delivery missed its time.":"En pausa: una entrega no llegó a tiempo.",
 	"Paused: a new order arrived. Review the commitment.":"En pausa: llegó un pedido nuevo. Revisa el compromiso.",
 	"Pause the clock when":"Pausar el reloj cuando",

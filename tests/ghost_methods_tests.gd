@@ -116,6 +116,8 @@ func adoption(game, compare) -> void:
 	var cap_before: int=int(game.model.s.cap)
 	var minute: int=int(game.model.s.minute)
 	var entry: Dictionary=compare.result.plans[1]
+	game.speed_picker.select(game.speed_picker.get_item_index(60))
+	game.set_speed(60)
 	compare.adopt_picker.select(1)
 	compare.confirm_adoption()
 	var dialogs: Array=compare.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Adopt factory plan")
@@ -123,6 +125,7 @@ func adoption(game, compare) -> void:
 	if dialogs.is_empty(): return
 	dialogs[0].confirmed.emit()
 	await settle()
+	check(game.speed==1 and game.speed_picker.get_selected_id()==1 and not game.running,"an adopted plan starts paused at 1x")
 	var record: Dictionary=game.model.s.get("plan_adoption",{})
 	check(int(game.model.s.cap)==2 and int(game.ghost.s.cap)==cap_before,"the live factory takes the plan and the Ghost keeps the baseline")
 	check(record.get("name","")=="Tight release" and int(record.get("minute",-1))==minute and int(record.get("review_at",-1))==minute+HORIZON,"the adoption is dated: minute %d, review at minute %d" % [minute,minute+HORIZON])

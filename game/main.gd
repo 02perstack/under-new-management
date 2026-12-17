@@ -32,6 +32,7 @@ var advance_until: int=-1
 ## #429: the first important moment of a session always pauses; later ones only where the player chose it.
 var decision_seen:=false
 const PAUSE_MESSAGES={"critical":"Paused: a fault or safety incident needs attention.",
+	"holds":"Paused: a machine stop or quality hold needs attention.",
 	"deadlines":"Paused: a delivery missed its time.","commitments":"Paused: a new order arrived. Review the commitment."}
 var stick_directions: Dictionary={}
 const SECONDS_PER_TICK = 0.3
@@ -1050,6 +1051,7 @@ func business_action(method: String) -> void:
 	report_action(Callable(model,method))
 	if model.s.business.shift!=previous_shift:
 		run_started=Time.get_datetime_string_from_system()
+		reset_speed()
 		ghost=model.copy_model()
 		ghost_taken_at=0
 		opening_shift=model.s.duplicate(true)
@@ -1488,19 +1490,25 @@ func toggle_run() -> void:
 
 ## #429: a new or loaded session never inherits the last one's speed.
 func reset_time_controls() -> void:
+	reset_speed()
+	decision_seen=model.s.get("minute",0)>0
+
+func reset_speed() -> void:
 	speed=1
 	speed_picker.select(speed_picker.get_item_index(1))
-	decision_seen=model.s.get("minute",0)>0
 
 ## Why the clock should stop after this tick, or "". Cheap reads only: it runs every tick.
 func pause_reason(before: Dictionary) -> String:
 	var now: Dictionary=alert_snapshot()
 	var changed: Array=[]
 	if now.faults>int(before.faults) or now.incidents>int(before.incidents): changed.append("critical")
+	if now.holds>int(before.holds): changed.append("holds")
 	if now.late>int(before.late): changed.append("deadlines")
 	if now.orders>int(before.orders): changed.append("commitments")
 	for kind in changed:
-		if not decision_seen or bool(shell.settings.get_value("time",kind,false)):
+		# A skip is for waiting with no decision in it: a hazard or a missed deadline always ends it.
+		var skipped_over: bool=advance_until>=0 and kind!="commitments"
+		if not decision_seen or skipped_over or bool(shell.settings.get_value("time","critical" if kind=="holds" else kind,false)):
 			decision_seen=true
 			return PAUSE_MESSAGES[kind]
 	return ""
@@ -2111,10 +2119,12 @@ func _process(delta) -> void:
 				people_surface.show_overnight()
 				break
 			if advance_until>=0 and model.s.minute>=advance_until:
+				# Something else can happen in the arrival minute; the order is named already.
+				var also: String="" if model.s.get("business",{}).has("night") else pause_reason(alerts_before.merged({"orders":alert_snapshot().orders},true))
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				set_status("Scheduled order received. Review the new commitment.")
+				set_status("Scheduled order received. Review the new commitment." if also.is_empty() else L.t("Scheduled order received. Review the new commitment.")+" "+L.t(also))
 				save_game(3)
 				autosave_due=false
 				refresh()
@@ -2194,10 +2204,12 @@ func _process(delta) -> void:
 func alert_snapshot() -> Dictionary:
 	var worked: int=0
 	var faults: int=0
+	var holds: int=int(model.s.get("quality_hold",false))
 	for machine in model.s.stations:
+		holds+=int(model.station_outage_active(machine))
 		worked+=int(machine.get("worked",0))
 		faults+=int(machine.get("broken",false))
-	return {"minute":int(model.s.minute),"worked":worked,"faults":faults,"training":int(model.s.training),
+	return {"minute":int(model.s.minute),"worked":worked,"faults":faults,"holds":holds,"training":int(model.s.training),
 		"completed":int(model.s.completed),"late":int(model.s.late),
 		"orders":model.s.jobs.reduce(func(count,job): return count+int(not job.has("component_for")),0),
 		"incidents":model.s.get("safety_incidents",[]).size()}
