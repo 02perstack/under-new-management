@@ -96,6 +96,18 @@ func an_advance_never_skips_a_hazard_or_deadline(game) -> void:
 	check("machine" in game.status.text,"the stop names the machine stop: "+game.status.text)
 	advance_with_outage_at(game,32)
 	check(game.model.s.minute==32 and "Scheduled order received" in game.status.text and "machine" in game.status.text,"an order and a machine stop in the same minute are both named: "+game.status.text)
+	# One stop ends in the minute another begins, so the number of stopped machines never changes.
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/revised-eta.json")).is_empty(),"the case opens again")
+	game.decision_seen=true
+	game.model.s.stations[2].outages=[[0,10]]
+	game.model.s.stations[1].outages=[[10,40]]
+	game.toggle_run()
+	game.advance_until=32
+	var frames: int=0
+	while game.running and frames<2000:
+		frames+=1
+		game._process(0.1)
+	check(game.model.s.minute==10 and "machine" in game.status.text,"a stop that begins as another ends still ends the advance (minute %d)" % game.model.s.minute)
 	game.reset_shift(true)
 	game.decision_seen=true
 	var before: Dictionary=game.alert_snapshot()

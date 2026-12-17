@@ -1502,7 +1502,7 @@ func pause_reason(before: Dictionary) -> String:
 	var now: Dictionary=alert_snapshot()
 	var changed: Array=[]
 	if now.faults>int(before.faults) or now.incidents>int(before.incidents): changed.append("critical")
-	if now.holds>int(before.holds): changed.append("holds")
+	if now.holds.any(func(id): return id not in before.holds): changed.append("holds")
 	if now.late>int(before.late): changed.append("deadlines")
 	if now.orders>int(before.orders): changed.append("commitments")
 	for kind in changed:
@@ -2088,6 +2088,7 @@ func _process(delta) -> void:
 		var deliveries_before: int=model.s.completed
 		var alerts_before: Dictionary=alert_snapshot()
 		var sound_before: Dictionary=equipment_snapshot()
+		var pause_before: Dictionary=alerts_before
 		var cells_before: Dictionary=MotionArt.job_cells(model)
 		var ticks=0
 		var began: int=Time.get_ticks_usec()
@@ -2120,7 +2121,7 @@ func _process(delta) -> void:
 				break
 			if advance_until>=0 and model.s.minute>=advance_until:
 				# Something else can happen in the arrival minute; the order is named already.
-				var also: String="" if model.s.get("business",{}).has("night") else pause_reason(alerts_before.merged({"orders":alert_snapshot().orders},true))
+				var also: String="" if model.s.get("business",{}).has("night") else pause_reason(pause_before.merged({"orders":alert_snapshot().orders},true))
 				advance_until=-1
 				accumulator=0.0
 				running=false
@@ -2146,7 +2147,9 @@ func _process(delta) -> void:
 				autosave_due=false
 				shell.open_end_report()
 				break
-			var pause: String="" if model.s.get("business",{}).has("night") else pause_reason(alerts_before)
+			# A workshop checkpoint has already stopped the clock with its own prompt.
+			var pause: String="" if workshop_checkpoint or model.s.get("business",{}).has("night") else pause_reason(pause_before)
+			pause_before=alert_snapshot()
 			if not pause.is_empty():
 				advance_until=-1
 				accumulator=0.0
@@ -2204,9 +2207,11 @@ func _process(delta) -> void:
 func alert_snapshot() -> Dictionary:
 	var worked: int=0
 	var faults: int=0
-	var holds: int=int(model.s.get("quality_hold",false))
-	for machine in model.s.stations:
-		holds+=int(model.station_outage_active(machine))
+	# Which machines are stopped, not how many: one can restart as another stops. Safety holds count as incidents.
+	var holds: Array=[-1] if model.s.get("quality_hold",false) else []
+	for index in model.s.stations.size():
+		var machine: Dictionary=model.s.stations[index]
+		if machine.has("holds") or machine.get("stop_work",false) or model.link_outage_active(machine): holds.append(index)
 		worked+=int(machine.get("worked",0))
 		faults+=int(machine.get("broken",false))
 	return {"minute":int(model.s.minute),"worked":worked,"faults":faults,"holds":holds,"training":int(model.s.training),
