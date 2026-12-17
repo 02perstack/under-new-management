@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Stock and labour in the accounts (17 December)
+- A business opens with its stock valued at a declared cost, funded by the owner, and the wages of routed work go into work in progress and on to finished goods. The statements show both figures, and older saves are valued once when they load (part of #101).
+
 ## Follow one order (17 December)
 - An order opens with who asked for what and by when, and its stages from material to the customer. The word queue appears after the order has waited, and you can choose to send a finished order out yourself and read the customer's reply (part of #432).
 
