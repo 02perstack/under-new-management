@@ -17612,7 +17612,7 @@
     "description": "Case file answer options do not give themselves away by length, in English and Spanish (#1222)",
     "release": "v1",
     "owner": "Candidate acceptance",
-    "acceptance": "method_cases_tests.gd measures every option set in Training/cases/method-cases.json, Training/cases/name-after-cases.json and Training/plant-hazards/*.json in both languages: no right option is over 1.25 times the longest wrong one, and a right option is the longest only about as often as chance per file (and per method case).",
+    "acceptance": "method_cases_tests.gd measures every option set in Training/cases/method-cases.json, Training/cases/name-after-cases.json and Training/plant-hazards/*.json in both languages: no right option is over 1.25 times the longest wrong one, and a right option is the longest only about as often as chance per file (and per method case). In the method cases the right option is also the shortest only about as often as chance.",
     "status": "implemented",
     "sources": [
       "Training/cases/method-cases.json",

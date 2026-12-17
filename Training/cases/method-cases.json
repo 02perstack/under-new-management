@@ -35,7 +35,7 @@
     "options": [
      {
       "score": 2,
-      "text": "Parts queue before Assembly and Inspection waits for parts.",
+      "text": "Parts queue before Assembly, and Inspection often waits for parts.",
       "why": "A queue before, starvation after and a machine that never stops all point to one place."
      },
      {
@@ -61,7 +61,7 @@
      },
      {
       "score": 2,
-      "text": "Stagger breaks, stage parts and release work at Assembly's pace.",
+      "text": "Stagger breaks, stage parts ahead and release new work only at Assembly's pace.",
       "why": "That keeps Assembly running: the 24 minutes are 3 units at no cost, and paced release stops the pile-up."
      },
      {
@@ -87,7 +87,7 @@
      },
      {
       "score": 2,
-      "text": "Check again which step limits the line and reset the release pace.",
+      "text": "Check again which step now limits the line, and reset the release pace.",
       "why": "Improving a limit moves it: Assembly now equals demand and Inspection is next, so you look again before the next decision."
      }
     ]
@@ -140,7 +140,7 @@
      },
      {
       "score": 2,
-      "text": "Follow real jobs, timing each step and each queue.",
+      "text": "Follow some real jobs through, timing each step and each queue.",
       "why": "Observed process time, the jobs waiting and who signals each move, at every step, are the raw material of a map."
      }
     ]
@@ -161,7 +161,7 @@
      },
      {
       "score": 2,
-      "text": "Move parts on in twos and cap the queue before Assembly.",
+      "text": "Move parts on in twos as they are cut, and cap the queue waiting before Assembly.",
       "why": "Small transfer batches start the next step sooner and a cap stops the queue returning."
      }
     ]
@@ -177,7 +177,7 @@
      },
      {
       "score": 2,
-      "text": "Time it again the same way and compare with 2,880 minutes.",
+      "text": "Time real jobs again the same way and compare with 2,880 minutes.",
       "why": "Same method, same units: a fair comparison, and it shows the next biggest wait to work on."
      },
      {
@@ -235,7 +235,7 @@
      },
      {
       "score": 2,
-      "text": "Log every stop for a few shifts, with minutes and cause.",
+      "text": "Log every stop on the press for a few shifts, with minutes and cause.",
       "why": "A stop log separates breakdowns, minor jams and waiting for maintenance, and puts a number on each. Availability is 357 / 420 = 85%."
      }
     ]
@@ -256,7 +256,7 @@
      },
      {
       "score": 2,
-      "text": "Operators do the routine care; technicians do skilled work.",
+      "text": "Operators do the routine care to a written standard; technicians do the skilled work.",
       "why": "Cleaning, lubrication and tightening to a written standard go to those at the machine, and skilled time goes where it is needed."
      }
     ]
@@ -267,7 +267,7 @@
     "options": [
      {
       "score": 2,
-      "text": "Find why that jam recurs and change the routine to prevent it.",
+      "text": "Find out why that one jam keeps recurring and change the routine to prevent it.",
       "why": "Equipment care improves by repeating the loop: keep logging, find the root cause of the top remaining stop, update the standard."
      },
      {
@@ -325,7 +325,7 @@
      },
      {
       "score": 2,
-      "text": "Split by part and re-weight to last month's mix.",
+      "text": "Split the defects by part and re-weight this month to last month's mix.",
       "why": "A fails 3/170 = 1.8% and B 5/30 = 16.7%. At last month's 100/100 mix that is about 9% against 10%, so little real gain."
      },
      {
@@ -341,7 +341,7 @@
     "options": [
      {
       "score": 2,
-      "text": "Bank nothing yet; find out why part B fails and pilot a fix.",
+      "text": "Bank nothing yet; find out why part B fails so often and pilot a fix there first.",
       "why": "Part B holds most of the defects, so that is where an improvement can show, with a prediction made before the pilot."
      },
      {
@@ -372,7 +372,7 @@
      },
      {
       "score": 2,
-      "text": "Use the response plan and look for what has drifted.",
+      "text": "Use the response plan now and look for what has drifted since the fix.",
       "why": "The target was 5% and it was missed. Control means a limit, a trigger and a named response, such as checking the mix and the fixture, not averaging it away."
      }
     ]
@@ -425,7 +425,7 @@
      },
      {
       "score": 2,
-      "text": "Trace the 14 late kits and see what each one was missing.",
+      "text": "Trace the 14 late kits and see which parts each one was missing.",
       "why": "Going to the evidence narrows the problem from everything to three bins: 11 lack the same three fasteners, whose bins have no reorder point."
      }
     ]
@@ -446,7 +446,7 @@
      },
      {
       "score": 2,
-      "text": "A reorder point and a visual card on the three bins.",
+      "text": "Put a reorder point and a visual card on the three bins that keep running empty.",
       "why": "It targets the cause and costs little. With an owner, a date and the $2,400 stock alternative priced beside it, the trade-off is shown honestly."
      }
     ]
@@ -462,7 +462,7 @@
      },
      {
       "score": 2,
-      "text": "On-time kits, checked weekly, with a review date in 30 days.",
+      "text": "Track on-time kits against 95% every week, with a review date in 30 days.",
       "why": "A measure (95% on time), a date, a review with the manager and a note of what was learned make learning checkable."
      },
      {
@@ -520,7 +520,7 @@
      },
      {
       "score": 2,
-      "text": "Try to reproduce the crack, and ask why it passed inspection.",
+      "text": "Try to reproduce the crack, and ask separately why it passed inspection.",
       "why": "A match is only a lead. A cause is verified by testing it at the old and new setpoint, and the escape needs its own answer."
      }
     ]
@@ -536,7 +536,7 @@
      },
      {
       "score": 2,
-      "text": "Put the setpoint under change control and add a boss check.",
+      "text": "Put the setpoint under change control and add a boss check to the control plan.",
       "why": "It removes the cause with a sign-off, covers the escape in the control plan, and trial lots prove it before containment ends."
      },
      {
@@ -562,7 +562,7 @@
      },
      {
       "score": 2,
-      "text": "Check other dies and lines, then close after 30 clean days.",
+      "text": "Check other dies and lines for this risk, then close after 30 clean days.",
       "why": "Preventing recurrence means looking elsewhere, keeping containment until there is proof, and then closing with credit to the team."
      }
     ]
@@ -615,7 +615,7 @@
      },
      {
       "score": 2,
-      "text": "The prediction was missed, so the gain is not shown.",
+      "text": "The prediction was missed, so the gain is not shown by this trial.",
       "why": "Right: read the result against the locked prediction and the noise. 4% is above the 3.6% limit, so it could be chance."
      }
     ]
@@ -631,7 +631,7 @@
      },
      {
       "score": 2,
-      "text": "Sharpen the change and run a larger trial before adopting it.",
+      "text": "Sharpen the change and run a larger trial before adopting it anywhere.",
       "why": "It keeps the possible gain alive without paying to spread one that is not yet proven."
      },
      {
@@ -657,7 +657,7 @@
      },
      {
       "score": 2,
-      "text": "The prediction, trial size, result and noise limit.",
+      "text": "The locked prediction, trial size, the result and the noise limit.",
       "why": "The next Plan is only as good as what this cycle recorded, and these four let it start from this result."
      }
     ]
@@ -700,7 +700,7 @@
     "options": [
      {
       "score": 2,
-      "text": "Report against the original promise dates and flag the moved ones.",
+      "text": "Report against the original promise dates and flag those that moved.",
       "why": "Moving the date changes the denominator, not the service, so the 84% is not supported."
      },
      {
@@ -731,7 +731,7 @@
      },
      {
       "score": 2,
-      "text": "Negotiate the 10-hour gap together and name the owners.",
+      "text": "Negotiate the 10-hour gap with both functions together, and name an owner for each commitment.",
       "why": "Challenge both ways with Operations, Quality, Finance and Safety on timing and scope, then commit with a named owner for each commitment."
      }
     ]
@@ -747,7 +747,7 @@
      },
      {
       "score": 2,
-      "text": "Reset priorities with the owners and keep the guardrails.",
+      "text": "Reset priorities openly with the owners and keep both sets of guardrails.",
       "why": "A plan is revised through open review: protect quality and safety, change targets or timing with the owners and record what was learned."
      },
      {

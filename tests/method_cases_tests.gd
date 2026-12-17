@@ -37,6 +37,11 @@ func check_option_lengths() -> void:
 			length_tells("%s %s" % [locale,id],own,1.0/3,0)
 			every.append_array(own)
 		length_tells(locale+" method-cases.json",every,1.0/3,0)
+		# The mirror tell: once the right options were cut down, always tapping the shortest passed every case.
+		var shortest_right: int=every.filter(func(rows):
+			var sizes: Array=rows.map(func(r): return L.dynamic(str(r[1])).length())
+			return rows[sizes.find(sizes.min())][0]).size()
+		check(shortest_right<=ceili(every.size()/3.0)+1,"%s method-cases.json: the right option is the shortest in %d of %d questions" % [locale,shortest_right,every.size()])
 		var model=Model.new()
 		model.start_business(1)
 		var named: Array=[]
