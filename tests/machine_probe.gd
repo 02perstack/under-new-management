@@ -1,4 +1,5 @@
 extends "res://tests/test_case.gd"
+## Manual visual probe, not a test suite: harness/config.json does not run it. Images go to user://, not the project folder.
 const M=preload("res://game/render/motion_art.gd")
 const Painter=preload("res://game/render/floor_painter.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -12,7 +13,7 @@ func capture(tag):
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var pic=root.get_texture().get_image()
-	check(pic.save_png("res://machine_"+lang+str(root.size.x)+"_"+tag+".png")==OK,"saved "+tag)
+	check(pic.save_png("user://machine_"+lang+str(root.size.x)+"_"+tag+".png")==OK,"saved "+tag)
 	var states=[]
 	for i in g.model.s.stations.size(): states.append(g.model.station_activity(i))
 	print(tag," minute ",g.model.s.minute," ",states," progress bars ",g.floor_painter.bar_rects.size())
